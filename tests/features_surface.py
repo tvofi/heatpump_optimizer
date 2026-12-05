@@ -2216,12 +2216,37 @@ R.check(
     and not _sp_exception_reads(_sp_ast.parse(
         "try:\n    f()\nexcept E as err:\n    raise X(translation_placeholders=err.placeholders)\n")),
 )
-_sp_error_slots = sorted(f"{name}:{key}" for name, cat in _SP_CATS.items()
-                         for key, v in cat.items() if "error" in _sp_fields(v.get("message", "")))
+# The coordinator's update-cycle failures keep their cause in the message:
+# tests/features.py pins that a core step's error reaches the user ("a core
+# step raising becomes UpdateFailed, in the entity layer's own language").
+# Those three, raised through the coordinator's two helpers, are the only
+# {error} slots left; every service and button refusal has none.
+_SP_CAUSE_KEPT = {"update_failed", "tibber_auth_failed", "tibber_fetch_failed"}
+_sp_helper_keys = {
+    node.args[0].value
+    for node in _sp_ast.walk(_sp_ast.parse((_SP_PKG / "coordinator.py").read_text(encoding="utf-8")))
+    if isinstance(node, _sp_ast.Call) and isinstance(node.func, _sp_ast.Name)
+    and node.func.id in ("_raise_update_failed", "_raise_auth_failed")
+    and node.args and isinstance(node.args[0], _sp_ast.Constant)
+    and any(k.arg == "error" for k in node.keywords)
+}
+
+
+def _sp_error_slots(cats):
+    return sorted(f"{name}:{key}" for name, cat in cats.items() for key, v in cat.items()
+                  if key not in _SP_CAUSE_KEPT and "error" in _sp_fields(v.get("message", "")))
+
+
 R.check(
-    "no exception message keeps an {error} slot for English text (#3798)",
-    not _sp_error_slots,
-    f"{_sp_error_slots}",
+    "no exception message keeps an {error} slot for English text but the "
+    "coordinator's three update-cycle causes (#3798)",
+    not _sp_error_slots(_SP_CATS) and _sp_helper_keys == _SP_CAUSE_KEPT,
+    f"{_sp_error_slots(_SP_CATS)}; coordinator keys passing error=: {sorted(_sp_helper_keys)}",
+)
+R.check(
+    "the {error}-slot rule reads a service key that regains the slot",
+    _sp_error_slots({"x": {"simulate_plan_failed": {"message": "could not run: {error}"}}})
+    == ["x:simulate_plan_failed"],
 )
 
 

@@ -539,13 +539,13 @@
       "message": "Optimeringsprocessen misslyckades {cycles} cykler i rad; den senaste planen gäller fortfarande"
     },
     "update_failed": {
-      "message": "Fel vid uppdatering av data"
+      "message": "Fel vid uppdatering av data: {error}"
     },
     "tibber_auth_failed": {
-      "message": "Tibber avvisade den konfigurerade token; autentisera integrationen igen"
+      "message": "Tibber avvisade den konfigurerade token; autentisera integrationen igen: {error}"
     },
     "tibber_fetch_failed": {
-      "message": "Elpriserna kunde inte hämtas"
+      "message": "Elpriserna kunde inte hämtas: {error}"
     },
     "debug_collect_inactive": {
       "message": "Ingen felsökningsinsamling pågår för konfigurationsposten \"{entry_id}\" för Heat Pump Optimizer"

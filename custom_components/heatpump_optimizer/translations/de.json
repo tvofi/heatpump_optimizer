@@ -539,13 +539,13 @@
       "message": "Der Optimierungs-Worker ist in {cycles} aufeinanderfolgenden Zyklen fehlgeschlagen; der letzte Plan bleibt in Kraft"
     },
     "update_failed": {
-      "message": "Fehler beim Aktualisieren der Daten"
+      "message": "Fehler beim Aktualisieren der Daten: {error}"
     },
     "tibber_auth_failed": {
-      "message": "Tibber hat das konfigurierte Token abgelehnt; authentifiziere die Integration erneut"
+      "message": "Tibber hat das konfigurierte Token abgelehnt; authentifiziere die Integration erneut: {error}"
     },
     "tibber_fetch_failed": {
-      "message": "Die Strompreise konnten nicht abgerufen werden"
+      "message": "Die Strompreise konnten nicht abgerufen werden: {error}"
     },
     "debug_collect_inactive": {
       "message": "Für den Konfigurationseintrag „{entry_id}“ von Heat Pump Optimizer läuft keine Debug-Erfassung"

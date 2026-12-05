@@ -31114,8 +31114,8 @@ R.check(
     all(
         type(e).__name__ == "UpdateFailed"
         and (e.translation_domain, e.translation_key) == ("heatpump_optimizer", "update_failed")
-        and not e.translation_placeholders
-        and str(e) == "Error updating data"
+        and e.translation_placeholders == {"error": "boom"}
+        and str(e) == "Error updating data: boom"
         for e in _fr_wrapped
     ),
     repr([(type(e).__name__, getattr(e, "translation_key", None)) for e in _fr_wrapped]),
@@ -31153,7 +31153,7 @@ R.check(
     "the outage latch's UpdateFailed carries its translation (#1546)",
     getattr(_tib_raised, "translation_key", None) == "tibber_fetch_failed"
     and getattr(_tib_raised, "translation_domain", None) == "heatpump_optimizer"
-    and not getattr(_tib_raised, "translation_placeholders", None),
+    and getattr(_tib_raised, "translation_placeholders", None) == {"error": str(_tib_raised)},
     f"{getattr(_tib_raised, 'translation_key', None)!r}",
 )
 
@@ -42783,10 +42783,10 @@ _ET_KEYS = {
     "process_worker_unusable": {"cycles"},
     # The worker read deadline (a silent worker is reaped, not waited on).
     "process_worker_timeout": {"minutes"},
-    "update_failed": set(),
-    "tibber_fetch_failed": set(),
+    "update_failed": {"error"},
+    "tibber_fetch_failed": {"error"},
     # D10-s1-03: the refused token, through _raise_auth_failed.
-    "tibber_auth_failed": set(),
+    "tibber_auth_failed": {"error"},
     "debug_collect_inactive": {"entry_id"},
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"},

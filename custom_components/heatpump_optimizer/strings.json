@@ -539,13 +539,13 @@
       "message": "The optimization worker failed for {cycles} consecutive cycles; the last plan stays in effect"
     },
     "update_failed": {
-      "message": "Error updating data"
+      "message": "Error updating data: {error}"
     },
     "tibber_auth_failed": {
-      "message": "Tibber refused the configured token; reauthenticate the integration"
+      "message": "Tibber refused the configured token; reauthenticate the integration: {error}"
     },
     "tibber_fetch_failed": {
-      "message": "Electricity prices could not be fetched"
+      "message": "Electricity prices could not be fetched: {error}"
     },
     "debug_collect_inactive": {
       "message": "No debug collection is running for Heat Pump Optimizer config entry \"{entry_id}\""
