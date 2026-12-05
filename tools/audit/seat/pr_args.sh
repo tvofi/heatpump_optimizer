@@ -737,8 +737,10 @@ open(os.environ.get("DRV_LOG", os.devnull), "a").write("%s %s\n" % (os.path.base
   [ "$(cat "$t/rc")" != 0 ] && grep -qE "open_pr: REFUSE: STALE CHECKOUT [0-9a-f]{12} behind toolchain/stable [0-9a-f]{12} by 1 commit\(s\) touching tools/audit/seat tools/pr tools/audit/carry_audit.py: update the checkout" "$t/out" \
     && ! grep -qF "the push failed" "$t/out"
   ck "open_pr: tools behind a promoted toolchain/stable under tools/audit/seat refuse, naming the count" $?
-  fresh stale tools/audit/seat/zz open_pr.sh x "$code" T G; ! grep -qF "REFUSE: STALE CHECKOUT" "$t/out" && grep -qF "open_pr: REFUSE: the push failed" "$t/out"
-  ck "  mutant mut:stale (its line deleted): the stale tools open" $?
+  fresh stale tools/audit/seat/zz open_pr.sh x "$code" T G
+  [ "$(cat "$t/rc")" != 0 ] && ! grep -qF "REFUSE: STALE CHECKOUT" "$t/out" && grep -qF "open_pr: REFUSE: could not judge" "$t/out" \
+    && ! grep -qF "the push failed" "$t/out"
+  ck "  mutant mut:stale (its line deleted): the stale tools still refuse (fail closed), unnamed, by the unreadable arm" $?
   NOPROMOTE=1 fresh - tools/audit/seat/zz open_pr.sh x "$code" T G
   ! grep -qF "STALE CHECKOUT" "$t/out" && grep -qF "open_pr: REFUSE: the push failed" "$t/out"
   ck "null control: origin/main ahead under tools/audit/seat with no promotion is no refusal: main moving stales no seat" $?

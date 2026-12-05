@@ -66,7 +66,7 @@ TRACKING = f"refs/remotes/origin/{REF}"
 BASE = "main"
 WORKFLOW = "ci.yml"
 #: What a seat runs from its tools checkout: the union of the lists the freshness sites held
-#: (beatd.py SEAT_PATHS, pr_args.sh PR_FRESH_PATHS, tick_loop.sh CODE_PATHS).
+#: (beatd.py SEAT_PATHS, the retired pr_args.sh PR_FRESH_PATHS, tick_loop.sh CODE_PATHS).
 SEAT_PATHS = ("tools/audit/seat", "tools/pr", "tools/audit/carry_audit.py")
 HELD_RUNS = 3      # this many newest concluded main runs past the ref, none machinery green: PROMOTE-HELD
 SCAN_RUNS = 10     # the walk's bound: concluded runs read for a green one before giving up

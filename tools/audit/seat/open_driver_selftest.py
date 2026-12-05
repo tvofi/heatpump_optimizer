@@ -323,8 +323,9 @@ def run():
     # STALE CHECKOUT is the environment's refusal (P627): it records the tools checkout HEAD it was refused
     # at, sets no backoff, counts toward no stuck, and is retried on the first pass after that HEAD changes.
     def stale_line(w, name="open_pr"):
-        return (f"{name}: REFUSE: STALE CHECKOUT {w.head[:12]} behind origin/main {sha('9')[:12]} by 1 commit(s) "
-                "touching tools/audit/seat tools/pr: update the checkout holding /x, or set HPO_ALLOW_STALE_TOOLS=1\n")
+        return (f"{name}: REFUSE: STALE CHECKOUT {w.head[:12]} behind toolchain/stable {sha('9')[:12]} by 1 commit(s) "
+                "touching tools/audit/seat tools/pr tools/audit/carry_audit.py: update the checkout holding /x, or set "
+                "HPO_ALLOW_STALE_TOOLS=1\n")
 
     def refuse(sd, text, topic="r10-cp"):
         (d(sd) / f"t-{topic}.log").write_text(text)
