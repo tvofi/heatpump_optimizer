@@ -748,16 +748,19 @@ unpinned_line() { # body, site-key file; rc 0 disposed, 1 refused, 3 none owed
 # on "check `mutation` is red and `## Red checks` does not name it", a median
 # 49 min each. The red is derived exactly, so it is written, not asked for:
 # one line, only when a site is listed and the section lacks the name
-# (policy_lint's own test, a substring). Nothing else is ever written.
+# (policy_lint's own test, a substring). The line names the check's full
+# name, `tests / mutation`: pr-contract matches the red it reads in the head's
+# history by that name, so a bare `mutation` passes prepr and is refused there
+# (#4116 at e80285823c). Nothing else is ever written.
 fill_red() { # body file, site-key file, head sha; rc 0 wrote the line, 3 nothing written, 1 failed
   local n sec t
   n=$(grep -c . "$2" 2>/dev/null); n=${n:-0}
   [ "$n" -gt 0 ] || { echo "the diff adds no unpinned mutation site; nothing written"; return 3; }
   grep -q '^## Red checks[[:space:]]*$' "$1" || { echo "no \`## Red checks\` section; nothing written"; return 3; }
   sec=$(awk '/^## /{on=($0 ~ /^## Red checks[[:space:]]*$/); next} on' "$1")
-  case "$sec" in *mutation*) echo "\`## Red checks\` already names mutation; nothing written"; return 3 ;; esac
+  case "$sec" in *'tests / mutation'*) echo "\`## Red checks\` already names tests / mutation; nothing written"; return 3 ;; esac
   t=$(mktemp)
-  awk -v L="- \`mutation\` at ${3:0:12}: red by construction on the $n site(s) under \`## Unpinned sites\`; mutation-autofix pins killed sites after the push." '
+  awk -v L="- \`tests / mutation\` at ${3:0:12}: red by construction on the $n site(s) under \`## Unpinned sites\`; mutation-autofix pins killed sites after the push." '
     function out(  i, last, w) {
       for (i = 1; i <= k; i++) if (b[i] ~ /[^[:space:]]/) { last = i; w = w b[i] }
       gsub(/[`.[:space:]]/, "", w)
@@ -771,7 +774,7 @@ fill_red() { # body file, site-key file, head sha; rc 0 wrote the line, 3 nothin
     { print }
     END { if (on) out() }' "$1" > "$t" && mv -f "$t" "$1" \
     || { rm -f "$t"; echo "the body could not be rewritten; nothing written"; return 1; }
-  echo "wrote \`mutation\` under \`## Red checks\` for $n unpinned site(s)"
+  echo "wrote \`tests / mutation\` under \`## Red checks\` for $n unpinned site(s)"
 }
 
 # Steps 6a and 6b whole, as the lines the step prints: the step is `step
@@ -3609,8 +3612,11 @@ https://claude.ai/code/session_011aqzm4YL9jLhU4jLvbkLYE'; got=$(lpush)
   st $? 3 "a body already naming mutation is left alone"; cmp -s "$PDX/gn.md" "$PDX/gn1.md"; st $? 0 "byte-identical"
   printf '## Red checks\n\n- `fast (3.14)`: answered.\n\n## Friction\n\nnone\n' > "$PDX/fr.md"
   fill_red "$PDX/fr.md" "$PDX/sites" "$ZERO" >/dev/null
-  awk '/^## Red checks/{f=1} f' "$PDX/fr.md" | head -5 | grep -c -e 'fast (3.14)' -e '^- `mutation` at 000000000000: red by construction on the 3 site' >"$PDX/n"
-  st "$(cat "$PDX/n")" 2 "a section with an answer keeps it and gains the line below it"
+  awk '/^## Red checks/{f=1} f && n++ < 5' "$PDX/fr.md" | grep -c -e 'fast (3.14)' -e '^- `tests / mutation` at 000000000000: red by construction on the 3 site' >"$PDX/n"
+  st "$(cat "$PDX/n")" 2 "a section with an answer keeps it and gains the line below it, naming the check \`tests / mutation\` as pr-contract does"
+  printf '## Red checks\n\n- `mutation` at 000000000000: answered.\n\n## Friction\n\nnone\n' > "$PDX/fm.md"
+  fill_red "$PDX/fm.md" "$PDX/sites" "$ZERO" >/dev/null; st $? 0 "a section naming only the job \`mutation\` gains the full-name line: pr-contract refuses the short name"
+  grep -c '^- `tests / mutation` at 000000000000' "$PDX/fm.md" >"$PDX/n"; st "$(cat "$PDX/n")" 1 "and writes it once"
   printf '## Red checks\n\nnone\n' > "$PDX/fr0.md"
   got=$(cd "$PDX/r" && git checkout -q -f pmut && bash "$OLDPWD/tools/pr/prepr.sh" --fill-red "$PDX/fr0.md"; grep -c 'mutation' "$PDX/fr0.md")
   st "$(tail -1 <<<"$got")" 1 "--fill-red at the pmut head predicts its sites and writes the line"
