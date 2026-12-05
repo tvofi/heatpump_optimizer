@@ -835,6 +835,31 @@ def ratchet_refusal(base_count: int | None, unpinned: list[dict]) -> int | None:
     return 1 if len(unpinned) > base_count else None
 
 
+# The one-way total (carry of 2026-12-05): the stock's unpinned total is also
+# a committed cap in tests/mutation_budgets.json that may only fall. The
+# base-relative ratchet above refuses growth against the merge base; this cap
+# keeps what the pin-down batches and the drain pushes drained from coming
+# back across merges, and `--record-total` writes it down, never up.
+TOTAL_CAP = "max_unpinned_sites"
+
+
+def total_cap_refusal(budgets: dict, unpinned: list[dict],
+                      base_cap: int | None = None) -> str | None:
+    """Why this head breaks the total cap, or None.
+
+    Refused: a missing or non-integer cap (a removed cap is no cap), more
+    unpinned sites than it allows, or a cap above the base's."""
+    cap = budgets.get(TOTAL_CAP)
+    if isinstance(cap, bool) or not isinstance(cap, int) or cap < 0:
+        return f"{TOTAL_CAP}={cap!r} is not a count of sites"
+    if base_cap is not None and cap > base_cap:
+        return f"{TOTAL_CAP} rose from {base_cap} at the base to {cap}: it may only fall"
+    if len(unpinned) > cap:
+        return (f"{len(unpinned)} unpinned site(s) against {TOTAL_CAP}={cap}: "
+                f"pin or triage the excess")
+    return None
+
+
 def ratchet_base(scope: str, base: str) -> str | None:
     """The ref the ratchet compares against: the gate's, or HEAD^1 at HEAD.
 
@@ -4016,6 +4041,10 @@ def main(argv: list[str] | None = None) -> int:
                          "nothing, and drives a triaged or pinned site too -- "
                          "the step a human takes on that report, which "
                          "--pin-killed (diff-added sites only) cannot")
+    ap.add_argument("--record-total", action="store_true",
+                    help=f"write the unpinned total as {TOTAL_CAP} in "
+                         "tests/mutation_budgets.json and exit; refuses a "
+                         "raise (total_cap_refusal)")
     ap.add_argument("--normalize", action="store_true",
                     help="rewrite the ledger into its canonical form -- "
                          "content-anchored keys, sorted maps, no committed "
@@ -4172,6 +4201,28 @@ def main(argv: list[str] | None = None) -> int:
               f"records every one a driver kills.")
         for s in sorted(unpinned, key=lambda m: (m["file"], m["line"]))[:20]:
             print(f"    {triage_key(s)}: {s['old'].strip()[:72]}")
+        return 1
+    base_caps = load_budgets_at(rbase) if rbase else None
+    over = total_cap_refusal(budgets, unpinned,
+                             base_caps.get(TOTAL_CAP) if base_caps else None)
+    if args.record_total:
+        # A first record (no cap yet) or a fall is written; anything else
+        # the cap refuses is refused here too.
+        if (over and TOTAL_CAP in budgets
+                and not over.startswith(f"{len(unpinned)} unpinned")):
+            print(f"RECORD TOTAL REFUSED -- {over}")
+            return 1
+        if isinstance(budgets.get(TOTAL_CAP), int) and len(unpinned) > budgets[TOTAL_CAP]:
+            print(f"RECORD TOTAL REFUSED -- {len(unpinned)} would raise "
+                  f"{TOTAL_CAP}={budgets[TOTAL_CAP]}; it may only fall")
+            return 1
+        budgets[TOTAL_CAP] = len(unpinned)
+        write_budgets(budgets)
+        print(f"RECORDED {TOTAL_CAP}={len(unpinned)}")
+        return 0
+    if over and not (args.pin_killed or args.drain or args.anchor
+                     or args.make_plan):
+        print(f"MUTATION TABLE REFUSED -- {over}")
         return 1
     print(f"  {len(unpinned)} unpinned site(s) of {len(sites)} candidate "
           f"sites, {base_count} at the ratchet base {rbase}; the ledger agrees "

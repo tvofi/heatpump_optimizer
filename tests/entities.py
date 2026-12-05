@@ -39208,6 +39208,27 @@ R.check(
     f"pin-merge writes none) -> {_SH_GOT}",
 )
 
+# The one-way total (carry of 2026-12-05): the committed max_unpinned_sites
+# holds at the recorded head and refuses one inserted unpinned site, a cap
+# raised above the base's, and a removed cap.
+try:
+    _TC_B = _mut.load_budgets()
+    _TC_UN = _mut.unpinned_sites(_TC_B, _mut.inventory())
+    _TC_GOT = [
+        _mut.total_cap_refusal(_TC_B, _TC_UN, _TC_B.get(_mut.TOTAL_CAP)),
+        bool(_mut.total_cap_refusal(_TC_B, [*_TC_UN, _dp_site("p.py:g CLAMP_DROP t", "p.py", 1)])),
+        bool(_mut.total_cap_refusal({**_TC_B, _mut.TOTAL_CAP: len(_TC_UN) + 1}, _TC_UN,
+                                    _TC_B.get(_mut.TOTAL_CAP))),
+        bool(_mut.total_cap_refusal({k: v for k, v in _TC_B.items() if k != _mut.TOTAL_CAP}, _TC_UN)),
+    ]
+except Exception as _tc_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _TC_GOT = [f"{type(_tc_exc).__name__}: {_tc_exc}"]
+R.check(
+    "the unpinned total may only fall: the recorded cap holds at this head and refuses growth",
+    _TC_GOT == [None, True, True, True],
+    f"(head passes, one more site, cap raised, cap removed) -> {_TC_GOT}",
+)
+
 # The drain plan (R11-CI-MUTATION-BUDGET): one runner pays the baselines and
 # deals the night's whole anchors to the shards by the sweep `drive_pool`
 # charges at admission, so a shard draws what its budget can drive. Six
