@@ -39742,7 +39742,7 @@ try:
          for live in ({"R11-OTHER": []}, {"R11-MUTPIN-climate": []})],
         # (vi) due: missing and malformed refused offline; one day past refused on a date only
         [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", **kw)}, {}), _RT_CLIMATE)
-         for kw in ({}, {"due": "2026-13-01"}, {"due": "2026-12-9"}, {"due": "20261209"}, {"due": "2026-W50-1"})],
+         for kw in ({}, {"due": "2026-13-01"}, {"due": "2026-12-9"}, {"due": "20261209"}, {"due": "2026-W50-1"}, {"due": "2026"})],
         [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due=d)}, {}, _RT_T),
                    _RT_CLIMATE) for d in ("2026-12-09", "2026-12-10")],
         # item 2: no routing key on an equivalent row; a register owner or since must parse
@@ -39762,11 +39762,11 @@ R.check(
     _RT_GOT == [[f"{_RT_CLIMATE}: gap verdict: no owner -- an accepted gap names who owes its killing check"],
                 [], [1, 0, 0], [], True, True, True, [False, True, False], [False, False, True],
                 [True, True, False, False, False, False], True, [], 1, [True, False],
-                [True, True, True, True, True], [True, False],
+                [True, True, True, True, True, True], [True, False],
                 True, [True, True], [], True],
     "(gap unowned, routed gap, age 4/3/0, offline age, no since, future since, wrong seat, climate "
     "seats, arbiter seats, grammar, not live, live, empty live, gap owner not live/live, "
-    "due missing/bad/short/basic/week, due past/today, "
+    "due missing/bad/short/basic/week/stub, due past/today, "
     f"equivalent owned, bad owner/since, routed tree, main wired) -> {_RT_GOT}",
 )
 

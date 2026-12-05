@@ -1560,10 +1560,9 @@ ROSTER_REF_GLOB = "refs/heads/handoff/audit-r*-roster"
 
 def _iso_day(value: object) -> date | None:
     """`YYYY-MM-DD` as a date, else None: `fromisoformat` alone also takes
-    the basic (`20261209`) and week (`2026-W50-1`) forms, which the length and
-    the two dash positions refuse."""
-    if not (isinstance(value, str) and len(value) == 10
-            and value[4] == value[7] == "-"):
+    the basic (`20261209`) and week (`2026-W50-1`) forms, which the two dash
+    positions refuse."""
+    if not (isinstance(value, str) and value[4:5] == value[7:8] == "-"):
         return None
     try:
         return date.fromisoformat(value)
