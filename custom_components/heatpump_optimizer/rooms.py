@@ -91,16 +91,17 @@ def summarize(readings: Sequence[RoomReading]) -> RoomSummary | None:
     )
 
 
-def house_c(readings: Sequence[RoomReading], two_zone: bool) -> float | None:
-    """The house's temperature as the list measures it, degC: the summary's
-    mean, read where no indoor thermometer reads (R11-D12-no-indoor-house).
+def house_c(readings: Sequence[RoomReading], two_zone: bool, planned_c: float | None) -> float | None:
+    """The house's temperature where no indoor thermometer reads, degC, or
+    None to leave it as it is (R11-D12-no-indoor-house).
 
-    None under the quorum, with no list, and on a two-zone model, whose house
-    is its upper floor while the list does not say which floor a room is on
-    (the reason :func:`gate` names ``two_zone``).
+    The summary's mean; under the quorum, with no list, or on a two-zone
+    model, whose house is its upper floor while the list does not say which
+    floor a room is on (:func:`gate`'s ``two_zone``), ``planned_c``: the
+    previous plan's own value for now, as a tank without a probe is seeded.
     """
     summary = None if two_zone else summarize(readings)
-    return None if summary is None else summary.mean_c
+    return planned_c if summary is None else summary.mean_c
 
 
 _READINGS: WeakKeyDictionary[Any, tuple[RoomReading, ...]] = WeakKeyDictionary()
