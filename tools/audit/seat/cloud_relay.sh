@@ -1867,6 +1867,13 @@ exit 76
   chk "  once main moves it runs again" 0 test "$(rtcalls)" = 2
   chk "  and is owed at the new main" 0 grep -q "handoff-update refs/heads/handoff/topic-a $HS2 CONFLICT main=${HS2:0:12}: fixer reconcile" "$LOG.level"
   git -C "$t/o.git" update-ref refs/heads/main "$M0"
+  # A CONFLICT (76) key is held in .conflict alone, never in cloud-handoff-failed: a dispose at its tip records it there too.
+  rtreset; handoff_arm >/dev/null 2>&1; dispose refs/heads/handoff/topic-a "$HS2" >/dev/null; handoff_arm >/dev/null 2>&1
+  chk "a disposed CONFLICT is not owed again with main unmoved (mut:disposerecord's .conflict arm)" 1 grep -q "handoff-update refs/heads/handoff/topic-a" "$LOG.level"
+  git -C "$t/o.git" update-ref refs/heads/main "$HS2"; handoff_arm >/dev/null 2>&1
+  chk "  nor rerun once main moves: one run in three passes" 0 test "$(rtcalls)" = 1
+  chk "  nor owed at the new main" 1 grep -q "handoff-update refs/heads/handoff/topic-a" "$LOG.level"
+  git -C "$t/o.git" update-ref refs/heads/main "$M0"
   # P750 sweep (2026-11-13T12:44Z, design row v): a handoff refusal disposed at its tip is neither rerun nor owed again;
   # a refusal after the dispose, or at a new body, is (null controls).
   HPO_RELAY_UPDATE=$rt; rtreset; RT_MODE="ancestry reds"; handoff_arm >/dev/null 2>&1; dispose refs/heads/handoff/topic-a "$HS2" >/dev/null; handoff_arm >/dev/null 2>&1
