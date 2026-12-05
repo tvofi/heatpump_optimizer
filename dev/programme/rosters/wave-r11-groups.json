@@ -11678,13 +11678,13 @@
    "source": "user",
    "brief": "Owner order (tvofi, 2026-12-02): fix the nightly mutation budget overrun. The mutation-ledger job in .github/workflows/nightly.yml draws a slice through `drain_pool` (tests/mutation_table.py) sized by its max flag times the shard count, but each shard spends a large part of its minutes budget on driver baselines before the first mutant, and most of the drawn slice ends NOT RUN as would-overrun; the orchestrator's 2026-12-02 measurement over the last good nights read roughly one in six drawn sites evaluated. Build: size the draw from measured cost (baseline seconds plus per-mutant seconds from tests/closures.json), cut the baselines a shard repeats (cache or share them, or run only the drivers its slice needs), and use more shards where the runner budget allows, so evaluated sites per night rise and NOT RUN falls toward zero. No CI billing raise (owner ruling): stay within the current runner minutes. Null control: with the cost model disabled the draw equals main's. Measure before and after from two nightly runs: drawn, evaluated and not-run per shard (the DRAIN SHARD lines). Hot files: R11-INSTR-SURVIVOR-LEDGER touches the same two files; build on its merged head.",
    "resume": {
-    "stage": "done",
+    "stage": "not-started",
     "branch": "fix/r11-instr-ref-names",
     "commit": "f20a6d5273429cc0b5bbb26818afc08306060c09",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure every carry first",
     "note": "created by the round-11 instrument triage of 2026-12-02 (architect-planner seat, on the owner's ask of 2026-12-02 for round-end instrument groups; mandate 6893738184); overlap admitted (R11-INSTR-mutation-proof, R11-INSTR-SURVIVOR-LEDGER): owner order tvofi 2026-12-02: fold mutation items 1-3 into round 11; exempt from the instrument freeze as an owner order",
-    "pr": 4032
+    "pr": null
    },
    "carry": []
   },
