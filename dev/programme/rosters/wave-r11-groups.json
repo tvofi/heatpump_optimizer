@@ -13367,6 +13367,46 @@
     "branch": null,
     "note": "overlap admitted (R11-OWNER-LANGUAGES): overlap admitted: the card file is shared; this group edits only the what-if panel's hot-water group and lane"
    }
+  },
+  {
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "carry": [],
+   "source": "audit",
+   "group": "R11-D12-cooling-writers",
+   "size": "M",
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/heat_curve.py"
+   ],
+   "brief": "Cut from the D12 survey pass 2 (probe seat probe-r11-d12-survey-p2, read-only, at main 2d6151ee67), whose report and harnesses travel on handoff-body/r11-d12-survey-p2 at 3a1d949694 (BODY.md, Appendix A); routed by the board-disposal seat on 2026-12-05 under the owner's order of 2026-12-05 that generality has no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P2-G3 (MEASURED, high), direct fix, size M: three actuator writers act while the pump's mode reads cooling, against the policy R11-OWNER-COOLING-GUARD stated for the switch alone (no switch-on while the mode reads cooling): the circulation-pump drive (coordinator._async_drive_pumps), the published current action (async_publish_current_action) and heat_curve.publish, plus the valve write. Fix: one predicate, cooling_mode, read by every writer that off_restore.register_consumer registers (the enumeration rule: grep -n register_consumer over custom_components/heatpump_optimizer/*.py), never a per-writer copy. Failing test first: the survey's cooling-writers harness (Appendix A): writes under cooling is 0 for each writer whose writes under heating is above 0, the heat column unchanged. Combination matrix: mode entity mapped (heating, cooling, auto) and absent; with and without hot water; one and two zones; curve surface present and absent; space circulation pump mapped and absent. Null control: under heating every writer's writes are unchanged. Out of scope: an install with no mode entity cannot see cooling (pump_arbiter), a product request; the frequency writer under cooling plus hot water is a lead only.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-no-indoor-house): overlap admitted: coordinator.py and heat_curve.py are shared; this group adds one cooling_mode predicate read at the registered writers' entry"
+   }
   }
  ]
 }
