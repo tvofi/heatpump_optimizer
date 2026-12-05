@@ -1,0 +1,1 @@
+1 1796504815 NOTE ORCHESTRATOR (owner ruling): run prepr SCOPED only, `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`. Never a full or code-lane prepr. If one is running now, stop it and re-run scoped. CI is the authority.
