@@ -1240,26 +1240,26 @@ class Tick:
     def _readiness(self, pr: dict, runs: list, req: list) -> tuple:
         """`Train.readiness_facts` at <pr>'s head over one_pr's runs and list row (R11-INSTR-head-readiness
         part E), the review and merge readers' one gathering, memoised per (pull request, head) apart from
-        `_carries`': (head_ready.Facts | None, classify state, pending, red), `## Red checks` read through this
-        pass's memo; an unfetched head or a failed read is no Facts, `_classify_reading`'s state."""
+        `_carries`': (head_ready.Facts | None, classify state, pending, red), the body read through this pass's
+        memo; an unfetched head or a failed read is no Facts, `_classify_reading`'s state."""
         key, memo = (pr["number"], pr.get("headRefOid") or ""), self.__dict__.setdefault("_ready", {})
         if key in memo:
             return memo[key]
         red = any(mt.run_state(c) == "red" for c in self.latest(runs).values())
         try:
             got = None if red and self.git(["fetch", "-q", "origin", key[1]])[0] else \
-                self._train().readiness_facts(key[1], key[0], runs, req, pr, self._main_at, lambda n: self._red_checks(n)[0])
+                self._train().readiness_facts(key[1], key[0], runs, req, pr, self._main_at, lambda n: self._body(n)[0])
         except (mt.Stop, OSError, ValueError):
             got = None
         memo[key] = got or (None, *self._classify_reading(key[1], runs, req))
         return memo[key]
 
-    def _red_checks(self, n: int) -> tuple:
-        """#<n>'s `## Red checks` section, read once per pass: (section, "") or (None, why) unreadable."""
+    def _body(self, n: int) -> tuple:
+        """#<n>'s body, read once per pass: (body, "") or (None, why) unreadable."""
         memo = self.__dict__.setdefault("_bodies", {})
         if n not in memo:
             code, o = self.gh(["pr", "view", str(n), "--repo", self.repo, "--json", "body", "--jq", ".body"])
-            memo[n] = (None, o.strip()[-100:]) if code else (self.body_section(o, "Red checks"), "")
+            memo[n] = (None, o.strip()[-100:]) if code else (o, "")
         return memo[n]
 
     def one_pr(self, S: str, pr: dict, verdict: "str | None",
@@ -1327,11 +1327,11 @@ class Tick:
         owed = mt.judged(mt.gating_names(req)) if req is not None else red
         owed_red = [r for r in red if r in owed]
         if owed_red:
-            sect, why = self._red_checks(n)
-            if sect is None:
+            body, why = self._body(n)
+            if body is None:
                 self.unreadable(S, f"body of #{n}", why)
             else:
-                missing = [r for r in owed_red if r not in sect]
+                missing = [r for r in owed_red if r not in self.body_section(body, "Red checks")]
                 if missing:
                     self.line(S, f"#{n}: RED unanswered in ## Red checks: "
                                  f"{', '.join(missing)}", flag=True)

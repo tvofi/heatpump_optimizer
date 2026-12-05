@@ -2583,14 +2583,12 @@ class Train:
         done = latest_runs([c for c in mruns if c.get("status") == "completed"])
         return {n: "cancelled" if c.get("conclusion") == "cancelled" else run_state(c) for n, c in done.items()}
 
-    def red_checks(self, pr: int) -> "str | None":
-        """#<pr>'s body's `## Red checks` section (review_packet.section, the packet's
-        reader of the same section); None when the body is unreadable."""
-        import review_packet
+    def pr_body(self, pr: int) -> "str | None":
+        """#<pr>'s body; None when unreadable."""
         code, body = self.run(["gh", "pr", "view", str(pr), "--repo", self.repo, "--json", "body", "--jq", ".body"])
-        return None if code else review_packet.section(body, "Red checks")
+        return None if code else body
 
-    def readiness_facts(self, sha: str, pr: int, runs=None, req=None, row=None, main=None, red_checks=None):
+    def readiness_facts(self, sha: str, pr: int, runs=None, req=None, row=None, main=None, body=None):
         """THE gathering of head_ready's facts at <sha>, the head of <pr>
         (R11-INSTR-head-readiness): the head's runs through `classify_at` and
         `introduced`, `approval_owed`, the pull request's live head and merge
@@ -2598,8 +2596,8 @@ class Train:
         so a green head costs no extra call. A caller's reads are spared:
         <runs>, <req>, <row> (a list row holding headRefOid and
         mergeStateStatus), <main> (a zero-argument reader of `main_reading`'s
-        shape, which a per-pass caller memoises) and <red_checks> (`red_checks`'
-        shape), read only when a required red is inherited, to name it. Returns
+        shape, which a per-pass caller memoises) and <body> (`pr_body`'s shape),
+        read only when a required red is inherited, to name it (head_ready.named_in). Returns
         (head_ready.Facts, legacy classify state, pending, red); an unreadable
         head is a Stop."""
         import head_ready as hr
@@ -2617,7 +2615,7 @@ class Train:
         required_reds = {} if why else {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in red}
         if intro:
             required_reds[SELFTESTS] = hr.INTRODUCED
-        sect = (red_checks or self.red_checks)(pr) or "" if hr.INHERITED in required_reds.values() else ""
+        named = hr.named_in((body or self.pr_body)(pr), required_reds) if hr.INHERITED in required_reds.values() else ()
         judged_req = set(judged(req))
         other = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in reds
                  if n not in judged_req and n not in required_reds}
@@ -2632,14 +2630,14 @@ class Train:
         if not is_sha(live):
             raise Stop("head", f"could not read #{pr}'s live head: {raw[:120]}")
         facts = hr.Facts(asked=sha, live=live, merge_state=str(row.get("mergeStateStatus") or ""),
-                         required_reds=required_reds, other_reds=other, named=frozenset(n for n in required_reds if n in sect),
+                         required_reds=required_reds, other_reds=other, named=frozenset(named),
                          pending=tuple(pending) + ((SELFTESTS,) if intro is None else ()), approval=why)
         return facts, state, pending, red
 
-    def readiness(self, sha: str, pr: int, stage: str, runs=None, req=None, row=None, main=None, red_checks=None):
+    def readiness(self, sha: str, pr: int, stage: str, runs=None, req=None, row=None, main=None, body=None):
         """`readiness_facts` at <sha> answered for <stage>: (head_ready.Answer,
         legacy classify state, pending, red)."""
-        facts, state, pending, red = self.readiness_facts(sha, pr, runs, req, row, main, red_checks)
+        facts, state, pending, red = self.readiness_facts(sha, pr, runs, req, row, main, body)
         return stage_answer(facts, stage), state, pending, red
 
     def wait_ci(self, h: str, only: "list[str] | None" = None,
