@@ -5740,18 +5740,11 @@ const restartStates = (patch = {}) => {
     su._render();
     return collect(su.shadowRoot).join("\n");
   };
-  const zoneBoxes = (page) => {
-    const out = {};
-    for (const g of page.split("<g>").slice(1)) {
-      if (!/class="setup-box"/.test(g)) continue;
-      const title = (/<text class="setup-title"[^>]*>([^<]*)</.exec(g) || [])[1];
-      const type = (/data-type="([a-z_]+)"/.exec(g) || [])[1];
-      if (title === "House" || title === "Upper floor") out.upper = { title, type };
-      if (title && title.startsWith("Lower floor")) out.lower = { title, type };
-    }
-    return out;
-  };
-  const TYPE = { floor: "slab", radiators: "radiator", none: null };
+  // Each zone box is read by its accessible name, the box title and the
+  // type its disc draws ("House, underfloor slab circuit"), as a screen
+  // reader gets it.
+  const TYPE = { floor: "underfloor slab circuit", radiators: "radiator circuit" };
+  const named = (page, name) => page.includes(`<g><title>${name}</title>`);
   const answers = ["floor", "radiators", "none"];
   const rows = [];
   for (const twoZone of [false, true]) {
@@ -5773,21 +5766,18 @@ const restartStates = (patch = {}) => {
       edges: [["heat_pump", "buffer_tank"]], slots: [],
       zone_emitters,
     });
-    const z = zoneBoxes(page);
     const houseAnswer = r.twoZone ? r.upper : r.lower;
+    const upperName = `${r.twoZone ? "Upper floor" : "House"}, ` +
+      (TYPE[houseAnswer] || TYPE.radiators);
+    const lowerName = (r.lower === "radiators"
+      ? "Lower floor (radiators)" : "Lower floor (slab)") + ", " +
+      (TYPE[r.lower] || TYPE.floor);
     const want = {
-      upper_type: z.upper && z.upper.type ===
-        (TYPE[houseAnswer] || "radiator"),
-      upper_title: z.upper && z.upper.title ===
-        (r.twoZone ? "Upper floor" : "House"),
-      lower: r.twoZone
-        ? z.lower && z.lower.type === (TYPE[r.lower] || "slab") &&
-          z.lower.title === (r.lower === "radiators"
-            ? "Lower floor (radiators)" : "Lower floor (slab)")
-        : !z.lower,
+      upper: named(page, upperName),
+      lower: r.twoZone ? named(page, lowerName) : !page.includes("Lower floor"),
     };
     const bad = Object.keys(want).filter((k) => !want[k]);
-    if (bad.length) failed.push(`${JSON.stringify(r)}: ${bad.join(",")} ${JSON.stringify(z)}`);
+    if (bad.length) failed.push(`${JSON.stringify(r)}: ${bad.join(",")} (want ${upperName}; ${lowerName})`);
   }
   check(`every row of the zone emitter matrix types its box (${rows.length} rows)`,
     rows.length === 12 && failed.length === 0, failed.join("; "));
