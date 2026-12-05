@@ -12906,13 +12906,15 @@ R.check(
 # from the box's position. The single-zone house is modelled from the lower
 # answer (`presets.derive`'s loop emitter), so the house's emitter is that
 # answer, pinned here against the model's own slab mass. An answer not given,
-# or not one of `presets.EMITTERS`, publishes None (null control: the card
-# then draws the positional picture it drew before).
+# or not one of `presets.EMITTERS`, is None, and with no answer at all the
+# field is absent (null control: the description, and so every golden of an
+# install that never answered, is what it was, and the card draws the
+# positional picture it drew before).
 def _ze(two_zone, **answers):
     cfg = {"two_zone_mode": "on" if two_zone else "off"}
     for k, v in answers.items():
         cfg[{"upper": _cb_const.CONF_UPPER_EMITTER, "lower": _cb_const.CONF_LOWER_EMITTER}[k]] = v
-    return _cb_topo.describe_setup(cfg)["zone_emitters"]
+    return _cb_topo.describe_setup(cfg).get("zone_emitters")
 
 
 _ze_rows = {
@@ -12925,7 +12927,8 @@ _ze_rows = {
 
 def _ze_want(two, up, lo):
     ok = lambda a: a if a in presets.EMITTERS else None  # noqa: E731
-    return {"upper_zone": ok(up), "lower_zone": ok(lo)} if two else {"upper_zone": ok(lo), "lower_zone": None}
+    want = {"upper_zone": ok(up), "lower_zone": ok(lo)} if two else {"upper_zone": ok(lo), "lower_zone": None}
+    return want if any(want.values()) else None
 
 
 R.check(
