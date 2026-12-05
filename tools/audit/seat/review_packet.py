@@ -1761,7 +1761,7 @@ def _self_test() -> int:
     domain = [(ans, cause, reds, waits) for ans in ("ready", "pending", "not-ready")
               for cause in ("none", "checks", "approval", "moved", "conflict", "red-introduced", "red-inherited", "unread")
               for reds in ("none", "tests / fast gate=introduced", "a=inherited b / c=unread")
-              for waits in ("none", "tests / fast (3.14) gate")]
+              for waits in ("none", "tests / lint (3.14) gate")]
     wrong = [d for d in domain for got in [stage_refusal(
         ({"ready": "GREEN", "pending": "WAIT"}.get(d[0], "RED"),
          f"pending: {d[3]} red: x stage: review {d[0]} cause: {d[1]} reds: {d[2]}"), H)]
