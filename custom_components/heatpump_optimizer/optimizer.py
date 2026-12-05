@@ -121,6 +121,7 @@ from .thermal_model import (
 )
 from .tariff import (
     CapacityTariff,
+    DESCENT_HINGE_KW,
     PeakBilling,
     billed_windows,
     metering_windows,
@@ -294,7 +295,7 @@ def _leg_rule(opt: HeatPumpOptimizer) -> duty_legs.LegRule:
     """The leg rule the arbiter serves a both step by: the latched pairs and the minimum legs this solve prices."""
     return duty_legs.entry_rule(duty_legs.leg_rule(
         _priced_stops(opt) or (0.0, 0.0), duty_legs.priced_pair(opt.config.duty_switch_off_seconds),
-        opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before)
+        opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before, opt.config.duty_leg_stopped)
 
 
 def _stop_availability(
@@ -2800,8 +2801,7 @@ class OptimizationConfig:
     # --- Compressor cycling (item 10) ---------------------------------
     # Every compressor start has real costs: oil dilution and wear, the loss
     # while the system re-establishes steady state, and on some units a
-    # defrost penalty. Nothing in either optimizer path used to stop a plan
-    # from chattering between steps.
+    # defrost penalty.
     #
     # Priced as the plan's start count (``runs.start_count``) on candidates
     # committed to runs after a relaxed solve (``_commit_runs``), rather than
@@ -2822,11 +2822,12 @@ class OptimizationConfig:
     duty_switch_stop_probability: tuple[float, float] = (0.0, 0.0)
     duty_switch_off_seconds: tuple[float, float] = (0.0, 0.0)
     duty_switch_unlatched: tuple[bool, bool] = (False, False)
-    #: The minimum mode legs (``duty_legs.LegRule``), minutes, 0 off, and the
-    #: leg code the pump is in as the solve starts.
+    #: The minimum mode legs (``duty_legs.LegRule``), minutes, 0 off, the
+    #: leg code the pump is in as the solve starts, and whether it is stopped.
     mode_leg_heat_min_minutes: float = 0.0
     mode_leg_dhw_min_minutes: float = 0.0
     duty_leg_before: int = 0
+    duty_leg_stopped: bool = False
 
     # --- Capacity tariff (item 8) --------------------------------------
     #: Currency per kW of new monthly peak, already divided by the number of
@@ -4239,7 +4240,7 @@ class HeatPumpOptimizer:
 
     def _grid_terms(
         self, n_steps: int, dt: float, start_time: datetime | None = None
-    ) -> tuple[Callable[[np.ndarray], float], Callable[[np.ndarray], np.ndarray]]:
+    ) -> tuple[Callable[..., float], Callable[..., np.ndarray]]:
         """The capacity-tariff penalty and its batch twin.
 
         Shared between the space-only and DHW paths. Keeping it in one place
@@ -4255,21 +4256,15 @@ class HeatPumpOptimizer:
         baseline = self.config.baseline_load_array(n_steps)
         bill = self._peak_billing(n_steps, dt, start_time)
 
-        # One billing record for the scalar closure and its batch twin, so
-        # the two can never disagree about the tariff they are pricing. The
-        # term the SOLVER minimizes is the smooth surrogate (#232/#1210): on
-        # a plateau of more than peak_count tied windows a hard top-k has no
-        # finite-difference gradient in any direction the bounds allow, so
-        # the solver would be blind on exactly the bang-bang plan the tariff
-        # exists to discourage. peak_cost_smooth's value is a bounded
-        # under-approximation there; every billed or published figure goes
-        # through the exact peak_cost instead (see _grid_report and
-        # OptimizationResult.peak_cost).
-        def capacity(total_power: np.ndarray) -> float:
-            return peak_cost_smooth(total_power, baseline, bill)
+        # One billing record for the scalar closure and its batch twin. The
+        # solver minimizes peak_cost_smooth (its docstring says why), its
+        # threshold softened on a descent; every billed or published figure
+        # is the exact peak_cost (_grid_report, OptimizationResult.peak_cost).
+        def capacity(total_power: np.ndarray, descent: str | None = None) -> float:
+            return peak_cost_smooth(total_power, baseline, bill, DESCENT_HINGE_KW if descent else None)
 
-        def capacity_batch(total_power_matrix: np.ndarray) -> np.ndarray:
-            return peak_cost_batch(total_power_matrix, baseline, bill)
+        def capacity_batch(matrix: np.ndarray, descent: str | None = None) -> np.ndarray:
+            return peak_cost_batch(matrix, baseline, bill, DESCENT_HINGE_KW if descent else None)
 
         return capacity, capacity_batch
 
@@ -5542,7 +5537,7 @@ class HeatPumpOptimizer:
                 # does, or a non-default weight silently re-prices starts and
                 # peaks relative to the electricity they trade against.
                 + float(_with_switch_cost(
-                    _with_switch_cost(capacity(combined), start_cost(combined, descent)),
+                    _with_switch_cost(capacity(combined, descent), start_cost(combined, descent)),
                     switch_cost(space_power, dhw_plan_power, descent)))
                 * self.config.price_weight
                 + terminal_cost(
@@ -5590,7 +5585,7 @@ class HeatPumpOptimizer:
                 traj,
                 grid_power if heat_matrix is space_matrix else heat_matrix + dhw_plan_power,
                 level_cost=_with_switch_cost(
-                    _with_switch_cost(capacity_batch(grid_power), start_cost(grid_power, descent)),
+                    _with_switch_cost(capacity_batch(grid_power, descent), start_cost(grid_power, descent)),
                     switch_cost(space_matrix, dhw_plan_power, descent)),
                 energy_cost_of=energy_cost_of,
                 terminal_cost_batch=terminal_cost_batch,

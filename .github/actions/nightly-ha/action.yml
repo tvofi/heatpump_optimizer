@@ -7,7 +7,9 @@ description: >-
   composite action keeps each caller's `nightly-ha (<image>)` check name.
 inputs:
   image:
-    description: The Home Assistant image tag (the caller's matrix arm).
+    description: >-
+      The Home Assistant image tag (the caller's matrix arm), or `floor` for
+      the release hacs.json declares as the minimum.
     required: true
 runs:
   using: composite
@@ -42,17 +44,34 @@ runs:
         -r tests/requirements-ci.txt
         -r tests/requirements-nightly-ha.txt
 
+    # The floor arm runs the release hacs.json declares, read here and never
+    # written into a matrix: two literals beside the declaration drifted from
+    # it once (the arms ran 2025.2.0 while hacs.json said 2025.6.0).
+    - name: Resolve the Home Assistant image tag
+      id: tag
+      shell: bash
+      env:
+        IMAGE: ${{ inputs.image }}
+      run: |
+        if [ "$IMAGE" = floor ]; then
+          tag=$(python -c 'import json; print(json.load(open("hacs.json"))["homeassistant"])')
+        else
+          tag=$IMAGE
+        fi
+        echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        echo "Home Assistant image for the $IMAGE arm: $tag"
+
     # Its own step so a registry failure is an unmistakable red here,
     # rather than a timeout somewhere inside the lane.
     - name: Pull the Home Assistant image
       shell: bash
-      run: docker pull "homeassistant/home-assistant:${{ inputs.image }}"
+      run: docker pull "homeassistant/home-assistant:${{ steps.tag.outputs.tag }}"
 
     - name: Run the integration inside Home Assistant
       shell: bash
       run: |
         python tests/nightly_ha.py \
-          --image "homeassistant/home-assistant:${{ inputs.image }}"
+          --image "homeassistant/home-assistant:${{ steps.tag.outputs.tag }}"
 
     # The PR gate checks every Home Assistant name production reaches
     # against a snapshot recorded from upstream source at the floor
@@ -61,8 +80,8 @@ runs:
     # red within a night. After the lane, and whatever it concluded, so
     # neither hides the other.
     - name: Verify the floor-names snapshot in Home Assistant itself
-      if: ${{ !cancelled() && inputs.image == '2025.6.0' }}
+      if: ${{ !cancelled() && inputs.image == 'floor' }}
       shell: bash
       run: >-
         python tests/ha_floor.py verify
-        --image "homeassistant/home-assistant:${{ inputs.image }}"
+        --image "homeassistant/home-assistant:${{ steps.tag.outputs.tag }}"

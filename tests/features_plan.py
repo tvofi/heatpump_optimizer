@@ -329,15 +329,20 @@ R.check(
                 ["dhw:15", "dhw:15", "dhw:15"]),
     str(_ml_t6b),
 )
-# T6c: idle steps continue the leg the pump is in. The pump in hot water, two idle steps, then a
-# DHW-first both step with a 6-min hot-water leg at M = 10. The leg joins the pump's, of unknown
-# length, so it is not lengthened. Null control: the pump in heating lengthens it.
+# T6c: an idle step stops the compressor, so a hot-water leg after it is entered from a stop
+# (#3805, Bankaifan; R11-OUTSIDE-DHW-SHORT-CHARGE). The pump in hot water or heating, two idle
+# steps, then a DHW-first both step with a 6-min hot-water leg at M = 10: lengthened either way,
+# where before this group the pump's hot-water leg joined it. Null control: hot water in step 1
+# continues into step 2's leg, which keeps 6.
 _ml_t6c = (_ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.DHW),
-           _ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.SPACE))
+           _ml_legs([0.0, 0.0, 1.5], [0.0, 0.0, 1.0], dhw=10, before=_ds_legs.SPACE),
+           _ml_legs([0.0, 0.0, 1.5], [0.0, 1.0, 1.0], dhw=10, before=_ds_legs.DHW))
 R.check(
-    "T6c, idle steps between the pump's hot-water leg and step 2's 6-min hot-water leg join the two, so M = 10 "
-    "does not lengthen it; null control, the pump in heating lengthens it to 10",
-    _ml_t6c == (["idle:15", "idle:15", "dhw:6 space:9"], ["idle:15", "idle:15", "dhw:10 space:5"]),
+    "T6c, idle steps between the pump's leg and step 2's 6-min hot-water leg are a stop, so M = 10 lengthens it "
+    "whether the pump is in hot water or heating; null control, hot water in step 1 continues into it and it "
+    "keeps 6",
+    _ml_t6c == (["idle:15", "idle:15", "dhw:10 space:5"], ["idle:15", "idle:15", "dhw:10 space:5"],
+                ["idle:15", "dhw:15", "dhw:6 space:9"]),
     str(_ml_t6c),
 )
 
@@ -543,6 +548,82 @@ R.check(
     "null control, a pump in heating lengthens it to 10",
     _ml_solve_legs == {_ds_legs.DHW: "dhw:6 space:9", _ds_legs.SPACE: "dhw:10 space:5"},
     str(_ml_solve_legs),
+)
+
+
+# --- R11-OUTSIDE-DHW-SHORT-CHARGE: a hot-water leg entered from a stop -------
+# Outside report on #3805 by Bankaifan: a 10-min hot-water release from a
+# stopped compressor left the tank flat, and R1 read the release as part of a
+# run an idle step continued. Design: design/R11-OUTSIDE-DHW-SHORT-CHARGE
+# 4e70edba68. R1 cuts a hot-water run at its entry from a stop (after an idle
+# step, or step 0 of a stopped plan); its exit side and R2 read today's run.
+# Every number is invented.
+def _sc_leg(space_kw, dhw_kw, step, first="dhw", before=_ds_legs.IDLE, stopped=False):
+    rule = _ds_legs.LegRule(first, None, 0.0, 10.0, before, stopped)
+    return " ".join(f"{d}:{m:g}" for d, m in _ds_legs.plan_legs(space_kw, dhw_kw, 0.5, rule)[step])
+
+
+_sc_cases = {
+    "after an idle step": _sc_leg([0, 0, 0, 1], [0, 1.5, 0, 0.5], 3),
+    "control, no hot water before": _sc_leg([0, 0, 0, 1], [0, 0, 0, 0.5], 3),
+    "null, a continuing charge": _sc_leg([0, 0, 0, 1], [0, 1.5, 1.5, 0.5], 3),
+    "space first, idle after": _sc_leg([0, 1, 0, 0], [0, 0.5, 0, 0], 1, first="space"),
+}
+R.check(
+    "#3805 (Bankaifan): a split step's hot-water leg entered from an idle step is served dhw_min (10), not the "
+    "5 min an idle step's mode time made of it; null control, a leg continuing a charge keeps 5; control, no "
+    "earlier hot water lengthens it either way; a hot-water share after heating in its own step, an idle step "
+    "right of it, keeps today's 5 (the exit side is not cut)",
+    _sc_cases == {"after an idle step": "dhw:10 space:5", "control, no hot water before": "dhw:10 space:5",
+                  "null, a continuing charge": "dhw:5 space:10", "space first, idle after": "space:10 dhw:5"},
+    str(_sc_cases),
+)
+# R2 reads the whole heating run, not one cut at its entry: a space-first leg after an idle step
+# continues the heating run before it (15 + 15 + 9 min), so N = 10 keeps it between hot water.
+_sc_r2 = " | ".join(" ".join(f"{d}:{m:g}" for d, m in step) for step in _ds_legs.plan_legs(
+    [0, 1, 0, 1.5], [1, 0, 0, 1], 0.5, _ds_legs.LegRule("space", None, 10.0, 0.0, _ds_legs.IDLE, True)))
+R.check(
+    "#3805 (Bankaifan): R2 still reads a heating run an idle step continues: a 9-min space-first leg after "
+    "heating and an idle step, hot water on both sides, is kept at N = 10",
+    _sc_r2 == "dhw:15 | space:15 | idle:15 | space:9 dhw:6",
+    _sc_r2,
+)
+_sc_step0 = {stopped: _sc_leg([1, 0, 0, 0], [0.5, 0, 0, 0], 0, before=_ds_legs.DHW, stopped=stopped)
+             for stopped in (True, False)}
+R.check(
+    "#3805 (Bankaifan): step 0's hot-water leg of a plan starting stopped in hot water is lengthened to 10; "
+    "null control, a running hot-water leg joins it and keeps 5",
+    _sc_step0 == {True: "dhw:10 space:5", False: "dhw:5 space:10"},
+    str(_sc_step0),
+)
+
+
+def _sc_parity(settled, pending=None):
+    """The solve's rule and the arbiter's from one planner_fields call, and the duty served at 00:06."""
+    c = _DsArb(_ML_ON)
+    rec = _ds_mod.record_for(c)
+    rec.leg = (_ML_D, _DS_T0 - timedelta(hours=1), _ML_H)
+    rec.signal.tracker.settled = settled
+    rec.signal.tracker.pending = None if pending is None else (pending, _DS_T0)
+    cfg = _DsConfig.from_mapping(c._config)
+    solve = _ml_om._leg_rule(SimpleNamespace(config=_ml_om.OptimizationConfig(**_ds_mod.planner_fields(c, cfg))))
+    arbiter = _ds_mod.leg_rule(rec, cfg)
+    plan = _ds_plan((0, 1.0, 0.5), (900, 0.0, 0.0), (1800, 0.0, 0.0))
+    served = _ds_mod.served_leg(rec, plan, 0, "both", _DS_T0 + timedelta(minutes=6), cfg, 15.0)
+    planned = _ds_legs.plan_legs(plan.power_schedule, plan.dhw_power_schedule, rule=solve)[0][0]
+    return solve == arbiter, solve.stopped, served, planned
+
+
+_sc_par = {"stopped": _sc_parity(False), "running": _sc_parity(True), "unknown": _sc_parity(None),
+           "stop pending": _sc_parity(True, pending=False)}
+R.check(
+    "#3805 (Bankaifan): a pump in hot water whose compressor reads settled stopped as the solve starts prices and "
+    "serves one rule (optimizer._leg_rule == duty_switch.leg_rule, both from one planner_fields write), so the "
+    "arbiter serves step 0's lengthened 10-min hot-water leg at 00:06; null control, a running, unknown or "
+    "pending class reads not stopped and serves heating at 00:06 after today's 5-min leg",
+    _sc_par == {"stopped": (True, True, "dhw", ("dhw", 10.0)), "running": (True, False, "space", ("dhw", 5.0)),
+                "unknown": (True, False, "space", ("dhw", 5.0)), "stop pending": (True, False, "space", ("dhw", 5.0))},
+    str(_sc_par),
 )
 # The leg record: heard from every landed mode write, before the store is loaded.
 _ml_rc = _ds_mod._Record(None, None)
@@ -2322,6 +2403,147 @@ R.check(
     and _RET_WINDOW == _RET_PREVIOUS_RELEASE_DAYS,
     f"days {len(_ret_previous.days_seen)} qdays "
     f"{len(_ret_previous.quarter_days_seen)} window {_RET_WINDOW}",
+)
+
+R.section("The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)")
+# A descent (optimizer._descent_pair) prices the capacity threshold as a
+# softplus DESCENT_HINGE_KW wide (tariff.threshold_excess); the objective a
+# plan is scored by keeps the hard hinge. The twins stay row-for-row
+# identical on both arms, which is what keeps the solver's iterate path.
+from heatpump_optimizer.tariff import (  # noqa: E402
+    DESCENT_HINGE_KW as _hz_w,
+    PeakBilling as _HzBill,
+    peak_cost as _hz_exact,
+    peak_cost_batch as _hz_batch,
+    peak_cost_smooth as _hz_smooth,
+    threshold_excess as _hz_excess,
+)
+from heatpump_optimizer.thermal_model import ThermalState as _HzState  # noqa: E402
+from profiles import house as _hz_house, prices as _hz_prices, weather as _hz_weather  # noqa: E402
+
+R.check(
+    "the descent's softplus width is the design's 0.002 kW: on each of "
+    "four BLAS kernels it cuts shoulder/tariff+pv+cycle's committed "
+    "evaluations to at most 0.76x the hard hinge's, where 0.0005 kW "
+    "leaves 1.10x on one; a wider one moves more plans further",
+    _hz_w == 0.002,
+    f"DESCENT_HINGE_KW = {_hz_w!r}",
+)
+# Rule: the softplus sits hinge_kw * ln 2 above the hard hinge at the
+# threshold and meets it a kilowatt either side (threshold_excess's bound).
+_hz_soft = _hz_excess(np.array([2.0, 3.0, 4.0]), 3.0, _hz_w)
+R.check(
+    "the descent's threshold excess is the hard hinge but for at most "
+    "hinge_kw * ln 2, reached at the threshold",
+    abs(_hz_soft[1] - _hz_w * np.log(2.0)) < 1e-12
+    and abs(_hz_soft[0]) < 1e-12 and abs(_hz_soft[2] - 1.0) < 1e-12,
+    f"excess at 2, 3, 4 kW over 3 kW: {_hz_soft.tolist()}",
+)
+
+# Rule: per (offset, window, factors) arm, row b of the batch equals the
+# scalar on row b's plan, under the softplus width; rows span separated
+# peaks, a plateau, windows on and just off the threshold, and none above.
+_hz_rng = np.random.default_rng(43)
+_hz_rows = np.vstack([
+    _hz_rng.uniform(0.0, 9.0, size=96),
+    np.full(96, 7.0),
+    np.full(96, 1.5),
+    np.full(96, 1.499),
+    _hz_rng.uniform(0.0, 2.5, size=96),
+])
+_hz_base = np.full(96, 1.5)
+_hz_facs = np.tile(np.array([1.0, 0.0, 0.5, 1.0]), 24)
+_hz_bad = []
+for _hz_off in (0, 1, 3):
+    for _hz_win in (60, 15, 45):
+        for _hz_fac in (None, _hz_facs[: 96 // max(1, _hz_win // 15)]):
+            _hz_bill = _HzBill(3.0, 20.0, _hz_win, 0.25, 3, _hz_off, window_factors=_hz_fac)
+            _hz_got = _hz_batch(_hz_rows, _hz_base, _hz_bill, _hz_w)
+            _hz_bad += [
+                f"off={_hz_off} win={_hz_win} row={b}" for b in range(_hz_rows.shape[0])
+                if _hz_got[b] != _hz_smooth(_hz_rows[b], _hz_base, _hz_bill, _hz_w)]
+R.check(
+    "peak_cost_batch is peak_cost_smooth on every row under the descent's "
+    "softplus threshold, bit for bit",
+    not _hz_bad,
+    f"first divergences: {_hz_bad[:3]}",
+)
+
+_hz_opt = _DspOpt(
+    _DspTM(_DspTP.from_config(_hz_house(two_zone=False))),
+    _DspCfg(peak_price_per_kw=20.0, peak_threshold_kw=3.0),
+)
+_hz_cap, _hz_capb = _hz_opt._grid_terms(96, 0.25)
+_hz_load = _hz_opt.config.baseline_load_array(96)
+_hz_on = np.full(96, 3.0) - _hz_load  # every hourly window exactly on the threshold
+_hz_pb = _hz_opt._peak_billing(96, 0.25, None)
+R.check(
+    "the scored capacity term keeps the hard threshold, and a descent's "
+    "takes the softplus, scalar and batch alike",
+    _hz_cap(_hz_on) == _hz_smooth(_hz_on, _hz_load, _hz_pb) == _hz_exact(_hz_on, _hz_load, _hz_pb) == 0.0
+    and _hz_capb(_hz_on[None, :])[0] == 0.0
+    and _hz_cap(_hz_on, "relaxed") == _hz_smooth(_hz_on, _hz_load, _hz_pb, _hz_w) > 0.0
+    and _hz_capb(_hz_on[None, :], "unpriced")[0] == _hz_cap(_hz_on, "unpriced"),
+    f"scored {_hz_cap(_hz_on)!r}, descent {_hz_cap(_hz_on, 'relaxed')!r}",
+)
+
+
+class _HzCaptured(Exception):
+    """Ends optimize() at the multi-start, once its objective pair is held."""
+
+
+def _hz_capture():
+    """The production with-DHW objective twins from one real capacity-tariff solve."""
+    params = _DspTP.from_config(_hz_house(two_zone=False))
+    params.dhw_enabled = True
+    opt = _DspOpt(_DspTM(params), _DspCfg(
+        horizon_hours=24, time_step_minutes=15,
+        peak_price_per_kw=60.0, peak_threshold_kw=0.5))
+    start = datetime(2026, 1, 15, 0, 45)
+    pr = _hz_prices("winter_typical", start)[:96]
+    ot, wi, ra, so = (np.asarray(a, dtype=float)[:96] for a in _hz_weather("winter_cold", start))
+    held = {}
+
+    def _msm(objective, candidates, bounds, *a, **kw):
+        held.update(objective=objective, batch=kw.get("batch_objective"), args=kw.get("args", a))
+        raise _HzCaptured
+
+    orig = _dsp_om._multi_start_minimize
+    _dsp_om._multi_start_minimize = _msm
+    try:
+        opt.optimize(inputs=solve_inputs(
+            initial_state=_HzState(
+                room_temperature=21.0, slab_temperature=22.0,
+                outdoor_temperature=float(ot[0]), upper_floor_temperature=21.0,
+                lower_floor_temperature=21.0, dhw_temperature=50.0,
+                dhw_hours_since_legionella=20.0, buffer_tank_temperature=40.0),
+            prices=pr, outdoor_temps=ot, wind_speeds=wi, precipitation=ra,
+            solar_radiation=so, start_time=start))
+    except _HzCaptured:
+        pass
+    finally:
+        _dsp_om._multi_start_minimize = orig
+    return held
+
+
+# Flat plans in 0.05 kW steps walk the metering windows across the
+# threshold, where the softplus and the hard hinge differ; the reach check
+# is the walk's own precondition.
+_hz_held = _hz_capture()
+_hz_grid = np.repeat(np.arange(0.0, 6.0, 0.05)[:, None], 96, axis=1)
+_hz_obj, _hz_args = _hz_held["objective"], _hz_held["args"]
+_hz_vals = _hz_held["batch"](_hz_grid, *_hz_args, descent="relaxed")
+_hz_rows_d = [float(_hz_obj(row, *_hz_args, descent="relaxed")) for row in _hz_grid]
+R.check(
+    "the objective twins agree row for row, bit for bit, on a descent",
+    [float(v) for v in _hz_vals] == _hz_rows_d,
+    f"first divergences: {[i for i, v in enumerate(_hz_vals) if float(v) != _hz_rows_d[i]][:3]}",
+)
+R.check(
+    "and that walk reaches the threshold, where a descent prices "
+    "differently from the scored objective",
+    any(_hz_rows_d[i] != float(_hz_obj(row, *_hz_args)) for i, row in enumerate(_hz_grid)),
+    "no row's descent objective differs from its scored one",
 )
 
 R.section("R11-SEAM-solver-coopt: a first solve publishes at most each descent arm alone")
