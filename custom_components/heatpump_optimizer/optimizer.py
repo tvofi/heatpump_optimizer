@@ -59,6 +59,7 @@ from . import mixing_valve, pv, slot_drivers
 from .const import (
     DEFAULT_CYCLING_COST,
     DEFAULT_PRICE_RISK_LAMBDA,
+    DEFAULT_TANK_ROOM_TEMP,
     WOOD_TANK_MAX_TEMP,
 )
 from .batchmath import row_sums
@@ -3314,7 +3315,7 @@ def hold_demand_kw(
 
 
 def stored_heat_survival(
-    ua: float, cap: float, demand: float, ambient: float
+    ua: float, cap: float, demand: float, ambient: float = DEFAULT_TANK_ROOM_TEMP
 ) -> float:
     """Fraction of tank heat left at the horizon end the next window can use.
 
