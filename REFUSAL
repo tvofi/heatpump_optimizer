@@ -1,0 +1,5 @@
+review_packet: REFUSE carry-landed: carry 1 is cited as landed at d9cb06c801, which is not on the roster ref
+review-packet handoff: R11-PREDICT-RESIDUE at 6e70ba4d94b7, 4 live, 4 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
