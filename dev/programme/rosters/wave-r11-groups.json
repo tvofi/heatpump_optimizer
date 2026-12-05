@@ -12323,7 +12323,7 @@
     "note": "owner item, tvofi 2026-12-04, via the orchestrator; created by the roster seat; overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-OUTSIDE-HYBRID-SOURCE, R11-RECUT-cop-ask-band, R11-RECUT-dhw-charge-heat): owner item tvofi 2026-12-04: flow meter as a measured-heat source; after R11-OUTSIDE-COP-SOURCE, which shares flow_meter.py"
    },
    "carry": [
-    "From r11-owner-flow-meter-heat, body item 9e5c1d47: Release notes, a one-time re-learning on every install in n2's set (the design's note for the fixer); `RELEASE_NOTES.md` is the stamp's (`CLAUDE.md` rule 4). Carry: R11-OWNER-FLOW-METER-HEAT (items 9e5c1d47)",
+    "From r11-owner-flow-meter-heat, body item 9e5c1d47: Release notes, a one-time re-learning on every install in n2's set (the design's note for the fixer); `RELEASE_NOTES.md` is the stamp's (`CLAUDE.md` rule 4). Carry: R11-OWNER-FLOW-METER-HEAT (items 9e5c1d47) [dismissed: the stamp writes RELEASE_NOTES.md from the merged pull requests and the pull request body records the one-time re-anchoring on those installs]",
     "From r11-owner-flow-meter-heat, body item 0fa626dc: P2 (items d and f, the house-circuit meter) is the approved plan's second part, after R11-OUTSIDE-HYBRID-SOURCE part 1, its figures re-measured at its own merge base as the note states. Carry: R11-OWNER-FLOW-METER-HEAT (items 0fa626dc)"
    ]
   },
