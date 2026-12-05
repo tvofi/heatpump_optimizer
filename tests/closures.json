@@ -3200,6 +3200,7 @@
   "tests/features_model.py": [
    "custom_components/heatpump_optimizer/__init__.py",
    "custom_components/heatpump_optimizer/accuracy.py",
+   "custom_components/heatpump_optimizer/approach.py",
    "custom_components/heatpump_optimizer/arbiter_record.py",
    "custom_components/heatpump_optimizer/away.py",
    "custom_components/heatpump_optimizer/batchmath.py",
@@ -7425,7 +7426,7 @@
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 1.7
+   "seconds": 6.1
   },
   "tests/features_plan.py": {
    "rc": 0,
