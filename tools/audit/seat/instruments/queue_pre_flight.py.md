@@ -8,7 +8,10 @@
   request). When: before any `merge_train.py run`/`batch` — an admission-time
   refusal parks the entry here instead of stopping a live queue mid-run.
   Refusal: exit 1 unless every entry passed; the checks are the train's own
-  methods (`bot_tip`, `policy_admits`, `app_approve.sh --carry`), never new ones.
+  methods (`bot_tip`, `fetch_head`, `policy_admits`, `app_approve.sh --carry`), never new ones.
+  `Train.fetch_head` fetches the head (by sha, then `refs/pull/<pr>/head`)
+  before the merge-base read, so a just-pushed or fork head is read, not
+  parked `files`; a head origin lacks parks on `head`.
   `policy_admits` is `policy_gate` as admission reaches it, after
   `policy_approve`: under the train's `--mandate`, in force for policy merging,
   the approval the train is due to post is judged unposted, so the policy head

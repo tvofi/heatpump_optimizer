@@ -2,7 +2,7 @@
 """The corpus mirror of an owner-only audit dimension: every published source, read once, into the private root.
 
     python3 -I corpus_mirror.py run --private-root DIR --token-fd N [--own-identity] [--only S2,S3,S4,S5]
-                                    [--repo OWNER/NAME] [--checkout DIR]
+                                    [--since ISO-UTC | --full] [--repo OWNER/NAME] [--checkout DIR]
     python3 -I corpus_mirror.py cost --private-root DIR
     python3 -I corpus_mirror.py --self-test [--no-mutants]
 
@@ -33,6 +33,25 @@ is the driver's export and costs nothing):
   S5 CI                 workflow runs, newest first, windowed by `created`;
       per run its logs archive and its check runs (annotations only where a
       row counts one); artifacts under the size cap.
+THE WINDOW (owner order, 2026-12-04). By default a pass reads S3, S4's
+releases and S5 from the last WINDOW_DAYS days before the pass starts;
+`--since` names another cutoff, `--full` reads every row. S3: the issue,
+comment and review-comment lists ask `since=` (updated at or after the
+cutoff), and issue rows the list still serves before it are dropped, so the
+GraphQL batches hold only the window's issues and pull requests; the issue
+events list, newest first, stops after the first page that ends before the
+cutoff; commit comments, labels and milestones are read whole. S4: releases
+published before the cutoff and their assets are not read; the site, the plan
+page and the alert lists are current state and are read whole. S5: runs
+created before it (`created=>=`), and only the artifacts of the window's runs;
+inside the window the logs and check runs of a successful run are not read
+(owner scope 2026-12-04), its artifacts are. S2 is never windowed. What the
+window leaves is one `window:` not_reached line per source (and one per
+skipped kind of a successful run), naming the cutoff and an enumerator. The
+cursor records the window and its cutoff: a resume under the same window
+keeps the saved cutoff; a run under another window resumes nothing and starts
+a new pass, and says so. A pass under a window holds the window's GraphQL
+batches only; a later `--full` pass reads the rest.
 MANIFEST.json holds each source's denominator -- enumerator, universe,
 examined, not_reached with a reason per unit -- and the scan's state. A unit
 GitHub no longer serves (404, 410) is `gone`, read once. A per-item read that
@@ -110,6 +129,9 @@ SECONDARY_WAIT_CAP_S = 300
 #: A GraphQL reset this far away or more is a pause at the cursor, never a sleep.
 RESET_WAIT_CAP_S = 3600
 RUN_WINDOW = 1000          # the run list serves at most this many rows per filter
+WINDOW_DAYS = 30           # the default window: the last 30 days before the pass starts (owner order, 2026-12-04)
+DEFAULT_WINDOW = f"days:{WINDOW_DAYS}"
+SUCCESS_SCOPE = "successful run, owner scope 2026-12-04"
 MAX_MEMBER = 64 * 2**20    # one extracted member
 MAX_ARCHIVE = 512 * 2**20  # one archive, extracted
 MAX_RATIO = 200            # extracted over compressed, per member
@@ -168,6 +190,34 @@ def epoch(stamp) -> "float | None":
     except ValueError:
         return None
     return t.timestamp() if t.tzinfo else None
+
+
+def stamp(t: float) -> str:
+    import datetime
+    return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def window_spec(since: "str | None", full: bool) -> str:
+    """The window a run asks: `full`, `since:<ISO UTC>` or the default; ValueError on both, or a stamp that is no UTC one."""
+    if since is not None and full:
+        raise ValueError("--since and --full are exclusive")
+    if full:
+        return "full"
+    if since is None:
+        return DEFAULT_WINDOW
+    t = epoch(since)
+    if t is None:
+        raise ValueError(f"--since {since!r} is no ISO 8601 UTC stamp")
+    return "since:" + stamp(t)
+
+
+def cutoff(spec: str, start: float) -> "str | None":
+    """A window's cutoff for a pass starting at `start`: None reads every row."""
+    if spec == "full":
+        return None
+    if spec.startswith("since:"):
+        return spec[len("since:"):]
+    return stamp(start - int(spec[len("days:"):]) * 86400)
 
 
 class Paused(Exception):
@@ -303,10 +353,11 @@ def links(base: str, html: str) -> list[str]:
 
 class Mirror:
     def __init__(self, root, *, run, run_bytes, git, http, new_bare, sleep=time.sleep, now=time.time, floor=gh_read.FLOOR_SHARED,
-                 repo=REPO, site="", say=print):
+                 repo=REPO, site="", say=print, window=DEFAULT_WINDOW):
         self.root, self.dir = Path(root), Path(root) / "corpus"
         self.run, self.run_bytes, self.git, self.http, self.new_bare = run, run_bytes, git, http, new_bare
         self.sleep, self.now, self.floor, self.repo, self.site, self.say = sleep, now, floor, repo, site, say
+        self.window, self.since = window, None  # the run's window; its cutoff is the pass's, set by scan
         self.cur = self._load("cursor.json", {"lists": {}, "items": {}, "calls": {}, "pass": 0, "state": "new"})
         self.man = self._load("MANIFEST.json", {"sources": {}})
         self.since_budget = gh_read.BATCH  # the first call is preceded by a budget read
@@ -345,6 +396,23 @@ class Mirror:
         if what not in nr:
             nr.append(what) if len(nr) < NOT_REACHED_CAP else None
             self.source(s)["not_reached_over_cap"] = self.source(s).get("not_reached_over_cap", 0) + (len(nr) >= NOT_REACHED_CAP)
+
+    def window_line(self, s: str, text: str, kind: str = ""):
+        """The one `window:` not_reached line of a source (per kind), replaced when a resumed pass recounts it."""
+        head = f"window{kind}: "
+        nr = self.source(s)["not_reached"]
+        nr[:] = [x for x in nr if not x.startswith(head)] + [head + text]
+
+    def early(self, row, key: str) -> bool:
+        """Whether a row is stamped before the window's cutoff; a row with no stamp is in the window."""
+        t = epoch(row.get(key)) if self.since and isinstance(row, dict) else None
+        return t is not None and t < epoch(self.since)
+
+    def ends_before(self, rows, key: str) -> bool:
+        """A page of a newest-first list that ends before the cutoff: the walk stops after it."""
+        stamps = [epoch(r.get(key)) for r in rows if isinstance(r, dict)]
+        stamps = [t for t in stamps if t is not None]
+        return bool(stamps) and stamps == sorted(stamps, reverse=True) and self.early(rows[-1], key)
 
     # ---- the one stream ----------------------------------------------------------
     def _gate(self, argv, bucket: str):
@@ -451,7 +519,7 @@ class Mirror:
         return None, "gone" if gone else "error: " + gh_read.one_line(err)[-60:]
 
     # ---- paged lists and per-item reads ---------------------------------------------
-    def pages(self, s: str, name: str, path: str, key: str = ""):
+    def pages(self, s: str, name: str, path: str, key: str = "", newest: str = ""):
         """Walk a paged list from the cursor, one stored page per call; -> its items, from the stored pages."""
         st = self.cur["lists"].setdefault(name, {"next": 1, "etags": {}, "done": False, "pages": 0})
         sep = "&" if "?" in path else "?"
@@ -465,9 +533,9 @@ class Mirror:
                 self.missed(s, f"{name} page {n}: {state}")
                 st["done"] = True
                 break
-            count = len(self._page(name, n, key))
+            rows = self._page(name, n, key)
             st["next"], st["pages"] = n + 1, max(st["pages"], n)
-            if count < gh_read.PER_PAGE:
+            if len(rows) < gh_read.PER_PAGE or (newest and self.ends_before(rows, newest)):
                 st["done"] = True
             self.save()  # the cursor write: a resume starts at the page after the last one stored
         items = [x for n in range(1, st["pages"] + 1) for x in self._page(name, n, key)]
@@ -546,12 +614,21 @@ class Mirror:
         return 1 if bad else 0
 
     def s3(self):
-        issues = self.pages("S3", "issues", "issues?state=all&sort=created&direction=asc")
-        for name, path in (("issue-comments", "issues/comments?sort=created&direction=asc"),
-                           ("review-comments", "pulls/comments?sort=created&direction=asc"), ("commit-comments", "comments"),
-                           ("issue-events", "issues/events"), ("labels", "labels"), ("milestones", "milestones?state=all")):
-            self.pages("S3", name, path)
+        since = f"sort=updated&direction=asc&since={self.since}" if self.since else "sort=created&direction=asc"
+        listed = self.pages("S3", "issues", f"issues?state=all&{since}")
+        issues = [i for i in listed if not self.early(i, "updated_at")]
+        for name, path, newest in (("issue-comments", f"issues/comments?{since}", ""), ("review-comments", f"pulls/comments?{since}", ""),
+                                   ("commit-comments", "comments", ""), ("issue-events", "issues/events", "created_at"),
+                                   ("labels", "labels", ""), ("milestones", "milestones?state=all", "")):
+            self.pages("S3", name, path, newest=newest if self.since else "")
         numbers = sorted(i["number"] for i in issues if isinstance(i, dict) and isinstance(i.get("number"), int))
+        if self.since:
+            top = max(numbers, default=0)
+            self.window_line("S3", f"issues and pull requests last updated before the cutoff {self.since}, with their comments, review "
+                             f"comments, reviews, edits and events past the first events page ending before it, are not read: about "
+                             f"{max(top - len(numbers), 0)} (the highest number in the window, {top}, less the window's {len(numbers)}; "
+                             f"a deleted or transferred number counts) and {len(listed) - len(issues)} listed rows dropped "
+                             f"(enumerator: gh api 'repos/{self.repo}/issues?state=all&per_page=100&page=N', every page)")
         owner, repo = self.repo.split("/", 1)
         batches = {f"{b[0]}-{b[-1]}": b for b in (numbers[k:k + GRAPHQL_BATCH] for k in range(0, len(numbers), GRAPHQL_BATCH))}
         kept = self.cur["items"].setdefault("item batches", {})
@@ -574,7 +651,12 @@ class Mirror:
     def s4(self, origin: str, auth_env: dict):
         state, body, _ = self.get(f"repos/{self.repo}")
         row = json.loads(body) if state == "fresh" else {}
-        releases = self.pages("S4", "releases", "releases")
+        listed = self.pages("S4", "releases", "releases", newest="created_at" if self.since else "")
+        releases = [r for r in listed if not self.early(r, "published_at")]
+        if self.since:
+            self.window_line("S4", f"releases published before the cutoff {self.since} and their assets are not read: {len(listed) - len(releases)} "
+                             f"on the pages read, and the list past its first page ending before it (enumerator: gh api "
+                             f"'repos/{self.repo}/releases?per_page=100&page=N', every page)")
         assets = {str(a["id"]): a for r in releases if isinstance(r, dict) for a in r.get("assets", []) if isinstance(a, dict) and "id" in a}
 
         def asset(i):
@@ -628,17 +710,30 @@ class Mirror:
         u["universe"], u["examined"] = len(seen), sum(1 for v in seen.values() if v == "ok")
 
     def s5(self):
-        runs, before = {}, ""
+        runs, before, dropped = {}, "", 0
         for window in range(1000):  # newest first: each window's filter ends where the last one's oldest row began
-            rows = self.pages("S5", f"runs-{window}", "actions/runs" + (f"?created=<{before}" if before else ""), "workflow_runs")
+            created = (f"{self.since}..{before}" if before else f">={self.since}") if self.since else (f"<{before}" if before else "")
+            rows = self.pages("S5", f"runs-{window}", "actions/runs" + (f"?created={created}" if created else ""), "workflow_runs")
             for r in rows:
                 if isinstance(r, dict) and "id" in r:
+                    if self.early(r, "created_at"):
+                        dropped += 1
+                        continue
                     runs[str(r["id"])] = r
             stamps = sorted(str(r.get("created_at", "")) for r in rows if isinstance(r, dict))
             if len(rows) < RUN_WINDOW or not stamps or stamps[0] == before:
                 break
             before = stamps[0]
         order = sorted(runs, key=lambda i: str(runs[i].get("created_at", "")), reverse=True)
+        if self.since:
+            self.window_line("S5", f"workflow runs created before the cutoff {self.since}, with their logs, check runs and artifacts, are not "
+                             f"read ({dropped} listed rows dropped; enumerator: gh api 'repos/{self.repo}/actions/runs?created=<{self.since}' "
+                             f"--jq .total_count)")
+            ok = [i for i in order if runs[i].get("conclusion") == "success"]
+            order = [i for i in order if runs[i].get("conclusion") != "success"]
+            for kind in ("logs", "check runs"):
+                self.window_line("S5", f"run {kind} of {len(ok)} runs in the window: {SUCCESS_SCOPE}; not read (enumerator: the window's "
+                                 "run list, rows whose conclusion is success)", f" {kind}")
 
         def logs(i):
             data, why = self.download(f"repos/{self.repo}/actions/runs/{i}/logs")
@@ -668,7 +763,9 @@ class Mirror:
             return "ok"
         self.each("S5", "run logs", order, logs, "the run list, newest first; one logs archive per run")
         self.each("S5", "run check runs", order, checks, "the run list; one check-run page per run's check suite")
-        arts = {str(a["id"]): a for a in self.pages("S5", "artifacts", "actions/artifacts", "artifacts") if isinstance(a, dict) and "id" in a}
+        arts = {str(a["id"]): a for a in self.pages("S5", "artifacts", "actions/artifacts", "artifacts", newest="created_at" if self.since else "")
+                if isinstance(a, dict) and "id" in a
+                and (not self.since or str((a.get("workflow_run") or {}).get("id")) in runs)}  # under a window, the window's runs' only
 
         def artifact(i):
             if arts[i].get("expired"):
@@ -694,9 +791,18 @@ class Mirror:
     # ---- one scan --------------------------------------------------------------------
     def scan(self, only, origin: str, auth_env: dict) -> int:
         """-> 0 complete or paused, 1 a source that could not be read whole in a way a later run cannot repair."""
+        saved = self.cur.setdefault("window", {"spec": "full", "since": None})  # a cursor from before the window read every row
+        if self.cur["state"] not in ("new", "complete") and saved["spec"] != self.window:
+            self.say(f"corpus_mirror: the cursor was saved under the window {saved['spec']} and this run asks {self.window}: "
+                     "nothing is resumed, a new pass starts")
+            self.cur["state"] = "complete"
         if self.cur["state"] in ("new", "complete"):  # a new pass: every list is walked again, against its cached ETags
+            since = cutoff(self.window, self.now())
             for st in self.cur["lists"].values():
                 st["next"], st["done"] = 1, False
+                if since != saved.get("since"):
+                    st["pages"] = 0  # another cutoff lists other rows: a page of the last pass past this one's end is none of it
+            self.cur["window"] = {"spec": self.window, "since": since}
             for done in self.cur["items"].values():  # with the not_reached lines cleared below, what gave no answer is asked again
                 for i in [i for i, state in done.items() if not answered(state)]:
                     del done[i]
@@ -705,6 +811,8 @@ class Mirror:
             for s in self.man["sources"].values():
                 s["not_reached"] = []
         self.cur["state"] = "running"
+        self.since = self.cur["window"]["since"]  # a resume keeps the cutoff its pass started with
+        self.man["window"] = dict(self.cur["window"])
         rc = 0
         try:
             if "S2" in only:
@@ -775,6 +883,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--token-fd", type=int)
     ap.add_argument("--own-identity", action="store_true")
     ap.add_argument("--only", default="S2,S3,S4,S5")
+    ap.add_argument("--since", help="read S3, S4 releases and S5 from this ISO UTC stamp on (default: the last 30 days)")
+    ap.add_argument("--full", action="store_true", help="read every row: no window")
     ap.add_argument("--repo", default=REPO)
     ap.add_argument("--site", default="https://tvofi.github.io/heatpump_optimizer/")
     a = ap.parse_args(argv)
@@ -787,6 +897,11 @@ def main(argv: list[str]) -> int:
         print(f"corpus_mirror: pass {cur['pass']} ({cur['state']}), calls per bucket {json.dumps(cur['calls'], sort_keys=True)}, "
               f"GraphQL cost per query as answered {json.dumps(cur.get('graphql_cost', {}), sort_keys=True)}")
         return 0
+    try:
+        window = window_spec(a.since, a.full)
+    except ValueError as e:
+        print(f"corpus_mirror: REFUSED {e}")
+        return 2
     if a.token_fd is None:
         print("corpus_mirror: REFUSED --token-fd names the descriptor the read credential is on (never a variable or an argument)")
         return 2
@@ -799,7 +914,7 @@ def main(argv: list[str]) -> int:
     os.umask(0o077)
     run, run_bytes, git, http, new_bare, auth = _host(token)
     m = Mirror(root, run=run, run_bytes=run_bytes, git=git, http=http, new_bare=new_bare, repo=a.repo, site=a.site,
-               floor=gh_read.FLOOR_OWN if a.own_identity else gh_read.FLOOR_SHARED)
+               floor=gh_read.FLOOR_OWN if a.own_identity else gh_read.FLOOR_SHARED, window=window)
     return m.scan(only, f"https://github.com/{a.repo}", auth)
 
 
@@ -826,6 +941,9 @@ class Stub:
         # GraphQL's own bucket, as each answer's rateLimit reports it: one query spends gql_cost, the reset refills it
         self.gql_cost, self.gql_limit, self.gql_remaining, self.gql_min = 1, 5000, 5000, 5000
         self.gql_reset = int(self.clock) + 1800
+        self.artifacts = [{"id": 5, "size_in_bytes": 10}, {"id": 6, "expired": True}]
+        self.releases = [{"assets": [{"id": 3, "size": 4}]}]
+        self.issue_events: list = []
         self.gql_fail: list = []  # the next GraphQL calls answer these outputs (exit 1), or these (exit code, output), in order
         self.gql_clocks: list[float] = []  # the clock at each GraphQL call
 
@@ -875,9 +993,11 @@ class Stub:
         if base.endswith("/actions/runs"):
             return {"workflow_runs": self.runs}
         if base.endswith("/actions/artifacts"):
-            return {"artifacts": [{"id": 5, "size_in_bytes": 10}, {"id": 6, "expired": True}]}
+            return {"artifacts": self.artifacts}
         if base.endswith("/releases"):
-            return [{"assets": [{"id": 3, "size": 4}]}]
+            return self.releases
+        if base.endswith("/issues/events"):
+            return self.issue_events
         if base.endswith("/activity"):
             return [{"before": "1" * 40}, {"before": "2" * 40}]
         return []
@@ -1017,6 +1137,14 @@ class LocalFailure:
         Path.write_bytes = self.real
 
 
+def _raises(f, args) -> bool:
+    try:
+        f(*args)
+    except ValueError:
+        return True
+    return False
+
+
 def cases(m) -> dict[str, bool]:
     import contextlib
     import errno
@@ -1026,9 +1154,9 @@ def cases(m) -> dict[str, bool]:
     sec = Stub.inc(403, [("Retry-After", "600")], '{"message": "You have exceeded a secondary rate limit."}', "gh: (HTTP 403)\n")
     spent = Stub.inc(403, [("X-Ratelimit-Remaining", "0"), ("X-Ratelimit-Reset", "4600")], '{"message": "API rate limit exceeded"}', "gh: (HTTP 403)\n")
 
-    def mirror(root, stub, only=("S3",), floor=None, said=None):
+    def mirror(root, stub, only=("S3",), floor=None, said=None, window="full"):
         mm = m.Mirror(root, run=stub.run, run_bytes=stub.run_bytes, git=stub.git, http=stub.http, new_bare=stub.new_bare, sleep=stub.sleep,
-                      now=lambda: stub.clock, repo="o/r", site=site, say=(said if said is not None else []).append,
+                      now=lambda: stub.clock, repo="o/r", site=site, say=(said if said is not None else []).append, window=window,
                       **({} if floor is None else {"floor": floor}))
         try:
             return mm, mm.scan(list(only), "https://example.invalid/o/r", {})
@@ -1073,7 +1201,7 @@ def cases(m) -> dict[str, bool]:
             return boom(argv)
         try:
             m.Mirror(Path(td) / "crash", run=dying, run_bytes=k.run_bytes, git=k.git, http=k.http, new_bare=k.new_bare, sleep=k.sleeps.append,
-                     repo="o/r", say=lambda s_: None).scan(["S3"], "x", {})
+                     repo="o/r", say=lambda s_: None, window="full").scan(["S3"], "x", {})
         except KeyboardInterrupt:
             pass
         mk, rc = mirror(Path(td) / "crash", k)
@@ -1119,7 +1247,8 @@ def cases(m) -> dict[str, bool]:
             and not (corpus / "logs").exists() and not (Path(td) / "escape.txt").exists() and not (Path(td) / "s5" / "escape.txt").exists() \
             and len([x for x in mg.man["sources"]["S5"]["not_reached"] if x.startswith("run logs")]) == 3
         r["archives null: a well-formed archive extracts whole, owner-only, and an expired artifact is gone without a download"] = \
-            (corpus / "artifacts" / "5" / "job" / "1_step.txt").read_text() == "log line\n" \
+            (corpus / "artifacts" / "5" / "job" / "1_step.txt").is_file() \
+            and (corpus / "artifacts" / "5" / "job" / "1_step.txt").read_text() == "log line\n" \
             and stat.S_IMODE(os.stat(corpus / "artifacts" / "5" / "job" / "1_step.txt").st_mode) == 0o600 \
             and mg.cur["items"]["artifacts"] == {"5": "ok", "6": "gone"} and not any(c_[2:3] == ["repos/o/r/actions/artifacts/6/zip"] for c_ in g.calls)
         mirror(Path(td) / "s5", g, only=("S5",))
@@ -1467,6 +1596,105 @@ def cases(m) -> dict[str, bool]:
         except AssertionError:
             admitted = False
         r["gate null: a query read with its headers (-i) is admitted"] = admitted
+        # The window (owner order, 2026-12-04). The stub serves every row whatever the filter asks, so a row before the
+        # cutoff reaching the corpus is the client's drop failing, and the asked filter is read from the paths.
+        now_, cut_ = m.epoch("2026-12-04T00:00:00Z"), "2026-11-04T00:00:00Z"
+
+        def windowed():
+            w = Stub(n_issues=0, runs=0)
+            w.clock = now_
+            w.issues = [{"number": 1, "updated_at": "2026-10-01T00:00:00Z"}, {"number": 2, "updated_at": "2026-11-20T00:00:00Z"},
+                        {"number": 3, "updated_at": cut_}]
+            w.runs = [{"id": 800, "created_at": "2026-10-01T00:00:00Z", "check_suite_id": 60, "conclusion": "failure"},
+                      {"id": 801, "created_at": "2026-11-20T00:00:00Z", "check_suite_id": 61, "conclusion": "failure"},
+                      {"id": 802, "created_at": "2026-11-21T00:00:00Z", "check_suite_id": 62, "conclusion": "success"}]
+            w.artifacts = [{"id": 7, "workflow_run": {"id": 802}}, {"id": 8, "workflow_run": {"id": 801}}, {"id": 9, "workflow_run": {"id": 800}}]
+            w.releases = [{"published_at": "2026-11-10T00:00:00Z", "created_at": "2026-11-10T00:00:00Z", "assets": [{"id": 3, "size": 4}]},
+                          {"published_at": "2026-10-01T00:00:00Z", "created_at": "2026-10-01T00:00:00Z", "assets": [{"id": 4, "size": 4}]}]
+            w.issue_events = [{"id": k_, "created_at": f"2026-10-{28 - k_ // 10:02d}T00:00:00Z"} for k_ in range(250)]  # newest first, all old
+            return w
+        every = ("S2", "S3", "S4", "S5")
+        wa, said_w = windowed(), []
+        mwa, rc = mirror(Path(td) / "win", wa, only=every, said=said_w, window=m.DEFAULT_WINDOW)
+        nr_w = {k_: mwa.man["sources"].get(k_, {}).get("not_reached", []) for k_ in every}
+        logs_w = sorted(d_ for d_ in wa.downloads if d_.endswith("/logs"))
+        events_w = [p_ for p_ in wa.fresh if "/issues/events" in p_]
+        r["window S3: an issue last updated before the cutoff is dropped and one at or after it kept, the lists ask since=, "
+          "and the newest-first events list stops after its first page ending before the cutoff"] = \
+            rc == 0 and mwa.cur["state"] == "complete" and sorted(mwa.cur["items"].get("item batches", {})) == ["2-3"] \
+            and all(any(f"/{l_}?" in p_ and f"since={cut_}" in p_ for p_ in wa.fresh) for l_ in ("issues", "issues/comments", "pulls/comments")) \
+            and len(events_w) == 1
+        r["window S5: the run list asks created>= the cutoff and a run created before it is read for nothing"] = \
+            any(f"/actions/runs?created=>={cut_}" in p_ for p_ in wa.fresh) and not any("/800/" in d_ or "suites/60/" in d_ for d_ in wa.downloads) \
+            and "800" not in mwa.cur["items"].get("run check runs", {}) and "800" not in mwa.cur["items"].get("run logs", {})
+        r["window S5 middle ground: a successful run's logs and check runs are skipped and counted, a failed run's are read"] = \
+            logs_w == ["repos/o/r/actions/runs/801/logs"] and sorted(mwa.cur["items"].get("run check runs", {})) == ["801"] \
+            and sum(1 for x in nr_w["S5"] if x.startswith(("window logs: run logs of 1 runs", "window check runs: run check runs of 1 runs"))
+                    and m.SUCCESS_SCOPE in x) == 2
+        r["window S5: artifacts are read regardless of conclusion, and only those of the window's runs"] = \
+            sorted(mwa.cur["items"].get("artifacts", {})) == ["7", "8"]
+        r["window not_reached: S3, S4 and S5 each carry one line naming the cutoff, S2 none, the manifest names it, and an old release's asset is not read"] = \
+            all(len([x for x in nr_w[k_] if x.startswith("window: ") and cut_ in x]) == 1 for k_ in ("S3", "S4", "S5")) \
+            and not any(x.startswith("window") for x in nr_w["S2"]) and mwa.man["window"] == {"spec": m.DEFAULT_WINDOW, "since": cut_} \
+            and sorted(mwa.cur["items"].get("release assets", {})) == ["3"] and any("about 1 (" in x for x in nr_w["S3"])
+        fa = windowed()
+        mfa, rc = mirror(Path(td) / "winfull", fa, only=every, window=m.window_spec(None, True))
+        r["window --full reads everything: every issue, run, log, check run, artifact and asset, every events page, and no window line"] = \
+            rc == 0 and sorted(mfa.cur["items"].get("item batches", {})) == ["1-3"] and sorted(mfa.cur["items"].get("run logs", {})) == ["800", "801", "802"] \
+            and sorted(mfa.cur["items"].get("run check runs", {})) == ["800", "801", "802"] and sorted(mfa.cur["items"].get("artifacts", {})) == ["7", "8", "9"] \
+            and sorted(mfa.cur["items"].get("release assets", {})) == ["3", "4"] and len([p_ for p_ in fa.fresh if "/issues/events" in p_]) == 3 \
+            and not any("since=" in p_ or "created=" in p_ for p_ in fa.fresh) \
+            and not any(x.startswith("window") for v_ in mfa.man["sources"].values() for x in v_["not_reached"])
+        asc = windowed()
+        asc.issue_events.reverse()
+        mirror(Path(td) / "winasc", asc, window=m.DEFAULT_WINDOW)
+        r["window: an events list not served newest first is walked whole"] = len([p_ for p_ in asc.fresh if "/issues/events" in p_]) == 3
+        r["window spec: --full asks no window, the default is the last 30 days, --since is kept as UTC, both or a stamp with no zone are refused"] = \
+            m.window_spec(None, True) == "full" and m.window_spec(None, False) == "days:30" == m.DEFAULT_WINDOW \
+            and m.window_spec("2026-11-01T00:00:00+00:00", False) == "since:2026-11-01T00:00:00Z" \
+            and m.cutoff(m.DEFAULT_WINDOW, now_) == cut_ and m.cutoff("full", now_) is None \
+            and [_raises(m.window_spec, a_) for a_ in (("2026-11-01T00:00:00Z", True), ("2026-11-01", False))] == [True, True]
+        for label, other in (("another window", "full"), ("the same window", m.DEFAULT_WINDOW)):
+            pw, said_p = windowed(), []
+            pw.limit_at = {2: Stub.inc(403, [("Retry-After", "600")], "{\"message\": \"You have exceeded a secondary rate limit.\"}", "gh: (HTTP 403)\n")}
+            mp1, _ = mirror(Path(td) / ("winpause" + other), pw, said=said_p, window=m.DEFAULT_WINDOW)
+            st1 = mp1.cur["state"]
+            pw.clock += 3 * 86400  # the resume runs three days on: a cutoff recomputed now would be three days later
+            n0 = len(pw.fresh)
+            mp2, rc2 = mirror(Path(td) / ("winpause" + other), pw, said=said_p, window=other)
+            later = pw.fresh[n0:]
+            if other == "full":
+                r["window cursor: a pass paused under one window is not resumed under another: a new pass starts, and says so"] = \
+                    st1 == "paused" and rc2 == 0 and mp2.cur["pass"] == 2 and mp2.cur["window"] == {"spec": "full", "since": None} \
+                    and any("nothing is resumed" in x for x in said_p) and not any("since=" in p_ for p_ in later) \
+                    and sorted(mp2.cur["items"].get("item batches", {})) == ["1-3"]
+            else:
+                r["window cursor null: a pass paused under the default window resumes under it with the cutoff its pass started with"] = \
+                    st1 == "paused" and rc2 == 0 and mp2.cur["pass"] == 1 and mp2.cur["window"]["since"] == cut_ \
+                    and not any("nothing is resumed" in x for x in said_p) and later and all(f"since={cut_}" in p_ for p_ in later if "since=" in p_) \
+                    and any("since=" in p_ for p_ in later)
+        lg, said_l = windowed(), []  # a pass paused by the mirror before the window: its cursor holds no window key
+        lg.limit_at = {2: Stub.inc(403, [("Retry-After", "600")], "{\"message\": \"You have exceeded a secondary rate limit.\"}", "gh: (HTTP 403)\n")}
+        ml1, _ = mirror(Path(td) / "winlegacy", lg, said=said_l)
+        st1 = ml1.cur["state"]
+        cp_ = Path(td) / "winlegacy" / "corpus" / "cursor.json"
+        legacy = json.loads(cp_.read_text())
+        legacy.pop("window", None)
+        cp_.write_text(json.dumps(legacy))
+        try:
+            ml2, rc2 = mirror(Path(td) / "winlegacy", lg, said=said_l)
+            resumed = st1 == "paused" and rc2 == 0 and ml2.cur["pass"] == 1 and ml2.cur["window"] == {"spec": "full", "since": None} \
+                and not any("nothing is resumed" in x for x in said_l) and sorted(ml2.cur["items"].get("item batches", {})) == ["1-3"]
+        except KeyError:
+            resumed = False
+        r["window cursor legacy: a pass paused before the window, its cursor with no window key, resumes under --full as a full pass"] = resumed
+        sh = Stub(n_issues=250)
+        sh.clock = now_
+        mirror(Path(td) / "winshrink", sh)
+        sh.issues = sh.issues[:50]
+        msh, rc = mirror(Path(td) / "winshrink", sh, window=m.DEFAULT_WINDOW)
+        r["window: a pass under a new cutoff counts only the pages its own walk stored, never a longer earlier pass's"] = \
+            rc == 0 and msh.man["sources"].get("S3", {}).get("units", {}).get("issues", {}).get("universe") == 50 and sorted(msh.cur["items"].get("item batches", {})) == ["1-30", "31-50"]
     r["unmapped: only refs/ names outside heads, tags and pull count, each namespace once"] = \
         m.unmapped("a\tHEAD\nb\trefs/heads/x\nc\trefs/notes/a\nd\trefs/notes/b\ne\trefs/pull/1/merge\n") == ["refs/notes/"]
     r["links: relative and absolute same-site links are kept, another host and a fragment are cut"] = \
@@ -1554,6 +1782,28 @@ MUTANTS = {
     "site prefix": ("                    if nxt.startswith(self.site) and nxt not in seen:\n", "                    if nxt not in seen:\n", "stays on the site's own prefix"),
     "owner-only files": ("        os.chmod(tmp, 0o600)\n", "        os.chmod(tmp, 0o644)\n", "the files are owner-only"),
     "new pass": ('                st["next"], st["done"] = 1, False\n', "                pass\n", "re-reads every list"),
+    "window: S3 since asked": ('&since={self.since}"', '"', "the lists ask since="),
+    "window: S3 old dropped": ('        issues = [i for i in listed if not self.early(i, "updated_at")]\n', "        issues = listed\n", "the lists ask since="),
+    "window: at the cutoff is in": ("return t is not None and t < epoch(self.since)", "return t is not None and t <= epoch(self.since)", "the lists ask since="),
+    "window: newest-first stop": (" or (newest and self.ends_before(rows, newest))", "", "the lists ask since="),
+    "window: newest-first only": ("bool(stamps) and stamps == sorted(stamps, reverse=True) and", "bool(stamps) and", "not served newest first"),
+    "window: S5 created asked": ('else f">={self.since}")', 'else "")', "created>= the cutoff"),
+    "window: S5 old run dropped": ('                    if self.early(r, "created_at"):\n', "                    if False:\n", "created>= the cutoff"),
+    "window: success skipped": ('            order = [i for i in order if runs[i].get("conclusion") != "success"]\n', "            order = list(order)\n", "a successful run's logs"),
+    "window: failure read": ('            order = [i for i in order if runs[i].get("conclusion") != "success"]\n',
+                             '            order = [i for i in order if runs[i].get("conclusion") not in ("success", "failure")]\n', "a failed run's are read"),
+    "window: success counted": ('            for kind in ("logs", "check runs"):\n', '            for kind in ():\n', "a successful run's logs"),
+    "window: artifacts of the window's runs": (" and (not self.since or str((a.get(\"workflow_run\") or {}).get(\"id\")) in runs)}", "}", "regardless of conclusion"),
+    "window: artifacts regardless of conclusion": ('.get("id")) in runs)}', '.get("id")) in order)}', "regardless of conclusion"),
+    "window: line written": ("        nr[:] = [x for x in nr if not x.startswith(head)] + [head + text]\n", "        nr[:] = [x for x in nr if not x.startswith(head)]\n", "each carry one line naming the cutoff"),
+    "window: old release dropped": ('        releases = [r for r in listed if not self.early(r, "published_at")]\n', "        releases = listed\n", "an old release's asset is not read"),
+    "window: --full asked": ('    if full:\n        return "full"\n', '    if False:\n        return "full"\n', "--full asks no window"),
+    "window: --full reads all": ('    if spec == "full":\n        return None\n', '    if spec == "full":\n        return stamp(start - 30 * 86400)\n', "--full reads everything"),
+    "window: exclusive": ('    if since is not None and full:\n', '    if False:\n', "both or a stamp with no zone"),
+    "window: cursor across windows": ('        if self.cur["state"] not in ("new", "complete") and saved["spec"] != self.window:\n', "        if False:\n", "not resumed under another"),
+    "window: a cursor from before the window": ('saved = self.cur.setdefault("window", {', 'saved = self.cur.get("window", {', "resumes under --full as a full pass"),
+    "window: cutoff kept on resume": ('        self.since = self.cur["window"]["since"]  #', "        self.since = cutoff(self.window, self.now())  #", "the cutoff its pass started with"),
+    "window: pages of another cutoff": ('                    st["pages"] = 0  #', "                    pass  #", "counts only the pages its own walk"),
 }
 
 
