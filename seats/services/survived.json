@@ -1,0 +1,5 @@
+{
+  "custom_components/heatpump_optimizer/services.py:_set_away_requires_a_field GUARD_OFF 3a4204ff": "    if \"active\" not in data and \"return_time\" not in data:",
+  "custom_components/heatpump_optimizer/services.py:handle_apply_topology BOOLOP 3af62947": "            if call.data[\"dhw\"] and options.get(CONF_DHW_TANK_VOLUME) is None:",
+  "custom_components/heatpump_optimizer/services.py:handle_set_away GUARD_OFF f0fb50cb": "    if \"active\" in call.data:"
+}
