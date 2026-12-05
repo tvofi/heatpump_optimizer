@@ -29652,6 +29652,12 @@ R.check(
 # of being watched by nobody -- which is the silence #533 is about, one level
 # further out. tests.yml carries no schedule at all, so none of its jobs can be
 # one (its nightly-ha arm runs on the pull request that changes its driver).
+def _ns_gate_open(body: str) -> "dict[str, str]":
+    # The change gate's outputs read as a night whose inputs all moved: the
+    # derivation asks which jobs the schedule CAN run, as before the gate.
+    return {_o: "true" for _o in re.findall(r"needs\.[\w-]+\.outputs\.\w+", body)}
+
+
 def _ns_nightly_lanes(text: str) -> "list[str]":
     _body = text.split("\njobs:", 1)[1]
     _ids = re.findall(r"^  ([A-Za-z][\w-]*):$", _body, re.M)
@@ -29660,7 +29666,8 @@ def _ns_nightly_lanes(text: str) -> "list[str]":
     def _runs(_n, _ev):
         _ctx = {"github.event_name": _ev, "github.ref": "refs/heads/main",
                 "inputs.lanes": "all",
-                **{f"needs.{_m}.result": _v for _m, _v in _ok.items()}}
+                **{f"needs.{_m}.result": _v for _m, _v in _ok.items()},
+                **_ns_gate_open(_body)}
         return _gh_eval(_gh_if(_workflow_job(_body, _n)), _ctx)
     return sorted(_n for _n in _ids if _runs(_n, "schedule") and not _runs(_n, "push"))
 
@@ -29681,8 +29688,8 @@ R.check(
 # The derivation's null control: a lane whose `if:` admits the push too (the
 # record beat's shape) is not a nightly lane, and one added on the schedule is.
 _NS_PLANT = _NIGHTLY_YML.replace(
-    "\n  slow:\n    if: github.event_name != 'push' && inputs.lanes != 'beat'\n",
-    "\n  slow:\n    if: github.event_name != 'pull_request'\n", 1) + (
+    "\n  slow:\n    needs: [nightly-gate]\n    if: >-\n      github.event_name != 'push' && inputs.lanes != 'beat'\n",
+    "\n  slow:\n    needs: [nightly-gate]\n    if: >-\n      github.event_name != 'pull_request'\n", 1) + (
     "\n  planted-lane:\n    if: github.event_name == 'schedule'\n    runs-on: x\n")
 R.check(
     "and the derivation drops a lane that also runs on push and adds one that runs on the schedule (null control)",
@@ -29698,7 +29705,7 @@ def _nightly_runs_on(_text: str, _ev: str, _lanes: str) -> "dict[str, bool]":
     _body = _text.split("\njobs:", 1)[1]
     _ids = re.findall(r"^  ([A-Za-z][\w-]*):$", _body, re.M)
     _ctx = {"github.event_name": _ev, "github.ref": "refs/heads/main", "inputs.lanes": _lanes,
-            **{f"needs.{_m}.result": "success" for _m in _ids}}
+            **{f"needs.{_m}.result": "success" for _m in _ids}, **_ns_gate_open(_body)}
     return {_n: _gh_eval(_gh_if(_workflow_job(_body, _n)), _ctx) for _n in _ids}
 
 
@@ -29750,6 +29757,9 @@ _NS_LIVE = [_ns_job("nightly-ha (stable)", "success"),
             _ns_job("mutation-nightly", "success"),
             _ns_job("mutation-ledger", "success"),
             _ns_job("mutation-ledger-push", "success"),
+            _ns_job("mutation-ledger-plan", "success"),
+            _ns_job("nightly-gate", "success"),
+            _ns_job("nightly-gate-record", "success"),
             _ns_job("fast", "skipped")]
 _NS_LAST_NIGHT = _ns_run(1, "2026-09-10T02:17:00Z")
 _NS_CASES = {
@@ -37397,6 +37407,78 @@ R.check(
 # full-package run that "cannot happen until `mutation-nightly` is on main",
 # while `.github/workflows/tests.yml` defines that job and `tests/nightly_status.py`
 # requires it (#1136). A reason must not DEFER on a lane's EXISTENCE, because
+# The nightly change gate (owner order, tvofi 2026-12-05), through its own
+# decision function and the tree's measured lane closures (`all_paths`), never
+# a restated rule. Null controls: an unchanged night runs nothing and says so;
+# an HA-only bump runs the stable arm alone; a docs-only move runs no lane; a
+# move inside one closure runs that lane; the workflow itself reaches every
+# lane; no record, a last sha off main's ancestry, or a forced run (the gate
+# disabled) runs every lane. The reporter half: a lane the gate skipped is
+# satisfied only by the recorded run showing that job green at that sha.
+_ng_spec = _importlib_util.spec_from_file_location("nightly_gate", "tools/ci/nightly_gate.py")
+_ng = _importlib_util.module_from_spec(_ng_spec)
+_ng_spec.loader.exec_module(_ng)
+try:
+    _NG_PATHS = _ng.all_paths()
+    _NG_REC = {"sha": "a" * 40, "ha": "2026.12.0",
+               "lanes": {_l: {"sha": "a" * 40, "run": "7"} for _l in _ng.LANES}}
+
+    def _ng_runs(record, sha="b" * 40, ha="2026.12.0", changed=(), forced=False):
+        _d, _u = _ng.decide(record, sha, ha, lambda _b: None if changed is None else list(changed),
+                            _NG_PATHS, forced)
+        return sorted(_l for _l, (_go, _) in _d.items() if _go), _u
+    _NG_ALL = sorted(_ng.LANES)
+    _ng_same = _ng.decide(_NG_REC, "a" * 40, "2026.12.0", lambda _b: [], _NG_PATHS)
+    _ng_out = _ng.outputs(_ng_same[0], _NG_REC, _ng_same[1], "a" * 40, "2026.12.0")
+    _NG_GOT = [
+        _ng_runs(_NG_REC, sha="a" * 40) == ([], True)
+        and _ng_out["summary"] == f"NIGHTLY UNCHANGED sha={'a' * 40} ha=2026.12.0"
+        and _ng_out["ha_images"] == "[]" and json.loads(_ng_out["satisfied"])["slow"]["run"] == "7",
+        _ng_runs(_NG_REC, sha="a" * 40, ha="2027.1.0") == (["nightly-ha (stable)"], False),
+        _ng_runs(_NG_REC, changed=["docs/design/2026-09-05-away-plan-toggle/design.md",
+                                   "ROADMAP.md"]) == ([], False),
+        # Every tracked path slow or nightly-ha reads, a mutation driver reads
+        # too (measured), so the one-lane probes are files no recording has yet.
+        _ng_runs(_NG_REC, changed=["tests/replay/new_case.json"]) == (["slow"], False),
+        _ng_runs(_NG_REC, changed=[".github/actions/nightly-ha/new.sh"])
+        == (["nightly-ha (floor)", "nightly-ha (stable)"], False),
+        _ng_runs(_NG_REC, changed=["tests/mutation_table.py"]) == (["mutation-ledger", "mutation-nightly"], False),
+        _ng_runs(_NG_REC, changed=[".github/workflows/nightly.yml"]) == (_NG_ALL, False),
+        _ng_runs(None) == (_NG_ALL, False) and _ng_runs({"bad": 1}) == (_NG_ALL, False),
+        _ng_runs(_NG_REC, changed=None) == (_NG_ALL, False),
+        _ng_runs(_NG_REC, sha="a" * 40, forced=True) == (_NG_ALL, False),
+        _ng.new_record(_NG_REC, "b" * 40, "2026.12.0", "9", ["slow"])["lanes"]["slow"]
+        == {"sha": "b" * 40, "run": "9"}
+        and _ng.new_record(_NG_REC, "b" * 40, "2026.12.0", "9", ["slow"])["lanes"]["mutation-ledger"]
+        == {"sha": "a" * 40, "run": "7"},
+    ]
+    _ng_notice = {"slow": {"sha": "a" * 40, "run": "7", "job": "slow"}}
+    _ng_jobs = [*(_j for _j in _NS_LIVE if _j["name"] != "slow"), _ns_job("slow", "skipped")]
+    _ng_run7 = {"head_sha": "a" * 40}
+    _NG_REPORT = [
+        _nstatus.gate_satisfied(_ng_notice, {"7": (_ng_run7, [_ns_job("slow", "success")])}),
+        _nstatus.gate_satisfied(_ng_notice, {"7": (_ng_run7, [_ns_job("slow", "failure")])}),
+        _nstatus.gate_satisfied(_ng_notice, {"7": ({"head_sha": "c" * 40}, [_ns_job("slow", "success")])}),
+        _nstatus.gate_satisfied(_ng_notice, {}),
+        _nstatus.gate_notice([{"title": "NIGHTLY GATE", "message": json.dumps(_ng_notice)}]) == _ng_notice,
+        _nstatus.verdict(_NS_LAST_NIGHT, None, _ng_jobs, _NS_NOW, satisfied={"slow": "run 7"})[0],
+        _nstatus.verdict(_NS_LAST_NIGHT, None, _ng_jobs, _NS_NOW)[0],
+    ]
+except Exception as _ng_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_GOT = _NG_REPORT = [f"{type(_ng_exc).__name__}: {_ng_exc}"]
+R.check(
+    "the nightly gate runs a lane only when its inputs moved, and fails open to running",
+    _NG_GOT == [True] * 11,
+    "(unchanged, HA-only, docs-only, a replay case -> slow, the action -> HA arms, mutation_table -> "
+    "mutation lanes, workflow -> all, no record, off ancestry, forced, record carries "
+    f"skipped lanes) -> {_NG_GOT}",
+)
+R.check(
+    "nightly-status reads a gate-skipped lane as satisfied only by its recorded green run",
+    _NG_REPORT == [{"slow": "run 7 at aaaaaaa"}, {}, {}, {}, True, "PASSED", "ABSENT"],
+    f"(green, red, other sha, unread, notice parsed, verdict satisfied, verdict bare) -> {_NG_REPORT}",
+)
+
 # `REQUIRED_LANES` is exactly the set the workflow defines -- the check above
 # pins that equality -- so a reason waiting for one of them to arrive is false
 # however it is worded, and `last_measured` is the record that is owed instead.

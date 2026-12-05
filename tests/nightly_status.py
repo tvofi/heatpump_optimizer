@@ -182,8 +182,9 @@ OK_CONCLUSIONS = frozenset({"success", "skipped", "neutral"})
 # `tests/entities.py` derives the same set from the workflow's own `if:`
 # conditions, so a lane added to the nightly and not added here is refused
 # there rather than watched by nobody.
-REQUIRED_LANES = ("mutation-ledger", "mutation-ledger-push", "mutation-nightly",
-                  "nightly-ha", "slow")
+REQUIRED_LANES = ("mutation-ledger", "mutation-ledger-plan",
+                  "mutation-ledger-push", "mutation-nightly", "nightly-gate",
+                  "nightly-gate-record", "nightly-ha", "slow")
 
 # The events a run may carry and still be read as a nightly, and the branch it
 # must be on. `schedule` is the nightly proper. `workflow_dispatch` is the
@@ -344,19 +345,64 @@ def failing_jobs(jobs: list[dict]) -> list[dict]:
     return [j for j in jobs if (j.get("conclusion") or "unknown") not in OK_CONCLUSIONS]
 
 
-def missing_lanes(jobs: list[dict]) -> list[str]:
+def missing_lanes(jobs: list[dict],
+                  satisfied: dict[str, str] | None = None) -> list[str]:
     """`REQUIRED_LANES` that did not actually run in this run.
 
     A matrix arm is `nightly-ha (stable)`, so the lane is the name up to the
     first ` (`. A job that FAILED has run; only a skip, or an absence, counts
-    as missing.
+    as missing -- unless `satisfied` names the lane: the nightly gate skipped
+    it and the green run it rests on was read (`gate_satisfied`).
     """
     ran = {
         j.get("name", "").split(" (")[0]
         for j in jobs
         if (j.get("conclusion") or "") not in ("skipped", "")
     }
-    return [lane for lane in REQUIRED_LANES if lane not in ran]
+    return [lane for lane in REQUIRED_LANES
+            if lane not in ran and lane not in (satisfied or {})]
+
+
+# The nightly change gate (tools/ci/nightly_gate.py) skips a lane whose inputs
+# have not moved since its last green run, and names that run in one notice
+# on its own job. A skipped lane is satisfied only by that recorded run, read
+# back: the job of the same name concluded `success` there, at the sha the
+# record names. A skip with no notice, an unreadable one, or a recorded run
+# that does not show the lane green stays MISSING, which is red.
+GATE_JOB = "nightly-gate"
+GATE_TITLE = "NIGHTLY GATE"
+
+
+def gate_notice(annotations: list[dict]) -> dict[str, dict]:
+    """The gate's {job: {"run", "sha"}} from its job's annotations, or {}."""
+    for a in annotations:
+        if a.get("title") == GATE_TITLE:
+            try:
+                got = json.loads(a.get("message", ""))
+            except ValueError:
+                return {}
+            return got if isinstance(got, dict) else {}
+    return {}
+
+
+def gate_satisfied(notice: dict[str, dict], recorded: dict[str, tuple[dict, list[dict]]]
+                   ) -> dict[str, str]:
+    """{lane: "run <id> at <sha>"} for each required lane every one of whose
+    gate entries is proven by its recorded run: `recorded[run id]` is that
+    run and its jobs, and the entry's job concluded `success` there at the
+    entry's sha."""
+    proven: dict[str, list[bool]] = {}
+    why: dict[str, str] = {}
+    for job, entry in notice.items():
+        lane = job.split(" (")[0]
+        run, jobs = recorded.get(str(entry.get("run")), ({}, []))
+        ok = (bool(run) and run.get("head_sha") == entry.get("sha")
+              and any(j.get("name") == job and j.get("conclusion") == "success"
+                      for j in jobs))
+        proven.setdefault(lane, []).append(ok)
+        why[lane] = f"run {entry.get('run')} at {str(entry.get('sha'))[:7]}"
+    return {lane: why[lane] for lane, oks in proven.items()
+            if lane in REQUIRED_LANES and all(oks)}
 
 
 def never_ran(workflow: dict | None, now: dt.datetime) -> tuple[str, int, list[str]]:
@@ -422,6 +468,7 @@ def verdict(
     max_age_nights: int = MAX_AGE_NIGHTS,
     workflow: dict | None = None,
     in_flight_jobs: list[dict] | None = None,
+    satisfied: dict[str, str] | None = None,
 ) -> tuple[str, int, list[str]]:
     """Classify. Returns (state, exit code, report lines).
 
@@ -538,7 +585,11 @@ def verdict(
         ]
         return FAILED, EXIT_RED, [headline, *where, *detail]
 
-    gone = missing_lanes(jobs)
+    gone = missing_lanes(jobs, satisfied)
+    where += [f"  {lane}: skipped by the nightly gate, its inputs unchanged "
+              f"since {how}, which ran it green"
+              for lane, how in sorted((satisfied or {}).items())
+              if lane in missing_lanes(jobs)]
     if gone:
         return ABSENT, EXIT_RED, [
             f"NIGHTLY {ABSENT}: nothing failed, but {', '.join(gone)} did not "
@@ -712,6 +763,32 @@ def collect(repo: str, workflow: str, token: str | None,
     return concluded, in_flight, jobs, record
 
 
+def read_gate(repo: str, jobs: list[dict], token: str | None) -> dict[str, str]:
+    """`gate_satisfied` for a run whose required lanes the gate skipped: its
+    notice, then each recorded run and its jobs. Any read that fails proves
+    nothing, so the lane stays MISSING."""
+    gate = next((j for j in jobs if j.get("name") == GATE_JOB
+                 and j.get("conclusion") == "success"), None)
+    if gate is None or not missing_lanes(jobs):
+        return {}
+    try:
+        payload = _get(f"{gate.get('check_run_url', '')}/annotations?per_page=50",
+                       token)
+    except Unreadable:
+        return {}
+    notice = gate_notice(payload if isinstance(payload, list) else [])
+    recorded: dict[str, tuple[dict, list[dict]]] = {}
+    for rid in {str(e.get("run")) for e in notice.values()
+                if isinstance(e, dict)}:
+        try:
+            recorded[rid] = (_get(f"{API}/repos/{repo}/actions/runs/{rid}", token),
+                             _jobs(repo, int(rid), token))
+        except (Unreadable, ValueError):
+            continue
+    return gate_satisfied({k: v for k, v in notice.items()
+                           if isinstance(v, dict)}, recorded)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY")
@@ -742,7 +819,7 @@ def main(argv: list[str] | None = None) -> int:
                 fly_jobs = None  # no jobs yet: supersedes nothing
         state, code, lines = verdict(
             concluded, in_flight, jobs, now, args.max_age_nights, record,
-            fly_jobs)
+            fly_jobs, read_gate(args.repo, jobs, os.environ.get("GITHUB_TOKEN")))
     except Unreadable as exc:
         state, code = UNREADABLE, EXIT_UNREADABLE
         lines = [
