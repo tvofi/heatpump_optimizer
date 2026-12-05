@@ -2250,4 +2250,88 @@ R.check(
 )
 
 
+
+# #3798, review of 906ea2f3: each window refusal, overlap kind and wood code
+# is driven through its service and read for its key AND its placeholder
+# values. A wrong key that exists in the catalogue, or English spliced into a
+# value, passes a check of placeholder names alone. The tokens below are the
+# part of each call's own text that broke the rule, written out by hand.
+_tk_hass = FakeHass()
+_fl_seed_prices(_tk_hass)
+_tk_entry = FakeEntry(data=_FL_LC_DATA)
+_fl_aio.run(_fl_setup_entry(_fl_integ, _tk_hass, _tk_entry))
+
+
+def _tk_refusal(service, data):
+    """(translation_key, placeholders) of the call's refusal, or what it returned."""
+    try:
+        return ("returned", _fl_aio.run(_tk_hass.services.async_call(
+            "heatpump_optimizer", service, data, blocking=True, return_response=True)))
+    except _AdHomeAssistantError as err:
+        return (err.translation_key, dict(err.translation_placeholders or {}))
+
+
+for _tk_spec, _tk_want in (
+    ("ab-07:00", ("windows_invalid_time", {"token": "ab"})),
+    ("06:75-07:00", ("windows_invalid_minute", {"token": "06:75"})),
+    ("25-99", ("windows_invalid_hour", {"token": "25"})),
+    ("Mo", ("windows_selector_without_range", {"token": "Mo"})),
+    ("07:00", ("windows_invalid_range", {"token": "07:00"})),
+    ("07:00-07:00", ("windows_empty_range", {"token": "07:00-07:00"})),
+):
+    _tk_got = _tk_refusal("apply_schedule", {"dhw_windows": _tk_spec})
+    R.check(
+        f"apply_schedule refuses dhw_windows {_tk_spec!r} as {_tk_want[0]}, "
+        "filled with the user's own token (#3798)",
+        _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
+    )
+
+# The silent-kind row of the overlap rule: an install with no hot-water window
+# stored, whose off window overlaps a silent window, on a Tuesday-only spec so
+# the day is not the first of the week. {day} is the selector token, never the
+# English day name.
+_tk_got = _tk_refusal("apply_schedule", {
+    "quiet_silent_windows": "Tu 06:00-08:00", "quiet_off_windows": "Tu 07:00-09:00"})
+_tk_want = ("quiet_windows_overlap_silent",
+            {"window": "07:00-09:00", "other": "06:00-08:00", "day": "Tu"})
+R.check(
+    "an off window overlapping only a silent window is refused with the silent "
+    "wording and the day's selector token (#1910, #3798)",
+    _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
+)
+# Its sibling row: the same off window over a hot-water window the call sets.
+_tk_got = _tk_refusal("apply_schedule", {
+    "dhw_windows": "We 06:00-08:30", "quiet_off_windows": "We 07:00-09:00"})
+_tk_want = ("quiet_windows_overlap_hot_water",
+            {"window": "07:00-09:00", "other": "06:00-08:30", "day": "We"})
+R.check(
+    "an off window overlapping a hot-water window is refused with the hot-water "
+    "wording and the day's selector token (#1910, #3798)",
+    _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
+)
+
+# The wood row: a what-if with wood slots on an install with no wood fuel
+# configured, and one with a zero-litre slot, each through simulate_plan
+# after a real first solve (no plan is simulate_plan_no_plan, another key).
+_fl_aio.run(_tk_entry.runtime_data.async_refresh())
+_tk_planned = _tk_entry.runtime_data._optimization_result is not None
+from homeassistant.util import dt as _tk_dt  # noqa: E402
+
+_tk_at = _tk_dt.now().replace(minute=0, second=0, microsecond=0)
+_tk_slot = {"start": (_tk_at + timedelta(hours=1)).isoformat(),
+            "end": (_tk_at + timedelta(hours=3)).isoformat(), "liters": 50.0}
+_tk_ids = {"entry_ids": _tk_entry.entry_id}
+for _tk_slot_row, _tk_key in (
+    (_tk_slot, "simulate_plan_wood_fuel_not_ready"),
+    ({**_tk_slot, "liters": 0.0}, "simulate_plan_invalid_wood_slots"),
+):
+    _tk_got = _tk_refusal("simulate_plan", {"wood_slots": [_tk_slot_row]})
+    R.check(
+        f"simulate_plan with wood slots ({_tk_slot_row['liters']} l, no wood fuel "
+        f"configured) is refused as {_tk_key} (#3798)",
+        _tk_planned and _tk_got == (_tk_key, _tk_ids),
+        f"plan={_tk_planned} got {_tk_got!r}",
+    )
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
