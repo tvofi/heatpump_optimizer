@@ -20,3 +20,4 @@
 1796506116 CKPT dump done; items 2,5 runs started snapshot 1a65a16afc1f
 1796506304 HB alive
 1796506359 CKPT items 2 (card_cells 0/337), 5 (bp 0/1011, perturb 337) done; chart_parts fresh + wood-ready running snapshot d584f9b6af1f
+1796506558 DONE returned: handoff-body/r11-d12-survey-p3 66fcb728, 6 gaps, 2 voids, items 1-6 + room axis reached
