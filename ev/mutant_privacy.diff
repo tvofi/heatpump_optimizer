@@ -1,0 +1,13 @@
+diff --git a/tools/audit/seat/body_push.sh b/tools/audit/seat/body_push.sh
+index b20976859d..2d7803a3fd 100755
+--- a/tools/audit/seat/body_push.sh
++++ b/tools/audit/seat/body_push.sh
+@@ -232,7 +232,7 @@ prepr_trailer() { # checkout root, code head, parent body tip or "" -> `Prepr: <
+ keep_refused() { # <refusal record>
+   local kref=handoff-wip/$TOPIC-body kdir kw krec="${TMPDIR:-/tmp}/body_refusal.$$"; kdir=$(dirname "$0")
+   printf '%s\n' "$1" > "$krec"
+-  if ! kw=$(python3 -I "$kdir/ref_privacy.py" body-lines "$BODY" 2>&1) || { [ -n "$NOTE" ] && ! kw=$(python3 -I "$kdir/ref_privacy.py" body-lines "$NOTE" 2>&1); } || ! kw=$(python3 -I "$kdir/ref_privacy.py" body-lines "$krec" 2>&1); then  # mut:privacy
++  if ! kw=$(python3 -I "$kdir/ref_privacy.py" body-lines "$BODY" 2>&1) || { [ -n "$NOTE" ] && ! kw=$(python3 -I "$kdir/ref_privacy.py" body-lines "$NOTE" 2>&1); }; then  # mut:privacy
+     printf '%s\n' "$kw" >&2
+     echo "body_push: the refused body or its refusal record fails ref_privacy body-lines (above); nothing is kept on origin, the body stays at $BODY" >&2
+     rm -f "$krec"; return 0

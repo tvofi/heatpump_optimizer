@@ -1,0 +1,77 @@
+ok   REFUSE pred: exit code (1)
+ok   ... and the output names the refusal REFUSED PREDICTOR
+ok   ... and the refused body is kept at handoff-wip/t-body
+ok   ... and the keep line names the ref and sha
+ok   ... as a parentless commit
+ok   ... beside a REFUSAL record: the step's output verbatim, its refusal line, its exit code last
+ok     MUTANT mut:refusal (pred): the body is kept with no REFUSAL, so the arm above would fail
+ok   (null) the kept body is not in the code head's ancestry
+ok   MUTANT keep deleted (pred): nothing is kept, so the arm above would fail
+ok   REFUSE lint: exit code (1)
+ok   ... and the output names the refusal REFUSED BODY-LINT
+ok   ... and the refused body is kept at handoff-wip/t-body
+ok   ... and the keep line names the ref and sha
+ok   ... as a parentless commit
+ok   ... beside a REFUSAL record: the step's output verbatim, its refusal line, its exit code last
+ok     MUTANT mut:refusal (lint): the body is kept with no REFUSAL, so the arm above would fail
+ok   (null) the kept body is not in the code head's ancestry
+ok   MUTANT keep deleted (lint): nothing is kept, so the arm above would fail
+ok   REFUSE packet: exit code (1)
+ok   ... and the output names the refusal REFUSED REVIEW-PACKET
+ok   ... and the refused body is kept at handoff-wip/t-body
+ok   ... and the keep line names the ref and sha
+ok   ... as a parentless commit
+ok   ... beside a REFUSAL record: the step's output verbatim, its refusal line, its exit code last
+ok     MUTANT mut:refusal (packet): the body is kept with no REFUSAL, so the arm above would fail
+ok   (null) the kept body is not in the code head's ancestry
+ok   MUTANT keep deleted (packet): nothing is kept, so the arm above would fail
+ok   REFUSE landed: exit code (4)
+ok   ... and the output names the refusal REFUSED CARRY-LANDED
+ok   ... and the refused body is kept at handoff-wip/t-body
+ok   ... and the keep line names the ref and sha
+ok   ... as a parentless commit
+ok   ... beside a REFUSAL record: the step's output verbatim, its refusal line, its exit code last
+ok   ... and cloud_relay.sh's carry-fold reader (stop-kinds) reads CARRY-LANDED alone from the kept record
+ok     MUTANT mut:refusal (landed): the body is kept with no REFUSAL, so the arm above would fail
+ok     null control: without the record the reader is missed (rc 2, predates REFUSAL), the indented BLOCKED.md unread
+ok   (null) the kept body is not in the code head's ancestry
+ok   MUTANT keep deleted (landed): nothing is kept, so the arm above would fail
+ok   PRIVACY: a lint-refused body naming this host still refuses, exit 1
+ok   ... and nothing is kept on origin
+ok   ... and the output says so and names the local body
+ok   ... and prints no keep line
+ok   PRIVACY: the predictor arm keeps nothing either
+FAIL PRIVACY: a clean body whose refusal record (the step's output) names this host keeps nothing either (got '1881f0ed93903327158b3cb38c02951b8fcadb43d', want '1none')
+ok     null control: the same record under another host is kept, REFUSAL and all
+ok   PRIVACY: a RESUME note naming this host keeps nothing either
+ok     null control: the same body under another host is a non-privacy BODY-LINT refusal, kept on origin
+ok     MUTANT mut:privacy (its predicate never true): the privacy body is kept, so the arms above would fail
+ok   a second refusal fast-forwards the keep ref
+ok   a keep whose push fails leaves the same refusal
+ok   ... and says the keep failed
+ok   a refusal is kept before the healthy run
+ok   the healthy run pushes
+ok   ... to handoff-body/t
+ok   ... and the keep ref is gone
+ok   (null) the published body is not in the code head's ancestry
+ok   REFUSE head-stale: a stale ## Head is refused, naming both shas
+ok   ... and nothing is pushed to handoff-body/t
+ok   ... and its kept REFUSAL holds the head-stale line and exit 1, and no REFUSED kind the fold arm reads
+ok   (null) a ## Head naming the code sha passes the head check
+ok   C2 no-file: no receipt and a first body write Prepr-absent local=no-file parent=no-parent
+ok   ... and the line names it
+ok   (null) a valid receipt at the code head writes Prepr and no Prepr-absent
+ok   C1: a second clone with no receipt, at a clean merge of main past it, keeps the parent tip's Prepr
+ok   ... and prepr_receipt.py's cover reads it as a legacy source and covers the merge (RECEIPT: covered by 04c1dbe5423f (legacy, code))
+ok     MUTANT mut:parent (the parent arm never returns): no Prepr, so the C1 arm would fail
+ok     MUTANT mut:ancestor (equality for ancestry): no Prepr at the merge, so the C1 arm would fail
+ok   (null) a non-merge commit past the receipt keeps the trailer
+ok   ... and cover leaves the code lane only that commit's own path
+ok   C2 not-ancestor: a local receipt that fails names local=not-ancestor:bd58a5a538b0
+ok   C2 tree-mismatch: a local receipt that fails names local=tree-mismatch:003025cc8d10
+ok   C2 malformed: a local receipt that fails names local=malformed
+ok   C2 no-trailer: a parent tip holding only Prepr-absent is no receipt
+ok   (null) a parent receipt on a non-ancestor writes no Prepr, and names it
+ok   (h1) the body push publishes the fixer's receipt ref with the body (mut:publish)
+ok     MUTANT mut:publish (the plain push): no receipt reaches origin, so the (h1) arm would fail
+body_push self-test: 76 checks, 1 failed
