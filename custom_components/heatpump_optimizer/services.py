@@ -1248,12 +1248,11 @@ def _schedule_for(updates: dict[str, Any], stored: Mapping[str, Any]) -> dict[st
     """The part of a validated schedule one entry stores.
 
     An entry with no hot water (``dhw_enabled_from_config``) stores none of
-    the hot-water keys: ``dhw_windows`` is a presence key, so storing it on
-    an entry with no explicit switch configured a tank the install never
-    had, which the plan then heated (survey P2-G2); on any entry without hot
-    water, the minimum and setpoint of a tank it does not have are settings
-    nothing reads until a topology change adopts them unseen. Switching hot
-    water on is ``apply_topology``'s ``dhw`` field, never a schedule's.
+    the hot-water keys. ``dhw_windows`` is a presence key: stored on an entry
+    with no explicit switch, it configured a tank the install never had, and
+    the plan heated it (survey P2-G2). The minimum and setpoint of an absent
+    tank are settings nothing reads until a topology change adopts them
+    unseen. Switching hot water on is ``apply_topology``'s ``dhw`` field.
     """
     if dhw_enabled_from_config(stored):
         return dict(updates)
