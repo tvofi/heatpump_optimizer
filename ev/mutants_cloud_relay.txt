@@ -1,0 +1,11 @@
+mutant_run: per-mutant timeout 571s = max(60, 3 x max(no recorded script, this host's baseline 190.5s))
+SURVIVED NULL
+KILLED conflictexit
+KILLED conflictmain-hold
+KILLED conflictmain-never
+KILLED disposedkey
+KILLED disposerecord
+KILLED stalefixer
+KILLED verdictkind
+KILLED replayfixer
+rc=0
