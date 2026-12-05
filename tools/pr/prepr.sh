@@ -1473,8 +1473,12 @@ REDS_JQ='(.total_count | "T \(.)"),
 # a just-pushed commit), is never kept: a red may still land. Nor is one whose runs completed inside
 # the settle window (R11-CARRY-PREDICT carry 9): a workflow held or chained behind another creates
 # its run after every earlier one completed -- on fc11b95d8a `tests / nightly-status`, a failure,
-# started 47 s after the last earlier run completed; the widest such gap over the 4 commits of
-# PR 4025 and 6 of main's first parents was 2225 s.
+# started 47 s after the last earlier run completed. Nor, whatever its age, is the read of a sha a
+# remote ref points at (R11-PREDICT-RESIDUE carry 3): an event's runs attach to the sha its ref
+# then points at, so a tip gains runs whenever its pull request opens or is re-triggered -- 4637 s
+# after the last completion on fc11b95d8a, 26980 s on a pull request head, no bound a window can
+# take -- while a commit a later push superseded gained none
+# (dev/audit/harnesses/ancestry_tip_runs.py, which prints both).
 gh_credential() { # gh binary -> the token on stdout, rc 1 when none
   case "${GITHUB_TOKEN:-}" in ?*) printf '%s' "$GITHUB_TOKEN"; return 0 ;; esac
   case "${GH_TOKEN:-}" in ?*) printf '%s' "$GH_TOKEN"; return 0 ;; esac
@@ -1518,8 +1522,9 @@ ancestry_reds() { # the branch's own remote head ref
   base=$(git merge-base origin/main HEAD 2>/dev/null) || { echo "no merge base with origin/main, so no ancestry could be enumerated"; return 3; }
   shas=$(git rev-list "$base..$1" 2>/dev/null) || { echo "$1 could not be read, so no ancestry was enumerated"; return 3; }
   [ -n "$shas" ] || { echo "no commit of this branch is on $1 yet -- the first push has no ancestry to read"; return 3; }
-  local cdir f fresh runs ttl=${PREPR_ANCESTRY_TTL_S:-3600} settle=${PREPR_ANCESTRY_SETTLE_S:-3600} cutoff newest
+  local cdir f fresh runs ttl=${PREPR_ANCESTRY_TTL_S:-3600} settle=${PREPR_ANCESTRY_SETTLE_S:-3600} cutoff newest tips
   cdir=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/prepr-ancestry
+  tips=$(git for-each-ref --format='%(objectname)' refs/remotes 2>/dev/null)
   # the newest completion a kept read may hold; unset (no date can say it), nothing is kept
   cutoff=$(( $(date +%s) - settle ))
   cutoff=$(date -u -d "@$cutoff" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$cutoff" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null) || cutoff=""
@@ -1539,10 +1544,12 @@ ancestry_reds() { # the branch's own remote head ref
     fi
     n=$(printf '%s\n' "$out" | sed -n 's/^T //p' | sort -n | tail -1)
     [ "${n:-0}" -gt 0 ] 2>/dev/null && runs=1
-    # a fresh read is kept only when the commit carries a run, none is still going, and the
-    # newest completed before the settle cutoff (ISO-8601 UTC orders as text; `null` sorts last)
+    # a fresh read is kept only when the commit carries a run, none is still going, the newest
+    # completed before the settle cutoff (ISO-8601 UTC orders as text; `null` sorts last), and no
+    # remote ref points at it
     newest=$(sed -n 's/^C //p' <<<"$out" | sort | tail -1)
     if [ -n "$fresh" ] && [ "${n:-0}" -gt 0 ] 2>/dev/null && ! grep -qx P <<<"$out" \
+       && ! grep -qxF "$sha" <<<"$tips" \
        && [ -n "$cutoff" ] && [[ "$newest" < "$cutoff" ]] && mkdir -p "$cdir" 2>/dev/null; then
       printf '%s\n' "$out" >"$f.$$" 2>/dev/null && mv -f "$f.$$" "$f" 2>/dev/null || rm -f "$f.$$"
     fi
@@ -2375,59 +2382,78 @@ EOS
   got=$(lreds 0)
   st "$got" "0::520" "an all-green 520-commit branch reads each commit once: 520 calls, the total_count read with it (the merge base made 520 and then one more for the total)"
   got=$(lreds 3600); got2=$(lreds 3600)
-  st "$got2" "0::0" "a second run in the hour reads nothing: every commit's runs were final and are kept"
+  st "$got2" "0::1" "a second run in the hour reads the branch tip alone: every other commit's runs were final and are kept"
   oldest=$(printf '%s\n' $long_shas | sed -n 100p)
   printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"},{"name":"closures","status":"completed","conclusion":"failure","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$oldest.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   got=$(lreds 3600); got2=$(lreds 3600)
   st "$got" "0:closures:520" "a red on an ancestor commit is named on the cold read"
-  st "$got2" "0:closures:0" "and on the warm read, from the kept lines (no answered red lost)"
+  st "$got2" "0:closures:1" "and on the warm read, from the kept lines (no answered red lost)"
   pending=$(printf '%s\n' $long_shas | sed -n 7p)
   printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"in_progress","conclusion":null}]}' >"$LFIX/$pending.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   lreds 3600 >/dev/null; got2=$(lreds 3600)
-  st "$got2" "0:closures:1" "a commit with a run still pending is read again each time (never kept), the other 519 are kept"
+  st "$got2" "0:closures:2" "a commit with a run still pending is read again each time (never kept), as is the tip; the other 518 are kept"
   got=$(lreds 0)
-  st "$got" "0:closures:520" "null control: with the keeping off (TTL 0) every commit is read, so the zero above is the cache's"
+  st "$got" "0:closures:520" "null control: with the keeping off (TTL 0) every commit is read, so the 2 above is the cache's"
   got=$(lreds 30)
-  st "$got" "0:closures:1" "a bound under a minute keeps a read made seconds ago: the age is whole seconds (find -mmin's whole minutes made 30 s a bound of 0)"
+  st "$got" "0:closures:2" "a bound under a minute keeps a read made seconds ago: the age is whole seconds (find -mmin's whole minutes made 30 s a bound of 0)"
   # A commit carrying no check run yet (just pushed, CI not queued) has no final runs: its read
   # is never kept, so a red that lands on it within the hour is named on the next read.
   for sha in "$oldest" "$pending"; do
     printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$sha.json"
   done
-  zero=$(printf '%s\n' $long_shas | sed -n 1p)
+  tip=$(printf '%s\n' $long_shas | sed -n 1p) zero=$(printf '%s\n' $long_shas | sed -n 2p)
   printf '{"total_count":0,"check_runs":[]}' >"$LFIX/$zero.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   got=$(lreds 3600)
   st "$got" "0::520" "a commit with no check run yet is read cold with the other 519 (no red stands)"
   printf '{"total_count":1,"check_runs":[{"name":"closures","status":"completed","conclusion":"failure","completed_at":"2020-01-01T00:00:00Z"}]}' >"$LFIX/$zero.json"
   got2=$(lreds 3600)
-  st "$got2" "0:closures:1" "a red landing on that commit in the hour is named on the warm read: it alone is read again, never kept"
+  st "$got2" "0:closures:2" "a red landing on that commit in the hour is named on the warm read: it and the tip alone are read again, never kept"
   # R11-CARRY-PREDICT carry 9: a commit whose runs all completed inside the settle window may still
   # gain one (a workflow held or chained behind another), so its read is not kept either.
   printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   lreds 3600 >/dev/null; got2=$(lreds 3600)
-  st "$got2" "0::1" "a commit whose runs completed inside the settle window is read again, never kept"
+  st "$got2" "0::2" "a commit whose runs completed inside the settle window is read again, never kept"
   printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"2020-01-01T00:00:00Z"},{"name":"late","status":"completed","conclusion":"failure","completed_at":"%s"}]}' \
     "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
   got2=$(lreds 3600)
-  st "$got2" "0:late:1" "so the run created after the others completed is named on the warm read"
+  st "$got2" "0:late:2" "so the run created after the others completed is named on the warm read"
   printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":null}]}' >"$LFIX/$zero.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   lreds 3600 >/dev/null; got2=$(lreds 3600)
-  st "$got2" "0::1" "a completed run with no completion time is never kept (no time, no settle)"
+  st "$got2" "0::2" "a completed run with no completion time is never kept (no time, no settle)"
   t=$(( $(date +%s) - 120 ))
   printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
     "$(date -u -d "@$t" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$t" +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$zero.json"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   lreds 3600 >/dev/null; got2=$(lreds 3600)
-  st "$got2" "0::1" "a run completed 120 s ago is inside the default window: read again"
+  st "$got2" "0::2" "a run completed 120 s ago is inside the default window: read again"
   rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
   PREPR_ANCESTRY_SETTLE_S=60 lreds 3600 >/dev/null; got2=$(PREPR_ANCESTRY_SETTLE_S=60 lreds 3600)
-  st "$got2" "0::0" "null control: past a 60 s window the same read is kept, so the 1 above is the window's"
+  st "$got2" "0::1" "null control: past a 60 s window the same read is kept, so the 2 above is the window's"
+  # R11-PREDICT-RESIDUE carry 3: a remote ref's tip gains runs whenever its pull request's events
+  # fire (4637 s after the last completion on fc11b95d8a), past any settle window, so its read is
+  # never kept; the same read on a commit no ref points at is (null control).
+  t=$(( $(date +%s) - 4637 ))
+  t=$(date -u -d "@$t" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$t" +%Y-%m-%dT%H:%M:%SZ)
+  printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
+    "$t" >"$LFIX/$zero.json"
+  cp "$LFIX/$zero.json" "$LFIX/$tip.json"
+  rm -rf "$LSTATE"; LSTATE=$(mktemp -d)
+  lreds 3600 >/dev/null
+  printf '{"total_count":2,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"},{"name":"late","status":"completed","conclusion":"failure","completed_at":"%s"}]}' \
+    "$t" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" >"$LFIX/$tip.json"
+  got2=$(lreds 3600)
+  st "$got2" "0:late:1" "a run created on the branch tip 4637 s after its others completed is named on the warm read: a tip is never kept"
+  cp "$LFIX/$tip.json" "$LFIX/$zero.json"
+  printf '{"total_count":1,"check_runs":[{"name":"fast (3.14)","status":"completed","conclusion":"success","completed_at":"%s"}]}' \
+    "$t" >"$LFIX/$tip.json"
+  got2=$(lreds 3600)
+  st "$got2" "0::1" "null control: the same late run on a commit no ref points at is not read, its read 4637 s settled is kept"
   : >"$LCALLS"
   GIT_DIR="$RA/.git" REDFIX="$RAFIX/green" CALLS="$LCALLS" GITHUB_TOKEN=selftest PREPR_GH="$RA/gh" \
     PREPR_ANCESTRY_TTL_S=0 HPO_STATE_DIR="$(mktemp -d)" ancestry_reds origin/fix >/dev/null
@@ -3359,14 +3385,14 @@ EOF
   st $? 0 "6d predicts UNDER-SCOPED for a file an INERT edit takes out while the table lists it under inert_reads alone (r10-rca-inert-closure-recording)"
   got=$(predict_at pleftrec); grep -q 'leaves INERT' <<<"$got"
   st $? 1 "and is quiet once the closure lists it, the INERT edit otherwise the same (null control)"
-  got=$(predict_at pedge); grep -q 'PREDICT tests / closures .*INERT READS tools/audit/seat/moved_paths.py: read by .*a new import from tests/wood_advisor.py' <<<"$got" \
-    && grep -q '^rc=1$' <<<"$got"
-  st $? 0 "6d refuses an INERT READS a new top-level import adds (the import-edge arm)"
+  got=$(predict_at pedge); grep -q 'PREDICT tests / closures .*UNDER-SCOPED INERT tools/audit/seat/moved_paths.py: read by .*a new import from tests/wood_advisor.py' <<<"$got" \
+    && ! grep -q 'INERT READS tools/audit/seat/moved_paths.py' <<<"$got" && grep -q '^rc=1$' <<<"$got"
+  st $? 0 "6d refuses an UNDER-SCOPED INERT a new top-level import adds: the module runs in the recording's process (the import-edge arm, #3345)"
   got=$(cd "$PDX/r" && git checkout -q pedge \
     && PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main --apply-inert 2>&1; echo "rc=$?")
-  grep -q '^APPLIED inert_reads tests/wood_advisor.py: tools/audit/seat/moved_paths.py$' <<<"$got" \
-    && grep -q '^rc=0$' <<<"$got"
-  st $? 0 "--apply-inert writes the import-edge arm's entry too, and the prediction then clears"
+  ! grep -q '^APPLIED inert_reads tests/wood_advisor.py: tools/audit/seat/moved_paths.py$' <<<"$got" \
+    && grep -q 'UNDER-SCOPED INERT module is one a closure.s process imports.*INERT_EXCEPT' <<<"$got" && grep -q '^rc=1$' <<<"$got"
+  st $? 0 "--apply-inert writes no entry for the import-edge arm's INERT module, which it cannot clear: the prediction stands, its INERT_EXCEPT repair named"
   (cd "$PDX/r" && git checkout -q -f pnull)
   # R10-HANDOFF-PREPR-BOUNCE M3: each refusing arm prints its own repair, since
   # before a PR exists no bot runs to wait for.

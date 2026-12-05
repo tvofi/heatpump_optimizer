@@ -131,6 +131,11 @@ def imported_paths(src: str, path: str, tracked: set[str]) -> set[str]:
     except SyntaxError:
         return set()
     here = Path(path).parent
+    # A script run directly has its own directory as sys.path[0], and a tool
+    # puts its own there before a bare-name sibling import (roster_sync.py's
+    # `import topic_grammar`, #3345): a root, searched first, as Python does.
+    own = "" if str(here) == "." else str(here)
+    search = (own, *(r for r in SEARCH if r != own))
     found: set[str] = set()
 
     def resolve(parts: list[str], roots) -> None:
@@ -144,7 +149,7 @@ def imported_paths(src: str, path: str, tracked: set[str]) -> set[str]:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for a in node.names:
-                resolve(a.name.split("."), SEARCH)
+                resolve(a.name.split("."), search)
         elif isinstance(node, ast.ImportFrom):
             if node.level:
                 pkg = here
@@ -157,9 +162,9 @@ def imported_paths(src: str, path: str, tracked: set[str]) -> set[str]:
                     resolve([a.name], roots)
             elif node.module:
                 parts = node.module.split(".")
-                resolve(parts, SEARCH)
+                resolve(parts, search)
                 for a in node.names:
-                    resolve(parts + [a.name], SEARCH)
+                    resolve(parts + [a.name], search)
     found.discard(path)
     return found
 
@@ -184,16 +189,16 @@ def top_imports(src: str, path: str, tracked: set[str]) -> set[str]:
     return imported_paths(ast.unparse(top), path, tracked)
 
 
-def under_scoped(root, base, changed, tracked, closures, inert_reads, closure,
-                 pairs=None, scripts=None):
-    """New import edges from a file a closure lists to a file it does not.
+def executed_new_imports(root, base, changed, tracked, closures):
+    """(script, b, a): each file `b` a top-level import edge the diff ADDS to
+    a changed file `a` reaches, for each script whose closure executes `a`.
 
-    Only edges this diff ADDS: an edge already present at the base and still
+    Only edges this diff adds: an edge already present at the base and still
     absent from a recorded closure is a lazy import the recording never
     executed, which the committed table already reflects. A new edge's target
     is followed through ITS top-level imports, which importing it executes.
     """
-    hits: dict[tuple[str, str], tuple[set[str], set[str]]] = {}
+    out = []
     for a in sorted(changed):
         if not a.endswith(".py") or a not in tracked:
             continue
@@ -226,29 +231,45 @@ def under_scoped(root, base, changed, tracked, closures, inert_reads, closure,
             continue
         for script, files in closures.items():
             listed = set(files)
-            if a not in listed or not ran <= listed:
-                continue
-            for b in sorted(reach):
-                if b.startswith("tests/hastub/"):
-                    # The stub is every importer's, already listed by any
-                    # script that imports the package; a reader that lists
-                    # the package as text and not the stub executes neither.
-                    continue
-                if closure.is_inert(b):
-                    if b in set(inert_reads.get(script, [])):
-                        continue
-                    kind = "INERT READS"
-                    if pairs is not None:
-                        pairs.add((script, b))
-                elif b not in listed:
-                    kind = "UNDER-SCOPED"
-                    if scripts is not None:
-                        scripts.add(script)
-                else:
-                    continue
-                scripts, froms = hits.setdefault((kind, b), (set(), set()))
-                scripts.add(script)
-                froms.add(a)
+            if a in listed and ran <= listed:
+                # The stub is every importer's, already listed by any script
+                # that imports the package; a reader that lists the package as
+                # text and not the stub executes neither.
+                out += [(script, b, a) for b in sorted(reach) if not b.startswith("tests/hastub/")]
+    return out
+
+
+def inert_imports(root, base, changed, tracked, closures, closure) -> set:
+    """The (script, INERT file) pairs `executed_new_imports` reaches."""
+    return {(s, b) for s, b, _ in executed_new_imports(root, base, changed, tracked, closures)
+            if closure.is_inert(b)}
+
+
+def under_scoped(root, base, changed, tracked, closures, inert_reads, closure,
+                 pairs=None, scripts=None):
+    """New import edges from a file a closure executes to a file it does not list.
+
+    An INERT target is UNDER-SCOPED INERT, never INERT READS: the import runs
+    in the recording's process, so `sys.modules` files the module in the
+    closure, where CI's `check` names it UNDER-SCOPED and closures-autofix
+    refuses the merge as INERT and read (#357; #3345's topic_grammar.py, job
+    128825445404). It is no `--apply-inert` pair. A child process's read of an
+    INERT file is `inert_siblings`' and the SELF-TEST READS arm's. `inert_reads`
+    is unread: an INERT file listed there is still missing from the closure.
+    """
+    hits: dict[tuple[str, str], tuple[set[str], set[str]]] = {}
+    for script, b, a in executed_new_imports(root, base, changed, tracked, closures):
+        if closure.is_inert(b):
+            kind = "UNDER-SCOPED INERT"
+        elif b not in set(closures[script]):
+            kind = "UNDER-SCOPED"
+        else:
+            continue
+        if scripts is not None:
+            scripts.add(script)
+        sc, fr = hits.setdefault((kind, b), (set(), set()))
+        sc.add(script)
+        fr.add(a)
     return [("closures", f"{kind} {b}: read by {len(sc)} script(s) whose "
              f"closure omits it ({', '.join(sorted(sc)[:3])}"
              f"{', ...' if len(sc) > 3 else ''}), a new import from "
@@ -256,7 +277,7 @@ def under_scoped(root, base, changed, tracked, closures, inert_reads, closure,
             for (kind, b), (sc, fr) in sorted(hits.items())]
 
 
-def inert_siblings(changed, inert_reads, closure, pairs=None):
+def inert_siblings(changed, inert_reads, closure, pairs=None, imported=frozenset()):
     """A new INERT file beside files a script's INERT-read list names.
 
     A script that reads a directory by glob (`harness_headers.py` over
@@ -264,7 +285,8 @@ def inert_siblings(changed, inert_reads, closure, pairs=None):
     `inert_reads` lists them one by one, so a new sibling it does not list is
     CI's `INERT READS UNDER-APPROXIMATED`. Keyed on directory and suffix: three
     listed siblings of the same suffix, so the one file `entities.py` names
-    in `tools/audit/seat/` is not mistaken for a glob. A sibling counts only
+    in `tools/audit/seat/` is not mistaken for a glob. A pair in `imported`
+    (`inert_imports`) is the import arm's UNDER-SCOPED INERT, not a glob's read. A sibling counts only
     while it is INERT: a glob files nothing else under `inert_reads`, and an
     entry whose file later left the list stays listed -- `entities.py`'s five
     in `tools/audit/seat/` (R10-CI-LAYOUT-P1: CI's FULL closures run was green
@@ -276,7 +298,7 @@ def inert_siblings(changed, inert_reads, closure, pairs=None):
             continue
         d, suf = str(Path(f).parent), Path(f).suffix
         for script, files in inert_reads.items():
-            if f in files:
+            if f in files or (script, f) in imported:
                 continue
             sib = [g for g in files if str(Path(g).parent) == d and Path(g).suffix == suf
                    and closure.is_inert(g)]
@@ -1489,7 +1511,9 @@ def predict(root: Path, base_ref: str, pairs: set | None = None,
         ("no-recording", lambda: no_recording(root, base, changed, closure)),
         ("under-scoped", lambda: under_scoped(root, base, changed, tracked, closures,
                                               inert_reads, closure, pairs, scripts)),
-        ("inert-siblings", lambda: inert_siblings(changed, inert_reads, closure, pairs)),
+        ("inert-siblings", lambda: inert_siblings(
+            changed, inert_reads, closure, pairs,
+            inert_imports(root, base, changed, tracked, closures, closure))),
         ("left-inert", lambda: left_inert(changed, closures, inert_reads, closure, scripts)),
         ("mutation", lambda: unpinned(base)),
         ("self-test-reads", lambda: self_test_reads(root, changed, closures, inert_reads,
@@ -1546,6 +1570,10 @@ def repairs(root: Path, preds, scripts: set) -> list[str]:
                    f"(CI's last recordings of the {len(scripts)} took {secs:.0f} s in all)"
                    + ("; that many is the orchestrator's to record on Linux, asked for before the handoff"
                       if many else ""))
+    if any(j == "closures" and l.startswith("UNDER-SCOPED INERT") for j, l in preds):
+        out.append("an UNDER-SCOPED INERT module is one a closure's process imports, so `--apply-inert` "
+                   "cannot clear it: it leaves INERT through INERT_EXCEPT in tests/closure.py and joins "
+                   "the closure by the --single above, the route #3345's topic_grammar.py took")
     if any(j == "closures" and l.startswith("SELF-TEST READS INERT") for j, l in preds):
         out.append("a SELF-TEST READS INERT file is one the host really records, so `--apply-inert` "
                    "cannot clear it: it leaves INERT through INERT_EXCEPT in tests/closure.py and "
@@ -1910,6 +1938,7 @@ def self_test() -> int:
     bad += gated_arms_self_test()
     bad += roundref_self_test(root)
     bad += stackbase_self_test(root)
+    bad += import_arm_self_test()
     gate = root / "tools" / "ci" / "gate.py"
     if gate.exists():
         sys.path.insert(0, str(root / "tools" / "ci"))
@@ -1922,6 +1951,82 @@ def self_test() -> int:
         bad += bool(miss)
     print(f"ci_predict self-test: {bad} failed")
     return 1 if bad else 0
+
+
+def import_arm_self_test() -> int:
+    """`under_scoped` and `inert_siblings` over a throwaway repository: an
+    INERT module newly imported, by bare name from its own directory, by a
+    file a closure executes (#3345's `import topic_grammar` from roster_sync.py,
+    loaded in process by tests/entities.py) is UNDER-SCOPED INERT and never an
+    `--apply-inert` pair, under either arm (fail-before: unresolved, the
+    sibling arm read it INERT READS); a new INERT sibling nothing imports
+    stays INERT READS and paired (null control), as does a non-INERT target's
+    UNDER-SCOPED (the arm's prior shape)."""
+    import shutil
+    import tempfile
+    from types import SimpleNamespace
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+    try:
+        from throwaway_git import throwaway_git_init
+    finally:
+        sys.path.pop(0)
+    tmp = Path(tempfile.mkdtemp(prefix="hpo-ci-predict-import-"))
+    stub = SimpleNamespace(is_inert=lambda f: f.startswith("seat/") and f != "seat/host.py")
+    bad = 0
+
+    def check(label, ok):
+        nonlocal bad
+        print(f"  {'ok  ' if ok else 'FAIL'} {label}")
+        bad += not ok
+    try:
+        env = throwaway_git_init(tmp, "-q", "-b", "main")
+
+        def g(*a):
+            return subprocess.run(("git",) + a, cwd=tmp, env=env, capture_output=True, text=True,
+                                  check=True).stdout.strip()
+        (tmp / "seat").mkdir()
+        (tmp / "tests").mkdir()
+        (tmp / "tests" / "s.py").write_text("import importlib.util\n")
+        (tmp / "seat" / "dep.py").write_text("X = 1\n")
+        (tmp / "seat" / "host.py").write_text("import sys\nimport dep\n")
+        for i in range(3):
+            (tmp / "seat" / f"sib{i}.py").write_text("")
+        g("add", "-A")
+        g("commit", "-qm", "base")
+        base = g("rev-parse", "HEAD")
+        (tmp / "seat" / "host.py").write_text("import sys\nimport dep\nimport grammar\n")
+        (tmp / "seat" / "grammar.py").write_text("import nested\n")
+        (tmp / "seat" / "nested.py").write_text("")
+        (tmp / "seat" / "loose.py").write_text("")
+        g("add", "-A")
+        g("commit", "-qm", "head")
+        tracked = set(g("ls-files").split())
+        changed = set(g("diff", "--name-only", f"{base}...HEAD").split())
+        closures = {"tests/s.py": ["seat/dep.py", "seat/host.py", "tests/s.py"]}
+        inert_reads = {"tests/s.py": [f"seat/sib{i}.py" for i in range(3)]}
+        pairs, scripts = set(), set()
+        us = under_scoped(tmp, base, changed, tracked, closures, inert_reads, stub, pairs, scripts)
+        sib = inert_siblings(changed, inert_reads, stub, pairs,
+                             imported=inert_imports(tmp, base, changed, tracked, closures, stub))
+        lines = [ln for _, ln in us + sib]
+        for f in ("seat/grammar.py", "seat/nested.py"):
+            check(f"a bare-name import executed in process makes {f} UNDER-SCOPED INERT (fail-before)",
+                  any(ln.startswith(f"UNDER-SCOPED INERT {f}: ") for ln in lines))
+            check(f"and neither arm reads {f} as INERT READS or pairs it for --apply-inert",
+                  not any(ln.startswith("INERT READS") and f in ln for ln in lines)
+                  and ("tests/s.py", f) not in pairs)
+        check("the executing script is named for its --single re-record", scripts == {"tests/s.py"})
+        check("null control: a new INERT sibling nothing imports stays INERT READS and paired",
+              any(ln.startswith("INERT READS tests/s.py: seat/loose.py") for ln in lines)
+              and ("tests/s.py", "seat/loose.py") in pairs)
+        stub.is_inert = lambda f: False
+        pairs = set()
+        us = under_scoped(tmp, base, changed, tracked, closures, {}, stub, pairs, set())
+        check("null control: the same edge to a non-INERT target is plain UNDER-SCOPED, unpaired",
+              any(ln.startswith("UNDER-SCOPED seat/grammar.py: ") for _, ln in us) and not pairs)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return bad
 
 
 def gated_arms_self_test() -> int:
