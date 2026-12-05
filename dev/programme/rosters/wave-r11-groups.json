@@ -12159,9 +12159,9 @@
     "From r11-instr-head-readiness-p3, body item 84f8c80c: Part D's other half, the three in-process `classify_at` readers of merge_train.py (`classify_cmd`'s legacy word, `pre_approval_refusal`, `rejoin`) and `Train.admit`/`policy_refusal` taking red and wait from the stage-train answer, is not built here: merge_train.py is R11-CARRY-MERGE-TRAIN-P3's next file. Carry: R11-CARRY-MERGE-TRAIN-P3 (items 84f8c80c)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-carry-merge-train-p3",
-    "commit": null,
+    "commit": "96ddd13eff266ad23ad932faf62b4c50d8704056",
     "last_step": null,
     "next_step": "fixer dispatched on dispatch/fixer-<topic> 2026-12-05 (owner ruling 2026-12-04: instrument groups may be built mid-round; lifted from the 12-15 hold)",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request holds these files; carries 10 to 15 of R11-CARRY-MERGE-TRAIN",
