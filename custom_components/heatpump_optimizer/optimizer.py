@@ -133,7 +133,7 @@ from .tariff import (
     window_factors,
 )
 from .dhw_schedule import format_resolved_day_spec, weekdays_before_steps
-from . import duty_legs, runs
+from . import duty_legs, heat_energy, runs
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -2070,6 +2070,7 @@ def _combi_flux_exchange(
         return combi_space_net_kw(store, buffer_temps, dhw_exo, h.dt)
 
     def build(by: DhwPlanner, space_net: np.ndarray) -> np.ndarray:
+        opt._combi_dhw_fraction = heat_energy.combi_dhw_fraction(draw_rates, space_net, h.dt)
         plan, opt._dhw_requirement = _dhw_build(by, h, p_max, space_demand=space_power, tank_exo_kw=space_net)
         return np.asarray(plan.schedule)
 
@@ -2129,16 +2130,24 @@ def _cap_tighten_starts(
     return clipped, bang_bang
 
 
+def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> tuple[Any, ...]:
+    """What a descent arm leaves (``_lowest_arm``): the space availability, the hot-water
+    requirement and the combi hot-water fraction, set to ``state`` first where given."""
+    if state is not None:
+        opt._space_avail, opt._dhw_requirement, opt._combi_dhw_fraction = state
+    return opt._space_avail, opt._dhw_requirement, opt._combi_dhw_fraction
+
+
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None], Any], branch: bool) -> Any:
     """The both arm ``through`` every stage call and, on a ``branch``, the lower of it
-    and each arm alone, ties to the both arm (today's solve), its state restored
-    (R11-SEAM-solver-coopt): published, at most each arm's alone."""
-    entry, first = (opt._space_avail, opt._dhw_requirement), list[Any]() if branch else None
+    and each arm alone, ties to the both arm (today's solve), its ``_arm_state``
+    restored (R11-SEAM-solver-coopt): published, at most each arm's alone."""
+    entry, first = _arm_state(opt), list[Any]() if branch else None
     shipped = through(_BOTH, first)
     for arm in (_OPERAND, _UNPRICED) if first else ():
-        opt._space_avail, opt._dhw_requirement = entry
+        _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm, first))
-    opt._space_avail, opt._dhw_requirement = shipped.kept
+    _arm_state(opt, shipped.kept)
     return shipped
 
 
@@ -2672,6 +2681,8 @@ class OptimizationResult:
     settlement_schedule: list[CurrentAction] = field(default_factory=list)
     dhw_temp_trajectory: list[float] = field(default_factory=list)
     dhw_heating_cost: float = 0.0
+    #: ``heat_energy.combi_dhw_fraction`` of this solve; ``None`` off a combi store.
+    combi_dhw_fraction: float | None = None
 
     # Predictive insights
     predictive_info: dict[str, Any] = field(default_factory=dict)
@@ -3537,6 +3548,8 @@ class HeatPumpOptimizer:
         # loop: the tank temperature the plan must keep the DHW trajectory
         # above. Assigned at each build, so the last build of a solve wins.
         self._dhw_requirement: np.ndarray | None = None
+        #: ``heat_energy.combi_dhw_fraction`` on the combi flux exchange's settled space flux.
+        self._combi_dhw_fraction: float | None = None
         #: The ``duty_legs.availability`` vector the last space solve scored
         #: with, riding beside its plan; ``None`` when no stop is charged.
         self._space_avail: np.ndarray | None = None
@@ -3988,6 +4001,7 @@ class HeatPumpOptimizer:
         dhw_power: np.ndarray | None = None,
         dhw_temps: np.ndarray | None = None,
         dhw_cost: float = 0.0,
+        combi_dhw_fraction: float | None = None,
         baseline_power: np.ndarray | None = None,
         buffer_temps: np.ndarray | None = None,
         wood_temps: np.ndarray | None = None,
@@ -4070,6 +4084,7 @@ class HeatPumpOptimizer:
                 dhw_temps.tolist() if dhw_temps is not None else []
             ),
             dhw_heating_cost=dhw_cost,
+            combi_dhw_fraction=combi_dhw_fraction,
             space_reasons=_mark_blocked_reasons(
                 _mark_manual_reasons(
                     mark_room_floor(classify_space_steps(
@@ -4169,6 +4184,9 @@ class HeatPumpOptimizer:
             self._space_avail = kept_avail
         except Exception as err:  # pragma: no cover - defensive
             _LOGGER.debug("DHW/space co-optimization pass skipped: %s", err)
+            # The plan returned is the pre-exchange one, so no exchange round's
+            # fraction describes its flux.
+            self._combi_dhw_fraction = None
 
         return space_power, dhw_power, status
 
@@ -5022,17 +5040,7 @@ class HeatPumpOptimizer:
             # would miss a breach at the horizon's edge.
             planned = trajectory[1:] if trajectory.size > n_steps else trajectory
             steps = min(planned.size, temp_min_bounds.size)
-            breach = 0.0
-            if steps > 0:
-                breach = float(
-                    np.max(
-                        np.clip(
-                            temp_min_bounds[:steps] - planned[:steps],
-                            0.0,
-                            None,
-                        )
-                    )
-                )
+            breach = float(np.max(temp_min_bounds[:steps] - planned[:steps], initial=0.0))
             result.predictive_info["power_cap_breach_c"] = round(breach, 3)
 
         # v5.3.0: the mode block, published rather than merely recorded.
@@ -5875,6 +5883,7 @@ class HeatPumpOptimizer:
         # hot water must be available; outside it there is no requirement, so
         # the only reason to run the pump is to be ready for the *next* window
         # — and the energy-cost term then decides *when* that happens.
+        self._combi_dhw_fraction = None  # until this solve's flux exchange settles one
         dhw_plan, self._dhw_requirement = _dhw_build(
             planner, h, p_max, wood_temps=planner._dhw_coil_wood_forecast(h))
 
@@ -5964,7 +5973,7 @@ class HeatPumpOptimizer:
             # schedules and descent arms; in combi, at the published walk's flux.
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=(self._space_avail, self._dhw_requirement), objective_value=float(objective(
+                kept=_arm_state(self), objective_value=float(objective(
                     space, dhw,
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
                     if self.model.params.dhw_store.combi else None,
@@ -5985,6 +5994,7 @@ class HeatPumpOptimizer:
             planner._baseline_dhw_economics(
                 outdoor_temps, n_steps, dhw_setpoint,
                 paid_cost_of, baseline_power, heat_space, optimal_dhw, h.humidity,
+                self._combi_dhw_fraction,
             )
         )
 
@@ -6034,6 +6044,7 @@ class HeatPumpOptimizer:
             dhw_power=optimal_dhw,
             dhw_temps=dhw_temps,
             dhw_cost=dhw_cost,
+            combi_dhw_fraction=self._combi_dhw_fraction,
             dhw_in_window=in_demand_window,
             dhw_ready=dhw_ready_temps,
             dhw_legionella_step=dhw_plan.legionella_step,
@@ -6676,7 +6687,6 @@ class HeatPumpOptimizer:
                 return self._idle_action()
             i = 0
         else:
-            # Find the current time step
             for i, start_s in enumerate(starts):
                 if i + 1 < len(starts):
                     if start_s <= now_s < starts[i + 1]:
@@ -6733,50 +6743,35 @@ class HeatPumpOptimizer:
         # the index at settle time would be a second chance to disagree.
         action.update(slot_drivers.step_reasons(result, i))
 
-        # The valve target for *this* step, when a hold schedule is in force.
-        # It rides with the rest of the current action rather than being
-        # re-derived by the actuator: this method already owns the one search
-        # for the step covering now, and a second copy of that search is a
-        # second chance to disagree about which step is current.
+        # The valve target for this step, under a hold schedule; it rides with
+        # the action for the same reason, never re-derived by the actuator.
         if result.valve_target_schedule and i < len(result.valve_target_schedule):
             action["valve_target"] = round(
                 float(result.valve_target_schedule[i]), 1
             )
-
-        # Add zone-specific setpoints if available
         if result.upper_setpoints and i < len(result.upper_setpoints):
             action["upper_setpoint"] = result.upper_setpoints[i]
         if result.lower_setpoints and i < len(result.lower_setpoints):
             action["lower_setpoint"] = result.lower_setpoints[i]
-
-        # Add solar gain info
         if result.solar_gain_trajectory and i < len(result.solar_gain_trajectory):
             action["solar_gain_kw"] = round(result.solar_gain_trajectory[i], 3)
-
-        # Add DHW info
         if result.dhw_power_schedule and i < len(result.dhw_power_schedule):
             dhw_power = result.dhw_power_schedule[i]
             action["dhw_power"] = round(dhw_power, 2)
             action["dhw_heating_active"] = dhw_power > 0.1
+        if result.combi_dhw_fraction is not None:
+            action["combi_dhw_fraction"] = result.combi_dhw_fraction
         action.update(_settlement_at(result, i))
         if result.dhw_temp_trajectory and i < len(result.dhw_temp_trajectory):
             action["dhw_temperature"] = round(result.dhw_temp_trajectory[i], 1)
-        if result.predictive_info.get("dhw_target_temperature") is not None:
-            action["dhw_target_temperature"] = result.predictive_info.get(
-                "dhw_target_temperature"
-            )
+        if (dhw_target := result.predictive_info.get("dhw_target_temperature")) is not None:
+            action["dhw_target_temperature"] = dhw_target
 
-        # Add predictive info
         if result.predictive_info:
-            action["solar_reduction_factor"] = round(
-                result.predictive_info.get("solar_reduction_factor", 1.0), 2
-            )
-            action["wind_anticipation_factor"] = round(
-                result.predictive_info.get("wind_anticipation_factor", 1.0), 2
-            )
-            action["pre_heat_urgency"] = round(
-                result.predictive_info.get("pre_heat_urgency", 0.0), 2
-            )
+            info = result.predictive_info
+            action["solar_reduction_factor"] = round(info.get("solar_reduction_factor", 1.0), 2)
+            action["wind_anticipation_factor"] = round(info.get("wind_anticipation_factor", 1.0), 2)
+            action["pre_heat_urgency"] = round(info.get("pre_heat_urgency", 0.0), 2)
 
         return action
 

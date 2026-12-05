@@ -25,14 +25,15 @@ if [ "${1:-}" = "--self-test" ]; then
       parent) sed '/# mut:parent$/s/.*/      :/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
       publish) sed '/# mut:publish$/s/.*/  git push -q origin "$C:refs\/heads\/$REF" || exit 1/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
       ancestor) sed '/# mut:ancestor$/s/.*/  [ "$2" = "$4" ] || { echo "not-ancestor:${2:0:12}"; return 0; }/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
+      refusal) sed '/# mut:refusal$/s/.*/      :/' "$SELF" > "$W/$1/audit/seat/body_push.sh";;
       *) sed '/# mut:keep$/s/.*/    :/' "$SELF" > "$W/$1/audit/seat/body_push.sh";; esac
     printf '#!/bin/bash\n[ "$1" = --body-check ] && [ -f "$FLAGS/lint" ] && { echo lint-stub-refuses; exit 1; }\nexit 0\n' > "$W/$1/pr/prepr.sh"; }
-  mkcopy t real; mkcopy m mutant; mkcopy p privacy; mkcopy pa parent; mkcopy an ancestor; mkcopy pb publish
-  printf '#!/bin/bash\nexit 0\n' > "$W/packer"; printf '#!/bin/bash\n[ -f "$FLAGS/packet" ] && exit 1\nexit 0\n' > "$W/packer"
-  printf '#!/bin/bash\n[ -f "$FLAGS/landed" ] && exit 1\nexit 0\n' > "$W/landed"; chmod +x "$W/packer" "$W/landed"
+  mkcopy t real; mkcopy m mutant; mkcopy p privacy; mkcopy pa parent; mkcopy an ancestor; mkcopy pb publish; mkcopy rf refusal
+  printf '#!/bin/bash\n[ -f "$FLAGS/packet" ] && { echo packet-stub-refuses; exit 1; }\nexit 0\n' > "$W/packer"
+  printf '#!/bin/bash\n[ -f "$FLAGS/landed" ] && { echo landed-stub-refuses; exit 1; }\nexit 0\n' > "$W/landed"; chmod +x "$W/packer" "$W/landed"
   throwaway_git_init "$W/o.git" -q --bare; throwaway_git_init "$W/repo" -q
   mkdir -p "$W/repo/tools/pr"
-  printf 'import os, sys\nsys.exit(1 if os.path.exists(os.environ["FLAGS"] + "/pred") else 0)\n' > "$W/repo/tools/pr/ci_predict.py"
+  printf 'import os, sys\nif os.path.exists(os.environ["FLAGS"] + "/pred"):\n    print(os.environ.get("PREDMSG", "pred-stub-refuses"))\n    sys.exit(1)\n' > "$W/repo/tools/pr/ci_predict.py"
   ( cd "$W/repo" && throwaway_git_env && echo a > a && git add . && git commit -qm code && git remote add origin "$W/o.git" \
     && git push -q origin HEAD:refs/heads/main && git fetch -q origin && git push -q origin HEAD:refs/heads/handoff/t ) >/dev/null 2>&1
   # A hook that refuses any push to handoff-wip/, installed for the failed-keep arm only.
@@ -55,6 +56,20 @@ if [ "${1:-}" = "--self-test" ]; then
     st "$(git -C "$W/o.git" show "$k:BODY.md" 2>/dev/null)" "$BODYTXT" "... and the refused body is kept at handoff-wip/t-body"
     st "$(grep -c "^body_push: refused body kept at handoff-wip/t-body $k\$" "$W/out")" 1 "... and the keep line names the ref and sha"
     st "$(git -C "$W/o.git" rev-list --count "$k" 2>/dev/null)" 1 "... as a parentless commit"
+    # R11-CARRY-FOLD-REFUSAL: the kept body carries the refusal as the instrument wrote it, which the relay's fold arm reads.
+    rec=$(git -C "$W/o.git" show "$k:REFUSAL" 2>/dev/null)
+    st "$(sed -n 1p <<< "$rec")|$(grep -c "^body_push: REFUSED $tok\$" <<< "$rec")|$(sed -n '$p' <<< "$rec")" \
+      "$arm-stub-refuses|1|exit $want" "... beside a REFUSAL record: the step's output verbatim, its refusal line, its exit code last"
+    if [ "$arm" = landed ]; then  # the stub refusal reaches the relay's reader with the record, and is missed without it
+      bb=$(sed 's/^/    /' "$W/out" | git -C "$W/o.git" hash-object -w --stdin)  # the seat's BLOCKED.md quotes the output indented
+      bc=$(printf '100644 blob %s\tBLOCKED.md\n' "$bb" | git -C "$W/o.git" mktree | xargs git -C "$W/o.git" -c user.name=t -c user.email=t@t commit-tree -m stop)
+      st "$(cd "$W/o.git" && bash "$SH/cloud_relay.sh" stop-kinds "$bc" "$k" 2>&1; echo "|$?")" "CARRY-LANDED |0" \
+        "... and cloud_relay.sh's carry-fold reader (stop-kinds) reads CARRY-LANDED alone from the kept record"
+    fi
+    drop; : > "$W/flags/$arm"; run rf; rc=$?
+    st "$rc|$(git -C "$W/o.git" cat-file -e "$(keepsha):REFUSAL" 2>/dev/null; echo $?)" "$want|128" "  MUTANT mut:refusal ($arm): the body is kept with no REFUSAL, so the arm above would fail"
+    [ "$arm" != landed ] || st "$(cd "$W/o.git" && bash "$SH/cloud_relay.sh" stop-kinds "$bc" "$(keepsha)" 2>&1; echo "|$?")" "|2" \
+      "  null control: without the record the reader is missed (rc 2, predates REFUSAL), the indented BLOCKED.md unread"
     st "$(git -C "$W/repo" merge-base --is-ancestor "$k" "$CODE" 2>/dev/null; echo $?)" 1 "(null) the kept body is not in the code head's ancestry"
     drop; : > "$W/flags/$arm"; run m; rc=$?
     st "$(keepsha)" none "MUTANT keep deleted ($arm): nothing is kept, so the arm above would fail"
@@ -66,9 +81,15 @@ if [ "${1:-}" = "--self-test" ]; then
   drop; : > "$W/flags/lint"; hostrun hpofixa t; rc=$?
   st "$rc$(grep -c '^body_push: REFUSED BODY-LINT$' "$W/out")" 11 "PRIVACY: a lint-refused body naming this host still refuses, exit 1"
   st "$(keepsha)" none "... and nothing is kept on origin"
-  st "$(grep -c "^body_push: the refused body fails ref_privacy body-lines (above); nothing is kept on origin, it stays at $W/body.md\$" "$W/out")" 1 "... and the output says so and names the local body"
+  st "$(grep -c "^body_push: the refused body or its refusal record fails ref_privacy body-lines (above); nothing is kept on origin, the body stays at $W/body.md\$" "$W/out")" 1 "... and the output says so and names the local body"
   st "$(grep -c 'refused body kept at' "$W/out")" 0 "... and prints no keep line"
   drop; : > "$W/flags/pred"; hostrun hpofixa t; rc=$?; st "$rc$(keepsha)" 1none "PRIVACY: the predictor arm keeps nothing either"
+  printf '%s\n' "$BODYTXT" > "$W/body.md"
+  drop; : > "$W/flags/pred"; ( export PREDMSG="see /srv/hpofixa/notes"; hostrun hpofixa t ); rc=$?
+  st "$rc$(keepsha)" 1none "PRIVACY: a clean body whose refusal record (the step's output) names this host keeps nothing either"
+  drop; : > "$W/flags/pred"; ( export PREDMSG="see /srv/hpofixa/notes"; hostrun hpofixb t ); rc=$?
+  st "$rc$(git -C "$W/o.git" show "$(keepsha):REFUSAL" 2>/dev/null | grep -c hpofixa)" 11 "  null control: the same record under another host is kept, REFUSAL and all"
+  printf '%s\n\nsee /srv/hpofixa/notes\n' "$BODYTXT" > "$W/body.md"
   printf '%s\n' "$BODYTXT" > "$W/body.md"; printf 'see /srv/hpofixa/notes\n' > "$W/note.md"
   drop; : > "$W/flags/lint"
   ( export HOME=/srv/hpofixa USER=hpofixa LOGNAME=hpofixa; cd "$W/repo" && throwaway_git_env && W="$W" FLAGS="$W/flags" HPO_HANDOFF_PACKER="$W/packer" \
@@ -97,6 +118,8 @@ if [ "${1:-}" = "--self-test" ]; then
   printf '## Head\n\n%s\n\n## Other\n\n%s\n' "$OTHER" "$CODE" > "$W/body.md"; run t; rc=$?
   st "$rc$(grep -c "^body_push: REFUSE head-stale: ## Head does not name the handoff's code sha $CODE; it names $OTHER\$" "$W/out")" 11 "REFUSE head-stale: a stale ## Head is refused, naming both shas"
   st "$(git -C "$W/o.git" rev-parse -q --verify refs/heads/handoff-body/t 2>/dev/null || echo none)" none "... and nothing is pushed to handoff-body/t"
+  st "$(git -C "$W/o.git" show "$(keepsha):REFUSAL" 2>/dev/null | sed -n '1s/: ## Head.*//p;$p' | tr '\n' '|')" "body_push: REFUSE head-stale|exit 1|" \
+    "... and its kept REFUSAL holds the head-stale line and exit 1, and no REFUSED kind the fold arm reads"
   printf '## Head\n\n%s\n' "$CODE" > "$W/body.md"; drop; run t; rc=$?
   st "$rc$(grep -c head-stale "$W/out")" 00 "(null) a ## Head naming the code sha passes the head check"
   # C1 and C2 of R10-RCA-OPEN-PREPR-SLOW section 6: the trailer each receipt writes, read off the
@@ -204,12 +227,15 @@ prepr_trailer() { # checkout root, code head, parent body tip or "" -> `Prepr: <
 # A body or note the comment gate would refuse to post (ref_privacy body-lines: this host's identity,
 # a tool attribution) is not kept: origin gets nothing, the body stays local and its path is said
 # (PC-1113-17). Any refusal arm, the lint's privacy one included; a judge that fails keeps nothing.
-keep_refused() {
-  local kref=handoff-wip/$TOPIC-body kdir kw; kdir=$(dirname "$0")
-  if ! kw=$(python3 -I "$kdir/ref_privacy.py" body-lines "$BODY" 2>&1) || { [ -n "$NOTE" ] && ! kw=$(python3 -I "$kdir/ref_privacy.py" body-lines "$NOTE" 2>&1); }; then  # mut:privacy
+# Beside BODY.md the kept tree holds REFUSAL, the record refuse passes in (R11-CARRY-FOLD-REFUSAL): cloud_relay.sh's
+# carry-fold arm reads the kinds from it, never from the seat's BLOCKED.md prose. The record is judged as the body is.
+keep_refused() { # <refusal record>
+  local kref=handoff-wip/$TOPIC-body kdir kw krec="${TMPDIR:-/tmp}/body_refusal.$$"; kdir=$(dirname "$0")
+  printf '%s\n' "$1" > "$krec"
+  if ! kw=$(python3 -I "$kdir/ref_privacy.py" body-lines "$BODY" 2>&1) || { [ -n "$NOTE" ] && ! kw=$(python3 -I "$kdir/ref_privacy.py" body-lines "$NOTE" 2>&1); } || ! kw=$(python3 -I "$kdir/ref_privacy.py" body-lines "$krec" 2>&1); then  # mut:privacy
     printf '%s\n' "$kw" >&2
-    echo "body_push: the refused body fails ref_privacy body-lines (above); nothing is kept on origin, it stays at $BODY" >&2
-    return 0
+    echo "body_push: the refused body or its refusal record fails ref_privacy body-lines (above); nothing is kept on origin, the body stays at $BODY" >&2
+    rm -f "$krec"; return 0
   fi
   (
     kt=$(git ls-remote origin "refs/heads/$kref" 2>/dev/null | awk 'NF { print $1; exit }') || kt=""
@@ -217,7 +243,9 @@ keep_refused() {
     if [ -n "$kt" ]; then git fetch -q origin "refs/heads/$kref" || exit 1; kp="-p $kt"; fi
     kf="${TMPDIR:-/tmp}/body_keep.$$"
     { printf '100644 blob %s\tBODY.md\n' "$(git hash-object -w -- "$BODY")"
-      [ -z "$NOTE" ] || printf '100644 blob %s\tRESUME.md\n' "$(git hash-object -w -- "$NOTE")"; } > "$kf" || exit 1
+      [ -z "$NOTE" ] || printf '100644 blob %s\tRESUME.md\n' "$(git hash-object -w -- "$NOTE")"
+      printf '100644 blob %s\tREFUSAL\n' "$(git hash-object -w -- "$krec")"  # mut:refusal
+    } > "$kf" || exit 1
     kx=$(git mktree < "$kf"); rm -f "$kf"
     # shellcheck disable=SC2086 # $kp is empty or exactly "-p <sha>"
     kc=$(git commit-tree "$kx" $kp -m "refused body: $TOPIC") || exit 1
@@ -225,7 +253,15 @@ keep_refused() {
     git push -q origin "$kc:refs/heads/$kref" || exit 1
     echo "body_push: refused body kept at $kref $kc"
   ) || echo "body_push: the refused body could not be kept at $kref; the refusal stands" >&2
-  return 0
+  rm -f "$krec"; return 0
+}
+# refuse <rc> <step output> <line>...: prints the lines, keeps the body with its REFUSAL record (the step's output
+# verbatim, the lines, `exit <rc>` last) and exits rc. Each refusal after the body exists goes through here.
+refuse() {
+  local rc=$1 out=$2; shift 2
+  printf '%s\n' "$@" >&2
+  keep_refused "$({ [ -z "$out" ] || printf '%s\n' "$out"; printf '%s\n' "$@"; echo "exit $rc"; })"  # mut:keep
+  exit "$rc"
 }
 drop_keep() {
   local kref=handoff-wip/$TOPIC-body
@@ -244,10 +280,7 @@ ROOT=$(git rev-parse --show-toplevel)
 [ -f "$ROOT/tools/pr/ci_predict.py" ] || { echo "body_push: $ROOT carries no tools/pr/ci_predict.py; run it from the code head's worktree" >&2; exit 1; }
 if ! PRED=$(cd "$ROOT" && PYTHONPATH=tests/hastub python3 tools/pr/ci_predict.py --base origin/main 2>&1); then
   printf '%s\n' "$PRED" >&2
-  echo "body_push: the predictor refuses this head (above); repair it, push the code, then the body" >&2
-  echo "body_push: REFUSED PREDICTOR" >&2
-  keep_refused # mut:keep
-  exit 1
+  refuse 1 "$PRED" "body_push: the predictor refuses this head (above); repair it, push the code, then the body" "body_push: REFUSED PREDICTOR"
 fi
 # The pr-body gate (dev/audit/rca/R10-RCA-BODY-LINT.md). A body for the head
 # published at handoff/<topic> is the pull-request body `open_pr.sh` lints in
@@ -273,9 +306,7 @@ if [ -n "$HREF" ]; then
   HEADSEC=$(awk '/^## Head[[:space:]]*$/ { f = 1; next } /^## / { f = 0 } f' "$BODY")
   case $HEADSEC in *"$HREF"*) ;; *)
     NAMED=$(printf '%s\n' "$HEADSEC" | grep -oE '[0-9a-f]{40}' | head -1 || true)
-    echo "body_push: REFUSE head-stale: ## Head does not name the handoff's code sha $HREF; it names ${NAMED:-none}" >&2
-    keep_refused
-    exit 1 ;;
+    refuse 1 "" "body_push: REFUSE head-stale: ## Head does not name the handoff's code sha $HREF; it names ${NAMED:-none}" ;;
   esac
   # The `mutation` red an unpinned site makes is derived, so it is written into
   # `## Red checks` before the lint, not refused at the open (P67).
@@ -289,10 +320,8 @@ if [ -n "$HREF" ]; then
   # shellcheck disable=SC2086 # PRB is empty or exactly two words
   if ! LINT=$(cd "$ROOT" && bash "$HERE/../../pr/prepr.sh" --body-check "$ABS" $PRB 2>&1); then
     printf '%s\n' "$LINT" >&2
-    echo "body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again" >&2
-    echo "body_push: REFUSED BODY-LINT" >&2
-    keep_refused # mut:keep
-    exit 1
+    refuse 1 "$LINT" "body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again" \
+      "body_push: REFUSED BODY-LINT"
   fi
   printf '%s\n' "$LINT" | tail -1
   # The review packet's refusals that need no CI run (P256): structure merged
@@ -303,10 +332,8 @@ if [ -n "$HREF" ]; then
   PK=$(cd "$ROOT" && ${HPO_HANDOFF_PACKER:-python3 -I "$HERE/review_packet.py"} handoff --topic "$TOPIC" --body "$ABS" 2>&1) || prc=$?
   printf '%s\n' "$PK"
   if [ "$prc" = 1 ]; then
-    echo "body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body" >&2
-    echo "body_push: REFUSED REVIEW-PACKET" >&2
-    keep_refused # mut:keep
-    exit 1
+    refuse 1 "$PK" "body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body" \
+      "body_push: REFUSED REVIEW-PACKET"
   elif [ "$prc" != 0 ]; then
     echo "body_push: the review packet's handoff refusals were not run (rc $prc, above); dispatch still runs structure and hot-file" >&2
   fi
@@ -319,12 +346,10 @@ if [ -n "$HREF" ]; then
     landed --body "$ABS" --topic "$TOPIC" 2>&1) || lrc=$?
   printf '%s\n' "$LD"
   if [ "$lrc" = 1 ]; then  # mut:landed
-    echo "body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body" >&2
     # exit 4, not 1: CARRY-LANDED alone, the one refusal a cloud fixer cannot repair (it may not
-    # write the roster). cloud_relay.sh's carry-fold arm keys on this line in the BLOCKED.md.
-    echo "body_push: REFUSED CARRY-LANDED" >&2
-    keep_refused # mut:keep
-    exit 4
+    # write the roster). cloud_relay.sh's carry-fold arm keys on this line in the kept body's REFUSAL.
+    refuse 4 "$LD" "body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body" \
+      "body_push: REFUSED CARRY-LANDED"
   elif [ "$lrc" != 0 ]; then
     echo "body_push: the carry landing was not checked (rc $lrc, above); bus.sh dispatch checks it again" >&2
   fi
