@@ -10958,7 +10958,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             try:
                 scratch, inputs, wood_sek = _scratch(overrides)
             except whatif.Refused as err:
-                return {"error": str(err), "rate_limited": False}
+                return {"error": str(err), "rate_limited": False, **err.detail}
             if limited:  # the slot is spent when a solve starts (#1448, #1753)
                 held.last_at = now
             try:
