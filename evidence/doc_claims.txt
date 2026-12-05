@@ -1,0 +1,4 @@
+  ok   null: the same texts read against a hold one minute longer are all found
+
+ALL 449 checks PASSED
+rc=0
