@@ -73,7 +73,7 @@ from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from . import fault_hold, issues, pump_mode
+from . import fault_hold, issues, off_restore, pump_mode
 from .boost import CHANNEL_DHW, CHANNEL_SPACE
 from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
 from .entry_config import EntryConfig
@@ -261,9 +261,12 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
 
 async def cycle_pass(entry: Any, held: ArbiterState, inp: ArbiterInputs, signals: Any) -> None:
     """The cycle's cooling pass, before it reads the signals: :func:`return_heating`
-    where due, then :func:`note_cooling` asking no heat, which clears the notices."""
+    where due, then :func:`note_cooling` asking no heat, which clears the notices;
+    in cooling the space circuit's writers hand back what they armed (``off_restore``'s
+    ``cooling=True`` keys), which a latched fault holds."""
     await return_heating(entry, held, inp)
-    note_cooling(held, inp, signals)
+    if note_cooling(held, inp, signals) is not None and not fault_hold.held(entry):
+        await off_restore.async_cycle(inp.hass, entry, inp.config, off=False, stale=False, cooling=True)
 
 
 async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now: datetime | None = None) -> bool:

@@ -150,7 +150,7 @@ def _persistent_restored(entry: Any, entity_id: str, value: float) -> None:
     _record_write(state, value, dt_util.utcnow(), state.get("written"))
 
 
-off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint)
+off_restore.register_consumer(CONSUMER, _restorer, write=write_setpoint, cooling=True)
 
 
 def _mqtt_restorer(config: Any) -> off_restore.Restorer | None:
@@ -177,7 +177,7 @@ def _mqtt_restorer(config: Any) -> off_restore.Restorer | None:
     return off_restore.Restorer(set_topic or command_topic, write_neutral, neutral=0.0)
 
 
-off_restore.register_consumer(MQTT_CONSUMER, _mqtt_restorer)
+off_restore.register_consumer(MQTT_CONSUMER, _mqtt_restorer, cooling=True)
 
 
 def ecl110_legacy_payload(
