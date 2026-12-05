@@ -582,6 +582,20 @@ R.check(
     == {"coldest_entity": "climate.a", "warmest_entity": "sensor.b", "lift": None},
     f"{[(e._attr_translation_key, e.native_value) for e in room_sensors]}",
 )
+# R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists only while the pump duty option is
+# not off, so the default roster above (off) is its null control, as for the room list.
+_duty_coord = FakeCoordinator(DATA)
+_duty_coord._config = {const.CONF_PUMP_DUTY_MODE: "observe"}
+_duty_all = collect(sensor, coordinator=_duty_coord)
+duty_sensors = [e for e in _duty_all if e._attr_translation_key == "duty_step"]
+R.check(
+    "the pump duty option observe adds exactly the duty step sensor, diagnostic and unavailable before a "
+    "step closes; null control, the default roster with the option off holds none",
+    len(_duty_all) == len(sensors) + 1 and len(duty_sensors) == 1
+    and duty_sensors[0].entity_category == "diagnostic" and not duty_sensors[0].available
+    and not any(e._attr_translation_key == "duty_step" for e in sensors),
+    f"{len(_duty_all)} vs {len(sensors)}: {[e._attr_translation_key for e in duty_sensors]}",
+)
 # R11-OUTSIDE-ROOMS-P2: the floor lift the last solve was given rides the spread sensor.
 _ROOM_LIFT = {"size": 0.5, "entity": "climate.a", "gate": None}
 _room_lift_coord = FakeCoordinator({**DATA, "rooms": {**_ROOM_BLOCK, "lift": _ROOM_LIFT}})
@@ -10781,6 +10795,144 @@ for _lang, _code, _texts in (("strings.json", "en", strings), *(
         f"{len(_history)}: " + ", ".join(_history[:6]),
     )
 
+# R11-OWNER-LEGAL-STRINGS (owner order 2026-12-03): the UI speaks in the
+# product's voice, so three legal-risk shapes are pinned per shipped language.
+# (1) The first setup screen carries the experimental, no-warranty, hobby
+# notice of DISCLAIMER.md's opening paragraphs. (2) No UI text promises an
+# outcome: the plan aims for hot water, it does not guarantee it; the Swedish
+# marker is the verb stem, so the notice's noun "garanti" (warranty) stays
+# legal. (3) The anti-legionella help texts state no health fact and name no
+# recommended value; they defer to local guidance and the installer. Each
+# marker set is a design choice: a reworded notice that drops a marker fails
+# here on purpose, and the owner's wording moves the markers with it.
+_LEGAL_NOTICE_MARKERS = {
+    "en": ("experimental", "hobby project", "no warranty", "own risk"),
+    "de": ("experimentelle", "Hobbyprojekt", "Gewährleistung", "eigenes Risiko"),
+    "sv": ("experimentell", "hobbyprojekt", "garanti", "egen risk"),
+}
+_PROMISE_MARKERS = {
+    "en": re.compile(r"\bguarant", re.I),
+    "de": re.compile(r"garantier", re.I),
+    "sv": re.compile(r"\bgaranter", re.I),
+}
+_LEGIONELLA_HEALTH_MARKERS = {
+    "en": re.compile(r"kill|bacteri|recommend|\brules?\b|regulat|\d\s*°\s*C", re.I),
+    "de": re.compile(r"abget|bakteri|empfehl|empfohlen|regel(?!mäßig)|vorschrift|verordnung|\d\s*°\s*C", re.I),
+    "sv": re.compile(r"döda|bakteri|rekommend|regel(?!bund)|regler|föreskrift|\d\s*°\s*C", re.I),
+}
+_LEGIONELLA_DEFER_MARKERS = {
+    "en": ("local guidance", "installer"),
+    "de": ("örtlichen Vorgaben", "Installateur"),
+    "sv": ("lokala riktlinjer", "installatör"),
+}
+# Every config/options data_description key naming legionella, prefill steps
+# excluded, is one of two kinds; the split is a design choice. A deciding
+# field sets whether the cycle runs or how hot it heats, and its help defers
+# to local guidance and the installer. A timing field only times a cycle
+# already decided on. A new legionella key fails here until it is classified.
+_LEGIONELLA_DECIDING_KEYS = frozenset((
+    "dhw_legionella_enabled", "dhw_legionella_temperature",
+    "dhw_combi_legionella_force",
+))
+_LEGIONELLA_TIMING_KEYS = frozenset((
+    "dhw_legionella_interval_days", "dhw_elastic_legionella_enabled",
+    "dhw_legionella_min_interval_days",
+))
+# The rule and temperature markers' own domain, read per language: each
+# spelling of a rule word or a temperature fires, and the everyday words
+# sharing a stem (regularly, regelmäßig, regelbundet) do not.
+_LEGIONELLA_MARKER_PROBE = {
+    "en": (("60 °C", "60°C", "60 ° C", "60 °c", "Drinking-water Rules", "the rule", "REGULATION"),
+           ("regularly heated", "ruler", "a tank of 3 L")),
+    "de": (("60 °C", "60°C", "Trinkwasserregeln", "Regel", "Vorschrift", "Trinkwasserverordnung"),
+           ("regelmäßig", "Regelmäßig aufgeheizt", "örtlichen Vorgaben")),
+    "sv": (("60 °C", "60°C", "Dricksvattenreglerna", "regel", "regler", "föreskrifter"),
+           ("regelbundet", "Regelbundet", "lokala riktlinjer")),
+}
+_probe_wrong = [
+    f"{lang}:{text!r}"
+    for lang, (fire, quiet) in _LEGIONELLA_MARKER_PROBE.items()
+    for text, want in [(t, True) for t in fire] + [(t, False) for t in quiet]
+    if bool(_LEGIONELLA_HEALTH_MARKERS[lang].search(text)) != want
+]
+R.check(
+    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on regularly, regelmäßig and regelbundet (null control)",
+    not _probe_wrong,
+    ", ".join(_probe_wrong),
+)
+R.check(
+    "every shipped language names its legal-string markers",
+    all(set(table) == set(SHIPPED_LANGS) for table in (
+        _LEGAL_NOTICE_MARKERS, _PROMISE_MARKERS,
+        _LEGIONELLA_HEALTH_MARKERS, _LEGIONELLA_DEFER_MARKERS)),
+    f"against {SHIPPED_LANGS}",
+)
+
+
+def _legionella_help(texts):
+    """Every config/options help text whose key names legionella.
+
+    The prefill steps are left out: their help describes a register read,
+    not the cycle.
+    """
+    found = []
+    for flow in ("config", "options"):
+        for step, body in texts.get(flow, {}).get("step", {}).items():
+            if "prefill" in step:
+                continue
+            nodes = [("", body)] + [
+                (f"sections.{name}.", sec)
+                for name, sec in (body.get("sections") or {}).items()
+            ]
+            for where, node in nodes:
+                for key, text in (node.get("data_description") or {}).items():
+                    if "legionella" in key:
+                        found.append((key, f"{flow}.step.{step}.{where}{key}", text))
+    return found
+
+
+for _lang, _code, _texts in (("strings.json", "en", strings), *(
+    (f"{name}.json", name, data) for name, data in files.items()
+)):
+    _notice = _texts["config"]["step"]["user"]["description"].lower()
+    _missing = [m for m in _LEGAL_NOTICE_MARKERS[_code] if m.lower() not in _notice]
+    R.check(
+        f"{_lang}: the first setup screen carries the experimental, no-warranty notice",
+        not _missing,
+        f"missing {_missing}",
+    )
+    _promises = _history_leaves(_texts, _PROMISE_MARKERS[_code])
+    R.check(
+        f"{_lang}: no UI text guarantees an outcome",
+        not _promises,
+        f"{len(_promises)}: " + ", ".join(_promises[:6]),
+    )
+    _legionella = _legionella_help(_texts)
+    _unclassified = sorted({key for key, _, _ in _legionella}
+                           - _LEGIONELLA_DECIDING_KEYS - _LEGIONELLA_TIMING_KEYS)
+    R.check(
+        f"{_lang}: every legionella help key is classified as deciding or timing",
+        not _unclassified,
+        ", ".join(_unclassified),
+    )
+    _deciding = [(path, text) for key, path, text in _legionella
+                 if key in _LEGIONELLA_DECIDING_KEYS]
+    R.check(
+        f"{_lang}: five deciding legionella help texts are found (two fields in setup and options, the combi force)",
+        len(_deciding) == 5,
+        f"{len(_deciding)}: " + ", ".join(path for path, _ in _deciding),
+    )
+    _health = [path for _, path, text in _legionella
+               if _LEGIONELLA_HEALTH_MARKERS[_code].search(text)]
+    _health += [path for path, text in _deciding
+                if path not in _health
+                and not all(m.lower() in text.lower() for m in _LEGIONELLA_DEFER_MARKERS[_code])]
+    R.check(
+        f"{_lang}: the legionella help texts state no health fact, rule or temperature, and the deciding ones defer to local guidance and the installer",
+        not _health,
+        ", ".join(_health),
+    )
+
 # #828: the key-identity check only compares the three files to each
 # other, so a field missing a data_description from all three — which
 # renders with a label and no pointer — passed. reauth_confirm.tibber_token
@@ -14056,7 +14208,7 @@ for _module, _name in (
 R.section("Naming, translation keys and id stability (v5.0.0)")
 
 _named_entities = (
-    [("sensor", s) for s in (*sensors, *room_sensors)]
+    [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
     + [("switch", s) for s in switches]
@@ -16814,7 +16966,6 @@ R.check(
 # real Home Assistant logs as an integration error.
 from heatpump_optimizer.config_flow import identity_update as _svc_idupd  # noqa: E402
 import types as _svc_types  # noqa: E402
-from homeassistant.helpers.typing import UNDEFINED as _svc_undef  # noqa: E402
 
 _svc_next = {**_svc_entry.options, const.CONF_DHW_TEMP_ENTITY: "sensor.dhw_probe2"}
 _svc_free = _svc_idupd(_svc_hass, _svc_entry, options=_svc_next)
@@ -16828,7 +16979,7 @@ _svc_hass.config_entries.entries.remove(_svc_holder)
 R.check(
     "an identity edit whose id another entry holds leaves the id alone; a "
     "free id is still written (#1799 B1)",
-    _svc_held is _svc_undef and _svc_free == _svc_holder.unique_id,
+    _svc_held == {} and _svc_free == {"unique_id": _svc_holder.unique_id},
     f"held={_svc_held!r} free={_svc_free!r}",
 )
 
@@ -18876,6 +19027,34 @@ R.check(
     all(v[1] for n, v in _nightly_clean_results.items() if "blocking" in n),
     "a passing blocking check reported an empty detail, so a green nightly "
     "cannot be read for what it actually saw (#533)",
+)
+
+# Home Assistant's deprecated-name report, as the stable lane's own log carried
+# it -- Nightly run 47008881806, job 143921244402, Home Assistant 2026.12.0 --
+# verbatim but for the runner's prefix. That run's `log:no_deprecated_member`
+# read "0 line(s)" beside it, because the check knew only the entity-member
+# report's wording. The foreign line is the same report naming another
+# integration: the lane judges this package, not the install.
+_NIGHTLY_DEPRECATED_USE = (
+    "2026-12-03 02:22:58.188+01:00 WARNING (ImportExecutor_0) "
+    "[homeassistant.helpers.typing] The deprecated alias UNDEFINED was used "
+    "from heatpump_optimizer. It will be removed in HA Core 2027.12. Use "
+    "homeassistant.helpers.typing.Undefined instead, please report it to the "
+    "author of the 'heatpump_optimizer' custom integration"
+)
+_NIGHTLY_DEPRECATED_FOREIGN = _NIGHTLY_DEPRECATED_USE.replace(
+    "heatpump_optimizer", "other_integration")
+R.check(
+    "a deprecated name this package uses, as Home Assistant 2026.12 reports it, "
+    "fails the nightly's deprecation check; the same report on another "
+    "integration and a clean log do not",
+    "log:no_deprecated_member" in _nightly_scan(
+        _NIGHTLY_CLEAN + "\n" + _NIGHTLY_DEPRECATED_USE)[0]
+    and "log:no_deprecated_member" not in _nightly_scan(
+        _NIGHTLY_CLEAN + "\n" + _NIGHTLY_DEPRECATED_FOREIGN)[0]
+    and "log:no_deprecated_member" not in _nightly_clean_failures,
+    "tests/nightly_ha.py deprecation_reports: a report on this package must "
+    "name it, one on another must not",
 )
 
 # Both rosters are demanded by name. `INSIDE_CHECKS` always was; `OUTSIDE_CHECKS`
@@ -23902,17 +24081,38 @@ R.check(
 )
 # The P11 floor arm's snapshot is true only while the floor container keeps
 # re-asking it (tests/ha_floor.py). This pins that step's wiring: it exists,
-# runs on the matrix arm whose image is the floor hacs.json declares, and does
-# not skip when the lane before it went red.
+# runs on the floor arm, and does not skip when the lane before it went red.
+#
+# The lane runs exactly two Home Assistant releases, the floor and the latest
+# stable (tvofi, 2026-12-03). The floor arm's tag is resolved by the action
+# from hacs.json: the matrices carried the floor as literals and ran 2025.2.0
+# for the nights hacs.json already declared 2025.6.0. So each matrix is read
+# as exactly ["floor", "stable"], and every image the action pulls or runs is
+# the resolved tag, never the raw input.
 _NHA_FLOOR = [s for s in _NHA_STEPS if "tests/ha_floor.py verify" in s]
+_NHA_RESOLVE = [s for s in _NHA_STEPS if "id: tag\n" in s]
+_NHA_MATRICES = [
+    _j.split("image: [", 1)[-1].split("]", 1)[0]
+    for _j in (_NHA_JOB, _workflow_job(_NIGHTLY_YML, "nightly-ha"))
+]
 R.check(
     "nightly-ha re-asks the floor-names snapshot in the floor's own image",
     len(_NHA_FLOOR) == 1
-    and f"inputs.image == '{_hacs_floor}'" in _NHA_FLOOR[0]
-    and "!cancelled()" in _NHA_FLOOR[0]
-    and all(f'"{_hacs_floor}"' in _j.split("image: [", 1)[-1].split("]", 1)[0]
-            for _j in (_NHA_JOB, _workflow_job(_NIGHTLY_YML, "nightly-ha"))),
-    f"{len(_NHA_FLOOR)} verify step(s); floor {_hacs_floor}",
+    and "inputs.image == 'floor'" in _NHA_FLOOR[0]
+    and "!cancelled()" in _NHA_FLOOR[0],
+    f"{len(_NHA_FLOOR)} verify step(s)",
+)
+R.check(
+    "both nightly-ha matrices run exactly the floor and the latest stable, and "
+    "the floor arm's tag is the one hacs.json declares, read by the action",
+    _NHA_MATRICES == ['"floor", "stable"', '"floor", "stable"']
+    and len(_NHA_RESOLVE) == 1
+    and 'json.load(open("hacs.json"))["homeassistant"]' in _NHA_RESOLVE[0]
+    and '"$IMAGE" = floor' in _NHA_RESOLVE[0]
+    and "home-assistant:${{ inputs.image }}" not in _NHA_ACTION
+    and _NHA_ACTION.count("home-assistant:${{ steps.tag.outputs.tag }}") == 3,
+    f"matrices {_NHA_MATRICES}; {len(_NHA_RESOLVE)} resolve step(s); "
+    f"hacs.json floor {_hacs_floor}",
 )
 # A script another script drives in a subprocess reaches the table only
 # through its driver's fold: a change to it re-derives the driver and the
@@ -29545,7 +29745,7 @@ def _ns_job(name: str, conclusion: str | None) -> dict:
 # `mutation-nightly` to the reporter announced itself, four checks at once.
 # `fast` is skipped on a schedule by design and is in the fixture for that.
 _NS_LIVE = [_ns_job("nightly-ha (stable)", "success"),
-            _ns_job("nightly-ha (2025.2.0)", "success"),
+            _ns_job("nightly-ha (floor)", "success"),
             _ns_job("slow", "success"),
             _ns_job("mutation-nightly", "success"),
             _ns_job("mutation-ledger", "success"),
@@ -32638,6 +32838,12 @@ R.check(
 # histogram, and a malformed one was accepted by the contract instead of
 # refused (#1139). Driven end to end through the contract AND against the
 # exported parser, because the issue names both callers.
+_LICENCE_SECTION = (
+    "## Contribution licence\n\n"
+    "- [x] I certify the three points of the contributing guide's licence section.\n"
+    "Third-party: none\n\n")
+
+
 def _friction_none_fixture():
     import tempfile
 
@@ -32648,7 +32854,7 @@ def _friction_none_fixture():
                 ("Null control", "none"), ("Figures", "none"),
                 ("Red checks", "none"), ("Forward-carry", "none"),
                 ("Friction", friction)]
-        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs)
+        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs) + _LICENCE_SECTION
 
     out = {}
     with tempfile.TemporaryDirectory() as td:
@@ -32800,7 +33006,7 @@ def _friction_trailer_fixture():
                 ("Null control", "none"), ("Figures", "none"),
                 ("Red checks", "none"), ("Forward-carry", "none"),
                 ("Friction", friction)]
-        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs)
+        return "".join(f"## {h}\n\n{v}\n\n" for h, v in secs) + _LICENCE_SECTION
 
     out = {}
     with tempfile.TemporaryDirectory() as td:
@@ -32975,7 +33181,7 @@ def _autofix_head_fixture():
         return "".join(
             f"## {h}\n\n{names if h == 'Head' else 'none'}\n\n"
             for h in ("Head", "Mutation proof", "Null control", "Figures",
-                      "Red checks", "Forward-carry", "Friction"))
+                      "Red checks", "Forward-carry", "Friction")) + _LICENCE_SECTION
 
     def run(head, names):
         (d / "body.md").write_text(body(f"`{names}`"))
@@ -33167,7 +33373,7 @@ def _recarry_head_fixture():
     def body(names):
         return "".join(f"## {h}\n\n{names if h == 'Head' else 'none'}\n\n"
                        for h in ("Head", "Mutation proof", "Null control", "Figures",
-                                 "Red checks", "Forward-carry", "Friction"))
+                                 "Red checks", "Forward-carry", "Friction")) + _LICENCE_SECTION
 
     def run(head, named):
         (w / "body.md").write_text(body(f"`{named}`"))
@@ -36809,8 +37015,9 @@ R.check(
 #     the asset is missing;
 #   * the build and check steps, RUN in a scratch repository, produce a ZIP
 #     with the integration's manifest.json at its root and no
-#     custom_components/ prefix, and the check refuses a `hacs.json` naming
-#     another file;
+#     custom_components/ prefix. LICENSE and NOTICE from the repository root
+#     sit beside it (R11-OWNER-LEGAL-PACKAGING). The check refuses a
+#     `hacs.json` naming another file, and a ZIP without either licence file;
 #   * the release is created as a draft carrying the asset, and published by
 #     a later step that reads the asset back, so a release without its asset
 #     fails the run and is never published.
@@ -36845,6 +37052,7 @@ def _rel_hacs_defects(hacs: dict, asset: "str | None") -> "list[str]":
 
 def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
     """Run the build and check steps in a scratch repository."""
+    import io
     import zipfile
     out: "list[str]" = []
     with tempfile.TemporaryDirectory() as tmp:
@@ -36854,6 +37062,7 @@ def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
                  "custom_components/heatpump_optimizer/manifest.json":
                      json.dumps({"domain": "heatpump_optimizer"}),
                  "custom_components/heatpump_optimizer/sub/a.py": "x = 1\n",
+                 "LICENSE": "licence text\n", "NOTICE": "notice text\n",
                  "dev/big.txt": "outside the integration\n"}
         for rel, body in files.items():
             (repo / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -36880,8 +37089,23 @@ def _rel_zip_defects(build: str, check: str, asset: str) -> "list[str]":
                 or any(n.startswith(("custom_components/", "dev/")) for n in names):
             out.append(f"the ZIP holds {sorted(names)}, not the integration "
                        "folder's files at its root")
+        for legal in ("LICENSE", "NOTICE"):
+            if legal not in names or zipfile.ZipFile(zpath).read(legal) \
+                    != files[legal].encode():
+                out.append(f"the ZIP does not carry the root {legal} at its root")
         if run(check) != 0:
             out.append("the check step refuses a correct ZIP")
+        good = zpath.read_bytes()
+        # Null controls: the same ZIP rebuilt without one licence file each.
+        for legal in ("LICENSE", "NOTICE"):
+            with zipfile.ZipFile(io.BytesIO(good)) as src, \
+                    zipfile.ZipFile(zpath, "w") as dst:
+                for info in src.infolist():
+                    if info.filename != legal:
+                        dst.writestr(info, src.read(info))
+            if run(check) == 0:
+                out.append(f"the check step passes a ZIP without {legal}")
+        zpath.write_bytes(good)
         (repo / "hacs.json").write_text(json.dumps(
             {"zip_release": True, "filename": "wrong.zip"}))
         if run(check) == 0:
@@ -38775,8 +38999,8 @@ _ma_fix = _workflow_job(_TESTS_YML, _MA)
 _ma_meas = [s for s in _ma_pins.split("\n      - ") if "mutation-pins" in s
             and "measurement(" in s]
 _MA_WIRING = [w for w in (
-    'git show "$PR_BASE":tests/mutation_table.py > tests/_mutation_table_base.py',
-    "PR_BASE: ${{ github.event.pull_request.base.sha }}",
+    'git show "$PINNED":tests/mutation_table.py > tests/_mutation_table_base.py',
+    "PINNED: ${{ github.event.pull_request.base.sha }}",
     '|| echo "pin run exited non-zero; measurement() grades it"',
     "tests/_mutation_table_base.py --pin-killed",
     "_mutation_table_base.py >> .git/info/exclude",
@@ -39037,9 +39261,10 @@ R.check(
     f"the other 39 land) -> {[(g[0], len(g[1])) if isinstance(g, tuple) else g for g in _HM_GOT]}",
 )
 
-# The writer's grant (decision 0011's amendment) is new killed_by rows and
-# nothing else, checked on the tree before the commit; and the job's verdict
-# reddens every status that means a measured slice did not reach main.
+# The writer's grant (decision 0011's amendment) is new killed_by rows and,
+# below, the survivor record modified in place. Both are checked on the tree
+# before the commit. The job's verdict reddens every status that means a
+# measured slice did not reach main.
 _KB_ROW = "tests/mutation_ledger/killed_by/a.py/g.GUARD_OFF.cccc.json"
 _WS_GOT = [_mut.drain_write_set_problems(f"?? {_KB_ROW}\n"),
            _mut.drain_write_set_problems(f" M {_KB_ROW}\n D {_KB_ROW}\n"),
@@ -39069,8 +39294,8 @@ R.check(
 _dr_at = _MUT_BODY.find("    if args.drain:\n        head = ")
 R.check(
     "--drain is wired: its slice from drain_pool, its pins written out, the ledger here untouched",
-    "pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard)" in _MUT_BODY
-    and "status = write_drain(Path(args.drain), entries, head, survivors)" in _MUT_BODY
+    "pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard,\n" in _MUT_BODY
+    and "status = write_drain(Path(args.drain), entries, head, survivors,\n" in _MUT_BODY
     and 'how="--drain"' in _MUT_BODY
     and 0 < _dr_at < _MUT_BODY.find("        budgets.setdefault(\"killed_by\", {}).update(entries)")
     and "and not (args.pin_killed or args.drain or args.anchor)):" in _MUT_BODY,
@@ -39332,6 +39557,140 @@ R.check(
     f"(clean, diff, unreadable diff, no head, branch under it, subject, rewrite, "
     f"row-only merge) -> {_PP_GOT}; "
     f"push at {_pp_push}",
+)
+
+# The survivor record (owner order 2026-12-02): a night's survivors are kept in
+# `tests/mutation_survivors.json`, so `drain_pool` draws every unmeasured anchor
+# before an anchor that already survived on the same line text. Null control: an
+# empty or absent record, or one whose anchors carry other line text, draws
+# exactly the slice it draws with no record, seed for seed. A recorded anchor is
+# still drawn once no unmeasured anchor fits, so a record defers and never drops.
+# The record is no disposition: `record_survivors` keeps only rows whose anchor
+# and `old` text are still unpinned, so a later kill or triage retires the row.
+_SV_ARGS = (_SH_UN, _DP_CL, ["tests/x.py"])
+try:
+    _sv_key = lambda p: [(s["anchor"], s["line"]) for s in p]  # noqa: E731
+    # The changed-text record names exactly the seed's own slice, so a record
+    # read without its text would defer that slice and move it.
+    _sv_null = all(
+        _sv_key(_mut.drain_pool(*_SV_ARGS, seed, 2)) == _sv_key(_mut.drain_pool(*_SV_ARGS, seed, 2, survived=rec))
+        for seed in range(8)
+        for rec in ({}, {"p.py:g CLAMP_DROP nowhere": {"old": "x"}},
+                    {s["anchor"]: {"old": "changed"} for s in _mut.drain_pool(*_SV_ARGS, seed, 2)}))
+    _sv_main = _mut.drain_pool(*_SV_ARGS, 7, 2)
+    _sv_rec = {s["anchor"]: {"old": s["old"], "run": "1", "head": "h"} for s in _sv_main}
+    _sv_after = _mut.drain_pool(*_SV_ARGS, 7, 2, survived=_sv_rec)
+    _sv_all = _mut.drain_pool(*_SV_ARGS, 7, 40, survived=_sv_rec)
+    _sv_tail = [s["anchor"] in _sv_rec for s in _sv_all]
+    _sv_parts = [_mut.drain_pool(*_SV_ARGS, 7, 2, (k, 3), survived=_sv_rec) for k in range(1, 4)]
+    _sv_whole = _mut.drain_pool(*_SV_ARGS, 7, 6, survived=_sv_rec)
+    _SV_GOT = [
+        _sv_null,
+        len(_sv_after) == len(_sv_main) > 0
+        and not ({s["anchor"] for s in _sv_after} & set(_sv_rec)),
+        sorted({s["anchor"] for s in _sv_all}) == sorted({s["anchor"] for s in _SH_UN}),
+        _sv_tail == sorted(_sv_tail),
+        sorted(x for p in _sv_parts for x in _sv_key(p)) == sorted(_sv_key(_sv_whole)),
+    ]
+except Exception as _sv_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _SV_GOT = [f"{type(_sv_exc).__name__}: {_sv_exc}"]
+R.check(
+    "--drain draws every unmeasured anchor before a recorded survivor on unchanged line text",
+    _SV_GOT == [True, True, True, True, True],
+    "(no/other/changed-text record draws main's slice, recorded slice deferred, "
+    f"deferred not dropped, survivors last, shards still union) -> {_SV_GOT}",
+)
+
+# The measuring half writes `survived.json` (anchor -> `old`) beside
+# `survivors.txt`: anchors with a site that LIVES, never one the night pinned,
+# one the budget cut, nor one whose only miss was a timeout; the shard merge
+# unions it. The push half then rewrites the record against the inventory it
+# pushes on: a row whose site was pinned, or whose line text changed, leaves.
+# A measured survivor whose line moved under the push is not written. A second
+# apply of the same measurement changes nothing.
+_sv_m = lambda a, v: ({"anchor": a, "file": "p.py", "line": 1, "kind": "CMP_BOUND",  # noqa: E731
+                       "old": f"o-{a}", "new": "n"}, v)
+try:
+    _SVR = [_sv_m("live", "LIVES"), _sv_m("live", "killed by tests/x.py"),
+            _sv_m("pinned", "LIVES"), _sv_m("cut", "LIVES"), _sv_m("cut", "SKIP-BUDGET"),
+            _sv_m("slow", "SKIP-TIMED-OUT in tests/x.py"), _sv_m("dead", "killed by tests/x.py")]
+    _sv_drained = _mut.drain_survived(_SVR, {"pinned": {}})
+    with tempfile.TemporaryDirectory() as _sv_td:
+        _sv_td = Path(_sv_td)
+        for _k, _sv in ((1, {"a": "o-a"}), (2, {"b": "o-b"})):
+            _mut.write_drain(_sv_td / "shards" / f"mutation-ledger-{_k}", {}, "h1", [], _sv)
+        _mut.merge_pin_shards(str(_sv_td / "shards"), str(_sv_td / "m"))
+        _sv_merged = json.loads((_sv_td / "m" / "survived.json").read_text())
+        _sv_file = _sv_td / "mutation_survivors.json"
+        _sv_file.write_text(json.dumps({"gone": {"old": "o-gone", "run": "0", "head": "h0"},
+                                        "kept": {"old": "o-kept", "run": "0", "head": "h0"},
+                                        "edited": {"old": "o-was", "run": "0", "head": "h0"}}))
+        (_sv_td / "m" / "survived.json").write_text(json.dumps({"a": "o-a", "b": "o-b-was"}))
+        _sv_unp = [{"anchor": a, "old": f"o-{a}"} for a in ("a", "b", "kept", "edited")]
+        _sv_first = _mut.record_survivors(str(_sv_td / "m"), "77", _sv_unp, _sv_file)
+        _sv_text = _sv_file.read_text()
+        _sv_second = _mut.record_survivors(str(_sv_td / "m"), "78", _sv_unp, _sv_file)
+        _sv_none = _mut.record_survivors(str(_sv_td / "nothing"), "79", _sv_unp, _sv_td / "absent.json")
+    _SVW_GOT = [_sv_drained, _sv_merged, _sv_first, json.loads(_sv_text),
+                _sv_text == _mut.survivors_text(json.loads(_sv_text)), _sv_second, _sv_none,
+                _mut.load_survivors(_sv_td / "absent.json")]
+except Exception as _svw_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _SVW_GOT = [f"{type(_svw_exc).__name__}: {_svw_exc}"]
+R.check(
+    "a night's survivors are recorded by anchor and line text, and leave once pinned or edited",
+    _SVW_GOT == [{"live": "o-live"}, {"a": "o-a", "b": "o-b"}, True,
+                 {"a": {"head": "h1", "old": "o-a", "run": "77"},
+                  "kept": {"head": "h0", "old": "o-kept", "run": "0"}},
+                 True, False, False, {}],
+    "(drained, shard union, changed, record, canonical, re-apply, no measurement, "
+    f"absent file) -> {_SVW_GOT}",
+)
+
+# The writer's grant grows by exactly that one file, modified in place: the
+# record ships in the tree, so a writer that ADDS it, or touches any sibling
+# name, is refused on the working tree and on the commit sent.
+_SV_REL = "tests/mutation_survivors.json"
+_SVG_GOT = [_mut.drain_write_set_problems(f" M {_SV_REL}\n?? {_KB_ROW}\n"),
+            _mut.drain_write_set_problems(f"?? {_SV_REL}\n D {_SV_REL}\n M {_SV_REL}x\n")]
+_PP_DIR = Path(tempfile.mkdtemp(prefix="hpo-drain-survivors-"))
+try:
+    throwaway_git_init(_PP_DIR, "-q", "-b", "main")
+    (_PP_DIR / _SV_REL).parent.mkdir(parents=True, exist_ok=True)
+    (_PP_DIR / _SV_REL).write_text("{}\n")
+    _pp_row("old.json", "{}\n", "base")
+    _sv_base = _pp_git("rev-parse", "HEAD")
+    _pp_git("update-ref", "refs/remotes/origin/main", _sv_base)
+    (_PP_DIR / _SV_REL).write_text("{\"a\": {}}\n")
+    _pp_row("new.json", "{}\n", _mut.DRAIN_SUBJECT)
+    _SVG_GOT.append(_mut.drain_push_problems(str(_PP_DIR)))
+    _pp_git("reset", "-q", "--hard", _sv_base)
+    (_PP_DIR / _SV_REL).unlink()
+    _pp_git("commit", "-q", "-am", _mut.DRAIN_SUBJECT)
+    _SVG_GOT.append(_mut.drain_push_problems(str(_PP_DIR)))
+except Exception as _svg_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _SVG_GOT.append(f"{type(_svg_exc).__name__}: {_svg_exc}")
+finally:
+    _mut_shutil.rmtree(_PP_DIR, ignore_errors=True)
+R.check(
+    "the ledger writer may also rewrite the survivor record in place, and nothing beside it",
+    _SVG_GOT == [[], [f"?? {_SV_REL}", f" D {_SV_REL}", f" M {_SV_REL}x"], [], [f"D {_SV_REL}"]]
+    and _mut.SURVIVORS == Path(_mut.ROOT) / _SV_REL
+    and (_mut.ROOT / _SV_REL).is_file(),
+    f"(row + record, add/delete/sibling, commit, commit deleting it) -> {_SVG_GOT}",
+)
+
+# Wired: the drain reads the tracked record and hands it to both `drain_pool`
+# calls (the shard's slice and the whole night's, whose null control it is). The
+# push job rewrites it from the merged `survived.json` against the inventory
+# it pushes on, with its run id, and stages it beside the rows.
+_sv_main_src = _inspect.getsource(_mut.main)
+R.check(
+    "the nightly drain reads the survivor record and the ledger push writes it",
+    _sv_main_src.count("survived=survived") == 2 and "load_survivors()" in _sv_main_src
+    and "m.record_survivors(pins, os.environ[\"GITHUB_RUN_ID\"]" in _ml_push
+    and "git add tests/mutation_ledger/killed_by/ tests/mutation_survivors.json" in _ml_push
+    and _ml_push.find("m.record_survivors(") < _ml_push.find("m.drain_write_set_problems(st)"),
+    "main passes the record; the push step records with its run id before the write-set check",
 )
 
 # The token never reaches a log unmasked (#1848 B3): the mint step masks the
@@ -41304,9 +41663,10 @@ _MUT_BG_OUT = {
     # Two mutants fit 25; the third would end at 30, so it and the fourth
     # are never started.
     "small": _mut_bg_run(_MUT_BG_A, 25),
-    # Admission reserves each undecided mutant's EXCLUSIVE run and releases
-    # it on a kill: mutant 0 is killed by tests/a.py, so mutant 1 fits 65
-    # (20 + 30 at 10); mutant 2 would need 20 + 40 + 30 reserved = 90.
+    # Admission charges shared work only (R11-HOTFIX-MUTATION-BUDGET). The
+    # EXCLUSIVE tail is admitted when a survivor reaches it, as the pin
+    # drive's is. All three shared runs end at 30 and mutant 1's tail at 60.
+    # Mutant 2's would end at 90 > 65: a tail cut.
     "exclusive": _mut_bg_run(_MUT_BG_X, 65, kill_line=0),
     # Nothing fits 5.
     "none": _mut_bg_run(_MUT_BG_A, 5),
@@ -41315,15 +41675,101 @@ _MUT_BG_OUT = {
 }
 R.check(
     "a budget too small for its pool starts mutants only while they fit, "
-    "names the rest SKIP-BUDGET, and reserves the EXCLUSIVE runs it owes",
+    "names the rest SKIP-BUDGET, and cuts an EXCLUSIVE tail that no longer "
+    "fits as SKIP-BUDGET-TAIL",
     _MUT_BG_OUT == {
         "small": (["LIVES", "LIVES", "SKIP-BUDGET", "SKIP-BUDGET"], [0, 1], 20),
-        "exclusive": (["killed by tests/a.py", "LIVES", "SKIP-BUDGET"],
-                      [0, 1], 50),
+        "exclusive": (["killed by tests/a.py", "LIVES", "SKIP-BUDGET-TAIL"],
+                      [0, 1, 2], 60),
         "none": (["SKIP-BUDGET"] * 4, [], 0),
         "unbounded": (["LIVES"] * 4, [0, 1, 2, 3], 40),
     },
     f"out={_MUT_BG_OUT!r}",
+)
+# R11-HOTFIX-MUTATION-BUDGET: #4034's budget reddened every production PR's
+# `gate`. The per-PR step runs drive_pool at --jobs 3 under --budget-minutes
+# 120. A mutant in a file ~25 drivers reach was charged its whole SERIAL
+# sweep. None was started, and the table refused with nothing measured
+# (#4051, run 47135484752). Admission now charges the outstanding work spread over the
+# workers, never under its longest run: 25 drivers at 400 s is 10000 s serial
+# but 3334 s on three trees, inside 7200. The null controls: one 400 s driver
+# against 300 s cannot fit however many trees share it, and no deadline
+# drives everything.
+_MUT_PR_T = [0.0]
+
+
+def _mut_pr_run(n, each, workers, deadline):
+    """drive_pool's verdicts and drive count on n drivers of `each` seconds."""
+    _MUT_PR_T[0] = 0.0
+    ran: list = []
+    drivers = [f"tests/d{k}.py" for k in range(n)]
+
+    def drive(w, m, s):
+        ran.append(s)
+        _MUT_PR_T[0] += each / workers
+        return False
+    out = _mut_pool([{"file": "x.py", "line": 1, "kind": "BOOLOP",
+                      "drivers": drivers}], workers,
+                    {s: each for s in drivers}, drive, deadline=deadline,
+                    clock=lambda: _MUT_PR_T[0])
+    return [v for _, v in out], len(ran)
+
+
+_MUT_PR_OUT = {
+    "pr-lane": _mut_pr_run(25, 400.0, 3, 7200.0),
+    "one-run-too-long": _mut_pr_run(1, 400.0, 3, 300.0),
+    "unbounded": _mut_pr_run(25, 400.0, 3, None),
+}
+R.check(
+    "budget admission spreads the outstanding work over the workers: a "
+    "25-driver mutant a serial sweep would overrun runs at --jobs 3 under "
+    "120 minutes, and a driver longer than the budget still refuses",
+    _MUT_PR_OUT == {
+        "pr-lane": (["LIVES"], 25),
+        "one-run-too-long": (["SKIP-BUDGET"], 0),
+        "unbounded": (["LIVES"], 25),
+    },
+    f"out={_MUT_PR_OUT!r}",
+)
+# The owed term: a second mutant is charged what the first, admitted and
+# undecided, still owes. Two 25-driver mutants at 400 s on two trees under
+# 7200: the first alone spreads to 5000 and runs; the second, beside the 24
+# runs the first still owes, spreads to 9800 and is refused. Uncharged, it
+# would spread to 5000 and run, overrunning the budget. A barrier holds each
+# worker's first run until both are in flight, so the second admission is
+# always taken while the first mutant owes its 24 unstarted drivers.
+_MUT_OW_DRIVERS = [f"tests/d{k}.py" for k in range(25)]
+_MUT_OW_LOCK = _mut_threading.Lock()
+
+
+def _mut_ow_run(workers):
+    """drive_pool's verdicts and drive count on two 25-driver mutants."""
+    gate = _mut_threading.Barrier(workers, timeout=10)
+    ran: list = []
+
+    def drive(w, m, s):
+        with _MUT_OW_LOCK:
+            ran.append(s)
+            first = len(ran) <= workers
+        if first:
+            try:
+                gate.wait()
+            except _mut_threading.BrokenBarrierError:
+                pass
+        return False
+    out = _mut_pool([{"file": "x.py", "line": n, "kind": "BOOLOP",
+                      "drivers": _MUT_OW_DRIVERS} for n in range(2)], workers,
+                    {s: 400.0 for s in _MUT_OW_DRIVERS}, drive,
+                    deadline=7200.0, clock=lambda: 0.0)
+    return [v for _, v in out], len(ran)
+
+
+_MUT_OW_OUT = _mut_ow_run(2)
+R.check(
+    "budget admission charges the shared runs an admitted, undecided mutant "
+    "still owes: a second 25-driver mutant is refused beside the first",
+    _MUT_OW_OUT == (["LIVES", "SKIP-BUDGET"], 25),
+    f"out={_MUT_OW_OUT!r}",
 )
 # What main() makes of it: every unstarted mutant named, the cap over the
 # evaluated ones, and a run the budget let evaluate nothing refused -- never
@@ -41486,10 +41932,21 @@ _MUT_NA_SPLIT = [(_MUT_NA_POOL[0], "killed by tests/a.py"),
                  (_MUT_NA_POOL[1], "SKIP-BUDGET"),
                  (_MUT_NA_POOL[2], "SKIP-BUDGET")]
 _MUT_NA_SURV = (_mut_drain_surv(_MUT_NA_SPLIT, {}) if _mut_drain_surv else None)
+# A tail cut is held back alike: it survived every shared driver, but its
+# EXCLUSIVE verdict is unmeasured, so its anchor goes back to the stock and a
+# later night drives the tail, rather than a human judging half a sweep.
+_MUT_NA_TAIL = [(_MUT_NA_POOL[0], "LIVES"),
+                (_MUT_NA_POOL[1], "SKIP-BUDGET-TAIL"),
+                (_MUT_NA_POOL[2], "LIVES")]
+_MUT_NA_TSURV = (_mut_drain_surv(_MUT_NA_TAIL, {}) if _mut_drain_surv
+                 else None)
 R.check(
-    "the drain lists no site of an anchor the budget split",
-    _MUT_NA_SURV == [],
-    f"survivors={_MUT_NA_SURV!r}",
+    "the drain lists no site of an anchor the budget split, nor one whose "
+    "EXCLUSIVE tail was cut",
+    _MUT_NA_SURV == []
+    and _MUT_NA_TSURV == [_mut.triage_key(_MUT_NA_POOL[0]),
+                          _mut.triage_key(_MUT_NA_POOL[2])],
+    f"survivors={_MUT_NA_SURV!r} tail={_MUT_NA_TSURV!r}",
 )
 # Round 2 (the review's P10): a mutant that timed out runs nothing further,
 # so its EXCLUSIVE reservation is released as a kill's is. Mutant 0 times out
@@ -41531,20 +41988,23 @@ _mut_pnote = getattr(_mut, "partial_note", None)
 _MUT_TO_NOTE = (_mut_pnote([({}, "LIVES"), ({}, "SKIP-TIMED-OUT in a"),
                             ({}, "SKIP-BUDGET"), ({}, "SKIP-MOVED")]),
                 _mut_pnote([({}, "LIVES"), ({}, "SKIP-TIMED-OUT in a")]),
-                _mut_pnote([({}, "LIVES"), ({}, "SKIP-MOVED")])) \
+                _mut_pnote([({}, "LIVES"), ({}, "SKIP-MOVED")]),
+                _mut_pnote([({}, "LIVES"), ({}, "SKIP-BUDGET-TAIL")])) \
     if _mut_pnote else None
 R.check(
     "a run whose mutants all timed out or went unstarted is refused by cause, "
-    "and a partial PASSED counts the timed-out ones",
+    "and a partial PASSED counts the timed-out ones and the tails cut",
     _MUT_TO_OUT == [
         (1, ["MUTATION TABLE REFUSED -- nothing was measured: 3 mutant(s) "
              "timed out, 0 not started for --budget-minutes"]),
         (1, ["MUTATION TABLE REFUSED -- nothing was measured: 3 mutant(s) "
              "timed out, 1 not started for --budget-minutes"])]
     and _MUT_TO_NOTE == (" (partial: 1 evaluated, 1 timed out, 1 not started "
-                         "for the budget)",
+                         "for the budget, 0 exclusive tails cut)",
                          " (partial: 1 evaluated, 1 timed out, 0 not started "
-                         "for the budget)", "")
+                         "for the budget, 0 exclusive tails cut)", "",
+                         " (partial: 1 evaluated, 0 timed out, 0 not started "
+                         "for the budget, 1 exclusive tails cut)")
     and 'PASSED" + partial_note(results)' in _MUT_MAIN_DEFER,
     f"refusals={_MUT_TO_OUT!r} notes={_MUT_TO_NOTE!r}",
 )
@@ -41553,10 +42013,10 @@ R.check(
 # R9-FR-7 (#1945): the pin-measurement drive, split. `--pin-killed` is the
 # autofix lane's measuring half: every site a diff adds unpinned is driven by
 # every driver whose recorded closure reaches its file, and a kill is the
-# site's `killed_by` pin. drive_pool admits a mutant only if its WHOLE serial
-# sweep -- the sum of every driver's cost, what a survivor costs -- ends by
-# --budget-minutes, so a 13-driver anchor can be refused by an estimate
-# bigger than the whole budget before any run starts (#1887: "34 not started
+# site's `killed_by` pin. drive_pool then admitted a mutant only if its WHOLE
+# serial sweep -- the sum of every driver's cost, what a survivor costs --
+# ended by --budget-minutes, so a 13-driver anchor was refused by an estimate
+# bigger than the whole budget before any run started (#1887: "34 not started
 # for --budget-minutes", nothing measured), and the workers it does start
 # grind one mutant's drivers back to back (#1779: 8 sites overran the pin
 # step's 60 minutes with no table). The drives are independent -- mutant x
@@ -41669,9 +42129,9 @@ R.check(
 )
 
 # The budget under the split: admission compares the outstanding work against
-# the workers left to run it, so the split measures what the serial estimate
+# the workers left to run it, so the split measures what one worker's estimate
 # refuses. Four mutants of one 40 s driver each under a deadline of 100: the
-# serial schedule starts a mutant only if its whole sweep ends by it, so its
+# serial schedule (one worker) starts a mutant only if its sweep ends by it, so its
 # third mutant needs 80 + 40 and closes the pool; the split's fourth mutant
 # needs 40/4 = 10 of outstanding work, which fits at any interleaving.
 _MUT_BG2_T = [0.0]
@@ -43628,6 +44088,7 @@ _egb3_resolve = {
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
+    "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
 }
 _egb3_inline = {"two_tank", "view()", "data"}
 
@@ -43986,6 +44447,68 @@ R.check(
     any("extra=" in d and ".md" in d for d in _PG_NULL_STAGE)
     and any("holding note.Md" in d for d in _PG_NULL_GUARD),
     f"copy-all: {_PG_NULL_STAGE}; no-op guard: {_PG_NULL_GUARD}",
+)
+
+
+# Mermaid's licence ships beside its bundle (R11-OWNER-LEGAL-PACKAGING). The
+# step named "Render the documentation sub-pages" is RUN in a scratch tree
+# holding the installed package, with `node` stubbed. It must publish the
+# package's LICENSE next to mermaid.min.js. Over a package without a
+# LICENSE, the same run must fail.
+_PG_RENDER = "Render the documentation sub-pages"
+
+
+def _pg_render_defects(script: str) -> "list[str]":
+    out: "list[str]" = []
+    for with_licence in (True, False):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, stub = Path(tmp) / "repo", Path(tmp) / "bin"
+            pkg = repo / "tools/site/node_modules/mermaid"
+            (pkg / "dist").mkdir(parents=True)
+            stub.mkdir()
+            (pkg / "dist/mermaid.min.js").write_text("bundle")
+            if with_licence:
+                (pkg / "LICENSE").write_text("MIT licence text")
+            (stub / "node").write_text("#!/bin/sh\nexit 0\n")
+            (stub / "node").chmod(0o755)
+            env = dict(throwaway_git_init(repo, "-q"), RUNNER_TEMP=tmp,
+                       GITHUB_OUTPUT=os.devnull,
+                       GITHUB_STEP_SUMMARY=os.devnull,
+                       PATH=f"{stub}{os.pathsep}{os.environ.get('PATH', '')}")
+            rc = subprocess.run(["bash", "--noprofile", "--norc", "-eo",
+                                 "pipefail", "-c", script], cwd=repo, env=env,
+                                capture_output=True, text=True).returncode
+            lic = repo / "_site/site/mermaid/LICENSE"
+            if with_licence and (rc != 0 or not lic.is_file()
+                                 or lic.read_text() != "MIT licence text"
+                                 or not (lic.parent / "mermaid.min.js").is_file()):
+                out.append(f"with the package's LICENSE: rc={rc}, the site "
+                           f"holds LICENSE={lic.is_file()} beside the bundle")
+            if not with_licence and rc == 0:
+                out.append("a package without a LICENSE is published (rc=0)")
+    return out
+
+
+_PG_RENDER_STEP = next((str((s or {}).get("run", "")) for j in (
+    (_yaml.safe_load(_PG_WF.read_text()) or {}).get("jobs") or {}).values()
+    for s in (j or {}).get("steps") or [] if (s or {}).get("name") == _PG_RENDER),
+    "") if _PG_WF.is_file() else ""
+_PG_RENDER_GOT = _pg_render_defects(_PG_RENDER_STEP) if _PG_RENDER_STEP \
+    else [f"no step named {_PG_RENDER!r}"]
+R.check(
+    "the Pages site publishes mermaid's LICENSE beside its bundle, and a "
+    "package without one fails the run",
+    not _PG_RENDER_GOT,
+    "; ".join(_PG_RENDER_GOT),
+)
+# Null control: the step without its licence copy must be refused.
+_PG_RENDER_NULL = _pg_render_defects("\n".join(
+    ln for ln in _PG_RENDER_STEP.splitlines() if "mermaid/LICENSE" not in ln))
+R.check(
+    "and a render step that copies no licence is refused (null control)",
+    any("with the package's LICENSE" in d for d in _PG_RENDER_NULL)
+    and any("without a LICENSE" in d for d in _PG_RENDER_NULL),
+    f"no licence copy: {_PG_RENDER_NULL}",
 )
 
 # The round's plan page (R10-OUTSIDE-INTAKE): three steps, pinned by RUNNING
@@ -45807,20 +46330,360 @@ _ffz_c = {
     "own K": _ffz_copies("K = 2" + _FFZ_F),
     "copied K": _ffz_copies("K = 1" + _FFZ_F),
     "K from elsewhere": _ffz_copies("from other import K" + _FFZ_F),
-    "the frozen file's import": _ffz_copies("from other import K" + _FFZ_F, frozen="from other import K\n",
-                                            plants="def f():\n    return K\n"),
+    "the frozen file's import": _ffz_copies("from other import K" + _FFZ_F, frozen="from other import K" + _FFZ_F,
+                                            plants="J = 0\n"),
+    "an alias of the frozen file's import": _ffz_copies("from other import K as J\n\n\ndef f():\n    return J\n",
+                                                        frozen="from other import K" + _FFZ_F, plants="J = 0\n"),
+    "an alias of a plants name": _ffz_copies("from plants import K as J\n\n\ndef f():\n    return J\n"),
+    "K assigned under another name": _ffz_copies("J = 1\n\n\ndef f():\n    return J\n"),
     "K unbound": _ffz_copies(_FFZ_F),
     "f rewritten": _ffz_copies("K = 1\n\n\ndef f():\n    return K + 0\n"),
     "comments and layout": _ffz_copies("K = 1  # one\n\n\ndef f():  # the same\n\n    return (K)\n"),
 }
 R.check(
     "null control (copy, the resolution rule): a same-text def is a copy when the global it reads is "
-    "imported from tests/plants.py, imported as tests/features.py imports it, copied beside it or bound "
-    "nowhere; it is the script's own when that global is bound differently or the def's text differs",
+    "imported from tests/plants.py, imported as tests/features.py imports it, either under another alias, "
+    "copied beside it or bound nowhere; it is the script's own when that global is bound differently, "
+    "by an assignment under another name included, or the def's text differs",
     _ffz_c == {"import from plants": ["f"], "own K": [], "copied K": ["K", "f"], "K from elsewhere": [],
-               "the frozen file's import": ["f"], "K unbound": ["f"], "f rewritten": ["K"],
+               "the frozen file's import": ["f"], "an alias of the frozen file's import": ["f"],
+               "an alias of a plants name": ["f"], "K assigned under another name": [],
+               "K unbound": ["f"], "f rewritten": ["K"],
                "comments and layout": ["K", "f"]},
     str(_ffz_c),
+)
+
+# Control A (R11-ARBITER-PLANT phase 2): tests/plants.py's `_t2_coord` re-spelled
+# through seam aliases, as #3907's head wrote it in the plan seam script, is a
+# copy; the text rule alone read it as the script's own.
+_ffz_t2_src = _ffz_stmt(_FFZ_PLANTS, "_t2_coord")[2]
+_ffz_t2_alias = ("\n\nfrom harness import FakeEntry as _FfzEntry  # noqa: E402\n"
+                 "from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _FfzCoord  # noqa: E402\n"
+                 "from plants import _T2_DATA as _FFZ_T2  # noqa: E402\n\n\n"
+                 + _ffz_t2_src.replace("HeatPumpOptimizerCoordinator(", "_FfzCoord(")
+                 .replace("FakeEntry(", "_FfzEntry(").replace("_T2_DATA", "_FFZ_T2"))
+_ffz_r_alias = _ffz.refusals(_FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _FFZ_PLAN + _ffz_t2_alias},
+                             plants_source=_FFZ_PLANTS)
+# Control B: the same def reading a name the seam script binds by assignment
+# in place of the plants import is the script's own.
+_ffz_t2_own = ("\n\n_FFZ_T2 = dict()\n\n\n" + _ffz_t2_src.replace("_T2_DATA", "_FFZ_T2"))
+_ffz_r_own = _ffz.refusals(_FFZ_SRC, _FFZ_MAN, {_FFZ_PLAN_PATH: _FFZ_PLAN + _ffz_t2_own},
+                           plants_source=_FFZ_PLANTS)
+R.check(
+    "null control (copy, aliases): tests/plants.py's `_t2_coord` planted in the plan seam script with "
+    "every global it reads imported under another alias is refused by name; reading a name the script "
+    "binds by assignment instead, it is the script's own",
+    "_FFZ_T2" in _ffz_t2_alias and "_FfzCoord(" in _ffz_t2_alias and "_FfzEntry(" in _ffz_t2_alias
+    and len(_ffz_r_alias) == 1 and " binds _t2_coord," in _ffz_r_alias[0]
+    and _ffz_r_own == [],
+    f"{_ffz_r_alias} {_ffz_r_own}"[:900],
+)
+
+# The canonicaliser's input domain. Each pair of the four import spellings of a
+# module attribute is driven, at the same origin and at another. A same-text def
+# is a copy exactly when its spelling resolves to the frozen file's origin. A name
+# bound twice in one file, by an import and an assignment, is compared as written.
+_FFZ_FORMS = {
+    "from": ("from {m} import X\n", "X()"),
+    "from-as": ("from {m} import X as _A{i}\n", "_A{i}()"),
+    "module": ("import {m}\n", "{m}.X()"),
+    "module-as": ("import {m} as _M{i}\n", "_M{i}.X()"),
+}
+
+
+def _ffz_form(form, module, i):
+    imp, call = _FFZ_FORMS[form]
+    return imp.format(m=module, i=i) + "\n\ndef f():\n    return " + call.format(m=module, i=i) + "\n"
+
+
+_ffz_grid = {}
+for _ffz_rf in _FFZ_FORMS:
+    for _ffz_sf in _FFZ_FORMS:
+        for _ffz_mod in ("pkg.mod", "pkg.other"):
+            _ffz_got = _ffz_copies(_ffz_form(_ffz_sf, _ffz_mod, 2), frozen=_ffz_form(_ffz_rf, "pkg.mod", 1),
+                                   plants="J = 0\n")
+            _ffz_grid[(_ffz_rf, _ffz_sf, _ffz_mod)] = _ffz_got
+_ffz_want = {k: (["f"] if k[2] == "pkg.mod" else []) for k in _ffz_grid}
+_ffz_edge = {
+    "relative": _ffz_copies("from .mod import X as Y\n\n\ndef f():\n    return Y()\n",
+                            frozen="from .mod import X\n\n\ndef f():\n    return X()\n", plants="J = 0\n"),
+    "relative, another level": _ffz_copies("from ..mod import X\n\n\ndef f():\n    return X()\n",
+                                           frozen="from .mod import X\n\n\ndef f():\n    return X()\n",
+                                           plants="J = 0\n"),
+    "a parameter of the import's name": _ffz_copies(
+        "from b import X\n\n\ndef f(X):\n    return X\n",
+        frozen="from a import X\n\n\ndef f(X):\n    return X\n", plants="J = 0\n"),
+    "a name imported and assigned": _ffz_copies(
+        "from a import X as Y\n\n\ndef f():\n    return Y\n",
+        frozen="from a import X\nX = 1\n\n\ndef f():\n    return X\n", plants="J = 0\n"),
+}
+R.check(
+    f"null control (copy, the import forms): over {len(_ffz_grid)} pairs of a frozen-file and a seam "
+    "spelling of one module attribute or another, a same-text def is a copy exactly when both resolve "
+    "to one origin; a relative import matches at its own level only, a parameter "
+    "shadowing the import is the def's own name, and a name a file also assigns is compared as written",
+    len(_ffz_grid) == 32 and _ffz_grid == _ffz_want
+    and _ffz_edge == {"relative": ["f"], "relative, another level": [],
+                      "a parameter of the import's name": ["f"], "a name imported and assigned": []},
+    str({k: v for k, v in _ffz_grid.items() if v != _ffz_want[k]})[:600] + " " + str(_ffz_edge),
+)
+
+# The canonicaliser's scopes (fix review of #4030: an inner scope binding the
+# import-bound name hid the outer read from the alias spelling). Python's scope
+# rule decides which reads are the module's. _FFZ_SHADOWS is every construct
+# that binds a name in a scope nested inside a top-level def. Each is planted in
+# `g` beside an outer read of the imported X. _FFZ_OUTER is every part of a
+# nested construct evaluated in the enclosing scope, plus class scope, which no
+# nested function sees. There the seam spells the read Y. Each form is driven
+# aliased to the frozen file's origin (a copy), as written (a copy) and aliased
+# to another origin (the script's own). A shadow form is driven once more
+# binding the seam's alias name Y inside, on both sides: only the seam imports Y,
+# so a binding the guard missed would re-spell one side alone.
+_FFZ_SHADOWS = {
+    "parameter": "def g(X):\n        return X",
+    "positional-only parameter": "def g(X, /):\n        return X",
+    "keyword-only parameter": "def g(*, X):\n        return X",
+    "star parameter": "def g(*X):\n        return X",
+    "double-star parameter": "def g(**X):\n        return X",
+    "lambda parameter": "g = lambda X: X",
+    "list comprehension": "g = [X for X in range(3)]",
+    "set comprehension": "g = {X for X in range(3)}",
+    "dict comprehension": "g = {X: X for X in range(3)}",
+    "generator": "g = list(X for X in range(3))",
+    "a later generator's target": "g = [X for _ in range(2) for X in range(3)]",
+    "assignment": "def g():\n        X = 1\n        return X",
+    "augmented assignment": "def g():\n        X += 1\n        return X",
+    "annotated assignment": "def g():\n        X: int = 1\n        return X",
+    "for target": "def g():\n        for X in range(3):\n            pass\n        return X",
+    "with target": "def g(c):\n        with c as X:\n            return X",
+    "except name": "def g():\n        try:\n            pass\n        except ValueError as X:\n            return X",
+    "import": "def g():\n        import X\n        return X",
+    "from-import": "def g():\n        from b import X\n        return X",
+    "nested def": "def g():\n        def X():\n            pass\n        return X",
+    "nested class": "def g():\n        class X:\n            pass\n        return X",
+    "del": "def g():\n        del X\n        return X",
+    "walrus": "def g():\n        if (X := 1):\n            return X",
+    "walrus in a comprehension": "def g():\n        [(X := i) for i in range(3)]\n        return X",
+    "match capture": "def g(v):\n        match v:\n            case X:\n                return X",
+    "match as": "def g(v):\n        match v:\n            case [1] as X:\n                return X",
+    "match star": "def g(v):\n        match v:\n            case [*X]:\n                return X",
+    "match mapping rest": "def g(v):\n        match v:\n            case {**X}:\n                return X",
+    "class body": "class g:\n        X = 1\n        Z = X",
+    "nonlocal": "def g():\n        X = 1\n\n        def h():\n            nonlocal X\n            return X\n        return h",
+    "type parameter": "def g[X]():\n        return X",
+    "async def parameter": "async def g(X):\n        return X",
+    "except-star name": "def g():\n        try:\n            pass\n        except* ValueError as X:\n            return X",
+    "match class keyword": "def g(v):\n        match v:\n            case int(real=X):\n                return X",
+}
+_FFZ_OUTER = {
+    "default": "def g(X={N}):\n        return X",
+    "keyword-only default": "def g(*, X={N}):\n        return X",
+    "lambda default": "g = lambda X={N}: X",
+    "decorator": "@{N}\n    def g(X):\n        return X",
+    "annotation": "def g(X: {N}) -> {N}:\n        return X",
+    "class base": "class g({N}):\n        X = 1",
+    "class keyword": "class g(metaclass={N}):\n        X = 1",
+    "first iterable": "g = [X for X in {N}]",
+    "class scope skipped": "class g:\n        X = 1\n\n        def m(self):\n            return {N}",
+    "global declaration": "def g():\n        global {N}\n        {N} = 1\n        return {N}",
+}
+
+
+def _ffz_scoped(inner, seam_name, module):
+    """(seam, frozen) texts: a def `f` reading the imported X at its own level beside `inner`."""
+    head = "from {m} import X{a}\n\n\ndef f():\n    {i}\n    return {n}(), g\n"
+    alias = "" if seam_name == "X" else " as " + seam_name
+    return (head.format(m=module, a=alias, i=inner.replace("{N}", seam_name), n=seam_name),
+            head.format(m="a", a="", i=inner.replace("{N}", "X"), n="X"))
+
+
+_ffz_scope = {}
+for _ffz_kind, _ffz_forms in (("shadow", _FFZ_SHADOWS), ("outer", _FFZ_OUTER)):
+    for _ffz_label, _ffz_inner in _ffz_forms.items():
+        for _ffz_case, _ffz_n, _ffz_mod in (("aliased", "Y", "a"), ("as written", "X", "a"),
+                                            ("another origin", "Y", "b")):
+            _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner, _ffz_n, _ffz_mod)
+            _ffz_scope[(_ffz_kind, _ffz_label, _ffz_case)] = _ffz_copies(_ffz_s, frozen=_ffz_fr, plants="J = 0\n")
+        if _ffz_kind == "shadow":
+            _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner.replace("X", "Y"), "Y", "a")
+            _ffz_scope[(_ffz_kind, _ffz_label, "alias shadowed")] = _ffz_copies(_ffz_s, frozen=_ffz_fr,
+                                                                                plants="J = 0\n")
+_ffz_scope_want = {k: ([] if k[2] == "another origin" else ["f"]) for k in _ffz_scope}
+# The read set is scope-aware in both directions: a top-level assignment's
+# comprehension shadow, and an outer read of a helper the seam script wrote
+# differently, shadowed in an inner scope, which makes the def the script's own.
+_ffz_scope_edge = {
+    "a top-level assignment": _ffz_copies("from a import X as Y\nG = ([X for X in range(3)], Y)\n",
+                                          frozen="from a import X\nG = ([X for X in range(3)], X)\n",
+                                          plants="J = 0\n"),
+    "a helper written differently, shadowed inside": _ffz_copies(
+        "def h():\n    return 2\n\n\ndef f():\n    def g(h):\n        return h\n    return h(), g\n",
+        frozen="def h():\n    return 1\n\n\ndef f():\n    def g(h):\n        return h\n    return h(), g\n",
+        plants="J = 0\n"),
+}
+R.check(
+    f"null control (copy, the scopes): over {len(_FFZ_SHADOWS)} constructs binding the import's name in "
+    f"a nested scope and {len(_FFZ_OUTER)} nested parts read from the enclosing scope, a def reading the "
+    "import at its own level is a copy aliased to the frozen file's origin, as written and with the alias "
+    "name shadowed inside, and the script's own aliased to another; a top-level assignment's comprehension shadow is a copy, and an "
+    "outer read of a helper written differently stays the script's own when an inner scope shadows it",
+    len(_ffz_scope) == 4 * len(_FFZ_SHADOWS) + 3 * len(_FFZ_OUTER) and _ffz_scope == _ffz_scope_want
+    and _ffz_scope_edge == {"a top-level assignment": ["G"], "a helper written differently, shadowed inside": []},
+    str({k: v for k, v in _ffz_scope.items() if v != _ffz_scope_want[k]})[:700] + " " + str(_ffz_scope_edge),
+)
+
+# A class body reads a name by the order it runs. Fix review of #4030 at
+# af4d03326d: a read before the class binds the name is the module's, and the
+# alias copy passed. _FFZ_CLASS_ORDER lists the ways a class-body statement
+# reads a name it also binds. Each row names whose read it is. The module's is
+# a copy aliased and as written. The class's is a copy as written only. An
+# unknown order is compared as written, so it too is a copy as written only.
+# The unknown rows are a conditional or looped binding, a walrus, and an
+# annotation. Python 3.14 evaluates an annotation lazily, in a scope that sees
+# the whole class.
+_FFZ_CLASS_ORDER = {
+    "the `X = X` idiom": ("module", "class g:\n        X = {N}"),
+    "a read before the binding": ("module", "class g:\n        Z = {N}\n        X = 1"),
+    "an augmented assignment after": ("module", "class g:\n        X = {N}\n        X += 1"),
+    "a read before a def binds it": ("module", "class g:\n        Z = {N}\n\n        def X(self):\n            pass"),
+    "a def's default": ("module", "class g:\n        def X(self, a={N}):\n            pass"),
+    "a def's decorator": ("module", "class g:\n        @{N}\n        def X(self):\n            pass"),
+    "a nested class's base": ("module", "class g:\n        class X({N}):\n            pass"),
+    "a compound statement before the binding": ("module", "class g:\n        if J:\n            Z = {N}\n        X = 1"),
+    "a read after a del": ("module", "class g:\n        X = 1\n        del X\n        Z = {N}"),
+    "a bare annotation binds nothing": ("module", "class g:\n        X: int\n        Z = {N}"),
+    "a read after the def binds it": ("class", "class g:\n        def X(self):\n            pass\n\n        Z = {N}"),
+    "a read after an import binds it": ("class", "class g:\n        from b import X\n        Z = {N}"),
+    "a conditional binding before": ("unknown", "class g:\n        if J:\n            X = 1\n        Z = {N}"),
+    "a loop binding": ("unknown", "class g:\n        for X in range(2):\n            Z = {N}"),
+    "a walrus in the reading statement": ("unknown", "class g:\n        Z = [(X := 1), {N}]"),
+    "a method annotation": ("unknown", "class g:\n        def m(self, a: {N}):\n            pass\n\n        X = 1"),
+    "a type parameter's annotation scope": (
+        "unknown", "class g:\n        X = 1\n\n        def m[T](self, a: {N}) -> T:\n            pass"),
+}
+_ffz_order = {}
+for _ffz_label, (_ffz_is, _ffz_inner) in _FFZ_CLASS_ORDER.items():
+    for _ffz_case, _ffz_n, _ffz_mod in (("aliased", "Y", "a"), ("as written", "X", "a"),
+                                        ("another origin", "Y", "b")):
+        _ffz_s, _ffz_fr = _ffz_scoped(_ffz_inner, _ffz_n, _ffz_mod)
+        _ffz_order[(_ffz_label, _ffz_case)] = _ffz_copies(_ffz_s, frozen=_ffz_fr, plants="J = 0\n")
+_ffz_order_want = {(k, c): (["f"] if c == "as written" or (c == "aliased" and _FFZ_CLASS_ORDER[k][0] == "module")
+                            else []) for (k, c) in _ffz_order}
+# A read the order leaves unknown may be the module's. It is a global read
+# whose binding must resolve. With no outer read beside it, a class importing X
+# from another origin is the script's own. One reading its own def is a copy.
+_ffz_order_edge = {
+    k: _ffz_copies("from b import X\n\n\nclass C:\n" + body, frozen="from a import X\n\n\nclass C:\n" + body,
+                   plants="J = 0\n")
+    for k, body in (("unknown, another origin as written", "    if J:\n        X = 1\n    Z = X\n"),
+                    ("the class's, another origin as written", "    def X(self):\n        pass\n\n    Z = X\n"))
+}
+R.check(
+    f"null control (copy, a class body's order): over {len(_FFZ_CLASS_ORDER)} class-body reads of a name the "
+    "class binds, a read the module answers is a copy aliased and as written, one the class or an unknown "
+    "order answers is a copy as written only, and every one aliased to another origin is the script's own; "
+    "an unknown read of an import from another origin must resolve, and a read of the class's own def need not",
+    len(_ffz_order) == 3 * len(_FFZ_CLASS_ORDER) and _ffz_order == _ffz_order_want
+    and _ffz_order_edge == {"unknown, another origin as written": [], "the class's, another origin as written": ["C"]},
+    str({k: v for k, v in _ffz_order.items() if v != _ffz_order_want[k]})[:700] + " " + str(_ffz_order_edge),
+)
+
+# The class-body order rule against CPython itself, over a generated corpus.
+# Each class body is a prefix of up to two statements binding or deleting X,
+# then one statement reading X at a tagged position, alone or binding X too.
+# After an empty prefix a suffix binding X follows. Each body runs with the
+# module's X a sentinel, and the tagged read records whether it saw it. The
+# guard may leave a read undecided (None). Every read it decides must be the
+# one CPython made, and every store of X is the class's (False). Each form
+# also states whether the guard decides it: a read after the binding form
+# alone, and the read form before `X = 1`. A guard deciding less than the rule
+# says is refused too. Each read form runs once more under `nonlocal X`, in a
+# class inside a def binding X. There every read is decided and is the def's.
+# The census asserts its preconditions: every binding form ran, and the guard
+# decided reads both ways.
+_FFZ_BINDS = {  # form: a read right after it is decided
+    "X = 1": True, "X, W = 1, 2": True, "[X, *W] = 1, 2, 3": True, "*X, W = 1, 2, 3": True, "X: int = 1": True, "X: int": True,
+    "X += 'c'": True, "def X(self):\n    pass": True, "async def X(self):\n    pass": True,
+    "class X:\n    pass": True, "import os as X": True, "from os import sep as X": True,
+    "if J:\n    X = 1": False, "if not J:\n    X = 1": False, "for X in [1]:\n    pass": False,
+    "while J:\n    X = 1": False, "with _ffz_nc as X:\n    pass": False,
+    "try:\n    X = 1\nexcept OSError:\n    pass": False, "match 1:\n    case X:\n        pass": False,
+    "(X := 1)": False, "del X": True,
+}
+_FFZ_READS = {  # form: the read is decided before a later `X = 1`
+    "_ffz_cap({t}, X)": True, "Z = _ffz_cap({t}, X)": True, "def m(self, a=_ffz_cap({t}, X)):\n    pass": True,
+    "@_ffz_dec({t}, X)\ndef m(self):\n    pass": True, "class K(_ffz_base({t}, X)):\n    pass": True,
+    "if _ffz_cap({t}, X):\n    pass": True, "for _ in [_ffz_cap({t}, X)]:\n    pass": True,
+    "def m(self, a: _ffz_cap({t}, X)):\n    pass": False,
+    "X = _ffz_cap({t}, X)": True, "X, W = _ffz_cap({t}, X), 2": True, "X += _ffz_cap({t}, X)": True,
+    "X: int = _ffz_cap({t}, X)": True, "def X(self, a=_ffz_cap({t}, X)):\n    pass": True,
+    "@_ffz_dec({t}, X)\ndef X(self):\n    pass": True, "class X(_ffz_base({t}, X)):\n    pass": True,
+    "if _ffz_cap({t}, X):\n    X = 1": False, "for X in [_ffz_cap({t}, X)]:\n    pass": False,
+    "Z = [(X := 1), _ffz_cap({t}, X)]": False,
+}
+
+
+def _ffz_census(guard):
+    """(reads run, decided, wrong, binding forms run, verdicts): the guard's class-body reads against
+    CPython's; a store not resolved to the class, or an undecided read under `nonlocal`, is wrong too."""
+    import contextlib
+    seen, ran, n, decided, wrong, verdicts = {}, set(), 0, {True: 0, False: 0}, [], {}
+
+    def cap(t, v):
+        seen[t] = v == "module"
+        return v
+
+    env = {"_ffz_cap": cap, "_ffz_dec": lambda t, v: (cap(t, v), lambda f: f)[1],
+           "_ffz_base": lambda t, v: (cap(t, v), object)[1], "_ffz_nc": contextlib.nullcontext(1), "J": 0}
+    bodies = [(p, r, s) for p in [()] + [(b,) for b in _FFZ_BINDS] + [(b, d) for b in _FFZ_BINDS for d in _FFZ_BINDS]
+              for r in _FFZ_READS for s in ([()] + [(b,) for b in _FFZ_BINDS] if not p else [()])]
+    for prefix, read, suffix in bodies + [(("nonlocal X",), r, ()) for r in _FFZ_READS]:
+        lines = [*prefix, read.format(t=1), *suffix]
+        src = "class C:\n" + "\n".join("    " + ln for stmt in lines for ln in stmt.split("\n"))
+        enclosed = prefix == ("nonlocal X",)
+        if enclosed:
+            src = "def _h():\n    X = 'fn'\n" + "".join("    " + ln + "\n" for ln in src.split("\n")) + "\n\n_h()\n"
+        seen.clear()
+        try:
+            exec(compile(src, "<ffz-census>", "exec"), {**env, "X": "module"})
+        except Exception:  # a body CPython refuses (del of an unbound X, str += int) reads nothing
+            continue
+        ran.update(() if enclosed else prefix + suffix)
+        for node, verdict in guard._resolved(_ffz_ast.parse(src).body[0]):
+            if node.id != "X":
+                continue
+            if not isinstance(node.ctx, _ffz_ast.Load):
+                if verdict is not False:
+                    wrong.append(f"store {verdict}: {src}")
+                continue
+            n += 1
+            verdicts[(prefix, read, suffix)] = verdict
+            if verdict is None and enclosed:
+                wrong.append(f"undecided under nonlocal: {src}")
+            if verdict is None or 1 not in seen:
+                continue
+            decided[verdict] += 1
+            if verdict != seen[1]:
+                wrong.append(src)
+    return n, decided, wrong, ran, verdicts
+
+
+_ffz_cn, _ffz_cdec, _ffz_cwrong, _ffz_cran, _ffz_cv = _ffz_census(_ffz)
+_ffz_after = "Z = _ffz_cap({t}, X)"
+_ffz_cprec = {
+    **{b: _ffz_cv.get((("X = 1", b) if b == "del X" else (b,), _ffz_after, ())) is not None for b in _FFZ_BINDS},
+    **{r: _ffz_cv.get(((), r, ("X = 1",))) is not None for r in _FFZ_READS},
+}
+_ffz_cprec_want = {**_FFZ_BINDS, **_FFZ_READS}
+R.check(
+    f"census (a class body's order against CPython): {_ffz_cn} class-body reads of X over generated bodies "
+    f"({len(_FFZ_BINDS)} binding forms, {len(_FFZ_READS)} read positions), every read the guard decides is "
+    "the one CPython made, each form is decided as the order rule states, and the guard decides reads both ways",
+    not _ffz_cwrong and _ffz_cdec[True] > 0 and _ffz_cdec[False] > 0 and _ffz_cran == set(_FFZ_BINDS)
+    and _ffz_cprec == _ffz_cprec_want,
+    f"decided {_ffz_cdec}, unrun binds {sorted(set(_FFZ_BINDS) - _ffz_cran)}, precision "
+    f"{ {k: v for k, v in _ffz_cprec.items() if v != _ffz_cprec_want[k]} }, wrong {len(_ffz_cwrong)}: "
+    + " | ".join(_ffz_cwrong[:3]),
 )
 
 # `tree_refusals` is what reads tests/plants.py: a scratch tree whose seam script

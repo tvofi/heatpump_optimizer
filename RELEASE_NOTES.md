@@ -1,3 +1,88 @@
+## v10.2.0
+
+**Minor stamp: 37 merges since v10.1.18 (`git log --first-parent --merges --format=%h v10.1.18..HEAD | wc -l`): a new diagnostic sensor, *Pump Duty Step*, reports what the pump did with each planned step, and the duty ledger behind it now survives a restart; a hot-water charge entered from a stopped compressor now gets the minimum hot-water leg; the first setup screen states that this is an experimental hobby project; the deprecated Home Assistant sentinel that Home Assistant 2026.12 warns about is gone; the rest is solver, test and tooling work.**
+
+No action is needed to update. The stored duty ledger moves to a new store version on its own at the first start.
+
+### #4044 Pump duty ledger: kept across a restart, published as a sensor (R11-OUTSIDE-DUTY-LEDGER-KEPT)
+
+A new diagnostic sensor, **Pump Duty Step**, shows the verdict on the last closed plan step: delivered, hot water without a tank rise, heating, hot water or idle instead, tank too warm to start, device fault, frost hold, incomplete, unknown or baseline. A hot-water step that ran but left the tank temperature flat now reads *Hot water without a tank rise* instead of *Delivered*. The ledger's rows are saved after each closed step and restored after a restart. Thanks to Bankaifan, whose report on #3805 found this.
+
+### #4087 Hot water: a short charge from a stopped compressor gets the minimum leg (R11-OUTSIDE-DHW-SHORT-CHARGE)
+
+A hot-water share entered from a stopped compressor could be planned shorter than the minimum hot-water leg, because the leg was counted as part of the run the idle step before it continued. A run is now counted from its start after a stop, so such a charge gets at least the minimum leg. A pump with no running signal plans as before. Thanks to Bankaifan, whose report on #3805 found this.
+
+### #4066 Setup and hot-water texts (R11-OWNER-LEGAL-STRINGS)
+
+The first setup screen now carries the experimental, no-warranty, own-risk notice from `DISCLAIMER.md`. The hot-water texts say what the plan aims for instead of what it "guarantees"; the schedule option is now labelled *Only plan hot water for set times*. The legionella and small-tank cycle help no longer states health facts or recommended temperatures and points to local guidance and the installer. English, German and Swedish.
+
+### #4052 Home Assistant 2026.12: no deprecated-alias warning
+
+Home Assistant 2026.12 logged a "deprecated alias UNDEFINED was used from heatpump_optimizer" warning, and the alias goes away in 2027.12. The integration no longer uses it. The nightly test now runs the declared minimum Home Assistant and the latest stable release.
+
+### #4037, #4070 Solver
+
+- #4037 the co-optimisation seam (R11-SEAM-solver-coopt): a cycle's first solve now publishes a plan no costlier than each descent arm run alone.
+- #4070 the descent prices the capacity threshold smoothly, which cuts the solver work a committed hot-water charge cost on a capacity tariff; plans are still scored on the exact threshold, so every billed or published figure is computed as before.
+
+### #4058, #4064, #4091, #4092 Packaging, site and documentation
+
+- #4058 the release ZIP now carries `LICENSE` and `NOTICE`, and the documentation site carries mermaid's licence.
+- #4064, #4091 documentation-site dependency `dompurify` raised to 3.5.1 for two security advisories (GHSA-qm7q-q8h9-jg8q, GHSA-hrxw-jjj6-2g2j); not part of the integration.
+- #4092 the README and configuration guide link esphome-heating-monitor as an example of a Modbus setup through ESPHome.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4080 store: the manual plan's fields declared whole (R11-SEAM-store-cells part 4).
+- #4041 tests: D3 test pins for the actuation seam.
+- #4084 COP gate band harness: #3106's band measurement settled as a verdict.
+- #4071 pr-contract enforces the contribution-licence statement.
+- #4060, #4061, #4068 instruments: roster-queue fold, one tree-keyed prepr receipt, head readiness before a reviewer nonce.
+- #4062, #4063, #4073, #4074, #4075, #4078, #4083, #4085 orchestrator, merge-train, relay, prediction and toolchain carries.
+- #4069 mutation table: budgeted mutants admitted by shared work.
+- #4081 the inherited-red read wired into the bus, re-run and pause instruments.
+- #4090 policy: carries route to a live owner; feature designs carry the setup matrix.
+- #4095 pins: a workflow reading its own commit restores nothing.
+- #4088 selftest scope: absorb counts reads as the table writes them.
+- #4065, #4077, #4086, #4089, #4093, #4094 ci: main's measured self-test reads absorbed.
+- #4055 record: delivery rows.
+
+## v10.1.18
+
+**Patch stamp: 17 merges since v10.1.17 (`git log --first-parent --merges --format=%h v10.1.17..HEAD | wc -l`): the card's status pill now shows the pump heating whenever the climate entity does, and a system-identification fit or probe no longer reports an earlier cycle's hold reason; the documentation now states the project is an experimental hobby project and carries a disclaimer and a privacy section; the rest is test and tooling work.**
+
+No action is needed to update.
+
+### #4042 Status pill: reads the live action, not the last solve's first step (R11-OWNER-STATUS-PILL)
+
+The card's status pill could read Idle while the climate entity reported the pump heating: the pill read the first step of the last solve, while the climate reads the live action, which moves at each step boundary and under boost and the fixed modes. Both now read one rule, the running action, so after a step boundary, during a boost, on a hot-water step or in a fixed mode the pill shows what the climate shows. The "next slot" time now reads the plan itself and no longer moves with a boost.
+
+### #4051 System identification: a fit's or probe's hold is the cycle's own (R11-RECUT-sysid)
+
+An armed fit or probe that an earlier cycle had stood down (for example for an open window) kept reporting that reason on later cycles that nothing held. Each cycle now derives the hold for every experiment kind, as it already did for a sweep. Six guard pins for the system-identification step are added in the same change.
+
+### #4050 Documentation: experimental hobby project, disclaimer and privacy
+
+The README, `DISCLAIMER.md` and the documentation site now state that this is an experimental hobby project with no warranty and no support obligation, and that it is not a safety device: the frost hold, comfort floor, mold guard, peak guard and main-fuse advisor are planning aids, and the fuse and peak guards are not overcurrent protection. New text covers hot-water storage temperature, installer-commissioned settings, non-affiliation and trademarks, and what a donation does not buy. A new *Data and privacy* section of the README lists the integration's outbound calls. `docs/CONTRIBUTING.md` states that a contribution comes in under the MIT licence, and `NOTICE` names the bundled fonts and scripts. No change to the integration.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4024 tests: D3 test pins for the inputs seam.
+- #4047 COP gate band harness: reads diagnostics downloads and debug bundles.
+- #4030 R11-ARBITER-PLANT phase 2: the frozen-features copy guard resolves import aliases by Python's scope rule; shared plants moved to `tests/plants.py`.
+- #4027 head-readiness module (part A).
+- #4036 the roster queue instrument.
+- #4029 merge-train carries.
+- #4039 survivor repeats ledger.
+- #4053 machinery check: the stage grammar's two readers registered.
+- #4049 fixer contract step 2: the mutation proof through `mutant_run.py`.
+- #4056 outside-contributor allowlist: one contributor added.
+- #4046, #4048, #4057, #4059 ci: main's measured self-test reads absorbed.
+
 ## v10.1.17
 
 **Patch stamp: 23 merges since v10.1.16 (`git log --first-parent --merges --format=%h v10.1.16..HEAD | wc -l`): the configuration-changing actions now need an administrator and Home Assistant 2025.6.0 is the minimum, a pump with no cooling circuit can be returned to heating automatically, and a stopping hot-water charge is no longer planned as one still running; the rest is test, record and tooling work.**

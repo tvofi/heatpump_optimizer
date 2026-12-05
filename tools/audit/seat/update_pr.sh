@@ -21,9 +21,9 @@
 # (R10-ROW-ONLY-UPDATE): app_push.sh's own verdict replaces the full prepr with the body contract
 # when the push is exactly this PR's row added onto its live head under the body plus this run's
 # note, and runs prepr otherwise; its `app_push: ROW-ONLY:` line, naming which and why, is printed
-# here. A head that merges new code, or main, asks for --reuse instead (P386): the fixer's receipted
-# prepr, the handoff body's `Prepr:` trailer, is not repeated over its clean merge with the live head
-# and main, and app_push.sh runs the full prepr on any other head; its `app_push: REUSE:` line too.
+# here. A head that merges new code, or main, asks for --reuse instead (P386): prepr's own receipt
+# cover runs the code lane over only the paths no tree-keyed receipt measured (tools/pr/prepr_receipt.py),
+# and its `RECEIPT:` line names which.
 # BODY-ONLY (R10-FLOW-BODY-ONLY): when the merges and the row leave the head exactly the live head
 # (the code sha already in it, or `-`; main clean; the row present), nothing is pushed:
 # body_patch.sh runs the body contract at that head from this run's worktree and PATCHes the body,
@@ -38,7 +38,8 @@
   bash "$(dirname -- "$0")/pr_args.sh" --self-test || exit 1; exit $r; }
 PR_NAME=update_pr; pr_trap; unset GIT_AUTHOR_NAME; export PATH=${HPO_STATE_DIR:-$HOME/.local/state/hpo}/venv-ci/bin:$PATH
 SEAT=$(cd "$(dirname -- "$0")" && pwd); PRT=$(cd "$(dirname -- "$0")/../../pr" && pwd)  # head_note.py: each ## Head note goes under the heading, not a quote of it
-pr_need_args 3 $# "update_pr.sh <branch> <code-sha|-> <body-file> [issues...]"
+pr_need_args 3 $# "update_pr.sh <fix/ branch (a handoff/ branch is not accepted)> <code-sha|-> <body-file> [issues...]"  # mut:updusage
+pr_update_branch_ok "$1"
 [ "$2" = - ] || pr_code_sha_shape "$2"
 [ -f "$3" ] || pr_refuse "no body file at $3"
 M=$(cd "$(git -C "$(dirname -- "$0")" rev-parse --path-format=absolute --git-common-dir)/.." && pwd); pr_state_root; P=$PR_STATE/pr  # physical: matched against git worktree list below
@@ -61,9 +62,15 @@ if [ "$C" != - ]; then
 fi
 git fetch -q origin "$BR" main
 pr_tools_fresh  # the checkout holding these tools, against the main just fetched (pr_args.sh)
-OWN=$(git worktree list | grep -F "[$BR]" | awk '{print $1}' | grep "^$P/" || true); for o in $OWN; do  # another instrument's clean worktree on the branch is detached, never one holding work origin lacks
+# Another clean worktree on the branch anywhere under the state dir is detached, never one holding work origin lacks:
+# an instrument's under $P, and a retired seat's or the merge train's elsewhere under $PR_STATE (R11-CARRY-RELAY-P12
+# carries 1-2: <state>/<session>/seat/<role>/<seat>/wt<pr>, <state>/train/wt/<pr>), which held the relay BUSY a pass
+# at a time. Outside $P a third guard: no live process holds it (worktree_gc.sh --held: cwd, argv, open file, live
+# pidfile); held or unreadable keeps it, so the branch stays BUSY below as before.
+OWN=$(git worktree list | grep -F "[$BR]" | awk '{print $1}' | grep "^$PR_STATE/" || true); for o in $OWN; do  # mut:holderscope
   [ "$o" = "$WT" ] && continue; [ -z "$(git -C $o status --porcelain)" ] || continue
   git merge-base --is-ancestor "$(git -C $o rev-parse HEAD)" "origin/$BR" || pr_busy "worktree $o holds commits of $BR that origin/$BR lacks (unpushed work, e.g. a PR's row): not detaching it"  # mut:unpushed
+  case $o in "$P"/*) ;; *) WORKTREE_GC_HELD=$o bash "$SEAT/../worktree_gc.sh" --held >/dev/null 2>&1 || continue ;; esac  # mut:holderlive
   git -C $o checkout -q --detach
 done
 git worktree list | grep -F "[$BR]" | grep -vqF "$WT " && pr_busy "branch $BR checked out elsewhere: $(git worktree list | grep -F "[$BR]")"  # mut:elsewhere
@@ -77,8 +84,9 @@ G="git -c user.name=tvofi -c user.email=70032254+tvofi@users.noreply.github.com"
 LIVE=$(git rev-parse HEAD)  # the pull request's head as origin holds it
 N=${PR_N:-$(gh pr list -R $R --head "$BR" --state open --json number -q '.[0].number')}
 [ -n "$N" ] || { echo "no open pull request at $BR, so no row to check"; exit 1; }
+pr_not_merged "$N" $R
 NOTE=""
-if [ "$C" != "-" ]; then $G merge -q --no-edit $C; NOTE="merges the authored code head \`$C\`"; fi
+if [ "$C" != "-" ]; then merge_main_with_drivers . $C -q; NOTE="merges the authored code head \`$C\`"; fi
 OLD=$(git rev-parse HEAD)
 # Ruling R4 (Lean flow K12): origin/main is merged only when the pull request is DIRTY or the merge
 # would conflict; a clean head is not moved to absorb main (fixer.md step 6, orchestrator.md section 6). An
@@ -87,7 +95,7 @@ ST=$(gh pr view "$N" -R $R --json mergeStateStatus -q .mergeStateStatus 2>/dev/n
 MAIN=""
 git merge-tree --write-tree origin/main HEAD >/dev/null 2>&1 || MAIN=1
 [ "$ST" != DIRTY ] || MAIN=1
-[ -z "$MAIN" ] || $G merge -q --no-edit origin/main
+[ -z "$MAIN" ] || merge_main_with_drivers . origin/main -q
 # Keys taken at the code sha, or at the previous head when none was given, re-keyed where the merges
 # only shifted their lines (ci_predict.py --rekey-body; open_pr.sh's why).
 python3 "$PRT/ci_predict.py" --rekey-body "$B" --from "$([ "$C" = - ] && echo "$OLD" || echo "$C")" || echo "update_pr: the unpinned-site re-key did not run; prepr reads the body as written" >&2

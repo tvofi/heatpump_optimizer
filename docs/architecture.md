@@ -123,6 +123,8 @@ custom_components/heatpump_optimizer/
 ├── payload.py            # The typed contract of the payload the coordinator publishes
 ├── notifier.py           # The documented events, fired from the payload on each update
 ├── thermal_model.py      # Two-zone house + slab + buffer + DHW tank physics
+├── cop_law.py            # The COP law's shared pieces: a user performance map
+│                         #   (parse, fingerprint, interpolation) and the Carnot lift ratio
 ├── optimizer.py          # The MPC solve: DHW by LP, space by L-BFGS-B, reason codes
 ├── comfort_floor.py      # The comfort floor a solve holds, and the steps the
 │                         #   room lift holds on it

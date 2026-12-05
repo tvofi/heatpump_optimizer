@@ -27,6 +27,13 @@ reads the ref back and prints
 when the newest HELD_RUNS concluded main runs past the ref are all machinery
 red or unread. `--init` creates the ref, and only while it is absent.
 
+Who may push it (carry 3, decided 2026-12-04 under the owner's delegation): two
+rulesets on origin hold `refs/heads/toolchain/stable`, PUSHERS. 28726572
+`toolchain-stable-ff-only` refuses a non-fast-forward move and a deletion with
+no bypass; 28726563 `toolchain-stable-push-restrict` lets only the hpo-author
+App (5003531) or a deploy key update it. So `promote` runs under one of those
+credentials, and any other is refused as `origin refused the push`.
+
 Exit: 0 promoted, current or a count printed; 1 refused; 2 a read failed; 3 held.
 """
 from __future__ import annotations
@@ -56,6 +63,7 @@ SEAT_PATHS = ("tools/audit/seat", "tools/pr", "tools/audit/carry_audit.py")
 HELD_RUNS = 3      # this many newest concluded main runs past the ref, none machinery green: PROMOTE-HELD
 SCAN_RUNS = 10     # the walk's bound: concluded runs read for a green one before giving up
 LIST_RUNS = 30     # one listing page of main's push runs
+PUSHERS = "the hpo-author App or a deploy key (rulesets 28726563 and 28726572)"
 INIT = "python3 -I tools/audit/seat/toolchain.py promote --init --repo <owner/name>"
 SHA = re.compile(r"[0-9a-f]{40}")
 _GATE_PY = HERE.parents[1] / "ci" / "gate.py"
@@ -195,7 +203,8 @@ def promote(git, api, repo: str, sha: str = "", create: bool = False, now=time.t
         new = run["head_sha"]
         rc, why = git("push", "-q", "origin", f"{new}:refs/heads/{REF}")
         if rc:
-            raise Refused(f"origin refused the push of {new[:12]} to {REF}: {why[-200:]}")
+            raise Refused(f"origin refused the push of {new[:12]} to {REF} (only {PUSHERS} may move it,"
+                          f" fast-forward only): {why[-200:]}")
         rc, listed = git("ls-remote", "origin", f"refs/heads/{REF}")
         if rc or listed.split()[:1] != [new]:
             raise Refused(f"pushed {new[:12]} to {REF} and read back {(listed.split() or ['nothing'])[0][:12]}")

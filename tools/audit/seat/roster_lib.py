@@ -91,6 +91,16 @@ DONE_STAGES = tuple(w for w, k in STAGE_KIND if k == "done")
 #: `refuted` stays open: it names a finding, not a group's work.
 FINISHED_STAGES = DONE_STAGES + ("absorbed",)
 CLOSED_STAGES = FINISHED_STAGES + ("refused", "deferred")
+#: A group's `kind` vocabulary, beside the stage registry by the same
+#: vocabulary-drift rule: every value the r10 and r11 rosters carry at
+#: handoff/audit-r11-roster 36859d8ea8 (21 words; 3 r10 groups carry
+#: none), which includes each one code
+#: reads (`owner-step` here, `bug` and `hotfix` in scorecard.py, `doc` in
+#: tools/plan/replan.py). `set-field kind` writes no other word.
+KINDS = ("arch", "bug", "chore", "defect", "doc", "docs", "feature", "fix",
+         "hotfix", "improvement", "instrument", "owner", "owner-step", "policy",
+         "product", "production", "rca", "record", "refactor", "study",
+         "tooling")
 #: Human dispositions: nothing derives, clears or overwrites one.
 DISPOSITION = tuple(w for w, k in STAGE_KIND if k == "disposition")
 #: The stages in which a group's work is under way, for the planner's live
@@ -199,6 +209,16 @@ def roster_round(path: str) -> int:
     if not m:
         raise RosterNotFound(f"{path!r} is not a wave-r<N>-groups.json roster")
     return int(m.group(1))
+
+
+#: The shape of a group id where prose names one (a `Carry:` destination, an
+#: "absorbed into <G>" note), unanchored for its readers to anchor: a first segment
+#: of letters then a digit, then dash segments of letters and digits, each maybe
+#: dotted (`R9-F1.10`). Every dashed group id of every roster under
+#: dev/programme/rosters/ and dev/archive/rosters/ has it (R11-CARRY-PREDICT
+#: carry 7), `R11-SEAM-store-cells` and `R8-I1a` included, which the upper-case
+#: form routed nowhere; a prose word like `CI-only` has no digit and stays prose.
+GROUP_NAME = r"[A-Z]+[0-9][A-Z0-9]*(?:-[A-Za-z0-9]+(?:\.[A-Za-z0-9]+)*)+"
 
 
 _GROUP_ROUND = re.compile(r"\AR(\d+)-")
@@ -985,14 +1005,13 @@ def is_outside(group: dict) -> bool:
 
 
 def is_hotfix(group: dict) -> bool:
-    """Whether the group is a hotfix: `hotfix` is True, `kind` "bug" (the
-    user-reported finding) or a `HOTFIX` in its name. A hotfix outranks an
-    outside group (owner ruling tvofi 2026-11-07, triage P420: "unless i call
-    the owner one a hotfix"). `set-field hotfix` admits True only under one of
-    HOTFIX_RULES, with its evidence."""
+    """Whether the group is a hotfix: `hotfix` is True or a `HOTFIX` in its
+    name, never by `kind` alone (a `bug` is a finding, not a hotfix). A hotfix
+    outranks an outside group (owner ruling tvofi 2026-11-07, triage P420:
+    "unless i call the owner one a hotfix"). `set-field hotfix` admits True
+    only under one of HOTFIX_RULES, with its evidence."""
     return isinstance(group, dict) and (
-        group.get("hotfix") is True or group.get("kind") == "bug"
-        or "HOTFIX" in str(group.get("group") or "").upper())
+        group.get("hotfix") is True or "HOTFIX" in str(group.get("group") or "").upper())
 
 
 def touches_production(group: dict) -> bool:
@@ -1260,8 +1279,8 @@ def critical_path_groups(repo: str, ref: str) -> set[str] | None:
 # `roster_edit.py --push`, each re-applying across a lint window, and with no
 # shared lock each lost the other's races (a fold lost 3 of 3 tries against a
 # 21-op drain). One flock in the beat's state directory makes one writer of
-# record: the drain takes it per op without waiting and yields the rest of its
-# pass while it is held; carry_fold waits for it. flock is released when the
+# record: the drain takes it once per pass without waiting and runs nothing
+# that pass while it is held; carry_fold waits out a whole pass for it. flock is released when the
 # holder's process ends, so a killed holder leaves no stale lease.
 WRITER_LEASE = "roster-writer.lease"
 
@@ -1288,6 +1307,32 @@ def writer_lease(state_dir, wait_s: float, sleep=None, clock=None):
             sleep(1)
 
 
+#: A group's tree gate: a repository path that must exist on origin/main
+#: before any seat of the group is dispatched (asked for 2026-11-15). A sibling
+#: of `owner_gate`, which is free text about a human decision no program can
+#: verify; this one a dispatch checks. `gates` (the after-edge) never reads it,
+#: so a gated group holds back no dependent.
+TREE_GATE = "tree_gate"
+TREE_GATE_RE = re.compile(r"\A(?!/)(?!.*(?:^|/)\.\.(?:/|$))[\w.@+-][\w./@+-]*\Z")
+
+
+def tree_gate_why(value) -> "str | None":
+    """Why `value` is no tree gate (a relative repository path), else None."""
+    if not isinstance(value, str) or not TREE_GATE_RE.match(value):
+        return f"{TREE_GATE} is a relative repository path with no `..`, not {value!r}"
+    return None
+
+
+def tree_gate_unmet(group: dict, exists) -> "str | None":
+    """The `tree_gate` path of `group` that `exists(path)` reports absent, else
+    None (no gate, or a gate met). `exists` reads origin/main; the caller owns
+    the read (cloud_dispatch.py, `git cat-file -e`)."""
+    path = (group or {}).get(TREE_GATE)
+    if not path:
+        return None
+    return None if exists(path) else path
+
+
 # ------------------------------------------------------------------ self-test
 def _self_test() -> int:
     """Which roster, offline in a throwaway repository: the newest of two
@@ -1305,6 +1350,30 @@ def _self_test() -> int:
         if not ok:
             fails.append(f"{name} (got: {got})")
 
+    # the tree gate: a stubbed reader of origin/main
+    present = {"docs/x.md"}
+    gated = {"group": "G", TREE_GATE: "docs/y.md", "resume": {"stage": "not-started"}}
+    check("tree_gate_unmet: an absent path is returned",
+          tree_gate_unmet(gated, present.__contains__) == "docs/y.md")
+    check("tree_gate_unmet null: a present path, and no field, are None",
+          tree_gate_unmet({**gated, TREE_GATE: "docs/x.md"}, present.__contains__) is None
+          and tree_gate_unmet({"group": "G"}, lambda p: False) is None)
+    check("gates is unchanged by a tree_gate: the after-edge reads the stage alone",
+          gates(gated) == gates({k: v for k, v in gated.items() if k != TREE_GATE}))
+    check("tree_gate_why: relative paths pass; absolute, `..` and empty are refused",
+          tree_gate_why("tools/x.py") is None
+          and all(tree_gate_why(v) for v in ("/abs", "a/../b", "..", "", " a", None)))
+    check("KINDS holds every kind code reads", {"owner-step", "bug", "hotfix", "doc"} <= set(KINDS))
+    # GROUP_NAME: one roster id per feature of the shape (a lower-case segment, a mixed
+    # one, a dotted one, an upper-case one); prose with no digit and an undashed id are none
+    ids = ("R11-SEAM-store-cells", "R8-I1a", "R9-F1.10", "R11-CARRY-PREDICT")
+    check("GROUP_NAME matches a group id of every feature its readers route",
+          all(re.fullmatch(GROUP_NAME, i) for i in ids),
+          [i for i in ids if not re.fullmatch(GROUP_NAME, i)])
+    nots = ("CI-only", "R11", "r11-a", "R11-", "-R11-A", "R11-A B")
+    check("GROUP_NAME matches no prose word, undashed id or broken id (null control)",
+          not any(re.fullmatch(GROUP_NAME, s) for s in nots),
+          [s for s in nots if re.fullmatch(GROUP_NAME, s)])
     bo = [branch_of(g) for g in ({"group": "R11-INSTR-ref-names"}, {"group": "r11-a"},
                                   {"group": "R11-A", "resume": {"branch": "fix/R11-A"}})]
     check("branch_of: the grammar's one lower-case topic, a lower-case id unchanged, a recorded branch as recorded",
@@ -1343,6 +1412,13 @@ def _self_test() -> int:
     check("the views partition the registry (derivable + disposition)",
           set(DERIVABLE) | set(DISPOSITION) == set(STAGES)
           and not set(DERIVABLE) & set(DISPOSITION), STAGE_KIND)
+    wave = (_ROOT / ".claude/workflows/web-fix-wave.js").read_text(encoding="utf-8")
+    lit = re.search(r"const KNOWN_STAGES = \[([^\]]*)\]", wave)
+    known = re.findall(r"'([a-z-]+)'", lit.group(1)) if lit else []
+    absent = [w for w in STAGES if w not in known]
+    print(f"  scope  {len(STAGES)} registered stage(s), {len(absent)} absent from web-fix-wave.js KNOWN_STAGES")
+    check("every STAGE_KIND word is one .claude/workflows/web-fix-wave.js KNOWN_STAGES knows (the wave routes or holds it)",
+          bool(lit) and bool(known) and not absent, f"absent={absent}")
     check("live claims are derivable (a merge can close them) and live",
           set(LIVE_CLAIM) <= set(DERIVABLE) and set(LIVE_CLAIM) <= set(LIVE),
           (LIVE_CLAIM, LIVE))
@@ -1542,18 +1618,20 @@ def _self_test() -> int:
         rp = {"groups": [{"group": "R10-F", "resume": {"pr": 7}}, {"group": "R10-G", "resume": {"pr": "8"}},
                          {"group": "R10-H", "resume": {"pr": None}}, {"group": "R10-I"},
                          {"group": "R10-BOOL", "resume": {"pr": True}}, {"group": "R10-ONE", "resume": {"pr": 1}}]}
-        rk = {"groups": [{"group": "H1", "kind": "bug"}, {"group": "R10-HOTFIX-N"},
+        rk = {"groups": [{"group": "H1", "hotfix": True}, {"group": "R10-HOTFIX-N"},
                          {"group": "O1", "source": "outside"}, {"group": "O2", "source": "outside", "kind": "bug"},
                          {"group": "C1"}, {"group": "P1"}]}
         check("dispatch_rank: hotfix, then outside and critical as one rank, then other, unknown "
               "or none; a hotfix beats outside",
               [dispatch_rank(rk, g, {"c1", "o1"}) for g in ("H1", "R10-HOTFIX-N", "O1", "O2", "C1", "P1", "ZZ", None)]
-              == [RANK_HOTFIX, RANK_HOTFIX, RANK_TOP, RANK_HOTFIX, RANK_TOP, RANK_OTHER, RANK_OTHER, RANK_OTHER]
+              == [RANK_HOTFIX, RANK_HOTFIX, RANK_TOP, RANK_TOP, RANK_TOP, RANK_OTHER, RANK_OTHER, RANK_OTHER]
               and RANK_HOTFIX < RANK_TOP < RANK_OTHER
               and dispatch_rank(rk, "C1", set()) == RANK_OTHER
               and dispatch_rank(rk, "O1", set()) == RANK_TOP
               # no group id is RANK_OTHER even where a roster row carries no id and is a hotfix
-              and dispatch_rank({"groups": [{"group": None, "kind": "bug"}]}, None, set()) == RANK_OTHER)
+              and dispatch_rank({"groups": [{"group": None, "hotfix": True}]}, None, set()) == RANK_OTHER
+              # kind bug alone is no hotfix: an outside bug ranks with outside, a plain bug with the rest
+              and dispatch_rank({"groups": [{"group": "B1", "kind": "bug"}]}, "B1", set()) == RANK_OTHER)
         check("P268 readers: hotfix True and an R10-HOTFIX- name are hotfixes; a source-user request touching only dev/ is not",
               is_hotfix({"group": "A", "hotfix": True}) and is_hotfix({"group": "R10-HOTFIX-Q"})
               and not is_hotfix({"group": "B", "source": "user", "files": ["dev/x.md"]}))
@@ -1630,8 +1708,10 @@ def _self_test() -> int:
               recorded({**cg, "found_by": "owner", "owned_by": "none"}, ("found_by", "owned_by"), cn, froot)
               and not recorded({**cg, "found_by": "owner"}, ("found_by", "owned_by"), cn, froot)
               and not recorded({**cg, "found_by": "nobody", "owned_by": "none"}, ("found_by", "owned_by"), cn, froot))
-        check("is_hotfix: kind bug or HOTFIX in the name only",
-              is_hotfix({"group": "X", "kind": "bug"}) and is_hotfix({"group": "r10-hotfix-x"})
+        check("is_hotfix: the flag or HOTFIX in the name only, never kind bug alone",
+              not is_hotfix({"group": "X", "kind": "bug"}) and is_hotfix({"group": "r10-hotfix-x"})
+              and is_hotfix({"group": "X", "kind": "bug", "hotfix": True})
+              and is_hotfix({"group": "R11-HOTFIX-X", "kind": "bug"})
               and not is_hotfix({"group": "X"}) and not is_hotfix(None))
         check("group_for_pr: resume.pr maps int or digit string; unrecorded, bool, junk are None",
               group_for_pr(rp, 7) == "R10-F" and group_for_pr(rp, "7") == "R10-F"

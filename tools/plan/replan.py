@@ -215,7 +215,7 @@ def groups_of(roster: dict) -> dict:
 #: A group in a closed stage (`roster_lib.CLOSED_STAGES`, `absorbed` included:
 #: R10-FLOW-TOOLKIT-MODEL carry 2) is not scheduled as open work; its remaining
 #: work lives in the group its resume note names.
-ABSORBED_RE = re.compile(r"absorbed into ([A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+)")
+ABSORBED_RE = re.compile(rf"absorbed into ({roster_lib.GROUP_NAME})")
 
 
 def is_done(group: dict) -> bool:
@@ -454,7 +454,7 @@ def dispatch_tier(group: dict, on_cp: bool, savings: float | None) -> tuple[int,
     """(tier, the roster fields that decided it) for one open group.
 
     Read from the roster alone: `kind` "main" or a `-MAIN-FIX`/`-MAIN-RED`
-    name is main; `roster_lib.is_hotfix` (a `kind` "bug" or a HOTFIX name, of
+    name is main; `roster_lib.is_hotfix` (the `hotfix` flag or a HOTFIX name, of
     any work class) is a hotfix; `on_cp` (`critical_path()`'s output, never a
     stored list) or a `source` of outside (`roster_lib.is_outside`, never a
     list of names) is the top tier; `work_class` production, or an
@@ -893,7 +893,7 @@ def selftest_model() -> int:
     # once, and A, the path's head, still starts with it, exempt from the cap.
     tail = build_plan({"groups": [grp("A", "L", "instrument"),
                                   grp("B", "S", "instrument", after=["A"]),
-                                  grp("H", "M", "bug")]}, M, dict(caps1, slots=1), start, "v1.0.0", round_n=2)
+                                  grp("H", "M", "bug", hotfix=True)]}, M, dict(caps1, slots=1), start, "v1.0.0", round_n=2)
     T = tail["groups"]
     expect("a hotfix outranks the critical path, which still starts past the cap",
            tail["critical_path"] == ["A", "B"] and T["H"]["sort_key"] < T["A"]["sort_key"]
@@ -2570,6 +2570,10 @@ def selftest() -> int:
            ab["groups"]["R10-AB"]["done"] and ab["groups"]["R10-AB"]["start"] is None
            and ab["groups"]["R10-AB"]["absorbed_into"] == "R10-A"
            and ab["absorbed"]["R10-AB"] == {"into": "R10-A", "advisory": None}, str(ab["absorbed"]))
+    lc = mk(base_g + [fx("R10-SEAM-low-case"),
+                      fx("R10-AB", stage="absorbed", res={"note": "absorbed into R10-SEAM-low-case"})])
+    expect("absorbed: an absorber named with a lower-case segment is read whole (roster_lib.GROUP_NAME)",
+           lc["absorbed"]["R10-AB"]["into"] == "R10-SEAM-low-case", str(lc["absorbed"]))
     nb = mk(base_g + [fx("R10-AB", stage="absorbed", res={"note": "folded away"})])
     expect("absorbed: a note naming no group records the ADVISORY, never a refusal",
            nb["absorbed"]["R10-AB"]["into"] is None

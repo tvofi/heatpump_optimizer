@@ -93,8 +93,9 @@ from budget_raise_gate import RECORD_ISSUES  # noqa: E402 -- the one record-issu
 TRACKING_ISSUES = frozenset(RECORD_ISSUES)
 TRACKING_ISSUE = RECORD_ISSUES[-1]
 _ROUND_PREFIX = re.compile(r"\AR\d+-")
-_GROUP_ID = re.compile(r"\bR\d+(?:-[A-Z0-9]+)+\b")
-_DELIVERY_TITLE = re.compile(r"\A(R\d+-[A-Z0-9-]+):")
+# roster_lib owns the group-id shape (a lower-case segment included: `R11-SEAM-store-cells`)
+_GROUP_ID = re.compile(rf"\b(?:{roster_lib.GROUP_NAME})\b")
+_DELIVERY_TITLE = re.compile(rf"\A({roster_lib.GROUP_NAME}):")
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
 
 
@@ -958,6 +959,22 @@ def _self_test() -> int:
                 "after": list(after), "issues": list(issues), "fixes": list(fixes),
                 "brief": f"tvofi, 2026-01-01: Does {gid}. More.", "resume": resume, **kw}
 
+    # the group-id readers take roster_lib.GROUP_NAME's shape: a lower-case segment is part of
+    # the id, never its end (R11-CARRY-PREDICT verdict); the upper-case id is the null control
+    gr = {"groups": [grp("R11-SEAM", "a"), grp("R11-SEAM-store-cells", "a"),
+                     grp("R11-CARRY-PREDICT", "a")]}
+    check("a title naming a group with a lower-case segment answers for that group",
+          group_of_pr(gr, "", "R11-SEAM-store-cells: carries") == "R11-SEAM-store-cells",
+          group_of_pr(gr, "", "R11-SEAM-store-cells: carries"))
+    check("an upper-case group id in a title still answers (null control)",
+          group_of_pr(gr, "", "R11-CARRY-PREDICT: carries") == "R11-CARRY-PREDICT")
+    dm = _DELIVERY_TITLE.match("R11-SEAM-store-cells: carries")
+    check("a delivery title naming a lower-case-segment group is read whole",
+          bool(dm) and dm.group(1) == "R11-SEAM-store-cells", dm and dm.group(1))
+    dm = _DELIVERY_TITLE.match("R11-CARRY-PREDICT: carries")
+    check("an upper-case delivery title is read as before (null control)",
+          bool(dm) and dm.group(1) == "R11-CARRY-PREDICT")
+
     roster = {"groups": [
         grp("R9-DONE-SHA", "CO", stage="done", commit="aaaaaaa1", issues=(11,), fixes=(11,)),
         grp("R9-DONE-BR", "CO", stage="done", commit="bbbbbbbb"),
@@ -1236,14 +1253,15 @@ def _self_test() -> int:
             hot_roster = copy.deepcopy(roster)
             for e_ in hot_roster["groups"]:
                 if e_["group"] == "R9-PART":
-                    e_["kind"] = "bug"
+                    e_["hotfix"] = True
                 if e_["group"] == cg:
                     e_["after"] = list(e_["after"]) + ["R9-PART"]
             hot_rows = {r["g"]: r for r in build_rows(hot_roster, plan, snap)}
             cold_roster = copy.deepcopy(hot_roster)
             for e_ in cold_roster["groups"]:
-                if e_["group"] == "R9-PART":
-                    e_["kind"] = "defect"
+                if e_["group"] == "R9-PART":  # kind bug and no flag: no hotfix (roster_lib.is_hotfix)
+                    e_.pop("hotfix")
+                    e_["kind"] = "bug"
             cold_rows = {r["g"]: r for r in build_rows(cold_roster, plan, snap)}
             def marked(roster_, plan_=plan):
                 """The rows whose rendered name cell carries the hotfix mark."""
@@ -1263,7 +1281,7 @@ def _self_test() -> int:
             off_cp = copy.deepcopy(roster)
             for e_ in off_cp["groups"]:
                 if e_["group"] == "R9-PART":
-                    e_["kind"] = "bug"
+                    e_["hotfix"] = True
                 if e_["group"] == nc:
                     e_["after"] = list(e_.get("after") or []) + ["R9-PART"]
             dis_plan = copy.deepcopy(plan)

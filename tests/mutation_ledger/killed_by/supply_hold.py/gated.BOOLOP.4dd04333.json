@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/supply_hold.py:gated BOOLOP 4dd04333",
+  "killed_by": "tests/block_duty.py",
+  "old": "        reason = name if passed != value and reason == source else reason",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`reason = name if passed != value or reason == source else reason`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+}

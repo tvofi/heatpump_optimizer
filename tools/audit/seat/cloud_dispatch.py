@@ -134,6 +134,11 @@ SETUP_CHECK = "bash tools/audit/seat/cloud-setup.sh --check"
 #: the next turn (R10-FLY-CACHE-PROMPTS). 240 s stays under it; GitHub's 60 s poll
 #: floor stays the lower bound.
 WAIT_LINE = "Never wait in one tool call longer than 240 s; poll again instead."
+#: The fixer and the reviewer only: the seat pins one OpenBLAS kernel (cloud-setup.sh CORETYPE) where CI
+#: draws several, so a production check read once reproduces CI on one kernel (R11-CARRY-TOOLCHAIN carry 2).
+KERNELS_LINE = ("A diff under `custom_components/` is checked under every kernel CI draws, not only the "
+                "pinned one: run its killing checks with `bash tools/audit/seat/cloud-setup.sh --kernels "
+                "<command>` and read its `red on` list.")
 
 
 #: The owner's frugal-routing directive (tvofi 2026-11-06, triage s6-batch127 P398), stated
@@ -284,7 +289,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
              "at non-obvious risk that CI would not detect, the verdict naming path and risk; an "
              "instrument, test, policy or body delta never widens it (fix-review.md step 12). " if reviewed_head else "") +
             "Verify each claim adversarially: mutate the fix and check the tests fail, and check "
-            "every figure in the body at this head. Check that it merges with origin/main "
+            "every figure in the body at this head. " + KERNELS_LINE + " Check that it merges with origin/main "
             "(`git merge-tree --write-tree origin/main <head>`); block on main only when that reports a "
             "conflict, never on a head that is behind main but merges cleanly (the train re-proves it on "
             "the current main). " + wait_ci +
@@ -342,7 +347,7 @@ def _prompt(role: str, repo: str, pr: str, head: str, topic: str, nonce: str, br
             f"you may not write: push a BLOCKED.md holding that output to refs/heads/{WIP_NS}/{topic} and stop; "
             "the relay folds the carries and re-runs body_push.sh. Push nothing "
             "else, open no pull request and write no delivery row. A return push carries only your own "
-            "result: no system-file dumps, no environment output.")
+            "result: no system-file dumps, no environment output. " + KERNELS_LINE)
     elif role == "designer":
         body = (
             "Role: read dev/governance/roles/designer.md from main, and follow it exactly. The base "
@@ -574,7 +579,61 @@ def part_line(group_id: str, pending: list[int], part: int) -> str:
             "dispatched at this part's handoff; answer none of them")
 
 
-PART_LINE = re.compile(r"^Part \d+ of \d+: build carries [0-9+-]+;.*$", re.M)
+PART_LINE = re.compile(r"^Part \d+ of \d+(?: \([^()\n]*\))?: build carries [0-9]+(?:[+ -][0-9]+)*;.*$", re.M)
+
+#: An approved design's part table (R11-CARRY-TOOLCHAIN design, section 3 D (v)): the first fenced
+#: block whose info string is `parts`. Rows `p<k> <label>: <idx> ...`, k = 1..n in order, and the
+#: sets `dismissed:` (on main, or dismissed with a number in the note) and `owner:` (held on an
+#: owner decision). The design cuts parts by seam; `part_line`'s index cut is the fallback.
+PARTS_FENCE = re.compile(r"^```parts[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
+PARTS_ROW = re.compile(r"p([1-9][0-9]*) ([^:()\s][^:()]*?): *([0-9]+(?: +[0-9]+)*)")
+PARTS_SET = re.compile(r"(dismissed|owner):((?: +[0-9]+)*)")
+
+
+def design_parts(text: str) -> "dict | None":
+    """The `parts` block of a design note: {"parts": [(label, [idx, ...]), ...], "dismissed": [...],
+    "owner": [...]}, or None when the note holds no such block. A line the grammar does not admit,
+    or rows not numbered 1..n in order, refuses: a misread table would brief the wrong carries."""
+    m = PARTS_FENCE.search(text or "")
+    if not m:
+        return None
+    out: dict = {"parts": [], "dismissed": [], "owner": []}
+    for raw in m.group(1).splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        row, kept = PARTS_ROW.fullmatch(line), PARTS_SET.fullmatch(line)
+        if row:
+            if int(row.group(1)) != len(out["parts"]) + 1:
+                raise Refusal(f"the design's parts block numbers `{line}` out of order: rows run p1..pn")
+            out["parts"].append((row.group(2), [int(n) for n in row.group(3).split()]))
+        elif kept:
+            out[kept.group(1)] += [int(n) for n in kept.group(2).split()]
+        else:
+            raise Refusal(f"the design's parts block holds `{line}`, which is no `p<k> <label>: <idx> ...`, "
+                          "`dismissed: <idx> ...` or `owner: <idx> ...` line")
+    if not out["parts"]:
+        raise Refusal("the design's parts block holds no `p<k> <label>: <idx> ...` row")
+    return out
+
+
+def block_part_line(group_id: str, block: dict, pending: list[int], part: int) -> str:
+    """The generated brief line for `--part <part>` read from an approved design's parts block.
+    Every pending carry sits in some row or set, else the unplaced ones refuse: a carry the
+    table leaves out would be briefed by no part and answered by none."""
+    placed = {i for _, idx in block["parts"] for i in idx} | set(block["dismissed"]) | set(block["owner"])
+    unplaced = [i for i in pending if i not in placed]
+    if unplaced:
+        raise Refusal(f"{group_id}'s design parts block places no row for pending carries "
+                      f"{' '.join(map(str, unplaced))}: the designer adds them to a part, dismissed or owner")
+    n = len(block["parts"])
+    if not 1 <= part <= n:
+        raise Refusal(f"--part {part}: {group_id}'s design cuts {n} parts: "
+                      + "; ".join(f"p{k} {lbl}" for k, (lbl, _) in enumerate(block["parts"], 1)))
+    label, idx = block["parts"][part - 1]
+    names = lambda xs: " ".join(map(str, xs)) or "none"  # noqa: E731
+    return (f"Part {part} of {n} ({label}): build carries {names(idx)}; on main or dismissed, answer none: "
+            f"{names(block['dismissed'])}; owner-held: {names(block['owner'])}")
 
 
 def inherit_part(prev_prompt: str, brief: str) -> str:
@@ -667,23 +726,74 @@ def design_approved(repo_dir: str, group_id: str) -> str:
     return tip if first == f"Design review: approve {tip}" else ""
 
 
-def design_line(group_id: str, sha: str, part: bool) -> str:
+def design_line(group_id: str, sha: str, part: bool, block: bool = False) -> str:
     """The generated brief line naming the approved design a fixer builds from. A fixer of a part
     is also told how the two cuts relate: `part_line` cuts by carry index and a design by seam, and
-    with neither naming the other each seat of R11-PRE-TOOLCHAIN-PIN chose a cut for itself."""
+    with neither naming the other each seat of R11-PRE-TOOLCHAIN-PIN chose a cut for itself. A
+    part read from the design's own parts block is one cut, and says so."""
     line = (f"Approved design (decision 0014): design.md at {sha}, the design/{group_id} tip "
             f"(`git fetch origin {sha} && git show {sha}:design.md`).")
-    if part:
+    if part and block:
+        line += " The part line is read from its `parts` block: build that part, in the shape the design gives it."
+    elif part:
         line += (" Its parts are cut by seam and are not the part line's, which is cut by carry index: the part "
                  "line is what you build, in the shape the design gives it.")
     return line
+
+
+#: The line a fixer's BLOCKED.md opens to raise a design departure on a group below L, which
+#: `--design-requested <ref>` reads before admitting a design seat (PC-1113-09).
+DEPARTURE = re.compile(r"^[ \t]*Design departure: *\S", re.M)
+
+
+def design_requested(repo_dir: str, ref: str) -> None:
+    """Refuses unless the BLOCKED.md at `ref`'s tip on origin raises a design departure."""
+    name = ref.removeprefix("refs/heads/")
+    _git(repo_dir, "fetch", "-q", "origin", f"refs/heads/{name}")
+    tip = _git(repo_dir, "rev-parse", "FETCH_HEAD").strip()
+    r = subprocess.run(["git", "-C", repo_dir, "show", f"{tip}:BLOCKED.md"], capture_output=True, text=True)
+    if r.returncode or not DEPARTURE.search(r.stdout):
+        raise Refusal(f"--design-requested {name}: its tip {tip[:10]} holds no BLOCKED.md line "
+                      "`Design departure: <what>`, so no design departure is on record")
+
+
+def stage_refusal(role: str, group_id: str, group: dict, repo_dir: str, environ) -> "str | None":
+    """Why `group` may not be dispatched now, read right after the roster
+    (R11-INSTR-roster-queue), else None. No override flag reaches these:
+    a fixer for a finished group (the 2026-11-28 re-dispatch of merged work);
+    any seat while a stage op for the group waits in the drain queue
+    (PENDING-STAGE: the roster read would be stale); any seat while the
+    group's `tree_gate` path is absent at origin/main. A queue this seat
+    cannot read (no HPO_STATE_DIR: a cloud seat) is said, not refused on."""
+    stage = (group.get("resume") or {}).get("stage")
+    if role == "fixer" and stage in roster_lib.FINISHED_STAGES:
+        return (f"{group_id} is {stage}: its work is merged or folded, and a fixer would rebuild it; "
+                "a remaining carry is a later part or another group's")
+    state = environ.get("HPO_STATE_DIR")
+    roster_queue = _sibling("roster_queue")  # the queue's one reader, loaded where it is read
+    try:
+        pending = roster_queue.pending_stage_ops(state, group_id) if state else None
+    except OSError as e:
+        pending = None
+        state = f"{state} ({e.strerror or e})"
+    if pending is None:
+        print(f"cloud_dispatch: the roster drain queue was not read ({state or 'no HPO_STATE_DIR'}); "
+              "no PENDING-STAGE check", file=sys.stderr)
+    elif pending:
+        return (f"PENDING-STAGE {group_id}: `{pending[0]}` is queued and not yet applied; "
+                "dispatch once the drain applies it (roster_queue.py status)")
+    unmet = roster_lib.tree_gate_unmet(group, lambda p: subprocess.run(
+        ["git", "-C", str(repo_dir), "cat-file", "-e", f"origin/main:{p}"], capture_output=True).returncode == 0)
+    if unmet:
+        return f"{group_id}'s {roster_lib.TREE_GATE} {unmet} is absent at origin/main; it gates every dispatch"
+    return None
 
 
 def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
                    roster_ref: str | None = None, head: str = "", pr: str = "", nonce: str = "",
                    overlay: str | None = None, environ=None, design_exempt: str = "",
                    carry_only: bool = False, record_pr: bool = False, reviewed_head: str = "",
-                   part: int = 0) -> str:
+                   part: int = 0, design_request: str = "") -> str:
     """Render the seat for `group_id` from the roster, publish it, return its ref name.
 
     The roster at `roster_ref` of `repo_dir` (default: the round's roster
@@ -704,6 +814,9 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
     group = roster_lib.groups_of(roster).get(group_id)
     if group is None:
         raise Refusal(f"{group_id} is not a group of the roster at {roster_ref}")
+    why = stage_refusal(role, group_id, group, repo_dir, os.environ if environ is None else environ)
+    if why:
+        raise Refusal(why)
     if model:
         why = model_refusal(role, group, model)
         if why:
@@ -716,32 +829,45 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
     designs = role in DESIGN_ROLES or (role == "fixer" and roster_lib.needs_design(group) and not design_exempt.strip())
     dref = held_ref(repo_dir, "design", group_id)[0] if designs else ""
     topic = dref.removeprefix("design/") if role in DESIGN_ROLES else _topic_of(group)
-    pline = ""
+    pline = approved = ""
+    block = None
     if part and role != "fixer":
         raise Refusal(f"--part is the fixer's: a {role} seat is not split")
-    if role == "fixer" and (part or len(group.get("carry") or []) > PART_CARRIES):
-        try:
-            legacy = roster_lib.read_legacy(repo_dir, roster_lib.roster_path(repo_dir, roster_ref, None))
-        except roster_lib.RosterNotFound as e:
-            raise Refusal(str(e))
-        pline = part_line(group_id, roster_lib.pending_carries(group, legacy), part)
-        if part > 1:
-            topic = topic_grammar.part_topic(topic, part)
-            for other in roster.get("groups", []):  # a part's topic is a roster group's own: one seat ref, one wrong credit
-                if other is not group and topic in (_topic_of(other), roster_lib.norm_group(str(other.get("group")))):
-                    raise Refusal(f"--part {part}: {topic} is the topic of {other.get('group')}")
-    design = dline = ""
     if role == "fixer" and roster_lib.needs_design(group) and not design_exempt.strip():
         approved = design_approved(repo_dir, group_id)
-        dline = design_line(dref.removeprefix("design/"), approved, bool(pline))
         if not approved:
             raise Refusal(f"{group_id} is size {group.get('size')}: no approved `Design review: approve "
                           f"<sha>` at design-verdict names the current {dref} tip "
                           "(decision 0014). Run the designer and design reviewer, or pass "
                           "--design-exempt <reason> where an approved design, pre-study or prototype "
                           "is already on record")
+        if part:  # a design tip holding no design.md has no parts block: the index cut, as before it
+            _git(repo_dir, "fetch", "-q", "origin", approved)
+            note = subprocess.run(["git", "-C", repo_dir, "show", f"{approved}:design.md"], capture_output=True, text=True)
+            block = design_parts(note.stdout) if note.returncode == 0 else None
+    if role == "fixer" and (part or len(group.get("carry") or []) > PART_CARRIES):
+        try:
+            legacy = roster_lib.read_legacy(repo_dir, roster_lib.roster_path(repo_dir, roster_ref, None))
+        except roster_lib.RosterNotFound as e:
+            raise Refusal(str(e))
+        pending = roster_lib.pending_carries(group, legacy)
+        pline = block_part_line(group_id, block, pending, part) if block else part_line(group_id, pending, part)
+        if part > 1:
+            topic = topic_grammar.part_topic(topic, part)
+            for other in roster.get("groups", []):  # a part's topic is a roster group's own: one seat ref, one wrong credit
+                if other is not group and topic in (_topic_of(other), roster_lib.norm_group(str(other.get("group")))):
+                    raise Refusal(f"--part {part}: {topic} is the topic of {other.get('group')}")
+    design = dline = ""
+    if approved:
+        dline = design_line(dref.removeprefix("design/"), approved, bool(pline), block is not None)
+    if design_request and (role not in DESIGN_ROLES or roster_lib.needs_design(group)):
+        raise Refusal(f"--design-requested admits a design seat for a group below L; not a {role} of a size "
+                      f"{group.get('size')} group")
     if role in DESIGN_ROLES and not roster_lib.needs_design(group):
-        raise Refusal(f"{group_id} is size {group.get('size')}: only L and XL groups take a design (decision 0014)")
+        if not design_request:
+            raise Refusal(f"{group_id} is size {group.get('size')}: only L and XL groups take a design (decision 0014), "
+                          "unless a fixer raised a design departure: --design-requested <its handoff-wip ref>")
+        design_requested(repo_dir, design_request)
     if role == "design-reviewer":
         design = design_tip(repo_dir, group_id)
         if not design:
@@ -875,7 +1001,10 @@ def _group_checks(check) -> None:
                  "carry": [f"Self {i}." for i in range(8)]}
         # R11-PRE-TOOLCHAIN-PIN carry 10: an L group split into parts, its design approved below.
         dsplit = {"group": "R10-DSPLIT", "size": "L", "brief": "Redesign in parts.\n", "carry": [f"Seam {i}." for i in range(8)]}
-        land([grp, bad, big, dsplit, two, cbad, ruled, legacy, prod, cons, share, donec, many, five, clash, clash2, alias, selfp])
+        gate = {"group": "R10-GATE", "brief": "Gated.\n", roster_lib.TREE_GATE: "docs/gate.md"}
+        pend = {"group": "R10-PEND", "brief": "Pending.\n", "resume": {"stage": "in-progress"}}
+        land([grp, bad, big, dsplit, two, cbad, ruled, legacy, prod, cons, share, donec, many, five, clash, clash2, alias,
+              selfp, gate, pend])
         git(work, "remote", "add", "origin", str(origin))
         tip = git(work, "rev-parse", "origin/main").strip()
 
@@ -892,6 +1021,34 @@ def _group_checks(check) -> None:
             except Refusal as e:
                 return str(e) or "refused"
             return ""
+
+        # R11-INSTR-roster-queue: stage before dispatch
+        qstate = Path(td) / "state"
+        qstate.mkdir()
+        (qstate / "roster-drain.queue").write_text("set-stage R10-PEND done --at-sha abc1234  # key=pm1\n"
+                                                   "set-stage R10-X done  # key=x1\n")
+        (qstate / "roster-applied.jsonl").write_text(json.dumps({"key": "x1", "tag": "applied"}) + "\n")
+        qenv = {**env, "HPO_STATE_DIR": str(qstate)}
+        check("dispatch: a fixer for a done group is refused (the re-dispatch of merged work)",
+              "R10-DONEC is done" in reason("R10-DONEC"))
+        with contextlib.redirect_stderr(io.StringIO()):  # the no-HPO_STATE_DIR note
+            others = [stage_refusal(r, "R10-DONEC", donec, str(work), {}) for r in ROLES if r != "fixer"]
+        check("dispatch null: a finished stage refuses only the fixer; every other role for the done group "
+              "passes the stage check, and a probe for it dispatches",
+              others == [None] * (len(ROLES) - 1) and not refused("R10-DONEC", "probe"))
+        check("dispatch: a group with a queued, unapplied set-stage is refused PENDING-STAGE, naming the op",
+              reason("R10-PEND", environ=qenv).startswith("PENDING-STAGE R10-PEND: `set-stage R10-PEND done")
+              and reason("R10-PEND", role="designer", environ=qenv).startswith("PENDING-STAGE"))
+        check("dispatch: an unmet tree_gate is refused for every role",
+              "tree_gate docs/gate.md is absent at origin/main" in reason("R10-GATE")
+              and "tree_gate" in reason("R10-GATE", role="designer"))
+        check("dispatch null: no finished stage, an applied queued stage op and no gate dispatch as today",
+              not refused("R10-X", environ=qenv) and not refused("R10-PEND"))
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            stage_refusal("fixer", "R10-PEND", pend, str(work), {})
+        check("dispatch: a seat with no drain state says the queue was not read, and does not refuse on it",
+              "drain queue was not read (no HPO_STATE_DIR)" in err.getvalue())
 
         @contextlib.contextmanager
         def _env(extra):  # main() reads os.environ, as the orchestrator's shell gives it
@@ -1104,6 +1261,53 @@ def _group_checks(check) -> None:
                   len(cuts) == 1 and cuts[0].endswith(" Its parts are cut by seam and are not the part line's, which is cut by "
                                                       "carry index: the part line is what you build, in the shape the design gives it.")
                   and stext[-1].startswith("Part 2 of 2: build carries 5-7;") and stext[-3] == cuts[0])
+            # R11-CARRY-TOOLCHAIN D-cut (carries 10, 14, 19): an approved design's parts block cuts the parts.
+            def approve_note(text: str) -> str:  # committed in the designer's own clone: work must fetch it
+                seat = Path(tempfile.mkdtemp(dir=td))
+                throwaway_git_init(seat, "-q")
+                (seat / "design.md").write_text(text)
+                git(seat, "add", "design.md")
+                git(seat, "commit", "-q", "-m", "design")
+                sha = git(seat, "rev-parse", "HEAD").strip()
+                git(seat, "push", "-q", "-f", str(origin), f"{sha}:refs/heads/design/r10-dsplit")
+                _publish(str(work), "design-verdict/r10-dsplit", {"verdict.md": f"Design review: approve {sha}\n"})
+                return sha
+            fence = "```"
+            note8 = f"# Design\n\n{fence}parts\np1 D-cut: 1 2\n\np2 A: 0 3 4\ndismissed: 5\nowner: 6 7\n{fence}\n"
+            nsha = approve_note(note8)
+            btext = fetched(dispatch("R10-DSPLIT", part=2), "PROMPT.md").splitlines()
+            bline = "Part 2 of 2 (A): build carries 0 3 4; on main or dismissed, answer none: 5; owner-held: 6 7"
+            check("an approved design's parts block cuts the part: --part 2 renders its row, the dismissed and owner "
+                  "sets, and the design line names the block (the index cut would name 5-7)",
+                  btext[-1] == bline and btext[-3].endswith(" The part line is read from its `parts` block: build "
+                                                             "that part, in the shape the design gives it.")
+                  and nsha in btext[-3] and "carry index" not in btext[-3])
+            approve_note(note8.replace("owner: 6 7", "owner: 6"))
+            uwhy = why_any("R10-DSPLIT", part=1)
+            check("a pending carry the block places nowhere refuses naming it, and publishes nothing new",
+                  "places no row for pending carries 7:" in uwhy and "\n" not in uwhy)
+            approve_note(note8)
+            check("a part past the block's rows refuses naming the block's parts",
+                  "design cuts 2 parts: p1 D-cut; p2 A" in why_any("R10-DSPLIT", part=3))
+            git(work, "push", "-q", "-f", "origin", f"{tip}:refs/heads/design/r10-dsplit")
+            _publish(str(work), "design-verdict/r10-dsplit", {"verdict.md": f"Design review: approve {tip}\n"})
+            check("null control: an approved tip holding no design.md keeps the index cut",
+                  fetched(dispatch("R10-DSPLIT", part=2), "PROMPT.md").splitlines()[-1].startswith(
+                      "Part 2 of 2: build carries 5-7;"))
+            # PC-1113-09 (carry 15): a design seat below L on a fixer's recorded design departure.
+            mwhy = why_any("R10-X", "designer")
+            _publish(str(work), "handoff-wip/r10-x", {"BLOCKED.md": "Question: is a Design departure: owed here?\n"})
+            nwhy = why_any("R10-X", "designer", design_request="handoff-wip/r10-x")
+            _publish(str(work), "handoff-wip/r10-x", {"BLOCKED.md": "# BLOCKED\n\n  Design departure: split the seam\n"})
+            ywhy = why_any("R10-X", "designer", design_request="handoff-wip/r10-x")
+            check("--design-requested admits a designer for a group below L only when the ref's BLOCKED.md raises a "
+                  "`Design departure:` line; without the flag, or with a BLOCKED.md that names one mid-line, it refuses",
+                  "--design-requested <its handoff-wip ref>" in mwhy and "holds no BLOCKED.md line" in nwhy
+                  and ywhy == "")
+            check("--design-requested is refused for a fixer, and for an L group that takes a design anyway",
+                  "below L" in why_any("R10-X", design_request="handoff-wip/r10-x")
+                  and "below L" in why_any("R10-BIG", "designer", design_request="handoff-wip/r10-x"))
+            git(work, "push", "-q", "origin", ":refs/heads/handoff-wip/r10-x", ":refs/heads/dispatch/designer-r10-x")
             check("a part past the split, a part of a group of five or fewer, and a part for another role refuse",
                   "splits into 4 parts" in why_any("R10-SPLIT", part=5) and "five or fewer" in why_any("R10-FIVE", part=1)
                   and "fixer's" in why_any("R10-SPLIT", "probe", part=2))
@@ -1539,6 +1743,33 @@ def self_test() -> int:
           "repair a546de28d0), once",
           inherit_part(f"x\n\n{gen}\n", "Repair.\n") == f"Repair.\n\n{gen}\n"
           and inherit_part(f"x\n{gen}\n", f"Repair.\n\n{gen}\n") == f"Repair.\n\n{gen}\n")
+    blk = ("p1 D-cut: 10 14 15 17 19\np2 D-stop: 2 9 11 12 13\np3 A: 0 1\np4 B: 1\np5 C: 5 7 8\np6 E: 4\n"
+           "dismissed: 6 18\nowner: 3 16\n")
+    parts = design_parts("intro\n```parts\n" + blk + "```\n\n```parts\np1 X: 0\n```\n")
+    line3 = block_part_line("G", parts, list(range(20)), 3)
+    check("the design note's own parts block renders part 3 as its row A, carries 0 1 (R11-CARRY-TOOLCHAIN D (v)); "
+          "the first block is read",
+          line3 == "Part 3 of 6 (A): build carries 0 1; on main or dismissed, answer none: 6 18; owner-held: 3 16")
+    rp = _sibling("review_packet")
+    check("the block's part line is read back as its build set by review_packet and inherited by a repair",
+          rp.part_carries(f"x\n{line3}\n") == [0, 1]
+          and rp.part_carries("Part 1 of 6 (D-cut): build carries 10 14 15 17 19; x\n") == [10, 14, 15, 17, 19]
+          and inherit_part(f"x\n\n{line3}\n", "Repair.\n") == f"Repair.\n\n{line3}\n")
+
+    def refuses(fn, *a) -> str:
+        try:
+            fn(*a)
+        except Refusal as e:
+            return str(e)
+        return ""
+    check("a parts block with an unknown line, rows out of order or no row refuses; a note without one reads None",
+          "holds `p2: 1`" in refuses(design_parts, "```parts\np1 A: 0\np2: 1\n```\n")
+          and "out of order" in refuses(design_parts, "```parts\np2 A: 0\n```\n")
+          and "no `p<k>" in refuses(design_parts, "```parts\ndismissed: 1\n```\n")
+          and design_parts("```python\np1 A: 0\n```\n") is None and design_parts("") is None)
+    check("every pending index outside the block refuses, named; an index in owner or dismissed alone is placed",
+          "carries 20 21:" in refuses(block_part_line, "G", parts, list(range(22)), 1)
+          and not refuses(block_part_line, "G", parts, [3, 6, 16, 18], 1))
     check("and nothing is added when the previous prompt held no part line, or there was none (null control)",
           inherit_part("Carry 0: a\n", "Repair.\n") == "Repair.\n" == inherit_part("", "Repair.\n"))
     check("every role's setup line runs the toolchain check and stops on its REFUSE (#2709)",
@@ -1569,6 +1800,10 @@ def self_test() -> int:
               for r, t in prompts.items() if r != "reviewer"))
     check("no other role is told to wait on merge_train.py classify (null control)",
           all("merge_train.py classify" not in t and "pgrep" not in t for r, t in prompts.items() if r != "reviewer"))
+    check("the fixer and the reviewer run a production diff's checks under every kernel; no other role is told (null control)",
+          all("cloud-setup.sh --kernels <command>" in prompts[r] for r in ("fixer", "reviewer"))
+          and "cloud-setup.sh --kernels <command>" in hv
+          and all("--kernels" not in t for r, t in prompts.items() if r not in ("fixer", "reviewer")))
     wip, fx = f"refs/heads/{WIP_NS}/t-1", prompts["fixer"]
     check("the fixer step-pushes fast-forward to handoff-wip/<topic>, never to handoff/, and the tail allows it",
           f"push each verified step, fast-forward only, to {wip} before any wait" in fx
@@ -1677,7 +1912,7 @@ def self_test() -> int:
 GROUP_FLAGS = {
     "role": None, "group": None, "model": None, "head": None, "roster_ref": None,
     "pr": None, "nonce": None, "overlay": None, "design_exempt": None, "reviewed_head": None,
-    "carry_only": None, "record_pr": None, "part": None,
+    "carry_only": None, "record_pr": None, "part": None, "design_requested": None,
     "design": "dispatch_group reads the tip of design/<group> on origin",
     "topic": "the roster gives the topic (the group's branch)",
     "brief": "the roster gives the brief",
@@ -1711,6 +1946,8 @@ def _parser() -> argparse.ArgumentParser:
     ap.add_argument("--record-pr", action="store_true", help="--group reviewer: a record-PR review (sonnet)")
     ap.add_argument("--part", type=int, default=0, help="--group fixer over five pending carries: the serial "
                     "part k to dispatch (the refusal without it prints the split)")
+    ap.add_argument("--design-requested", default="", help="--group designer or design reviewer of a group below "
+                    "L: the ref whose BLOCKED.md raises a `Design departure:` (PC-1113-09)")
     ap.add_argument("--repo")
     ap.add_argument("--overlay")
     ap.add_argument("--out")
@@ -1732,10 +1969,13 @@ def main(argv: list[str]) -> int:
             print(dispatch_group(args.role, args.group, args.model or "", roster_ref=args.roster_ref,
                                  head=args.head or "", pr=args.pr, design_exempt=args.design_exempt,
                                  nonce=args.nonce, overlay=args.overlay, reviewed_head=args.reviewed_head,
-                                 carry_only=args.carry_only, record_pr=args.record_pr, part=args.part))
+                                 carry_only=args.carry_only, record_pr=args.record_pr, part=args.part,
+                                 design_request=args.design_requested))
             return 0
         if args.part:
             raise Refusal("--part applies only with --group: the roster gives the carries it splits")
+        if args.design_requested:
+            raise Refusal("--design-requested applies only with --group: the roster gives the group's size")
         if not args.head:
             raise Refusal("--head is required without --group")
         brief = ""
