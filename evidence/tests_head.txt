@@ -1,0 +1,6 @@
+  ok   a clock stepped back holds a six-hour block to six hours from now
+
+ALL 72 BOOST DURATION CHECKS PASSED
+  ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable until a row closes, then the row's verdict, written once on the close signal
+
+ALL 249 BLOCK DUTY CHECKS PASSED
