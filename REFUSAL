@@ -1,5 +1,5 @@
-CARRY-MISSING R11-D12-tank-ambient body item 19bc2919: not in its brief or carries: '- Outdoor placement: a buffer standing outdoors needs a room that follows the outdoor sensor per ste'
-CARRY-LANDED: 1 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+review_packet: REFUSE brief-carries: carry 0 is not named in the body (`Carry N`)
+review-packet handoff: R11-D12-tank-ambient at df624d4bc13c, 1 live, 1 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
