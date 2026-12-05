@@ -101,8 +101,14 @@ def house_c(readings: Sequence[RoomReading], two_zone: bool, fallback_c: float) 
     upper floor, and the list does not say which floor a room is on
     (:func:`gate`'s ``two_zone``).
     """
+    measured = measured_c(readings, two_zone)
+    return fallback_c if measured is None else measured
+
+
+def measured_c(readings: Sequence[RoomReading], two_zone: bool) -> float | None:
+    """The summary's mean, degC; None under the quorum, with no list, or on a two-zone model."""
     summary = None if two_zone else summarize(readings)
-    return fallback_c if summary is None else summary.mean_c
+    return None if summary is None else summary.mean_c
 
 
 _READINGS: WeakKeyDictionary[Any, tuple[RoomReading, ...]] = WeakKeyDictionary()

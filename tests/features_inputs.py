@@ -380,9 +380,9 @@ R.check(
 )
 
 
-def _nh_cycle(indoor=None, rooms=None, *, stale=False, two_zone=False, plan=None, **config):
+def _nh_cycle(indoor=None, rooms=None, *, stale=False, two_zone=False, plan=None, outdoor=5.0, **config):
     """One ``_update_current_state`` at _NH_NOW; ``indoor`` None leaves the slot unmapped."""
-    states = {"sensor.outdoor": _NhState("5.0", unit="°C", last_updated=_NH_NOW)}
+    states = {"sensor.outdoor": _NhState(f"{outdoor}", unit="°C", last_updated=_NH_NOW)}
     cfg = {"outdoor_temp_entity": "sensor.outdoor", **config}
     if indoor is not None:
         cfg["indoor_temp_entity"] = "sensor.indoor"
@@ -531,6 +531,53 @@ R.check(
     "house with no indoor sensor; with one mapped it records the day's margin",
     _nh_curve["absent"] is None and _nh_curve["indoor 21"] is not None,
     str(_nh_curve),
+)
+
+
+# The pump arbiter's cold rails (Carry 0): below COLD_RAIL_C an unknown room
+# counts as cold. With neither an indoor reading nor a room quorum the house is
+# house_level's stand-in -- here the plan's own 21.0, equal to its set-point, so
+# a rail reading it as a room sees no deficit. ``ArbiterInputs.house_measured``
+# is that unknown. Matrix: indoor present/absent x room quorum yes/no, -15 degC
+# outside, a plan at 21.0; each cell drives block_cold_lease, boost's space
+# floor and the hot-water lease past its cap from one real cycle's inputs.
+from heatpump_optimizer import pump_arbiter as _nh_pa  # noqa: E402
+from heatpump_optimizer import boost as _nh_boost  # noqa: E402
+_NH_ROOMS_NOQUORUM = {"climate.a": 17.0, "climate.b": None, "climate.c": None}
+
+
+def _nh_rails(indoor, rooms):
+    c = _nh_cycle(indoor, rooms, outdoor=-15.0, plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    inp = c.arbiter_inputs()
+    held = _nh_pa.ArbiterState()
+    held.dhw_since = _NH_NOW - timedelta(hours=2)
+    return (inp.house_measured, _nh_pa.block_cold_lease(inp, _NH_NOW),
+            _nh_boost.block_release_reason(c, "space", _NH_NOW, inp), _nh_pa._leased(inp, held, "dhw", _NH_NOW))
+
+
+_nh_rail_cells = {
+    "indoor 22, quorum": _nh_rails(22.0, _NH_ROOMS_COLD),
+    "indoor 22, no quorum": _nh_rails(22.0, _NH_ROOMS_NOQUORUM),
+    "indoor 20, quorum": _nh_rails(20.0, _NH_ROOMS_WARM),
+    "absent, quorum warm": _nh_rails(None, _NH_ROOMS_WARM),
+    "absent, quorum cold": _nh_rails(None, _NH_ROOMS_COLD),
+    "absent, no quorum": _nh_rails(None, _NH_ROOMS_NOQUORUM),
+    "absent, no rooms": _nh_rails(None, None),
+}
+R.check(
+    "R11-D12-no-indoor-house: the cold rails read a stand-in house as unknown -- below -10 degC "
+    "the lease hands space heat back, the space block releases cold and the hot-water lease ends; "
+    "an indoor reading (either quorum) and a room quorum stay the room they measure",
+    _nh_rail_cells == {
+        "indoor 22, quorum": (True, False, None, "dhw"),
+        "indoor 22, no quorum": (True, False, None, "dhw"),
+        "indoor 20, quorum": (True, True, _nh_boost.RELEASE_COLD, None),
+        "absent, quorum warm": (True, False, None, "dhw"),
+        "absent, quorum cold": (True, True, _nh_boost.RELEASE_COLD, None),
+        "absent, no quorum": (False, True, _nh_boost.RELEASE_COLD, None),
+        "absent, no rooms": (False, True, _nh_boost.RELEASE_COLD, None),
+    },
+    str(_nh_rail_cells),
 )
 
 

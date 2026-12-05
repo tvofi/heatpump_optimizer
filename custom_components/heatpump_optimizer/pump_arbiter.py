@@ -367,6 +367,13 @@ class ArbiterInputs:
     draw: Any = None
     #: The outdoor reading the frost hold judges, °C (``frost_hold.outdoor_reading``); ``None`` is none.
     outdoor_c: float | None = None
+    #: Whether ``state.room_temperature`` is measured (the indoor reading or the
+    #: room list's mean), not ``coordinator.house_level``'s stand-in (R11-D12-no-indoor-house).
+    house_measured: bool = True
+
+    def room_c(self) -> float | None:
+        """The room the cold rails judge, °C; ``None`` is unknown, as a stand-in is."""
+        return getattr(self.state, "room_temperature", None) if self.house_measured else None
 
 
 _NIGHT_SLOTS = tuple(_NIGHT_KEYS)
@@ -1459,7 +1466,7 @@ def block_cold_lease(inp: ArbiterInputs, now: datetime) -> bool:
     outdoor = getattr(inp.state, "outdoor_temperature", None)
     if outdoor is None or float(outdoor) >= COLD_RAIL_C:
         return False
-    room = getattr(inp.state, "room_temperature", None)
+    room = inp.room_c()
     planned = _planned_room(None if inp.plan_stale else inp.plan, now)
     if room is None or planned is None:
         return True
@@ -1492,7 +1499,7 @@ def _leased(inp: ArbiterInputs, held: ArbiterState, duty: str | None, now: datet
     cap = COLD_LEASE_MINUTES if cold else LEASE_MINUTES
     if now - held.dhw_since <= timedelta(minutes=cap):
         return duty
-    room = getattr(inp.state, "room_temperature", None)
+    room = inp.room_c()
     planned = _planned_room(inp.plan, now)
     warm = room is not None and planned is not None and float(room) >= float(planned)
     return duty if warm else None
