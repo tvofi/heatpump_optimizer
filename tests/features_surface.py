@@ -2356,10 +2356,10 @@ R.check(
 )
 # D12 row, wood removed after months were booked with it (review block on
 # 18a499c9f19c): a month's wood is its own record's, never the config in force
-# when it is read. A priced, an unpriced, a fireless, a detector-off month, and
-# a mid-month one marked by each of a fuel line, a wood-free pair and unpriced
-# hours, each read the same row with wood removed, label, fuel, saving
-# and calibration alike, and so does its receipt event. The floor month's meter
+# when it is read. The months: priced, unpriced, fireless and detector-off, and
+# mid-month ones marked by a fuel line, a wood-free pair or unpriced hours.
+# Each reads the same row with wood removed: label, fuel, saving and
+# calibration alike, and so does its receipt event. The floor month's meter
 # reads under its plan, so a meter basis would move its figures. Null: no wood
 # record, no label.
 def _wc_rows_led(led) -> tuple:

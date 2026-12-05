@@ -251,9 +251,9 @@ def applied_calibration(
 
 def wood_month(month: Mapping[str, Any], wood_configured: bool) -> bool:
     """Whether a month's row reads as wood's: wood is configured, or its record
-    holds what only a wood house's snapshot books (its fuel basis, a wood-free
-    pair, a wood fuel line or wood's unpriced hours), so removing wood later
-    leaves the row as booked."""
+    holds what only a wood house's snapshot books. That is its fuel basis, a
+    wood-free pair, a wood fuel line or wood's unpriced hours. Removing wood
+    later leaves the row as booked."""
     lines, meta = month.get("lines") or {}, month.get("meta") or {}
     return (wood_configured or FUEL_BASIS_META in meta or SAVINGS_WOOD_FREE_LINES[0] in lines
             or FUEL_LINE_PREFIX + WOOD_SOURCE in lines or WOOD_SOURCE + UNPRICED_META_SUFFIX in meta)
