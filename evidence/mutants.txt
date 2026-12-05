@@ -1,0 +1,11 @@
+== cloud_dispatch-11 cloud_dispatch.py: KILLED rc=1 | roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+== cloud_dispatch-24 cloud_dispatch.py: KILLED rc=1 | roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+== cloud_dispatch-25 cloud_dispatch.py: KILLED rc=1 | roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+== cloud_dispatch-26 cloud_dispatch.py: KILLED rc=1 | roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+== cloud_dispatch-27 cloud_dispatch.py: KILLED rc=1 | roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+== cloud_dispatch-28 cloud_dispatch.py: KILLED rc=1 | roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+== cloud_dispatch-29 cloud_dispatch.py: KILLED rc=1 | roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+== cloud_dispatch-30 cloud_dispatch.py: KILLED rc=1 | roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+== cloud_dispatch-31 cloud_dispatch.py: KILLED rc=1 | roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+== cloud_dispatch-32 cloud_dispatch.py: KILLED rc=1 | roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+RESULT survivors=0
