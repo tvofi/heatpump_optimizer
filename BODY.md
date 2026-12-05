@@ -38,7 +38,7 @@ Axes not reached: the buffer, secondary heat, valve, DHW, control surface, optio
 
 ## Head
 
-6c100b9d67563b66e7f51972a505764eec1091b8, merge base a181b4980afbc8872e431c4f27b75932fdfd3599 (origin/main, Merge #4014), measured 2026-12-05 UTC. G6 is 98ef429797 (the previous seat's head, unchanged); Carry 0 is the four commits on top.
+e80285823c7c7652e7fea9f06e3999740bdc0bda, the pull request's head: two commits over the handed-off 6c100b9d67563b66e7f51972a505764eec1091b8, c70efa3b15 (`record: the delivery row for #4116`) and e80285823c (`ci: pin killed mutants`, mutation-autofix, which adds the five `tests/mutation_ledger/killed_by/topology.py/` entries for the sites under `## Unpinned sites` and nothing else); neither changes code or a test. The evidence below was measured at 6c100b9d67, merge base a181b4980afbc8872e431c4f27b75932fdfd3599 (origin/main, Merge #4014), 2026-12-05 UTC. G6 is 98ef429797 (the previous seat's head, unchanged); Carry 0 is the four commits on top of it.
 
 ## Mutation proof
 
@@ -65,7 +65,7 @@ Failing test first: at 98ef429797 (G6's head, before Carry 0) tests/card.mjs wit
 
 ## Unpinned sites
 
-The five sites `tools/pr/ci_predict.py --base a181b4980a --only mutation` lists, each with a value check that kills it at this head (the `PROOF` lines above, killing check tests/features_model.py's zone-emitter block); pinned by `mutation-autofix` once the pull request runs:
+The five sites `tools/pr/ci_predict.py --base a181b4980a --only mutation` lists, each with a value check that kills it at this head (the `PROOF` lines above, killing check tests/features_model.py's zone-emitter block); pinned by `mutation-autofix` at e80285823c (four by tests/features_model.py, `_zone_emitters RETURN_DEL` by tests/env_drift.py, as its ledger entry records):
 
 - `custom_components/heatpump_optimizer/topology.py:602 RETURN_DEL`: value check, the 32-row publishing matrix (`PROOF` above)
 - `custom_components/heatpump_optimizer/topology.py:604 GUARD_OFF`: value check, the matrix's two-zone rows (`PROOF` above)
@@ -98,7 +98,7 @@ No golden fixture reads the card's setup page or `setup_topology`'s zone fields;
 
 ## Red checks
 
-- `mutation` at 6c100b9d6756: red by construction on the 5 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / mutation` at c70efa3b15: red on the 5 site(s) under `## Unpinned sites`, unpinned when the pull request first ran; mutation-autofix pinned all five at e80285823c (`ci: pin killed mutants`) and `tests / mutation` is green there. Cheaper detector: one exists and ran. prepr's step 6d (`tools/pr/ci_predict.py --only mutation`) listed exactly these five sites before handoff, and `python3 tests/mutation_table.py --pin-killed` run at the handoff head would have written the same five ledger entries before the push, so the check would never have been red; its standing cost is one pin drive per fixer handoff that adds a site, the same drive mutation-autofix already runs in CI, so it moves the cost earlier without adding to it. It was not run because the protocol hands the pin to mutation-autofix (`ci-autofix.md`), which is why the red is answered here and not prevented. The red that reached `gate` was the body's, not the code's: this section named the check `mutation`, the literal prepr's `--fill-red` writes (`tools/pr/prepr.sh` `fill_red`), while `pr-contract`'s red history names it `tests / mutation`, so the substring test in `policy_lint.mjs` could not match; recorded under `## Friction`.
 
 ## Forward-carry
 
@@ -109,7 +109,7 @@ No golden fixture reads the card's setup page or `setup_topology`'s zone fields;
 
 ## Friction
 
-none
+- `defect-root-cause.md`: stale: prepr's `fill_red` (`tools/pr/prepr.sh`, the same at origin/main) writes ``- `mutation` at <sha>`` under `## Red checks`, while `pr-contract`'s red history names the check `tests / mutation`; `policy_lint.mjs` matches by substring, so a body prepr filled passes prepr and is refused by `pr-contract` once the red is in the head's history (#4116 at e80285823c, `gate` run 47560192610). Writing the check's full name in `fill_red` closes it; it is prepr body-check parity with pr-contract. Carry: R11-PREDICT-RESIDUE
 
 ## Contribution licence
 
