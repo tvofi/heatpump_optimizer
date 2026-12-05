@@ -30,8 +30,36 @@ Alternatives considered for the label:
 - Re-deriving the label in each surface from the row's `savings_sek` and `fuel_sek`. Rejected: that duplicates the ledger's rule, and a priced month with no fire has no `fuel_sek` but is still `estimated`.
 - Stamping the label from the payload when the receipt is built. Rejected: that is the defect.
 
+**Round 3 repair** of a CI red at 58280d6eadec, not a review block: `tests / browser` (job 145687930620) failed two checks that passed at 7c412fc19c87. Round 2's c5652137bbae and 2b350613721b keyed the card's `woodNoteKey`, the table's page notes and the new row badge on each month row's `saving_wood_cost`, but `tests/card_browser.mjs` still gave its savings rows no such key. The production keying stays; the fixtures now carry the labels the ledger writes:
+- **`savingsRows`** (the phone-width disclaimer check): with wood configured, the old-basis month carries `not_counted` (it predates its fuel line, so `ledger.MonthlyLedger._fuel_columns` withholds it) and the priced month `estimated`; without wood neither carries the key, as the ledger writes none. The check now reads every `.savings-wood-note`: both notes, `estimated` first, each painted within 320.5 px. A new check, "and only the month its row withholds wood's cost for is badged so", reads the `.savings-wood` badge on the withheld row and not on the priced one. The no-wood check also requires no badge.
+- **The P9 grid's `savings_page_wood` state**: its old-basis row carries `not_counted`, and a priced row carrying `estimated` is added, so the grid renders both notes and measures their contrast and overlap.
+
+This round also merges origin/main 96ddd13eff26 (the v10.2.1 stamp), because `git merge-tree --write-tree origin/main 58280d6eadec` reported a conflict in `tests/golden/claimed_drift.txt`. The stamp emptied the list under `claims-for: 10.2.1`. The merge keeps only this diff's `coord_all_features` line and drops the four `R11-SEAM-combi-split` lines the stamp expired. Nothing else conflicted.
+
+### D12 combination matrix
+
+The axes the diff reaches are the secondary heat source (wood), its probes and detector, the wood-to-hot-water coil, and DHW. No firewood cost enters the solve's objective or any actuator write (features_plan, "the firewood price moves no plan"). So the control surface, the buffer and mixing-valve setpoints, the emitters, the zones and cooling are reached only through the plan, and each of those plans is unchanged bit for bit. Each row below names the check that drives it.
+
+| row | setup | behaviour | check |
+|---|---|---|---|
+| 1 | no wood (null) | rows bit for bit: no fuel line, no `fuel_sek`, no `saving_wood_cost`; no price key; no card note or badge | features_surface "a house without wood keeps its rows bit for bit…", "a house without wood publishes no firewood price key…"; card.mjs "no wood note and no wood badge without wood"; card_browser "a house with no wood configured carries none" |
+| 2 | wood, price, top probe, detector on, fire | saving reduced by the wood line, `estimated` | features_surface "a wood month's saving is reduced by its wood line…"; card.mjs "a wood month with an estimated cost says…" |
+| 3 | wood, price, detector on, no fire | saving stands, `estimated` | features_surface "wood with a price, a coil and the detector off is never estimated… with the detector on and no fire the saving stands, estimated" |
+| 4 | wood, no price | every heated interval unpriced, no saving stated, `not_counted`, badge | features_surface "a month wood heated without an estimate states no saving…"; card.mjs "a wood month whose firewood cost is not counted…"; card_browser badge check |
+| 5 | wood, price, bottom probe only (no top probe) | no price in force | features_surface "the firewood price needs the wood-tank top probe…" |
+| 6 | wood, price, no valve outlet probe | interval unpriced | features_surface "the settlement snapshot books… unpriced without the price or the valve outlet probe…" |
+| 7 | wood, price, coil, detector off | never estimated | features_surface "wood with a price, a coil and the detector off is never estimated…" |
+| 8 | wood, month booked before the fuel line, or wood configured mid-month | no saving, `not_counted` | features_surface "a wood house's month booked before the fuel line…", "a month whose wood was configured after its first booking…" |
+| 9 | wood, DHW present (joint solve) and absent (space-only) | priced fire lowers the planned saving by price × kWh; plan and objective unchanged | features_plan "hot-water joint solve: …" and "space-only solve: …" arms |
+| 10 | open (partial) month | fuel scaled by coverage factor | features_surface "the open month's fuel is scaled by its coverage factor…" |
+
+The null control is row 1 and the goldens: `env_drift.py --all 96ddd13eff26` printed `NO UNCLAIMED DRIFT: 56 scenario(s)`. The only claimed fixture is `coord_all_features`, the one coordinator fixture that configures wood.
+
 ## Head
 
+4b85afecc9483b0324be2fdaed4cb9ece53fc150. It merges origin/main 96ddd13eff26 into 8ecf274f43cb, the fixture repair, whose parent is 58280d6eadec, the frozen PR head. Merge base with origin/main: 96ddd13eff26. origin/main was at 96ddd13eff26 on 2026-12-05T15:21Z. The checks under this round's `## Figures` were taken at 4b85afecc948, except where a line names 8ecf274f43cb.
+
+Round 2 head:
 2b350613721ba71c4871f05517861bcc000c848c. Its parent chain: 2b350613721b <- f0279f4666e1 <- 214fcee22cc3 <- c5652137bbae <- 7c412fc19c87, the frozen PR head. f0279f4666e1 splits a test comment that `tests/doc_claims.py`'s comment ratchet refused at 214fcee22cc3 (`REFUSE tests/features_surface.py: long units 0 -> 1`). 2b350613721b states the badge and the per-row note in `docs/dashboard-card.md`. `git diff --stat 214fcee22cc3 2b350613721b` printed `2 files changed, 7 insertions(+), 5 deletions(-)`: a comment and a doc, no code, so figures stated at 214fcee22cc3 hold for the head. Merge base with origin/main: 37086c73d85b. origin/main was at 2d6151ee6755 on 2026-12-05T11:21Z. `git merge-tree --write-tree origin/main HEAD` exited 0 (no conflict), so this round does not merge main.
 
 Prior rounds' history:
@@ -55,7 +83,16 @@ This repair pass adds four commits and the merge on top of 1770cd9de831:
 
 ## Mutation proof
 
-**This round** (spec mutants, each one textual edit, cmd as named; NULL first, `SURVIVED NULL` in each run), measured at c5652137bbae, m11 again at 214fcee22cc3:
+**Round 3** (hand mutants: each one textual edit to a `git archive` copy of 8ecf274f43cb, which has `tests/plan_view.py` run first, then `HPO_BROWSER_SCOPE=full node tests/card_browser.mjs`; harness `mutants.sh` in the seat's scratch):
+- **The fix reverted** is 58280d6eadec itself, where the browser lane printed `2 BROWSER CHECK(S) FAILED`: the disclaimer check (`["",0]`) and the P9 colour check (`1 unreached: .savings-wood-note`).
+- `M1_rows_drop_cost` (`savingsRows`' rows carry no `saving_wood_cost`): rc=1, 2 FAIL. The disclaimer check failed (`[[],0]`), and so did the badge check (`[false,false]`).
+- `M3_grid_drop_both` (the grid's two rows carry no `saving_wood_cost`): rc=1, 1 FAIL, P9 `1 unreached: .savings-wood-note`.
+- `M2_grid_drop_cost` (only the grid's `not_counted` row loses its key): rc=0, not a kill. The `estimated` row still renders a `.savings-wood-note`, so the colour rule stays reached. The rule is measured if either label is present, and M3 removes both.
+- `M4_badge_off` (production: the card's `tr()` sets `const unpriced = false`): rc=1, 1 FAIL, the badge check (`[false,false]`).
+- `NULL` (a comment's spacing): rc=0, `ALL BROWSER CHECKS PASSED`.
+
+**Round 2:**
+Spec mutants (each one textual edit, cmd as named; NULL first, `SURVIVED NULL` in each run), measured at c5652137bbae, m11 again at 214fcee22cc3:
 - `python3 tools/audit/seat/mutant_run.py --spec <spec> --cmd "bash -c 'PYTHONPATH=tests/hastub python3 tests/features_surface.py'"`:
   - `KILLED r1_receipt_label_from_payload`: the receipt's `(saving or {}).get("saving_wood_cost")` goes back to `wood_fuel.saving_wood_cost(data)`.
   - `KILLED m2_fuel_unscaled_by_factor`, `KILLED m4_basis_stamp_every_booking`: the reviewer's own mutants, unchanged from `ev/mutants_spec.json`.
@@ -96,6 +133,9 @@ none: the pin run above printed `0 left unpinned` against the ratchet base 18026
 
 ## Null control
 
+- **Round 3:** with wood absent, the `savingsRows` fixture writes no `saving_wood_cost` and the page shows no note and no badge ("a house with no wood configured carries none"). The `NULL` mutant passes the whole lane.
+
+**Round 2:**
 - **The reviewer's probe**, at both ends: `ev/probe_row_vs_payload_label.py` (sha1 46f5754cc122816f3de0813f06edd9bd73ba1245, from origin/verdict/4067), run with `PYTHONPATH=tests/hastub:custom_components:tests`:
   - At 7c412fc19c87 (git archive): `RESULT A ... receipt with price in force: {'saving_sek': None, 'saving_wood_cost': 'estimated'}` against a row reading `not_counted`, and `RESULT B ... receipt with price gone: {'saving_sek': -80.0, 'saving_wood_cost': 'not_counted'}` against a row reading `estimated`.
   - At 214fcee22cc3: A's receipt reads `not_counted` and B's `estimated`, each equal to its row.
@@ -113,7 +153,21 @@ none: the pin run above printed `0 left unpinned` against the ratchet base 18026
 
 ## Figures
 
-This round, at 214fcee22cc3:
+Round 3, at 4b85afecc948 (each Python script with `PYTHONPATH=tests/hastub`):
+- **Scope of this round's own delta:** `python3 tests/closure.py select --diff 58280d6eadec --workdir <dir>` at 8ecf274f43cb printed `MODE: SCOPED -- 1 script(s) run, 39 scoped out`. Its `scope.run` names `tests/doc_claims.py`, which printed `ALL 449 checks PASSED`. Against the PR's merge base, `--diff 7eec6bb935f0` printed `MODE: SCOPED -- 35 script(s) run, 5 scoped out` at 8ecf274f43cb.
+- **Browser lane** (`NODE_PATH=/opt/node22/lib/node_modules PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers HPO_BROWSER_SCOPE=full node tests/card_browser.mjs`, after `tests/plan_view.py`): `2 BROWSER CHECK(S) FAILED` at 58280d6eadec, and `ALL BROWSER CHECKS PASSED` at both 8ecf274f43cb and 4b85afecc948.
+- `node tests/card.mjs`: `ALL CARD CHECKS PASSED`.
+- `tests/golden.py`: `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main` and `NO STALE FIXTURE: 56 committed fixture(s)`.
+- `GOLDEN_MODE=drift python3 tests/env_drift.py --all 96ddd13eff26`: `NO UNCLAIMED DRIFT: 56 scenario(s)` and `NO STALE FIXTURE`.
+- `tests/entities.py`: `ALL 2896 ENTITY CHECKS PASSED`. This includes the check that `claims-for` equals `VERSION` 10.2.1.
+- `tests/features_surface.py`: `ALL 523 FEATURE CHECKS (surface) PASSED`.
+- `tests/doc_claims.py`: `ALL 449 checks PASSED`.
+- `tests/structure.py`: `STRUCTURE RATCHET PASSED`, with `class_excess_loc=17040`, `max_class_loc=7628` and `module_excess_loc=21709`. Main's budgets at 96ddd13eff26 are 16995, 7627 and 21671, so the deltas are +45, +1 and +38, as in round 2 (`## Raise justification`).
+- **Architecture score:** `python3 tools/audit/archscore/score.py --diff 58280d6eadec HEAD` printed `Architecture score: dS +0.0000 NULL`.
+- **Harness:** `dev/audit/harnesses/r11_owner_wood_cost_saving.py` measures the fuel path, and this round changes no production line, so it was not re-run. The companion that reads this round's defect is the browser lane at 58280d6eadec and at the head.
+- **Seams of the class:** `grep -n "saving_wood_cost" tests/card_browser.mjs` returns each browser-lane fixture of a labelled row: `savingsRows` and `savings_page_wood`, both closed in this diff. The P9 grid's other savings states (`savings_page`, `savings_page_floor`, `savings_open`) are no-wood houses and rightly carry no key.
+
+**Round 2,** at 214fcee22cc3:
 - **Scoped gate:** `python3 tests/closure.py select --diff 37086c73d85b --workdir <dir>` printed `MODE: SCOPED -- 34 script(s) run, 5 scoped out`. This round ran the scripts its delta reaches (notifier, card, docs, three test files): each with `PYTHONPATH=tests/hastub`, at 214fcee22cc3 unless named:
   - `tests/entities.py`: `ALL 2896 ENTITY CHECKS PASSED`.
   - `tests/golden.py`: `NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes`.
@@ -176,6 +230,7 @@ This round, at 214fcee22cc3:
 - `python3 tools/audit/seat/merge_train.py owed-reds` printed the owed set used under `## Red checks`.
 
 ## Red checks
+- `tests / browser`, at 58280d6eadec: the two fixture checks above, fixed in this round. A cheaper detector already exists: `fixer.md` step 5 runs `tests/card_browser.mjs` locally on a `GRID_SURFACE` diff, at about 5 min on this host. Round 2 changed the card and ran `tests/card.mjs`, but not the browser lane. Process state (b): the step existed and was not followed. No new countermeasure: a prepr step would add about 5 min to every card pull request to catch what the contract already requires.
 - `tests / fast (3.14, 2/4)`: `tests/doc_claims.py`'s comment ratchet refused one long unit in `tests/features_surface.py`. Fixed in this pass: the comment is split, and the script prints `ALL 449 checks PASSED`. The cheaper detector already exists and costs 40 s locally: `tests/doc_claims.py` is in this diff's `scope.run`. Process state (b): the comment landed in efe88ff059, after the last scoped gate run that included `doc_claims.py`, and no later run re-executed it. No new countermeasure: the fixer contract already requires the scoped gate on the handoff head.
 - `tests / mutation`: CI refused 22 diff-added unpinned sites (`MUTATION TABLE REFUSED -- 1072 unpinned site(s) against 1050`). Fixed in this pass: 21 sites remain after the fee line's change, and all 21 are pinned (`## Mutation proof`). The cheaper detector already exists: `mutation_table.py --pin-killed`, which `fixer.md` step 2 owes before the handoff. Its seam-driver run cost 15 min on this host. Process state (b): the prior pass left the sites to the CI lane. No new countermeasure: the contract already names this step.
 - `budget-raise-gate / budget-raise-gate`: red by design until a decisive review at the head. The approval is the check, so no cheaper detector exists. The remaining raises and every payment tried are under `## Raise justification`. The `max_class_loc` raise has no payment that improves the architecture, which is recorded there too.
@@ -208,7 +263,7 @@ Payments tried: five in all, two taken, each listed under the raise it addresses
 
 Architecture score: dS +0.0000 NULL (`score.py --diff` against the merge base: 180261f94a32 before this pass's payments and after them, and 6c57eb2ee620 at the merged head). Re-run at efbd2d06d1e2 against the new merge base 37086c73d85b: `Architecture score: dS +0.0000 NULL`.
 
-This round moves no budget: `tests/structure.py` at 214fcee22cc3 printed the same three values as at 7c412fc19c87.
+Round 2 moved no budget: `tests/structure.py` at 214fcee22cc3 printed the same three values as at 7c412fc19c87. Round 3 moves none either: it changes no production line, and the merge of origin/main 96ddd13eff26 leaves the three deltas at +45, +1 and +38 against main's budgets (`## Figures`). The raises remain under mandate 6893738184, which runs until 2026-12-15T12:00Z.
 
 ## Forward-carry
 - R11-OUTSIDE-HYBRID-SOURCE part 4 plugs into this interface:
@@ -222,6 +277,7 @@ This round moves no budget: `tests/structure.py` at 214fcee22cc3 printed the sam
 - The design's M1 condition "floor <= raw wherever u >= |b - 1|" is false at b=0.8, u=0.2, o=0.2 (floor error 24.00 against raw 0.00, harness line `design_condition_counterexample`). The condition that holds is u - o >= |b - 1|. The harness and the features_surface check assert that condition, so no later stage reads the wrong one. Carry: dismissed: corrected in the tree where it is measured; the design is closed
 
 ## Friction
+- handoff-wip-stale: stale: `handoff-wip/r11-owner-wood-cost-saving` still held faeda96a35, which is not an ancestor of 58280d6eadec. This round pushed its step as a two-parent wrapper commit (ca08b6b1d282: tree 4b85afecc948's, parents faeda96a35 and 4b85afecc948), so the push fast-forwards without forcing the ref. Carry: dismissed: recorded for the orchestrator's round-end friction count; the code head is the plain chain on `handoff/r11-owner-wood-cost-saving`
 - dispatch-resume: stale: this seat's PROMPT.md (82d4aadcf476) named head 69c36b44489d and no step ref. Its `handoff-wip/r11-owner-wood-cost-saving` already held the prior dispatch's chain at afd3f4ff7e, which merges that same head. The seat built the group a second time before its fast-forward push refused, and then resumed the chain. Carry: dismissed: recorded for the orchestrator's round-end friction count; the step ref is the resume point the brief already names
 - handoff-wip-stale: stale: `handoff-wip/r11-owner-wood-cost-saving` still held the prior pass's resolved BLOCKED commit f9f2043d9492, which is not an ancestor of the pull request's head. Deleting the ref was refused. Each step was therefore pushed as a two-parent wrapper commit, its tree the step's and its parents the previous tip and the step, so every push fast-forwards. Carry: dismissed: recorded for the orchestrator's round-end friction count; the code head is the plain chain on `handoff/r11-owner-wood-cost-saving`
 - handoff-wip-stale: stale: `handoff-wip/r11-owner-wood-cost-saving` still held faeda96a35, an earlier round's stop commit, which is not an ancestor of 7c412fc19c87. A fast-forward step push was rejected, and this round pushed no step rather than force the ref. Carry: dismissed: recorded for the orchestrator's round-end friction count; the code head is on `handoff/r11-owner-wood-cost-saving`
