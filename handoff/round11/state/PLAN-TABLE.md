@@ -43,7 +43,7 @@ gantt
     R11-D12-tank-ambient-entity :r11D12tankambiententity, after r11D12tankambient, 1d
   section DOCS
     R11-SEAM-docs :r11SEAMdocs, after r11SEAMproducttext, 1d
-    R11-DOCS-SUPPORTED-INSTALLS :r11DOCSSUPPORTEDINSTALLS, after r11D12noindoorhouse r11D12noindoorlearners r11D12applyscheduledhw r11D12coolingwriters r11D12tankambient r11D12woodhptankprobe r11D12cardbufferlabel r11D12woodplant r11D12idlefloor r11OWNERWOODCOSTSAVING, 1d
+    R11-DOCS-SUPPORTED-INSTALLS :r11DOCSSUPPORTEDINSTALLS, after r11D12noindoorhouse r11D12noindoorlearners r11D12applyscheduledhw r11D12coolingwriters r11D12tankambient r11D12tankambiententity r11D12woodhptankprobe r11D12cardbufferlabel r11D12woodplant r11D12idlefloor r11OWNERWOODCOSTSAVING, 1d
   section IN
     R11-CLOSEOUT-CLEANUP :crit, r11CLOSEOUTCLEANUP, after r11CARRYBEATRECORD r11D3PINSsolverp3 r11DX0OWNERACTS r11OUTSIDEHYBRIDSOURCE r11OUTSIDESTARTAPPROACH r11OWNERLANGUAGES r11OWNERWOODCOSTSAVING r11RECUTdhwchargeheat r11SEAMdocs r11SEAMproducttext, 1d
     R11-CARRY-BEAT-RECORD :r11CARRYBEATRECORD, 2026-01-05, 1d
