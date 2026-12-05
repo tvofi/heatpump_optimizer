@@ -1,31 +1,53 @@
-Fix review: merge 565149cf7c7b59fff31e9809fd419b544d868412
+Fix review: blocked 3015b840ef53dab58b5a11d2786d7e2c0cf2c5c6 mutation-vacuous: 3 value mutants on manual-plan refusal lines this PR adds survive (mp_overlap_next_start manual_plan.py:158, mp_beyond_window_first_slot manual_plan.py:345, mp_nonstr_value_blank manual_plan.py:104); svc_no_prices_as_no_plan services.py:483 survives the fast scripts
 
-bus-nonce: 2c5877cc44380eab05f76ebbd5f7ddb7
+bus-nonce: b24df5a552ad50048f531501d1696db9
 
-## Round
+## Block
 
-Round 2, a delta review: `git diff 906ea2f3c48e77e3ce27dc8b7e92282b531a9695 565149cf7c7b59fff31e9809fd419b544d868412` touches only `tests/features_surface.py` (+146) and `tests/features_actuation.py` (+46). There is no production delta, so the scope does not widen (fix-review.md step 12). No pull request exists yet, so there is no review packet and no CI run at this head to read; `merge_train.py owed-reds` is recorded in `ev/owed-reds.txt`, and no check run exists to owe an answer.
+Round 3, as the packet scopes it: `## Review scope: full`, because no verdict names the reviewed head 803b7b558d. Review e24bc92569 returned `merge` at 565149cf7c. Between that head and this one the production code is byte-identical: `git diff 565149cf7c 3015b840ef -- custom_components` is empty. The only changes are `tests/closures.json` (CI autofix) and two comment sentences split in `tests/features_actuation.py` and `tests/features_surface.py`. `review_carry.py 565149cf7 3015b840e` reads `FRESH-REVIEW`, so I reviewed the whole diff. In doing so I drew value mutants of my own, not the previous reviewer's.
 
-## Prior block resolved
+The #3798 fix says a `ManualPlanError` "carries `reason` and the caller's own values", and that `services.py` raises `manual_plan_<reason>` filled from `err.placeholders`. `## Mutation proof` says the killing span drives "each window reason, overlap kind, wood code, manual-plan rule and diagnose failure ... through its service ... and read for its translation key **and its placeholder values**". For the manual-plan rules that is not so. Of the seven `manual_plan_<reason>` rules, only `end_not_after_start` is driven with its values (`tests/features_surface.py` "apply_manual_plan refuses a slot ending before it starts ..."). The other six are checked by key name only, in `tests/features.py:42764-42767` (placeholder *name* sets) and in the `_sp_raise_census` / `_sp_unworded` census (names, not values). No check reads the value a raise puts into a placeholder. A wrong value therefore reaches the sv/de message unseen, which is the defect class review f1576f0f blocked for the window rules.
 
-Review f1576f0f (review/4104) blocked 906ea2f3 as mutation-vacuous on five survivors. Each was applied alone at this head, both touched scripts were run, and the file was restored (driver `ev/mutants.py`, output `ev/mutants.txt`):
+I applied each mutant alone in a worktree at this head and ran `tests/features_surface.py`, `tests/manual_plan.py` and `tests/features_actuation.py`, then restored it (`ev/drive.py`, `ev/mutants.txt`; the tree was clean afterwards):
 
-- RESULT dhw_schedule.py:183 `reason="invalid_minute"` -> `"invalid_hour"`: KILLED, "apply_schedule refuses dhw_windows '06:75-07:00' as windows_invalid_minute ..." got `('windows_invalid_hour', {'token': '06:75'})`.
-- RESULT dhw_schedule.py:189 `token=token` -> `token=f"Invalid hour in '{token}'"`: KILLED by 4 checks (apply_schedule dhw_windows, set_thermal_parameters quiet_off_windows, simulate_plan quiet_silent_windows and dhw_windows), each failing on English text in `{token}`.
-- RESULT quiet_windows.py:683 `("silent", ...)` -> `("hot_water", ...)`: KILLED, the silent-kind overlap check got `quiet_windows_overlap_hot_water`.
-- RESULT quiet_windows.py:689 `format_day_selector([day])` -> `_DAY_NAMES[day]`: KILLED by both overlap checks (`{day}` read "Tuesday" and "Wednesday", not "Tu" and "We").
-- RESULT services.py:490 `if error in WOOD_SLOT_ERRORS` -> `if False`: KILLED by both wood checks, which got `simulate_plan_failed` with `plan=True` (a real solve ran, so the failure is the key rule and not a missing plan).
-- RESULT null: a comment-only edit on services.py:490 SURVIVED. The unmutated head reads `ALL 526 FEATURE CHECKS (surface) PASSED` and `ALL 102 FEATURE CHECKS (ACTUATION SEAM) PASSED` (`ev/surface-head.txt`, `ev/actuation-head.txt`).
+- `manual_plan.py:158` `next_start=next_start.isoformat()` -> `next_start=prev_start.isoformat()` (`mp_overlap_next_start`): SURVIVED. The slots-overlap refusal names the wrong slot's start.
+- `manual_plan.py:345` `start=_slots[-1][0].isoformat()` -> `start=_slots[0][0].isoformat()` (`mp_beyond_window_first_slot`): SURVIVED. The beyond-window refusal names a slot that is inside the window.
+- `manual_plan.py:104` `value=str(value)` -> `value=""` (`mp_nonstr_value_blank`): SURVIVED. The invalid-datetime refusal shows an empty value.
+- `services.py:483` `translation_key="simulate_plan_no_prices"` -> `"simulate_plan_no_plan"` (`svc_no_prices_as_no_plan`): SURVIVED the three scripts above. This line was moved into `_simulate_refused`, not newly written. By reading, `tests/features.py:28607` "simulate_plan with a plan but no prices raises the no-prices error" kills it. I did not run that kill: `tests/features.py` exceeds an hour here. It is listed so that the repair can confirm the kill.
+- Control: `null_comment` (a comment added on services.py) SURVIVED, as a control should.
 
-Each kill fails on the mutated rule's own key or placeholder value, the reason the body states.
+`tests/features.py` is the one script I did not run under these mutants: the body reports it outran a 3600 s timeout. I read every check in it, and in `tests/entities.py` and `tests/dst_checks.py`, that names `ManualPlanError` or a `manual_plan_*` key. Those checks are `:42764-42767` (name sets), `:43157-43172` (the key `manual_plan_end_not_after_start` only), `:61150-61154` (`isinstance`) and `:69750` (`str(err) is not None`). None of them reads a placeholder value or `err.reason` for the three manual-plan rules above. So the three manual-plan survivors also survive `tests/features.py` by construction. That conclusion is from reading the code, not from a run.
+
+The vacuous probe passes (`VACUOUS-PROBE: PASS ... rule A 0, B 0, C 0 (19 line revert(s), 0 hand-owed)`, `ev/vp.txt`). Its rule C reverts whole lines, and reverting these raises back to their base text kills by `TypeError` (no `reason=`). That is the gap the round note's "fails on the mutated line for the reason the fix states" asks a reviewer to close.
+
+Repair: add one driven check per `manual_plan_<reason>` (invalid_slot, invalid_datetime, slots_not_a_list, slots_overlap, expiry_not_future, slot_beyond_window) through `apply_manual_plan`. Each check should assert the key **and** the placeholder values against the caller's own input, as the `end_not_after_start` check already does. Then re-run the three named mutants, and confirm `svc_no_prices_as_no_plan` is killed by `tests/features.py`.
+
+Body figures to correct in the same round (paperwork, not the block):
+- `Structure:` states `class_excess_loc` 17034 -> 17031 and `module_excess_loc` 21683 -> 21680. The diff records 16995 -> 16992 and 21671 -> 21668, and `tests/structure.py` at this head reads `class_excess_loc=16992` and `module_excess_loc=21668`.
+- `## Figures` D6-s6-01 states `true` 1119 -> 1132. At this head `ledger.py` reads `RESULT true=1135` (`false=0`, `stale=0` agree; `ev/figures-head.txt`).
+
+## Findings
+
+none beyond the block
 
 ## Evidence
 
-- RESULT vacuous_probe.py (proto/vacuous-probe) at this head, base 7eec6bb935: `VACUOUS-PROBE: PASS -- 8 changed production file(s); rule A 0, B 0, C 0 (19 line revert(s), 0 hand-owed)` (`ev/vacuous-probe.txt`).
-- RESULT fix reverted: with `custom_components/` restored to the merge base under this head's tests, `tests/features_surface.py` exits 1 at import (`ImportError: cannot import name 'WOOD_SLOT_ERRORS'`), so no new check passes with the fix reverted (`ev/reverted-fix-surface.txt`). The per-line reverts are the probe's rule C, above.
-- RESULT kernels: `cloud-setup.sh --kernels python3 tests/features_surface.py` reads `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (`ev/kernels-surface.txt`). The wood rows run a real solve, so the kernel sweep covers them.
-- RESULT `git merge-tree --write-tree origin/main 565149cf7c7b59fff31e9809fd419b544d868412` exit 0 at origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62 (`ev/merge-tree.txt`).
-- RESULT VERSION, manifest, RELEASE_NOTES.md and tests/golden/ are untouched against merge base 7eec6bb935 (`ev/untouched.txt` is empty above its footer), so no golden moved and no claim is owed.
-- RESULT D12: the body's matrix lists the delta's rows: the silent and hot-water overlap kinds, the 6 hot-water window reasons, the quiet-window refusal through 3 services, the wood fuel missing and 0 l rows, and the diagnose worker down through both the action and the button. Each is a check this head runs and passes. The mutants above move them. Buffer, mixing valve, emitters, zones, cooling and the control surface are not reached by any branch the diff edits.
-- RESULT the body's head (`## Head`) is 565149cf7c7b59fff31e9809fd419b544d868412, the head measured here.
-- The body's own Carry 4 (buffer named a tank, to R11-CLOSEOUT-CLEANUP) belongs to the fixer and was already routed. This delta does not change it.
+- RESULT head: dispatched and measured at 3015b840ef53dab58b5a11d2786d7e2c0cf2c5c6 (`ev/HEAD.txt`). Re-read before this verdict, the PR head is dcbc73664e6638b9df072c4083f8228483e516fb (`ci: merge main`, a merge of main 004f30d3f5 -> 3f27f27d60). The branch's own changes to `manual_plan.py`, `services.py`, `tests/features_surface.py` and `tests/manual_plan.py` are line-identical at both heads, and the merge adds no manual-plan check to `tests/features.py` or `tests/features_actuation.py`. The block therefore stands at dcbc73664e as well.
+- RESULT classify: `GREEN 3015b840ef53dab58b5a11d2786d7e2c0cf2c5c6 pending: none red: none` (`ev/classify.txt`). `tests / replay` is red in the packet's digest, but it is not in `merge_train.py owed-reds` (`ev/owed-reds.txt`), so no `## Red checks` answer is owed.
+- RESULT merge-tree: `git merge-tree --write-tree origin/main 3015b840ef` rc=0 (`LEDGER-MERGE: resolved tests/closures.json`; `ev/merge-tree.txt`).
+- RESULT my other mutants were KILLED by `tests/features_surface.py`, each on the rule's own key or value (`ev/mutants.txt`):
+  - `dhw_empty_range_reason`: got `windows_invalid_range`.
+  - `dhw_selector_token_blank`: got `{'token': ''}`.
+  - `dhw_invalid_range_token_msg`: got the English text in `{token}`.
+- RESULT vacuous_probe (proto/vacuous-probe), base 7eec6bb935: PASS, rule A 0, B 0, C 0 (`ev/vp.txt`).
+- RESULT kernels: `cloud-setup.sh --kernels python3 tests/features_surface.py` reads `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (`ev/kernels-surface.txt`).
+- RESULT unmutated head: `ALL 102 FEATURE CHECKS (ACTUATION SEAM) PASSED` (`ev/actuation-head.txt`).
+- RESULT fix reverted: with `custom_components/` at the merge base under this head's tests, `tests/features_surface.py` exits 1 at import (`ImportError: cannot import name 'WOOD_SLOT_ERRORS'`; `ev/fix-reverted-surface.txt`).
+- RESULT step 14: the structure re-record is earned by the change. With the three `config_flow.py` lines restored, `tests/structure.py` reads `FAIL class_excess_loc 16995 > 16992 (+3)` and `FAIL module_excess_loc 21671 > 21668 (+3)`.
+- RESULT step 5: `VERSION`, `manifest.json`, `RELEASE_NOTES.md`, `tests/golden/` and `tests/card_golden/` are untouched in the three-dot diff against 7eec6bb935.
+- RESULT figures at this head (`ev/figures-head.txt`), each matching the body:
+  - `m3_text.py`: `en_title_case_titles=0`, `sv_title_case_titles=0`, `de_straight_spans=2`, `en_typographic_spans=0`, `sv_typographic_spans=0`, `mixed_languages=1`, `en_degree_without_sign=0`.
+  - `dead_placeholder.py`: `unrendered=0`.
+  - `exc_translations.py`: `sites=39`, `bad=0`.
+  - `services_icons.py`: `exception_strings_missing=0`, `exception_placeholders_unsupplied=0`.
+- RESULT D12: the body's matrix enumerates the reached axes: hot water, secondary heat (wood) and quiet windows. Every row is a check that runs and passes at this head. Manual plans are not a D12 axis, and no reachable row is missing.
