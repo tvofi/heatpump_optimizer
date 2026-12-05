@@ -108,7 +108,6 @@ prints the empty dispatch list and exits 0.
 from __future__ import annotations
 
 import argparse
-import dataclasses
 import datetime
 import fnmatch
 import functools
@@ -1241,20 +1240,17 @@ class Tick:
     def _readiness(self, pr: dict, runs: list, req: list) -> tuple:
         """`Train.readiness_facts` at <pr>'s head over one_pr's runs and list row (R11-INSTR-head-readiness
         part E), the review and merge readers' one gathering, memoised per (pull request, head) apart from
-        `_carries`': (head_ready.Facts | None, classify state, pending, red). An inherited required red is
-        named by `## Red checks`; an unfetched head or a failed read is no Facts, `_classify_reading`'s state."""
+        `_carries`': (head_ready.Facts | None, classify state, pending, red), `## Red checks` read through this
+        pass's memo; an unfetched head or a failed read is no Facts, `_classify_reading`'s state."""
         key, memo = (pr["number"], pr.get("headRefOid") or ""), self.__dict__.setdefault("_ready", {})
         if key in memo:
             return memo[key]
         red = any(mt.run_state(c) == "red" for c in self.latest(runs).values())
         try:
             got = None if red and self.git(["fetch", "-q", "origin", key[1]])[0] else \
-                self._train().readiness_facts(key[1], key[0], runs, req, pr, self._main_at)
+                self._train().readiness_facts(key[1], key[0], runs, req, pr, self._main_at, lambda n: self._red_checks(n)[0])
         except (mt.Stop, OSError, ValueError):
             got = None
-        if got and "inherited" in got[0].required_reds.values():
-            sect = self._red_checks(key[0])[0] or ""
-            got = (dataclasses.replace(got[0], named=frozenset(r for r in got[0].required_reds if r in sect)), *got[1:])
         memo[key] = got or (None, *self._classify_reading(key[1], runs, req))
         return memo[key]
 

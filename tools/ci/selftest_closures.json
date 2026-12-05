@@ -6347,6 +6347,7 @@
     "tools/audit/machinery_ratchet.py",
     "tools/audit/seat/ci_priority.py",
     "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/ledger.py",
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/open_driver.py",
@@ -9656,12 +9657,18 @@
    "run_sha": "015c72cf518e118b335fc365aae0b198358f3c7e7ff14d3f4ceeef2d07f01271",
    "files": [
     "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/head_ready.py",
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/proof_watch.py",
+    "tools/audit/seat/ref_privacy.py",
+    "tools/audit/seat/review_packet.py",
+    "tools/audit/seat/topic_grammar.py",
+    "tools/audit/seat/unread.py",
     "tools/ci/gate.py",
     "tools/ci/ghapi.py",
     "tools/ci/prelude.py",
-    "tools/ci/shards.py"
+    "tools/ci/shards.py",
+    "tools/policy/fixtures/required-contexts.json"
    ],
    "probes": [
     ".",

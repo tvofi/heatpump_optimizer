@@ -2583,15 +2583,23 @@ class Train:
         done = latest_runs([c for c in mruns if c.get("status") == "completed"])
         return {n: "cancelled" if c.get("conclusion") == "cancelled" else run_state(c) for n, c in done.items()}
 
-    def readiness_facts(self, sha: str, pr: int, runs=None, req=None, row=None, main=None):
+    def red_checks(self, pr: int) -> "str | None":
+        """#<pr>'s body's `## Red checks` section (review_packet.section, the packet's
+        reader of the same section); None when the body is unreadable."""
+        import review_packet
+        code, body = self.run(["gh", "pr", "view", str(pr), "--repo", self.repo, "--json", "body", "--jq", ".body"])
+        return None if code else review_packet.section(body, "Red checks")
+
+    def readiness_facts(self, sha: str, pr: int, runs=None, req=None, row=None, main=None, red_checks=None):
         """THE gathering of head_ready's facts at <sha>, the head of <pr>
         (R11-INSTR-head-readiness): the head's runs through `classify_at` and
         `introduced`, `approval_owed`, the pull request's live head and merge
         state, and main's tip's reading taken only when the head carries a red,
         so a green head costs no extra call. A caller's reads are spared:
         <runs>, <req>, <row> (a list row holding headRefOid and
-        mergeStateStatus) and <main> (a zero-argument reader of
-        `main_reading`'s shape, which a per-pass caller memoises). Returns
+        mergeStateStatus), <main> (a zero-argument reader of `main_reading`'s
+        shape, which a per-pass caller memoises) and <red_checks> (`red_checks`'
+        shape), read only when a required red is inherited, to name it. Returns
         (head_ready.Facts, legacy classify state, pending, red); an unreadable
         head is a Stop."""
         import head_ready as hr
@@ -2609,6 +2617,7 @@ class Train:
         required_reds = {} if why else {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in red}
         if intro:
             required_reds[SELFTESTS] = hr.INTRODUCED
+        sect = (red_checks or self.red_checks)(pr) or "" if hr.INHERITED in required_reds.values() else ""
         judged_req = set(judged(req))
         other = {n: hr.class_red(n, concl[n], main_at, PR_ONLY) for n in reds
                  if n not in judged_req and n not in required_reds}
@@ -2623,14 +2632,14 @@ class Train:
         if not is_sha(live):
             raise Stop("head", f"could not read #{pr}'s live head: {raw[:120]}")
         facts = hr.Facts(asked=sha, live=live, merge_state=str(row.get("mergeStateStatus") or ""),
-                         required_reds=required_reds, other_reds=other,
+                         required_reds=required_reds, other_reds=other, named=frozenset(n for n in required_reds if n in sect),
                          pending=tuple(pending) + ((SELFTESTS,) if intro is None else ()), approval=why)
         return facts, state, pending, red
 
-    def readiness(self, sha: str, pr: int, stage: str, runs=None, req=None, row=None, main=None):
+    def readiness(self, sha: str, pr: int, stage: str, runs=None, req=None, row=None, main=None, red_checks=None):
         """`readiness_facts` at <sha> answered for <stage>: (head_ready.Answer,
         legacy classify state, pending, red)."""
-        facts, state, pending, red = self.readiness_facts(sha, pr, runs, req, row, main)
+        facts, state, pending, red = self.readiness_facts(sha, pr, runs, req, row, main, red_checks)
         return stage_answer(facts, stage), state, pending, red
 
     def wait_ci(self, h: str, only: "list[str] | None" = None,
@@ -9808,7 +9817,7 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
           cli([cr("fast", "in_progress"), cr("pr-contract")])[0] == 3 and cli(red_pc, "")[0] == 2)
     # R11-INSTR-head-readiness part A: `classify --stage` asks head_ready's table
     # through `Train.readiness`; main's tip runs are read only when the head is red.
-    def stage_cli(head_runs, main_runs, stage, ms="CLEAN", live="a" * 40, steps=None) -> "tuple[int, str, list]":
+    def stage_cli(head_runs, main_runs, stage, ms="CLEAN", live="a" * 40, steps=None, body="") -> "tuple[int, str, list]":
         calls = []
 
         def fake_run(argv, cwd=ROOT, stdin=None):
@@ -9824,7 +9833,7 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
             if "/rulesets" in a:
                 return gh_read.fake_ruleset(argv, "7", "fast\npr-contract\n")
             if argv[:3] == ["gh", "pr", "view"]:
-                return 0, json.dumps({"headRefOid": live, "mergeStateStatus": ms})
+                return 0, body if "body" in argv else json.dumps({"headRefOid": live, "mergeStateStatus": ms})
             return 1, "unexpected"
         saved, buf = Train._run, io.StringIO()
         Train._run = staticmethod(fake_run)
@@ -9858,6 +9867,16 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
           "at UNSTABLE is GREEN at merge, named with its class",
           rc_m == 1 and "cause: moved" in out_m and rc_d == 1 and "cause: conflict" in out_d
           and rc_g == 0 and "reds: composed=inherited" in out_g)
+    import head_ready as hr  # part E: Facts.named from the body, through a copy of the table admitting row R at verdict
+    _dec, rowr = hr.decide, tuple((c, {**v, "verdict": (hr.READY, None)}) if c == "inherited-named" else (c, v) for c, v in hr.TABLE)
+    hr.decide = lambda f, s, table=rowr: _dec(f, s, table)
+    try:
+        named = [stage_cli(red_fast, [cr("fast", conclusion="failure")], "verdict", body=b)[0]
+                 for b in ("## Red checks\n\nfast: main's own\n", "## Red checks\n\nnone\n")]
+    finally:
+        hr.decide = _dec
+    check("part E classify --stage: an inherited red the body's ## Red checks names is Facts.named (row R admitted in "
+          "a copy of the table: GREEN rc 0); null: the body naming none stays RED rc 1", named == [0, 1])
     check("A classify without --stage prints exactly today's line (no stage suffix)",
           "stage:" not in cli(red_pc)[1] and cli(red_pc)[1].startswith("RED "))
     # The Train.readiness paths fix review 4027 named, each by a mutant the checks above miss.
