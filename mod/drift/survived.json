@@ -1,0 +1,6 @@
+{
+  "custom_components/heatpump_optimizer/drift.py:Cusum.release_if_starved GUARD_OFF 018f1e9d": "        if not self.tripped:",
+  "custom_components/heatpump_optimizer/drift.py:Cusum.release_if_starved RETURN_DEL 7d8da489#2": "            return False",
+  "custom_components/heatpump_optimizer/drift.py:Cusum.update CMP_BOUND 6f85c405": "        if self.tripped and self.stat <= release_at:",
+  "custom_components/heatpump_optimizer/drift.py:Cusum.update CMP_BOUND b55cebf2": "        if not self.tripped and self.stat >= self.threshold:"
+}
