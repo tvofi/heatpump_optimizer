@@ -1673,6 +1673,21 @@ def cases(m) -> dict[str, bool]:
                     st1 == "paused" and rc2 == 0 and mp2.cur["pass"] == 1 and mp2.cur["window"]["since"] == cut_ \
                     and not any("nothing is resumed" in x for x in said_p) and later and all(f"since={cut_}" in p_ for p_ in later if "since=" in p_) \
                     and any("since=" in p_ for p_ in later)
+        lg, said_l = windowed(), []  # a pass paused by the mirror before the window: its cursor holds no window key
+        lg.limit_at = {2: Stub.inc(403, [("Retry-After", "600")], "{\"message\": \"You have exceeded a secondary rate limit.\"}", "gh: (HTTP 403)\n")}
+        ml1, _ = mirror(Path(td) / "winlegacy", lg, said=said_l)
+        st1 = ml1.cur["state"]
+        cp_ = Path(td) / "winlegacy" / "corpus" / "cursor.json"
+        legacy = json.loads(cp_.read_text())
+        legacy.pop("window", None)
+        cp_.write_text(json.dumps(legacy))
+        try:
+            ml2, rc2 = mirror(Path(td) / "winlegacy", lg, said=said_l)
+            resumed = st1 == "paused" and rc2 == 0 and ml2.cur["pass"] == 1 and ml2.cur["window"] == {"spec": "full", "since": None} \
+                and not any("nothing is resumed" in x for x in said_l) and sorted(ml2.cur["items"].get("item batches", {})) == ["1-3"]
+        except KeyError:
+            resumed = False
+        r["window cursor legacy: a pass paused before the window, its cursor with no window key, resumes under --full as a full pass"] = resumed
         sh = Stub(n_issues=250)
         sh.clock = now_
         mirror(Path(td) / "winshrink", sh)
