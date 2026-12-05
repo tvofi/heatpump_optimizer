@@ -1,6 +1,0 @@
-CARRY-MISSING R11-D12-no-indoor-house body item f34b27ed: not in its brief or carries: "- The pump arbiter's cold rails (`block_cold_lease`, `_leased`, and `boost`'s `_space_floor`) count "
-CARRY-MISSING R11-D12-no-indoor-house body item 6208b744: not in its brief or carries: '- The learners (house heat loss, curve comfort, lead-time accuracy) learn nothing on a room-thermome'
-CARRY-LANDED: 2 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
