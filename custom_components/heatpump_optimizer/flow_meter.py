@@ -59,15 +59,17 @@ def metered_run(running: bool | None, duty: str | None, sees_dhw: bool) -> str |
     return None if duty is None else RUN_UNSEEN
 
 
-def needs_probes(page: Any, saved: Any) -> dict[str, str]:
+def needs_probes(page: Any, current: Any) -> dict[str, str]:
     """The options flow's refusal of a flow meter without both water probes.
 
-    ``saved`` is the save merged onto the stored config; judged only on a page
-    (``page``) saving any of ``FLOW_HEAT_KEYS``, so a stored install missing
-    one is told where it edits them.
+    ``page`` is one page's save, ``current`` the stored config it merges onto.
+    Judged only on a save that changes one of ``FLOW_HEAT_KEYS``, so a stored
+    install's unrelated edit is never blocked by a slot it did not touch.
     """
+    saved = {**current, **page}
     flow, *probes = FLOW_HEAT_KEYS
-    if any(k in page for k in FLOW_HEAT_KEYS) and saved.get(flow) and not all(map(saved.get, probes)):
+    changed = any(k in page and page[k] != current.get(k) for k in FLOW_HEAT_KEYS)
+    if changed and saved.get(flow) and not all(map(saved.get, probes)):
         return {"base": "flow_meter_needs_probes"}
     return {}
 

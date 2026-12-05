@@ -83775,7 +83775,7 @@ R.check(
 )
 
 
-def _fm_reader(cfg, flow_state, unit="L/min", flow_age_min=1, sup="45.0", ret="40.0"):
+def _fm_reader(cfg, flow_state, unit="L/min", flow_age_min=1, sup="45.0", ret="40.0", extra=None):
     states = {
         # Polled: re-reported ``flow_age_min`` ago (#2234's on-change flow
         # holding 0 is current at any age).
@@ -83785,6 +83785,7 @@ def _fm_reader(cfg, flow_state, unit="L/min", flow_age_min=1, sup="45.0", ret="4
         ),
         "sensor.sup": FakeState(sup, last_updated=minutes_ago(1, NOW), unit="°C"),
         "sensor.ret": FakeState(ret, last_updated=minutes_ago(1, NOW), unit="°C"),
+        **(extra or {}),
     }
     full = {
         _fb_const.CONF_FLOW_METER_ENTITY: "sensor.flow",
@@ -83844,12 +83845,19 @@ _fm_a_thermal = _fm_a({_fb_const.CONF_THERMAL_POWER_ENTITY: "sensor.th"})
 _fm_a_counter = _fm_a({_fb_const.CONF_HEAT_ENERGY_ENTITY: "sensor.hkwh"})
 _fm_a_noret = _fm_reader({}, "0.2", unit="kg/s")
 _fm_a_noret[1].pop(_fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
+_fm_a_both = _fm_reader(
+    {_fb_const.CONF_HEAT_ENERGY_ENTITY: "sensor.hkwh", _fb_const.CONF_THERMAL_POWER_ENTITY: "sensor.th"},
+    "0.2", unit="kg/s", extra={"sensor.th": FakeState("4.0", last_updated=minutes_ago(1, NOW), unit="kW")})
+_fm_a_th = _fm_reader({_fb_const.CONF_THERMAL_POWER_ENTITY: "sensor.th"}, "0.2", unit="kg/s",
+                      extra={"sensor.th": FakeState("4.0", last_updated=minutes_ago(1, NOW), unit="kW")})
 R.check(
     "the thermal entity and the counter each outrank the flow meter and answer alone "
     "(an unread thermal entity is None, never the flow's figure); one probe is no flow heat",
     _fm_a_thermal[0] is None and not _fm_a_thermal[1].flow_heat and _fm_a_thermal[1].measured_heat
     and _fm_a_counter[0] is None and not _fm_a_counter[1].flow_heat
     and _fm.read_heat_output_kw(*_fm_a_noret) is None
+    and _fb_const.CONF_FLOW_METER_ENTITY not in _fm_a_noret[0].health.readings
+    and _fm.read_heat_output_kw(*_fm_a_both) is None and _fm.read_heat_output_kw(*_fm_a_th) == 4.0
     and not _fm_probe(_fm_a_noret[1]).flow_heat and not _fm_probe(_fm_a_noret[1]).measured_heat,
     f"{_fm_a_thermal} {_fm_a_counter}",
 )
@@ -83933,6 +83941,43 @@ R.check(
     and _fm_cells[("none", "0.3")] == (_fm_hi, None),
     f"{_fm_cells}",
 )
+from types import SimpleNamespace as _FmNs  # noqa: E402
+from heatpump_optimizer.thermal_model import InstallCapability as _FmCap  # noqa: E402
+
+
+class _FmBias:
+    def observe_temps(self, supply, heat_output_kw=None):
+        self.seen = (supply, heat_output_kw)
+
+
+def _fm_obs(flow, running, mode_key, live=True, sees=False):
+    extra = {_fb_const.CONF_POWER_ENTITY: "sensor.p"}
+    if sees:
+        extra[_fb_const.CONF_HEAT_METER_SEES_DHW] = True
+    r, cfg = _fm_reader(extra, flow, unit="kg/s")
+    bias = _FmBias()
+    sig = _FmNs(mode=_FmNs(key=mode_key), mode_live=live)
+    _fm.observe_water(bias, r, cfg, running, sig)
+    return bias.seen, r.health.readings[_fb_const.CONF_FLOW_METER_ENTITY].problem
+
+
+from heatpump_optimizer.pump_mode import MODE_DHW as _FM_DHWM, MODE_HEAT as _FM_HEAT  # noqa: E402
+R.check(
+    "observe_water resolves the run from the compressor's class, this cycle's mode read and the "
+    "meter's side: running on heat at 0 flow is no_flow, stopped is 0.0, a hot-water run on a "
+    "space-side meter None and no problem, a mode not read live today's rule; the supply is folded",
+    _fm_obs("0.0", True, _FM_HEAT) == ((45.0, None), "no_flow")
+    and _fm_obs("0.3", False, _FM_HEAT) == ((45.0, 0.0), None)
+    and _fm_obs("0.3", True, _FM_DHWM) == ((45.0, None), None)
+    and _fm_obs("0.0", True, _FM_DHWM, sees=True) == ((45.0, None), "no_flow")
+    and _fm_obs("0.0", True, _FM_HEAT, live=False) == ((45.0, 0.0), None)
+    and _fm_obs("0.3", None, _FM_HEAT) == ((45.0, _fm_hi), None),
+    f"{_fm_obs('0.3', True, _FM_DHWM)}",
+)
+R.check(
+    "an InstallCapability built without flow_heat reads none (the default every direct caller gets)",
+    _FmCap(writes=frozenset(), measured_power=False, frequency=False).flow_heat is False,
+)
 _fm_dhw_space = _fm_c("0.0", _fm.metered_run(True, _FM_DHW, False))
 _fm_dhw_seen = _fm_c("0.0", _fm.metered_run(True, _FM_DHW, True), sees=True)
 R.check(
@@ -83981,13 +84026,14 @@ _FM_K = (_fb_const.CONF_FLOW_METER_ENTITY, _fb_const.CONF_HEAT_PUMP_SUPPLY_TEMP_
 _fm_full = dict(zip(_FM_K, ("sensor.flow", "sensor.sup", "sensor.ret")))
 _FM_REFUSED = {"base": "flow_meter_needs_probes"}
 R.check(
-    "the options flow refuses a flow sensor without both water probes, on a page saving any "
-    "of the three; a cleared return slot refuses, a cleared flow sensor saves, and a page "
-    "saving none of them is not refused for a stored one (null control: all three save)",
-    _fm_probes_rule({_FM_K[0]: "sensor.flow"}, _fm_full) == {}
-    and _fm_probes_rule({_FM_K[2]: None}, {**_fm_full, _FM_K[2]: None}) == _FM_REFUSED
-    and _fm_probes_rule({_FM_K[0]: "sensor.flow"}, {_FM_K[0]: "sensor.flow", _FM_K[1]: "sensor.sup"}) == _FM_REFUSED
-    and _fm_probes_rule({_FM_K[0]: None}, {_FM_K[0]: None}) == {}
+    "the options flow refuses a save that sets or clears one of the three keys into a flow sensor "
+    "without both water probes; a cleared flow sensor saves; a save leaving all three as stored "
+    "is not refused for a stored one (null control: all three save)",
+    _fm_probes_rule({_FM_K[0]: "sensor.flow"}, dict(_fm_full)) == {}
+    and _fm_probes_rule({_FM_K[2]: None}, dict(_fm_full)) == _FM_REFUSED
+    and _fm_probes_rule({_FM_K[0]: "sensor.flow"}, {_FM_K[1]: "sensor.sup"}) == _FM_REFUSED
+    and _fm_probes_rule({_FM_K[0]: None}, {_FM_K[0]: "sensor.flow"}) == {}
+    and _fm_probes_rule({_FM_K[0]: "sensor.flow"}, {_FM_K[0]: "sensor.flow"}) == {}
     and _fm_probes_rule({"solar_radiation_entity": None}, {_FM_K[0]: "sensor.flow"}) == {},
 )
 from pathlib import Path as _fm_Path  # noqa: E402
