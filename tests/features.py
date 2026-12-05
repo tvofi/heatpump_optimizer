@@ -83775,7 +83775,7 @@ R.check(
 )
 
 
-def _fm_reader(cfg, flow_state, unit="L/min", flow_age_min=1, sup="45.0", ret="40.0", extra=None):
+def _fm_reader(cfg, flow_state, unit="L/min", flow_age_min=1):
     states = {
         # Polled: re-reported ``flow_age_min`` ago (#2234's on-change flow
         # holding 0 is current at any age).
@@ -83783,9 +83783,8 @@ def _fm_reader(cfg, flow_state, unit="L/min", flow_age_min=1, sup="45.0", ret="4
             flow_state, last_updated=minutes_ago(flow_age_min + 3, NOW),
             last_reported=minutes_ago(flow_age_min, NOW), unit=unit
         ),
-        "sensor.sup": FakeState(sup, last_updated=minutes_ago(1, NOW), unit="°C"),
-        "sensor.ret": FakeState(ret, last_updated=minutes_ago(1, NOW), unit="°C"),
-        **(extra or {}),
+        "sensor.sup": FakeState("45.0", last_updated=minutes_ago(1, NOW), unit="°C"),
+        "sensor.ret": FakeState("40.0", last_updated=minutes_ago(1, NOW), unit="°C"),
     }
     full = {
         _fb_const.CONF_FLOW_METER_ENTITY: "sensor.flow",
@@ -83815,183 +83814,6 @@ R.check(
         for bad in ("unavailable", "unknown", "-3.0", "nan")
     ),
 )
-# R11-OWNER-FLOW-METER-HEAT (a): flow heat is a measured heat, ranked above the
-# electrical signals rather than beneath them. 0.2 kg/s over 40 -> 35 degC is
-# the production ``thermal_output_kw``'s figure on every arm; the base read
-# ``None`` on the power and frequency arms.
-_fm_ah = _fm.thermal_output_kw(0.2, 40.0, 35.0)
-
-
-def _fm_a(extra, run=None):
-    r, cfg = _fm_reader(extra, "0.2", unit="kg/s", sup="40.0", ret="35.0")
-    return _fm.read_heat_output_kw(r, cfg, run=run), _fm_probe(cfg)
-
-
-from heatpump_optimizer.thermal_model import probe_install as _fm_probe  # noqa: E402
-
-_fm_a_arms = {
-    "power": _fm_a({_fb_const.CONF_POWER_ENTITY: "sensor.p"}),
-    "frequency": _fm_a({_fb_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}),
-    "neither": _fm_a({}),
-}
-R.check(
-    "a flow meter with both probes reads its heat beside a power or frequency signal, "
-    "and the install measures heat (flow_heat), on every arm",
-    _fm_ah is not None
-    and all(kw == _fm_ah and cap.measured_heat and cap.flow_heat for kw, cap in _fm_a_arms.values()),
-    f"{_fm_ah} {_fm_a_arms}",
-)
-_fm_a_thermal = _fm_a({_fb_const.CONF_THERMAL_POWER_ENTITY: "sensor.th"})
-_fm_a_counter = _fm_a({_fb_const.CONF_HEAT_ENERGY_ENTITY: "sensor.hkwh"})
-_fm_a_noret = _fm_reader({}, "0.2", unit="kg/s")
-_fm_a_noret[1].pop(_fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
-_fm_a_both = _fm_reader(
-    {_fb_const.CONF_HEAT_ENERGY_ENTITY: "sensor.hkwh", _fb_const.CONF_THERMAL_POWER_ENTITY: "sensor.th"},
-    "0.2", unit="kg/s", extra={"sensor.th": FakeState("4.0", last_updated=minutes_ago(1, NOW), unit="kW")})
-_fm_a_th = _fm_reader({_fb_const.CONF_THERMAL_POWER_ENTITY: "sensor.th"}, "0.2", unit="kg/s",
-                      extra={"sensor.th": FakeState("4.0", last_updated=minutes_ago(1, NOW), unit="kW")})
-R.check(
-    "the thermal entity and the counter each outrank the flow meter and answer alone "
-    "(an unread thermal entity is None, never the flow's figure); one probe is no flow heat",
-    _fm_a_thermal[0] is None and not _fm_a_thermal[1].flow_heat and _fm_a_thermal[1].measured_heat
-    and _fm_a_counter[0] is None and not _fm_a_counter[1].flow_heat
-    and _fm.read_heat_output_kw(*_fm_a_noret) is None
-    and _fb_const.CONF_FLOW_METER_ENTITY not in _fm_a_noret[0].health.readings
-    and _fm.read_heat_output_kw(*_fm_a_both) is None and _fm.read_heat_output_kw(*_fm_a_th) == 4.0
-    and not _fm_probe(_fm_a_noret[1]).flow_heat and not _fm_probe(_fm_a_noret[1]).measured_heat,
-    f"{_fm_a_thermal} {_fm_a_counter}",
-)
-
-# n2: an install whose measured heat is the flow meter's now gets the measured
-# heat's three readings; the same config without the return probe keeps today's.
-from heatpump_optimizer.thermal_model import UNMETERED_POWER_FREEZE as _FM_UPF  # noqa: E402
-
-_fm_n2 = _fm_reader({}, "0.2")[1]
-_fm_n2_null = {k: v for k, v in _fm_n2.items() if k != _fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY}
-R.check(
-    "n2: flow heat lifts the unmetered-power freeze for a measured interval and refuses a "
-    "cop_sample with no reading; one probe short, the freeze stands and the sample is False",
-    _fm.replay_freeze(_FM_UPF, _fm_n2, 3.0) is None
-    and _fm.replay_freeze(_FM_UPF, _fm_n2, None) == _FM_UPF
-    and _fm_probe(_fm_n2).cop_sample(None, False) is None
-    and _fm.replay_freeze(_FM_UPF, _fm_n2_null, 3.0) == _FM_UPF
-    and _fm_probe(_fm_n2_null).cop_sample(None, False) is False,
-)
-
-# (c) the run guard. ``metered_run``'s rule, every cell, and the reading table:
-# stopped is 0.0 at any flow, a hot-water run past a space-side meter None with
-# no problem, a metered run under 0.02 kg/s None with the ``no_flow`` problem.
-_FM_SP, _FM_DHW = "space", "dhw"
-_fm_runs = {
-    (r_, d_, s_): _fm.metered_run(r_, d_, s_)
-    for r_ in (None, False, True) for d_ in (None, _FM_SP, _FM_DHW) for s_ in (False, True)
-}
-_fm_runs_want = {
-    k: (None if k[0] is None else _fm.RUN_STOPPED if not k[0]
-        else _fm.RUN_METERED if k[2] or k[1] == _FM_SP
-        else None if k[1] is None else _fm.RUN_UNSEEN)
-    for k in _fm_runs
-}
-R.check(
-    "metered_run: unknown compressor None; stopped; running on a seen duty metered; "
-    "running on hot water past a space-side meter unseen; an unknown duty there None",
-    _fm_runs == _fm_runs_want
-    and _fm.metered_run(True, _FM_DHW, False) == _fm.RUN_UNSEEN
-    and _fm.metered_run(True, _FM_DHW, True) == _fm.RUN_METERED
-    and _fm.metered_run(False, _FM_SP, True) == _fm.RUN_STOPPED,
-    f"{_fm_runs}",
-)
-
-
-def _fm_c(flow, run, sees=False):
-    extra = {_fb_const.CONF_POWER_ENTITY: "sensor.p"}
-    if sees:
-        extra[_fb_const.CONF_HEAT_METER_SEES_DHW] = True
-    r, cfg = _fm_reader(extra, flow, unit="kg/s")
-    kw = _fm.read_heat_output_kw(r, cfg, run=run)
-    return kw, r.health.readings[_fb_const.CONF_FLOW_METER_ENTITY].problem
-
-
-_fm_hi = _fm.thermal_output_kw(0.3, 45.0, 40.0)
-_fm_cells = {
-    ("metered", "0.0"): _fm_c("0.0", _fm.RUN_METERED),
-    ("metered", "0.019"): _fm_c("0.019", _fm.RUN_METERED),
-    ("metered", "0.02"): _fm_c("0.02", _fm.RUN_METERED),
-    ("metered", "0.3"): _fm_c("0.3", _fm.RUN_METERED),
-    ("stopped", "0.0"): _fm_c("0.0", _fm.RUN_STOPPED),
-    ("stopped", "0.3"): _fm_c("0.3", _fm.RUN_STOPPED),
-    ("unseen", "0.0"): _fm_c("0.0", _fm.RUN_UNSEEN),
-    ("unseen", "0.3"): _fm_c("0.3", _fm.RUN_UNSEEN),
-    ("none", "0.0"): _fm_c("0.0", None),
-    ("none", "0.3"): _fm_c("0.3", None),
-}
-R.check(
-    "the guard table: metered under 0.02 kg/s is None and no_flow, at or over it the drop "
-    "rule; stopped is 0.0 at any flow (n3: idle at 0.3 reads 0.0); unseen is None with no "
-    "problem; an unknown run is today's rule (0 flow a measured 0.0)",
-    _fm_cells[("metered", "0.0")] == (None, "no_flow")
-    and _fm_cells[("metered", "0.019")] == (None, "no_flow")
-    and _fm_cells[("metered", "0.02")] == (_fm.thermal_output_kw(0.02, 45.0, 40.0), None)
-    and _fm_cells[("metered", "0.3")] == (_fm_hi, None)
-    and _fm_cells[("stopped", "0.0")] == (0.0, None)
-    and _fm_cells[("stopped", "0.3")] == (0.0, None)
-    and _fm_cells[("unseen", "0.0")] == (None, None)
-    and _fm_cells[("unseen", "0.3")] == (None, None)
-    and _fm_cells[("none", "0.0")] == (0.0, None)
-    and _fm_cells[("none", "0.3")] == (_fm_hi, None),
-    f"{_fm_cells}",
-)
-from types import SimpleNamespace as _FmNs  # noqa: E402
-from heatpump_optimizer.thermal_model import InstallCapability as _FmCap  # noqa: E402
-
-
-class _FmBias:
-    def observe_temps(self, supply, heat_output_kw=None):
-        self.seen = (supply, heat_output_kw)
-
-
-def _fm_obs(flow, running, mode_key, live=True, sees=False):
-    extra = {_fb_const.CONF_POWER_ENTITY: "sensor.p"}
-    if sees:
-        extra[_fb_const.CONF_HEAT_METER_SEES_DHW] = True
-    r, cfg = _fm_reader(extra, flow, unit="kg/s")
-    bias = _FmBias()
-    sig = _FmNs(mode=_FmNs(key=mode_key), mode_live=live)
-    _fm.observe_water(bias, r, cfg, running, sig)
-    return bias.seen, r.health.readings[_fb_const.CONF_FLOW_METER_ENTITY].problem
-
-
-from heatpump_optimizer.pump_mode import MODE_DHW as _FM_DHWM, MODE_HEAT as _FM_HEAT  # noqa: E402
-R.check(
-    "observe_water resolves the run from the compressor's class, this cycle's mode read and the "
-    "meter's side: running on heat at 0 flow is no_flow, stopped is 0.0, a hot-water run on a "
-    "space-side meter None and no problem, a mode not read live today's rule; the supply is folded",
-    _fm_obs("0.0", True, _FM_HEAT) == ((45.0, None), "no_flow")
-    and _fm_obs("0.3", False, _FM_HEAT) == ((45.0, 0.0), None)
-    and _fm_obs("0.3", True, _FM_DHWM) == ((45.0, None), None)
-    and _fm_obs("0.0", True, _FM_DHWM, sees=True) == ((45.0, None), "no_flow")
-    and _fm_obs("0.0", True, _FM_HEAT, live=False) == ((45.0, 0.0), None)
-    and _fm_obs("0.3", None, _FM_HEAT) == ((45.0, _fm_hi), None),
-    f"{_fm_obs('0.3', True, _FM_DHWM)}",
-)
-R.check(
-    "an InstallCapability built without flow_heat reads none (the default every direct caller gets)",
-    _FmCap(writes=frozenset(), measured_power=False, frequency=False).flow_heat is False,
-)
-_fm_dhw_space = _fm_c("0.0", _fm.metered_run(True, _FM_DHW, False))
-_fm_dhw_seen = _fm_c("0.0", _fm.metered_run(True, _FM_DHW, True), sees=True)
-R.check(
-    "a hot-water run on a space-side meter at zero flow reads None and no problem; "
-    "with the meter declared to see hot water the same flow is the no_flow problem",
-    _fm_dhw_space == (None, None) and _fm_dhw_seen == (None, "no_flow"),
-    f"{_fm_dhw_space} {_fm_dhw_seen}",
-)
-_fm_dr, _fm_dcfg = _fm_reader({_fb_const.CONF_POWER_ENTITY: "sensor.p"}, "0.3", unit="kg/s", sup="38.0")
-R.check(
-    "a metered run whose supply is no warmer than the return (defrost) stays None, no problem",
-    _fm.read_heat_output_kw(_fm_dr, _fm_dcfg, run=_fm.RUN_METERED) is None
-    and _fm_dr.health.readings[_fb_const.CONF_FLOW_METER_ENTITY].problem is None,
-)
 _fm_unset = _fm_reader({}, "15.0")
 _fm_unset[1].pop(_fb_const.CONF_FLOW_METER_ENTITY)
 R.check(
@@ -84018,35 +83840,6 @@ from heatpump_optimizer.config_flow import _OPTION_FIELDS as _fm_fields  # noqa:
 R.check(
     "the options step asks for the flow sensor beside the compressor frequency sensor",
     any(f.key == _fb_const.CONF_FLOW_METER_ENTITY and f.group == "compressor" for f in _fm_fields),
-)
-from heatpump_optimizer.flow_meter import needs_probes as _fm_probes_rule  # noqa: E402
-
-_FM_K = (_fb_const.CONF_FLOW_METER_ENTITY, _fb_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
-         _fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
-_fm_full = dict(zip(_FM_K, ("sensor.flow", "sensor.sup", "sensor.ret")))
-_FM_REFUSED = {"base": "flow_meter_needs_probes"}
-R.check(
-    "the options flow refuses a save that sets or clears one of the three keys into a flow sensor "
-    "without both water probes; a cleared flow sensor saves; a save leaving all three as stored "
-    "is not refused for a stored one (null control: all three save)",
-    _fm_probes_rule({_FM_K[0]: "sensor.flow"}, dict(_fm_full)) == {}
-    and _fm_probes_rule({_FM_K[2]: None}, dict(_fm_full)) == _FM_REFUSED
-    and _fm_probes_rule({_FM_K[0]: "sensor.flow"}, {_FM_K[1]: "sensor.sup"}) == _FM_REFUSED
-    and _fm_probes_rule({_FM_K[0]: None}, {_FM_K[0]: "sensor.flow"}) == {}
-    and _fm_probes_rule({_FM_K[0]: "sensor.flow"}, {_FM_K[0]: "sensor.flow"}) == {}
-    and _fm_probes_rule({"solar_radiation_entity": None}, {_FM_K[0]: "sensor.flow"}) == {},
-)
-from pathlib import Path as _fm_Path  # noqa: E402
-
-_fm_src = _fm_Path(__file__).resolve().parent.parent.joinpath(
-    "custom_components/heatpump_optimizer/coordinator.py").read_text()
-R.check(
-    "observe_water runs after this cycle's mode read and heat-energy observation, so its run "
-    "state reads this cycle's duty",
-    _fm_src.count("observe_water(self._flow_bias") == 1
-    and _fm_src.index("_observe_heat_energy(self, reader, _mode_now)")
-    < _fm_src.index("observe_water(self._flow_bias")
-    and _fm_src.index("self._pump_signals = pump_arbiter.own(") < _fm_src.index("observe_water(self._flow_bias"),
 )
 R.check(
     "an unknown flow unit is absent rather than guessed",
@@ -84549,22 +84342,10 @@ for _fm_label, _fm_cfg, _fm_meter, _fm_plant_kw, _fm_action in _FM_ARMS:
         action=_fm_action,
         **_fm_plant_kw,
     )
-# R11-OWNER-FLOW-METER-HEAT (a): a power entity or a frequency sensor no longer
-# outranks the flow meter, whose heat is measured; both reach the learner.
-_fm_beside = {
-    label: _fm_replay(_HOUSE_LEARNER, config=cfg, meter=meter)
-    for label, cfg, meter in (
-        ("a power entity", {_fb_const.CONF_POWER_ENTITY: "sensor.hp_power"}, 2.0),
-        ("a frequency sensor", {_fb_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, None),
-    )
-}
-R.check(
-    "beside a power entity or a frequency sensor the flow meter's heat reaches the house learner",
-    all(seen["kwargs"].get("measured_heat_kw") is not None
-        and abs(seen["kwargs"]["measured_heat_kw"] - _FM_LEARN_KW) < 1e-9
-        and coord._house_heat_loss_samples == 1 for seen, coord in _fm_beside.values()),
-    f"{ {k: v[0]['kwargs'].get('measured_heat_kw') for k, v in _fm_beside.items()} }",
-)
+# A power entity or a frequency sensor no longer outranks the flow meter
+# (R11-OWNER-FLOW-METER-HEAT): both reach the learner, as the null controls do.
+_fm_beside = [_fm_replay(_HOUSE_LEARNER, config={k: "sensor.x"}, meter=m)[0] for k, m in (
+    (_fb_const.CONF_POWER_ENTITY, 2.0), (_fb_const.CONF_COMPRESSOR_FREQ_SENSOR, None))]
 # Each refusal's own null control: the same fixture with the one refused thing
 # put right does reach the replay, so a learner that refused everything could
 # not pass the six above.
@@ -84575,8 +84356,8 @@ _fm_space_seen, _fm_space = _fm_replay(
 R.check(
     "a stale, negative, unreadable, unknown-unit, hot-water or "
     "nothing-commanded interval reaches no learner input (null controls: "
-    "20 min old, and the same interval with the hot water at zero, both "
-    "reach one)",
+    "20 min old, the hot water at zero, a power entity and a frequency "
+    "sensor all reach one)",
     all(
         seen["kwargs"].get("measured_heat_kw") is None
         and coord._t2_escaped is None
@@ -84585,8 +84366,8 @@ R.check(
     )
     and _fm_fresh_seen["kwargs"].get("measured_heat_kw") is not None
     and abs(_fm_fresh_seen["kwargs"]["measured_heat_kw"] - _FM_LEARN_KW) < 1e-9
-    and _fm_space_seen["kwargs"].get("measured_heat_kw") is not None
-    and abs(_fm_space_seen["kwargs"]["measured_heat_kw"] - _FM_LEARN_KW) < 1e-9,
+    and all(abs((seen["kwargs"].get("measured_heat_kw") or 0.0) - _FM_LEARN_KW) < 1e-9
+            for seen in (_fm_space_seen, *_fm_beside)),
     f"{ {k: v[0]['kwargs'].get('measured_heat_kw') for k, v in _fm_refusals.items()} } "
     f"samples {[v[1]._house_heat_loss_samples for v in _fm_refusals.values()]} "
     f"fresh {_fm_fresh_seen['kwargs'].get('measured_heat_kw')!r} space-only "
@@ -87917,9 +87698,8 @@ R.check(
 )
 
 # The interval learners. The unmetered-power freeze (#1955 c) lifts for an
-# interval a heat meter measured, and only for it: every other reason and an
-# interval without a reading keep it. A flow meter with both water probes is
-# measured heat (R11-OWNER-FLOW-METER-HEAT n2); one probe short it is not.
+# interval a heat meter (or a flow meter with both probes, n2) measured, and only
+# for it. Every other reason, no reading, and a flow meter one probe short keep it.
 _tp_heat_cfg = {_TP_KEY: "sensor.heat"}
 _tp_flow_short = {k: v for k, v in _FM_FLOW_CFG.items() if k != _fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY}
 R.check(
@@ -89997,7 +89777,7 @@ R.check(
 
 # The earned basis. A thermal-power install's first replay of a measured heat
 # earns ``measured_heat``: the void path resets the scale before that fold, the
-# basis is saved, and a later fold does not void again; a flow meter with both
+# basis is saved, and a later fold does not void again. A flow meter with both
 # probes earns it alike (n2). Null controls: the same interval with no heat
 # reading, and a flow meter one probe short, keep theirs.
 def _he_earn(config, heat_state="4200", scale=1.4, runs=2, flow=False):

@@ -25,8 +25,8 @@ from .heat_energy import SPACE, observed_duty
 from .thermal_model import FLOW_HEAT_KEYS, UNMETERED_POWER_FREEZE, probe_install
 
 #: The least flow, kg/s (1.2 L/min), the meter reads as water moving while the
-#: compressor runs on a duty it sees: below it the loop's pump is off, air-locked
-#: or the meter dead, and the reading is the input problem ``no_flow``.
+#: compressor runs on a duty it sees. Below it the loop's pump is off, air-locked
+#: or the meter dead: the reading is the input problem ``no_flow``.
 MIN_RUN_FLOW_KG_S = 0.02
 
 #: :func:`metered_run`'s answers. ``None`` is a compressor whose state is not
@@ -112,9 +112,9 @@ def read_heat_output_kw(
     A configured heat counter answers alone and per span, so ``None`` here. A
     configured thermal entity answers alone: its reading in kW, ``None``
     when unusable or negative. Otherwise the flow meter with both water
-    probes (``probe_install``'s ``flow_heat``): ``temps`` is the cycle's
-    (supply, return) when already read, so the two slots are not read twice;
-    ``run`` is :func:`metered_run`'s, and on a metered run a flow under
+    probes (``probe_install``'s ``flow_heat``). ``temps`` is the cycle's
+    (supply, return) when already read, so the two slots are not read twice.
+    ``run`` is :func:`metered_run`'s: on a metered run a flow under
     :data:`MIN_RUN_FLOW_KG_S` is the reader's ``no_flow`` problem and
     ``None``. ``None`` without a source, or when the flow, supply or return
     cannot be read.
