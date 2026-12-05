@@ -3294,6 +3294,7 @@
    "custom_components/heatpump_optimizer/tariff.py",
    "custom_components/heatpump_optimizer/thermal_model.py",
    "custom_components/heatpump_optimizer/topology.py",
+   "custom_components/heatpump_optimizer/valve_store.py",
    "custom_components/heatpump_optimizer/wear.py",
    "custom_components/heatpump_optimizer/whatif.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
@@ -7494,7 +7495,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 36.7
+   "seconds": 17.7
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -7518,7 +7519,7 @@
   },
   "tests/cycle_lane.py": {
    "rc": 0,
-   "seconds": 129.5
+   "seconds": 64.3
   },
   "tests/debug_collect.py": {
    "rc": 0,
@@ -7530,7 +7531,7 @@
   },
   "tests/doc_claims.py": {
    "rc": 0,
-   "seconds": 56.1
+   "seconds": 26.0
   },
   "tests/dst_checks.py": {
    "rc": 0,
@@ -7554,11 +7555,11 @@
   },
   "tests/features_actuation.py": {
    "rc": 0,
-   "seconds": 5.1
+   "seconds": 2.3
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 41.7
+   "seconds": 18.2
   },
   "tests/features_model.py": {
    "rc": 0,
@@ -7586,7 +7587,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 25.3
+   "seconds": 10.1
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7598,7 +7599,7 @@
   },
   "tests/layout.py": {
    "rc": 0,
-   "seconds": 19.7
+   "seconds": 8.9
   },
   "tests/manual_plan.py": {
    "rc": 0,
@@ -7618,7 +7619,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 1.8
+   "seconds": 0.8
   },
   "tests/solar_alignment.py": {
    "rc": 0,
@@ -7626,7 +7627,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1763.7
+   "seconds": 765.3
   },
   "tests/structure.py": {
    "rc": 0,
@@ -7634,7 +7635,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.8
+   "seconds": 0.3
   },
   "tests/validate.py": {
    "rc": 0,
