@@ -12,3 +12,4 @@
 1796509288 HB alive
 1796509893 HB alive
 1796510497 HB alive
+1796511061 HB KILLED: box_run hit the session's 2h background-command limit mid-drain of coordinator (53 sites; baselines green, null control survived, mutant runs in progress); no module reported, no results ref pushed, not DONE. Inbox STOP+NOTE seen; coordinator needs a re-fire on a box whose run limit fits a full drain
