@@ -109,6 +109,7 @@ from .thermal_model import (
     SINGLE_ZONE_HOUSE_FIELDS,
     TWO_ZONE_FIELDS,
     ThermalParameters,
+    dhw_enabled_from_config,
     two_zone_from_config,
 )
 
@@ -1225,12 +1226,38 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
 
     updated: dict[str, Any] = {}
     for entry in targets:
-        options = {**dict(entry.options), **updates}
+        own = _schedule_for(updates, {**entry.data, **entry.options})
+        if not own:
+            continue
+        options = {**dict(entry.options), **own}
         hass.config_entries.async_update_entry(entry, options=options)
-        updated[entry.entry_id] = dict(updates)
+        updated[entry.entry_id] = own
 
-    _LOGGER.info("Applied schedule to %d entry(ies): %s", len(updated), updates)
+    if not updated:
+        return {"updated": {}, "reason": "nothing to apply"}
+    _LOGGER.info("Applied schedule to %d entry(ies): %s", len(updated), updated)
     return {"updated": updated}
+
+
+#: The schedule keys that set up a hot-water tank: its demand windows, its
+#: usable minimum and its setpoint (R11-D12-apply-schedule-dhw).
+_HOT_WATER_SCHEDULE_KEYS = frozenset({CONF_DHW_WINDOWS, CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT})
+
+
+def _schedule_for(updates: dict[str, Any], stored: Mapping[str, Any]) -> dict[str, Any]:
+    """The part of a validated schedule one entry stores.
+
+    An entry with no hot water (``dhw_enabled_from_config``) stores none of
+    the hot-water keys: ``dhw_windows`` is a presence key, so storing it on
+    an entry with no explicit switch configured a tank the install never
+    had, which the plan then heated (survey P2-G2); on any entry without hot
+    water, the minimum and setpoint of a tank it does not have are settings
+    nothing reads until a topology change adopts them unseen. Switching hot
+    water on is ``apply_topology``'s ``dhw`` field, never a schedule's.
+    """
+    if dhw_enabled_from_config(stored):
+        return dict(updates)
+    return {k: v for k, v in updates.items() if k not in _HOT_WATER_SCHEDULE_KEYS}
 
 def _manual_targets(
     hass: HomeAssistant, target_entry: str | None
