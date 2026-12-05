@@ -2356,8 +2356,9 @@ R.check(
 )
 # D12 row, wood removed after months were booked with it (review block on
 # 18a499c9f19c): a month's wood is its own record's, never the config in force
-# when it is read. A priced, an unpriced, a fireless, a detector-off and a
-# mid-month month each read the same row with wood removed, label, fuel, saving
+# when it is read. A priced, an unpriced, a fireless, a detector-off month, and
+# a mid-month one marked by each of a fuel line, a wood-free pair and unpriced
+# hours, each read the same row with wood removed, label, fuel, saving
 # and calibration alike, and so does its receipt event. The floor month's meter
 # reads under its plan, so a meter basis would move its figures. Null: no wood
 # record, no label.
@@ -2370,7 +2371,20 @@ _wc_gone_floor = _wc_ledger.MonthlyLedger()
 for _hour in range(24):
     _wc_gone_floor.observe_spot_and_settle_savings(datetime(2026, 1, 9, _hour, tzinfo=timezone.utc), 1.0,
                                                    {"baseline_kw": 2.0, "power": 1.0, "wood_heated": True}, 0.8, 1.0)
+def _wc_mid_led(snapshot: dict):
+    """January booked plain for its first 200 quarter-hours, then with ``snapshot``:
+    wood configured mid-month, so no fuel basis, only the later bookings' marks."""
+    led = _wc_ledger.MonthlyLedger()
+    for i in range(400):
+        led.observe_spot_and_settle_savings(datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=15 * i),
+                                            1.0, {"power": 1.6, "baseline_kw": 2.0, **(snapshot if i >= 200 else {})},
+                                            0.4, 0.25)
+    return led
+
+
 _wc_gone = {
+    "mid_fireless": _wc_rows_led(_wc_mid_led(_wc_wf.wood_settlement(_WC_WOOD_CFG, False, 0.0))),
+    "mid_unpriced": _wc_rows_led(_wc_mid_led(_wc_wf.wood_settlement(_WC_NO_SENSOR, True, 3.0))),
     "priced": (_wc_priced[0], _wc_month(_wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0), wood=False)[0]),
     "unpriced": (_wc_unpriced[0], _wc_month(_wc_wf.wood_settlement(_WC_NO_SENSOR, True, 3.0), wood=False)[0]),
     "fireless": (_wc_on_cold[0], _wc_month(_wc_wf.wood_settlement(_WC_WOOD_CFG, False, 0.0), wood=False)[0]),
@@ -2384,6 +2398,7 @@ R.check(
     all(kept == gone and "saving_wood_cost" in gone for kept, gone in _wc_gone.values())
     and _wc_gone["priced"][1]["saving_wood_cost"] == "estimated" and "wood" in _wc_gone["priced"][1]["fuel_sek"]
     and _wc_gone["unpriced"][1]["saving_wood_cost"] == "not_counted"
+    and all(_wc_gone[name][1]["savings_sek"] is None for name in ("mid_fireless", "mid_unpriced", "mid_month"))
     and _wc_gone["unpriced"][1]["savings_sek"] is None
     and _wc_gone["floor"][1]["calibration_basis"] == "wood_floor"
     and _wc_gone["floor"][1]["meter_calibration"] == 1.0
