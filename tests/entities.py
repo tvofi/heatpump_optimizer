@@ -37499,17 +37499,18 @@ try:
                    _ng.git_changed(_ng_c2, _ng_c1, Path(_ng_td)),
                    _ng.git_changed("f" * 40, _ng_c2, Path(_ng_td))]
         Path(_ng_td, "l.json").write_text("[1]")
-        _ng_rec_out = Path(_ng_td, "o", "r.json")
+        _ng_rec_out = Path(_ng_td, "o", "p", "r.json")
         _ng_main_rc = _ng.main(["record", "--record", str(Path(_ng_td, "none")),
                                 "--out", str(_ng_rec_out), "--sha", "s", "--ha", "v",
                                 "--run", "5", "--ran", "slow", "nightly-ha (stable)"])
         _ng_gho = Path(_ng_td, "gho")
         # As the workflow runs it: a script, so its entry point is read too.
-        subprocess.run([sys.executable, "tools/ci/nightly_gate.py", "decide", "--record",
-                        str(_ng_rec_out), "--sha", "s", "--ha", "v", "--forced",
-                        "--github-output", str(_ng_gho)], capture_output=True)
+        _ng_dec_rc = subprocess.run(
+            [sys.executable, "tools/ci/nightly_gate.py", "decide", "--record",
+             str(_ng_rec_out), "--sha", "s", "--ha", "v", "--forced",
+             "--github-output", str(_ng_gho)], capture_output=True).returncode
         _ng_io = [_ng.read_json(Path(_ng_td, "l.json")), _ng.read_json(Path(_ng_td, "none")),
-                  _ng_main_rc, _ng.read_json(_ng_rec_out),
+                  (_ng_main_rc, _ng_dec_rc), _ng.read_json(_ng_rec_out),
                   dict(_l.split("=", 1) for _l in _ng_gho.read_text().splitlines())]
     _ng_half = {_l: (_l != "slow", "") for _l in _ng.LANES}
     _NG_IO = [
@@ -37517,7 +37518,7 @@ try:
         == ({"tests/a.py", "custom_components/p.py", "q", "f0", "f2", "tests/c.py", "s"},
             ["g", "h"]),
         _ng_git == [["b"], None, None],
-        _ng_io[:3] == [None, None, 0],
+        _ng_io[:3] == [None, None, (0, 0)],
         _ng_io[3] == {"sha": "s", "ha": "v", "lanes": {"slow": {"sha": "s", "run": "5"},
                                                          "nightly-ha (stable)": {"sha": "s", "run": "5"}}},
         {_k: _v for _k, _v in _ng_io[4].items() if _k != "summary"}
