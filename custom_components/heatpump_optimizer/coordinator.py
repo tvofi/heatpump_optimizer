@@ -2550,13 +2550,14 @@ def tank_levels(
 
 
 def house_level(indoor: InputReading, readings: Sequence[rooms.RoomReading], result: OptimizationResult | None,
-                two_zone: bool, now: datetime) -> float | None:
-    """The indoor reading, else ``rooms.house_c`` over the plan's trajectory of the sensor; None leaves it."""
-    if indoor.ok:
+                two_zone: bool, now: datetime, held_c: float) -> float:
+    """The indoor reading, else ``rooms.house_c`` over the plan's trajectory of the sensor, else ``held_c``."""
+    if indoor.ok and indoor.value is not None:
         return indoor.value
     floors = result is not None and result.zone_trajectories(two_zone) is not None
     planned_c = _open_loop_plan_value(result, "upper_temp_trajectory" if floors else "room_temp_trajectory", now)
-    return rooms.house_c(readings, two_zone, planned_c)
+    house_c = rooms.house_c(readings, two_zone, planned_c)
+    return held_c if house_c is None else house_c
 
 
 def _diagnose_payload(coord: "HeatPumpOptimizerCoordinator") -> tuple[Any, ...]:
@@ -6474,10 +6475,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         state = replace(prior)
         indoor = reader.read(CONF_INDOOR_TEMP_ENTITY)
         rooms.record(self, read_rooms(reader, ctx._config.room_temperature_entities))
-        if (house := house_level(indoor, rooms.readings_of(self), self._optimization_result,
-                                 _ctx_of(self)._thermal_params.two_zone_enabled, dt_util.now())) is not None:
-            # For two-zone: indoor sensor is typically upper floor
-            state.room_temperature = state.upper_floor_temperature = house
+        # For two-zone: indoor sensor is typically upper floor
+        state.room_temperature = state.upper_floor_temperature = house_level(
+            indoor, rooms.readings_of(self), self._optimization_result,
+            _ctx_of(self)._thermal_params.two_zone_enabled, dt_util.now(), state.room_temperature)
 
         outdoor = reader.read(CONF_OUTDOOR_TEMP_ENTITY)
         if outdoor.ok:

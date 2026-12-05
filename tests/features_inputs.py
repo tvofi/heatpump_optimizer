@@ -350,30 +350,30 @@ _NH_PLAN = _nh_plan([20.0, 20.4, 20.8])
 _NH_PLAN_2Z = _nh_plan([20.0, 20.4, 20.8], upper=[19.5, 19.7, 19.9])
 _NH_AT = _NH_NOW + timedelta(minutes=20)
 _nh_rows = {
-    "indoor ok, rooms cold": _nh_cm.house_level(_NH_OK, _NH_COLD, _NH_PLAN, False, _NH_AT),
-    "absent, rooms cold": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN, False, _NH_AT),
-    "absent, rooms warm": _nh_cm.house_level(_NH_ABSENT, _NH_WARM, _NH_PLAN, False, _NH_AT),
-    "absent, one room": _nh_cm.house_level(_NH_ABSENT, _NH_COLD[:1], None, False, _NH_AT),
-    "stale, rooms cold": _nh_cm.house_level(_NH_STALE, _NH_COLD, None, False, _NH_AT),
-    "absent, no quorum, plan": _nh_cm.house_level(_NH_ABSENT, _NH_NOQUORUM, _NH_PLAN, False, _NH_AT),
-    "absent, no quorum, no plan": _nh_cm.house_level(_NH_ABSENT, _NH_NOQUORUM, None, False, _NH_AT),
+    "indoor ok, rooms cold": _nh_cm.house_level(_NH_OK, _NH_COLD, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, rooms cold": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, rooms warm": _nh_cm.house_level(_NH_ABSENT, _NH_WARM, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, one room": _nh_cm.house_level(_NH_ABSENT, _NH_COLD[:1], None, False, _NH_AT, 21.5),
+    "stale, rooms cold": _nh_cm.house_level(_NH_STALE, _NH_COLD, None, False, _NH_AT, 21.5),
+    "absent, no quorum, plan": _nh_cm.house_level(_NH_ABSENT, _NH_NOQUORUM, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, no quorum, no plan": _nh_cm.house_level(_NH_ABSENT, _NH_NOQUORUM, None, False, _NH_AT, 21.5),
     "absent, no rooms, plan": _nh_cm.house_level(_NH_ABSENT, (), _NH_PLAN, False, _NH_AT),
     "stale, no rooms, no plan": _nh_cm.house_level(_NH_STALE, (), None, False, _NH_AT),
-    "two-zone, rooms cold, plan": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN_2Z, True, _NH_AT),
-    "two-zone, rooms cold, one-zone plan": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN, True, _NH_AT),
-    "two-zone, rooms cold, no plan": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, None, True, _NH_AT),
-    "two-zone, indoor ok": _nh_cm.house_level(_NH_OK, _NH_COLD, _NH_PLAN_2Z, True, _NH_AT),
+    "two-zone, rooms cold, plan": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN_2Z, True, _NH_AT, 21.5),
+    "two-zone, rooms cold, one-zone plan": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN, True, _NH_AT, 21.5),
+    "two-zone, rooms cold, no plan": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, None, True, _NH_AT, 21.5),
+    "two-zone, indoor ok": _nh_cm.house_level(_NH_OK, _NH_COLD, _NH_PLAN_2Z, True, _NH_AT, 21.5),
 }
 R.check(
     "R11-D12-no-indoor-house: the house is the indoor reading; without one the rooms' mean "
     "under quorum on one zone; without that the previous plan's sensor trajectory at the "
-    "covering step (the upper floor's on a two-zone plan); else None, never a default",
+    "covering step (the upper floor's on a two-zone plan); else the value held, never a default",
     _nh_rows == {
         "indoor ok, rooms cold": 19.0, "absent, rooms cold": 17.25, "absent, rooms warm": 22.75,
         "absent, one room": 17.0, "stale, rooms cold": 17.25, "absent, no quorum, plan": 20.4,
-        "absent, no quorum, no plan": None, "absent, no rooms, plan": 20.4,
-        "stale, no rooms, no plan": None, "two-zone, rooms cold, plan": 19.7,
-        "two-zone, rooms cold, one-zone plan": 20.4, "two-zone, rooms cold, no plan": None,
+        "absent, no quorum, no plan": 21.5, "absent, no rooms, plan": 20.4,
+        "stale, no rooms, no plan": 21.5, "two-zone, rooms cold, plan": 19.7,
+        "two-zone, rooms cold, one-zone plan": 20.4, "two-zone, rooms cold, no plan": 21.5,
         "two-zone, indoor ok": 19.0,
     },
     str(_nh_rows),
