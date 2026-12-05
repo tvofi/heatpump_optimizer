@@ -1,25 +1,28 @@
-Fix review: blocked 8b8b24d86deaef79bed04089c03bf504ef06aaf2 mutation-vacuous: R-STARTSWITH-IN, R-PREFIX-NOSPACE
+Fix review: blocked efb14342dcfd38d925d8849c98a22d54e37d5946 code-defect: class_wait_s 900 lets a waited class job be spawned then SIGTERMed, beatd times it from before the wait
 
-bus-nonce: fab13230044cc491f48dc413df4759e9
+bus-nonce: 1e97f6eb4e1caf9103ed7f6262f541bf
+
+Round 4 (the body's re-cut). Head measured: efb14342dcfd38d925d8849c98a22d54e37d5946 (tree equal to e7cc8d53cba8, `git diff e7cc8d53 efb14342` empty).
 
 ## Block
 
-Round 3 (round 2 blocked `mutation-vacuous` at 4da978a06af7). Two mutants of `thread_holds`' record predicate, a production line this PR adds in `tools/audit/seat/record_beat.py`, survive `record_beat.py --self-test` at the head (28 checks, 0 failed under each; `ev/mutants.txt`):
+- `tools/audit/seat/beatd.py` `run_one` takes `t0 = time.time()` before `_run_one` waits up to `class_wait_s` in `cl.take(...)`, and `supervise(job, t0)` measures `timeout_s` from that same `t0`. At `class_wait_s` 60 the wait could eat at most 60 s of a class row's 600-900 s budget. At 900 it can eat all of it: `gantt` and `verdict-audit` (`timeout_s` 600) waiting more than 600 s behind `plan-beat`, `roster-drain` or `disk` (900) are spawned and SIGTERMed on their first poll (`outcome=timeout`, not `busy`). Any shorter wait shortens the run budget by the wait: `roster-drain` (`timeout_s` 900, `ROSTER_PASS_BUDGET_S` 450) waiting more than 450 s gets killed partway through a pass on the orch checkout. That happens only when a peer holds the class lock that long, not at the 96 s median the carry measured, but a hung peer will do it. The new pin says "a class job waits out its peers, not busy", but it checks only the table's number. It never checks that a job that waited out a peer then gets its own `timeout_s`.
+  - Repro (scaled, beatd.py at this head, `ev/class-wait-timeout-repro.txt`): the peer holds the class for 9 s, the waiter has `timeout_s` 6, `class_wait_s` 15. Result: `b-short ... dur=9 rc=-15 outcome=timeout`, and the job never wrote its start line. At `class_wait_s` 2 the same table gives `outcome=busy` (the old behaviour). Second run: peer 7 s, waiter `timeout_s` 10 with 6 s of work. Result: `start short` logged and no `end short`, `dur=11 rc=-15 outcome=timeout`, so the job was killed 3 s into its work.
+  - What resolves it: start the run's timeout clock once the class lock is taken (or pass the post-wait start to `supervise`), plus a beatd self-test arm where a waited job keeps its full `timeout_s`, with a null control at the old accounting. Alternatively, record in the body why spawn-then-kill is acceptable. The carry text did not consider the interaction ("roster-drain's next slot was not delayed" measures the slot, not the run budget). Carry: R11-CARRY-BEAT-RECORD
 
-- R-STARTSWITH-IN: `(c.get("body") or "").startswith(head)` to `head in (c.get("body") or "")`. Not equivalent. A comment that quotes `Merged #<pr> <sha40>` anywhere other than its start (a correction, a digest) would then count as the record, and the merge would never be posted. The docstring and the PR body both say the record is a comment *starting* `Merged #<pr> `, and no arm pins that. Killing arm: a thread whose only matching comment is `"Correction: Merged #7 <full> ..."` must post once. At present no comment on #3394 holds such a line mid-body (`ev/thread-midbody.txt`: 0 of 799), so the arm guards the stated contract and does not reproduce a live incident.
-- R-PREFIX-NOSPACE: `head = f"Merged #{pr} "` to `f"Merged #{pr}"`. This one is equivalent only while a 40-hex merge sha names a single PR. The self-test domain does not hold that invariant: `Merged #70 <full>` is recorded for #7. It is killed by a single arm (a thread holding `Merged #70 <full>` posts once for #7), or the body can disposition it as equivalent and give that reason.
+## Findings
 
-Every other mutant I ran was killed, the PR's named ones included (table below). The fix is sound in behaviour. Only these two arms are owed.
+- Follow-up: `tools/audit/seat/beatd.py`'s docstring still gives the example table as `"class_wait_s": 60`. Accurate as the engine default, but it is the only place a reader is told what the wait means, and it does not say the wait counts against `timeout_s`. Fold into the block's fix. Carry: R11-CARRY-BEAT-RECORD
+- Residual: mutant R8-PERPAGE-DEL (drop `?per_page=100` from the `thread_holds` read) survives `record_beat.py --self-test` (30 checks, 0 failed). It is equivalent under `--paginate`: the same comments are read in more pages. It costs API calls, not correctness. Carry: dismissed: equivalent mutant, behaviour unchanged under --paginate
 
 ## Evidence
 
-- Head reviewed: 8b8b24d86deaef79bed04089c03bf504ef06aaf2 (`ev/HEAD.txt`), which matches the body's `## Head`. Base 4fc133a3e5. `dev/governance/roles/` is unchanged between the merge base and origin/main.
-- Null: `record_beat self-test: 28 checks, 0 failed`; `beat_jobs self-test: 172 checks, 0 failed` (`--no-mutants`).
-- Reviewer mutants (`ev/mutants.txt`), killed: R-SLURP-DEL (2 failed), R-PAGINATE-DEL (1), R-CODECHECK applied to the `thread_holds` occurrence (1), R-ISINSTANCE (2), R-PREPOST-OFF (3), R-POSTREF-OFF (1), R-SHA-DEL (2), R-UNREADABLE-FALSE (1), R-ANY-ALL (1), R-PREPOST-RETURN-RAISE (2), R-POSTREF-RETURN-RAISE (1), B-900-899 on `beatd.jobs.json` (beat_jobs 1 failed). Survived: R-STARTSWITH-IN, R-PREFIX-NOSPACE. The tree was restored clean after each mutant.
-- The body's figures re-derived: 28 checks (record_beat) and 172 checks (beat_jobs) match. The longest class-row `timeout_s` of 900 agrees with the B-900-899 kill under the new pin.
-- Live harness (`ev/live-thread.txt`, builder: reviewer, read-only): the head's `thread_holds` against #3394 reads 8 pages and 799 comments. It returns True for `#4081 4b3e6a59…` and False for the same PR under `f*40`. Standing cost: each record post now reads the whole thread, 8 API pages today, and 16 on the refusal path.
-- `git merge-tree --write-tree origin/main <head>`: rc 0 (`ev/merge-tree.txt`).
-- VERSION, manifest, RELEASE_NOTES.md and both claim files are untouched in the three-dot diff (`ev/untouched.txt`).
-- CI: `merge_train.py classify 8b8b24d86d… --pr 4079` gives `GREEN 8b8b24d86deaef79bed04089c03bf504ef06aaf2 pending: none red: none`, rc 0 (`ev/classify-1.txt`). `tests / nightly-status` is red, but it is not in the `owed-reds` set, so it is owed no answer and does not block. The body answers the code-scanning alert 70 red.
-- Class: the change is one seam, the record post in `record()`. There is one class rule for it and no enumeration is owed. Policy touched: `dev/programme/HANDOVER.md`, which needs the owner's review before merge, as the body states.
-- Forward-carry: carries 4 and 5 are routed to R11-CARRY-BEAT-RECORD (the packet's carry_audit: 2 routed, 0 unrouted).
+- Mutation proof re-run singly at this head (`ev/mutants.txt`, `git status` clean after). KILLED under `record_beat.py --self-test`: every mutant the body lists (pre-post read, post-refusal read, sha conjunct, generic prefix, unreadable to True, E-SLURP-DEL, E-PAGINATE-SLURP-DEL, C-CODE-CHECK-DEL at the `thread_holds` site, D-ISINSTANCE-DEL, R-STARTSWITH-IN, R-PREFIX-NOSPACE). My own extra mutants were also killed: unreadable to False, pre-post return to raise, post-refusal return dropped, `any` to `all`. KILLED under `beat_jobs.py --self-test --no-mutants`: `class_wait_s` 900 to 60 and 900 to 899 (172 checks, 1 failed).
+- Null control at the unmutated head: `record_beat self-test: 30 checks, 0 failed`; `beat_jobs self-test: 172 checks, 0 failed`.
+- The `thread_holds` prefix matches the production line: `TEMPLATE = "Merged #{pr} {sha} ({group}). ..."` (record_beat.py:55). gh 2.89.0 supports `--paginate --slurp`.
+- Figures re-derived: longest class-row `timeout_s` = 900 (jq). Scope `MODE: SCOPED -- 1 script(s) run, 37 scoped out.` STRUCTURE RATCHET PASSED (`ev/structure-closure.txt`).
+- `git merge-tree --write-tree origin/main efb14342dcfd38d925d8849c98a22d54e37d5946`: rc 0, so no conflict. Role-contract drift since the merge base: empty.
+- VERSION, the manifest version and the RELEASE_NOTES heading are untouched (`ev/diffstat.txt`). No claim file or golden fixture moved. No `custom_components/` diff, so no kernel run was owed.
+- CI: `merge_train.py classify efb14342dcfd38d925d8849c98a22d54e37d5946 --pr 4079` printed `GREEN efb14342dcfd38d925d8849c98a22d54e37d5946 pending: none red: none` (rc 0). `tests / nightly-status` is red but is not in `owed-reds`, so it is neither answered nor a block.
+- Finder's harness: none named (packet). This is a carry build, and the self-test arms are the fixer's.
+- carry_audit at the head (packet): 2 routed, 0 unrouted.
