@@ -13070,7 +13070,9 @@
     "branch": null,
     "note": "cut 2026-12-05 from the D12 survey (645103d828), gap G2; adds an option: owner product decision before the fixer; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-hp-tank-probe): overlap admitted: a D12 survey group (645103d828) on its own seam; shared files are ordered by hot-file merge; owner product decision 2026-12-05: yes, new option this round; fixer fired 12:29Z (M, no design per 0014)"
    },
-   "carry": [],
+   "carry": [
+    "From r11-d12-tank-ambient, body item 19bc2919: Outdoor placement: a buffer standing outdoors needs a room that follows the outdoor sensor per step. The number option takes a yearly mean; a per-step room changes the DHW planner LP's constant gain `UA\u00b7T_room\u00b7dt/C` into a per-step series and the buffer loss into a per-step input, an owner product question (a second option or an entity) the 2026-12-05 decision did not cover. Carry: R11-D12-tank-ambient (items 19bc2919)"
+   ],
    "source": "user",
    "files": [
     "custom_components/heatpump_optimizer/thermal_model.py",
