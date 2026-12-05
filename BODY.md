@@ -21,7 +21,9 @@ The five carried items (verdict "Notes for the fixer"):
 
 ## Head
 
-77ad42b13366549a5227ed6faf9ec1aca23cb9fc on origin/main 474992d131667e3fd6db025ad6767a941753f5b9, measured 2026-12-04T21:30Z.
+6881775628c491e5d70a4c22469ae7d618412559 on origin/main 86fe6ee5e188310a49c72500ace72f60575b925c, measured 2026-12-05.
+
+The head is a merge of origin/main 86fe6ee5 into 77ad42b1. Main moved `coordinator._write_supply`'s supply chain into `supply_hold.gated`, which notes a write reason on the duty ledger. The branch's block link (`supply_hold.block_link`) is passed as `gated`'s `link` gate. It runs after `supply_write` and before `hold_supply`, the same order as at 77ad42b1, and a write it changes is noted `supply_hold`. `tests/block_duty.py` keeps both sides' sections (`_heat_block_panel` and main's `_ledger_kept`). Evidence 10 now reads the gate order from `supply_hold.gated`'s `gates` tuple; dropping the `link` gate from that tuple turns the check red.
 
 ## Mutation proof
 
@@ -52,22 +54,22 @@ Each `green on the head and on an inert edit`, as `mutant_run.py --probe` prints
 ## Figures
 
 - `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base $(git merge-base origin/main HEAD) --scripts tests/block_duty.py,tests/boost_duration.py,tests/features_surface.py`: 65 new sites; 55 pinned in the first pass, the ten survivors each given a killing check in `tests/block_duty.py`, then 9 and 1 pinned: `PIN KILLED: 1 pinned, 0 left unpinned`. 26 ledger pins on lines this diff replaced (ci_predict's STALE PIN set) deleted by hand, as its repair line says.
-- `PYTHONPATH=tests/hastub python3 tests/block_duty.py`: ALL 222 BLOCK DUTY CHECKS PASSED (D12 rows, evidence items 3-11, one check per mutation survivor).
+- `PYTHONPATH=tests/hastub python3 tests/block_duty.py`: ALL 248 BLOCK DUTY CHECKS PASSED at the merge head (D12 rows, evidence items 3-11, one check per mutation survivor).
 - `PYTHONPATH=tests/hastub python3 tests/boost_duration.py`: ALL 63 BOOST DURATION CHECKS PASSED (evidence items 1-2, persistence).
 - `node tests/card.mjs`: ALL CARD CHECKS PASSED (13 new block-row checks; 12 fail against the base card, the null control passes).
 - `node tests/card_drift.mjs`: identical in all 50 states.
 - `GOLDEN_MODE=drift PYTHONPATH=tests/hastub python3 tests/golden.py`: NO STALE FIXTURE, 56 fixtures.
-- `PYTHONPATH=tests/hastub python3 tests/features.py`: ALL 6461 FEATURE CHECKS PASSED; `tests/entities.py`: ALL 2891 ENTITY CHECKS PASSED; `tests/doc_claims.py`: ALL 449 checks PASSED.
+- `PYTHONPATH=tests/hastub python3 tests/features.py`: ALL 6461 FEATURE CHECKS PASSED (also at the merge head); `tests/entities.py`: ALL 2891 ENTITY CHECKS PASSED; `tests/doc_claims.py`: ALL 449 checks PASSED.
 - `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD)`: MODE: SCOPED, 33 scripts run; every script `scope.run` names but `stress.py` (CI's mutation check) ran green at this head or its parent.
 - `bash tools/audit/seat/cloud-setup.sh --kernels python3 tests/block_duty.py` (and `tests/boost_duration.py`): red on none across SkylakeX, Haswell, Sandybridge, Nehalem.
-- `PYTHONPATH=tests/hastub python3 tests/structure.py`: STRUCTURE RATCHET PASSED; `module_excess_loc` recorded 21795 -> 21794, no row raised.
+- `PYTHONPATH=tests/hastub python3 tests/structure.py`: STRUCTURE RATCHET PASSED at the merge head against main's budgets (the merge re-records no row; main's recorded `module_excess_loc` 21677 replaces the branch's 21795 -> 21794), no row raised.
 - `python3 tools/audit/archscore/score.py --diff $(git merge-base origin/main HEAD)`: dS +0.0006 IMPROVES (coord_footprint 2475 -> 2474). The block helpers take `BoostState`, not the coordinator. The first cut read 2475 -> 2503.
 
 ## Unpinned sites
 
 `prepr.sh`'s diff-mutant pass (`MUTANT_CMD` block_duty and boost_duration) left these `LINE_REVERT` sites alive. Each disposition:
 - `custom_components/heatpump_optimizer/boost.py:812`, `custom_components/heatpump_optimizer/coordinator.py:7606`, `custom_components/heatpump_optimizer/pump_arbiter.py:1424`: docstring lines. The revert changes no behaviour (equivalent mutant).
-- `custom_components/heatpump_optimizer/coordinator.py:7607`: the revert drops `inp` and raises on every supply write. `mutant_run.py --probe` reads it `killed by tests/features_actuation.py`, a value check by an existing driver.
+- `custom_components/heatpump_optimizer/coordinator.py:7609` (after the merge): the revert drops the `link` argument to `supply_hold.gated` and raises on every supply write. `PROOF custom_components/heatpump_optimizer/coordinator.py:7609 LINE_REVERT: killed by tests/block_duty.py, which the diff changed; green on the head and on an inert edit`.
 - `custom_components/heatpump_optimizer/services.py:688`: the fallback wording. `tests/entities.py`'s "every raise ... falls back to English its catalogue message states" refuses a fallback that differs from the catalogue's "a boost or block lasts". That check went red on this branch's own mismatched fallbacks (`services.py:704`/`:709`) before they were aligned.
 
 ## Red checks
