@@ -2289,9 +2289,9 @@ for _tk_spec, _tk_want in (
     )
 
 # The silent-kind row of the overlap rule: an install with no hot-water window
-# stored, whose off window overlaps a silent window, on a Tuesday-only spec so
-# the day is not the first of the week. {day} is the selector token, never the
-# English day name.
+# stored, whose off window overlaps a silent window. The spec is Tuesday-only,
+# so the day is not the first of the week. {day} is the selector token, never
+# the English day name.
 _tk_got = _tk_refusal("apply_schedule", {
     "quiet_silent_windows": "Tu 06:00-08:00", "quiet_off_windows": "Tu 07:00-09:00"})
 _tk_want = ("quiet_windows_overlap_silent",

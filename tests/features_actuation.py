@@ -1733,8 +1733,8 @@ R.check(
 
 R.section("R11-SEAM-product-text: the diagnose button's refusal carries no worker text (#3798)")
 # The button's twin of the diagnose_interval action's check in
-# tests/features_surface.py: when the worker cannot run the diagnosis, the
-# worker's English goes to the log, never into the refusal -- not into a
+# tests/features_surface.py. When the worker cannot run the diagnosis, the
+# worker's English goes to the log, never into the refusal: not into a
 # placeholder and not into the English fallback str(err) returns.
 from harness import ha_setup_entry as _dg_setup_entry  # noqa: E402
 from homeassistant.exceptions import HomeAssistantError as _DgHAE  # noqa: E402
