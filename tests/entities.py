@@ -37504,10 +37504,12 @@ try:
                                 "--out", str(_ng_rec_out), "--sha", "s", "--ha", "v",
                                 "--run", "5", "--ran", "slow", "nightly-ha (stable)"])
         _ng_gho = Path(_ng_td, "gho")
-        _ng.main(["decide", "--record", str(_ng_rec_out), "--sha", "s", "--ha", "v",
-                  "--forced", "--github-output", str(_ng_gho)])
+        # As the workflow runs it: a script, so its entry point is read too.
+        subprocess.run([sys.executable, "tools/ci/nightly_gate.py", "decide", "--record",
+                        str(_ng_rec_out), "--sha", "s", "--ha", "v", "--forced",
+                        "--github-output", str(_ng_gho)], capture_output=True)
         _ng_io = [_ng.read_json(Path(_ng_td, "l.json")), _ng.read_json(Path(_ng_td, "none")),
-                  _ng_main_rc, json.loads(_ng_rec_out.read_text()),
+                  _ng_main_rc, _ng.read_json(_ng_rec_out),
                   dict(_l.split("=", 1) for _l in _ng_gho.read_text().splitlines())]
     _ng_half = {_l: (_l != "slow", "") for _l in _ng.LANES}
     _NG_IO = [
