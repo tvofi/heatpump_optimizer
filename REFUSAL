@@ -1,0 +1,5 @@
+review_packet: REFUSE carry-landed: carry 2 is cited as landed at 9da1b3081c, which is not on the roster ref
+review-packet handoff: R11-CARRY-FOLD-REFUSAL at a9ff8b8e0d82, 3 live, 3 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
