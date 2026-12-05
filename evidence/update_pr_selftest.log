@@ -266,7 +266,7 @@ Terminated
   ok     mutant mut:rowonly (its line deleted): code sha '-' asks for --reuse, not --row-only
   ok   null control: a code sha the head lacks is merged and never asks for --row-only; it asks for --reuse, whose verdict or the full prepr judges its push
   ok     mutant mut:updreuse (its line deleted): a code sha the head lacks asks no reuse verdict, so its push runs the full prepr
-  ok   null control: update_pr with code sha 'bdbb6b3' passes every check, and its failed push names its log
+  ok   null control: update_pr with code sha '63f3e01' passes every check, and its failed push names its log
   ok   null control: update_pr with code sha '-' passes every check, and its failed push names its log
   ok   update_pr: the run leaves its worktree detached, so no worktree holds the branch
   ok     mutant mut:detach (its line deleted): the worktree still holds fix/x

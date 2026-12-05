@@ -84,7 +84,7 @@
   ok   and is not tried a fourth time
   ok   the refusal is owed in the level file, once, with its reason
   ok   a refusal of the ref itself (rc 2) is refused at once, with its reason
-ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the tick reads /tmp/cloud_relay_st.TGZczF/state
+ledger: dispose wrote to /tmp/cloud_relay_st.Y8cXwf, not the default home; the tick reads /tmp/cloud_relay_st.Y8cXwf/state
   ok   a disposed refusal is not owed
   ok   with the real bus.sh push-verdict the relay passes
   ok   and confirms the remote tip as carrying its verdict tree
@@ -103,7 +103,7 @@ ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the t
   ok   dispose --log FILE (the CLI) takes the ref
   ok   and drops its line from the level beside that log
   ok   null control: an undisposed rev- ref is relayed (pushed for #5)
-ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the tick reads /tmp/cloud_relay_st.TGZczF/state
+ledger: dispose wrote to /tmp/cloud_relay_st.Y8cXwf, not the default home; the tick reads /tmp/cloud_relay_st.Y8cXwf/state
   ok   a rev- ref disposed at its sha is not relayed: nothing pushed, review/5 unmoved
   ok   null control: a disposed ref whose tip moved is relayed at the new sha
   ok   a handoff verdict whose topic has no pull request is reported HELD-NOPR
@@ -118,13 +118,13 @@ ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the t
   ok   a stale blocked verdict is refused naming blocked
   ok     and reaches the fixer queue: fixer-round at the ref, naming #71 and both heads (mut:stalefixer)
   ok     and stays there on the next pass, from the recorded refusal, once
-ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the tick reads /tmp/cloud_relay_st.TGZczF/state
+ledger: dispose wrote to /tmp/cloud_relay_st.Y8cXwf, not the default home; the tick reads /tmp/cloud_relay_st.Y8cXwf/state
   ok     until disposed at its sha: neither line owed
   ok   an undecidable range retries next pass: not relayed, not refused
   ok   null control: the same verdict over a head that carries is relayed at the handoff head, on #71
   ok   and the carry predicate was asked handoff-head then PR-head
   ok   and its ref and sha are recorded as relayed
-ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the tick reads /tmp/cloud_relay_st.TGZczF/state
+ledger: dispose wrote to /tmp/cloud_relay_st.Y8cXwf, not the default home; the tick reads /tmp/cloud_relay_st.Y8cXwf/state
   ok   Carry 30: a revt- ref disposed at its sha is not relayed either
   ok   and a disposed revt- ref that moved is relayed at its new sha (null control)
   ok   a pending-ci draft over a WAIT head is held (rc 75), one HELD-PENDING-CI line naming the context
@@ -344,11 +344,15 @@ ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the t
   ok     and spends no retry
   ok     once main moves it runs again
   ok     and is owed at the new main
-ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the tick reads /tmp/cloud_relay_st.TGZczF/state
+ledger: dispose wrote to /tmp/cloud_relay_st.Y8cXwf, not the default home; the tick reads /tmp/cloud_relay_st.Y8cXwf/state
+  ok   a disposed CONFLICT is not owed again with main unmoved (mut:disposerecord's .conflict arm)
+  ok     nor rerun once main moves: one run in three passes
+  ok     nor owed at the new main
+ledger: dispose wrote to /tmp/cloud_relay_st.Y8cXwf, not the default home; the tick reads /tmp/cloud_relay_st.Y8cXwf/state
   ok   a disposed retryable refusal is not rerun: one run in two passes, no backoff (mut:disposedkey, mut:disposerecord)
   ok     nor owed again
   ok     null control: a refusal after the dispose is owed
-ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the tick reads /tmp/cloud_relay_st.TGZczF/state
+ledger: dispose wrote to /tmp/cloud_relay_st.Y8cXwf, not the default home; the tick reads /tmp/cloud_relay_st.Y8cXwf/state
   ok     a disposed content refusal is not owed again either
   ok     a new body reruns it (a new key)
   ok   a failed update's handoff-update line ends in its last REFUSE line
@@ -388,8 +392,8 @@ ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the t
   ok   null control: a handoff committed after its topic's merge stays owed
   ok   a no-PR handoff ref a live fix/ head carries is not owed (the ledger's ancestry close)
   ok   a handoff-body ref with no open PR is OWED
-ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the tick reads /tmp/cloud_relay_st.TGZczF/state
-ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the tick reads /tmp/cloud_relay_st.TGZczF/state
+ledger: dispose wrote to /tmp/cloud_relay_st.Y8cXwf, not the default home; the tick reads /tmp/cloud_relay_st.Y8cXwf/state
+ledger: dispose wrote to /tmp/cloud_relay_st.Y8cXwf, not the default home; the tick reads /tmp/cloud_relay_st.Y8cXwf/state
   ok   disposed no-PR refs are not owed
   ok   a disposed no-PR ref that moved is OWED again
   ok   a failed PR listing leaves the level as it was (unknown is not 'nothing owed')
@@ -425,7 +429,7 @@ ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the t
   ok   and owes nothing
   ok   an undispatched review is owed once in the level after two passes (null control)
   ok   and confirm never runs on it
-ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the tick reads /tmp/cloud_relay_st.TGZczF/state
+ledger: dispose wrote to /tmp/cloud_relay_st.Y8cXwf, not the default home; the tick reads /tmp/cloud_relay_st.Y8cXwf/state
   ok   a disposed review is not owed
   ok   a review/<pr> tip the relay did not push is left to the orchestrator (null control)
   ok   and owes nothing
@@ -572,5 +576,5 @@ ledger: dispose wrote to /tmp/cloud_relay_st.TGZczF, not the default home; the t
   ok   a PREDICTOR refusal naming an owed red: the carry-fold level line names the owed red text for the seat's next message
   ok   ... which carries the check's name, conclusion and error lines, read at PR #77's head
   ok   null control: a PREDICTOR refusal naming no owed red adds no text and reads no check
-cloud_relay self-test: 565 checks, 0 failed
+cloud_relay self-test: 568 checks, 0 failed
 rc=0
