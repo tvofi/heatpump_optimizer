@@ -2556,8 +2556,7 @@ def house_level(indoor: InputReading, readings: Sequence[rooms.RoomReading], res
         return indoor.value
     floors = result is not None and result.zone_trajectories(two_zone) is not None
     planned_c = _open_loop_plan_value(result, "upper_temp_trajectory" if floors else "room_temp_trajectory", now)
-    house_c = rooms.house_c(readings, two_zone, planned_c)
-    return held_c if house_c is None else house_c
+    return rooms.house_c(readings, two_zone, held_c if planned_c is None else planned_c)
 
 
 def _diagnose_payload(coord: "HeatPumpOptimizerCoordinator") -> tuple[Any, ...]:
