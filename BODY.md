@@ -6,7 +6,14 @@ R11-PREDICT-RESIDUE: carry 0 (round-11 opening list item 5), carry 2 and carry 3
 
 ## Head
 
-`6e70ba4d94b7498e93aaabb29d19a7e94cd19ea4`, merge base `2d6151ee6755c3b477828f2bac966286e4f02a7f` (origin/main's tip at the merge, read 2026-12-05T11:40Z; origin/main read 7eec6bb935 at 2026-12-05T13:55Z, and `git merge-tree --write-tree origin/main HEAD` reports no conflict). The branch was cut at 0f18cf2491. d98f2fb116 merges 2d6151ee67 because `git merge-tree` reported a conflict in `tools/pr/prepr.sh`: main's clock-stamped TTL rows meeting this branch's counts. The resolution keeps main's rows, and its 30 s row reads 2 calls here (the tip's and the pending commit's). 6e70ba4d94 changes only `import_arm_self_test`. ci_predict.py's production lines and every other file are as at 2323e4e9f0, so figures taken at d98f2fb116 or 2323e4e9f0 that do not run that arm still describe this head. The ci_predict.py probes ran at eab0b617ea, whose production lines in ci_predict.py are those of this head.
+`1cce80952abbac840ce772a32541c84abf1175b4`. Delta for re-review from fe8ebad638b159b1b0170d478760f46cd7433e1f: one commit, 1cce80952a, adding four rows to `import_arm_self_test` in `tools/pr/ci_predict.py` (14 lines). No production line moved; every figure below not naming M2 or M3 was taken before it and still describes this head. Merge base `96ddd13eff266ad23ad932faf62b4c50d8704056`; origin/main read 3f27f27d60 at 2026-12-05, and `git merge-tree --write-tree origin/main HEAD` reports no conflict.
+
+## Review round 1
+
+- **M2** (`or pkg in tracked` dropped from `tools/pr/ci_predict.py:141`): killed by the new row ``a package's `from datetime import x` draws no edge to its own datetime.py`` (a tracked `pkg/__init__.py`, `pkg/datetime.py`, importer `pkg/m.py`). Under M2 that row alone fails, rc 1. Null control: `null control: the same directory with no __init__.py is a script's own root`, the same fixture less `pkg/__init__.py`, resolves `pkg/datetime.py` and stays green under the guard.
+- **M3** (`(*SEARCH, own)` to `(own, *SEARCH)`): killed by the new row `a name both a SEARCH root and the own directory resolve takes the SEARCH root's` (`tools/x/s.py`'s `import helper` with `tools/x/helper.py` and `tests/helper.py` both tracked: the edge is `tests/helper.py`). Under M3 that row alone fails, rc 1. Null control: `null control: with no SEARCH candidate the own directory resolves it`, the same fixture less `tests/helper.py`, resolves `tools/x/helper.py` and stays green.
+- Probe: `python3 tools/audit/seat/mutant_run.py --probe --in-place --diff 96ddd13eff266ad23ad932faf62b4c50d8704056...HEAD --spec mutants.json --cmd 'python3 -I tools/pr/ci_predict.py --self-test'` (the spec holds M2 and M3 as the verdict states them) printed `PROOF M2: killed by tools/pr/ci_predict.py, which the diff changed; green on the head and on an inert edit` and `PROOF M3: killed by tools/pr/ci_predict.py, which the diff changed; green on the head and on an inert edit`, rc 0. `--in-place` because in the archive copy the unedited head exits 1 (`VACUOUS rule B`, the self-test needs a git checkout).
+- Domain harness at this head: `python3 -I dev/audit/harnesses/ci_predict_import_roots.py --base 96ddd13eff --quiet` printed `RESULT files=2278 gained=645 lost=0 pkg_gained=0 stdlib_gained=0`.
 
 ## Mutation proof
 
@@ -29,7 +36,7 @@ R11-PREDICT-RESIDUE: carry 0 (round-11 opening list item 5), carry 2 and carry 3
 - Carry 3, the review's figure: `python3 -I dev/audit/harnesses/ancestry_tip_runs.py --merges 0 fc11b95d8a` printed `GAP fc11b95d8a 4637 cancel-superseded (tip)`.
 - Carry 0 domain: `python3 -I dev/audit/harnesses/ci_predict_import_roots.py --base 0f18cf2491 --quiet` (every tracked `.py`, whole source, base copy against head copy) printed `RESULT files=2276 gained=645 lost=0 pkg_gained=0 stdlib_gained=0` at the head. Its perturbation, the first cut of this change (own directory first, packages included, 381bea65f9), printed `gained=705 lost=2 pkg_gained=60 stdlib_gained=60`: 60 package modules' `from datetime import` drawn to the integration's `datetime.py`.
 - Carry 0 over history: base and head ci_predict.py, each run with `--base <merge^1>` at the 15 newest merged pull-request heads (`git log --first-parent --merges -15 origin/main`), print the same `PREDICT tests / closures` lines at 15 of 15 heads (0 at either end).
-- `python3 -I tools/pr/ci_predict.py --self-test`: `ci_predict self-test: 0 failed` at this head, the 13 new `import_arm_self_test` rows included.
+- `python3 -I tools/pr/ci_predict.py --self-test`: `ci_predict self-test: 0 failed` at this head, the 17 new `import_arm_self_test` rows included.
 - `bash tools/pr/prepr.sh --self-test`: `605 passed, 0 failed`. The two pinned import-edge rows (`pedge`) now assert UNDER-SCOPED INERT and no `--apply-inert` entry.
 - `bash tools/audit/seat/bus.sh --self-test`: `bus self-test: 261 checks, 0 failed`.
 - Gate scope: `python3 tests/closure.py select --diff origin/main` printed `MODE: SCOPED -- 2 script(s) run, 37 scoped out`. `scope.run` names `tests/doc_claims.py` (`ALL 449 checks PASSED`) and `tests/entities.py` (`ALL 2896 ENTITY CHECKS PASSED`). The run_always lines: `tests/env_drift.py --claims-only origin/main` printed `claims hygiene: origin/main ok`, `tests/closure.py selftest` printed `ALL 118 closure shrink pins PASSED`, and `tests/layout.py` printed `layout self-test: ok`.
@@ -41,12 +48,12 @@ none
 
 ## Forward-carry
 
-- Carry 1 is dismissed: main answers it. d9cb06c801 (in #4062, b1dd81c958) made the CARRY-LANDED-SENTINEL premise read `roster_lib.GROUP_NAME` (`tools/audit/seat/bus.sh`, the `sentinel_tok` premise). Carry 2's residue, the literal, is built here. Carry: dismissed: built on main at d9cb06c801
+- Carry 1 is dismissed: main answers it. d9cb06c801 (in #4062, b1dd81c958) made bus.sh's sentinel premise read `roster_lib.GROUP_NAME` (`tools/audit/seat/bus.sh`, the `sentinel_tok` premise). Carry 2's residue, the literal, is built here. Carry: dismissed: on main since d9cb06c801
 - Carry 0's items 1, 2, 3, 4, 6 and 7 are not this group's: the carry's own note routes only item 5 here. b616193b6a (item 6) and ac3a73de63 (item 7) are ancestors of the merge base. Carry: dismissed: built or dismissed on main before this group, per the carry's note
 
 ## Friction
 
-none
+- review_packet.py: unclear: `LANDED` (`landed_cites`) read a carry's dismissal line as a landing because the line named the bus.sh check whose name holds that word, and a sha followed. The handoff refused `carry-landed` (body_push.sh, this return's first try). The line was reworded. One occurrence. Carry: dismissed: one occurrence, repaired by rewording the line
 
 ## Contribution licence
 
