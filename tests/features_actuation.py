@@ -47,6 +47,11 @@ from plants import (  # the shared fixture plants, not local copies
     _mr_plain,
     _MR_T0,
     _MrParams,
+    _PA_T0,
+    _PA_TUYA,
+    _pa_run,
+    _pa_settled,
+    _PaCoord,
 )
 
 from heatpump_optimizer import boost as _ca_boost
@@ -1352,7 +1357,7 @@ def _sw_fold(draw, drawn, command, experiment=True, *, sweep_pass=True, split=(2
         _mr_dr.note_pass(draw, _mr_pass(0, origin="sweep"))
     kw = {"frozen": False, "distorted": False, "defrost": False, **flags}
     _mr_dr.fold(draw, drawn, split, _MrParams(), command=command,
-                experiment_s=_SW_S0 if experiment else None, **kw)
+                span=_mr_dr.Span(_SW_S0, _SW_S0, experiment=True) if experiment else None, **kw)
     return len(draw.samples), len(draw.idle), [c[2] for c in draw.ceiling]
 
 
@@ -1364,6 +1369,51 @@ R.check(
     _sw_fold(_mr_dr.DrawRange(), 2.0, _SW_MID) == (0, 0, [])
     and _sw_fold(_mr_dr.DrawRange(), 3.2, _SW_CEIL) == (0, 0, ["sweep"])
     and _sw_fold(_mr_dr.DrawRange(), 0.3, _SW_GATE, split=(0.0, 0.0)) == (0, 0, []),
+)
+
+
+def _sw_approach(sweep_pass):
+    """A store whose approach learned three runs from off at 1.2 kW over a
+    0.5 kW ask, then one more entry whose first interval holds the band top:
+    a sweep's (``sweep_pass``) or the plan's own. Returns the entry bin's
+    sample count after it and the ceiling rows' sources."""
+    d, t = _mr_dr.DrawRange(), _SW_S0
+    for ask, drawn in [(0.0, 0.05)] * 2 + ([(0.5, 1.2)] * 3 + [(0.0, 0.05)] * 2) * 3:
+        _mr_dr.fold(d, drawn, (ask, 0.0), _MrParams(), frozen=False, distorted=False, defrost=False,
+                    span=_mr_dr.Span(t, t + 300.0))
+        t += 300.0
+    before = len(d.approach.entry[0])
+    if sweep_pass:
+        _mr_dr.note_pass(d, _mr_pass(0, origin="sweep"))
+    _mr_dr.fold(d, 3.9, (0.5, 0.0), _MrParams(), command=_SW_CEIL, frozen=False, distorted=False,
+                defrost=False, span=_mr_dr.Span(t, t + 300.0, experiment=True))
+    return before, len(d.approach.entry[0]), [c[2] for c in d.ceiling]
+
+
+R.check(
+    "a sweep's interval is no approach sample (draw_range.fold): at an entry the learned "
+    "approach covers, the sweep's band-top draw leaves the entry bin as it was and is "
+    "still its ceiling row; the plan's own interval there is a sample (the control)",
+    _sw_approach(True) == (3, 3, ["sweep"]) and _sw_approach(False) == (3, 4, []),
+)
+
+
+def _sw_after_charge(charged):
+    """Window samples after a sweep pass whose interval charged hot water
+    (``charged``) or ran space, then one plan interval running space."""
+    d = _mr_dr.DrawRange()
+    _mr_dr.note_pass(d, _mr_pass(0, origin="sweep"))
+    for k, split in enumerate([(0.0, 2.0) if charged else (2.0, 0.0), (2.0, 0.0)]):
+        _mr_dr.fold(d, 2.0, split, _MrParams(), command=_SW_MID, frozen=False, distorted=False, defrost=False,
+                    span=_mr_dr.Span(_SW_S0 + 300.0 * k, _SW_S0 + 300.0 * (k + 1), charged=charged and k == 0))
+    return len(d.samples)
+
+
+R.check(
+    "a sweep's mark ends with its interval (draw_range.fold commits the map rows before a "
+    "hot-water interval returns): the plan's next space interval is a window sample after "
+    "the sweep's charge as after its space interval",
+    _sw_after_charge(True) == 1 and _sw_after_charge(False) == 1,
 )
 R.check(
     "null: the same three intervals with no sweep pass in them route as before -- "
@@ -1511,7 +1561,7 @@ def _sw_night(sweep=True, levels=None, tank=None):
             before = len(coord.draw.ceiling)
             _mr_dr.fold(coord.draw, round(pump.kw(), 3), (pending["kw"], 0.0), coord._thermal_params,
                         frozen=False, distorted=False, defrost=False, command=pending["cmd"],
-                        experiment_s=pending["when"] if pending["sid"] else None)
+                        span=_mr_dr.Span(pending["when"], pending["when"], experiment=True) if pending["sid"] else None)
             taken += [round(pump.kw(), 3)] * (len(coord.draw.ceiling) - before)
         why = _sw_sid.sweep_hold_reason(s, lambda: _mr_pa.sweep_band_k(coord.arbiter_inputs()))
         assert why is None, why
@@ -2010,5 +2060,67 @@ R.check(
                   "absent, no quorum": None},
     str(_nh_floor),
 )
+
+
+R.section("R11-MUTPIN-pump-arbiter: the arbiter's boundaries -- the echo window, the set-point tolerance, the lease's warm room")
+
+
+# The echo window is half-open, as _edited reads it: a differing reading at
+# exactly ECHO_GRACE_S after the write is past it and written back; one a
+# second earlier is not.
+def _mp_grace_pass(seconds):
+    coord = _PaCoord(_PA_TUYA)
+    _pa_run(coord, 0)
+    coord.device("number.dhw_set", "48")
+    coord.device("number.water_set", "25")
+    coord.device("select.pump_mode", "Heating")
+    coord.hass.services.calls.clear()
+    _asyncio.run(_ca_pa.apply(coord, _PA_T0 + timedelta(seconds=seconds)))
+    return coord.writes()
+
+
+_mp_grace_at = _mp_grace_pass(_ca_pa.ECHO_GRACE_S)
+_mp_grace_in = _mp_grace_pass(_ca_pa.ECHO_GRACE_S - 1.0)
+R.check(
+    "a differing reading at exactly the echo window's end is written back; one a second inside it is not",
+    _mp_grace_at == [("select", "select_option", "DHW (Hot Water)")] and _mp_grace_in == [],
+    f"at {_mp_grace_at} / inside {_mp_grace_in}",
+)
+
+# A set-point reading exactly SETPOINT_TOLERANCE from the write is held, the
+# inclusive band _cut_of and the misdeclared-indoor bound read too; a larger
+# gap differs. Two doubles differ by exactly fl(0.3) only below about 0.5
+# degC (the ulp of a larger value is coarser than fl(0.3)'s last bit), so the
+# edge is driven with the write at 0.0.
+R.check(
+    "a set-point reading exactly the tolerance from the write is held; 0.5 K from it differs",
+    not _ca_pa._differs("space_setpoint", _ca_pa.SETPOINT_TOLERANCE, 0.0)
+    and _ca_pa._differs("space_setpoint", 0.5, 0.0),
+    f"{_ca_pa._differs('space_setpoint', _ca_pa.SETPOINT_TOLERANCE, 0.0)=}",
+)
+
+
+# The lease's warm test is inclusive: a room exactly at the plan's
+# temperature is not cold, as block_cold_lease reads the same pair, so the
+# lease keeps hot water; a room just below it is released.
+def _mp_warm_lease(room):
+    coord = _PaCoord(_PA_TUYA, duties="d" + "-" * 11)
+    coord._current_state.room_temperature = room
+    _pa_settled(coord, 0)
+    _pa_settled(coord, 89)
+    _pa_run(coord, 91)
+    return coord.writes()
+
+
+_mp_warm_at = _mp_warm_lease(21.0)
+_mp_warm_below = _mp_warm_lease(20.9)
+R.check(
+    "a room exactly at the plan's temperature keeps the DHW-only lease past it; "
+    "one 0.1 K below is handed Heating + DHW",
+    _mp_warm_at == []
+    and ("select", "select_option", "Heating + DHW") in _mp_warm_below,
+    f"at {_mp_warm_at} / below {_mp_warm_below}",
+)
+
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
