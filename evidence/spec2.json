@@ -1,0 +1,14 @@
+[
+ {
+  "name": "battery.py:112 CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/battery.py",
+  "old": "        if usable <= 1e-9:\n            return 0.0\n        return min(1.0, self.stored_kwh / usable)\n\n    @property\n    def charge_rate_kw",
+  "new": "        if usable < 1e-9:\n            return 0.0\n        return min(1.0, self.stored_kwh / usable)\n\n    @property\n    def charge_rate_kw"
+ },
+ {
+  "name": "battery.py:148 CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/battery.py",
+  "old": "        if stored <= 1e-9:",
+  "new": "        if stored < 1e-9:"
+ }
+]
