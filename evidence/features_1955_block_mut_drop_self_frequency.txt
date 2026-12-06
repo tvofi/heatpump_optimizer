@@ -1,0 +1,64 @@
+
+=== features block ===
+  ok   a switch-plus-setpoint install clamps a sub-minimum level up to p_min and keeps off off
+  ok   null control: the duty-cycle reading of 0.3 kW still runs when no floor is passed
+  FAIL the probe reports a fully metered install only when power and frequency are both present  [bare InstallCapability(writes=frozenset(), measured_power=False, frequency=False, measured_heat=False, flow_heat=False, heat_counter=False, electric_counter=False, heat_estimated=False, power_estimated=False, heat_sees_dhw=False, on_off=False) unmetered InstallCapability(writes=frozenset({'setpoint', 'switch'}), measured_power=False, frequency=False, measured_heat=False, flow_heat=False, heat_counter=False, electric_counter=False, heat_estimated=False, power_estimated=False, heat_sees_dhw=False, on_off=False) metered InstallCapability(writes=frozenset({'setpoint', 'switch'}), measured_power=True, frequency=True, measured_heat=False, flow_heat=False, heat_counter=False, electric_counter=False, heat_estimated=False, power_estimated=False, heat_sees_dhw=False, on_off=False)]
+  FAIL from_mapping clamps only the unmetered write surface, and an explicit false opts out
+  ok   the heating flow is the ceiling at full power and the floor set-point at p_min, and a configured ceiling moves it
+  ok   the house learner freezes on an unmetered switch-plus-setpoint install and not on a metered one
+  ok   flow_heat_c defaults to the arbiter's heating-flow constant
+  ok   the baseline flow ceiling is the configured heating flow, not the literal 55
+  ok   a curve under the rated hold still holds 35 when the ceiling is configured
+  ok   a declared on/off compressor clamps on every write surface, metered or not
+  ok   null control: a capability built without the declaration is not on/off, and a setpoint-only surface it describes can duty-cycle
+  FAIL null control: auto and an absent key keep the probe's clamp on every surface, legacy false and modulating opt out, legacy true clamps
+  ok   declared_modulation reads the select first, the legacy key only under auto or absent, and anything else as undeclared
+  ok   an unmetered on/off install freezes the house learner; a metered one, or a declared modulating one, learns
+  ok   space projects against the DHW in its step: capped at p_max - dhw, a sub-minimum level raised to p_min only where DHW is off, identity where the total already fits
+  ok   a clamped install realizes DHW as its own projection and space against it; unclamped and DHW-less draws are unchanged
+  ok   per step, a declared on/off pump on a fully metered install plans every step off or between min and max power (#3289)
+  ok   per step, a probed switch-plus-setpoint pump with DHW never plans space plus DHW above max power, nor a running step below min power
+  ok   every combination of inlet sensors writes the first rung's reading plus the lift at the modulation floor, and the ceiling at full power
+  ok   a tank at 29 degC writes 34 at the floor, not the 35 the return-or-hold anchor wrote
+  ok   null control: no inlet sensor keeps today's rated hold, and the pump's outgoing temperature alone is not a rung
+  ok   a stale rung falls to the next fresh one
+  ok   the floor helper refuses an unmeasured inlet rather than guessing one
+  ok   null control: an absent lift is the rated FLOW_MIN_LIFT_K, the const default is the same number, and the floor write is unchanged
+  ok   a configured lift and ceiling move the floor to return + lift and full power to the ceiling, with a partial level between them
+  ok   a ceiling under return + lift writes the ceiling, never above it
+  ok   a lift that is not a positive finite number reads as the rated lift, and text that is one is read
+  ok   the floor helper takes the lift it is given, and its default is the rated one
+  ok   the entities page offers the lift and ceiling only for a water unit, flow or return
+  ok   the two fields sit with the set-point, default to today's constants, carry their ranges, and an untouched page stores neither
+  ok   return is a declared unit, parsed as itself, and an unknown one is still indoor
+  ok   a return target is written from the measured return like a flow one: return + lift at the floor, the ceiling at full power, the same partial level between
+  ok   with no inlet reading a return target's floor is the rated hold in return terms, the hold less the rated spread; a flow target keeps the hold
+  ok   the baseline hold of a return target is the curve or rated hold less the rated spread, still capped at the ceiling; a flow target's is unchanged
+  ok   a return target drives the pump through a water set-point exactly as a flow one: the arbiter's water unit, the flow-command gate and the ceiling probe
+  ok   null control: the supply-to-target conversion moves nothing but a return target
+  ok   a buffered rounded install with price spread books above the floor in the cheapest steps, and its own objective scores the plan lower than the solve without the relaxed start
+  ok   with hot water on, the space solve around the hot-water plan carries the relaxed start: it lowers the objective in at least one of four cells and raises it in none
+  ok   flat-price null control: at flat prices the relaxed start never ships a plan its own objective scores worse, on either path
+  ok   a solve descends on the relaxed pair where a start has a price or the install cannot duty-cycle, each alone and both; with neither it descends on the objects it was handed
+
+-- #1913 SW-4 — GCHV Modbus silent transport via night-mode 518/519
+  ok   the GCHV prefix is the binary-sensor slug before night_mode_frequency_reduction_active
+  ok   night-mode start/end resolve by that prefix to the package's hour and minute numbers
+  ok   the schedule is usable only when the flag matches and all four numbers resolve
+  ok   a GCHV flag with resolved start/end numbers enforces one daily silent window (the next)
+  ok   two silent windows: the next is capped and the rest are marked not enforced
+  ok   inside a wrapping window that shares the day with a later same-day window, the wrap is still next
+  ok   days that differ (weekdays-only) are partial: the next window is capped, the rest dropped
+  ok   configured_quiet_windows does not mark a fully holdable GCHV daily window not-enforced
+  ok   configured_quiet_windows marks a two-window GCHV spec not-enforced for the rest
+Traceback (most recent call last):
+  File "/tmp/tmp.vzr5Pdb8gp/wt/tools/audit/seat/features_block.py", line 218, in <module>
+    sys.exit(_main(sys.argv[1:]))
+             ~~~~~^^^^^^^^^^^^^^
+  File "/tmp/tmp.vzr5Pdb8gp/wt/tools/audit/seat/features_block.py", line 212, in _main
+    return run(path, pos[0] if pos else None, *pos[1:2], prelude=tuple(prelude), upto=upto)
+  File "/tmp/tmp.vzr5Pdb8gp/wt/tools/audit/seat/features_block.py", line 69, in run
+    exec(compile(block(source, start, end), f"{path}[block]", "exec"), ns)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/features.py[block]", line 879, in <module>
+NameError: name '_g7_c' is not defined
