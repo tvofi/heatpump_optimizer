@@ -282,7 +282,8 @@ def cases(cg) -> "dict[str, bool]":
     res["import: merge_train under python3 -I gives both reads, no signal handler, no state dir (n10)"] = (
         out.returncode == 0 and out.stdout.split() == ["True", "True", "True", "False"] and out.stderr == "")
 
-    rc_sh, out_sh = cg.sh([os.path.join(tempfile.gettempdir(), "churn-no-such-binary", "x")])
+    with tempfile.TemporaryDirectory() as d:
+        rc_sh, out_sh = cg.sh([os.path.join(d, "no-such-binary")])
     res["sh: a command that cannot start is rc 127 and its exception, never a crash"] = (
         rc_sh == 127 and out_sh.startswith("FileNotFoundError: "))
     res.update(self_test_reads(cg))
