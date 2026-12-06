@@ -2844,11 +2844,10 @@ R.check(
 
 R.section("R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp")
 
-# The battery view divides by a store's usable span, by its stored energy and
-# by its standing loss; each division sits behind a tolerance at or under
-# which the figure is reported as empty (SOC 0, round trip 0) or unknowable
-# (autonomy None). The tolerance is inclusive, so a figure AT it is the empty
-# case and one just above it is not.
+# The battery view divides by a store's usable span, its stored energy and its
+# standing loss. Each division sits behind a tolerance. At or under it, the
+# figure reads empty (SOC 0, round trip 0) or unknowable (autonomy None). The
+# bound is inclusive: a figure AT it is the empty case.
 from heatpump_optimizer import battery as _mb_bat  # noqa: E402
 from heatpump_optimizer import optimizer as _mb_om  # noqa: E402
 
