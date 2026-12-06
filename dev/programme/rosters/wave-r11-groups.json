@@ -14855,6 +14855,57 @@
     "custom_components/heatpump_optimizer/coordinator.py",
     "tests/features_inputs.py"
    ]
+  },
+  {
+   "group": "R11-D12-peak-guard-lever",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "coordinator.py",
+    "config_flow.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-06 by a roster-cut seat from D12 survey pass 3 (read-only probe report BODY.md at commit 66fcb7282b64, ref handoff-body/r11-d12-survey-p3), on the owner's order of 2026-12-05 that generality have no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P3-G2 (MEASURED, medium), direct fix, no designer. The peak guard has exactly two levers: DHW suppression (the thermal state's `peak_guard_active`, read by the DHW planner) and the 2 C displace nudge through `coordinator.async_publish_current_action`, which reaches only the ECL110 topics and `CONF_HEAT_CURVE_DISPLACE_ENTITY`. Registration (`coordinator._async_setup_peak_guard`) checks only that the guard is enabled and a meter exists, and the option row (`CONF_PEAK_GUARD_ENABLED` in config_flow.py) is offered unconditionally. So an install with no DHW and no curve surface latches the guard and publishes `peak_guard_suppressing` True (coordinator data, payload.py, and the comfort-at-risk event's data in notifier.py) while nothing is held back; docs/automations.md documents that field as the guard holding heating back, and the option text (strings.json, docs/configuration.md) promises it holds back electric hot water and nudges the heat curve down. Failing test: the pass-3 harness peak_guard_lever (Python). The harness exists only in that BODY.md's Appendix A: commit it byte for byte, in your own pull request, under the round-11 harness directory D12-survey-p3 (dev/audit/rounds/round11/ beside D12), citing commit 66fcb7282b64, and run it from the repo root with PYTHONPATH=tests/hastub at your merge base and at your head (the finder's harness at both ends, fixer.md). Metric: RESULT suppressing_published_with_no_effect, pass 3 at 004f30d3f5 = 1 and this cut at origin/main c6e70c0b9c = 1 (arm nolever: flag True, effect 0); it must reach 0. Effect is the multiset difference of actuator service calls between the engaged run (two 6 kW house events over a 2.3 kW fuse) and the quiet run. Null control: every lever arm keeps flag True and effect above 0 exactly as before (this cut at main: ECL110 set topic 3, number offset 1, DHW tank 1, the first-2 h DHW plan 2.8 to 0.0 kWh); a disabled guard is byte-identical; --rooms gives identical verdicts. Fix shape (the survey's direct-fix list): gate registration, or the published flag, on a lever existing (a DHW plan or a curve surface), with a config notice shaped like the existing dormant warning, and do not offer the option row without a lever; reconcile the option text and the automations field with what the guard does. Enumeration rule: grep -n \"peak_guard\\.\\(suppressing\\|active\\)\\|peak_guard_active\" custom_components/heatpump_optimizer/*.py; every reader of the guard's state dispositioned in the body. D12 combination matrix, every row tested: DHW {absent, present} x curve surface {none, ECL110 set, ECL110 legacy, number offset, persistent} x meter {absent, present}. Owner: coordinator.py `_async_setup_peak_guard` and `_async_peak_guard_transition`, and power_guard.py. Failing test first in the suite as well as the harness; mutation proof on the changed lines. Every figure here is a snapshot (pass 3 at 004f30d3f5, this cut at origin/main c6e70c0b9c): re-measure at your own merge base.",
+   "enumeration": "grep -n \"peak_guard\\.\\(suppressing\\|active\\)\\|peak_guard_active\" custom_components/heatpump_optimizer/*.py",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-06 from D12 survey pass 3 gap P3-G2 (66fcb7282b64); direct fix, no designer; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-tank-ambient-entity, R11-DOCS-SUPPORTED-INSTALLS-LEVELS, R11-DOCS-SCREENSHOTS, R11-D12-no-indoor-lower-floor): shared files: this group owns only the peak guard registration, its published flag and its option row and text",
+    "pr": null
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/power_guard.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "docs/configuration.md",
+    "docs/automations.md",
+    "tests/features.py"
+   ]
   }
  ]
 }
