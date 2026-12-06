@@ -4982,7 +4982,7 @@ R.check(
     and _block_space_action["power_normalized"] == 0.0
     and _block_space_action["heat_pump_on"] is True
     and _block_space_action["dhw_power"] == 0.4
-    and set(_block_space_action) == set(_block_base),
+    and _block_space_action["space_reason"] == "block" and set(_block_space_action) == set(_block_base) | {"space_reason"},
     str(_block_space_action),
 )
 R.check(
@@ -4991,7 +4991,7 @@ R.check(
     and _block_dhw_action["dhw_heating_active"] is False
     and _block_dhw_action["power"] == 1.2
     and _block_dhw_action["heat_pump_on"] is True
-    and set(_block_dhw_action) == set(_block_base),
+    and _block_dhw_action["dhw_reason"] == "block" and set(_block_dhw_action) == set(_block_base) | {"dhw_reason"},
     str(_block_dhw_action),
 )
 _block_excl = boost_mod.BoostState()
@@ -5228,13 +5228,12 @@ _block_why = _block_switch.BlockDhwSwitch(
     _block_why_coord, SimpleNamespace(entry_id="block-why"),
 )
 _r9f13_aio.run(boost_mod.set_block(_block_why_coord, "dhw", True, refresh=False))
+boost_mod.hold_off(boost_mod.held_for(_block_why_coord), lambda ch, resume=False: boost_mod.RELEASE_LEGIONELLA, _block_noon)
 R.check(
-    "a due cycle refuses the block press and the switch says why",
-    not _block_why.is_on
-    and "dhw" not in boost_mod.held_for(_block_why_coord).blocked
-    and _block_why.extra_state_attributes == {
-        "block_release": boost_mod.RELEASE_LEGIONELLA,
-    },
+    "a due cycle holds the block press off (kept, R-B) and the switch says why",
+    _block_why.is_on
+    and "dhw" in boost_mod.held_for(_block_why_coord).blocked
+    and _block_why.extra_state_attributes.get("block_release") == boost_mod.RELEASE_LEGIONELLA,
     f"on={_block_why.is_on} attrs={_block_why.extra_state_attributes}",
 )
 
@@ -35002,6 +35001,7 @@ class _Split:
         self._measured_power = measured
         self._immersion_active = False
         self._pump_signals = signals
+        self._accuracy = AccuracyTracker()  # R11-OUTSIDE-START-APPROACH: the tracking gate reads its draw window
 
 
 _sp_blind = _Split(PumpSignals())
@@ -42774,8 +42774,7 @@ _ET_KEYS = {
     "simulate_plan_invalid_windows": {"error", "windows"},
     "simulate_plan_failed": {"error", "entry_ids"},
     "diagnose_interval_failed": {"error", "entry_ids"},
-    "restore_learned_snapshot_no_snapshot": {"entry_ids"},
-    "restore_learned_snapshot_no_refit": {"entry_ids"},
+    "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
     "set_thermal_params_invalid_dhw_windows": {"error", "windows"},
     "set_temperature_comfort_band_violation": {"violations"},
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
@@ -42789,6 +42788,7 @@ _ET_KEYS = {
     "debug_collect_inactive": {"entry_id"},
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"},
+    "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
 }
 
 
@@ -66577,15 +66577,16 @@ _pa_run(_pa_blk_both, 1)
 _pa_blk_stale = _PaCoord(_PA_TUYA, duties="ss")
 _pa_blk_stale.stale = True
 boost_mod.held_for(_pa_blk_stale).set("space", True, _PA_T0, block=True)
+boost_mod.held_for(_pa_blk_stale).held_off["space"] = (boost_mod.RELEASE_STALE, _PA_T0)  # boost.apply's verdict
 _pa_run(_pa_blk_stale, 1)
 R.check(
     "a block drops that duty: a space step goes idle, a both step keeps heating, "
-    "and a stale plan releases the block onto the baseline",
+    "and a stale plan holds the block off onto the baseline",
     all(w[0] != "select" for w in _pa_blk_space.writes())
     and ("select", "select_option", "Heating") in _pa_blk_both.writes()
     and ("select", "select_option", "DHW (Hot Water)") not in _pa_blk_both.writes()
     and ("select", "select_option", "Heating + DHW") in _pa_blk_stale.writes()
-    and "space" not in boost_mod.held_for(_pa_blk_stale).blocked
+    and "space" in boost_mod.held_for(_pa_blk_stale).blocked
     and all(w[1] != "turn_off" for w in _pa_blk_space.writes()),
     f"{_pa_blk_space.writes()} / {_pa_blk_both.writes()} / {_pa_blk_stale.writes()}",
 )
@@ -83359,7 +83360,7 @@ def _wrr_folded(command, experiment_s=None):
     """A fresh store after one running 3.0 kW space interval held at ``command``."""
     d = _dr.DrawRange()
     _dr.fold(d, 3.0, (5.0, 0.0), _dr_params(1.5, 5.5), frozen=False, distorted=False,
-             defrost=False, command=command, experiment_s=experiment_s)
+             defrost=False, command=command, span=None if experiment_s is None else _dr.Span(experiment_s, experiment_s, experiment=True))
     return d
 
 
@@ -91340,7 +91341,7 @@ def _sh_both(cold):
 
 
 _sh_boost_mod = importlib.import_module(_sa_pa.__package__ + ".boost")
-_sh_boost = lambda ch: SimpleNamespace(active=lambda c, _n: c == ch)  # noqa: E731
+_sh_boost = lambda ch: SimpleNamespace(active=lambda c, _n: c == ch, full_block=lambda _n=None: False)  # noqa: E731
 for _ms_name, _ms_got, _ms_want in (
     ("economy is a plan mode: an OFF three minutes into a run is held", _sh_at(12, False, 9, "on", mode="economy"), (None, True)),
     ("a fixed mode (comfort) passes an OFF three minutes into a run", _sh_at(12, False, 9, "on", mode="comfort"), (False, False)),
@@ -93966,7 +93967,7 @@ def _cp_params(lo=1.0, hi=5.0):
 
 def _cp_fold(d, drawn, command, experiment_s, split=(5.0, 0.0), hi=5.0):
     _cp_dr.fold(d, drawn, split, _cp_params(hi=hi), frozen=False, distorted=False,
-                defrost=False, command=command, experiment_s=experiment_s)
+                defrost=False, command=command, span=None if experiment_s is None else _cp_dr.Span(experiment_s, experiment_s, experiment=True))
 
 
 def _cp_store(values, newest_s=_CP_NOW):
@@ -94388,7 +94389,7 @@ def _cp_pump(house, nights, late=False, noise=0.02, seed=3):
                 drawn = (3.0 if pending["command"] is _CP_CEIL else 1.5) * (1.0 + noise * rng.standard_normal())
                 _cp_dr.fold(store, drawn, (pending["power"], 0.0), _cp_params(), frozen=False,
                             distorted=False, defrost=False, command=pending["command"],
-                            experiment_s=pending["when"] if key == "system_identification" else None)
+                            span=_cp_dr.Span(pending["when"], pending["when"], experiment=True) if key == "system_identification" else None)
             pending = {"mode": mode, "power": power, "when": now.timestamp(),
                        "command": _CP_CEIL if power >= 5.0 else _CP_MID}
             prev_mode = mode
@@ -99747,16 +99748,8 @@ R.check(
 # plan the true objective scores above the one that kept it. Such a solve
 # therefore descends twice, with the switch operand and as a solve that
 # prices no stop would, and the true objective judges the candidates of both.
-# Two duty-cycle days, one where each descent supplies the plan that ships.
-# Each is the duty-cycle solve at price phase 30 that
-# dev/audit/harnesses/r11_honest_starts_runs.py's descents mode runs, at an
-# outdoor mean of 1.0 (mild) and -1.0 (cold), both and each descent alone
-# (design verdict r2). The scores are of one
-# non-convex solve per arm (``fixer.md`` step 15). So each day is one whose
-# shipping arm stands apart, by the 0.01 the checks ask for, in each of four
-# kernel classes measured. They are OPENBLAS_CORETYPE unset with numpy's own
-# dispatch, Haswell without AVX-512, and Sandybridge and Nehalem without AVX,
-# numpy narrowed to match by NPY_DISABLE_CPU_FEATURES.
+# That it ships the lower of the two is pinned at the commit stage, in
+# tests/features_plan.py's R11-OUTSIDE-HONEST-DHW-RUNS span.
 _dsp_real_plans, _dsp_real_term = _dsp_om._relaxed_plans, _dsp_om._switch_cost_fn
 _dsp_descents = []
 
@@ -99782,77 +99775,15 @@ def _dsp_arm(arm, **kw):
         _dsp_om._relaxed_plans, _dsp_om._switch_cost_fn = _dsp_real_plans, _dsp_real_term
 
 
-_dsp_days = {
-    day: {arm: _dsp_arm(arm, **kw) for arm in ("both", "operand", "unpriced", "no operand")}
-    # Both days moved with R11-OUTSIDE-HONEST-DHW-RUNS. With the hot water
-    # committed as runs both descents ship one plan at -4 degC. At 2 degC
-    # the operand's descent alone comes within 0.01 of the shipped plan once
-    # numpy's dispatch has no AVX.
-    for day, kw in (("mild", {"out_mean": 1.0}), ("cold", {"out_mean": -1.0}))
-}
-# What the commit stage guarantees is read where it decides: each commit call
-# scores the committed form of every relaxed plan (one per descent) on the
-# true objective, start term included, and ships the lowest. The solve's final
-# objective is not that score: stages after the commit move it. So which arm
-# alone ships the lower final objective is a property of one non-convex solve
-# per arm, and it moved with the CPU class (``fixer.md`` step 15). With hot
-# water committed as runs, the 2 degC day's operand arm alone scored under both
-# descents on one CI runner class and on arm64, and above them on another.
-# The 1 degC day chosen over four x86 kernel classes failed on arm64.
-_dsp_real_best, _dsp_real_commit = _dsp_om._best_runs, _dsp_om._commit_runs
-
-
-def _dsp_commit_calls(**kw):
-    """Per commit call of one priced duty-cycle solve with both descents:
-    each descent's committed (score, plan) and the plan that shipped."""
-    calls = []
-
-    def best(*args):
-        out = _dsp_real_best(*args)
-        calls[-1][0].append((float(out[0]), np.array(out[1], float)))
-        return out
-
-    def commit(*args, **kwargs):
-        calls.append(([], None))
-        out = _dsp_real_commit(*args, **kwargs)
-        calls[-1] = (calls[-1][0], np.array(out[0], float))
-        return out
-
-    _dsp_om._best_runs, _dsp_om._commit_runs = best, commit
-    try:
-        _dsp_solve(_DSP_PAIR, _DSP_OFF, **kw)
-    finally:
-        _dsp_om._best_runs, _dsp_om._commit_runs = _dsp_real_best, _dsp_real_commit
-    return calls
-
-
-_dsp_stage = {day: _dsp_commit_calls(**kw) for day, kw in (("mild", {}), ("cold", {"out_mean": -1.0}))}
-_dsp_stage_calls = [c for calls in _dsp_stage.values() for c in calls]
-_dsp_stage_scores = [[round(c[0], 6) for c in cands] for cands, _ in _dsp_stage_calls]
-R.check(
-    "a solve that prices a stop commits both descents and ships the lower: on the "
-    "duty-cycle days at 2 and -1 degC every commit call scores one committed plan per "
-    "descent and ships the one that scores lowest",
-    bool(_dsp_stage_calls)
-    and all(
-        len(cands) == 2 and shipped is not None
-        and np.array_equal(shipped, min(cands, key=lambda c: c[0])[1])
-        for cands, shipped in _dsp_stage_calls
-    ),
-    f"{_dsp_stage_scores}",
-)
-R.check(
-    "and the choice is live: on some commit call the unpriced descent's committed plan "
-    "scores below the operand's, so shipping the first descent's plan would ship the higher",
-    any(len(cands) == 2 and cands[1][0] < cands[0][0] - 1e-9 for cands, _ in _dsp_stage_calls),
-    f"{_dsp_stage_scores}",
-)
+# The cold day is -1 degC since R11-OUTSIDE-HONEST-DHW-RUNS: with the hot water
+# committed as runs both descents ship one plan at -4 degC.
+_dsp_cold = {arm: _dsp_arm(arm, out_mean=-1.0) for arm in ("both", "no operand")}
 R.check(
     "the relaxed descent still leaves a priced switch: with the switch operand "
     "taken out of the relaxed closure the cold day's plan scores higher on the "
     "true objective",
-    _dsp_days["cold"]["both"] < _dsp_days["cold"]["no operand"] - 0.01,
-    f"{_dsp_days['cold']}",
+    _dsp_cold["both"] < _dsp_cold["no operand"] - 0.01,
+    f"{_dsp_cold}",
 )
 _dsp_descents.clear()
 _dsp_real_min = _dsp_om._multi_start_minimize
@@ -102174,7 +102105,7 @@ R.check(
     and _mf_set_attrs == _mf_cfg_attrs
     and _mf_min_attrs == {
         "pump_min_power": {"configured_min_kw": 0.53, "planned_min_kw": 1.1,
-                           "learned_min_kw": 1.1, "samples": 0},
+                           "learned_min_kw": 1.1, "samples": 0, "approach_kwh": None},
         "pump_min_power_source": "metered", "pump_min_power_reason": "measured"}
     and _mf_sensor._pump_min_power(_mf_within.as_dict())["pump_min_power"]["samples"]
     == _mf_within.min_samples != _mf_within.samples
@@ -105723,7 +105654,7 @@ def _cf_fold(drawn, floor_kw=None):
     frozen = _lf.reason(_lf.Facts(), (), _LF_K.CEILING,
                         _lf.Evidence(at_running_floor=_cf_dr.at_running_floor(d, drawn))) is not None
     _cf_dr.fold(d, drawn, (6.0, 0.0), _CF_P, frozen=False, distorted=False, defrost=False,
-                command=_CF_CEIL, experiment_s=1.0e9, ceiling_frozen=frozen)
+                command=_CF_CEIL, span=_cf_dr.Span(1.0e9, 1.0e9, experiment=True), ceiling_frozen=frozen)
     return frozen, len(d.ceiling), len(d.samples) - window
 
 
