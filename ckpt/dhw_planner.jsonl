@@ -94,3 +94,15 @@
 {"k": "custom_components/heatpump_optimizer/dhw_planner.py:2131:GUARD_OFF:5f581d3c49b2", "s": "tests/features.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/dhw_planner.py:674:CMP_BOUND:fd7cffdcda6b", "s": "tests/structure.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/dhw_planner.py:674:CMP_BOUND:fd7cffdcda6b", "s": "tests/deployment_shape.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:674:CMP_BOUND:fd7cffdcda6b", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:2131:GUARD_OFF:5f581d3c49b2", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:674:CMP_BOUND:fd7cffdcda6b", "s": "tests/features_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1089:GUARD_OFF:c43ab325e02f", "s": "tests/manual_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:2198:CMP_BOUND:35b5431771b8", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1433:CLAMP_DROP:1c2c32a63568", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1089:GUARD_OFF:c43ab325e02f", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1089:GUARD_OFF:c43ab325e02f", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1039:CLAMP_DROP:ea216fb54fe3", "s": "tests/plan_view.py", "hit": true, "rc": 1, "failed": 1, "seconds": 1.037230864999401}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1039:CLAMP_DROP:b199a575e9cd", "s": "tests/plan_view.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1039:CLAMP_DROP:b199a575e9cd", "s": "tests/manual_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1039:CLAMP_DROP:b199a575e9cd", "s": "tests/block_duty.py", "hit": false}
