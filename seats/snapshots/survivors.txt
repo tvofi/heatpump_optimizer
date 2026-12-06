@@ -1,0 +1,5 @@
+custom_components/heatpump_optimizer/snapshots.py:150 CMP_BOUND
+custom_components/heatpump_optimizer/snapshots.py:211 BOOLOP
+custom_components/heatpump_optimizer/snapshots.py:217 GUARD_OFF
+custom_components/heatpump_optimizer/snapshots.py:213 CMP_BOUND
+custom_components/heatpump_optimizer/snapshots.py:46 CONST
