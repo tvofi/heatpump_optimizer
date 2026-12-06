@@ -29,3 +29,16 @@
 {"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:6c35546e20dd", "s": "tests/validate.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/optimizer.py:2400:GUARD_OFF:64bdff7d275b", "s": "tests/env_drift.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:e3471c406763", "s": "tests/validate.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:6c35546e20dd", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:e3471c406763", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:2400:GUARD_OFF:64bdff7d275b", "s": "tests/validate.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:2400:GUARD_OFF:64bdff7d275b", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:6c35546e20dd", "s": "tests/features_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:e3471c406763", "s": "tests/features_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:6c35546e20dd", "s": "tests/features_inputs.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:e3471c406763", "s": "tests/features_inputs.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:2400:GUARD_OFF:64bdff7d275b", "s": "tests/features_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:2400:GUARD_OFF:64bdff7d275b", "s": "tests/features_inputs.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:6c35546e20dd", "s": "tests/edge.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:e3471c406763", "s": "tests/edge.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:2400:GUARD_OFF:64bdff7d275b", "s": "tests/edge.py", "hit": false}
