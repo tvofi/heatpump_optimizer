@@ -1,0 +1,7 @@
+RESULT f_prod[optimizer.py/winter_typical/twozone-dhw-24h]=88.53445302107134 objective
+RESULT gap[optimizer.py/winter_typical/twozone-dhw-24h]=1.04297 objective
+RESULT gap_rel[optimizer.py/winter_typical/twozone-dhw-24h]=0.0117804 ratio
+RESULT best[optimizer.py/winter_typical/twozone-dhw-24h]=seeds
+RESULT cpu_s[optimizer.py/winter_typical/twozone-dhw-24h]=12.95 s provisional
+RESULT thread_factor=1.0
+RESULT load1=1.95

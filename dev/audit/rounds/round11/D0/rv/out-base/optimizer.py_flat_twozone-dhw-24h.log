@@ -1,0 +1,7 @@
+RESULT f_prod[optimizer.py/flat/twozone-dhw-24h]=108.63216917598501 objective
+RESULT gap[optimizer.py/flat/twozone-dhw-24h]=0.255775 objective
+RESULT gap_rel[optimizer.py/flat/twozone-dhw-24h]=0.00235451 ratio
+RESULT best[optimizer.py/flat/twozone-dhw-24h]=global
+RESULT cpu_s[optimizer.py/flat/twozone-dhw-24h]=14.25 s provisional
+RESULT thread_factor=1.0
+RESULT load1=1.95
