@@ -14,6 +14,16 @@ D12: the diff touches nothing under `custom_components/` or `www/`, so no combin
 
 ## Head
 
+`0af20a8dd25f766c61066eaf369040d4a8ccaf32` adds one commit to `341cbe58217c14449cd3a110d95281d14d839ae3`, for re-review from 341cbe58: comment and docstring text only, in `tests/entities.py` and `tests/mutation_table.py`. It splits three sentences over 40 words that this PR added, each at a clause boundary with its wording kept: the gate-inputs comment above the `_ng_decl` block and the `REQUIRED_LANES` comment above `_mb_deferrals` (`tests/entities.py`), and `plan_slices`' docstring (`tests/mutation_table.py`). No code, test logic or other comment changes. The brief named the two `tests/entities.py` sentences; job 145875078061's ratchet line also names `tests/mutation_table.py: long units 61 -> 62` (`Deal whole anchors, ...`), and `tests/doc_claims.py` cannot pass with it left, so it is split too. `git merge-tree --write-tree origin/main HEAD` reports no conflict, so origin/main is not merged.
+
+0af20a8dd25f766c61066eaf369040d4a8ccaf32 on origin/main f6ac703681eb68fc7d03ea01a0b4e97d13dccf40 (merge base 3f27f27d600a4427b574d282377658979ecb700f), measured 2026-12-06T01:14Z
+
+### Previous head
+
+`341cbe58217c14449cd3a110d95281d14d839ae3` adds one commit to the previous head, containing only this PR's own row, `dev/programme/delivery/4123.md`. The authored code head is `6a9531af7f41dcf4e9165a167b4139c2030f9613`.
+
+`835163a0c2e4c225ee7b6f4345ab2cfdaab0d142` merges origin/main `3f27f27d60` into the authored code head `6a9531af7f41dcf4e9165a167b4139c2030f9613` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below).
+
 6a9531af7f41dcf4e9165a167b4139c2030f9613 on origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62, measured 2026-12-05T22:15Z
 
 ## Mutation proof
@@ -48,9 +58,14 @@ The killing check for every line below is `python3 dev/audit/harnesses/r11_night
 - The gate replayed over the last 30 scheduled nights' head shas, oldest first, each night's record the night before's and the HA version held fixed: 145 of 150 lane runs still run (night 97026ed8cf ran 2 lanes, 3210fcd733 ran 3): `python3 dev/audit/harnesses/r11_nightly_gate_replay.py --partition $(gh api 'repos/tvofi/heatpump_optimizer/actions/workflows/nightly.yml/runs?per_page=30&event=schedule' --jq '.workflow_runs[]|.head_sha' | tac)`. The rule behind it, from the same command's partition: every tracked path slow or nightly-ha reads, some mutation driver reads too, and the mutation lanes' measured closure covers 8610 of 19532 tracked files (8341 + 177 + 87 + 5), so main moves inside it on almost every night; 10922 files reach no lane.
 - The unpinned total: 989 of 8837 candidate sites at this head and at 004f30d3f5: `python3 -c "import sys; sys.path.insert(0,'tests'); import mutation_table as m; s=m.inventory(); print(len(m.unpinned_sites(m.load_budgets(), s)), len(s))"`.
 
+- The comment ratchet, `python3 tests/doc_claims.py` against the merge base 3f27f27d60: at 341cbe58 `long_units_base=2274 long_units_head=2277` and `FAIL ... (comment ratchet) [REFUSE tests/entities.py: long units 405 -> 407; ... REFUSE tests/mutation_table.py: long units 61 -> 62; ... REFUSE scope total: long units 2274 -> 2277]`, `1 of 449 checks FAILED`; at 0af20a8d `long_units_head=2274`, `ok ... (comment ratchet)`, `ALL 449 checks PASSED`. `python3 tests/structure.py` at 0af20a8d: `STRUCTURE RATCHET PASSED`.
+
 ## Red checks
 
 - `budget-raise-gate` (predicted by `tools/pr/prepr.sh`'s pr-body step): `tests/mutation_budgets.json: max_unpinned_sites: None -> 989`, the new one-way cap carry 0 (b) orders, which the gate reads as a pinned value it cannot sign as routine. It clears on tvofi's approving review at the head, which this pull request owes anyway for the policy text in `dev/governance/rules/ci-autofix.md`. Cheaper detector: none is owed; prepr.sh already predicted it before any push, and the gate is the owner's signature, not a defect.
+- `budget-raise-gate / budget-raise-gate` (jobs 145876625353, 145873927545): the raise above (`max_unpinned_sites: None -> 989`) merges only on the owner's approving review at the head; under mandate 6893738184 that review is posted with the merge verdict. No cheaper detector exists: the gate itself is the detector, and prepr's pr-body step predicted it.
+- `tests / closures` (job 145875078060): `INERT READS UNDER-APPROXIMATED ... tests/entities.py: tests/case_closures.json`. Inherited, not this diff: main's `tests/entities.py` already reads `tests/case_closures.json` (the `_csel_table_only` selection), and the committed `inert_reads` does not list it. R11-HOTFIX-CASE-CLOSURES (#4119) classifies it. This PR's `tests/entities.py` and `tests/closures.json` hunks do not touch that read. The red clears when #4119 (R11-HOTFIX-CASE-CLOSURES) merges and this head is re-run on that main; nothing in this PR is owed for it.
+- `tests / fast (3.14, 4/4)` (shard 4 of the required `tests / fast (3.14)`, job 145875078061, at 341cbe58): `tests/doc_claims.py`'s comment ratchet refused two comment sentences over 40 words in this PR's `tests/entities.py` hunks and one docstring sentence in its `tests/mutation_table.py` hunk (long units 2274 -> 2277). Fixed at 0af20a8d (`## Head`). Cheaper detector: the same comment ratchet, `python3 tests/doc_claims.py`, run locally before the handoff; it exists already, so no countermeasure is built, and the previous pass ran no `tests/doc_claims.py` because `tests/closure.py select` read the diff `MODE: FULL` (`## Friction`).
 
 ## Approval
 
@@ -74,3 +89,5 @@ fixer.md-step-5: cost: `tests/closure.py select` reads this diff `MODE: FULL` (`
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`
+
+
