@@ -2099,6 +2099,41 @@ R.check(
     str(_nh_floor),
 )
 
+# The merge with main's resume margins (boost.RESUME_ROOM_K, RESUME_OUTDOOR_K):
+# a held-off space block resumes only past each threshold plus its margin, and
+# the stand-in house stays unknown there too. Cells (resume, plain): the room
+# floor 0.2 K above its line (plan 15.5 at 5 degC); the cold lease 0.3 K over a
+# 21.0 plan at -15 degC; and 0.5 K above the cold rail with a warm room.
+def _nh_resume(indoor, rooms, outdoor, plan_c):
+    c = _nh_cycle(indoor, rooms, outdoor=outdoor, plan=_nh_plan([plan_c] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    inp = c.arbiter_inputs()
+    return tuple(_nh_boost.block_release_reason(c, "space", _NH_NOW, inp, resume=r) for r in (True, False))
+
+
+_NH_RAIL_NEAR = _nh_pa.COLD_RAIL_C + 0.5
+_nh_resumes = {
+    "floor, indoor 15.5": _nh_resume(15.5, None, 5.0, 15.5),
+    "floor, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, 5.0, 15.5),
+    "cold, indoor 21.3": _nh_resume(21.3, None, -15.0, 21.0),
+    "cold, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, -15.0, 21.0),
+    "near rail, indoor 23": _nh_resume(23.0, None, _NH_RAIL_NEAR, 21.0),
+    "near rail, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, _NH_RAIL_NEAR, 21.0),
+}
+R.check(
+    "R11-D12-no-indoor-learners x resume margins: a held-off space block's resume test widens a measured "
+    "room's floor and cold lease by their margins, never reads the stand-in as a room at the floor, and "
+    "below the widened rail reads it as unknown (cold)",
+    _nh_resumes == {
+        "floor, indoor 15.5": (_nh_boost.RELEASE_ROOM, None),
+        "floor, absent, no quorum": (None, None),
+        "cold, indoor 21.3": (_nh_boost.RELEASE_COLD, None),
+        "cold, absent, no quorum": (_nh_boost.RELEASE_COLD, _nh_boost.RELEASE_COLD),
+        "near rail, indoor 23": (None, None),
+        "near rail, absent, no quorum": (_nh_boost.RELEASE_COLD, None),
+    },
+    str(_nh_resumes),
+)
+
 
 R.section("R11-MUTPIN-pump-arbiter: the arbiter's boundaries -- the echo window, the set-point tolerance, the lease's warm room")
 
