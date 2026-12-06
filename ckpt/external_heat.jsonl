@@ -106,3 +106,12 @@
 {"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/cycle_lane.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/boost_drift_replay.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:418:CLAMP_DROP:1e406e2004af", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:188:GUARD_OFF:5be331c70c7b", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:188:GUARD_OFF:5be331c70c7b", "s": "tests/plan_view.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:418:CLAMP_DROP:1e406e2004af", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:418:CLAMP_DROP:1e406e2004af", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:418:CLAMP_DROP:1e406e2004af", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:311:GUARD_OFF:6b83eaa2e0b1", "s": "tests/features.py", "hit": true, "rc": 1, "failed": 9, "seconds": 816.1126387969998}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:188:GUARD_OFF:5be331c70c7b", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:418:CLAMP_DROP:1e406e2004af", "s": "tests/features_surface.py", "hit": false}
