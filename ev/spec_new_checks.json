@@ -1,0 +1,38 @@
+[
+ {
+  "name": "184_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "    if \"active\" not in data and \"return_time\" not in data:",
+  "new": "    if False:"
+ },
+ {
+  "name": "654_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "    if \"active\" in call.data:",
+  "new": "    if False:"
+ },
+ {
+  "name": "1077_BOOLOP",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "            if call.data[\"dhw\"] and options.get(CONF_DHW_TANK_VOLUME) is None:",
+  "new": "            if call.data[\"dhw\"] or options.get(CONF_DHW_TANK_VOLUME) is None:"
+ },
+ {
+  "name": "1077_ISNOT",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "            if call.data[\"dhw\"] and options.get(CONF_DHW_TANK_VOLUME) is None:",
+  "new": "            if call.data[\"dhw\"] and options.get(CONF_DHW_TANK_VOLUME) is not None:"
+ },
+ {
+  "name": "1077_GUARD_ON",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "            if call.data[\"dhw\"] and options.get(CONF_DHW_TANK_VOLUME) is None:",
+  "new": "            if True:"
+ },
+ {
+  "name": "184_AND_OR",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "    if \"active\" not in data and \"return_time\" not in data:",
+  "new": "    if \"active\" not in data or \"return_time\" not in data:"
+ }
+]
