@@ -13918,7 +13918,9 @@
     "tools/audit/enumerate.py"
    ],
    "brief": "Owner ruling, tvofi 2026-12-05: \"go with your recommendation, but fold in the four options later\". Scope: add four objective.json levels to the generated supported-installs table that R11-DOCS-SUPPORTED-INSTALLS lands, and do a round-end regeneration pass over it. The four levels: DHW-enabled, wood furnace, cooling circuit, room list. Same generation rule as the parent: cells come from the code's own gates, never hand-written, and the drift check fails when table and code disagree. Files: the same as the parent group. Carry the D12 combination matrix and a null control (a feature the table marks yes on every install, measured).",
-   "carry": [],
+   "carry": [
+    "From r11-d12-tank-ambient-entity, body item 75f36180: Carry 0, installs table row for the probe (body item b1c9c37d): the supported-installs registry (`tools/audit/enumerate.py d12-installs`) is not on main at this merge base; it is in R11-DOCS-SUPPORTED-INSTALLS's open work. The row's gate is the per-refresh read: true only with `buffer_room_temp_entity` configured, `also_needs` that key. The production predicate is `ThermalParameters.buffer_room_current is not None` (set by `_live_sensor_fields`). A gate true on the number's fallback is refused by the registry's empty-M branch. Carry: R11-DOCS-SUPPORTED-INSTALLS-LEVELS"
+   ],
    "resume": {
     "stage": "not-started",
     "branch": null,
