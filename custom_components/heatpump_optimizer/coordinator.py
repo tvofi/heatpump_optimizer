@@ -1126,11 +1126,11 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
     How the meter reads them is :meth:`heat_energy.HeatEnergyMeter.observe_cycle`'s.
     """
     ctx = _ctx_of(coord)
-    meter = heat_energy.meter_of(coord)
     heat, tank = reader.read(CONF_HEAT_ENERGY_ENTITY), reader.read(CONF_DHW_TEMP_ENTITY)
-    meter.observe_cycle(
+    heat_energy.meter_of(coord).observe_cycle(
         at, coord._pump_signals, heat, coord._measured_energy, ctx._config.optimization_interval,
         HOUSE_LOSS_SAMPLE_BOUNDS_H, ctx._thermal_params, tank.value if tank.ok else None,
+        probe_install(ctx._config).heat_sees_dhw and not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),
     )
 
 
@@ -6646,7 +6646,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         tank = dhw.value if dhw.ok else None
         # A combi store's probe (#3225) also moves with the space side's draw.
-        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank)):
+        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
             self._learner_freezes.note_freeze("dhw", frozen)
         hours = await self._legionella.async_observe(tank, reader)
         _ctx_of(self).publish(self, dhw_hours_since_legionella=hours)

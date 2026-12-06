@@ -19,7 +19,7 @@ from __future__ import annotations
 import logging
 import math
 from collections.abc import Callable, Collection
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Any
 
@@ -40,6 +40,7 @@ from .const import (
 )
 from .dhw_schedule import hour_in_windows, windows_in_force
 from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
+from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
 from .inputs import plausible_c
 from .thermal_model import ThermalParameters
 from .learning_freeze import Evidence, Sample
@@ -145,6 +146,89 @@ class ChargeSettle:
         due, self.pending, self.open = self.pending, [], False
         return 0.0, due
 
+    def quiet(self, heated_interval: bool, settling: bool) -> bool:
+        """Whether an interval is past every charge's reach: unheated, not settling, no charge open."""
+        return not (heated_interval or settling or self.open)
+
+
+@dataclass(frozen=True)
+class Held:
+    """One unflagged interval: its end, its start reading, its fall and hours, and its standby fall, in K."""
+
+    now: datetime
+    previous_temp: float
+    temp_drop: float
+    dt_h: float
+    standby_k: float
+
+
+@dataclass
+class UnflaggedCharge:
+    """A charge the plan never flagged, told from the draw before it by its heat (#3769, D2-s3-08).
+
+    A self-setting pump charges on its own, mostly because a draw cooled the
+    tank, and the charge's start dip reads as that draw: the readings and the
+    plan's flag are the same for both (m5_tankfall's ``draw_then_charge``
+    arm). The hot-water heat the counter delivered is not. An unflagged
+    interval whose fall books a draw is held, with each interval after it while
+    hot-water heat flows, or for DHW_CHARGE_SETTLE_HOURS until it does; once it
+    has flowed and stops, the held falls and the charge are one episode, whose
+    draw is the energy balance: the most heat hot water can have taken, less
+    the tank's net rise and its standby loss. The dip, which the charge refills
+    without the tank having lost the heat, books nothing; the draw that
+    triggered the charge books what the balance leaves, never more than the
+    intervals book one by one. A fall whose booking is within one counter step
+    (``HeatStep.quantum``) is not held: the counter cannot decide it. No metered
+    step over an interval, no heat within the settle hours, or an episode past
+    DHW_COOLING_MAX_SAMPLE_HOURS releases what is held as it books without the
+    counter. In memory: a restart forgets it.
+    """
+
+    held: list[Held] = field(default_factory=list)
+    charged: bool = False
+    heat_kwh: float = 0.0
+
+    def step(self, obs: Held, heat: HeatStep | None, cap: float) -> tuple[list[Held], bool]:
+        """Read one interval: (the falls to learn now, oldest first, whether ``obs`` is among them or held).
+
+        ``heat`` is ``None`` for an interval the episode cannot read (flagged,
+        settling, frozen or unmetered), which the caller learns itself.
+        ``cap`` is the tank's kWh per kelvin.
+        """
+        if heat is None or abs(heat.hours - obs.dt_h) > SPAN_CLOSE_ALLOWANCE_H:
+            return self._release(1.0), False
+        if self.held and self._extends(obs, heat):
+            self.held.append(obs)
+            self.charged, self.heat_kwh = self.charged or heat.dhw_kwh > 0.0, self.heat_kwh + heat.dhw_max_kwh
+            return [], True
+        out = self._release(self._share(cap) if self.charged else 1.0)
+        if heat.quantum is None or cap * (obs.temp_drop - obs.standby_k) <= heat.quantum:
+            return [*out, obs], True
+        self.held, self.charged, self.heat_kwh = [obs], heat.dhw_kwh > 0.0, heat.dhw_max_kwh
+        return out, True
+
+    def _extends(self, obs: Held, heat: HeatStep) -> bool:
+        """Whether ``obs`` joins the open episode: its charge's heat, or the wait for one."""
+        hours = sum(h.dt_h for h in self.held) + obs.dt_h
+        if hours > DHW_COOLING_MAX_SAMPLE_HOURS:
+            return False
+        return heat.dhw_kwh > 0.0 or (not self.charged and hours - self.held[0].dt_h <= DHW_CHARGE_SETTLE_HOURS)
+
+    def _share(self, cap: float) -> float:
+        """The share of the held falls' beyond-standby part the episode's energy balance keeps."""
+        booked_kwh = cap * sum(max(0.0, h.temp_drop - h.standby_k) for h in self.held)
+        first, last = self.held[0], self.held[-1]
+        rise_k = last.previous_temp - last.temp_drop - first.previous_temp
+        drawn_kwh = self.heat_kwh - cap * (rise_k + sum(h.standby_k for h in self.held))
+        return min(1.0, max(0.0, drawn_kwh) / booked_kwh)
+
+    def _release(self, share: float) -> list[Held]:
+        """Empty the episode: each held fall with ``share`` of its beyond-standby part."""
+        out = [replace(h, temp_drop=h.temp_drop - (1.0 - share) * max(0.0, h.temp_drop - h.standby_k))
+               for h in self.held]
+        self.held, self.charged, self.heat_kwh = [], False, 0.0
+        return out
+
 
 class DhwProfileLearner:
     """Usage profile, day-type profiles, draw statistics and cooling rate.
@@ -192,6 +276,7 @@ class DhwProfileLearner:
         self.cooling_samples: int = 0
         self.heating_since_sample: bool = False
         self.charge_settle = ChargeSettle()
+        self.unflagged = UnflaggedCharge()
         self.profile_store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
             hass,
             DHW_PROFILE_STORE_VERSION,
@@ -407,14 +492,15 @@ class DhwProfileLearner:
         ]
         return self.normalize_profile(blended)
 
-    async def async_learn_dynamics(self, dhw_temp: float) -> str | None:
+    async def async_learn_dynamics(self, dhw_temp: float, heat: HeatStep | None = None) -> str | None:
         """Learn the tank's usage profile and its standby cooling rate.
 
         Both models are fed by the same observation — how far the tank
         temperature moved since the previous sample — so they are derived
-        together from a single consistent measurement. Returns the freeze
-        reason when learning was skipped for one, so the caller can record
-        it; ``None`` otherwise.
+        together from a single consistent measurement. ``heat`` is the
+        interval's metered hot-water heat (``UnflaggedCharge``). Returns the
+        freeze reason when learning was skipped for one, so the caller can
+        record it; ``None`` otherwise.
         """
         now = dt_util.now()
         heating = bool(self._heating_active())
@@ -460,24 +546,34 @@ class DhwProfileLearner:
         )
         if not heated_interval:
             await self.async_learn_cooling(previous_temp, dhw_temp, dt_h)
+        obs = Held(now, previous_temp, temp_drop, dt_h, self._standby_rate(previous_temp) * dt_h)
+        readable = not occupied and self.charge_settle.quiet(heated_interval, settling)
+        falls, took = self.unflagged.step(obs, heat if readable else None, self._params().dhw_store.capacity_kwh_per_c)
         if occupied:
             return occupied
         for prev, drop, dt_p, hour, wkend in due:
             await self.async_learn_usage(prev, drop, dt_p, hour, False, weekend=wkend)
-        if not settling:
-            await self.async_learn_usage(
-                previous_temp, temp_drop, dt_h, now.hour, heated_interval, weekend=weekend
-            )
-        # D2-s3-08: an interval starting or ending on a heated sample holds
-        # the charge-start dip, which the reading climbs out of while still
-        # heated, so no unheated rise ever takes it back: it is no draw sample.
-        if self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW,
-                        evidence=Evidence(charge_open=heated_interval)) is None:
-            await self.async_fold_draw_stats(
-                now, previous_temp, temp_drop, dt_h,
-                charge=started_heated or settling, recovered_k=recovered_k,
-            )
+        for fall in falls:
+            await self._learn_fall(fall)
+        if not took:
+            await self._learn_fall(obs, heated_interval, settling, charge=started_heated or settling,
+                                   recovered_k=recovered_k)
         return None
+
+    async def _learn_fall(self, fall: Held, heated: bool = False, settling: bool = False, *,
+                          charge: bool = False, recovered_k: float = 0.0) -> None:
+        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics.
+
+        D2-s3-08: an interval starting or ending on a heated sample holds
+        the charge-start dip, which the reading climbs out of while still
+        heated, so no unheated rise ever takes it back: it is no draw sample.
+        """
+        if not settling:
+            await self.async_learn_usage(fall.previous_temp, fall.temp_drop, fall.dt_h, fall.now.hour, heated,
+                                         weekend=fall.now.weekday() >= 5)
+        if self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, evidence=Evidence(charge_open=heated)) is None:
+            await self.async_fold_draw_stats(fall.now, fall.previous_temp, fall.temp_drop, fall.dt_h,
+                                             charge=charge, recovered_k=recovered_k)
 
     def _standby_rate(self, previous_temp: float) -> float:
         """The modelled standby cooling, in °C/h, of a tank at ``previous_temp``."""
