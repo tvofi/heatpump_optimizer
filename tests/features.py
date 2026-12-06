@@ -106577,6 +106577,18 @@ R.check(
     f"over={_cc_low.over} sub={_cc_low.sub} space={float(_cc_low.space.sum()):.3f}",
 )
 
+# A negative external cap is no cap below zero: it reads as 0, so the space
+# ceiling the solve sees is never under 0 (the builder clips it).
+_cc_neg_steps = np.arange(96) < 4
+_cc_neg = _cc_solve(np.where(_cc_neg_steps, -1.0, _CC_PMAX), clamp=False)
+_cc_neg_caps = _cc_neg.sc["optimizer"]._build_space_power_caps(96, np.where(_cc_neg_steps, -1.0, _CC_PMAX), False)[1]
+R.check(
+    "clamped caps: a negative external cap reads as 0 in the space ceiling, and the plan stays at 0 there",
+    _cc_neg_caps is not None and float(_cc_neg_caps.min()) == 0.0
+    and float(np.abs(_cc_neg.space[:4]).max()) <= 1e-9,
+    f"ceiling min={None if _cc_neg_caps is None else float(_cc_neg_caps.min())} space[:4]={_cc_neg.space[:4].tolist()}",
+)
+
 # The D12 axes (Matrix B): mixing valve, buffer, zones, secondary heat,
 # optional sensors, emitters, combi store.
 _cc_holds(_cc_solve(cfg=_CC_VALVE), "V1 (mixing valve throttling)")
