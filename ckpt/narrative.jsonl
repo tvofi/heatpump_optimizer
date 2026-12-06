@@ -21,3 +21,11 @@
 {"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/env_drift.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/features.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/cycle_lane.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/cycle_lane.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/entities.py", "hit": false}

@@ -1,0 +1,4 @@
+{
+  "custom_components/heatpump_optimizer/narrative.py:build CMP_BOUND 3cefd0cc": "        if reason not in ZERO_ENERGY_REASONS and entry[\"kwh\"] < 0.05:",
+  "custom_components/heatpump_optimizer/narrative.py:group_by_reason CMP_BOUND 52c605d5": "        price = float(prices[i]) if i < len(prices) else 0.0"
+}
