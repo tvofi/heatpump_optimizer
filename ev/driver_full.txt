@@ -1,0 +1,4 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 19.7s))
+SURVIVED tools/audit/seat/churn_guard.py:75 CONST_SWAP  sys.path.insert(1, str(SEAT))
+SURVIVED tools/audit/seat/churn_guard.py:171 CONST_SWAP  return " ".join([c["head"][:9], *(str(c[k]) for k in ("B72", "B24", "H72", "RR")), c["LV"][:8] or "-"])
+SURVIVED tools/audit/seat/churn_guard.py:221 CONST_SWAP  p = subprocess.run(argv, capture_output=True, text=True, cwd=cwd, timeout=241)
