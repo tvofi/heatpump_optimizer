@@ -2976,12 +2976,13 @@ SYSID_KERNELS = ("identify", "identify_slab", "_size_step_power", "_unadoptable"
 #: shut, so the interval replay runs; ``whatif`` replays the owner's day,
 #: whose steady plan prices the fuse advisor's what-if reference days
 #: (``whatif.reference_days``), a seam the DHW-only day never reaches
-#: (D14-s3-03). Each arm: (fixture, hours replayed).
+#: (D14-s3-03); its first cycle prices them, so half an hour (one cycle at the
+#: 30-minute step) reaches the seam. Each arm: (fixture, hours replayed).
 _SYNTHETIC = "synthetic-dhw-only.json"
 KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
                "sysid": (_SYNTHETIC, 6.0), "away": (_SYNTHETIC, 3.0),
                "learner": (_SYNTHETIC, 3.0),
-               "whatif": ("owner-2026-10-30-away.json", 1.0)}
+               "whatif": ("owner-2026-10-30-away.json", 0.5)}
 
 
 def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
