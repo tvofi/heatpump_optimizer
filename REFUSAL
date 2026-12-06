@@ -1,0 +1,6 @@
+CARRY-MISSING R11-MUTATION-SURVIVOR-ROUTING body item 7626d9db: not in its brief or carries: '- To R11-MUTPIN-binary-sensor, R11-MUTPIN-pump-arbiter, R11-MUTPIN-frontend, R11-MUTPIN-drift and R1'
+CARRY-MISSING R11-MUTATION-SURVIVOR-ROUTING body item 52d2ad7f: not in its brief or carries: '- fixer.md: cost: this repair was done twice. The PR branch received the same INERT_EXCEPT repair (2'
+CARRY-LANDED: 2 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
