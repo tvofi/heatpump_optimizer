@@ -1,0 +1,9 @@
+head
+GUARD_OFF all=8 unpinned=0
+RETURN_DEL all=4 unpinned=0
+CMP_BOUND all=2 unpinned=0
+CLAMP_DROP all=0 unpinned=0
+RAISE_DEL all=0 unpinned=0
+BOOLOP all=0 unpinned=0
+CONST all=0 unpinned=0
+STRUCTURE RATCHET PASSED
