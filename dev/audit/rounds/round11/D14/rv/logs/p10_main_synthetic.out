@@ -1,0 +1,11 @@
+arm synthetic: cycles=12 cycle_offenders=0 worker=13794 loop=0 executor=0
+  reached in worker: ['coordinator.py:_async_learn_interval', 'coordinator.py:_replay_interval', 'coordinator.py:_with_sensor_advisor']
+RESULT synthetic_loop=0 count
+RESULT synthetic_executor=0 count
+RESULT synthetic_worker=13794 count
+RESULT loop_kernels_total=0 count
+RESULT executor_kernels_total=0 count
+RESULT wall_s=10.5 s (provisional)
+RESULT thread_factor=1.001
+RESULT load1=7.38
+RESULT swapins=0

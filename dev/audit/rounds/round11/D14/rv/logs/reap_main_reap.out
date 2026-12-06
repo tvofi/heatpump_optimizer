@@ -1,0 +1,13 @@
+reload x3: new entry's 0 s job took 0.03 s behind 3 cancelled refreshes [True, True, True]
+RESULT reload3_first_job_wall_s=0.03 s (provisional)
+RESULT reload3_ratio_to_one_job=0.00 ratio
+stop: 0.00 s with a 6 s job in flight (null 0.00 s); in-flight job ended {'err': 'ProcessWorkerUnavailable', 'wall': 1.001232458000004}
+reload: new entry's 0 s job took 0.03 s (null 0.03 s); old job {'cancelled': [True]}
+RESULT stop_wall_s=0.00 s (provisional)
+RESULT stop_null_wall_s=0.00 s (provisional)
+RESULT reload_first_job_wall_s=0.03 s (provisional)
+RESULT reload_null_wall_s=0.03 s (provisional)
+RESULT reload_ratio_to_remaining=0.01 ratio
+RESULT thread_factor=2.081
+RESULT load1=0.87
+RESULT swapins=0

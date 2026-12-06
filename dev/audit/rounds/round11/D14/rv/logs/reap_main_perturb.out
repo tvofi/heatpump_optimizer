@@ -1,0 +1,14 @@
+reload x3: new entry's 0 s job took 17.00 s behind 3 cancelled refreshes [True, True, True]
+RESULT reload3_first_job_wall_s=17.00 s (provisional)
+RESULT reload3_ratio_to_one_job=2.83 ratio
+stop: 5.00 s with a 6 s job in flight (null 0.00 s); in-flight job ended {'ok': True, 'wall': 6.000414916000011}
+reload: new entry's 0 s job took 5.00 s (null 0.03 s); old job {'cancelled': [True]}
+RESULT stop_wall_s=5.00 s (provisional)
+RESULT stop_null_wall_s=0.00 s (provisional)
+RESULT reload_first_job_wall_s=5.00 s (provisional)
+RESULT reload_null_wall_s=0.03 s (provisional)
+RESULT reload_ratio_to_remaining=1.00 ratio
+RESULT thread_factor=1.594
+RESULT load1=1.23
+RESULT swapins=0
+DONE
