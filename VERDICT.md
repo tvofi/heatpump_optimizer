@@ -1,48 +1,30 @@
-Fix review: merge 167943523a64f5692a98f6adbc197fd00fb4866f
+Fix review: merge 7144d7884c98a7a61d14a50f4db0e3dd42a25e7e
 
-bus-nonce: a93068591758b4c6527c62a0ae47edb6
+bus-nonce: 07104b2fbcd8a0da922f6310448868af
+pending-ci: tests / mutation-pins (1), tests / mutation-pins (2), tests / mutation-pins (3), tests / mutation-pins (4), tests / mutation-pins (5), tests / mutation-pins (6), tests / mutation-pins (7), tests / mutation-pins (8), tests / mutation-pins (9), tests / mutation-pins (10), tests / mutation-pins (11), tests / mutation-pins (12)
 
 ## Scope
 
-This is a delta round under fix-review.md step 12, over the reviewed head 9f9a499011 (blocked: `class-open: axis d12 unenumerated`, plus 19 unmeasured vacuous-probe line reverts). `review_carry.py` prints `FRESH-REVIEW`. The branch's own commits since 9f9a499011 are `20169a510e`, `178107532f`, `91143fff31`, `0caa18a121`, `91a3ae88b0` and `4f6cf26c6d`. The merges `5e3c8c5f9d`, `a55c9ae383`, `32f5b2b637` and `167943523a` carry main.
+Round 10 on #3907. This is a delta review under fix-review.md step 12, over ed81004e79..7144d7884c. The delta is `20f00216ac` plus `7144d7884c`, which merges it onto ed81004e79. The tree of `7144d7884c` is identical to the tree of `20f00216ac` (bd117a7552). The diff changes exactly one line: `tests/features_frozen_budgets.json` `lines` goes from 106609 to 106540 (`ev/delta.diff`). It touches no `custom_components/` path, so the review is not widened.
 
-The production delta is three lines in `20169a510e`, all of the on/off repair:
-- `runs.py` `Approach.entry_kwh(level, p_max)` clips each bin's excess under `p_max - level`.
-- `optimizer.py` `_run_plans` passes `opt.model.params.max_electrical_power`.
-- `draw_range.py` `solve_band` passes `cfg_max`.
+## Prior finding
 
-The other commits change tests and mutation-ledger pins only. No production delta puts already-reviewed code at a non-obvious risk, so the review is not widened. The clip matches the bound `runs._received_row` already applies (`min(add, max(p_max - hot - shipped, 0))`). A modulating install whose entry stays under `p_max` books the same figure as before.
+- Resolved: the previous verdict blocked `tests-red` because a cap of 106609 sat over a `tests/features.py` of 106540 lines. That made the `null control (laundering)` check in `tests/entities.py` fail. At the head the cap is 106540, and `tests/features.py` also has 106540 lines (`wc -l`, and `count("\n")` in the harness).
+
+## Findings
+
+- Note: root-cause-unanswered: tests / fast (3.14): the `1/4` shard red at ed81004e79 (`null control (laundering)`) is in the owed-reds set. The body's `## Red checks` does not answer it. The cheaper detector is a `features_freeze.py --record` (or `tests/entities.py`) run on a merge that conflicts in the freeze manifest. Paperwork, so it does not block (C5). Carry: dismissed: paperwork note resolved at merge (card C5), the repair itself is this head
+- Note: stale-body: the body's head line for ed81004e79 still says the manifest conflict was "resolved to main's file" with `HOLDS`. It does not record that `20f00216ac` re-records `lines` down to 106540. Carry: dismissed: paperwork, the commit message of 20f00216ac carries the reason
+- Note: round: this is round 10 on #3907. fix-review.md owes a re-cut from the fourth round. Carry: dismissed: orchestrator's call per fix-review.md, not a code defect
 
 ## Evidence
 
-- RESULT head=167943523a64f5692a98f6adbc197fd00fb4866f, the live PR head per `gh api pulls/3907` (`ev/HEAD.txt`).
-- RESULT previous block, D12: resolved. The body's `## Combination matrix` covers these rows:
-  - DHW absent, present, and a combi store.
-  - A buffer tank, two zones behind a mixing valve, and a wood tank (secondary heat).
-  - An on/off pump (min == max) and a modulating pump.
-  - A priced stop, unbranched, and each descent arm with `branch_descents=True`.
-  - The unengaged duty-cycle reading.
-  - A power meter mapped and omitted.
-
-  Each row is a named check in `tests/features_plan.py` (lines ~2799-2890), with a null arm (no approach publishes the shipped plan). The body states why emitters and cooling are not reached. Goldens are byte-identical per the body's drift run, and the claim files are untouched.
-- RESULT the delta's three production edits are each reverted alone at this head, and each run gives `FAIL the run generator books the entry energy runs.received adds: none on an on/off pump ...` and `1 of 152 FEATURE CHECKS (PLAN SEAM) FAILED`, rc 1. The reverts:
-  - the `entry_kwh` clip reverted to `np.maximum(self.entry - level, 0.0)` (`ev/mutant_delta_a.txt`)
-  - the `_run_plans` `p_max` dropped (`ev/mutant_delta_b.txt`)
-  - the `solve_band` `cfg_max` dropped (`ev/mutant_delta_c.txt`)
-
-  The unmutated head: `ALL 152 FEATURE CHECKS (PLAN SEAM) PASSED`.
-- RESULT the combi row's killing claim. `arm_through`'s `heat = _shipped_and_received(self, space, dhw, self._space_avail)[2]` was reverted to main's `space if self._space_avail is None else duty_legs.delivered_space(...)`. Result: `3 of 152 FEATURE CHECKS (PLAN SEAM) FAILED`, namely `(hot-water solve)`, `(combi hot-water store)` and `(each descent arm under a priced stop, branch_descents=True)`, as the body states (`ev/mutant_arm_received.txt`).
-- RESULT round-note vacuous probe at this head (base f6ac703681): `VACUOUS-PROBE: FAIL -- ... rule A 0, B 0, C 9 (19 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.txt`). All nine are the body's already-measured reverts, renumbered one line up by main's merge in `167943523a`; the base text is the same:
-  - `coordinator.py`: 4997, 5273, 9757, 9760, 9969
-  - `optimizer.py`: 569, 5528, 5594, 5734
-
-  I re-ran all nine at this head with `tools/audit/seat/mutant_run.py --spec` (three shards, each `SURVIVED NULL` first). All nine are KILLED (`ev/vacuous_reruns.txt`, spec `ev/reverts.json`), so none is unmeasured. The other 10 lines match the body's table.
-- RESULT under every kernel CI draws: `cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/features_plan.py` gives `ALL 152 FEATURE CHECKS (PLAN SEAM) PASSED` under SkylakeX, Haswell, Sandybridge and Nehalem; `cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (`ev/kernels.txt`).
-- RESULT classify: `GREEN 167943523a64f5692a98f6adbc197fd00fb4866f pending: none red: none`, rc 0 (`ev/classify.txt`). All 55 check runs at this head are success or skipped (`ev/check_runs.txt`), so no `## Red checks` answer is owed.
-- RESULT `git merge-tree --write-tree origin/main(8a9c9a5e54) 167943523a`: rc 0, no conflict (`ev/merge_tree.txt`).
-- RESULT `VERSION`, the manifest and `RELEASE_NOTES.md` are untouched in the three-dot diff (`ev/version_untouched.txt`, empty).
-- RESULT review packet: `head-ready` unreadable (GraphQL 403 in this session). I read the checks through `merge_train.py classify` and the REST check-runs API instead.
-
-## Notes
-
-- Note: stale-figure: the body's `## Head` and `## Mutation proof` cite the nine coordinator/optimizer reverts at their pre-merge line numbers (4998, 5274, 9758, 9761, 9970; 570, 5529, 5595, 5735). At this head they sit one line up, so the probe reads them as unmeasured; I measured them myself (Evidence). The body text is paperwork. Carry: dismissed: line renumbering by an automatic main merge, re-measured KILLED at this head by the reviewer
+- RESULT head=7144d7884c98a7a61d14a50f4db0e3dd42a25e7e (`ev/HEAD.txt`), which is the live head per `gh api pulls/3907` (author `hpo-author[bot]`).
+- RESULT mutation of the delta: I reverted the cap to 106609 and planted a 2-line growth (106542). `budget_raise_gate.file_raises` reports no `lines` raise: `lines-raise-seen= False`, so the laundering control fails. At the head's 106540 it reports `True`. The down move 106609 -> 106540 itself reports no raise (`[]`), so it is routine under the gate's MAX rule (`ev/laundering_repro.txt`).
+- RESULT `features_freeze.tree_refusals` at the head: `[]`. A planted cap of 106539 is refused on `lines:`, so the cap is tight, not loose.
+- RESULT metric earned (step 14): the move is down to the measured `tests/features.py` line count. That file is 69 lines below main's 106609 because of this branch's own net change, not because of an instrument edit.
+- RESULT merge-tree origin/main(95e30c6d40) head: exit 0. The tree equals the head tree, so the head contains main (`ev/merge_tree.txt`).
+- RESULT VERSION, manifest version and RELEASE_NOTES.md: untouched by the three-dot diff against the merge base (`ev/version_files.txt`, empty).
+- RESULT classify: 30 runs from 16:07 to 16:40 UTC, all `WAIT 7144d7884c98a7a61d14a50f4db0e3dd42a25e7e pending: gate red: none` rc 3 (`ev/classify.log`). The classify line names no context after `pending:`. The `pending-ci:` line therefore lists the in-flight `tests / mutation-pins` shards that the check-runs API shows (`ev/check_runs.txt`). Every `tests / fast (3.14, n/4)` shard concluded `success` at this head, including the `1/4` shard that was red at ed81004e79.
+- RESULT `tests / mutation` red: this is in `merge_train.py owed-reds` (`ev/owed_reds.txt`). It is answered by naming the killed-unpinned case: the mutation-autofix `mutation-pins` shards are in flight (ci-autofix.md). The diff writes no production line, so it draws no mutant of its own.
+- RESULT `tests / nightly-status` red: not in owed-reds, so no answer is owed.
