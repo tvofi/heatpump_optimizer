@@ -1106,11 +1106,15 @@ def _group_checks(check) -> None:
     def git(cwd, *a):
         return subprocess.run(["git", "-C", str(cwd), *a], capture_output=True, text=True, check=True).stdout
 
-    # bus.sh dispatch reads the pull request and its check-runs through HPO_BUS_GH: a failing
-    # stand-in keeps the self-test offline (it spent 8 core calls a run on the shared token).
-    env = {"HPO_CLOUD_ENV_ID": "env_x", "HPO_CLOUD_MODEL": "ignored", "HPO_BUS_GH": "false"}
+    env = {"HPO_CLOUD_ENV_ID": "env_x", "HPO_CLOUD_MODEL": "ignored"}
     users = "/" + "Users/"
     with tempfile.TemporaryDirectory() as td, throwaway_git_environ():
+        # bus.sh dispatch reads the pull request and its check-runs through HPO_BUS_GH: a failing
+        # recorder keeps the self-test offline (the real gh spent 8 core calls a run on the shared token).
+        bus_gh, bus_log = Path(td) / "bus-gh", Path(td) / "bus-gh.log"
+        bus_gh.write_text(f'#!/bin/sh\nprintf "%s\\n" "$*" >> "{bus_log}"\nexit 1\n')
+        bus_gh.chmod(0o755)
+        env["HPO_BUS_GH"] = str(bus_gh)
         origin, work = Path(td) / "origin.git", Path(td) / "work"
         throwaway_git_init(origin, "-q", "--bare")
         throwaway_git_init(work, "-q", "-b", "main")
@@ -1798,6 +1802,8 @@ def _group_checks(check) -> None:
         check("a re-dispatch from a second clone fast-forwards the existing ref",
               again == line and git(work, "rev-parse", "FETCH_HEAD").strip() != tip_before
               and git(work, "merge-base", "--is-ancestor", tip_before, "FETCH_HEAD") == "")
+        check("every GitHub read the group path's bus dispatches made went to the stand-in, none to gh",
+              bus_log.exists() and "pulls/7" in bus_log.read_text())
 
 
 
