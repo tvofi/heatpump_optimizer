@@ -399,13 +399,13 @@ footer a { padding-block: 9px }
       <p class="fine" data-copy>An illustrative day drawn by a toy planner on this page. It is not a recording of the integration, and no number is read off it.</p>
     </div></div>
     <ol class="steps-a" id="steps" style="list-style:none;margin:0;padding:0">
-      <li class="st" data-step="1"><div class="in" data-src="README.md#how-it-works">
+      <li class="st" data-step="1"><div class="in" data-src="docs/how-it-works.md#the-planning-cycle">
         <h3 data-copy><span class="n" aria-hidden="true">1</span>Read</h3>
         <ul><li>Published hourly prices</li><li>Temperature, wind, rain, forecast irradiance</li><li>Indoor/outdoor temps, tank temps, power</li></ul>
       </div></li>
       <li class="st" data-step="2"><div class="in">
         <h3 data-copy><span class="n" aria-hidden="true">2</span>Plan</h3>
-        <p class="q" data-src="README.md#how-it-works">Solve: minimize cost + comfort penalty subject to comfort floor, tank limits, legionella clock, fuse and peak caps</p>
+        <p class="q" data-src="docs/how-it-works.md#the-planning-cycle">Solve: minimize cost + comfort penalty subject to comfort floor, tank limits, legionella clock, fuse and peak caps</p>
         <p data-src="README.md#what-it-does">A 24-hour model-predictive plan is re-solved on every interval against the full forecast trajectory, not against the weather right now.</p>
       </div></li>
       <li class="st" data-step="3"><div class="in" data-src="README.md#what-it-does">
@@ -415,12 +415,12 @@ footer a { padding-block: 9px }
       </div></li>
       <li class="st" data-step="4"><div class="in">
         <h3 data-copy><span class="n" aria-hidden="true">4</span>Act</h3>
-        <p class="q" data-src="README.md#how-it-works">Publish plan sensors, switch the heat pump, heat-curve displace / frequency advice</p>
+        <p class="q" data-src="docs/how-it-works.md#the-planning-cycle">Publish plan sensors, switch the heat pump, heat-curve displace / frequency advice</p>
         <p data-src="README.md#known-limitations">The plan is re-solved once per optimization interval — 30 minutes by default — and holds until the next solve.</p>
       </div></li>
       <li class="st" data-step="5"><div class="in">
         <h3 data-copy><span class="n" aria-hidden="true">5</span>Learn</h3>
-        <p class="q" data-src="README.md#how-it-works">Afterwards: compare prediction against reality, nudge the learned parameters</p>
+        <p class="q" data-src="docs/how-it-works.md#the-planning-cycle">Afterwards: compare prediction against reality, nudge the learned parameters</p>
         <p data-src="README.md#what-it-does">Every learner is snapshotted weekly (the last eight are kept), and a drift watchdog can roll them back to the last healthy snapshot.</p>
         <p data-copy>The full theory: <a href="how-it-works.html">how it works</a></p>
       </div></li>
