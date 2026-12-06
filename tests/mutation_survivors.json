@@ -459,11 +459,6 @@
     "old": "        updated = updated / np.maximum(updated.mean(axis=1, keepdims=True), 1e-6)",
     "run": "47454846151"
   },
-  "custom_components/heatpump_optimizer/pump_arbiter.py:hold CMP_BOUND 7549b59b": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "        if observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:",
-    "run": "47454846151"
-  },
   "custom_components/heatpump_optimizer/pump_schedule.py:plan_commands_heat CLAMP_DROP 9a1b3407": {
     "head": "2747609a02559596d4f494996e26a029c49b7190",
     "old": "    idx = max(0, min(int(step_index), n - 1))",
