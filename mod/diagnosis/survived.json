@@ -1,0 +1,6 @@
+{
+  "custom_components/heatpump_optimizer/diagnosis.py:attribute CMP_BOUND 660e749a": "        if abs(delta) >= 0.005:",
+  "custom_components/heatpump_optimizer/diagnosis.py:attribute CMP_BOUND 9b83418c": "        if abs(value - planned_value) < 1e-9:",
+  "custom_components/heatpump_optimizer/diagnosis.py:attribute GUARD_OFF 2967de67": "        if not np.isfinite(value):",
+  "custom_components/heatpump_optimizer/diagnosis.py:attribute GUARD_OFF 9b83418c": "        if abs(value - planned_value) < 1e-9:"
+}

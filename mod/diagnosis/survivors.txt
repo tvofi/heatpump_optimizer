@@ -1,0 +1,4 @@
+custom_components/heatpump_optimizer/diagnosis.py:106 GUARD_OFF
+custom_components/heatpump_optimizer/diagnosis.py:119 CMP_BOUND
+custom_components/heatpump_optimizer/diagnosis.py:109 CMP_BOUND
+custom_components/heatpump_optimizer/diagnosis.py:109 GUARD_OFF
