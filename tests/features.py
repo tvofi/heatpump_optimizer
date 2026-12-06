@@ -106527,6 +106527,12 @@ R.check(
     and _cc_runs.off_under_floor(None, [3.0, 3.5], 3.0) is None,
 )
 R.check(
+    "clamped caps: a cap within float noise of the floor, or exactly 1e-9 under it, is not under it",
+    _cc_runs.off_under_floor(None, [3.0 - 1e-12], 3.0) is None
+    and _cc_runs.off_under_floor(None, [3.0 - 1e-9], 3.0) is None
+    and _cc_runs.off_under_floor(None, [3.0 - 2e-9], 3.0) is not None,
+)
+R.check(
     "clamped caps: a cap under the floor joins the Off mask; a short mask is padded, never truncated",
     _cc_runs.off_under_floor(_cc_off, [3.5, 2.1, 3.5, 2.9999], 3.0).tolist() == [True, True, False, True]
     and _cc_runs.off_under_floor(None, [2.1, 3.0], 3.0).tolist() == [True, False]
