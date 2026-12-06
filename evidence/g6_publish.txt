@@ -1,3 +1,0 @@
-no buffer {'volume_l': 35.0, 'is_store': False, 'max_temp': 70.0} none False
-750L manual {'volume_l': 750, 'is_store': True, 'max_temp': 70.0} manual False
-750L none {'volume_l': 750, 'is_store': False, 'max_temp': 70.0} none False
