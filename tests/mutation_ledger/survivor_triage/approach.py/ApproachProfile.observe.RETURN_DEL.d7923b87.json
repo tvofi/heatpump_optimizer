@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:ApproachProfile.observe RETURN_DEL d7923b87",
+  "old": "        return None",
+  "reason": "Survived every check of tests/features_plan.py's approach section (its 15 checks, including the six checks this repair to pull request 3907 added, which kill 25 of the diff's 30 unpinned sites), driven one mutant at a time with a comment-only null control surviving beside it; `return None` is the last statement of ApproachProfile.observe, after an `if` whose arm returns; deleting it lets the method fall off its end and return None, the same value on every input to every reader. Measured at 9983dab637 plus the repair's checks.",
+  "verdict": "equivalent"
+}

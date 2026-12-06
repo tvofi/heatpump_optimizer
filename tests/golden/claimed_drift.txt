@@ -62,9 +62,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.2.1
+# claims-for: 10.2.2
 #
-# v10.2.1: COP performance map; combi-tank hot water counted by use. The stamp empties the list; the
+# v10.2.2: Flow-meter heat, heat-block hold, tank ambient, cooling writers. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 config_flow # R11-D12-curve-learner-surface: the learning_features page offers curve_learning_enabled only where heat_curve.commanded finds a displace sink (an ECL110 command topic or the curve entity); the fixture's config stores none, so its one moved leaf, learning_features.model.fields.curve_learning_enabled, is "present on one side only", REMOVED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture reaches the learner's gate, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
