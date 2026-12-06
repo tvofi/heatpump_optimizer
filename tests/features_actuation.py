@@ -1462,6 +1462,111 @@ R.check(
 )
 
 
+# R11-D12-idle-floor: every surface no flow set-point drives learns its idle
+# draw from the intervals the plan asked nothing of (survey gap G5).
+R.check(
+    "the plan's idle rule by name: neither circuit asked, nothing blocked, and "
+    "IDLE_MARGIN times the reading under the configured minimum (strict: 0.4 kW "
+    "against a 0.5 kW minimum is refused, 0.39 taken); a space or hot-water ask, "
+    "or a blocked meter, is no idle reading",
+    _mr_dr.is_plan_idle_reading(0.39, (0.0, 0.0), 0.5, blocked=False) is True
+    and _mr_dr.is_plan_idle_reading(0.4, (0.0, 0.0), 0.5, blocked=False) is False
+    and _mr_dr.is_plan_idle_reading(0.3, (1.0, 0.0), 0.5, blocked=False) is False
+    and _mr_dr.is_plan_idle_reading(0.3, (0.0, 1.0), 0.5, blocked=False) is False
+    and _mr_dr.is_plan_idle_reading(0.3, (0.0, 0.0), 0.5, blocked=True) is False,
+)
+
+
+def _pi_day(idle_kw, *, plan_idle, running_kw=None, n_idle=24, command=None):
+    """A day folded with no flow command: ``n_idle`` intervals the plan asked
+    nothing of, metered at ``idle_kw``, then 24 asking 1.5 kW of space metered
+    at ``running_kw`` (default the idle draw: the pump's own controller kept
+    the compressor off)."""
+    d, t = _mr_dr.DrawRange(), _SW_S0
+    for k in range(n_idle + 24):
+        asked = 0.0 if k < n_idle else 1.5
+        drawn = idle_kw if asked == 0.0 or running_kw is None else running_kw
+        _mr_dr.fold(d, drawn, (asked, 0.0), _MrParams(), frozen=False, distorted=False, defrost=False,
+                    command=command, span=_mr_dr.Span(t, t + 1800.0), plan_idle=plan_idle)
+        t += 1800.0
+    return d
+
+
+_pi_on, _pi_off = _pi_day(0.35, plan_idle=True), _pi_day(0.35, plan_idle=False)
+R.check(
+    "a pump idling at 0.35 kW, above RUNNING_FLOOR_KW, on a surface no flow set-point "
+    "drives: the plan's idle intervals learn the idle draw, so the space draw booked "
+    "for an idle reading is 0.0 and none of the 24 idle readings the plan asked space "
+    "of is run evidence; null: the gate rule alone (plan_idle False, no command) learns "
+    "nothing and books the 0.35 kW as running, as before",
+    _pi_on.idle_kw() == 0.35 and _mr_dr.running_kw(_pi_on, 0.35) == 0.0 and _pi_on._evidence() == []
+    and _pi_off.idle_kw() is None and _mr_dr.running_kw(_pi_off, 0.35) == 0.35
+    and len(_pi_off._evidence()) == 24,
+    f"{_pi_on.idle_kw()} {len(_pi_on._evidence())} {_pi_off.idle_kw()} {len(_pi_off._evidence())}",
+)
+_pi_low = _pi_day(0.15, plan_idle=True, running_kw=0.26)
+_pi_few = _pi_day(0.35, plan_idle=True, n_idle=11)
+_pi_cap = _pi_day(0.39, plan_idle=True, running_kw=0.5)
+R.check(
+    "both ends of the idle range: a pump idling at 0.15 kW (under RUNNING_FLOOR_KW / "
+    "IDLE_MARGIN) keeps every run at 0.26 kW, as before; eleven idle readings, one "
+    "short of MIN_IDLE, learn nothing and leave the 0.35 kW runs as evidence; and "
+    "the highest idle the cap takes (0.39 kW on a 0.5 kW minimum) still keeps a run "
+    "drawn at the configured minimum",
+    _pi_low.idle_kw() == 0.15 and len(_pi_low._evidence()) == 24
+    and _pi_few.idle_kw() is None and len(_pi_few._evidence()) == 24
+    and _pi_cap.idle_kw() == 0.39 and len(_pi_cap._evidence()) == 24,
+    f"{_pi_low.idle_kw()} {len(_pi_low._evidence())} {_pi_few.idle_kw()} {_pi_cap.idle_kw()} "
+    f"{len(_pi_cap._evidence())}",
+)
+_pi_run = _pi_day(0.6, plan_idle=True)
+_pi_flow = _pi_day(0.35, plan_idle=False, command=_SW_GATE)
+R.check(
+    "a pump the plan cannot stop, drawing 0.6 kW (over the 0.5 kW minimum) while "
+    "asked nothing, teaches no idle draw; null: a flow-set-point install learns its "
+    "idle from the held gate alone, all 48 intervals of a day held there",
+    _pi_run.idle_kw() is None and len(_pi_run._evidence()) == 24
+    and _pi_flow.idle_kw() == 0.35 and list(_pi_flow.idle) == [0.35] * 48,
+    f"{_pi_run.idle_kw()} {_pi_flow.idle_kw()} {len(_pi_flow.idle)}",
+)
+
+
+def _pi_coord_plan_idle(cfg):
+    """The ``plan_idle`` the coordinator's interval close hands ``draw_range.fold``
+    for an entry ``cfg``: the production call, the fold itself captured."""
+    coord = Coord(FakeHass({}), FakeEntry(data={**_LC_DATA, "heat_pump_power_entity": "sensor.p", **cfg}))
+    coord._measured_power = 0.35
+    coord._pending_prediction = {
+        "when": _ca_dt.now() - timedelta(minutes=30), "split": (0.0, 0.0), "flow_command": None,
+        "predicted_temp": 20.5, "power": 0.0, "space_power": 0.0, "dhw_power": 0.0,
+        "outdoor_temp": 8.0, "indoor_entity": "sensor.indoor"}
+    seen, real = [], _mr_dr.fold
+    _mr_dr.fold = lambda *a, **kw: seen.append(kw.get("plan_idle"))
+    try:
+        coord._record_accuracy()
+    except Exception:  # noqa: BLE001 -- the fold is the call measured; what follows it is not
+        pass
+    finally:
+        _mr_dr.fold = real
+    return seen
+
+
+_PI_FLOW = {"pump_duty_mode": "control", "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
+R.check(
+    "the coordinator hands the fold plan_idle on every surface no flow set-point drives "
+    "(a power switch, an indoor set-point, a frequency write, a flow set-point only "
+    "observed); null: a flow-set-point install keeps the gate rule (plan_idle False)",
+    _pi_coord_plan_idle({"pump_duty_mode": "control", "heat_pump_switch_entity": "switch.hp"}) == [True]
+    and _pi_coord_plan_idle({"pump_duty_mode": "control", "space_setpoint_entity": "climate.hp",
+                             "space_setpoint_unit": "indoor"}) == [True]
+    and _pi_coord_plan_idle({**_PI_FLOW, "compressor_freq_entity": "number.hz",
+                             "freq_control_mode": "control"}) == [True]
+    and _pi_coord_plan_idle({**_PI_FLOW, "pump_duty_mode": "observe"}) == [True]
+    and _pi_coord_plan_idle(_PI_FLOW) == [False],
+    f"{_pi_coord_plan_idle(_PI_FLOW)}",
+)
+
+
 def _sw_level_pass(minute, level, written, drawn=2.0, duty="space", origin="sweep"):
     return _mr_dc_replace(_mr_pass(minute, written=written, drawn=drawn, level=level, duty=duty, origin=origin),
                           band_low_kw=1.0, band_high_kw=4.0)
