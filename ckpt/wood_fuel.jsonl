@@ -30,3 +30,9 @@
 {"k": "custom_components/heatpump_optimizer/wood_fuel.py:352:CMP_BOUND:ae6c774cc26e", "s": "tests/finite_boundary.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/wood_fuel.py:260:CMP_BOUND:364a0bb7133a", "s": "tests/finite_boundary.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/wood_fuel.py:241:BOOLOP:7ad3f59a4481", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:260:CMP_BOUND:364a0bb7133a", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:301:BOOLOP:066a92a601f2", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:241:BOOLOP:7ad3f59a4481", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:352:CMP_BOUND:ae6c774cc26e", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:301:BOOLOP:066a92a601f2", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:301:BOOLOP:066a92a601f2", "s": "tests/features_surface.py", "hit": false}
