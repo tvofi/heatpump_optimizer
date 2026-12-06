@@ -10,3 +10,4 @@
 {"k": "custom_components/heatpump_optimizer/config_flow.py:1101:GUARD_OFF:e305eeb46c73", "s": "tests/config_flow_steps.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/config_flow.py:2502:GUARD_OFF:6e7173f2d740", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 3, "seconds": 21.94498494200002}
 {"k": "custom_components/heatpump_optimizer/config_flow.py:3695:GUARD_OFF:afe7b6136cac", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 6, "seconds": 21.423626945000024}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3330:RETURN_DEL:fa5a35d391c0", "s": "tests/config_flow_steps.py", "hit": false}
