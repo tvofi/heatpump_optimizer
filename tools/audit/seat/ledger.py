@@ -804,16 +804,44 @@ def record_owed(prs: list, now: datetime.datetime, record_prefix: str = "record/
 STALL_MINUTES = 90  # P328: p95 dispatch-to-verdict is 70 min; 90 fires on ~2.6% of reviews
 
 
+#: The contexts an early-gate race reddens (review_level's gate race).
+GATE_CONTEXTS = frozenset({"gate", "pr-contract"})
+
+
+def review_level(n: int, head: str, facts, answer, red: list, run: list) -> "str | None":
+    """The review level of a head carrying a red (R11-INSTR-head-readiness part E): head_ready's
+    stage-review <answer> over <facts> (merge_train's Train.readiness_facts), or both None when
+    the gathering failed, then <red> (the raw required reds) decides, never ready. <run> names
+    the lanes still running. One line or None:
+      RAISE APPROVAL OWED  red only on a budget raise's owed approval (K15 (d), P345);
+      gate race            the required reds are all gate contexts and a lane still runs (P82);
+      NOT REVIEWABLE       not ready on a required red, its cause appended."""
+    names = sorted(facts.required_reds) if facts is not None else list(red)
+    if answer is not None and answer.cause == "approval":
+        return (f"#{n}: RAISE APPROVAL OWED at {head[:8]}: review it, then approve under the owner or the "
+                f"mandate (0013) -- not its fixer (K15 (d)): {facts.approval}")
+    if answer is not None and answer.answer != "not-ready" or not names:
+        return None
+    if run and set(names) <= GATE_CONTEXTS:
+        return (f"#{n}: gate race at {head[:8]}: {', '.join(names)} red while {', '.join(run)} still run -- "
+                "a deferral red the gate sweep (gate-sweep.yml) re-runs once they settle: no hand re-run")
+    return (f"#{n}: NOT REVIEWABLE at {head[:8]}: required {', '.join(names)} concluded red -- back to its "
+            f"fixer, never a reviewer (K15 (d)) (cause: {answer.cause if answer is not None else 'unread'})")
+
+
 def verdict_levels(prs: list, readback: dict, newest: dict, dispatch: dict, parse, stall_age, probe, newer,
-                   carries=None, unsettled=frozenset()) -> "list[tuple[str, str, str]]":
+                   carries=None, unsettled=frozenset(), merge_word=None) -> "list[tuple[str, str, str]]":
     """A PR's verdict level, every pass (the round-10 orchestrator, 2026-10-18): state, not
     events. readback {pr: [approver verdict first lines]}, newest {pr: (newest verdict's first
     line, its created_at)}, dispatch {(pr, head): nonce} (bus.sh's record, the newest row per
     pair), parse = proof_watch.parse_verdict, stall_age(n) -> minutes since dispatch/reviewer-rev-<n>
     or None, probe(n, nonce8) -> the probe/rev-<n>-<nonce8> tip, '' or None, newer(branch, at)
     -> a handoff tip committed after `at`, or None; carries(verdict, head) is the train's
-    predicate (app_approve_carries). Rows ("flag" | "line", text, "") or ("unreadable", what, why):
-      MERGE-READY: #N <head8>[ carried from <v8>]  merge at (or carried to) the head, CLEAN or UNSTABLE;
+    predicate (app_approve_carries); merge_word {pr: head_ready's merge-stage answer at the
+    live head} (R11-INSTR-head-readiness part E), a pr it does not name read on its merge state
+    alone. Rows ("flag" | "line", text, "") or ("unreadable", what, why):
+      MERGE-READY: #N <head8>[ carried from <v8>]  merge at (or carried to) the head, CLEAN or UNSTABLE,
+                                                and its merge-stage answer ready (merge_pr.sh proceeds);
       APPROVAL-OWED: #N <head8>[ ...]           the same, BLOCKED under REVIEW_REQUIRED;
       UNLEVELLED: #N <head8> <ms>/<rd>[ ...]     the same, any other settled state;
       BLOCKED-UNFIXED: #N <head8>               blocked at the head, no handoff tip after it;
@@ -849,7 +877,8 @@ def verdict_levels(prs: list, readback: dict, newest: dict, dispatch: dict, pars
         tail = ""
         if kind == "merge" and at and at != head and carries and carries(at, head):  # mut:carriedlevel
             tail, at = f" carried from {at[:8]}", head
-        if kind == "merge" and at == head and ms in ("CLEAN", "UNSTABLE"):
+        if kind == "merge" and at == head and ms in ("CLEAN", "UNSTABLE") \
+                and (merge_word or {}).get(n, "ready") == "ready":  # mut:mergeword
             out.append(("flag", f"MERGE-READY: #{n} {head[:8]}{tail}", ""))
         elif kind == "merge" and at == head:
             if pr.get("isDraft") or ms in ("DIRTY", "BEHIND", "UNKNOWN") or n in unsettled:
@@ -1339,6 +1368,33 @@ def self_test() -> int:
         check("null control: a hand-resolved conflict merge the predicate refuses prints no MERGE-READY",
               mr(conf_head, cvh, carrier) == [])
         check("null control: without the predicate the re-cut head prints no MERGE-READY", mr(recut, vh, None) == [])
+        # R11-INSTR-head-readiness part E: review_level picks one_pr's line from the review answer.
+        ns_ = lambda **kw: type("NS", (), kw)
+        rf_, ra_ = (lambda reds, appr=None: ns_(required_reds=reds, approval=appr)), (lambda a, c=None: ns_(answer=a, cause=c))
+        rl = lambda *a: review_level(1, C, *a)
+        check("part E review_level: not ready names the required reds and appends the cause; all-gate reds beside "
+              "a running lane are a gate race; approval is RAISE APPROVAL OWED with its reason; no Facts reads the raw "
+              "reds, cause unread; ready or pending prints nothing (null)",
+              rl(rf_({"tests": "inherited"}), ra_("not-ready", "red-inherited"), ["tests"], []).endswith(
+                  f"NOT REVIEWABLE at {C[:8]}: required tests concluded red -- back to its fixer, never a reviewer "
+                  "(K15 (d)) (cause: red-inherited)")
+              and rl(rf_({"gate": "unread"}), ra_("not-ready", "unread"), ["gate"], ["coverage"]).startswith("#1: gate race")
+              and rl(rf_({"gate": "unread", "pr-contract": "unread"}), ra_("not-ready", "unread"), [], ["coverage"])
+              .startswith("#1: gate race")
+              and rl(rf_({"gate": "unread"}), ra_("not-ready", "unread"), ["gate"], []).startswith("#1: NOT REVIEWABLE")
+              and rl(rf_({}, "m: 3 -> 4"), ra_("ready", "approval"), ["gate"], []).endswith("(K15 (d)): m: 3 -> 4")
+              and rl(None, None, ["tests"], []).endswith("(cause: unread)")
+              and rl(rf_({}), ra_("pending", "checks"), [], []) is None and rl(rf_({"t": "x"}), ra_("ready"), ["t"], []) is None)
+        # R11-INSTR-head-readiness part E: MERGE-READY reads the merge stage's word beside the merge
+        # state; null: a ready word (and a pr the word names not) prints it as the merge state alone did.
+        wl = lambda ms, word: [t for _, t, _ in verdict_levels(
+            [{"number": 9, "headRefOid": C, "mergeStateStatus": ms}], {"9": [f"Fix review: merge {C}"]},
+            {"9": (f"Fix review: merge {C}", "t")}, {}, pw_parse, lambda n: 0, lambda n, x: "",
+            lambda b, a: False, None, frozenset(), word)]
+        check("part E: an UNSTABLE merge-verdicted head whose merge stage is not ready (or pending) prints no "
+              "MERGE-READY; ready, or no word for the pr, prints it",
+              not any(x.startswith("MERGE-READY") for x in wl("UNSTABLE", {9: "not-ready"}) + wl("CLEAN", {9: "pending"}))
+              and wl("UNSTABLE", {9: "ready"}) == wl("UNSTABLE", {8: "not-ready"}) == [f"MERGE-READY: #9 {C[:8]}"])
         lvl_of = lambda ms, rd="", v=C, draft=False: [t for _, t, _ in verdict_levels(
             [{"number": 9, "headRefOid": C, "mergeStateStatus": ms, "reviewDecision": rd, "isDraft": draft}],
             {"9": [f"Fix review: merge {v}"]}, {"9": (f"Fix review: merge {v}", "t")}, {}, pw_parse,

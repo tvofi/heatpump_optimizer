@@ -1,5 +1,5 @@
 {
- "_comment": "The nightly change gate's lane inputs (tools/ci/nightly_gate.py lane_paths). `scripts` and `drivers_of` take measured closures from tests/closures.json and tests/case_closures.json; `paths` are globs declared only for what no closure measures. `common` reaches every lane: the workflow, this gate, and the pinned installs.",
+ "_comment": "The nightly change gate's lane inputs (tools/ci/nightly_gate.py lane_paths). `scripts` and `drivers_of` take measured closures from tests/closures.json and tests/case_closures.json; `paths` are globs declared for what no closure measures; nightly_gate.py job_reads adds, per lane, what its nightly.yml jobs read (their scripts followed through imports and path literals), so a path here that job_reads also derives is kept as a declared floor, never relied on alone. `common` reaches every lane: the workflow, this gate, and the pinned installs.",
  "common": [
   ".github/workflows/nightly.yml",
   "tools/ci/nightly_gate.py",

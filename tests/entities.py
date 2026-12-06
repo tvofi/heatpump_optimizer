@@ -7762,6 +7762,53 @@ R.check(
     f"stale floor={_stale_entity.extra_state_attributes.get('floor_c')!r} "
     f"unplanned floor={_unplanned_entity.extra_state_attributes.get('floor_c')!r}",
 )
+# A plan step covers [its label, the next label): at an instant equal to a
+# boundary the step STARTING there covers it, not the one ending there. The
+# clock is pinned to the second label, whose -3 °C step fires the cold damp
+# room; the step ending there forecasts +20 °C and would leave it quiet.
+# An exclusive start reads no covering step (no floor), an inclusive end reads
+# the +20 °C step's floor: each boundary of _plan_outdoor_now's interval.
+_edge_coord, _edge_entity = _breach_sensor(_breach_config, _breach_states)
+# Taken after the humidity reading is stamped: a clock frozen before that
+# stamp reads the reading as from the future, which publishes no floor.
+_edge_now = dt_util.utcnow()
+_edge_coord.data["space_plan"]["forecast"] = [
+    {"t": (_edge_now - timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
+    {"t": _edge_now.isoformat(), "outdoor": -3.0},
+    {"t": (_edge_now + timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
+]
+_edge_expected = _edge_coord._mold_floor_series(_np_breach.array([-3.0]))
+dt_util.freeze(_edge_now)
+try:
+    _edge_attrs = _edge_entity.extra_state_attributes
+    _edge_is_on = _edge_entity.is_on
+finally:
+    dt_util.freeze(None)
+R.check(
+    "at a step boundary the step starting there covers now, not the one ending",
+    _edge_expected is not None
+    and _edge_attrs["floor_c"] == round(float(_edge_expected[0]), 2)
+    and _edge_is_on,
+    f"floor={_edge_attrs.get('floor_c')!r} "
+    f"expected={None if _edge_expected is None else round(float(_edge_expected[0]), 2)!r} "
+    f"is_on={_edge_is_on}",
+)
+# The margin is inclusive: a shortfall exactly at the configured margin fires.
+# The margin is set to the cold damp room's own published shortfall, so the
+# comparison is the equality case and nothing else.
+_at_margin_config = {
+    **_breach_config,
+    const.CONF_MOLD_FLOOR_BREACH_MARGIN: _breach_attrs["shortfall_c"],
+}
+_at_margin_coord, _at_margin_entity = _breach_sensor(_at_margin_config, _breach_states)
+_at_margin_shortfall = _at_margin_entity.extra_state_attributes["shortfall_c"]
+R.check(
+    "a shortfall exactly at the configured margin fires the breach",
+    _at_margin_shortfall == _at_margin_entity._margin_c()
+    and _at_margin_entity.is_on,
+    f"shortfall={_at_margin_shortfall!r} margin={_at_margin_entity._margin_c()!r} "
+    f"is_on={_at_margin_entity.is_on}",
+)
 
 # The floor is taken at the forecast the SOLVE used, not at the thermometer:
 # a real solve under a -10 °C forecast with a stale outdoor thermometer last
@@ -37511,6 +37558,14 @@ try:
             [sys.executable, "tools/ci/nightly_gate.py", "decide", "--record",
              str(_ng_rec_out), "--sha", "s", "--ha", "v", "--forced",
              "--github-output", str(_ng_gho)], capture_output=True).returncode
+        # ... and forced, it opens no lane table: the case table is INERT, and
+        # the child above reading it put all of tests/ in this script's reach.
+        _ng_ap, _ng.all_paths = _ng.all_paths, lambda *_a, **_k: 1 / 0
+        try:
+            _ng_forced_rc = _ng.main(["decide", "--record", str(_ng_rec_out),
+                                      "--sha", "s", "--forced"])
+        finally:
+            _ng.all_paths = _ng_ap
         _ng_io = [_ng.read_json(Path(_ng_td, "l.json")), _ng.read_json(Path(_ng_td, "none")),
                   (_ng_main_rc, _ng_dec_rc), _ng.read_json(_ng_rec_out),
                   dict(_l.split("=", 1) for _l in _ng_gho.read_text().splitlines())]
@@ -37536,19 +37591,123 @@ try:
                                     sort_keys=True)},
         _ng.new_record(_NG_REC, "b", "2027.1.0", "9", [])["ha"] == ""
         and _ng.new_record(_NG_REC, "b", "2026.12.0", "9", [])["ha"] == "2026.12.0",
+        _ng_forced_rc == 0,
     ]
 except Exception as _ng_io_exc:  # noqa: BLE001 -- one red check, never a partial run
     _NG_IO = [f"{type(_ng_io_exc).__name__}: {_ng_io_exc}"]
 R.check(
     "the nightly gate's closures, git reads, outputs and subcommands",
-    _NG_IO == [True] * 7,
+    _NG_IO == [True] * 8,
     "(lane_paths, git_changed ancestor/reverse/unknown, read_json + record rc, record file, "
-    f"forced decide outputs, a skip's outputs and notice, ha kept only when proven) -> {_NG_IO}",
+    "forced decide outputs, a skip's outputs and notice, ha kept only when proven, "
+    f"forced decide reads no lane table) -> {_NG_IO}",
 )
 R.check(
     "nightly-status reads a gate-skipped lane as satisfied only by its recorded green run",
     _NG_REPORT == [{"slow": "run 7 at aaaaaaa"}, {}, {}, {}, True, "PASSED", "ABSENT"],
     f"(green, red, other sha, unread, notice parsed, verdict satisfied, verdict bare) -> {_NG_REPORT}",
+)
+# Every input a lane's own jobs read reaches that lane (R11-CI-MUTATION-BUDGET
+# review, 2026-12-06: tools/replay/export.py, which tests/replay.py imports, ran
+# no lane). The enumeration is the gate's own (`job_reads`): the scripts each
+# lane's jobs run, named in nightly.yml and the composite actions those jobs use,
+# followed through their imports and path literals. Each path it returns, moved
+# alone, must run that lane. The review's seams are named, so a derivation that
+# loses them is red here too; a docs path is the control that runs nothing. The
+# exact-closure probe is a slow input no lane's glob matches, so `touches`
+# dropping its exact operand is red.
+try:
+    _ng_ix = _ng.TreeIndex(_ng.tracked_files())  # one scan of the tree for all five lanes
+    _NG_READS = {_l: _ng.job_reads(_l, _ng_ix) for _l in _ng.LANES}
+    _NG_UNREACHED = sorted(f"{_l}: {_p}" for _l, (_fs, _gs) in _NG_READS.items()
+                           for _p in sorted(_fs) if _l not in _ng_runs(_NG_REC, changed=[_p])[0])
+    _NG_SEAMS = ["tools/replay/export.py", "tools/replay/synthesize.py", "tools/replay/cut_day.py",
+                 "tests/nightly_ha.py", "tests/replay_cost_draws.tsv", ".github/workflows/tests.yml",
+                 "tests/rolling.py", "tests/replay.py",
+                 # a file added to a directory tests/replay.py reads whole: no declared glob names it
+                 "tools/replay/new_module.py"]
+    _NG_SEAM_MISS = [_p for _p in _NG_SEAMS if "slow" not in _ng_runs(_NG_REC, changed=[_p])[0]]
+    _NG_GLOBS = [_g for _l in _ng.LANES for _g in _NG_PATHS[_l][1]]
+    _NG_EXACT_ONLY = sorted(_p for _p in _NG_PATHS["slow"][0]
+                            if not any(_ng.fnmatch.fnmatch(_p, _g) for _g in _NG_GLOBS))
+    _NG_ENUM = [
+        _NG_UNREACHED,
+        _NG_SEAM_MISS,
+        bool(_NG_READS["slow"][0]) and bool(_NG_READS["nightly-ha (stable)"][0]),
+        bool(_NG_EXACT_ONLY) and "slow" in _ng_runs(_NG_REC, changed=_NG_EXACT_ONLY[:1])[0],
+        _ng_runs(_NG_REC, changed=["docs/README.md"]) == ([], False),
+    ]
+except Exception as _ng_enum_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_ENUM = [f"{type(_ng_enum_exc).__name__}: {_ng_enum_exc}"]
+R.check(
+    "every path a nightly lane's own jobs read runs that lane when it moves alone",
+    _NG_ENUM == [[], [], True, True, True],
+    "(paths the lanes' jobs read that run no such lane, the review's seams that skip slow, "
+    f"slow and HA reads derived, an exact-only slow input runs slow, docs run nothing) -> {_NG_ENUM}",
+)
+# Each derivation rule `job_reads` applies, on a tree built here. A rule the
+# repository's lanes do not need at this head is still exercised. The rules:
+# an inline `sys.path` insert plus import; a measured script's closure, not
+# scanned; `import a.b`, `from a import b` and `import_module("a.b")`; and
+# `from .. import c` resolved from the importer's own directory, where no
+# scanned module's directory holds `c`. Then the literals: a `/` chain, a path
+# handed to `open`, the tail of a tracked path, a bare file name beside a
+# scanned module, and a directory of files, read as its glob and searched for
+# imports. A lane whose job the workflow lacks is refused. The tree index scans
+# each module once however many lanes ask; the gate job and this file both
+# derive all five.
+try:
+    with _tempfile.TemporaryDirectory() as _ngd_td:
+        _ngd_files = {
+            "run.py": 'from pathlib import Path\nROOT = Path(__file__).parent\n'
+                      'A = ROOT / "data" / "a.json"\nB = open("cfg/b.txt")\nC = ROOT / "cases"\n'
+                      'D = open("deep/conf.yaml")\nE = ROOT / "lib2"\nimport helper2\n'
+                      'from pkg.deep import x\n',
+            "pkg/deep/x.py": 'import other.mod_a\nfrom .. import up\nN = open("near.txt")\n'
+                             'import importlib\nD = importlib.import_module("dyn.mod")\n',
+            "other/mod_a.py": "", "dyn/mod.py": "", "pkg/up.py": "", "pkg/deep/near.txt": "", "lib2/helper2.py": "",
+            "etc/deep/conf.yaml": "",
+            "m.py": 'import never_followed\n', "m_dep.txt": "", "lib/helper.py": "",
+            "data/a.json": "", "cfg/b.txt": "", "cases/one.json": "", "unread.txt": "",
+        }
+        for _ngd_rel, _ngd_body in _ngd_files.items():
+            Path(_ngd_td, _ngd_rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(_ngd_td, _ngd_rel).write_text(_ngd_body)
+        _ngd_flow = ("jobs:\n  slow:\n    steps:\n      - run: python3 run.py && python3 m.py\n"
+                     "      - run: python3 -c \"import sys; sys.path.insert(0, 'lib'); import helper\"\n"
+                     "  other:\n    steps: []\n")
+        _ngd_ix = _ng.TreeIndex(set(_ngd_files), Path(_ngd_td))
+        _ngd_real_literals, _ngd_scans = _ng._literals, []
+        _ng._literals = lambda _t: (_ngd_scans.append(1), _ngd_real_literals(_t))[1]
+        try:
+            _ngd_got = [_ng.job_reads("slow", _ngd_ix, workflow=_ngd_flow,
+                                      measured={"m.py": ["m_dep.txt"]})
+                        for _ in range(2)]
+        finally:
+            _ng._literals = _ngd_real_literals
+        try:
+            _ngd_no_job = _ng.job_reads("mutation-nightly", _ngd_ix, workflow=_ngd_flow,
+                                        measured={})
+        except ValueError as _ngd_ve:
+            _ngd_no_job = f"ValueError: {_ngd_ve}"
+    _NG_DERIVE = [
+        _ngd_got[0] == ({"run.py", "m.py", "m_dep.txt", "lib/helper.py", "data/a.json", "cfg/b.txt",
+                         "etc/deep/conf.yaml", "lib2/helper2.py", "pkg/deep/x.py", "other/mod_a.py",
+                         "dyn/mod.py",
+                         "pkg/up.py", "pkg/deep/near.txt"},
+                        ["cases/*", "lib2/*"]),
+        _ngd_got[1] == _ngd_got[0],
+        len(_ngd_scans),
+        str(_ngd_no_job).startswith("ValueError: ") and "mutation-nightly" in str(_ngd_no_job),
+        _ngd_got[0],
+    ]
+except Exception as _ngd_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_DERIVE = [f"{type(_ngd_exc).__name__}: {_ngd_exc}"]
+R.check(
+    "the gate's read derivation follows each rule it states, scanning each module once per tree",
+    _NG_DERIVE[:4] == [True, True, 7, True],
+    "(every rule's read derived; the same on a second lane; modules scanned for both; "
+    f"a lane with no job refused; the reads) -> {_NG_DERIVE}",
 )
 
 # The mutation budget's `reason` is a claim about the tree like any other, and

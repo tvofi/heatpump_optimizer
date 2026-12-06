@@ -31,7 +31,7 @@ from throwaway_git import throwaway_git_init  # noqa: E402,F401 -- entities.py's
 
 SRC = Path("tests/entities.py").read_text()
 BLOCKS = {
-    "gate": ("# The nightly change gate (owner order", 3),
+    "gate": ("# The nightly change gate (owner order", 5),
     "drain": ("# --drain (R9 F10.5)", 1),
     "plan": ("# The drain plan (R11-CI-MUTATION-BUDGET)", 1),
     "total": ("# The one-way total (carry of 2026-12-05)", 1),
