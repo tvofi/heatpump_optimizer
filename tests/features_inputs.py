@@ -481,6 +481,11 @@ R.check(
     "an InstallCapability built without flow_heat reads none (the default every direct caller gets)",
     _InCap(writes=frozenset(), measured_power=False, frequency=False).flow_heat is False,
 )
+R.check(
+    "a frequency write alone duty-cycles a switch-plus-setpoint surface; without it that surface cannot",
+    _InCap(writes=frozenset({"switch", "setpoint", "frequency"}), measured_power=False, frequency=False).can_duty_cycle()
+    and not _InCap(writes=frozenset({"switch", "setpoint"}), measured_power=False, frequency=False).can_duty_cycle(),
+)
 _in_dhw_space = _in_c("0.0", _in.metered_run(True, _IN_DHW, False))
 _in_dhw_seen = _in_c("0.0", _in.metered_run(True, _IN_DHW, True), sees=True)
 R.check(
