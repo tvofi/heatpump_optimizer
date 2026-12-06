@@ -1,0 +1,5 @@
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:236 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:256 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:267 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:270 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:345 GUARD_OFF: if False:
