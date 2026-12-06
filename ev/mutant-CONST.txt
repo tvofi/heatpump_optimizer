@@ -1,0 +1,4 @@
+head b5128c7290647d642d044dc26d8c5bd0954e53b2; mutant CONST
+  FAIL the ring keeps the last eight weekly snapshots, taken or loaded  [taken 16, loaded 16]
+1 of 509 FEATURE CHECKS (surface) FAILED
+rc=1

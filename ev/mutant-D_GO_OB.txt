@@ -1,0 +1,12 @@
+head b5128c7290647d642d044dc26d8c5bd0954e53b2; mutant D_GO_OB
+  FAIL five out-of-band days on healthy inputs roll the learners back  [scale 1.4]
+  FAIL and the issue says so, in the rolled-back voice
+  FAIL #1936: at the alarm the advisor offers the last known-good snapshot  [{'drift_alarm': True, 'current_scale': 1.4, 'refit': {'scale': 2.085, 'band_percent': 10, 'pairs': 264, 'settled_days': 5.5, 'required_days': 3.0, 'settled_since': None}, 'restore': None}]
+  FAIL #1936: and a refit from the pairs after the auto-rollback only -- the rollback restarted the evidence  [refit={'scale': 2.085, 'band_percent': 10, 'pairs': 264, 'settled_days': 5.5, 'required_days': 3.0, 'settled_since': None} want=1.56]
+  FAIL #1936: two-zone refits about the upper zone, as the learner does  [refit={'scale': 1.786, 'band_percent': 10, 'pairs': 264, 'settled_days': 5.5, 'required_days': 3.0, 'settled_since': None} want=1.49]
+  FAIL #1936: the advisor sensor reads the recommended scale and both options  [2.085 {'drift_alarm': True, 'current_scale': 1.4, 'refit': {'scale': 2.085, 'band_percent': 10, 'pairs': 264, 'settled_days': 5.5, 'required_days': 3.0, 'settled_since': None}, 'restore': None}]
+  FAIL #1936: recommend-only -- a heartbeat with a refit on offer applies nothing  [scale 1.4]
+  FAIL #1936: accepting applies the refit through the restore path  [ok=True scale=2.085]
+  FAIL #1936: with no refit on offer, accepting refuses and changes nothing
+  FAIL #2258: a restore asks for a cycle, and that cycle's advice offers no refit and grades the house on the restored scale  [before={'drift_alarm': True, 'current_scale': 1.4, 'refit': {'scale': 1.56, 'band_percent': 10, 'pairs': 168, 'settled_days': 3.5, 'required_days': 3.0, 'settled_since': None}, 'restore': None} view={'drift_alarm': True, 'current_scale': 1.4, 'refit': {'scale': 1.56, 'band_percent': 10, 'pairs': 168, 'settled_days': 3.5, 'required_days': 3.0, 'settled_since': None}, 'restore': None} refreshes 0]
+ALL 137 DST / QUARTER-GRID CHECKS PASSED
