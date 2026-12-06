@@ -5143,7 +5143,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # no measured mix (D12 G1); the two-tank model's own plan state is the one level kept.
         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
         buffer = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY)
-        disinfect = reader.read_bool(CONF_DHW_DISINFECTION_SWITCH_ENTITY, max_age_minutes=UNBOUNDED)
         observation = ExternalHeatObservation(
             now=dt_util.now(),
             dhw_temp=dhw.ok_value,
@@ -5160,7 +5159,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                                      if ctx._thermal_params.two_tank_modelled else None, dt_util.now())[1],
             space_demand_kw=self._space_demand_kw(),
             # The pump's own heat and a cooling mode move a tank with the compressor off (W6).
-            **extheat.refused_rises(self._pump_signals, disinfect.flag if disinfect.ok else None),
+            **extheat.refused_rises(self._pump_signals, reader.read_bool(
+                CONF_DHW_DISINFECTION_SWITCH_ENTITY, max_age_minutes=UNBOUNDED).flag),
         )
         state = self._external_heat.update(observation)
         self._external_heat_active = self._external_heat.suppressing
