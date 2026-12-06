@@ -1,1 +1,2 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:430:GUARD_OFF:a39aa66e5690", "s": "tests/features.py", "hit": false}
