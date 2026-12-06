@@ -22922,6 +22922,24 @@ R.check(
     "or one LICENSE entry makes every root-level file entities.py's "
     "business",
 )
+# A read of a file INERT names exactly (tests/case_closures.json) widens to
+# nothing either: no unseen file can enter INERT by that entry without a
+# closure.py edit, a gate file. Its tests/ directory let a self-test's read of
+# the table re-derive tests/entities.py for every tests/ file (#4119). The
+# null control is a read INERT admits by a directory entry, which still widens.
+_A_IR_NAMED = _closure.inert_read_owners(
+    ["tests/typing_budgets.json", "tests/case_closures.json",
+     "dev/audit/rounds/round9/nonesuch_probe.py"],
+    {"tests/a.py": ["tests/case_closures.json"],
+     "tests/b.py": ["dev/audit/rounds/round9/D3/read.md"]},
+    {"tests/a.py", "tests/b.py"})
+R.check(
+    "a read of a file INERT names exactly selects only on that file, never its directory",
+    {s: v["changed"] for s, v in _A_IR_NAMED.items()}
+    == {"tests/a.py": ["tests/case_closures.json"],
+        "tests/b.py": ["dev/audit/rounds/round9/nonesuch_probe.py"]},
+    f"owners={_A_IR_NAMED}",
+)
 # The skip is decided by the TABLE, not by the hand-written INERT list, and
 # the order is why. Until #357, quality_scale.yaml was on INERT and inside
 # env_drift's rule-widened closure at the same time -- the real, on-main
