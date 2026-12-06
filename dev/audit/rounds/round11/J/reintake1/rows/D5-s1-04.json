@@ -1,0 +1,9 @@
+{"id": "D5-s1-04", "verdict": "verified", "severity": "low",
+ "value": "refused_rules=3 of 3 over-bound rules (grid_fee.spec_problem -> grid_fee_rules_implausible) at main c6e70c0b9c (thread_factor 0.98, load1 3.56); reproduced exact. Perturbation --perturb (fee_bound -> inf): 3 -> 0 (to zero as stated). Doc text at main unchanged: docs/how-it-works.md:780-788 names rules, a flat figure and a live sensor, then says an over-bound component 'is flagged, not refused'; docs/configuration.md:1359 says such a rate is refused when the page is saved.",
+ "stop_rule_class": "hygiene", "class": "I5", "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+ "status_at_main": "open-at-main", "fixed_by": null,
+ "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/fee_refusal.py [--perturb]  (plus how-it-works.md:786 and configuration.md:1359, read at main)",
+ "null_control": "absent in the finding; the verifier's under-bound rules (0.25, 9.99) are refused 0 of 2. A count claim, not a cost or time claim.",
+ "votes": "D5 verifier: verify (low); comparable (V2 drives the page's own _grid_fee_errors check: 4 of 4 over-bound refused, doc says 'not refused' once).",
+ "note": "The harness measures the code side; the doc side was read by hand at main. Hygiene, low: the page refuses and the runtime flags, so nothing is priced wrongly; a reader is told the wrong outcome of a save.",
+ "carry": null}

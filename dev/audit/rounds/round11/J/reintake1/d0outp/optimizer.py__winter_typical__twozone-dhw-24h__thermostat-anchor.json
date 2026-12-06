@@ -1,0 +1,36 @@
+{
+ "cell": "optimizer.py/winter_typical/twozone-dhw-24h",
+ "perturb": "thermostat-anchor",
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "n_calls": 1,
+ "status": "optimal",
+ "objective_value": 87.7763646065373,
+ "predicted_cost": 69.02521726301694,
+ "shipped_energy_kwh": 75.52380586284269,
+ "lbfgsb_runs": 18,
+ "lbfgsb_hit_maxiter": 0,
+ "lbfgsb_abnormal": 2,
+ "calls": [
+  {
+   "call": 0,
+   "n": 96,
+   "maxiter": 300,
+   "n_candidates": 9,
+   "batch": true,
+   "has_dhw_arg": true,
+   "f_prod": 87.7763646065373,
+   "prod_feas": {
+    "bound_viol": 0.0,
+    "comfort_lo": 3.292217876094128e-07,
+    "comfort_hi": 0.0,
+    "dhw_err": "ThermalModel.simulate_trajectory_with_dhw() got an unexpected keyword argument 'start_hour'"
+   },
+   "shipped": true,
+   "energy_cost_prod": 60.24572253707324,
+   "challengers": {}
+  }
+ ],
+ "wall_s": 5.84,
+ "cpu_s": 4.23,
+ "thread_factor": 1.001
+}

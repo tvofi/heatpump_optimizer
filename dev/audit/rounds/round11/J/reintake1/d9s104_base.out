@@ -1,0 +1,64 @@
+RESULT load1_start=2.37744 1
+RESULT two_zone_dhw.fuse_cap.loop_simulate_step_calls=384 count
+RESULT two_zone_dhw.fuse_cap.schedule_days_loop_cpu_ms_median=10.2076 ms
+RESULT two_zone_dhw.fuse_cap.schedule_days_loop_cpu_ms_max=11.0612 ms
+RESULT two_zone_dhw.fuse_cap.schedule_days_pi_ms_median=51.0378 ms
+RESULT two_zone_dhw.fuse_cap.schedule_days_loop_wall_ms_median=10.2083 ms
+RESULT two_zone_dhw.fuse_cap.longest_loop_gap_ms_median=12.0303 ms
+RESULT two_zone_dhw.card_target.loop_simulate_step_calls=384 count
+RESULT two_zone_dhw.card_target.schedule_days_loop_cpu_ms_median=9.67469 ms
+RESULT two_zone_dhw.card_target.schedule_days_loop_cpu_ms_max=9.76803 ms
+RESULT two_zone_dhw.card_target.schedule_days_pi_ms_median=48.3734 ms
+RESULT two_zone_dhw.card_target.schedule_days_loop_wall_ms_median=9.81015 ms
+RESULT two_zone_dhw.card_target.longest_loop_gap_ms_median=16.0813 ms
+RESULT two_zone_dhw.card_daynight.loop_simulate_step_calls=384 count
+RESULT two_zone_dhw.card_daynight.schedule_days_loop_cpu_ms_median=10.3852 ms
+RESULT two_zone_dhw.card_daynight.schedule_days_loop_cpu_ms_max=11.9375 ms
+RESULT two_zone_dhw.card_daynight.schedule_days_pi_ms_median=51.9261 ms
+RESULT two_zone_dhw.card_daynight.schedule_days_loop_wall_ms_median=10.7483 ms
+RESULT two_zone_dhw.card_daynight.longest_loop_gap_ms_median=12.2195 ms
+RESULT two_zone_dhw.card_weekend.loop_simulate_step_calls=960 count
+RESULT two_zone_dhw.card_weekend.schedule_days_loop_cpu_ms_median=24.1381 ms
+RESULT two_zone_dhw.card_weekend.schedule_days_loop_cpu_ms_max=36.2993 ms
+RESULT two_zone_dhw.card_weekend.schedule_days_pi_ms_median=120.69 ms
+RESULT two_zone_dhw.card_weekend.schedule_days_loop_wall_ms_median=48.7203 ms
+RESULT two_zone_dhw.card_weekend.longest_loop_gap_ms_median=50.9947 ms
+RESULT two_zone_dhw.card_holiday.loop_simulate_step_calls=384 count
+RESULT two_zone_dhw.card_holiday.schedule_days_loop_cpu_ms_median=11.6212 ms
+RESULT two_zone_dhw.card_holiday.schedule_days_loop_cpu_ms_max=12.8967 ms
+RESULT two_zone_dhw.card_holiday.schedule_days_pi_ms_median=58.1058 ms
+RESULT two_zone_dhw.card_holiday.schedule_days_loop_wall_ms_median=11.7176 ms
+RESULT two_zone_dhw.card_holiday.longest_loop_gap_ms_median=18.9305 ms
+RESULT two_zone_dhw.null_steady_false.loop_simulate_step_calls=0 count
+RESULT two_zone_dhw.null_steady_false.schedule_days_loop_cpu_ms_median=0 ms
+RESULT two_zone_dhw.null_steady_false.schedule_days_loop_cpu_ms_max=0 ms
+RESULT two_zone_dhw.null_steady_false.schedule_days_pi_ms_median=0 ms
+RESULT two_zone_dhw.null_steady_false.schedule_days_loop_wall_ms_median=0 ms
+RESULT two_zone_dhw.null_steady_false.longest_loop_gap_ms_median=13.8261 ms
+heatpump_optimizer_wl_2_False_accuracy: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+heatpump_optimizer_wl_2_False_accuracy: stored instant 2026-01-16T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-16 06:00:00+00:00
+heatpump_optimizer_wl_2_False_energy: stored instant 2026-01-15T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-15 06:00:00+00:00
+RESULT single_zone_dhw.card_target.loop_simulate_step_calls=384 count
+RESULT single_zone_dhw.card_target.schedule_days_loop_cpu_ms_median=7.96226 ms
+RESULT single_zone_dhw.card_target.schedule_days_loop_cpu_ms_max=12.963 ms
+RESULT single_zone_dhw.card_target.schedule_days_pi_ms_median=39.8113 ms
+RESULT single_zone_dhw.card_target.schedule_days_loop_wall_ms_median=14.5515 ms
+RESULT single_zone_dhw.card_target.longest_loop_gap_ms_median=16.1872 ms
+RESULT perturbed_offloop.two_zone_dhw.card_target.loop_simulate_step_calls=0 count
+RESULT perturbed_offloop.two_zone_dhw.card_target.schedule_days_loop_cpu_ms_median=0 ms
+RESULT perturbed_offloop.two_zone_dhw.card_target.longest_loop_gap_ms_median=17.7871 ms
+RESULT perturbed_offloop.two_zone_dhw.card_weekend.loop_simulate_step_calls=0 count
+RESULT perturbed_offloop.two_zone_dhw.card_weekend.schedule_days_loop_cpu_ms_median=0 ms
+RESULT perturbed_offloop.two_zone_dhw.card_weekend.longest_loop_gap_ms_median=8.2994 ms
+RESULT cells=6 count
+RESULT schedule_days_loop_cpu_ms_min=7.96226 ms
+RESULT schedule_days_loop_cpu_ms_max=24.1381 ms
+RESULT schedule_days_loop_cpu_ms_max_drop1=11.6212 ms
+
+=== Stress and economics ===
+RESULT reference_solve_cpu_ms=43.64 ms
+RESULT F_assumed=5 1
+RESULT thread_factor=1 1
+RESULT load1=5.40381 1
+RESULT swapins=0 count
+RESULT ru_maxrss_self_mb=103.949 MB

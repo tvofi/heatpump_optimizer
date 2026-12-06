@@ -1,0 +1,9 @@
+{"id": "D5-s1-03", "verdict": "verified", "severity": "low",
+ "value": "missing_pages=1 ('Grid costs', referenced at docs/how-it-works.md:780 and :823) at main c6e70c0b9c (thread_factor 0.93, load1 3.56); reproduced exact. Perturbation --perturb (grid_fees label renamed 'Grid costs'): 1 -> 0 (to zero as stated). Sub-claim holds at main: how-it-works.md calls the meter a 'baseline load entity' (line-wrapped), en.json contains 'baseline load' 0 times.",
+ "stop_rule_class": "hygiene", "class": "I5", "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+ "status_at_main": "open-at-main", "fixed_by": null,
+ "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/page_names.py [--perturb]",
+ "null_control": "absent in the finding: a count claim; page references whose name is a rendered menu label count 0 in the same run (the perturbed label set drops the count to 0).",
+ "votes": "D5 verifier: verify (low); comparable (V2 adds step titles; 1 in how-it-works.md, plus docs/dashboard-card.md:592 'Hot water options page' as a second seam).",
+ "note": "This harness does read the doc (how-it-works.md) and the rendered labels (en.json), so its 1 at main is a measurement of both sides. Hygiene, low: a reader searching the options menu for 'Grid costs' finds the fee under 'Transfer fees and contract' and the masks under 'Grid peak tariff'; no value is wrong. The verifier's extra seam (dashboard-card.md:592) is in the same class and the finding's seam_rule prints it.",
+ "carry": null}

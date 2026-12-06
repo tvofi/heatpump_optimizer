@@ -1,0 +1,30 @@
+{
+ "id": "D5-s1-02",
+ "verdict": "weakened",
+ "severity": "low",
+ "value": "Open part at main c6e70c0b9c, seam README.md 'Supported heat pumps and controls': 5 phrases on 4 lines state three control paths ('of three control paths', 'other two' :229, 'over three paths' :244, 'all three paths' :265, 'only one of the three' :282) over the five-row 'Control path' table (:249), three of whose rows are 'Heat curve, ...' variants. Fixed part: denied_kinds 1 at the baseline 92d38ecb (readme_path_rows=5, stated=3; thread_factor 0.77, load1 4.78), --perturb 1 -> 0; 0 at main (the '**ECL110 control' bullet and 'is not supported in this version' are gone; control_paths.py raises StopIteration on the missing bullet head).",
+ "stop_rule_class": "hygiene",
+ "class": "I5",
+ "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+ "status_at_main": "partially-fixed-at-main",
+ "fixed_by": "55b537cf5f",
+ "parts": [
+  {
+   "part": "Known-limitations bullet denies the stored (persistent) heat-curve kind the options page offers",
+   "status": "fixed-at-main",
+   "commit": "55b537cf5f",
+   "number": "denied_kinds 1 at baseline -> 0 at main (grep 'is not supported in this version' README.md: 0 hits)"
+  },
+  {
+   "part": "README states three control paths above a five-row Control path table",
+   "status": "open-at-main",
+   "commit": null,
+   "number": "5 three-path phrases on 4 lines vs 5 table rows (README.md:229, 244, 265, 282 vs :249)"
+  }
+ ],
+ "harness": "cd ~/j-base && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/control_paths.py [--perturb]  (copied from main into the baseline worktree; at main it raises StopIteration at :33); at main: grep -n -E 'three paths|other two|all three|three control paths|one of the three|is not supported in this version' README.md",
+ "null_control": "absent in the finding: a count claim, no cost/time; at main the offered kinds ['offset','persistent'] are denied by no limitations sentence (0).",
+ "votes": "D5 verifier: weaken (low); comparable on the denial half (V2 (a) 1 at baseline, 0 at main); the count half counted as sentences (5) by V2 vs a stated number vs rows by the finder -- not comparable in unit, same phenomenon; decided on my own reading.",
+ "note": "The finder's harness is void at main only because its anchor moved (StopIteration, not a 0); at the baseline it reproduces exactly and its perturbation moves to zero, so the denial half was real and was fixed by 55b537cf5f ('Heat-curve control as the subject, the ECL110 one of three ways'). Medium was earned only by the denial half (a reader told a supported path does not exist). The open half is a counting inconsistency: README consistently groups switch, heat curve and frequency as three paths and splits the heat curve into three table rows labelled 'Heat curve, ...'; a reader loses nothing actionable, so hygiene, low. Only the count half folds into the round.",
+ "carry": null
+}
