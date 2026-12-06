@@ -71,7 +71,7 @@ sequenceDiagram
     S-->>C: staleness check → Input Problem sensor,<br/>learners freeze on bad input
     C->>M: build forecast arrays (24 h, 15-minute steps)
     M-->>O: predicted heat demand, COP, solar gain,<br/>DHW draw quantiles
-    O->>O: solve: hot water first (LP + repair),<br/>then space heating around it,<br/>then one co-optimization pass
+    O->>O: solve: hot water first (LP + repair),<br/>then space heating around it,<br/>then one co-optimization pass:<br/>cost + comfort penalty under the comfort floor,<br/>tank limits, legionella clock, fuse and peak caps
     O-->>C: space + DHW slot plan
     C->>C: apply manual-plan pins (≤20 h),<br/>safety releases pinned-off slots
     C->>E: publish plan sensors, switch heat pump,<br/>heat-curve displace / frequency advice

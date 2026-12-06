@@ -2844,6 +2844,12 @@ def site_findings(src: str | None, root: pathlib.Path = ROOT,
     return errs, st
 
 
+def setup_flow_homes(corpus: dict[str, str]) -> list[str]:
+    """Every corpus document holding a setup-flow diagram (a mermaid flowchart naming Quick setup), once per block."""
+    return sorted(doc for doc, text in corpus.items()
+                  for block in re.findall(r"```mermaid\n(flowchart TD\n.*?)```", text, re.S) if "Quick setup" in block)
+
+
 def check_product_page() -> None:
     R.section("product page pinned to the reader documents (R9-WEB-1)")
     built = docs_build()
@@ -2876,17 +2882,13 @@ def check_product_page() -> None:
     planted = page.replace("The heat-loss scale", "The heat-loss scale \u2026 the heat-loss scale", 1)
     R.check("an ellipsis planted in a claim is refused (null control)",
             planted != page and any(k == "ellipsis" for k, _ in site_findings(planted, pages=built["pages"])[0]))
-    # One setup flow, three documents: the diagram is the same text in each, so
-    # the three cannot drift into three different flows again (R9-WEB-4).
-    flows = {}
-    for doc in ("README.md", "docs/configuration.md", "docs/setup.md"):
-        text = (ROOT / doc).read_text()
-        blocks = [b for b in re.findall(r"```mermaid\n(flowchart TD\n.*?)```", text, re.S) if "Quick setup" in b]
-        flows[doc] = blocks
-    R.check("each of README, configuration.md and setup.md carries exactly one setup-flow diagram (anchor)",
-            all(len(v) == 1 for v in flows.values()), str({k: len(v) for k, v in flows.items()}))
-    R.check("the three setup-flow diagrams are identical",
-            len({v[0] for v in flows.values() if v}) == 1)
+    # One setup flow, one home: the diagram is drawn once, in README's Quick start, and configuration.md and
+    # setup.md link to it, so no copy can drift into a different flow (R9-WEB-4, D5-s2-01).
+    flows = setup_flow_homes(CORPUS)
+    R.check("exactly one setup-flow diagram in the corpus, in README.md", flows == ["README.md"], repr(flows))
+    R.check("null control: a copy planted in docs/setup.md is a second home",
+            setup_flow_homes({**CORPUS, "setup.md": CORPUS["setup.md"] + "\n```mermaid\nflowchart TD\n    M[Quick setup]\n```\n"})
+            == ["README.md", "setup.md"])
 
 
 # ---------------------------------------------------------------------------
@@ -4419,7 +4421,7 @@ def check_readme_marketplace() -> None:
     planted("the figure deleted", picture.sub("", README, count=1), "directly above")
     planted("a light-only figure (no dark <source>)", re.sub(r"<picture>\n<source [^\n]*mermaid-setup-flow-dark\.png\">\n(<img [^\n]*\n)</picture>", r"\1", README, count=1),
             "directly above")
-    planted("a dark <source> pointing at the light PNG", README.replace("mermaid-one-interval-dark.png", "mermaid-one-interval.png", 1), "directly above")
+    planted("a dark <source> pointing at the light PNG", README.replace("mermaid-setup-flow-dark.png", "mermaid-setup-flow.png", 1), "directly above")
     planted("the how-it-works figure light-only (no dark <source>)",
             re.sub(r"<source [^\n]*how-it-works-dark\.png\">\n", "", README, count=1), "how-it-works.png with the dark source")
     planted("the how-it-works dark PNG missing", README, "how-it-works-dark.png is not a tracked file",

@@ -888,43 +888,8 @@ hard-coded to the entity ids the examples assume.
 <img src="./docs/img/readme/how-it-works.png" alt="One optimization interval: prices, weather and sensors feed the coordinator; the optimizer solves 24 hours ahead; the heat pump is switched and the plan published">
 </picture>
 
-<picture>
-<source media="(prefers-color-scheme: dark)" srcset="./docs/img/readme/mermaid-one-interval-dark.png">
-<img src="./docs/img/readme/mermaid-one-interval.png" alt="One optimization interval: what the coordinator does, in order, from reading inputs to publishing the plan">
-</picture>
-
-<details>
-<summary><b>One optimization interval</b> — what the coordinator does, in order (diagram source)</summary>
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant C as Coordinator
-    participant P as Prices (Tibber or a price sensor, + learned prior)
-    participant W as Weather entity (HA)
-    participant S as Your sensors
-    participant M as Thermal model
-    participant O as Optimizer (MPC)
-    participant E as Entities and card
-
-    Note over C: every optimization interval (default 30 min)
-    C->>P: published hourly prices
-    P-->>C: prices + estimated tail (weekday/weekend prior,<br/>never displacing published data)
-    C->>W: temperature, wind, rain, forecast irradiance
-    Note over W: irradiance has three sources, in order:<br/>a local irradiance sensor, then Open-Meteo when<br/>selected, else this entity's own forecast
-    C->>S: indoor/outdoor temps, tank temps, power
-    S-->>C: staleness check, then Input Problem sensor,<br/>learners freeze on bad input
-    C->>M: build forecast arrays (24 h)
-    M-->>O: predicted heat demand, COP, solar gain,<br/>DHW draw quantiles
-    O->>O: solve: minimize cost + comfort penalty<br/>subject to comfort floor, tank limits,<br/>legionella clock, fuse and peak caps
-    O-->>C: space + DHW slot plan
-    C->>C: apply manual-plan pins,<br/>safety releases pinned-off slots
-    C->>E: publish plan sensors, switch the heat pump,<br/>heat-curve displace / frequency advice
-    Note over C: between plans the peak guard folds power-meter events<br/>and flips a flag (2 agree to engage, 2 to clear).<br/>It never solves — the next solve only reads the flag
-    Note over M: afterwards: compare prediction against reality,<br/>nudge the learned parameters
-```
-
-</details>
+What the coordinator does in one interval, in order, is drawn step by step in
+[The planning cycle](./docs/how-it-works.md#the-planning-cycle).
 
 The prices come from Tibber, and the horizon is longer than the published one.
 For the unpublished tail the integration uses a diurnal shape learned from your
@@ -979,36 +944,8 @@ menu of 25 pages — 24 you can edit plus a read-only overview — and each can 
 edited independently. The pages you revisit sit at the top; everything you
 typically set once lives one click further, under **Advanced settings**.
 
-| Page | What it covers |
-|---|---|
-| Your system, as configured | A read-only picture of what is set up and what is missing |
-| Comfort and temperatures | Target, minimum and maximum temperature, day/night hours, mould guard |
-| Hot water | Demand time frames, the temperatures the tank is held to, anti-legionella |
-| Savings vs comfort | Price weight, comfort weight, recalculation interval, compressor start cost, caution with guessed prices |
-| Grid peak tariff | The monthly capacity charge and the clock it is measured on |
-| Away and holiday mode | Occupancy source, holiday calendar, the two setback temperatures |
-| Pre-fill from a heat pump device | Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved |
-| Quick setup | The one-page house questions from initial setup, pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written |
-
-| Advanced page | What it covers |
-|---|---|
-| Sensors and entities | Tibber token, weather entity, room and tank sensors, the on/off switch |
-| Power and solar sensors | Irradiance, the three power/energy meters, compressor frequency |
-| Heat pump telemetry | Mode, defrost, online, fault |
-| Room thermometers | Optional room thermostats or sensors, one per room: their average and the spread between the coldest and warmest room, as two sensors; optionally a room below its own target raises the planned minimum |
-| Heating system and heat storage | Mixing valve, buffer tank, wood furnace, the heating circulation pump |
-| Building type and emitters | Structure, era, foundation, area and emitters, plus windows and wind/rain sensitivity |
-| Thermal model (expert) | The raw single-zone numbers — heat pump power and COP, masses, losses |
-| Two-zone model | The two-zone switch and the per-floor numbers |
-| Hot water tank and inlet | Volume, daily draw, inlet water, greywater, disinfection extras |
-| Hot water circulation | The DHW loop pump and its lead time |
-| Solar panels | Array size, efficiency, export compensation |
-| Self-learning and diagnostics | Staleness watchdog, comfort learning, identification, price prior |
-| Advanced learning features | Outage recovery, weather/plant learners, curve learning |
-| Fuse and peak guards | Main fuse, the fuse cap, the live peak guard |
-| Transfer fees and contract | DSO product, per-kWh fees, the fixed-contract comparison |
-| Heat curve control | MQTT topics, the offset entity, displace limits and the controller time constant |
-| Reset to factory defaults | The settings, the learned values or both back to a fresh installation, the sensors and wiring kept; `restore_learned_snapshot` undoes it |
+Each page and what it covers is listed under
+[Changing settings later](./docs/configuration.md#changing-settings-later).
 
 Every sensor you picked during setup can be re-pointed here, and clearing a field
 genuinely clears it. On the **Thermal model (expert)** page a field left empty

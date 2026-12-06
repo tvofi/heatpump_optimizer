@@ -336,7 +336,7 @@ two curve parameters are the end point E and the *Parallelverschiebung* F,
 before the circuit's minimum and maximum clamp it (the return target for the
 heating circuit, the flow target for a mixing circuit). T is the instantaneous
 outdoor temperature, not the controller's averaged one. A controlled test on
-one install (Bankaifan: firmware 3.92.3, an LWDV 91-1/3, the optimizer off)
+one install (Bankaifan: firmware V3.92.3, an LWDV 91-1/3, the optimizer off)
 read the return target at five E/F pairs within 0.1 K of the formula
 *[measured]*; at E/F 30/22 and an outdoor 8.25 °C the formula gives 27.12 °C
 against 27.1 °C read, where the averaged 6.5 °C would give 27.59 °C. F is the outdoor

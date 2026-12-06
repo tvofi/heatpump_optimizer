@@ -25,7 +25,7 @@ const OUT = 'docs/img/readme';
 const MANIFEST = path.join(ROOT, OUT, 'mermaid_figures.json');
 const MERMAID_JS = process.env.MERMAID_JS || path.join(ROOT, 'tools/site/node_modules/mermaid/dist/mermaid.min.js');
 // one entry per block, in README order; the count is checked against the README below
-const NAMES = ['mermaid-how-the-pieces-fit', 'mermaid-setup-flow', 'mermaid-one-interval'];
+const NAMES = ['mermaid-how-the-pieces-fit', 'mermaid-setup-flow'];
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 
 // the block body is what tests/doc_claims.py hashes: the text between the fence lines, trailing newline included
