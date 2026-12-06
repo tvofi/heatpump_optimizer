@@ -1,1 +1,10 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/pump_signals.py:418:GUARD_OFF:7ef4d5d29431", "s": "tests/solar_alignment.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/pump_signals.py:479:GUARD_OFF:9b491c34fc9f", "s": "tests/solar_alignment.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/pump_signals.py:501:CMP_BOUND:b96d3000dfca", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/pump_signals.py:330:RETURN_DEL:978f6e5bdb48", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/pump_signals.py:565:GUARD_OFF:256c67aaf454", "s": "tests/solar_alignment.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/pump_signals.py:418:GUARD_OFF:7ef4d5d29431", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/pump_signals.py:479:GUARD_OFF:9b491c34fc9f", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/pump_signals.py:340:RETURN_DEL:00db57f6e3d2", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/pump_signals.py:565:GUARD_OFF:256c67aaf454", "s": "tests/block_duty.py", "hit": false}
