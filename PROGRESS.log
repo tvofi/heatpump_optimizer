@@ -6,3 +6,4 @@
 1796583689 CKPT scoped gate green (MODE: SCOPED 2 run); hand mutants 5/5 killed, drawn LINE_REVERT 5 PROOF; scoped prepr running snapshot 5ab470953392
 1796583807 HB alive
 1796583922 CKPT BLOCKED: handoff/r11-train-throughput-p1 pushed at 5cc664645e; body refused (carry: R11-TRAIN-THROUGHPUT not in roster), kept at handoff-wip/r11-train-throughput-p1-body d67c6e9920; see BLOCKED.md snapshot ddd826ffd2d6
+1796583932 DONE BLOCKED: handoff/r11-train-throughput-p1 at 5cc664645e; body kept at handoff-wip/r11-train-throughput-p1-body d67c6e9920, refused only on carry (R11-TRAIN-THROUGHPUT missing from roster)
