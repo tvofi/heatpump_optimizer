@@ -117,9 +117,9 @@ def balance_2z(self, a, out_state):
     u_up, u_lo = self._zone_loss(a["wind_speed"], a["precipitation"]) if a["_loss"] is None else a["_loss"]
     to = a["outdoor_temp"]
     loss = (u_up * (s.upper_floor_temperature - to) + u_lo * (s.lower_floor_temperature - to)
-            + p.buffer_tank_heat_loss_coefficient * (s.buffer_tank_temperature - TM.TANK_ROOM_AMBIENT_TEMP))
+            + p.buffer_tank_heat_loss_coefficient * (s.buffer_tank_temperature - p.tank_room_temp))
     if two_tank:
-        loss += p.wood_tank_heat_loss_coefficient * (s.wood_tank_temperature - TM.TANK_ROOM_AMBIENT_TEMP)
+        loss += p.wood_tank_heat_loss_coefficient * (s.wood_tank_temperature - p.tank_room_temp)
     gains = _gains(self, True, a["solar_radiation"], a["hour_of_day"])
     refused = self._step_buffer_refused + self._step_wood_refused
     dt = a["dt_hours"]
@@ -148,7 +148,7 @@ def balance_1z(self, a, out_state):
     refused = 0.0
     if thr:
         q_in += a["buffer_exo_kw"]
-        loss += p.buffer_tank_heat_loss_coefficient * (s.buffer_tank_temperature - TM.TANK_ROOM_AMBIENT_TEMP)
+        loss += p.buffer_tank_heat_loss_coefficient * (s.buffer_tank_temperature - p.tank_room_temp)
         lhs += TM._buffer_capacity(p) * (out_state.buffer_tank_temperature - s.buffer_tank_temperature)
         refused = self._step_buffer_refused
     gains = _gains(self, False, a["solar_radiation"], a["hour_of_day"])
@@ -181,13 +181,13 @@ def wrap_1z(self, *args, **kw):
     return out
 
 
-def wrap_dhw(self, dhw_temp, dhw_power_thermal, hour_of_day, ambient_temp=TM.TANK_ROOM_AMBIENT_TEMP,
-             dt_hours=0.25, draw_power=None, exo_kw=0.0, store=None):
-    new = ORIG_DHW(self, dhw_temp, dhw_power_thermal, hour_of_day, ambient_temp, dt_hours, draw_power, exo_kw, store)
+def wrap_dhw(self, dhw_temp, dhw_power_thermal, hour_of_day, dt_hours=0.25, draw_power=None, exo_kw=0.0,
+             store=None):
+    new = ORIG_DHW(self, dhw_temp, dhw_power_thermal, hour_of_day, dt_hours, draw_power, exo_kw, store)
     if L.armed:
         st = self.params.dhw_store if store is None else store
         if st.capacity_kwh_per_c > 0:
-            rhs = (dhw_power_thermal + exo_kw - self._step_dhw_draw_kw - st.ua_kw_per_c * (dhw_temp - ambient_temp)
+            rhs = (dhw_power_thermal + exo_kw - self._step_dhw_draw_kw - st.ua_kw_per_c * (dhw_temp - st.ambient_c)
                    - self._step_dhw_refused + self._step_dhw_floor_injected) * dt_hours
             r = st.capacity_kwh_per_c * (new - dhw_temp) - rhs
             L.dhw_n += 1
@@ -434,16 +434,16 @@ def bounds(name, model, a, arrays, T0, outdoor):
 
     b0 = T0["buffer_tank_temperature"]
     if buf is not None and len(buf):
-        hi_b = max(b0, p.buffer_max_temp) if thr else max(b0, TM.TANK_ROOM_AMBIENT_TEMP)
-        lo_b = min(b0, TM.TANK_ROOM_AMBIENT_TEMP, omin)
+        hi_b = max(b0, p.buffer_max_temp) if thr else max(b0, p.tank_room_temp)
+        lo_b = min(b0, p.tank_room_temp, omin)
         chk("buffer", buf, lo_b, hi_b)
     if dhw is not None and len(dhw) and p.dhw_enabled:
         st = p.dhw_store
-        chk("dhw", dhw, min(st.inlet_c, TM.TANK_ROOM_AMBIENT_TEMP, T0["dhw_temperature"]),
+        chk("dhw", dhw, min(st.inlet_c, p.tank_room_temp, T0["dhw_temperature"]),
             max(T0["dhw_temperature"], st.rating_max_temp))
     if wood is not None and len(wood):
         w0 = T0["wood_tank_temperature"]
-        chk("wood", wood, min(w0, p.dhw_inlet_reference, TM.TANK_ROOM_AMBIENT_TEMP), max(w0, TM.WOOD_TANK_MAX_TEMP))
+        chk("wood", wood, min(w0, p.dhw_inlet_reference, p.tank_room_temp), max(w0, TM.WOOD_TANK_MAX_TEMP))
     src = max(p.buffer_max_temp, b0) if thr else 75.0
     for lab, z, key in (("room", room, "room_temperature"), ("slab", slab, "slab_temperature"),
                         ("upper", upper, "upper_floor_temperature"), ("lower", lower, "lower_floor_temperature")):

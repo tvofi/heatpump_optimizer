@@ -251,6 +251,7 @@
   "coordinator._republish_handover_ages": "core",
   "coordinator._settle_interval_diag": "core",
   "coordinator._plan_let_go": "core",
+  "coordinator._space_let_go": "core",
   "coordinator._space_pump_to_drive": "core",
   "coordinator._store_diagnosis": "core",
   "coordinator._tail_freeze": "learning",
