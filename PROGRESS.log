@@ -40,3 +40,4 @@
 1796525660 HB alive
 1796525663 SEAT snapshots reported
 1796525667 HB module snapshots rc=0 status=measured killed=4 survived=5
+1796525676 SEAT pump_signals running
