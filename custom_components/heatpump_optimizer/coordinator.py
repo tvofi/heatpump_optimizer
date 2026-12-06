@@ -340,7 +340,7 @@ from .freq_control import (
 )
 from .flow_lift import FlowCurveBias, curve_supply_temp
 from .flow_meter import cop_evidence, observe_water, replay_freeze, space_reference_cop
-from .power_guard import GuardState, project_window_mean
+from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
 from . import pump_schedule
@@ -3890,7 +3890,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._peak_tracker = PeakTracker()
 
         # --- Live peak guard, fuse and outage recovery (v4.0.0 T2) ---------
-        self._peak_guard = GuardState()
+        self._peak_guard = GuardState(lever=has_lever(self._ctx._config))
         self._unsub_peak_guard: Callable[[], None] | None = None
         self._guard_last_fold: datetime | None = None
         self._fuse_advisor: FuseAdvisor = {}
@@ -8490,23 +8490,19 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._defrost_window.observe(dt_util.now(), flag)
 
     async def _async_setup_peak_guard(self) -> None:
-        """Register the meter listener — only when the guard is switched on.
-
-        The flag gates *registration*, not just behaviour: an opt-out
-        install carries no listener at all, so the event path cannot even
-        run. The subscription follows the whole-house meter when one exists
-        (the billed quantity), else the heat pump's own meter.
+        """Register the meter listener only when the guard is switched on, has a meter and has a
+        lever (``GuardState.dormant_reason``): the flag gates *registration*, so an opt-out install
+        carries no listener and the event path cannot run. It follows the whole-house meter
+        when one exists (the billed quantity), else the heat pump's own meter.
         """
         ctx = getattr(self, "_ctx", self)
         # #236's latch as well -- see ``_release_registrations``.
         if self._entry_released or not ctx._config.peak_guard_enabled:
             return
         entity = ctx._config.house_power_entity or ctx._config.heat_pump_power_entity
-        if not entity:
-            _LOGGER.warning(
-                "Peak guard enabled but no power meter configured; "
-                "the guard stays dormant"
-            )
+        why = self._peak_guard.dormant_reason(entity)
+        if why:
+            _LOGGER.warning("Peak guard enabled but %s; the guard stays dormant", why)
             return
         self._unsub_peak_guard = async_track_state_change_event(
             self.hass, [entity], self._on_power_event
