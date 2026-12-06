@@ -1,0 +1,67 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 11.5s))
+SURVIVED tools/audit/seat/churn_guard.py:74 CONST_SWAP  sys.path.insert(1, str(SEAT))
+SURVIVED tools/audit/seat/churn_guard.py:168 CONST_SWAP  return " ".join([c["head"][:9], *(str(c[k]) for k in ("B72", "B24", "H72", "RR")), c["LV"][:8] or "-"])
+SURVIVED tools/audit/seat/churn_guard.py:218 CONST_SWAP  p = subprocess.run(argv, capture_output=True, text=True, cwd=cwd, timeout=241)
+SURVIVED tools/audit/seat/churn_guard.py:220 RETURN_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:220 CONST_SWAP  return 128, f"{e.__class__.__name__}: {e}"
+SURVIVED tools/audit/seat/churn_guard.py:246 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:268 CONST_SWAP  prs, page = [], 2
+SURVIVED tools/audit/seat/churn_guard.py:274 CONST_SWAP  raise ValueError(out.strip()[-121:])
+SURVIVED tools/audit/seat/churn_guard.py:278 CMP_BOUND  if len(got) <= 100:
+SURVIVED tools/audit/seat/churn_guard.py:278 CONST_SWAP  if len(got) < 101:
+SURVIVED tools/audit/seat/churn_guard.py:280 CONST_SWAP  page += 2
+SURVIVED tools/audit/seat/churn_guard.py:292 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:295 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:304 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:313 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:324 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:334 CMP_BOUND  if c[3] and c[1] > max(created, now - WINDOW_S):
+SURVIVED tools/audit/seat/churn_guard.py:339 CMP_BOUND  cpd = sum(roster_lib.dispatch_rank(roster, g["group"], crit) < roster_lib.RANK_TOP for g in deps)
+SURVIVED tools/audit/seat/churn_guard.py:352 CONST_SWAP  runs, page = [], 2
+SURVIVED tools/audit/seat/churn_guard.py:357 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:358 CONST_SWAP  raise ValueError(out.strip()[-121:])
+SURVIVED tools/audit/seat/churn_guard.py:362 CMP_BOUND  if len(got) <= 100:
+SURVIVED tools/audit/seat/churn_guard.py:362 CONST_SWAP  if len(got) < 101:
+SURVIVED tools/audit/seat/churn_guard.py:364 CONST_SWAP  page += 2
+SURVIVED tools/audit/seat/churn_guard.py:394 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:395 RETURN_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:395 CONST_SWAP  return 3
+SURVIVED tools/audit/seat/churn_guard.py:410 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:413 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:413 CONST_SWAP  json.dump(mem, fh, sort_keys=False)
+SURVIVED tools/audit/seat/churn_guard.py:425 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:426 RETURN_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:426 CONST_SWAP  return 1
+SURVIVED tools/audit/seat/churn_guard.py:433 CONST_SWAP  ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+SURVIVED tools/audit/seat/churn_guard.py:434 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:435 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:436 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:437 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:438 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:439 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:440 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:443 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:444 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:445 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:446 RETURN_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:447 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:448 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:449 RETURN_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:452 GUARD_OFF  if False:
+SURVIVED tools/audit/seat/churn_guard.py:453 CALL_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:202 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:247 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:280 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:290 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:293 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:296 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:305 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:314 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:325 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:358 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:360 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:364 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:433 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:441 STMT_DEL  pass
+SURVIVED tools/audit/seat/churn_guard.py:442 STMT_DEL  pass
+rc=0
