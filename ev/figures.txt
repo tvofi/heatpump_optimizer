@@ -1,0 +1,12 @@
+== /root/wtb
+RETURN_DEL 1
+CONST 0
+GUARD_OFF 0
+survivors 0
+triage 0
+== /root/wt
+RETURN_DEL 0
+CONST 0
+GUARD_OFF 0
+survivors 0
+triage 0
