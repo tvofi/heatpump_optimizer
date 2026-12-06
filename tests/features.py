@@ -106448,4 +106448,56 @@ R.check(
     str([_s2_counts(v) for v in (0, 2**31, -1, 2**31 + 1)]),
 )
 
+# R11-D12-curve-learner-surface (D12 survey pass 3, P3-G6): the curve bias reaches the
+# plant only through heat_curve.publish's sinks, so with none stored the learner
+# collects no evidence, holds no bias, and the option row is not offered. The matrix:
+# surface {none, ECL110 set, ECL110 legacy, number offset, input_number offset,
+# persistent} x learning {on, off} x room list {absent, mapped}; every cell is driven.
+from harness import FakeEntry as _ClsEntry  # noqa: E402
+from heatpump_optimizer import config_flow as _cls_flow  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _ClsCoord  # noqa: E402
+
+_CLS_SURFACES = {
+    "none": {},
+    "ecl110_set": {"ecl110_displace_set_topic": "ecl/set"},
+    "ecl110_legacy": {"ecl110_command_topic": "ecl/cmd"},
+    "number_offset": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "offset"},
+    "input_number_offset": {"heat_curve_displace_entity": "input_number.curve", "heat_curve_target_kind": "offset"},
+    "persistent": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "persistent"},
+}
+_CLS_ROOMS = {
+    "absent": ({}, {}),
+    "mapped": ({"room_temperature_entities": ["climate.r1"]},
+               {"climate.r1": FakeState("heat", attributes={"current_temperature": 22.5, "temperature": 21.0})}),
+}
+
+
+def _cls_cell(surface, learning, rooms):
+    extra_cfg, extra_states = _CLS_ROOMS[rooms]
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+           "curve_learning_enabled": learning, **_CLS_SURFACES[surface], **extra_cfg}
+    c = _ClsCoord(FakeHass({"sensor.indoor": FakeState("22.5"), **extra_states}), _ClsEntry(data=cfg))
+    c._learning_frozen = lambda *keys, **_kw: None
+    c._curve_learner.bias = -1.0  # a bias an earlier release stored
+    c._current_state.room_temperature = 22.5
+    c._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
+    offered = any(row.key == "curve_learning_enabled"
+                  for row in _cls_flow._page_rows("learning_features", dict(c._ctx._config.raw)))
+    return {"tracked": c._curve_day != "", "bias": c._curve_learner.bias, "offered": offered}
+
+
+_cls_cells = {(s, l, r): _cls_cell(s, l, r) for s in _CLS_SURFACES for l in (True, False) for r in _CLS_ROOMS}
+_cls_wrong = {
+    k: v for k, v in _cls_cells.items()
+    if v != {"tracked": k[1] and k[0] != "none",
+             "bias": 0.0 if (k[1] and k[0] == "none") else -1.0,
+             "offered": k[0] != "none"}
+}
+R.check(
+    "the curve learner runs, and its option is offered, only where a displace sink exists; "
+    "with none a stored bias is dropped (R11-D12-curve-learner-surface)",
+    len(_cls_cells) == 24 and not _cls_wrong,
+    f"{len(_cls_cells)} cells; wrong {_cls_wrong}",
+)
+
 sys.exit(R.close("FEATURE CHECKS"))
