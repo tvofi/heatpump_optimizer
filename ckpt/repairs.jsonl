@@ -7,3 +7,4 @@
 {"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/typing_ruler.py", "hit": true, "rc": 1, "failed": 1, "seconds": 22.075145265000174}
 {"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/features_surface.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/features.py", "hit": false}
