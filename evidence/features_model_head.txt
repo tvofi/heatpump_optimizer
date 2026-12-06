@@ -1,0 +1,52 @@
+
+=== Feature modules: the model seam ===
+
+-- a user performance map prices COP (R11-OUTSIDE-COP-SOURCE, #4002)
+  ok   a map node prices map x the learned scale: (-7, 35) = 2.0 x 1.1
+  ok   bilinear between nodes: (0 °C, 45 °C) = 43.4/18
+  ok   bilinear in the second outdoor interval: (4.5 °C, 35 °C) = (3.0 + 4.0) / 2
+  ok   the resistive floor holds under a map: 1.5 x a scale of 0.6 prices 1.0
+  ok   the lift ratio above the top row is floored at 0.25
+  ok   outdoor outside the axis holds the edge column
+  ok   a tank above the top row pays the Carnot lift from it
+  ok   a flat top row stays non-decreasing in outdoor for a 65-75 °C tank
+  ok   a throttled tank at 25 °C prices the 35 °C reference row
+  ok   a hot-water tank at 25 °C prices the 35 °C reference row
+  ok   a direct plant whose curve reads 25 °C prices the 25 °C row
+  ok   a map declared with defrost takes no learned derate on top
+  ok   a map declared without defrost takes it, in the band only
+  ok   with no map the nameplate law still takes the learned derate, in the band only
+  ok   the defrost property is part of the fingerprint
+  ok   the batch twin equals the scalar law bitwise on every tank
+  ok   a map sampled from the nameplate law equals it at every node
+  ok   ... and differs between the nodes
+  ok   the health watch's lift factor under a map is the map's own ratio
+  ok   the options flow refuses each malformed map with its own key
+  ok   the learning view names the map basis only under a map
+  ok   the guide's example map, its # comment line included, parses as a 4 x 3 map
+  ok   an unparseable stored map prices the nameplate, never a guess
+  ok   the COP scale restarts only where the stored law differs
+  ok   the anchor is written only while a map is in force
+  ok   a map install's COP watch divides by the map's ratio, into the maplift baseline
+  ok   ... and a nameplate install's by the Carnot lift factor, into the lift baseline
+  ok   a map's COP baseline survives a store round-trip under its own tag
+  ok   a moved COP law writes the store once at load, under the map's anchor
+  ok   the learning view publishes cop_basis map under a map, nothing on the nameplate
+  ok   the model-status sensor's cop attribute carries basis map only under a map
+  ok   the nameplate lift is the Carnot ratio, capped at the rating outdoor and floored at the pinned band's edge
+  ok   the kernel is elementwise for the batch twin, bitwise the scalar's, and floored at 0.25
+  ok   the kernel keeps a 1 K minimum lift on the flow and on the reference
+  ok   on the nameplate law the batch twin equals the scalar law bitwise on every tank
+  ok   ... a tank below the reference flow prices the reference, a 55 degC one the Carnot ratio below it
+  ok   under a map the batch twin prices the 35 degC reference for a plant that does not throttle
+  ok   an unknown (NaN) forecast humidity reaches the derate as the ambient one, a known one as itself
+  ok   a map's point cap, strict axis order and finite tokens are each refused at their edge
+  ok   a map carries defrost unless told otherwise, a 12-hex fingerprint, and a refusal that reads as its key
+  ok   a baseline key reads as its bucket and curve, writes back as itself, and an unknown one is refused
+
+-- R11 D12 P2-G4: the setup description publishes each zone's emitter
+  ok   zone emitters: every row of the matrix publishes each drawn zone's answer (32 rows)
+  ok   zone emitters: the single-zone house is drawn from the answer the model reads (the slab follows the lower answer, never the upper)
+
+ALL 43 FEATURE CHECKS (MODEL SEAM) PASSED
+rc=0
