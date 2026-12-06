@@ -1,0 +1,15 @@
+Fix review: merge 92267066605f451da44b3da8c2902dca14ea9c86
+
+bus-nonce: 3b76f4a71a4babedfa93efae2aff56ae
+
+## Evidence
+
+- Round: second (a later round over the reviewed head fdda72676be1f8a56dc9f734ecd69a76da926877); scope `delta` per the review packet. The delta is two merges of origin/main only (f90e85bbf3 resolving tests/mutation_survivors.json, then c6e70c0b9c); the PR's own diff against its merge base c6e70c0b9c is the same 12 files, +159 -5, as at fdda72676b. No custom_components/ or www/ path changes, so nothing widens the scope; the D12 owner order reaches no axis and `--kernels` does not apply.
+- Previous block (merge-conflict on tests/mutation_survivors.json): resolved. `git merge-tree --write-tree origin/main 92267066605f451da44b3da8c2902dca14ea9c86` exits 0 against origin/main 0718b3c629 (ev/merge-tree.txt). The resolution keeps main's rows and removes only the `score_name GUARD_OFF 9f3c78a6` row.
+- Previous verdict also asked that main's `name_match.py:_device_words CLAMP_DROP 4979b537` survivor row be dropped. The head keeps it, and the body explains why. I checked that explanation in tests/mutation_table.py at the head: `record_survivors` keeps a row only while `(anchor, old)` is in the unpinned inventory, so the next drain retires it. The survivor record is "no disposition -- `unpinned_sites` never reads it", and tests/closure.py:296 lists the file INERT. `mutation_table.py --list CLAMP_DROP` reports the site `pinned`. The kept row has no effect on any count or gate.
+- CI: `merge_train.py classify 92267066605f451da44b3da8c2902dca14ea9c86 --pr 4129` gives `GREEN 92267066605f451da44b3da8c2902dca14ea9c86 pending: none red: none` (rc 0). The only red, `tests / nightly-status`, is not in the `owed-reds` set, so it is owed no answer. The live head read over REST is 92267066605f451da44b3da8c2902dca14ea9c86.
+- Re-run at the head in a detached worktree: `PYTHONPATH=tests/hastub python3 tests/features_surface.py` gives `ALL 511 FEATURE CHECKS (surface) PASSED` (ev/features_surface_head.txt). Two mutants were re-run by hand (ev/mutants_head.txt), and each one fails the check its ledger reason names: CLAMP_DROP 4979b537 fails "an entity id that is another's leading words bounds the device prefix" (IndexError), and score_name GUARD_OFF 9f3c78a6 fails "a phrase with no words scores nothing..." (ZeroDivisionError). The other pins were verified mutant by mutant at fdda72676b, and the delta does not touch name_match.py, features_surface.py or the ledger rows.
+- `mutation_table.py --normalize` at the head rewrites nothing.
+- Vacuous probe (proto/vacuous-probe): `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0`.
+- Role contracts are current: the merge-base...origin/main diff of dev/governance/roles/ is empty. VERSION, the manifest, RELEASE_NOTES.md and both claim files are untouched.
+- review_packet refusal `head-ready` comes from GraphQL returning 403 from this cloud seat, so it reflects the seat's access, not the head; classify read the checks over REST and returned GREEN.
