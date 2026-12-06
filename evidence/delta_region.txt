@@ -1,0 +1,31 @@
+      this.host.shadowRoot && this.host.shadowRoot.querySelector(".wi-save");
+    if (button) {
+      button.textContent = L("whatif.save_schedule");
+      button.classList.remove("confirm");
+    }
+  }
+
+  /** The hot-water half of a simulate or save call, none on an install
+   * without hot water: a `dhw_windows` the save stores is a presence key,
+   * and it configured a tank the install never had
+   * (R11-D12-apply-schedule-dhw). */
+  hotWaterFields(draft) {
+    if (this.host.plan.hotWaterAbsent()) return {};
+    return {
+      // Accepted by SERVICE_SCHEMA_SIMULATE_PLAN, which applies it to the
+      // coordinator's scratch parameters, and by
+      // SERVICE_SCHEMA_APPLY_SCHEDULE, which stores it as an option.
+      dhw_min_temperature: draft.dhwMin,
+      // Deliberately sent even when empty: an empty schedule is a legitimate
+      // thing to price, and it is how a user asks "what if I stopped
+      // guaranteeing hot water at fixed times?"
+      dhw_windows: formatWindows(draft.dhwWindows),
+    };
+  }
+
+  /** Everything the draft changes, as service call arguments. */
+  overrides() {
+    const draft = this.draft();
+    const out = {
+      target_temp: draft.comfort,
+      comfort_temp_day: draft.comfort,
