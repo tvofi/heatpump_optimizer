@@ -7,7 +7,7 @@
   "got": "syntax_errors=1 count, block_lines=18, refuse_pin=1, null_pin=1 (stderr: 'environment: eval: line 44: syntax error: unexpected end of file')",
   "load1": 0.65,
   "thread_factor": 0.999,
-  "outcome": "matches the finder exactly (tolerance exact). At main tools/pr/prepr.sh:4301 still extracts blk1a3 with sed '/^# --- 1a3\\./,/^# --- 1b0\\./p' | sed '$d', and the extracted range (prepr.sh:4687-4704) ends inside `if [ -n \"$REUSE\" ]; then ... else` opened at :4702-4704, before '# --- 1b0.' at :4705.",
+  "outcome": "matches the finder exactly (tolerance exact). At main tools/pr/prepr.sh:4301 still extracts blk1a3 with sed '/^# --- 1a3\\./,/^# --- 1b0\\./p' | sed '$d', and the extracted range (prepr.sh:4687-4704) ends inside `if [ -n \"$REUSE\" ]; then ... else` opened at :4702-4704, before '# --- 1b0.' at :4705. The real `bash tools/pr/prepr.sh --self-test` at main (logs/selftest_main2.out, lines 533-536) prints 'ok step 1a3 exits nonzero on a head_arm refusal', then 'tools/pr/prepr.sh: eval: line 4343: syntax error: unexpected end of file', then 'ok step 1a3 lets a body naming this head run every step as today (null control)': the null pin passes on the output the parse failure follows, as claimed.",
   "perturbation": {
    "change": "--anchor (end anchor moved to '^# One interpreter resolution', in memory)",
    "got": "syntax_errors=0, block_lines=11, refuse_pin=1, null_pin=1 (load1 0.65, thread_factor 0.998)",
