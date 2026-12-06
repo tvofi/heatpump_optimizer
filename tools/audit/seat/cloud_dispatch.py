@@ -913,11 +913,9 @@ def pace_refusal(environ) -> None:
         raise Refusal(f"PACED: {held[0]}; earliest fire {_utc(held[1])}")
 
 
-def pace(argv: list[str], environ=None, now=None) -> int:
+def pace(argv: list[str], environ, now: float) -> int:
     """`pace [--record] [LABEL]`: exit 0 and fire (with --record, its log line written),
     or exit 3 and hold, printing the earliest fire time."""
-    environ = os.environ if environ is None else environ
-    now = time.time() if now is None else now
     record = "--record" in argv
     label = " ".join(a for a in argv if a != "--record") or "fire"
     held = pace_hold(environ, now)
@@ -1912,11 +1910,19 @@ def _pace_checks(check) -> None:
             rc = pace(["--record"], {}, now)
         check("with no HPO_STATE_DIR (a cloud seat) the window is said, not refused on, and nothing written",
               rc == 0 and "fire log was not read (no HPO_STATE_DIR)" in err.getvalue())
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            rc = main(["pace"])  # the orchestrator's call: this process's environment and clock
-        check("`cloud_dispatch.py pace` from the command line fires on ample quota (0), printing the fire time",
-              rc == 0 and out.getvalue().startswith("pace: fire 20"))
+        out, saved = io.StringIO(), os.environ.get("HPO_STATE_DIR")
+        with tempfile.TemporaryDirectory() as td:
+            os.environ["HPO_STATE_DIR"] = td  # the orchestrator's call: this process's environment and clock
+            try:
+                with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                    rc = main(["pace", "--record", "dispatch/fixer-cli"])
+            finally:
+                os.environ.pop("HPO_STATE_DIR") if saved is None else os.environ.update(HPO_STATE_DIR=saved)
+            fired = (Path(td) / FIRE_LOG).read_text().split()
+        check("`cloud_dispatch.py pace --record <label>` from the command line fires on ample quota (0), "
+              "logging the label at the process clock",
+              rc == 0 and out.getvalue().startswith("pace: fire 20") and fired[1:] == ["dispatch/fixer-cli"]
+              and abs(int(fired[0]) - time.time()) < 600)
         with tempfile.NamedTemporaryFile() as nf:
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
@@ -2277,7 +2283,7 @@ def main(argv: list[str]) -> int:
     if argv == ["--self-test"]:
         return self_test()
     if argv[:1] == ["pace"]:
-        return pace(argv[1:])
+        return pace(argv[1:], os.environ, time.time())
     ap = _parser()
     args = ap.parse_args(argv)
     try:
