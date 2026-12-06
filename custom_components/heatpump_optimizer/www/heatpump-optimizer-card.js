@@ -375,6 +375,14 @@ const STRINGS = {
     "boost.blocked_dhw": "Hot water is blocked; a boost lifts the block",
     "boost.blocked_space": "Space heating is blocked; a boost lifts the block",
     "boost.mode_on": "Boost mode is on for the whole plan",
+    "boost.block": "Block",
+    "boost.block_sub": "Heating, cooling and hot water",
+    "boost.block_sub_nodhw": "Heating and cooling",
+    "boost.start_block": "Block for {hours} hours",
+    "boost.free_dhw": "Hot water is not blocked",
+    "boost.free_space": "Heating is not blocked",
+    "boost.held": "Held off: {reason}",
+    "boost.cooling_continues": "Cooling continues: no supply switch is configured",
     "boost.no_entry": "This card cannot tell which heat pump it belongs to, so it sent no boost; reload the page and try again",
     "setup.tanks": "Tanks",
     "setup.tank_dhw": "DHW tank",
@@ -463,6 +471,7 @@ const STRINGS = {
       "to a heating mode.",
     "reasons.idle": "Not heating",
     "reasons.boost": "A boost you turned on",
+    "reasons.block": "A block you turned on",
     "reasons.comfort_mode": "Comfort mode you selected",
     "reasons.system_identification": "Measuring the house (step-response test)",
     "reasons.untagged": "No plan step to attribute it to",
@@ -1294,6 +1303,14 @@ const STRINGS = {
     "boost.blocked_dhw": "Varmvattnet är blockerat; en boost häver blockeringen",
     "boost.blocked_space": "Rumsvärmen är blockerad; en boost häver blockeringen",
     "boost.mode_on": "Boostläget är på för hela planen",
+    "boost.block": "Blockera",
+    "boost.block_sub": "Värme, kyla och varmvatten",
+    "boost.block_sub_nodhw": "Värme och kyla",
+    "boost.start_block": "Blockera i {hours} timmar",
+    "boost.free_dhw": "Varmvattnet är inte blockerat",
+    "boost.free_space": "Värmen är inte blockerad",
+    "boost.held": "Hålls av: {reason}",
+    "boost.cooling_continues": "Kylan fortsätter: ingen tilloppsbrytare är konfigurerad",
     "boost.no_entry": "Kortet kan inte avgöra vilken värmepump det hör till, så ingen boost skickades; ladda om sidan och försök igen",
     "setup.tanks": "Tankar",
     "setup.tank_dhw": "Varmvattentank",
@@ -1358,6 +1375,7 @@ const STRINGS = {
       "om aggregatet till ett värmeläge.",
     "reasons.idle": "Värmer inte",
     "reasons.boost": "En boost som du slog på",
+    "reasons.block": "En blockering som du slog på",
     "reasons.comfort_mode": "Komfortläge som du valde",
     "reasons.system_identification": "Mäter huset (stegsvarstest)",
     "reasons.untagged": "Inget planerat steg att knyta det till",
@@ -2152,6 +2170,14 @@ const STRINGS = {
     "boost.blocked_dhw": "Warmwasser ist gesperrt; ein Boost hebt die Sperre auf",
     "boost.blocked_space": "Raumheizung ist gesperrt; ein Boost hebt die Sperre auf",
     "boost.mode_on": "Der Boost-Modus gilt für den ganzen Plan",
+    "boost.block": "Sperre",
+    "boost.block_sub": "Heizung, Kühlung und Warmwasser",
+    "boost.block_sub_nodhw": "Heizung und Kühlung",
+    "boost.start_block": "{hours} Stunden sperren",
+    "boost.free_dhw": "Warmwasser ist nicht gesperrt",
+    "boost.free_space": "Die Heizung ist nicht gesperrt",
+    "boost.held": "Ausgesetzt: {reason}",
+    "boost.cooling_continues": "Kühlung läuft weiter: kein Vorlaufschalter konfiguriert",
     "boost.no_entry": "Die Karte kann nicht erkennen, zu welcher Wärmepumpe sie gehört, daher wurde kein Boost gesendet; lade die Seite neu und versuche es erneut",
     "setup.tanks": "Speicher",
     "setup.tank_dhw": "Warmwasserspeicher",
@@ -2192,6 +2218,7 @@ const STRINGS = {
     "reasons.pump_mode_space": "Keine Heizung: Der Betriebsmodus der Wärmepumpe – am Gerät eingestellt – kann keine Räume beheizen (nur Warmwasser oder Kühlen). Stelle das Gerät auf einen Heizmodus um.",
     "reasons.idle": "Heizt nicht",
     "reasons.boost": "Ein von dir aktivierter Boost",
+    "reasons.block": "Eine von dir eingeschaltete Sperre",
     "reasons.comfort_mode": "Von dir gewählter Komfortmodus",
     "reasons.system_identification": "Das Haus wird vermessen (Sprungantwort-Test)",
     "reasons.untagged": "Kein Planschritt als Ursache zuzuordnen",
@@ -3606,6 +3633,7 @@ const REASON_LABELS = {
   // The settlement's whole-action causes (R10-SAV-REASONS, #2256): energy a
   // receipt books under them is the overlay's or the experiment's, not a step's.
   boost: "reasons.boost",
+  block: "reasons.block",
   comfort_mode: "reasons.comfort_mode",
   system_identification: "reasons.system_identification",
   untagged: "reasons.untagged",
@@ -9889,6 +9917,8 @@ const BOOST_ROWS = [
   { channel: "space", suffix: "_boost_space", key: "boost_space", block: "_block_space", blockKey: "block_space" },
 ];
 // The pills, hours; the longest is the integration's BOOST_MAX_HOURS.
+// The block row (same panel, `set_boost` with `channel: "all", block: true`).
+const BLOCK_ROW = { channel: "block" };
 const BOOST_PILL_HOURS = [2, 4, 6, 8];
 const BOOST_MAX_MIN = 480;
 const BOOST_EXTEND_MIN = 60;
@@ -9996,6 +10026,20 @@ class BoostStrip {
       if (!sw || sw.state === "unavailable") continue;
       rows.push({ row, sw, block: find(row.block, row.blockKey) });
     }
+    // The block row: one panel over both block switches, drawn when the space
+    // block switch exists. Its `sw` is the pair read as one window, the later end.
+    const space = find("_block_space", "block_space");
+    const dhw = find("_block_dhw", "block_dhw");
+    if (space && space.state !== "unavailable") {
+      const parts = [space, dhw].filter((x) => x && x.state === "on");
+      const wins = parts.map((x) => ({ x, win: boostWindow(x) }));
+      const last = wins.reduce((a, b) => (!a || (b.win && (!a.win || b.win.end > a.win.end)) ? b : a), null);
+      const a = last ? last.x.attributes || {} : {};
+      rows.push({ row: BLOCK_ROW, block: dhw, space, dhw, sw: {
+        state: parts.length ? "on" : "off",
+        attributes: { started_at: a.started_at, finishes_at: a.finishes_at,
+          parts: [space, dhw].map((x) => (x ? [x.state, x.attributes || {}] : null)) } } });
+    }
     return rows;
   }
 
@@ -10036,10 +10080,11 @@ class BoostStrip {
     const mode = planTwin(this.plan, "switch", "_optimizer_active");
     const modeBoost = !!(mode && mode.attributes && mode.attributes.mode === "boost");
     let running = false;
-    const out = rows.map(({ row, sw, block }) => {
+    const out = rows.map((r) => {
+      const { row, sw, block } = r;
       const state = this._state(row.channel, sw, now);
       running = running || state === "running";
-      return this._rowHtml(row, sw, block, state, now, modeBoost, prefix);
+      return this._rowHtml(row, sw, block, state, now, modeBoost, prefix, r);
     });
     if (running) this._startTick();
     else this._stopTick();
@@ -10048,7 +10093,7 @@ class BoostStrip {
     return `${boostStyleBlock(dark)}<div class="boost-strip">${out.join("")}</div>`;
   }
 
-  _rowHtml(row, sw, block, state, now, modeBoost, prefix) {
+  _rowHtml(row, sw, block, state, now, modeBoost, prefix, r = {}) {
     const label = L(`boost.${row.channel}`);
     const id = `${prefix}hpo-boost-${row.channel}`;
     let body;
@@ -10071,7 +10116,17 @@ class BoostStrip {
         + `<button type="button" class="boost-act" data-boost-stop="${row.channel}">${esc(L("boost.stop"))}</button>`;
     }
     const lines = [];
-    if (block && block.state === "on") lines.push(L(`boost.blocked_${row.channel}`));
+    if (row === BLOCK_ROW) {
+      lines.push(L(r.dhw ? "boost.block_sub" : "boost.block_sub_nodhw"));
+      if (state === "running" || state === "expiring") {
+        const on = (x) => !!x && x.state === "on";
+        if (r.dhw && on(r.space) !== on(r.dhw)) lines.push(L(on(r.space) ? "boost.free_dhw" : "boost.free_space"));
+        for (const x of [r.space, r.dhw]) {
+          if (on(x) && x.attributes && x.attributes.block_release) lines.push(L("boost.held", { reason: x.attributes.block_release }));
+        }
+        if (on(r.space) && r.space.attributes && r.space.attributes.cooling_not_blocked) lines.push(L("boost.cooling_continues"));
+      }
+    } else if (block && block.state === "on") lines.push(L(`boost.blocked_${row.channel}`));
     if (modeBoost && row.channel === "space") lines.push(L("boost.mode_on"));
     if (this.errors[row.channel]) lines.push(this.errors[row.channel]);
     return `<div class="boost-row" data-boost-row="${row.channel}" data-boost-state="${state}">`
@@ -10121,7 +10176,7 @@ class BoostStrip {
     // registry that does not name this card's entry refuses the tap here.
     const entryId = await configEntryId(this.host);
     if (!entryId) return this._refused(channel, L("boost.no_entry"));
-    const data = { channel, ...fields, entry_id: entryId };
+    const data = { ...(channel === "block" ? { channel: "all", block: true } : { channel }), ...fields, entry_id: entryId };
     return Promise.resolve(hass.callService("heatpump_optimizer", "set_boost", data))
       .catch((err) => this._refused(channel, serviceFailureText(hass, err)));
   }
