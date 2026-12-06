@@ -1,0 +1,50 @@
+RESULT plan space.drop: ok drop 3.552632 price*kWh 3.552632 (kWh 9.000, price 0.394737)
+RESULT plan space.doubled: ok drop x2 7.105263 vs 2x 7.105263
+RESULT plan space.no_fire: ok 1.7547893069548381 vs 1.7547893069548381
+RESULT plan space.plan_unmoved: ok objective 15.756973297359364 vs 15.756973297359364
+RESULT plan dhw.drop: ok drop 3.552632 price*kWh 3.552632 (kWh 9.000, price 0.394737)
+RESULT plan dhw.doubled: ok drop x2 7.105263 vs 2x 7.105263
+RESULT plan dhw.no_fire: ok 3.529878094762256 vs 3.529878094762256
+RESULT plan dhw.plan_unmoved: ok objective 15.756973297359364 vs 15.756973297359364
+RESULT plan whatif_slots: ok err None planned 39.00000000000001 wood_sek 39.0
+RESULT ledger wood_line: ok line {'kwh': 18.75, 'sek': 7.401315789473684} trace kWh 18.750000 sek 7.401316
+RESULT ledger row_fuel: ok row fuel {'wood': 7.4}
+RESULT ledger plan_vs_ledger: first-step plan kWh 18.750, ledger kWh 18.750, gap 0.000; one horizon at the burn's start 6.750, gap -12.000
+RESULT floor point b=0.8 u=0.0 o=0.0: floor 24.00 uncal 24.00 raw 0.00 ties uncal
+RESULT floor vs_uncal b=0.8 u=0.0 o=0.0: ok b=0.8 u=0.0 o=0.0: floor 24.00 uncal 24.00 raw 0.00
+RESULT floor point b=0.8 u=0.0 o=0.2: floor 24.00 uncal 24.00 raw 24.00 ties uncal,raw
+RESULT floor point b=0.8 u=0.2 o=0.0: floor 24.00 uncal 24.00 raw 24.00 ties uncal,raw
+RESULT floor vs_uncal b=0.8 u=0.2 o=0.0: ok b=0.8 u=0.2 o=0.0: floor 24.00 uncal 24.00 raw 24.00
+RESULT floor vs_raw b=0.8 u=0.2 o=0.0: ok b=0.8 u=0.2 o=0.0: floor 24.00 uncal 24.00 raw 24.00
+RESULT floor point b=0.8 u=0.2 o=0.2: floor 24.00 uncal 24.00 raw 0.00 ties uncal
+RESULT floor vs_uncal b=0.8 u=0.2 o=0.2: ok b=0.8 u=0.2 o=0.2: floor 24.00 uncal 24.00 raw 0.00
+RESULT floor design_condition_counterexample b=0.8 u=0.2 o=0.2: floor 24.00 uncal 24.00 raw 0.00
+RESULT floor point b=1.0 u=0.0 o=0.0: floor 0.00 uncal 0.00 raw 0.00 ties uncal,raw
+RESULT floor vs_uncal b=1.0 u=0.0 o=0.0: ok b=1.0 u=0.0 o=0.0: floor 0.00 uncal 0.00 raw 0.00
+RESULT floor vs_raw b=1.0 u=0.0 o=0.0: ok b=1.0 u=0.0 o=0.0: floor 0.00 uncal 0.00 raw 0.00
+RESULT floor point b=1.0 u=0.0 o=0.2: floor 24.00 uncal 0.00 raw 24.00 ties raw
+RESULT floor point b=1.0 u=0.2 o=0.0: floor 0.00 uncal 0.00 raw 24.00 ties uncal
+RESULT floor vs_uncal b=1.0 u=0.2 o=0.0: ok b=1.0 u=0.2 o=0.0: floor 0.00 uncal 0.00 raw 24.00
+RESULT floor vs_raw b=1.0 u=0.2 o=0.0: ok b=1.0 u=0.2 o=0.0: floor 0.00 uncal 0.00 raw 24.00
+RESULT floor point b=1.0 u=0.2 o=0.2: floor 0.00 uncal 0.00 raw 0.00 ties uncal,raw
+RESULT floor vs_uncal b=1.0 u=0.2 o=0.2: ok b=1.0 u=0.2 o=0.2: floor 0.00 uncal 0.00 raw 0.00
+RESULT floor vs_raw b=1.0 u=0.2 o=0.2: ok b=1.0 u=0.2 o=0.2: floor 0.00 uncal 0.00 raw 0.00
+RESULT floor point b=1.2 u=0.0 o=0.0: floor 0.00 uncal 24.00 raw 0.00 ties raw
+RESULT floor vs_uncal b=1.2 u=0.0 o=0.0: ok b=1.2 u=0.0 o=0.0: floor 0.00 uncal 24.00 raw 0.00
+RESULT floor point b=1.2 u=0.0 o=0.2: floor 24.00 uncal 24.00 raw 24.00 ties uncal,raw
+RESULT floor point b=1.2 u=0.2 o=0.0: floor 24.00 uncal 24.00 raw 24.00 ties uncal,raw
+RESULT floor vs_uncal b=1.2 u=0.2 o=0.0: ok b=1.2 u=0.2 o=0.0: floor 24.00 uncal 24.00 raw 24.00
+RESULT floor vs_raw b=1.2 u=0.2 o=0.0: ok b=1.2 u=0.2 o=0.0: floor 24.00 uncal 24.00 raw 24.00
+RESULT floor point b=1.2 u=0.2 o=0.2: floor 0.00 uncal 24.00 raw 0.00 ties raw
+RESULT floor vs_uncal b=1.2 u=0.2 o=0.2: ok b=1.2 u=0.2 o=0.2: floor 0.00 uncal 24.00 raw 0.00
+RESULT removed priced: ok label estimated saving -78.42 fuel {'wood': 118.42} basis wood_floor
+RESULT removed unpriced: ok label not_counted saving None fuel None basis wood_floor
+RESULT removed fireless: ok label estimated saving 40.0 fuel None basis wood_free
+RESULT removed detector_off: ok label not_counted saving None fuel None basis wood_free
+RESULT removed mid_fire: ok label not_counted saving None fuel {'wood': 59.21} basis wood_floor
+RESULT removed mid_fireless: ok label not_counted saving None fuel None basis wood_free
+RESULT removed mid_unpriced: ok label not_counted saving None fuel None basis wood_floor
+RESULT removed floor: ok label estimated saving 72.0 fuel None basis wood_floor
+RESULT removed null_no_record: ok label ABSENT
+RESULT summary: 0 failed []
+rc=0

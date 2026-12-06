@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 861, in save_held
     await save()
-  File "/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/tests/features_surface.py", line 498, in async_save
+  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -35,7 +35,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/home/user/heatpump_optimizer/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -844,13 +844,14 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a wood house's month booked before the fuel line states no saving and says not_counted; without wood the same month keeps its saving and gains no wood key
   ok   the fuel basis is one fold on the month's first booking, as the reference basis is
   ok   a month whose wood was configured after its first booking stamps no fuel basis and states no saving; booked with wood from the first, the same month is estimated
+  ok   a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with no wood record carries no label without wood
   ok   the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that
   ok   the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter where u - o >= |b - 1|
   ok   a fuel entry with only one of kW and price finite books no fuel line, only unpriced hours
   ok   a house without wood publishes no firewood price key, and a wood house publishes it
   ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
 
-ALL 523 FEATURE CHECKS (surface) PASSED
+ALL 524 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Feature modules: the surface seam ===
@@ -878,9 +879,9 @@ cloud-setup kernels: SkylakeX exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 861, in save_held
     await save()
-  File "/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/tests/features_surface.py", line 498, in async_save
+  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -889,7 +890,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/home/user/heatpump_optimizer/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -1698,13 +1699,14 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a wood house's month booked before the fuel line states no saving and says not_counted; without wood the same month keeps its saving and gains no wood key
   ok   the fuel basis is one fold on the month's first booking, as the reference basis is
   ok   a month whose wood was configured after its first booking stamps no fuel basis and states no saving; booked with wood from the first, the same month is estimated
+  ok   a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with no wood record carries no label without wood
   ok   the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that
   ok   the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter where u - o >= |b - 1|
   ok   a fuel entry with only one of kW and price finite books no fuel line, only unpriced hours
   ok   a house without wood publishes no firewood price key, and a wood house publishes it
   ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
 
-ALL 523 FEATURE CHECKS (surface) PASSED
+ALL 524 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Feature modules: the surface seam ===
@@ -1732,9 +1734,9 @@ cloud-setup kernels: Haswell exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 861, in save_held
     await save()
-  File "/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/tests/features_surface.py", line 498, in async_save
+  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -1743,7 +1745,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/home/user/heatpump_optimizer/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -2552,13 +2554,14 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a wood house's month booked before the fuel line states no saving and says not_counted; without wood the same month keeps its saving and gains no wood key
   ok   the fuel basis is one fold on the month's first booking, as the reference basis is
   ok   a month whose wood was configured after its first booking stamps no fuel basis and states no saving; booked with wood from the first, the same month is estimated
+  ok   a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with no wood record carries no label without wood
   ok   the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that
   ok   the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter where u - o >= |b - 1|
   ok   a fuel entry with only one of kW and price finite books no fuel line, only unpriced hours
   ok   a house without wood publishes no firewood price key, and a wood house publishes it
   ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
 
-ALL 523 FEATURE CHECKS (surface) PASSED
+ALL 524 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Feature modules: the surface seam ===
@@ -2586,9 +2589,9 @@ cloud-setup kernels: Sandybridge exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 861, in save_held
     await save()
-  File "/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/tests/features_surface.py", line 498, in async_save
+  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -2597,7 +2600,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/claude-0/-home-user-heatpump-optimizer/d8226610-edcc-5f0c-b8e2-ce9017b791db/scratchpad/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/home/user/heatpump_optimizer/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -3406,12 +3409,14 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a wood house's month booked before the fuel line states no saving and says not_counted; without wood the same month keeps its saving and gains no wood key
   ok   the fuel basis is one fold on the month's first booking, as the reference basis is
   ok   a month whose wood was configured after its first booking stamps no fuel basis and states no saving; booked with wood from the first, the same month is estimated
+  ok   a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with no wood record carries no label without wood
   ok   the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that
   ok   the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter where u - o >= |b - 1|
   ok   a fuel entry with only one of kW and price finite books no fuel line, only unpriced hours
   ok   a house without wood publishes no firewood price key, and a wood house publishes it
   ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
 
-ALL 523 FEATURE CHECKS (surface) PASSED
+ALL 524 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+rc=0

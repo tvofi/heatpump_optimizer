@@ -1,4 +1,0 @@
-RESULT priced, wood configured: {'savings_sek': -78.42, 'fuel_sek': {'wood': 118.42}, 'saving_wood_cost': 'estimated'}
-RESULT priced, wood removed later: {'savings_sek': -78.42, 'fuel_sek': {'wood': 118.42}, 'saving_wood_cost': 'ABSENT'}
-RESULT unpriced, wood configured: {'savings_sek': None, 'fuel_sek': 'ABSENT', 'saving_wood_cost': 'not_counted'}
-RESULT unpriced, wood removed later: {'savings_sek': None, 'fuel_sek': 'ABSENT', 'saving_wood_cost': 'ABSENT'}
