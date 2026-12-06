@@ -199,6 +199,26 @@ R.check(
     _absurd == {"f": None, "i": None, "j": None, "s": None, "k": [None]},
     f"scrubbed={_absurd!r}",
 )
+# The int arm's bound is inclusive, as the float arm's (``-1e15`` above):
+# an int of magnitude exactly ``ABSURD`` is poisoned, one below is kept.
+_int_edge = _sanitize({"at": int(_store.ABSURD), "neg": -int(_store.ABSURD), "below": int(_store.ABSURD) - 1})
+R.check(
+    "an int of magnitude exactly ABSURD is quarantined and one below is kept (the int bound is inclusive)",
+    _int_edge == {"at": None, "neg": None, "below": int(_store.ABSURD) - 1},
+    f"scrubbed={_int_edge!r}",
+)
+# The shortest leaf that is a date and a time, ``YYYY-MM-DDTHH:MM`` (16
+# characters), is an instant the bound reads: beyond the clock it is bounded,
+# inside it it is kept, and a date-only day key is not an instant at all.
+_bi_bound = _dt.datetime(2026, 1, 1, tzinfo=_dt.timezone.utc)
+_bi_got = [_store._bound_instants(v, _bi_bound, "probe")
+           for v in ("2030-01-01T00:00", "2025-06-01T12:00", "2030-01-01")]
+R.check(
+    "a minute-precision stamp (16 characters) beyond the clock is bounded; inside it, "
+    "and a date-only key, are kept",
+    _bi_got == ["2026-01-01T00:00:00", "2025-06-01T12:00", "2030-01-01"],
+    f"bounded={_bi_got!r}",
+)
 
 
 # ---------------------------------------------------------------------------
