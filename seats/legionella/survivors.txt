@@ -1,0 +1,7 @@
+custom_components/heatpump_optimizer/legionella.py:337 CMP_BOUND
+custom_components/heatpump_optimizer/legionella.py:329 CLAMP_DROP
+custom_components/heatpump_optimizer/legionella.py:811 GUARD_OFF
+custom_components/heatpump_optimizer/legionella.py:331 CMP_BOUND
+custom_components/heatpump_optimizer/legionella.py:808 CMP_BOUND
+custom_components/heatpump_optimizer/legionella.py:494 CMP_BOUND
+custom_components/heatpump_optimizer/legionella.py:443 CMP_BOUND

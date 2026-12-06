@@ -1,0 +1,9 @@
+{
+  "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track CLAMP_DROP 20ba716f": "                    self.hold_minutes += min(gap_min, 90.0)",
+  "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track CMP_BOUND 44ac87d4": "                if dhw_temp < target - 1.5:",
+  "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track CMP_BOUND 667a5f81": "                if self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:",
+  "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track_cycle CMP_BOUND bb4d484e": "        if peak >= target - 1.0:",
+  "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track_cycle CMP_BOUND dc140971": "            and utc_elapsed_seconds(self.last_cycle, started) >= 0",
+  "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.check_mode_block CMP_BOUND d21ebba6": "            and due < 0.0",
+  "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.check_mode_block GUARD_OFF 6a65d5f8": "        if overdue_days == self.mode_block_notice:"
+}
