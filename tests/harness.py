@@ -653,8 +653,8 @@ async def ha_setup_entry(integration, hass, entry) -> bool:
 async def _process_on_unload(entry) -> None:
     """``ConfigEntry._async_process_on_unload``: pop each ``async_on_unload``
     callback LIFO, schedule an awaitable it returns as an eager task, and await
-    those tasks before returning (upstream bounds the wait at 10 s and logs a
-    failure; this raises it, which no passing upstream unload can trip)."""
+    those tasks before returning. Upstream bounds the wait at 10 s and logs a
+    failure; this raises it, which no passing upstream unload can trip."""
     on_unload = getattr(entry, "_on_unload", None)
     tasks = []
     while on_unload:
@@ -671,10 +671,10 @@ async def ha_unload_entry(integration, hass, entry) -> bool:
 
     On success the manager runs the ``async_on_unload`` callbacks in its order
     (``_process_on_unload``: last registered first, a returned coroutine
-    awaited), deletes ``runtime_data`` and sets the state back to NOT_LOADED --
-    so a test that reads ``entry.runtime_data`` after an unload gets the
-    AttributeError a stale reader would get in Home Assistant, not yesterday's
-    coordinator.
+    awaited). It then deletes ``runtime_data`` and sets the state back to
+    NOT_LOADED. A test that reads ``entry.runtime_data`` after an unload so gets
+    the AttributeError a stale reader would get in Home Assistant, not
+    yesterday's coordinator.
     """
     ok = await integration.async_unload_entry(hass, entry)
     if ok:
