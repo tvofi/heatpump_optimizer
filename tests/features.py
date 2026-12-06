@@ -106454,12 +106454,14 @@ R.check(
 # collects no evidence, holds no bias, and the option row is not offered. The matrix:
 # surface {none, ECL110 set, ECL110 legacy, number offset, input_number offset,
 # persistent} x learning {on, off} x room list {absent, mapped}; every cell is driven.
+# The state topic alone is a read, no sink: it sits on the surface axis as a second "none".
 from harness import FakeEntry as _ClsEntry  # noqa: E402
 from heatpump_optimizer import config_flow as _cls_flow  # noqa: E402
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _ClsCoord  # noqa: E402
 
 _CLS_SURFACES = {
     "none": {},
+    "state_topic_only": {"ecl110_state_topic": "ecl/state"},
     "ecl110_set": {"ecl110_displace_set_topic": "ecl/set"},
     "ecl110_legacy": {"ecl110_command_topic": "ecl/cmd"},
     "number_offset": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "offset"},
@@ -106488,16 +106490,17 @@ def _cls_cell(surface, learning, rooms):
 
 
 _cls_cells = {(s, l, r): _cls_cell(s, l, r) for s in _CLS_SURFACES for l in (True, False) for r in _CLS_ROOMS}
+_CLS_SINKLESS = ("none", "state_topic_only")
 _cls_wrong = {
     k: v for k, v in _cls_cells.items()
-    if v != {"tracked": k[1] and k[0] != "none",
-             "bias": 0.0 if (k[1] and k[0] == "none") else -1.0,
-             "offered": k[0] != "none"}
+    if v != {"tracked": k[1] and k[0] not in _CLS_SINKLESS,
+             "bias": 0.0 if (k[1] and k[0] in _CLS_SINKLESS) else -1.0,
+             "offered": k[0] not in _CLS_SINKLESS}
 }
 R.check(
     "the curve learner runs, and its option is offered, only where a displace sink exists; "
     "with none a stored bias is dropped (R11-D12-curve-learner-surface)",
-    len(_cls_cells) == 24 and not _cls_wrong,
+    len(_cls_cells) == 28 and not _cls_wrong,
     f"{len(_cls_cells)} cells; wrong {_cls_wrong}",
 )
 
