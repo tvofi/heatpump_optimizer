@@ -37560,12 +37560,15 @@ R.check(
 # exact-closure probe is a slow input no lane's glob matches, so `touches`
 # dropping its exact operand is red.
 try:
-    _NG_READS = {_l: _ng.job_reads(_l) for _l in _ng.LANES}
+    _ng_ix = _ng.TreeIndex(_ng.tracked_files())  # one scan of the tree for all five lanes
+    _NG_READS = {_l: _ng.job_reads(_l, index=_ng_ix) for _l in _ng.LANES}
     _NG_UNREACHED = sorted(f"{_l}: {_p}" for _l, (_fs, _gs) in _NG_READS.items()
                            for _p in sorted(_fs) if _l not in _ng_runs(_NG_REC, changed=[_p])[0])
     _NG_SEAMS = ["tools/replay/export.py", "tools/replay/synthesize.py", "tools/replay/cut_day.py",
                  "tests/nightly_ha.py", "tests/replay_cost_draws.tsv", ".github/workflows/tests.yml",
-                 "tests/rolling.py", "tests/replay.py"]
+                 "tests/rolling.py", "tests/replay.py",
+                 # a file added to a directory tests/replay.py reads whole: no declared glob names it
+                 "tools/replay/new_module.py"]
     _NG_SEAM_MISS = [_p for _p in _NG_SEAMS if "slow" not in _ng_runs(_NG_REC, changed=[_p])[0]]
     _NG_GLOBS = [_g for _l in _ng.LANES for _g in _NG_PATHS[_l][1]]
     _NG_EXACT_ONLY = sorted(_p for _p in _NG_PATHS["slow"][0]
@@ -37584,6 +37587,50 @@ R.check(
     _NG_ENUM == [[], [], True, True, True],
     "(paths the lanes' jobs read that run no such lane, the review's seams that skip slow, "
     f"slow and HA reads derived, an exact-only slow input runs slow, docs run nothing) -> {_NG_ENUM}",
+)
+# Each derivation rule `job_reads` applies, on a tree built here so a rule the
+# repository's lanes happen not to need at this head is still exercised: an
+# inline `sys.path` insert plus import, a measured script's closure (not
+# scanned), a `/` chain, a path handed to `open`, and a literal naming a
+# directory of files, read as its glob. The tree index scans each module once
+# however many lanes ask (the gate job and this file both derive all five).
+try:
+    with _tempfile.TemporaryDirectory() as _ngd_td:
+        _ngd_files = {
+            "run.py": 'from pathlib import Path\nROOT = Path(__file__).parent\n'
+                      'A = ROOT / "data" / "a.json"\nB = open("cfg/b.txt")\nC = ROOT / "cases"\n',
+            "m.py": 'import never_followed\n', "m_dep.txt": "", "lib/helper.py": "",
+            "data/a.json": "", "cfg/b.txt": "", "cases/one.json": "", "unread.txt": "",
+        }
+        for _ngd_rel, _ngd_body in _ngd_files.items():
+            Path(_ngd_td, _ngd_rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(_ngd_td, _ngd_rel).write_text(_ngd_body)
+        _ngd_flow = ("jobs:\n  slow:\n    steps:\n      - run: python3 run.py && python3 m.py\n"
+                     "      - run: python3 -c \"import sys; sys.path.insert(0, 'lib'); import helper\"\n"
+                     "  other:\n    steps: []\n")
+        _ngd_ix = _ng.TreeIndex(set(_ngd_files), Path(_ngd_td))
+        _ngd_real_literals, _ngd_scans = _ng._literals, []
+        _ng._literals = lambda _t: (_ngd_scans.append(1), _ngd_real_literals(_t))[1]
+        try:
+            _ngd_got = [_ng.job_reads("slow", Path(_ngd_td), workflow=_ngd_flow,
+                                      measured={"m.py": ["m_dep.txt"]}, index=_ngd_ix)
+                        for _ in range(2)]
+        finally:
+            _ng._literals = _ngd_real_literals
+    _NG_DERIVE = [
+        _ngd_got[0] == ({"run.py", "m.py", "m_dep.txt", "lib/helper.py", "data/a.json", "cfg/b.txt"},
+                        ["cases/*"]),
+        _ngd_got[1] == _ngd_got[0],
+        len(_ngd_scans),
+        _ngd_got[0],
+    ]
+except Exception as _ngd_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_DERIVE = [f"{type(_ngd_exc).__name__}: {_ngd_exc}"]
+R.check(
+    "the gate's read derivation follows each rule it states, scanning each module once per tree",
+    _NG_DERIVE[:3] == [True, True, 2],
+    "(sys.path import, measured closure, `/` chain, open literal and directory glob derived; "
+    f"the same on a second lane; modules scanned for both; the reads) -> {_NG_DERIVE}",
 )
 
 # The mutation budget's `reason` is a claim about the tree like any other, and
