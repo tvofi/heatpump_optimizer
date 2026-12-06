@@ -689,7 +689,7 @@ R.check(
 # on, single- and two-zone, at one step (750 l) and at two sub-steps (100 l),
 # against its null: the row's own feature off reads as the feature absent.
 # Combi store: the hot-water side's net flux rides into the space step as
-# buffer_exo_kw beside the source; the walk, the space trajectory fed the
+# buffer_exo_kw beside the source. The walk, the space trajectory fed the
 # walk's own flux series and the batch twin agree to the bit, source track
 # included, and the warmer store takes over source heat. Free heat: the same
 # with external_heat_kw. Separate tank: a hot-water charge leaves the space
@@ -790,10 +790,10 @@ R.check(
     f"{_hy_d12} {_hy_wd}",
 )
 
-# The batch twin's store law at its floor (`_valve_two_zone_batch`, lifted
-# out of `simulate_trajectory_batch` by this part): a store a tenth of a
+# The batch twin's store law at its floor: `_valve_two_zone_batch`, lifted
+# out of `simulate_trajectory_batch` by this part. A store a tenth of a
 # millikelvin above the coldest zone, the pump off, has less to give than its
-# own loss, so the scalar step zeroes the emitters; the batch twin must too,
+# own loss, so the scalar step zeroes the emitters. The batch twin must too,
 # to the bit, not keep the trickle the warm sliver would draw.
 _hy_fp = _hy_params(True)
 _hy_fm = ThermalModel(_hy_fp)
