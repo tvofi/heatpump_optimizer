@@ -231,7 +231,19 @@ from heatpump_optimizer import pv as pv_model
 #: dearest recorded ratio is now 185.44, and the wobble cap below requires
 #: the live ceiling, 244.07 x 1.10 = 268.5x, to stay under 2 x 185.44,
 #: which it does).
-SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "244.07"))
+#:
+#: RE-DERIVED for R11-REINTAKE-dhw-seeds (D0-s1-01), a raise approved under
+#: mandate 6893738184: the DHW path's thermostat-anchored seeds add
+#: descents, so the two-zone DHW and tariff scenarios cost more on a
+#: byte-equal plan. Three consecutive --record-budgets sweeps at the head
+#: under an exclusive gate_lock.py lease (cloud Linux box, CPython 3.14,
+#: OpenBLAS Haswell) measured the dearest scenario, shoulder/tariff+pv+cycle,
+#: at 354.45x / 471.99x / 334.81x its beside-it reference -- mean 387.08x, so
+#: by the same rule the floor is 1.41421 x 387.08 = 547.42. The table is
+#: re-recorded in the same change from the first sweep (dearest recorded
+#: 354.45), and the live ceiling 547.42 x 1.10 = 602.2x stays under
+#: 2 x 354.45 = 708.9.
+SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "547.42"))
 
 #: The reference solve (96-element L-BFGS) does not scale with a real
 #: ``optimize()`` call. On CI ubuntu-latest that inflates the observed
@@ -283,7 +295,9 @@ def live_solve_budget_ratio() -> float:
 #: mean recorded ratio is 37.08x, so 1.41421 x 37.08 = 52.44 keeps the
 #: same margin over the mean sample the 134.32 derivation held over its
 #: 94.98.
-SWEEP_BUDGET_RATIO = float(os.environ.get("STRESS_SWEEP_RATIO", "52.44"))
+#: Re-derived with R11-REINTAKE-dhw-seeds' re-recorded table by the same
+#: rule: its mean recorded ratio is 85.68x, so 1.41421 x 85.68 = 121.18.
+SWEEP_BUDGET_RATIO = float(os.environ.get("STRESS_SWEEP_RATIO", "121.18"))
 
 #: Backstop only: a solve this slow is pathological whatever the machine is
 #: doing -- a non-converging objective, not a busy box.
@@ -1586,12 +1600,16 @@ def budget_table_problems(table: dict) -> list[str]:
             allow = entry[key]
             factor = allow.get("factor") if isinstance(allow, dict) else None
             below = allow.get("baseline_below") if isinstance(allow, dict) else None
+            named = OVER_TARGET_ALLOWANCES.get((label, key))
             if (isinstance(factor, bool) or not isinstance(factor, (int, float))
-                    or not 0 < factor < DETECTION_TARGET
+                    or not (0 < factor < DETECTION_TARGET
+                            or (named is not None and 0 < factor <= named))
                     or isinstance(below, bool) or not isinstance(below, int)
                     or below <= 0):
+                ceiling = (f"(0, {DETECTION_TARGET:g})" if named is None
+                           else f"(0, {named:g}]")
                 out.append(f"{BUDGET_TABLE_PATH}: {label} {key}={allow!r} "
-                           f"needs a factor in (0, {DETECTION_TARGET:g}) and "
+                           f"needs a factor in {ceiling} and "
                            f"an integer baseline_below > 0")
     return out
 
@@ -1923,6 +1941,22 @@ def work_over_verdict(
 #: The per-scenario, per-channel allowance keys of the budget table: the
 #: work channel a row's allowance widens, by the baseline count it reads.
 WORK_ALLOWANCE_KEYS = {"evals": "evals_allowance", "simulate": "simulate_allowance"}
+
+#: The only allowance rows the table check admits at or above
+#: DETECTION_TARGET, each by its scenario and channel, with its ceiling.
+#: R11-REINTAKE-dhw-seeds (D0-s1-01): on the SkylakeX kernel CI's runners
+#: load (run 47667462020, job 146140583249), shoulder/tariff+pv takes 2.099x
+#: the solver evaluations and 2.103x the simulate steps on a byte-equal plan
+#: (objective 13.031796647591033 on both sides), approved under mandate
+#: 6893738184. EXPIRY: the row's allowance is live only while the baseline
+#: reads the pre-change count (``baseline_below``); once main carries the
+#: change it is inert and the scenario is judged at SCENARIO_WORK_FACTOR
+#: (1.80x) again, so the row and this entry are then dead weight to delete.
+#: Every other scenario and channel stays under DETECTION_TARGET.
+OVER_TARGET_ALLOWANCES = {
+    ("shoulder/tariff+pv", "evals_allowance"): 2.10,
+    ("shoulder/tariff+pv", "simulate_allowance"): 2.11,
+}
 
 
 def work_channel_factor(table: dict, label: str, channel: str, base: int) -> float:
@@ -4357,6 +4391,32 @@ if __name__ == "__main__":
         and not budget_table_problems(_al_table),
         "a NaN factor, a missing baseline_below or a factor at "
         "DETECTION_TARGET was accepted",
+    )
+    # ...and the DETECTION_TARGET refusal admits only the named rows of
+    # OVER_TARGET_ALLOWANCES, each up to its own ceiling: the same factor on
+    # any other scenario, or past the ceiling on the named one, is refused.
+    _named_ok = all(
+        not budget_table_problems(
+            {_lab: {_key: {"factor": _cap, "baseline_below": 5}}})
+        for (_lab, _key), _cap in OVER_TARGET_ALLOWANCES.items())
+    _named_over = all(
+        len(budget_table_problems(
+            {_lab: {_key: {"factor": _cap + 0.01, "baseline_below": 5}}})) == 1
+        for (_lab, _key), _cap in OVER_TARGET_ALLOWANCES.items())
+    _others_refused = all(
+        len(budget_table_problems(
+            {_lab: {_key: {"factor": _f, "baseline_below": 5}}})) == 1
+        for _lab in (_OT, _AL, "shoulder/tariff+pv+cycle")
+        for _key in WORK_ALLOWANCE_KEYS.values()
+        for _f in (DETECTION_TARGET,
+                   max(OVER_TARGET_ALLOWANCES.values(), default=2.1)))
+    R.check(
+        "the DETECTION_TARGET refusal admits only its named over-target rows",
+        bool(OVER_TARGET_ALLOWANCES) and _named_ok and _named_over
+        and _others_refused,
+        f"named admitted {_named_ok}, named past its ceiling refused "
+        f"{_named_over}, every other row at or over {DETECTION_TARGET:g} "
+        f"refused {_others_refused}",
     )
 
     # (f) the cheaper side, at both ends of its range. #288 and #289 make
