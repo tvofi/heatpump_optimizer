@@ -37511,6 +37511,14 @@ try:
             [sys.executable, "tools/ci/nightly_gate.py", "decide", "--record",
              str(_ng_rec_out), "--sha", "s", "--ha", "v", "--forced",
              "--github-output", str(_ng_gho)], capture_output=True).returncode
+        # ... and forced, it opens no lane table: the case table is INERT, and
+        # the child above reading it put all of tests/ in this script's reach.
+        _ng_ap, _ng.all_paths = _ng.all_paths, lambda *_a, **_k: 1 / 0
+        try:
+            _ng_forced_rc = _ng.main(["decide", "--record", str(_ng_rec_out),
+                                      "--sha", "s", "--forced"])
+        finally:
+            _ng.all_paths = _ng_ap
         _ng_io = [_ng.read_json(Path(_ng_td, "l.json")), _ng.read_json(Path(_ng_td, "none")),
                   (_ng_main_rc, _ng_dec_rc), _ng.read_json(_ng_rec_out),
                   dict(_l.split("=", 1) for _l in _ng_gho.read_text().splitlines())]
@@ -37536,14 +37544,16 @@ try:
                                     sort_keys=True)},
         _ng.new_record(_NG_REC, "b", "2027.1.0", "9", [])["ha"] == ""
         and _ng.new_record(_NG_REC, "b", "2026.12.0", "9", [])["ha"] == "2026.12.0",
+        _ng_forced_rc == 0,
     ]
 except Exception as _ng_io_exc:  # noqa: BLE001 -- one red check, never a partial run
     _NG_IO = [f"{type(_ng_io_exc).__name__}: {_ng_io_exc}"]
 R.check(
     "the nightly gate's closures, git reads, outputs and subcommands",
-    _NG_IO == [True] * 7,
+    _NG_IO == [True] * 8,
     "(lane_paths, git_changed ancestor/reverse/unknown, read_json + record rc, record file, "
-    f"forced decide outputs, a skip's outputs and notice, ha kept only when proven) -> {_NG_IO}",
+    "forced decide outputs, a skip's outputs and notice, ha kept only when proven, "
+    f"forced decide reads no lane table) -> {_NG_IO}",
 )
 R.check(
     "nightly-status reads a gate-skipped lane as satisfied only by its recorded green run",
