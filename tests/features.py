@@ -19920,10 +19920,14 @@ def _listeners(coord):
     _asyncio.run(coord._async_setup_peak_guard())
     return [entry for entry in getattr(coord.hass, "state_listeners", []) if entry not in before]
 
+# A lever to act through (R11-D12-peak-guard-lever): the registration checks
+# below are about the meter, so each plant carries the ECL110 /set topic.
+_LEVER = {"ecl110_displace_set_topic": "ecl110/displace/set"}
 _c = _t2_coord(
     peak_guard_enabled=True,
     house_power_entity="sensor.house_power",
     heat_pump_power_entity="sensor.hp_power",
+    **_LEVER,
 )
 _regs = _listeners(_c)
 R.check(
@@ -19932,7 +19936,7 @@ R.check(
     f"got {[e for e, _ in _regs]}",
 )
 _regs = _listeners(
-    _t2_coord(peak_guard_enabled=True, heat_pump_power_entity="sensor.hp_power")
+    _t2_coord(peak_guard_enabled=True, heat_pump_power_entity="sensor.hp_power", **_LEVER)
 )
 R.check(
     "without a house meter it falls back to the heat pump's own",
@@ -19947,7 +19951,49 @@ R.check(
 )
 R.check(
     "enabled but meterless, the guard stays dormant instead of crashing",
-    not _listeners(_t2_coord(peak_guard_enabled=True)),
+    not _listeners(_t2_coord(peak_guard_enabled=True, **_LEVER)),
+)
+
+# R11-D12-peak-guard-lever: the guard holds back exactly two things -- the
+# hot-water plan (``peak_guard_active``) and the displace nudge, which reaches
+# only the ECL110 topics and the heat-curve entity. With neither it would
+# latch and publish ``peak_guard_suppressing`` while nothing is held back, so
+# it does not register. The D12 matrix: DHW {absent, present} x curve surface
+# {none, ECL110 set, ECL110 legacy, number offset, persistent} x meter
+# {absent, present}, every row driven through the real registration.
+from heatpump_optimizer.power_guard import has_lever as _has_lever
+_PG_SURFACES = {
+    "none": {},
+    "ecl110_set": {"ecl110_displace_set_topic": "ecl110/displace/set"},
+    "ecl110_legacy": {"ecl110_command_topic": "ecl110/command"},
+    "number_offset": {"heat_curve_displace_entity": "number.curve_off", "heat_curve_target_kind": "offset"},
+    "persistent": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "persistent"},
+}
+_PG_DHW = {"absent": {}, "present": {"dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.dhw"}}
+_PG_METER = {"absent": {}, "present": {"house_power_entity": "sensor.house_power"}}
+_pg_wrong = []
+for _sn, _sk in _PG_SURFACES.items():
+    for _dn, _dk in _PG_DHW.items():
+        for _mn, _mk in _PG_METER.items():
+            _cfg = {**_sk, **_dk, **_mk}
+            _want = _mn == "present" and (_sn != "none" or _dn == "present")
+            _got = len(_listeners(_t2_coord(peak_guard_enabled=True, **_cfg))) == 1
+            _lever_want = _sn != "none" or _dn == "present"
+            if _got != _want or _has_lever(_cfg) is not _lever_want:
+                _pg_wrong.append((_sn, _dn, _mn, _got, _has_lever(_cfg)))
+R.check(
+    "the guard registers only where a meter and a lever exist, over all 20 D12 rows",
+    not _pg_wrong,
+    f"wrong rows (surface, dhw, meter, registered, has_lever): {_pg_wrong}",
+)
+R.check(
+    "with no lever (no hot water, no heat-curve surface) the guard stays dormant",
+    not _listeners(_t2_coord(peak_guard_enabled=True, house_power_entity="sensor.house_power")),
+    "it would publish peak_guard_suppressing with nothing held back",
+)
+R.check(
+    "an explicit dhw_enabled False with a tank volume is no lever; an empty topic is none",
+    not _has_lever({"dhw_enabled": False, "dhw_tank_volume": 200.0, "ecl110_displace_set_topic": ""}),
 )
 
 # One meter event through the real handler: a 16 A single-phase fuse is
@@ -19959,6 +20005,7 @@ _c = _t2_coord(
     house_power_entity="sensor.house_power",
     main_fuse_amperes=16.0,
     main_fuse_phases=1,
+    **_LEVER,
 )
 _ev = _NS(data={"new_state": FakeState("6500", unit="W")})
 _c._on_power_event(_ev)
@@ -20013,6 +20060,7 @@ R.check(
 _c2 = _t2_coord(
     peak_guard_enabled=True,
     house_power_entity="sensor.house_power",
+    **_LEVER,
 )
 _c2._on_power_event(_ev)
 R.check(
@@ -20161,6 +20209,7 @@ def _guard_after_two_events(fixed_now, kw_state="8000"):
     c = _t2_coord(
         states={"sensor.house_power": FakeState(kw_state, unit="W")},
         **_mask_tariff,
+        **_LEVER,
     )
     c._peak_tracker.month = fixed_now.strftime("%Y-%m")
     c._peak_tracker.peaks = [5.0, 5.0, 5.0]
@@ -87037,6 +87086,7 @@ def _ls_guard_coord():
         "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
         "peak_guard_enabled": True, "house_power_entity": "sensor.house_power",
         "main_fuse_amperes": 16.0, "main_fuse_phases": 1,
+        "ecl110_displace_set_topic": "ecl110/displace/set",  # the guard's lever
     }))
 
 
