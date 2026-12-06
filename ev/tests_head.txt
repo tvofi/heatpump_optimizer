@@ -1,0 +1,12 @@
+== boost_duration
+
+ALL 72 BOOST DURATION CHECKS PASSED
+== block_duty
+
+ALL 249 BLOCK DUTY CHECKS PASSED
+== features_actuation
+
+ALL 105 FEATURE CHECKS (ACTUATION SEAM) PASSED
+== features
+
+-- v4.0.4 — the quarter snap and DST windows, under a real timezone

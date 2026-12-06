@@ -1,0 +1,12 @@
+== boost_duration
+ALL 72 BOOST DURATION CHECKS PASSED
+== block_duty
+  FAIL the block resumes: OFF again and the mark re-armed  [predicate false]
+  FAIL marker-only-if-on: a switch already off is not marked, and nothing turns it on at the end  [predicate false]
+  FAIL D12 E9 cooling, tankless, space block freed: extend writes no OFF over cooling; null control: over a live block the supply stays OFF  [predicate false]
+4 of 249 BLOCK DUTY CHECKS FAILED
+== features_actuation
+  ok   the sweep's hold on the water: armed or settling, a band of 8 K passes and one under it reads 'the water is too warm for a sweep'; with no band read it says so; once the levels run, and for any other kind, nothing is held and the band is not even read
+  ok   the synthetic sweep night: five levels held at five distinct set-points mapped on the floor the first step pass read, each one segment of 27 steady minutes (the rule's 30 less the settle), their draws rising with the set-point up to the pump's 3.2 kW top, every row marked sweep and space
+  ok   the COP floor a probe's heat is sized on is 0.1, not more: at a COP of 0.15 the thin house's top is 0.75 kW of heat, which holds no two cycles, and the probe aborts; at 0.2 it is 1.0 kW and the probe steps
+ALL 105 FEATURE CHECKS (ACTUATION SEAM) PASSED

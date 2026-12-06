@@ -1,0 +1,21 @@
+Fix review: merge dd81bffd9513f46f485e2a4b886e8f988a252960
+
+bus-nonce: 66e9dbe675cd04ced61ce40325000e31
+
+This is round 4 of this PR's review. It is a delta round over the reviewed head aa887ab897d2695a613654a8a4f7d70875bbf4c5. The delta is a merge of origin/main 3f27f27d, with one conflict repair and one budget re-record. `review_carry.py` prints FRESH-REVIEW because 55d64109 is not the automatic merge of its parents, so I reviewed the resolution. The PR's own three-dot diff is unchanged except for two hunks (`ev/own_diff_interdiff.txt`). The first is the import line in `custom_components/heatpump_optimizer/supply_hold.py`, which now reads `from . import boost, fault_hold, issues, off_restore, pump_mode`: the PR's `boost` plus main's `off_restore` from #4114. The second is `tests/structure_budgets.json` `module_excess_loc` 21670 -> 21669, `recorded_at` 3f27f27d, with its reason in commit 980167ce's message. Nothing else in the PR's diff moved, including the mutation-ledger files.
+
+Widening (step 12). The production delta is main's #4114 cooling let-go merged next to the PR's block link in `supply_hold.py`. That is `cycle_pass`'s cooling restore of the `cooling=True` off_restore keys and `coordinator._space_let_go`. The risk I checked was whether the PR's full block in cooling (`boost.supply_link`, which writes the supply switch OFF and later owes it ON) competes with main's cooling restore. It does not. The `cooling=True` keys are the space circulation pump, the heat-curve setpoint and its MQTT form, the number restores and the pump-mode entity (`git grep cooling=True`), not the supply switch that `supply_link` writes. `_space_let_go` gates the displace and mixing-valve writers, not `_write_supply`. I found no non-obvious risk.
+
+## Evidence
+
+- RESULT previous verdict: the round-3 verdict at aa887ab8 was `merge` with no open findings, so there is nothing to resolve.
+- RESULT tests at the head (dd81bffd): `ALL 72 BOOST DURATION CHECKS PASSED`, `ALL 249 BLOCK DUTY CHECKS PASSED`, and main's cooling seam `ALL 105 FEATURE CHECKS (ACTUATION SEAM) PASSED` (`ev/tests_head.txt`). `tests/features.py` did not finish inside my 230 s bound; CI's `tests / fast` shards cover it and are green at this head.
+- RESULT kernels: `cloud-setup.sh --kernels` over `tests/block_duty.py` and `tests/boost_duration.py` ran SkylakeX, Haswell, Sandybridge and Nehalem and was red on none, for each.
+- RESULT mutant after the merge: `boost.supply_link`'s `out = False` changed to `out = value` (the full block in cooling writes nothing) fails 4 of 249 block_duty checks, including D12 E9 (cooling, tankless, space block freed) and marker-only-if-on (`ev/mutant_supply_link.txt`). The merged supply link is still pinned.
+- RESULT probe: `vacuous_probe.py --base 3f27f27d` prints `VACUOUS-PROBE: PASS -- 8 changed production file(s); rule A 0, B 0, C 0 (29 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.txt`).
+- RESULT structure: `module_excess_loc 21669 <= 21669` and `STRUCTURE RATCHET PASSED` at the head (`ev/structure.txt`). The re-record moves the budget down, so no raise approval is owed.
+- RESULT CI: `merge_train.py classify dd81bffd... --pr 4097` prints `GREEN dd81bffd9513f46f485e2a4b886e8f988a252960 pending: none red: none` (`ev/classify.txt`). The packet's render-time digest listed `tests / replay` as failure. That check is not in `owed-reds` (`tests / mutation`, `tests / typing`, `validate / validate-hacs`), and classify reads no red, so no `## Red checks` answer is owed.
+- RESULT merge: `git merge-tree --write-tree origin/main dd81bffd` against origin/main 8a9c9a5e exits 0 (`ev/merge_tree.txt`).
+- RESULT head: REST `pulls/4097` reads head dd81bffd9513f46f485e2a4b886e8f988a252960, the head I measured (`ev/HEAD.txt`).
+- RESULT D12: the delta adds no axis. Main's cooling let-go and the PR's cooling row E9 meet at the supply switch, and E9 stays green and is killed by the mutant above.
+- `review_packet.py render` refused `head-ready` only because GraphQL is unreadable from a cloud session (HTTP 403). I read the head and checks over REST and classify. The packet's carry_audit reported 0 items, and figure_lint reported 29 resolved and 2 not verified (git flags).
