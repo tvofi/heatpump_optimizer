@@ -28,3 +28,5 @@
 1796522236 HB alive
 1796522334 CKPT prefill_offer 8 file(s)
 1796522337 SEAT prefill_offer reported
+1796522340 HB module prefill_offer rc=0 status=measured killed=2 survived=0
+0
