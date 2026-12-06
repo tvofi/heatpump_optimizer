@@ -377,12 +377,6 @@
     "owner": "debt:D3-s3",
     "run": "47457229117"
   },
-  "custom_components/heatpump_optimizer/frontend.py:_www_dir RETURN_DEL d3737df2": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "    return os.path.join(os.path.dirname(__file__), \"www\")",
-    "owner": "R11-MUTPIN-frontend",
-    "run": "47454846151"
-  },
   "custom_components/heatpump_optimizer/inputs.py:InputReader._age_gate CMP_BOUND 52401ac6": {
     "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
     "old": "        if self.enabled and limit is not None and age is not None and age > limit:",
