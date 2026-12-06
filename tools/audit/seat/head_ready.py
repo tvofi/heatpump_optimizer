@@ -21,6 +21,7 @@ section 3): either answer is one edit of its two cells.
 """
 from __future__ import annotations
 
+import re
 import sys
 from dataclasses import dataclass, field
 
@@ -61,6 +62,13 @@ def class_red(name: str, head: str, main: "dict | None", pr_only=()) -> str:
     if main is None or name not in main or main[name] not in ("green", "red"):
         return UNREAD
     return INHERITED if main[name] == "red" else INTRODUCED
+
+
+def named_in(body: str, names) -> frozenset:
+    """The names among <names> that <body>'s `## Red checks` section mentions:
+    row R's "named in the body" (Facts.named)."""
+    m = re.search(r"^## Red checks[ \t]*\n(.*?)(?=^## |\Z)", body or "", re.M | re.S)
+    return frozenset(n for n in names if m and n in m.group(1))
 
 
 @dataclass(frozen=True)
@@ -180,6 +188,10 @@ def _self_test() -> int:
     check("conflict: DIRTY is not ready: conflict at every stage; green and clean is ready",
           all(decide(Facts(H, H, merge_state="DIRTY"), s).cause == "conflict" for s in STAGES)
           and all(decide(Facts(H, H, merge_state="CLEAN"), s).answer == READY for s in STAGES))
+    body = "## Head\n\nfast\n\n## Red checks\n\n- tests: main's own\n\n## Figures\n\nlint\n"
+    check("named_in: a name under `## Red checks` is named; one only under another heading, or with no such "
+          "section, is not (null)",
+          named_in(body, ["tests", "lint", "fast"]) == {"tests"} and named_in("tests", ["tests"]) == frozenset())
     try:
         decide(Facts(H, H), "land")
         check("an unknown stage raises", False)
