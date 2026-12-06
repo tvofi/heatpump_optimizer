@@ -2379,6 +2379,26 @@ def _a6_store(store, seed, savers, out):
                     out["unreached"].add(f"{label} in-domain {sub!r} came back {held!r}")
 
 
+def _duty_night_bounds_check() -> None:
+    """The duty record's loader admits a night register exactly where its
+    declaration does, at each edge of the clock field and one past it: the
+    domain sweep's probes land far outside (R11-SEAM-store-cells part 5)."""
+    from heatpump_optimizer import arbiter_record
+    rows = []
+    for slot in sorted(arbiter_record.NIGHT_KEYS):
+        for key in (f"written/{slot}/0", f"night_before/{slot}"):
+            domain = _store.DOMAINS["pump_duty"][key]
+            for value in (int(domain.lo) - 1, int(domain.lo), int(domain.hi), int(domain.hi) + 1):
+                rows.append((key, value, arbiter_record.writable(slot, value), _store.in_domain(domain, value)))
+    split = [r for r in rows if r[2] != r[3]]
+    R.check(
+        "the duty record's loader admits a night register exactly where store.py declares it, "
+        "at each clock edge and one past it",
+        not split and {r[2] for r in rows} == {True, False} and len(rows) == 8 * len(arbiter_record.NIGHT_KEYS),
+        f"rows={len(rows)} split={split[:4]}",
+    )
+
+
 #: The peak list's planted marker: the loader pairs it with its labels by index.
 _A6_PEAKS_ZIPPED = "the billed-peak mean ranks the peaks, zipped with `peak_days`"
 
@@ -3532,6 +3552,7 @@ def _main() -> int:
     _store_rules_arm(by_name)
     _class_arm()
     _domain_arm()
+    _duty_night_bounds_check()
     _kinds_arm()
     _publish_arm()
     _no_rewrap_check()
