@@ -1,8 +1,0 @@
-[
- {"name": "disposeconflict", "file": "tools/audit/seat/cloud_relay.sh",
-  "old": "cut -f1 \"$hf.tries\" \"$hf.conflict\" 2>/dev/null",
-  "new": "cut -f1 \"$hf.tries\" 2>/dev/null"},
- {"name": "disposetries", "file": "tools/audit/seat/cloud_relay.sh",
-  "old": "cut -f1 \"$hf.tries\" \"$hf.conflict\" 2>/dev/null",
-  "new": "cut -f1 \"$hf.conflict\" 2>/dev/null"}
-]
