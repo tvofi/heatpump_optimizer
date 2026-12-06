@@ -61,7 +61,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-05T19:59:42.100928+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-06T10:24:14.243668+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -130,10 +130,20 @@ binary_sensor.pump_fault has reported a fault since 2026-12-05T19:59:42.100928+0
   ok   solve_approach: none without a window or under another configured range (null: its own reads one); an entry with no ramp learned is read; an empty or absent published schedule is returned as it is
   ok   the true objective's received draw is runs.received of the shipped plan; a descent and no approach receive the shipped array itself
   ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (space-only solve)
-  FAIL the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (hot-water solve)  [published None shipped [0. 0. 0. 0. 0. 0. 0. 0.]]
+  FAIL the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (hot-water solve)  [published [0. 0. 0. 0. 0. 0. 0. 0.] shipped [0. 0. 0. 0. 0. 0. 0. 0.] arms [False]]
+  FAIL the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (combi hot-water store)  [published [0. 0. 0. 0. 0. 0. 0. 0.] shipped [0. 0. 0. 0. 0. 0. 0. 0.] arms [False, False]]
+  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (buffer tank behind a valve)
+  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (two zones behind a mixing valve)
+  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (secondary heat: a wood tank beside two zones)
+  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (on/off pump, min == max)
+  ok   the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (duty-cycle reading: no start price, levels unclamped)
+  FAIL the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (each descent arm under a priced stop, branch_descents=True)  [published [0. 0. 0. 0. 0. 0. 0. 0.] shipped [0. 0. 0. 0. 0. 0. 0. 0.] arms [True]]
+  ok   unengaged, the batch objective is the scalar objective row for row on the received draw; the approach moves both (null: the pair with no approach)
+  ok   the run generator books the entry energy runs.received adds: none on an on/off pump (min == max), whose band stamp shows none, nor one read at a level above its maximum (never a negative entry), the entry's above the floor on a modulating one; none with no approach
   ok   the coordinator files the expected draw as the interval's predicted power, above the shipped floor on an entry, and the promise costed on the received schedule; with no learned approach the shipped total and the shipped schedule
   ok   the COP fold refuses the interval filed inside the approach as off its ask, and not with none learned; a charge between two space runs leaves the second an entry
   ok   the fabric interval of an entry inside the learned approach keeps its metered space figure; with none learned the tracking gate skips it (spike s3)
+  ok   the coordinator's fold learns the approach with a power meter mapped and none with it omitted, whose run clock still runs; a space run after a dwell the meter saw on hot water is an entry on both
   ok   the solve band stamps the learned entry energy above the floor and pump_min_power shows it; none learned stamps None
   ok   under a priced stop the received draw is the stop's share of the approach's draw; with no approach, of the shipped plan
   ok   runs.commit: no entry energy leaves the masks equal; with the learned entry the tightest mask's floor steps plus one entry per run out of a pause meet the relaxed energy within half a floor step
@@ -168,9 +178,5 @@ No electricity price data available; skipping optimization until prices can be f
   ok   no solve branches over the descent arms under a manual pin, a throttled cap, no priced stop or no priced start, and each ships today's plan bit for bit (R11-SEAM-solver-coopt)
   ok   each descent's relaxed plan is clipped into its own box, the operand's to the headroom and the unpriced one's to the bound no stop cuts, alone or both (R11-SEAM-solver-coopt)
 
-1 of 142 FEATURE CHECKS (PLAN SEAM) FAILED
-
-real	2m8.645s
-user	2m0.032s
-sys	0m0.450s
+3 of 152 FEATURE CHECKS (PLAN SEAM) FAILED
 rc=1

@@ -1,0 +1,18 @@
+mutant_run: per-mutant timeout 1500s (given)
+SURVIVED NULL
+KILLED coordinator.py:4997:LINE_REVERT
+KILLED coordinator.py:9760:LINE_REVERT
+KILLED optimizer.py:5528:LINE_REVERT
+rc=0
+mutant_run: per-mutant timeout 1500s (given)
+SURVIVED NULL
+KILLED coordinator.py:5273:LINE_REVERT
+KILLED coordinator.py:9969:LINE_REVERT
+KILLED optimizer.py:5594:LINE_REVERT
+rc=0
+mutant_run: per-mutant timeout 1500s (given)
+SURVIVED NULL
+KILLED coordinator.py:9757:LINE_REVERT
+KILLED optimizer.py:569:LINE_REVERT
+KILLED optimizer.py:5734:LINE_REVERT
+rc=0

@@ -1,0 +1,49 @@
+ALL 152 FEATURE CHECKS (PLAN SEAM) PASSED
+cloud-setup kernels: SkylakeX exit 0
+ALL 152 FEATURE CHECKS (PLAN SEAM) PASSED
+cloud-setup kernels: Haswell exit 0
+ALL 152 FEATURE CHECKS (PLAN SEAM) PASSED
+cloud-setup kernels: Sandybridge exit 0
+ALL 152 FEATURE CHECKS (PLAN SEAM) PASSED
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+  ok   the COP fold refuses the interval filed inside the approach as off its ask, and not with none learned; a charge between two space runs leaves the second an entry
+  ok   the fabric interval of an entry inside the learned approach keeps its metered space figure; with none learned the tracking gate skips it (spike s3)
+  ok   the coordinator's fold learns the approach with a power meter mapped and none with it omitted, whose run clock still runs; a space run after a dwell the meter saw on hot water is an entry on both
+  ok   the solve band stamps the learned entry energy above the floor and pump_min_power shows it; none learned stamps None
+  ok   under a priced stop the received draw is the stop's share of the approach's draw; with no approach, of the shipped plan
+  ok   runs.commit: no entry energy leaves the masks equal; with the learned entry the tightest mask's floor steps plus one entry per run out of a pause meet the relaxed energy within half a floor step
+  ok   the expected draw of an entry step is the received total and flags the step inside the approach; the COP judge refuses it as off its ask; its sample adds no window pair. Null: no profile expects the shipped total, flags nothing, and the judge reads the floor as before
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   the scheduled solve record and the what-if scratch solve hand the optimizer the approach solve_approach reads off the coordinator's window at the solve's instant, a profile with entry levels; null: the coordinator that learned no runs hands None on both roads
+
+-- #3795: the seen-sets hold the persisted retention window
+  ok   #3795: the retention constant is the window the payload persists
+  ok   #3795: after window+N folded days both seen-sets hold the newest window
+  ok   #3795: the bound re-folds nothing -- every day entered the model once
+  ok   #3795: a stored list longer than the window is pruned on load
+  ok   #3795 null: exactly a window of days is kept whole, folded or loaded
+  ok   #3795: a full list the previous release stored loads whole
+
+-- The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)
+  ok   the descent's softplus width is the design's 0.002 kW: on each of four BLAS kernels it cuts shoulder/tariff+pv+cycle's committed evaluations to at most 0.76x the hard hinge's, where 0.0005 kW leaves 1.10x on one; a wider one moves more plans further
+  ok   the descent's threshold excess is the hard hinge but for at most hinge_kw * ln 2, reached at the threshold
+  ok   peak_cost_batch is peak_cost_smooth on every row under the descent's softplus threshold, bit for bit
+  ok   the scored capacity term keeps the hard threshold, and a descent's takes the softplus, scalar and batch alike
+  ok   the objective twins agree row for row, bit for bit, on a descent
+  ok   and that walk reaches the threshold, where a descent prices differently from the scored objective
+
+-- R11-SEAM-solver-coopt: a first solve publishes at most each descent arm alone
+  ok   a first solve with a stop priced publishes at most each descent arm run alone through every stage call (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)
+  ok   the branched solve scores the operand and the unpriced arm exactly as each runs alone, descends once from the first call's starts, one descent and its result per single-arm stage call, and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)
+  ok   each descent arm starts from the solve's entry availability, requirement and combi hot-water fraction, the lowest ships with its own, and an unbranched solve runs the both arm alone (R11-SEAM-solver-coopt, R11-SEAM-combi-split)
+  ok   a branched combi solve keeps the shipped arm's hot-water fraction, not the last arm's, and publishes the last solve's (R11-SEAM-combi-split)
+  ok   a branched first solve publishes at most the same solve unbranched, and only the first solve branches (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)
+  ok   a first solve under a space-power cap that does not throttle still branches over the descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, pull request 3529)
+  ok   no solve branches over the descent arms under a manual pin, a throttled cap, no priced stop or no priced start, and each ships today's plan bit for bit (R11-SEAM-solver-coopt)
+  ok   each descent's relaxed plan is clipped into its own box, the operand's to the headroom and the unpriced one's to the bound no stop cuts, alone or both (R11-SEAM-solver-coopt)
+
+ALL 152 FEATURE CHECKS (PLAN SEAM) PASSED
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none

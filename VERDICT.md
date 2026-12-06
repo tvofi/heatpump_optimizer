@@ -1,45 +1,48 @@
-Fix review: blocked 9f9a499011ba879b5abc998e2e02d6e8d3f0a870 class-open: axis d12 unenumerated (e.g. combi hot-water store under a learned approach)
+Fix review: merge 167943523a64f5692a98f6adbc197fd00fb4866f
 
-bus-nonce: 58cc66d6a6c5750db1939b017f9c19c4
+bus-nonce: a93068591758b4c6527c62a0ae47edb6
 
 ## Scope
 
-This is round 10 on #3907, a delta review under fix-review.md step 12. The reviewed head is ed81004e79 and this head is 9f9a499011. `review_carry.py` prints `FRESH-REVIEW` because `27873884c7` is not the automatic merge of its parents. The PR's own `custom_components/` diff at the two heads differs only where main merges were resolved by hand. Two such resolutions touch production code:
-- `27873884c7`, `optimizer.py`. Main's descent arms (`arm_through`, `_first_solve_branches`) are unioned with the PR's `_shipped_and_received` received draw. `self._approach` is set before `_solve`.
-- `faa2eff813`, `coordinator.py`. `compressor_running=` is dropped in favour of main's `duty_switch.solve_fields` / `solved_fields`, which supply it. The PR's `approach=` is kept.
+This is a delta round under fix-review.md step 12, over the reviewed head 9f9a499011 (blocked: `class-open: axis d12 unenumerated`, plus 19 unmeasured vacuous-probe line reverts). `review_carry.py` prints `FRESH-REVIEW`. The branch's own commits since 9f9a499011 are `20169a510e`, `178107532f`, `91143fff31`, `0caa18a121`, `91a3ae88b0` and `4f6cf26c6d`. The merges `5e3c8c5f9d`, `a55c9ae383`, `32f5b2b637` and `167943523a` carry main.
 
-The review is widened to exactly `optimizer.py` `arm_through`. The risk is that the received draw is lost on the descent-arm path, which is non-obvious, but CI does detect it (see Evidence).
+The production delta is three lines in `20169a510e`, all of the on/off repair:
+- `runs.py` `Approach.entry_kwh(level, p_max)` clips each bin's excess under `p_max - level`.
+- `optimizer.py` `_run_plans` passes `opt.model.params.max_electrical_power`.
+- `draw_range.py` `solve_band` passes `cfg_max`.
 
-## Block
-
-- The owner order (tvofi 2026-12-04/05), round notes, and fix-review.md step 6 at main (`2823e7b802`) apply to this PR because the diff touches `custom_components/` (8 files). Under them the PR must carry `D12.md`'s combination matrix over the axes it reaches, with each row tested, plus the null control. Neither the PR body nor the approved design note (`design/R11-OUTSIDE-START-APPROACH` at 869c3441a3) contains a D12 matrix. `grep -i 'd12\|matrix'` finds no matrix in either.
-- The change reaches these axes: DHW present/absent, combi store, buffer tank, priced stop (control surface / duty floor), power meter mapped/omitted, and modulating vs on/off (min == max) pump. The axes are reached through `runs.received` → `_shipped_and_received` → `arm_through`'s objective (combi via `combi_dhw_net_series`) and through `draw_range.solve_approach` (the configured range).
-- The approach section of `tests/features_plan.py` (lines 2393–2985) covers only some of these rows:
-  - tested: DHW on/off, a priced stop, another configured range, no evidence.
-  - untested: a combi store, a buffer tank, two zones / mixing valve, an on/off pump (`min_electrical_power == max_electrical_power`), and the descent-arm (`branch_descents=True`) solve under an approach.
-- The fixer owes the matrix and a test for each reachable row.
-- Round-note probe (R11-RCA-MUTATION-VACUOUS), at this head against base 004f30d3f5: `VACUOUS-PROBE: FAIL -- 8 changed production file(s); rule A 0, B 0, C 19`. The round note makes each unanswered line a reviewer block. These 19 line-reverts have no killed-by result or disposition in the body:
-  - `accuracy.py`: 1285, 1305
-  - `coordinator.py`: 4999, 5275, 9759, 9762, 9971
-  - `draw_range.py`: 725, 1108, 1110
-  - `optimizer.py`: 570, 5529, 5595, 5735
-  - `runs.py`: 201, 250, 264, 279
-  - `sensor.py`: 2133
-
-  These are unmeasured, not survivors I drove. The fixer owes a run of each (`--spec-out`), recording killed-by or a disposition (`ev/vacuous_probe.txt`).
-
-## Notes
-
-- Note: round: round 10 on #3907. fix-review.md owes a re-cut from the fourth round. Carry: R11-OUTSIDE-START-APPROACH
-- Note: ci-pending: `gate` is red only because it waits on `tests / mutation` (run 47556855491, in progress): "FAIL run(s) [47556855491] at this head are still being judged; their gate decides". classify reads `WAIT ... pending: gate red: none` (rc 3). This is not a defect. Carry: dismissed: CI still running at verdict time, not a finding
+The other commits change tests and mutation-ledger pins only. No production delta puts already-reviewed code at a non-obvious risk, so the review is not widened. The clip matches the bound `runs._received_row` already applies (`min(add, max(p_max - hot - shipped, 0))`). A modulating install whose entry stays under `p_max` books the same figure as before.
 
 ## Evidence
 
-- RESULT head=9f9a499011ba879b5abc998e2e02d6e8d3f0a870, the live PR head per `gh api pulls/3907` (`ev/HEAD.txt`).
-- RESULT previous block resolved. `tests/features_frozen_budgets.json` `lines` is 106383, and `tests/features.py` at the head is 106383 lines (re-recorded in `20f00216ac`, then kept through main's merges).
-- RESULT merge-tree origin/main(004f30d3f5) head: rc 0, no conflict (`ev/merge_tree.txt`). The head contains main's tip.
-- RESULT `VERSION`, manifest and `RELEASE_NOTES.md` are untouched in the three-dot diff.
-- RESULT hand-resolution mutant: `optimizer.py:5965` (`arm_through`'s `heat = _shipped_and_received(...)[2]`) reverted to main's `space if avail is None else duty_legs.delivered_space(space, ...)`. `PYTHONPATH=tests/hastub python3 tests/features_plan.py` gives `FAIL the published trajectory simulates runs.received of the shipped plan; with no approach, the shipped plan (hot-water solve)` and `1 of 142 FEATURE CHECKS (PLAN SEAM) FAILED`, rc 1 (`ev/mutant_arm_received.txt`). Tree restored afterwards.
-- RESULT `coordinator.py` resolution: `duty_switch.solve_fields` / `solved_fields` return `compressor_running` (duty_switch.py:657/677), so dropping the explicit keyword loses nothing.
-- RESULT classify: `WAIT 9f9a499011ba879b5abc998e2e02d6e8d3f0a870 pending: gate red: none` rc 3 (`ev/classify.txt`). Every check but `gate` (waiting) and `tests / mutation` (in_progress) is success or skipped (`ev/check_runs.txt`). I did not wait further: the block is on missing tests and does not depend on CI.
-- RESULT review packet: `required-red` on `gate` and `head-ready` unreadable (GraphQL 403 in this session). Both were read through the REST check-runs API instead.
+- RESULT head=167943523a64f5692a98f6adbc197fd00fb4866f, the live PR head per `gh api pulls/3907` (`ev/HEAD.txt`).
+- RESULT previous block, D12: resolved. The body's `## Combination matrix` covers these rows:
+  - DHW absent, present, and a combi store.
+  - A buffer tank, two zones behind a mixing valve, and a wood tank (secondary heat).
+  - An on/off pump (min == max) and a modulating pump.
+  - A priced stop, unbranched, and each descent arm with `branch_descents=True`.
+  - The unengaged duty-cycle reading.
+  - A power meter mapped and omitted.
+
+  Each row is a named check in `tests/features_plan.py` (lines ~2799-2890), with a null arm (no approach publishes the shipped plan). The body states why emitters and cooling are not reached. Goldens are byte-identical per the body's drift run, and the claim files are untouched.
+- RESULT the delta's three production edits are each reverted alone at this head, and each run gives `FAIL the run generator books the entry energy runs.received adds: none on an on/off pump ...` and `1 of 152 FEATURE CHECKS (PLAN SEAM) FAILED`, rc 1. The reverts:
+  - the `entry_kwh` clip reverted to `np.maximum(self.entry - level, 0.0)` (`ev/mutant_delta_a.txt`)
+  - the `_run_plans` `p_max` dropped (`ev/mutant_delta_b.txt`)
+  - the `solve_band` `cfg_max` dropped (`ev/mutant_delta_c.txt`)
+
+  The unmutated head: `ALL 152 FEATURE CHECKS (PLAN SEAM) PASSED`.
+- RESULT the combi row's killing claim. `arm_through`'s `heat = _shipped_and_received(self, space, dhw, self._space_avail)[2]` was reverted to main's `space if self._space_avail is None else duty_legs.delivered_space(...)`. Result: `3 of 152 FEATURE CHECKS (PLAN SEAM) FAILED`, namely `(hot-water solve)`, `(combi hot-water store)` and `(each descent arm under a priced stop, branch_descents=True)`, as the body states (`ev/mutant_arm_received.txt`).
+- RESULT round-note vacuous probe at this head (base f6ac703681): `VACUOUS-PROBE: FAIL -- ... rule A 0, B 0, C 9 (19 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.txt`). All nine are the body's already-measured reverts, renumbered one line up by main's merge in `167943523a`; the base text is the same:
+  - `coordinator.py`: 4997, 5273, 9757, 9760, 9969
+  - `optimizer.py`: 569, 5528, 5594, 5734
+
+  I re-ran all nine at this head with `tools/audit/seat/mutant_run.py --spec` (three shards, each `SURVIVED NULL` first). All nine are KILLED (`ev/vacuous_reruns.txt`, spec `ev/reverts.json`), so none is unmeasured. The other 10 lines match the body's table.
+- RESULT under every kernel CI draws: `cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/features_plan.py` gives `ALL 152 FEATURE CHECKS (PLAN SEAM) PASSED` under SkylakeX, Haswell, Sandybridge and Nehalem; `cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (`ev/kernels.txt`).
+- RESULT classify: `GREEN 167943523a64f5692a98f6adbc197fd00fb4866f pending: none red: none`, rc 0 (`ev/classify.txt`). All 55 check runs at this head are success or skipped (`ev/check_runs.txt`), so no `## Red checks` answer is owed.
+- RESULT `git merge-tree --write-tree origin/main(8a9c9a5e54) 167943523a`: rc 0, no conflict (`ev/merge_tree.txt`).
+- RESULT `VERSION`, the manifest and `RELEASE_NOTES.md` are untouched in the three-dot diff (`ev/version_untouched.txt`, empty).
+- RESULT review packet: `head-ready` unreadable (GraphQL 403 in this session). I read the checks through `merge_train.py classify` and the REST check-runs API instead.
+
+## Notes
+
+- Note: stale-figure: the body's `## Head` and `## Mutation proof` cite the nine coordinator/optimizer reverts at their pre-merge line numbers (4998, 5274, 9758, 9761, 9970; 570, 5529, 5595, 5735). At this head they sit one line up, so the probe reads them as unmeasured; I measured them myself (Evidence). The body text is paperwork. Carry: dismissed: line renumbering by an automatic main merge, re-measured KILLED at this head by the reviewer
