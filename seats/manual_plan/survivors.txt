@@ -1,0 +1,6 @@
+custom_components/heatpump_optimizer/manual_plan.py:91 GUARD_OFF
+custom_components/heatpump_optimizer/manual_plan.py:135 CMP_BOUND
+custom_components/heatpump_optimizer/manual_plan.py:305 CMP_BOUND
+custom_components/heatpump_optimizer/manual_plan.py:175 CMP_BOUND
+custom_components/heatpump_optimizer/manual_plan.py:201 CMP_BOUND
+custom_components/heatpump_optimizer/manual_plan.py:114 GUARD_OFF

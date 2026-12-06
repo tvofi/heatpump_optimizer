@@ -1,0 +1,8 @@
+{
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.channel_pins CMP_BOUND 6eb51406": "                if len(step_starts) > 1",
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.is_expired CMP_BOUND 3514ea5b": "        return _instant(_coerce_awareness(now, self.expires_at)) >= _instant(self.expires_at)",
+  "custom_components/heatpump_optimizer/manual_plan.py:_parse_dt GUARD_OFF 91757f64": "    if isinstance(value, datetime):",
+  "custom_components/heatpump_optimizer/manual_plan.py:build_override CMP_BOUND 72f713eb": "    if _instant(expires_ref) > _instant(cap):",
+  "custom_components/heatpump_optimizer/manual_plan.py:parse_channel CMP_BOUND ddcba4cb": "        if next_start < prev_end:",
+  "custom_components/heatpump_optimizer/manual_plan.py:parse_channel GUARD_OFF 1375fd1e": "    if not isinstance(raw, (list, tuple)):"
+}
