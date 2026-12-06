@@ -5754,7 +5754,8 @@ def check_supported_installs() -> None:
     with _si_ctx.redirect_stdout(out), _si_ctx.redirect_stderr(err):
         rc = si_universe.self_test(production=True)
     R.check("enumerate.py's d12-installs arms, which the bare --self-test leaves out because they import the integration",
-            rc == 0 and "SELF-TEST passed" in out.getvalue(), (err.getvalue() + out.getvalue())[-1500:])
+            rc == 0 and "SELF-TEST passed" in out.getvalue() and "leaving out" not in err.getvalue(),
+            (err.getvalue() + out.getvalue())[-1500:])
 
 
 def main() -> int:
