@@ -13,3 +13,5 @@
 1796515749 HB alive
 1796516353 HB alive
 1796516917 HB STOPPED: session background limit (2h) killed the runner during module inputs (baselines done, null control survived, mutant runs in progress); no module reported; re-fire to resume
+1796520492 RESUMED from 07c2275bc0ba
+1796520492 INIT box mutpin-b07a
