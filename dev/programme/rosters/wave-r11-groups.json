@@ -13096,7 +13096,7 @@
    },
    "carry": [
     "From r11-d12-tank-ambient, body item 19bc2919: Outdoor placement: a buffer standing outdoors needs a room that follows the outdoor sensor per step. The number option takes a yearly mean; a per-step room changes the DHW planner LP's constant gain `UA\u00b7T_room\u00b7dt/C` into a per-step series and the buffer loss into a per-step input, an owner product question (a second option or an entity) the 2026-12-05 decision did not cover. Carry: R11-D12-tank-ambient (items 19bc2919)",
-    "From r11-docs-supported-installs, body item eee44c8d: The same for the standing-loss row: when R11-D12-tank-ambient's option lands, a row \"Tank standing loss by surroundings\" enters only if it cites a production predicate (expected cells `needs hot-water tank or buffer tank`, the disjunction \u00a72 renders); a `when=` gate it adds is red under check (i). Carry: R11-D12-tank-ambient (items eee44c8d)"
+    "From r11-docs-supported-installs, body item eee44c8d: The same for the standing-loss row: when R11-D12-tank-ambient's option lands, a row \"Tank standing loss by surroundings\" enters only if it cites a production predicate (expected cells `needs hot-water tank or buffer tank`, the disjunction \u00a72 renders); a `when=` gate it adds is red under check (i). Carry: R11-D12-tank-ambient (items eee44c8d) [moved: R11-D12-tank-ambient-entity]"
    ],
    "source": "user",
    "files": [
@@ -13548,7 +13548,8 @@
     "pr": null
    },
    "carry": [
-    "From r11-docs-supported-installs, body item b1c9c37d: Verdict note 2 (the per-step tank-surroundings gate): the row is not in the table, its predicate unmerged. When R11-D12-tank-ambient-entity adds it, its gate is the per-step entity read (true only with the entity configured), with `also_needs` that entity key; a gate true on the yearly-mean fallback is refused by the empty-M branch (e1). A `when=` gate it adds is red under check (i) until a row or a `not_user_facing` entry names it; the repair is the registry row and `python3 -I tools/audit/enumerate.py d12-installs --markdown` into docs/setup.md's block. Carry: R11-D12-tank-ambient-entity (items b1c9c37d)"
+    "From r11-docs-supported-installs, body item b1c9c37d: Verdict note 2 (the per-step tank-surroundings gate): the row is not in the table, its predicate unmerged. When R11-D12-tank-ambient-entity adds it, its gate is the per-step entity read (true only with the entity configured), with `also_needs` that entity key; a gate true on the yearly-mean fallback is refused by the empty-M branch (e1). A `when=` gate it adds is red under check (i) until a row or a `not_user_facing` entry names it; the repair is the registry row and `python3 -I tools/audit/enumerate.py d12-installs --markdown` into docs/setup.md's block. Carry: R11-D12-tank-ambient-entity (items b1c9c37d)",
+    "From r11-docs-supported-installs, body item eee44c8d: The same for the standing-loss row: when R11-D12-tank-ambient's option lands, a row \"Tank standing loss by surroundings\" enters only if it cites a production predicate (expected cells `needs hot-water tank or buffer tank`, the disjunction \u00a72 renders); a `when=` gate it adds is red under check (i). Carry: R11-D12-tank-ambient (items eee44c8d)"
    ],
    "source": "user",
    "files": [
