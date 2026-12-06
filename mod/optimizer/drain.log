@@ -1,0 +1,137 @@
+MODULE DRAIN custom_components/heatpump_optimizer/optimizer.py: 93 unpinned site(s)
+  93 unpinned site(s) of 8837 candidate sites, 93 at the ratchet base HEAD^1; the ledger agrees with the deterministic inventory; this scope drives neither tests/harness_headers.py, tests/stress.py -- each measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011) -- and 17 recorded killed_by disposition(s) name one, so those pins stay in the ledger and this lane re-verifies none of them
+MUTATION TABLE -- scope full: every production module
+  SKIP tests/harness_headers.py (this scope does not drive it at all: it measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011))
+  SKIP tests/stress.py (this scope does not drive it at all: it measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011))
+DRAIN -- 93 of 93 unpinned site(s), whole anchors under --seed 20261205, to drive; 108 recorded survivor anchor(s) drawn last
+  93 mutant(s) over 114 file(s); drivers in play: tests/arch_score_head.py, tests/backtest.py, tests/block_duty.py, tests/boost_drift_replay.py, tests/boost_duration.py, tests/config_flow_steps.py, tests/cycle_lane.py, tests/debug_collect.py, tests/deployment_shape.py, tests/doc_claims.py, tests/edge.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_actuation.py, tests/features_inputs.py, tests/features_model.py, tests/features_plan.py, tests/features_surface.py, tests/finite_boundary.py, tests/guard_pins.py, tests/manual_plan.py, tests/optimality.py, tests/plan_view.py, tests/solar_alignment.py, tests/structure.py, tests/typing_ruler.py, tests/validate.py, tests/wood_advisor.py
+  ref-driven drivers compare against 'HEAD^1' (run.sh's GOLDEN_REF resolution)
+  null control: custom_components/heatpump_optimizer/optimizer.py:142 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  baseline tests/arch_score_head.py: rc=0 failed=0 57s
+  baseline tests/backtest.py: rc=0 failed=0 78s
+  baseline tests/block_duty.py: rc=0 failed=0 15s
+  baseline tests/boost_duration.py: rc=0 failed=0 1s
+  baseline tests/env_drift.py: rc=0 failed=0 157s
+  baseline tests/config_flow_steps.py: rc=0 failed=0 26s
+  baseline tests/cycle_lane.py: rc=0 failed=0 51s
+  baseline tests/debug_collect.py: rc=0 failed=0 2s
+  baseline tests/deployment_shape.py: rc=0 failed=0 3s
+  baseline tests/doc_claims.py: rc=0 failed=0 40s
+  baseline tests/edge.py: rc=0 failed=0 40s
+  baseline tests/boost_drift_replay.py: rc=0 failed=0 248s
+  baseline tests/features_actuation.py: rc=0 failed=0 3s
+  baseline tests/features_inputs.py: rc=0 failed=0 21s
+  baseline tests/entities.py: rc=0 failed=0 940s
+  baseline tests/features_model.py: rc=0 failed=0 1s
+  baseline tests/features_plan.py: rc=0 failed=0 107s
+  baseline tests/features_surface.py: rc=0 failed=0 25s
+  baseline tests/features.py: rc=0 failed=0 1013s
+  baseline tests/guard_pins.py: rc=0 failed=0 9s
+  baseline tests/manual_plan.py: rc=0 failed=0 8s
+  baseline tests/finite_boundary.py: rc=0 failed=0 105s
+  baseline tests/plan_view.py: rc=0 failed=0 1s
+  baseline tests/solar_alignment.py: rc=0 failed=0 1s
+  baseline tests/structure.py: rc=0 failed=0 27s
+  baseline tests/typing_ruler.py: rc=0 failed=0 20s
+  baseline tests/validate.py: rc=0 failed=0 28s
+  baseline tests/wood_advisor.py: rc=0 failed=0 1s
+  baseline tests/optimality.py: rc=0 failed=0 156s
+  null control custom_components/heatpump_optimizer/optimizer.py:142 NULL_COMMENT survived every driver
+  31 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  REACH SKIP: 961 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:794 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:1560 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:1564 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:1570 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:1570 CMP_BOUND -- killed by tests/guard_pins.py, but its anchor also covers a site no run killed
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:1571 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:1835 CONST -- skip-unparseable
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2158 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2240 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2240 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2240 CMP_BOUND -- killed by tests/guard_pins.py, but its anchor also covers a site no run killed
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2244 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2400 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2408 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2413 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2471 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2526 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2531 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2606 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2608 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2982 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2984 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:2984 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3003 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3360 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3360 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3369 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3511 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3512 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3521 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3587 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3587 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:3957 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4255 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4257 CLAMP_DROP -- killed by tests/features.py, but its anchor also covers a site no run killed
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4257 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4393 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4411 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4416 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4417 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4432 CLAMP_DROP -- killed by tests/env_drift.py, but its anchor also covers a site no run killed
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4432 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4453 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4454 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4700 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4710 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4714 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4742 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4742 BOOLOP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4792 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4878 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4899 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:4993 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5041 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5063 BOOLOP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5068 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5069 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5070 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5102 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5102 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5209 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5219 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5224 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5285 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5377 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5378 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5387 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5390 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5393 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5394 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5413 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5436 CMP_BOUND -- killed by tests/guard_pins.py, but its anchor also covers a site no run killed
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5436 CMP_BOUND -- lives
+  pinned   custom_components/heatpump_optimizer/optimizer.py:5449 CLAMP_DROP -- killed by tests/guard_pins.py
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5457 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5647 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5834 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5840 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:5842 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6022 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6066 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6077 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6083 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6159 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6191 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6191 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6214 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6214 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6617 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6618 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6629 CLAMP_DROP -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6670 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/optimizer.py:6679 CMP_BOUND -- lives
+
+PIN KILLED: 1 pinned, 92 left unpinned (91 survived, 0 not started for the budget, 0 exclusive tails cut, 0 timed out, 1 skipped) -- a survivor needs a killing check or a survivor_triage verdict, which no tool writes
+DRAIN: measured, 1 anchor(s) to record, 92 site(s) left for a human verdict
