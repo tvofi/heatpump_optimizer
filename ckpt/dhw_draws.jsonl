@@ -1,1 +1,2 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/dhw_draws.py:124:GUARD_OFF:42f4c3fda565", "s": "tests/guard_pins.py", "hit": false}
