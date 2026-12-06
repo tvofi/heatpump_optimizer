@@ -16791,9 +16791,9 @@ class HeatpumpOptimizerCard extends HTMLElement {
       });
     };
     // The recorded past of the hot-water channel rides only a DHW plan the
-    // install publishes: the action sensor carries power_kw on every row,
-    // so an install without hot water would otherwise get a past "DHW
-    // heating" series of zeros its live plan never has (D12 pass 3, P3-G4).
+    // install publishes (D12 pass 3, P3-G4). The action sensor carries
+    // power_kw on every row, so an install without hot water would
+    // otherwise get a past "DHW heating" series its live plan never has.
     const dhwHist = hist && rawDhw.length ? hist.dhw : [];
     const built = buildSeries({
       spFc: hist ? [...hist.space, ...cut(spFc)] : spFc,
