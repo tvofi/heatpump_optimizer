@@ -24,7 +24,7 @@ Spike (scratch, not committed; the grouping pass above run over the base `slotHi
 ## Alternatives that lost
 
 - **Overlap foreign ink (BLOCKED options 1/2)**: it makes wrong-slot edits, see above.
-- **Change the lane scale / auto-zoom under a coarse pointer**: the lane shares its x-scale with every chart panel (`scaleX`, `:12481`). A run gap can be a single 15-minute step, so the zoom needed has no bound (≈4.4× for 15-minute runs one step apart at 321 px). That would hide most of the horizon on open, and it is a view-module change, a second owner.
+- **Change the lane scale / auto-zoom under a coarse pointer**: the lane shares its x-scale with every chart panel (`scaleX`, `:12481`). A run gap can be a single 15-minute step, so the zoom needed is the floor divided by the px of a three-step span, which grows without bound as the window lengthens. That would hide most of the horizon on open, and it is a view-module change, a second owner.
 - **Group the whole crowd always (cluster ignoring the floor)**: it puts a chooser on slots that already clear the floor, which is a behaviour change with no finding.
 
 ## Cells and D12 matrix
