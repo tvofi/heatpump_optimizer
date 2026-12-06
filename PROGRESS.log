@@ -12,3 +12,4 @@
 1796517734 HB alive
 1796518338 HB alive
 1796518942 HB alive
+1796519513 HB KILLED at 2h session limit mid presets drain (started 23:11Z, 0 modules reported). Kit 52f9d4c has no SLICE-END/per-mutant checkpoint (inbox NOTE 5 premise absent), so a relaunch repeats presets from scratch; not relaunched. Needs a slicing kit sha + re-fire.
