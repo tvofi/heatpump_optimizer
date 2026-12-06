@@ -1,0 +1,16 @@
+#!/bin/bash
+# usage: mut.sh name lineno old new
+S=/tmp/claude-0/-home-user-heatpump-optimizer/d7790976-89c8-5ed1-91cb-7233e550edf0/scratchpad
+n=$1; ln=$2; old=$3; new=$4
+d=$S/mut/$n; rm -rf $d; mkdir -p $d
+git -C /home/user/heatpump_optimizer archive b5128c7290647d642d044dc26d8c5bd0954e53b2 | tar -x -C $d
+f=$d/custom_components/heatpump_optimizer/snapshots.py
+python3 - "$f" "$ln" "$old" "$new" <<'PY'
+import sys
+f,ln,old,new=sys.argv[1],int(sys.argv[2]),sys.argv[3],sys.argv[4]
+L=open(f).read().split('\n')
+assert old in L[ln-1], (L[ln-1],old)
+L[ln-1]=L[ln-1].replace(old,new,1)
+open(f,'w').write('\n'.join(L))
+PY
+cd $d && env PYTHONPATH=tests/hastub python3 tests/features_surface.py > $S/mut/$n.log 2>&1; echo "rc=$?" >> $S/mut/$n.log
