@@ -374,6 +374,14 @@ const STRINGS = {
     "boost.blocked_dhw": "Hot water is blocked; a boost lifts the block",
     "boost.blocked_space": "Space heating is blocked; a boost lifts the block",
     "boost.mode_on": "Boost mode is on for the whole plan",
+    "boost.block": "Block",
+    "boost.block_sub": "Heating, cooling and hot water",
+    "boost.block_sub_nodhw": "Heating and cooling",
+    "boost.start_block": "Block for {hours} hours",
+    "boost.free_dhw": "Hot water is not blocked",
+    "boost.free_space": "Heating is not blocked",
+    "boost.held": "Held off: {reason}",
+    "boost.cooling_continues": "Cooling continues: no supply switch is configured",
     "boost.no_entry": "This card cannot tell which heat pump it belongs to, so it sent no boost; reload the page and try again",
     "setup.tanks": "Tanks",
     "setup.tank_dhw": "DHW tank",
@@ -462,6 +470,7 @@ const STRINGS = {
       "to a heating mode.",
     "reasons.idle": "Not heating",
     "reasons.boost": "A boost you turned on",
+    "reasons.block": "A block you turned on",
     "reasons.comfort_mode": "Comfort mode you selected",
     "reasons.system_identification": "Measuring the house (step-response test)",
     "reasons.untagged": "No plan step to attribute it to",
@@ -496,6 +505,8 @@ const STRINGS = {
     "menu.remove_slot_space": "Remove this heating slot",
     "menu.add_slot_dhw": "Add a hot water slot here",
     "menu.add_slot_space": "Add a heating slot here",
+    "menu.remove_slot_at_dhw": "Remove the hot water slot {start}–{end}",
+    "menu.remove_slot_at_space": "Remove the heating slot {start}–{end}",
     "slots.no_plan_to_pin": "No plan to pin yet.",
     "slots.applying": "Applying…",
     "slots.until_suffix": " until {expiry}",
@@ -690,6 +701,7 @@ const STRINGS = {
     // setup diagram boxes and captions
     "setup.box_hp_tank": "Heat pump tank",
     "setup.box_buffer_tank": "Buffer tank",
+    "setup.box_system_water": "System water",
     "setup.box_4way_valve": "4-way mixing valve",
     "setup.box_mixing_valve": "Mixing valve",
     "setup.box_outside": "Outside",
@@ -710,6 +722,7 @@ const STRINGS = {
     "setup.box_upper_floor": "Upper floor",
     "setup.box_house": "House",
     "setup.box_lower_floor": "Lower floor (slab)",
+    "setup.box_lower_floor_radiators": "Lower floor (radiators)",
 
     // setup slot rows / live values
     "setup.unavailable": "unavailable",
@@ -959,6 +972,8 @@ const STRINGS = {
     "slots.slot_aria":
       "{lane} {start}–{end}. Press Enter for actions, Delete to remove.",
     "slots.lane_aria": "{lane} lane. Press Enter to add a slot.",
+    "slots.group_aria":
+      "{lane} {times}. Press Enter or Delete to choose a slot.",
 
     // visual config editor
     "editor.title": "Title",
@@ -1292,6 +1307,14 @@ const STRINGS = {
     "boost.blocked_dhw": "Varmvattnet är blockerat; en boost häver blockeringen",
     "boost.blocked_space": "Rumsvärmen är blockerad; en boost häver blockeringen",
     "boost.mode_on": "Boostläget är på för hela planen",
+    "boost.block": "Blockera",
+    "boost.block_sub": "Värme, kyla och varmvatten",
+    "boost.block_sub_nodhw": "Värme och kyla",
+    "boost.start_block": "Blockera i {hours} timmar",
+    "boost.free_dhw": "Varmvattnet är inte blockerat",
+    "boost.free_space": "Värmen är inte blockerad",
+    "boost.held": "Hålls av: {reason}",
+    "boost.cooling_continues": "Kylan fortsätter: ingen tilloppsbrytare är konfigurerad",
     "boost.no_entry": "Kortet kan inte avgöra vilken värmepump det hör till, så ingen boost skickades; ladda om sidan och försök igen",
     "setup.tanks": "Tankar",
     "setup.tank_dhw": "Varmvattentank",
@@ -1356,6 +1379,7 @@ const STRINGS = {
       "om aggregatet till ett värmeläge.",
     "reasons.idle": "Värmer inte",
     "reasons.boost": "En boost som du slog på",
+    "reasons.block": "En blockering som du slog på",
     "reasons.comfort_mode": "Komfortläge som du valde",
     "reasons.system_identification": "Mäter huset (stegsvarstest)",
     "reasons.untagged": "Inget planerat steg att knyta det till",
@@ -1388,6 +1412,8 @@ const STRINGS = {
     "menu.remove_slot_space": "Ta bort det här värmepasset",
     "menu.add_slot_dhw": "Lägg till ett varmvattenpass här",
     "menu.add_slot_space": "Lägg till ett värmepass här",
+    "menu.remove_slot_at_dhw": "Ta bort varmvattenpasset {start}–{end}",
+    "menu.remove_slot_at_space": "Ta bort värmepasset {start}–{end}",
     "slots.no_plan_to_pin": "Ingen plan att låsa ännu.",
     "slots.applying": "Tillämpar…",
     "slots.until_suffix": " till {expiry}",
@@ -1582,6 +1608,7 @@ const STRINGS = {
 
     "setup.box_hp_tank": "Värmepumpstank",
     "setup.box_buffer_tank": "Ackumulatortank",
+    "setup.box_system_water": "Systemvatten",
     "setup.box_4way_valve": "4-vägs shuntventil",
     "setup.box_mixing_valve": "Shuntventil",
     "setup.box_outside": "Ute",
@@ -1602,6 +1629,7 @@ const STRINGS = {
     "setup.box_upper_floor": "Övervåning",
     "setup.box_house": "Hus",
     "setup.box_lower_floor": "Nedervåning (platta)",
+    "setup.box_lower_floor_radiators": "Nedervåning (radiatorer)",
 
     "setup.unavailable": "otillgänglig",
     "setup.source_weather": "väderprognos",
@@ -1833,6 +1861,8 @@ const STRINGS = {
       "{lane} {start}–{end}. Tryck Enter för åtgärder, Delete för att " +
       "ta bort.",
     "slots.lane_aria": "Raden {lane}. Tryck Enter för att lägga till ett pass.",
+    "slots.group_aria":
+      "{lane} {times}. Tryck Enter eller Delete för att välja ett pass.",
 
     "editor.title": "Rubrik",
     "editor.space_entity": "Sensor för uppvärmningsplan",
@@ -2149,6 +2179,14 @@ const STRINGS = {
     "boost.blocked_dhw": "Warmwasser ist gesperrt; ein Boost hebt die Sperre auf",
     "boost.blocked_space": "Raumheizung ist gesperrt; ein Boost hebt die Sperre auf",
     "boost.mode_on": "Der Boost-Modus gilt für den ganzen Plan",
+    "boost.block": "Sperre",
+    "boost.block_sub": "Heizung, Kühlung und Warmwasser",
+    "boost.block_sub_nodhw": "Heizung und Kühlung",
+    "boost.start_block": "{hours} Stunden sperren",
+    "boost.free_dhw": "Warmwasser ist nicht gesperrt",
+    "boost.free_space": "Die Heizung ist nicht gesperrt",
+    "boost.held": "Ausgesetzt: {reason}",
+    "boost.cooling_continues": "Kühlung läuft weiter: kein Vorlaufschalter konfiguriert",
     "boost.no_entry": "Die Karte kann nicht erkennen, zu welcher Wärmepumpe sie gehört, daher wurde kein Boost gesendet; lade die Seite neu und versuche es erneut",
     "setup.tanks": "Speicher",
     "setup.tank_dhw": "Warmwasserspeicher",
@@ -2189,6 +2227,7 @@ const STRINGS = {
     "reasons.pump_mode_space": "Keine Heizung: Der Betriebsmodus der Wärmepumpe – am Gerät eingestellt – kann keine Räume beheizen (nur Warmwasser oder Kühlen). Stelle das Gerät auf einen Heizmodus um.",
     "reasons.idle": "Heizt nicht",
     "reasons.boost": "Ein von dir aktivierter Boost",
+    "reasons.block": "Eine von dir eingeschaltete Sperre",
     "reasons.comfort_mode": "Von dir gewählter Komfortmodus",
     "reasons.system_identification": "Das Haus wird vermessen (Sprungantwort-Test)",
     "reasons.untagged": "Kein Planschritt als Ursache zuzuordnen",
@@ -2216,6 +2255,8 @@ const STRINGS = {
     "menu.remove_slot_space": "Diesen Heiz-Slot entfernen",
     "menu.add_slot_dhw": "Hier einen Warmwasser-Slot hinzufügen",
     "menu.add_slot_space": "Hier einen Heiz-Slot hinzufügen",
+    "menu.remove_slot_at_dhw": "Warmwasser-Slot {start}–{end} entfernen",
+    "menu.remove_slot_at_space": "Heiz-Slot {start}–{end} entfernen",
     "slots.no_plan_to_pin": "Noch kein Plan zum Fixieren.",
     "slots.applying": "Wird angewendet …",
     "slots.until_suffix": " bis {expiry}",
@@ -2341,6 +2382,7 @@ const STRINGS = {
     "places.slab_shunt": "Estrich-Beimischung",
     "setup.box_hp_tank": "Wärmepumpenspeicher",
     "setup.box_buffer_tank": "Pufferspeicher",
+    "setup.box_system_water": "Systemwasser",
     "setup.box_4way_valve": "4-Wege-Mischventil",
     "setup.box_mixing_valve": "Mischventil",
     "setup.box_outside": "Außen",
@@ -2361,6 +2403,7 @@ const STRINGS = {
     "setup.box_upper_floor": "Obergeschoss",
     "setup.box_house": "Haus",
     "setup.box_lower_floor": "Untergeschoss (Estrich)",
+    "setup.box_lower_floor_radiators": "Untergeschoss (Heizkörper)",
     "setup.unavailable": "nicht verfügbar",
     "setup.source_weather": "Wettervorhersage",
     "setup.not_configured": "nicht konfiguriert",
@@ -2522,6 +2565,7 @@ const STRINGS = {
     "status.manual_open": "Manueller Plan",
     "slots.slot_aria": "{lane} {start}–{end}. Eingabe für Aktionen, Entf zum Entfernen.",
     "slots.lane_aria": "Spur {lane}. Eingabe drücken, um einen Slot hinzuzufügen.",
+    "slots.group_aria": "{lane} {times}. Eingabe oder Entf, um einen Slot zu wählen.",
     "editor.title": "Titel",
     "editor.space_entity": "Plan-Sensor Raumheizung",
     "editor.dhw_entity": "Plan-Sensor Warmwasser",
@@ -3002,8 +3046,7 @@ const LANE_EDGE_GRAB_COARSE = 16;
  * index. */
 function slotHitExtents(drawn, plotL, plotR, minTarget, grows) {
   const out = drawn.map((d) => ({ left: d.x1, right: d.x2 }));
-  const order = drawn.map((d, i) => i).filter((i) => drawn[i].shown)
-    .sort((a, b) => drawn[a].x1 - drawn[b].x1);
+  const order = shownByX(drawn);
   const free = order.map((i) => grows(drawn[i]));
   const t = order.map((i, p) => {
     const d = drawn[i];
@@ -3047,6 +3090,57 @@ function slotHitExtents(drawn, plotL, plotR, minTarget, grows) {
   }
   order.forEach((i, p) => { out[i] = { left: t[p].l, right: t[p].r }; });
   return out;
+}
+
+/** The indexes of a lane's shown runs, left to right. */
+function shownByX(drawn) {
+  return drawn.map((d, i) => i).filter((i) => drawn[i].shown)
+    .sort((a, b) => drawn[a].x1 - drawn[b].x1);
+}
+
+/** The lane's targets, where a slot boxed in under the floor shares one.
+ *
+ * `slotHitExtents` keeps every target off every other slot's ink, so a run
+ * whose space between its neighbours' inks is under `minTarget` cannot reach
+ * it alone (41 px at 375 px, shared_steps). Rather than let a target cover a
+ * foreign ink -- a press on that ink would then act on the wrong slot -- the
+ * run shares one target with a free neighbour, and a press on it asks which.
+ *
+ * One merge per layout: the free target furthest under the floor that has a
+ * free neighbour joins it across the smaller ink gap (ties left), then all
+ * are laid out again, since the merge frees room the others may need. A
+ * locked run never joins. Returns `{left, right, members}` per target, in x
+ * order, `members` the runs' indexes in `drawn`. */
+function slotHitGroups(drawn, plotL, plotR, minTarget, grows) {
+  const items = shownByX(drawn).map((i) =>
+    ({ x1: drawn[i].x1, x2: drawn[i].x2, shown: true, free: !!grows(drawn[i]), members: [i] }));
+  for (;;) {
+    const hits = slotHitExtents(items, plotL, plotR, minTarget, (it) => it.free);
+    const width = (p) => hits[p].right - hits[p].left;
+    const joins = (p) => p >= 0 && p < items.length && items[p].free;
+    let worst = -1;
+    items.forEach((it, p) => {
+      if (!it.free || width(p) >= minTarget - 1e-6) return;
+      if (!joins(p - 1) && !joins(p + 1)) return;
+      if (worst < 0 || width(p) < width(worst)) worst = p;
+    });
+    if (worst < 0) {
+      return items.map((it, p) => ({ left: hits[p].left, right: hits[p].right, members: it.members }));
+    }
+    const gapL = joins(worst - 1) ? items[worst].x1 - items[worst - 1].x2 : Infinity;
+    const gapR = joins(worst + 1) ? items[worst + 1].x1 - items[worst].x2 : Infinity;
+    const q = gapL <= gapR ? worst - 1 : worst;
+    const a = items[q], b = items[q + 1];
+    items.splice(q, 2, { x1: a.x1, x2: b.x2, shown: true, free: true, members: a.members.concat(b.members) });
+  }
+}
+
+/** The runs a pressed lane element routes to: a shared target's members, a
+ * slot's (or its handle's) own index, else `null` -- a press on the lane. */
+function targetMembers(data) {
+  if (data && data.members) return String(data.members).split(" ").map(Number);
+  if (data && data.index !== undefined) return [Number(data.index)];
+  return null;
 }
 const _coarsePointer = () => {
   try {
@@ -3293,6 +3387,10 @@ const SETUP_PLACE_TYPE = {
   upper_zone: "radiator",
   lower_zone: "slab",
 };
+// A zone's type is its configured emitter where `describe_setup` publishes
+// one in `zone_emitters` (R11 D12 P2-G4); the positional type above stands
+// only where the install gave no answer.
+const SETUP_EMITTER_TYPE = { floor: "slab", radiators: "radiator" };
 
 // ---- Text metrics for the setup drawing -----------------------------------
 //
@@ -3603,6 +3701,7 @@ const REASON_LABELS = {
   // The settlement's whole-action causes (R10-SAV-REASONS, #2256): energy a
   // receipt books under them is the overlay's or the experiment's, not a step's.
   boost: "reasons.boost",
+  block: "reasons.block",
   comfort_mode: "reasons.comfort_mode",
   system_identification: "reasons.system_identification",
   untagged: "reasons.untagged",
@@ -4472,7 +4571,10 @@ function setupSvgHtml(topo, ctx) {
     box(1, `${valveTitle} (${esc(String(topo.valve_mode))})`,
       ["mixing_valve"]);
   }
-  box(1, `${tankTitle} (${Math.round(buf.volume_l || 0)} L)`,
+  // Water the optimizer cannot plan around -- no buffer at all is modelled as
+  // 35 L of loop water -- is named by that role, not as a tank (R11 D12 G6).
+  const bufTitle = buf.is_store ? tankTitle : L("setup.box_system_water");
+  box(1, `${bufTitle} (${Math.round(buf.volume_l || 0)} L)`,
     ["buffer_tank"], bufExtra);
   // Where a coil is possible at all -- a wood tank and a hot water tank --
   // the hot water box says which of the three states it is in, in words, so
@@ -4491,7 +4593,10 @@ function setupSvgHtml(topo, ctx) {
   box(2, L(topo.two_zone ? "setup.box_upper_floor" : "setup.box_house"),
     ["upper_zone"]);
   if (topo.two_zone) {
-    box(2, L("setup.box_lower_floor"), ["lower_zone", "floor_loop"]);
+    const lowerEmitter = (topo.zone_emitters || {}).lower_zone;
+    box(2, L(lowerEmitter === "radiators"
+      ? "setup.box_lower_floor_radiators" : "setup.box_lower_floor"),
+    ["lower_zone", "floor_loop"]);
   }
 
   // ---- what each box draws ------------------------------------------------
@@ -5031,7 +5136,8 @@ function setupSvgHtml(topo, ctx) {
     // is configured in it, dimmed while that coil is not modelled.
     const type = b.place === "wood_tank" && coilState !== "none"
       ? "coil"
-      : SETUP_PLACE_TYPE[b.place];
+      : SETUP_EMITTER_TYPE[(topo.zone_emitters || {})[b.place]] ||
+        SETUP_PLACE_TYPE[b.place];
     const badge = type
       ? `<g class="type-badge${type === "coil" && coilState === "off" ? " off" : ""}" data-type="${type}" aria-hidden="true"><circle class="badge-disc" cx="${b.x + colW - 2}" cy="${b.y + 2}" r="${SETUP_BADGE_R}" /><g transform="translate(${b.x + colW - 2} ${b.y + 2}) scale(0.92)">${SETUP_BADGE_GLYPH[type]}</g></g>`
       : "";
@@ -9886,6 +9992,8 @@ const BOOST_ROWS = [
   { channel: "space", suffix: "_boost_space", key: "boost_space", block: "_block_space", blockKey: "block_space" },
 ];
 // The pills, hours; the longest is the integration's BOOST_MAX_HOURS.
+// The block row (same panel, `set_boost` with `channel: "all", block: true`).
+const BLOCK_ROW = { channel: "block" };
 const BOOST_PILL_HOURS = [2, 4, 6, 8];
 const BOOST_MAX_MIN = 480;
 const BOOST_EXTEND_MIN = 60;
@@ -9993,6 +10101,20 @@ class BoostStrip {
       if (!sw || sw.state === "unavailable") continue;
       rows.push({ row, sw, block: find(row.block, row.blockKey) });
     }
+    // The block row: one panel over both block switches, drawn when the space
+    // block switch exists. Its `sw` is the pair read as one window, the later end.
+    const space = find("_block_space", "block_space");
+    const dhw = find("_block_dhw", "block_dhw");
+    if (space && space.state !== "unavailable") {
+      const parts = [space, dhw].filter((x) => x && x.state === "on");
+      const wins = parts.map((x) => ({ x, win: boostWindow(x) }));
+      const last = wins.reduce((a, b) => (!a || (b.win && (!a.win || b.win.end > a.win.end)) ? b : a), null);
+      const a = last ? last.x.attributes || {} : {};
+      rows.push({ row: BLOCK_ROW, block: dhw, space, dhw, sw: {
+        state: parts.length ? "on" : "off",
+        attributes: { started_at: a.started_at, finishes_at: a.finishes_at,
+          parts: [space, dhw].map((x) => (x ? [x.state, x.attributes || {}] : null)) } } });
+    }
     return rows;
   }
 
@@ -10033,10 +10155,11 @@ class BoostStrip {
     const mode = planTwin(this.plan, "switch", "_optimizer_active");
     const modeBoost = !!(mode && mode.attributes && mode.attributes.mode === "boost");
     let running = false;
-    const out = rows.map(({ row, sw, block }) => {
+    const out = rows.map((r) => {
+      const { row, sw, block } = r;
       const state = this._state(row.channel, sw, now);
       running = running || state === "running";
-      return this._rowHtml(row, sw, block, state, now, modeBoost, prefix);
+      return this._rowHtml(row, sw, block, state, now, modeBoost, prefix, r);
     });
     if (running) this._startTick();
     else this._stopTick();
@@ -10045,7 +10168,7 @@ class BoostStrip {
     return `${boostStyleBlock(dark)}<div class="boost-strip">${out.join("")}</div>`;
   }
 
-  _rowHtml(row, sw, block, state, now, modeBoost, prefix) {
+  _rowHtml(row, sw, block, state, now, modeBoost, prefix, r = {}) {
     const label = L(`boost.${row.channel}`);
     const id = `${prefix}hpo-boost-${row.channel}`;
     let body;
@@ -10068,7 +10191,17 @@ class BoostStrip {
         + `<button type="button" class="boost-act" data-boost-stop="${row.channel}">${esc(L("boost.stop"))}</button>`;
     }
     const lines = [];
-    if (block && block.state === "on") lines.push(L(`boost.blocked_${row.channel}`));
+    if (row === BLOCK_ROW) {
+      lines.push(L(r.dhw ? "boost.block_sub" : "boost.block_sub_nodhw"));
+      if (state === "running" || state === "expiring") {
+        const on = (x) => !!x && x.state === "on";
+        if (r.dhw && on(r.space) !== on(r.dhw)) lines.push(L(on(r.space) ? "boost.free_dhw" : "boost.free_space"));
+        for (const x of [r.space, r.dhw]) {
+          if (on(x) && x.attributes && x.attributes.block_release) lines.push(L("boost.held", { reason: x.attributes.block_release }));
+        }
+        if (on(r.space) && r.space.attributes && r.space.attributes.cooling_not_blocked) lines.push(L("boost.cooling_continues"));
+      }
+    } else if (block && block.state === "on") lines.push(L(`boost.blocked_${row.channel}`));
     if (modeBoost && row.channel === "space") lines.push(L("boost.mode_on"));
     if (this.errors[row.channel]) lines.push(this.errors[row.channel]);
     return `<div class="boost-row" data-boost-row="${row.channel}" data-boost-state="${state}">`
@@ -10118,7 +10251,7 @@ class BoostStrip {
     // registry that does not name this card's entry refuses the tap here.
     const entryId = await configEntryId(this.host);
     if (!entryId) return this._refused(channel, L("boost.no_entry"));
-    const data = { channel, ...fields, entry_id: entryId };
+    const data = { ...(channel === "block" ? { channel: "all", block: true } : { channel }), ...fields, entry_id: entryId };
     return Promise.resolve(hass.callService("heatpump_optimizer", "set_boost", data))
       .catch((err) => this._refused(channel, serviceFailureText(hass, err)));
   }
@@ -12509,8 +12642,9 @@ class LaneEditor {
         shown: !(run.end <= windowStart || run.start >= windowEnd),
       }));
 
-      const hits = slotHitExtents(drawn, plotL, plotR, minTargetX, (d) =>
+      const targets = slotHitGroups(drawn, plotL, plotR, minTargetX, (d) =>
         interactive && !(d.run.end <= lo || d.run.start >= hi));
+      const targetOf = new Map(targets.map((t) => [t.members[0], t]));
 
       drawn.forEach((d, index) => {
         // Zooming can put a run wholly outside the window. Clamping alone would
@@ -12533,23 +12667,33 @@ class LaneEditor {
         // D4-02 (#257): a 15-minute slot on a 24-hour axis is 2.7 px of ink
         // and was its own hit target -- below every target-size minimum
         // there is. The target is therefore grown to `minTargetX` around the
-        // ink, within the lane's partition of empty space (`slotHitExtents`).
-        const { left, right } = hits[index];
-        const hitW = Math.max(1, right - left);
-        const fmtT = (t) =>
-          new Date(t).toLocaleTimeString(ACTIVE_LANG, {
-            hour: "2-digit",
-            minute: "2-digit",
-          });
-        out.push(
-          `<rect class="slot-hit" data-channel="${spec.channel}" data-index="${index}" tabindex="0" role="button" aria-label="${esc(
-            L("slots.slot_aria", {
-              lane: spec.label,
-              start: fmtT(run.start),
-              end: fmtT(run.end),
-            })
-          )}" x="${left}" y="${y}" width="${hitW}" height="${laneH}" rx="2" fill="#fff" fill-opacity="0.001"/>`
-        );
+        // ink, within the lane's partition of empty space, and shared where
+        // that space is under the floor (`slotHitGroups`). A shared target is
+        // emitted at its first member, so every member's handles lie above it.
+        const target = targetOf.get(index);
+        if (target) {
+          const { left, right, members } = target;
+          const hitW = Math.max(1, right - left);
+          const label = members.length > 1
+            ? L("slots.group_aria", {
+                lane: spec.label,
+                times: members.map((m) => {
+                  const r = drawn[m].run;
+                  return `${whyClock(r.start)}–${whyClock(r.end)}`;
+                }).join(", "),
+              })
+            : L("slots.slot_aria", {
+                lane: spec.label,
+                start: whyClock(run.start),
+                end: whyClock(run.end),
+              });
+          const shared = members.length > 1 ? ` data-members="${members.join(" ")}"` : "";
+          out.push(
+            `<rect class="slot-hit" data-channel="${spec.channel}" data-index="${index}"${shared} tabindex="0" role="button" aria-label="${esc(
+              label
+            )}" x="${left}" y="${y}" width="${hitW}" height="${laneH}" rx="2" fill="#fff" fill-opacity="0.001"/>`
+          );
+        }
         // Explicit edge handles: without them a narrow slot is impossible to
         // resize, because the whole rect reads as "move". They stay on the
         // INK's edges, so the margin a widened target adds around a narrow
@@ -12684,15 +12828,20 @@ class LaneEditor {
    *
    * Rendered as plain HTML positioned over the card rather than as SVG, so it
    * is not clipped by the chart and inherits the dialog's font.
+   *
+   * `members` are the runs the pressed target routes to (`targetMembers`):
+   * a press in a grown target's margin is off its ink, so the time alone
+   * would offer Add. A shared target lists one remove row per member;
+   * `null` (the lane) asks what is at `at`.
    */
-  openMenu(channel, at, clientX, clientY, svg, focusMenu) {
+  openMenu(channel, at, clientX, clientY, svg, focusMenu, members = null) {
     const root = this.host.shadowRoot;
     if (!root) return;
     this.closeMenu();
     const runs = this.host.manual.draft()[channel] || [];
-    const index = SlotModel.indexAt(runs, at);
+    const index = members ? members[0] : SlotModel.indexAt(runs, at);
     const [lo] = this.host.manual.bounds();
-    const editable = index >= 0 && runs[index].end > lo;
+    const editable = index >= 0 && !!runs[index] && runs[index].end > lo;
 
     // Anchored to the chart it was opened from: when the card is expanded
     // there are two, and the menu must not land on the wrong one.
@@ -12706,7 +12855,17 @@ class LaneEditor {
     // Whole sentences per channel rather than an interpolated noun: gendered
     // articles and compound nouns make "Remove this {channel} slot" untranslatable.
     const dhw = channel === "dhw";
-    menu.innerHTML = editable
+    const rows = members && members.length > 1
+      ? members.filter((m) => runs[m] && runs[m].end > lo)
+      : [];
+    menu.innerHTML = rows.length
+      ? rows.map((m) => `<button type="button" data-act="remove" data-index="${m}">${esc(
+          L(dhw ? "menu.remove_slot_at_dhw" : "menu.remove_slot_at_space", {
+            start: whyClock(runs[m].start),
+            end: whyClock(runs[m].end),
+          })
+        )}</button>`).join("")
+      : editable
       ? `<button type="button" data-act="remove">${esc(
           L(dhw ? "menu.remove_slot_dhw" : "menu.remove_slot_space")
         )}</button>`
@@ -12716,7 +12875,8 @@ class LaneEditor {
 
     const svgIndex = chartSvgs(this.host.shadowRoot).indexOf(svg);
     menu.addEventListener("click", (ev) => {
-      const act = ((ev.target || {}).dataset || {}).act;
+      const picked = (ev.target || {}).dataset || {};
+      const act = picked.act;
       stop(ev);
       if (act === "add") {
         this.commitRuns(
@@ -12724,7 +12884,8 @@ class LaneEditor {
           SlotModel.add(runs, at, PLAN_STEP_MS, this.host.manual.bounds())
         );
       } else if (act === "remove") {
-        this.commitRuns(channel, SlotModel.remove(runs, index));
+        const which = picked.index === undefined ? index : Number(picked.index);
+        this.commitRuns(channel, SlotModel.remove(runs, which));
       }
       this.closeMenu();
       this.host.render();
@@ -12823,7 +12984,7 @@ class LaneEditor {
       // takes focus is the one sized to be operable (D4-02).
       for (const slot of svg.querySelectorAll(".slot-hit")) {
         const d = slot.dataset || {};
-        if (d.channel === channel && Number(d.index) === Number(index)) {
+        if (d.channel === channel && targetMembers(d).includes(Number(index))) {
           if (focus(slot)) return;
         }
       }
@@ -12854,7 +13015,10 @@ class LaneEditor {
       if (at === null) return;
       const channel = data.channel;
       const runs = this.host.manual.draft()[channel] || [];
-      let index = data.index === undefined ? -1 : Number(data.index);
+      const members = targetMembers(data);
+      // A drag on a shared target takes the member whose ink is nearest.
+      const off = (m) => (runs[m] ? Math.max(0, runs[m].start - at, at - runs[m].end) : Infinity);
+      let index = members ? members.reduce((a, m) => (off(m) < off(a) ? m : a)) : -1;
       if (index < 0) index = SlotModel.indexAt(runs, at);
       // No slot under the press: not draggable, but a press RELEASED here
       // without movement must still open the add-slot menu — on touch it
@@ -12871,6 +13035,7 @@ class LaneEditor {
       this.drag = {
         channel,
         index,
+        members,
         menuOnly,
         edge: data.edge || null,
         from: at,
@@ -13029,7 +13194,8 @@ class LaneEditor {
           const at = timeAtClientX(fresh, drag.lastClientX, geomOfChart(this.host, fresh));
           if (at !== null) {
             this.openMenu(
-              drag.channel, at, drag.lastClientX, drag.lastClientY, fresh
+              drag.channel, at, drag.lastClientX, drag.lastClientY, fresh,
+              false, drag.members
             );
           }
         }
@@ -13043,15 +13209,18 @@ class LaneEditor {
       if (at === null) return;
       if (ev.preventDefault) ev.preventDefault();
       stop(ev);
-      this.openMenu(data.channel, at, ev.clientX, ev.clientY, svg);
+      this.openMenu(
+        data.channel, at, ev.clientX, ev.clientY, svg, false, targetMembers(data)
+      );
     };
 
     // The keyboard equivalent of the pointer gestures, delegated on the svg
     // like everything else here (the rects are rebuilt on every refresh).
     // Enter/Space on a focused slot or lane opens the same menu a
-    // right-click does; Delete removes the focused slot outright. Dragging
-    // has no keyboard form — the menu's add/remove covers the same edits,
-    // just in more steps.
+    // right-click does; Delete removes the focused slot outright, or on a
+    // shared target, where which slot is meant is not known, opens that
+    // menu. Dragging has no keyboard form — the menu's add/remove covers the
+    // same edits, just in more steps.
     const onKeydown = (svg, ev) => {
       const data = (ev.target || {}).dataset || {};
       if (!data.channel) return;
@@ -13070,8 +13239,9 @@ class LaneEditor {
       const index = data.index === undefined ? -1 : Number(data.index);
       const run = index >= 0 ? runs[index] : null;
       const [lo, hi] = this.host.manual.bounds();
+      const members = targetMembers(data);
 
-      if (wantsRemove) {
+      if (wantsRemove && !(members && members.length > 1)) {
         if (run && run.end > lo && run.start < hi) {
           this.commitRuns(channel, SlotModel.remove(runs, index));
           this.host.render();
@@ -13120,7 +13290,7 @@ class LaneEditor {
         clientY =
           rect.top + (laneY / (geom.viewH || VIEW_H)) * (rect.height || 0);
       }
-      this.openMenu(channel, at, clientX, clientY, svg, true);
+      this.openMenu(channel, at, clientX, clientY, svg, true, members);
     };
 
     for (const svg of svgs) {

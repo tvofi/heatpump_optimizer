@@ -2060,6 +2060,110 @@ const editable = () => {
   }
 }
 
+// R11-REINTAKE-card-slot-floor: every press on a target routes to the runs it
+// stands for, never to whatever lies under the pointer's time. A grown
+// target's margin is off its ink, so the time alone used to offer Add.
+{
+  drag.manual.reset();
+  drag._render();
+  const runs = drag.manual.draft().dhw;
+  const [lo] = drag.manual.bounds();
+  const free = runs.map((r, i) => i).filter((i) => runs[i].end > lo && runs[i].start >= lo);
+  check("there are two editable hot water slots to share a target", free.length >= 2, String(free.length));
+  const indexAt = (t) => runs.findIndex((r) => t >= r.start && t < r.end);
+  const i = free[0], j = free[1];
+  const offInk = [runs[i].start - 60000, runs[i].end + 60000].find((t) => t >= lo && indexAt(t) < 0);
+  check("a time in the target's margin is off every ink", offInk !== undefined);
+  const menuText = () => {
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    return m ? collect(m).join("") : "";
+  };
+  if (offInk !== undefined) {
+    const one = { dataset: { channel: "dhw", index: String(i) } };
+    fire(svgOf(drag), "pointerdown", evAt(offInk, one));
+    fire(svgOf(drag), "pointerup", {});
+    check("a tap in a slot target's margin offers to remove that slot",
+      /Remove this hot water slot/.test(menuText()), menuText());
+    drag.lanes.closeMenu();
+    fire(svgOf(drag), "contextmenu", evAt(offInk, one));
+    check("a right-click in a slot target's margin offers to remove that slot",
+      /Remove this hot water slot/.test(menuText()), menuText());
+    drag.lanes.closeMenu();
+  }
+  const pair = { dataset: { channel: "dhw", index: String(i), members: `${i} ${j}` } };
+  const rowsOf = () => {
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    return m ? [...m.querySelectorAll("button")].map((b) => `${b.dataset.act}:${b.dataset.index}`) : [];
+  };
+  fire(svgOf(drag), "contextmenu", evAt(runs[i].start + 60000, pair));
+  check("a right-click on a shared target lists one remove row per member",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  check("and labels each row by its time",
+    /Remove the hot water slot \d\d:\d\d[^–<]*–\d\d:\d\d/.test(menuText()), menuText());
+  const before = drag.manual.draft().dhw.map((r) => `${r.start}-${r.end}`);
+  const menu = drag.shadowRoot.querySelector(".slot-menu");
+  if (menu) {
+    fire(menu, "click", { target: { dataset: { act: "remove", index: String(j) } }, stopPropagation() {} });
+    const after = drag.manual.draft().dhw.map((r) => `${r.start}-${r.end}`);
+    check("choosing a member's row removes that member and no other",
+      after.length === before.length - 1 && !after.includes(before[j]) && after.includes(before[i]),
+      JSON.stringify(after));
+  }
+  drag.manual.reset();
+  drag._render();
+  fire(svgOf(drag), "pointerdown", evAt(runs[i].start + 60000, pair));
+  fire(svgOf(drag), "pointerup", {});
+  check("a tap on a shared target lists one remove row per member",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  drag.lanes.closeMenu();
+
+  // Delete on a shared target cannot know which slot is meant: it opens the
+  // chooser with focus and removes nothing.
+  const svg = svgOf(drag);
+  const n = drag.manual.draft().dhw.length;
+  svg._listeners.keydown.forEach((f) => f({ key: "Delete", target: pair, preventDefault() {}, stopPropagation() {} }));
+  check("Delete on a shared target removes nothing",
+    drag.manual.draft().dhw.length === n, `${n} -> ${drag.manual.draft().dhw.length}`);
+  check("and opens the member chooser",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  check("with focus on its first row",
+    !!document.activeElement && document.activeElement.tagName === "BUTTON" &&
+      (document.activeElement.dataset || {}).index === String(i));
+  drag.lanes.closeMenu();
+
+  // The renderer: under a floor wider than the free slots' space, they share
+  // one target, emitted at its first member, and focus comes back to it for
+  // any member (restoreFocus).
+  // The dialog's chart is the editor; the inline tile's lanes take no press.
+  const editorSvg = () => { const all = chartSvgs(drag.shadowRoot); return all[all.length - 1]; };
+  const svgIndex = chartSvgs(drag.shadowRoot).indexOf(editorSvg());
+  const geomAt = drag.geomAt;
+  drag.geomAt = (k) => ({ ...geomAt.call(drag, k), minTargetX: 900 });
+  drag.lanes.refreshLanes();
+  drag.geomAt = geomAt;
+  const shared = [...editorSvg().querySelectorAll(".slot-hit")]
+    .filter((e) => e.dataset.channel === "dhw" && e.dataset.members);
+  check("a crowded lane draws one shared target carrying its members",
+    shared.length === 1 && shared[0].dataset.members.split(" ").length === free.length &&
+      shared[0].dataset.index === String(i),
+    JSON.stringify(shared.map((e) => e.dataset.members)));
+  check("whose spoken label offers the choice",
+    shared.length === 1 && /Press Enter or Delete to choose a slot/.test(shared[0].getAttribute("aria-label")));
+  if (shared.length === 1) {
+    drag.lanes.restoreFocus("dhw", j, svgIndex);
+    check("restoring focus to a non-first member lands on its shared target",
+      document.activeElement === shared[0],
+      document.activeElement && `${document.activeElement.tagName} ${document.activeElement.className}`);
+  }
+  const noShare = drag.lanes.laneGroupInner(drag.geomAt(svgIndex));
+  check("at the recorded floor no target carries data-members (singleton markup)",
+    /class="slot-hit"/.test(noShare) && !/data-members/.test(noShare));
+  const readOnly = drag.lanes.laneGroupInner({ ...drag.geomAt(svgIndex), minTargetX: 900, interactive: false });
+  check("a read-only chart (what_if off) draws no target, shared or not",
+    !/slot-hit/.test(readOnly));
+  drag._render();
+}
+
 // D4-s1-02: the slot-menu used to be placed at the raw tap point, unclamped
 // -- opened near the right edge or the bottom of a short chart it spilled
 // past its own chart and past the viewport. `offsetWidth`/`offsetHeight` are
@@ -5644,6 +5748,155 @@ const restartStates = (patch = {}) => {
     sharedTooltipHtml([
       row("space_power", 1.2, T0), row("dhw_power", 0.0, T0),
     ]) === "" && sharedTooltipHtml([row("space_power", 1.2, T0)]) === "");
+}
+
+// --- Scenario: a buffer that is not a store is drawn as system water (R11 D12 G6)
+// `describe_setup` always publishes the buffer's volume and the pump-to-buffer
+// edge, and a plant with no buffer tank is modelled as 35 L of loop water
+// (`buffer.is_store` false). The box used to carry the tank title on every
+// install; it now names the modelled role wherever `is_store` is false, keeps
+// the caption the valve axis picks, and leaves a store install's text alone.
+// The matrix: store or not x mixing valve present or absent x wood, hot water
+// and lower zone each present or absent, plus the two-tank layout's title. A
+// store without a valve is unreachable (`buffer_is_store` needs a throttling
+// valve), so that arm is not drawn.
+{
+  const setupPage = (topo) => {
+    const states = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    states[DEFAULT_SPACE].attributes.setup_topology = topo;
+    const su = build(states);
+    su._onCardClick({});
+    su.dialog.page = "setup";
+    su._render();
+    return collect(su.shadowRoot).join("\n");
+  };
+  const rows = [];
+  for (const store of [true, false]) {
+    for (const valve of ["manual", "none"]) {
+      if (store && valve === "none") continue;
+      for (const wood of [true, false]) {
+        for (const dhw of [true, false]) {
+          for (const twoZone of [true, false]) {
+            rows.push({ store, valve, wood, dhw, twoZone, twoTank: false });
+          }
+        }
+      }
+    }
+  }
+  rows.push({ store: true, valve: "manual", wood: true, dhw: true,
+    twoZone: true, twoTank: true });
+  rows.push({ store: false, valve: "manual", wood: true, dhw: true,
+    twoZone: true, twoTank: true });
+  const failed = [];
+  for (const r of rows) {
+    const vol = r.store ? 750 : 35;
+    const edges = [["heat_pump", "buffer_tank"]];
+    if (r.valve !== "none") edges.push(["buffer_tank", "mixing_valve"]);
+    if (r.wood) edges.push(["wood_tank", "buffer_tank"]);
+    if (r.dhw) edges.push(["heat_pump", "dhw_tank"]);
+    const page = setupPage({
+      two_zone: r.twoZone, dhw: r.dhw, valve_mode: r.valve,
+      two_tank_modelled: r.twoTank,
+      buffer: { volume_l: vol, is_store: r.store, max_temp: 70 },
+      wood: r.wood ? { present: true, volume_l: 500 } : { present: false },
+      edges, slots: [],
+    });
+    const tankTitle = r.twoTank ? "Heat pump tank" : "Buffer tank";
+    const caption = r.valve === "none"
+      ? "no mixing valve: delivery is not throttled"
+      : r.store ? "stores up to 70 °C" : "too small to store";
+    const want = {
+      title: r.store
+        ? page.includes(`${tankTitle} (${vol} L)`)
+          && !page.includes("System water")
+        : page.includes(`System water (${vol} L)`)
+          && !/Buffer tank \(|Heat pump tank \(/.test(page),
+      // A caption wraps to the box's width: read it with the tags gone.
+      caption: page.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")
+        .includes(caption),
+      wood: page.includes("Wood furnace tank (500 L)") === r.wood,
+      dhw: page.includes("Hot water tank") === r.dhw,
+      lower: page.includes("Lower floor (slab)") === r.twoZone,
+    };
+    const bad = Object.keys(want).filter((k) => !want[k]);
+    if (bad.length) failed.push(`${JSON.stringify(r)}: ${bad.join(",")}`);
+  }
+  check(`every row of the buffer matrix draws its role (${rows.length} rows)`,
+    rows.length === 26 && failed.length === 0, failed.join("; "));
+}
+
+// --- Scenario: each zone box is typed from its configured emitter (R11 D12 P2-G4)
+// The zone boxes were typed by position, the upper (or the single-zone house)
+// a radiator circuit and the lower a slab, whatever the questionnaire said,
+// while the model derives its slab store from the answer. `describe_setup`
+// now publishes `zone_emitters`, each drawn zone's answer (the single-zone
+// house is modelled from the lower answer), and the card types the box and
+// names the lower floor from it. The matrix: one or two zones x each zone's
+// answer floor, radiators or not given. Null control: an answer not given
+// draws exactly what it drew before, the positional type and title.
+{
+  const setupPage = (topo) => {
+    const states = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    states[DEFAULT_SPACE].attributes.setup_topology = topo;
+    const su = build(states);
+    su._onCardClick({});
+    su.dialog.page = "setup";
+    su._render();
+    return collect(su.shadowRoot).join("\n");
+  };
+  // Each zone box is read by its accessible name, the box title and the
+  // type its disc draws ("House, underfloor slab circuit"), as a screen
+  // reader gets it.
+  const TYPE = { floor: "underfloor slab circuit", radiators: "radiator circuit" };
+  const named = (page, name) => page.includes(`<g><title>${name}</title>`);
+  const answers = ["floor", "radiators", "none"];
+  const rows = [];
+  for (const twoZone of [false, true]) {
+    for (const upper of twoZone ? answers : ["none"]) {
+      for (const lower of answers) rows.push({ twoZone, upper, lower });
+    }
+  }
+  const failed = [];
+  for (const r of rows) {
+    const em = (a) => (a === "none" ? null : a);
+    // The single-zone house is the upper place, drawn from the lower answer.
+    const zone_emitters = r.twoZone
+      ? { upper_zone: em(r.upper), lower_zone: em(r.lower) }
+      : { upper_zone: em(r.lower), lower_zone: null };
+    const page = setupPage({
+      two_zone: r.twoZone, dhw: false, valve_mode: "manual",
+      buffer: { volume_l: 750, is_store: true, max_temp: 70 },
+      wood: { present: false },
+      edges: [["heat_pump", "buffer_tank"]], slots: [],
+      zone_emitters,
+    });
+    const houseAnswer = r.twoZone ? r.upper : r.lower;
+    const upperName = `${r.twoZone ? "Upper floor" : "House"}, ` +
+      (TYPE[houseAnswer] || TYPE.radiators);
+    const lowerName = (r.lower === "radiators"
+      ? "Lower floor (radiators)" : "Lower floor (slab)") + ", " +
+      (TYPE[r.lower] || TYPE.floor);
+    const want = {
+      upper: named(page, upperName),
+      lower: r.twoZone ? named(page, lowerName) : !page.includes("Lower floor"),
+    };
+    const bad = Object.keys(want).filter((k) => !want[k]);
+    if (bad.length) failed.push(`${JSON.stringify(r)}: ${bad.join(",")} (want ${upperName}; ${lowerName})`);
+  }
+  check(`every row of the zone emitter matrix types its box (${rows.length} rows)`,
+    rows.length === 12 && failed.length === 0, failed.join("; "));
+
+  // Null control: a description with no `zone_emitters` at all (an older
+  // backend) draws the positional picture, byte-identical to one whose
+  // answers are not given.
+  const base = {
+    two_zone: true, dhw: false, valve_mode: "manual",
+    buffer: { volume_l: 750, is_store: true, max_temp: 70 },
+    wood: { present: false }, edges: [["heat_pump", "buffer_tank"]], slots: [],
+  };
+  check("a description without zone emitters draws the positional picture",
+    setupPage(base) ===
+      setupPage({ ...base, zone_emitters: { upper_zone: null, lower_zone: null } }));
 }
 
 // --- Scenario: the Outside box and the plan's real irradiance (T3b) --------
@@ -12314,6 +12567,67 @@ check("without an indoor reading the corner now label is absent",
 }
 
 {
+  // R11-REINTAKE-card-slot-floor (D4-criteria F1): a slot whose space between
+  // its neighbours' inks is under the floor shares one target with a free
+  // neighbour instead of covering foreign ink. Membership is pinned, not only
+  // bounds: which slots share is what a press then offers.
+  const slotHitGroups = fn("slotHitGroups");
+  const ids = (gs) => JSON.stringify(gs.map((g) => g.members));
+  const audit = (name, spans, plotL, plotR, minTarget, locked, want) => {
+    const drawn = spans.map(([x1, x2]) => ({ x1, x2, shown: true }));
+    const free = (d) => !locked.includes(drawn.indexOf(d));
+    const gs = slotHitGroups(drawn, plotL, plotR, minTarget, free);
+    check(`slotHitGroups ${name}: members ${want}`, ids(gs) === want, ids(gs));
+    const seen = gs.flatMap((g) => g.members).sort((a, b) => a - b);
+    check(`slotHitGroups ${name}: every shown run is in exactly one target`,
+      JSON.stringify(seen) === JSON.stringify(drawn.map((d, i) => i)), JSON.stringify(seen));
+    const foreign = gs.filter((g) => drawn.some((d, i) => !g.members.includes(i) &&
+      g.left < d.x2 - 1e-9 && g.right > d.x1 + 1e-9));
+    check(`slotHitGroups ${name}: no target covers a non-member's ink`, foreign.length === 0, ids(foreign));
+    const own = gs.every((g) => g.members.every((i) => g.left <= drawn[i].x1 + 1e-9 && g.right >= drawn[i].x2 - 1e-9));
+    check(`slotHitGroups ${name}: every target covers each member's ink`, own);
+    return gs;
+  };
+  // BLOCKED.md's shared_steps dhw lane at 375 px under a coarse pointer
+  // (handoff-wip ff2ba28d): 321 px across 900 units, a 44.5 px floor, inks
+  // A-E; C sat at 41.04 px between B's and D's inks.
+  const px = 321 / 900, floor = 44.5 / px;
+  const geo375 = [[102.52, 110.77], [374.88, 399.64], [440.91, 449.16], [515.19, 589.47], [639.0, 672.01]];
+  const atFloor = (gs, lockedIdx = []) => gs.filter((g) => !g.members.some((m) => lockedIdx.includes(m)))
+    .every((g) => g.right - g.left >= floor - 1e-6);
+  const g375 = audit("375 coarse", geo375, 77.76, 870.1, floor, [], "[[0],[1,2],[3],[4]]");
+  check("slotHitGroups 375 coarse: every target reaches the 44.5 px floor", atFloor(g375),
+    g375.map((g) => ((g.right - g.left) * px).toFixed(2)).join(" "));
+  // The mirror (x -> 900 - x): the pair is C,D in its own left-to-right
+  // order, and float residue after a merge must not merge B into it.
+  const mirror = geo375.map(([a, b]) => [900 - b, 900 - a]).reverse();
+  const gm = audit("375 coarse mirrored", mirror, 900 - 870.1, 900 - 77.76, floor, [], "[[0],[1],[2,3],[4]]");
+  check("slotHitGroups 375 coarse mirrored: every target reaches the floor", atFloor(gm),
+    gm.map((g) => ((g.right - g.left) * px).toFixed(2)).join(" "));
+  // The P9 crowds above, at the fine floor (24 px + slack in units of 1 px).
+  const boxed = [[100, 103], [113, 116], [126, 129]];
+  audit("boxed_in", boxed, 0, 400, 24.5, [], "[[0,1],[2]]");
+  audit("pair_close", [[100, 103], [108, 111]], 0, 400, 24.5, [], "[[0],[1]]");
+  audit("shared_steps_like", [[50, 54], [60, 64], [70, 74], [80, 84], [90, 94]], 0, 400, 24.5, [], "[[0,1,2,3],[4]]");
+  // A locked run never joins: its free neighbour merges to the free side.
+  audit("boxed_in, run 0 locked", boxed, 0, 400, 24.5, [0], "[[0],[1,2]]");
+  // Between two locked runs no merge is possible: the residual is reported
+  // at its real width, not grown over locked ink.
+  const res = audit("boxed_in, runs 0 and 2 locked", boxed, 0, 400, 24.5, [0, 2], "[[0],[1],[2]]");
+  check("slotHitGroups boxed in by locked runs: the residual target stays at 23 units",
+    Math.abs(res[1].right - res[1].left - 23) < 1e-9, String(res[1].right - res[1].left));
+  // D12 rows: an empty lane (DHW absent) has no targets; a read-only chart
+  // (what_if off) grows nothing and shares nothing.
+  check("slotHitGroups: an empty lane has no targets", slotHitGroups([], 0, 400, 24.5, () => true).length === 0);
+  check("slotHitGroups: a lane with nothing editable shares no target",
+    ids(slotHitGroups(boxed.map(([x1, x2]) => ({ x1, x2, shown: true })), 0, 400, 24.5, () => false)) === "[[0],[1],[2]]");
+  const targetMembers = fn("targetMembers");
+  check("targetMembers: a shared target's members, a slot's own index, a lane's null",
+    JSON.stringify([targetMembers({ index: "3", members: "3 4" }), targetMembers({ index: "2" }),
+      targetMembers({ channel: "dhw" })]) === "[[3,4],[2],null]");
+}
+
+{
   // R9-UI-3 (#1791 D1, D2b): the header's status pill, the four stat tiles,
   // and the --hpo- token layer the card's colours now resolve through.
   const INDOOR_ID = "sensor.heat_pump_optimizer_indoor_temperature_optimizer";
@@ -14671,6 +14985,75 @@ check("without an indoor reading the corner now label is absent",
   check("boost: every boost key is in en, sv and de",
     boostKeys.length >= 14 && ["sv", "de"].every((l) => boostKeys.every((k) => typeof tables[l][k] === "string")),
     boostKeys.join(","));
+
+  // The block row: a third panel under the boosts over both block switches,
+  // written through `set_boost` with channel "all" and block true.
+  const BLK_SPACE = "switch.heat_pump_optimizer_block_space";
+  const BLK_DHW = "switch.heat_pump_optimizer_block_dhw";
+  const idle = { state: "off", attributes: {} };
+  const blkOff = build(withBoost({ [BLK_SPACE]: idle, [BLK_DHW]: idle }));
+  check("block: the space block switch draws a third row of the pills 2, 4, 6 and 8 h",
+    JSON.stringify(rowsOf(blkOff)) === JSON.stringify(["block:off"])
+    && [...dump(blkOff).matchAll(/data-boost-minutes="(\d+)"/g)].map((m) => m[1]).join(",") === "120,240,360,480"
+    && />Block</.test(dump(blkOff)) && /Heating, cooling and hot water/.test(dump(blkOff)), JSON.stringify(rowsOf(blkOff)));
+  const blkUnder = build(withBoost({ [DHW_SW]: idle, [SPACE_SW]: idle, [BLK_SPACE]: idle }));
+  check("block: the row is drawn under the two boost rows, naming heating and cooling with no hot-water block",
+    JSON.stringify(rowsOf(blkUnder)) === JSON.stringify(["dhw:off", "space:off", "block:off"])
+    && /Heating and cooling/.test(dump(blkUnder)) && !/Heating, cooling and hot water/.test(dump(blkUnder)), JSON.stringify(rowsOf(blkUnder)));
+  check("block: no space block switch, no block row (null control)",
+    !/data-boost-row="block"/.test(dump(build(withBoost({ [BLK_DHW]: idle, [SPACE_SW]: idle })))));
+  check("block: show_boost false hides it", !/data-boost-row/.test(dump(build(withBoost({ [BLK_SPACE]: idle }), { show_boost: false }))));
+  {
+    const { c, calls } = wired(withBoost({ [BLK_SPACE]: idle, [BLK_DHW]: idle }));
+    click(c, '[data-boost-minutes="240"]');
+    check("block: the pressed pill reads starting", JSON.stringify(rowsOf(c)) === JSON.stringify(["block:starting"]));
+    await flush();
+    check("block: the 4 h pill sends set_boost channel all, block true, duration 240 and the entry_id",
+      calls.length === 1 && calls[0].service === "set_boost"
+      && JSON.stringify(calls[0].data) === JSON.stringify({ channel: "all", block: true, duration: 240, entry_id: "E1" }),
+      JSON.stringify(calls));
+    c.boostStrip.disconnect();
+  }
+  {
+    const { c, calls } = wired(withBoost({ [BLK_SPACE]: running(4, 60), [BLK_DHW]: running(2, 60) }));
+    const d = dump(c);
+    check("block: running shows the later end as a countdown with its bar",
+      /role="timer" data-boost-left="block">3 h left · until /.test(d) && /data-boost-bar="block" style="width:75\.0%"/.test(d),
+      d.match(/data-boost-left[^<]*/)?.[0]);
+    check("block: both switches on, no not-blocked line", !/is not blocked/.test(d));
+    click(c, '[data-boost-extend="block"]');
+    await flush();
+    click(c, '[data-boost-stop="block"]');
+    await flush();
+    check("block: +1 h sends extend 60 and Stop sends active false",
+      JSON.stringify(calls.map((x) => x.data)) === JSON.stringify([
+        { channel: "all", block: true, extend: 60, entry_id: "E1" },
+        { channel: "all", block: true, active: false, entry_id: "E1" }]), JSON.stringify(calls));
+    c.boostStrip.disconnect();
+  }
+  const blkCapped = build(withBoost({ [BLK_SPACE]: running(7.5, 10) }));
+  check("block: +1 h is disabled within an hour of the maximum", /data-boost-extend="block" disabled/.test(dump(blkCapped)));
+  blkCapped.boostStrip.disconnect();
+  {
+    const one = build(withBoost({ [BLK_SPACE]: { ...running(4, 60), attributes: { ...running(4, 60).attributes,
+      block_release: "frost floor", cooling_not_blocked: true } }, [BLK_DHW]: idle }));
+    const d = dump(one);
+    check("block: only heating blocked names hot water as not blocked", /Hot water is not blocked/.test(d) && !/Heating is not blocked/.test(d));
+    check("block: a block_release shows a held-off line", /class="boost-line">Held off: frost floor</.test(d));
+    check("block: cooling_not_blocked shows the cooling line",
+      /Cooling continues: no supply switch is configured/.test(d));
+    one.boostStrip.disconnect();
+    const dhwOnly = build(withBoost({ [BLK_SPACE]: idle, [BLK_DHW]: running(4, 60) }));
+    check("block: only hot water blocked names heating as not blocked",
+      /Heating is not blocked/.test(dump(dhwOnly)) && !/Held off|Cooling continues/.test(dump(dhwOnly)));
+    dhwOnly.boostStrip.disconnect();
+  }
+  {
+    const blockKeys = ["boost.block", "boost.block_sub", "boost.block_sub_nodhw", "boost.start_block",
+      "boost.free_dhw", "boost.free_space", "boost.held", "boost.cooling_continues"];
+    check("block: every new key is in en, sv and de",
+      ["en", "sv", "de"].every((l) => blockKeys.every((k) => typeof tables[l][k] === "string")), blockKeys.join(","));
+  }
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
