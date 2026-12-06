@@ -53,3 +53,5 @@
 {"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:90a3b0ab020b", "s": "tests/config_flow_steps.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:fa97390460e6", "s": "tests/config_flow_steps.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/wood_fuel.py:273:GUARD_OFF:a9b5e1a12de4", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:301:BOOLOP:066a92a601f2", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:301:BOOLOP:066a92a601f2", "s": "tests/doc_claims.py", "hit": false}
