@@ -1,0 +1,8 @@
+CARRY-MISSING R11-D12-clamped-caps body item bf7add7b: not in its brief or carries: 'No live roster group owns `_capacity_caps`, the config-flow silent step or `_dhw_build`. `carry_audi'
+CARRY-MISSING R11-D12-clamped-caps body item cdd1a448: not in its brief or carries: '- `coordinator._capacity_caps` floors the envelope at `CAPACITY_FLOOR_FRACTION × p_max`, which can s'
+CARRY-MISSING R11-D12-clamped-caps body item cf3de0a9: not in its brief or carries: "- config_flow.py's silent-mode step accepts a fraction whose ceiling is under p_min on an on/off com"
+CARRY-MISSING R11-D12-clamped-caps body item eadb0f39: not in its brief or carries: "- `_dhw_build`'s scalar `p_run_cap = min(caps)`: one step capped at 0.0 moves the clamped DHW plan f"
+CARRY-LANDED: 4 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
