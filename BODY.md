@@ -8,6 +8,8 @@ The law, D2: emitter heat q = ua × (flow − zone); return R = flow − q ÷ W 
 
 ## Head
 
+574ec7a8122ef4211bbeea5f84e1af774131ff1a. Delta for re-review from a5d6c53088c438d49effbfa085f0b39dad7b5820: one commit, two comment lines' sentence boundaries in `tests/features_model.py` (`git diff --stat a5d6c53088...574ec7a812`: `tests/features_model.py | 4 ++--`, 2 insertions, 2 deletions), no code, test logic or other comment touched. `git merge-tree --write-tree origin/main HEAD` exits 0, so no merge was taken. Every figure below the delta's own was taken at the heads it names and stands.
+
 f00e3f58c3251ce8a281c88aa5d48430f14a812b. Delta for re-review from 6afe7c97e4f808a7a50b7463b8b1e4163e252ef1 (the round-1 head, blocked by verdict/4106 at 194793fc42): two commits, no production, golden, claim, budget or closure line touched (`git diff --stat 6afe7c97e4...HEAD` lists `tests/features_model.py` and five new files under `tests/mutation_ledger/`). 759b97a991 appends the D12 rows check below. f00e3f58c3 appends the check `two-zone valve batch twin at the store's floor` and disposes the five sites mutation-autofix left alive at eaaca4829d (`## Red checks`): one pinned, four triaged. The merge base stays 7eec6bb935f0f5dc56f15f63b86de564611cc82d; `git merge-tree --write-tree origin/main HEAD` at origin/main 004f30d3f57a (2026-12-05T22:27Z) exits 0, so no merge was taken. The harness, architecture-score and COP-signature figures below were taken at 56ac96979a and stand: no production line moved since (the round-1 review re-ran the harness at 6afe7c97e4 figure for figure).
 
 ## Mutation proof
@@ -108,12 +110,11 @@ The kernel argument (`simulate_step`'s `source`, `WeatherSeries.second_source`, 
 
 ## Red checks
 
+- `tests / fast (3.14, 4/4)` at a5d6c53088 (run 47579412731, job 145866696632): `tests/doc_claims.py` refused the comment ratchet, `REFUSE tests/features_model.py: long units 0 -> 2`, two comment sentences over 40 words that this branch added ("Combi store: the hot-water side's net flux ..." and "The batch twin's store law at its floor ..."). Each is split at a clause boundary in 574ec7a812. `python3 tests/doc_claims.py` at a5d6c53088: rc 1, `FAIL no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)`; at 574ec7a812: rc 0, `ok   no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)`. The cheaper detector is that same ratchet in `tests/doc_claims.py`, run locally before handoff (seconds against a CI fast lane); it existed and was not run on the delta's text: no new countermeasure, the brief's prepr now runs it.
 - `tests / closures` at 38be59b15f (the merge-main bot's merge of origin/main 7eec6bb935 into the branch): red, the merged tree's closures out of date; `closures-autofix` re-recorded them in eaaca4829d, green there and at 6afe7c97e4. The cheaper detector is a local `derive_closures.sh`, which the owner's ruling leaves out of every seat's prepr (`PREPR_SKIP_CLOSURES=1`, closures-autofix the repair) because a run costs about 40 minutes against a repair CI makes unattended: no countermeasure, by that ruling.
 - `tests / replay` at 38be59b15f: `1 of 206 replay checks FAILED`, `synthetic-dhw-only.json: cycle_cost [1 offender(s): cpu_ratio 2.15 over its budget 2.084]`, a CPU-time ratio on a shared runner; green at 6afe7c97e4 with production byte-identical (`git diff --quiet 38be59b15f 6afe7c97e4 -- custom_components` exits 0). The cheaper detector would be a local timing run, which measures a different machine than the budget's: none exists.
 - `tests / mutation-autofix` at eaaca4829d: red on `5 added site(s) left alive` in `_valve_two_zone_batch` (thermal_model.py:2432, 2453, 2456 CLAMP_DROP; 2464, 2467 CMP_BOUND), code this part lifted out of `simulate_trajectory_batch` unchanged, which re-keyed the sites. Disposed in f00e3f58c3: 2467 (`delivered <= 0.0` -> `< 0.0`) killed by the new check `two-zone valve batch twin at the store's floor` (a store 1e-4 K above the coldest zone with the pump off: the mutant's batch upper floor leaves the scalar's by 4e-6 K) and pinned in `killed_by/`; 2456 and 2464 triaged equivalent (a negative `delivered` and a zero one read alike through both selectors; `x / x` is 1.0), 2432 and 2453 triaged gap beside their sibling 673651e9 (the `max(dt, 1e-6)` clamp bites only under 1e-6 h). The cheaper detector was this seat's own driver run against the moved function, which the round-1 handoff did not take for the batch helper: answered here, no standing cost added.
 - `tests / mutation` at eaaca4829d: red by construction on the 37 site(s) the round-1 `## Unpinned sites` lists below; `mutation-autofix` pinned the killed sites in 6afe7c97e4, green there. At this head prepr reads `the diff adds no unpinned mutation site`, and the delta adds no production line, so no red is predicted. The cheaper detector is this body's own driver run, already taken: no site waited on CI to learn whether it is killed.
-
-## Unpinned sites`; mutation-autofix pins killed sites after the push. The cheaper detector is this body's own driver run, already taken: no site waits on CI to learn whether it is killed.
 
 ## Unpinned sites
 
@@ -183,3 +184,4 @@ The diff mutants `prepr.sh` drew whose `MUTANT_CMD` (`tests/features_model.py`, 
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
