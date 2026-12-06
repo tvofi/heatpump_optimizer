@@ -529,6 +529,16 @@
     "old": "        return {}",
     "run": "47454846151"
   },
+  "custom_components/heatpump_optimizer/snapshots.py:<module> CONST ad6e2476": {
+    "head": "2747609a02559596d4f494996e26a029c49b7190",
+    "old": "RING_SIZE = 8",
+    "run": "47242562693"
+  },
+  "custom_components/heatpump_optimizer/snapshots.py:SnapshotRing.observe_bias RETURN_DEL 96c9f042": {
+    "head": "3f27f27d600a4427b574d282377658979ecb700f",
+    "old": "        return False",
+    "run": "47590023953"
+  },
   "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CLAMP_DROP 79ab3a2f": {
     "head": "2747609a02559596d4f494996e26a029c49b7190",
     "old": "        x1_spread2 = float(np.var(a[:, 0])) * n_rows / max(n_rows - 1.0, 1.0)",
