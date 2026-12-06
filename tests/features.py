@@ -76754,10 +76754,10 @@ R.check(
     list(_eg_req) == [50.0, 60.0, 64.0] and list(_eg_ceil) == [60.0, 60.0, 65.0],
     f"{list(_eg_req)} under {list(_eg_ceil)}",
 )
-_eg_decay, _eg_gain = _eg_dhw._tank_decay(ua=2.0, dt=1.0, c_dhw=0.5)
+_eg_decay, _eg_gain = _eg_dhw._tank_decay(_eg_dhw.DhwStore(0.5, 2.0, 0.0, 0.0, 0.0, 1.0, 0.0, False), 1.0)
 R.check(
     "EG-A2 an absurdly leaky tank's decay is clamped at 0, never a negative (unstable) factor",
-    _eg_decay == 0.0 and _eg_dhw._tank_decay(0.0, 1.0, 0.5)[0] == 1.0,
+    _eg_decay == 0.0 and _eg_dhw._tank_decay(_eg_dhw.DhwStore(0.5, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, False), 1.0)[0] == 1.0,
     f"decay {_eg_decay}",
 )
 _eg_conf, _ = _eg_sysid._r2_confidence(np.array([5.0, -5.0, 5.0]), np.array([1.0, 2.0, 3.0]), 12)
