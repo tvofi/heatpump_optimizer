@@ -1009,6 +1009,7 @@ DEFAULT_DHW_INLET_TEMP: Final = 10.0
 CONF_DHW_INLET_SEASONAL_AMPLITUDE: Final = "dhw_inlet_seasonal_amplitude"
 DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE: Final = 0.0
 CONF_DHW_INLET_ENTITY: Final = "dhw_inlet_entity"  # live sensor wins over model
+CONF_TANK_ROOM_TEMP: Final = "tank_room_temperature"  # °C air every storage tank loses heat to
 #: Fraction of drain heat a greywater recovery unit returns to the inlet.
 CONF_GREYWATER_RECOVERY: Final = "greywater_recovery_effectiveness"
 DEFAULT_GREYWATER_RECOVERY: Final = 0.0
@@ -1481,6 +1482,7 @@ DHW_COOLING_REFERENCE_AMBIENT_TEMP: Final = 20.0  # °C
 DHW_COOLING_REFERENCE_DELTA: Final = (
     DHW_COOLING_REFERENCE_TANK_TEMP - DHW_COOLING_REFERENCE_AMBIENT_TEMP
 )
+DEFAULT_TANK_ROOM_TEMP: Final = DHW_COOLING_REFERENCE_AMBIENT_TEMP  # °C, the reference room
 # Plausible bounds for the learned rate — a tank that appears to cool outside
 # these is being contaminated by draws or a bad sensor reading.
 DHW_COOLING_RATE_MIN: Final = 0.05  # °C/h

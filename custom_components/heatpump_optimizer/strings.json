@@ -854,6 +854,15 @@
               "buffer_tank_volume": "Litres. The tank between the heat pump and the heating circuits. The optimizer plans around it as a store of cheap heat only once a throttling mixing valve is set up in Options and the tank holds at least 100 litres; otherwise the volume only sizes the tank in the model."
             }
           },
+          "plant_room": {
+            "name": "Room the tanks stand in",
+            "data": {
+              "tank_room_temperature": "Tank room temperature"
+            },
+            "data_description": {
+              "tank_room_temperature": "Average air temperature around the storage tanks (hot water, buffer, wood and combi alike), which they lose standing heat to. Keep 20 °C for tanks indoors; set the yearly average of an unheated cellar, garage or outbuilding where yours stand there."
+            }
+          },
           "combi": {
             "name": "Combi tank (hot water from the buffer)",
             "data": {

@@ -1308,6 +1308,28 @@
     "required": "str",
     "selector": "section"
    },
+   "plant_room": {
+    "config": {
+     "collapsed": "True"
+    },
+    "default": null,
+    "fields": {
+     "tank_room_temperature": {
+      "config": {
+       "max": "35",
+       "min": "-10",
+       "mode": "'box'",
+       "step": "'any'",
+       "unit_of_measurement": "'\u00b0C'"
+      },
+      "default": "20.0",
+      "required": "Optional",
+      "selector": "NumberSelector"
+     }
+    },
+    "required": "str",
+    "selector": "section"
+   },
    "valve": {
     "config": {
      "collapsed": "False"
@@ -4272,6 +4294,28 @@
      "default": "'internal_coil'",
      "required": "Optional",
      "selector": "SelectSelector"
+    }
+   },
+   "required": "str",
+   "selector": "section"
+  },
+  "plant_room": {
+   "config": {
+    "collapsed": "True"
+   },
+   "default": null,
+   "fields": {
+    "tank_room_temperature": {
+     "config": {
+      "max": "35",
+      "min": "-10",
+      "mode": "'box'",
+      "step": "'any'",
+      "unit_of_measurement": "'\u00b0C'"
+     },
+     "default": "20.0",
+     "required": "Optional",
+     "selector": "NumberSelector"
     }
    },
    "required": "str",

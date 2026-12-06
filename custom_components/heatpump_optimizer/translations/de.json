@@ -854,6 +854,15 @@
               "buffer_tank_volume": "Liter. Der Speicher zwischen Wärmepumpe und Heizkreisen. Der Optimierer plant ihn erst dann als Speicher für günstige Wärme ein, wenn in den Optionen ein drosselndes Mischventil eingerichtet ist und der Speicher mindestens 100 Liter fasst; andernfalls legt das Volumen nur die Größe des Speichers im Modell fest."
             }
           },
+          "plant_room": {
+            "name": "Raum, in dem die Speicher stehen",
+            "data": {
+              "tank_room_temperature": "Temperatur im Speicherraum"
+            },
+            "data_description": {
+              "tank_room_temperature": "Mittlere Lufttemperatur um die Speicher (Warmwasser, Puffer, Holz und Kombispeicher gleichermaßen), an die sie Stillstandswärme verlieren. Behalte 20 °C für Speicher im Haus; trage den Jahresmittelwert eines unbeheizten Kellers, einer Garage oder eines Nebengebäudes ein, wenn deine dort stehen."
+            }
+          },
           "combi": {
             "name": "Kombispeicher (Warmwasser aus dem Pufferspeicher)",
             "data": {
