@@ -91,3 +91,4 @@ run=7 tests/guard_pins.py rc=1 8s
 run=8 tests/guard_pins.py rc=0 8s
 run=8 tests/features_model.py rc=0 1s
 run=8 tests/features_actuation.py rc=0 3s
+run=8 tests/features_surface.py rc=0 24s

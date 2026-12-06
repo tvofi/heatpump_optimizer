@@ -420,7 +420,62 @@
   },
   {
    "id": "D3-s1-68",
-   "vote": "pending"
+   "status_at_main": "fixed-at-main",
+   "V1_reproduce": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_22b5ec87.py  (at main the unmodified probe raises TypeError: _valve_two_zone_delivery's 8th parameter changed from scalar u_eff to the tuple zone_loss since the baseline; re-run with only that argument re-shaped, 0.2 -> (0.2, 0.0): $HOME/rv-D3/seat/probe_22b5ec87_mainsig.py, placed temporarily at the harness_path's directory of a clean main worktree)",
+    "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "unmodified: rc=1 TypeError ('float' object is not subscriptable, thermal_model.py:2548). Signature-adapted: delivered_baseline=0.278400 kW delivered_mutant=2.800000 delta=2.521600 null_delta=0.0 reach_valve_calls=64 single_tank=64 (identical to the finder's)",
+    "load1": 1.9,
+    "thread_factor": 1.0,
+    "outcome": "probe reproduced after an API-only adaptation; the survival half does not hold at main (see V2)",
+    "perturbation": {
+     "change": "`) / max(dt_hours, 1e-6)` -> `) / min(dt_hours, 1e-6)` on the single-tank `available =` statement, in memory",
+     "got": "0.2784 -> 2.8 kW",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_22b5ec87.py (harness copied into $HOME/rv-base at its harness_path)",
+     "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "unmodified probe at the baseline: identical to the finder's",
+     "load1": 0.49,
+     "thread_factor": 1.0,
+     "outcome": "reproduced exactly",
+     "perturbation": {
+      "change": "`) / max(dt_hours, 1e-6)` -> `) / min(dt_hours, 1e-6)` on the single-tank `available =` statement, in memory",
+      "got": "same",
+      "moved_as_stated": true
+     }
+    }
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && python3 tools/audit/seat/mutant_run.py --in-place --spec $HOME/rv-D3/seat/v2/spec.json --cmd 'bash $HOME/rv-D3/seat/v2/v2cmd.sh' --timeout 9000  (stage 1: guard_pins, features_model/actuation/surface/inputs, config_flow_steps, validate, doc_claims, block_duty, edge, stop at first red; stage 2: GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a (main^1; GOLDEN_REF=main trips env_drift's and stress.py's self-comparison refusal) tests/run.sh, which runs env_drift.py --all and every script incl. stress.py). NULL: SURVIVED NULL (full gate rc=0, 3078 s, load1 1.14); own probe: cd <clean main worktree> && PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-68",
+    "metric": "(decisive) mutant_run.py verdict for THIS finding's exact old->new line at main through the full CI gate; (beside it) cases of own inputs whose public output moves under the whole-module mutant, null case must be 0",
+    "got": "KILLED D3-s1-68_22b5ec87 at main in stage 1 by tests/guard_pins.py (8 s, load1 1.32): 2 of 444 checks fail -- 'a valved single tank's delivery is bounded by the coldest zone it feeds (D3-wave-19404e3632806509)' (tests/guard_pins.py:1238, added by 71d5f65e98 #3755, 2026-11-27) and 'a zero or sub-microsecond step keeps the buffer-ceiling cap finite and below the ceiling (D3-wave-c5e678a5d1812e40)' (:1261, d8c1e8b01b, 2026-11-27). Neither check exists in the baseline's guard_pins.py (grep 0). The ledger CLAMP_DROP 11808d14 entries on the same text are a different operator; this max->min mutant is killed too. Own probe: moved=3/3 tanks (30 L@23 C, 15 L@26 C, 50 L@22 C; e.g. 0.4176 -> 2.8 kW), null=0 (500 L at 70 C)",
+    "load1": 1.32,
+    "difference": "fixed since the baseline: the killing checks postdate the baseline",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: the verdict is a pass/fail count and the probe numbers are deterministic floats/labels, immune to load; gate wall provisional (load1 ~1.1) -- holds",
+     "gate mode: run at main through GATE_SCOPE=full GOLDEN_MODE=drift (env_drift.py --all against main^1) -- the CI mode, not the 5-fixture default; KILLED there in stage 1 by tests/guard_pins.py (no golden mode needed)",
+     "grid artefact: not an aggregate; own V2 cases are listed one by one -- holds",
+     "null control: mutant_run's automatic NULL SURVIVED on the full gate (rc=0), and both probes' null arms read 0 -- present and passing",
+     "real HA vs stub: _valve_two_zone_delivery runs inside ThermalModel.simulate_step on every two-zone throttled-valve plan (the probe's spy counts 64 single-tank calls on 8 public steps) -- reachable",
+     "severity by consequence: at the baseline a valve could have drawn heat a near-empty tank does not hold, unseen (a physics error in the plan model): low as a test gap is the floor; at main nil"
+    ],
+    "null_control": {
+     "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-68",
+     "got": "null=0; gate NULL SURVIVED"
+    },
+    "test_gap_mutation": "custom_components/heatpump_optimizer/thermal_model.py:2628 (main; baseline :2593) `) / max(dt_hours, 1e-6)` -> `) / min(dt_hours, 1e-6)` in the single-tank branch; at main tests/guard_pins.py:1238 and :1261 fail on it",
+    "severity": "low",
+    "seam_rule": "the finder's rule (tabulate.py --tsv | grep SURVIVED) lists its own baseline survivor table, a record and not a re-measure at main; it does enumerate the phenomenon (surviving single-line mutants) as a class, so it is accepted as the class rule, with mutant_run.py over the line as the per-seam check at main",
+    "class": "hygiene"
+   },
+   "vote": "verify",
+   "vote_severity": "low",
+   "metric_definition": "mutant_run verdict for the exact line edit through the full CI gate at main; probe: kW the single-tank valve delivers from a near-empty tank on one step"
   },
   {
    "id": "D3-s1-69",
