@@ -12,7 +12,7 @@
   into a pass, a refusal never retried, an op neither
   reported nor marked `UNRUN` and pending, a refusal by a worktree on no origin
   ref pending under one `CASCADE` line, `hold <tree-path> <op>` released once
-  main carries the path and `HOLD-STALE` after 24 h), `plan-beat` (`replan.py`
+  main carries the path and `HOLD-STALE` after 24 h), `postmerge-drain` (one `postmerge.py drain --queue-state S` pass over the merges the train spooled, a no-op while the train's own drain holds the lock: its `postmerge-drain: BACKLOG`, `OWED` and `UNREADABLE` lines, the rest of its output appended to `S/postmerge.drain.log`), `plan-beat` (`replan.py`
   then `state_docs.py --push --mirror --plan`, `PLAN MOVED` when the
   mirrored `PLAN.html` changed, and a `pages.yml` dispatch after a state push that
   landed, so `plan_public.py` republishes the public page), `gantt` (`sweep_gantt.py`'s `GANTT-SLIP` and
