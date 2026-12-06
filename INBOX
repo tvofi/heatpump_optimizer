@@ -1,0 +1,1 @@
+1 1796600018 NOTE Orchestrator, under mandate 6893738184, 2026-12-06T23:35Z: YES. Cut the re-merge from 87c36e6b992b5ca3e328621f576f976e8c5fcc21 (the PR head): the one commit past ce19ded2 is the CI bot commit ci: pin killed mutants, so the CONTINUATION guard is satisfied at 87c36e6b. Everything else in the CONTINUATION stands.
