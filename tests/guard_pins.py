@@ -5794,9 +5794,9 @@ def _sidE_pins() -> dict[str, bool]:
 
 # >>> R11-MUTPIN-coordinator
 # Killing checks for coordinator.py's unpinned mutation sites (R11-MUTPIN-coordinator; design at
-# 3184a6fdc8). Each pin names the ledger anchor's hash it kills, drives the coordinator method (a
-# live coordinator, or the unbound method on a host carrying only what that method reads) and holds
-# a null arm off the boundary. tests/mutation_ledger/killed_by/ holds each row; a line carrying two
+# 3184a6fdc8). Each pin names the ledger anchor's hash it kills and holds a null arm off the boundary.
+# It drives the coordinator method: a live coordinator, or the unbound method on a host carrying only
+# what that method reads. tests/mutation_ledger/killed_by/ holds each row; a line carrying two
 # mutants shares one anchor, and its pin kills both.
 _MPC = coordinator_mod.HeatPumpOptimizerCoordinator
 _MPC_T0 = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
