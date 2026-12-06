@@ -288,12 +288,6 @@ INERT = (
     # whole (case_select.TABLE_REL). `inert_closure_violations` refuses a
     # closure that reads it.
     "tests/case_closures.json",
-    # The nightly survivor record (`mutation_table.SURVIVORS`): only
-    # `drain_pool`, in the nightly `mutation-ledger` lane, reads it, and
-    # `mutation-ledger-push` rewrites it on main. No gate script reads it; the
-    # functions that read and write it are pinned in tests/entities.py on
-    # temporary files. An unreadable record draws as no record.
-    "tests/mutation_survivors.json",
     # The private-advisory pointer (#801). GitHub renders it; no gate script
     # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root
     # file forced the FULL suite and failed the orphan check on #819.
@@ -642,6 +636,12 @@ INERT_EXCEPT = (
     # R11-CLOSEOUT-POLICY-FRICTION: ci_pause.py imports ci_rerun.py for its inherited-red
     # read, so tests/entities.py's run of that self-test opens it. Same route as ci_priority.py.
     "tools/audit/seat/ci_rerun.py",
+    # R11-MUTATION-SURVIVOR-ROUTING: tests/entities.py drives `debt_seat_covers`,
+    # which loads check_scopes.py's resolver, and check_scopes.py imports the
+    # enumerator. Same route as text_ledger.py: tools/audit/ stays INERT, these
+    # two join the recorded closure.
+    "tools/audit/check_scopes.py",
+    "tools/audit/enumerate.py",
     # R11-PRE-STANDING-SCRIPTS: the tick loads the owed watch (its fired-ledger,
     # seat-on and FIRE-OWED reads moved there), so that self-test reads it. Same
     # route as ci_priority.py: the prefix stays INERT, the file joins the closure.
