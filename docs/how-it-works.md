@@ -306,8 +306,10 @@ Defaults, for orientation: upper mass 3 kWh/°C, lower 8 kWh/°C, upper loss
 0.08 kW/°C, lower 0.07 kW/°C, inter-zone transfer 0.5 kW/°C, radiator share
 0.4, buffer tank 35 L. Single-zone defaults are a 10 kWh/°C house at
 0.15 kW/°C. When two-zone parameters are not configured the model falls back to
-single-zone; hot water optimization activates as soon as any one of a DHW
-temperature sensor, a tank volume or a set of demand windows is configured.
+single-zone. Hot water is planned when **The house has a hot water tank** is
+ticked; an entry created before that switch existed has no answer stored, and
+there hot water is planned when any one of a DHW temperature sensor, a tank
+volume or a set of demand windows is configured.
 
 ### Heat loss, wind and rain
 
@@ -856,10 +858,10 @@ water is the wrong trade.
 ### Compressor starts
 
 A start costs oil dilution, wear, and the loss while the system re-establishes
-steady state. It is modelled as a smooth term on the step-to-step power
-difference, which keeps the problem continuous — a true minimum-runtime
-constraint would make it a mixed-integer program, not affordable inside a Home
-Assistant update.
+steady state. The solve charges the cycling cost once per start, an off-to-on
+edge of the compressor; a change of level inside a run costs nothing, and the
+commit pass in [The objective, term by term](#the-objective-term-by-term)
+(*A priced start is counted as one start*) turns the plan into whole runs.
 
 It defaults to **zero**, because the measurement came first: realistic plans
 make two to four starts a day, so most installs have nothing to fix. The plan's
@@ -872,7 +874,7 @@ eventual swap — and an opt-in switch lets that realised wear price floor the
 cycling cost the optimizer plans with.
 
 A switch between hot water and heating at a steady draw is invisible to the
-cycling term, which prices swings in the total draw. On a pump that stops
+cycling term, which counts starts of the combined draw. On a pump that stops
 the compressor at such a switch, it is a stop and a start. With **Pump duty
 control** at Control the optimizer learns, per direction, how often a switch
 it wrote stopped the compressor and for how long; once that is established
@@ -1042,8 +1044,11 @@ restart.
 So each input has a maximum age, and an over-age value is treated as **missing**
 rather than as data: the learners freeze rather than training on it. A room
 temperature may reasonably be minutes old and an outdoor forecast hours, so the
-limits differ per input (60 minutes for indoor and tank temperatures, 180 for
-outdoor, 30 for power meters, with a configurable slack multiplier). The **Input
+limits differ per input (six hours for the indoor, tank, floor-return and
+lower-floor temperatures, whose probes report only on change and can stay silent
+through a calm night; 180 minutes for outdoor; 30 for a power meter that polls,
+none for one that reports only on change and holds 0 W while the pump idles; 60
+for the valve outlet and the wood tank; with a configurable slack multiplier). The **Input
 Problem** binary sensor names which inputs are stale, how old they are, and why
 the learners paused. It is on by default, because it protects everything else
 and costs nothing. Learning also freezes while an external heat source is active
@@ -1354,6 +1359,13 @@ bias. Time constant must land in 0.1–200 h and the loss coefficient in
 by the achieved temperature excursion, because R² cannot see that a flat fit
 explains flat data well. If the data cannot support three columns at all, the
 fit degrades to the two-column form and reports no gains figure.
+
+The loss coefficient the identification publishes (`heat_loss_kw_per_c` in its
+attributes) is on the configured zone total, the upper floor's loss plus the
+lower floor's as configured, which is the base the learned heat-loss scale
+multiplies. It is not the effective loss `heat_loss_w_per_k` reports: on a
+two-zone house that effective figure also carries the learned lower-floor ratio,
+so once that ratio rises above 1 the identification figure reads below it.
 
 ### The rest of the learners
 

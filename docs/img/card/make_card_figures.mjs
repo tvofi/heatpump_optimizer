@@ -1,15 +1,15 @@
 // Generates the docs/ figures that are pictures OF THE CARD, by running the
 // shipped card through the same rig tests/card.mjs uses and annotating what it
-// drew. Nothing here draws a chart: every coordinate a callout points at is
+// drew. Nothing here draws a chart. Every coordinate a callout points at is
 // read back out of the card's own output, so a series that moves takes its
 // label with it and a series that stops being drawn takes its label away.
 //
 // Lives beside its output because `docs/` is INERT in tests/closure.py --
 // nothing under tests/ reads it -- so the generator needs no closure entry and
-// changing it selects no gate script. The cost of that is that nothing re-runs
-// it either: a change to what the CARD draws leaves these figures stale and no
-// check anywhere says so, so the seat that changes the card is the one that
-// has to run this (#558 C2/C3). tests/card_drift.mjs says the same thing where
+// changing it selects no gate script. The cost is that nothing re-runs it
+// either. A change to what the CARD draws leaves these figures stale, and no
+// check anywhere says so. The seat that changes the card has to run this
+// (#558 C2/C3). tests/card_drift.mjs says the same thing where
 // that seat will be reading. (A generator under tools/ would be an
 // orphan until tests/closure.py named it, and closure.py is a GATE_FILE.)
 //
@@ -59,12 +59,12 @@ const cardSrc = fs.readFileSync(path.join(ROOT, CARD_PATH), "utf8");
  *
  * The instant matters. The plotted window is `[now, now + horizon]`
  * (`defaultWindow`), so the now marker sits at the plot's left edge on every
- * real install -- the plan starts at now -- and it is drawn at all only while
- * the clock is inside the window. Freezing at the payload's first sample is
- * therefore both the faithful view and the one whose plot is full: any later
- * instant leaves the tail of the window empty, and any earlier one (the real
- * clock, months away) trips `defaultWindow`'s historical-data fallback and
- * draws no marker.
+ * real install, where the plan starts. It is drawn at all only while the clock
+ * is inside the window. Freezing at the payload's first sample is therefore
+ * both the faithful view and the one whose plot is full. Any later instant
+ * leaves the tail of the window empty, and any earlier one (the real clock,
+ * months away) trips `defaultWindow`'s historical-data fallback and draws no
+ * marker.
  */
 function renderChart(planPath, extraConfig) {
   const plan = JSON.parse(fs.readFileSync(planPath, "utf8"));
@@ -173,8 +173,8 @@ function at(pts, frac) {
 }
 
 /** Only one series visible, as a real card config would ask for it.
- * `series: {key: false}` is the documented option, and hiding the rest makes
- * the card rescale the axes to what is left -- so each panel is the card's own
+ * `series: {key: false}` is the documented option. Hiding the rest makes the
+ * card rescale the axes to what is left, so each panel is the card's own
  * answer to "show me just this", not a crop with the neighbours painted out. */
 function onlySeries(keep) {
   const series = {};
@@ -209,7 +209,7 @@ function bbox(lists) {
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-// The one font stack, matching the hero in README.md.
+// The system font stack, the same one make_model_figures.py's FONT draws with.
 const FONT = `-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
 const INK = "#1c1c1c";
 const RULE = "#8a8a8a";

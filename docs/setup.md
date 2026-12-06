@@ -137,8 +137,8 @@ Two things worth knowing about this menu:
 - **It belongs to adding a new entry, and Quick setup also to changing one.**
   The menu itself appears only while setting the integration up, but the
   Quick setup questions are also reachable afterwards: open the integration
-  and choose **Configure**, where **Quick setup** is the last entry on the
-  first menu. It asks the same questions over the entry's existing settings,
+  and choose **Configure**, where **Quick setup** is the last of the eight
+  pages on the first menu, just above **Advanced settings**. It asks the same questions over the entry's existing settings,
   each pre-filled with the entry's own recorded answer: change an answer and
   submit, and the thermal model is re-derived from the questionnaire;
   submit without changing anything and nothing is written. The device
