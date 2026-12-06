@@ -1,0 +1,7 @@
+CARRY-STATUS R11-D12-wood-plant body item 13a438b3: a status line on its own carry, lands nothing: '- Carry 0 (pass-2 rows): override units (row 15) and the generic keys read as wood (row 12) are Part'
+CARRY-STATUS R11-D12-wood-plant body item 08f6bf71: a status line on its own carry, lands nothing: "- Carry 1 (items 889297f5): the buffer probe as the mix's cold side in the outlet and buffer descrip"
+CARRY-MISSING R11-OWNER-WOOD-COST-SAVING body item 9d47afaf: not in its brief or carries: "- Carry 2 (items 3ee8a4f0): this part moves no gate that `docs/setup.md`'s supported-installs table "
+CARRY-LANDED: 1 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
