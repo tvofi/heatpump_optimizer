@@ -29,6 +29,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D12-no-indoor-house (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-apply-schedule-dhw (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-learners (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-D12-tank-ambient-entity (stage handoff): no branch pushed yet, so nothing to fetch
 - R11-DOCS-SUPPORTED-INSTALLS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-MUTATION-SURVIVOR-ROUTING (stage in-progress, branch `fix/r11-mutation-survivor-routing`): `git fetch origin fix/r11-mutation-survivor-routing && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CHURN-GUARD (stage in-progress, branch `fix/r11-churn-guard`): `git fetch origin fix/r11-churn-guard && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -44,11 +45,15 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-MUTPIN-prefill-offer (stage in-progress, branch `fix/r11-mutpin-prefill-offer`): `git fetch origin fix/r11-mutpin-prefill-offer && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-device-prefill (stage in-progress, branch `fix/r11-mutpin-device-prefill`): `git fetch origin fix/r11-mutpin-device-prefill && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-snapshots (stage in-progress, branch `fix/r11-mutpin-snapshots`): `git fetch origin fix/r11-mutpin-snapshots && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-MUTPIN-sensor (stage in-review, branch `fix/r11-mutpin-sensor`): `git fetch origin fix/r11-mutpin-sensor && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-MUTPIN-coordinator (stage in-progress, branch `fix/r11-mutpin-coordinator`): `git fetch origin fix/r11-mutpin-coordinator && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-diagnosis (stage in-progress, branch `fix/r11-mutpin-diagnosis`): `git fetch origin fix/r11-mutpin-diagnosis && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-topology (stage in-progress, branch `fix/r11-mutpin-topology`): `git fetch origin fix/r11-mutpin-topology && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-MUTPIN-ledger (stage handoff, branch `fix/r11-mutpin-ledger`): `git fetch origin fix/r11-mutpin-ledger && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-MUTPIN-store (stage handoff, branch `fix/r11-mutpin-store`): `git fetch origin fix/r11-mutpin-store && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D17-lower-setpoint-max (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CHURN-GUARD, R11-CI-MUTATION-BUDGET, R11-D12-apply-schedule-dhw, R11-D12-card-buffer-label, R11-D12-card-chart-parts, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-no-indoor-house, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-DX0-OWNER-ACTS, R11-HOTFIX-CASE-CLOSURES, R11-INSTR-head-readiness-P4, R11-MUTPIN-battery, R11-MUTPIN-binary-sensor, R11-MUTPIN-coordinator, R11-MUTPIN-device-prefill, R11-MUTPIN-diagnosis, R11-MUTPIN-drift, R11-MUTPIN-frontend, R11-MUTPIN-ledger, R11-MUTPIN-legionella, R11-MUTPIN-name-match, R11-MUTPIN-prefill-offer, R11-MUTPIN-pump-arbiter, R11-MUTPIN-repairs, R11-MUTPIN-sensor, R11-MUTPIN-services, R11-MUTPIN-snapshots, R11-MUTPIN-store, R11-MUTPIN-sysid, R11-MUTPIN-topology, R11-OUTSIDE-HYBRID-SOURCE, R11-OUTSIDE-START-APPROACH, R11-OWNER-FLOW-METER-HEAT, R11-OWNER-HEAT-BLOCK, R11-OWNER-WOOD-COST-SAVING, R11-PREDICT-RESIDUE, R11-RELAY-UPDATE-CONFLICT, R11-SEAM-product-text, R11-TOOLCHAIN-FRESHNESS
+Ready next (after-edges satisfied; nothing open constrains them): R11-CHURN-GUARD, R11-CI-MUTATION-BUDGET, R11-D12-apply-schedule-dhw, R11-D12-card-buffer-label, R11-D12-card-chart-parts, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-no-indoor-house, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-DX0-OWNER-ACTS, R11-HOTFIX-CASE-CLOSURES, R11-INSTR-head-readiness-P4, R11-MUTPIN-battery, R11-MUTPIN-binary-sensor, R11-MUTPIN-coordinator, R11-MUTPIN-device-prefill, R11-MUTPIN-diagnosis, R11-MUTPIN-drift, R11-MUTPIN-frontend, R11-MUTPIN-ledger, R11-MUTPIN-legionella, R11-MUTPIN-manual-plan, R11-MUTPIN-name-match, R11-MUTPIN-narrative, R11-MUTPIN-prefill-offer, R11-MUTPIN-pump-arbiter, R11-MUTPIN-repairs, R11-MUTPIN-sensor, R11-MUTPIN-services, R11-MUTPIN-snapshots, R11-MUTPIN-store, R11-MUTPIN-sysid, R11-MUTPIN-topology, R11-OUTSIDE-HYBRID-SOURCE, R11-OUTSIDE-START-APPROACH, R11-OWNER-FLOW-METER-HEAT, R11-OWNER-HEAT-BLOCK, R11-OWNER-WOOD-COST-SAVING, R11-PREDICT-RESIDUE, R11-REINTAKE-card-slot-floor, R11-REINTAKE-dhw-seeds, R11-REINTAKE-test-barriers, R11-REINTAKE-unload-reap, R11-RELAY-UPDATE-CONFLICT, R11-SEAM-product-text, R11-TOOLCHAIN-FRESHNESS
 
 ## Resume steps
 
