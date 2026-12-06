@@ -1,0 +1,3 @@
+  FAIL _ABSENT_FALLBACKS is exactly the proven set  [unproven but listed: ['lower_floor_emitter', 'upper_floor_emitter']; proven but missing: []]
+  FAIL _ABSENT_IS_NOT_DEFAULT is exactly the rest, none of it padding  [listed: ['dhw_tank_volume', 'dhw_windows', 'space_setpoint_high_limit_entity', 'space_setpoint_low_limit_entity', 'tibber_token', 'valve_outlet_temp_entity', 'wood_furnace_efficiency', 'wood_packing', 'wood_type']; derived: ['dhw_tank_volume', 'dhw_windows', 'lower_floor_emitter', 'space_setpoint_high_limit_entity', 'space_setpoint_low_limit_entity', 'tibber_token', 'upper_floor_emitter', 'valve_outlet_temp_entity', 'wood_furnace_efficiency', 'wood_packing', 'wood_type']]
+2 of 765 checks FAILED

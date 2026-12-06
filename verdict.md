@@ -1,0 +1,23 @@
+Fix review: merge 9c34ad7538fd57a51e1f8adb1b1a0e80c9ee5ad6
+
+bus-nonce: bf40e8e3aa12790279a655e2a5d32f03
+
+Round 2 (delta review over e80285823c7c7652e7fea9f06e3999740bdc0bda; the previous verdict blocked `class-open` on topology.py's "Floor loop return" slot drawn in the "Lower floor (radiators)" box).
+
+## Previous findings
+
+- The Block is resolved. `describe_setup` now labels the `floor_return_temp_entity` slot "Radiator loop return" (sv "Radiatorkretsens retur", de "Heizkörperkreis-Rücklauf") where the published `zone_emitters["lower_zone"]` is radiators, and keeps "Floor loop return" otherwise. The check "zone emitters: the floor-loop return slot is named by the lower answer (96 rows)" in tests/features_model.py drives it. Its rows are the 32-row zone-emitter matrix (zones × upper × lower answer, including not-given and invalid) in en, sv and de, so the D12 row the Block named (optional floor-return slot × lower answer radiators) is enumerated and tested. Null control: floor, not given and invalid keep the label every install had, and one zone draws no slot.
+- The widened class rule's card.js:93 seam (health page "Floor heating return temperature sensor") is dispositioned in the body and carried to R11-SEAM-product-text as its own Forward-carry line, with a measured case and a null control, as the Block asked.
+- The previous Residual (a 750 L tank with no valve titled "System water") stays carried by the previous verdict to R11-SEAM-product-text. This delta does not touch it.
+
+## Evidence
+
+- Head 9c34ad7538fd57a51e1f8adb1b1a0e80c9ee5ad6, re-read from the REST pulls API before the verdict (ev/HEAD.txt). `git merge-tree --write-tree origin/main <head>` exit 0 against origin/main 8a9c9a5e54.
+- CI: `merge_train.py classify 9c34ad75... --pr 4116`: `GREEN 9c34ad7538fd57a51e1f8adb1b1a0e80c9ee5ad6 pending: none red: none`, rc 0 (ev/classify.txt). review_packet refused `head-ready` only because its own classify call went through GraphQL (HTTP 403). classify itself read GREEN over REST. No red, so no `## Red checks` answer is owed.
+- Fixer delta (e80285823c..9be66fc59b: d590716f8a, 4f02a4861c, a753641b39): topology.py, which computes `zone_emitters` once before the slot list and adds one label override plus the sv and de rows, and tests/features_model.py, which adds the 96-row check. Moving `_zone_emitters` earlier changes no other output: the function is pure, and the publish below reads the same value.
+- Failing test first: at d590716f8a, `1 of 44 FEATURE CHECKS (MODEL SEAM) FAILED`, the 96-row check alone, first row `(True, 'floor', 'radiators', 'en'), ['Floor loop return']`. At the head: `ALL 69 FEATURE CHECKS (MODEL SEAM) PASSED`. The total is 69 because main's merge added checks.
+- Reviewer mutants on the delta, 6 of 6 killed, each by the 96-row check alone (`1 of 69 FEATURE CHECKS (MODEL SEAM) FAILED`): predicate negated; predicate read from `upper_zone`; label override dropped (fix reverted); override keyed to the wrong slot; sv row deleted; de row deleted.
+- `cloud-setup.sh --kernels python3 tests/features_model.py`: `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (ev/kernels.txt).
+- Remerge delta (`git diff 9be66fc59b 9c34ad7538 -- tests/features_model.py`, ev/remerge_delta.diff): its +/- lines are identical to `git diff 004f30d3f5 f6ac703681 -- tests/features_model.py`, main's own change, so no line was edited. `git show --remerge-diff 9c34ad7538` removes only the three conflict markers (ev/remerge_diff.txt). main's tank-ambient section runs at the head beside the branch's _ze_ section, all ok, no name collision.
+- Vacuous probe (proto/vacuous-probe), base f6ac703681 (ev/vacuous_probe.txt): `rule A 0, B 0, C 1`. The C line is `config_flow.py:2524 LINE-REVERT UNMEASURED`. The body records this mutant as `config_flow.py:2521 LINE_REVERT: killed by tests/config_flow_steps.py` at the old merge base. The line is `CONF_TIBBER_TOKEN, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,` at 2521 in e80285823c and at 2524 in 9c34ad75, because main's merge added 3 lines above it. Re-run at the head, reverting it to `CONF_TIBBER_TOKEN,` gives `FAIL _ABSENT_FALLBACKS is exactly the proven set`, `2 of 765 checks FAILED` (ev/cf_line_revert.txt). So the line is answered and killed: the probe misses it only because of the line shift, and it is not a mutation-vacuous site.
+- Scope: the delta under custom_components/ is topology.py's slot labels alone. The goldens' null control holds: an unanswered install's lower answer is None, so the override is empty, and CI's golden lanes are green at this head. No widening is needed.
