@@ -1,0 +1,16 @@
+0a1
+> +                                T_wood - p.tank_room_temp
+3d3
+< +            T_wood - p.tank_room_temp
+8a9
+> +        T_buf - p.tank_room_temp
+17a19
+> +    loss = p.buffer_tank_heat_loss_coefficient * (tank - p.tank_room_temp)
+22a25
+> -                                T_wood - TANK_ROOM_AMBIENT_TEMP
+25d27
+< -            T_wood - TANK_ROOM_AMBIENT_TEMP
+31a34
+> -        T_buf - TANK_ROOM_AMBIENT_TEMP
+39a43
+> -    loss = p.buffer_tank_heat_loss_coefficient * (tank - TANK_ROOM_AMBIENT_TEMP)
