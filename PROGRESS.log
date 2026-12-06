@@ -13,3 +13,4 @@
 1796515721 HB alive
 1796516250 CKPT battery 8 file(s)
 1796516253 SEAT battery reported
+1796516256 HB module battery rc=0 status=measured killed=2 survived=7
