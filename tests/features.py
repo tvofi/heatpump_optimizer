@@ -64602,6 +64602,27 @@ R.check(
     _p8_noent.hass.services.calls == [],
     f"got {_p8_noent.hass.services.calls!r}",
 )
+# The other arm of that guard: a notice naming its entity but carrying no
+# value or target (neither key, or both None) writes nothing and still
+# closes, rather than raising on ``float(None)`` and leaving the notice open.
+_p8_noval_got = []
+for _p8_noval_data in ({"entity_id": "number.dhw_sp"},
+                       {"entity_id": "number.dhw_sp", "target": None, "value": None}):
+    _p8_noval = _sp_repairs.DhwSetpointRepairFlow()
+    _p8_noval.hass = _FakeHass({"number.dhw_sp": FakeState("50", unit="°C")})
+    _p8_noval.data = _p8_noval_data
+    try:
+        _p8_noval_res = _asyncio.run(_p8_noval.async_step_confirm({}))
+    except Exception as _p8_noval_exc:  # noqa: BLE001 -- the failure is the reading
+        _p8_noval_res = f"{type(_p8_noval_exc).__name__}: {_p8_noval_exc}"
+    _p8_noval_got.append((_p8_noval.hass.services.calls, _p8_noval_res))
+R.check(
+    "a repair naming its entity but no value writes nothing and still closes the flow",
+    len(_p8_noval_got) == 2
+    and all(calls == [] and isinstance(res, dict) and res.get("type") == "create_entry"
+            for calls, res in _p8_noval_got),
+    f"got {_p8_noval_got!r}",
+)
 
 # The weather sibling: get_forecasts rows arrive in the weather entity's own
 # temperature_unit, as its wind does in wind_speed_unit. 50 degF is 10 degC.
