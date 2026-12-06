@@ -18,7 +18,24 @@ Three existing checks stored hot-water keys on an entry without hot water, and t
 
 ## Head
 
+`c960e486438b774585e31fdf0ce4f6116b8e0fcd`, one commit on `e2f6bd1978f1869953ae78391a920f1b591d28c4` (the `Fix review: blocked e2f6bd19 comment-displaced` repair, below). origin/main was 8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a at 2026-12-06T11:29:51Z (`date -u`), and `git merge-tree --write-tree origin/main HEAD` exits 0.
+
+The figures below that name `ecc324b53f` or `2ca0490d9a` were taken there and are not re-taken: the repair is comments only.
+
 `ecc324b53f203ba036ff0f80ca96612808f0b8cf`, cut from origin/main 3d17024009b483b193bb7418f2eb9c3c14dcc109 (the merge base); this pass adds two commits on 2ca0490d9a8a7a1d725f299102b94b0f340de543. origin/main was 004f30d3f57ac9e9c82076b3eeba6d30821c2e62 at 2026-12-05T19:51:48Z (`date -u`), and `git merge-tree --write-tree origin/main HEAD` exits 0.
+
+## Repair: comment-displaced
+
+The delta from `e2f6bd19` is comments only, in `custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js` (`git diff e2f6bd19 c960e48643 --stat`: 1 file, 4 insertions, 3 deletions):
+- `/** Everything the draft changes, as service call arguments. */` moves back directly above `WhatIfPanel.overrides()`; `hotWaterFields(draft)` had been inserted between them, orphaning it onto `hotWaterFields`.
+- The `dhw_min_temperature` comment in `hotWaterFields` named only `SERVICE_SCHEMA_SIMULATE_PLAN`; it now names both calls the fields feed: `SERVICE_SCHEMA_SIMULATE_PLAN` (applied to the coordinator's scratch parameters) and `SERVICE_SCHEMA_APPLY_SCHEDULE` (`handle_apply_schedule` stores it into the entry's options).
+
+Figures at `c960e48643`:
+- `git diff -w e2f6bd19 c960e48643 | grep '^[-+] ' | grep -v '^[-+] *\(//\|/\*\*\)'` prints nothing: every changed line is a comment. Null control: the same filter over `git diff -w $(git merge-base origin/main HEAD) e2f6bd19 -- custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js | grep ... | wc -l` prints 39: the hot-water code this branch adds.
+- Scope of the delta: `python3 tests/closure.py select --diff e2f6bd19` prints `MODE: SCOPED -- 9 script(s) run, 31 scoped out`. Run with `PYTHONPATH=tests/hastub`: `tests/card.mjs` prints `ALL CARD CHECKS PASSED` (after `tests/plan_view.py`); `tests/card_drift.mjs` prints `card_drift: 2 state(s) moved and claimed, 48 identical`; `tests/entities.py` prints `ALL 2896 ENTITY CHECKS PASSED`; arch_score_head, deployment_shape, doc_claims, harness_headers exit 0. `tests/features.py` is left to CI: no Python line moved.
+- `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED`.
+- `vacuous_probe.py --base e2f6bd19` prints `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0`; `--base` the merge base prints `PASS -- 1 changed production file(s); rule A 0, B 0, C 0`.
+- `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh BODY.md` at c960e48643 exits 0 (`PRE-PR: c960e48643... rc=0`): `ci predict` no red predicted against 8a9c9a5e54b9, `pr-body` 0 errors.
 
 ## Mutation proof
 
@@ -99,7 +116,9 @@ The other D12 axes are not reached. The change reads only the hot-water flag (`d
 
 ## Red checks
 
-- `mutation` at 2ca0490d9a8a: red by construction on the 4 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push. No cheaper detector exists: the red is the pin ledger lacking rows for lines this diff adds. The rows are written by the lane after the push, and each site's kill is shown under `## Mutation proof`.
+- `tests / mutation` at 2ca0490d9a8a: red by construction on the 4 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push. No cheaper detector exists: the red is the pin ledger lacking rows for lines this diff adds. The rows are written by the lane after the push, and each site's kill is shown under `## Mutation proof`.
+- `gate`: cancelled, not failed, at e2f6bd19: runs 47577792200 and 47577246387 were cancelled at 2026-12-06T01:38Z by the CI-priority cancel that frees runners for critical-path pull requests. Not a defect of this branch; no cheaper detector exists, because no failure occurred: the answer is a re-run. Carry: dismissed: a cancelled run, not a failure on this branch.
+- `tests / mutation`: red on 77170fc0 (the delivery-row commit), where the job refused this branch's newly added unpinned sites; the `mutation-autofix` job then pushed their kills as e2f6bd19 (`ci: pin killed mutants`), and `tests / mutation` is green at the head. This is the repair path `ci-autofix.md` describes; the cheaper detector, `prepr.sh`'s ci predict, already exists, so no new one is owed. Carry: dismissed: repaired by the mutation autofix at e2f6bd19, green at the head.
 
 ## Unpinned sites
 
