@@ -7733,7 +7733,7 @@ const HISTORY_FIELDS = [
  * lower-floor probe beside a single-zone plan. */
 function pastOfPlan(past, planFc) {
   const fields = HISTORY_FIELDS.map(([field]) => field).filter((field) =>
-    planFc.some((p) => p[field] !== null && p[field] !== undefined));
+    planFc.some((p) => p[field] != null));
   return past.map((p) => {
     const q = { t: p.t, partial: p.partial, price_known: p.price_known };
     for (const field of fields) if (field in p) q[field] = p[field];
