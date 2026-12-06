@@ -83,3 +83,13 @@
 {"k": "custom_components/heatpump_optimizer/dhw_learning.py:565:GUARD_OFF:bbc52d9b819a", "s": "tests/finite_boundary.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/dhw_learning.py:553:CMP_BOUND:f5b3706b92bf", "s": "tests/structure.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/dhw_learning.py:565:GUARD_OFF:bbc52d9b819a", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:553:GUARD_OFF:a4f36a84401d", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:328:GUARD_OFF:197001c14b57", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:553:GUARD_OFF:a4f36a84401d", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:328:GUARD_OFF:197001c14b57", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:553:GUARD_OFF:a4f36a84401d", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:328:GUARD_OFF:197001c14b57", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:553:GUARD_OFF:a4f36a84401d", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:328:GUARD_OFF:197001c14b57", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:553:GUARD_OFF:a4f36a84401d", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:328:GUARD_OFF:197001c14b57", "s": "tests/typing_ruler.py", "hit": false}
