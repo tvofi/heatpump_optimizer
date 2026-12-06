@@ -20,7 +20,8 @@
   A body carrying a stored figure block (one written before `pr-contract` rendered the registered figures) has it cut (`figure_block.py strip`, as `open_pr.sh` does) before app_push.sh or body_patch.sh, on both paths; a failed strip refuses, pushing and patching nothing; a body with no block is untouched.
   When: updating a PR after review prep or a main merge, or re-bodying it.
   Refusal: as `remerge_main.sh` — a conflict stops, it is never resolved
-  silently; no open PR at the branch stops before any push. Up front, each an
+  silently: a merge of the code head or of origin/main stopped on conflicting paths is aborted and exits 76
+  (`pr_args.sh`'s `merge_or_conflict`), printing `update_pr: CONFLICT main=<sha> merging <what>: <paths>`; no open PR at the branch stops before any push. Up front, each an
   `update_pr: REFUSE:` line (`pr_args.sh`): fewer than three arguments; a
   code sha other than `-` that is not 40-hex, names no commit, or is not an
   ancestor of `origin/handoff/<topic>` (the topic `HANDOFF_TOPIC`, else the

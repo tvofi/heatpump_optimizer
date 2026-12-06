@@ -64,6 +64,18 @@ merge_main_with_drivers() { # <worktree> <ref> [git merge args]: install the cla
   ( cd "$w" && python3 tests/env_drift.py --install-merge-driver >/dev/null && python3 tools/merge/ledger_merge.py --install >/dev/null ) || return 1  # mut:mdinstall
   git -c user.name=tvofi -c user.email=70032254+tvofi@users.noreply.github.com -C "$w" merge --no-edit "$@" "$r"
 }
+PR_CONFLICT_RC=76  # a merge stopped on a conflict: neither BUSY (75) nor a refusal (1); cloud_relay.sh holds that update until its handoff, body or main moves
+merge_or_conflict() { # <worktree> <ref> <what> [git merge args]: merge_main_with_drivers; a merge stopped on conflicting paths prints
+  # `<PR_NAME>: CONFLICT main=<origin/main sha> merging <what>: <paths>` and exits PR_CONFLICT_RC, the merge left for the lock's
+  # holder to abort (pr_branch_lock's detach, P276); any other failure returns its status (errexit's stop)
+  local w=$1 r=$2 what=$3 rc=0 u; shift 3
+  merge_main_with_drivers "$w" "$r" "$@" || rc=$?
+  [ "$rc" != 0 ] || return 0
+  u=$(git -C "$w" diff --name-only --diff-filter=U 2>/dev/null | tr '\n' ' ')
+  [ -n "$u" ] || return "$rc"  # mut:conflictpaths
+  printf '%s: CONFLICT main=%s merging %s: %s\n' "${PR_NAME:-pr}" "$(git -C "$w" rev-parse -q --verify origin/main 2>/dev/null || echo unread)" "$what" "${u% }" >&2
+  exit "$PR_CONFLICT_RC"
+}
 pr_opened_by_run() { # <pr> <repo> <branch> <start epoch>: 0 for a PR this run opened (head ref, origin repo, App author, created since the start); else says why
   local why
   why=$(gh pr view "$1" -R "$2" --json headRefName,headRepository,headRepositoryOwner,author,createdAt 2>/dev/null | python3 -c '
@@ -1680,9 +1692,9 @@ STUBF
   rm -f "$wsd/dirty"; printf 'main side\n' > "$o/v" && git -C "$o" add v && git -C "$o" commit -q -m "main: v conflicts"
   for g in CLEAN msfail; do
     [ "$g" = CLEAN ] || touch "$wsd/msfail"; upd - -
-    [ "$(cat "$t/rc")" = 1 ] && grep -q "update_pr: STOPPED: .* merge --no-edit " "$t/out" \
+    [ "$(cat "$t/rc")" = 76 ] && grep -q "^update_pr: CONFLICT main=$(git -C "$o" rev-parse main) merging origin/main: v$" "$t/out" \
       && [ "$(pushes)" = 3 ] && [ "$(bpcalls)" = 4 ] && [ "$(cat "$t/vbefore")" = "$(cat "$t/vafter")" ]
-    ck "update_pr: main conflicting with the head while gh answers ${g/msfail/an error} is merged: the run stops, patching and pushing nothing" $?
+    ck "update_pr: main conflicting with the head while gh answers ${g/msfail/an error} is merged: the run stops CONFLICT (76) naming main and the path, patching and pushing nothing (was: STOPPED, 1)" $?
   done
   rm -f "$wsd/msfail"; git -C "$o" reset -q --hard HEAD~1
   printf '#!/bin/sh\n[ -e "%s/gh.fail" ] && { echo "HTTP 403" >&2; exit 1; }\ncase "$*" in *--head*) echo 5 ;; "pr list"*) cat "%s/prs.json" ;; "pr view"*) echo "a title" ;; "pr edit"*|"pr ready"*) exit 0 ;; *) exit 99 ;; esac\n' "$t" "$t" > "$t/bin/gh"
@@ -2067,6 +2079,27 @@ STUB
       && printf '#!/bin/bash\necho "$*" > "%s/argv"; exit 1\n' "$t" > "$o/tools/pr/app_push.sh" \
       && git -C "$o" add tools/pr/app_push.sh && git -C "$o" commit -q -m stub && git -C "$o" checkout -q main && touch "$t/fixw"
   fi
+  # R11-RELAY-UPDATE-CONFLICT: update_pr.sh's two merges exit 76 on conflicting paths, naming main and the paths, never 1
+  # (errexit's STOPPED, which the relay retried as any refusal). fix/cf and handoff/cf each rewrite `a` from base; main's
+  # row moves origin/main to a commit rewriting `a` too, for that row only.
+  if [ ! -e "$t/fixcf" ]; then
+    { git -C "$o" checkout -q -b handoff/cf "$base" && printf 'cf\n' > "$o/a" && git -C "$o" commit -qam cf \
+      && git -C "$o" checkout -q -b fix/cf "$base" && printf 'fx\n' > "$o/a" && git -C "$o" commit -qam fx \
+      && git -C "$o" checkout -q -b mainx "$base" && printf 'mx\n' > "$o/a" && git -C "$o" commit -qam mx \
+      && git -C "$o" checkout -q main && touch "$t/fixcf"; } >/dev/null 2>&1
+  fi
+  cfcode=$(git -C "$o" rev-parse handoff/cf); cfmain=$(git -C "$o" rev-parse main)
+  cfrun() { cp "$t/body.md" "$t/b.md"; HANDOFF_TOPIC=cf run "$1" update_pr.sh fix/cf "$2" "$t/b.md"; }
+  cfrun - "$cfcode"; [ "$(cat "$t/rc")" = 76 ] && grep -qxF "update_pr: CONFLICT main=$cfmain merging the authored code head $cfcode: a" "$t/out"
+  ck "update_pr: a code head conflicting with the branch exits 76, naming main and the path" $?
+  cfrun updcodeconflict "$cfcode"; [ "$(cat "$t/rc")" != 76 ]
+  ck "  mutant mut:updcodeconflict (its line deleted): no 76" $?
+  git -C "$o" update-ref refs/heads/main "$(git -C "$o" rev-parse mainx)"
+  cfrun - -; [ "$(cat "$t/rc")" = 76 ] && grep -qxF "update_pr: CONFLICT main=$(git -C "$o" rev-parse mainx) merging origin/main: a" "$t/out"
+  ck "update_pr: an origin/main conflicting with the branch exits 76, naming main and the path" $?
+  cfrun updconflict -; [ "$(cat "$t/rc")" != 76 ]
+  ck "  mutant mut:updconflict (its line deleted): no 76" $?
+  git -C "$o" update-ref refs/heads/main "$cfmain"; git -C "$m" update-ref refs/remotes/origin/main "$cfmain"
   rowrun() { # <mutant> <code-sha|->: update_pr.sh on fix/w; the stub's arguments in $t/argv
     rm -f "$t/argv"; cp "$t/body.md" "$t/b.md"; HANDOFF_TOPIC=x run "$1" update_pr.sh fix/w "$2" "$t/b.md"; }
   rowrun - -; [[ $(cat "$t/argv" 2>/dev/null) == "--row-only tvofi/heatpump_optimizer "* ]]
@@ -2188,6 +2221,26 @@ STUB
   ck "merge_main_with_drivers: a failing driver installer stops the merge, which does not run" $?
   ( . "$t/pa-mut.sh"; merge_main_with_drivers "$t/md" side -q ) >/dev/null 2>&1; [ "$(git -C "$t/md" rev-parse HEAD)" != "$mdhead" ]
   ck "  mutant mut:mdinstall (its line deleted): the merge runs with no driver installed" $?
+  # R11-RELAY-UPDATE-CONFLICT: a merge stopped on conflicting paths exits PR_CONFLICT_RC naming main and the paths, its merge
+  # aborted; a clean merge returns 0 (null control); a failure with no conflicting path (the installer) keeps its own status.
+  { throwaway_git_init "$t/mc" -q -b main && mkdir -p "$t/mc/tests" "$t/mc/tools/merge" && printf 'import sys\n' > "$t/mc/tests/env_drift.py" \
+    && cp "$t/mc/tests/env_drift.py" "$t/mc/tools/merge/ledger_merge.py" && printf 'a\n' > "$t/mc/f" && git -C "$t/mc" add -A && git -C "$t/mc" commit -qm base \
+    && git -C "$t/mc" checkout -q -b side && printf 's\n' > "$t/mc/f" && git -C "$t/mc" commit -qam side && git -C "$t/mc" checkout -q -b clean main \
+    && printf 'c\n' > "$t/mc/c" && git -C "$t/mc" add c && git -C "$t/mc" commit -qm clean && git -C "$t/mc" checkout -q main \
+    && printf 'm\n' > "$t/mc/f" && git -C "$t/mc" commit -qam main && git -C "$t/mc" update-ref refs/remotes/origin/main main; } >/dev/null 2>&1
+  mchead=$(git -C "$t/mc" rev-parse HEAD); grep -v '# mut:conflictpaths$' "$seat/pr_args.sh" > "$t/pa-mc.sh"
+  mco=$( ( . "$seat/pr_args.sh"; PR_NAME=update_pr; merge_or_conflict "$t/mc" side origin/main -q ) 2>&1 >/dev/null ); mcr=$?
+  [ "$mcr" = 76 ] && [ "$(printf '%s\n' "$mco" | tail -n 1)" = "update_pr: CONFLICT main=$mchead merging origin/main: f" ] \
+    && [ "$(git -C "$t/mc" rev-parse HEAD)" = "$mchead" ]
+  ck "merge_or_conflict: a conflicting merge exits 76 naming origin/main's sha and the path, the head unmoved" $?
+  git -C "$t/mc" merge --abort 2>/dev/null
+  ( . "$seat/pr_args.sh"; merge_or_conflict "$t/mc" clean origin/main -q ) >/dev/null 2>&1; [ $? = 0 ] && [ "$(git -C "$t/mc" rev-parse HEAD^2)" = "$(git -C "$t/mc" rev-parse clean)" ]
+  ck "  null control: a clean merge returns 0 and merges" $?
+  git -C "$t/mc" reset -q --hard "$mchead"; printf 'import sys\nsys.exit(1)\n' > "$t/mc/tests/env_drift.py"
+  ( . "$seat/pr_args.sh"; merge_or_conflict "$t/mc" side origin/main -q ) >/dev/null 2>&1; mcr=$?; [ "$mcr" != 0 ] && [ "$mcr" != 76 ]
+  ck "  a failure with no conflicting path (a failing driver installer) keeps its own status, never 76" $?
+  ( . "$t/pa-mc.sh"; merge_or_conflict "$t/mc" side origin/main -q ) >/dev/null 2>&1; [ $? = 76 ]
+  ck "  mutant mut:conflictpaths (its line deleted): the installer's failure reads as a conflict" $?
   # R10-TRAIN-MERGE-LOOP-2: the recarry's fetch rides git's transient stderr out on gh_read.py's rule;
   # unretried, one 502 printed MERGE CONFLICT and the train stopped on a merge that was clean.
   printf '%s\n' "fatal: unable to access 'https://github.com/o/r/': The requested URL returned error: 502" > "$t/rmgitfail"
