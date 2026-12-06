@@ -376,6 +376,22 @@ R.check(
 )
 
 
+# The same through an inferred fire that stops rising: the state stays active, then fades, while no new
+# evidence list replaces the last one, so without the per-update drop the no-mix line would pile up.
+_wp_inf = ExternalHeatDetector(ExternalHeatConfig(enabled=True))
+_wp_inf_lines = []
+for _i, _t in enumerate((45.0, 46.0, 47.0, 47.0, 47.0, 47.0)):
+    _st = _wp_inf.update(ExternalHeatObservation(now=_WP_T0 + timedelta(minutes=20 * _i), dhw_temp=_t,
+                                                 outlet_temp=80.0, wood_top=75.0, hp_tank_temp=45.0))
+    _wp_inf_lines.append((_st.active, _st.fading, sum(e.startswith(_wp_eh._NO_MIX) for e in _st.evidence)))
+R.check(
+    "row 9: an inferred fire held active and then fading carries one no-mix line per update, never a pile",
+    _wp_inf_lines == [(False, False, 0), (False, False, 0), (True, False, 1), (True, False, 1),
+                      (False, True, 1), (False, True, 1)],
+    repr(_wp_inf_lines),
+)
+
+
 def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
     """A wood house's detector through the coordinator's own wiring: (active per step, last observation).
 
