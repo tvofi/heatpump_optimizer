@@ -1,0 +1,7 @@
+diff --git a/custom_components/heatpump_optimizer/grid_fee.py b/custom_components/heatpump_optimizer/grid_fee.py
+index 1120f9c180..cd4fe60bdc 100644
+--- a/custom_components/heatpump_optimizer/grid_fee.py
++++ b/custom_components/heatpump_optimizer/grid_fee.py
+@@ -391 +391 @@ def max_abs_component(
+-            if abs(rule.rate) > worst:
++            if abs(rule.rate) >= worst:

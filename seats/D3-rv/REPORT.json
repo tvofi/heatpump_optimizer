@@ -66,7 +66,62 @@
   },
   {
    "id": "D3-s1-62",
-   "vote": "pending"
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_121362d4.py",
+    "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "rules_baseline=-1 rules_mutant=1 rules_delta=2 verdict_baseline=invalid_grid_fee_rules verdict_mutant=None null_delta=0 reach_calls_without_eq=2 (identical to the finder's; the guard sits at main grid_fee.py:209)",
+    "load1": 1.9,
+    "thread_factor": 1.0,
+    "outcome": "reproduced: the probe moves exactly as stated at main",
+    "perturbation": {
+     "change": "the GUARD_OFF edit `    if not sep:` -> `    if False:` in memory (probe's mutant arm)",
+     "got": "rules -1 -> 1; spec_problem 'invalid_grid_fee_rules' -> None",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_121362d4.py (harness copied into $HOME/rv-base at its harness_path)",
+     "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "identical to main and to the finder",
+     "load1": 0.49,
+     "thread_factor": 1.0,
+     "outcome": "reproduced exactly",
+     "perturbation": {
+      "change": "the GUARD_OFF edit `    if not sep:` -> `    if False:` in memory (probe's mutant arm)",
+      "got": "same",
+      "moved_as_stated": true
+     }
+    }
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && python3 tools/audit/seat/mutant_run.py --in-place --spec $HOME/rv-D3/seat/v2/spec.json --cmd 'bash $HOME/rv-D3/seat/v2/v2cmd.sh' --timeout 9000  (stage 1: guard_pins, features_model/actuation/surface/inputs, config_flow_steps, validate, doc_claims, block_duty, edge, stop at first red; stage 2: GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a (main^1; GOLDEN_REF=main trips env_drift's and stress.py's self-comparison refusal) tests/run.sh, which runs env_drift.py --all and every script incl. stress.py). NULL: SURVIVED NULL (full gate rc=0, 3078 s, load1 1.14); own probe: cd <clean main worktree> && PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-62",
+    "metric": "(decisive) mutant_run.py verdict for THIS finding's exact old->new line at main through the full CI gate; (beside it) cases of own inputs whose public output moves under the whole-module mutant, null case must be 0",
+    "got": "SURVIVED D3-s1-62_121362d4: stage 1 all 10 scripts rc=0, full gate tests/run.sh rc=0 (3110 s, load1 1.11). Own probe: moved=1/4 malformed rule texts (only the bare '0.5'; 'Mon-Fri 0.5', '06:00-22:00 0,3', 'Jan-Mar Mon-Fri 06-22 0.4' still refused since float() of the whole token fails), null=0",
+    "load1": 1.11,
+    "difference": "none: both say the guard's removal is visible at spec_problem and nothing in the gate fails",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: the verdict is a pass/fail count and the probe numbers are deterministic floats/labels, immune to load; gate wall provisional (load1 ~1.1) -- holds",
+     "gate mode: run at main through GATE_SCOPE=full GOLDEN_MODE=drift (env_drift.py --all against main^1) -- the CI mode, not the 5-fixture default; SURVIVED there -- holds",
+     "grid artefact: not an aggregate; own V2 cases are listed one by one -- holds",
+     "null control: mutant_run's automatic NULL SURVIVED on the full gate (rc=0), and both probes' null arms read 0 -- present and passing",
+     "real HA vs stub: spec_problem is the config-flow validator (config_flow.py) and GridFeeSchedule.from_config the runtime reader; a user typing a bare rate is a real UI input, no stub path involved -- holds",
+     "severity by consequence: under the mutant a bare '0.5' is accepted as an always-on 0.5 rule instead of being refused; the price used is the one the user typed, so the money effect is benign-to-arguable; a validation test gap, low is earned"
+    ],
+    "null_control": {
+     "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-62",
+     "got": "null=0 (well-formed 'Mon-Fri 06:00-22:00 = 0.5'); gate NULL SURVIVED"
+    },
+    "test_gap_mutation": "custom_components/heatpump_optimizer/grid_fee.py:209 `    if not sep:` -> `    if False:` (main; baseline :173); a features check feeding spec_problem a rule with no '=' should fail",
+    "severity": "low",
+    "seam_rule": "the finder's rule (tabulate.py --tsv | grep SURVIVED) lists its own baseline survivor table, a record and not a re-measure at main; it does enumerate the phenomenon (surviving single-line mutants) as a class, so it is accepted as the class rule, with mutant_run.py over the line as the per-seam check at main",
+    "class": "hygiene"
+   },
+   "vote": "verify",
+   "vote_severity": "low",
+   "metric_definition": "mutant_run verdict for the exact line edit through the full CI gate at main; probe: rules parsed / spec_problem verdict for '0.5'"
   },
   {
    "id": "D3-s1-63",

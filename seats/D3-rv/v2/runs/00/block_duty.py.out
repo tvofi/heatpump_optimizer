@@ -183,7 +183,7 @@
   ok   null control: with neither entity configured both state fields are None
   ok   the coordinator's input read puts the hot-water set-point entity's grid into the state
   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the ledger's closed rows survive persist_record -> load_record, beside the written record
-heatpump_optimizer_dl_pump_duty: stored instant 2026-12-06T12:30:00+00:00 is ahead of the clock; bounded to 2026-12-06 12:15:00+00:00
+heatpump_optimizer_dl_pump_duty: stored instant 2026-12-06T13:15:00+00:00 is ahead of the clock; bounded to 2026-12-06 13:00:00+00:00
   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: a row stamped one step ahead of the clock (a clock moved back) is clamped by the store's load and then not restored; null control: the same row one step in the past is
   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: a row off the step grid, one with an unknown verdict and one that is no mapping are not restored; the good row beside them is
   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: a step closed device-fault survives persist_record -> load_record and is one of the duty step sensor's options; null control: the step with no fault pass is idle-instead, kept too

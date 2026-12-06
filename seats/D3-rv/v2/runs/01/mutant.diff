@@ -1,0 +1,7 @@
+diff --git a/custom_components/heatpump_optimizer/grid_fee.py b/custom_components/heatpump_optimizer/grid_fee.py
+index 1120f9c180..7e92acc1e3 100644
+--- a/custom_components/heatpump_optimizer/grid_fee.py
++++ b/custom_components/heatpump_optimizer/grid_fee.py
+@@ -209 +209 @@ def _parse_rule(line: str) -> FeeRule:
+-    if not sep:
++    if False:
