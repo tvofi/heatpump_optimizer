@@ -6422,3 +6422,183 @@ RESULT r10_solver_runs fused={'continuation': (1, 0), 'multi-start': (14, 0), 'c
   ok   #1752 probe/dhw: a cancelled DHW boost does not survive a no_prices cycle -- the whole outcome equals the never-boosted DHW null's, not max hot water
   ok   #1752 null/dhw control: a cancelled DHW boost followed by a successful solve clears the DHW boost keys, and the never-boosted DHW null keeps the plan's own action
   ok   #1752 persistence: through a price outage a cancelled boost never actuates -- every cycle publishes the plan's own mode and writes the pump command that mode commands, never a boost's turn_on
+  ok   #1753 null/tile control: with no overlap a user what-if is answered and cached
+  ok   #1753 probe(a)/tile: a user what-if issued inside the tile solve window is answered with its own target, not rate-limited with the previous answer
+  ok   #1753 probe(b)/tile: a user what-if that runs and finishes inside the tile window keeps its answer and its limiter slot -- the cache is not reverted and the stamp is not reset
+  ok   #1753 null/fuse control: with no overlap a user what-if is answered and cached
+  ok   #1753 probe(a)/fuse: a user what-if issued inside the fuse solve window is answered with its own target, not rate-limited with the previous answer
+  ok   #1753 probe(b)/fuse: a user what-if that runs and finishes inside the fuse window keeps its answer and its limiter slot -- the cache is not reverted and the stamp is not reset
+  ok   UX-4 receipt: a closed month is announced once, with the month, the total and the saving against the plain thermostat
+  ok   UX-4 receipt: the same month on later refreshes fires nothing (null control), and the next month fires again
+  ok   UX-4 receipt: a receipt already held when the notifier first runs is adopted silently, the next month's is announced
+  ok   UX-4 comfort: a plan whose coldest step is below the floor fires once with the predicted minimum, when, and the floor; a plan at the floor and a comfortable plan fire nothing
+  ok   UX-4 comfort: the same risk on later refreshes, even a deeper one, fires nothing; once it clears a new risk fires again
+  ok   UX-4 input stale: a stale input fires once with its name, age and limit; an input with another problem fires nothing
+  ok   UX-4 input stale: a repeat fires nothing, a second input fires on its own, and a recovered input fires again when it goes stale again
+  ok   UX-4 plan stale: fires once with the age, nothing on a repeat (null control), and again after the plan was fresh in between
+  ok   UX-4 manual plan released: fires once per channel for an override, with the channel, the steps and the reason; none while nothing is released
+  ok   UX-4 manual plan released: a later override fires again once the first is over
+  ok   UX-4 a plan with no readable room temperature fires nothing; a stored value that is not text is dropped on load and the store stays at version 1
+  ok   UX-4 a payload carrying none of the signals fires nothing and does not re-arm what was sent (an unchanged refresh stays silent)
+  ok   UX-4 restart: the first run fires all five events, a notifier rebuilt over the same store fires none of them for the same signals, and one that saw them clear fires them again
+  ok   UX-4 each event carries exactly the data keys the module declares for it, and all five were seen firing
+  ok   UX-4 the entry sets the notifier up beside the coordinator it listens to (and coordinator.py names no notifier)
+  ok   UX-4 setup subscribes to coordinator updates, fires on one, and the subscription is dropped when the entry unloads
+  ok   UX-4 every event the notifier can fire is documented in docs/automations.md with each key of its data, and routed by the blueprint
+  ok   UX-4 the blueprint takes a notify target, one toggle per event and quiet hours that the comfort alert passes through
+  ok   #1736 no field of the three hubs moves while a solve is parked on its await, with away, economy, the learned corrections and a burn all live
+  ok   #1736 and none has moved after the solve returns: nothing is left to unwind
+  ok   #1736 H1: the comfort band and DHW floor the views publish during an away solve are the configured ones, never the setback
+  ok   #1736 the solve itself still plans with every per-solve value: the setback target and DHW floor, economy's floor, the learned corrections, the burn
+  ok   #1736 null: with none of them live, the solve plans with the configured band and the inert corrections
+  ok   #1736 the record (and the what-if's base) shares no mutable object with the three hubs, a nested container included
+  ok   #1736 H3: a solve leaves the learner's draw pattern in the parameters, so its corrupt-row fallback is never the day-type blend; the blend reached only the solve
+  ok   #1736 H4: the DHW learner's burn freeze follows the live detector, not a solve's copy of it
+  ok   #1736 H2: an economy solve hands the quiet-period learner the configured comfort band, and an away solve hands it none (an empty house complains about nothing)
+  ok   UX-5 the price tile and the card's what-if both price the active setback
+  ok   #1736 the card's what-if prices with this moment's tariff and DHW inputs, not the last solve's
+  ok   #1736 post-outage recovery prices a month with no peak reference from zero; outside recovery the term stays off (an infinite threshold)
+  ok   #1736 a house already over its fuse caps the pump at 0 kW, never below
+  ok   #1736 the post-outage DHW queue holds a tank at its floor, releases a colder one, judges against the floor the solve passes when it does, and holds regardless of the tank when there is no hot water
+  ok   #1736 the learned aperture scale applies at exactly its minimum sample count (30); one sample under it does not
+  ok   #1736 the learned gains profile reaches the record only when learning is on AND the learner has one: None in both mixed arms, never a stale profile and never a raise over list(None)
+  ok   #1736 the day-type blend a solve plans with follows the calendar day: a Saturday takes the weekend pattern
+  ok   #1736 the learned heavy-day targets carry exactly the demand windows with draw evidence: one populated window in, the evidence-free one out
+  ok   #1736 the elastic legionella ceiling prices the days the remaining interval spans, the deadline day included and its weekend bit intact: a window that gains a Saturday reads a different ceiling
+  ok   #1736 a mean price exactly at the 1e-6 floor runs on schedule (no ceiling); one just over it shops
+  ok   #1736 the learned capacity envelope composes into the record's fuse caps through the same channel -- min(fuse, envelope), never the fuse caps alone with the envelope dropped
+  ok   EG-A2 a DHW requirement above its step's ceiling is held to the ceiling, elementwise
+  ok   EG-A2 an absurdly leaky tank's decay is clamped at 0, never a negative (unstable) factor
+  ok   EG-A2 a fit worse than the mean reads confidence 0, not a negative R^2
+  ok   EG-A2 data whose spread is at the 1e-9 floor reads no confidence (the floor is strict)
+  ok   EG-A2 a buffer of exactly 1e-6 kWh/K is judged at its own mass, not the 0.04 fallback (the fallback is for a mass under the floor)
+  ok   EG-A2 a residual-free fit reads its spread against the 1e-9 noise floor, never a division by zero
+/opt/hpo/venv-ci/lib/python3.14/site-packages/numpy/_core/fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+  ok   EG-A2 a slab fit with no residuals reads confidence 0, not a division by zero
+  ok   EG-A2 a DHW breach is a shortfall of MORE than 0.05 K: exactly 0.05 is met, 0.06 is the first breach
+  ok   UX-5 an idle step dearer than every hour that ran says so
+  ok   UX-5 an idle step at the floor and not dearer than the hours used stays idle
+  ok   UX-5 an idle step whose fuse cap leaves no room says the fuse
+  ok   UX-5 an idle step whose other channel is drawing says so, ahead of the fuse
+  ok   UX-5 an idle step with solar before the next run is waiting for solar
+  ok   UX-5 a hot-water step with no prices or tank stays idle, and one whose other channel is drawing names that
+  ok   UX-5 every idle sub-code is a zero-energy narrative reason
+  ok   UX-5 the comfort event names the coldest step's reason, and a plan with no forecast still fires with no cause
+  ok   UX-5 without a setback the what-if band and the published floor stay configured
+  ok   UX-5 during a setback the thermal view publishes the floor the plan uses and names the configured one beside it
+  ok   D14-s1-01 the away recovery estimate is handed off the loop, and a switch written during its await is not reverted by the resolve's publish
+  ok   an unexpired away override is not re-persisted each cycle; a lapsed one is cleared and saved once
+  ok   UX-5 idle_reason with no signal is idle
+  ok   UX-5 no trajectory is not above the floor
+  ok   UX-5 a step past the floor array is not above it
+  ok   UX-5 the last temperature sample is the one past the trajectory
+  ok   UX-5 a step exactly 0.15 above the floor is not coasting
+  ok   UX-5 no prices is not dearer than the hours that ran
+  ok   UX-5 a step past the price array is not dearer
+  ok   UX-5 dearer compares the hours both arrays cover
+  ok   UX-5 an hour exactly at the run threshold did not run
+  ok   UX-5 a channel that never ran is not dearer
+  ok   UX-5 a step at the dearest hour that ran is not dearer
+  ok   UX-5 no surplus is not a wait for solar
+  ok   UX-5 a step past the surplus array is not a wait
+  ok   UX-5 dust on this step still leaves a later surplus as a wait
+  ok   UX-5 no surplus before the next run is not a wait
+  ok   UX-5 an hour exactly at the threshold is still before the next run
+  ok   UX-5 surplus that ends before the look-ahead is not a wait
+  ok   UX-5 dust ahead is not surplus to wait for
+  ok   UX-5 a one-step horizon with no surplus is not a wait
+  ok   UX-5 surplus that arrives with the next run is not a wait
+  ok   UX-5 a negative step count has no idle codes
+  ok   UX-5 a step past the other channel is idle
+  ok   UX-5 the other channel exactly at the threshold is not drawing
+  ok   UX-5 a step past the fuse cap is idle
+  ok   UX-5 a fuse cap exactly at the threshold is the fuse
+  ok   UX-5 home publishes no second floor
+  ok   UX-5 recovery does not publish the setback floor
+  ok   UX-5 away with no target keeps the configured floor
+  ok   UX-5 a setback equal to the floor does not name a second one
+  ok   UX-5 a plan that is not a dict has no cause
+  ok   UX-5 a non-dict forecast step is skipped
+  ok   UX-5 an empty reason is no cause
+  ok   DBG-1 a cycle row carries the pre-study's slim fields, read from the payload and the coordinator's public views
+  ok   DBG-1 a field the cycle did not carry is absent from its row, not stored as null
+  ok   DBG-1 setup subscribes one listener, and a listener call that publishes no new payload adds no row (the null control)
+  ok   DBG-1 the row after a solve carries that solve's wall time; the row before none
+  ok   DBG-1 the ring is saved once an hour of half-hour rows, not once per row
+  ok   DBG-1 a reload mid-week keeps every row, the unsaved one included, and the unloaded entry records nothing more
+  ok   DBG-1 without the unload flush the reload loses the row written since the last hourly save (the flush's own control)
+  ok   DBG-1 a collection stops itself at seven days: 336 half-hour rows, the last one inside the week, final on disk, one payload snapshot a day
+  ok   DBG-1 with the option off nothing subscribes and a collected ring is deleted
+  ok   DBG-1 a stored row or snapshot outside its declared domain is dropped alone; the rest of the ring loads
+  ok   DBG-1 the bundle has the pre-study's sections and part F's, as hpo-debug/2
+  ok   DBG-1 the bundle carries this entry's own store documents, not another entry's, not the ring itself and not Home Assistant's
+  ok   DBG-1 a payload snapshot comes back as the payload, its datetimes as ISO text
+  ok   DBG-1 Download diagnostics carries the bundle through its own redaction: a name and a coordinate are redacted inside a payload snapshot
+  ok   DBG-1 an entry not collecting downloads no bundle (the inclusion's control)
+  ok   DBG-1 the debug_collect action reports a collection's status
+  ok   DBG-1 stopping a collection that is not running is refused with a translated error
+  ok   DBG-1 stop finalizes and saves; start on a finalized collection clears it
+  ok   DBG-1 start on an entry with the option off turns the option on (the reload starts it)
+  ok   DBG-1 the finalize button is always present, unavailable while the option is off, and a press finalizes the collection and makes it unavailable
+  ok   DBG-1 the option is one boolean on the learning page, off by default, with a label and a description in strings.json and both translations
+  ok   DBG-1 the entry sets the collector up and flushes it at unload, and coordinator.py names no debugger
+
+-- External-heat block override switch (#3862)
+  ok   an active or fading fire blocks with the switch off, and not with it on (#3862)
+  ok   null: a quiet detector blocks neither way (#3862)
+  ok   with detection disabled the switch is not effective and publishes block_ignored false (#3862)
+  ok   null: with detection enabled the switch is effective, and off publishes no key (#3862)
+  ok   the cached burn reaches the solve with the switch off, and the switch lifts it (#3862)
+  ok   null: with detection disabled the switch on leaves the cached burn in the solve (#3862)
+  ok   null: with the switch off a fire suppresses discretionary hot water (#3862)
+  ok   with the switch on the fire's hot-water plan equals the no-fire plan slot for slot (#3862)
+  ok   null: an entity-reported fire blocks with the switch off (#3862)
+  ok   the switch lifts an entity-reported fire's block, and the fire stays detected from the entity (#3862)
+  ok   null: with the switch off a fire credits the space plan with free heat (#3862)
+  ok   with the switch on the space plan gets no free-heat credit (#3862)
+  ok   the published wood-fuel view is the same with the switch on as off (#3862)
+  ok   with the switch on during a fire the learners stay frozen (#3862)
+  ok   null: with no fire the switch freezes nothing (#3862)
+  ok   the boost store carries the switch only while it is on (#3862)
+  ok   a stored true restores the switch on; stored false or absent restores it off (#3862)
+  ok   turning the switch off waits for the restore, then wins over the stored on (#3862)
+  ok   null: diagnostics of an untouched coordinator report the switch off and not effective (#3862)
+  ok   diagnostics report the switch on and, with detection disabled, not effective (#3862)
+  ok   diagnostics report the switch on and, with detection enabled, effective (#3862)
+  ok   a switch-plus-setpoint install clamps a sub-minimum level up to p_min and keeps off off
+  ok   null control: the duty-cycle reading of 0.3 kW still runs when no floor is passed
+  ok   the probe reports a fully metered install only when power and frequency are both present
+  ok   from_mapping clamps only the unmetered write surface, and an explicit false opts out
+  ok   the heating flow is the ceiling at full power and the floor set-point at p_min, and a configured ceiling moves it
+  ok   the house learner freezes on an unmetered switch-plus-setpoint install and not on a metered one
+  ok   flow_heat_c defaults to the arbiter's heating-flow constant
+  ok   the baseline flow ceiling is the configured heating flow, not the literal 55
+  ok   a curve under the rated hold still holds 35 when the ceiling is configured
+  ok   a declared on/off compressor clamps on every write surface, metered or not
+  ok   null control: a capability built without the declaration is not on/off, and a setpoint-only surface it describes can duty-cycle
+  ok   null control: auto and an absent key keep the probe's clamp on every surface, legacy false and modulating opt out, legacy true clamps
+  ok   declared_modulation reads the select first, the legacy key only under auto or absent, and anything else as undeclared
+  ok   an unmetered on/off install freezes the house learner; a metered one, or a declared modulating one, learns
+  ok   space projects against the DHW in its step: capped at p_max - dhw, a sub-minimum level raised to p_min only where DHW is off, identity where the total already fits
+  ok   a clamped install realizes DHW as its own projection and space against it; unclamped and DHW-less draws are unchanged
+  ok   per step, a declared on/off pump on a fully metered install plans every step off or between min and max power (#3289)
+  ok   per step, a probed switch-plus-setpoint pump with DHW never plans space plus DHW above max power, nor a running step below min power
+  ok   every combination of inlet sensors writes the first rung's reading plus the lift at the modulation floor, and the ceiling at full power
+  ok   a tank at 29 degC writes 34 at the floor, not the 35 the return-or-hold anchor wrote
+  ok   null control: no inlet sensor keeps today's rated hold, and the pump's outgoing temperature alone is not a rung
+  ok   a stale rung falls to the next fresh one
+  ok   the floor helper refuses an unmeasured inlet rather than guessing one
+  ok   null control: an absent lift is the rated FLOW_MIN_LIFT_K, the const default is the same number, and the floor write is unchanged
+  ok   a configured lift and ceiling move the floor to return + lift and full power to the ceiling, with a partial level between them
+  ok   a ceiling under return + lift writes the ceiling, never above it
+  ok   a lift that is not a positive finite number reads as the rated lift, and text that is one is read
+  ok   the floor helper takes the lift it is given, and its default is the rated one
+  ok   the entities page offers the lift and ceiling only for a water unit, flow or return
+  ok   the two fields sit with the set-point, default to today's constants, carry their ranges, and an untouched page stores neither
+  ok   return is a declared unit, parsed as itself, and an unknown one is still indoor
+  ok   a return target is written from the measured return like a flow one: return + lift at the floor, the ceiling at full power, the same partial level between
+  ok   with no inlet reading a return target's floor is the rated hold in return terms, the hold less the rated spread; a flow target keeps the hold
+  ok   the baseline hold of a return target is the curve or rated hold less the rated spread, still capped at the ceiling; a flow target's is unchanged
+  ok   a return target drives the pump through a water set-point exactly as a flow one: the arbiter's water unit, the flow-command gate and the ceiling probe
+  ok   null control: the supply-to-target conversion moves nothing but a return target
