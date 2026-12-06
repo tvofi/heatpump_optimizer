@@ -1,0 +1,8 @@
+CARRY-MISSING R11-REINTAKE-card-slot-floor body item af12f441: not in its brief or carries: '- `restoreFocus` matched `.slot-hit` on `data-index` only; it now matches `data-members` too (`targe'
+CARRY-MISSING R11-REINTAKE-card-slot-floor body item 1ba80e86: not in its brief or carries: '- The re-layout compares against `minTarget - 1e-6`, the tolerance `slotHitExtents` uses; without it'
+CARRY-MISSING R11-REINTAKE-card-slot-floor body item 12d68671: not in its brief or carries: '- vacuous_probe run at this head per the round note: `VACUOUS-PROBE: PASS -- 0 changed production fi'
+CARRY-MISSING R11-REINTAKE-card-slot-floor body item f58199e5: not in its brief or carries: '- Residual: a free run boxed in between two locked runs cannot reach the floor without covering lock'
+CARRY-LANDED: 4 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
