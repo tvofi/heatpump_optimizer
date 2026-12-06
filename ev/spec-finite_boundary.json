@@ -1,0 +1,14 @@
+[
+ {
+  "name": "20cf814b-BOOLOP",
+  "file": "custom_components/heatpump_optimizer/legionella.py",
+  "old": "            self.disinfect.owned = [o for o in owned if isinstance(o, str) and o]",
+  "new": "            self.disinfect.owned = [o for o in owned if isinstance(o, str) or o]"
+ },
+ {
+  "name": "7873d025-GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/legionella.py",
+  "old": "        if self.attempt is not None:",
+  "new": "        if False:"
+ }
+]

@@ -1,0 +1,14 @@
+
+STRUCTURE RATCHET PASSED
+  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
+  changed files (12), measured against the recorded closures in tests/closures.json:
+      tests/guard_pins.py
+      tests/mutation_ledger/killed_by/legionella.py/LegionellaGuard._load_switch_record.BOOLOP.20cf814b.json
+      tests/mutation_ledger/killed_by/legionella.py/LegionellaGuard.async_save.GUARD_OFF.7873d025.json
+      tests/mutation_ledger/killed_by/legionella.py/LegionellaGuard.async_track.CLAMP_DROP.20ba716f.json
+      tests/mutation_ledger/killed_by/legionella.py/LegionellaGuard.async_track.CMP_BOUND.44ac87d4.json
+      tests/mutation_ledger/killed_by/legionella.py/LegionellaGuard.async_track.CMP_BOUND.667a5f81.json
+      tests/mutation_ledger/killed_by/legionella.py/LegionellaGuard.async_track_cycle.CMP_BOUND.bb4d484e.json
+      tests/mutation_ledger/killed_by/legionella.py/LegionellaGuard.async_track_cycle.CMP_BOUND.dc140971.json
+MOVED: 6b89086300 is not github-actions[bot]'s single-parent `ci: pin killed mutants` commit
+version-files-diff-empty
