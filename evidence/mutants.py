@@ -13,7 +13,7 @@ for name, f, old, new in M:
     p = P/f; src = p.read_text()
     assert src.count(old) == 1, (name, src.count(old))
     p.write_text(src.replace(old, new))
-    r = subprocess.run([sys.executable, "tests/features_model.py"], cwd=wt, env={"PYTHONPATH": "tests/hastub", "PATH": "/opt/hpo/venv-ci/bin:/usr/bin:/bin"}, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "tests/features_model.py"], cwd=wt, env={"PYTHONPATH": "tests/hastub", "PATH": "/usr/bin:/bin"}, capture_output=True, text=True)
     p.write_text(src)
     fails = [l for l in (r.stdout+r.stderr).splitlines() if "FAIL" in l][:3]
     print(f"{'KILLED' if r.returncode else 'SURVIVED'} rc={r.returncode} {name}: {fails}")
