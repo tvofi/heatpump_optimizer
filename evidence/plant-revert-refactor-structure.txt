@@ -1,4 +1,0 @@
-FAIL class_excess_loc 17084 > 17028 (+56)
-FAIL dead_top_level_symbols 4 > 0 (+4)
-FAIL max_class_loc 7635 > 7627 (+8)
-FAIL module_excess_loc 21853 > 21795 (+58)
