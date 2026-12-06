@@ -754,6 +754,19 @@ R.check(
     and _cs_heat[0] is None and _cs_heat[2] < _cs_heat[1],
     f"up {_cs_up[:4]} null {_cs_null[:4]} rank {_cs_rank[:4]} heat {_cs_heat[:4]}",
 )
+_CS_FLOW = {**_CS_POWER, _in_const.CONF_FLOW_METER_ENTITY: "sensor.flow",
+            _in_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.sup", _in_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.ret"}
+_CS_MAP = {"heat_pump_cop_map": "-7 2 7\n35 2.0 3.0 4.0\n55 1.5 2.2 3.0\n"}
+_cs_flow_rank = _cs_fold(1.2, heat=0.8, **_CS_FLOW, **{_CS_COP: "sensor.cop"})
+_cs_map_up, _cs_map_null = _cs_fold(1.2, **_CS_SENSOR, **_CS_MAP), _cs_fold(1.0, **_CS_SENSOR, **_CS_MAP)
+R.check(
+    "over flow-meter heat the sensor answers as over a thermal meter; under a performance map it trains "
+    "the map's scale alike, and a reading equal to the map's COP leaves it (null)",
+    _cs_flow_rank[0] is None and _cs_flow_rank[2] == _cs_up[2]
+    and _cs_map_up[0] is None and _cs_map_up[2] == _cs_up[2]
+    and _cs_map_null[0] is None and abs(_cs_map_null[2] - _cs_map_null[1]) < 1e-12,
+    f"flow {_cs_flow_rank[:4]} map {_cs_map_up[:4]} null {_cs_map_null[:4]}",
+)
 _cs_dead_fold = _cs_fold(None, heat=1.1, **_CS_THERMAL, **{_CS_COP: "sensor.cop"})
 _cs_infer = _cs_fold(None, **_CS_POWER)
 R.check(
@@ -773,6 +786,13 @@ R.check(
     and list(_cs_fold(None, heat=1.2, **_CS_THERMAL)[4]) == [(2, False)],
     f"estimate {_cs_est} meter {_cs_up[4]} {_cs_up[5]}",
 )
+_cs_bands = {(b["outdoor_c"], b["hot_water"]) for b in _cs_cm.machine_evidence(
+    {(2, "sensor:dhw"): [3.0, 6], (1, "sensor"): [3.0, 6], (0, True): [3.0, 6], (-1, False): [3.0, 6]}, 0)["bands"]}
+R.check(
+    "the grade's evidence reads a COP sensor's hot-water baseline as hot water and its space one as space, "
+    "as it reads a heat meter's",
+    _cs_bands == {(6, True), (3, False), (0, True), (-3, False)}, f"{sorted(_cs_bands)}",
+)
 _cs_dhw = {f: _cs_fold(1.0, dhw=True, **_CS_SENSOR, **cfg)[4] for f, cfg in (
     ("own on", {"heat_pump_cop_sees_dhw": True}), ("falls back", {"heat_meter_sees_dhw": True}),
     ("own off", {"heat_meter_sees_dhw": True, "heat_pump_cop_sees_dhw": False}), ("unset", {}))}
@@ -783,9 +803,20 @@ R.check(
         "own on": [(2, "sensor:dhw")], "falls back": [(2, "sensor:dhw")], "own off": [], "unset": []},
     f"{_cs_dhw}",
 )
+_cs_obs = {k: _t2_coord(**cfg)._learning_view()["cop_observability"] for k, cfg in (
+    ("sensor", _CS_SENSOR), ("sensor estimate", {**_CS_SENSOR, "heat_pump_cop_source": "estimate"}),
+    ("sensor, no electric figure", {_CS_COP: "sensor.cop"}), ("power alone", _CS_POWER), ("thermal power", _CS_THERMAL))}
+R.check(
+    "the published observability names a COP sensor, metered or an estimate; without an electric figure "
+    "it still needs a meter; an install without one reads as before (null control)",
+    _cs_obs == {"sensor": "sensor", "sensor estimate": "sensor_estimate", "sensor, no electric figure": "no_electric_meter",
+                "power alone": "not_measurable", "thermal power": "heat_metered"},
+    f"{_cs_obs}",
+)
 _cs_off = _t2_coord(**_CS_SENSOR, cop_learning_enabled=False)
 _cs_nopower = _t2_coord()
 _cs_on, _cs_onoff = _t2_coord(**_CS_SENSOR), _t2_coord(**_CS_SENSOR, cop_learning_enabled=False)
+_cs_map_off = _t2_coord(**_CS_SENSOR, **_CS_MAP, cop_learning_enabled=False)
 
 
 def _cs_learn(c):
@@ -802,7 +833,9 @@ R.check(
     and _cs_learn(_cs_nopower) == "no_measured_power"
     and (_cs_on._cop_scale, _cs_on._cop_samples) == (1.3, 40)
     and (_cs_onoff._cop_scale, _cs_onoff._cop_samples) == (_cs_onoff._config.cop_scale, 0)
-    and _cs_onoff._thermal_params.cop_scale == _cs_onoff._config.cop_scale,
+    and _cs_onoff._thermal_params.cop_scale == _cs_onoff._config.cop_scale
+    and _cs_learn(_cs_map_off) == "cop_learning_off" and _cs_map_off._thermal_params.cop_map is not None
+    and _cs_map_off._thermal_params.cop_scale == _cs_map_off._config.cop_scale,
     f"loads on {(_cs_on._cop_scale, _cs_on._cop_samples)} off {(_cs_onoff._cop_scale, _cs_onoff._cop_samples)}",
 )
 
