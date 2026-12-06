@@ -14671,6 +14671,75 @@ check("without an indoor reading the corner now label is absent",
   check("boost: every boost key is in en, sv and de",
     boostKeys.length >= 14 && ["sv", "de"].every((l) => boostKeys.every((k) => typeof tables[l][k] === "string")),
     boostKeys.join(","));
+
+  // The block row: a third panel under the boosts over both block switches,
+  // written through `set_boost` with channel "all" and block true.
+  const BLK_SPACE = "switch.heat_pump_optimizer_block_space";
+  const BLK_DHW = "switch.heat_pump_optimizer_block_dhw";
+  const idle = { state: "off", attributes: {} };
+  const blkOff = build(withBoost({ [BLK_SPACE]: idle, [BLK_DHW]: idle }));
+  check("block: the space block switch draws a third row of the pills 2, 4, 6 and 8 h",
+    JSON.stringify(rowsOf(blkOff)) === JSON.stringify(["block:off"])
+    && [...dump(blkOff).matchAll(/data-boost-minutes="(\d+)"/g)].map((m) => m[1]).join(",") === "120,240,360,480"
+    && />Block</.test(dump(blkOff)) && /Heating, cooling and hot water/.test(dump(blkOff)), JSON.stringify(rowsOf(blkOff)));
+  const blkUnder = build(withBoost({ [DHW_SW]: idle, [SPACE_SW]: idle, [BLK_SPACE]: idle }));
+  check("block: the row is drawn under the two boost rows, naming heating and cooling with no hot-water block",
+    JSON.stringify(rowsOf(blkUnder)) === JSON.stringify(["dhw:off", "space:off", "block:off"])
+    && /Heating and cooling/.test(dump(blkUnder)) && !/Heating, cooling and hot water/.test(dump(blkUnder)), JSON.stringify(rowsOf(blkUnder)));
+  check("block: no space block switch, no block row (null control)",
+    !/data-boost-row="block"/.test(dump(build(withBoost({ [BLK_DHW]: idle, [SPACE_SW]: idle })))));
+  check("block: show_boost false hides it", !/data-boost-row/.test(dump(build(withBoost({ [BLK_SPACE]: idle }), { show_boost: false }))));
+  {
+    const { c, calls } = wired(withBoost({ [BLK_SPACE]: idle, [BLK_DHW]: idle }));
+    click(c, '[data-boost-minutes="240"]');
+    check("block: the pressed pill reads starting", JSON.stringify(rowsOf(c)) === JSON.stringify(["block:starting"]));
+    await flush();
+    check("block: the 4 h pill sends set_boost channel all, block true, duration 240 and the entry_id",
+      calls.length === 1 && calls[0].service === "set_boost"
+      && JSON.stringify(calls[0].data) === JSON.stringify({ channel: "all", block: true, duration: 240, entry_id: "E1" }),
+      JSON.stringify(calls));
+    c.boostStrip.disconnect();
+  }
+  {
+    const { c, calls } = wired(withBoost({ [BLK_SPACE]: running(4, 60), [BLK_DHW]: running(2, 60) }));
+    const d = dump(c);
+    check("block: running shows the later end as a countdown with its bar",
+      /role="timer" data-boost-left="block">3 h left · until /.test(d) && /data-boost-bar="block" style="width:75\.0%"/.test(d),
+      d.match(/data-boost-left[^<]*/)?.[0]);
+    check("block: both switches on, no not-blocked line", !/is not blocked/.test(d));
+    click(c, '[data-boost-extend="block"]');
+    await flush();
+    click(c, '[data-boost-stop="block"]');
+    await flush();
+    check("block: +1 h sends extend 60 and Stop sends active false",
+      JSON.stringify(calls.map((x) => x.data)) === JSON.stringify([
+        { channel: "all", block: true, extend: 60, entry_id: "E1" },
+        { channel: "all", block: true, active: false, entry_id: "E1" }]), JSON.stringify(calls));
+    c.boostStrip.disconnect();
+  }
+  const blkCapped = build(withBoost({ [BLK_SPACE]: running(7.5, 10) }));
+  check("block: +1 h is disabled within an hour of the maximum", /data-boost-extend="block" disabled/.test(dump(blkCapped)));
+  blkCapped.boostStrip.disconnect();
+  {
+    const one = build(withBoost({ [BLK_SPACE]: { ...running(4, 60), attributes: { ...running(4, 60).attributes,
+      block_release: "frost floor", cooling_not_blocked: true } }, [BLK_DHW]: idle }));
+    const d = dump(one);
+    check("block: only heating blocked names hot water as not blocked", /Hot water is not blocked/.test(d) && !/Heating is not blocked/.test(d));
+    check("block: a block_release shows a held-off line", /class="boost-line">Held off: frost floor</.test(d));
+    check("block: cooling_not_blocked shows the cooling line",
+      /Cooling continues: no supply switch is configured/.test(d));
+    one.boostStrip.disconnect();
+    const dhwOnly = build(withBoost({ [BLK_SPACE]: idle, [BLK_DHW]: running(4, 60) }));
+    check("block: only hot water blocked names heating as not blocked",
+      /Heating is not blocked/.test(dump(dhwOnly)) && !/Held off|Cooling continues/.test(dump(dhwOnly)));
+    dhwOnly.boostStrip.disconnect();
+  }
+  {
+    const blockKeys = ["boost.block", "boost.block_sub", "boost.block_sub_nodhw", "boost.start_block",
+      "boost.free_dhw", "boost.free_space", "boost.held", "boost.cooling_continues"];
+    check("block: every new key is in en, sv and de",
+      ["en", "sv", "de"].every((l) => blockKeys.every((k) => typeof tables[l][k] === "string")), blockKeys.join(","));
+  }
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
