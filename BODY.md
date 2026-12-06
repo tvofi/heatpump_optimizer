@@ -35,9 +35,14 @@ Null control (D12): no production file changes, so every golden is byte-identica
 
 ## Head
 
-Head delta for re-review from `9ce0619f9e7e13c439eec018dfe37e37c2618e32`: none. The repair seat pushed no code, because the prescribed repair cannot pass the bare self-test (see `## Red checks`).
+Head delta for re-review from `9ce0619f9e7e13c439eec018dfe37e37c2618e32`: four commits, `git diff 9ce0619f9e7e13c439eec018dfe37e37c2618e32..HEAD`, in tools/audit/enumerate.py, tests/doc_claims.py, tests/closure.py and tests/closures.json. No other file moves, and no production file.
 
-`9ce0619f9e7e13c439eec018dfe37e37c2618e32` is this PR's head, unchanged: its code was already in it and main merged cleanly, so the orchestrator's script set this body without a push.
+- a7bd0724 `enumerate.py`: `PRODUCTION = ("d12-installs",)`. `self_test(production=False)`, the bare `--self-test` the governance job runs, runs every universe but that one, and says so on stderr (`leaving out d12-installs: tests/doc_claims.py runs its arms`). `self_test(production=True)` runs that universe's live arm, its planted arms and `si_self_test` alone. The live loop, the `PLANTED` loop (now `planted_arms(us)`) and the closing report (now `finish()`) are shared, not duplicated.
+- cdeb2e82 `enumerate.py`: `--self-test --production` runs `self_test(production=True)` from the command line.
+- 310e21a8 (with a7bd0724) `tests/doc_claims.py` `check_supported_installs`: one more check runs `sys.executable -I tools/audit/enumerate.py --self-test --production` and requires rc 0, `SELF-TEST passed`, and no bare-mode `leaving out` line. It runs in the tests job, whose interpreter imports the integration.
+- 1ec0da15 `tests/closure.py`: `tools/audit/enumerate.py` and `dev/audit/config/supported_installs.json` join `INERT_EXCEPT`, the route `text_ledger.py` took. `tests/closures.json`: `./tests/derive_closures.sh --single tests/doc_claims.py` (Linux) adds both to doc_claims.py's closure (2 lines; 323 files). A re-derive after 310e21a8 moved nothing.
+
+This settles the question the previous repair seat left in BLOCKED.md on handoff-wip/r11-docs-supported-installs, with its option (b): the d12-installs arms leave the bare self-test for doc_claims.py. Option (a) adds a requirement to the job and option (c) redesigns R1, and the brief forbids both. Options (b) and (c) both conflict with the brief's "every other part of this PR stays as it is"; (b) is the one that keeps every arm. A reviewer who wants a different design blocks on it.
 
 `9ce0619f9e7e13c439eec018dfe37e37c2618e32` adds one commit to the previous head, containing only this PR's own row, `dev/programme/delivery/4132.md`. The authored code head is `41b76d6de445b16306dcba7a98a8436aae692fe2`.
 
@@ -47,24 +52,24 @@ Head delta for re-review from `9ce0619f9e7e13c439eec018dfe37e37c2618e32`: none. 
 
 ## Mutation proof
 
-The fix adds lines and reverts none, so there is no LINE_REVERT. The cell rule's and the adaptors' predicates, probed with `python3 tools/audit/seat/mutant_run.py --probe --diff 3f27f27d60...HEAD --cmd 'python3 -I tools/audit/enumerate.py --self-test' --mutant 'tools/audit/enumerate.py:<line> <OP>'`:
+The fix adds lines and reverts none, so there is no LINE_REVERT. The cell rule's and the adaptors' predicates, re-probed at 310e21a8 (merge base f6ac7036) with the command that now runs their arms, `python3 tools/audit/seat/mutant_run.py --probe --diff f6ac7036...HEAD --cmd 'python3 -I tools/audit/enumerate.py --self-test --production' --mutant 'tools/audit/enumerate.py:<line> <OP>'`. All 16 print PROOF. Their lines moved +3, above the head commit's three docstring lines and one added `--production` line (at 41b76d6d they were 612, 660, 703, 707, 710, 711, 715, 717, 719, 725, 740, 744, 751, 768, 786 and 788):
 
-- `PROOF tools/audit/enumerate.py:612 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (`si_mapping`: the adaptor's refusal of a non-mapping (None))
-- `PROOF tools/audit/enumerate.py:660 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (k5: an empty/one-step disagreement or an undeclared read refused)
-- `PROOF tools/audit/enumerate.py:703 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (monotonicity refusal)
-- `PROOF tools/audit/enumerate.py:707 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (separability refusal)
-- `PROOF tools/audit/enumerate.py:710 CMP_BOUND: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the minimal-set computation)
-- `PROOF tools/audit/enumerate.py:711 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the unreadable-requirement refusal (|M| > 2, or a disjunction of non-singletons))
-- `PROOF tools/audit/enumerate.py:715 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the `not with` branch)
-- `PROOF tools/audit/enumerate.py:717 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the `yes` branch)
-- `PROOF tools/audit/enumerate.py:719 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the `needs X` branch)
-- `PROOF tools/audit/enumerate.py:725 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the two-sided `yes` witness)
-- `PROOF tools/audit/enumerate.py:740 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the non-empty-M branch (also_needs or unsupported on a gate true somewhere refused))
-- `PROOF tools/audit/enumerate.py:744 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the e1 `also_needs` branch)
-- `PROOF tools/audit/enumerate.py:751 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the two-absent-form agreement)
-- `PROOF tools/audit/enumerate.py:768 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the one-observed-row refusal)
-- `PROOF tools/audit/enumerate.py:786 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (an axis's defining predicate true present, false absent)
-- `PROOF tools/audit/enumerate.py:788 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (an axis predicate reading outside its key set)
+- `PROOF tools/audit/enumerate.py:615 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (`si_mapping`: the adaptor's refusal of a non-mapping (None))
+- `PROOF tools/audit/enumerate.py:663 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (k5: an empty/one-step disagreement or an undeclared read refused)
+- `PROOF tools/audit/enumerate.py:706 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (monotonicity refusal)
+- `PROOF tools/audit/enumerate.py:710 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (separability refusal)
+- `PROOF tools/audit/enumerate.py:713 CMP_BOUND: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the minimal-set computation)
+- `PROOF tools/audit/enumerate.py:714 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the unreadable-requirement refusal (|M| > 2, or a disjunction of non-singletons))
+- `PROOF tools/audit/enumerate.py:718 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the `not with` branch)
+- `PROOF tools/audit/enumerate.py:720 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the `yes` branch)
+- `PROOF tools/audit/enumerate.py:722 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the `needs X` branch)
+- `PROOF tools/audit/enumerate.py:728 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the two-sided `yes` witness)
+- `PROOF tools/audit/enumerate.py:743 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the non-empty-M branch (also_needs or unsupported on a gate true somewhere refused))
+- `PROOF tools/audit/enumerate.py:747 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the e1 `also_needs` branch)
+- `PROOF tools/audit/enumerate.py:754 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the two-absent-form agreement)
+- `PROOF tools/audit/enumerate.py:771 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the one-observed-row refusal)
+- `PROOF tools/audit/enumerate.py:789 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (an axis's defining predicate true present, false absent)
+- `PROOF tools/audit/enumerate.py:791 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (an axis predicate reading outside its key set)
 
 The doc_claims arm, mutated by hand in a `git archive HEAD` copy, each run of `check_supported_installs` alone (`tests/doc_claims.py` is outside prepr's draw):
 
@@ -75,6 +80,16 @@ The doc_claims arm, mutated by hand in a `git archive HEAD` copy, each run of `c
 
 Red first: `check_supported_installs` alone, the arm and the generator in the worktree, docs/setup.md as at the merge base (no block): `FAIL docs/setup.md's block is the generator's output, line by line [the page carries no supported-installs block with a feature row]`, 1 of 10 checks failed; with the generated block, 10 of 10 pass.
 
+The repair (a7bd0724..310e21a8), at 310e21a8:
+
+- The bare check, `python3 tools/audit/seat/mutant_run.py --probe --diff f6ac7036...HEAD --cmd "<bare>/python3 -I tools/audit/enumerate.py --self-test"`. `<bare>` is a `python3.12 -m venv --without-pip` interpreter with no packages, like the governance runner's:
+  - `PROOF tools/audit/enumerate.py:1204 GUARD_OFF: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the planted arms keep to the mode's universes)
+  - `PROOF tools/audit/enumerate.py:1216 STMT_DEL: killed by tools/audit/enumerate.py, which the diff changed; green on the head and on an inert edit` (the mode's universe set)
+- By hand, because the probe's git-archive copy fails `tests/doc_claims.py` on the unedited tree (rc 1, rule B UNMEASURED): `python3 tests/doc_claims.py` in a checkout at 310e21a8.
+  - `enumerate.py:1470 LINE_REVERT` (`return self_test()`, the `--production` flag dropped): `FAIL enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration  [leaving out d12-installs: tests/doc_claims.py runs its arms`, 1 of 460 checks failed.
+  - `enumerate.py:1227 GUARD_OFF` (`if False:`, so production mode falls through to the bare body): the same FAIL line, 1 of 460. This mutant passed the first version of the check (rc and `SELF-TEST passed` only), so the check now also requires no `leaving out` line.
+  - Unmutated: `ok   enumerate.py --self-test --production: ...`, `ALL 460 checks PASSED`.
+
 ## Unpinned sites
 
 `python3 tools/audit/seat/mutant_run.py --diff 3f27f27d60...HEAD --path tools/audit/enumerate.py --cmd 'python3 -I <scratch>/si_only.py' --report-only` (every diff mutant of enumerate.py, the killing command running `si_self_test`, the planted d12-installs universe arm and the docs-block comparison), at 7fbf6b2a, before the last guard removal: 50 SURVIVED. Each, by site:
@@ -82,6 +97,7 @@ Red first: `check_supported_installs` alone, the arm and the generator in the wo
 - `SI_STEP` CONST_SWAP (a one-step price 2.0 for 1.0), `sys.path.insert(1, p)` for 0, `range(len(ids) + 2)` for `+ 1` (a combination longer than the set is empty), `return got[1]` and `return out[1]` past the guard that the two are equal: equivalent mutants, no killing check exists.
 - `SiReads.__iter__` RETURN_DEL: no gate iterates an install (each reads keys by `get`, `in` or `[]`); `__iter__` is the Mapping ABC's required method. Equivalent for every gate in the registry.
 - The `if not reg.get("axes")` guard (GUARD_OFF, STMT_DEL): deleted in the next commit, a row false on every install already refusing a registry with no axis; its arm stays.
+- The repair's driver lines, not probed: `planted_arms`'s loop body (1206-1214, moved unchanged from `self_test`), `finish()` (1196-1200, moved unchanged), the production branch's calls (1228 `planted_arms(us)`, 1229 `si_self_test(arm)`, 1230 `return finish()`) and 1217 `live`'s root. Deleting one removes arms rather than reddening one, the same class as the next bullet.
 - 37 sites inside `si_self_test` and `_si_refused` (CONST_SWAP of planted values 1 to 2, CALL_DEL / STMT_DEL of an `arm(...)` call or a planted edit) and `self_test`'s call of `si_self_test`: the self-test's own arms and their driver; deleting one removes an arm rather than reddening one.
 
 ## Null control
@@ -94,19 +110,22 @@ At the merge base the universe does not exist (`python3 -I tools/audit/enumerate
 - p3: `CONF_EXTERNAL_HEAT_ENTITY` dropped from the wood axis's key set: `REFUSE: axis wood: its defining predicate reads ['external_heat_entity'], outside its key set`, rc 2.
 - A k5 projection made to read `cheaper` too (`saving_includes_wood` patched in-process): `Refuse: wood_fuel.saving_includes_wood must read only ['show_whatif'] of the view, ...: read ['cheaper', 'show_whatif']`.
 
+- The repair's null control: `python3 -I tools/audit/enumerate.py d12-installs`, `--markdown` and `--installs` are byte-identical at 9ce0619f and at this head (`cmp`: 128 lines sha256 412db549e872..., 34 lines 9be2e9d1f8ab..., 1 line 952dfedc0f42...). docs/setup.md and the registry are unchanged.
+
 ## Figures
 
 - 128 cells (16 rows x 8 columns): `python3 -I tools/audit/enumerate.py d12-installs | wc -l`; its per-column cells: `python3 -I tools/audit/enumerate.py d12-installs | cut -f2 | sort | uniq -c` (cooling=yes 16, also=— 16).
 - 18 null-control installs, each a published plan of 96 steps, status `optimal` (0.53-3.56 s each in a scratch prototype of the same observable): `python3 -I tools/audit/enumerate.py d12-installs --installs` then `si_plan_published` per install (the arm's own loop); the arm's check reads them all true.
 - 7 distinct `_OPTION_FIELDS` gates, 3 named by rows and 4 `not_user_facing`: `PYTHONPATH=tests/hastub:custom_components python3 -c "from heatpump_optimizer import config_flow as c; print(sorted({f.when.__name__ for f in c._OPTION_FIELDS if f.when}))"`.
-- enumerate.py self-test: 220 arms at the head, 166 at the merge base: `python3 -I tools/audit/enumerate.py --self-test`, 35 s on this host.
-- doc_claims: 459 checks pass, 1 min 21 s on this host against the 56.1 s `tests/closures.json` records (the arm's 19 setups): `PYTHONPATH=tests/hastub:tests:custom_components python3 tests/doc_claims.py`. Its closure and seconds are re-recorded by closures-autofix (prepr ran with `PREPR_SKIP_CLOSURES=1`, owner ruling).
+- enumerate.py self-test: 220 arms at 9ce0619f under venv-ci, and none in a bare python3 (ModuleNotFoundError). At this head: 166 bare (`python3 -I tools/audit/enumerate.py --self-test`, the same 166 the merge base runs) plus 54 (`--self-test --production`) = 220. No arm was dropped.
+- doc_claims at this head: 460 checks pass, the new one included (`python3 tests/doc_claims.py`). At 41b76d6d: 459 checks pass, 1 min 21 s on this host against the 56.1 s `tests/closures.json` records (the arm's 19 setups): `PYTHONPATH=tests/hastub:tests:custom_components python3 tests/doc_claims.py`. Its closure and seconds are re-recorded by closures-autofix (prepr ran with `PREPR_SKIP_CLOSURES=1`, owner ruling).
 - Scoped gate: `MODE: SCOPED -- 4 script(s) run, 36 scoped out` (`tests/closure.py select --diff 3f27f27d60`); doc_claims, entities (2896 pass), harness_headers (112 pass), md_tables (0 swallowed, orphaned or misrendered lines) green. `dev/audit/rounds/round4/D6/claims.{md,json}` are that harness's re-run output: C108 counts 106 relative links, 103 before, the three this diff adds.
 - `python3 tests/structure.py`: STRUCTURE RATCHET PASSED, no budget moved.
 
 ## Red checks
 
-- `governance / instrument-self-tests` (job 145904348092 at 9ce0619f): introduced by this branch, **not repaired at this head**. Cause: d12-installs in `tools/audit/enumerate.py` imports the integration package (`si_production`), and the governance job runs `python3 -I tools/audit/enumerate.py --self-test` on a python3 without the integration's requirements, so the import fails at `tests/hastub/homeassistant/config_entries.py` (`No module named 'voluptuous'`). Loading const.py by file path is not enough. The registry's gates call `config_flow` (aiohttp, voluptuous), `sensor` (the HA stub) and `thermal_model` (numpy), and with the package `__init__` bypassed the same run refuses at `config_flow._power_switch: No module named 'aiohttp'`. The repair is held on a design question, recorded in BLOCKED.md on handoff-wip/r11-docs-supported-installs. Cheaper detector: `python3 -I tools/audit/enumerate.py --self-test` in a bare python3 before handoff, which scoped prepr (PREPR_SKIP_CODE/CLOSURES) does not run.
+- `governance / instrument-self-tests` (job 145904348092; at 9ce0619f job 146053188402): introduced by this branch, repaired at this head (a7bd0724, cdeb2e82). Cause: a new integration import in an instrument the governance job runs stdlib-only. d12-installs in `tools/audit/enumerate.py` imports the integration package (`si_production`). The job runs `python3 -I tools/audit/enumerate.py --self-test` on a runner python3 without the integration's requirements, so the import died in `tests/hastub/homeassistant/config_entries.py` (`No module named 'voluptuous'`). Loading const.py by path does not cure it: every registry gate calls `config_flow` (aiohttp, voluptuous), `sensor`, `thermal_model` or `wood_fuel` (numpy). Repair: the bare self-test leaves the d12-installs arms out and says so, and tests/doc_claims.py runs them through `--self-test --production` in the tests job. Cheaper detector: `python3 -I tools/audit/enumerate.py --self-test` in a bare python3 before handoff, which scoped prepr (PREPR_SKIP_CODE/CLOSURES) does not run. At 9ce0619f it exits 1 with that ModuleNotFoundError. At this head it prints `SELF-TEST passed (166 arms)`, rc 0 (`python3.12 -m venv --without-pip` interpreter, no packages).
+- `tests / closures` (job 146053188724 at 9ce0619f) and `tests / closures-autofix` (job 146053189566, `AUTOFIX: skip-merge-failed`): introduced by this branch, repaired at this head (1ec0da15). Cause: `INERT READS UNDER-APPROXIMATED`. tests/doc_claims.py's new arm imports `tools/audit/enumerate.py` and reads `dev/audit/config/supported_installs.json`. Both are INERT by prefix, so the autofix's merge refused the INERT-and-read pair and pushed nothing. Repair: both go on `INERT_EXCEPT` and the closure is re-derived on Linux with `--single`. Cheaper detector: `./tests/derive_closures.sh --single tests/doc_claims.py` on Linux before handoff. At 9ce0619f it ends `closure: files on the INERT list are actually read by tests` with those two files, rc 1. The previous code seat ran prepr with `PREPR_SKIP_CLOSURES=1`, which skips it.
 - `tests / closures` (job 145785973198 at 29b91f72) and `tests / mutation` (jobs 145785694348 at 29b91f72, 145806575577 at be0a6a61): inherited, not this branch's. Both commits are #4113's (R11-D12-tank-ambient: its delivery row and the bot's `ci: re-record closures`), and they entered this ancestry through the merge of origin/main f6ac703681 (17e87a84). Main repaired both there: the closures red by `closures-autofix`'s `ci: re-record closures` (be0a6a61) and the mutation red by `mutation-autofix`'s `ci: pin killed mutants` (3d2df025), both ahead of #4113's merge. None of this branch's own commits (74d1a04e, 1b269411, 00068cd0, 41b76d6d) carries a red closures or mutation run, and `tools/pr/ci_predict.py` at 41b76d6d predicts no closures, fast, governance or instrument red. Cheaper detector: none is owed here. The autofix jobs are that detector, and they repaired both on #4113's own branch before it merged.
 
 ## Forward-carry
@@ -121,11 +140,14 @@ At the merge base the universe does not exist (`python3 -I tools/audit/enumerate
 
 ## Friction
 
-dev/governance/roles/fixer.md: contradiction: the repair brief prescribes a stdlib-only enumerate.py (const.py by file path, no requirement added to the job), yet the d12-installs registry gates are production calls into config_flow, sensor and thermal_model that need aiohttp, voluptuous and numpy, so the bare self-test cannot pass under it; the seat stopped with a question in BLOCKED.md and ran no prepr.
+dev/governance/roles/fixer.md: contradiction: the repair brief prescribed a stdlib-only enumerate.py (const.py by file path), which cannot pass the bare self-test, because every d12-installs gate is a production call that needs aiohttp, voluptuous or numpy. A seat earlier on 2026-12-06 stopped on it with a question, and the 10:50Z fire note re-dispatched the repair without answering. This head answers it with option (b) (`## Head`). Carry: dismissed: answered in this pull request by option (b), a reviewer's block re-opens it
+tools/audit/seat/failure_logs.sh: stale: it resolves the head with `gh pr view`, which this cloud seat's gh refuses (GraphQL), so it exited 2. The logs were read over REST (`commits/<sha>/check-runs`, `actions/jobs/<id>/logs`). Carry: dismissed: read over REST
+dev/governance/roles/fixer.md: unclear: the brief's step ref handoff-wip/r11-docs-supported-installs held the previous seat's BLOCKED.md on a line that does not descend from 9ce0619f, so no fast-forward step push was possible and none was forced. Carry: dismissed: deleted after the return push, as the brief directs
 
 ## Contribution licence
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
 
 
