@@ -258,7 +258,7 @@ gantt
 | R11-INSTR-ref-names | IN | 1 | done | - | opus/opus | - | Instrument seam, the one grammar from a group id to a ref name (tools/audit/seat/topic_grammar.py: `pr_topic`, `handoff_topics`, `family_refs`, `group_of`). |  |
 | R11-D3-MUTANT-SURVIVORS | D3 | 1 | done | - | opus/opus | - | Owner order (tvofi, 2026-12-02): triage the mutation survivors and write killing tests. |  |
 | R11-INSTR-SURVIVOR-LEDGER | IN | 1 | done | - | opus/opus | - | Owner order (tvofi, 2026-12-02): persist nightly survivors in the repo so the nightly stops re-drawing them. |  |
-| R11-CI-MUTATION-BUDGET | IN | 1 | not-started | - | opus/opus | - | Owner order (tvofi, 2026-12-02): fix the nightly mutation budget overrun. |  |
+| R11-CI-MUTATION-BUDGET | IN | 1 | in-progress | - | opus/opus | - | Owner order (tvofi, 2026-12-02): fix the nightly mutation budget overrun. |  |
 | R11-OWNER-STATUS-PILL | P | 1 | done | - | opus/opus | - | Owner report (tvofi, 2026-12-02): the card's status pill often shows Idle while the pump has run for some time and the optimizer's climate entity already rep... |  |
 | R11-OWNER-LEGAL-RISK | DOCS | 1 | done | - | fable/fable | - | Owner-requested liability and legal-risk review of the repository and its user-facing documentation (README, LICENSE, NOTICE, DISCLAIMER, SECURITY, docs, the... |  |
 | R11-OWNER-LEGAL-STRINGS | DOCS | 1 | done | - | opus/opus | - | Owner order 2026-12-03, fix all legal-risk gaps, user-visible strings. |  |
@@ -284,7 +284,7 @@ gantt
 | R11-OUTSIDE-COP-SOURCE-P2 | CORE | 2 | not-started | #4002 | opus/opus | - | Part 2 of the approved design of R11-OUTSIDE-COP-SOURCE (design/r11-outside-cop-source at 37fdcb7a13, its sections "Shape, P2: the observed-COP sensor" and r... |  |
 | R11-CARRY-TOOLCHAIN-HELD | IN | 1 | deferred | - | opus/opus | - | The two items of the approved design of R11-CARRY-TOOLCHAIN (design/r11-carry-toolchain at 19ccdd8060, approved by design-verdict/r11-carry-toolchain at c33c... |  |
 | R11-D12-wood-hp-tank-probe | CORE | 1 | review | - | opus/opus | - | Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-gene... |  |
-| R11-D12-tank-ambient | CORE | 1 | review | - | opus/opus | - | Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-gene... |  |
+| R11-D12-tank-ambient | CORE | 1 | carries-open | - | opus/opus | - | Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-gene... |  |
 | R11-D12-wood-plant | CORE | 2 | not-started | - | opus/opus | - | Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-gene... |  |
 | R11-D12-card-buffer-label | CORE | 1 | in-progress | - | opus/opus | - | Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-gene... |  |
 | R11-D12-idle-floor | CORE | 2 | not-started | - | opus/opus | - | Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-gene... |  |
@@ -297,17 +297,17 @@ gantt
 | R11-D12-tank-ambient-entity | CORE | 2 | not-started | - | opus/opus | - | Follow-up to R11-D12-tank-ambient, added on the owner's ruling of 2026-12-05 (yes, add it), whose source is carry 19bc2919 (tank-ambient: outdoor placement). |  |
 | R11-DOCS-SUPPORTED-INSTALLS | DOCS | 3 | not-started | - | opus/opus | - | Owner item, tvofi 2026-12-05: wire into the user docs an intuitive, comprehensible supported-installs combination table, fixed where possible and interactive... |  |
 | R11-MUTATION-SURVIVOR-ROUTING | D3 | 2 | not-started | - | opus/opus | - | Orchestrator order (round 11, mandate 6893738184), from the 2026-12-05 nightly-mutation measurement at main 004f30d3f5: the survivor half of the mutation loo... |  |
-| R11-CHURN-GUARD | IN | 1 | not-started | - | opus/opus | - | Owner order, freeze-exempt (tvofi, 2026-12-05, to the orchestrator in chat: "if the local overlay works well, i want it built and exempt from the instrument... |  |
+| R11-CHURN-GUARD | IN | 1 | in-progress | - | opus/opus | - | Owner order, freeze-exempt (tvofi, 2026-12-05, to the orchestrator in chat: "if the local overlay works well, i want it built and exempt from the instrument... |  |
 | R11-HOTFIX-CASE-CLOSURES | IN | 1 | in-progress | - | opus/opus | - | Hotfix, S. |  |
 | R11-MUTPIN-climate | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/climate.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-binary-sensor | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/binary_sensor.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-DOCS-SUPPORTED-INSTALLS-LEVELS | DOCS | 4 | not-started | - | opus/opus | - | Owner ruling, tvofi 2026-12-05: "go with your recommendation, but fold in the four options later". |  |
 | R11-MUTPIN-pump-arbiter | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/pump_arbiter.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
-| R11-MUTPIN-services | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/services.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
+| R11-MUTPIN-services | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/services.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-DOCS-SCREENSHOTS | DOCS | 3 | not-started | - | opus/opus | - | Owner item, tvofi 2026-12-05, 22:45Z, in the owner's words: "Late in the round, perhaps within or in parallel to the user facing docs updates, I want every .... |  |
-| R11-MUTPIN-frontend | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/frontend.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
-| R11-MUTPIN-drift | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/drift.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
-| R11-MUTPIN-name-match | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/name_match.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
+| R11-MUTPIN-frontend | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/frontend.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
+| R11-MUTPIN-drift | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/drift.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
+| R11-MUTPIN-name-match | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/name_match.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-battery | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/battery.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-legionella | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/legionella.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 
