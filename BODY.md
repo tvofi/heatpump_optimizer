@@ -19,6 +19,8 @@ D12 combination matrix (no production change: unconfigured keys behave as before
 
 ## Head
 
+`ba62d6a9242fe7bb991c31cd4c553b4b6c0a356d` is this PR's head: the closures-autofix bot's `ci: re-record closures` over `f62e5a0ff3` (the delivery-row record over the main merge `38c91d315c`), one line added to `tests/closures.json` and no other file. This body repair changes no code; the figures below were measured at the authored handoff.
+
 72692578bd6b098ae4abd52d6d8eb390dce71a80, merge base 4ef23b9b357b33eca3eb6579e20842faab287f6d. Measured 2026-12-06T13:54Z; origin/main has since moved to 0718b3c629, `git merge-tree --write-tree origin/main HEAD` reports no conflict.
 
 ## Mutation proof
@@ -74,7 +76,8 @@ Each `mutant_run.py` run's NULL mutant (no edit) SURVIVED its command, so each k
 
 ## Red checks
 
-none
+- `tests / closures` (job 146116209154, run 47660049676, at `f62e5a0ff3`): step `Fail if tests/closures.json under-approximates` printed `UNDER-SCOPED: tests/features_surface.py really reads 1 file(s) the committed closure does not list: tests/hastub/homeassistant/components/sensor.py` and `1 closure(s) are stale`. Introduced by this branch, not inherited: `72692578bd` added `from heatpump_optimizer import sensor` to tests/features_surface.py (the `_gap_energy_rate` / `_gap_probe_terms` kills), and importing sensor.py loads the hastub's `homeassistant/components/sensor.py`. The features_surface.py closure lists that stub at `ba62d6a924` and not at `f62e5a0ff3` or origin/main (read from each ref's `tests/closures.json`). Repair: the closures-autofix bot's `ba62d6a924 ci: re-record closures` adds exactly that path; `tests / closures` at `ba62d6a924` is job 146131389299, success. Cheaper detector: one exists, prepr.sh's closures step (the scoped scripts recorded under the tracer, then `closure.py check --partial`), which prints this UNDER-SCOPED line before a push. It was skipped by design: prepr runs with `PREPR_SKIP_CLOSURES=1` (owner ruling, tvofi 2026-11-15, restated 2026-12-05), which leaves this red to closures-autofix (ci-autofix.md). Its standing cost is a traced run of every scoped script per handoff: CI's `Re-record the closures` step took 36 min 46 s on this head (14:23:39Z to 15:00:25Z), and tests/entities.py alone took 978 s untraced locally. The bot's repair cost one push and no seat time, so no countermeasure is owed beyond the existing autofix.
+- `pr-contract / pr-contract` and `gate` at `ba62d6a924` (jobs 146160201535, 146163754723): red only because this section said none while `tests / closures` was red in the branch's history; the line above answers it.
 
 ## Forward-carry
 
