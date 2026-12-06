@@ -755,11 +755,18 @@ and apply no heat.
 
 **Block DHW** and **Block Space Heating** are the opposite, for two hours: the blocked duty is held at zero and the pump arbiter drops it. The
 later press wins when a block and a boost share a channel. A safety floor
-releases the block and the switch says why: an anti-legionella cycle that is
+holds the block off while it acts, and the switch says why: an anti-legionella cycle that is
 due or a disinfection hold, the tank at its minimum inside a demand window,
 the room at the economy floor, the house below its plan while it is cold
-outside, a measurement experiment, or a stale plan. A block does not switch
-the heat pump's supply off.
+outside, a measurement experiment, or a stale plan. The block then resumes for
+what is left of its period. Frost hold, fault hold and the supply minimum
+run/pause keep acting over a block. A block of one duty does not switch
+the heat pump's supply off; a block of every duty the install has (both
+switches, or the card's block panel) does, and that is the only way it stops
+cooling, so cooling can only be stopped through a configured supply switch. The `set_boost` service with `block: true` and `channel: all`
+blocks heating, cooling and hot water together for 15 to 480 minutes (`extend`
+adds to it, `active: false` clears it); the switches stay two-hour switches per
+channel.
 
 **External Heat Block Override** keeps the plan from holding back while
 external heat (a wood fire) is detected: the fire stays detected and shown, but

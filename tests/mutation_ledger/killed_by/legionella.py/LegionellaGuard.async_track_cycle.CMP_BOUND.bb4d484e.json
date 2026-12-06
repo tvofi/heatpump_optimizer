@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.async_track_cycle CMP_BOUND bb4d484e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if peak >= target - 1.0:",
+  "reason": "Pinned by R11-MUTPIN-legionella (mutant_run.py --spec, NULL surviving): CMP_BOUND (`if peak > target - 1.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1, failing only `R11-MUTPIN-legionella bb4d484e a peak on target less 1.0 raises no unreachable notice`."
+}
