@@ -22,7 +22,9 @@ D12 combination matrix: no `custom_components/` or `www/` line changes, so no pr
 
 ## Head
 
-065ffb53d3f3bee83261b6a6365c13bba86479d3, merge base 3f27f27d600a4427b574d282377658979ecb700f (origin/main at 2026-12-06T00:13Z is 3f27f27d60).
+f90e85bbf3caef8afc48faedba38b46c672bea91, merge base 8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a (origin/main at 2026-12-06T10:40Z). The pull request read `DIRTY` at fdda72676b, so f90e85bbf3 merges origin/main 8a9c9a5e54 into it (fixer.md step 6).
+
+Resolution delta, the only thing that moved since fdda72676b: one conflict, `tests/mutation_survivors.json`, taken as the union of both sides. Against 3f27f27d60 this branch deleted 5 lines (the `name_match.py:score_name GUARD_OFF 9f3c78a6` row) and main added 120 (24 nightly survivor rows, `ci: record nightly kills`); the merged file is main's with those 5 lines removed (`git diff origin/main f90e85bbf3 -- tests/mutation_survivors.json` is exactly that deletion) and fdda72676b's with those 120 added (`git diff fdda72676b f90e85bbf3 -- tests/mutation_survivors.json` reads +120 -0). It is valid JSON in `mutation_table.survivors_text` canonical form (131 rows). No other file was edited: `git diff --stat origin/main f90e85bbf3` reads the same 12 files, +159 -5, as `git diff --stat 3f27f27d60 fdda72676b`. One of main's 24 new rows, `name_match.py:_device_words CLAMP_DROP 4979b537`, measured at 3f27f27d60, names a site this branch pins; the union keeps it, because the record is no disposition (`unpinned_sites` never reads it, `tests/closure.py` lists the file `INERT`) and `record_survivors` retires a row whose anchor is pinned at the next `mutation-ledger-push`.
 
 ## Mutation proof
 
@@ -67,7 +69,7 @@ The NULL mutant (no edit) SURVIVED at both ends above. The unmutated head passes
 
 - name_match.py unpinned sites, base 10 -> head 0: `python3 tests/mutation_table.py --list <KIND> | grep 'heatpump_optimizer/name_match.py' | grep -c UNPINNED` per operator; GUARD_OFF 4 -> 0 (12 listed), CMP_BOUND 3 -> 0 (5 listed), CLAMP_DROP 1 -> 0 (1 listed), RETURN_DEL 2 -> 0 (7 listed), BOOLOP 0 -> 0 (4 listed), CONST 0 -> 0 (2 listed); RAISE_DEL lists no name_match.py site. The 31 listed equal `mutation_table.inventory()` filtered to the module. Null control for the count: the base reading of 10, which a rule missing the sites would read as 0.
 - Kill rate: 10 killed / 10 in scope (3 drained, 7 new checks); equivalent 0; gap 0. Sites in scope = the base's UNPINNED name_match.py rows of `--list` over every LISTED operator.
-- Survivor rows for name_match.py: `grep -c heatpump_optimizer/name_match.py tests/mutation_survivors.json` reads 1 at the base and 0 at the head; `ls tests/mutation_ledger/survivor_triage/ | grep -c name_match` reads 0 at both.
+- Survivor rows for name_match.py: `grep -c heatpump_optimizer/name_match.py tests/mutation_survivors.json` reads 1 at 3f27f27d60, 0 at fdda72676b, 2 at origin/main 8a9c9a5e54 and 1 at f90e85bbf3 (main's `_device_words CLAMP_DROP 4979b537` row, pinned here, retired by the next nightly push as above); `ls tests/mutation_ledger/survivor_triage/ | grep -c name_match` reads 0 at both.
 - Ledger form: `python3 tests/mutation_table.py --normalize` at the head rewrites nothing (`git status --short` empty after it).
 - Scope: `python3 tests/closure.py select --diff 3f27f27d60` prints `MODE: SCOPED -- 3 script(s) run, 37 scoped out`: `tests/doc_claims.py` `ALL 449 checks PASSED`, `tests/entities.py` `ALL 2896 ENTITY CHECKS PASSED`, `tests/features_surface.py` `ALL 511 FEATURE CHECKS (surface) PASSED`, each rc=0; `run.sh`'s run-always `tests/env_drift.py --claims-only`, `tests/closure.py selftest` and `tests/layout.py` rc=0.
 - `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
