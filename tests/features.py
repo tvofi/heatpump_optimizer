@@ -106082,15 +106082,17 @@ _uf_sh = {
     "one_interval": _uf_shape([0.0, -4.0, 4.0, 0.0, 0.0], {2: 0.0001}),
     "surplus": _uf_shape(_UF_CHANGES, {k: 4.0 for k in range(3, 8)}),
     "long": _uf_shape([0.0, -4.0] + [0.1] * 40, {k: 0.1 for k in range(3, 43)}),
+    "draw_after": _uf_shape(_UF_CHANGES[:7] + [-3.0, 0.0, 0.0], {k: 1.6 for k in range(3, 8)}),
 }
 R.check(
     "a dip spread over two samples books nothing; a one-interval charge whose reading recovers "
-    "after it books nothing; a charge with more heat than the net rise and the fall books the "
+    "after it books nothing; a 3 K draw on the interval closing the episode books once, 3 K; a charge with more heat than the net rise and the fall books the "
     "falls one by one and no more; a charge past DHW_COOLING_MAX_SAMPLE_HOURS books as without "
     "the counter; the unmetered learner books each fall in full (null control)",
     _uf_sh["spread"][0][0] == 0.0 and _uf_sh["one_interval"][0][0] == 0.0
     and _uf_sh["surplus"][0][0] == _uf_sh["surplus"][1][0] > 0.0 and _uf_sh["long"][0][0] == _uf_sh["long"][1][0] > 0.0
-    and all(_uf_sh[k][1][0] > 0.9 * 4.0 * _UF_CAP for k in ("spread", "one_interval")),
+    and all(_uf_sh[k][1][0] > 0.9 * 4.0 * _UF_CAP for k in ("spread", "one_interval"))
+    and abs(_uf_sh["draw_after"][0][0] - 3.0 * _UF_CAP) < _UF_SB_K * _UF_CAP,
     f"{ {k: (v[0][0], v[1][0]) for k, v in _uf_sh.items()} }",
 )
 

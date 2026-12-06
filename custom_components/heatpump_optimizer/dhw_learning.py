@@ -185,6 +185,7 @@ class UnflaggedCharge:
     """
 
     held: list[Held] = field(default_factory=list)
+    #: Set with each first held fall: whether hot-water heat has flowed, and the most it can have been.
     charged: bool = False
     heat_kwh: float = 0.0
 
@@ -229,7 +230,7 @@ class UnflaggedCharge:
         """Empty the episode: each held fall with ``share`` of its beyond-standby part."""
         out = [replace(h, temp_drop=h.temp_drop - (1.0 - share) * max(0.0, h.temp_drop - h.standby_k))
                for h in self.held]
-        self.held, self.charged = [], False
+        self.held = []
         return out
 
 
