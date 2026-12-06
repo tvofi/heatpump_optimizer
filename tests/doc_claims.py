@@ -5629,8 +5629,6 @@ def check_comment_length() -> None:
 # entry names is red. So is a row gate its owning module no longer references.
 
 import asyncio as _si_aio  # noqa: E402
-import contextlib as _si_ctx  # noqa: E402
-import io as _si_io  # noqa: E402
 import math as _si_math  # noqa: E402
 import types as _si_types  # noqa: E402
 from datetime import datetime as _si_dt, timedelta as _si_td, timezone as _si_tz  # noqa: E402
@@ -5750,12 +5748,11 @@ def check_supported_installs() -> None:
     R.check("every row's gate is still referenced in its owning module", not unref, "; ".join(unref))
     R.check("a gate its module no longer references is red (null control)",
             len(si_unreferenced(reg, lambda m: "x = 1\n")) == sum(r["gate"]["kind"] != "k4" for r in reg["rows"]))
-    out, err = _si_io.StringIO(), _si_io.StringIO()
-    with _si_ctx.redirect_stdout(out), _si_ctx.redirect_stderr(err):
-        rc = si_universe.self_test(production=True)
-    R.check("enumerate.py's d12-installs arms, which the bare --self-test leaves out because they import the integration",
-            rc == 0 and "SELF-TEST passed" in out.getvalue() and "leaving out" not in err.getvalue(),
-            (err.getvalue() + out.getvalue())[-1500:])
+    p = subprocess.run([sys.executable, "-I", "tools/audit/enumerate.py", "--self-test", "--production"],
+                       cwd=ROOT, capture_output=True, text=True)
+    R.check("enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out "
+            "because they import the integration", p.returncode == 0 and "SELF-TEST passed" in p.stdout and "leaving out" not in p.stderr,
+            (p.stderr + p.stdout)[-1500:])
 
 
 def main() -> int:
