@@ -31,9 +31,13 @@ D12: nothing under `custom_components/**` or `www/**` changes, so no combination
 
 ## Head
 
-54b089ababc7058e13d5106feeb10583efb3f27d. Merge base 3f27f27d600a4427b574d282377658979ecb700f, which was still origin/main at this re-fire. `git merge-tree --write-tree origin/main HEAD` reports no conflict.
+`d2a996e720fa8d90fa4300d6855f7ed4624b48cf` on main 4ef23b9b35 (merged in at 15ab17e4; `git merge-tree --write-tree origin/main HEAD` against 0718b3c6 reports no conflict).
 
-Delta from aef5e4af (the head the refused body named): one commit, 54b089ab. It changes only `record_survivors`'s docstring in `tests/mutation_table.py`, and no executable line. `python3 tests/doc_claims.py` at aef5e4af printed `1 of 449 checks FAILED`. The failing check was the comment ratchet: `long units 61 -> 62; new: "A row already held is kept whole -- the run that first ..."`. That sentence now reads as three sentences, and at 54b089ab the result is `ALL 449 checks PASSED`. The mutation proof and figures below were measured at aef5e4af and still hold, because a docstring is not a mutation site.
+Delta from 41603df5, the closures repair the fire note of 2026-12-06T13:00Z authorises, and nothing else:
+- 252865378b `tests/closure.py`: `tests/mutation_survivors.json`, `tools/audit/check_scopes.py` and `tools/audit/enumerate.py` join `INERT_EXCEPT`, the route the entries at `tests/closure.py:682-689` took. The prefixes stay INERT, and the files join the recorded closure. The comment on the exact INERT entry for `tests/mutation_survivors.json` now says `INERT_EXCEPT` overrides it.
+- d2a996e720 `tests/closures.json`: `./tests/derive_closures.sh --single tests/entities.py` on this Linux box, exit 0. The `tests/entities.py` closure gains exactly those three files (633 files). `rc` stays 0.
+
+The code below the closure tables is 54b089ab's, unchanged. The mutation proof and figures were measured at aef5e4af and still hold.
 
 ## Mutation proof
 
@@ -95,7 +99,7 @@ Workflow lines (`RUN_DAY`, the routing step, `set -euo pipefail`) cannot run loc
 
 ## Red checks
 
-none
+- `tests / closures`: red at 41603df5 (job 145952155874): `INERT READS UNDER-APPROXIMATED` for `tests/entities.py`, which reads `tests/mutation_survivors.json`, `tools/audit/check_scopes.py` and `tools/audit/enumerate.py`. `closures-autofix` (job 145970113130) ended `skip-merge-failed -- THE REPAIR DID NOT HAPPEN`, because the three were INERT and read. Repaired at 252865378b, which adds them to `INERT_EXCEPT` in `tests/closure.py`, and d2a996e720, which records the closure. Closures summary line: `closure: updated 1 closure(s) in tests/closures.json` / `tests/entities.py 633 files`, from `./tests/derive_closures.sh --single tests/entities.py`, exit 0. Cause: this branch made `tests/entities.py` read a file on the INERT list, and the cheaper detector is the local `--single` derivation of the script whose reads changed, which the owner's ruling for this round keeps out of `prepr.sh` (`PREPR_SKIP_CLOSURES=1`), so it ran only after CI's closures job reported the miss. Carry: dismissed: repaired on this branch.
 
 ## Forward-carry
 
@@ -117,9 +121,11 @@ none
 - Carry 3 (item d660df31) is the merge order with R11-MUTPIN-pump-arbiter on the `pump_arbiter.py:hold CMP_BOUND 7549b59b` register row. Re-measured: `handoff/r11-mutpin-pump-arbiter` is still 95ab2fe8 and unmerged, and `git merge-tree --write-tree 95ab2fe8 aef5e4af` still prints `CONFLICT (content): Merge conflict in tests/mutation_survivors.json`. Not built here. This PR cannot drop the row first, because before that pin lands the row is an open survivor and deliverable 4 requires it to be routed. Dropping it here would also move a site out of the register without its pin, which the brief forbids. The resolution stays the one stated in `## Friction`: whichever PR merges second takes the pin's side and drops the row, owner included. Carry: dismissed: the conflict resolves at the second merge, by the recipe in Friction
 - Carry 4 (item dcf71ffa) is the design §7 addition of `tests/entities.py` and `tools/audit/enumerate.py` to this group's roster `files`. Not built: this seat may not write the roster (dispatch brief and fire note). Both paths are in this diff (`git diff --stat 3f27f27d aef5e4af`), so a relay or the orchestrator can add them with `roster_edit.py`. Carry: dismissed: a roster write, outside a fixer seat's grant
 - Carry 5 (item d3950a78) is the gap-row `owner`/`due` text. The carry fold routed it to this group as well as to the MUTPIN groups. For this group it is already built: `owner_problem`, `_iso_day` and `routing_problems` enforce exactly that text, and the mutation proof above kills every arm. Every gap row this group's diff writes carries both keys (`routing_problems` offline is `[]` at the head). The text still owed to the other groups' briefs is the `## Forward-carry` line, which stays narrowed to its one target. Carry: dismissed: built in this PR; the forward text is the Forward-carry line
+- Carry 6 (from r11-mutpin-sysid, body item 67e826d0) asks for per-mutant verdicts on a shared anchor in `tests/mutation_table.py`. On anchors 9174794d, 0eeb79b8 and f030484a, an equivalent mutant sits beside a live kill, so a nightly draw would print PIN NOT REPRODUCED. Not built here: it reached the roster after this group's dispatch, and the repair fire of 2026-12-06T13:00Z lets this seat edit only `tests/closure.py` and `tests/closures.json`. It changes the ledger's one-disposition-per-anchor shape, which the approved design does not cover. It stays on this group for a follow-up fix. Carry: R11-MUTATION-SURVIVOR-ROUTING
 
 ## Friction
 
+- gate-scoping.md: cost: the first `--single` derivation after the `INERT_EXCEPT` edit recorded `tests/entities.py` at exit 1, failing only `every tracked file is either measured or deliberately classified` on the same three files (1 of 2900). Those files had left INERT but were not yet in `tests/closures.json`. I recorded with `--record-only` and merged with `--partial --allow-failures`, which the script names. Then a second plain `--single` run recorded exit 0 and is what d2a996e7 commits. Each `--single` run of `tests/entities.py` takes about 35 minutes here. Carry: R11-MUTATION-SURVIVOR-ROUTING
 - fixer.md: cost: the brief says `After: R11-CI-MUTATION-BUDGET`, but that predecessor has not merged. Its head is `handoff/r11-ci-mutation-budget` 6a9531af, the roster reads `not-started`, and the dispatch gave base 3f27f27d. Its diff touches `tests/mutation_table.py` and `nightly.yml` but neither `record_survivors` nor the `mutation-ledger-push` steps; its nearest hunk starts at the `slow:` job, 3 lines past this PR's insertion. `git merge-tree --write-tree 6a9531af HEAD` reports no conflict at aef5e4af. Carry: R11-MUTATION-SURVIVOR-ROUTING
 - fixer.md: cost: merge order with R11-MUTPIN-pump-arbiter (`handoff/r11-mutpin-pump-arbiter` 95ab2fe8). That head deletes the register row `pump_arbiter.py:hold CMP_BOUND 7549b59b`, and this PR adds `"owner"` inside the same row, so whichever merges second gets a conflict in `tests/mutation_survivors.json`; `git merge-tree --write-tree 95ab2fe8 HEAD` prints `CONFLICT (content): Merge conflict in tests/mutation_survivors.json`. Resolve it by dropping the row: the pin retires it, owner included. Carry: R11-MUTATION-SURVIVOR-ROUTING
 - finding-propagation.md: cost: design §7 adds `tests/entities.py` and `tools/audit/enumerate.py` to this group's roster `files`, but the fire note forbids this seat to edit the roster. Carry: R11-MUTATION-SURVIVOR-ROUTING
@@ -128,3 +134,5 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
+
