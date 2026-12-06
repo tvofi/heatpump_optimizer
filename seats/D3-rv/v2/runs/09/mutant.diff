@@ -1,0 +1,7 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 0f4025a51e..22544c497c 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -8571 +8571 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+-        if tariff.enabled and factor > 0.0:
++        if tariff.enabled or factor > 0.0:

@@ -1,0 +1,7 @@
+diff --git a/custom_components/heatpump_optimizer/price_model.py b/custom_components/heatpump_optimizer/price_model.py
+index c31fd7e899..9a37a064d7 100644
+--- a/custom_components/heatpump_optimizer/price_model.py
++++ b/custom_components/heatpump_optimizer/price_model.py
+@@ -168 +168 @@ def _usable_day(prices: list[float], steps: int) -> np.ndarray | None:
+-    if not np.all(np.isfinite(values)) or float(np.mean(values)) <= 1e-6:
++    if not np.all(np.isfinite(values)) or float(np.mean(values)) < 1e-6:

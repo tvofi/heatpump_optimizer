@@ -92,3 +92,17 @@ run=8 tests/guard_pins.py rc=0 8s
 run=8 tests/features_model.py rc=0 1s
 run=8 tests/features_actuation.py rc=0 3s
 run=8 tests/features_surface.py rc=0 24s
+run=8 tests/features_inputs.py rc=0 19s
+run=8 tests/config_flow_steps.py rc=0 23s
+run=8 tests/validate.py rc=0 23s
+run=8 tests/doc_claims.py rc=0 43s
+run=8 tests/block_duty.py rc=0 14s
+run=8 tests/edge.py rc=0 40s
+run=8 tests/run.sh(full,drift) rc=0 3216s load1=1.12
+=== START run=9 20:29:28 load1=1.12 diff=+        if tariff.enabled or factor > 0.0:
+run=9 tests/guard_pins.py rc=1 7s
+=== run=9 KILLED-BY tests/guard_pins.py
+=== START run=10 20:29:35 load1=1.10 diff=+    if not np.all(np.isfinite(values)) or float(np.mean(values)) < 1e-6:
+run=10 tests/guard_pins.py rc=0 7s
+run=10 tests/features_model.py rc=0 2s
+run=10 tests/features_actuation.py rc=0 3s
