@@ -30,11 +30,13 @@ Out of scope, reported for routing: `tools/ci/selftest_closures.json`, which eee
 
 Root cause (defect-root-cause.md, second trigger: the table breaks the ledgermerge driver on any branch merging it, and a sub-second detector could have run at eeea9ddee1): the table has no prune command, so a deleted path is removed by hand, and nothing checked the index lists against `files`. Process state (a): no process existed for removing a path from an index-encoded table. The detector added here (`index_refusals` in the self-test) runs in under a second inside `case_select.py --self-test`, which `tests/entities.py` already runs, so its standing cost is that one check. It catches an overrun, not a shift that stays in range: a hand prune shifts every index above the removed line and is caught only when the top index overruns, which deleting a used path always does unless the last path is unused. The class-closing countermeasure (a prune that goes through `dumps`, or a check that `files` matches `dumps`' own re-derivation) is owed to a separate root-cause seat, not built here; dispatching it is a pending orchestrator ruling (the case-select groups P2 to P4 are done, so no live group owns the seam). Carry: R11-HOTFIX-CASE-CLOSURES
 
+`tests/closure.py`'s `inert_read_owners` no longer widens from a recorded inert read of a file INERT names exactly. This PR's self-test reads the committed table, so the Linux recording filed `tests/case_closures.json` under `tests/entities.py`'s `inert_reads` (bot commit 4f75bd7e3723); its directory rule then made every `tests/` file select `tests/entities.py` (`affected(["tests/typing_budgets.json"])` read `['tests/entities.py', 'tests/typing_ruler.py']` against `['tests/typing_ruler.py']` at the merge base). A file can join INERT by a named entry only through a `tests/closure.py` edit, a gate file that runs the full suite, so a named entry's directory measures no unseen file; LICENSE's root-level exemption is the same rule's earlier case. Alternatives that lost: taking the table off INERT changes the pinned `is_inert("tests/case_closures.json")` expectation; re-deriving `tests/closures.json` without the read records a false table that the next full recording refuses (`INERT READS UNDER-APPROXIMATED`); dropping the live-table read from the self-test removes the detector this hotfix adds. On main's table the change selects identically: its only exact-INERT inert reads are `LICENSE` (entities.py, harness_headers.py), root-level and already unwidened (enumerated by `[(s, e) for s, v in inert_reads.items() for e in v if e in INERT]` over `git show origin/main:tests/closures.json`).
+
 ## Head
 
-4065c308b4aa99457f72a39810906106164b9bef
+c0ccc87ad83c456e2e2dc0cf40945be750ccf9c7, descending from 4f75bd7e3723.
 
-Measured against origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62 (merge base), 2026-12-05T20:48Z.
+Measured against origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62 (merge base; origin/main tip 3f27f27d600a, no conflict by `git merge-tree --write-tree`), 2026-12-06T00:06Z.
 
 ## Mutation proof
 
@@ -44,6 +46,7 @@ Measured against origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62 (merge bas
 - predicate -> `if False`: FAIL, all three plants read `[]`. Killed.
 - the `header` arm dropped from the walk: FAIL, the header-overrun plant reads `[]`. Killed.
 - the fix's own revert, `tests/case_closures.json` restored to 004f30d3f5: FAIL with `tests/features_inputs.py header: 617` and three span overruns at 617. Killed.
+- `tests/closure.py` `inert_read_owners`, the fix's own revert `if not dirs or e in INERT:` -> `if not dirs:` (HAND-OWED: `--list` draws nothing under `tests/`), applied in a detached worktree of c0ccc87ad8 and `PYTHONPATH=tests/hastub python3 tests/entities.py` run: `2 of 2897 ENTITY CHECKS FAILED`, exactly `FAIL a read of a file INERT names exactly selects only on that file, never its directory [owners={'tests/a.py': {'changed': ['tests/case_closures.json', 'tests/typing_budgets.json'], 'via': 'inert_reads (dir: tests)'}, ...}]` and `FAIL a diff inside one closure re-derives one entry, not eighteen [case=scoped rederive=['tests/entities.py', 'tests/typing_ruler.py']]`. Killed, for the reason the fix states (the `tests` directory widening).
 
 ## Null control
 
@@ -53,12 +56,16 @@ At 004f30d3f5, unmodified: `_entries(load())` raises `IndexError: list index out
 
 - `PYTHONPATH=tests/hastub python3 tests/case_select.py --self-test`: `CASE-SELECT SELF-TEST: PASSED (87 checks)` at this head; `1 FAILED (87 checks)` with main's table.
 - `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD) --workdir "$D"`: `MODE: FULL` (`tests/case_select.py changes the gate itself`), left to CI.
-- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED` at c0ccc87ad8.
+- `PYTHONPATH=tests/hastub python3 tests/entities.py`: at 4f75bd7e3723 `1 of 2896 ENTITY CHECKS FAILED`, the one being `a diff inside one closure re-derives one entry, not eighteen [case=scoped rederive=['tests/entities.py', 'tests/typing_ruler.py']]`; at c0ccc87ad8 `ALL 2897 ENTITY CHECKS PASSED` (the 2897th is the added pin).
+- `python3 -c "import sys; sys.path.insert(0,'tests'); import closure as c; [print(f, c.affected([f])['case'], c.affected([f])['rederive']) for f in sys.argv[1:]]" tests/typing_budgets.json tests/case_closures.json LICENSE dev/audit/rounds/round20/new_probe.py SECURITY.md NOTICE` at c0ccc87ad8: typing_budgets.json scoped ['tests/typing_ruler.py']; case_closures.json scoped ['tests/entities.py'] (the exact arm, the read is real); null controls unchanged from the merge base: LICENSE and the absent round20 probe scoped ['tests/entities.py', 'tests/harness_headers.py'], SECURITY.md and NOTICE skip.
 - `python3 tests/case_select.py plan tests/features.py --base $(git merge-base origin/main HEAD)`: `CASES: PLAN tests/features.py -- FULL (no seed ...)`, no exception.
 
 ## Red checks
 
-none
+- `tests / fast (3.14, 2/4)` (run 47575700387, at 4f75bd7e3723): `case_select.py run tests/entities.py --sample` fails `a diff inside one closure re-derives one entry, not eighteen`. Cause: this PR's self-test reads the committed table, closures-autofix filed that read under entities.py's `inert_reads`, and `inert_read_owners` widened a read of a file INERT names exactly to its whole `tests/` directory; repaired in closure.py at c0ccc87ad8 (above). Process state (c): the inert-read directory rule was followed and over-selected for a named INERT file, a case only LICENSE had reached, at the root, where it was already exempt. Cheaper detector: none cheaper than the fast lane that caught it: the read exists only in the Linux `strace` recording the closures job makes after the push, so no pre-handoff run could see it, and the rule change removes the class rather than detecting it.
+
+- `tests / closures` (run 47568746835, at b43119246015): `INERT READS UNDER-APPROXIMATED ... tests/entities.py: tests/case_closures.json`, the INERT file this hotfix adds is read by entities.py and was not yet in its committed `inert_reads`. Repaired by closures-autofix in bot commit 4f75bd7e3723 (`ci: re-record closures`), as ci-autofix.md routes INERT READS. Cheaper detector: `python3 tools/pr/ci_predict.py --apply-inert` before handoff, which records the Linux (`strace`-only) inert dimension and so runs only in CI; this scoped hand-off left it to CI.
 
 ## Forward-carry
 
@@ -72,3 +79,5 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
+
