@@ -1,0 +1,156 @@
+=== pr_args: pr_tools_fresh drops --fetch (own mutant)
+ tools/audit/seat/pr_args.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1
+  FAIL open_pr: tools behind a promoted toolchain/stable under tools/audit/seat refuse, naming the count
+  FAIL   mutant mut:stale (its line deleted): the stale tools still refuse (fail closed), unnamed, by the unreadable arm
+  FAIL open_pr: HPO_ALLOW_STALE_TOOLS=1 names the stale tools and goes on to the push
+  FAIL update_pr: tools behind the promoted ref under tools/pr refuse too
+  FAIL   mutant mut:argsdir (its line deleted): the common checkout is measured and refuses
+  FAIL open_pr: TERM reaps the whole descendant tree, and the pusher is gone
+  FAIL open_pr: INT reaps the tree too -- the push runs asynchronously, so the INT does not wait behind it
+  FAIL   mutant mut:stop (the reap's kill line deleted): the pusher dies and its tree survives
+  FAIL   mutant mut:exitreap (pr_exit_trap's trap line deleted): the pusher dies and its tree survives
+  FAIL remerge_main: TERM reaps the whole descendant tree, and the pusher is gone
+  FAIL remerge_main: INT reaps the tree too -- the push runs asynchronously, so the INT does not wait behind it
+  FAIL   mutant mut:exitreap: remerge_main dies and its tree survives
+  FAIL   mutant mut:grace (the KILL line deleted): the TERM-proof child survives
+  FAIL   mutant mut:sigign (its line deleted): the second TERM ends the host mid-reap and the child survives
+  FAIL update_pr: a pull request whose merged_at is set is refused, naming it merged
+  FAIL update_pr: a step exiting 75 is reported as a stop and exits 1, never 75 (BUSY)
+  FAIL   mutant mut:busy75 (its line deleted): that step's 75 reaches the caller, which would read it as BUSY
+  FAIL   mutant mut:lock (its line deleted) removes the in-flight run's worktree
+  FAIL null control: a lock left by a dead run (the kernel freed it) does not block; the run reaches its push
+  FAIL update_pr: a child the run left detached does not hold the lock; the next run on the branch reaches its push
+  FAIL update_pr: a branch checked out in a worktree that is not the run's own is BUSY (75), nothing changed
+  FAIL null control: with the branch checked out nowhere else, the run reaches its push
+  FAIL update_pr: a retired seat's clean worktree at origin's head under the state dir (s14/seat/dispatch/<seat>/wt<pr>) is detached and the run reaches its push
+  FAIL update_pr: the merge train's clean worktree (train/wt/<pr>) at origin's head is detached and the run reaches its push
+  FAIL   mutant mut:holderscope (the loop reverted to $P/ alone, the base): the seat's worktree holds the run BUSY (75)
+  FAIL update_pr: null control: a live process cwd inside that worktree keeps it, BUSY (75), still on the branch
+  FAIL   mutant mut:holderlive (its line deleted): the worktree a live process stands in is detached under it
+  FAIL update_pr: null control: a commit origin lacks in that worktree keeps it, BUSY (75), naming it
+  FAIL update_pr: null control: an unreadable lsof keeps it (worktree_gc.sh --held exits 2), BUSY (75)
+  FAIL update_pr: a second update reuses the first's checkout (same worktree), cleaned of leftovers, and reaches its push
+  FAIL   mutant mut:updreusewt (its line deleted): the checkout is removed and cut again, a second one per update
+  FAIL update_pr: TERM reaps the whole descendant tree, and the pusher is gone
+  FAIL update_pr: the lock is held while the push runs
+  FAIL update_pr: after the stop the lock is free, so the next run takes it
+  FAIL update_pr: INT reaps the tree too -- the push runs asynchronously, so the INT does not wait behind it
+  FAIL   mutant mut:stop (the reap's kill line deleted): the pusher dies and its tree survives
+  FAIL   mutant mut:stop: and the lock stays held while that push runs, so the next run is BUSY (the drain, not the reap, guards it)
+  FAIL update_pr: a SIGKILLed run's lock stays held while its push runs
+  FAIL update_pr: and a run meanwhile is BUSY, naming that push
+  FAIL update_pr: once that push ends the lock is free, and a later run takes it
+  FAIL update_pr: the SIGKILLed run's worktree holds the branch while its push runs, and its lock's holder leaves it detached once the push has ended
+  FAIL null control: an unmutated SIGKILLed run's lock still reads held after the mutants' 10 s wall-clock wait
+  FAIL   mutant mut:detach (its line deleted): the SIGKILLed run's worktree still holds fix/t
+  FAIL   mutant mut:drain (its line deleted): the holder lets go once the run is gone, while the push runs
+  FAIL   mutant mut:pushhold (its line deleted): the push holds no lock, so the holder lets go while it runs
+  FAIL update_pr: TERM to the run's whole group: the holder outlives it and drains, letting go once nothing of the push holds its lock
+  FAIL update_pr: and then the lock is free, and a later run takes it
+  FAIL update_pr: HUP to the run's whole group: the holder outlives it and drains, letting go once nothing of the push holds its lock
+  FAIL update_pr: and then the lock is free, and a later run takes it
+  FAIL   mutant mut:holdsig (its line deleted): the group's TERM ends the holder, which never drains
+  FAIL update_pr: with no ps or pgrep a TERMed run says it cannot reap, and keeps the lock while its push runs
+  FAIL update_pr: and once that push ends the run is gone, the lock free, and a later run takes it
+  FAIL null control: a normal successful update_pr leaves nothing behind and stops nothing it did not start
+  FAIL open_pr: an update_pr.sh on its branch during its second push is BUSY, and the PR's row reaches origin
+  FAIL open_pr: its row push passes --row-only, and its code push --reuse, never --row-only
+  FAIL   mutant mut:opreuse (its line deleted): the code push asks no reuse verdict, so it runs the full prepr
+  FAIL   mutant mut:release (its line deleted): the opened PR's worktree still holds its branch
+  FAIL open_pr: after the PR opens with its row, no opener checkout remains (collected, and no worktree registered)
+  FAIL   null control: a dirty opener checkout is kept on its branch and reported, not collected
+  FAIL   mutant mut:colremove (its line deleted): the opener's checkout stays after the PR opens (the defect)
+  FAIL   mutant mut:opcollect (its line deleted): open_pr.sh never asks for the collection
+  FAIL   mutant mut:oprowonly (its line deleted): the row push runs the full prepr
+  FAIL open_pr: a second opener on a topic whose opener worktree is registered is BUSY (75), body.md byte-identical, the first opens
+  FAIL   mutant mut:opreg (its line deleted): the second opener takes the -pr lock, is not BUSY, and rewrites body.md (the defect)
+  FAIL   null control: a lone opener beside a stale local fix/r and no registered worktree still takes fix/r-pr
+  FAIL open_pr: the state dir spelled link: a second opener is BUSY (75), body.md byte-identical, the first opens
+  FAIL open_pr: the state dir spelled slash: a second opener is BUSY (75), body.md byte-identical, the first opens
+  FAIL open_pr: the state dir spelled dot: a second opener is BUSY (75), body.md byte-identical, the first opens
+  FAIL   mutant mut:stateroot (its line deleted): through a symlinked state dir the second opener is not BUSY and rewrites body.md (the defect)
+  FAIL open_pr: a body with a stored figure block opens with the block cut (both pushes land, the row is present), the main merge having moved the head
+  FAIL   the stub's row-push refusal closes the open at its row push (the arms below re-run over it)
+  FAIL   mutant mut:headnote (its line deleted): the head note is missing, so the code push is refused for a ## Head that does not name HEAD
+  FAIL   mutant mut:opfig1 (its line deleted): the code push is refused for the stored block, with nothing pushed
+  FAIL   null control: a body with no figure block opens as before and its row push skips prepr
+  FAIL open_pr: a re-run after an open closed at its row push clears the left-over branch and worktree and opens
+  FAIL open_pr: the same re-run with 3000 more worktrees listed after the left-over one still clears it and opens
+  FAIL update_pr: a moved head with a stored figure block pushes the body with the block cut
+  FAIL   mutant mut:updfig1 (its line deleted): the push carries the stored block and is refused
+  FAIL update_pr: a failing strip at the head to push refuses and pushes nothing
+  FAIL update_pr: a body-only run over a stored block patches the body with the block cut
+  FAIL   mutant mut:updfig2 (its line deleted): body_patch.sh is handed the stored block and refuses
+  FAIL update_pr: a failing strip on the body-only path refuses and patches nothing
+  FAIL null control: a body with no figure block never reaches the strip and is pushed as before
+  FAIL null control: a body-only run over a body with no figure block never reaches the strip
+  FAIL update_pr: a relay body-only run on a head lacking its row refuses, the head unmoved and nothing pushed
+  FAIL   mutant mut:bodyonly (its line deleted): the relay's body-only run pushes the row, moving the head
+  FAIL update_pr: a head that only gains its row pushes once, asking for --row-only
+  FAIL update_pr: a body-only run (code -, row present) PATCHes the body at the unmoved head from its worktree and pushes nothing
+  FAIL update_pr: a code sha the head already holds runs no push and no prepr: body-only (card 4's re-run)
+  FAIL update_pr: with main ahead and a clean merge-tree, the head sha is identical before and after (R4)
+  FAIL update_pr: a body-only run on a moved head refuses, with body_patch.sh's reason, and pushes nothing
+  FAIL update_pr: code - with a handoff tip the head lacks refuses, and patches no body
+  FAIL null control: a new code sha is merged and pushed asking for --reuse, never --row-only (app_push.sh's verdict or the full prepr judges it), main still unmerged
+  FAIL update_pr: a relay body-only run on a DIRTY head whose merge of main is clean refuses, the head unmoved and nothing pushed
+  FAIL   mutant mut:bodyonly (its line deleted): the relay's body-only run merges main into the DIRTY head and pushes it
+  FAIL null control: without HPO_UPDATE_BODY_ONLY a DIRTY pull request still absorbs main, asking for --reuse, never --row-only
+  FAIL update_pr: main conflicting with the head while gh answers CLEAN is merged: the run stops, patching and pushing nothing
+  FAIL update_pr: main conflicting with the head while gh answers an error is merged: the run stops, patching and pushing nothing
+  FAIL open_pr: a refused row push closes the PR with a read-back comment naming the refusal, and leaves no stranded worktree
+  FAIL   mutant mut:rowclose (its line deleted): the PR stays open without its row (the defect), under no comment saying it closed; the next update_pr.sh lands it
+  FAIL open_pr: a step errexit stops after the PR exists (its title edit) closes it with a read-back comment naming the stop
+  FAIL open_pr: a row push that lands on origin and then fails leaves the PR open with its row, and says so
+  FAIL   mutant mut:roworigin (its line deleted): the PR whose row is on origin is closed as rowless (the defect)
+  FAIL   mutant mut:rowreset (its line deleted): the row commit stays unpushed on the branch in the opener's worktree (the defect)
+  FAIL open_pr: a failed row push does not close a pull request whose prauthor differs from the one it opened, and says why
+  FAIL   mutant mut:opown (its line deleted): the foreign pull request (prauthor) is closed
+  FAIL open_pr: a failed row push does not close a pull request whose prref differs from the one it opened, and says why
+  FAIL   mutant mut:opown (its line deleted): the foreign pull request (prref) is closed
+  FAIL open_pr: a failed row push does not close a pull request whose prfork differs from the one it opened, and says why
+  FAIL   mutant mut:opown (its line deleted): the foreign pull request (prfork) is closed
+  FAIL open_pr: a failed row push does not close a pull request whose prold differs from the one it opened, and says why
+  FAIL   mutant mut:opown (its line deleted): the foreign pull request (prold) is closed
+  FAIL open_pr: its merge of origin/main installs the claim-file and ledger merge drivers first
+  ok   host_refusal: the same FAIL rows under another exit status (the head's run stops short) are the head's
+  ok   host_refusal: an environment fault (exit 3, no FAIL row) on both trees is the host's
+  FAIL open_pr: a self-test refusal no tree can re-run (origin/main holds no self-test) still closes the PR
+  FAIL open_pr: a row push refused only by prepr's self-test, which fails the same way on a pristine origin/main tree, leaves the PR open, naming the owed row (one ROWLESS line, non-zero exit)
+  FAIL   null control: the same refusal with no host fault to reproduce it still closes the PR
+  FAIL   null control: a body-contract REFUSE row still closes the PR, under the host fault
+  FAIL   null control: a self-test row beside another REFUSE row still closes the PR, under the host fault
+  FAIL   mutant mut:hostother (its line deleted): a mixed log leaves the PR open
+  FAIL   null control: a self-test refusal the head's own commit causes still closes the PR, under the host fault
+  FAIL   mutant mut:hostsame (its line deleted): the head's own self-test red leaves the PR open
+  FAIL open_pr: a stop before this run's own row push closes the PR, whatever self-test row an earlier run's log holds
+  FAIL   mutant mut:hoststale (its line deleted): the earlier run's log is measured and the PR is left open
+  FAIL open_pr: a main merge that conflicts is aborted and refused, and its clean worktree is removed
+  FAIL   mutant mut:mergeabort (its line deleted): the conflicted worktree is kept as dirty work (the defect)
+  FAIL   mutant mut:oplock (its line deleted): update_pr.sh takes the branch (not BUSY); the unpushed-work refusal alone keeps the row
+  FAIL   mutants mut:oplock and mut:unpushed (both deleted): the row's push is refused, HEAD detached under it, and the PR keeps no row (the defect)
+  FAIL update_pr: a worktree holding the branch with a commit origin lacks is refused and stays on its branch
+  FAIL   and that refusal is BUSY (75), as a live run's worktree is, so the relay retries it (carry 8)
+  FAIL   mutant mut:unpushed (its line deleted): the worktree is detached under its unpushed commit
+  FAIL null control: a worktree whose HEAD origin has is detached as before, and the run reaches its push
+  FAIL update_pr: through a symlinked state dir, that worktree is detached as before and the run reaches its push
+  FAIL   mutant mut:stateroot (its line deleted): through a symlinked state dir the worktree stays on the branch and the run is BUSY (the defect)
+  FAIL update_pr: code sha '-' asks app_push.sh for --row-only, whose verdict decides the prepr
+  FAIL   mutant mut:rowonly (its line deleted): code sha '-' asks for --reuse, not --row-only
+  FAIL null control: a code sha the head lacks is merged and never asks for --row-only; it asks for --reuse, whose verdict or the full prepr judges its push
+  FAIL   mutant mut:updreuse (its line deleted): a code sha the head lacks asks no reuse verdict, so its push runs the full prepr
+  FAIL null control: update_pr with code sha '6511f0b' passes every check, and its failed push names its log
+  FAIL null control: update_pr with code sha '-' passes every check, and its failed push names its log
+  FAIL   mutant mut:detach (its line deleted): the worktree still holds fix/x
+  FAIL update_pr: a run whose merge stops conflicted leaves its worktree clean, detached at origin/fix/k, and fix/k free for a second worktree
+  FAIL null control: a run whose merge is clean keeps the merged code head under its HEAD, nothing aborted or reset
+  FAIL update_pr: its merge of the code head installs the claim-file and ledger merge drivers first
+  ok   null control: a fetch git rejected is not fetched again (a second fetch would have succeeded), and is named REMERGE FAILED at fetch, never MERGE CONFLICT (carry f7d2bf7c)
+  ok   remerge_main: a push that pushed nothing prints its REFUSE, FAIL and full-log lines and names its kept log, which exists after exit
+  ok     mutant mut:remergegrep (its line deleted): the FAIL and full-log lines are lost
+  FAIL update_pr: the push's git gc --auto runs in the foreground, as part of the push, so nothing it starts outlives the push holding its lock
+  FAIL   mutant mut:fggc (its line deleted): git detaches that gc, which keeps the push's fd 9 once the push has ended
+pr_args self-test: 299 checks, 145 failed
+done

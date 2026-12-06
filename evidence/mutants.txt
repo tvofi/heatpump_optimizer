@@ -1,0 +1,28 @@
+=== toolchain mut:bound n<=bound -> n<bound
+ tools/audit/seat/toolchain.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1
+FAIL behind --bound N: n = N passes silently, n = N + 1 refuses (the bound is a ceiling, not a floor): got ((1, 'STALE CHECKOUT 290ddf96bca0 behind toolchain/stable 5997f853bfa6 by 2 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py', ''), 1), want ((0, '', ''), 1)
+FAIL null: a checkout at the ref passes --bound 0: got (1, 'STALE CHECKOUT 5997f853bfa6 behind toolchain/stable 5997f853bfa6 by 0 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py', ''), want (0, '', '')
+FAIL null: a checkout at main, ahead of the ref, passes --bound 0: main moving stales no seat: got (1, 'STALE CHECKOUT 25ba1041c2e4 behind toolchain/stable 5997f853bfa6 by 0 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py', ''), want (0, '', '')
+FAIL behind --bound --fetch reads a promotion from origin before judging; without --fetch it is unseen: got (1, 1), want (0, 1)
+toolchain self-test: 50 checks, 4 failed
+=== toolchain mut:toprel :/p -> p
+ tools/audit/seat/toolchain.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1
+FAIL behind from a subdirectory of the checkout counts the seat paths from the top, as from the root: got (0, 2), want (2, 2)
+toolchain self-test: 50 checks, 1 failed
+=== toolchain: drop HPO_ALLOW_STALE_TOOLS NOTICE branch
+ tools/audit/seat/toolchain.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1
+FAIL HPO_ALLOW_STALE_TOOLS: the same staleness is a NOTICE and exit 0: got (1, 'STALE CHECKOUT b1f14a8eb2e8 behind toolchain/stable 6b7ce25e82da by 2 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py', ''), want (0, 'NOTICE: STALE CHECKOUT b1f14a8eb2e8 behind toolchain/stable 6b7ce25e82da by 2 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py; HPO_ALLOW_STALE_TOOLS is set, so this run goes on', '')
+toolchain self-test: 50 checks, 1 failed
+=== train mut:trainfresh deleted
+78:  [ "$r" = 0 ] || die "${f#train.sh: REFUSE: }"  # mut:trainfresh
+ tools/audit/seat/train.sh | 1 -
+ 1 file changed, 1 deletion(-)
+rc=2
+mandate: none (owner reviews only)|add: 0 ran train.sh: REFUSE: STALE CHECKOUT 56466b5d8931 behind toolchain/stable 275622163853 by 1 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py: update the checkout holding /tmp/tmp.mzz1iNfgpe/c, or set HPO_ALLOW_STALE_TOOLS=1
+mandate: none (owner reviews only)
