@@ -711,10 +711,10 @@ class CurrentCOPSensor(HeatPumpOptimizerSensorBase):
 class IndoorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatPumpOptimizerSensorBase):
     """Indoor temperature — unavailable while the thermometer does not read.
 
-    The coordinator still writes ``ThermalState.room_temperature``'s 21.0 °C
-    constructor default into the payload when no indoor entity is configured
-    (A3(e)). Publishing that number as an available temperature sensor is
-    indistinguishable from a room that really is at 21.0 °C. Availability
+    Without the reading the coordinator writes ``coordinator.house_level``'s
+    stand-in into the payload -- the room list's mean, the plan's own
+    trajectory or ``ThermalState``'s 21.0 °C default (A3(e)) -- which is not
+    this thermometer's reading, so it is not published as one. Availability
     follows the same ``reading_ok`` key as the upper-floor sensor: both are
     the indoor thermometer.
     """
@@ -1073,8 +1073,8 @@ class UpperFloorTempSensor(_PayloadNumberMixin, _MeasuredTemperatureMixin, HeatP
     """The upper zone's temperature — which is the indoor thermometer.
 
     There is no separate upper-floor input. The coordinator sets
-    ``upper_floor_temperature = indoor.value`` in the same branch that sets
-    ``room_temperature``, on the integration's stated two-zone convention
+    ``upper_floor_temperature`` to the value it sets ``room_temperature`` to
+    (``coordinator.house_level``), on the integration's stated two-zone convention
     that the indoor sensor is the upper floor, and no ``UPPER_FLOOR_TEMP``
     configuration key exists anywhere in the package. So this entity has
     always published, to the last decimal, the value Indoor Temperature

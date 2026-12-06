@@ -3632,7 +3632,7 @@ def _lrn_curve(margin, bias):
     lr.bias, lr.comfortable_days, lr.resets = bias, 5, 0
     with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
          mock.patch.object(c, "_learning_frozen", lambda *a, **k: None), \
-         mock.patch.object(coordinator_mod, "learner_room_unread", lambda cfg: None):
+         mock.patch.object(coordinator_mod, "learner_room_unread", lambda cfg, whole=None: None):
         c._curve_day = _LRN_T0.date().isoformat()
         c._track_curve_comfort(_LRN_T0)
     return round(lr.bias, 6), lr.comfortable_days, lr.resets
