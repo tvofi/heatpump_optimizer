@@ -43,3 +43,7 @@
 {"k": "custom_components/heatpump_optimizer/external_heat.py:430:GUARD_OFF:a39aa66e5690", "s": "tests/env_drift.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/external_heat.py:220:CMP_BOUND:baf60632b693", "s": "tests/env_drift.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/external_heat.py:220:CMP_BOUND:b29ed8da4cc2", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:369:CMP_BOUND:931e1e9bd277", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:430:GUARD_OFF:a39aa66e5690", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:220:CMP_BOUND:baf60632b693", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:220:CMP_BOUND:b29ed8da4cc2", "s": "tests/arch_score_head.py", "hit": false}
