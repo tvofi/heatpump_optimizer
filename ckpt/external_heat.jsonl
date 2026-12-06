@@ -104,3 +104,5 @@
 {"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/env_drift.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/external_heat.py:369:GUARD_OFF:2c3fd48db50b", "s": "tests/arch_score_head.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/cycle_lane.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/boost_drift_replay.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/arch_score_head.py", "hit": false}
