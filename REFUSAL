@@ -1,2 +1,5 @@
-body_push: REFUSE head-stale: ## Head does not name the handoff's code sha d2a996e720fa8d90fa4300d6855f7ed4624b48cf; it names none
+review_packet: REFUSE brief-carries: carry 6 is not named in the body (`Carry N`)
+review-packet handoff: R11-MUTATION-SURVIVOR-ROUTING at d2a996e720fa, 7 live, 7 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
 exit 1

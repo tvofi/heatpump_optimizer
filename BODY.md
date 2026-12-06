@@ -31,7 +31,7 @@ D12: nothing under `custom_components/**` or `www/**` changes, so no combination
 
 ## Head
 
-d2a996e720 on main 4ef23b9b35 (merged in at 15ab17e4; `git merge-tree --write-tree origin/main HEAD` against 0718b3c6 reports no conflict).
+`d2a996e720fa8d90fa4300d6855f7ed4624b48cf` on main 4ef23b9b35 (merged in at 15ab17e4; `git merge-tree --write-tree origin/main HEAD` against 0718b3c6 reports no conflict).
 
 Delta from 41603df5, the closures repair the fire note of 2026-12-06T13:00Z authorises, and nothing else:
 - 252865378b `tests/closure.py`: `tests/mutation_survivors.json`, `tools/audit/check_scopes.py` and `tools/audit/enumerate.py` join `INERT_EXCEPT`, the route the entries at `tests/closure.py:682-689` took. The prefixes stay INERT, and the files join the recorded closure. The comment on the exact INERT entry for `tests/mutation_survivors.json` now says `INERT_EXCEPT` overrides it.
