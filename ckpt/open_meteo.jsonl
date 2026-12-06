@@ -212,3 +212,8 @@
 {"k": "custom_components/heatpump_optimizer/open_meteo.py:128:GUARD_OFF:50637eb6f6a9", "s": "tests/solar_alignment.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/open_meteo.py:308:RETURN_DEL:9c308d6f13df", "s": "tests/guard_pins.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/open_meteo.py:308:RETURN_DEL:9c308d6f13df", "s": "tests/solar_alignment.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:128:GUARD_OFF:50637eb6f6a9", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:365:GUARD_OFF:c26fccf2063a", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:308:RETURN_DEL:9c308d6f13df", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:128:GUARD_OFF:50637eb6f6a9", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:196:GUARD_OFF:8e9f1322b8e4", "s": "tests/finite_boundary.py", "hit": false}
