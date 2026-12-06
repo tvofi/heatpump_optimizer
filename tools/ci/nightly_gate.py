@@ -430,9 +430,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"NIGHTLY RECORD sha={args.sha} ha={args.ha or '-'} "
               f"ran={' '.join(args.ran) or '-'}")
         return 0
+    # A forced night runs every lane, so it reads no lane table: the
+    # entities check runs this entry point forced, and the case table it
+    # would open is INERT (tests/closure.py), which would put all of tests/
+    # in that script's measured reach.
     decision, unchanged = decide(record, args.sha, args.ha,
                                  lambda base: git_changed(base, args.sha),
-                                 all_paths(), args.forced)
+                                 {} if args.forced else all_paths(), args.forced)
     for lane, (go, why) in decision.items():
         print(f"  {lane}: {'RUN' if go else 'skip'} -- {why}")
     out = outputs(decision, record, unchanged, args.sha, args.ha)
