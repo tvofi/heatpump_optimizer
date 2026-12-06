@@ -1290,7 +1290,12 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     coord._away_state.override_return_iso = (_A4_NOW + _dt.timedelta(hours=20)).isoformat()
     run(away.persist_override(coord, coord._away_state))
     arbiter = importlib.import_module("heatpump_optimizer.pump_arbiter")
-    arbiter.state_for(coord).written["dhw_setpoint"] = (55.0, t0)
+    # Every slot the record holds, so each (value, at) declaration is swept.
+    record = importlib.import_module("heatpump_optimizer.arbiter_record")
+    arbiter.state_for(coord).written.update({
+        "mode": (sorted(record.OWN_MODES)[0], t0), "dhw_setpoint": (55.0, t0),
+        "space_setpoint": (21.0, t0), "silent": (True, t0),
+        **{key: (1, t0) for key in sorted(record.NIGHT_KEYS)}})
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
