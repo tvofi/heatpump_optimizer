@@ -226,7 +226,7 @@ automations to act on, and the optimizer switches nothing.
 heat pump on and off** — the *Heat pump on/off switch* field on the
 *Optional sensors* screen. The optimizer then turns the pump on and off to follow its plan.
 Without it you are back to plan only. The switch is one
-of three control paths; the other two are in
+of three kinds of control; the heat curve and the compressor frequency are in
 [Supported heat pumps and controls](#supported-heat-pumps-and-controls).
 
 **The next addition worth making: an indoor temperature sensor.** Without
@@ -241,9 +241,10 @@ the outdoor temperature.
 
 ## Supported heat pumps and controls
 
-Control goes through ordinary Home Assistant entities, over three paths. Each
-path is optional, the three are independent of each other, and with none of
-them configured "the plan is published on sensors for your own automations to
+Control goes through ordinary Home Assistant entities, in three kinds: the
+on/off switch, the heat curve (reached one of three ways, a row each below) and
+the compressor frequency. Each kind is optional, the three kinds are independent
+of each other, and with none of them configured "the plan is published on sensors for your own automations to
 act on" — pricing and planning without actuating anything.
 
 | Control path | You provide | The optimizer writes |
@@ -262,8 +263,8 @@ Each path in full: [Switch and climate entity](#switches-climate-and-datetime-en
 [Inverter frequency: observe first, control if you say
 so](#inverter-frequency-observe-first-control-if-you-say-so),
 [Heat-curve control](#heat-curve-control) (three ways: MQTT topics, an offset
-entity, a stored curve parameter); the setup fields for all three paths live
-in [docs/configuration.md](./docs/configuration.md).
+entity, a stored curve parameter); the setup fields for every row of the table
+live in [docs/configuration.md](./docs/configuration.md).
 
 ## Known limitations
 
@@ -279,9 +280,9 @@ installing rather than discover it after:
   waits for the next one; this is a planner, not a real-time controller.
 - **The on/off path is exactly that.** A `switch` gives the optimizer two
   states, and it may turn the pump off during expensive hours. It is the
-  broadest path — any on/off `switch` will do, and the only one of the three
+  broadest path — any on/off `switch` will do, and the only kind of control
   that needs nothing from the pump's electronics — but any control finer than
-  on-and-off needs one of the other paths.
+  on-and-off needs the heat curve or the compressor frequency.
 - **Heat-curve control needs MQTT or a `number` entity on your controller.**
   Over MQTT, publishing goes through Home Assistant's own `mqtt.publish`
   service, "so the MQTT integration has to be set up"; the two command topics
@@ -703,7 +704,7 @@ Heating Schedule, DHW Setpoint Advisor and Plan DHW Heating (next 24 h).
 | External Heat Source | Something other than the heat pump is heating the tanks | Evidence in attributes |
 | Away Mode | The away setback is active | Return time and recovery state in attributes |
 | Mold Floor Breach | The measured room sits below the mold-safe floor the plan promises | Diagnostic; on when the measured room is below the mold floor by the configured margin (default 0.5 °C), typically because space heating is blocked. `floor_c`, `shortfall_c` and `space_blocked` in attributes |
-| Wood Cheaper Than Heat Pump | Burning wood costs less per kWh than running the heat pump | Disabled by default. Unavailable until the furnace is on, a wood-tank probe is set, external-heat detection or the DHW wood coil is on, type and packing are set, the billed price per m³ is greater than 0 (no silent default), and furnace efficiency is 10–95 %. A usable wood tank alone is not enough. Attributes: `sek_per_kwh` (wood's price per kWh), `cheaper_hour_count`, `cheaper_windows` (today's runs of planned heat-pump steps whose heat costs more than wood's, each a `start` and `end` in local time) and `lighting_start` / `lighting_end` (when to light the furnace: from the wood page's lead time before the first window, never before the plan's current step, to that window's start). On a day with no cheaper window, `cheaper_windows` is empty and both lighting times are empty |
+| Wood Cheaper Than Heat Pump | Burning wood costs less per kWh than running the heat pump | Disabled by default. Unavailable until the furnace is on, a wood-tank probe is set, external-heat detection or the DHW wood coil is on, type and packing are set, the billed price per m³ is greater than 0 (no silent default), and furnace efficiency is 10–95 %. A usable wood tank alone is not enough. Attributes: `sek_per_kwh` (wood's price per kWh), `cheaper_hour_count`, `cheaper_windows` (today's runs of planned heat-pump steps whose heat costs more than wood's, each a `start` and `end` in local time) and `lighting_start` / `lighting_end` (when to light the furnace: from the lead time set on the **Heating system and heat storage** page before the first window, never before the plan's current step, to that window's start). On a day with no cheaper window, `cheaper_windows` is empty and both lighting times are empty |
 
 ### Buttons (7 total)
 

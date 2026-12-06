@@ -779,14 +779,17 @@ zero confidence.
 Added per kWh moved through the grid, and increasingly by time of day: several
 Swedish grid companies charge roughly 25 öre/kWh more on winter weekdays 06–22.
 Tibber's price does not include it, and a price sensor includes it only if you
-added it there yourself. Configure it on the Grid costs page — as
+added it there yourself. Configure it on **Advanced settings → Transfer fees and
+contract** — as
 time-of-use rules like `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`, as a flat figure,
 or as a live sensor — and every planned hour is priced at spot *plus* fee, which
 moves load to nights and weekends in winter even when spot alone would not. The
 fee is booked as its own line in the monthly ledger, and the learned price prior
-never sees it. A fee component above a plausibility bound (10 SEK/kWh) is
-flagged, not refused: it is almost always öre typed into a field expecting the
-major unit — the 100× slip — so the integration raises a repair issue naming the
+never sees it. A time-of-use rule above a plausibility bound (10 SEK/kWh, in
+your price currency's units) is refused when you save it: it is almost always öre
+typed into a field expecting the major unit — the 100× slip. A fee above the bound
+that reaches the plan any other way, such as from a fee sensor or a stored
+setting, is flagged, not refused: the integration raises a repair issue naming the
 rate and where it came from, and the plan goes on running on exactly what you
 configured. Mutating or suppressing the value would make the planning prices
 silently diverge from what you typed and from the settlement paths reading the
@@ -822,7 +825,7 @@ Four things matter:
 
 Most real effekttariffs also do not bill every hour equally: many count only
 weekday daytime peaks, bill night peaks at half rate, or apply only
-November–March. Month, hour and weekday masks on the Grid costs page teach the
+November–March. Month, hour and weekday masks on the **Grid peak tariff** page teach the
 plan which hours a peak actually costs money in, so night-time stacking that is
 genuinely free stops being avoided. Metering windows are anchored at local
 midnight and stepped by the window length, which is what makes 90- and
@@ -940,7 +943,7 @@ Measurement is only ever allowed to argue for *less* trust in the fire, never
 more: a wrong promise of free heat is a cold house in winter.
 
 **With a two-zone house and a mixing valve, the wood tank becomes its own
-modelled store.** With the wood-tank top probe configured on such a system, the
+modelled store.** With a wood-tank probe, top or bottom, configured on such a system, the
 model simulates two tanks side by side: a burn charges the *wood* tank, the
 4-way valve draws wood-first while the wood side can meet the flow temperature
 and shifts to the heat-pump tank as it depletes, and the blend law is the same
@@ -969,7 +972,7 @@ while it is stale, the wood tank is not a store of its own: the model keeps the
 one buffer tank, and a burn is the bounded free heat described above.
 
 If your hot water tank refills **through a coil immersed in the wood tank**,
-enable that option on the heating-system page: refill water then enters
+enable that option on the **Heating system and heat storage** page: refill water then enters
 preheated whenever the modelled wood tank is warm, each draw costs less
 electricity, and exactly that heat is drawn out of the wood tank. It only acts
 while the wood tank is modelled as its own store.
@@ -1132,7 +1135,7 @@ discards the evidence gathered on the weaker one.
 
 **An estimated power reading.** The heat-loss learner reads a power figure the
 heat pump computes for itself exactly as it reads a revenue meter: both are the
-measured draw. The *meter or estimate* setting on the metering page decides only
+measured draw. The *meter or estimate* setting on the **Power and solar sensors** page decides only
 whether a COP counts as measured, not what the learners train on. If yours is
 an estimate and it reads high, the house looks leakier by about the same
 factor, and the plan buys heat it does not need.
@@ -1160,7 +1163,7 @@ meter.
 **Measured COP, and the model's COP.** A COP is *measured* only where both sides
 are meters: a heat energy meter or a thermal power meter for the heat, and a
 power or energy meter for the electricity, neither of them the pump's own
-estimate (the *meter or estimate* settings on the metering page), and, for an
+estimate (the *meter or estimate* settings on the **Power and solar sensors** page), and, for an
 interval that heated hot water, a heat reading declared to see the hot-water
 circuit. Only a measured COP is recorded and graded. Every other install still
 trains `cop_scale`, from the vendor's estimate or from the commanded-versus-
