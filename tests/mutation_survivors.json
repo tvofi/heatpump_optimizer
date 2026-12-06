@@ -494,41 +494,6 @@
     "old": "        if entity_id and value is not None:",
     "run": "47457229117"
   },
-  "custom_components/heatpump_optimizer/sensor.py:ContractComparisonSensor._waiting_for RETURN_DEL d7923b87": {
-    "head": "3f27f27d600a4427b574d282377658979ecb700f",
-    "old": "        return None",
-    "run": "47590023953"
-  },
-  "custom_components/heatpump_optimizer/sensor.py:CurrentCOPSensor.native_value RETURN_DEL d7923b87": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "        return None",
-    "run": "47242562693"
-  },
-  "custom_components/heatpump_optimizer/sensor.py:ObservedCOPSensor._waiting_for RETURN_DEL d7923b87": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "        return None",
-    "run": "47242562693"
-  },
-  "custom_components/heatpump_optimizer/sensor.py:PredictiveInsightSensor.extra_state_attributes RETURN_DEL fc97300a": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "        return {}",
-    "run": "47454846151"
-  },
-  "custom_components/heatpump_optimizer/sensor.py:PredictiveInsightSensor.native_value CMP_BOUND 27dd2bb8": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "            if solar_red < 0.8:",
-    "run": "47454846151"
-  },
-  "custom_components/heatpump_optimizer/sensor.py:ScheduleSensor.extra_state_attributes RETURN_DEL fc97300a": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "        return {}",
-    "run": "47457229117"
-  },
-  "custom_components/heatpump_optimizer/sensor.py:SolarHeatGainSensor.extra_state_attributes RETURN_DEL fc97300a": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "        return {}",
-    "run": "47454846151"
-  },
   "custom_components/heatpump_optimizer/snapshots.py:<module> CONST ad6e2476": {
     "head": "2747609a02559596d4f494996e26a029c49b7190",
     "old": "RING_SIZE = 8",
