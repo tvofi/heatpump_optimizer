@@ -13542,7 +13542,9 @@
     "note": "cut 2026-12-05 on the owner's ruling (yes, add it) from carry 19bc2919 of R11-D12-tank-ambient; shares files with that group, after-edged; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-no-indoor-learners): files shared with R11-D12-tank-ambient, after-edged",
     "pr": null
    },
-   "carry": [],
+   "carry": [
+    "From r11-docs-supported-installs, body item b1c9c37d: Verdict note 2 (the per-step tank-surroundings gate): the row is not in the table, its predicate unmerged. When R11-D12-tank-ambient-entity adds it, its gate is the per-step entity read (true only with the entity configured), with `also_needs` that entity key; a gate true on the yearly-mean fallback is refused by the empty-M branch (e1). A `when=` gate it adds is red under check (i) until a row or a `not_user_facing` entry names it; the repair is the registry row and `python3 -I tools/audit/enumerate.py d12-installs --markdown` into docs/setup.md's block. Carry: R11-D12-tank-ambient-entity (items b1c9c37d)"
+   ],
    "source": "user",
    "files": [
     "custom_components/heatpump_optimizer/thermal_model.py",
