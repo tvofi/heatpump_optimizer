@@ -14663,6 +14663,54 @@
     "pr": null
    },
    "carry": []
+  },
+  {
+   "group": "R11-MUTPIN-topology",
+   "lane": "D3",
+   "kind": "test",
+   "class": "test-gap",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "tests/mutation_ledger/survivor_triage",
+    "tests/mutation_ledger/killed_by"
+   ],
+   "hot_files": [
+    "survivor_triage",
+    "killed_by"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "tests",
+   "architect_note": "Test seam: each surviving mutant of topology.py gets a killing check in the driver that owns its behaviour, or an equivalence verdict with its reason.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Mutation test debt for custom_components/heatpump_optimizer/topology.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 9 site(s), whose pins this group's PR lands, and left 11 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 2 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/topology` in commit 6d82ce5baeb86d2788758607c2e39d1dd45a03b4 (refs/heads/handoff-wip/finder-r11-mutpin-b04b). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-topology): custom_components/heatpump_optimizer/topology.py:outdoor_cop_miss_sek CMP_BOUND d3739792; custom_components/heatpump_optimizer/topology.py:suggest_house_power_entity GUARD_OFF 84888766. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/topology.py:726 GUARD_OFF ('place'); custom_components/heatpump_optimizer/topology.py:833 GUARD_OFF ('gap_lines'); custom_components/heatpump_optimizer/topology.py:843 GUARD_OFF ('series'); custom_components/heatpump_optimizer/topology.py:848 GUARD_OFF ('size'); custom_components/heatpump_optimizer/topology.py:793 GUARD_OFF ('valve'); custom_components/heatpump_optimizer/topology.py:729 GUARD_OFF ('manual_setpoint'); custom_components/heatpump_optimizer/topology.py:772 GUARD_OFF ('two_zone'); custom_components/heatpump_optimizer/topology.py:875 GUARD_OFF ('cop_guess'); custom_components/heatpump_optimizer/topology.py:997 GUARD_OFF ('entity_id'); custom_components/heatpump_optimizer/topology.py:875 CMP_BOUND ('cop_guess'); custom_components/heatpump_optimizer/topology.py:875 CMP_BOUND ('cop_guess'). Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-mutpin-topology",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure the survivors at the merge base first",
+    "note": "created by the mut-pindown coordinator seat on the orchestrator's order (owner: \"Start 1-3\", 2026-12-05; mandate 6893738184); overlap admitted (R11-MUTATION-SURVIVOR-ROUTING, R11-MUTPIN-battery, R11-MUTPIN-legionella, R11-MUTPIN-prefill-offer, R11-MUTPIN-device-prefill, R11-MUTPIN-snapshots, R11-MUTPIN-sensor, R11-MUTPIN-coordinator, R11-MUTPIN-sysid, R11-MUTPIN-diagnosis): per-module mutation test debt: shared ledger directories killed_by and survivor_triage, but each group writes only the rows of its own module, as the R11-D3-PINS groups did",
+    "pr": null
+   },
+   "carry": []
   }
  ]
 }
