@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._track_curve_comfort BOOLOP c2af9965",
+  "killed_by": "tests/features_model.py",
+  "old": "        if not (ctx._config.curve_learning_enabled and heat_curve.commanded(ctx._config)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not (ctx._config.curve_learning_enabled or heat_curve.commanded(ctx._config)):`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
