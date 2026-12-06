@@ -7549,7 +7549,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 158.4
+   "seconds": 162.6
   },
   "tests/features_surface.py": {
    "rc": 0,
@@ -7621,7 +7621,7 @@
   },
   "tests/validate.py": {
    "rc": 0,
-   "seconds": 21.5
+   "seconds": 47.1
   },
   "tests/wood_advisor.py": {
    "rc": 0,
