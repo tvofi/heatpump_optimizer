@@ -17,3 +17,5 @@
 {"k": "custom_components/heatpump_optimizer/snapshots.py:170:RETURN_DEL:c8aa29a7cf8b", "s": "tests/typing_ruler.py", "hit": true, "rc": 1, "failed": 1, "seconds": 18.912654446000033}
 {"k": "custom_components/heatpump_optimizer/snapshots.py:150:CMP_BOUND:c024e3f7003b", "s": "tests/typing_ruler.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/snapshots.py:150:CMP_BOUND:c024e3f7003b", "s": "tests/deployment_shape.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/snapshots.py:211:BOOLOP:b32f81920a96", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/snapshots.py:232:RETURN_DEL:d1bfee84159e", "s": "tests/features.py", "hit": false}
