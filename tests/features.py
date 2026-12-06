@@ -47340,6 +47340,28 @@ import worker_deadlines as _worker_deadlines  # noqa: E402
 _worker_deadlines.run(R, _g3_parent)
 _worker_deadlines.unload_mid_solve(R, _solve_coord)
 
+# D14-s3-02's payment folded both builds' ForecastSeries into ForecastArrays.series():
+# the scheduled build and the what-if hand their solves the horizon's own series.
+_fc_c = _solve_coord()
+_fc_c_mod = sys.modules[type(_fc_c).__module__]
+_fc_now = dt_util.now()
+_fc_h = _fc_c._forecast_arrays(_fc_now)
+_fc_cfg, _fc_par, _fc_st = _fc_c._solve_hubs(len(_fc_h.prices), banded=False)
+_fc_builds = {
+    "live": _fc_c._solve_record(_fc_c_mod.plan_step_start(_fc_now), _fc_h).inputs.forecast,
+    "whatif": _fc_c._whatif_solve({}, _fc_cfg, _fc_par, _fc_st, _fc_h, _fc_now, False)[1].forecast,
+}
+_fc_names = ("prices", "outdoor_temps", "wind_speeds", "precipitation", "solar_radiation",
+             "price_known", "pv_surplus", "price_sigma")
+_fc_bad = {k: [n for n in _fc_names if fc is None or not np.array_equal(getattr(fc, n), getattr(_fc_h, n))]
+           + ([] if fc is not None and (fc.humidity is None) == (_fc_c_mod._humidity_with_data(_fc_h.humidity) is None)
+              else ["humidity"]) for k, fc in _fc_builds.items()}
+R.check(
+    "the scheduled build and the what-if hand their solves the horizon's forecast series",
+    _fc_bad == {"live": [], "whatif": []} and len(_fc_h.prices) > 0,
+    f"mismatched fields {_fc_bad}; steps {len(_fc_h.prices)}",
+)
+
 # ---------------------------------------------------------------------------
 R.section("#525 — nothing blocking runs on Home Assistant's event loop")
 
