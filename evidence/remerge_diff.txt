@@ -1,0 +1,37 @@
+commit 9c34ad7538fd57a51e1f8adb1b1a0e80c9ee5ad6
+Merge: 9be66fc59b f6ac703681
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Sun Dec 6 02:49:18 2026 +0100
+
+    Merge remote-tracking branch 'origin/main' into fix/r11-d12-card-buffer-label
+    
+    # Conflicts:
+    #       tests/features_model.py
+
+diff --git a/tests/features_model.py b/tests/features_model.py
+remerge CONFLICT (content): Merge conflict in tests/features_model.py
+index dfee0573dc..f29c58585f 100644
+--- a/tests/features_model.py
++++ b/tests/features_model.py
+@@ -393,7 +393,6 @@ R.check("a baseline key reads as its bucket and curve, writes back as itself, an
+         and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
+         f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
+ 
+-<<<<<<< 9be66fc59b (Merge commit 'a753641b3921e3ea6c67f3de988dd1df502605d7' into fix/r11-d12-card-buffer-label)
+ # ---------------------------------------------------------------------------
+ # R11 D12 P2-G4: each drawn zone's emitter is published, so the card types the
+ # box from the answer the model derives its slab store from rather than from
+@@ -495,7 +494,6 @@ R.check(
+ )
+ 
+ 
+-=======
+ R.section("every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)")
+ 
+ # One option, ``tank_room_temperature``, names the air around every storage
+@@ -923,5 +921,4 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
+ R.check("every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)",
+         not _tr_bad, f"{_tr_bad}")
+ 
+->>>>>>> f6ac703681 (Merge pull request #4113 from tvofi/fix/r11-d12-tank-ambient)
+ sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

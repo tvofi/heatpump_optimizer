@@ -1,6 +1,0 @@
-CELL floor/en	lower_box=Lower floor (slab)	floor_loop_slot=Floor loop return
-CELL floor/sv	lower_box=Nedervåning (platta)	floor_loop_slot=Golvslingans retur
-CELL floor/de	lower_box=Untergeschoss (Estrich)	floor_loop_slot=Fußbodenkreis-Rücklauf
-CELL radiators/en	lower_box=Lower floor (radiators)	floor_loop_slot=Floor loop return
-CELL radiators/sv	lower_box=Nedervåning (radiatorer)	floor_loop_slot=Golvslingans retur
-CELL radiators/de	lower_box=Untergeschoss (Heizkörper)	floor_loop_slot=Fußbodenkreis-Rücklauf
