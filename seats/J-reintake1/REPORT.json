@@ -21,6 +21,84 @@
    "carry": null
   },
   {
+   "id": "D5-s1-01",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "setup_md_mismatch=3 cells, configuration_md_mismatch=1 cell of the 16-cell wood-furnace-on grid at main c6e70c0b9c (thread_factor 0.96, load1 3.52); reproduced exact. Perturbation --perturb (topology_layout without the two-zone condition): setup 3 -> 0 (to zero as stated), configuration 1 -> 4. Doc text re-read at main, unchanged: docs/setup.md:170 (valve + the two probes switch the two-tank physics on, no two-zone condition), docs/configuration.md:1111 ('The switch for the two-tank model' on the top sensor), :1435 and :1479 (valve, two zones and a top probe).",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/two_tank_gate.py [--perturb]  (plus the doc lines above, read at main: the harness hardcodes each doc's rule)",
+   "null_control": "absent in the finding: a count claim, not a cost, gain or time claim, so step 5 does not apply; the cells where doc and code agree (two_zone on, valve, top/both probes) count 0 in the same run.",
+   "votes": "D5 verifier: weaken (low); comparable (V2 parses the rule from the doc text and gets the same 3 and 1).",
+   "note": "The harness hardcodes each doc's rule (setup_says/conf_says), so it re-measures the code side and would not move under a doc-only fix; I read the doc lines at main by hand and they still state the rules the harness encodes. Weakened to low and hygiene: no plan, money or actuation changes -- a single-zone house with a valve and a probe runs single_tank_valve whatever the reader expects. The class finder's 'new' is I5 (docs drift against code), reused. A fix review needs a doc-reading harness (the verifier's v2_two_tank.py).",
+   "carry": null
+  },
+  {
+   "id": "D5-s1-02",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "Open part at main c6e70c0b9c, seam README.md 'Supported heat pumps and controls': 4 sentences state three control paths ('of three control paths', 'other two' :229, 'over three paths' :244, 'all three paths' :265, 'only one of the three' :282) over the five-row 'Control path' table (:249), three of whose rows are 'Heat curve, ...' variants. Fixed part: denied_kinds 1 at the baseline 92d38ecb (readme_path_rows=5, stated=3; thread_factor 0.77, load1 4.78), --perturb 1 -> 0; 0 at main (the '**ECL110 control' bullet and 'is not supported in this version' are gone; control_paths.py raises StopIteration on the missing bullet head).",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+   "status_at_main": "partially-fixed-at-main",
+   "fixed_by": "55b537cf5f",
+   "harness": "cd ~/j-base && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/control_paths.py [--perturb]  (copied from main into the baseline worktree; at main it raises StopIteration at :33); at main: grep -n -E 'three paths|other two|all three|three control paths|one of the three|is not supported in this version' README.md",
+   "null_control": "absent in the finding: a count claim, no cost/time; at main the offered kinds ['offset','persistent'] are denied by no limitations sentence (0).",
+   "votes": "D5 verifier: weaken (low); comparable on the denial half (V2 (a) 1 at baseline, 0 at main); the count half counted as sentences (5) by V2 vs a stated number vs rows by the finder -- not comparable in unit, same phenomenon; decided on my own reading.",
+   "note": "The finder's harness is void at main only because its anchor moved (StopIteration, not a 0); at the baseline it reproduces exactly and its perturbation moves to zero, so the denial half was real and was fixed by 55b537cf5f ('Heat-curve control as the subject, the ECL110 one of three ways'). Medium was earned only by the denial half (a reader told a supported path does not exist). The open half is a counting inconsistency: README consistently groups switch, heat curve and frequency as three paths and splits the heat curve into three table rows labelled 'Heat curve, ...'; a reader loses nothing actionable, so hygiene, low. Only the count half folds into the round.",
+   "carry": null,
+   "parts": [
+    {
+     "part": "Known-limitations bullet denies the stored (persistent) heat-curve kind the options page offers",
+     "status": "fixed-at-main",
+     "commit": "55b537cf5f",
+     "number": "denied_kinds 1 at baseline -> 0 at main (grep 'is not supported in this version' README.md: 0 hits)"
+    },
+    {
+     "part": "README states three control paths above a five-row Control path table",
+     "status": "open-at-main",
+     "commit": null,
+     "number": "4 three-path sentences vs 5 table rows (README.md:229, 244, 265, 282 vs :249)"
+    }
+   ]
+  },
+  {
+   "id": "D5-s1-03",
+   "verdict": "verified",
+   "severity": "low",
+   "value": "missing_pages=1 ('Grid costs', referenced at docs/how-it-works.md:780 and :823) at main c6e70c0b9c (thread_factor 0.93, load1 3.56); reproduced exact. Perturbation --perturb (grid_fees label renamed 'Grid costs'): 1 -> 0 (to zero as stated). Sub-claim holds at main: how-it-works.md calls the meter a 'baseline load entity' (line-wrapped), en.json contains 'baseline load' 0 times.",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/page_names.py [--perturb]",
+   "null_control": "absent in the finding: a count claim; page references whose name is a rendered menu label count 0 in the same run (the perturbed label set drops the count to 0).",
+   "votes": "D5 verifier: verify (low); comparable (V2 adds step titles; 1 in how-it-works.md, plus docs/dashboard-card.md:592 'Hot water options page' as a second seam).",
+   "note": "This harness does read the doc (how-it-works.md) and the rendered labels (en.json), so its 1 at main is a measurement of both sides. Hygiene, low: a reader searching the options menu for 'Grid costs' finds the fee under 'Transfer fees and contract' and the masks under 'Grid peak tariff'; no value is wrong. The verifier's extra seam (dashboard-card.md:592) is in the same class and the finding's seam_rule prints it.",
+   "carry": null
+  },
+  {
+   "id": "D5-s1-04",
+   "verdict": "verified",
+   "severity": "low",
+   "value": "refused_rules=3 of 3 over-bound rules (grid_fee.spec_problem -> grid_fee_rules_implausible) at main c6e70c0b9c (thread_factor 0.98, load1 3.56); reproduced exact. Perturbation --perturb (fee_bound -> inf): 3 -> 0 (to zero as stated). Doc text at main unchanged: docs/how-it-works.md:780-788 names rules, a flat figure and a live sensor, then says an over-bound component 'is flagged, not refused'; docs/configuration.md:1359 says such a rate is refused when the page is saved.",
+   "stop_rule_class": "hygiene",
+   "class": "I5",
+   "class_mechanism": "Docs, comments or a compliance checklist drift stale against the code",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/fee_refusal.py [--perturb]  (plus how-it-works.md:786 and configuration.md:1359, read at main)",
+   "null_control": "absent in the finding; the verifier's under-bound rules (0.25, 9.99) are refused 0 of 2. A count claim, not a cost or time claim.",
+   "votes": "D5 verifier: verify (low); comparable (V2 drives the page's own _grid_fee_errors check: 4 of 4 over-bound refused, doc says 'not refused' once).",
+   "note": "The harness measures the code side; the doc side was read by hand at main. Hygiene, low: the page refuses and the runtime flags, so nothing is priced wrongly; a reader is told the wrong outcome of a save.",
+   "carry": null
+  },
+  {
    "id": "D14-s2-04",
    "verdict": "verified",
    "severity": "low",
@@ -59,6 +137,60 @@
    "closed_into": "D0-s1-01",
    "ruling": "reopened",
    "why": "D0-s1-01 is verified, but its mechanism is an open-loop gap on the captured initial-solve call; the lead asks for a closed-loop MPC run of the two-zone DHW plan against the seeds challenger (D0.M6), where warm-started re-solves take a different start list. The open-loop number does not cover that. Back to D0-s2 as a lead, unmeasured here."
+  },
+  {
+   "leads_line": 118,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "D5-s1-01 is weakened and its configuration_md_mismatch half is this row: docs/configuration.md's 'Wood tank top sensor' row (now line 1111, 'The switch for the two-tank model') states the top-probe-only rule the model does not use (a bottom probe alone runs two_tank_4way)."
+  },
+  {
+   "leads_line": 182,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "A reader-path coverage lead (two-tank, ECL110, capacity tariff). D5-s1-01 (weakened) covers the two-tank path; the ECL110 path is D5-s1-02 (weakened, its denial half fixed at main) and the capacity-tariff path is D5-s1-03 and D5-s1-04 (both verified), all D5-s1 findings judged in this batch, so no path the lead names is left unmeasured."
+  },
+  {
+   "leads_line": 183,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182: two-tank by D5-s1-01, ECL110 by D5-s1-02, capacity tariff by D5-s1-03/D5-s1-04, all survivors of this batch."
+  },
+  {
+   "leads_line": 184,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182 over docs/ecl110.md, configuration.md, how-it-works.md: two-tank by D5-s1-01, ECL110 by D5-s1-02, capacity tariff by D5-s1-03/D5-s1-04."
+  },
+  {
+   "leads_line": 185,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182: two-tank by D5-s1-01, ECL110 by D5-s1-02, capacity tariff by D5-s1-03/D5-s1-04."
+  },
+  {
+   "leads_line": 186,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182 over docs/configuration.md: two-tank by D5-s1-01 (configuration.md:1111/1435/1479), ECL110 by D5-s1-02, capacity tariff by D5-s1-04 (configuration.md:1359)."
+  },
+  {
+   "leads_line": 187,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182 over docs/configuration.md: two-tank by D5-s1-01, ECL110 by D5-s1-02, capacity tariff by D5-s1-04."
+  },
+  {
+   "leads_line": 188,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "Same reader-path coverage lead as line 182 over docs/**: two-tank by D5-s1-01, ECL110 by D5-s1-02, capacity tariff by D5-s1-03/D5-s1-04."
+  },
+  {
+   "leads_line": 310,
+   "closed_into": "D5-s1-01",
+   "ruling": "stays closed",
+   "why": "The round-10 C2 carry over how-it-works.md, configuration.md, ecl110.md: the same three reader paths, covered by D5-s1-01 (two-tank), D5-s1-02 (ECL110) and D5-s1-03/D5-s1-04 (capacity tariff, how-it-works.md:780/786/823)."
   },
   {
    "leads_line": 266,
