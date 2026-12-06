@@ -37410,21 +37410,18 @@ R.check(
 )
 
 
-# The mutation budget's `reason` is a claim about the tree like any other, and
-# the one it carried was falsifiable: both caps were said to wait on a
-# full-package run that "cannot happen until `mutation-nightly` is on main",
-# while `.github/workflows/tests.yml` defines that job and `tests/nightly_status.py`
-# requires it (#1136). A reason must not DEFER on a lane's EXISTENCE, because
 # The nightly change gate (owner order, tvofi 2026-12-05), through its own
 # decision function and the tree's measured lane closures (`all_paths`), never
 # a restated rule. Null controls: an unchanged night runs nothing and says so;
-# an HA-only bump runs the stable arm alone; a docs-only move runs no lane; a
+# an HA-only bump runs the stable arm alone; a docs-only move runs no lane. A
 # move inside one closure runs that lane; the workflow itself reaches every
 # lane; no record, a last sha off main's ancestry, or a forced run (the gate
 # disabled) runs every lane. The reporter half: a lane the gate skipped is
 # satisfied only by the recorded run showing that job green at that sha.
+# The case table is INERT, so these rows read the tree's closures with an
+# empty one; `lane_paths`' own check below drives a case table.
 try:
-    _NG_PATHS = _ng.all_paths()
+    _NG_PATHS = _ng.all_paths(cases={})
     _NG_REC = {"sha": "a" * 40, "ha": "2026.12.0",
                "lanes": {_l: {"sha": "a" * 40, "run": "7"} for _l in _ng.LANES}}
 
@@ -37554,8 +37551,13 @@ R.check(
     f"(green, red, other sha, unread, notice parsed, verdict satisfied, verdict bare) -> {_NG_REPORT}",
 )
 
-# `REQUIRED_LANES` is exactly the set the workflow defines; the check above
-# pins that equality. So a reason waiting for one of them to arrive is false
+# The mutation budget's `reason` is a claim about the tree like any other, and
+# the one it carried was falsifiable: both caps were said to wait on a
+# full-package run that "cannot happen until `mutation-nightly` is on main",
+# while `.github/workflows/tests.yml` defines that job and `tests/nightly_status.py`
+# requires it (#1136). A reason must not DEFER on a lane's EXISTENCE:
+# `REQUIRED_LANES` is exactly the set the workflow defines, and the check above
+# the change gate's pins that equality. So a reason waiting for one of them to arrive is false
 # however it is worded, and `last_measured` is the record that is owed instead.
 #
 # Key: (a lane in `REQUIRED_LANES` named in a deferral clause -- "until
