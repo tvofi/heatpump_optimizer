@@ -2062,9 +2062,9 @@ R.check(
 )
 
 # The resume test (boost.hold_off's, margins RESUME_OUTDOOR_K and RESUME_ROOM_K)
-# reads the same room: at -9.5 degC, inside the outdoor margin, with a plan at
-# 21.0, a stand-in house keeps the space block released and a measured room
-# inside the room margin does too; neither releases outside the resume test.
+# reads the same room. At -9.5 degC, inside the outdoor margin, with a plan at
+# 21.0, a stand-in house keeps the space block released. So does a measured
+# room inside the room margin. Neither releases outside the resume test.
 _nh_resume = {}
 for _nh_k, _nh_i, _nh_r in (("indoor 22", 22.0, _NH_ROOMS_COLD), ("indoor 21.2", 21.2, _NH_ROOMS_COLD),
                             ("absent, quorum warm", None, _NH_ROOMS_WARM), ("absent, no quorum", None, _NH_ROOMS_NOQUORUM)):
