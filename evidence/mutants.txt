@@ -1,0 +1,11 @@
+m1_carry0_revert: 8 of 531 FEATURE CHECKS (surface) FAILED
+m2_own_dict: 9 of 531 FEATURE CHECKS (surface) FAILED
+m3_guard_true: 17 of 531 FEATURE CHECKS (surface) FAILED
+m4_noown_del: 2 of 531 FEATURE CHECKS (surface) FAILED
+m5_options_only: 5 of 531 FEATURE CHECKS (surface) FAILED
+m6_no_setpoint: 2 of 531 FEATURE CHECKS (surface) FAILED
+m7_no_min: 7 of 531 FEATURE CHECKS (surface) FAILED
+m8_noupd_del: 2 of 531 FEATURE CHECKS (surface) FAILED
+228:  FAIL  D12 hot-water axis, absent: lane, window editor, minimum, save and simulate keys all absent
+1541:1 CARD CHECK(S) FAILED
+c1_hotWaterAbsent_false: 1 CARD CHECK(S) FAILED c1 rc=1 
