@@ -4968,12 +4968,12 @@ class HeatPumpOptimizer:
         throttling = mixing_valve.is_throttling(
             self.model.params.mixing_valve_mode
         )
+        p_max = self.model.params.max_electrical_power
         power_caps: np.ndarray | None = None
         caps_extra_arr: np.ndarray | None = None
-        if throttling or power_caps_extra is not None or space_blocked:
-            power_caps = np.full(
-                n_steps, self.model.params.max_electrical_power
-            )
+        off_mask = _padded_mask(off_steps, n_steps)
+        if throttling or power_caps_extra is not None or space_blocked or off_mask is not None:
+            power_caps = np.full(n_steps, p_max)
         if space_blocked:
             # The mode gate rides the space-heating ceiling rather than being
             # a mechanism of its own: ``power_caps`` is already the one place
@@ -4981,36 +4981,20 @@ class HeatPumpOptimizer:
             # the fuse guard and the buffer cap by minimum, and — unlike a
             # pin — nothing in this function can relax it.
             power_caps = np.zeros(n_steps, dtype=float)
-        off_mask = _padded_mask(off_steps, n_steps)
         if off_mask is not None:
             # #1910 (D1): a quiet Off window's space half rides the SAME
             # array, as a deliberate zero at exactly its own steps. The zero
             # is not floored — refusing to plan is the point of the window —
             # and it survives the elementwise minimum below because the
             # extra caps are clipped to >= 0.
-            if power_caps is None:
-                power_caps = np.full(
-                    n_steps, self.model.params.max_electrical_power
-                )
+            assert power_caps is not None
             power_caps = np.where(off_mask, 0.0, power_caps)
         if power_caps_extra is not None:
-            # The branch above ran for this same condition, so the ceiling
-            # exists; the minimum below is against a real array.
+            # The ceiling exists (built above for this same condition); a
+            # short series is padded at nameplate.
             assert power_caps is not None
-            extra = np.clip(
-                np.asarray(power_caps_extra, dtype=float), 0.0, None
-            )
-            if extra.size < n_steps:
-                extra = np.concatenate(
-                    [
-                        extra,
-                        np.full(
-                            n_steps - extra.size,
-                            self.model.params.max_electrical_power,
-                        ),
-                    ]
-                )
-            caps_extra_arr = extra[:n_steps]
+            extra = np.clip(np.asarray(power_caps_extra, dtype=float)[:n_steps], 0.0, None)
+            caps_extra_arr = np.pad(extra, (0, n_steps - extra.size), constant_values=p_max)
             power_caps = np.minimum(power_caps, caps_extra_arr)
         return throttling, power_caps, caps_extra_arr
 
