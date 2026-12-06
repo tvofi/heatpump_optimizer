@@ -134,6 +134,7 @@ class EntryConfig(Mapping[str, Any]):
     # Entity slots.
     away_presence_entity: str | None = _entity_slot()
     away_return_entity: str | None = _entity_slot()
+    buffer_room_temp_entity: str | None = _entity_slot()
     compressor_freq_entity: str | None = _entity_slot()
     compressor_freq_sensor: str | None = _entity_slot()
     dhw_disinfection_switch_entity: str | None = _entity_slot()
