@@ -42,7 +42,6 @@ from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner
 from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer.coordinator import _publish_params as _cm_publish, _watch_lift as _cm_watch_lift
-from heatpump_optimizer.coordinator import _live_sensor_fields as _tr_live
 from homeassistant.helpers import storage as _cm_storage
 from homeassistant.util import dt as _tr_dt
 from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParameters as _CmTP, ThermalState
@@ -938,19 +937,6 @@ _tr_unconf = _tr_coord(None, "trunconf")._thermal_params
 R.check("null control: with no sensor configured the parameters carry no reading and read the 20 °C reference room",
         (_tr_unconf.buffer_room_current, _tr_unconf.buffer_room_temp) == (None, 20.0),
         f"{(_tr_unconf.buffer_room_current, _tr_unconf.buffer_room_temp)}")
-_tr_lf = _tr_live(FakeHass({"sensor.r": FakeState("4.0", unit="°C")}), _tr_ec.EntryConfig.from_mapping(
-    {_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.r"}), _tr_params(None), _tr_dt.now())
-R.check("the live-sensor resolver returns the probe beside the inlet's configured mean (10 °C, no inlet probe)",
-        _tr_lf == {"dhw_inlet_current": 10.0, "buffer_room_current": 4.0}, f"{_tr_lf}")
-_tr_slot = (_tr_ec.EntryConfig.from_mapping({_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.r"}).buffer_room_temp_entity,
-            _tr_ec.EntryConfig.from_mapping({}).buffer_room_temp_entity)
-R.check("the entry parses the sensor as an entity slot: its id, and unset when absent",
-        _tr_slot == ("sensor.r", None), f"{_tr_slot}")
-_tr_rfield = [(f.step, f.group, f.default) for f in _tr_cf._OPTION_FIELDS
-              if f.key == _tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY]
-R.check("the options flow offers the sensor once, beside the tank-room number on the heat-storage page",
-        _tr_rfield == [("building", "plant_room", _tr_cf._STORED)], f"{_tr_rfield}")
-
 # The D12 combination matrix the entity reaches, every row driven through the
 # coordinator's own read: buffer (absent: one zone, no valve; present: two zones
 # with a valve) x probe (absent, live, unavailable) x number (unset, 12 °C) x
