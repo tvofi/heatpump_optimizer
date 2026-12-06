@@ -902,6 +902,25 @@ _tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f
 R.check("the separate hot-water store keeps the 20 °C number under an 8 °C probe; the combi store, the buffer, takes it",
         _tr_stores == [20.0, 8.0], f"{_tr_stores}")
 
+
+
+def _tr_warm_ceiling(room):
+    """The charge ceiling with no house draw (25 °C out), the pump's heat falling to 0 at 50 °C."""
+    opt = _tr_optimizer(room, buffer_tank_volume=750.0, buffer_max_temp=90.0)
+    p = opt.model.params
+    k = 1.0 / (10.0 * p.max_electrical_power)
+    with mock.patch.object(opt.model, "marginal_cop", lambda *a, store_temp, **kw: k * (50.0 - store_temp)):
+        return opt._buffer_charge_ceiling(25.0)
+
+
+# Air warmer than the buffer (an outdoor buffer in summer sun, which the probe
+# can report and the 35 °C-capped number cannot) gives no standing gain: the
+# ceiling closes where the pump's heat alone runs out, 50 °C; the 20 °C room's
+# loss closes it below.
+_tr_warm = (_tr_warm_ceiling(("probe", 60.0)), _tr_warm_ceiling(None))
+R.check("under 60 °C air the charge ceiling takes no gain from it, closing at the pump's own 50 °C; a 20 °C room's loss closes it lower",
+        abs(_tr_warm[0] - 50.0) < 1e-6 and _tr_warm[1] < 50.0 - 1e-3, f"{_tr_warm}")
+
 # The read itself, at the coordinator's edge: every way a probe can be unusable
 # falls back to the number (12 °C here), never to a guess or a stale value.
 _TR_NOW = _tr_dt.utcnow()

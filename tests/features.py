@@ -25006,8 +25006,7 @@ _r10st_same = {
     "solar_radiation_entity": "fails safe",
     # A silent meter leaves step 0 on the PV forecast (D1-s2-02): fails safe.
     "pv_production_entity": "fails safe",
-    # Stale, the buffer's room is the configured tank-room number (R11-D12-tank-ambient-entity).
-    "buffer_room_temp_entity": "fails safe",
+    "buffer_room_temp_entity": "fails safe",  # stale: the configured tank-room number
 }
 _r10st_poll = _r9f41_const.INPUT_MAX_AGE_MINUTES
 _r10st_change = getattr(_r9f41_const, "INPUT_ON_CHANGE_MAX_AGE_MINUTES", {})
