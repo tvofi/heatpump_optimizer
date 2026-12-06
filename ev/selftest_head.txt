@@ -1,0 +1,5 @@
+CASE-SELECT SELF-TEST: PASSED (87 checks)
+
+real	0m8.739s
+user	0m8.253s
+sys	0m0.454s
