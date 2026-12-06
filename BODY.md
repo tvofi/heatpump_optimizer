@@ -10,7 +10,9 @@ D12 combination matrix: the diff changes no `custom_components/` or `www/` line,
 
 ## Head
 
-dcdccb293a2f20993a64aefb759769a7e57cfbf0, merge base 3f27f27d600a4427b574d282377658979ecb700f (= origin/main at 2026-12-06T01:01Z).
+a755642bc0852f85330f286b103611ebc6e297db, merge base 8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a (= origin/main at 2026-12-06T10:40Z).
+
+Resolution delta since a8e9b788083a649af2e4de3fdd8f17a6fdac9899 (the reviewed head), the only thing to check: a755642 is `git merge origin/main` into a8e9b788 (not a rebase), with one conflict, in `tests/mutation_survivors.json`. Main added 24 register rows (120 lines, nightly run 47590023953) beside the row this PR retires; this PR deletes the 5 lines of `battery.py:VirtualBattery.hours_of_autonomy GUARD_OFF e40d56fc`. The resolution is the union: the merged file equals main's file with that one row removed (`json.load` equality checked, and `diff <(git show 8a9c9a5e:tests/mutation_survivors.json) tests/mutation_survivors.json` prints only those 5 lines); every row of a8e9b788's file is present unchanged (107 rows ⊂ 131 merged; main 132). No other file was edited by hand; every other path merged without conflict. `python3 tests/mutation_table.py --carry-rows 8a9c9a5e HEAD` reports `CARRIED` with no refusal and leaves the tree clean. The earlier code head was dcdccb293a2f20993a64aefb759769a7e57cfbf0, merge base 3f27f27d600a4427b574d282377658979ecb700f; the evidence below was measured there and the merge changes no line it reads.
 
 ## Mutation proof
 
@@ -58,7 +60,9 @@ The NULL mutant (no edit) SURVIVED at both ends, so each kill is the edit's. On 
 
 ## Red checks
 
-none
+- `pr-contract / pr-contract`: red in two earlier attempts at a8e9b788 (jobs 145966572536 at 02:48Z and 145966568017 at 04:19Z), both on step 8 `Wait for code scanning and list its open alerts`: `FAIL closed: no run at this head owns a finished codeql unit for base 'main' after 600 s`. That is the codeql wait timing out while runners were held by the CI-priority cancel, not a defect of this branch; job 145965621474 at 05:23Z passed at the same head. No cheaper detector exists, because the step waits on CI's own codeql run.
+- `gate`: red because the gate found no completed `CI code` run at a8e9b788 judged against base `main` (`FAIL prelude: cancelled`): run 47593299229 was cancelled, so nothing was judged. Not a defect of this branch; no cheaper detector exists, because no failure occurred: the answer is a re-run of run 47593299229. Carry: dismissed: a cancelled run, not a failure on this branch.
+- `prelude`: cancelled, not failed, at a8e9b788: runs 47593299229, 47592744838 and 47592744104 were cancelled at 2026-12-06T01:35Z by the CI-priority cancel; the gate reads `FAIL prelude: cancelled`. Not a defect of this branch; no cheaper detector exists, because no failure occurred: the answer is a re-run. Carry: dismissed: a cancelled run, not a failure on this branch.
 
 ## Forward-carry
 
@@ -72,3 +76,6 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
+
+
