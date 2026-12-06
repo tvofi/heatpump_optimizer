@@ -1,0 +1,44 @@
+[
+ {
+  "name": "20ba716f-CLAMP_DROP",
+  "file": "custom_components/heatpump_optimizer/legionella.py",
+  "old": "                    self.hold_minutes += min(gap_min, 90.0)",
+  "new": "                    self.hold_minutes += (gap_min)"
+ },
+ {
+  "name": "44ac87d4-CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/legionella.py",
+  "old": "                if dhw_temp < target - 1.5:",
+  "new": "                if dhw_temp <= target - 1.5:"
+ },
+ {
+  "name": "667a5f81-CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/legionella.py",
+  "old": "                if self.hold_minutes < DHW_LEGIONELLA_HOLD_MINUTES:",
+  "new": "                if self.hold_minutes <= DHW_LEGIONELLA_HOLD_MINUTES:"
+ },
+ {
+  "name": "bb4d484e-CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/legionella.py",
+  "old": "        if peak >= target - 1.0:",
+  "new": "        if peak > target - 1.0:"
+ },
+ {
+  "name": "dc140971-CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/legionella.py",
+  "old": "            and utc_elapsed_seconds(self.last_cycle, started) >= 0",
+  "new": "            and utc_elapsed_seconds(self.last_cycle, started) > 0"
+ },
+ {
+  "name": "d21ebba6-CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/legionella.py",
+  "old": "            and due < 0.0",
+  "new": "            and due <= 0.0"
+ },
+ {
+  "name": "6a65d5f8-GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/legionella.py",
+  "old": "        if overdue_days == self.mode_block_notice:",
+  "new": "        if False:"
+ }
+]

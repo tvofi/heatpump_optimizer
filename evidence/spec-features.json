@@ -1,0 +1,8 @@
+[
+ {
+  "name": "a193348e-RETURN_DEL",
+  "file": "custom_components/heatpump_optimizer/legionella.py",
+  "old": "        return float(round(params.dhw_legionella_interval_days * 24.0 - since, 1))",
+  "new": "        pass"
+ }
+]
