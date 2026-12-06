@@ -708,3 +708,8 @@ def run(target: Path) -> int:
     if failed:  # raised here, so the exit status does not rest on churn_guard.py's own `sys.exit(main())` line
         raise SystemExit(1)
     return 0
+
+
+if __name__ == "__main__":  # a second entry, so a mutant of churn_guard.py's own `__main__` lines meets a check
+    sys.path.insert(0, str(HERE))
+    sys.exit(run(HERE / "churn_guard.py"))
