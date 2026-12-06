@@ -1,15 +1,14 @@
-Design review: revise a61ccc3c5224bc69c544f760ca72c3cdedefd5e3 architecture-unsound
+Design review: approve 1c3e7482205e1d29275ba3510ca8de80f360eacd
 
-1. design.md "Seam" and site-table rows 2855 GUARD_OFF, 2855 CMP_BOUND, 2822 CONST, 2910 CMP_BOUND (and the optional 2851/2853 conversion) put their pins in `tests/features.py`. At base 8a9c9a5e that script is frozen (R11-OWNER-FEATURES-SPLIT, merged): `tests/entities.py:46204` "tests/features.py keeps the freeze" runs `dev/audit/harnesses/features_freeze.py`'s `tree_refusals`, which refuses any new span and any line count above `tests/features_frozen_budgets.json` `lines` (features_freeze.py:639, "no growth by edit, inside a span or outside one"). The planned pins cannot land there without a budget raise. Fix wanted: name the driver the freeze rule gives these checks (`python3 dev/audit/harnesses/features_freeze.py --seam <file>`; sensor.py and topology.py are not in its module table, so the default is `tests/features_surface.py`), or `tests/entities.py` where the Sensor-Gap Advisor entity is already exercised; record the pins' `killed_by` against that script, and update the hot-file list to match (drop `tests/features.py`).
+Round 2, delta review of `git diff a61ccc3c..1c3e7482` (design.md only), judged at base 8a9c9a5e. No full re-review: the delta touches only the seam/driver choice, the hot-file list and the carry section.
 
-Checked and holding (no revise):
-- Every cited line matches the base text (sensor.py 423, 480, 873, 912, 925, 1304, 1383, 1385, 1524, 1537, 2457, 2675, 2678, 2822, 2855, 2910, 2973); `git diff --stat 004f30d3f5 8a9c9a5e -- sensor.py` is empty, so no site is out of scope by motion.
-- Each kill input separates original from mutant under mutation_table.py's operators (GUARD_OFF replaces the test with `False`; BOOLOP `and`->`or`; RETURN_DEL/RAISE_DEL -> `pass`); 2675's mutant reaches `return "idle" if items else None` with a non-empty dict, 2457's reaches `return "settled_metered_month"` via `_payload_number()` None.
-- 1304 RETURN_DEL equivalent: the inner `return "no schedule"` (12-space indent) falls to the identical line 1305.
-- 2973 BOOLOP equivalent: topology.py `rank_sensor_gaps` gives every configured row `0.0` and `empty False`; `peak_miss_sek`, `outdoor_cop_miss_sek`, `dhw_coast_miss_sek` all return `max(0.0, ...)` (NaN folds to 0.0); rows are sorted descending once, so both filters lead with the same row when any is >0 and both yield 0.0 otherwise.
-- Register: 7 sensor.py rows at base, `ContractComparisonSensor._waiting_for RETURN_DEL d7923b87` the seventh, as the note says; `survivor_triage/sensor.py/_gap_energy_rate.CMP_BOUND.6c88eaac.json` exists for the optional conversion.
-- typing_ruler.py:668 `PINNED_ENV = "HPO_TYPING_PYTHON"`; unset, the census is a note, not a refusal, as the note measured.
-- D12: test-only change; the rows listed are the ones the sites read. Siblings: r11-mutpin-coordinator/sysid and r11-mutation-survivor-routing share ledger/register files only, which the note's `--carry-rows` handling covers; R11-D3-PINS-fabric already plans around the freeze.
+Revise point 1 (architecture-unsound, tests/features.py frozen): resolved.
+- design.md "Seam" and site-table rows 2855 GUARD_OFF, 2855 CMP_BOUND, 2822 CONST, 2910 CMP_BOUND and the optional 2851/2853 conversion now name `tests/features_surface.py`; `tests/features.py` is off the hot-file list. At base, dev/audit/harnesses/features_freeze.py `home()` sends a span to `MOD2SEAM.get(m, "surface")`; sensor.py and topology.py are in no SEAMS row, so a span reading sensor (const excluded) has home `surface` and condition 3 accepts it in tests/features_surface.py.
+- tests/features_surface.py exists at base (2114 lines), is in `case_select.SCRIPTS` (tests/case_select.py:67), and tests/closures.json lists custom_components/heatpump_optimizer/sensor.py in its closure: no new script, no closure/INERT change, no ci_budgets raise. No tests/*budgets*.json caps its line count.
+- The prior fixer note (423 RAISE_DEL, mixin subclass contract) is now received under "Carries received".
 
 Notes for the fixer (carried, not revise points):
-- 423 RAISE_DEL pins a test-only subclass of `_WaitsForEvidenceMixin`; the body should state that the mixin's subclass contract is the observable behaviour, so it is not read as the unreachable-state test the note's own "Alternatives" rejects for 2973. Carry: R11-MUTPIN-sensor (item 423-raise-del)
+- design.md "Revise answer" bullet 1 says `features_freeze.py --seam custom_components/heatpump_optimizer/sensor.py` prints `tests/features_surface.py`; at base it prints nothing (exit 0), because `--seam FILE` takes a test script and prints each span's home. The conclusion stands by the module-table default; the body cites `python3 dev/audit/harnesses/features_freeze.py --seam tests/features_surface.py` after the pins land, each new span reading `surface`, and `--check` clean. Carry: R11-MUTPIN-sensor (item seam-cmd)
+
+Round-note probe: vacuous_probe.py reads a code head; this is a design note with no code, so it runs at the fix review.
+D12: test-only change, no production line moves; unchanged from round 1.
