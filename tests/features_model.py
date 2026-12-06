@@ -823,10 +823,10 @@ R.check("every reader equals the unset option at 20 °C and moves the physical w
 # R11-D12-curve-learner-surface (D12 survey pass 3, P3-G6): the curve bias reaches the
 # plant only through heat_curve.publish's sinks, so with none stored the learner
 # collects no evidence, a stored bias is not loaded, and the option row is not offered.
-# The matrix: surface {none, ECL110 set, ECL110 legacy, number offset, input_number
-# offset, persistent} x learning {on, off} x room list {absent, mapped}, every cell
-# driven; the state topic alone is a read, no sink, so it is a second "none" row. The
-# stored bias is 0 (an install with no evidence) or BIAS_MIN (one on the clamp).
+# The matrix crosses four axes, every cell driven. Surface: none, ECL110 set, ECL110
+# legacy, number offset, input_number offset, persistent. Learning: on, off. Room list:
+# absent, mapped. Stored bias: 0 (no evidence) or BIAS_MIN (on the clamp). The state
+# topic alone is a read, no sink, so it is a second "none" row.
 from harness import FakeState as _ClsState  # noqa: E402
 from heatpump_optimizer.curve_learning import BIAS_MIN as _CLS_BIAS_MIN  # noqa: E402
 
