@@ -21,6 +21,22 @@
    "carry": null
   },
   {
+   "id": "D1-s1-02",
+   "verdict": "verified",
+   "severity": "low",
+   "value": "shutdown_runs_per_unload=1 through tests/harness.py:ha_unload_entry (per unload [1,1,1]), dropped_coroutines=3, unload_saves=10, vs 2 / 0 / 13 under HA's LIFO+await order; failed_attempt_leaks=12 registrations and failed_attempts_alive=3 after 3 ConfigEntryNotReady setups through ha_setup_entry, vs 0 / 0 -- at main c6e70c0b9c (thread_factor 1.001-1.016, load1 4.9-5.5); reproduced exact (saves 10/13 vs the finder's 9/12: +1 save in both arms at main, the delta of 3 unchanged). Perturbation --unload harness_awaiting (one-line await repair): 1 -> 2, up as stated.",
+   "stop_rule_class": "hygiene",
+   "class": "P11",
+   "class_mechanism": "The only oracle for an external counterpart (Home Assistant core, its state machine, its recorder REST API, a device behind an integration) is a test double the implementer wrote from what the code needed, so the tests agree with a wrong implementation",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 ~/judge/m1copy/m1_lifecycle.py --unload harness|harness_awaiting|faithful ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D1/s1/m1_notready.py --setup harness|faithful  (m1copy = dev/audit/rounds/round11/D1/s1/ at main with one diagnostic-only line 472 read of the removed co3._optimization_running made a getattr: the unmodified harness raises AttributeError there at main)",
+   "null_control": "--unload faithful: 2 shutdowns per unload, 0 dropped, 13 saves; --setup faithful: 0 leaks, 0 alive (main). Passes.",
+   "votes": "D1 verifier: verify (low); comparable (V2: 1 vs 2 shutdowns per unload, 3 on_unload callbacks left unrun after NotReady -- a different unit of the same seam).",
+   "note": "Instrument finding (tests/harness.py), re-measured with the accused instrument. TEST-GAP: not demonstrated. The verifier's named mutation (coordinator.py async_shutdown `self._background_tasks.clear()` -> `self._background_tasks = None`) is KILLED: on that mutant tests/features.py exits rc=1 (TypeError at features.py:31570), while ha_contract.py and features_surface.py pass -- the kill is incidental (the check's condition `not _bg._background_tasks` passes on None; its detail f-string's len() raises), but the suite is red. My own candidate (pump_arbiter.py:2224 release_supply `unsub, held.supply_unsub = held.supply_unsub, None` -> `unsub = held.supply_unsub`) changes nothing under either order in m1_lifecycle (0 errors, 10 vs 13 saves both ways), so it is not a gap of this mechanism. The mutation is confirmed to bite only under HA's order (faithful arm raises TypeError; stock harness arm silent), so the divergence hides real behaviour, but I name no single-line production mutation the whole suite misses. Production impact at main: none measured beyond one redundant pump_duty save per unload; low and hygiene. The finder's 'new' class is P11 (an HA double that diverges from core), reused.",
+   "carry": null
+  },
+  {
    "id": "D5-s1-01",
    "verdict": "weakened",
    "severity": "low",
