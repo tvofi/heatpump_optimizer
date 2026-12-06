@@ -1,3 +1,7 @@
+Question: have the three CARRY-LANDED carries (R11-DOCS-SUPPORTED-INSTALLS-LEVELS items 75f36180 and 6dd5011d, R11-D12-tank-ambient-entity item b9616ad9) been landed on the round r11 roster so body_push.sh can be re-run on body 150f3516? This seat may not write the roster.
+
+Re-fire 2026-12-06: the seat did not re-run body_push.sh (the session refused it); the code head f2c0f046 and body 150f3516 are unchanged.
+
 BLOCKED: body_push.sh exit 4, REFUSED CARRY-LANDED: three carries land on the round roster, which this seat may not write. The relay folds them and re-runs body_push.sh.
 
 Command: bash tools/audit/seat/body_push.sh r11-d12-tank-ambient-entity <BODY.md>
