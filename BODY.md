@@ -1,0 +1,90 @@
+Mutation-test debt for `custom_components/heatpump_optimizer/sensor.py` (R11-MUTPIN-sensor), built as the approved design plans (`design/r11-mutpin-sensor` at 1c3e7482, `Design review: approve` at 060718f79b94). Test-only: no production line changes.
+
+- Lands the 30 kills the mutpin box's `mutation_table.py --drain` measured at 004f30d3f5 (`seats/sensor` of 1c07ebc107), applied with `mutation_table.apply_drained(<dir>, HEAD, drain_changed(<head>, HEAD))`; `drain_changed` does not list sensor.py, so all 30 rows were written unchanged. `git diff --stat 004f30d3f5 4ef23b9b -- custom_components/heatpump_optimizer/sensor.py` prints nothing: no site moved and none is out of scope.
+- Kills 17 of the box's 19 survivors with new checks: 13 in `tests/entities.py` (one block, `# R11-MUTPIN-sensor: the entity-state behaviours`, appended before the close) and 4 in `tests/features_surface.py` (the Sensor-Gap Advisor helpers `_gap_energy_rate` / `_gap_probe_terms`, called directly). `tests/features.py` gets no line (frozen).
+- Two survivors are triaged `equivalent` under `tests/mutation_ledger/survivor_triage/sensor.py/`: `DHWScheduleSensor.native_value RETURN_DEL 1eff6f8d` (line 1304: the deleted inner `return "no schedule"` falls to the next statement, `return "no schedule"`) and `SensorGapAdvisorSensor.native_value BOOLOP eb2894b7` (line 2973: `topology.rank_sensor_gaps` gives each configured row 0.0 and each row `max(0.0, …)` (`peak_miss_sek`, `outdoor_cop_miss_sek`, `dhw_coast_miss_sek`), sorted descending, so `empty and sek` and `empty or sek` give the same leading number; separating them needs a negative row, which production cannot produce).
+- The design's optional conversion is taken: the `gap` row `_gap_energy_rate CMP_BOUND 6c88eaac` (line 2851) is now killed by `tests/features_surface.py` (recent 0.0 + current 5.0 → 5.0; the mutant keeps 0.0 and falls to the contract), its triage file deleted.
+- 423 RAISE_DEL pins the `_WaitsForEvidenceMixin` contract: a subclass that does not override `_waiting_for` fails loud on `available` (NotImplementedError). The mixin is a base other code subclasses, so a subclass without the override is a reachable input, unlike the negative gap row rejected for 2973, which no production path can produce. The same check asserts every in-tree subclass (the census set `_wfe_classes`) overrides it.
+- The 7 sensor.py rows of `tests/mutation_survivors.json` are retired; each anchor now has a disposition (6 RETURN_DEL rows in the drained `typing_ruler` pins, `PredictiveInsightSensor.native_value CMP_BOUND 27dd2bb8` the new 1383 kill).
+
+**The 24 drained `killed_by: tests/typing_ruler.py` pins (a finding from the design, stated before handoff).** Each is a `return None`/`return {}` → `pass` (and `if TYPE_CHECKING:` → `if False:`) that `typing_ruler.py` kills only through its mypy census, i.e. with `HPO_TYPING_PYTHON` set to the pinned interpreter. With it unset, all 24 SURVIVE (figures below). CI's `typing` job runs the census; `tests / mutation` / `mutation-pins` set no such variable, so if they re-drive these pins they will read them alive. They are not re-triaged `equivalent`: a pinned grader does refuse each mutant. This matches the ledger's existing `typing_ruler` rows.
+
+D12 combination matrix (no production change: unconfigured keys behave as before, goldens byte-identical by construction; every row below is a check in this diff):
+- DHW present/absent: 1524/1537 driven on both `SpaceHeatingPlanSensor` and `DHWHeatingPlanSensor`.
+- prices published/absent, contract price configured/unconfigured: 2822/2855/2851/2853 (four `_gap_energy_rate` arms).
+- heat-pump power series present (idle and running samples): 2910.
+- contract comparison configured/unconfigured: 2457 (unconfigured arm; the configured arm is the existing contract-comparison checks).
+- solar diagnostics present/empty: 873.
+- buffer, mixing valve, secondary heat, zones, cooling, emitters, control surface: not reached (no site reads them).
+
+## Head
+
+72692578bd6b098ae4abd52d6d8eb390dce71a80, merge base 4ef23b9b357b33eca3eb6579e20842faab287f6d. Measured 2026-12-06T13:54Z; origin/main has since moved to 0718b3c629, `git merge-tree --write-tree origin/main HEAD` reports no conflict.
+
+## Mutation proof
+
+The new checks, `python3 tools/audit/seat/mutant_run.py --spec <spec> --cmd <cmd>` (PYTHONPATH=tests/hastub), each mutant the site's own operator with enough context that `old` occurs once:
+
+`tests/features_surface.py` (whole script), 6 mutants:
+```
+SURVIVED NULL
+KILLED 2822_CONST
+KILLED 2855_GUARD_OFF
+KILLED 2855_CMP_BOUND
+KILLED 2910_CMP_BOUND
+KILLED 2851_CMP_BOUND
+KILLED 2853_CMP_BOUND
+```
+`tests/entities.py`, 13 mutants. The whole script takes 978 s here, so the cmd is a scratch runner that executes entities.py's header (through `DATA`), the `_wfe_classes` census set, and the block from its marker to the close (the `features_block.py` method, for entities.py):
+```
+SURVIVED NULL
+KILLED 480_GUARD_OFF
+KILLED 912_GUARD_OFF
+KILLED 925_GUARD_OFF
+KILLED 873_GUARD_OFF
+KILLED 1383_CMP_BOUND
+KILLED 1385_CMP_BOUND
+KILLED 1385_GUARD_OFF
+KILLED 1524_GUARD_OFF
+KILLED 1537_GUARD_OFF
+KILLED 2457_GUARD_OFF
+KILLED 2675_GUARD_OFF
+KILLED 2678_GUARD_OFF
+KILLED 423_RAISE_DEL
+```
+Each of the 19 kills was re-run by hand on a mutated archive copy and its only `FAIL` line is the `mutpin:` check written for that site (e.g. 480 → `FAIL mutpin: the solver status, next and last optimisation sensors publish the payload's own value ['not_run'…`; 2910 → `FAIL mutpin: a zero sample in the pump's power series is an idle hour…`; 423 → `FAIL mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError…`), no traceback: each fails for the reason the check states.
+
+Alive before: the 19 are the box's `seats/sensor/survivors.txt`, measured SURVIVED against every closure driver at 004f30d3f5, where sensor.py is byte-identical to this base.
+
+The 24 drained typing_ruler pins: `HPO_TYPING_PYTHON=<venv with tests/typing_ruler.py --print-requirements> mutant_run.py --spec <24 mutants> --cmd 'python3 tests/typing_ruler.py'` → `SURVIVED NULL`, 24 `KILLED`. The other 6 drained pins are the box's measurement (`seats/sensor/pins.json`, `drain.log`), not re-driven here.
+
+## Null control
+
+Each `mutant_run.py` run's NULL mutant (no edit) SURVIVED its command, so each kill is the edit's. Unmutated head: `tests/entities.py` `ALL 2903 ENTITY CHECKS PASSED` (rc=0, 978 s), `tests/features_surface.py` `ALL 506 FEATURE CHECKS (surface) PASSED` (base: 504), so every new check passes on the unmutated tree. For the typing pins the null control is the unset-census run: the same 24 mutants SURVIVE with `HPO_TYPING_PYTHON` unset, which is the CI-lane caveat stated above.
+
+## Figures
+
+- sensor.py unpinned sites, base 49 → head 0: `cd tests && for k in BOOLOP CLAMP_DROP CMP_BOUND CONST GUARD_OFF RAISE_DEL RETURN_DEL; do python3 mutation_table.py --list $k; done | grep -c 'UNPINNED custom_components/heatpump_optimizer/sensor.py'`. The base reading of 49 is the count's own control (30 drained + 19 survivors, the box's `pins.json` and `survivors.txt`).
+- All modules, same command with `grep -c UNPINNED`: base 982 → head 933 (−49, only sensor.py moved).
+- Kill rate: 47 killed / 49 in scope; equivalent 2; gap 0. Sites in scope = the base's UNPINNED sensor.py rows of that command. Beside it, one `gap` triage outside the 49 (`_gap_energy_rate CMP_BOUND 6c88eaac`) converted to a kill.
+- typing_ruler pins: 24 KILLED with `HPO_TYPING_PYTHON` set, 24 SURVIVED unset (`mutant_run.py --spec <24> --cmd 'python3 tests/typing_ruler.py'`, both runs `SURVIVED NULL`).
+- Survivor register rows for sensor.py: `grep -c 'heatpump_optimizer/sensor.py:' tests/mutation_survivors.json` base 7 → head 0.
+- Scope: `python3 tests/closure.py select --diff 4ef23b9b` prints `MODE: SCOPED -- 4 script(s) run, 36 scoped out`: `tests/entities.py` (2903 passed), `tests/features_surface.py` (506 passed), `tests/doc_claims.py` (`ALL 449 checks PASSED`), `tests/harness_headers.py` (`ALL 112 HARNESS HEADER CHECKS PASSED`, under the gate lease).
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+
+## Red checks
+
+none
+
+## Forward-carry
+
+none
+
+## Friction
+
+none
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
