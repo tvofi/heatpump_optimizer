@@ -1,0 +1,30 @@
+{
+ "head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62",
+ "seconds": {
+  "tests/arch_score_head.py": 70.5,
+  "tests/block_duty.py": 17.0,
+  "tests/boost_drift_replay.py": 311.7,
+  "tests/boost_duration.py": 1.2,
+  "tests/config_flow_steps.py": 27.8,
+  "tests/cycle_lane.py": 66.7,
+  "tests/debug_collect.py": 2.1,
+  "tests/deployment_shape.py": 4.0,
+  "tests/doc_claims.py": 49.7,
+  "tests/entities.py": 1127.1,
+  "tests/env_drift.py": 191.5,
+  "tests/features.py": 1313.1,
+  "tests/features_actuation.py": 2.9,
+  "tests/features_inputs.py": 27.1,
+  "tests/features_model.py": 1.1,
+  "tests/features_plan.py": 148.0,
+  "tests/features_surface.py": 27.1,
+  "tests/finite_boundary.py": 120.5,
+  "tests/guard_pins.py": 10.0,
+  "tests/manual_plan.py": 7.9,
+  "tests/plan_view.py": 1.4,
+  "tests/solar_alignment.py": 1.1,
+  "tests/structure.py": 34.6,
+  "tests/typing_ruler.py": 24.4,
+  "tests/wood_advisor.py": 1.0
+ }
+}
