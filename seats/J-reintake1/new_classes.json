@@ -1,0 +1,5 @@
+[{"id": "N-range-extract-drift", "kind": "instrument",
+  "mechanism": "A self-test drives production shell code by extracting a line range between two comment markers and eval'ing it; an edit inserted between the markers moves the range's end inside an unterminated compound command, so the eval aborts on a parse error the pin never reads and the drive is no longer the code it names",
+  "nearest": "N-move-stale-path",
+  "differs": "nothing moved and nothing fails to resolve: the markers both still exist and the extraction succeeds; an insertion between them makes the extracted text unparsable, and the eval's parse failure is swallowed because the pin keys on output printed after the eval",
+  "minted_by": "judge, round 11 schema re-intake batch 1", "instances": ["R11 D14-s2-04"]}]

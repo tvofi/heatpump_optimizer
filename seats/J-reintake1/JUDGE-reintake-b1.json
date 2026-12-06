@@ -19,6 +19,38 @@
    "votes": "D0 verifier: verify (medium); metric definitions comparable (V2 end-to-end shipped objective delta 0.758 at winter_typical = 1.04297 - 0.284882, agrees with mine).",
    "note": "Re-run at main only: optimizer.py's DHW-path seed set is unchanged in effect since the baseline (main numbers equal the finder's to every printed digit). Medium earned: about 1 % of the shipped objective on the two-zone DHW initial solve at winter prices, on every such install's cold start. The open seam is HeatPumpOptimizer._solve_space's initial multi-start seed set (via _relaxed_plans), which anchors on the smooth price guess, not the thermostat demand; tests/optimality.py's _CERT_CELLS reach no DHW cell, so the seed set is unguarded.",
    "carry": null
+  },
+  {
+   "id": "D14-s2-04",
+   "verdict": "verified",
+   "severity": "low",
+   "value": "syntax_errors=1 (bash 'eval: line 44: syntax error: unexpected end of file'), block_lines=18, refuse_pin=1, null_pin=1 at main c6e70c0b9c (thread_factor 0.999, load1 3.57); reproduced exact. tools/pr/prepr.sh:4301 still extracts blk1a3 from '# --- 1a3.' (4687) to '# --- 1b0.' (4705), past step 1a3's own fi into the REUSE block. Perturbation --anchor: syntax_errors 1 -> 0, block_lines 11, both pins stay 1 (to zero as stated).",
+   "stop_rule_class": "hygiene",
+   "class": "N-range-extract-drift",
+   "class_mechanism": "A self-test drives production shell code by extracting a line range between two comment markers and eval'ing it; an edit inserted between the markers moves the range's end inside an unterminated compound command, so the eval aborts on a parse error the pin never reads and the drive is no longer the code it names",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s2/prepr_1a3_eval.py [--anchor]",
+   "null_control": "prepr_1a3_eval.py --anchor (range ended at step 1a3's own fi): syntax_errors 0 with refuse_pin=1 and null_pin=1 -- the pins' verdicts are unchanged, only the parse failure under them goes. Passes.",
+   "votes": "D14 verifier: verify (low); metrics comparable (V2: 1 of 5 sed-extracted blocks fails bash -n, 1 stray /tmp/prepr-recpy file).",
+   "note": "Instrument finding, re-measured with the accused instrument's own extraction (prepr.sh's sed range, read from the file at main). One /tmp/prepr-recpy.<pid> file present on this box after the runs, as claimed. Hygiene, low: the 1a3 pins still discriminate their own mutations because eval runs the leading complete if before aborting; the defect is a silent parse failure and a stray file per self-test run, no blinded barrier. Class: the finder's N-body-lint-bounce names an unlinted handoff body, a different mechanism; minted N-range-extract-drift (nearest N-move-stale-path; see new_classes).",
+   "carry": null
+  },
+  {
+   "id": "D14-s3-02",
+   "verdict": "verified",
+   "severity": "medium",
+   "value": "reload3_first_job_wall_s=17.00 s (2.83x one 6 s job) and reload_first_job_wall_s=5.00 s (ratio 1.00 to the orphan's remaining time) at main c6e70c0b9c, thread_factor 1.582 (structural: the harness's deliberate job thread and executor; walls are time.sleep in the real worker child, so set by job length), load1 1.80; reproduced within +-0.3 s. Baseline 92d38ecb identical (17.00 / 5.00, tf 1.600). Perturbation --reap-on-unload at main: 17.00 -> 0.03 s, 5.00 -> 0.03 s (down as stated, tf 2.046).",
+   "stop_rule_class": "bug",
+   "class": "N-reap-lock",
+   "class_mechanism": "Shutdown reaps the solve worker only after acquiring the lock a long solve holds, so stop latency is the solve's remaining time",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s3/reap_lock.py [--reap-on-unload]",
+   "null_control": "reap_lock.py's own null: the same calls with no job in flight, reload_null_wall_s=0.02 s, stop_null_wall_s=0.00 s at main. Passes.",
+   "votes": "D14 verifier: verify (medium); comparable (V2 drives the real async_shutdown of three coordinators: 3 of 3 orphaned jobs still complete, next job 11.40 s for 3x4 s orphans).",
+   "note": "DEDUP against D1-s3-04 (registered, P2), both directions run: (a) D1-s3-04's perturbation (peer_wait.py's in-memory perturb(): the transport arm's worker.wait() bounded by _SHUTDOWN_LOCK_TIMEOUT_S) applied before reap_lock.py at the baseline (~/judge/cross_d1s304_into_reap.py): reload3 17.00 -> 17.00 s, reload 5.00 -> 5.00 s, unmoved; and at main, where D1-s3-04 is fixed (peer_wait.py: transport_returned_within_cap=1, lock_held_after=0), this finding still reads 17.00 s. (b) This finding's perturbation (the unload reaps through _shutdown_process_pool) applied to peer_wait's stuck transport route at the baseline (~/judge/cross_d14s302_into_peer.py): transport_lock_held_after 1 -> 1, call still not returned after the reap's 5.1 s bounded wait. Neither perturbation moves the other's harness: not merged. Open seam: __init__.async_unload_entry -> HeatPumpOptimizerCoordinator.async_shutdown cancels the refresh but never reaps the worker, so each orphaned solve runs to completion under _PROCESS_LOCK ahead of the reloaded entry's first solve. Medium: bounded delay, one discarded solve per options save during a solve (Pi median 18 s, max 426 s). Class reused: the class's mechanism names the stop seam; this is the same teardown-behind-the-lock mechanism on the unload seam.",
+   "carry": null
   }
  ],
  "leads": [
@@ -27,6 +59,25 @@
    "closed_into": "D0-s1-01",
    "ruling": "reopened",
    "why": "D0-s1-01 is verified, but its mechanism is an open-loop gap on the captured initial-solve call; the lead asks for a closed-loop MPC run of the two-zone DHW plan against the seeds challenger (D0.M6), where warm-started re-solves take a different start list. The open-loop number does not cover that. Back to D0-s2 as a lead, unmeasured here."
+  },
+  {
+   "leads_line": 266,
+   "closed_into": "D14-s3-02",
+   "ruling": "stays closed",
+   "why": "D14-s3-02 is verified (17.00 s at main) and is the N-reap-lock instance the lead (D14-s1's C6 row: N-name-sort, N-step-grid, N-reap-lock) names for that class; the reap_lock.py harness measures both of the class's teardown seams (stop guarded at 0.00 s, unload/reload unguarded), so the lead's N-reap-lock part is covered."
+  }
+ ],
+ "new_classes": [
+  {
+   "id": "N-range-extract-drift",
+   "kind": "instrument",
+   "mechanism": "A self-test drives production shell code by extracting a line range between two comment markers and eval'ing it; an edit inserted between the markers moves the range's end inside an unterminated compound command, so the eval aborts on a parse error the pin never reads and the drive is no longer the code it names",
+   "nearest": "N-move-stale-path",
+   "differs": "nothing moved and nothing fails to resolve: the markers both still exist and the extraction succeeds; an insertion between them makes the extracted text unparsable, and the eval's parse failure is swallowed because the pin keys on output printed after the eval",
+   "minted_by": "judge, round 11 schema re-intake batch 1",
+   "instances": [
+    "R11 D14-s2-04"
+   ]
   }
  ]
 }

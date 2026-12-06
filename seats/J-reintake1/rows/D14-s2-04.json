@@ -1,0 +1,10 @@
+{"id": "D14-s2-04", "verdict": "verified", "severity": "low",
+ "value": "syntax_errors=1 (bash 'eval: line 44: syntax error: unexpected end of file'), block_lines=18, refuse_pin=1, null_pin=1 at main c6e70c0b9c (thread_factor 0.999, load1 3.57); reproduced exact. tools/pr/prepr.sh:4301 still extracts blk1a3 from '# --- 1a3.' (4687) to '# --- 1b0.' (4705), past step 1a3's own fi into the REUSE block. Perturbation --anchor: syntax_errors 1 -> 0, block_lines 11, both pins stay 1 (to zero as stated).",
+ "stop_rule_class": "hygiene", "class": "N-range-extract-drift",
+ "class_mechanism": "A self-test drives production shell code by extracting a line range between two comment markers and eval'ing it; an edit inserted between the markers moves the range's end inside an unterminated compound command, so the eval aborts on a parse error the pin never reads and the drive is no longer the code it names",
+ "status_at_main": "open-at-main", "fixed_by": null,
+ "harness": "cd ~/j-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s2/prepr_1a3_eval.py [--anchor]",
+ "null_control": "prepr_1a3_eval.py --anchor (range ended at step 1a3's own fi): syntax_errors 0 with refuse_pin=1 and null_pin=1 -- the pins' verdicts are unchanged, only the parse failure under them goes. Passes.",
+ "votes": "D14 verifier: verify (low); metrics comparable (V2: 1 of 5 sed-extracted blocks fails bash -n, 1 stray /tmp/prepr-recpy file).",
+ "note": "Instrument finding, re-measured with the accused instrument's own extraction (prepr.sh's sed range, read from the file at main). One /tmp/prepr-recpy.<pid> file present on this box after the runs, as claimed. Hygiene, low: the 1a3 pins still discriminate their own mutations because eval runs the leading complete if before aborting; the defect is a silent parse failure and a stray file per self-test run, no blinded barrier. Class: the finder's N-body-lint-bounce names an unlinted handoff body, a different mechanism; minted N-range-extract-drift (nearest N-move-stale-path; see new_classes).",
+ "carry": null}

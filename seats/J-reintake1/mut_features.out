@@ -4657,3 +4657,516 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   R10-SAV-COMFORT: two-zone, the comfort shortfall is the lower floor's (outdoor 10.0)
   ok   R10-SAV-COMFORT: two-zone, the comfort shortfall is the lower floor's (outdoor 20.2)
   ok   R10-SAV-COMFORT: a COP below the floor settles at the floor, and one above it is kept
+  ok   the booked thermostat step is independent of the plan's start state (single-zone)
+  ok   the predicted saving moves less with the start state than the plan's cost (single-zone)
+  ok   the booked thermostat step is the steady holding power at target
+  ok   the held house at the booked power is a steady state of the plant model
+  ok   past the comfort schedule's end the thermostat holds the default setpoint; with no weather the held state is the measured one
+  ok   the booked thermostat step is independent of the plan's start state (two-zone, DHW)
+  ok   the predicted saving moves less with the start state than the plan's cost (two-zone, DHW)
+  ok   behind a valve at zero demand the held tank keeps its measured temperature
+  ok   behind a valve, the reference seeds the space solve only inside its bounds
+  ok   behind a valve, the reference reaches the pump and never passes it
+  ok   behind a valve, the booked reference's first step holds its held state
+  ok   precondition: the pre-heated start carries heat above the caps
+  ok   with a thermostat that buys nothing and no end credit, the warm start is debited nothing
+  ok   with demand to displace, the pre-heated start is debited past the caps
+  ok   between the two, the whole debit stops at the thermostat's cost
+  ok   heat carried to the end and credited there is debited at the start too
+  ok   an end charge or a negative thermostat cost (negative prices) never widens the bound
+  ok   a start colder than the held house is settled at the caps, with no surplus to debit
+  ok   with no demand at the held target the slab sits at the target, not below it
+  ok   the hot-water path bounds the start debit by the space reference's cost, not the tank's
+  ok   the hot-water path hands the start the house's end settlement, not the tank-inclusive one
+  ok   a summer house holding passive warmth reads its hot-water saving, not a loss
+  ok   baseline_power_schedule pickles as a plain float list
+  ok   get_current_action copies the current step's baseline kW
+  ok   a 0.0 baseline step is copied, not treated as missing
+  ok   inside a short optional schedule get_current_action reads every key
+  ok   past a short optional schedule get_current_action falls back on every key and raises nothing
+  ok   a DHW-only step reads hot_water, not off (#1499)
+  ok   a space step at the pump's minimum modulation reads eco, not off
+  ok   off is kept for a step where neither circuit runs, boost for full power
+  ok   _build_result writes baseline_power_schedule
+  ok   both solve paths pass the baseline array into _build_result
+  ok   with a pending baseline both savings lines move
+  ok   without a pending baseline neither savings line is written
+  ok   zero metered energy still books savings when a baseline exists
+  ok   savings_actual is the metered kWh, not the carved spot line
+  ok   coordinator publishes savings_months and never the baseline series
+  ok   the coordinator publishes the wood floor from the house's configuration, and no floor without wood
+  ok   interval-start pending copies baseline_kw and every settlement key from the current action
+
+-- 3L-G8 — wood fuel math
+  ok   birch packed is 1900 kWh/m3
+  ok   pine packed is 1500 kWh/m3
+  ok   mixed packed is 1700 kWh/m3
+  ok   loose is 0.60 of packed
+  ok   useful kWh applies efficiency
+  ok   SEK/kWh is price over useful
+  ok   50 L of that birch is 71.25 kWh
+  ok   500 L volume alone does not infer a furnace
+  ok   a top probe infers on
+  ok   explicit off wins over a probe
+  ok   complete config is ready
+  ok   price 0 is not ready
+  ok   idle plan is not cheaper
+  ok   one hour the plan runs the pump, and wood is cheaper, is on
+  ok   that hour counts
+  ok   cheap night and an empty tank advises light
+  ok   expensive next day and a full tank advises skip
+  ok   probe span at 34.2 C is soc 0.2
+  ok   no live tank temp is no soc
+  ok   a non-positive span is no soc
+  ok   toggle off means no wood tank even if a probe is stored
+  ok   toggle off zeroes the 500 L default volume
+  ok   toggle off disables the DHW wood coil in the model
+  ok   toggle off disables detection even if it is stored on
+  ok   data wood_fuel cheaper is false when not ready
+  ok   ready publishes cheaper
+  ok   the coordinator publishes the wood windows on HA's local day, in local time (R10-WOOD-NOTIFY)
+  ok   a step the plan calls off is no pump hour for the wood advisor (D8-s1-01)
+  ok   the published wood advisor prices a max-power step's pump heat at the derated COP (cheaper at d = 0.1, not at d = 0; R10-PARTLOAD-RESIDUE)
+  ok   ready idle plan publishes cheaper false
+  ok   wood_fuel_from_parts is the publish helper
+  ok   cheap night and a 34.2 C tank advises light
+  ok   omitted comfort floor still lights at 34.2 C
+  ok   no tank temperature attaches no night advice
+  ok   config wood_tank_soc does not override the probes
+  ok   wood_tank_soc in config is not a source
+  ok   expensive next day and an 87.4 C tank advises skip
+  ok   from_coordinator uses the live wood-tank temperature
+  ok   from_coordinator without a tank temperature attaches nothing
+
+-- 3L-G9 — what-if wood slots
+  ok   wood_slots_to_kw spreads 50 L birch over two overlapping hours
+  ok   what-if wood injects external_heat_kw on the shadow solve
+  ok   cost_delta adds wood SEK to the electricity delta
+  ok   what-if wood overrides do not write the config entry
+  ok   liters 0 is invalid_wood_slots
+  ok   wood slots without fuel params are wood_fuel_not_ready
+  ok   live async_run_optimization source does not mention wood_slots
+
+-- #193 S5 — effective house heat loss over plain values
+  ok   _effective_house_heat_loss is importable from the coordinator module (#193 S5)
+  ok   the published effective house heat loss is what the helper computes from the params and scale the coordinator holds (#193 S5)
+  ok   the published figure still equals the helper at a scale that is not 1.0, where the two would part company (#193 S5)
+  ok   and that number tracks the learned scale, so the equality is not vacuous (#193 S5)
+  ok   every attribute _init_thermal_learning assigns is present on a constructed coordinator, so the split dropped none of them (#193 S5)
+
+-- #193 S6 — the grid fee entity read over plain values
+  ok   _grid_fee_entity_value is importable from the coordinator module (#193 S6)
+  ok   the helper returns the fee entity's own value (#193 S6)
+  ok   and that number tracks the entity, so the equality is not vacuous (#193 S6)
+  ok   an unreadable, absent or unconfigured fee entity reads as None (#193 S6)
+  ok   every attribute _init_frequency assigns is present on a constructed coordinator, so the split dropped none of them (#193 S6)
+
+-- apply_topology accepts every place the setup page draws (#546)
+  ok   every place the setup description homes a slot at is named in one of the card's box() declarations (#546)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   the positions apply_topology accepts are readable from the schema it registered, and the reading agrees with what it refuses (#550)
+  ok   every box the card draws files its position under a place apply_topology accepts (#546)
+  ok   and accepts them all in one call, for every selectable layout (#546)
+  ok   and accepts no position the setup description never homes a slot at (#546, #550)
+  ok   a setup page whose Outside box was dragged saves, and the position is the one that was sent (#546)
+
+-- process_worker.py (#505)
+  ok   _describe names a value that prints
+  ok   _describe survives a __str__ that raises
+  ok   _dump writes a picklable ok frame in one blob
+  ok   _dump degrades an unpicklable ok result to err, not a published plan (#524)
+  ok   _bootstrap drops the package directory so datetime is stdlib
+  ok   run_worker returns on EOF without writing
+  ok   run_worker dumps ok and the function result
+  ok   run_worker dumps err when the job raises
+  ok   run_worker dumps load-err and stops when the frame will not unpickle
+  ok   python process_worker.py as __main__ runs the worker on stdin
+
+-- W5-G7 t1: the coordinator's core lifecycle and error paths (#195)
+  ok   an ECL110 state payload's displace lands on both the attribute and the state
+  ok   a nested command.displace is read when the top-level key is absent
+  ok   the top-level displace wins over the nested one, never the other way
+  ok   effective_displace is published without a command displace beside it
+  ok   a bytes payload carrying a bare JSON number is the direct topic's shape
+  ok   a malformed payload leaves the last good displace standing and raises nothing
+  ok   a NaN/inf ECL110 payload is not stored; the last good values stand
+  ok   a dropped ECL110 payload is logged once at DEBUG, a valid one not at all
+  ok   the ECL110 handler swallows only parse errors, not every exception
+  ok   no production entity configured reads as no measurement, not as zero
+  ok   a watt reading is converted to kW rather than trusted as kW
+  ok   an absent entity, and the three non-values Home Assistant publishes, read as None
+  ok   a non-numeric state and an unrecognised unit both read as None, not as a guess
+  ok   a negative production reading is clamped to zero, not propagated
+Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 6720, in _fetch_tibber_prices
+    else async_get_clientsession(hass)
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/j-mut/tests/hastub/homeassistant/helpers/aiohttp_client.py", line 5, in async_get_clientsession
+    raise RuntimeError("no HTTP session available in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   setting away with a future return stores the override and its parsed instant
+Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 6720, in _fetch_tibber_prices
+    else async_get_clientsession(hass)
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/j-mut/tests/hastub/homeassistant/helpers/aiohttp_client.py", line 5, in async_get_clientsession
+    raise RuntimeError("no HTTP session available in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   a return time arriving as a picker string is parsed, not stored verbatim
+Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 6720, in _fetch_tibber_prices
+    else async_get_clientsession(hass)
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/j-mut/tests/hastub/homeassistant/helpers/aiohttp_client.py", line 5, in async_get_clientsession
+    raise RuntimeError("no HTTP session available in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   clearing away drops the return time with it, so a later enable starts clean
+Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 6720, in _fetch_tibber_prices
+    else async_get_clientsession(hass)
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/j-mut/tests/hastub/homeassistant/helpers/aiohttp_client.py", line 5, in async_get_clientsession
+    raise RuntimeError("no HTTP session available in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   a return time already in the past expires the override on the spot
+Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 6720, in _fetch_tibber_prices
+    else async_get_clientsession(hass)
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/j-mut/tests/hastub/homeassistant/helpers/aiohttp_client.py", line 5, in async_get_clientsession
+    raise RuntimeError("no HTTP session available in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   omitting the return time leaves the stored one alone
+Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 6720, in _fetch_tibber_prices
+    else async_get_clientsession(hass)
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/j-mut/tests/hastub/homeassistant/helpers/aiohttp_client.py", line 5, in async_get_clientsession
+    raise RuntimeError("no HTTP session available in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   each setter skips its refresh under refresh=False and requests one by default
+  ok   a mode change survives a restart with no completed cycle, and one whose refresh fails
+  ok   a mode set while the accuracy load is in flight keeps the stored state
+  ok   a comfort-weight reset while the accuracy load is in flight keeps the stored mode
+  ok   every entity action and coordinator setter is a durability row or says where its state lives
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 6720, in _fetch_tibber_prices
+    else async_get_clientsession(hass)
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/j-mut/tests/hastub/homeassistant/helpers/aiohttp_client.py", line 5, in async_get_clientsession
+    raise RuntimeError("no HTTP session available in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   every entity action returns before the solve it asks for completes
+  ok   every entity action's state survives a restart before any cycle completes
+  ok   a refused system-identification press raises a translated refusal; an armed one returns (D10-s1-02)
+  ok   a diagnose press whose worker is down raises the action's diagnose_interval_failed (D10-s1-02)
+  ok   a diagnose press whose diagnosis ran returns and asks for no refresh: the diagnosis publishes itself in place, so the press starts no solve (D10-s1-02, D9-s1-01)
+heatpump_optimizer_rc2_manual_plan_manual_plan: stored instant 2026-12-08T13:10:23.181845+00:00 is ahead of the clock; bounded to 2026-12-07 09:10:23.287689+00:00
+heatpump_optimizer_rc2_manual_plan_manual_plan: stored instant 2026-12-08T13:10:23.181845+00:00 is ahead of the clock; bounded to 2026-12-07 09:10:23.291420+00:00
+  ok   a manual plan applied, then cleared, each survives a restart that cancels its refresh
+  ok   a store writer that races the startup read waits for it, so the persisted learned state survives the restart (D1-s2-52)
+  ok   every set_thermal_parameters field that changes state survives a restart (D1-s2-53)
+  ok   a store that raises is swallowed here and leaves the trackers untouched
+  ok   a store holding the wrong type is refused as firmly as one that raises
+  ok   a stored optimization mode is adopted, and the defrost derate reaches the params
+  ok   a mode the tree does not define is left on the floor, not published
+  ok   with comfort learning disabled an override records nothing at all
+  ok   a cheap-hour override is recorded at half weight and banked, not spent
+  ok   a zero-mean price curve records the override neutral, and that is worth more
+  ok   a sub-threshold nudge is not recorded as a complaint
+
+-- W5-G7 t2: the learning seam's guards and store arms (#195)
+  ok   an accepted buffer-cooling sample moves the rate, counts, and persists
+  ok   the learned rate reaches the thermal parameters the optimizer reads
+  ok   a tighter-looking interval is taken 12.5x harder than a leakier one
+  ok   a frozen learner records why it froze and learns nothing
+  ok   the freeze still advances the sample, so the next interval is not stale
+  ok   a throttling mixing valve rejects every interval, not just noisy ones
+  ok   the buffer learner reads heating from the plan's running rule
+  ok   the first reading after a restart is a baseline, not a sample
+  ok   an interval the pump heated part-way through is rejected, not absorbed
+  ok   an interval under 0.15 h is too short to read a decay from
+  ok   an interval over 3 h is too long to have stayed quiet throughout
+  ok   a tank that got warmer is not a cooling sample
+  ok   a tank starting within 4 K of ambient carries too little signal
+  ok   a tank that ended within 4 K of ambient is rejected on the end delta
+  ok   a rate above this tank's worst plausible insulation is discarded
+  ok   a rate below this tank's best plausible insulation is discarded too
+  ok   no rejected buffer-cooling sample reached the store (null control)
+Could not persist learned thermal parameters: '_T2Store' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 4719, in save
+    await self._thermal_learning_store.async_wait_for_read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+  ok   a well-formed thermal-learning payload loads every key (null control)
+Could not persist learned thermal parameters: '_T2Store' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 4719, in save
+    await self._thermal_learning_store.async_wait_for_read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+  ok   a non-numeric house heat loss scale drops that key and keeps the rest
+Could not persist learned thermal parameters: '_T2Store' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 4719, in save
+    await self._thermal_learning_store.async_wait_for_read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+  ok   a non-numeric lower floor split leaves the configured one standing
+Could not persist learned thermal parameters: '_T2Store' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 4719, in save
+    await self._thermal_learning_store.async_wait_for_read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+  ok   a non-numeric COP scale leaves the nameplate figure uncorrected
+Could not persist learned thermal parameters: '_T2Store' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 4719, in save
+    await self._thermal_learning_store.async_wait_for_read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+  ok   a corrupt COP baseline bucket is skipped one entry at a time
+Could not persist learned thermal parameters: '_T2Store' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 4719, in save
+    await self._thermal_learning_store.async_wait_for_read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+  ok   a non-numeric snow accumulation is reset to zero, not left standing
+Could not persist learned thermal parameters: '_T2Store' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 4719, in save
+    await self._thermal_learning_store.async_wait_for_read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+  ok   an unparseable last-heavy-snow date is cleared, not left standing
+Could not persist learned thermal parameters: '_T2Store' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 4719, in save
+    await self._thermal_learning_store.async_wait_for_read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+  ok   an unparseable accumulator clock is cleared, not left standing
+  ok   a thermal-learning store that cannot be read starts the priors, not an error
+Frequency control is standing down from an earlier watchdog trip; switch the frequency mode to observe and back to control to re-arm it
+Could not persist learned thermal parameters: '_T2Store' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 4719, in save
+    await self._thermal_learning_store.async_wait_for_read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+  ok   a stored frequency stand-down is restored and warns in control mode
+Could not persist learned thermal parameters: '_T2Store' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 4719, in save
+    await self._thermal_learning_store.async_wait_for_read()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T2Store' object has no attribute 'async_wait_for_read'
+  ok   a truthy-but-not-True stand-down does not latch, so garbage cannot arm it
+  ok   a complete hourly day is folded into the shape and persisted once
+  ok   the same prices on the next refresh are folded in again zero times
+  ok   a 15-minute day trains the hourly shape and the quarter factors both
+  ok   the quarter seen-set has its own skip, checked separately from the hourly one
+  ok   a 23-hour day trains neither shape and is not marked seen
+  ok   a day averaging zero is rejected AND left unseen, so it can be retried
+  ok   with the price prior off nothing is learned and nothing is written
+  ok   a quiet stretch under swinging prices banks negative evidence
+  ok   the tipping quiet period lowers the weight the optimizer actually solves with
+  ok   300 flat-price quiet periods move the weight nowhere, 300 swinging ones do
+  ok   with comfort learning off a quiet stretch is not evidence of anything
+  ok   before the first solve there is no trajectory to call quiet
+  ok   a plan that solved with no room trajectory records nothing
+  ok   a plan solved without prices cannot say whether flatness was free
+  ok   a zero-mean price curve is not a spread worth trading comfort against
+  ok   flat prices are not evidence, because holding flat cost nothing
+  ok   a plan with no heating in it holds nothing flat at any cost
+  ok   a 5 K indoor swing is not a quiet period however flat the complaints
+  ok   a defrost dip is not a comfort miss: the tracker's gate sees THIS cycle's flag, not the previous cycle's
+Comfort miss (margin -0.40 °C) with curve bias -0.6 K applied; bias reset to 0
+  ok   and the same dip with no defrost is a genuine miss that still resets
+  ok   a defrost interval with the house still warm collects no evidence either
+  ok   a clean quiet period is still evidence: the gate is not a blanket refusal
+  ok   a defrost interval is not a quiet period: the plan is flat, the house is not
+  ok   a dead indoor sensor is not a quiet period: the plan is seeded from the pin
+  ok   a replayable interval corrects the house heat loss scale (null control)
+  ok   the tenth house-heat-loss sample is written to the store
+  ok   the ninth sample does not persist (the modulo is the gate)
+  ok   the two-zone fit moves with the upper zone's mass and not the house's
+  ok   no trustworthy interval power means no sample, not a replay at zero
+  ok   #2508: no indoor temperature entity freezes the house heat-loss learner with a visible reason instead of fitting the 21.0 C default
+  ok   #2508 null control: a configured indoor entity still learns, and its unconfigured power slot does not freeze it
+  ok   #2508: a cycle with no indoor entity leaves no heat-counter span clean; a configured one does
+  ok   #2508: a caller that cannot see the entry (config None) invents no freeze; an empty entry is unconfigured
+  ok   #2508 guard: the lower-floor learner still learns with no indoor entity (its observable is the lower zone's own sensor)
+  ok   #2508: with no indoor entity no lead promise settles against the 21.0 C default, the interval sample keeps its power with no room, and no curve-comfort margin is booked; a configured entity does all three
+  ok   #2508: the curve-comfort margin is the coldest finite zone less the floor, and no finite zone is no evidence
+  ok   #2508: a curve-comfort tick with no finite zone books nothing and raises nothing
+  ok   a 5 K indoor-outdoor difference is too small to identify a UA from
+  ok   a simulation that raises costs the sample and nothing else
+  ok   a non-finite residual is rejected before it reaches the Newton step
+  ok   a zero heat loss coefficient yields no step rather than a division
+  ok   a replayable interval corrects the lower floor split (null control)
+  ok   the lower floor learner skips an interval with no trustworthy power too
+  ok   an interval outside 0.15-1.5 h is rejected on one combined bound
+  ok   the lower floor's own minimum difference is measured from the lower zone
+  ok   a lower floor simulation that raises costs the sample and nothing else
+  ok   a non-finite lower floor residual is rejected before the Newton step
+  ok   a zero lower floor UA yields no step rather than a division
+  ok   ten accepted lower floor samples reach the store exactly once
+
+-- W5-G7 t3: the fetch and grid seams (#195)
+  ok   with no option set the Home Assistant home location is used
+  ok   a configured coordinate wins over the home location
+Ignoring malformed solar location {'latitude': 'north', 'longitude': 1.0}
+Ignoring malformed solar location {'latitude': 'north', 'longitude': 1.0}
+  ok   a non-numeric coordinate falls back to home rather than to zero
+  ok   a half-filled coordinate is not half-used
+  ok   an option that is not a mapping at all is ignored, not indexed
+  ok   an incomplete home location reads as no coordinate, on either axis
+Ignoring malformed solar location {'latitude': 'north', 'longitude': 1.0}
+  ok   a junk option and no home location together read as no coordinate
+Open-Meteo solar is selected but no coordinate is available; set one in the integration options or configure the Home Assistant home location
+  ok   the first refresh builds a client at the configured coordinate
+  ok   a second refresh at the same coordinate reuses the client and refetches
+  ok   an edited coordinate rebuilds the client rather than serving the old place
+  ok   selecting Open-Meteo with no coordinate available drops the client
+  ok   selecting another irradiance source drops the client too
+  ok   with no Open-Meteo client the forecast view is empty, not an error
+  ok   the view drops the past and the beyond-horizon samples, keeping the rest
+  ok   each point is anchored at the interval START, not its end
+  ok   the horizon argument is honoured, so a shorter one keeps fewer samples
+  ok   a stored price model restores both seen-sets, coercing each entry to text
+  ok   a payload with no lists, or a string where a list belongs, adds nothing
+  ok   a store that has never been written leaves an empty model, not an error
+  ok   a price model store that raises leaves the model it had and does not abort setup
+  ok   with no entity the configured export price is used
+  ok   a live export-price entity wins over the configured number
+  ok   the three non-values, a non-numeric state and a missing entity all fall back
+  ok   an untimestamped forecast is read positionally, four steps to the entry
+  ok   an unparseable timestamp takes the same positional path, not a crash
+  ok   and the positional read genuinely disagrees with the timestamped one
+  ok   an empty step grid is covered by nothing, checked before any parsing
+  ok   untimestamped prices cover nothing: no row is placed by its position (R10 #2236 -- 95 of 96 startless quarters landed in the wrong slot)
+  ok   prices that begin after the grid does cover none of it, rather than the first
+  ok   a single published entry covers exactly one hour, then the run stops
+  ok   an unset month mask is empty, which reads as every month
+  ok   a range, a list, a semicolon list and surrounding space all parse
+  ok   a non-wrapping month mask is its span, not the year
+Invalid peak tariff months 'Nov-Mar,Smarch' (Unknown month 'smarch'); applying the tariff in every month
+  ok   a spec whose FIRST chunk is valid is still discarded whole, not narrowed
+  ok   an unset hour mask is empty, which reads as every hour
+  ok   one window and two windows both parse into ordered pairs
+Invalid peak tariff hours 'breakfast' (Invalid window 'breakfast' (expected HH:MM-HH:MM)); treating every hour as peak
+Invalid peak tariff hours '25:00-26:00' (Invalid hour in '25:00'); treating every hour as peak
+Invalid peak tariff hours '07:00-09:00,breakfast' (Invalid window 'breakfast' (expected HH:MM-HH:MM)); treating every hour as peak
+  ok   a malformed hour spec, and a partly valid one, both read as every hour
+  ok   the house meter is preferred, then the pump meter, then the commanded power
+  ok   with the capacity tariff off no reading is folded at all
+  ok   a usable reading is folded, and the fold instant is recorded
+  ok   no state, a non-numeric state, an unknown unit and NaN are each refused
+  ok   with neither a capacity tariff nor a fuse limit the listener does no work
+  ok   a second reading inside the spacing window is throttled, not folded
+  ok   a transition before the first plan refreshes listeners and publishes nothing
+Update gap of 300 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+Update gap of 300 minutes reads as an outage; staggered recovery active for 2.0 h (hot water queued 45 min behind space heating)
+  ok   a naive stored tick adopts the clock's zone and detects the same gap
+  ok   a recent tick, an unparseable one and an absent one open no window
+  ok   with staggered recovery disabled even a five-hour gap opens no window
+  ok   a well-formed ledger payload restores the day book and the score (null control)
+  ok   a non-numeric field drops the day book and keeps the rest of the payload
+  ok   a non-finite number and an unnamed day are both refused, not clipped
+  ok   a stored score is clipped into 0-100, and a non-numeric one is dropped
+  ok   a ledger store that cannot be read leaves the defaults and does not abort setup
+  ok   one save carries every rider the method declares, so no generation of money state is split
+  ok   #2257: the ledger save carries the price tiles' book, day by day
+Could not persist ledger: '_T3FullStore' object has no attribute 'async_wait_for_read'
+Traceback (most recent call last):
+  File "/root/j-mut/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+    await save()
+  File "/root/j-mut/custom_components/heatpump_optimizer/coordinator.py", line 8120, in save
+    await self._ledger_store.async_wait_for_read()  # D1-s2-52
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: '_T3FullStore' object has no attribute 'async_wait_for_read'
+  ok   a failed ledger write is swallowed rather than raised into the settlement
+  ok   the horizon list appears only once a plan exists, and is capped at 48 steps
+  ok   the plan's hot water is added to its space heating before the subtraction
+  ok   a plan over the limit reports zero headroom, and an empty one reports none
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   a spec that raises advances the cursor, so it cannot block the other tiles
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   an errored answer advances the cursor but publishes nothing; a good one publishes
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   turning the tiles off clears what was published, rather than freezing it
+No weather entity configured. Plans continue on the last forecast, marked stale.
+  ok   with no weather entity the forecast is marked stale, not fabricated
+
+-- W5-G7 t4: the core seam and the learning tail (#195)
+  ok   no entity and an empty entity id both read as absent, before any lookup
+  ok   an entity that is configured but absent from the bus reads as absent too
+  ok   a present entity yields its state and a COPY of its attributes
+  ok   a state with no attributes still yields its state and an empty mapping
+  ok   a pinned experiment is taken at full weight, not blended against the passive learner
+  ok   a half-bar experiment moves the scale half way and claims half the samples
+  ok   the two-zone base is the ZONES' sum, not the whole-house coefficient
+  ok   a wide-interval fit, an unfinished run, a fit with no UA and a zero nameplate all adopt nothing
+  ok   an adopted result is marked adopted, so the next cycle cannot adopt it twice
+
+=== Stress and economics ===
+  ok   #1329/#942: an UNSEEDED slab pair is still refused, by name (the gate's own null control)
+  ok   #1329/#942: the gate does not price the slab coupling -- the shipped plants and the judge's k_s x100 perturbation all pass it
+  ok   #1401: a degenerate slab triple gives tau_fast 0.0 (the helper's own guard)
+  ok   #1401: the one-state identifiability guard refuses unset slab constants by name
+  ok   #1401: the two-state fit's shared refusal still rejects an implausible sign
+  ok   #1401: fewer than five intervals gives None (the one-state fit's own floor)
+  ok   #1401: a non-wrapping night window (start_hour <= end_hour) is honoured
+  ok   #1401: arming on a plant whose slab pair cannot be seeded is refused, by name
+  ok   #1329/#942: the same fit on the fast-slab plant adopts THROUGH the gate
+
+-- #1329: the sysid arm/adopt gate opens on the plants the tree ships
+  ok   #1329: the named gate admits every preset the integration ships
+  ok   #1329: every preset-answer combination arms (the finding measured 0/360)
+  ok   #1329: every derivable two-zone preset arms (the finding measured 0/80)
+  ok   #1329: the item-18 button arms on a default install (was inert)
+  ok   #1329: a completed shipped-plant fit adopts through the gate (was refused)
+  ok   #1329: the cadence-gap fallback refuses a slow-slab plant BY NAME, not by handing it to the one-state regression
+  ok   a gate-passing plant arms WITH its slab pair recorded for the two-state fit, and the fit that ran is the slab fit (absent before the wave)
+  ok   the ported ridge lands the slab fit's UA bias inside the pre-study's ported band (+-10% p5/p95) at 0.01 degC (pre-study ported -6.7/+4.2 light_new, -6.5/+4.7 fast-slab; unridged -91/+112)
