@@ -1,0 +1,23 @@
+Design review: revise 1958b231241719d144e73b5e842607a75acfae5e class-open
+
+Seat design-reviewer-r11-reintake-card-slot-floor. Note read at 1958b231241719d144e73b5e842607a75acfae5e; code read at 66f542ec14fd31f3c96a57652d766bf8e838ee66 (`git diff 5e31b97 66f542ec -- custom_components/heatpump_optimizer/www tests/card.mjs tests/card_browser.mjs dev/audit/rounds/round11/D4` is empty, so the note's base holds). BLOCKED.md read at ff2ba28dcf3baf00a36f8a44caf35670507fa9db.
+
+## What holds
+
+- Ruling: the note resolves the question. Neither ink invariant yields, F1 does not yield, and the one-slot-one-target assumption does. Recomputed from BLOCKED.md's geometry (321 px / 900 units, floor 124.77 units): C's gaps are 41.27 units to B and 66.03 units to D, so C merges with B. The union ink 374.88-449.16 grows to about 349.6-474.4 inside A's target end (202.53) and D's ink start (515.19). D then gets 164.6 units against E's fixed left edge 639.00, more than 124.77. BLOCKED.md states that all 45 cells are this one geometry (39 at 41.21 px, 6 at 41.04 px), and none of them has a locked neighbour (B and D both grow at base). So the residual row (a run boxed in between two locked runs) is not among the 45.
+- Null control: arms 2 (PERTURB=1, overlap kept) and 3 (option 2, foreign-ink edge) are red on (b). The metric-only widening is red on (b) and (c). Arm 1 is red on (a). The control fails when the rule is applied the wrong way.
+- The seam (LaneEditor, one owner, no new write path), the alternatives and the cost (one function, three hot files) are sound. The D12 matrix covers the editor's reachable inputs: the dhw and space channels from `laneSpecs` (card.js:12003), `what_if` from `enabled()`, locked runs and the three languages. The wood lane is pointer-events none with no `.slot-hit` (card.js:12625). No open `design/*` ref names LaneEditor, slotHitExtents, openMenu or onKeydown.
+
+## Revise points
+
+1. class-open: card.js:13125-13135 `onKeydown` Delete/Backspace removes `data.index` outright. The note sets a group's `data-index` to its first member (design.md Shape step 2), and step 3 routes only `openMenu`. So Delete on a focused group whose aria-label names B and C removes B without asking: a wrong-slot edit, the defect the note's ruling rests on. Fix wanted: Shape step 3 states the Delete path for a multi-member target (open the member chooser, or delete only when exactly one member is editable). The evidence plan adds a unit check that is red if Delete on a group removes `data-index`.
+2. class-open: card.js:13091-13098 `onContext` (right-click) calls `openMenu` with a time and `indexAt`. This is the same re-resolution the note fixes for tap ("a singleton's menu now acts on its own index"), and step 3 does not list it. A right-click on a grown target's margin off-ink still opens Add. Fix wanted: add `onContext` to step 3's routing list, and the tap-route check covers contextmenu too.
+3. class-open (shape under-specified): design.md Shape step 1 says "If a free item's target is under `minTarget`, merge it". At base, D is 124.28 units, under `minTarget` (floor plus the 0.5 px `TARGET_SLACK_PX`, card.js:3000) but over F1's 44 px. If every under-`minTarget` item merges in one pass, D also merges with E (gap 49.53 units against 66.03 to C). That gives {D,E}, not the spike's "D cured by the re-layout". It puts a chooser on a slot that clears F1, which the note itself rejects under "Group the whole crowd always". Fix wanted: state one merge per re-layout, most-deficient item first, and pin the expected membership ({B,C}, D and E as singletons; `boxed_in` {0,1}+{2}) in the failing test. The test as planned asserts only ">= minTarget, zero foreign covers, exactly-once", and that set also passes with {C,D} or {D,E}. Without the pinned membership, the "nearer-gap choice" mutant the note lists is not killed (round note, mutation-vacuous).
+
+## Notes for the fixer
+
+- card.js:12879-12881 `restoreFocus` matches `.slot-hit` on `data-index` only. A non-first group member's index matches no target, so focus falls to the lane. Match on `data-members` too. Carry: R11-REINTAKE-card-slot-floor (item restorefocus-members)
+- The re-layout compares against `minTarget` after `slotHitExtents`' float pushes. Use the 1e-6 tolerance the function already uses, or a target that lands at `minTarget - eps` triggers a spurious merge. Carry: R11-REINTAKE-card-slot-floor (item merge-tolerance)
+- vacuous_probe was not run: this ref holds design.md only, with no code and no common history with main. The fixer runs it at handoff per the round note. Carry: R11-REINTAKE-card-slot-floor (item vacuous-probe-at-handoff)
+
+Token count: not reported by this harness.
