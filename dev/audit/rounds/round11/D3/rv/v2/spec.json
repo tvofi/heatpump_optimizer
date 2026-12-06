@@ -1,0 +1,62 @@
+[
+ {
+  "name": "D3-s1-62_121362d4",
+  "file": "custom_components/heatpump_optimizer/grid_fee.py",
+  "old": "    if not sep:\n",
+  "new": "    if False:\n"
+ },
+ {
+  "name": "D3-s1-63_95779f9d",
+  "file": "custom_components/heatpump_optimizer/grid_fee.py",
+  "old": "            if abs(rule.rate) > worst:",
+  "new": "            if abs(rule.rate) >= worst:"
+ },
+ {
+  "name": "D3-s1-64_5cc84148",
+  "file": "custom_components/heatpump_optimizer/grid_fee.py",
+  "old": "            if rule.rate < lowest:",
+  "new": "            if rule.rate <= lowest:"
+ },
+ {
+  "name": "D3-s1-65_0c3e91a6",
+  "file": "custom_components/heatpump_optimizer/flow_lift.py",
+  "old": "FLOW_BIAS_ALPHA = 0.1\n",
+  "new": "FLOW_BIAS_ALPHA = 0.2\n"
+ },
+ {
+  "name": "D3-s1-66_a0b3b288",
+  "file": "custom_components/heatpump_optimizer/flow_lift.py",
+  "old": "        if self.samples < FLOW_BIAS_MIN_SAMPLES:",
+  "new": "        if self.samples <= FLOW_BIAS_MIN_SAMPLES:"
+ },
+ {
+  "name": "D3-s1-67_050fdc4a",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "    spec = config.get(const.CONF_HOLIDAY_DHW_WINDOWS)\n    if not spec:\n",
+  "new": "    spec = config.get(const.CONF_HOLIDAY_DHW_WINDOWS)\n    if False:\n"
+ },
+ {
+  "name": "D3-s1-68_22b5ec87",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "old": "        available = thermal_power - q_buf_loss + c_buf * max(\n            0.0, T_buf - floor_temp\n        ) / max(dt_hours, 1e-6)",
+  "new": "        available = thermal_power - q_buf_loss + c_buf * max(\n            0.0, T_buf - floor_temp\n        ) / min(dt_hours, 1e-6)"
+ },
+ {
+  "name": "D3-s1-69_0911281e",
+  "file": "custom_components/heatpump_optimizer/dhw_planner.py",
+  "old": "            shortfall_price = 1000.0 * (float(np.max(np.abs(prices))) + 1.0)",
+  "new": "            shortfall_price = 1000.0 * (float(np.min(np.abs(prices))) + 1.0)"
+ },
+ {
+  "name": "D3-s1-70_5e8d48ef",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        if tariff.enabled and factor > 0.0:",
+  "new": "        if tariff.enabled or factor > 0.0:"
+ },
+ {
+  "name": "D3-s1-71_c38d53ab",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "    if not np.all(np.isfinite(values)) or float(np.mean(values)) <= 1e-6:",
+  "new": "    if not np.all(np.isfinite(values)) or float(np.mean(values)) < 1e-6:"
+ }
+]

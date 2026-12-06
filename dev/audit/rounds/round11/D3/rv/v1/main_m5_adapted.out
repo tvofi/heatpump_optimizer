@@ -1,0 +1,25 @@
+{"arm": "base", "plan_view_rc": 0, "payload_sha256": "55c9772093981d8cd7b44489e32416d9a2e625373bd1a8dc05b5f5db891f81ac", "card_drift_rc": 0, "moved": 0, "identical": 50, "card_mjs_rc": 0, "moved_states": [], "card_drift_head": " heatpump-optimizer-card  v10.2.1 \n heatpump-optimizer-card  v10.2.1 \ncard_drift: HEAD^1 = 8a9c9a5e54b9, tree = c6e70c0b9ca7, 50 states\n  identical  no_plan\n  identical  no_plan_expanded\n  identical  plan_inline\n  identical  plan_inline_sv\n  identical  plan_short_window\n  identical  custom_title_currency\n  identical  hidden_series\n  identical  score_open\n  identical  expanded_plan\n  identical  wha", "card_mjs_failed": 0, "wall_s": 105.7, "payload_changed": 0}
+RESULT base_moved=0
+RESULT base_payload_changed=0
+RESULT base_card_drift_rc=0
+RESULT base_card_mjs_failed=0
+{"arm": "prod_small", "plan_view_rc": 0, "payload_sha256": "f3f85ed76477ad2db70de950f39318d7cef64abb0f594d1e3141a67c3bc4077c", "card_drift_rc": 0, "moved": 0, "identical": 50, "card_mjs_rc": 0, "moved_states": [], "card_drift_head": " heatpump-optimizer-card  v10.2.1 \n heatpump-optimizer-card  v10.2.1 \ncard_drift: HEAD^1 = 8a9c9a5e54b9, tree = c6e70c0b9ca7, 50 states\n  identical  no_plan\n  identical  no_plan_expanded\n  identical  plan_inline\n  identical  plan_inline_sv\n  identical  plan_short_window\n  identical  custom_title_currency\n  identical  hidden_series\n  identical  score_open\n  identical  expanded_plan\n  identical  wha", "card_mjs_failed": 0, "wall_s": 118.8, "payload_changed": 1}
+RESULT prod_small_moved=0
+RESULT prod_small_payload_changed=1
+RESULT prod_small_card_drift_rc=0
+RESULT prod_small_card_mjs_failed=0
+{"arm": "prod_large", "plan_view_rc": 0, "payload_sha256": "ba0f5236bdaf125e05bb45aa6e6aa53b43bda78bddb91d4b8fa208b592c24c71", "card_drift_rc": 0, "moved": 0, "identical": 50, "card_mjs_rc": 0, "moved_states": [], "card_drift_head": " heatpump-optimizer-card  v10.2.1 \n heatpump-optimizer-card  v10.2.1 \ncard_drift: HEAD^1 = 8a9c9a5e54b9, tree = c6e70c0b9ca7, 50 states\n  identical  no_plan\n  identical  no_plan_expanded\n  identical  plan_inline\n  identical  plan_inline_sv\n  identical  plan_short_window\n  identical  custom_title_currency\n  identical  hidden_series\n  identical  score_open\n  identical  expanded_plan\n  identical  wha", "card_mjs_failed": 0, "wall_s": 118.0, "payload_changed": 1}
+RESULT prod_large_moved=0
+RESULT prod_large_payload_changed=1
+RESULT prod_large_card_drift_rc=0
+RESULT prod_large_card_mjs_failed=0
+{"arm": "card", "plan_view_rc": 0, "payload_sha256": "55c9772093981d8cd7b44489e32416d9a2e625373bd1a8dc05b5f5db891f81ac", "card_drift_rc": 1, "moved": 49, "identical": 1, "card_mjs_rc": 0, "moved_states": ["no_plan", "no_plan_expanded", "plan_inline", "plan_inline_sv", "plan_short_window", "custom_title_currency"], "card_drift_head": " heatpump-optimizer-card  v10.2.1 \n heatpump-optimizer-card  v10.2.1 \ncard_drift: HEAD^1 = 8a9c9a5e54b9, tree = c6e70c0b9ca7, 50 states\n  DRIFT      no_plan (unclaimed)\n        --- /tmp/hpo-card-drift-OCzaOm/no_plan.HEAD_1\t2026-12-06 12:35:37.582461687 +0000\n        +++ /tmp/hpo-card-drift-OCzaOm/no_plan.tree\t2026-12-06 12:35:37.582461687 +0000\n        @@ -1,8 +1,8 @@\n         <SHADOW-ROOT>\n      ", "card_mjs_failed": 0, "wall_s": 114.5, "payload_changed": 0}
+RESULT card_moved=49
+RESULT card_payload_changed=0
+RESULT card_card_drift_rc=1
+RESULT card_card_mjs_failed=0
+RESULT card_drift_cell_closure_edges=11
+RESULT cell_diffs_selecting_card_drift=11
+RESULT load1=6.03
+RESULT thread_factor=1.00
+rc=0

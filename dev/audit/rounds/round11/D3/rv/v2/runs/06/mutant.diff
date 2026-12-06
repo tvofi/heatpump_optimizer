@@ -1,0 +1,7 @@
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index a276f9014b..fad821d19c 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -165 +165 @@ def _holiday_dhw_windows(config: Mapping[str, Any]) -> list[Window] | None:
+-    if not spec:
++    if False:

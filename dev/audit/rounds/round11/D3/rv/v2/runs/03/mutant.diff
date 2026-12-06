@@ -1,0 +1,7 @@
+diff --git a/custom_components/heatpump_optimizer/grid_fee.py b/custom_components/heatpump_optimizer/grid_fee.py
+index 1120f9c180..b1f6e2b025 100644
+--- a/custom_components/heatpump_optimizer/grid_fee.py
++++ b/custom_components/heatpump_optimizer/grid_fee.py
+@@ -419 +419 @@ def min_component(
+-            if rule.rate < lowest:
++            if rule.rate <= lowest:

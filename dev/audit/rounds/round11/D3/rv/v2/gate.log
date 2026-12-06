@@ -1,0 +1,117 @@
+=== START run=0 13:09:33 load1=1.17 diff=
+run=0 tests/guard_pins.py rc=0 7s
+run=0 tests/features_model.py rc=0 3s
+run=0 tests/features_actuation.py rc=0 2s
+run=0 tests/features_surface.py rc=0 22s
+run=0 tests/features_inputs.py rc=0 18s
+run=0 tests/config_flow_steps.py rc=0 22s
+run=0 tests/validate.py rc=0 24s
+run=0 tests/doc_claims.py rc=0 40s
+run=0 tests/block_duty.py rc=0 13s
+run=0 tests/edge.py rc=0 38s
+run=0 tests/run.sh(full,drift) rc=0 3078s load1=1.14
+=== START run=1 14:04:00 load1=1.14 diff=+    if False:
+run=1 tests/guard_pins.py rc=0 6s
+run=1 tests/features_model.py rc=0 2s
+run=1 tests/features_actuation.py rc=0 3s
+run=1 tests/features_surface.py rc=0 23s
+run=1 tests/features_inputs.py rc=0 19s
+run=1 tests/config_flow_steps.py rc=0 22s
+run=1 tests/validate.py rc=0 24s
+run=1 tests/doc_claims.py rc=0 42s
+run=1 tests/block_duty.py rc=0 13s
+run=1 tests/edge.py rc=0 36s
+run=1 tests/run.sh(full,drift) rc=0 3110s load1=1.11
+=== START run=2 14:59:00 load1=1.11 diff=+            if abs(rule.rate) >= worst:
+run=2 tests/guard_pins.py rc=0 8s
+run=2 tests/features_model.py rc=0 3s
+run=2 tests/features_actuation.py rc=0 3s
+run=2 tests/features_surface.py rc=0 26s
+run=2 tests/features_inputs.py rc=0 18s
+run=2 tests/config_flow_steps.py rc=0 22s
+run=2 tests/validate.py rc=0 23s
+run=2 tests/doc_claims.py rc=0 41s
+run=2 tests/block_duty.py rc=0 13s
+run=2 tests/edge.py rc=0 39s
+run=2 tests/run.sh(full,drift) rc=0 3166s load1=1.15
+=== START run=3 15:55:02 load1=1.15 diff=+            if rule.rate <= lowest:
+run=3 tests/guard_pins.py rc=0 6s
+run=3 tests/features_model.py rc=0 2s
+run=3 tests/features_actuation.py rc=0 3s
+run=3 tests/features_surface.py rc=0 21s
+run=3 tests/features_inputs.py rc=0 18s
+run=3 tests/config_flow_steps.py rc=0 19s
+run=3 tests/validate.py rc=0 24s
+run=3 tests/doc_claims.py rc=0 38s
+run=3 tests/block_duty.py rc=0 12s
+run=3 tests/edge.py rc=0 39s
+run=3 tests/run.sh(full,drift) rc=0 3171s load1=1.15
+=== START run=4 16:50:56 load1=1.15 diff=+FLOW_BIAS_ALPHA = 0.2
+run=4 tests/guard_pins.py rc=0 8s
+run=4 tests/features_model.py rc=0 2s
+run=4 tests/features_actuation.py rc=0 2s
+run=4 tests/features_surface.py rc=0 20s
+run=4 tests/features_inputs.py rc=0 17s
+run=4 tests/config_flow_steps.py rc=0 18s
+run=4 tests/validate.py rc=0 24s
+run=4 tests/doc_claims.py rc=0 38s
+run=4 tests/block_duty.py rc=0 12s
+run=4 tests/edge.py rc=0 39s
+run=4 tests/run.sh(full,drift) rc=1 3065s load1=1.15
+=== run=4 KILLED-BY run.sh:   [17:13:27] FAILED python3 tests/features.py (1167s)   FAIL the flow-curve bias is a plain mean for its first five samples, then an EWMA from the sixth (D3-wave-2aa0f17a216035ee)  [after 5 2.0, after 6 3.6]   ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)   ok   the ratchet FAILS on an improvement instead of printing a note (#350)   ok   a pump command that FAILED is not remembered as done 
+=== START run=5 17:45:01 load1=1.15 diff=+        if self.samples <= FLOW_BIAS_MIN_SAMPLES:
+run=5 tests/guard_pins.py rc=0 7s
+run=5 tests/features_model.py rc=0 2s
+run=5 tests/features_actuation.py rc=0 3s
+run=5 tests/features_surface.py rc=0 25s
+run=5 tests/features_inputs.py rc=0 17s
+run=5 tests/config_flow_steps.py rc=0 20s
+run=5 tests/validate.py rc=0 23s
+run=5 tests/doc_claims.py rc=0 39s
+run=5 tests/block_duty.py rc=0 12s
+run=5 tests/edge.py rc=0 37s
+run=5 tests/run.sh(full,drift) rc=1 3000s load1=1.28
+=== run=5 KILLED-BY run.sh:   [18:06:43] FAILED python3 tests/features.py (1113s)   FAIL the flow-curve bias is a plain mean for its first five samples, then an EWMA from the sixth (D3-wave-2aa0f17a216035ee)  [after 5 2.0, after 6 3.3333333333333335]   ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)   ok   the ratchet FAILS on an improvement instead of printing a note (#350)   ok   a pump command that FAILED is not remembered as done 
+=== START run=6 18:38:06 load1=1.28 diff=+    if False:
+run=6 tests/guard_pins.py rc=0 7s
+run=6 tests/features_model.py rc=0 2s
+run=6 tests/features_actuation.py rc=0 3s
+run=6 tests/features_surface.py rc=0 20s
+run=6 tests/features_inputs.py rc=0 17s
+run=6 tests/config_flow_steps.py rc=0 19s
+run=6 tests/validate.py rc=0 21s
+run=6 tests/doc_claims.py rc=0 40s
+run=6 tests/block_duty.py rc=0 11s
+run=6 tests/edge.py rc=0 34s
+run=6 tests/run.sh(full,drift) rc=0 3086s load1=1.09
+=== START run=7 19:32:26 load1=1.09 diff=+        ) / min(dt_hours, 1e-6)
+run=7 tests/guard_pins.py rc=1 8s
+=== run=7 KILLED-BY tests/guard_pins.py
+=== START run=8 19:32:34 load1=1.32 diff=+            shortfall_price = 1000.0 * (float(np.min(np.abs(prices))) + 1.0)
+run=8 tests/guard_pins.py rc=0 8s
+run=8 tests/features_model.py rc=0 1s
+run=8 tests/features_actuation.py rc=0 3s
+run=8 tests/features_surface.py rc=0 24s
+run=8 tests/features_inputs.py rc=0 19s
+run=8 tests/config_flow_steps.py rc=0 23s
+run=8 tests/validate.py rc=0 23s
+run=8 tests/doc_claims.py rc=0 43s
+run=8 tests/block_duty.py rc=0 14s
+run=8 tests/edge.py rc=0 40s
+run=8 tests/run.sh(full,drift) rc=0 3216s load1=1.12
+=== START run=9 20:29:28 load1=1.12 diff=+        if tariff.enabled or factor > 0.0:
+run=9 tests/guard_pins.py rc=1 7s
+=== run=9 KILLED-BY tests/guard_pins.py
+=== START run=10 20:29:35 load1=1.10 diff=+    if not np.all(np.isfinite(values)) or float(np.mean(values)) < 1e-6:
+run=10 tests/guard_pins.py rc=0 7s
+run=10 tests/features_model.py rc=0 2s
+run=10 tests/features_actuation.py rc=0 3s
+run=10 tests/features_surface.py rc=0 22s
+run=10 tests/features_inputs.py rc=0 18s
+run=10 tests/config_flow_steps.py rc=0 19s
+run=10 tests/validate.py rc=0 24s
+run=10 tests/doc_claims.py rc=0 39s
+run=10 tests/block_duty.py rc=0 12s
+run=10 tests/edge.py rc=0 35s
+run=10 tests/run.sh(full,drift) rc=1 3289s load1=1.02
+=== run=10 KILLED-BY run.sh:   [20:52:49] FAILED python3 tests/features.py (1208s)   ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)   ok   the ratchet FAILS on an improvement instead of printing a note (#350)   FAIL R11-SEAM-money: a day of prices averaging exactly the 1e-6 floor is not learned; 2e-6 is   ok   a pump command that FAILED is not remembered as done 

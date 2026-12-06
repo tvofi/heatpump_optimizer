@@ -1,0 +1,59 @@
+{
+ "id": "D3-s1-69",
+ "status_at_main": "reproduced",
+ "V1_reproduce": {
+  "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_0911281e.py",
+  "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+  "got": "dhw_kwh_baseline=2.5056 dhw_kwh_mutant=1.9948 delta_kwh=-0.5108 null_delta_kwh=0.000000 realistic_delta_kwh=0.000000 min_price_for_separation=8000 per-kWh (identical; line at main dhw_planner.py:1453)",
+  "load1": 1.9,
+  "thread_factor": 1.0,
+  "outcome": "reproduced, including the finder's own realistic_delta=0",
+  "perturbation": {
+   "change": "np.max -> np.min in the shortfall_price line, in memory",
+   "got": "2.5056 -> 1.9948 kWh only at a 100000/kWh spread",
+   "moved_as_stated": true
+  },
+  "baseline_rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_0911281e.py (harness copied into $HOME/rv-base at its harness_path)",
+   "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+   "got": "identical to main and to the finder",
+   "load1": 0.49,
+   "thread_factor": 1.0,
+   "outcome": "reproduced exactly",
+   "perturbation": {
+    "change": "np.max -> np.min in the shortfall_price line, in memory",
+    "got": "same",
+    "moved_as_stated": true
+   }
+  }
+ },
+ "V2_independent": {
+  "command": "cd $HOME/rv-main && python3 tools/audit/seat/mutant_run.py --in-place --spec $HOME/rv-D3/seat/v2/spec.json --cmd 'bash $HOME/rv-D3/seat/v2/v2cmd.sh' --timeout 9000  (stage 1: guard_pins, features_model/actuation/surface/inputs, config_flow_steps, validate, doc_claims, block_duty, edge, stop at first red; stage 2: GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a (main^1; GOLDEN_REF=main trips env_drift's and stress.py's self-comparison refusal) tests/run.sh, which runs env_drift.py --all and every script incl. stress.py). NULL: SURVIVED NULL (full gate rc=0, 3078 s, load1 1.14); own probe: cd <clean main worktree> && PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-69",
+  "metric": "(decisive) mutant_run.py verdict for THIS finding's exact old->new line at main through the full CI gate; (beside it) cases of own inputs whose public output moves under the whole-module mutant, null case must be 0",
+  "got": "SURVIVED D3-s1-69_0911281e: stage 1 rc=0, full gate rc=0 (3216 s, load1 1.12). Own probe (16 steps, dt 0.5 h, 55 C floor): moved=1/4 price vectors -- realistic 0.2..6.0 SEK unmoved, negative hours -0.5/+4.0 unmoved, an ore-scale peak of 4500 per kWh with one free step unmoved, only an absurd 1e5 per kWh moves (0.942723 -> 0.919638 kWh); null=0 (flat 2.0)",
+  "load1": 1.12,
+  "difference": "none in verdict; both probes agree the separation needs a per-kWh price in the thousands, above the ore-scale peak I tried",
+  "comparable": true
+ },
+ "V3_reach_class": {
+  "attacks": [
+   "contention: the verdict is a pass/fail count and the probe numbers are deterministic floats/labels, immune to load; gate wall provisional (load1 ~1.1) -- holds",
+   "gate mode: run at main through GATE_SCOPE=full GOLDEN_MODE=drift (env_drift.py --all against main^1) -- the CI mode, not the 5-fixture default; SURVIVED there -- holds",
+   "grid artefact: not an aggregate; own V2 cases are listed one by one -- holds",
+   "null control: mutant_run's automatic NULL SURVIVED on the full gate (rc=0), and both probes' null arms read 0 -- present and passing",
+   "real HA vs stub: the price vector reaches _plan_dhw_min_cost unclamped from the price sensor, so the input is not stub-only, but separation needs price/COP above 1000*(min|p|+1): about 8000 per kWh with a free step (finder) and not reached at 4500 per kWh (mine). No SEK, EUR or ore day I can name gets there; reachable only at a price scale the integration's units do not use",
+   "severity by consequence: over every reachable price scale the mutant is behaviourally equivalent: the gap is real as a statement about the suite but has no consequence a user could meet; hygiene at most, and the honest disposition is a survivor_triage 'equivalent over the reachable domain' record or one unit pin, not a behaviour fix"
+  ],
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-69",
+   "got": "null=0 (flat prices: max == min); gate NULL SURVIVED"
+  },
+  "test_gap_mutation": "custom_components/heatpump_optimizer/dhw_planner.py:1453 (main; baseline :1559) `np.max(np.abs(prices))` -> `np.min(...)`; only a features case with a per-kWh spread in the thousands could fail",
+  "severity": "low",
+  "seam_rule": "the finder's rule (tabulate.py --tsv | grep SURVIVED) lists its own baseline survivor table, a record and not a re-measure at main; it does enumerate the phenomenon (surviving single-line mutants) as a class, so it is accepted as the class rule, with mutant_run.py over the line as the per-seam check at main",
+  "class": "hygiene"
+ },
+ "vote": "weaken",
+ "vote_severity": "low",
+ "metric_definition": "mutant_run verdict for the exact line edit through the full CI gate at main; probe: planned DHW kWh under price vectors from realistic to absurd"
+}

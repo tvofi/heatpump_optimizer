@@ -1,0 +1,59 @@
+{
+ "id": "D3-s1-71",
+ "status_at_main": "fixed-at-main",
+ "V1_reproduce": {
+  "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_c38d53ab.py  (at main the unmodified probe asserts 'anchor line moved': observe_day_quarters no longer holds the guard; it calls _usable_day(quarter_prices, QUARTERS_PER_DAY) (price_model.py:259), and the same guard lives on at price_model.py:168 `if not np.all(np.isfinite(values)) or float(np.mean(values)) <= 1e-6:`, shared with the hourly observe_day (:217). Re-run with the patch re-pointed at _usable_day: $HOME/rv-D3/seat/probe_c38d53ab_usableday.py, placed temporarily at the harness_path's directory of a clean main worktree)",
+  "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+  "got": "unmodified: rc=1 AssertionError 'anchor line moved'. Re-pointed at _usable_day: mean_is_exact=1 accepted_baseline=0 accepted_mutant=1 quarter_days_delta=1 fold_quarter_days_seen 0 -> 1 null_delta=0 (identical to the finder's: the probe still separates at the moved site)",
+  "load1": 1.9,
+  "thread_factor": 1.0,
+  "outcome": "probe reproduced at the guard's new home; the survival half does not hold at main (see V2)",
+  "perturbation": {
+   "change": "`<= 1e-6` -> `< 1e-6` (main: in _usable_day; baseline: in observe_day_quarters), in memory",
+   "got": "accepted 0 -> 1",
+   "moved_as_stated": true
+  },
+  "baseline_rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_c38d53ab.py (harness copied into $HOME/rv-base at its harness_path)",
+   "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+   "got": "unmodified probe at the baseline: identical to the finder's",
+   "load1": 0.49,
+   "thread_factor": 1.0,
+   "outcome": "reproduced exactly",
+   "perturbation": {
+    "change": "`<= 1e-6` -> `< 1e-6` (main: in _usable_day; baseline: in observe_day_quarters), in memory",
+    "got": "same",
+    "moved_as_stated": true
+   }
+  }
+ },
+ "V2_independent": {
+  "command": "cd $HOME/rv-main && python3 tools/audit/seat/mutant_run.py --in-place --spec $HOME/rv-D3/seat/v2/spec.json --cmd 'bash $HOME/rv-D3/seat/v2/v2cmd.sh' --timeout 9000  (stage 1: guard_pins, features_model/actuation/surface/inputs, config_flow_steps, validate, doc_claims, block_duty, edge, stop at first red; stage 2: GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a (main^1; GOLDEN_REF=main trips env_drift's and stress.py's self-comparison refusal) tests/run.sh, which runs env_drift.py --all and every script incl. stress.py). NULL: SURVIVED NULL (full gate rc=0, 3078 s, load1 1.14); own probe: cd <clean main worktree> && PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-71",
+  "metric": "(decisive) mutant_run.py verdict for THIS finding's exact old->new line at main through the full CI gate; (beside it) cases of own inputs whose public output moves under the whole-module mutant, null case must be 0",
+  "got": "KILLED D3-s1-71_c38d53ab at main: stage 1 rc=0, full gate rc=1 (3289 s, load1 1.02), killed by tests/features.py 'R11-SEAM-money: a day of prices averaging exactly the 1e-6 floor is not learned; 2e-6 is' (features.py:48642, added by a91e824c07 'R11-SEAM-money ... a check on _usable_day's 1e-6 floor', 2026-11-18; absent from the baseline's features.py, grep 0). main's ledger also records this very edit as tests/mutation_ledger/killed_by/price_model.py/_usable_day.CMP_BOUND.fc735ea9.json (killed_by tests/features.py): the site is pinned. Own probe: moved=2/3 day vectors (the exact-1e-6 quarter day and the exact-1e-6 hourly day, since the guard is now shared), realistic 0.02/kWh day unmoved, null=0 (all-zero day)",
+  "load1": 1.02,
+  "difference": "fixed since the baseline: the guard moved into _usable_day and gained a pin there",
+  "comparable": true
+ },
+ "V3_reach_class": {
+  "attacks": [
+   "contention: the verdict is a pass/fail count and the probe numbers are deterministic floats/labels, immune to load; gate wall provisional (load1 ~1.1) -- holds",
+   "gate mode: run at main through GATE_SCOPE=full GOLDEN_MODE=drift (env_drift.py --all against main^1) -- the CI mode, not the 5-fixture default; KILLED there by tests/features.py. RED-AS-NULL (finder's fullgate.py:155): the gate went red at the baseline but no script failed more checks than the finder's own red null; not a kill, and only weak support for survival because a kill inside the three null-red scripts could not be excluded. My green-null gate at main settles main (KILLED); at the baseline the claim rests on the finder's red-null run alone",
+   "grid artefact: not an aggregate; own V2 cases are listed one by one -- holds",
+   "null control: mutant_run's automatic NULL SURVIVED on the full gate (rc=0), and both probes' null arms read 0 -- present and passing",
+   "real HA vs stub: a real price day averaging exactly 1e-6 needs a hand-built float vector (the finder's reach_real_price_days_at_boundary=0, asserted not measured); my realistic low day (0.02/kWh) does not move -- effectively unreachable",
+   "severity by consequence: the mutant would fold one degenerate near-zero day into the quarter factors, which the hour guard then leaves at 1.0: harmless even had it shipped; hygiene, low as the floor"
+  ],
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-71",
+   "got": "null=0; gate NULL SURVIVED"
+  },
+  "test_gap_mutation": "custom_components/heatpump_optimizer/price_model.py:168 (main, _usable_day; baseline price_model.py:252 in observe_day_quarters) `<= 1e-6` -> `< 1e-6`; at main tests/features.py:48642 fails on it",
+  "severity": "low",
+  "seam_rule": "the finder's rule (tabulate.py --tsv | grep SURVIVED) lists its own baseline survivor table, a record and not a re-measure at main; it does enumerate the phenomenon (surviving single-line mutants) as a class, so it is accepted as the class rule, with mutant_run.py over the line as the per-seam check at main",
+  "class": "hygiene"
+ },
+ "vote": "verify",
+ "vote_severity": "low",
+ "metric_definition": "mutant_run verdict for the exact line edit through the full CI gate at main; probe: whether a day of mean exactly 1e-6 is folded"
+}

@@ -1,0 +1,17 @@
+import json, sys; sys.path.insert(0, '.'); from common import *
+d = dict(id="D3-s1-71", probe="probe_c38d53ab.py", status="fixed-at-main",
+ v1_cmd_note="  (at main the unmodified probe asserts 'anchor line moved': observe_day_quarters no longer holds the guard; it calls _usable_day(quarter_prices, QUARTERS_PER_DAY) (price_model.py:259), and the same guard lives on at price_model.py:168 `if not np.all(np.isfinite(values)) or float(np.mean(values)) <= 1e-6:`, shared with the hourly observe_day (:217). Re-run with the patch re-pointed at _usable_day: $HOME/rv-D3/seat/probe_c38d53ab_usableday.py, placed temporarily at the harness_path's directory of a clean main worktree)",
+ v1_main="unmodified: rc=1 AssertionError 'anchor line moved'. Re-pointed at _usable_day: mean_is_exact=1 accepted_baseline=0 accepted_mutant=1 quarter_days_delta=1 fold_quarter_days_seen 0 -> 1 null_delta=0 (identical to the finder's: the probe still separates at the moved site)",
+ v1_outcome="probe reproduced at the guard's new home; the survival half does not hold at main (see V2)",
+ pert="`<= 1e-6` -> `< 1e-6` (main: in _usable_day; baseline: in observe_day_quarters), in memory", pert_got="accepted 0 -> 1", pert_got_base="same",
+ v1_base="unmodified probe at the baseline: identical to the finder's",
+ v2_got="KILLED D3-s1-71_c38d53ab at main: stage 1 rc=0, full gate rc=1 (3289 s, load1 1.02), killed by tests/features.py 'R11-SEAM-money: a day of prices averaging exactly the 1e-6 floor is not learned; 2e-6 is' (features.py:48642, added by a91e824c07 'R11-SEAM-money ... a check on _usable_day's 1e-6 floor', 2026-11-18; absent from the baseline's features.py, grep 0). main's ledger also records this very edit as tests/mutation_ledger/killed_by/price_model.py/_usable_day.CMP_BOUND.fc735ea9.json (killed_by tests/features.py): the site is pinned. Own probe: moved=2/3 day vectors (the exact-1e-6 quarter day and the exact-1e-6 hourly day, since the guard is now shared), realistic 0.02/kWh day unmoved, null=0 (all-zero day)",
+ v2_load=1.02, v2_diff="fixed since the baseline: the guard moved into _usable_day and gained a pin there",
+ attacks=attacks("KILLED", "KILLED there by tests/features.py. RED-AS-NULL (finder's fullgate.py:155): the gate went red at the baseline but no script failed more checks than the finder's own red null; not a kill, and only weak support for survival because a kill inside the three null-red scripts could not be excluded. My green-null gate at main settles main (KILLED); at the baseline the claim rests on the finder's red-null run alone",
+   "a real price day averaging exactly 1e-6 needs a hand-built float vector (the finder's reach_real_price_days_at_boundary=0, asserted not measured); my realistic low day (0.02/kWh) does not move -- effectively unreachable",
+   "the mutant would fold one degenerate near-zero day into the quarter factors, which the hour guard then leaves at 1.0: harmless even had it shipped; hygiene, low as the floor"),
+ null={"command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-71", "got": "null=0; gate NULL SURVIVED"},
+ tgm="custom_components/heatpump_optimizer/price_model.py:168 (main, _usable_day; baseline price_model.py:252 in observe_day_quarters) `<= 1e-6` -> `< 1e-6`; at main tests/features.py:48642 fails on it",
+ sev="low", seam=SEAM, cls="hygiene", vote="verify", vsev="low",
+ mdef="mutant_run verdict for the exact line edit through the full CI gate at main; probe: whether a day of mean exactly 1e-6 is folded")
+sys.path.insert(0, ".."); import mkrow; mkrow.row(d)

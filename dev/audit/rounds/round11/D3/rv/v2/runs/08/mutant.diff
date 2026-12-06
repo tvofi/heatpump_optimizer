@@ -1,0 +1,7 @@
+diff --git a/custom_components/heatpump_optimizer/dhw_planner.py b/custom_components/heatpump_optimizer/dhw_planner.py
+index 706042b66e..3061a4e97f 100644
+--- a/custom_components/heatpump_optimizer/dhw_planner.py
++++ b/custom_components/heatpump_optimizer/dhw_planner.py
+@@ -1453 +1453 @@ class DhwPlanner:
+-            shortfall_price = 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
++            shortfall_price = 1000.0 * (float(np.min(np.abs(prices))) + 1.0)

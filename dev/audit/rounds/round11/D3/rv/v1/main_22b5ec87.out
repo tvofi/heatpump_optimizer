@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/root/rv-main/dev/audit/rounds/round11/D3/s1/probe_22b5ec87.py", line 59, in <module>
+    base = drive(fn, 20.0, 24.0)
+  File "/root/rv-main/dev/audit/rounds/round11/D3/s1/probe_22b5ec87.py", line 55, in drive
+    qr, qf, *_ = fn_(p, st, 0.0, 0.0, 0.0, 35.0, -10.0, 0.2, 0.25, False)
+                 ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rv-main/custom_components/heatpump_optimizer/thermal_model.py", line 2548, in _valve_two_zone_delivery
+    p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])
+                                   ~~~~~~~~~^^^
+TypeError: 'float' object is not subscriptable

@@ -1,0 +1,13 @@
+=== START run=0 12:15:07 load1=0.24 diff=
+run=0 tests/guard_pins.py rc=0 7s
+run=0 tests/features_model.py rc=0 2s
+run=0 tests/features_actuation.py rc=0 3s
+run=0 tests/features_surface.py rc=0 22s
+run=0 tests/features_inputs.py rc=0 18s
+run=0 tests/config_flow_steps.py rc=0 21s
+run=0 tests/validate.py rc=0 23s
+run=0 tests/doc_claims.py rc=0 40s
+run=0 tests/block_duty.py rc=0 14s
+run=0 tests/edge.py rc=0 39s
+run=0 tests/run.sh(full,drift) rc=1 3057s load1=1.14
+=== run=0 KILLED-BY run.sh:   [12:18:16] FAILED python3 tests/env_drift.py --all c6e70c0b9ca71d907797db0bc0810bc0f5a48e22 (0s)   [13:07:06] FAILED python3 tests/stress.py (348s)   ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)   ok   the ratchet FAILS on an improvement instead of printing a note (#350)   ok   a pump command that FAILED is not remembered as done 

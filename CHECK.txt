@@ -1,0 +1,11 @@
+ok D3-s1-52 vote=verify
+ok D3-s1-62 vote=verify
+ok D3-s1-63 vote=verify
+ok D3-s1-64 vote=verify
+ok D3-s1-65 vote=verify
+ok D3-s1-66 vote=verify
+ok D3-s1-67 vote=verify
+ok D3-s1-68 vote=verify
+ok D3-s1-69 vote=weaken
+ok D3-s1-70 vote=verify
+ok D3-s1-71 vote=verify

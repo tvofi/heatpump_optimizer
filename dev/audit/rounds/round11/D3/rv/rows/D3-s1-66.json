@@ -1,0 +1,59 @@
+{
+ "id": "D3-s1-66",
+ "status_at_main": "fixed-at-main",
+ "V1_reproduce": {
+  "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_a0b3b288.py",
+  "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+  "got": "bias_baseline=3.000000 bias_mutant=3.666667 delta=0.666667 null_delta=0.0 reach_samples_eq_min=1 (identical; line at main flow_lift.py:180)",
+  "load1": 1.9,
+  "thread_factor": 1.0,
+  "outcome": "probe reproduced; the survival half does not hold at main (see V2)",
+  "perturbation": {
+   "change": "`        if self.samples < FLOW_BIAS_MIN_SAMPLES:` -> `<=` in memory",
+   "got": "bias 3.0 -> 3.666667 K",
+   "moved_as_stated": true
+  },
+  "baseline_rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_a0b3b288.py (harness copied into $HOME/rv-base at its harness_path)",
+   "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+   "got": "identical to main and to the finder",
+   "load1": 0.49,
+   "thread_factor": 1.0,
+   "outcome": "reproduced exactly",
+   "perturbation": {
+    "change": "`        if self.samples < FLOW_BIAS_MIN_SAMPLES:` -> `<=` in memory",
+    "got": "same",
+    "moved_as_stated": true
+   }
+  }
+ },
+ "V2_independent": {
+  "command": "cd $HOME/rv-main && python3 tools/audit/seat/mutant_run.py --in-place --spec $HOME/rv-D3/seat/v2/spec.json --cmd 'bash $HOME/rv-D3/seat/v2/v2cmd.sh' --timeout 9000  (stage 1: guard_pins, features_model/actuation/surface/inputs, config_flow_steps, validate, doc_claims, block_duty, edge, stop at first red; stage 2: GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a (main^1; GOLDEN_REF=main trips env_drift's and stress.py's self-comparison refusal) tests/run.sh, which runs env_drift.py --all and every script incl. stress.py). NULL: SURVIVED NULL (full gate rc=0, 3078 s, load1 1.14); own probe: cd <clean main worktree> && PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-66",
+  "metric": "(decisive) mutant_run.py verdict for THIS finding's exact old->new line at main through the full CI gate; (beside it) cases of own inputs whose public output moves under the whole-module mutant, null case must be 0",
+  "got": "KILLED D3-s1-66_a0b3b288 at main: stage 1 rc=0, full gate rc=1 (3000 s, load1 1.28), killed by tests/features.py:769-775 (the same #3755 pin, 71d5f65e98, 2026-11-27, after the baseline) [after 5 2.0, after 6 3.3333; expects 2.8]. The ledger's observe GUARD_OFF 718210d3 on this line is a different operator; this CMP_BOUND is killed by the new pin, which folds exactly one sample past FLOW_BIAS_MIN_SAMPLES. Own probe: moved=2/3 sequences (an all-equal sequence cannot separate mean from EWMA), null=0",
+  "load1": 1.28,
+  "difference": "fixed since the baseline: the baseline's features.py lacks the pin (grep 0); the probe reproduces at both trees",
+  "comparable": true
+ },
+ "V3_reach_class": {
+  "attacks": [
+   "contention: the verdict is a pass/fail count and the probe numbers are deterministic floats/labels, immune to load; gate wall provisional (load1 ~1.1) -- holds",
+   "gate mode: run at main through GATE_SCOPE=full GOLDEN_MODE=drift (env_drift.py --all against main^1) -- the CI mode, not the 5-fixture default; KILLED there by tests/features.py: the gap is closed",
+   "grid artefact: not an aggregate; own V2 cases are listed one by one -- holds",
+   "null control: mutant_run's automatic NULL SURVIVED on the full gate (rc=0), and both probes' null arms read 0 -- present and passing",
+   "real HA vs stub: every install passes samples == FLOW_BIAS_MIN_SAMPLES once through the coordinator's fold -- reachable",
+   "severity by consequence: at the baseline the warm-up boundary moved by one sample unseen (bias off by 0.67 K once, decaying); low for the baseline, nil at main"
+  ],
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-66",
+   "got": "null=0 (4 samples, inside warm-up); gate NULL SURVIVED"
+  },
+  "test_gap_mutation": "custom_components/heatpump_optimizer/flow_lift.py:180 (main; baseline :188) `<` -> `<=`; at main tests/features.py:769-775 fails on it",
+  "severity": "low",
+  "seam_rule": "the finder's rule (tabulate.py --tsv | grep SURVIVED) lists its own baseline survivor table, a record and not a re-measure at main; it does enumerate the phenomenon (surviving single-line mutants) as a class, so it is accepted as the class rule, with mutant_run.py over the line as the per-seam check at main",
+  "class": "hygiene"
+ },
+ "vote": "verify",
+ "vote_severity": "low",
+ "metric_definition": "mutant_run verdict for the exact line edit through the full CI gate at main; probe: bias_k after five residuals then a sixth"
+}

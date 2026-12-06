@@ -1,0 +1,7 @@
+RESULT payload_main_moved=0 rc=0 sha=55c977209398  # card_drift: identical in all 50 states
+RESULT payload_base_moved=0 rc=0 sha=f769f5bd7cd3  # card_drift: identical in all 50 states
+RESULT card_arm_moved=49 rc=1  # reason that describes THIS change, and delete claims that no longer move.
+RESULT card_drift_closure_size=138 prod_files_shared_with_plan_view=97
+RESULT thread_factor=1.00
+RESULT load1=5.99
+rc=0

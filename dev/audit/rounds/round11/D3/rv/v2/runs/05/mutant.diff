@@ -1,0 +1,7 @@
+diff --git a/custom_components/heatpump_optimizer/flow_lift.py b/custom_components/heatpump_optimizer/flow_lift.py
+index 25b8e27b09..84d9e2e0cc 100644
+--- a/custom_components/heatpump_optimizer/flow_lift.py
++++ b/custom_components/heatpump_optimizer/flow_lift.py
+@@ -180 +180 @@ class FlowCurveBias:
+-        if self.samples < FLOW_BIAS_MIN_SAMPLES:
++        if self.samples <= FLOW_BIAS_MIN_SAMPLES:
