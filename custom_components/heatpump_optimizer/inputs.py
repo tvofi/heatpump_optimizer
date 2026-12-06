@@ -143,6 +143,11 @@ class InputReading:
         ) and self.problem is None
 
     @property
+    def ok_value(self) -> float | None:
+        """The number when the reading may be used, else ``None``."""
+        return self.value if self.ok else None
+
+    @property
     def stale(self) -> bool:
         """Whether a value was present but too old to trust."""
         return self.problem == "stale"
