@@ -144,6 +144,10 @@ class PreFlight:
             o = self.t.run(["bash", mt.tool("app_approve"), "--carry", v, h])[1]
             if "CARRY: yes" not in o:
                 return "PARK", "carry", (o.strip().splitlines() or ["(no output)"])[-1][:200]
+        try:  # the train's own checked fetch: a head absent here is not a missing merge base
+            self.t.fetch_head(pr, h)
+        except mt.Stop as s:
+            return "PARK", s.step, s.why
         code, base = self.t.run(["git", "merge-base", "origin/main", h])
         if code or not mt.is_sha(base.strip()):
             return "PARK", "files", "git merge-base failed: " + base.strip()[-160:]
@@ -323,10 +327,15 @@ def _self_test() -> int:
             if "--carry" in a:
                 return 0, world.get("carry", "CARRY: yes only automatic merges")
             if argv[:2] == ["git", "fetch"]:
+                if world.get("origin_lacks") or (world.get("sha_unadvertised") and "refs/pull/" not in a):
+                    return 128, "fatal: couldn't find remote ref"
+                world["fetched"] = True
                 return 0, ""
             if "--is-ancestor" in argv:  # Train.freeable's P184 read: is the holder's HEAD inside origin/<br>
                 return (0 if world.get("behind") else 1), ""
             if "merge-base" in argv:
+                if world.get("absent") and not world.get("fetched"):  # the head is not in this clone yet
+                    return 128, f"fatal: Not a valid commit name {argv[-1]}"
                 if world.get("no_base"):
                     return 1, "fatal: no merge base"
                 return 0, "e" * 40
@@ -399,6 +408,18 @@ def _self_test() -> int:
 
     check("null control: an open, verdicted, rowed, non-policy entry passes",
           go() == ("PASS", "", ""))
+    _w = {"absent": True}
+    check("D pre-flight: a head absent from this clone and present at origin is fetched first and passes "
+          "(it read `PARK files`, a missing merge base, unfetched)", go(_w) == ("PASS", "", "") and _w.get("fetched"))
+    _w = {"absent": True, "sha_unadvertised": True}
+    _plain = {}
+    check("D pre-flight: a head origin serves only under refs/pull/<pr>/head (a fork's) is fetched there and "
+          "passes; null: a head the sha fetch lands reads no pull ref at all",
+          go(_w) == ("PASS", "", "") and any("refs/pull/7/head" in c for c in _w["calls"])
+          and go(_plain) == ("PASS", "", "") and not any("refs/pull/" in c for c in _plain["calls"]))
+    _w = {"absent": True, "origin_lacks": True}
+    check("D pre-flight null: a head absent at origin too still parks, on the head it could not fetch",
+          go(_w)[:2] == ("PARK", "head") and "could not fetch #7's head" in go(_w)[2])
     check("a verdict that is not 40-hex is a FAIL, the train's queue wording",
           go(verdict="xyz") == ("FAIL", "queue", "verdict 'xyz' is not a 40-hex sha"))
     check("a pull request that is not open is a FAIL",

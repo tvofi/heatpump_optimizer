@@ -31,7 +31,8 @@ RUNNING`). Each job runs on its own thread, in its own process group, under
 gets SIGTERM, and SIGKILL 10 s later unless it has emptied, even when its
 leader exited on the SIGTERM (`outcome=timeout`). A class job holds
 `S/beatd/<class>.lock` for its whole run and waits at most class_wait_s for it,
-then records `outcome=busy`. A lock file holds its owner's pid while held and
+then records `outcome=busy`; its timeout_s clock starts once it holds the lock,
+so a wait never shortens its run (PASS `dur` still counts from before the wait). A lock file holds its owner's pid while held and
 is emptied on release, so a non-empty lock whose pid is dead is an owner that
 died holding it. A job's environment is HOME, USER, LOGNAME, LANG, LC_ALL,
 TMPDIR, SHELL, its env_pass names, `HPO_BEATD_JOB=<name>`, `HPO_REAL_GIT`,
@@ -363,8 +364,8 @@ class Beat:
             outcome = "locked"
         elif cl and not cl.take(self.table["class_wait_s"]):
             outcome = "busy"
-        else:
-            rc, outcome = self.supervise(job, t0)
+        else:  # timeout_s runs from here: the class wait is not charged to the run
+            rc, outcome = self.supervise(job, time.time())
         if cl:
             cl.drop()
         jl.drop()
@@ -940,9 +941,18 @@ def case5(prog, w):
     overlap = len(ev0) == 4 and [x.split()[0] for x in ev0[:2]] == ["start", "start"]
     s3, _ = pair("orch-checkout", "busy", wait=1, third=True)
     busy = [x for x in _jr(s3) if x.startswith("PASS ") and x.endswith("outcome=busy")]
+    # Two class jobs of 3 s work under timeout_s 5: whichever waits does ~3 s for the
+    # lock, then its own 3 s. Charged from before the wait it is TERMed 2 s into its
+    # work; charged from the lock it ends ok. Null: mutant m5_wait_charged_to_run.
+    s4 = w / "s5-waited"
+    kept = [_job(n, ["/bin/bash", "-c", "sleep 3"], timeout_s=5, **{"class": "orch-checkout"})
+            for n in ("one", "two")]
+    _beat(prog, "run", "--state", s4, "--jobs", _table(w, kept, class_wait_s=10), "--once")
+    outs = sorted(x.rsplit("outcome=", 1)[1] for x in _jr(s4) if x.startswith("PASS "))
     return {"class jobs never interleave": serial,
             "null: class-less jobs overlap": overlap,
-            "past class_wait_s records busy": len(busy) == 2}
+            "past class_wait_s records busy": len(busy) == 2,
+            "a job that waited out a class peer keeps its full timeout_s": outs == ["ok", "ok"]}
 
 
 RACE = r'''
@@ -1411,6 +1421,9 @@ MUTANTS = {
     "m5_class_ignored": (
         "beatd", 'cl = Lock(self.dir / f"{job[\'class\']}.lock") if job["class"] else None',
         "cl = None", "5", "class jobs never interleave"),
+    "m5_wait_charged_to_run": (
+        "beatd", "rc, outcome = self.supervise(job, time.time())", "rc, outcome = self.supervise(job, t0)",
+        "5", "a job that waited out a class peer keeps its full timeout_s"),
     "m6_retries_zero": (
         "shim", "max=${HPO_GIT_RETRIES:-2}", "max=0", "6",
         "race: B through the shim exits 0, origin/main current, a retry logged"),

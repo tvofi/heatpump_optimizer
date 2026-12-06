@@ -218,8 +218,18 @@
   moved after it while `handoff-body/<topic>` did not, and whose newest code
   commit is older than `HPO_RELAY_NOBODY_SECS` (default 3600), is `OWED <utc>
   seat-no-return <ref> <sha> NO BODY <topic> code <tip12> <age>min continuation`,
-  or `... pending fold` when the wip BLOCKED.md names `body_push: REFUSED
-  CARRY-LANDED` alone; it reads its own listing of the three refs by name.
+  or `... pending fold` when the stop names `body_push: REFUSED CARRY-LANDED`
+  alone by the carry-fold arm's reading (below); it reads its own listing of the
+  four refs (the kept body's included) by name.
+- Carry-fold arm (R11-CARRY-FOLD-REFUSAL): a stop is a BLOCKED.md at
+  `handoff-wip/<topic>`; its refusal kinds are read from `REFUSAL`, the record
+  `body_push.sh` keeps beside the refused body on `handoff-wip/<topic>-body`,
+  never from the seat's BLOCKED.md prose. CARRY-LANDED alone is folded
+  (`carry_fold.py`, then `body_push.sh` from `handoff/<topic>`'s tip); a kept
+  body with no `REFUSAL` is one `predates REFUSAL: fold by hand` level line,
+  never parsed; with no kept body the BLOCKED.md is read for the level line only,
+  a refusal line indented or not. `cloud_relay.sh stop-kinds <wip> <kept|''>`
+  prints a stop's kinds (rc 1: no BLOCKED.md; rc 2: no `REFUSAL`).
   Confirm arm (P332): a relayed `review/<pr>` whose PR is not in the pass's
   open-PR listing prints `confirm skip #<pr>: not open` once and is settled,
   owed nothing; a failed listing skips nothing.
@@ -233,10 +243,10 @@
   `pending-ci: <why>` line (a reviewer whose review is done while CI at the head is pending) posts
   only when `merge_train.py classify` reads the head GREEN; WAIT holds it (rc 75, one
   `HELD-PENDING-CI` line, retried next pass), RED refuses it, and a PR head that moved since the
-  draft refuses it naming both heads. `HPO_RELAY_CLASSIFY` replaces the command. A fired session
+  draft refuses it naming both heads. `HPO_CLASSIFY`, read in merge_train.py, replaces the command (for every caller). A fired session
   with no return ref after the bounded window is `SEAT ENDED NO RETURN` (the no-return arm above).
 - Owed red text (OWED-RED-TEXT-TO-CLOUD): a cloud seat has no `gh`. When the
-  carry-fold arm reads a `handoff-wip/<topic>` BLOCKED.md naming
+  carry-fold arm reads a stop naming
   `body_push: REFUSED PREDICTOR` whose `PREDICT <check> ...` lines name a check
   in `merge_train.py owed-reds` (an unreadable set: every failing check), it reads
   that check at the topic's open PR head (`failure_logs.sh`: name, conclusion,
