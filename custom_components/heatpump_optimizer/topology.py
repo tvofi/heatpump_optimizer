@@ -28,6 +28,7 @@ from typing import Any, Final
 import numpy as np
 
 from . import mixing_valve
+from .presets import EMITTERS
 from .payload import SensorAdvisor, SensorAdvisorRow
 from .tariff import metering_windows
 from .wood_fuel import wood_furnace_on
@@ -51,6 +52,7 @@ from .const import (
     CONF_HEAT_PUMP_SWITCH_ENTITY,
     CONF_HOUSE_POWER_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
+    CONF_LOWER_EMITTER,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET,
     CONF_MIXING_VALVE_TARGET_ENTITY,
@@ -58,6 +60,7 @@ from .const import (
     CONF_POWER_ENTITY,
     CONF_PV_PRODUCTION_ENTITY,
     CONF_SOLAR_RADIATION_ENTITY,
+    CONF_UPPER_EMITTER,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_WOOD_TANK_BOTTOM_ENTITY,
     CONF_WOOD_TANK_TOP_ENTITY,
@@ -184,6 +187,7 @@ _SV: dict[str, str] = {
     "Indoor temperature": "Inomhustemperatur",
     "Lower floor temperature": "Temperatur nedre plan",
     "Floor loop return": "Golvslingans retur",
+    "Radiator loop return": "Radiatorkretsens retur",
     "Heat pump switch": "Värmepumpens brytare",
     "Power meter": "Effektmätare",
     "Energy meter": "Energimätare",
@@ -273,6 +277,8 @@ _DE: dict[str, str] = {
         "Temperatur Untergeschoss",
     "Floor loop return":
         "Fußbodenkreis-Rücklauf",
+    "Radiator loop return":
+        "Heizkörperkreis-Rücklauf",
     "Heat pump switch":
         "Wärmepumpenschalter",
     "Power meter":
@@ -583,6 +589,29 @@ def layout_edges(
     return edges
 
 
+def _zone_emitters(
+    config: Mapping[str, Any], *, two_zone: bool
+) -> dict[str, str | None]:
+    """Each drawn zone's emitter answer, by place (R11 D12 P2-G4).
+
+    The model puts the emitter loop on the lower answer whether or not there
+    are two zones (``presets.derive``), so the single-zone house, drawn at
+    ``upper_zone``, is the lower answer. An answer not given, or not one of
+    ``EMITTERS``, is None, and the card draws the box's positional type.
+    """
+
+    def answer(key: str) -> str | None:
+        value = config.get(key)
+        return value if value in EMITTERS else None
+
+    if two_zone:
+        return {
+            "upper_zone": answer(CONF_UPPER_EMITTER),
+            "lower_zone": answer(CONF_LOWER_EMITTER),
+        }
+    return {"upper_zone": answer(CONF_LOWER_EMITTER), "lower_zone": None}
+
+
 def describe_setup(
     config: dict[str, Any], language: str = "en"
 ) -> dict[str, Any]:
@@ -597,6 +626,11 @@ def describe_setup(
     """
     p = ThermalParameters.from_config(config)
     valve = mixing_valve.is_throttling(p.mixing_valve_mode)
+    zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled)
+    # The floor-loop return probe is drawn in the lower-zone box and sits on
+    # that zone's emitter loop, so a radiator answer names it as such.
+    labels = {CONF_FLOOR_RETURN_TEMP_ENTITY: "Radiator loop return"} if (
+        zone_emitters["lower_zone"] == "radiators") else {}
     # Whether the wood tank is simulated as its own store, or folded into the
     # heat-pump tank. Both read from the model, never re-derived here, so a
     # picture cannot claim physics the model does not run (issue #40) — the
@@ -617,7 +651,7 @@ def describe_setup(
     slots = [
         {
             "key": key,
-            "label": _tr(label, language),
+            "label": _tr(labels.get(key, label), language),
             "place": _place_home(place, two_tank=two_tank),
             "entity": config.get(key) or None,
             # Carried so the card's picker offers only what the service will
@@ -676,7 +710,7 @@ def describe_setup(
         for layout in LAYOUTS.values()
     ]
     positions = config.get(CONF_TOPOLOGY_POSITIONS) or {}
-    return {
+    setup: dict[str, Any] = {
         "language": language,
         "two_zone": p.two_zone_enabled,
         "dhw": p.dhw_enabled,
@@ -717,6 +751,12 @@ def describe_setup(
         "slots": slots,
         "sensor_gaps": rank_sensor_gaps(config, language=language),
     }
+    # Published only where the install answered at least one emitter
+    # question, so an install that never did describes itself exactly as
+    # before; the card reads an absent field as the positional picture.
+    if any(zone_emitters.values()):
+        setup["zone_emitters"] = zone_emitters
+    return setup
 
 
 def _slot_lines(setup: dict[str, Any], place: str) -> list[str]:
