@@ -1,6 +1,12 @@
 # Design: R11-MUTPIN-coordinator — classify every unpinned mutation site in coordinator.py
 
-Base: `8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a` (= `origin/main`; no predecessor, `After: none`). Kit: `seats/coordinator` at `3148e34b06c1c68dd838adcfb264f02527948b36`, drained at `004f30d3f5`.
+Base: `8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a` (= `origin/main`; no predecessor, `After: none`). Revision 2, on top of `ab54bcc5`, answering `design-verdict/r11-mutpin-coordinator` at `bb09c074` (`Design review: revise ab54bcc5 harness`); §0 maps each point to its change.
+
+## 0. Answers to the verdict at bb09c074
+- Revise (1), 9584 GUARD_OFF: reclassified **E → K** (§4). Re-read against Home Assistant, not `tests/harness.py`: `homeassistant-2025.6.0` wheel, `homeassistant/core.py:2145-2152`, `StateMachine.get` is `self._states_data.get(entity_id) or self._states_data.get(entity_id.lower())`, so `get(None)` raises `AttributeError`. `_resolve_away` (`coordinator.py:9610` at base) passes `config.presence_entity`, default None (`away.py:70`; `entry_config.py:135` `away_presence_entity = _entity_slot()`, None for any falsy stored value). Under the mutant every install without a presence sensor raises out of `_resolve_away` each cycle. The killing check is in §4; the D12 row "presence sensor absent" is in §6; the projection is 43 killed / 53 in scope, 10 equivalent, 0 gap (§4).
+- Fixer note 9931-reason: the reason in §4 now states the real bound, `0 < idx < len(trajectory)` (`coordinator.py:9935`), and the survivor_triage row carries that text.
+- Fixer note fake-vs-ha: every equivalence reason in §4 is argued against Home Assistant's `hass.states` and the production readers, not the test fakes. 8914 re-checked that way: see its row.
+ Kit: `seats/coordinator` at `3148e34b06c1c68dd838adcfb264f02527948b36`, drained at `004f30d3f5`.
 
 ## 1. Re-measure at base (scope)
 Enumerator: `inventory()` over `custom_components/heatpump_optimizer/coordinator.py` filtered by `unpinned_sites(load_budgets(), ...)` from `tests/mutation_table.py` (the per-operator view is `python3 tests/mutation_table.py --list <KIND>`). At base it prints 53 unpinned sites = the kit's 7 kills + 46 survivors. `git diff 004f30d3f5 8a9c9a5e -- coordinator.py` touches no site line (it shifts lines by −2 past line 3424, already reflected in the brief's triage keys); every anchor and `old` text is unchanged, so **all 53 are in scope, none moved, none pinned by another PR**. The 7 register rows in `tests/mutation_survivors.json` are 7 of the 46.
@@ -41,13 +47,13 @@ Two mutants sharing one line share one ledger anchor; a `killed_by` row covers b
 - 8800 CMP `<`: **K** — `now` equal to the outage-hold end with a cold tank: not held.
 - 8897 CMP `<`: **E** — `damp = 1.0 - trust()`, `trust()` clipped to [0, 1]; near 1e-9 the subtraction is exact (Sterbenz) and a multiple of 2^-53, and 1e-9 is not one (measured: `(1e-9/2**-53).is_integer()` is False), so equality is unreachable.
 - 8899 CLAMP_DROP: **K** — a 0.5-minute step yields the 1-minute margins.
-- 8914 GUARD_OFF: **E** — a falsy id resolves to `not_configured` on a reader built and dropped inside the call (its `InputHealth` is per-instance), returning None.
+- 8914 GUARD_OFF: **E** — re-argued against the production reader, not a fake. `indoor_humidity_entity` is `_entity_slot()` (`entry_config.py:154`), parsed by `_entity` (`entry_config.py:86-88`) to None exactly when the stored value is falsy. Under the mutant `InputReader._begin` (`inputs.py:1115`) gets `entity_id=None` and falls back to `config.get(CONF_INDOOR_HUMIDITY_ENTITY)`, which is that same falsy stored value (`EntryConfig.__getitem__` reads `raw`). A non-string becomes None (`inputs.py:1119-1120`), and `""` stays `""`, so `if not entity_id` (`inputs.py:1135`) sets `not_configured` and returns **before** `hass.states.get` is reached. HA's `None.lower()` path is never hit. The reading is not ok, the value is None, and the method returns None, the original's value. The reader is built and dropped inside the call, and its `InputHealth` is per-instance, so no state outlives it.
 - 9131 CMP ×2: **K** — capacity exactly 1e-6, and `dt_h` exactly 1e-6, each leave the aperture accumulator untouched.
 - 9135 CMP `<`: **K** — solar gain stubbed to exactly 1e-6: untouched.
 - 9147 CMP ×2: **K** — exactly `SOLAR_APERTURE_MIN_SAMPLES` samples move the scale; and with `SOLAR_APERTURE_ALPHA` patched to 0 and a seeded variance of exactly 1e-6 the scale stays put.
-- 9584 GUARD_OFF: **E** — `getattr(None, ...)` yields `(None, {})`, the original's return.
+- 9584 GUARD_OFF: **K** (was E; the verdict at bb09c074) — under the mutant `self.hass.states.get(None)` runs, and Home Assistant's `StateMachine.get` calls `entity_id.lower()` on a miss, so it raises `AttributeError` where the original returns `(None, {})`. Killing check in `tests/guard_pins.py`: a harness coordinator whose `hass.states` is a stub keeping HA's `get` contract (it records each call and evaluates `self._data.get(entity_id) or self._data.get(entity_id.lower())`). `_entity_state(None)` must return `(None, {})` and record no lookup. A second assertion drives `_resolve_away` with no presence entity configured and checks it completes. The `.lower()` stub is HA's own line, not the production formula under test. The spec's NULL mutant must survive, and the check must fail under GUARD_OFF with the `AttributeError`.
 - 9666 GUARD_OFF: **E** — `_weather_forecast` is only ever a list (initialised `[]`, assigned plausible-row lists); an empty one leaves `best` None and returns None.
-- 9931 GUARD_OFF: **E** — `dhw_temp_trajectory` defaults to `[]`; the loop's `idx < 0` bound files nothing.
+- 9931 GUARD_OFF: **E** — `dhw_temp_trajectory` is always a list (`optimizer.py:2681/4082`), defaulting to `[]`. The lead loop's bound is `0 < idx < len(trajectory)` (`coordinator.py:9935`), and `len([]) == 0` leaves that range empty, so nothing is filed either way.
 - 9935 CMP ×2: **K** — called with `dt_h = 3.0` (lead 1 h rounds to index 0) files nothing for that lead; a trajectory of length equal to a lead's index does not raise.
 - 9966 GUARD_OFF: **E** — `plan_promise` returns None when `len(room) - 1 < 1`, and the lead loop files nothing on an empty trajectory.
 - 9974 CMP ×2: **K** — as 9935, with a 180-minute step and a short trajectory.
@@ -56,7 +62,7 @@ Two mutants sharing one line share one ledger anchor; a `killed_by` row covers b
 - 10187 CMP ×2 (one anchor): `kwh >= 0` is **equivalent** (every extra cost needs `kwh > 0`, so `len(costs) > 1` implies it) while `len(costs) >= 1` is **killable** (one cost, `kwh > 0`: no `cheapest`). The ledger cannot hold both verdicts on one anchor, and a `killed_by` row would print `PIN NOT REPRODUCED` on every nightly that re-draws it. **Design: delete the redundant conjunct**, leaving `if len(costs) > 1:` (behaviour identical by the implication above), and pin its single CMP site with the one-cost check.
 - 10245 GUARD_OFF: **K** — a roll that closes no month schedules no ledger save.
 
-Projected: 35 killed of the 46 survivors (one of the 10187 pair is removed, not killed), plus the 7 drained → **42 killed / 53 in scope, 11 equivalent, 0 gap**. After the 10187 edit the scope is 52 sites (42 killed, 10 equivalent). The fixer reports the measured figure, not this projection.
+Projected: 36 killed of the 46 survivors (one of the 10187 pair is removed, not killed), plus the 7 drained → **43 killed / 53 in scope, 10 equivalent, 0 gap**. After the 10187 edit the scope is 52 sites (43 killed, 9 equivalent). The fixer reports the measured figure, not this projection.
 
 ## 5. Alternatives (each lost on the code)
 - Checks in `tests/features.py` (owns most of these methods by reference count): lost on cost, 939.7 s per proof run against 7.1 s, and every pin re-driven nightly at that price.
@@ -65,11 +71,11 @@ Projected: 35 killed of the 46 survivors (one of the 10187 pair is removed, not 
 
 ## 6. Sibling sites
 The enumerator in §1 is the whole universe; all 53 are classified above. New sites the 10187 edit creates: one CMP_BOUND, pinned in this PR.
-D12 (null control: unconfigured keys behave as before, goldens byte-identical — production diff is one line proved equivalent): each check states the setup row it runs — DHW present (4362, 4367, 8603, 8800, 9935), DHW absent (9931), buffer vs DHW tank (5040, 5045), mixing valve smart-write without write entity (7517), ECL110 surface (7449), external-heat entity configured (5119), indoor-humidity sensor absent (8914), capacity tariff on (8550), fuse absent (8718), single- and two-zone sensor trajectory (9974, 10010), solar-aperture learning on (9131–9147). Cooling, zones beyond two, emitters: no site reaches them.
+D12 (null control: unconfigured keys behave as before, goldens byte-identical — production diff is one line proved equivalent): each check states the setup row it runs — DHW present (4362, 4367, 8603, 8800, 9935), DHW absent (9931), buffer vs DHW tank (5040, 5045), mixing valve smart-write without write entity (7517), ECL110 surface (7449), external-heat entity configured (5119), indoor-humidity sensor absent (8914), presence sensor absent (9584: `away_presence_entity` unset, the default, so `_entity_state(None)` returns `(None, {})` with no state-machine lookup and `_resolve_away` completes; presence sensor present is the same check's control and must still read the entity), capacity tariff on (8550), fuse absent (8718), single- and two-zone sensor trajectory (9974, 10010), solar-aperture learning on (9131–9147). Cooling, zones beyond two, emitters: no site reaches them.
 
 ## 7. Evidence plan (by file)
 - `tests/guard_pins.py`: each new check passes on unmutated base (null control) and fails under its mutant: `tools/audit/seat/mutant_run.py --spec` per site, the spec's NULL mutant surviving; double-site lines via `mutation_table.py --anchor`.
-- `tests/mutation_ledger/killed_by/` and `survivor_triage/`: 42 + 10 rows; `tests/mutation_survivors.json`: 7 rows removed.
+- `tests/mutation_ledger/killed_by/` and `survivor_triage/`: 43 + 9 rows; `tests/mutation_survivors.json`: 7 rows removed.
 - Round notes: run the vacuous probe (`proto/vacuous-probe`) against the body and answer each rule line; prepr scoped only (`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1`); the `## Red checks` line reads `tests / mutation`.
 - Goldens: none move (no value-bearing path changes); no claim file touched.
 
