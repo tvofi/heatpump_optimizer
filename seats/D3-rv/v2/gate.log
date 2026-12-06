@@ -107,3 +107,11 @@ run=10 tests/guard_pins.py rc=0 7s
 run=10 tests/features_model.py rc=0 2s
 run=10 tests/features_actuation.py rc=0 3s
 run=10 tests/features_surface.py rc=0 22s
+run=10 tests/features_inputs.py rc=0 18s
+run=10 tests/config_flow_steps.py rc=0 19s
+run=10 tests/validate.py rc=0 24s
+run=10 tests/doc_claims.py rc=0 39s
+run=10 tests/block_duty.py rc=0 12s
+run=10 tests/edge.py rc=0 35s
+run=10 tests/run.sh(full,drift) rc=1 3289s load1=1.02
+=== run=10 KILLED-BY run.sh:   [20:52:49] FAILED python3 tests/features.py (1208s)   ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)   ok   the ratchet FAILS on an improvement instead of printing a note (#350)   FAIL R11-SEAM-money: a day of prices averaging exactly the 1e-6 floor is not learned; 2e-6 is   ok   a pump command that FAILED is not remembered as done 
