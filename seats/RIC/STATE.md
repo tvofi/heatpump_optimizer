@@ -1,4 +1,4 @@
-RIC (reintake coordinator, cloud) state 2026-12-06T19:00Z
-- RV-D3 not returned; watching handoff/audit-r11-reverify-D3. Main unreachable by SendMessage (no peers).
-- judge-b2 brief drafted: brief.tmpl (@D3SHA@ = RV-D3 return commit, @HEAD@ = c6e70c0b9ca71d907797db0bc0810bc0f5a48e22, verifier's head).
-- On return: fill, publish via tools/audit/seat/cloud_dispatch.py --role probe --topic reintake-r11-judge-b2 --publish; main fires the PAYLOAD.
+RIC state 2026-12-06 ~22:20Z: PARKED.
+- RV-D3 returned c0834b012ce5636a0eccf3ed4fe0b297bd4aad26 (10 verify, D3-s1-69 weaken).
+- judge-b2 published dispatch/probe-reintake-r11-judge-b2 95abfc9b (PROMPT at 7e829f9d); NOT fired: main unreachable, no RJ2 wip after 30 min.
+- Next holder: main fires the PAYLOAD; on J2 return, fold survivors per handoff-wip/r11-reintake-resume RESUME.md step 5.
