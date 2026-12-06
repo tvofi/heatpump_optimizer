@@ -4311,6 +4311,31 @@ async def residual_statement_branches():
         "entities_metering",
         {const.CONF_COMPRESSOR_FREQ_ENTITY: "number.freq", const.CONF_FREQ_CONTROL_MODE: "control", **SAVE_CLOSE},
     )
+    # R11-OWNER-FLOW-METER-HEAT (b): a flow sensor is measured heat only with
+    # both of the heat pump's water probes, so saving one without them is
+    # refused (``flow_meter.needs_probes``); with both stored it saves.
+    _probes = (const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY, const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY)
+    _flow_save = {const.CONF_FLOW_METER_ENTITY: "sensor.flow", **SAVE_CLOSE}
+    refused_flow, refused_entry, _ = fresh_options({_probes[0]: "sensor.sup", _probes[1]: None})
+    await refused_flow.async_step_entities_metering(None)
+    refused = await submit(refused_flow, "entities_metering", _flow_save)
+    refused_options = dict(refused_entry.options)
+    flow, _, _ = fresh_options({_probes[0]: "sensor.sup", _probes[1]: "sensor.ret"})
+    await flow.async_step_entities_metering(None)
+    saved = await submit(flow, "entities_metering", _flow_save)
+    check(
+        "opt_entities_metering",
+        "error",
+        "a flow sensor without both heat-pump water probes is refused and saves nothing; "
+        "with both stored it saves (null control)",
+        shows(refused, "entities_metering")
+        and (refused.get("errors") or {}).get("base") == "flow_meter_needs_probes"
+        and const.CONF_FLOW_METER_ENTITY not in refused_options
+        and saved.get("type") == "create_entry"
+        and (saved.get("data") or {}).get(const.CONF_FLOW_METER_ENTITY) == "sensor.flow",
+        f"errors={refused.get('errors')} refused={refused_options!r} saved={str(saved)[:200]}",
+    )
+    await recover(refused_flow, "entities_metering", dict(SAVE_CLOSE))
     flow, entry, _ = fresh_options()
     await flow.async_step_entities_metering(None)
     result = await submit(
@@ -5972,6 +5997,11 @@ _NOOP_CONTEXT = {
     const.CONF_PEAK_TARIFF_HOURS: {const.CONF_PEAK_TARIFF_ENABLED: True},
     const.CONF_PV_PRODUCTION_ENTITY: {const.CONF_PV_ENABLED: True, const.CONF_PV_PEAK_KW: 5.0},
     const.CONF_AWAY_DHW_MIN_TEMP: {const.CONF_AWAY_PRESENCE_ENTITY: "input_boolean.away"},
+    # The flow sensor is read only with both of the heat pump's water probes.
+    const.CONF_FLOW_METER_ENTITY: {
+        const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.hp_supply",
+        const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.hp_return",
+    },
     const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: {
         const.CONF_MIXING_VALVE_MODE: "smart_write",
         const.CONF_MIXING_VALVE_WRITE_ENTITY: "number.valve",
