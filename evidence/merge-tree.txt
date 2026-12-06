@@ -1,7 +1,2 @@
-210f377234597a7fea848dc940713b4a7032af38
-100644 6a6a0a37f7416dff70086f2978f210cf71d36cda 1	tests/mutation_survivors.json
-100644 bc5797e5a61c96203c654ee07782e8b2c182f3c2 2	tests/mutation_survivors.json
-100644 d2666a129e4f49be5632f34ad535b762ba376a9c 3	tests/mutation_survivors.json
-
-Auto-merging tests/mutation_survivors.json
-CONFLICT (content): Merge conflict in tests/mutation_survivors.json
+ce61dd8f1bed86090570888dd935d6c83e47c925
+rc=0 origin/main=0718b3c629e8df7da8167fb20d604ccd7ca593e5

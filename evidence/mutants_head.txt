@@ -1,0 +1,10 @@
+== CLAMP_DROP 4979b537
+ custom_components/heatpump_optimizer/name_match.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  FAIL an entity id that is another's leading words bounds the device prefix  [long-first='raised IndexError' short-first=('pump',)]
+1 of 511 FEATURE CHECKS (surface) FAILED
+== score_name GUARD_OFF 9f3c78a6
+ custom_components/heatpump_optimizer/name_match.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  FAIL a phrase with no words scores nothing against any name, and refuses no name  [words='raised ZeroDivisionError' empty='raised ZeroDivisionError']
+1 of 511 FEATURE CHECKS (surface) FAILED
