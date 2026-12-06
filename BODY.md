@@ -1,6 +1,8 @@
 R11-REINTAKE-dhw-seeds (D0-s1-01, verified medium, class P4; judge record `dev/audit/rounds/round11/J/reintake1/JUDGE-reintake-b1.json` at 1ae846ba9a). The two-zone DHW solve's first space multi-start (`HeatPumpOptimizer._solve_space` through `_relaxed_plans`) anchored its bang-bang seeds on the smooth price guess, while the space-only path anchors on the reference thermostat's demand (`_compute_baseline_power`). It shipped plans 1.043 (winter_typical) and 1.066 (winter_moderate) objective units above a feasible plan the same call reaches from extra seeds.
 
-**Stopped on a second question to the owner (BLOCKED.md on refs/heads/handoff-wip/r11-reintake-dhw-seeds).** The first question was answered: a raise, measured values only, under mandate 6893738184. Each allowance factor must stay under DETECTION_TARGET 2.0. CI's runners load the SkylakeX kernel. On that kernel, shoulder/tariff+pv takes 2.099x the solver evaluations (1268 -> 2662) and 2.103x the simulate steps on an unchanged plan (objective 13.031796647591033 on both sides). That needs a 2.10 allowance, which the ruling refuses. The allowance mechanism has landed; the rows, the CPU re-record and the `## Raise justification` wait for the answer.
+**Stopped on a second question to the owner (on refs/heads/handoff-wip/r11-reintake-dhw-seeds).** The first question was answered: a raise, measured values only, under mandate 6893738184. Each allowance factor must stay under DETECTION_TARGET 2.0. CI's runners load the SkylakeX kernel. On that kernel, shoulder/tariff+pv takes 2.099x the solver evaluations (1268 -> 2662) and 2.103x the simulate steps on an unchanged plan (objective 13.031796647591033 on both sides). That needs a 2.10 allowance, which the ruling refuses. The allowance mechanism has landed. The rows and the CPU re-record wait for the answer.
+
+The three carries on this group's roster entry stand as follows. Carry 0, the `stress.py` budget ruling, was answered RAISE under mandate 6893738184; the raise is in progress at this head and held on the SkylakeX question. Carry 1, the `warm` residual at winter_moderate, and Carry 2, the coordinator cell, stay open and are not built here: both are mechanisms outside this group's seed fix, pending the orchestrator's routing.
 
 - `tests/stress.py`: `work_channel_factor` generalises `simulate_work_factor` to both count channels. A budget-table row may carry `evals_allowance` and/or `simulate_allowance`, each `{factor, baseline_below}`, which expires once the live baseline reads the post-change count. `budget_table_problems` refuses a factor at or above DETECTION_TARGET on either channel. Self-test (e2) runs per channel: excused pre-change, inert post-change, no other scenario widened, malformed refused (NaN, missing `baseline_below`, factor = DETECTION_TARGET). All of (e2) passes at the head.
 - `tests/stress_budgets.json`: the wood-two-tank `simulate_allowance` (3.25, below 68093) is removed. Main's baseline reads 141504 on all four kernels, so it was already inert, and its factor sits over the new cap.
@@ -91,16 +93,26 @@ The change reaches one seam, the DHW path's first space multi-start. Rows are te
 - Emitters and optional sensors other than the wood tank: the builder reads neither.
 - Cooling: unreached. The optimizer has no cooling solve, and cooling lets the plan go (`pump_arbiter.cooling_mode`).
 
+## Raise justification
+
+Mandate 6893738184 (scope all) covers this raise. The judgement seat measured the case and ruled RAISE, scoped to measured values. In `tests/stress_budgets.json`, this head adds one thing, the evaluation-channel allowance mechanism, and removes one: the expired wood-two-tank `simulate_allowance` (main reads 141504 >= its 68093 expiry on all four kernels, so it judged nothing). The allowance rows and the CPU re-record are still to come, held on the question above.
+
+Cost disclosure: across the sweep, DHW space-stage solver work rises x1.556, and up to x2.34 on a single scenario. That is real CPU on a Raspberry-Pi-class host. For it, B lowers the objective by a sum of -2.642 over 64 DHW cells (the finder's cells: -0.758 and -0.231).
+
+Payments tried: (1) seed subsets: all 511 subsets of the 9 seeds scored exactly on the stress first calls plus 19 of 64 D0-s1 cells; every seed is the unique winner somewhere; the best 8-seed subset loses one call at 0.93 of B's work. (2) endpoint dedup of the second pass: saves 0.2-0.3%. (3) screen-then-refine prototype (short run of all 9, full run of the best 5): M=10 loses +1.66 on winter/2z/dhw and +0.20 on winter_extreme/2z/dhw; M=30 loses +0.75 at 0.94 of B's work; archscore NULL. (4) warm start: not applicable (the 9 seeds run only on the cold first solve). (5) offset elsewhere: the second pass on every candidate (21% of evals) is owner-ruled (#1208), not cuttable.
+Architecture score: dS +0.0000 NULL
+
 ## Red checks
 
+- `budget-raise-gate` (predicted by the pr-body lint): `tests/stress_budgets.json` changes pinned allowance values, a raise the gate signs only with an approving review at the head under mandate 6893738184. No cheaper detector is owed: the lint already names it locally, before any push.
 - `tests / mutation` (predicted by prepr's step 6d): the diff adds four sites the ledger does not yet pin, listed under `## Unpinned sites` with each one's killing check. The cheaper detector exists and ran: `ci_predict.py` and `prepr.sh` step 6d name them locally in about 20 s per run, against the CI lane's minutes. `mutation-autofix` pins each from the killing checks named there; no further countermeasure is owed.
 - `tests / stress` (predicted, local `tests/stress.py`): the work and CPU guards refuse the added descents. No cheaper detector applies: `stress.py` is the instrument that prices solver work. The raise is ruled (mandate 6893738184). Its rows wait on the SkylakeX question in BLOCKED.md.
 
 ## Forward-carry
 
-- Carry 0 (the `stress.py` budget ruling): answered RAISE under mandate 6893738184; the raise is in progress at this head, held on the SkylakeX question in BLOCKED.md.
-- Carry 1 (the `warm` residual at winter_moderate, `race.py` 1.12748): open, not built here. A longer polish from the best challenger is a mechanism outside this group's seed fix; pending the orchestrator's routing.
-- Carry 2 (coordinator.py/summer_negative/coord_all_features +0.4400 end-to-end): open, not built here; pending the orchestrator's measure-first ruling for D0.
+- The `stress.py` budget ruling, raise or narrow. Carry: R11-REINTAKE-dhw-seeds (pending owner ruling; the question is on refs/heads/handoff-wip/r11-reintake-dhw-seeds)
+- The `warm` residual at winter_moderate (`race.py` 1.12748 at the head): a longer polish from the best challenger closes it, a mechanism this group's seed fix leaves alone. Carry: R11-REINTAKE-dhw-seeds (pending orchestrator ruling: route it to D0's next round, or cut a group)
+- coordinator.py/summer_negative/coord_all_features: +0.4400 end-to-end while the first call's gap fell. A later stage of the coordinator solve is not monotone in the first solve's quality. Carry: R11-REINTAKE-dhw-seeds (pending orchestrator ruling: measure-first for D0)
 
 ## Friction
 
