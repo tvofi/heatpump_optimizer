@@ -234,3 +234,16 @@ for a, b in (('cg.gh_pages(run, "repos/o/r/pulls?state=open&", "w")', 'cg.gh_pag
 p.write_text(s)
 print("applied")
 ```
+
+body_push.sh r11-ci-rate-budget <BODY.md> at code 8da8d6674beed590e21af0e281cfe37ccc30afde exited 4; the refused body is kept at handoff-wip/r11-ci-rate-budget-body ba979ce312. Its output:
+
+```
+fill-red: the diff adds no unpinned mutation site; nothing written
+ref_privacy (body) ok: no host identity in the body
+review-packet handoff: R11-CI-RATE-BUDGET at 8da8d6674bee, 0 live, 0 dispatched carries, 0 refused
+CARRY-MISSING R11-CI-RATE-BUDGET body item b3addf43: not in its brief or carries: '- `dev/programme/rosters/wave-r11-groups.json`, group R11-CI-RATE-BUDGET: (2), the churn_guard rate-'
+CARRY-LANDED: 1 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+body_push: refused body kept at handoff-wip/r11-ci-rate-budget-body ba979ce3122e3e04922d3d7697ad07870dbf83c4
+```
