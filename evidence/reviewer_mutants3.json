@@ -1,0 +1,5 @@
+[
+ {"name": "disposeanykey", "file": "tools/audit/seat/cloud_relay.sh", "old": "awk -v p=\"${1#refs/heads/handoff/} $2 \" 'index($0, p) == 1'", "new": "awk 1"},
+ {"name": "disposeanytip", "file": "tools/audit/seat/cloud_relay.sh", "old": "awk -v p=\"${1#refs/heads/handoff/} $2 \" 'index($0, p) == 1'", "new": "awk -v p=\"${1#refs/heads/handoff/} \" 'index($0, p) == 1'"},
+ {"name": "conflictclear", "file": "tools/audit/seat/cloud_relay.sh", "old": "awk -F'\\t' -v k=\"$key\" '$1 != k' \"$f.conflict\" > \"$f.conflict.$$\"; mv -f \"$f.conflict.$$\" \"$f.conflict\"", "new": ":"}
+]
