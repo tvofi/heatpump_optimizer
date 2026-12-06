@@ -1,1 +1,8 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/typing_ruler.py", "hit": true, "rc": 1, "failed": 1, "seconds": 22.075145265000174}
+{"k": "custom_components/heatpump_optimizer/repairs.py:50:BOOLOP:0a9bca0181de", "s": "tests/features_surface.py", "hit": false}
