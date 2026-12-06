@@ -942,6 +942,10 @@ _tr_lf = _tr_live(FakeHass({"sensor.r": FakeState("4.0", unit="°C")}), _tr_ec.E
     {_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.r"}), _tr_params(None), _tr_dt.now())
 R.check("the live-sensor resolver returns the probe beside the inlet's configured mean (10 °C, no inlet probe)",
         _tr_lf == {"dhw_inlet_current": 10.0, "buffer_room_current": 4.0}, f"{_tr_lf}")
+_tr_slot = (_tr_ec.EntryConfig.from_mapping({_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.r"}).buffer_room_temp_entity,
+            _tr_ec.EntryConfig.from_mapping({}).buffer_room_temp_entity)
+R.check("the entry parses the sensor as an entity slot: its id, and unset when absent",
+        _tr_slot == ("sensor.r", None), f"{_tr_slot}")
 _tr_rfield = [(f.step, f.group, f.default) for f in _tr_cf._OPTION_FIELDS
               if f.key == _tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY]
 R.check("the options flow offers the sensor once, beside the tank-room number on the heat-storage page",
