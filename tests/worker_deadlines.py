@@ -83,6 +83,13 @@ def _solve(optimizer):
     return raised, returned, hass, [r for r in sink.records if r.levelno >= 30]
 
 
+def _wt_null_lock():
+    """A no-op context for a tree with no ``_JOB_LOCK`` (the merge base)."""
+    import contextlib
+
+    return contextlib.nullcontext()
+
+
 def _cancelled_awaits(R, _parent: int) -> None:
     """D14-s3-02: an await cancelled under its job takes the job with it.
 
@@ -136,6 +143,47 @@ def _cancelled_awaits(R, _parent: int) -> None:
         f"{alone!r} (job {job_s} s, cancelled at {cancel_after_s} s, bound {bound_s} s)",
     )
     queued = _asyncio.run(_arm(True))
+
+    async def _late_cancel():
+        # The cancel lands after the reply was read, before the job left the
+        # worker: the kill hits a worker whose handle is still installed.
+        pool = _cf.ThreadPoolExecutor(2)
+        loop = _asyncio.get_running_loop()
+        hass = _PoolHass(loop, pool)
+        await _coord._await_process(hass, _os.getpid)
+        real_read = _coord._read_reply
+        task = None
+
+        def _read_then_cancel(stdout):
+            reply = real_read(stdout)
+            loop.call_soon_threadsafe(task.cancel)
+            job = getattr(_coord, "_JOB_IN_WORKER", None)
+            began = _ct.monotonic()
+            while job is not None and not job[0].is_set() and _ct.monotonic() - began < 5:
+                _ct.sleep(0.01)
+            with getattr(_coord, "_JOB_LOCK", _wt_null_lock()):
+                pass  # the cancel's kill has been sent once it lets go
+            return reply
+
+        _coord._read_reply = _read_then_cancel
+        try:
+            task = _asyncio.ensure_future(_coord._await_process(hass, _os.getpid))
+            try:
+                await task
+            except _asyncio.CancelledError:
+                pass
+            pool.shutdown(wait=True)
+        finally:
+            _coord._read_reply = real_read
+        handle = _coord._PROCESS_WORKER
+        return {"cancelled": task.cancelled(), "handle_dead": handle is not None and handle.poll() is not None}
+
+    late = _asyncio.run(_late_cancel())
+    R.check(
+        "a cancel landing after the reply leaves no dead worker installed for the next job",
+        late["cancelled"] and not late["handle_dead"],
+        f"{late!r}",
+    )
     R.check(
         "a cancelled job queued behind a peer's never runs, and the peer's job is not killed",
         queued["cancelled"] and queued["peer_out"] is None
