@@ -35,6 +35,10 @@ Null control (D12): no production file changes, so every golden is byte-identica
 
 ## Head
 
+`9ce0619f9e7e13c439eec018dfe37e37c2618e32` adds one commit to the previous head, containing only this PR's own row, `dev/programme/delivery/4132.md`. The authored code head is `41b76d6de445b16306dcba7a98a8436aae692fe2`.
+
+`17e87a84ffdbcfc9dee8068fc549a99c84a94476` merges origin/main `f6ac703681` into the authored code head `41b76d6de445b16306dcba7a98a8436aae692fe2` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below).
+
 `41b76d6de445b16306dcba7a98a8436aae692fe2`, merge base 3f27f27d600a4427b574d282377658979ecb700f (origin/main, Merge #4114), measured 2026-12-05T23:00Z to 2026-12-06T01:00Z.
 
 ## Mutation proof
@@ -98,7 +102,7 @@ At the merge base the universe does not exist (`python3 -I tools/audit/enumerate
 
 ## Red checks
 
-none
+- `tests / closures` (job 145785973198 at 29b91f72) and `tests / mutation` (jobs 145785694348 at 29b91f72, 145806575577 at be0a6a61): inherited, not this branch's. Both commits are #4113's (R11-D12-tank-ambient: its delivery row and the bot's `ci: re-record closures`), and they entered this ancestry through the merge of origin/main f6ac703681 (17e87a84). Main repaired both there: the closures red by `closures-autofix`'s `ci: re-record closures` (be0a6a61) and the mutation red by `mutation-autofix`'s `ci: pin killed mutants` (3d2df025), both ahead of #4113's merge. None of this branch's own commits (74d1a04e, 1b269411, 00068cd0, 41b76d6d) carries a red closures or mutation run, and `tools/pr/ci_predict.py` at 41b76d6d predicts no closures, fast, governance or instrument red. Cheaper detector: none is owed here. The autofix jobs are that detector, and they repaired both on #4113's own branch before it merged.
 
 ## Forward-carry
 
@@ -106,8 +110,8 @@ none
 - Verdict note 2 (the per-step tank-surroundings gate): the row is not in the table, its predicate unmerged. When R11-D12-tank-ambient-entity adds it, its gate is the per-step entity read (true only with the entity configured), with `also_needs` that entity key; a gate true on the yearly-mean fallback is refused by the empty-M branch (e1). A `when=` gate it adds is red under check (i) until a row or a `not_user_facing` entry names it; the repair is the registry row and `python3 -I tools/audit/enumerate.py d12-installs --markdown` into docs/setup.md's block. Carry: R11-D12-tank-ambient-entity
 - Verdict note 3 (Cooling's second absent form): built. The cooling axis declares `absent_also` (mode entity set, `CONF_NO_COOLING_CIRCUIT: True`), every row is rendered under both forms, and differing cells are refused (planted arm "a row whose cells differ across an axis's two absent forms is refused"); no row at this head reads the mode entity. Carry: dismissed: built in this pull request
 - Verdict note 4 (the 18-install null control): measured, all 18 true (`## Figures`); none failed, so no finding against the null control. Carry: dismissed: measured in this pull request
-- Design Carry 3: a group that merges after this one and moves a gate the table renders reddens `check_supported_installs` on docs/setup.md; the repair is `python3 -I tools/audit/enumerate.py d12-installs --markdown` into the block, never a hand edit, and a removed predicate (R11-OWNER-WOOD-COST-SAVING's `saving_includes_wood`, if #4067 removes it) is a registry row removed or re-pointed. Carry: R11-OWNER-WOOD-COST-SAVING
-- The same for the standing-loss row: when R11-D12-tank-ambient's option lands, a row "Tank standing loss by surroundings" enters only if it cites a production predicate (expected cells `needs hot-water tank or buffer tank`, the disjunction §2 renders); a `when=` gate it adds is red under check (i). Carry: R11-D12-tank-ambient
+- Design Carry 3: a group that merges after this one and moves a gate the table renders reddens `check_supported_installs` on docs/setup.md; the repair is `python3 -I tools/audit/enumerate.py d12-installs --markdown` into the block, never a hand edit, and a removed predicate (R11-OWNER-WOOD-COST-SAVING's `saving_includes_wood`, if #4067 removes it) is a registry row removed or re-pointed. Carry: R11-D12-wood-plant
+- The same for the standing-loss row: when R11-D12-tank-ambient's option lands, a row "Tank standing loss by surroundings" enters only if it cites a production predicate (expected cells `needs hot-water tank or buffer tank`, the disjunction §2 renders); a `when=` gate it adds is red under check (i). Carry: R11-D12-tank-ambient-entity
 - Round-end regeneration (design §8 (4) is the LEVELS group's): the round-end docs pass re-runs `--markdown` after the D12 groups merge, and removes each row's `planned:` mark whose group has merged (registry `planned` marks at this head: R11-D12-idle-floor x2, R11-D12-apply-schedule-dhw, R11-D12-card-buffer-label, R11-D12-wood-plant, R11-OWNER-WOOD-COST-SAVING, R11-D12-no-indoor-house, R11-D12-no-indoor-learners). Carry: R11-SEAM-docs
 
 ## Friction
@@ -118,3 +122,4 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
