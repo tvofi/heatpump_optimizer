@@ -893,10 +893,10 @@ def pace_hold(environ, now: float) -> "tuple[str, float] | None":
     floor (gh_read.below_floor). Then at most FIRES_PER_WINDOW in PACE_WINDOW_S."""
     buckets = gh_read.budget(RATE_RUN)
     limit, remaining, reset = (buckets or {}).get("core", (0, 0, 0))
+    if not limit:  # no reset to name: read again past the watchers' 60 s API floor
+        return "rate_limit was not read, which is below every floor", now + 60
     floor = core_floor(limit)
-    if gh_read.below_floor(buckets, floor / limit if limit else 1.0, ("core",)):
-        if not limit:  # no reset to name: read again past the watchers' 60 s API floor
-            return "rate_limit was not read, which is below every floor", now + 60
+    if gh_read.below_floor(buckets, floor / limit, ("core",)):
         return (f"core remaining {remaining} is below the floor {floor} "
                 f"(reset {_utc(reset)})", float(reset))
     fires = sorted(t for t in _fires(environ) or [] if now - t < PACE_WINDOW_S)
@@ -1869,10 +1869,15 @@ def _pace_checks(check) -> None:
               and "2026-12-06T15:35:39Z" in got[0] and got[1] == 1796571339.0)
         check("the floor scales its refuser term with the limit: 15000 holds below 3000 + 700 + 1020",
               held(4719, limit=15000) is not None and held(4720, limit=15000) is None)
-        check("an unreadable rate_limit holds, whatever it says", held(14000, code=1) is not None)
+        check("an unreadable rate_limit holds, whatever it says, naming the read and re-reading 60 s on",
+              held(14000, code=1) == ("rate_limit was not read, which is below every floor", now + 60))
         RATE_RUN = lambda argv: (0, "not json")  # noqa: E731
         with contextlib.redirect_stderr(io.StringIO()):
-            check("a rate_limit answer that does not parse holds", pace_hold({}, now) is not None)
+            check("a rate_limit answer that does not parse holds as unread",
+                  pace_hold({}, now) == ("rate_limit was not read, which is below every floor", now + 60))
+        RATE_RUN = lambda argv: (0, json.dumps({"resources": {"graphql": {"limit": 5000, "remaining": 5000, "reset": 1}}}))  # noqa: E731
+        with contextlib.redirect_stderr(io.StringIO()):
+            check("an answer with no core bucket holds as unread", pace_hold({}, now)[0].startswith("rate_limit was not read"))
         with tempfile.TemporaryDirectory() as td:
             env = {"HPO_STATE_DIR": td}
             log = Path(td) / FIRE_LOG
