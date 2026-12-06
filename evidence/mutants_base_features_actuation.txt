@@ -1,0 +1,6 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/features_actuation.py recorded 5s, this host's baseline 4.1s))
+SURVIVED NULL
+SURVIVED L1497_CMP_BOUND
+SURVIVED L1513_CMP_BOUND
+SURVIVED L1550_CMP_BOUND
+SURVIVED L1559_CMP_BOUND

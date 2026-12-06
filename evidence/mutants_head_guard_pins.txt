@@ -1,0 +1,6 @@
+mutant_run: per-mutant timeout 76s = max(60, 3 x max(tests/guard_pins.py recorded 25s, this host's baseline 11.5s))
+SURVIVED NULL
+SURVIVED L1497_CMP_BOUND
+SURVIVED L1513_CMP_BOUND
+SURVIVED L1550_CMP_BOUND
+KILLED L1559_CMP_BOUND
