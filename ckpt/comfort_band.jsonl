@@ -3,3 +3,17 @@
 {"k": "custom_components/heatpump_optimizer/comfort_band.py:139:GUARD_OFF:af578a99a07f", "s": "tests/config_flow_steps.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/comfort_band.py:169:GUARD_OFF:30fbbceb937c", "s": "tests/config_flow_steps.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/comfort_band.py:148:CMP_BOUND:4cf3f078e908", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:148:CMP_BOUND:4cf3f078e908", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:139:GUARD_OFF:af578a99a07f", "s": "tests/entities.py", "hit": true, "rc": 1, "failed": 3, "seconds": 1022.8287505520002}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:169:GUARD_OFF:30fbbceb937c", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:139:CMP_BOUND:9fc244eef4c3", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:148:CMP_BOUND:4cf3f078e908", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:169:GUARD_OFF:30fbbceb937c", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:139:CMP_BOUND:9fc244eef4c3", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:215:GUARD_OFF:6d21289086fe", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 2, "seconds": 25.555267449999974}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:255:CMP_BOUND:bc2d8676fc2a", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 2, "seconds": 23.0769208050001}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:255:CMP_BOUND:c76cbd12a2dd", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:255:CMP_BOUND:c76cbd12a2dd", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:255:CMP_BOUND:c76cbd12a2dd", "s": "tests/solar_alignment.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:255:CMP_BOUND:c76cbd12a2dd", "s": "tests/features_actuation.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:255:CMP_BOUND:c76cbd12a2dd", "s": "tests/manual_plan.py", "hit": false}
