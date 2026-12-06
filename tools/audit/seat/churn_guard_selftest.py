@@ -255,10 +255,12 @@ def cases(cg) -> "dict[str, bool]":
         calls == [] and "front-owed" not in level[0])
     newer_block = dict(cp_pr, verdicts=v_head + [[NOW - 2 * H, "blocked", sha(901), "x"]])
     res["action: a newer blocked verdict at the head adds nothing"] = acted(newer_block)[0] == []
-    calls, level, _, mem3, _ = acted(cp_pr, rc=2, out="mandate: none\ntrain.sh: checkout behind origin/main\n")
+    calls, level, ev_f, mem3, _ = acted(cp_pr, rc=2, out="mandate: none\n\ntrain.sh: checkout behind origin/main\n")
     calls4 = acted(cp_pr, mem=mem3)[0]
     res["action: an add that fails owes front-owed add-rc<k> and is tried again next pass (n8)"] = (
         len(calls) == 1 and level[0].endswith(" front-owed add-rc2") and len(calls4) == 1)
+    res["action: CHURN-ACT quotes the add's first line past the mandate banner and blank lines"] = (
+        ev_f == [f"CHURN-ACT #5 front {sha(901)[:8]} rc=2 train.sh: checkout behind origin/main"])
     calls, level, _, _, _ = acted(cp_pr, rc=1, out="ADD REFUSED #5 admit: x\n")
     res["action: ADD REFUSED owes front-owed add-rc1"] = level[0].endswith(" front-owed add-rc1")
     calls, level, _, _, _ = acted(dict(cp_pr, cp=0))
@@ -420,6 +422,13 @@ def self_test_cli(cg) -> "dict[str, bool]":
         p.returncode == 0 and p.stdout.splitlines() == want)
     p = subprocess.run([sys.executable, "-I", cg.__file__, "replay", "--now", iso], capture_output=True, text=True)
     res["cli null: the script exits 2 on a refused argument"] = p.returncode == 2
+    with tempfile.TemporaryDirectory() as d:
+        bad = Path(d) / "mem.json"
+        bad.write_text("{not json")
+        p = subprocess.run([sys.executable, "-I", cg.__file__, "scan", "--repo", "o/r", "--memory", str(bad),
+                            "--checkout", d], capture_output=True, text=True)
+    res["cli: the script's exit status is scan's: an unreadable memory exits 2 with its one line"] = (
+        p.returncode == 2 and p.stdout.startswith(f"churn: UNREADABLE memory {bad}") and len(p.stdout.splitlines()) == 1)
     return res
 
 
@@ -695,4 +704,6 @@ def run(target: Path) -> int:
             print(f"  {'ok  ' if killed else 'FAIL'} mutant {mname} killed by: {case}")
             failed += not killed
     print(f"churn_guard self-test: {total} checks, {failed} failed")
-    return 1 if failed else 0
+    if failed:  # raised here, so the exit status does not rest on churn_guard.py's own `sys.exit(main())` line
+        raise SystemExit(1)
+    return 0
