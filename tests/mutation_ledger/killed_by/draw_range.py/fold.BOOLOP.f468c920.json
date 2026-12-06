@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:fold BOOLOP f468c920",
+  "killed_by": "tests/features.py",
+  "old": "    if span is not None and span.charged:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if span is not None or span.charged:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}
