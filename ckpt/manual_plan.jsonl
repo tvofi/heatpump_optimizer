@@ -1,1 +1,8 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/manual_plan.py:175:CMP_BOUND:b122dbbf721c", "s": "tests/manual_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/manual_plan.py:91:GUARD_OFF:538f58c234da", "s": "tests/manual_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/manual_plan.py:305:CMP_BOUND:7c8c6be591d2", "s": "tests/manual_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/manual_plan.py:135:CMP_BOUND:7268f41b1e41", "s": "tests/manual_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/manual_plan.py:305:CMP_BOUND:7c8c6be591d2", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/manual_plan.py:175:CMP_BOUND:b122dbbf721c", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/manual_plan.py:91:GUARD_OFF:538f58c234da", "s": "tests/guard_pins.py", "hit": false}
