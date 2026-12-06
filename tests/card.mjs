@@ -2143,6 +2143,10 @@ const editable = () => {
     !!document.activeElement && document.activeElement.tagName === "BUTTON" &&
       (document.activeElement.dataset || {}).index === String(i));
   drag.lanes.closeMenu();
+  svg._listeners.keydown.forEach((f) => f({ key: "Enter", target: pair, preventDefault() {}, stopPropagation() {} }));
+  check("Enter on a shared target opens the same member chooser",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  drag.lanes.closeMenu();
 
   // The renderer: under a floor wider than the free slots' space, they share
   // one target, emitted at its first member, and focus comes back to it for
