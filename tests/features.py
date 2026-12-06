@@ -19991,6 +19991,18 @@ R.check(
     not _listeners(_t2_coord(peak_guard_enabled=True, house_power_entity="sensor.house_power")),
     "it would publish peak_guard_suppressing with nothing held back",
 )
+# The pure guard: a lever-less GuardState reports no change on a crossing
+# projection, so the coordinator neither publishes nor actuates a transition.
+_g_nolever = GuardState(lever=False)
+_g_nolever_changed = [
+    _g_nolever.update(_T0 + timedelta(seconds=20 * _i), "w", 9.0, 4.0, 0.0, floor_hold=False)
+    for _i in range(3)
+]
+R.check(
+    "a lever-less guard reports no change and never engages on crossing projections",
+    _g_nolever_changed == [False, False, False] and _g_nolever.suppressing is False,
+    f"changed {_g_nolever_changed}, suppressing {_g_nolever.suppressing}",
+)
 R.check(
     "an explicit dhw_enabled False with a tank volume is no lever; an empty topic is none",
     not _has_lever({"dhw_enabled": False, "dhw_tank_volume": 200.0, "ecl110_displace_set_topic": ""}),
