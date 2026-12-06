@@ -49,7 +49,9 @@ empty universe is a refusal, never a pass.
 Null control: --self-test runs every universe on the live tree (>=1 line, sorted, no duplicates), and
 per universe plants a fake repo (--repo) whose count it states, deletes one item and reads the count
 move, then empties or removes the source and reads the refusal. It prints `SELF-TEST passed (N arms)`
-or names the failing arm and exits 1.
+or names the failing arm and exits 1. It runs in a bare python3 (the governance job installs
+nothing), so it leaves out PRODUCTION's universes, whose gates import the integration and its
+requirements; tests/doc_claims.py runs their arms as self_test(production=True).
 """
 import argparse, ast, collections, collections.abc, contextlib, importlib, inspect, io, itertools, json, os, re, shutil, subprocess, sys, tempfile, types
 from datetime import datetime, timezone
@@ -1031,6 +1033,10 @@ PLANTED = [
      both(put(f"{PKG}/services.yaml", ""), put(f"{PKG}/strings.json", "{}"), rm("blueprints/automation/b.yaml"))),
 ]
 
+#: The universes whose items are production predicates' values: their arms import the integration.
+PRODUCTION = ("d12-installs",)
+
+
 def si_self_test(arm):
     """The cell rule on planted gates over three planted axes x, y, z and two levels, and the
     registry's refusals on the live tree's registry, edited."""
@@ -1167,7 +1173,9 @@ def _si_refused(repo):
         return "Refuse"
 
 
-def self_test():
+def self_test(production=False):
+    """Every universe's arms but PRODUCTION's on a stdlib interpreter; production=True runs
+    PRODUCTION's alone, from an interpreter the integration imports in."""
     arms, fails = 0, []
 
     def arm(name, got, want):
@@ -1183,8 +1191,30 @@ def self_test():
         except Refuse:
             return "Refuse"
 
-    live = Path(".")
-    for u in UNIVERSES:
+    def finish():
+        if fails:
+            print("SELF-TEST FAILED: " + "; ".join(fails), file=sys.stderr)
+            return 1
+        print(f"SELF-TEST passed ({arms} arms)")
+        return 0
+
+    def planted_arms(us):
+        for u, opt, n, delete, after, empty in PLANTED:
+            if u not in us:
+                continue
+            for label, edit, want in (("planted", None, n), ("one item deleted", delete, after), ("source emptied", empty, "Refuse")):
+                t = Path(tempfile.mkdtemp())
+                try:
+                    plant(t)
+                    if edit:
+                        edit(t)
+                    arm(f"{u} {opt or ''} {label}", count(u, t, **opt), want)
+                finally:
+                    shutil.rmtree(t, ignore_errors=True)
+
+    us = [u for u in UNIVERSES if (u in PRODUCTION) == production]
+    live = Path(__file__).resolve().parents[2] if production else Path(".")
+    for u in us:
         for opt in ({}, *[o for n, o, *_ in PLANTED if n == u and o and "ast_only" not in o], *([{"plane": "price-weather"}] if u == "d0-grid" else [])):
             try:
                 with contextlib.redirect_stderr(io.StringIO()):
@@ -1193,6 +1223,11 @@ def self_test():
                 ls = []
                 fails.append(f"live {u} {opt}: {e}")
             arm(f"live {u} {opt}", (len(ls) >= 1, ls == sorted(ls), len(ls) == len(set(ls))), (True, True, True))
+    if production:
+        planted_arms(us)
+        si_self_test(arm)
+        return finish()
+    print(f"leaving out {', '.join(PRODUCTION)}: tests/doc_claims.py runs its arms", file=sys.stderr)
     try:
         with contextlib.redirect_stderr(io.StringIO()):
             d3_all = run("d3-sites", live)
@@ -1209,16 +1244,7 @@ def self_test():
     except Refuse as e:
         fails.append(f"live briefs: {e}")
     arm("every universe has a planted arm", sorted({n for n, *_ in PLANTED}), sorted(UNIVERSES))
-    for u, opt, n, delete, after, empty in PLANTED:
-        for label, edit, want in (("planted", None, n), ("one item deleted", delete, after), ("source emptied", empty, "Refuse")):
-            t = Path(tempfile.mkdtemp())
-            try:
-                plant(t)
-                if edit:
-                    edit(t)
-                arm(f"{u} {opt or ''} {label}", count(u, t, **opt), want)
-            finally:
-                shutil.rmtree(t, ignore_errors=True)
+    planted_arms(us)
     t = Path(tempfile.mkdtemp())
     try:
         plant(t)
@@ -1417,12 +1443,7 @@ def self_test():
             shutil.rmtree(g, ignore_errors=True)
     finally:
         shutil.rmtree(t, ignore_errors=True)
-    si_self_test(arm)
-    if fails:
-        print("SELF-TEST FAILED: " + "; ".join(fails), file=sys.stderr)
-        return 1
-    print(f"SELF-TEST passed ({arms} arms)")
-    return 0
+    return finish()
 
 
 def main(argv=None):
