@@ -1,0 +1,13 @@
+MUTANT mp_overlap_next_start rc=1 KILLED
+  FAIL apply_manual_plan refuses two overlapping slots as manual_plan_slots_overlap, filled with the call's own values (#3798)  [got ('manual_plan_slots_overlap', {'start': '2030-06-01T10:00:00+00:00', 'end': '2030-06-01T12:00:00+00:00', 'next_start': '2030-06-01T10:00:00+00:00'}) want ('manual_plan_slots_overlap', {'start': '2030-06-01T10:00:00+00:00', 'end': '2030-06-01T12:00:00+00:00', 'next_st
+1 of 533 FEATURE CHECKS (surface) FAILED
+MUTANT mp_beyond_window_first_slot rc=1 KILLED
+  FAIL apply_manual_plan refuses a second slot past the window as manual_plan_slot_beyond_window, filled with the call's own values (#3798)  [got ('manual_plan_slot_beyond_window', {'start': '2026-12-06T11:00:00+00:00', 'hours': '20'}) want ('manual_plan_slot_beyond_window', {'start': '2026-12-07T08:00:00+00:00', 'hours': '20'})]
+1 of 533 FEATURE CHECKS (surface) FAILED
+MUTANT mp_nonstr_value_blank rc=1 KILLED
+  FAIL apply_manual_plan refuses a start that is not text as manual_plan_invalid_datetime, filled with the call's own values (#3798)  [got ('manual_plan_invalid_datetime', {'value': ''}) want ('manual_plan_invalid_datetime', {'value': '1030'})]
+1 of 533 FEATURE CHECKS (surface) FAILED
+MUTANT svc_no_prices_as_no_plan rc=1 KILLED
+  FAIL simulate_plan with a plan but no prices is refused as simulate_plan_no_prices (#3798)  [plan=True got ('simulate_plan_no_plan', {'entry_ids': 'test_entry'})]
+1 of 533 FEATURE CHECKS (surface) FAILED
+MUTANT null_comment rc=0 SURVIVED
