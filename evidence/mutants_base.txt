@@ -1,0 +1,9 @@
+mutant_run: per-mutant timeout 109s = max(60, 3 x max(tests/features_surface.py recorded 36s, this host's baseline 30.3s))
+SURVIVED NULL
+SURVIVED 184_GUARD_OFF
+SURVIVED 654_GUARD_OFF
+SURVIVED 1077_BOOLOP
+SURVIVED 1077_ISNOT
+SURVIVED 1077_GUARD_ON
+SURVIVED 184_AND_OR
+rc=0

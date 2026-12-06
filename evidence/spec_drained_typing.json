@@ -1,0 +1,14 @@
+[
+ {
+  "name": "handle_apply_manual_plan.RETURN_DEL",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "    return {\"applied\": applied}",
+  "new": "    pass"
+ },
+ {
+  "name": "handle_apply_topology.RETURN_DEL",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "    return {\"layout\": key}",
+  "new": "    pass"
+ }
+]

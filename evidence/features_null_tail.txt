@@ -1,0 +1,21 @@
+ater charge under way only while the compressor runs in a mode serving hot water: running on hot water, not running on heating, not stopped
+  ok   the commit program is handed a forced-on pin and a hot-water step as on, a step with no room as off, and every other step free
+  ok   each candidate is scored in the scope of a solve started from it and held to that scope's bound, and the plan ships with the scope it was scored in
+  ok   the start term is no operand at zero cost or on a descent, and cycling_cost x the start count otherwise, scalar and batch
+  ok   the start price a solve plans with: the configured price, except that a clamped install configured at zero plans at the clamped default 0.1; a priced install keeps its own price below and above the default, and an unclamped install keeps zero
+  ok   failing case: the grid cell clamped at no configured price ships the plan it ships configured at the clamped default, with no more than the 2 starts the tree before pull request 3602 shipped (5 without the default) and fewer than the same install ships with the default patched to zero
+  ok   every optimizer reader of the start price reads start_price, never the raw configured cycling_cost, which only the property reads
+  ok   a solve is handed its humidity series only when it carries data: the very array with one finite value, None when empty or all unknown
+  ok   beside a hot-water charge a committed space step heats where the relaxed plan asked for half the floor or more: 0.6 kW of a 1.1 kW floor runs at the floor in every mask, 0.5 and 0.3 kW idle
+  ok   the stage box caps space at p_max less what the tank draws: 3.5, 0, 0.5 and 5.0 kW beside 2.0, 5.5, 5.0 and 0.5 kW of hot water, 4.4 kW beside the clamped projection of 0.5 kW, a pinned floor lowered to the room left, and the scope's own box with no tank
+  ok   the best re-solved candidate is polished once from its own point: at one iteration the plan that ships is the restart's, scoring below the run it restarted from
+  ok   the two best candidates are re-solved: where the best as it stands is a mask and the projection second, the projection's runs re-solved ship, every step on and scoring below the best mask's
+  ok   at a flat price, of two equal-cost masks that pause as many steps the plan asked for, the one that runs no step the plan left off ships
+  ok   at a flat price, of two equal-cost masks that run no step the plan left off, the one that pauses fewer steps the plan asked for ships
+
+-- #3616: a floor-return reading far above the room does not seed the slab
+  ok   #3616: a 38 C heat-pump return in the floor-return field no longer plans zero space heating for a room below its comfort band
+  ok   and a refused reading leaves the slab to the model exactly as an install with no floor-return sensor does
+  ok   and a repair issue names the sensor and the bound
+  ok   null control: a plausible floor-loop return still seeds the slab, to the return + 1 K fixed point, and raises no repair
+rc=124

@@ -1,0 +1,6 @@
+== mutant 0
+56:  FAIL set_away's schema refuses a call carrying neither active nor return_time; null control, each field alone passes through unchanged  [{'empty': {}, 'active': {'active': True}, 'return_time': {
+== mutant 1
+57:  FAIL set_away hands the coordinator exactly the fields the call carried: active alone (False and True), return_time alone, and both  [calls=[{}, {}, {'return_time': None}, {'return_time': None}]]
+== mutant 2
+58:  FAIL apply_topology writes the default tank volume only when the call enables hot water and no volume is configured in options or data; disabling hot water writes no volume, and a call without a 
