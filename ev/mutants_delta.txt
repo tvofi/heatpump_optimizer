@@ -1,0 +1,9 @@
+SURVIVED NULL | ALL 524 FEATURE CHECKS (surface) PASSED
+KILLED wm_config_only | 1 of 524 FEATURE CHECKS (surface) FAILED
+KILLED wm_no_basis | 1 of 524 FEATURE CHECKS (surface) FAILED
+KILLED wm_no_pair | 1 of 524 FEATURE CHECKS (surface) FAILED
+KILLED wm_pair_actual | 1 of 524 FEATURE CHECKS (surface) FAILED
+KILLED wm_no_fuel | 1 of 524 FEATURE CHECKS (surface) FAILED
+KILLED wm_no_unpriced | 1 of 524 FEATURE CHECKS (surface) FAILED
+KILLED calib_config | 1 of 524 FEATURE CHECKS (surface) FAILED
+KILLED fuel_config | 1 of 524 FEATURE CHECKS (surface) FAILED

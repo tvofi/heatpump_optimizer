@@ -1,0 +1,8 @@
+[
+ {
+  "name": "coordinator.py:9884:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),",
+  "new": "            \"wood_heated\": self._external_heat.state.heating() if wood_furnace_on(ctx._config) else None,"
+ }
+]
