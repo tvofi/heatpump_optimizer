@@ -293,10 +293,10 @@ _BASELINE_CURVES: dict[str, bool | str] = {
     "sensor": "sensor", "sensor:dhw": "sensor:dhw", "sensor:lift": "sensor:lift", "sensor:maplift": "sensor:maplift"}
 
 
-def sensor_curve(curve: bool | str) -> str:
-    """The baseline curve a COP sensor's sample on ``curve`` is kept under."""
+def sensor_curve(curve: bool | str, sensor: bool) -> bool | str:
+    """The baseline curve a sample on ``curve`` is kept under: ``curve`` itself, or a COP ``sensor``'s own."""
     tag = "dhw" if curve is True else curve or ""
-    return f"sensor:{tag}" if tag else "sensor"
+    return curve if not sensor else f"sensor:{tag}" if tag else "sensor"
 
 
 def hot_water_curve(curve: bool | str) -> bool:

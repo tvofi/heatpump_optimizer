@@ -8989,7 +8989,7 @@ class _CopGate:
     def _learning_frozen(self, *entities, **_kw):
         return None
 
-    def _observe_cop_health(self, observed_cop, dhw_curve=False):
+    def _observe_cop_health(self, observed_cop, dhw_curve=False, sensor=False):
         # T4a's health watch is exercised on the real coordinator; this
         # stub only gates the frost-band split. It takes the curve flag
         # because the watch now keeps a baseline per curve — a stub that

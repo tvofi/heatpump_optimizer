@@ -452,8 +452,8 @@ class _InBias:
     def observe_temps(self, supply, heat_output_kw=None):
         self.seen = (supply, heat_output_kw)
 
-    def observe_cop(self, cop, elec_kwh):
-        self.cop = (cop, elec_kwh)
+    def observe_cop(self, cop, elec_kwh, turned=False):
+        self.cop = (cop, elec_kwh, turned)
 
 
 def _in_obs(flow, running, mode_key, live=True, sees=False):
@@ -783,37 +783,45 @@ R.check(
         "own on": [(2, "sensor:dhw")], "falls back": [(2, "sensor:dhw")], "own off": [], "unset": []},
     f"{_cs_dhw}",
 )
-_cs_learn_off = _cs_fold(1.2, **_CS_SENSOR, cop_learning_enabled=False)
 _cs_off = _t2_coord(**_CS_SENSOR, cop_learning_enabled=False)
 _cs_nopower = _t2_coord()
 _cs_on, _cs_onoff = _t2_coord(**_CS_SENSOR), _t2_coord(**_CS_SENSOR, cop_learning_enabled=False)
+
+
+def _cs_learn(c):
+    c._learn_measured_cop(None)
+    return c._measured_cop.refusal
+
+
 _cs_on._load_scalar_learners({"cop_scale": 1.3, "cop_samples": 40})
 _cs_onoff._load_scalar_learners({"cop_scale": 1.3, "cop_samples": 40})
 R.check(
     "the COP learner turned off refuses every interval, before the power check, and loads no learned "
     "scale: the plan prices the configured one; on, the stored scale loads (null)",
-    _cs_learn_off[0] == "cop_learning_off" == _in_acc.COP_REFUSED_LEARNING_OFF
-    and _cs_learn_off[2] == _cs_learn_off[1] and _cs_learn_off[3] == 0
-    and _cs_off._fold_measured_cop(None) == "cop_learning_off" and _cs_nopower._fold_measured_cop(None) == "no_measured_power"
+    _cs_learn(_cs_off) == "cop_learning_off" == _in_acc.COP_REFUSED_LEARNING_OFF
+    and _cs_learn(_cs_nopower) == "no_measured_power"
     and (_cs_on._cop_scale, _cs_on._cop_samples) == (1.3, 40)
     and (_cs_onoff._cop_scale, _cs_onoff._cop_samples) == (_cs_onoff._config.cop_scale, 0)
     and _cs_onoff._thermal_params.cop_scale == _cs_onoff._config.cop_scale,
-    f"off {_cs_learn_off[:4]} loads on {(_cs_on._cop_scale, _cs_on._cop_samples)} "
-    f"off {(_cs_onoff._cop_scale, _cs_onoff._cop_samples)}",
+    f"loads on {(_cs_on._cop_scale, _cs_on._cop_samples)} off {(_cs_onoff._cop_scale, _cs_onoff._cop_samples)}",
 )
 
 # The span's figure: readings 3, 4, 5 at 1, 1, 2 kWh read 4.25, where an
 # unweighted mean reads 4.0 and the last reading 5.0 (the design's null 5).
 _cs_b = _CsBias()
-for _cs_cop, _cs_kwh in ((3.0, 1.0), (4.0, 1.0), (5.0, 2.0), (9.0, None), (9.0, 0.0), (None, 3.0)):
+_cs_open = []
+for _cs_cop, _cs_kwh in ((3.0, 1.0), (4.0, 1.0), (5.0, 2.0), (9.0, None), (9.0, 0.0)):
     _cs_b.observe_cop(_cs_cop, _cs_kwh)
-_cs_span = _cs_b.take_span_cop()
+    _cs_open.append(_cs_b.span_cop)
+_cs_b.observe_cop(None, 3.0, turned=True)
+_cs_span = _cs_b.span_cop
+_cs_b.observe_cop(6.0, 1.0, turned=True)
 R.check(
-    "the span's sensor COP is the electric-weighted mean, a reading without electricity weighs nothing, "
-    "taking it resets, and the persisted flow bias carries none of it",
-    _cs_span == 4.25 and _cs_b.take_span_cop() is None and _cs_b.cop_reading is None
+    "the span's sensor COP is the electric-weighted mean, read only at its turn; a reading without "
+    "electricity weighs nothing; the next span starts empty, and the persisted flow bias carries none of it",
+    _cs_span == 4.25 and _cs_open == [None] * 5 and _cs_b.span_cop == 6.0
     and _cs_b.as_dict() == {"bias_k": 0.0, "samples": 0},
-    f"{_cs_span!r}",
+    f"{_cs_span!r} open {_cs_open} next {_cs_b.span_cop!r}",
 )
 _cs_m = heat_energy.HeatEnergyMeter()
 for _cs_h, _cs_e in ((0.0, 100.0), (0.5, 100.8), (1.0, 100.5)):
@@ -830,7 +838,7 @@ R.check(
 )
 
 
-def _cs_counter(cycles, power=True, energy=True, first=None):
+def _cs_counter(cycles, power=True, energy=True, first=None, **cfg):
     """Counter spans with a COP sensor through ``observe_water`` and the span close, as a cycle runs them.
 
     ``cycles``: ``(COP reading, kW drawn)`` per cycle, from the opening read; a
@@ -839,7 +847,7 @@ def _cs_counter(cycles, power=True, energy=True, first=None):
     Returns the coordinator and each cycle's ``(refusal, measured COP)``.
     """
     c = _t2_coord(**(_CS_POWER if power else {}), **({"heat_pump_energy_entity": "sensor.e"} if energy else {}),
-                  heat_pump_heat_energy_entity="sensor.he", heat_pump_cop_entity="sensor.cop")
+                  heat_pump_heat_energy_entity="sensor.he", heat_pump_cop_entity="sensor.cop", **cfg)
     c._current_state.outdoor_temperature = 8.0
     c._current_action = {"power": 2.0}
     m, heat, elec, out = heat_energy.meter_of(c), 100.0, 50.0, []
@@ -877,6 +885,12 @@ R.check(
 # takes its readings, 9.0 each, so the next span reads its own 3.0 alone.
 _CS_TWO = [(7.0, 2.0), (9.0, 2.0), (9.0, 2.0), (3.0, 2.0), (3.0, 2.0)]
 _cs_next = {k: _cs_counter(_CS_TWO, first=k)[1] for k in ("frozen", "refused", None)}
+_cs_span_off = _cs_counter(_CS_TWO, cop_learning_enabled=False)
+R.check(
+    "with the COP learner off no counter span folds: every cycle and every span close reads cop_learning_off",
+    _cs_span_off[1] == [("cop_learning_off", None)] * 5 and _cs_span_off[0]._cop_samples == 0,
+    f"{_cs_span_off[1]}",
+)
 R.check(
     "a span frozen or refused at its close still drops its readings, so the next span folds its own alone",
     _cs_next["frozen"][2][0] == "learners_frozen" and _cs_next["frozen"][4] == (None, 3.0)

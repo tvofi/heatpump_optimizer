@@ -262,4 +262,5 @@ def observe_water(
         temps[0], heat_output_kw=read_heat_output_kw(reader, config, temps, run)
     )
     counter = meter is not None and meter.counter
-    bias.observe_cop(read_cop(reader, config), meter.cycle_elec_kwh(power_kw) if counter else None)
+    bias.observe_cop(read_cop(reader, config), meter.cycle_elec_kwh(power_kw) if counter else None,
+                     counter and meter.span_turned)

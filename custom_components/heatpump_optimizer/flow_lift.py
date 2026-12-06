@@ -150,9 +150,12 @@ class FlowCurveBias:
     heat_output_kw: float | None = None
     #: This cycle's COP sensor reading (#4002), or ``None``. Not persisted.
     cop_reading: float | None = None
-    #: The open counter span's sensor COP x electricity and electricity, kWh
-    #: (:meth:`take_span_cop`). Not persisted: a restart drops a partial span.
-    span_cop: tuple[float, float] = field(default=(0.0, 0.0), repr=False)
+    #: The counter span that closed this cycle: its sensor readings'
+    #: electric-weighted mean, or ``None`` (:meth:`observe_cop`). Not persisted.
+    span_cop: float | None = None
+    #: The open span's sensor COP x electricity and electricity, kWh. Not
+    #: persisted: a restart drops a partial span.
+    _span: tuple[float, float] = field(default=(0.0, 0.0), repr=False)
 
     def observe_temps(
         self,
@@ -175,20 +178,25 @@ class FlowCurveBias:
         )
         self.heat_output_kw = heat_output_kw
 
-    def observe_cop(self, cop: float | None, elec_kwh: float | None) -> None:
-        """Record this cycle's COP reading, and weigh it into the open span by
-        the cycle's electricity (``None`` off a counter span, or unknown)."""
-        self.cop_reading = cop
-        if cop is not None and elec_kwh is not None and elec_kwh > 0.0:
-            weighted, elec = self.span_cop
-            self.span_cop = (weighted + cop * elec_kwh, elec + elec_kwh)
+    @property
+    def observed(self) -> bool:
+        """This cycle read an observed figure: a heat output or a COP reading."""
+        return self.heat_output_kw is not None or self.cop_reading is not None
 
-    def take_span_cop(self) -> float | None:
-        """The closing span's electric-weighted mean COP, the sensor's heat
-        over the span's electricity; ``None`` with no weighed reading. Resets."""
-        weighted, elec = self.span_cop
-        self.span_cop = (0.0, 0.0)
-        return weighted / elec if elec > 0.0 else None
+    def observe_cop(self, cop: float | None, elec_kwh: float | None, turned: bool = False) -> None:
+        """Record this cycle's COP reading and weigh it into the open span by the
+        cycle's electricity (``None`` off a counter span, or unknown).
+
+        ``turned``: the span turned at this cycle's read, so this reading was
+        its last. Its figure, the sensor's heat over the span's electricity,
+        is :attr:`span_cop` for this cycle, and the next span starts empty,
+        whatever its learners make of it (closed, refused or frozen).
+        """
+        self.cop_reading, (weighted, elec) = cop, self._span
+        if cop is not None and elec_kwh is not None and elec_kwh > 0.0:
+            weighted, elec = weighted + cop * elec_kwh, elec + elec_kwh
+        self.span_cop = (weighted / elec if elec > 0.0 else None) if turned else None
+        self._span = (0.0, 0.0) if turned else (weighted, elec)
 
     def observe(self, measured_supply: float, curve_supply: float) -> None:
         """Fold one (measured, curve) pair into the bias."""
