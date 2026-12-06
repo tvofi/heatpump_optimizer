@@ -4986,6 +4986,19 @@ def _pin_b1074e70():
     return int(np.argmax(plan)) == 0 and float(plan[10]) < 1e-3
 
 
+def _pin_a1bf87cc():
+    """_plan_dhw_min_cost: the refill window spans 6 h, so a busy step 9 at 0.1 re-buys its space heat at the spare step 3 and still wins (anchor a1bf87cc, twin of 24737298)."""
+    pl, p = _sve_planner()
+    prices = np.full(16, 3.0)
+    prices[3], prices[9] = 1.0, 0.1
+    sd = np.full(16, 5.0)
+    sd[3] = 0.0
+    req = np.full(16, 40.0)
+    req[11] = 55.0
+    plan = _svg_min_cost(pl, _sve_ctx(p, prices), req, 16, sd, 3.0)
+    return int(np.argmax(plan)) == 9 and float(plan[3]) < 1e-3
+
+
 def _pin_ddf46025():
     """_plan_dhw_min_cost: space demand exactly 1e-6 under the ceiling leaves no spare room, so step 0 is not bought (ddf46025)."""
     pl, p = _sve_planner()
@@ -5246,6 +5259,7 @@ def _solver_pins_G() -> dict[str, bool]:
         "8fa714bb external heat suppresses 2 h of DHW": _pin_8fa714bb,
         "a1576c72 external-heat coverage tie at requirement-0.5": _pin_a1576c72,
         "b1074e70 refill window is local": _pin_b1074e70,
+        "a1bf87cc refill window spans 6 h": _pin_a1bf87cc,
         "ddf46025 demand 1e-6 under the ceiling is not spare": _pin_ddf46025,
         "b1a8d305 negative space demand prices as zero": _pin_b1a8d305,
         "24737298 zero step length returns no plan": _pin_247372989,
