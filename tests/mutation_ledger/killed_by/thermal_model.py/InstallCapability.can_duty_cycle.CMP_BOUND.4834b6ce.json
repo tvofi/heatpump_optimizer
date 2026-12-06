@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:InstallCapability.can_duty_cycle CMP_BOUND 4834b6ce",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return self.frequency or \"frequency\" in self.writes or not {\"switch\", \"setpoint\"} <= self.writes",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return self.frequency or \"frequency\" in self.writes or not {\"switch\", \"setpoint\"} < self.writes`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

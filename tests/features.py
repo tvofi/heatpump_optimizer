@@ -83814,13 +83814,6 @@ R.check(
         for bad in ("unavailable", "unknown", "-3.0", "nan")
     ),
 )
-R.check(
-    "a power or a frequency signal keeps the estimate off (the signal outranks the flow meter)",
-    _fm.read_heat_output_kw(*_fm_reader({_fb_const.CONF_POWER_ENTITY: "sensor.p"}, "15.0")) is None
-    and _fm.read_heat_output_kw(
-        *_fm_reader({_fb_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, "15.0")
-    ) is None,
-)
 _fm_unset = _fm_reader({}, "15.0")
 _fm_unset[1].pop(_fb_const.CONF_FLOW_METER_ENTITY)
 R.check(
@@ -84332,8 +84325,6 @@ R.check(
 # breaking the replay.
 _FM_ARMS = (
     # label, extra config, planted meter, plant kwargs, commanded action
-    ("a power entity", {_fb_const.CONF_POWER_ENTITY: "sensor.hp_power"}, 2.0, {}, None),
-    ("a frequency sensor", {_fb_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, None, {}, None),
     ("stale (45 min against the key's 30)", {}, None, {"age_min": 45}, None),
     ("negative (-3.0 L/min)", {}, None, {"flow": "-3.0"}, None),
     ("unreadable (unavailable)", {}, None, {"flow": "unavailable"}, None),
@@ -84351,18 +84342,22 @@ for _fm_label, _fm_cfg, _fm_meter, _fm_plant_kw, _fm_action in _FM_ARMS:
         action=_fm_action,
         **_fm_plant_kw,
     )
+# A power entity or a frequency sensor no longer outranks the flow meter
+# (R11-OWNER-FLOW-METER-HEAT): both reach the learner, as the null controls do.
+_fm_beside = [_fm_replay(_HOUSE_LEARNER, config={k: "sensor.x"}, meter=m)[0] for k, m in (
+    (_fb_const.CONF_POWER_ENTITY, 2.0), (_fb_const.CONF_COMPRESSOR_FREQ_SENSOR, None))]
 # Each refusal's own null control: the same fixture with the one refused thing
 # put right does reach the replay, so a learner that refused everything could
-# not pass the seven above.
+# not pass the six above.
 _fm_fresh_seen, _fm_fresh = _fm_replay(_HOUSE_LEARNER, age_min=20)
 _fm_space_seen, _fm_space = _fm_replay(
     _HOUSE_LEARNER, action={"power": 2.0, "dhw_power": 0.0}
 )
 R.check(
-    "an outranked, stale, negative, unreadable, unknown-unit, hot-water or "
+    "a stale, negative, unreadable, unknown-unit, hot-water or "
     "nothing-commanded interval reaches no learner input (null controls: "
-    "20 min old, and the same interval with the hot water at zero, both "
-    "reach one)",
+    "20 min old, the hot water at zero, a power entity and a frequency "
+    "sensor all reach one)",
     all(
         seen["kwargs"].get("measured_heat_kw") is None
         and coord._t2_escaped is None
@@ -84371,8 +84366,8 @@ R.check(
     )
     and _fm_fresh_seen["kwargs"].get("measured_heat_kw") is not None
     and abs(_fm_fresh_seen["kwargs"]["measured_heat_kw"] - _FM_LEARN_KW) < 1e-9
-    and _fm_space_seen["kwargs"].get("measured_heat_kw") is not None
-    and abs(_fm_space_seen["kwargs"]["measured_heat_kw"] - _FM_LEARN_KW) < 1e-9,
+    and all(abs((seen["kwargs"].get("measured_heat_kw") or 0.0) - _FM_LEARN_KW) < 1e-9
+            for seen in (_fm_space_seen, *_fm_beside)),
     f"{ {k: v[0]['kwargs'].get('measured_heat_kw') for k, v in _fm_refusals.items()} } "
     f"samples {[v[1]._house_heat_loss_samples for v in _fm_refusals.values()]} "
     f"fresh {_fm_fresh_seen['kwargs'].get('measured_heat_kw')!r} space-only "
@@ -87703,14 +87698,16 @@ R.check(
 )
 
 # The interval learners. The unmetered-power freeze (#1955 c) lifts for an
-# interval a heat meter measured, and only for it: every other reason, an
-# interval without a reading and a flow-meter figure all keep it.
+# interval a heat meter (or a flow meter with both probes, n2) measured, and only
+# for it. Every other reason, no reading, and a flow meter one probe short keep it.
 _tp_heat_cfg = {_TP_KEY: "sensor.heat"}
+_tp_flow_short = {k: v for k, v in _FM_FLOW_CFG.items() if k != _fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY}
 R.check(
     "the unmetered freeze lifts only for a heat-metered interval with a reading",
     _tp_replay_freeze(_PP_FREEZE, _tp_heat_cfg, 4.2) is None
     and _tp_replay_freeze(_PP_FREEZE, _tp_heat_cfg, None) == _PP_FREEZE
-    and _tp_replay_freeze(_PP_FREEZE, _FM_FLOW_CFG, 4.2) == _PP_FREEZE
+    and _tp_replay_freeze(_PP_FREEZE, _FM_FLOW_CFG, 4.2) is None
+    and _tp_replay_freeze(_PP_FREEZE, _tp_flow_short, 4.2) == _PP_FREEZE
     and _tp_replay_freeze("ventilation", _tp_heat_cfg, 4.2) == "ventilation"
     and _tp_replay_freeze(None, _tp_heat_cfg, 4.2) is None,
 )
@@ -87743,8 +87740,8 @@ _tp_unk_seen, _tp_unk = _tp_replay(_HOUSE_LEARNER, config=_PP_UNMETERED, heat_st
 _fm_un_seen, _fm_un = _fm_replay(_HOUSE_LEARNER, config=_PP_UNMETERED)
 R.check(
     "on an unmetered switch-plus-setpoint install both interval learners replay "
-    "the measured heat (null controls: an unreadable heat meter freezes, and "
-    "the flow meter keeps today's freeze)",
+    "the measured heat, and so does a flow meter's (n2; null control: an "
+    "unreadable heat meter freezes)",
     _tp_un._t2_escaped is None
     and _tp_un._house_heat_loss_samples == 1
     and abs((_tp_un_seen["kwargs"].get("measured_heat_kw") or 0.0) - 4.2) < 1e-9
@@ -87752,8 +87749,8 @@ R.check(
     and abs((_tp_un_lf_seen["kwargs"].get("measured_heat_kw") or 0.0) - 4.2) < 1e-9
     and _tp_unk._house_heat_loss_samples == 0
     and _tp_unk._learner_freezes.last is not None
-    and _fm_un._house_heat_loss_samples == 0
-    and _fm_un._learner_freezes.last == _PP_FREEZE,
+    and _fm_un._house_heat_loss_samples == 1
+    and _fm_un._learner_freezes.last is None,
     f"house {_tp_un_seen['kwargs'].get('measured_heat_kw')!r} samples "
     f"{_tp_un._house_heat_loss_samples}; lower "
     f"{_tp_un_lf_seen['kwargs'].get('measured_heat_kw')!r}; unreadable "
@@ -89780,8 +89777,9 @@ R.check(
 
 # The earned basis. A thermal-power install's first replay of a measured heat
 # earns ``measured_heat``: the void path resets the scale before that fold, the
-# basis is saved, and a later fold does not void again. Null controls: the
-# same interval with no heat reading, and a flow-meter install, keep theirs.
+# basis is saved, and a later fold does not void again. A flow meter with both
+# probes earns it alike (n2). Null controls: the same interval with no heat
+# reading, and a flow meter one probe short, keep theirs.
 def _he_earn(config, heat_state="4200", scale=1.4, runs=2, flow=False):
     out = []
     dt_util.freeze(NOW)
@@ -89810,17 +89808,19 @@ def _he_earn(config, heat_state="4200", scale=1.4, runs=2, flow=False):
 _he_earned, _he_earned_c = _he_earn({_TP_KEY: "sensor.heat"})
 _he_unread_e, _ = _he_earn({_TP_KEY: "sensor.heat"}, heat_state="unavailable")
 _he_flow_e, _ = _he_earn(dict(_FM_FLOW_CFG), flow=True)
+_he_short_e, _ = _he_earn(dict(_tp_flow_short), flow=True)
 R.check(
     "the first fold that replays a measured heat earns the measured_heat basis, "
     "voiding the earlier fit first; the next fold keeps it (null controls: no "
-    "heat reading and a flow-meter estimate keep their basis and scale)",
+    "heat reading and a flow meter one probe short keep their basis and scale)",
     _he_earned[0][3] == "measured_heat" and _he_earned[1][3] == "measured_heat"
     and _he_earned[0][2] == 1 and _he_earned[1][2] == 2
     and abs(_he_earned[0][1] - 1.0) < 0.2 and abs(_he_earned[1][1] - _he_earned[0][1]) < 0.2
     and all(row[:3] == (1.4, 1.4, 25) and row[3] == "commanded" for row in _he_unread_e)
-    and _he_flow_e[0][2] == 26 and abs(_he_flow_e[0][1] - 1.4) < 0.2
-    and all(row[3] == "commanded" for row in _he_flow_e),
-    f"earned {_he_earned}; unreadable {_he_unread_e}; flow {_he_flow_e}",
+    and [row[2:] for row in _he_flow_e] == [(1, "measured_heat"), (2, "measured_heat")]
+    and _he_short_e[0][2] == 26 and abs(_he_short_e[0][1] - 1.4) < 0.2
+    and all(row[3] == "commanded" for row in _he_short_e),
+    f"earned {_he_earned}; unreadable {_he_unread_e}; flow {_he_flow_e}; short {_he_short_e}",
 )
 _he_saved_payload = _he_earned_c._thermal_learning_payload()
 _he_restored = _t2_house(**{_TP_KEY: "sensor.heat"})
