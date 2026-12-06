@@ -2153,7 +2153,7 @@ def _r10bo_run(*, probe=None, dhw_probe=None, trajectory=_r10bo_traj, wood=False
     coord._snapshots_loaded = True
     if spy_dhw_learner is not None:
         # R10-COMBI-TANK: count the DHW learner's samples, and learn nothing.
-        async def _r10bo_learn(tank):
+        async def _r10bo_learn(tank, heat=None):
             spy_dhw_learner.append(tank)
             return None
 
@@ -2476,7 +2476,8 @@ R.check(
 # never called.
 
 
-def _r10do_dhw(tank):
+def _r10do_dhw(tank, heat_kwh=(), sees_dhw=False):
+    """One cycle per ``heat_kwh`` reading (one with none), 30 minutes apart: what the learner saw."""
     coord = Coord(FakeHass(), _r9f12_entry(data={
         "tibber_token": "x",
         "weather_entity": "weather.home",
@@ -2484,26 +2485,32 @@ def _r10do_dhw(tank):
         "outdoor_temp_entity": "sensor.outdoor",
         "optimization_interval": 30.0,
         "dhw_temp_entity": "sensor.tank",
+        **({"heat_pump_heat_energy_entity": "sensor.heat", "heat_meter_sees_dhw": sees_dhw} if heat_kwh else {}),
     }))
     coord._snapshots_loaded = True
-    seen = []
+    seen, heats = [], []
 
-    async def _learn(temp):
+    async def _learn(temp, heat=None):
         seen.append(temp)
+        heats.append(heat)
         return "tank_probe"
 
     coord._dhw_learner.async_learn_dynamics = _learn
-    _r9f12_dt.freeze(_r10do_t0)
     try:
-        readings = [("sensor.indoor", "21.0"), ("sensor.outdoor", "5.0")]
-        if tank is not None:
-            readings.append(("sensor.tank", tank))
-        for entity, value in readings:
-            coord.hass.states.set(entity, FakeState(value, last_updated=_r10do_t0, unit="°C"))
-        _r9f12_aio.run(coord._update_current_state())
+        for i, kwh in enumerate(heat_kwh or (None,)):
+            now = _r10do_t0 + timedelta(minutes=30 * i)
+            _r9f12_dt.freeze(now)
+            readings = [("sensor.indoor", "21.0", "°C"), ("sensor.outdoor", "5.0", "°C")]
+            if tank is not None:
+                readings.append(("sensor.tank", tank, "°C"))
+            if kwh is not None:
+                readings.append(("sensor.heat", str(kwh), "kWh"))
+            for entity, value, unit in readings:
+                coord.hass.states.set(entity, FakeState(value, last_updated=now, unit=unit))
+            _r9f12_aio.run(coord._update_current_state())
     finally:
         _r9f12_dt.freeze(None)
-    return seen, coord._learner_freezes.last, coord._legionella.last_cycle
+    return seen, coord._learner_freezes.last, coord._legionella.last_cycle, heats
 
 
 _r10do_tank, _r10do_notank = _r10do_dhw("48.0"), _r10do_dhw(None)
@@ -2516,6 +2523,17 @@ R.check(
 # The same cycle hands the reading to ``LegionellaGuard.async_observe``: a tank
 # at the disinfection temperature resets the timer; a cooler one, or none, not.
 _r10do_hot = _r10do_dhw("65.0")
+# #3769: the same cycle hands the learner the heat counter's hot-water step
+# (``HeatEnergyMeter.dhw_heat_step``), the input its unflagged-charge rule reads.
+_r10do_heat = {s: _r10do_dhw("48.0", heat_kwh=(10.0, 12.0), sees_dhw=s)[3] for s in (True, False)}
+R.check(
+    "#3769: the cycle hands the DHW learner the counter's hot-water step once it read at two cycles "
+    "and is declared to see the hot water (2 kWh, a flat tank: none evidenced, all of it possible); "
+    "a counter not declared to see it hands none, and the first cycle none",
+    _r10do_heat[True][0] is None and _r10do_heat[True][1][:3] == (0.0, 2.0, 0.5)
+    and _r10do_heat[False] == [None, None],
+    f"{_r10do_heat}",
+)
 R.check(
     "#2499: a tank at the disinfection temperature resets the legionella timer "
     "through the coordinator's cycle; a cooler reading or none leaves it unset",
