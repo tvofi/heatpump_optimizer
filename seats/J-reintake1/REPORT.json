@@ -37,6 +37,30 @@
    "carry": null
   },
   {
+   "id": "D4-s1-02",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "main c6e70c0b9c: tip_spill_renders=0 of 72 shared_steps_hover renders, max 0 px (load1 6.78). Baseline 92d38ecb: tip_spill_renders=4 of 72, max 8.6 px, all at 375/fine (load1 7.24); PERTURB=1 at the baseline (fitWhy also trims .tt-reason): 4 -> 0 (to zero as stated, load1 10.39). Not reproduced at the finder's 12 / 20.6 px on this box's Chromium (playwright 1.63.0, chromium rev 1243; the finder's 1.65.0 / rev 1254); same direction, smaller.",
+   "stop_rule_class": "bug",
+   "class": "P9",
+   "class_mechanism": "Card UI: a clipping ancestor, missing colour token or unfloored hit target",
+   "status_at_main": "fixed-at-main",
+   "fixed_by": "123db89390",
+   "harness": "PW=/opt/node-tools/node_modules/playwright PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers HPO_PLANDATA=<tests/plan_view.py payload under a temp root> PYTHONPATH=tests/hastub node dev/audit/rounds/round11/D4/s1/m1_tooltip.mjs [PERTURB=1]  (from ~/j-main and ~/j-base; harness dir copied from main into the baseline worktree; ~/judge/run_d4.sh)",
+   "null_control": "RESULT tip_spill_renders_null (tooltip_hover, which carries a .tt-why fitWhy can trim): 0 of 72 at main and at the baseline. Passes.",
+   "votes": "D4 verifier: verify (low); comparable (same harness and browser build as mine: baseline 4 / 8.6 px, main 0; V2 real mouse moves over every shared step agree, and reverting the fix at main brings the spill back).",
+   "note": "The baseline reproduces and main does not, so the defect was real at the baseline: weakened, not refuted, because the count and the overhang are a third of the finder's on this Chromium build (the 4 renders are one de tooltip repeated over theme x motion). Fixed by 123db89390 (R11-SEAM-card: fitWhy drops .tt-reason then .tt-shared while the box is too tall), which tests/card.mjs pins (the verifier ran the revert: 2 FAIL lines). Nothing open at main folds into the round.",
+   "carry": null,
+   "parts": [
+    {
+     "part": "fitWhy trims only .tt-why, so a shared-step tooltip (.tt-shared/.tt-reason, no .tt-why) runs past its chart at 375 px",
+     "status": "fixed-at-main",
+     "commit": "123db89390",
+     "number": "4 spilling renders, max 8.6 px at the baseline -> 0 at main"
+    }
+   ]
+  },
+  {
    "id": "D5-s1-01",
    "verdict": "weakened",
    "severity": "low",
