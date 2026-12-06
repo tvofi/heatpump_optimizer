@@ -1,1 +1,5 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:139:CMP_BOUND:9fc244eef4c3", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:139:GUARD_OFF:af578a99a07f", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:169:GUARD_OFF:30fbbceb937c", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:148:CMP_BOUND:4cf3f078e908", "s": "tests/config_flow_steps.py", "hit": false}
