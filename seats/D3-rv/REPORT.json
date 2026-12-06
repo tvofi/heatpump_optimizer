@@ -1,0 +1,108 @@
+{
+ "round": 11,
+ "intake": "schema re-intake 2026-12-06",
+ "kit": "fc1a7092b873bd5989509e0957240842e32361df",
+ "main_sha": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+ "baseline_sha": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "rows": [
+  {
+   "id": "D3-s1-52",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/m5_card_drift_payload.py  (at main the card arm's CSS anchor no longer exists: the harness asserts and exits rc=1 before printing; re-run with only CARD_OLD/CARD_NEW re-pointed at main's tokenised `ha-card { padding: var(--hpo-space-3, 12px) ...}` line: $HOME/rv-D3/seat/m5_card_drift_payload_mainanchor.py, run from a clean main worktree; --select-only ran unmodified)",
+    "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "base_moved=0; prod_small_moved=0 payload_changed=1; prod_large_moved=0 payload_changed=1; card_moved=49 (finder 44: main renders 50 states, baseline 45); card_drift_cell_closure_edges=11; cell_diffs_selecting_card_drift=11 (unmodified --select-only: 11/11)",
+    "load1": 6.03,
+    "thread_factor": 1.0,
+    "outcome": "reproduced: two payload-changing production edits move 0 card_drift states; the closure union still schedules card_drift on 11 of 12 cell-file diffs",
+    "perturbation": {
+     "change": "card arm: one CSS token of the bundled card (ha-card padding 12px -> 13px; main's tokenised line)",
+     "got": "0 -> 49 states moved, card_drift rc 0 -> 1",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/m5_card_drift_payload.py (harness copied into $HOME/rv-base at its harness_path; unmodified)",
+     "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "base 0; prod_small 0 payload_changed=1; prod_large 0 payload_changed=1; card 44; edges 11; selecting 11",
+     "load1": 7.43,
+     "thread_factor": 1.0,
+     "outcome": "reproduced exactly (finder's numbers)",
+     "perturbation": {
+      "change": "card arm, finder's anchor",
+      "got": "0 -> 44",
+      "moved_as_stated": true
+     }
+    }
+   },
+   "V2_independent": {
+    "command": "cd <clean main worktree> && PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2_52.py",
+    "metric": "states card_drift.mjs (ref HEAD^1, whose card/rig/claim file equal main's) reports moved, under plan_view payloads written from two different production TREES (main, and the baseline tree: every cell file differs), plus a one-token card arm",
+    "got": "payload_main moved=0 (sha 55c977209398, 'identical in all 50 states'); payload_base moved=0 (sha f769f5bd7cd3, identical in all 50); card arm 49 problems rc=1; card_drift closure 138 files of which 97 production files shared with plan_view.py's",
+    "load1": 5.99,
+    "difference": "none in direction: a whole-tree payload change (not one line) still moves 0",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: counts only (moved states, selection edges), contention-immune; load1 6-7.4 does not bear on them -- holds",
+     "gate mode: card_drift is the CI differential itself (both sides in one process); the claim is about scheduling, not a golden mode -- n/a, holds",
+     "grid artefact: not an aggregate; every rendered state (50 at main) compared under each payload, and V2 used a whole-tree payload change rather than one cell line -- holds",
+     "null control: card arm moves 49 (the comparison can move when what it compares moves); base arm 0 -- present and passing",
+     "real HA vs stub: a test-scheduling claim, no HA runtime path; card_drift's own SELF-COMPARISON refusal states the identity ('byte-identical by construction') for identical cards -- holds",
+     "severity by consequence: no user-facing effect; cost is card_drift's own run (closures.json recorded 10.6 s) on each of the 11 cell-file diffs it is selected for, plan_view.py stays selected by its own closure -- low hygiene is earned, not more"
+    ],
+    "null_control": {
+     "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2_52.py (card arm)",
+     "got": "49 moved, rc=1"
+    },
+    "test_gap_mutation": "n/a (closure claim: tests/closure.py:1853-1856 `_widen` PRODUCERS union, still present at main; no production mutation is involved)",
+    "severity": "low",
+    "seam_rule": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/m5_card_drift_payload.py --select-only (prints the 11 cell edges at main; enumerates the seams)",
+    "class": "hygiene"
+   },
+   "vote": "verify",
+   "vote_severity": "low",
+   "metric_definition": "states tests/card_drift.mjs reports moved under a payload-only change (production edit or different production tree) vs a one-token card change; plus cell-file diffs closure.select schedules card_drift for"
+  },
+  {
+   "id": "D3-s1-62",
+   "vote": "pending"
+  },
+  {
+   "id": "D3-s1-63",
+   "vote": "pending"
+  },
+  {
+   "id": "D3-s1-64",
+   "vote": "pending"
+  },
+  {
+   "id": "D3-s1-65",
+   "vote": "pending"
+  },
+  {
+   "id": "D3-s1-66",
+   "vote": "pending"
+  },
+  {
+   "id": "D3-s1-67",
+   "vote": "pending"
+  },
+  {
+   "id": "D3-s1-68",
+   "vote": "pending"
+  },
+  {
+   "id": "D3-s1-69",
+   "vote": "pending"
+  },
+  {
+   "id": "D3-s1-70",
+   "vote": "pending"
+  },
+  {
+   "id": "D3-s1-71",
+   "vote": "pending"
+  }
+ ]
+}
