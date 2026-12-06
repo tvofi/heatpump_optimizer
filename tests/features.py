@@ -38830,6 +38830,7 @@ _ss_n = 3
 _ss_dt = 1.0
 _ss_prices = np.array([1.0, 2.0, 3.0])
 _ss_init = np.array([3.0, 3.0, 3.0])
+_ss_ref, _ss_state = np.array([0.5, 2.5, 1.5]), ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
 _ss_obj = lambda x, dhw=None: float(np.sum(x))
 _ss_batch = lambda M, dhw=None: np.sum(M, axis=1)
 _ss_h = _SsNS(
@@ -38860,8 +38861,8 @@ def _ss_run(dhw, warm=None, h=None, stub=_ss_stub):
         return _ss_opt._solve_space(
             np.asarray(dhw, dtype=float),
             None if warm is None else np.asarray(warm, dtype=float),
-            _SsNS(**vars(h if h is not None else _ss_h), dt=_ss_dt, prices=_ss_prices),
-            _ss_pmax, _ss_init, _ss_obj, _ss_batch,
+            _SsNS(**vars(h if h is not None else _ss_h), dt=_ss_dt, prices=_ss_prices, initial_state=_ss_state),
+            _ss_pmax, _ss_init, _ss_ref, _ss_obj, _ss_batch,
         )
     finally:
         _ss_mod._multi_start_minimize = _ss_real
@@ -38929,17 +38930,16 @@ R.check(
     f"seeds ran on a warm start they were written not to",
 )
 
-_ss_cold, _, _ = _ss_run([0.0, 0.0, 0.0])
+_ss_cold, _, _ = _ss_run([2.0, 0.0, 0.0])  # the DHW block on the cheapest step, where a bang-bang seed buys first
+_ss_cs, _ss_bd = (_ss_calls[0]["starts"], _ss_calls[0]["bounds"]) if len(_ss_calls) == 1 else ([_ss_init], [(0.0, 0.0)] * 3)
+_ss_hi = np.array([hi for _, hi in _ss_bd])
+_ss_want = _ss_mod._space_starts(_ss_opt.model, _ss_state, _ss_opt.config.target_temp, _ss_cs[0], _ss_ref, _ss_prices, _ss_bd, _ss_pmax, _ss_dt, _ss_hi)
 R.check(
-    "the first solve (no warm start) adds the three structural seeds and "
-    "the all-off start (D0-s3-02)",
-    len(_ss_calls) == 1 and len(_ss_calls[0]["starts"]) == 5
-    and list(_ss_calls[0]["starts"][-1])
-    == [low for low, _ in _ss_calls[0]["bounds"]],
-    f"nstarts={len(_ss_calls[0]['starts']) if _ss_calls else 0} — 1 means "
-    f"the warm-start gate was inverted and the D0-01 seeds never ran; 4 "
-    f"means the all-off start was dropped",
-)
+    "the first solve (no warm start) takes the shared builder's starts, each inside the DHW headroom and one the reference "
+    "thermostat's own schedule cut to it (D0-s1-01), the all-off start last (D0-s3-02)",
+    len(_ss_cs) == len(_ss_want) > 1 and all(np.array_equal(a, b) for a, b in zip(_ss_cs, _ss_want)) and _ss_hi[0] == 4.0
+    and all(bool(np.all(s <= _ss_hi)) for s in _ss_cs) and any(np.array_equal(s, np.minimum(_ss_ref, _ss_hi)) for s in _ss_cs) and list(_ss_cs[-1]) == [low for low, _ in _ss_bd],
+    f"starts={[list(s) for s in _ss_cs]} hi={_ss_hi}: 1 start = warm gate inverted; one above hi = headroom cut skipped; none = {list(_ss_ref)} cut to hi = seeds anchored elsewhere")
 
 _ss_pin_h = _SsNS(
     power_caps=None, power_caps_extra=None,
@@ -99109,7 +99109,7 @@ _DSP_E_STARTS = {
 def _dsp_e_solve(seen, start):
     args = seen.solves[0]
     power, status, score = seen.opt._solve_space(_dsp_e_tank, start, *args[2:])
-    return power, status, score, float(args[5](start, _dsp_e_tank))
+    return power, status, score, float(args[6](start, _dsp_e_tank))
 
 
 _dsp_e_runs = {
