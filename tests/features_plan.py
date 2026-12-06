@@ -2727,8 +2727,8 @@ R.check(
 )
 
 # The published trajectory simulates the received draw the objective scored,
-# on every plant row the received draw reaches (D12, owner order 2026-12-04/05):
-# the simulation whose room trajectory a full solve publishes is runs.received
+# on every plant row the received draw reaches (D12, owner order 2026-12-04/05).
+# The simulation whose room trajectory a full solve publishes is runs.received
 # of the plan it ships, through a priced stop's share where the solve scored one
 # (duty_legs.delivered_space). Each row learns its approach at its own floor
 # (series D scaled), so no row reads as another configured range. Null per row:
@@ -2749,9 +2749,9 @@ def _sa_scaled(params):
 
 
 def _sa_solve(approach, params, cfg=None, branch=False, out_c=9.0):
-    """One full ``optimize`` of ``params``' plant: the shipped plans, the space draw its published walk
-    simulated, the stop's availability it scored, the branch flag each ``_lowest_arm`` call ran with,
-    the entry energy each ``runs.candidates`` call booked, and the objective pair (with its args) each
+    """One full ``optimize`` of ``params``' plant. It returns the shipped plans, the space draw its published
+    walk simulated and the stop's availability it scored. It also returns the branch flag each ``_lowest_arm``
+    call ran with, the entry energy each ``runs.candidates`` call booked, and the objective pair (with its args) each
     ``_multi_start_minimize`` call descended on."""
     opt = _sa_om.HeatPumpOptimizer(
         _sa_om.ThermalModel(params), cfg or _sa_dc.replace(_sa_om.OptimizationConfig(), clamp_planned_levels=True))
@@ -2864,7 +2864,7 @@ R.check(
 )
 
 # The run generator books the entry energy runs.received adds: each bin's excess
-# under the configured maximum, so an on/off pump (min == max), whose received
+# under the configured maximum. So an on/off pump (min == max), whose received
 # entry is capped at its level, books none and its band stamp shows none, while
 # a modulating one books the entry's. Null: no approach books nothing.
 _sa_ofp, _sa_ofd, _sa_oft, _sa_ofa, _sa_of1, _sa_of0 = _sa_plants["on/off pump, min == max"]
@@ -2982,7 +2982,7 @@ R.check(
 
 # The power meter row (D12): the coordinator's own fold (_record_accuracy, the
 # pending prediction's split and the meter read at its close) learns the
-# approach where a meter is mapped; where none is (_measured_power None, as the
+# approach where a meter is mapped. Where none is (_measured_power None, as the
 # power reading leaves it) it learns none, so every solve reads no approach, and
 # its run clock still runs. A dwell the meter saw on hot water moves only the
 # clock, so a space run after a charge is an entry on either row.
