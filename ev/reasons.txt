@@ -1,0 +1,72 @@
+===== NULL rc 0
+ok   a battery with no standing loss reports no autonomy rather than dividing by zero, single- 
+ok   and a tank store losing heat in summer still reports a finite autonomy
+ok   a battery with no usable span reports a state of charge of 0 though it holds heat, single-
+ok   and the same house with a comfort band reports a charge between 0 and 1
+ok   a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and the batter
+ok   and one at twice each is not: a full store, a whole round trip, an autonomy
+ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery
+
+===== battery.py:136 CMP_BOUND rc 0
+ok   a battery with no standing loss reports no autonomy rather than dividing by zero, single- 
+ok   and a tank store losing heat in summer still reports a finite autonomy
+ok   a battery with no usable span reports a state of charge of 0 though it holds heat, single-
+ok   and the same house with a comfort band reports a charge between 0 and 1
+FAIL a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and the batter  :: {'component soc': 0.0, 'battery soc': 0.0, 'round trip': 0.0, 'autonomy': 1000000.0}
+ok   and one at twice each is not: a full store, a whole round trip, an autonomy
+ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery
+
+===== battery.py:67 CMP_BOUND rc 0
+ok   a battery with no standing loss reports no autonomy rather than dividing by zero, single- 
+ok   and a tank store losing heat in summer still reports a finite autonomy
+ok   a battery with no usable span reports a state of charge of 0 though it holds heat, single-
+ok   and the same house with a comfort band reports a charge between 0 and 1
+FAIL a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and the batter  :: {'component soc': 1.0, 'battery soc': 0.0, 'round trip': 0.0, 'autonomy': None}
+ok   and one at twice each is not: a full store, a whole round trip, an autonomy
+ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery
+
+===== battery.py:136 GUARD_OFF rc 0
+FAIL a battery with no standing loss reports no autonomy rather than dividing by zero, single-   :: {'single zone': (0.0, 'raised ZeroDivisionError', 'raised ZeroDivisionError'), 'two zones': (0.0, 'raised ZeroDivisionError', 'raised ZeroDivisionError'), 'DHW 
+ok   and a tank store losing heat in summer still reports a finite autonomy
+ok   a battery with no usable span reports a state of charge of 0 though it holds heat, single-
+ok   and the same house with a comfort band reports a charge between 0 and 1
+FAIL a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and the batter  :: {'component soc': 0.0, 'battery soc': 0.0, 'round trip': 0.0, 'autonomy': 1000000.0}
+ok   and one at twice each is not: a full store, a whole round trip, an autonomy
+ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery
+
+===== battery.py:112 CMP_BOUND rc 0
+ok   a battery with no standing loss reports no autonomy rather than dividing by zero, single- 
+ok   and a tank store losing heat in summer still reports a finite autonomy
+ok   a battery with no usable span reports a state of charge of 0 though it holds heat, single-
+ok   and the same house with a comfort band reports a charge between 0 and 1
+FAIL a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and the batter  :: {'component soc': 0.0, 'battery soc': 1.0, 'round trip': 0.0, 'autonomy': None}
+ok   and one at twice each is not: a full store, a whole round trip, an autonomy
+ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery
+
+===== battery.py:148 CMP_BOUND rc 0
+ok   a battery with no standing loss reports no autonomy rather than dividing by zero, single- 
+ok   and a tank store losing heat in summer still reports a finite autonomy
+ok   a battery with no usable span reports a state of charge of 0 though it holds heat, single-
+ok   and the same house with a comfort band reports a charge between 0 and 1
+FAIL a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and the batter  :: {'component soc': 0.0, 'battery soc': 0.0, 'round trip': 1.0, 'autonomy': None}
+ok   and one at twice each is not: a full store, a whole round trip, an autonomy
+ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery
+
+===== battery.py:112 GUARD_OFF rc 0
+ok   a battery with no standing loss reports no autonomy rather than dividing by zero, single- 
+ok   and a tank store losing heat in summer still reports a finite autonomy
+FAIL a battery with no usable span reports a state of charge of 0 though it holds heat, single-  :: {'single zone': (0.0, True, 'raised ZeroDivisionError', 'raised ZeroDivisionError', 0.5), 'two zones': (0.0, True, 'raised ZeroDivisionError', 'raised ZeroDivis
+ok   and the same house with a comfort band reports a charge between 0 and 1
+FAIL a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and the batter  :: {'component soc': 0.0, 'battery soc': 1.0, 'round trip': 0.0, 'autonomy': None}
+ok   and one at twice each is not: a full store, a whole round trip, an autonomy
+ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery
+
+===== battery.py:316 CLAMP_DROP rc 0
+ok   a battery with no standing loss reports no autonomy rather than dividing by zero, single- 
+ok   and a tank store losing heat in summer still reports a finite autonomy
+ok   a battery with no usable span reports a state of charge of 0 though it holds heat, single-
+ok   and the same house with a comfort band reports a charge between 0 and 1
+ok   a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and the batter
+ok   and one at twice each is not: a full store, a whole round trip, an autonomy
+FAIL the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery  :: {('single zone', 531.0, 70.0): 531.0, ('single zone', 531.0, 45.0): 531.0, ('single zone', 27.0, 70.0): 27.0, ('two zones', 531.0, 70.0): 531.0, ('two zones', 5
+

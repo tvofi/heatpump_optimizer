@@ -1,0 +1,12 @@
+      tests/mutation_ledger/killed_by/battery.py/VirtualBattery.round_trip_efficiency.CLAMP_DROP.3a097bff.json
+      tests/mutation_ledger/killed_by/battery.py/VirtualBattery.round_trip_efficiency.CMP_BOUND.0e07e8fd.json
+      tests/mutation_ledger/killed_by/battery.py/VirtualBattery.soc.CMP_BOUND.98af9e22.json
+      tests/mutation_ledger/killed_by/battery.py/VirtualBattery.soc.GUARD_OFF.98af9e22.json
+
+NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main
+NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
+tests / mutation
+tests / typing
+validate / validate-hacs
+
+[exited with code 0]

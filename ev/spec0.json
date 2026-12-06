@@ -1,0 +1,8 @@
+[
+ {
+  "name": "battery.py:136 CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/battery.py",
+  "old": "        if rate <= 1e-6:",
+  "new": "        if rate < 1e-6:"
+ }
+]
