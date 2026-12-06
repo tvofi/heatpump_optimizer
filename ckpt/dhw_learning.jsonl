@@ -59,3 +59,17 @@
 {"k": "custom_components/heatpump_optimizer/dhw_learning.py:563:GUARD_OFF:293834203ffe", "s": "tests/env_drift.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/dhw_learning.py:402:GUARD_OFF:4047ffefabdf", "s": "tests/doc_claims.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/dhw_learning.py:563:GUARD_OFF:293834203ffe", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:402:GUARD_OFF:4047ffefabdf", "s": "tests/cycle_lane.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:51:CONST:7c2b516ba9a6", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:243:CMP_BOUND:332c92cb180b", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:563:GUARD_OFF:293834203ffe", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:553:GUARD_OFF:a4f36a84401d", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:402:GUARD_OFF:4047ffefabdf", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:243:CMP_BOUND:332c92cb180b", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:51:CONST:7c2b516ba9a6", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:51:CONST:7c2b516ba9a6", "s": "tests/cycle_lane.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:243:CMP_BOUND:332c92cb180b", "s": "tests/cycle_lane.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:553:GUARD_OFF:a4f36a84401d", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:328:GUARD_OFF:197001c14b57", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:553:GUARD_OFF:a4f36a84401d", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_learning.py:328:GUARD_OFF:197001c14b57", "s": "tests/structure.py", "hit": false}
