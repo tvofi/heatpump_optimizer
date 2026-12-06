@@ -1,33 +1,12 @@
-head 0ba97e6861286fc2e341cd9642c88ce729d9fc0a
-== none (head)
-ALL 8 FEATURES BLOCK PASSED
-== combi_true
--            hp_tank_temp=tank_levels(ctx._thermal_params.combi_tank_active, dhw, buffer, self._optimization_result
-+            hp_tank_temp=tank_levels(True, dhw, buffer, self._optimization_result
-ALL 8 FEATURES BLOCK PASSED
-== combi_off
--            hp_tank_temp=tank_levels(ctx._thermal_params.combi_tank_active, dhw, buffer, self._optimization_result
-+            hp_tank_temp=tank_levels(False, dhw, buffer, self._optimization_result
-  FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (each matrix row)  [rows off=[('combi_dhw_probe', ([None, None], (None, 0.0, 0.0), False, True), [47.0, 47.0])]]
-1 of 8 FEATURES BLOCK FAILED
-== gate_off
--                                     if ctx._thermal_params.two_tank_modelled else None, dt_util.now())[1],
-+                                     if False else None, dt_util.now())[1],
-  FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (each matrix row)  [rows off=[('probe_unavailable_two_tank', ([None, None], (None, 0.0, 0.0), True, False), [41.0
-1 of 8 FEATURES BLOCK FAILED
-== gate_always
--                                     if ctx._thermal_params.two_tank_modelled else None, dt_util.now())[1],
-+                                     if True else None, dt_util.now())[1],
-  FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (each matrix row)  [rows off=[('probe_unavailable', ([41.0, 43.0], (23.2, 0.444444, None), False, False), [None, 
-2 of 8 FEATURES BLOCK FAILED
-== idx0
--                                     if ctx._thermal_params.two_tank_modelled else None, dt_util.now())[1],
-+                                     if ctx._thermal_params.two_tank_modelled else None, dt_util.now())[0],
-  FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (each matrix row)  [rows off=[('probe_ok', ([None, None], (None, 0.0, 0.0), False, False), [38.0, 38.0]), ('probe
-2 of 8 FEATURES BLOCK FAILED
-== revert
--            hp_tank_temp=tank_levels(ctx._thermal_params.combi_tank_active, dhw, buffer, self._optimization_result
--                                     if ctx._thermal_params.two_tank_modelled else None, dt_util.now())[1],
-+            hp_tank_temp=ctx._current_state.buffer_tank_temperature,
-  FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (each matrix row)  [rows off=[('probe_unavailable', ([41.0, 43.0], (23.2, 0.444444, None), False, False), [None, 
-2 of 8 FEATURES BLOCK FAILED
+MUTANT combi_true:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 1 of 8 FEATURES BLOCK FAILED 
+MUTANT combi_off:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 1 of 8 FEATURES BLOCK FAILED 
+MUTANT args_swapped:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 2 of 8 FEATURES BLOCK FAILED 
+MUTANT two_tank_gate_off:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 1 of 8 FEATURES BLOCK FAILED 
+MUTANT two_tank_gate_always:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 2 of 8 FEATURES BLOCK FAILED 
+MUTANT dhw_index:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 2 of 8 FEATURES BLOCK FAILED 
+MUTANT now_none_plan:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 1 of 8 FEATURES BLOCK FAILED 
+MUTANT revert:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 2 of 8 FEATURES BLOCK FAILED 
+MUTANT combi_seed_planless:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 1 of 8 FEATURES BLOCK FAILED 
+MUTANT combi_seed_dhw_trajectory:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 1 of 8 FEATURES BLOCK FAILED 
+MUTANT combi_hot_water_first:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 1 of 8 FEATURES BLOCK FAILED 
+MUTANT current_state_twotank:   FAIL R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else None, and wood energy, displacement and free heat follow it (all 72 matri 1 of 8 FEATURES BLOCK FAILED 
