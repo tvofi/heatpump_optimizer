@@ -7725,6 +7725,26 @@ const HISTORY_FIELDS = [
   ["ghi", "solar", "solar", true],
 ];
 
+/** The recorded past a plan's series may carry: each overlay point cut to
+ * the HISTORY_FIELDS the install's own published plan carries a value for,
+ * and a point left with none dropped. A sensor the plan does not model is
+ * not drawn as a channel the live chart never has (D12 pass 3, P3-G4). Two
+ * such: the action rows' power_kw where no DHW plan is published, and a
+ * lower-floor probe beside a single-zone plan. */
+function pastOfPlan(past, planFc) {
+  const fields = HISTORY_FIELDS.map(([field]) => field).filter((field) =>
+    planFc.some((p) => p[field] !== null && p[field] !== undefined));
+  const out = [];
+  for (const p of past) {
+    const kept = fields.filter((field) => field in p);
+    if (!kept.length) continue;
+    const q = { t: p.t, partial: p.partial, price_known: p.price_known };
+    for (const field of kept) q[field] = p[field];
+    out.push(q);
+  }
+  return out;
+}
+
 /** One plan step [t, end) of a time-sorted {t, v} log. `undefined` when no
  * sample speaks for the step (before the sensor's first row); null -- a
  * hole -- when every sample that does was unavailable; otherwise, with
@@ -16789,15 +16809,10 @@ class HeatpumpOptimizerCard extends HTMLElement {
         return t === null || t >= dw.start - 1;
       });
     };
-    // The recorded past of the hot-water channel rides only a DHW plan the
-    // install publishes (D12 pass 3, P3-G4). The action sensor carries
-    // power_kw on every row, so an install without hot water would
-    // otherwise get a past "DHW heating" series its live plan never has.
-    const dhwHist = hist && rawDhw.length ? hist.dhw : [];
     const built = buildSeries({
-      spFc: hist ? [...hist.space, ...cut(spFc)] : spFc,
-      dhwFc: hist ? [...dhwHist, ...cut(dhwFc)] : dhwFc,
-      solarFc: hist ? [...hist.solar, ...cut(solarFc)] : solarFc,
+      spFc: hist ? [...pastOfPlan(hist.space, spFc), ...cut(spFc)] : spFc,
+      dhwFc: hist ? [...pastOfPlan(hist.dhw, rawDhw), ...cut(dhwFc)] : dhwFc,
+      solarFc: hist ? [...pastOfPlan(hist.solar, solarFc), ...cut(solarFc)] : solarFc,
       windowStart: view.start,
       windowEnd: view.end,
       hidden: this.legend.hidden,

@@ -11737,9 +11737,15 @@ const STOCK_THEMES = {
   const fieldPointsOf = fn("fieldPoints");
   const STEP = Date.parse(plan.space_plan.forecast[1].t) - Date.parse(plan.space_plan.forecast[0].t);
   const firstFc = Date.parse(plan.space_plan.forecast[0].t);
+  // The default install has both probes, so its space plan models two
+  // zones: the recorded past fills only the fields the plan carries
+  // (pastOfPlan), and a lower floor beside a single-zone plan is not drawn.
+  const twoZone = (st) => ({ ...st, [DEFAULT_SPACE]: { ...st[DEFAULT_SPACE], attributes: {
+    ...st[DEFAULT_SPACE].attributes,
+    forecast: plan.space_plan.forecast.map((p) => ({ ...p, upper: p.room + 0.2, lower: p.room - 0.4 })) } } });
   const mk = (entries, states) => {
     const api = historyApi(entries);
-    const st = states || withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true });
+    const st = states || twoZone(withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true }));
     const c = build(st, {});
     c.hass = { states: st, callApi: api.callApi };
     return { c, api };
@@ -11989,6 +11995,18 @@ const STOCK_THEMES = {
         dcTips.some((h) => /DHW heating/.test(h)),
       `${ncTips.filter((h) => /DHW heating/.test(h)).length}/${ncTips.length} no-DHW tip(s) name it, ` +
         `${dcTips.filter((h) => /DHW heating/.test(h)).length}/${dcTips.length} DHW`);
+  }
+  {
+    // The same rule for the zones: a single-zone plan (no upper or lower in
+    // its forecast) beside a configured lower-floor probe draws no past
+    // lower-floor trace; the two-zone plan with the same history does.
+    const one = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true });
+    const { c: oc } = await deep(realisticHistory(FROZEN), one, -10);
+    const { c: tc } = await deep(realisticHistory(FROZEN), undefined, -10);
+    const lowerPast = (c) => past(c, "house_temp", "lower").length;
+    check("D12 P3-G4: a single-zone plan's recorded past draws no lower-floor trace, a two-zone plan's does",
+      lowerPast(oc) === 0 && past(oc, "house_temp", "room").length > 0 && lowerPast(tc) > 0,
+      `single-zone ${lowerPast(oc)}, two-zone ${lowerPast(tc)} past lower point(s)`);
   }
   {
     // D12 pass 3, P3-G5, the combination matrix: DHW {present, absent} x tank
