@@ -1641,7 +1641,7 @@ def plan_slices(groups: list[list[dict]], shards: int, capacity_s: float,
                 ) -> tuple[list[list[str]], list[float]]:
     """Deal whole anchors, in drain order, to the least-loaded of `shards`
     while its load stays within `capacity_s` (one shard's budget times its
-    workers, drive_pool's `overruns` spread); an anchor that fits no shard, or
+    workers, drive_pool's `overruns` spread). An anchor that fits no shard, or
     holds a run longer than `longest_s` (the budget, which no worker splits),
     is left for a later night. Returns each shard's anchors and charged
     seconds."""
