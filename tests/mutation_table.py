@@ -1505,9 +1505,9 @@ def record_survivors(pins_dir: str, run: str, since: str,
     text (a pin, a triage or an edit retires it, its `owner` with it). A
     night's survivor is added only on that condition, so one measured on a
     line main has since edited is not written. A row already held is kept
-    whole -- the run that first measured it, its `since` and the `owner` a
-    seat routed it to -- so a re-applied or re-drawn survivor rewrites
-    nothing; a new row gets `since` (the run's date, `YYYY-MM-DD`) and no
+    whole: the run that first measured it, its `since` and the `owner` a
+    seat routed it to. So a re-applied or re-drawn survivor rewrites
+    nothing. A new row gets `since` (the run's date, `YYYY-MM-DD`) and no
     owner, which `routing_problems` ages. No `survived.json` -- a night that
     measured nothing -- changes nothing.
     """
