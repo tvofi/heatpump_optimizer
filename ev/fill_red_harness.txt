@@ -1,0 +1,20 @@
+== head
+T1 answered+full-name line: 2 (want 2)
+T2 short-name section rc=0 (want 0)
+T3 count=1 (want 1)
+T4 second run rc=3 (want 3, idempotent)
+== P1
+T1 answered+full-name line: 2 (want 2)
+T2 short-name section rc=3 (want 0)
+T3 count=0 (want 1)
+T4 second run rc=3 (want 3, idempotent)
+== P2
+T1 answered+full-name line: 1 (want 2)
+T2 short-name section rc=0 (want 0)
+T3 count=0 (want 1)
+T4 second run rc=0 (want 3, idempotent)
+== prev
+T1 answered+full-name line: 1 (want 2)
+T2 short-name section rc=3 (want 0)
+T3 count=0 (want 1)
+T4 second run rc=3 (want 3, idempotent)
