@@ -1,0 +1,4 @@
+ThermalParameters default slab_thermal_mass 5.0 radiator_power_fraction 0.4
+derive single-zone lower=floor slab=14.0 rpf=None
+derive single-zone lower=radiators slab=0.28 rpf=None
+describe_setup({}) zone_emitters: None
