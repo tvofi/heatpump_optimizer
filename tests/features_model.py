@@ -913,10 +913,10 @@ def _tr_warm_ceiling(room):
         return opt._buffer_charge_ceiling(25.0)
 
 
-# Air warmer than the buffer (an outdoor buffer in summer sun, which the probe
-# can report and the 35 °C-capped number cannot) gives no standing gain: the
-# ceiling closes where the pump's heat alone runs out, 50 °C; the 20 °C room's
-# loss closes it below.
+# Air warmer than the buffer gives no standing gain. An outdoor buffer in
+# summer sun has such air, which the probe can report and the 35 °C-capped
+# number cannot. The ceiling closes where the pump's heat alone runs out, at
+# 50 °C; the 20 °C room's loss closes it below.
 _tr_warm = (_tr_warm_ceiling(("probe", 60.0)), _tr_warm_ceiling(None))
 R.check("under 60 °C air the charge ceiling takes no gain from it, closing at the pump's own 50 °C; a 20 °C room's loss closes it lower",
         abs(_tr_warm[0] - 50.0) < 1e-6 and _tr_warm[1] < 50.0 - 1e-3, f"{_tr_warm}")
@@ -956,14 +956,15 @@ _tr_unconf = _tr_coord(None, "trunconf")._thermal_params
 R.check("null control: with no sensor configured the parameters carry no reading and read the 20 °C reference room",
         (_tr_unconf.buffer_room_current, _tr_unconf.buffer_room_temp) == (None, 20.0),
         f"{(_tr_unconf.buffer_room_current, _tr_unconf.buffer_room_temp)}")
-# The D12 combination matrix the entity reaches, every row driven through the
-# coordinator's own read: buffer (absent: one zone, no valve; present: two zones
-# with a valve) x probe (absent, live, unavailable) x number (unset, 12 °C) x
-# secondary heat (none, wood tank) x hot water (none, separate tank, combi) x
-# season (heating: 2 °C air under a 50 °C buffer; cooling: 32 °C air over a
-# 22 °C one -- the plan has no cooling duty, so the cooling season is the
-# buffer gaining from warmer air). Each row is compared with its own twin
-# without a probe. A combi option with no modelled buffer is no combi store.
+# The D12 combination matrix the entity reaches. Every row is driven through
+# the coordinator's own read, over six axes. Buffer: absent (one zone, no
+# valve) or present (two zones with a valve). Probe: absent, live or
+# unavailable. Number: unset or 12 °C. Secondary heat: none or a wood tank.
+# Hot water: none, a separate tank or combi. Season: heating (2 °C air under a
+# 50 °C buffer) or cooling (32 °C air over a 22 °C one). The plan has no
+# cooling duty, so the cooling season is the buffer gaining from warmer air.
+# Each row is compared with its own twin without a probe. A combi option with
+# no modelled buffer is no combi store.
 _TR_MX_BUFFER = {"absent": {}, "present": {"two_zone_enabled": True, "buffer_tank_volume": 300.0,
                                            "mixing_valve_mode": _tr_mv.MODE_MANUAL}}
 _TR_MX_SECONDARY = {"none": {}, "wood": {"wood_tank_configured": True, "wood_tank_volume": 1000.0}}

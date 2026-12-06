@@ -2875,7 +2875,7 @@ def _dhw_inlet_c(hass: HomeAssistant, entity_id: Any) -> float | None:
     return value if value is not None and -5.0 <= value <= 35.0 else None
 
 
-def _live_sensor_fields(hass: HomeAssistant, config: EntryConfig, params: ThermalParameters, now: datetime) -> dict:
+def _live_sensor_fields(hass: HomeAssistant, config: EntryConfig, params: ThermalParameters, now: datetime) -> dict[str, Any]:
     """The model's live-sensor corrections, each falling back to its configured value, never a guess.
 
     The inlet probe wins over the seasonal model (amplitude zero: the configured mean); the
