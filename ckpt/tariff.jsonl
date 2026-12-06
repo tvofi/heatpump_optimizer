@@ -11,3 +11,13 @@
 {"k": "custom_components/heatpump_optimizer/tariff.py:426:CMP_BOUND:daac3ab40911", "s": "tests/features.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/tariff.py:1262:CMP_BOUND:bf9a26c7a942", "s": "tests/features.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/tariff.py:708:CMP_BOUND:7e1d6840dea9", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:964:GUARD_OFF:394b95aa4241", "s": "tests/features_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:426:CMP_BOUND:daac3ab40911", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:1262:CMP_BOUND:bf9a26c7a942", "s": "tests/features_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:708:CMP_BOUND:7e1d6840dea9", "s": "tests/features_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:964:GUARD_OFF:394b95aa4241", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:1262:CMP_BOUND:bf9a26c7a942", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:708:CMP_BOUND:7e1d6840dea9", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:426:CMP_BOUND:daac3ab40911", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:426:CMP_BOUND:daac3ab40911", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:426:CMP_BOUND:daac3ab40911", "s": "tests/config_flow_steps.py", "hit": false}
