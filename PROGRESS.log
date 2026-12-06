@@ -3,3 +3,4 @@
 1796553651 SEAT silent_mode running
 1796553666 CKPT silent_mode 2 file(s)
 1796553670 SEAT silent_mode refused
+1796553673 HB module silent_mode rc=1 status=none killed=0 survived=0
