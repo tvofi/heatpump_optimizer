@@ -1,1 +1,38 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:141:CMP_BOUND:d21381e9dc9d", "s": "tests/open_meteo.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:146:CMP_BOUND:1cb7ebf92e6a", "s": "tests/open_meteo.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:118:RETURN_DEL:becc1bfd936d", "s": "tests/open_meteo.py", "hit": true, "rc": 1, "failed": 1, "seconds": 0.3499669850000373}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/open_meteo.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/debug_collect.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:146:CMP_BOUND:1cb7ebf92e6a", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:141:CMP_BOUND:d21381e9dc9d", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:304:RETURN_DEL:92e7980244bf", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/plan_view.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:146:CMP_BOUND:1cb7ebf92e6a", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:146:CMP_BOUND:1cb7ebf92e6a", "s": "tests/solar_alignment.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:141:CMP_BOUND:d21381e9dc9d", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:141:CMP_BOUND:d21381e9dc9d", "s": "tests/solar_alignment.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:304:RETURN_DEL:92e7980244bf", "s": "tests/guard_pins.py", "hit": true, "rc": 1, "failed": 1, "seconds": 6.915485526000111}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:215:GUARD_OFF:a7f890786418", "s": "tests/open_meteo.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/solar_alignment.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/features_model.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/wood_advisor.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/manual_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:146:CMP_BOUND:1cb7ebf92e6a", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:141:CMP_BOUND:d21381e9dc9d", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/features_actuation.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:215:GUARD_OFF:a7f890786418", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:215:GUARD_OFF:a7f890786418", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:146:CMP_BOUND:1cb7ebf92e6a", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:141:CMP_BOUND:d21381e9dc9d", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:215:GUARD_OFF:a7f890786418", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/boost_duration.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:146:CMP_BOUND:1cb7ebf92e6a", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:141:CMP_BOUND:d21381e9dc9d", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:215:GUARD_OFF:a7f890786418", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:75:CONST:4ac617e48c10", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/open_meteo.py:215:GUARD_OFF:a7f890786418", "s": "tests/features_surface.py", "hit": false}
