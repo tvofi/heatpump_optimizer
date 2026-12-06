@@ -1,0 +1,69 @@
+{
+ "round": 11,
+ "intake": "schema re-intake 2026-12-06",
+ "kit": "55ace1b088ee1c36741d6c99a19d9d6553722902",
+ "main_sha": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+ "baseline_sha": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "rows": [
+  {
+   "id": "D13-s1-01",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && D13S1_CACHE=$HOME/rv-D13/tmp/s1c/window.json PYTHONPATH=tests/hastub node dev/audit/rounds/round11/D13/s1/yield_rounds.mjs  (window v7.1.10..92d38ecb fetched once 2026-12-06T12:12:57Z; every arm from that cache; bus refs read live by git ls-remote)",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "merges=234 api_failures=0 comment_verdicts=420 verdict_prs=206 first_verdict_yield=0.583 one_round_yield=0.476 rounds_mean=2.039 relay_duplicates=9 (8 PRs) bus_verdicts=456 bus_only_verdicts=46 (25 blocked, 34 PRs, 46/46 heads on the merged branch) bus_verdict_prs_read_as_no_verdict=2 (#3618 #3517)",
+    "load1": 1.52,
+    "thread_factor": 1.0,
+    "outcome": "comment side exact (420, 9, 2.039, 0.476, 206). Bus side outside 'exact': 46 bus-only (finder 42), 456 bus verdicts (finder 452). The 4 extra are #3598 merge ca0e06eb3 and #3602 merge 38c254f3f / blocked fef885f94 / merge 5b33358e8, pushed to the bus 2026-11-17T21:52-21:53Z, after the finder's 2026-11-16 read; same mechanism, live state grew. Not a tree difference (baseline rerun identical).",
+    "perturbation": {
+     "change": "--perturb dedup,bus-union (in memory)",
+     "got": "comment_verdicts 420 -> 457, rounds_mean 2.039 -> 2.197, verdict_prs 206 -> 208, one_round_yield 0.476 -> 0.447, instrument_repeat_rounds 9 -> 0; dedup alone 420 -> 411, rounds_mean 1.995; bus-union alone 420 -> 466, 2.240",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "harness files yield_rounds.mjs + window_fetch.mjs copied into $HOME/rv-base/dev/audit/rounds/round11/D13/s1/ (untracked there), same cache, same command",
+     "tree": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "identical to main: comment_verdicts=420 rounds_mean=2.039 one_round_yield=0.476 relay_duplicates=9 bus_verdicts=456 bus_only_verdicts=46; dedup,bus-union 457 / 2.197 / 0.447; reshape verdict_prs 206 -> 205",
+     "load1": 1.6,
+     "thread_factor": 1.0,
+     "outcome": "main == baseline: the 42 -> 46 drift is GitHub/bus live state, not code; nothing fixed since the baseline",
+     "perturbation": {
+      "change": "--perturb dedup,bus-union",
+      "got": "457 / 2.197",
+      "moved_as_stated": true
+     }
+    }
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && python3 $HOME/rv-D13/seat/v2_s1_01_bus.py $HOME/rv-D13/tmp/s1c/window.json ; node $HOME/rv-D13/seat/v2_s1_01_premerge.mjs $HOME/rv-D13/tmp/s1c/window.json $HOME/rv-D13/seat/out/v2_s1.main.out",
+    "metric": "bus (PR, word, head40) from bus commit subjects with NO comment/review naming that word+head on ANY body line (not first line only); nonce duplicates over comments+reviews; split by bus commit author time vs merged_at; then production statsHistogram with dedup + only the bus-only verdicts whose bus commit precedes merged_at",
+    "got": "v2_bus_verdicts=456 v2_bus_only=45 (25 blocked, 33 PRs) v2_nonce_dups=9 (8 PRs); bus commit before merged_at 7, after 38; statsHistogram with dedup + those 7: rounds_mean 2.019, one_round_yield 0.483, verdict_prs 207",
+    "load1": 4.18,
+    "difference": "45 vs harness 46: one bus verdict is named on a non-first line of a PR comment (my matcher reads any line). 38 of 45 bus commits post-date the merge, BUT the bus commit time is the relay push time, not the review time: #3461's five 2026-11-14 blocked verdicts carry VERDICT.md evidence polled 2026-11-12T01:29-01:51Z at head 3a47c7c1 (merged 16:35Z), i.e. pre-merge reviews relayed two days late. So the 7-only arm (2.019) is a lower bound, not a refutation.",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: count-only over a cached window; load1 1.5-4.2 irrelevant -- passes",
+     "gate mode: no golden / env_drift dimension; n/a",
+     "grid artefact: per-PR cells; bus-only verdicts sit on 34 of 234 PRs (min 1, max 5 per PR); dropping the most favourable PR (#3461, 5) leaves 41; dropping the whole 2026-11-14T09:45-10:45Z relay batch (34 verdicts) leaves 12 bus-only plus 9 relay duplicates -- not one cell, but concentrated in one relay batch",
+     "null control: the reshape arm moves verdict_prs 206 -> 205 and 200 of 234 PRs carry no bus-only verdict (finder stated 202: live-state drift of the same 4 verdicts); the null holds",
+     "reach: not a Home Assistant path -- a governance instrument (policy_lint.mjs --stats) read on GitHub data; reachable in the real repository, no test stub involved",
+     "severity: rounds_mean is misread by 2.039 vs 2.197 (+7.7%) and one-round yield by 0.476 vs 0.447; the cause is relay latency/duplication plus a comment-only reader; no merge, gate or user-facing value depends on --stats; medium is high for a reporting gap -- weaken to low",
+     "attack refuted: 'bus-only verdicts are post-merge writes, not review rounds' -- 38 of 45 bus commits post-date merged_at, yet #3461's VERDICT.md evidence shows the review ran pre-merge; bus commit time is relay time"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && D13S1_CACHE=... PYTHONPATH=tests/hastub node dev/audit/rounds/round11/D13/s1/yield_rounds.mjs --perturb reshape",
+     "got": "verdict_prs 206 -> 205, comment_verdicts 420 -> 419, first_verdict_yield 0.583 -> 0.580; prs_without_bus_only_verdicts=200 (finder 202)"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "low",
+    "seam_rule": "the stated rule (grep of bus-only lines and RESULT bus_only_verdicts|relay_duplicates) enumerates the two seams demonstrated (relay never / relay twice) for the --stats reader; it does not enumerate other verdict readers (review_strength.py reads the bus) -- adequate for the phenomenon as stated",
+    "class": "I4 (two in-tree readers of one population disagree); stop-rule class bug"
+   },
+   "vote": "weaken",
+   "vote_severity": "low",
+   "metric_definition": "Distinct (PR, verdict word, head40) bus verdicts for window merges that no comment/review on the PR names, plus comments repeating an earlier bus-nonce on the PR; read 2026-12-06 from origin's live bus refs over the finder's cached window v7.1.10..92d38ecb"
+  }
+ ]
+}
