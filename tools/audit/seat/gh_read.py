@@ -971,8 +971,8 @@ def self_test() -> int:
           refusal_wait(primary, rl_run, lambda: 1000.0) == 900.0
           and refusal_wait("gh: HTTP 429\n", rl_run, lambda: 1000.0) == 900.0
           and refusal_wait(primary, rl_run, lambda: 2000.0) == 0.0)
-    check("refusal_wait: a secondary limit, a bucket not spent and an unread rate_limit wait SECONDARY_WAIT_S",
-          refusal_wait("gh: You have exceeded a secondary rate limit. (HTTP 403)", rl_run, lambda: 1000.0) == SECONDARY_WAIT_S
+    check("refusal_wait: a secondary limit, a bucket not spent and an unread rate_limit wait SECONDARY_WAIT_S, 60 s",
+          refusal_wait("gh: You have exceeded a secondary rate limit. (HTTP 403)", rl_run, lambda: 1000.0) == 60.0
           and refusal_wait(primary, lambda argv: (0, rl0.replace('"remaining": 0', '"remaining": 7')), lambda: 1000.0) == SECONDARY_WAIT_S
           and refusal_wait(primary, lambda argv: (1, ""), lambda: 1000.0) == SECONDARY_WAIT_S)
     check("refusal_wait: an -i answer's own reset is read before rate_limit",

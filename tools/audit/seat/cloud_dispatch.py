@@ -1912,6 +1912,17 @@ def _pace_checks(check) -> None:
             rc = pace(["--record"], {}, now)
         check("with no HPO_STATE_DIR (a cloud seat) the window is said, not refused on, and nothing written",
               rc == 0 and "fire log was not read (no HPO_STATE_DIR)" in err.getvalue())
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = main(["pace"])  # the orchestrator's call: this process's environment and clock
+        check("`cloud_dispatch.py pace` from the command line fires on ample quota (0), printing the fire time",
+              rc == 0 and out.getvalue().startswith("pace: fire 20"))
+        with tempfile.NamedTemporaryFile() as nf:
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                got = pace_hold({"HPO_STATE_DIR": nf.name}, now)
+            check("a fire log that cannot be read is said with its error, and not refused on",
+                  got is None and f"fire log was not read ({nf.name} (" in err.getvalue())
         RATE_RUN = rate_stub(10)
         refused = ""
         try:
