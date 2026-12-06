@@ -1,9 +1,9 @@
-NOTE stale tree: fe8ebad638b159b1b0170d478760f46cd7433e1f lacks origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62; roster read at origin/main
-NOTE stale tree: fe8ebad638b159b1b0170d478760f46cd7433e1f lacks origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62; roster read at origin/main
+NOTE stale tree: da532560fbe7d9efd70d86b608021580ad994aad lacks origin/main 8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a; roster read at origin/main
+NOTE stale tree: da532560fbe7d9efd70d86b608021580ad994aad lacks origin/main 8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a; roster read at origin/main
   ok   a carry to a live group of the roster is predicted green
-NOTE stale tree: fe8ebad638b159b1b0170d478760f46cd7433e1f lacks origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62; roster read at origin/main
+NOTE stale tree: da532560fbe7d9efd70d86b608021580ad994aad lacks origin/main 8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a; roster read at origin/main
   ok   a carry to a group the roster lacks is predicted red
-NOTE stale tree: fe8ebad638b159b1b0170d478760f46cd7433e1f lacks origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62; roster read at origin/main
+NOTE stale tree: da532560fbe7d9efd70d86b608021580ad994aad lacks origin/main 8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a; roster read at origin/main
   ok   a finding with no carry at all is predicted red
   ok   a file re-added at a path whose move landed is predicted red (rc 1)
   ok   the re-added path under a second commit is predicted red (rc 1)
@@ -115,7 +115,7 @@ NOTE stale tree: fe8ebad638b159b1b0170d478760f46cd7433e1f lacks origin/main 004f
   ok   the seat's round ref is stale before the refresh
   ok   refresh_round_rosters moves it to origin's branch and returns no note
   ok   an unreachable origin leaves the ref, raises nothing and notes ROSTER UNFETCHED with git's reason (null control)
-NOTE stale tree: fe8ebad638b159b1b0170d478760f46cd7433e1f lacks origin/main 004f30d3f57ac9e9c82076b3eeba6d30821c2e62; roster read at origin/main
+NOTE stale tree: da532560fbe7d9efd70d86b608021580ad994aad lacks origin/main 8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a; roster read at origin/main
   ok   predict with a body refreshes the round rosters and notes a failed refresh
   ok   predict without a body fetches nothing (null control)
   ok   with the stacked base named main, the stack's own merge is on the walk (fail-before)
@@ -137,6 +137,10 @@ NOTE stale tree: fe8ebad638b159b1b0170d478760f46cd7433e1f lacks origin/main 004f
   ok   null control: no UNDER-SCOPED INERT line, no such repair line
   ok   null control: a new INERT sibling nothing imports stays INERT READS and paired
   ok   null control: the same edge to a non-INERT target is plain UNDER-SCOPED, unpaired
+  ok   a package's `from datetime import x` draws no edge to its own datetime.py
+  ok   null control: the same directory with no __init__.py is a script's own root
+  ok   a name both a SEARCH root and the own directory resolve takes the SEARCH root's
+  ok   null control: with no SEARCH candidate the own directory resolves it
   ok   every JOB value is a name gate.REQUIRED owes
 ci_predict self-test: 0 failed
 rc=0
