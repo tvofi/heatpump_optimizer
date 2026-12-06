@@ -12,3 +12,4 @@
 1796515155 HB alive
 1796515759 HB alive
 1796516363 HB alive
+1796516929 HB INTERRUPTED: runner killed by the session's 2h background limit during dhw_learning mutant runs (baselines green, null control survived, no module reported); re-fire to resume
