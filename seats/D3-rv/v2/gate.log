@@ -26,3 +26,15 @@ run=1 tests/run.sh(full,drift) rc=0 3110s load1=1.11
 run=2 tests/guard_pins.py rc=0 8s
 run=2 tests/features_model.py rc=0 3s
 run=2 tests/features_actuation.py rc=0 3s
+run=2 tests/features_surface.py rc=0 26s
+run=2 tests/features_inputs.py rc=0 18s
+run=2 tests/config_flow_steps.py rc=0 22s
+run=2 tests/validate.py rc=0 23s
+run=2 tests/doc_claims.py rc=0 41s
+run=2 tests/block_duty.py rc=0 13s
+run=2 tests/edge.py rc=0 39s
+run=2 tests/run.sh(full,drift) rc=0 3166s load1=1.15
+=== START run=3 15:55:02 load1=1.15 diff=+            if rule.rate <= lowest:
+run=3 tests/guard_pins.py rc=0 6s
+run=3 tests/features_model.py rc=0 2s
+run=3 tests/features_actuation.py rc=0 3s
