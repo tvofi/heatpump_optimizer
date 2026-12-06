@@ -3,3 +3,4 @@
 {"k": "custom_components/heatpump_optimizer/ledger.py:285:CMP_BOUND:b7e6a9208c19", "s": "tests/features.py", "hit": true, "rc": 1, "failed": 7, "seconds": 639.3842519549999}
 {"k": "custom_components/heatpump_optimizer/ledger.py:582:GUARD_OFF:02972d3b27c8", "s": "tests/features.py", "hit": true, "rc": 1, "failed": 15, "seconds": 644.5293168740002}
 {"k": "custom_components/heatpump_optimizer/ledger.py:582:GUARD_OFF:02972d3b27c8", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/ledger.py:285:CMP_BOUND:b7e6a9208c19", "s": "tests/entities.py", "hit": false}
