@@ -1,0 +1,110 @@
+R11-REINTAKE-dhw-seeds (D0-s1-01, verified medium, class P4; judge record `dev/audit/rounds/round11/J/reintake1/JUDGE-reintake-b1.json` at 1ae846ba9a). The two-zone DHW solve's first space multi-start (`HeatPumpOptimizer._solve_space` through `_relaxed_plans`) anchored its bang-bang seeds on the smooth price guess, while the space-only path anchors on the reference thermostat's demand (`_compute_baseline_power`). It shipped plans 1.043 (winter_typical) and 1.066 (winter_moderate) objective units above a feasible plan the same call reaches from extra seeds.
+
+**Stopped on a question to the owner (BLOCKED.md on refs/heads/handoff-wip/r11-reintake-dhw-seeds).** `tests/stress.py` refuses this head. On unchanged plans, the DHW scenarios take 1.81x to 1.92x the solver and simulate work, against a 1.80x factor. The per-scenario CPU budgets fail too, worst 369x against 268x. The narrower seed sets measured below also fail `stress.py`, so every version of this fix needs either a stress budget raise or a different direction. Either is the owner's call, before any raise is pushed (CLAUDE.md rule 2).
+
+- One seed builder, `optimizer._space_starts` (renamed from `_space_only_starts`), serves both paths. The DHW path passes `headroom`, the space power its fixed hot-water plan leaves: the thermostat reference is read inside it, and every seed is cut to it. The DHW path's earlier guess-energy seeds (bang-bang at the guess's energy and at `_LOW_ENERGY_START_FRACTION` of it, and the half-headroom start) stay in the set beside the thermostat's. A warm-started call keeps its one start.
+- `_optimize_with_dhw` computes the reference thermostat once, before the space solve. The same arrays serve the savings baseline, which used to recompute them after the solve.
+- The space-only path calls the builder with no `headroom`, so its start set is unchanged. Every DHW-off golden fixture is byte-identical to the merge base.
+- Ledger: `_space_only_starts.RETURN_DEL.a961eef1` moves to `_space_starts.RETURN_DEL.a961eef1` (the digest hashes the unchanged `return list(unique.values())` line). `HeatPumpOptimizer._solve_space.CLAMP_DROP.3e70cd99` and `.GUARD_OFF.e07892d4` are deleted: their lines, the old inline seed block, are gone (`ci_predict.py` STALE PIN).
+- `tests/features.py`'s stubbed `_solve_space` block hands the new argument, and its cold-start check is rewritten. It now asserts that the starts are `_space_starts`' own, that one of them is the reference cut to the headroom, that each lies inside the call's bounds, and that the all-off start comes last. The file's line count is unchanged (frozen at 106452).
+
+Alternatives measured (`r11_dhw_seeds_sweep.py cells`, 64 DHW cells, shipped `objective_value` against the merge base):
+- A. The thermostat seeds replace the guess-energy ones: 20 cells down, 12 up, sum -1.864, CPU x1.17. flat/dhw-48h rises +0.505 and the flat two-zone null +0.1185. `stress.py`: 4 of 123 fail. A re-plans 21 scenarios (33 of 54 judged, floor 40), and the sweep costs 53.28x against 52.44x.
+- C. Thermostat seeds plus the half-headroom start: 19 down, 8 up, sum -2.585, CPU x1.27. The flat null still rises +0.1185.
+- D. B without the half-headroom start: against B, 1 down, 5 up (flat/dhw-48h +0.386).
+- B (this head): 18 down, 2 up, sum -2.642, CPU x1.70. The first call's candidates are a superset of main's on every unpinned cell, and no flat cell moves.
+- The per-seed winners: each first-call candidate was refined alone, over the 40 optimizer.py cells. Every seed in B is the unique best on some cell (low_E winter_typical 2z, deep_E winter_moderate 2z, ranked_E winter_extreme 2z, seed_power winter dhw-48h, half shoulder dhw-48h, lower flat dhw-24h). So no subset keeps the objective at a lower descent count.
+
+## Head
+
+`b10865212935b4b7382228f28fefa95c306e478a`. Merge base `0718b3c629e8df7da8167fb20d604ccd7ca593e5`. origin/main is `78efa66b59` at 2026-12-06T17:09:57Z (`date -u`). `git merge-tree --write-tree origin/main HEAD` reports no conflict (the ledger drivers resolve `tests/structure_budgets.json` and `tests/closures.json`), so no merge was made.
+
+## Mutation proof
+
+Failing test first. tests/optimality.py's section `the DHW path's space multi-start brackets the thermostat and guess anchors (D0-s1-01)` solves each row and races its first DHW-path `_multi_start_minimize` call against the same call with the thermostat and guess anchors added. With the head's file:
+- at main `0718b3c629`: `2 of 93 OPTIMALITY CHECKS FAILED`, exactly `DHW winter_typical` (`gap=+0.758088`) and `DHW winter_moderate` (`gap=+0.230915`);
+- at the head: `ALL 93 OPTIMALITY CHECKS PASSED`.
+
+`mutant_run.py --probe --diff 0718b3c629...HEAD --mutant '<site>' --cmd 'env PYTHONPATH=tests/hastub python3 tests/optimality.py'`:
+- `PROOF custom_components/heatpump_optimizer/optimizer.py:2230 GUARD_OFF: killed by tests/optimality.py, which the diff changed; green on the head and on an inert edit`. Applied by hand, it fails `DHW flat` (gap +0.118517): the guess anchors reach that plan.
+- `PROOF ...:2211 GUARD_OFF` and `PROOF ...:2212 STMT_DEL`: the reference is read inside the headroom.
+- `PROOF ...:2234 CONST_SWAP` (half-headroom 0.5 -> 1.0): `DHW flat-48h` gap +0.374575. `PROOF ...:2234 STMT_DEL`.
+- `PROOF ...:5925 STMT_DEL` (the reference computed before the solve) and `PROOF ...:5665 LINE_REVERT`. `ADVISORY ...:5933 STMT_DEL rule C: the mutant edits no line the diff added`.
+- Hand mutant, the predicate itself (`_solve_space` hands `guess` where it hands `reference_power`): `DHW winter_typical` gap +0.740660 and `DHW winter_moderate` +0.230915 fail. The existing ftol check fails too.
+
+The fast block's command reads `env PYTHONPATH=tests/hastub python3 tools/audit/seat/features_block.py --prelude 'import profiles as _mb_profiles' --prelude 'from heatpump_optimizer.optimizer import HeatPumpOptimizer as _MbOpt, OptimizationConfig as _MbCfg' '# The nested closure that priced space around a fixed DHW schedule' 'R.section("#224 stage 4 A-half'`:
+- `PROOF ...:2236 CONST_SWAP: killed by tests/features.py, which the diff changed` and `PROOF ...:2236 STMT_DEL` (the headroom cut);
+- the hand mutant above fails its cold-start check (no start equal to the reference cut to the headroom).
+
+## Unpinned sites
+
+- `custom_components/heatpump_optimizer/optimizer.py:2211 GUARD_OFF` (`custom_components/heatpump_optimizer/optimizer.py:2215 GUARD_OFF` merged with main): a value check, `PROOF` by tests/optimality.py (`## Mutation proof`).
+- `custom_components/heatpump_optimizer/optimizer.py:2212 CLAMP_DROP` (`custom_components/heatpump_optimizer/optimizer.py:2216 CLAMP_DROP` merged with main): a value check. The line's `STMT_DEL` has a `PROOF` by tests/optimality.py, and dropping the clamp leaves the same unclipped reference.
+- `custom_components/heatpump_optimizer/optimizer.py:2230 GUARD_OFF` (`custom_components/heatpump_optimizer/optimizer.py:2234 GUARD_OFF` merged with main): a value check, `PROOF` by tests/optimality.py (`DHW flat`, +0.118517).
+- `custom_components/heatpump_optimizer/optimizer.py:2236 CLAMP_DROP` (`custom_components/heatpump_optimizer/optimizer.py:2240 CLAMP_DROP` merged with main): a value check. The line's `STMT_DEL` and `CONST_SWAP` have a `PROOF` by tests/features.py's bounds assertion, which an unclipped seed fails the same way.
+
+## Null control
+
+- The flat two-zone row: it passes at main (gap +0.000000), because with no price spread the thermostat anchors open no basin. The finder's harness reads flat at 0.255775 at main and at the head (best `global`).
+- DHW off: `env_drift.py --all` reads every DHW-off fixture (`winter_single_no_dhw`, `winter_two_zone_no_dhw`, the `valve_storage*`, `wood_two_tank*` and `valve_upper_direct_slab` fixtures) byte-identical or `did not move here`.
+- The D12 rows (`flat-48h`, `combi`, `priced-stops`, `wood-coil`, `wood-coil-unsensed`) pass at main and at the head.
+- `stress.py` at the merge base, same box: the five checks the head fails all pass. The worst scenario is shoulder/tariff+pv+cycle at 206.6x, budget 268x.
+
+## Figures
+
+Measured at `b108652129`, merge base `0718b3c629`, `date -u` 2026-12-06T17:09:57Z, OpenBLAS Haswell unless named.
+- Finder's harness `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D0/s1/race.py --cell optimizer.py/<p>/twozone-dhw-24h` (in tree). Rule: gap = f_prod less the best feasible challenger of the same call.
+  - At main: winter_typical 1.04297 (best `seeds`), winter_moderate 1.06599 (best `warm`), flat 0.255775 (best `global`), equal to the judge's.
+  - At the head: winter_typical 0.0580915 (f_prod 88.534453 -> 87.776365); winter_moderate 1.12748 (f_prod 107.087218 -> 106.856303); flat 0.255775 (f_prod 108.632169, unmoved).
+  - winter_moderate's harness gap rises because `warm` polishes from the best challenger, and the challengers start from production's now larger candidate set. `warm` now reaches 105.729 (main: 106.021). Against main's recorded best, the shipped plan's gap is 0.835.
+- `PYTHONPATH=tests/hastub python3 tests/optimality.py`: head `ALL 93 OPTIMALITY CHECKS PASSED`; main with the head's file `2 of 93 OPTIMALITY CHECKS FAILED`.
+- `bash tools/audit/seat/cloud-setup.sh --kernels python3 tests/optimality.py`: `ran SkylakeX Haswell Sandybridge Nehalem; red on none`. That run was at the file's 3-row revision; the five later rows ran on Haswell only.
+- `python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cmp <base> <head>` over `... cells` at the merge base and at B. Rule: every DHW cell of `dev/audit/rounds/round11/D0/s1/cells.py`; a delta under 1e-6 counts as same.
+  - `cells=64`, `obj_down=18`, `obj_up=2`, `obj_same=44`, `sum_dobj=-2.6423`, `cpu_base=99.0`, `cpu_head=168.8` s (provisional, shared box).
+  - Up: coordinator.py/summer_negative/coord_all_features +0.4400 (the first call's gap fell, 0.243 -> -0.045) and optimizer.py/shoulder/pinned-dhw-24h +0.0028. The pinned cell's guess-energy seeds read the pinned guess, where main read the pre-pin one.
+  - CPU by arm: twozone x1.80, wood-coil x2.22, dhw-48h x1.47, coord_dhw x1.23, coord_all_features x1.20.
+- `PYTHONPATH=tests/hastub python3 tests/stress.py` at the head: `5 of 123 STRESS CHECKS FAILED`. The full lines are in BLOCKED.md and under `## Red checks`.
+- `PYTHONPATH=tests/hastub python3 tests/env_drift.py --all`. Haswell: 4 unclaimed before the claims (`away_setback`, `capacity_tariff`, `horizon_48h`, `mild_windy_rain`), now claimed. `OPENBLAS_CORETYPE=SkylakeX`: the same four `CLAIMED`, `NO UNCLAIMED DRIFT: 56 scenario(s)`, `NO STALE FIXTURE`, rc 0.
+  - `r11_dhw_seeds_sweep.py fixtures <names>` (the capture's `objective_value`): every moved fixture is lower. away_setback -0.2228, capacity_tariff -0.0712, horizon_48h -0.1641, mild_windy_rain -0.0021; the may-drift movers capacity_tariff_15min -0.0900, precip_snow -0.0070, shoulder_two_zone -0.0011, tariff_plus_two_zone -4.6403, winter_two_zone_dhw -0.7581.
+- `GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=0718b3c629 ./tests/run.sh`: `MODE: SCOPED -- 34 script(s) run, 6 scoped out`. That run went red on `features.py`, `entities.py`, `doc_claims.py`, `structure.py`, `harness_headers.py` and `stress.py`; the first five failures were fixed and each script re-run at this head.
+  - `tests/features.py`: `ALL 6460 FEATURE CHECKS PASSED`. `tests/entities.py`: `ALL 2896 ENTITY CHECKS PASSED`.
+  - `tests/doc_claims.py`: `ALL 449 checks PASSED`. `tests/harness_headers.py`: `ALL 112 HARNESS HEADER CHECKS PASSED`.
+  - `tests/structure.py`: rc 0, with `module_excess_loc` 21670 -> 21668 and `class_excess_loc` 16992 -> 16975 recorded, the reason in the commit.
+  - `stress.py` stays red, as above.
+- `python3 tools/audit/archscore/score.py --diff 0718b3c629`: `Architecture score: dS +0.0000 NULL`.
+- `tests/closures.json`: `tests/derive_closures.sh --single tests/optimality.py` (`ci_predict.py` UNDER-SCOPED: the file now imports `tests/golden.py`).
+
+## Combination matrix (D12)
+
+The change reaches one seam, the DHW path's first space multi-start. Rows are tested by tests/optimality.py's D0-s1-01 race unless named:
+- DHW off, any plant: unreached. The space-only starts are unchanged, and the DHW-off fixtures are byte-identical.
+- DHW on, single zone: rows `combi` and `flat-48h`; fixtures `horizon_48h`, `mild_windy_rain`, `away_setback` and `capacity_tariff` (claimed, all lower), and `winter_single_dhw` (byte-identical).
+- DHW on, two zones: rows `winter_typical`, `winter_moderate`, `flat` and `priced-stops`.
+- Buffer and mixing valve: `combi` (smart_write, 504 l) and `wood-coil` (manual valve, 750 l buffer).
+- Secondary heat, wood: `wood-coil` with the wood-tank sensor read (`_wood_covered_share` scales the thermostat seeds; 12 candidates), and `wood-coil-unsensed` with it absent (9 candidates).
+- Combi hot-water store: `combi`.
+- Priced switch stops (`_relaxed_plans`' second descent): `priced-stops`.
+- Manual pins: `pinned-dhw-24h` in the sweep (1 cell up, +0.0028); `tests/manual_plan.py` in the scoped gate.
+- Control surface (coordinator): `coord_dhw` and `coord_all_features` in the sweep.
+- Emitters and optional sensors other than the wood tank: the builder reads neither.
+- Cooling: unreached. The optimizer has no cooling solve, and cooling lets the plan go (`pump_arbiter.cooling_mode`).
+
+## Red checks
+
+- `tests / mutation` (predicted by prepr's step 6d): the diff adds four sites the ledger does not yet pin, listed under `## Unpinned sites` with each one's killing check. The cheaper detector exists and ran: `ci_predict.py` and `prepr.sh` step 6d name them locally in about 20 s per run, against the CI lane's minutes. `mutation-autofix` pins each from the killing checks named there; no further countermeasure is owed.
+- `tests / stress` (predicted, local `tests/stress.py`): the work and CPU guards refuse the added descents. No cheaper detector applies: `stress.py` is the instrument that prices solver work. This is the question in BLOCKED.md and is not repaired here.
+
+## Forward-carry
+
+- The `stress.py` budget ruling, raise or narrow. Carry: R11-REINTAKE-dhw-seeds (pending owner ruling; the question is on refs/heads/handoff-wip/r11-reintake-dhw-seeds)
+- The `warm` residual at winter_moderate (`race.py` 1.12748 at the head): a longer polish from the best challenger closes it, a mechanism this group's seed fix leaves alone. Carry: R11-REINTAKE-dhw-seeds (pending orchestrator ruling: route it to D0's next round, or cut a group)
+- coordinator.py/summer_negative/coord_all_features: +0.4400 end-to-end while the first call's gap fell. A later stage of the coordinator solve is not monotone in the first solve's quality. Carry: R11-REINTAKE-dhw-seeds (pending orchestrator ruling: measure-first for D0)
+
+## Friction
+
+none
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none

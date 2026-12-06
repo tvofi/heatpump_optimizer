@@ -1,0 +1,7 @@
+CARRY-MISSING R11-REINTAKE-dhw-seeds body item e4261f6b: not in its brief or carries: '- The `stress.py` budget ruling, raise or narrow. Carry: R11-REINTAKE-dhw-seeds (pending owner rulin'
+CARRY-MISSING R11-REINTAKE-dhw-seeds body item 1fe84a15: not in its brief or carries: '- The `warm` residual at winter_moderate (`race.py` 1.12748 at the head): a longer polish from the b'
+CARRY-MISSING R11-REINTAKE-dhw-seeds body item 0da25e32: not in its brief or carries: "- coordinator.py/summer_negative/coord_all_features: +0.4400 end-to-end while the first call's gap f"
+CARRY-LANDED: 3 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
