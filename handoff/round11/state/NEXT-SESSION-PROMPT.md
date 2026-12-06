@@ -42,7 +42,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-MUTPIN-name-match (stage in-progress, branch `fix/r11-mutpin-name-match`): `git fetch origin fix/r11-mutpin-name-match && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-battery (stage in-progress, branch `fix/r11-mutpin-battery`): `git fetch origin fix/r11-mutpin-battery && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-legionella (stage in-progress, branch `fix/r11-mutpin-legionella`): `git fetch origin fix/r11-mutpin-legionella && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-MUTPIN-prefill-offer (stage in-progress, branch `fix/r11-mutpin-prefill-offer`): `git fetch origin fix/r11-mutpin-prefill-offer && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-MUTPIN-prefill-offer (stage review, branch `fix/r11-mutpin-prefill-offer`): `git fetch origin fix/r11-mutpin-prefill-offer && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-device-prefill (stage in-progress, branch `fix/r11-mutpin-device-prefill`): `git fetch origin fix/r11-mutpin-device-prefill && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-snapshots (stage in-progress, branch `fix/r11-mutpin-snapshots`): `git fetch origin fix/r11-mutpin-snapshots && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-sensor (stage in-review, branch `fix/r11-mutpin-sensor`): `git fetch origin fix/r11-mutpin-sensor && git worktree add --detach $SEAT/wt FETCH_HEAD`

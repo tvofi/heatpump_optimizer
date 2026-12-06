@@ -332,7 +332,7 @@ gantt
 | R11-MUTPIN-name-match | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/name_match.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-battery | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/battery.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-legionella | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/legionella.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
-| R11-MUTPIN-prefill-offer | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/prefill_offer.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
+| R11-MUTPIN-prefill-offer | D3 | 1 | review | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/prefill_offer.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-device-prefill | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/device_prefill.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-snapshots | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/snapshots.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-sensor | D3 | 1 | in-review | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/sensor.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
