@@ -77,3 +77,16 @@
 {"k": "custom_components/heatpump_optimizer/inputs.py:281:CMP_BOUND:ad889b56fb46", "s": "tests/env_drift.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/inputs.py:281:CMP_BOUND:ad889b56fb46", "s": "tests/doc_claims.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/inputs.py:281:CMP_BOUND:ad889b56fb46", "s": "tests/cycle_lane.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:281:CMP_BOUND:ad889b56fb46", "s": "tests/boost_drift_replay.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1259:GUARD_OFF:6dceaf029e86", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1308:RETURN_DEL:142c57ecc569", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1259:GUARD_OFF:6dceaf029e86", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1259:GUARD_OFF:6dceaf029e86", "s": "tests/solar_alignment.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1259:GUARD_OFF:6dceaf029e86", "s": "tests/features_actuation.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1308:RETURN_DEL:142c57ecc569", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1259:GUARD_OFF:6dceaf029e86", "s": "tests/manual_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:281:CMP_BOUND:ad889b56fb46", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:915:BOOLOP:e3ae078a5042", "s": "tests/debug_collect.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:915:BOOLOP:e3ae078a5042", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1308:RETURN_DEL:142c57ecc569", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1259:GUARD_OFF:6dceaf029e86", "s": "tests/config_flow_steps.py", "hit": false}
