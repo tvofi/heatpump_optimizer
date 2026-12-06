@@ -3134,6 +3134,19 @@ const LEGACY_STAT_SUFFIXES = {
   "_plan_monthly_savings": "_monthly_savings",
   "_cost_current_electricity_price": "_current_electricity_price",
 };
+// The `statEntity` suffixes whose sensor this install creates only with an
+// optional part: the tank probe (entity.py's DHWEntityMixin, #1542) and the
+// hot-water and mixing-valve advisors. Without the part the derivation from
+// this card's own plan sensor finds nothing, and a suffix scan would read
+// another entry's or another integration's sensor of that name as this
+// install's own, which no shape tells apart. So `statEntity` reads them
+// through the derivation only, the rule `HistorySource.entityIds` keeps for
+// both optional probes (D12 pass 3, P3-G5).
+const DERIVE_ONLY_SUFFIXES = new Set([
+  "_dhw_temperature",
+  "_dhw_setpoint_advisor",
+  "_valve_target_recommendation",
+]);
 // #1333 renamed the two plan sensors' suggested object ids for new installs
 // only (`space_heating_plan` -> `plan_space_heating`, `dhw_heating_plan` ->
 // `plan_dhw_heating`); an existing install keeps its pre-#1333 registry id.
@@ -6502,6 +6515,13 @@ function defaultWindow(spFc, dhwFc, hours, now) {
     const t = parse(p);
     if (t !== null) allTimes.push(t);
   }
+  // The step in progress stays on the chart: the window opens at the start
+  // of the published step that contains now, since buildSeries drops every
+  // point before the window's start (D12 pass-3 carry D4). A clock on a step
+  // boundary opens at now, as before.
+  for (const t of allTimes) {
+    if (t < windowStart && now < t + PLAN_STEP_MS) windowStart = t;
+  }
   const inWindow = allTimes.some((t) => t >= windowStart && t <= windowEnd);
   if (!inWindow && allTimes.length) {
     windowStart = Math.min(...allTimes);
@@ -7189,10 +7209,10 @@ class PlanSource {
    * that) is both cheap and scoped to this card's config entry; a global
    * scan could bind the headline to another entry's — or a foreign
    * integration's — sensors. The scan survives only as a fallback for
-   * hand-renamed stat entities, and its result is cached even when it is a
-   * miss: the negative cache is keyed to the number of `sensor.` ids, so a
-   * late-arriving backend is still found without rescanning every state
-   * batch.
+   * hand-renamed stat entities, never for a DERIVE_ONLY_SUFFIXES one, and
+   * its result is cached even when it is a miss: the negative cache is
+   * keyed to the number of `sensor.` ids, so a late-arriving backend is
+   * still found without rescanning every state batch.
    */
   statEntity(suffix) {
     const states = this.hass && this.hass.states;
@@ -7226,6 +7246,7 @@ class PlanSource {
       }
     }
 
+    if (DERIVE_ONLY_SUFFIXES.has(suffix)) return null;
     const count = this.sensorCount(states);
     if (this.statMissAt[suffix] === count) return null;
     // Sorted iteration makes a tie deterministic, the same choice
@@ -7731,6 +7752,22 @@ const HISTORY_FIELDS = [
   ["dhw_power", "dhw", null, true],
   ["ghi", "solar", "solar", true],
 ];
+
+/** The recorded past a plan's series may carry: each overlay point cut to
+ * the HISTORY_FIELDS the install's own published plan carries a value for.
+ * A sensor the plan does not model is
+ * not drawn as a channel the live chart never has (D12 pass 3, P3-G4). Two
+ * such: the action rows' power_kw where no DHW plan is published, and a
+ * lower-floor probe beside a single-zone plan. */
+function pastOfPlan(past, planFc) {
+  const fields = HISTORY_FIELDS.map(([field]) => field).filter((field) =>
+    planFc.some((p) => p[field] != null));
+  return past.map((p) => {
+    const q = { t: p.t, partial: p.partial, price_known: p.price_known };
+    for (const field of fields) if (field in p) q[field] = p[field];
+    return q;
+  });
+}
 
 /** One plan step [t, end) of a time-sorted {t, v} log. `undefined` when no
  * sample speaks for the step (before the sensor's first row); null -- a
@@ -16824,9 +16861,9 @@ class HeatpumpOptimizerCard extends HTMLElement {
       });
     };
     const built = buildSeries({
-      spFc: hist ? [...hist.space, ...cut(spFc)] : spFc,
-      dhwFc: hist ? [...hist.dhw, ...cut(dhwFc)] : dhwFc,
-      solarFc: hist ? [...hist.solar, ...cut(solarFc)] : solarFc,
+      spFc: hist ? [...pastOfPlan(hist.space, spFc), ...cut(spFc)] : spFc,
+      dhwFc: hist ? [...pastOfPlan(hist.dhw, rawDhw), ...cut(dhwFc)] : dhwFc,
+      solarFc: hist ? [...pastOfPlan(hist.solar, solarFc), ...cut(solarFc)] : solarFc,
       windowStart: view.start,
       windowEnd: view.end,
       hidden: this.legend.hidden,
