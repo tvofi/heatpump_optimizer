@@ -1,46 +1,26 @@
 {
+ "wall_removed": [
+  "docs/how-it-works.md:1454 ../dev/archive/backlog.md"
+ ],
  "dup_paragraph": [
-  "d424403529 README.md:981 docs/configuration.md:346",
-  "e5fc6766e0 README.md:989 docs/configuration.md:354",
-  "8aca90b405 README.md:992 docs/configuration.md:357",
-  "0114a3239f README.md:995 docs/configuration.md:360",
-  "48435f69fb README.md:996 docs/configuration.md:361",
-  "d3ad99caae README.md:1002 docs/configuration.md:367",
-  "d821794dcc docs/configuration.md:174 docs/configuration.md:388",
-  "b85d1fdc08 docs/configuration.md:280 docs/configuration.md:1267",
-  "cf29f1b49d docs/configuration.md:281 docs/configuration.md:478",
-  "eb37fd5e29 docs/configuration.md:283 docs/configuration.md:1268",
-  "1c5c0e6182 docs/configuration.md:284 docs/configuration.md:1269",
-  "83132c2914 docs/configuration.md:285 docs/configuration.md:421",
-  "e21c7b1b5a docs/configuration.md:287 docs/configuration.md:477",
-  "1462df473c docs/configuration.md:288 docs/configuration.md:480",
-  "f452785306 docs/configuration.md:290 docs/configuration.md:482"
+  "d821794dcc docs/configuration.md:171 docs/configuration.md:384",
+  "b85d1fdc08 docs/configuration.md:277 docs/configuration.md:1092",
+  "cf29f1b49d docs/configuration.md:278 docs/configuration.md:474",
+  "eb37fd5e29 docs/configuration.md:280 docs/configuration.md:1093",
+  "1c5c0e6182 docs/configuration.md:281 docs/configuration.md:1094",
+  "f07b73e63e docs/configuration.md:282 docs/configuration.md:417",
+  "e21c7b1b5a docs/configuration.md:284 docs/configuration.md:473",
+  "8842b8be33 docs/configuration.md:285 docs/configuration.md:476",
+  "f452785306 docs/configuration.md:287 docs/configuration.md:478"
  ],
  "dup_fence": [
-  "README.md:436 ~ docs/configuration.md:29 shared=1.00 differing_lines=0",
-  "README.md:436 ~ docs/setup.md:65 shared=1.00 differing_lines=0",
-  "README.md:892 ~ docs/how-it-works.md:54 shared=0.62 differing_lines=18",
-  "docs/configuration.md:29 ~ docs/setup.md:65 shared=1.00 differing_lines=0"
+  "README.md:425 ~ docs/configuration.md:29 shared=1.00 differing_lines=0",
+  "README.md:425 ~ docs/setup.md:56 shared=1.00 differing_lines=0",
+  "README.md:851 ~ docs/how-it-works.md:54 shared=0.62 differing_lines=18",
+  "docs/configuration.md:29 ~ docs/setup.md:56 shared=1.00 differing_lines=0"
  ],
  "orphan_doc": [
-  "docs/CONTRIBUTING.md",
-  "docs/ecl110.md"
+  "docs/CONTRIBUTING.md"
  ],
- "menu_twin_drift": [
-  "Away and holiday mode: README='Occupancy source, holiday calendar, the two setback temperatures' | configuration='An occupancy source, a holiday calendar, and the two setback temperatures'",
-  "Building type and emitters: README='Structure, era, foundation, area and emitters, plus windows and wind/rain sensitivity' | configuration='The questionnaire again, plus windows and weather sensitivity'",
-  "Comfort and temperatures: README='Target, minimum and maximum temperature, day/night hours, mould guard' | configuration='The temperature band, the heating day, weekend and holiday profiles, and the mold guard'",
-  "Fuse and peak guards: README='Main fuse, the fuse cap, the live peak guard' | configuration=\"Main fuse, the fuse cap, the live peak guard, the heat pump's silent mode\"",
-  "Heat curve control: README='MQTT topics, the offset entity, displace limits and the controller time constant' | configuration='MQTT topics, the offset entity and displace limits'",
-  "Hot water: README='Demand time frames, the temperatures the tank is held to, anti-legionella' | configuration='Time frames, the temperatures the tank is held to, and anti-legionella'",
-  "Pre-fill from a heat pump device: README=\"Suggested values read from the pump's own device entities or a GCHV pump's Modbus package, edited before they are saved\" | configuration=\"Suggested values read from the pump's own device entities or a GCHV pump's Modbus package\"",
-  "Quick setup: README=\"The one-page house questions from initial setup, pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written\" | configuration=\"The one-page house questions from [initial setup](#initial-setup), pre-filled with this entry's own answers: change one and submit to re-derive the thermal model; untouched, nothing is written\"",
-  "Reset to factory defaults: README='The settings, the learned values or both back to a fresh installation, the sensors and wiring kept; `restore_learned_snapshot` undoes it' | configuration='The settings, the learned values, or both, back to a fresh installation; undone by `restore_learned_snapshot`'",
-  "Room thermometers: README='Optional room thermostats or sensors, one per room: their average and the spread between the coldest and warmest room, as two sensors; optionally a room below its own target raises the planned minimum' | configuration='Optional room thermostats or temperature sensors: their average and spread, and whether a cold room raises the planned minimum'",
-  "Savings vs comfort: README='Price weight, comfort weight, recalculation interval, compressor start cost, caution with guessed prices' | configuration='The weights, the interval, and what a compressor start costs'",
-  "Self-learning and diagnostics: README='Staleness watchdog, comfort learning, identification, price prior' | configuration='The staleness watchdog and the three core learners'",
-  "Sensors and entities: README='Tibber token, weather entity, room and tank sensors, the on/off switch' | configuration='Price source, weather, room and tank sensors, the on/off switch'",
-  "Thermal model (expert): README='The raw single-zone numbers \u2014 heat pump power and COP, masses, losses' | configuration='The raw single-zone masses, losses, COP and power limits'",
-  "Your system, as configured: README='A read-only picture of what is set up and what is missing' | configuration=\"A read-only picture of your setup, drawn from the same description the card's setup tab uses\""
- ]
+ "menu_twin_drift": []
 }
