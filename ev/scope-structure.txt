@@ -1,0 +1,7 @@
+ dev/programme/delivery/4150.md                                      | 1 +
+ .../ledger.py/MonthlyLedger.from_dict.GUARD_OFF.102ddcc3.json       | 6 ++++++
+ .../ledger.py/MonthlyLedger.meta_mean.RETURN_DEL.efa7bc31.json      | 6 ++++++
+ .../killed_by/ledger.py/_clean_month.CMP_BOUND.06dc2fd2.json        | 6 ++++++
+ 4 files changed, 19 insertions(+)
+  MODE: SCOPED -- 1 script(s) run, 39 scoped out.
+STRUCTURE RATCHET PASSED
