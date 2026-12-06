@@ -5755,7 +5755,7 @@ def check_mechanism_defaults() -> None:
 # The corpus is README.md and docs/*.md. No paragraph or table row of 12 words or more stands in two places. No
 # fenced block of five lines or more shares 60 % of its lines with a block in another document. Every document but
 # README is linked from another one, bar a MOVED_PAGES stub. The rules are dev/audit/rounds/round11/D5/s2/structure.py's.
-_BLOCK_START = re.compile(r"^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|\||>)")
+from text_ledger import BLOCK_START as _BLOCK_START, WORDS as _WORDS  # noqa: E402  one grammar, one home
 
 
 def one_home_findings(corpus: dict[str, str]) -> list[str]:
@@ -5777,7 +5777,7 @@ def one_home_findings(corpus: dict[str, str]) -> list[str]:
                 continue
             if (not line.strip() or _BLOCK_START.match(line)) and block:
                 para = " ".join(" ".join(t for _, t in block).split())
-                if len(re.findall(r"[^\W\d_]{2,}", para)) >= 12:
+                if len(_WORDS.findall(para)) >= 12:
                     seen.setdefault(para, []).append(f"{doc}:{block[0][0]}")
                 block = []
             if line.strip():

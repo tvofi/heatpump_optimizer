@@ -3,10 +3,11 @@
 in whichever form the page holds (the base's three rows or the head's), against tools/pr/outside.py:Rules.classify
 over every tracked path. Prints the page form it detected and the mismatch count per (page, code) class pair.
 Run from a checkout root: python3 -I dev/audit/harnesses/r11_seam_docs/contributing_table.py ."""
-import os, re, subprocess, sys
+import os, subprocess, sys
 from pathlib import Path
-ROOT = Path(sys.argv[1]).resolve(); sys.path.insert(0, str(ROOT / "tools" / "pr")); os.chdir(ROOT)
+ROOT = Path(sys.argv[1]).resolve(); sys.path.insert(0, str(ROOT / "tools" / "pr")); sys.path.insert(0, str(ROOT / "tools" / "audit" / "seat")); os.chdir(ROOT)
 import outside
+from record_row import ROW_PATH
 page = (ROOT / "docs/CONTRIBUTING.md").read_text()
 head_form = "dev/programme/delivery/<its number>.md" in page and "`tests/README.md`" in page and "`.github/CODEOWNERS` gives an owner" in page
 rules = outside.Rules("HEAD", ROOT, codeowners=(ROOT / ".github/CODEOWNERS").read_text())
@@ -29,7 +30,7 @@ def doc_class(p, pr):
 mism = {}
 files = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
 for p in files:
-    m = re.fullmatch(r"dev/programme/delivery/(\d+)\.md", p); pr = int(m.group(1)) if m else 0
+    m = ROW_PATH.match(p); pr = int(m.group(1)) if m else 0
     d, c = doc_class(p, pr), rules.classify(p, pr)
     if d != c:
         mism.setdefault((d, c), []).append(p)
