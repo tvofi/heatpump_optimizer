@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:fold BOOLOP 4c695e41",
+  "killed_by": "tests/features_surface.py",
+  "old": "        draw, drawn_kw, split, params, span, sample=not sweep and (running or not blocked))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`draw, drawn_kw, split, params, span, sample=not sweep or (running or not blocked))`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}
