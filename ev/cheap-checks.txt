@@ -1,0 +1,12 @@
+
+STRUCTURE RATCHET PASSED
+  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
+  changed files (5), measured against the recorded closures in tests/closures.json:
+      dev/programme/delivery/4128.md
+      tests/entities.py
+      tests/mutation_ledger/killed_by/binary_sensor.py/InputHealthBinarySensor.is_on.RETURN_DEL.aa039ef2.json
+      tests/mutation_ledger/killed_by/binary_sensor.py/MoldFloorBreachBinarySensor._plan_outdoor_now.CMP_BOUND.689fc3e1.json
+      tests/mutation_ledger/killed_by/binary_sensor.py/MoldFloorBreachBinarySensor.is_on.CMP_BOUND.2837b3da.json
+      RUN   tests/doc_claims.py
+RECORD PR CLAIMS: three-dot touches neither card nor solver fixtures, so both claim files must be left exactly as this branch found them. They differ from the baseline's, which means this branch is about to add or DELETE a claim it did not write -- and a squash-merge applies that deletion to the baseline. Restore the files to the baseline's content.
+version-diff-done
