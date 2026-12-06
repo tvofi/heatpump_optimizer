@@ -67,3 +67,7 @@
 {"k": "custom_components/heatpump_optimizer/config_flow.py:1364:GUARD_OFF:6dceaf029e86", "s": "tests/finite_boundary.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/config_flow.py:1364:GUARD_OFF:6dceaf029e86", "s": "tests/doc_claims.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/config_flow.py:821:GUARD_OFF:151a1f5349f5", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2190:CMP_BOUND:5d654c82f556", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:1364:GUARD_OFF:6dceaf029e86", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:1364:GUARD_OFF:6dceaf029e86", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2190:CMP_BOUND:5168eb745a9a", "s": "tests/config_flow_steps.py", "hit": false}
