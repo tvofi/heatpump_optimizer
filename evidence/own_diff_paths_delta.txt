@@ -1,0 +1,75 @@
+18a19,20
+> tests/features_actuation.py
+> tests/features_frozen_budgets.json
+20d21
+< tests/features_surface.py
+23a25,28
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile._clock.BOOLOP.6de2f733.json
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile._clock.BOOLOP.ef7c822d.json
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile._clock.CMP_BOUND.f832ba8e.json
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile._clock.GUARD_OFF.5f41031e.json
+26a32
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.age_h.GUARD_OFF.498597f7.json
+28a35,38
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.expect.RETURN_DEL.7c08e532.json
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.from_dict.BOOLOP.124bdb4c.json
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.from_dict.GUARD_OFF.41cf368e.json
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.from_dict.RETURN_DEL.7edb83fa.json
+30a41,42
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.observe.CMP_BOUND.86aaa99c.json
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.observe.GUARD_OFF.093ddc2f.json
+32a45,48
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.observe.GUARD_OFF.aa28b450.json
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.observe.RETURN_DEL.4e30eae3.json
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.observe.RETURN_DEL.751fed99.json
+> tests/mutation_ledger/killed_by/approach.py/ApproachProfile.of_record.RETURN_DEL.e64d7241.json
+33a50
+> tests/mutation_ledger/killed_by/approach.py/_levels.GUARD_OFF.033bcbeb.json
+35a53,55
+> tests/mutation_ledger/killed_by/approach.py/_put.GUARD_OFF.ef7a944f.json
+> tests/mutation_ledger/killed_by/approach.py/_stored_bins.BOOLOP.07dbf8e9.json
+> tests/mutation_ledger/killed_by/approach.py/_stored_bins.RETURN_DEL.a8227ccf.json
+36a57
+> tests/mutation_ledger/killed_by/approach.py/ramp_levels.RETURN_DEL.bfb9ec42.json
+39c60
+< tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._record_accuracy.GUARD_OFF.fe5030a3.json
+---
+> tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._record_accuracy.GUARD_OFF.b36c07ff.json
+57a79,80
+> tests/mutation_ledger/killed_by/draw_range.py/DrawRange.from_dict.GUARD_OFF.9a5786aa.json
+> tests/mutation_ledger/killed_by/draw_range.py/_fold_window.BOOLOP.9ec55059.json
+58a82,84
+> tests/mutation_ledger/killed_by/draw_range.py/_fold_window.GUARD_OFF.0a81fe2a.json
+> tests/mutation_ledger/killed_by/draw_range.py/_fold_window.GUARD_OFF.55b57a0f.json
+> tests/mutation_ledger/killed_by/draw_range.py/_fold_window.GUARD_OFF.9ec55059.json
+59a86
+> tests/mutation_ledger/killed_by/draw_range.py/_fold_window.GUARD_OFF.d18dd8b6.json
+60a88,91
+> tests/mutation_ledger/killed_by/draw_range.py/approach_floor_kw.RETURN_DEL.0029f189.json
+> tests/mutation_ledger/killed_by/draw_range.py/expect.CMP_BOUND.3d811fd1.json
+> tests/mutation_ledger/killed_by/draw_range.py/expect.RETURN_DEL.3d811fd1.json
+> tests/mutation_ledger/killed_by/draw_range.py/fold.BOOLOP.4c695e41.json
+66d96
+< tests/mutation_ledger/killed_by/draw_range.py/fold.GUARD_OFF.d5c7f825.json
+67a98
+> tests/mutation_ledger/killed_by/draw_range.py/inside_approach.RETURN_DEL.2fa8f3be.json
+68a100,101
+> tests/mutation_ledger/killed_by/draw_range.py/solve_approach.GUARD_OFF.5e30d6e8.json
+> tests/mutation_ledger/killed_by/draw_range.py/solve_approach.RETURN_DEL.f3066a86.json
+71c104
+< tests/mutation_ledger/killed_by/optimizer.py/_shipped_and_received.RETURN_DEL.d631f182.json
+---
+> tests/mutation_ledger/killed_by/optimizer.py/_shipped_and_received.RETURN_DEL.f4412b97.json
+72a106,110
+> tests/mutation_ledger/killed_by/runs.py/_entry_action.RETURN_DEL.d5446df3.json
+> tests/mutation_ledger/killed_by/runs.py/_mean_excess.CLAMP_DROP.3ea02c2d.json
+> tests/mutation_ledger/killed_by/runs.py/_mean_excess.GUARD_OFF.c3a928c9.json
+> tests/mutation_ledger/killed_by/runs.py/_mean_excess.RETURN_DEL.f9337feb.json
+> tests/mutation_ledger/killed_by/runs.py/_received_row.CMP_BOUND.1e82863e.json
+74a113,114
+> tests/mutation_ledger/killed_by/runs.py/_received_row.GUARD_OFF.cd40a885.json
+> tests/mutation_ledger/killed_by/runs.py/_received_row.RETURN_DEL.a8227ccf.json
+85a126,128
+> tests/mutation_ledger/killed_by/runs.py/received.GUARD_OFF.a8c9943a.json
+> tests/mutation_ledger/killed_by/runs.py/received.GUARD_OFF.f04f7994.json
+> tests/mutation_ledger/killed_by/runs.py/received.RETURN_DEL.0592e3e4.json
