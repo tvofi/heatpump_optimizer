@@ -11,7 +11,9 @@ Alternatives (design section 4, each lost on the code): a push count from the ac
 
 ## Head
 
-`cffb9535ecd6e235b76d25887a00c7dcbc420555`, on merge base `3f27f27d600a4427b574d282377658979ecb700f` (origin/main at measurement, `date -u` 2026-12-05T23:34Z; `git merge-tree --write-tree origin/main HEAD` clean, so not merged). The head commit adds two `tests/closures.json` lines and nothing else (`git diff --stat d64c2a818f cffb9535ec` names that one file); the self-test, mutant, entities and live figures below were taken at d64c2a818f, whose `tools/` tree is the head's.
+`9d9a76cd957bdb291a514b1ebb0d9cb88a2926e8`, on merge base `3f27f27d600a4427b574d282377658979ecb700f` (origin/main at measurement, `date -u` 2026-12-06T02:02Z; `git merge-tree --write-tree origin/main HEAD` clean, so not merged).
+
+Delta for re-review from `00e7f9672160a63a84abd37bb74c6de7f3168985` (`git diff --stat 00e7f967 9d9a76cd` names one file, `tools/audit/seat/churn_guard_selftest.py`, 9 insertions, 6 deletions): the n10 import case passed `HPO_STATE_DIR=tempfile.mktemp()` to its child, a name returned unreserved (code-scanning alert 71, `py/insecure-temporary-file`). It now passes `os.path.join(tmp, "state")` under a `tempfile.TemporaryDirectory()` that the test never populates, so the path is created by nobody and is absent when the child runs; the child's `os.path.exists(os.environ['HPO_STATE_DIR'])` still prints `False`. `grep -n 'mktemp(' $(git diff --name-only 3f27f27d60...HEAD)` prints nothing. The case keeps its meaning: with a planted arm appended to `churn_guard.py` that runs `os.makedirs(os.environ["HPO_STATE_DIR"])` on import, `churn_guard.py --self-test` prints `FAIL import: merge_train under python3 -I gives both reads, no signal handler, no state dir (n10)` and `94 checks, 1 failed` (rc 1); reverted, `94 checks, 0 failed`. Every other figure below was taken at d64c2a818f/cffb9535, whose tree differs from this head only in that one test case.
 
 ## Mutation proof
 
@@ -49,7 +51,12 @@ Alternatives (design section 4, each lost on the code): a push count from the ac
 
 ## Red checks
 
-none
+Reds at `00e7f9672160a63a84abd37bb74c6de7f3168985`:
+
+- `code-scanning alert 71 (py/insecure-temporary-file)` and its check `CodeQL`: this branch's own defect, `tempfile.mktemp()` at `tools/audit/seat/churn_guard_selftest.py:248`, repaired in 9d9a76cd (## Head). The cheaper detector: `tools/audit/seat/tmp_paths.py --check`, which prepr and governance already run in seconds over every tracked `.py` under `tools/`, refuses fixed temp names but has no class for `tempfile.mktemp(`; one more `git grep` pattern there would have caught this before push, at a standing cost of one regex over the same scanned set per run. Not built in this group (its seam is tmp_paths.py's), so CodeQL stays the detector for this class.
+- `pr-contract / pr-contract`: refused the previous body, whose `## Red checks` read `none` while alert 71 was open; this body names it.
+- `gate`: red because no CI run at that head was judged against main (`FAIL run 47587190615: unreadable title`, the pr-contract failure of that run); not a defect of the diff, and it clears with the fresh run this push queues.
+- `tests / arch-instrument`, `tests / browser`, `tests / closures`, `tests / coverage`, `tests / coverage-ratchet`, `tests / mutation`, `tests / typing`, `tests / fast (3.14)` (legs 1/4 to 4/4), `governance / env-matrix`, `budget-raise-gate / budget-raise-gate`, `arch-score / arch-score`, `codeql / Analyze (javascript-typescript)`: conclusion `cancelled`, none failed. The head's `CI code` run 47585144000 was cancelled at 2026-12-06T00:27Z by the CI-priority cancel; not a defect of the diff, and this push queues a fresh run. No detector is owed for a cancellation.
 
 ## Forward-carry
 
