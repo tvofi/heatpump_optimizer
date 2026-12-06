@@ -227,8 +227,8 @@ def space_reference_cop(
 ) -> float:
     """The space COP an interval's evidence is judged against.
 
-    A measured COP (``observed``: a measured heat, or a COP sensor's reading)
-    carries the lift of the supply the machine
+    ``observed`` is a measured heat or a COP sensor's reading. A measured
+    COP carries the lift of the supply the machine
     ran at, so it is judged at that supply: the one COP law at a known water
     temperature, which :meth:`~.thermal_model.ThermalModel.compute_cop_dhw`
     is. The scale then learns what is left once lift is accounted for, and no

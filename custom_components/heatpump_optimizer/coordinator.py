@@ -1194,8 +1194,8 @@ async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
 
     Which learners it reaches, and on what, is :func:`heat_energy.close_span`'s:
     the space share replays from the span's opening state, and the COP folds
-    on the two counters' deltas, judged on the span's duty; a COP sensor's
-    readings, as the span's mean (``FlowCurveBias.observe_cop``, #4002).
+    on the two counters' deltas, judged on the span's duty. A COP sensor's
+    readings fold as the span's mean (``FlowCurveBias.observe_cop``, #4002).
     """
     ctx = _ctx_of(coord)
     meter = heat_energy.meter_of(coord)

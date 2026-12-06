@@ -878,8 +878,8 @@ def cop_observability(*, electric: bool, measured_heat: bool, estimated: bool, s
     ``electric``: an electrical figure the COP divides by (the power entity,
     or the electric counter a heat counter's span reads); ``measured_heat``:
     ``probe_install(...).measured_heat``, the heat counter or the thermal power
-    entity; ``estimated``: either side is a vendor's estimate, or with
-    ``sensor`` (a COP sensor, which answers alone) the sensor is.
+    entity. ``estimated``: the COP evidence is a vendor's estimate.
+    ``sensor``: a COP sensor answers for it alone.
     """
     if not electric:
         return COP_NO_ELECTRIC

@@ -1038,7 +1038,7 @@ const STRINGS = {
     "health.input_grid_fee_entity": "Sensor för aktuell avgift",
     "health.input_heat_pump_backup_heater_entity": "Elpatron för värme",
     "health.input_heat_pump_capacity_limited_entity": "Begränsad effekt (nattläge)",
-    "health.input_heat_pump_cop_entity": "COP-givare för värmepumpen",
+    "health.input_heat_pump_cop_entity": "Värmepumpens COP-givare",
     "health.input_heat_pump_defrost_entity": "Avfrostning",
     "health.input_heat_pump_dhw_booster_entity": "Elpatron i varmvattenberedaren",
     "health.input_heat_pump_energy_entity": "Energimätare för värmepumpen",
