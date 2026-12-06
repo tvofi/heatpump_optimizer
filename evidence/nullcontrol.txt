@@ -1,0 +1,8 @@
+base index_refusals: ['tests/features_inputs.py header: 617', 'tests/features_inputs.py R11-SEAM-combi-split: hot water counted by use on a combi store, the fraction and the forecast: 617', 'tests/features_inputs.py R11-SEAM-combi-split: the settlement counts hot water by use, the reasons by duty: 617', 'tests/features_surface.py R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on: 617']
+head index_refusals: []
+base _entries raises IndexError list index out of range
+head merge_tables(t,t,t)==t: True
+files equal: True
+recorded_at equal: True
+script-level non-index diffs: [] script sets equal: True
+span-level non-index diffs: [] 0

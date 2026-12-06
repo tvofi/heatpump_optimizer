@@ -1,0 +1,4 @@
+  FAIL a read of a file INERT names exactly selects only on that file, never its directory  [owners={'tests/a.py': {'changed': ['tests/case_closures.json', 'tests/typing_budgets.json'], 'via': 'inert_reads (dir: tests)'}, 'tests/b.py': {'changed': ['dev/audit/rounds/round9/nonesuch_probe.py'], 'via': 'inert_reads (dir: dev/audit/rounds/round9)'}}]
+  FAIL a diff inside one closure re-derives one entry, not eighteen  [case=scoped rederive=['tests/entities.py', 'tests/typing_ruler.py']]
+2 of 2897 ENTITY CHECKS FAILED
+real	14m10.701s
