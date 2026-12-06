@@ -1,0 +1,3 @@
+RESULT module_excess_loc=21669 count
+  ok   module_excess_loc 21669 <= 21669
+STRUCTURE RATCHET PASSED
