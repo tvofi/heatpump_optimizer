@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:expect CMP_BOUND 3d811fd1",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return draw.approach.expect(total, inside=excess > 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return draw.approach.expect(total, inside=excess >= 0.0)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+}
