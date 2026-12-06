@@ -240,12 +240,15 @@ def cases(cg) -> "dict[str, bool]":
     _, level0, _, _, _ = acted(dict(rr_cp, cp=0))
     res["hold: a CHURN-CP MAIN-ABSORB line carries hold-owed, a CHURN one does not"] = (
         level[0].endswith(" hold-owed") and "hold-owed" not in level0[0])
-    out = subprocess.run([sys.executable, "-I", "-c",
-                          "import os, signal, sys; sys.path.insert(0, sys.argv[1]); before = signal.getsignal(signal.SIGTERM);"
-                          " import churn_guard; s, l = churn_guard.train_hooks();"
-                          " print(callable(s), callable(l), signal.getsignal(signal.SIGTERM) == before,"
-                          " os.path.exists(os.environ['HPO_STATE_DIR']))", str(HERE)],
-                         capture_output=True, text=True, env=dict(os.environ, HPO_STATE_DIR=tempfile.mktemp()))
+    with tempfile.TemporaryDirectory() as tmp:
+        # A path under a private directory the test never creates: absent when the child runs.
+        out = subprocess.run([sys.executable, "-I", "-c",
+                              "import os, signal, sys; sys.path.insert(0, sys.argv[1]); before = signal.getsignal(signal.SIGTERM);"
+                              " import churn_guard; s, l = churn_guard.train_hooks();"
+                              " print(callable(s), callable(l), signal.getsignal(signal.SIGTERM) == before,"
+                              " os.path.exists(os.environ['HPO_STATE_DIR']))", str(HERE)],
+                             capture_output=True, text=True,
+                             env=dict(os.environ, HPO_STATE_DIR=os.path.join(tmp, "state")))
     res["import: merge_train under python3 -I gives both reads, no signal handler, no state dir (n10)"] = (
         out.returncode == 0 and out.stdout.split() == ["True", "True", "True", "False"] and out.stderr == "")
 
