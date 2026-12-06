@@ -16,7 +16,6 @@ from typing import TYPE_CHECKING, Any, Callable, cast
 import numpy as np
 
 from . import mixing_valve
-from .const import DHW_COOLING_REFERENCE_AMBIENT_TEMP as TANK_ROOM_AMBIENT_TEMP
 
 if TYPE_CHECKING:
     from .thermal_model import ThermalModel, ThermalParameters, ThermalState
@@ -118,7 +117,7 @@ def single_valve_rates(
     c_buf = buffer_capacity(p)
     flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua)
     q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
-        T_buf - TANK_ROOM_AMBIENT_TEMP
+        T_buf - p.tank_room_temp
     )
     source_kw: Any = 0.0
     lifted = source_active(source)
@@ -279,7 +278,7 @@ def valve_charge_demand(
     tank = state.buffer_tank_temperature
     goal = valve_hold_temperature(
         model, state, need_kw, outdoor_temp, wind_speed, precipitation)
-    loss = p.buffer_tank_heat_loss_coefficient * (tank - TANK_ROOM_AMBIENT_TEMP)
+    loss = p.buffer_tank_heat_loss_coefficient * (tank - p.tank_room_temp)
     return (
         _circuit_draw(circuits, tank) + loss
         + buffer_capacity(p) * (goal - tank) / dt_hours
