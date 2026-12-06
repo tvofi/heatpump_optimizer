@@ -3046,8 +3046,7 @@ const LANE_EDGE_GRAB_COARSE = 16;
  * index. */
 function slotHitExtents(drawn, plotL, plotR, minTarget, grows) {
   const out = drawn.map((d) => ({ left: d.x1, right: d.x2 }));
-  const order = drawn.map((d, i) => i).filter((i) => drawn[i].shown)
-    .sort((a, b) => drawn[a].x1 - drawn[b].x1);
+  const order = shownByX(drawn);
   const free = order.map((i) => grows(drawn[i]));
   const t = order.map((i, p) => {
     const d = drawn[i];
@@ -3093,6 +3092,12 @@ function slotHitExtents(drawn, plotL, plotR, minTarget, grows) {
   return out;
 }
 
+/** The indexes of a lane's shown runs, left to right. */
+function shownByX(drawn) {
+  return drawn.map((d, i) => i).filter((i) => drawn[i].shown)
+    .sort((a, b) => drawn[a].x1 - drawn[b].x1);
+}
+
 /** The lane's targets, where a slot boxed in under the floor shares one.
  *
  * `slotHitExtents` keeps every target off every other slot's ink, so a run
@@ -3107,9 +3112,8 @@ function slotHitExtents(drawn, plotL, plotR, minTarget, grows) {
  * locked run never joins. Returns `{left, right, members}` per target, in x
  * order, `members` the runs' indexes in `drawn`. */
 function slotHitGroups(drawn, plotL, plotR, minTarget, grows) {
-  const items = drawn.map((d, i) => ({ d, i })).filter((e) => e.d.shown)
-    .sort((a, b) => a.d.x1 - b.d.x1)
-    .map((e) => ({ x1: e.d.x1, x2: e.d.x2, shown: true, free: !!grows(e.d), members: [e.i] }));
+  const items = shownByX(drawn).map((i) =>
+    ({ x1: drawn[i].x1, x2: drawn[i].x2, shown: true, free: !!grows(drawn[i]), members: [i] }));
   for (;;) {
     const hits = slotHitExtents(items, plotL, plotR, minTarget, (it) => it.free);
     const width = (p) => hits[p].right - hits[p].left;
@@ -12670,23 +12674,18 @@ class LaneEditor {
         if (target) {
           const { left, right, members } = target;
           const hitW = Math.max(1, right - left);
-          const fmtT = (t) =>
-            new Date(t).toLocaleTimeString(ACTIVE_LANG, {
-              hour: "2-digit",
-              minute: "2-digit",
-            });
           const label = members.length > 1
             ? L("slots.group_aria", {
                 lane: spec.label,
                 times: members.map((m) => {
                   const r = drawn[m].run;
-                  return `${fmtT(r.start)}–${fmtT(r.end)}`;
+                  return `${whyClock(r.start)}–${whyClock(r.end)}`;
                 }).join(", "),
               })
             : L("slots.slot_aria", {
                 lane: spec.label,
-                start: fmtT(run.start),
-                end: fmtT(run.end),
+                start: whyClock(run.start),
+                end: whyClock(run.end),
               });
           const shared = members.length > 1 ? ` data-members="${members.join(" ")}"` : "";
           out.push(
@@ -12856,16 +12855,14 @@ class LaneEditor {
     // Whole sentences per channel rather than an interpolated noun: gendered
     // articles and compound nouns make "Remove this {channel} slot" untranslatable.
     const dhw = channel === "dhw";
-    const fmtT = (t) =>
-      new Date(t).toLocaleTimeString(ACTIVE_LANG, { hour: "2-digit", minute: "2-digit" });
     const rows = members && members.length > 1
       ? members.filter((m) => runs[m] && runs[m].end > lo)
       : [];
     menu.innerHTML = rows.length
       ? rows.map((m) => `<button type="button" data-act="remove" data-index="${m}">${esc(
           L(dhw ? "menu.remove_slot_at_dhw" : "menu.remove_slot_at_space", {
-            start: fmtT(runs[m].start),
-            end: fmtT(runs[m].end),
+            start: whyClock(runs[m].start),
+            end: whyClock(runs[m].end),
           })
         )}</button>`).join("")
       : editable
