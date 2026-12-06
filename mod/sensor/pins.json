@@ -1,0 +1,152 @@
+{
+  "custom_components/heatpump_optimizer/sensor.py:<module> CONST c1442a72": {
+    "killed_by": "tests/entities.py",
+    "old": "PARALLEL_UPDATES = 0",
+    "reason": "Recorded by `mutation_table.py --drain`: CONST (`PARALLEL_UPDATES = 1.0`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:<module> GUARD_OFF e1433e05": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "if TYPE_CHECKING:",
+    "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:ContractComparisonSensor._waiting_for RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:CurrentCOPSensor.native_value RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:CurrentPowerSensor.native_value RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:CurrentSetpointSensor.native_value RETURN_DEL 6135651f": {
+    "killed_by": "tests/finite_boundary.py",
+    "old": "            return _as_float(action.get(\"setpoint\"))",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:CurrentSetpointSensor.native_value RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:DHWScheduleSensor.extra_state_attributes RETURN_DEL fc97300a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {}",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:DHWScheduleSensor.native_value RETURN_DEL 506948c6": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return \"no schedule\"",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:DHWTemperatureSensor.extra_state_attributes RETURN_DEL fc97300a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {}",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:ECL110EffectiveDisplaceSensor.extra_state_attributes RETURN_DEL fc97300a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {}",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:FrequencyAdvisorSensor._waiting_for RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:HeatPumpActionSensor.extra_state_attributes RETURN_DEL fc97300a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {}",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:HeatPumpActionSensor.native_value RETURN_DEL 26fa4107": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return \"unknown\"",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:LastOptimizationSensor.native_value RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:NextOptimizationSensor.native_value RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:ObservedCOPSensor._waiting_for RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:OptimizationModeSensor.native_value RETURN_DEL 26fa4107": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return \"unknown\"",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:OptimizationScoreSensor.extra_state_attributes GUARD_OFF 233605f8": {
+    "killed_by": "tests/entities.py",
+    "old": "        if scores.get(\"overall\") is None:",
+    "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:OptimizationStatusSensor.extra_state_attributes RETURN_DEL fc97300a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {}",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:OptimizationStatusSensor.native_value RETURN_DEL cfd5f3d3": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return \"not_run\"",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:PredictionAccuracySensor._waiting_for RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:PredictiveInsightSensor.extra_state_attributes RETURN_DEL fc97300a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {}",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:PredictiveInsightSensor.native_value RETURN_DEL 26fa4107": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return \"unknown\"",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:ScheduleSensor.extra_state_attributes RETURN_DEL fc97300a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {}",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:SolarHeatGainSensor.extra_state_attributes GUARD_OFF ce3645d2": {
+    "killed_by": "tests/entities.py",
+    "old": "        if self.coordinator.data:",
+    "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=4."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:SolarHeatGainSensor.extra_state_attributes RETURN_DEL fc97300a": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return {}",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:WoodBurnAdvisorSensor._waiting_for RETURN_DEL d7923b87": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "        return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:_MeasuredStoreMixin.available RETURN_DEL c3fdf4e9": {
+    "killed_by": "tests/entities.py",
+    "old": "        return bool(super().available and battery.get(\"measured_components\"))",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=6."
+  },
+  "custom_components/heatpump_optimizer/sensor.py:_sensor_advisor_attribute RETURN_DEL 3a105b9b": {
+    "killed_by": "tests/plan_view.py",
+    "old": "    return {\"sensor_advisor\": ranking} if ranking else {}",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
