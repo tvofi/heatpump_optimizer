@@ -1,0 +1,15 @@
+  ok   R11-MUTPIN-legionella 20ba716f one long observation gap claims at most 90 min of hold
+  ok   R11-MUTPIN-legionella null 20ba716f a gap under the cap claims all of it
+  ok   R11-MUTPIN-legionella 667a5f81 a hold of exactly the hold minutes credits the cycle
+  ok   R11-MUTPIN-legionella null 667a5f81 a minute short of the hold credits nothing
+  ok   R11-MUTPIN-legionella 44ac87d4 a reading on target less 1.5 keeps the hold
+  ok   R11-MUTPIN-legionella null 44ac87d4 a reading under target less 1.5 starts it over
+  ok   R11-MUTPIN-legionella dc140971 a credit at the boost's start instant is success
+  ok   R11-MUTPIN-legionella null dc140971 an uncredited boost records its attempt
+  ok   R11-MUTPIN-legionella bb4d484e a peak on target less 1.0 raises no unreachable notice
+  ok   R11-MUTPIN-legionella null bb4d484e a peak under target less 1.0 raises it
+  ok   R11-MUTPIN-legionella d21ebba6 a cycle due this hour is not mode-blocked overdue
+  ok   R11-MUTPIN-legionella null d21ebba6 an hour past due is one day overdue
+  ok   R11-MUTPIN-legionella 6a65d5f8 an unchanged mode block writes its notice once
+  ok   R11-MUTPIN-legionella null 6a65d5f8 a cleared block writes again
+ALL 458 GUARD PIN CHECKS PASSED
