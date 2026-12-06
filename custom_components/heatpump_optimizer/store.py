@@ -548,8 +548,11 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "boost": {
         "dhw/until": _AT, "space/until": _AT, "space/since": _AT,
         "block_dhw/until": _AT, "block_space/until": _AT,
+        # boost.supply_link's mark: the block wrote OFF over cooling.
+        "block_cool_off": _FLAG,
         # The boost's length, written only when not the switch's two hours.
-        **{f"{ch}/hours": Domain("real", 0.25, c.BOOST_MAX_HOURS) for ch in ("dhw", "space")},
+        **{f"{ch}/hours": Domain("real", 0.25, c.BOOST_MAX_HOURS)
+           for ch in ("dhw", "space", "block_dhw", "block_space")},
         # #1935: the settling tail runs past the overlay's own window.
         "space_settle/until": Domain("instant", ahead_h=c.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS),
         "space_settle/boosted_h": Domain("real", 0.0, _SPAN_MAX_H, null=True),

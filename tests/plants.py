@@ -363,7 +363,8 @@ def _sh_inputs(minute, *, dhw=False, cold=False, disinfecting=False, state="off"
         action={"heat_pump_on": True}, measured_power_kw=None, disinfecting=disinfecting)
 
 
-_sh_none = SimpleNamespace(active=lambda _c, _n: False)
+# boost.BoostState with nothing pressed: no boost live, no full block.
+_sh_none = SimpleNamespace(active=lambda _c, _n: False, full_block=lambda _n=None: False)
 
 
 # A hot water -> heating mode write while the compressor runs stops it on some
