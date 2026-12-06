@@ -105973,11 +105973,11 @@ def _uf_trace(true_lift_k, evidence="rise", quantum=0.01, heat=True, flagged=(),
               heat_from=3, external=False, unread_k=None):
     """The learner over the trace: (booked kWh, usage profile moved).
 
-    The charge's heat (``true_lift_k`` x the tank's kWh/K, evenly over the five
-    intervals ending at samples 3..7) is booked to hot water on a rising interval
-    alone (``rise``: no mode entity, the plan rule) or on each one (``mode``: the
-    dwell saw the duty); ``heat=False`` is no counter, ``unread_k`` the sample
-    whose counter read failed."""
+    The charge's heat is ``true_lift_k`` x the tank's kWh/K, spread evenly over
+    the five intervals ending at samples 3..7. It is evidenced as hot water on a
+    rising interval alone (``rise``: no mode entity, the plan rule) or on each
+    one (``mode``: the dwell saw the duty). ``heat=False`` is no counter;
+    ``unread_k`` is the sample whose counter read failed."""
     cap = ThermalParameters(dhw_enabled=True).dhw_store.capacity_kwh_per_c
 
     def steps(k, lrn):
@@ -106034,10 +106034,10 @@ R.check(
     f"{_uf_half} half={2.0 * _UF_CAP:.4f}",
 )
 
-# The ends of the input range, each releasing what is held as it books without the
-# counter: a counter step coarser than the booking it would decide, a charge whose
-# heat starts past DHW_CHARGE_SETTLE_HOURS after the fall, a frozen interval inside
-# the episode (dropped, as ChargeSettle's deferred hours are), and a flagged charge.
+# The ends of the input range. Each releases what is held as it books without the
+# counter: a counter step coarser than the booking, a charge whose heat starts
+# past DHW_CHARGE_SETTLE_HOURS after the fall, and a flagged charge. A frozen
+# interval inside the episode drops it, as ChargeSettle's deferred hours are.
 _uf_edges = {
     "coarse": _uf_trace(8.0, quantum=5.0), "late": _uf_trace(8.0, heat_from=5), "unread": _uf_trace(8.0, unread_k=3),
     "frozen": _uf_trace(8.0, occupied_k=4), "flagged": _uf_trace(8.0, flagged=range(2, 8)),
@@ -106071,11 +106071,11 @@ def _uf_shape(changes_k, dhw_k, mode=True, start=None, flagged=(), minutes=10):
     return (_uf_booked(metered), metered), (_uf_booked(bare), bare)
 
 
-# The shapes at the rule's seams: a dip spread over two samples (both falls are the
-# episode's), a charge inside one interval whose reading recovers once it stops (the
-# interval after the charge closes the episode), a charge whose heat exceeds the fall
-# (the episode never books more than the falls one by one), and a charge past
-# DHW_COOLING_MAX_SAMPLE_HOURS (released as booked).
+# The shapes at the rule's seams. A dip spread over two samples: both falls are
+# the episode's. A charge inside one interval whose reading recovers once it
+# stops: the interval after the charge closes the episode. A charge whose heat
+# exceeds the fall: never more than the falls one by one. A charge past
+# DHW_COOLING_MAX_SAMPLE_HOURS: released as booked.
 _UF_CHANGES = [0.0, -4.0, 0.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0]
 _uf_sh = {
     "spread": _uf_shape([0.0, -3.0, -1.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0], {k: 1.6 for k in range(3, 8)}, mode=False),
@@ -106097,9 +106097,9 @@ R.check(
 )
 
 # A plain draw with no charge is learned alike by the metered and the unmetered
-# learner, on a Saturday (the weekend profile) and when a charge earlier in the window
-# folded energy provisionally (a draw while it settled, which no rise took back): the
-# released fall takes nothing back. Null control for every row above.
+# learner, the null control for every row above. Two arms: a Saturday (the
+# weekend profile), and a window where an earlier charge folded energy
+# provisionally (a draw while it settled). The released fall takes nothing back.
 _UF_SAT = datetime(2026, 1, 17, 6, 0, tzinfo=UTC)
 _uf_plain = {
     "saturday": _uf_shape([0.0, -3.0, 0.0, 0.0, 0.0], {}, start=_UF_SAT),
@@ -106118,17 +106118,6 @@ R.check(
     "profiles and their day counts, on a Saturday and after a charge's provisional fold",
     all(_uf_alike(v) for v in _uf_plain.values()) and _uf_plain["saturday"][0][1].daytype_samples == [0, 1],
     f"{ {k: (v[0][0], v[1][0], v[0][1].daytype_samples) for k, v in _uf_plain.items()} }",
-)
-
-
-from heatpump_optimizer.dhw_draws import occurrence_label as _uf_label  # noqa: E402
-
-_UF_645 = datetime(2026, 1, 14, 6, 45, tzinfo=UTC)
-R.check(
-    "a fold at 06:45 lands in the 06:30-08:00 window's occurrence when the day has it in force; "
-    "with no window in force that day it lands in none (D17-s3-51), as the learner's fold did",
-    _uf_label(_UF_645, [(6.5, 8.0)], [(6.5, 8.0)]) == "06:30-08:00" and _uf_label(_UF_645, [(6.5, 8.0)], []) == "",
-    f"{_uf_label(_UF_645, [(6.5, 8.0)], [(6.5, 8.0)])!r}",
 )
 
 

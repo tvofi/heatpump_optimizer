@@ -495,16 +495,18 @@ class HeatEnergyMeter:
             cadence_h=cadence_min / 60.0, bounds_h=bounds_h,
             max_heat_kw=params.max_electrical_power * params.cop_nominal_floored,
         )
-        aligned = sees_dhw and None not in (heat_kwh, last) and last_at == self.cycle[0] is not None
-        self._step = (heat_kwh - last, _hours(at, last_at)) if aligned and heat_kwh >= last else None
+        self._step = None
+        if sees_dhw and heat_kwh is not None and last is not None and last_at is not None:
+            if last_at == self.cycle[0] and heat_kwh >= last:
+                self._step = (heat_kwh - last, _hours(at, last_at))
 
     def dhw_heat_step(self, plan_split: tuple[float, float]) -> HeatStep | None:
         """This cycle's hot-water heat: the counter's step split on ``plan_split``.
 
-        ``None`` without a step read at both of the cycle's instants, a counter
-        that went back, or one not declared to see the hot water, or with a
-        heater on (:meth:`observe_cycle`): the tank's draw learner (#3769)
-        then books as it did without the counter.
+        ``None`` without a step read at both of the cycle's instants, for a
+        counter that went back, and where :meth:`observe_cycle` was told the
+        counter does not see the hot water or a heater ran. The tank's draw
+        learner (#3769) then books as it did without the counter.
         """
         if self._step is None:
             return None

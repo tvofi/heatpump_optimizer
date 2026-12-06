@@ -38,8 +38,8 @@ from .const import (
     DHW_DAYTYPE_BLEND_K,
     DOMAIN,
 )
-from .dhw_schedule import windows_in_force
-from .dhw_draws import DrawStats, labels_for, occurrence_label
+from .dhw_schedule import hour_in_windows, windows_in_force
+from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
 from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
 from .inputs import plausible_c
 from .thermal_model import ThermalParameters
@@ -167,21 +167,23 @@ class UnflaggedCharge:
     """A charge the plan never flagged, told from the draw before it by its heat (#3769, D2-s3-08).
 
     A self-setting pump charges on its own, mostly because a draw cooled the
-    tank, and the charge's start dip reads as that draw: the readings and the
+    tank. The charge's start dip then reads as that draw: the readings and the
     plan's flag are the same for both (m5_tankfall's ``draw_then_charge``
-    arm). The hot-water heat the counter delivered is not. An unflagged
-    interval whose fall books a draw is held, with each interval after it while
-    hot-water heat flows, or for DHW_CHARGE_SETTLE_HOURS until it does; the
-    first interval without it, whose reading the dip has left, closes the
-    episode, and the held falls' draw is its energy balance: the most heat hot
-    water can have taken, less the tank's net rise and its standby loss. The dip, which the charge refills
-    without the tank having lost the heat, books nothing; the draw that
-    triggered the charge books what the balance leaves, never more than the
-    intervals book one by one. A fall whose booking is within one counter step
-    (``HeatStep.quantum``) is not held: the counter cannot decide it. No metered
-    step over an interval, no heat within the settle hours, or an episode past
-    DHW_COOLING_MAX_SAMPLE_HOURS releases what is held as it books without the
-    counter. In memory: a restart forgets it.
+    arm). The hot-water heat the counter delivered is not.
+
+    An unflagged interval whose fall books a draw is held. Each interval after
+    it joins while hot-water heat flows, or for DHW_CHARGE_SETTLE_HOURS until
+    it does. The first interval without that heat closes the episode, its
+    reading clear of the dip. The held falls' draw is then the energy balance:
+    the most heat hot water can have taken, less the tank's net rise and its
+    standby loss. The dip, refilled without the tank having lost the heat,
+    books nothing; a triggering draw books what the balance leaves, never more
+    than the falls one by one.
+
+    A fall within one counter step (``HeatStep.quantum``) is not held: the
+    counter cannot decide it. No metered step, no heat within the settle
+    hours, or an episode past DHW_COOLING_MAX_SAMPLE_HOURS releases what is
+    held as it books without the counter. In memory: a restart forgets it.
     """
 
     held: list[Held] = field(default_factory=list)
@@ -561,6 +563,7 @@ class DhwProfileLearner:
         if not took:
             await self._learn_fall(obs, heated_interval, settling, charge=started_heated or settling,
                                    recovered_k=recovered_k)
+        return None
 
     async def _learn_fall(self, fall: Held, heated: bool = False, settling: bool = False, *,
                           charge: bool = False, recovered_k: float = 0.0) -> None:
@@ -605,8 +608,13 @@ class DhwProfileLearner:
         cap = params.dhw_store.capacity_kwh_per_c
         intensity = max(0.0, temp_drop / dt_h - self._standby_rate(previous_temp))
         energy_kwh = intensity * dt_h * cap  # beyond standby
+        # The stats table is keyed by the flat windows, as the planner reads
+        # it; whether the draw fell in a window is the day's own answer
+        # (dhw_schedule.windows_in_force, D17-s3-51).
         windows = params.dhw_demand_windows
-        label = occurrence_label(now, windows, windows_in_force(params, None, now, self._holidays(now)))
+        hour = now.hour + now.minute / 60.0
+        in_force = hour_in_windows(hour, windows_in_force(params, None, now, self._holidays(now)))
+        label = draw_window_label(hour, windows) if in_force else ""
         self.draw_stats.prune(labels_for(windows))
         before = {k: len(v) for k, v in self.draw_stats.reservoirs.items()}
         taken_kwh = self.draw_stats.take_back(recovered_k * cap)
