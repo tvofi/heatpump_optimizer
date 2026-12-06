@@ -1,0 +1,7 @@
+diff --git a/custom_components/heatpump_optimizer/flow_lift.py b/custom_components/heatpump_optimizer/flow_lift.py
+index 25b8e27b09..0c648746a9 100644
+--- a/custom_components/heatpump_optimizer/flow_lift.py
++++ b/custom_components/heatpump_optimizer/flow_lift.py
+@@ -47 +47 @@ from .const import (
+-FLOW_BIAS_ALPHA = 0.1
++FLOW_BIAS_ALPHA = 0.2

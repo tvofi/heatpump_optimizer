@@ -38,3 +38,15 @@ run=2 tests/run.sh(full,drift) rc=0 3166s load1=1.15
 run=3 tests/guard_pins.py rc=0 6s
 run=3 tests/features_model.py rc=0 2s
 run=3 tests/features_actuation.py rc=0 3s
+run=3 tests/features_surface.py rc=0 21s
+run=3 tests/features_inputs.py rc=0 18s
+run=3 tests/config_flow_steps.py rc=0 19s
+run=3 tests/validate.py rc=0 24s
+run=3 tests/doc_claims.py rc=0 38s
+run=3 tests/block_duty.py rc=0 12s
+run=3 tests/edge.py rc=0 39s
+run=3 tests/run.sh(full,drift) rc=0 3171s load1=1.15
+=== START run=4 16:50:56 load1=1.15 diff=+FLOW_BIAS_ALPHA = 0.2
+run=4 tests/guard_pins.py rc=0 8s
+run=4 tests/features_model.py rc=0 2s
+run=4 tests/features_actuation.py rc=0 2s

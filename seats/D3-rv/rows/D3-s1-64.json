@@ -1,0 +1,59 @@
+{
+ "id": "D3-s1-64",
+ "status_at_main": "reproduced",
+ "V1_reproduce": {
+  "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_5cc84148.py",
+  "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+  "got": "label_baseline=fixed label_mutant=rules label_changed=1 value_delta=0.0 rules_tie_label_delta=0 null_label_delta=0 reach_from_config_tie=1 (identical; line at main grid_fee.py:419)",
+  "load1": 1.9,
+  "thread_factor": 1.0,
+  "outcome": "reproduced",
+  "perturbation": {
+   "change": "`            if rule.rate < lowest:` -> `<=` in memory",
+   "got": "label fixed -> rules on the -0.25/-0.25 tie, value unchanged",
+   "moved_as_stated": true
+  },
+  "baseline_rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_5cc84148.py (harness copied into $HOME/rv-base at its harness_path)",
+   "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+   "got": "identical to main and to the finder",
+   "load1": 0.49,
+   "thread_factor": 1.0,
+   "outcome": "reproduced exactly",
+   "perturbation": {
+    "change": "`            if rule.rate < lowest:` -> `<=` in memory",
+    "got": "same",
+    "moved_as_stated": true
+   }
+  }
+ },
+ "V2_independent": {
+  "command": "cd $HOME/rv-main && python3 tools/audit/seat/mutant_run.py --in-place --spec $HOME/rv-D3/seat/v2/spec.json --cmd 'bash $HOME/rv-D3/seat/v2/v2cmd.sh' --timeout 9000  (stage 1: guard_pins, features_model/actuation/surface/inputs, config_flow_steps, validate, doc_claims, block_duty, edge, stop at first red; stage 2: GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a (main^1; GOLDEN_REF=main trips env_drift's and stress.py's self-comparison refusal) tests/run.sh, which runs env_drift.py --all and every script incl. stress.py). NULL: SURVIVED NULL (full gate rc=0, 3078 s, load1 1.14); own probe: cd <clean main worktree> && PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-64",
+  "metric": "(decisive) mutant_run.py verdict for THIS finding's exact old->new line at main through the full CI gate; (beside it) cases of own inputs whose public output moves under the whole-module mutant, null case must be 0",
+  "got": "SURVIVED D3-s1-64_5cc84148 under a GREEN null: stage 1 all 10 rc=0, full gate rc=0 (3171 s, load1 1.15). The ledger's min_component GUARD_OFF f5134440 on the same line (features.py) is a different operator. Own probe: moved=3/3 tie configs, of which 1 negative tie (the only kind the coordinator's grid_fee_sign notice shows, coordinator.py:7383-7385), null=0",
+  "load1": 1.15,
+  "difference": "none in verdict; my gate run settles the finder's RED-AS-NULL as SURVIVED",
+  "comparable": true
+ },
+ "V3_reach_class": {
+  "attacks": [
+   "contention: the verdict is a pass/fail count and the probe numbers are deterministic floats/labels, immune to load; gate wall provisional (load1 ~1.1) -- holds",
+   "gate mode: run at main through GATE_SCOPE=full GOLDEN_MODE=drift (env_drift.py --all against main^1) -- the CI mode, not the 5-fixture default; SURVIVED there with gate rc=0. RED-AS-NULL (finder's fullgate.py:155) means: the gate went red but no script failed more checks than the finder's own red null (closure.py selftest, entities.py, harness_headers.py were red unmutated on box D3-rem). It is not a kill, but it is not a clean survival either: a kill hiding inside the three null-red scripts could not be excluded, so on its own it supported the survivor claim only weakly. My null is green, so the weakness is removed -- holds",
+   "grid artefact: not an aggregate; own V2 cases are listed one by one -- holds",
+   "null control: mutant_run's automatic NULL SURVIVED on the full gate (rc=0), and both probes' null arms read 0 -- present and passing",
+   "real HA vs stub: min_component's label reaches a user only through the grid_fee_sign repair notice, raised only when the lowest component is negative, which the config flow now refuses for rules (a stored or hand-edited config still reaches it) -- reachable but narrow",
+   "severity by consequence: only the source word of a repair notice on an exact negative tie, both words true; low/hygiene as a test gap"
+  ],
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-64",
+   "got": "null=0 (rule -0.4 strictly below fixed 0.1); gate NULL SURVIVED"
+  },
+  "test_gap_mutation": "custom_components/heatpump_optimizer/grid_fee.py:419 `            if rule.rate < lowest:` -> `<=` (main; baseline :383)",
+  "severity": "low",
+  "seam_rule": "the finder's rule (tabulate.py --tsv | grep SURVIVED) lists its own baseline survivor table, a record and not a re-measure at main; it does enumerate the phenomenon (surviving single-line mutants) as a class, so it is accepted as the class rule, with mutant_run.py over the line as the per-seam check at main",
+  "class": "hygiene"
+ },
+ "vote": "verify",
+ "vote_severity": "low",
+ "metric_definition": "mutant_run verdict for the exact line edit through the full CI gate at main; probe: (value, source) of min_component on a fixed/rule tie"
+}

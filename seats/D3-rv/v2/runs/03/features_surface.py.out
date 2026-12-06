@@ -491,3 +491,340 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   [space and hot water, with optional sensors] diagnose_interval (read-only) runs for admin-id
   ok   [space and hot water, with optional sensors] debug_collect with no user (an automation) runs and answers
 No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [space and hot water, with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [space and hot water, with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [space and hot water, with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [space and hot water, with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [space and hot water, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [space and hot water, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [space and hot water, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [space and hot water, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [space and hot water, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [combi tank, without optional sensors] the entry sets up
+  ok   [combi tank, without optional sensors] a payload is driven for every admin action
+  ok   [combi tank, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [combi tank, without optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [combi tank, without optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [combi tank, without optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [combi tank, without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [combi tank, without optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [combi tank, without optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [combi tank, without optional sensors] apply_topology: an administrator reaches the handler
+  ok   [combi tank, without optional sensors] assign_entity: an administrator reaches the handler
+  ok   [combi tank, without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [combi tank, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [combi tank, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [combi tank, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [combi tank, without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [combi tank, with optional sensors] the entry sets up
+  ok   [combi tank, with optional sensors] a payload is driven for every admin action
+  ok   [combi tank, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [combi tank, with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [combi tank, with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [combi tank, with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [combi tank, with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [combi tank, with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [combi tank, with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [combi tank, with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [combi tank, with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [combi tank, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [combi tank, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [combi tank, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [combi tank, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [combi tank, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [two zones, without optional sensors] the entry sets up
+  ok   [two zones, without optional sensors] a payload is driven for every admin action
+  ok   [two zones, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [two zones, without optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [two zones, without optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [two zones, without optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [two zones, without optional sensors] debug_collect with no user (an automation) runs and answers
+  ok   [two zones, without optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [two zones, without optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [two zones, without optional sensors] apply_topology: an administrator reaches the handler
+  ok   [two zones, without optional sensors] assign_entity: an administrator reaches the handler
+  ok   [two zones, without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [two zones, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [two zones, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [two zones, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [two zones, without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [two zones, with optional sensors] the entry sets up
+  ok   [two zones, with optional sensors] a payload is driven for every admin action
+  ok   [two zones, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [two zones, with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [two zones, with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [two zones, with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [two zones, with optional sensors] debug_collect with no user (an automation) runs and answers
+  ok   [two zones, with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [two zones, with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [two zones, with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [two zones, with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [two zones, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [two zones, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [two zones, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [two zones, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [two zones, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [hybrid (backup heater), without optional sensors] the entry sets up
+  ok   [hybrid (backup heater), without optional sensors] a payload is driven for every admin action
+  ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [hybrid (backup heater), without optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [hybrid (backup heater), without optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [hybrid (backup heater), without optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [hybrid (backup heater), without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [hybrid (backup heater), without optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [hybrid (backup heater), without optional sensors] apply_topology: an administrator reaches the handler
+  ok   [hybrid (backup heater), without optional sensors] assign_entity: an administrator reaches the handler
+  ok   [hybrid (backup heater), without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [hybrid (backup heater), without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [hybrid (backup heater), without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [hybrid (backup heater), with optional sensors] the entry sets up
+  ok   [hybrid (backup heater), with optional sensors] a payload is driven for every admin action
+  ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [hybrid (backup heater), with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [hybrid (backup heater), with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [hybrid (backup heater), with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [hybrid (backup heater), with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [hybrid (backup heater), with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [hybrid (backup heater), with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [hybrid (backup heater), with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [hybrid (backup heater), with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [hybrid (backup heater), with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [hybrid (backup heater), with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [outside source (wood furnace), without optional sensors] the entry sets up
+  ok   [outside source (wood furnace), without optional sensors] a payload is driven for every admin action
+  ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [outside source (wood furnace), without optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [outside source (wood furnace), without optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [outside source (wood furnace), without optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [outside source (wood furnace), without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [outside source (wood furnace), without optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [outside source (wood furnace), without optional sensors] apply_topology: an administrator reaches the handler
+  ok   [outside source (wood furnace), without optional sensors] assign_entity: an administrator reaches the handler
+  ok   [outside source (wood furnace), without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [outside source (wood furnace), without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [outside source (wood furnace), without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [outside source (wood furnace), with optional sensors] the entry sets up
+  ok   [outside source (wood furnace), with optional sensors] a payload is driven for every admin action
+  ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [outside source (wood furnace), with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [outside source (wood furnace), with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [outside source (wood furnace), with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [outside source (wood furnace), with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [outside source (wood furnace), with optional sensors] factory_reset: an administrator reaches the handler
+
+ALL 504 FEATURE CHECKS (surface) PASSED
