@@ -3107,6 +3107,20 @@ const LEGACY_STAT_SUFFIXES = {
   "_plan_monthly_savings": "_monthly_savings",
   "_cost_current_electricity_price": "_current_electricity_price",
 };
+// The suffixes of the sensors this install creates only with an optional
+// part: the tank and lower-floor probes (entity.py's DHWEntityMixin, #1542)
+// and the hot-water and mixing-valve advisors. Without the part the
+// derivation from this card's own plan sensor finds nothing, and a suffix
+// scan would read another entry's or another integration's sensor of that
+// name as this install's own, which no shape tells apart. So `statEntity`
+// reads them through the derivation only, the rule `HistorySource.entityIds`
+// keeps for the two probes (D12 pass 3, P3-G5).
+const DERIVE_ONLY_SUFFIXES = new Set([
+  "_dhw_temperature",
+  "_lower_floor_temperature",
+  "_dhw_setpoint_advisor",
+  "_valve_target_recommendation",
+]);
 // #1333 renamed the two plan sensors' suggested object ids for new installs
 // only (`space_heating_plan` -> `plan_space_heating`, `dhw_heating_plan` ->
 // `plan_dhw_heating`); an existing install keeps its pre-#1333 registry id.
@@ -6474,6 +6488,13 @@ function defaultWindow(spFc, dhwFc, hours, now) {
     const t = parse(p);
     if (t !== null) allTimes.push(t);
   }
+  // The step in progress stays on the chart: the window opens at the start
+  // of the published step that contains now, since buildSeries drops every
+  // point before the window's start (D12 pass-3 carry D4). A clock on a step
+  // boundary opens at now, as before.
+  for (const t of allTimes) {
+    if (t < windowStart && now < t + PLAN_STEP_MS) windowStart = t;
+  }
   const inWindow = allTimes.some((t) => t >= windowStart && t <= windowEnd);
   if (!inWindow && allTimes.length) {
     windowStart = Math.min(...allTimes);
@@ -7161,10 +7182,10 @@ class PlanSource {
    * that) is both cheap and scoped to this card's config entry; a global
    * scan could bind the headline to another entry's — or a foreign
    * integration's — sensors. The scan survives only as a fallback for
-   * hand-renamed stat entities, and its result is cached even when it is a
-   * miss: the negative cache is keyed to the number of `sensor.` ids, so a
-   * late-arriving backend is still found without rescanning every state
-   * batch.
+   * hand-renamed stat entities, never for a DERIVE_ONLY_SUFFIXES one, and
+   * its result is cached even when it is a miss: the negative cache is
+   * keyed to the number of `sensor.` ids, so a late-arriving backend is
+   * still found without rescanning every state batch.
    */
   statEntity(suffix) {
     const states = this.hass && this.hass.states;
@@ -7198,6 +7219,7 @@ class PlanSource {
       }
     }
 
+    if (DERIVE_ONLY_SUFFIXES.has(suffix)) return null;
     const count = this.sensorCount(states);
     if (this.statMissAt[suffix] === count) return null;
     // Sorted iteration makes a tie deterministic, the same choice
@@ -7343,8 +7365,8 @@ class HistorySource {
     // device_class / options / unit sensor.py publishes); the prefix
     // derivation needs no such check, because it is keyed on OUR resolved
     // plan sensor and renames travel with the device. The two optional
-    // probes have no shape a foreign thermometer lacks, so they are never
-    // scanned for.
+    // probes (DERIVE_ONLY_SUFFIXES) have no shape a foreign thermometer
+    // lacks, so they are never scanned for.
     const temp = (a) => !!a && a.device_class === "temperature";
     const shapes = {
       _indoor_temperature_optimizer: temp,
@@ -16768,9 +16790,14 @@ class HeatpumpOptimizerCard extends HTMLElement {
         return t === null || t >= dw.start - 1;
       });
     };
+    // The recorded past of the hot-water channel rides only a DHW plan the
+    // install publishes: the action sensor carries power_kw on every row,
+    // so an install without hot water would otherwise get a past "DHW
+    // heating" series of zeros its live plan never has (D12 pass 3, P3-G4).
+    const dhwHist = hist && rawDhw.length ? hist.dhw : [];
     const built = buildSeries({
       spFc: hist ? [...hist.space, ...cut(spFc)] : spFc,
-      dhwFc: hist ? [...hist.dhw, ...cut(dhwFc)] : dhwFc,
+      dhwFc: hist ? [...dhwHist, ...cut(dhwFc)] : dhwFc,
       solarFc: hist ? [...hist.solar, ...cut(solarFc)] : solarFc,
       windowStart: view.start,
       windowEnd: view.end,
