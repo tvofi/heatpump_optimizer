@@ -588,34 +588,30 @@ SI_NONE, SI_DASH, SI_UNSUP = "none", "—", "not supported"
 SI_STEP = {"prices": [1.0], "cops": [3.0], "runs": [False], "timestamps": [datetime(2026, 1, 1, tzinfo=timezone.utc)], "forecast_kw": [0.0]}
 
 
-class SiReads(dict):
-    """An install that records every key a predicate reads, its copies into the same log."""
+class SiReads(collections.abc.Mapping):
+    """A read-only install that records every key a predicate reads: `get` and `in` go through
+    `__getitem__`."""
 
-    def __init__(self, *a, log=None):
-        super().__init__(*a)
-        self.log = set() if log is None else log
-
-    def copy(self):
-        return SiReads(self, log=self.log)
-
-    def get(self, k, d=None):
-        self.log.add(k)
-        return super().get(k, d)
+    def __init__(self, data):
+        self.data, self.log = dict(data), set()
 
     def __getitem__(self, k):
         self.log.add(k)
-        return super().__getitem__(k)
+        return self.data[k]
 
-    def __contains__(self, k):
-        self.log.add(k)
-        return super().__contains__(k)
+    def __iter__(self):
+        return iter(self.data)
+
+    def __len__(self):
+        return len(self.data)
 
 
 def si_mapping(install):
-    """Every gate call receives a fresh copy of a mapping; None or anything else is refused."""
+    """Every gate call receives a fresh dict copy of a mapping, or the read-only recorder itself;
+    None or anything else is refused."""
     if not isinstance(install, collections.abc.Mapping):
         raise Refuse(f"a gate is called on an install mapping only, got {install!r}")
-    return install.copy() if isinstance(install, SiReads) else dict(install)
+    return install if isinstance(install, SiReads) else dict(install)
 
 
 def si_production():
@@ -710,9 +706,9 @@ def si_render(table, spec):
     h = {l: any(table[(s, l)] for s in g) for l in levels}
     if any(v != (g[s] and h[l]) for (s, l), v in table.items()):
         raise Refuse("not separable into axes and control surface: the control level it needs depends on the axes")
-    true = [s for s in g if g[s] and s <= up]
+    true = [s for s in g if g[s]]
     m = [s for s in true if not any(t < s for t in true)]
-    if len(m) > 2 or (len(m) == 2 and any(len(s) != 1 for s in m)):
+    if len(m) > 1 and not (len(m) == 2 and all(len(s) == 1 for s in m)):
         raise Refuse(f"unreadable requirement {[sorted(s) for s in m]}: split the row or footnote it")
     cells = {}
     for a in ids:
@@ -746,10 +742,7 @@ def si_row(gate, spec, row):
                 raise Refuse(f"row {row['id']}: true without {'its also_needs key' if also else 'support'}, so it is no requirement")
             cells = {**si_render(t, spec), "also": SI_DASH}
         elif also:
-            tk = si_table(gate, spec, {also["key"]: also["present"]}, form)
-            if not any(tk.values()):
-                raise Refuse(f"row {row['id']}: false on every install, with its also_needs key too")
-            cells = {**si_render(tk, spec), "also": f"needs {also['label']}"}
+            cells = {**si_render(si_table(gate, spec, {also["key"]: also["present"]}, form), spec), "also": f"needs {also['label']}"}
         elif unsup:
             cells = {c: SI_UNSUP for c in [a["id"] for a in spec["axes"]] + ["control", "also"]}
         else:
@@ -763,8 +756,8 @@ def si_row(gate, spec, row):
 def si_load(repo):
     """The registry with keys resolved to const values, one gate per row and per defined axis."""
     reg = json.loads((Path(repo) / INSTALLS).read_text())
-    if not reg.get("rows") or not reg.get("axes"):
-        raise Refuse(f"{INSTALLS}: an empty registry is a refusal, never a pass")
+    if not reg.get("axes"):
+        raise Refuse(f"{INSTALLS}: a registry with no axis is a refusal, never a pass")
     mod = si_production()
     keys = lambda d: {si_key(mod, k): v for k, v in d.items()}
     spec = {"base": keys(reg["base"]), "levels": {l: keys(v) for l, v in reg["control"]["levels"].items()},
@@ -777,7 +770,7 @@ def si_load(repo):
     if len(observed) != 1 or observed[0]["gate"].get("observed") != "plan_published":
         raise Refuse(f"{INSTALLS}: exactly one row, the null control, is observed (plan_published); got {[r['id'] for r in observed]}")
     rows = [{**r, **({"also_needs": {**r["also_needs"], "key": si_key(mod, r["also_needs"]["key"])}} if r.get("also_needs") else {}),
-             "fn": None if r is observed[0] else si_gate(mod, r["gate"])} for r in reg["rows"]]
+             "fn": None if r["gate"].get("kind") == "k4" else si_gate(mod, r["gate"])} for r in reg["rows"]]
     return reg, spec, rows
 
 
@@ -1073,6 +1066,38 @@ def si_self_test(arm):
     arm("si a gate true only with a non-axis key reads Also needs, its axis cells computed with it",
         row(lambda c: bool(c.get("k") and c.get("y")), **k), {**yes, "y": "needs Y", "also": "needs K"})
     arm("si `K or X` with also_needs is refused", row(lambda c: bool(c.get("k") or c.get("x")), **k), "Refuse")
+    arm("si a column that only lifts another's veto is refused", row(lambda c: bool(c.get("x") and (c.get("y") or not c.get("z")))), "Refuse")
+    spec["base"] = {"x": 1}
+    arm("si an axis key in the base is removed with the axis", row(lambda c: bool(c.get("x"))), {**yes, "x": "needs X"})
+    spec["base"] = {}
+    ns = types.SimpleNamespace
+    fake = {"m": ns(on=lambda c: bool(c.get("w")), none_when=lambda c: None if c.get("w") else "frozen", stub=lambda co: co.thermal_params.flag,
+                    view=lambda config, *, prices, cops, runs, timestamps, forecast_kw: {"show": bool(config.get("w")), "cheap": bool(prices)},
+                    view_extra=lambda config, *, prices, cops, runs, timestamps, forecast_kw, extra: {},
+                    read_show=lambda d: bool(d["v"].get("show")), read_cheap=lambda d: bool(d["v"].get("cheap")),
+                    read_both=lambda d: bool(d["v"].get("show") or d["v"].get("cheap"))),
+            "thermal_model": ns(ThermalParameters=ns(from_config=lambda c: ns(flag=bool(c.get("w"))))), "const": ns(CONF_W="w")}
+
+    def kinds(spec_, *installs):
+        try:
+            g = si_gate(fake.__getitem__, spec_)
+            return tuple(g(c) for c in installs)
+        except Refuse:
+            return "Refuse"
+    k5 = {"kind": "k5", "producer": "m.view", "payload": "v"}
+    for label, spec_, want in (("k1 calls the predicate", {"kind": "k1", "call": "m.on"}, (True, False)),
+                               ("k1 true_when none is true on None", {"kind": "k1", "call": "m.none_when", "true_when": "none"}, (True, False)),
+                               ("k2 is the key's non-None presence", {"kind": "k2", "key": "CONF_W"}, (True, False)),
+                               ("k3 reads a parameters property", {"kind": "k3", "call": "flag"}, (True, False)),
+                               ("k3 calls a predicate on a coordinator stub", {"kind": "k3", "call": "m.stub"}, (True, False)),
+                               ("k5 projects the producer's view", {**k5, "call": "m.read_show", "reads": ["show"]}, (True, False)),
+                               ("k5 reading a field the empty horizon zeroes is refused", {**k5, "call": "m.read_cheap", "reads": ["cheap"]}, "Refuse"),
+                               ("k5 reading a field it does not declare is refused", {**k5, "call": "m.read_both", "reads": ["show"]}, "Refuse"),
+                               ("k5 whose producer needs a sequence no horizon fills is refused", {**k5, "producer": "m.view_extra", "call": "m.read_show", "reads": []}, "Refuse"),
+                               ("a gate naming no symbol is refused", {"kind": "k1", "call": "m.gone"}, "Refuse"),
+                               ("a key naming no const is refused", {"kind": "k2", "key": "CONF_GONE"}, "Refuse"),
+                               ("an unknown kind is refused", {"kind": "k9"}, "Refuse")):
+        arm(f"si {label}", kinds(spec_, {"w": 0} if spec_.get("kind") == "k2" else {"w": 1}, {}), want)
     try:
         si_mapping(None)
         got = "passed"
@@ -1110,11 +1135,18 @@ def si_self_test(arm):
     reg = json.loads((root / INSTALLS).read_text())
     arm("si the live registry prints one line per row and column", len(live), len(reg["rows"]) * (len(reg["axes"]) + 2))
     arm("si the live --installs are E, F, F - each axis, E + each axis and E + each level but none", len(si_installs(root)), 18)
+    for flag, want in (("--markdown", "\n".join(si_markdown(root))), ("--installs", json.dumps(si_installs(root), sort_keys=True))):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["d12-installs", flag, "--repo", str(root)])
+        arm(f"si the command line's {flag} prints it, unsorted", (rc, buf.getvalue().rstrip("\n")), (0, want))
     t = Path(tempfile.mkdtemp())
     try:
         (t / INSTALLS).parent.mkdir(parents=True)
         for label, edit in (("an empty registry", lambda d: d.update(rows=[])),
+                            ("a registry with no axis", lambda d: d.update(axes=[])),
                             ("a second observed row", lambda d: d["rows"].append(dict(d["rows"][0], id="p2"))),
+                            ("an observed row naming another observable", lambda d: d["rows"][0]["gate"].update(observed="plan_drawn")),
                             ("a gate naming no production symbol", lambda d: d["rows"][1]["gate"].update(kind="k1", call="thermal_model.no_such")),
                             ("a key naming no const", lambda d: d["base"].update(CONF_NO_SUCH=1)),
                             ("the wood axis without a key wood_furnace_on infers from", lambda d: d["axes"][2]["keys"].remove("CONF_EXTERNAL_HEAT_ENTITY")),
@@ -1423,8 +1455,8 @@ def main(argv=None):
             return 0
         ls = briefs(Path(a.repo)) if a.briefs else run(a.universe, a.repo, cells=a.cells, pairs=a.pairs, kind=a.kind, ledger=a.ledger, status=a.status, plane=a.plane,
                  state=a.state, by_file=a.by_file, ast_only=a.ast)
-    except (Refuse, SyntaxError, json.JSONDecodeError, KeyError) as e:
-        print(f"REFUSE: {e!s}", file=sys.stderr)
+    except (Refuse, SyntaxError, json.JSONDecodeError) as e:
+        print(f"REFUSE: {e}", file=sys.stderr)
         return 2
     print("\n".join(ls))
     return 0
