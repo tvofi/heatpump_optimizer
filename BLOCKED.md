@@ -1,17 +1,10 @@
-Question: the approved design (design.md at 7a9d662e73c0afce8f1f48a2d110b13504132ad0, section 7) starts R11-SEAM-docs from main only once R11-SEAM-product-text and R11-SEAM-combi-split merge, and both are still open at dispatch; start now from 2d6151ee6755 and merge main when they land, or re-dispatch after both merge?
+Stand-down (fire of dispatch b4c73f2c91, 2026-12-06): this payload predates the orchestrator's answer on inbox/r11-seam-docs a1d1514ce0 ("Stand down; the group is re-dispatched from main once #4104 merges, and that fire resumes from handoff-wip/r11-seam-docs"). At this fire R11-SEAM-product-text is still open: `gh api repos/tvofi/heatpump_optimizer/pulls/4104 --jq .state,.merged` -> open, false; `git merge-base --is-ancestor origin/handoff/r11-seam-product-text origin/main` -> not an ancestor (handoff tip 35d743ccd5, origin/main 8a9c9a5e54).
 
-Seat: fixer-r11-seam-docs, base 2d6151ee6755c3b477828f2bac966286e4f02a7f (= origin/main at the check).
-
-Refusing rule: fixer.md step 17, "a group's architect note followed; a departure is raised, not made". design.md section 7: "Last group: starts from main once `R11-SEAM-product-text` and `R11-SEAM-combi-split` (README.md, tests/doc_claims.py) merge, then re-measures section 1."
-
-Measured state (git merge-base --is-ancestor origin/handoff/<topic> origin/main, then GET pulls/<n>):
-
-    handoff/r11-seam-combi-split   808f05d8a1  NOT-MERGED   PR #4014 open, mergeable_state=blocked, last comment "Fix review: merge 3d2f5634ec7b"
-    handoff/r11-seam-product-text  a73b9ffda9  NOT-MERGED   PR #4104 open, mergeable_state=blocked, no review comment
-
-Overlap with this group's files (git diff --stat merge-base...handoff/<topic>):
-
-    combi-split:  README.md 6, docs/configuration.md 2, tests/doc_claims.py 2
-    product-text: docs/configuration.md 18, docs/setup.md 2, tests/doc_claims.py 33, card JS 24 (carry 0's PNG re-take needs the card change on main)
-
-No code was written; no handoff/r11-seam-docs ref is pushed.
+Before the inbox note was read, one step was committed on a branch cut from origin/main 8a9c9a5e54 and is kept here for the resuming fire (text-only, no tests/ or production change):
+- docs/how-it-works.md: input max ages from const.INPUT_MAX_AGE_MINUTES / INPUT_ON_CHANGE_MAX_AGE_MINUTES (D5-s2-08); per-start term and commit pass (D5-s2-09); hot water follows CONF_DHW_ENABLED, presence trio only without it, per thermal_model.dhw_enabled_from_config (D5-s2-10); identification loss basis per sysid.SysIdResult.heat_loss_kw_per_c (D5-s2-03).
+- README.md: Learning Model Status row states that basis (D5-s2-03). basis.py at this step: basis_stated 0 -> 2.
+- docs/setup.md: Quick setup is the last of the eight top-menu pages, above Advanced settings (D5-s2-11; config_flow _TOP_MENU 8 + "advanced").
+- docs/heat-curve.md: carry 2, *[third party]* -> *[measured]* with the one-install evidence, T instantaneous; legend extended.
+- generator comments (D5-s2-04/05/06): comments.py long_sentences 8 -> 0. Its false_units reads 2 at both ends (it checks the facts, not the comment text): a companion is owed in the body.
+Re-measured null at origin/main 8a9c9a5e54: carry 1 (configuration.md:156 matches modbus_prefill's water-and-two_zone_enabled condition); D6-s1-02 (claims.py with stale anchors tolerated: legionella_default true at 7 days, learner_converges_35pct true, scale 1.000 -> 1.331).
+Not started: D5-s2-01 dedup and the two doc_claims.py arms, D5-s2-02, D6-s7-01, carry 0. The resuming fire merges origin/main once #4104 lands, deletes this file, re-runs every figure above at its own merge base.
