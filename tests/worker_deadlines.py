@@ -262,8 +262,8 @@ def _cancelled_awaits(R, _parent: int) -> None:
 def unload_mid_solve(R, make_coord) -> None:
     """D14-s3-02 on the unload's own route: ``async_shutdown`` mid-solve.
 
-    ``make_coord`` is ``features.py``'s ``_solve_coord``: a coordinator whose
-    refresh reaches the worker. Its solve is a ``SleepyOptimizer`` so the job is
+    ``make_coord`` builds a coordinator whose refresh reaches the worker
+    (``tests/features_plan.py``'s ``_uf_coord``). Its solve is a ``SleepyOptimizer`` so the job is
     in the worker when the shutdown lands; the executor is a real thread pool.
     """
     import concurrent.futures as _cf
