@@ -1,0 +1,4 @@
+{
+  "custom_components/heatpump_optimizer/store.py:_bound_instants CMP_BOUND 743ce4d7": "    if isinstance(value, str) and len(value) >= 16 and value[10:11] in (\"T\", \" \"):",
+  "custom_components/heatpump_optimizer/store.py:_poisoned CMP_BOUND 9d779121": "        return abs(value) >= ABSURD"
+}
