@@ -1,0 +1,6 @@
+RV-D13 round 11 schema re-intake -- main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22, baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692, kit 55ace1b0
+D13-s1-01 status_at_main=reproduced vote=weaken severity=low number: comment side exact (420 verdicts, 9 relay dups, rounds_mean 2.039); live bus 46 bus-only (finder 42; +4 relayed 2026-11-17, same at baseline); dedup,bus-union 2.039 -> 2.197; pre-merge-only lower bound 2.019
+D13-s3-01 status_at_main=reproduced vote=weaken severity=low number: cfr_raw_excl_delta_merge=0.0 (job-keyed 0.011, 3 merges); synthetic cfr_keyings('governance / record')=1.0; null (never-failing key) 0.808 unmoved
+D13-s3-02 status_at_main=partially-fixed vote=verify severity=medium number: ist_fail_merge_pass_head=186 (V2 186; null: next name gate 33); drift check still push-only (governance.yml:331,:1756), absorbable refusals now pass (selftest_scope.py:1194-1225); stated perturbation does not move 186
+D13-s3-03 status_at_main=reproduced vote=verify severity=medium number: omitted_share=0.893; V2 final-head-only hidden share 0.632, 37166/37189 hidden runs are same-suite re-run attempts; stated null 0.492 rests on 1 merge
+RETURNED 27848c82dc635c9e56051b1e87049874caf82c86 refs/heads/handoff/audit-r11-reverify-D13
