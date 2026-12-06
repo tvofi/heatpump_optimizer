@@ -13924,7 +13924,6 @@ class WhatIfPanel {
     }
   }
 
-  /** Everything the draft changes, as service call arguments. */
   /** The hot-water half of a simulate or save call, none on an install
    * without hot water: a `dhw_windows` the save stores is a presence key,
    * and it configured a tank the install never had
@@ -13932,8 +13931,9 @@ class WhatIfPanel {
   hotWaterFields(draft) {
     if (this.host.plan.hotWaterAbsent()) return {};
     return {
-      // Already accepted by SERVICE_SCHEMA_SIMULATE_PLAN and applied to the
-      // scratch parameters by the coordinator.
+      // Accepted by SERVICE_SCHEMA_SIMULATE_PLAN, which applies it to the
+      // coordinator's scratch parameters, and by
+      // SERVICE_SCHEMA_APPLY_SCHEDULE, which stores it as an option.
       dhw_min_temperature: draft.dhwMin,
       // Deliberately sent even when empty: an empty schedule is a legitimate
       // thing to price, and it is how a user asks "what if I stopped
@@ -13942,6 +13942,7 @@ class WhatIfPanel {
     };
   }
 
+  /** Everything the draft changes, as service call arguments. */
   overrides() {
     const draft = this.draft();
     const out = {
