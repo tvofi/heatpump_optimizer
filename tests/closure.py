@@ -650,6 +650,10 @@ INERT_EXCEPT = (
     # owed_unactioned's reader (the cap line, the design-review line), so that self-test reads it;
     # ci_predict's self-test-reads arm names it UNDER-SCOPED. Same route as owed_watch.py.
     "tools/audit/seat/owed_unactioned.py",
+    # R11-INSTR-head-readiness part E: the tick imports open_driver.py at load (`odrv`), so that
+    # self-test reads it; ci_predict's self-test-reads arm names it UNDER-SCOPED, at the merge base
+    # too. Same route as owed_watch.py.
+    "tools/audit/seat/open_driver.py",
     # ... and that self-test reads these three (pr_cap.py, budget_raise_gate.py,
     # app_approve.sh), which ci_predict's self-test-reads arm names UNDER-SCOPED.
     "tools/audit/seat/pr_cap.py",
