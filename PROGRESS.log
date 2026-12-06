@@ -12,3 +12,4 @@
 1796515145 HB alive
 1796515749 HB alive
 1796516353 HB alive
+1796516917 HB STOPPED: session background limit (2h) killed the runner during module inputs (baselines done, null control survived, mutant runs in progress); no module reported; re-fire to resume
