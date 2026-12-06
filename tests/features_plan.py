@@ -2841,4 +2841,153 @@ R.check(
     f"{_sco_box}",
 )
 
+
+R.section("R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp")
+
+# The battery view divides by a store's usable span, by its stored energy and
+# by its standing loss; each division sits behind a tolerance at or under
+# which the figure is reported as empty (SOC 0, round trip 0) or unknowable
+# (autonomy None). The tolerance is inclusive, so a figure AT it is the empty
+# case and one just above it is not.
+from heatpump_optimizer import battery as _mb_bat  # noqa: E402
+from heatpump_optimizer import optimizer as _mb_om  # noqa: E402
+
+
+def _mb_read(fn):
+    """What a view property returns, or the division it raised, by name."""
+    try:
+        return fn()
+    except ZeroDivisionError as exc:
+        return f"raised {type(exc).__name__}"
+
+
+def _mb_build(state, *, comfort=(19.0, 23.0), slab_max=None, **fields):
+    return _mb_bat.build(
+        _mb_om.ThermalParameters(**fields), state,
+        comfort_min=comfort[0], comfort_max=comfort[1],
+        dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=slab_max,
+    )
+
+
+# A summer day: outdoors warmer than every zone, so no zone loses heat, and
+# the slab is modelled lossless. With no tank store the battery has no
+# discharge at all; a DHW tank or a buffer store, losing to a fixed 20 °C,
+# still discharges, and its autonomy is a finite figure (the null rows).
+_mb_summer = _mb_om.ThermalState(
+    room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=25.0,
+    upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+    dhw_temperature=52.0, buffer_tank_temperature=40.0,
+)
+_mb_rows = {
+    "single zone": {},
+    "two zones": {"two_zone_enabled": True},
+    "DHW tank": {"dhw_enabled": True},
+    "buffer store": {"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"},
+}
+_mb_aut = {}
+for _mb_name, _mb_fields in _mb_rows.items():
+    _mb_v = _mb_build(_mb_summer, **_mb_fields)
+    _mb_aut[_mb_name] = (
+        _mb_read(lambda: _mb_v.discharge_rate_kw),
+        _mb_read(lambda: _mb_v.hours_of_autonomy),
+        _mb_read(lambda: _mb_v.as_dict()["hours_of_autonomy"]),
+    )
+R.check(
+    "a battery with no standing loss reports no autonomy rather than dividing by zero, "
+    "single- or two-zone (hours_of_autonomy's rate guard)",
+    all(_mb_aut[k] == (0.0, None, None) for k in ("single zone", "two zones")),
+    f"{_mb_aut}",
+)
+R.check(
+    "and a tank store losing heat in summer still reports a finite autonomy",
+    all(
+        isinstance(_mb_aut[k][1], float) and _mb_aut[k][0] > 0.0 and _mb_aut[k][1] > 0.0
+        for k in ("DHW tank", "buffer store")
+    ),
+    f"{_mb_aut}",
+)
+
+# A comfort band of zero width with the slab's cap at its floor: nothing is
+# usable, though the slab still holds heat above it. The state of charge is
+# then 0, not a division by an empty span; widening the band is the null row.
+_mb_cold = _mb_om.ThermalState(
+    room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0,
+    upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+)
+_mb_soc = {}
+for _mb_name, _mb_fields in (("single zone", {}), ("two zones", {"two_zone_enabled": True})):
+    _mb_flat = _mb_build(_mb_cold, comfort=(21.0, 21.0), slab_max=21.0, **_mb_fields)
+    _mb_wide = _mb_build(_mb_cold, comfort=(19.0, 23.0), slab_max=27.0, **_mb_fields)
+    _mb_soc[_mb_name] = (
+        _mb_read(lambda: _mb_flat.usable_capacity_kwh),
+        _mb_read(lambda: _mb_flat.stored_kwh) > 0.0,
+        _mb_read(lambda: _mb_flat.soc),
+        _mb_read(lambda: _mb_flat.as_dict()["state_of_charge_percent"]),
+        _mb_read(lambda: _mb_wide.soc),
+    )
+R.check(
+    "a battery with no usable span reports a state of charge of 0 though it holds heat, "
+    "single- or two-zone (VirtualBattery.soc's span guard)",
+    all(v[:4] == (0.0, True, 0.0, 0.0) for v in _mb_soc.values()),
+    f"{_mb_soc}",
+)
+R.check(
+    "and the same house with a comfort band reports a charge between 0 and 1",
+    all(isinstance(v[4], float) and 0.0 < v[4] < 1.0 for v in _mb_soc.values()),
+    f"{_mb_soc}",
+)
+
+# The tolerances themselves: a store whose usable span, stored energy and
+# standing loss sit exactly on them, beside one at twice each.
+_mb_edge = {}
+for _mb_k in (1.0, 2.0):
+    _mb_store = _mb_bat.StorageComponent(
+        name="edge", capacity_kwh_per_c=_mb_k * 1e-9, temperature=22.0,
+        min_temperature=21.0, max_temperature=22.0,
+    )
+    _mb_leak = _mb_bat.StorageComponent(
+        name="leak", capacity_kwh_per_c=1.0, temperature=22.0,
+        min_temperature=21.0, max_temperature=23.0,
+        loss_kw_per_c=_mb_k * 1e-6, ambient_temperature=21.0,
+    )
+    _mb_vb = _mb_bat.VirtualBattery(components=[_mb_store])
+    _mb_edge[_mb_k] = {
+        "component soc": _mb_store.soc,
+        "battery soc": _mb_vb.soc,
+        "round trip": _mb_vb.round_trip_efficiency(),
+        "autonomy": _mb_bat.VirtualBattery(components=[_mb_leak]).hours_of_autonomy,
+    }
+R.check(
+    "a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and "
+    "the battery, stored 1e-9 kWh is a round trip of 0, and a 1e-6 kW loss is no autonomy",
+    _mb_edge[1.0] == {"component soc": 0.0, "battery soc": 0.0, "round trip": 0.0, "autonomy": None},
+    f"{_mb_edge[1.0]}",
+)
+R.check(
+    "and one at twice each is not: a full store, a whole round trip, an autonomy",
+    _mb_edge[2.0]["component soc"] == 1.0 and _mb_edge[2.0]["battery soc"] == 1.0
+    and _mb_edge[2.0]["round trip"] == 1.0
+    and abs(_mb_edge[2.0]["autonomy"] - 5e5) < 1e-3,
+    f"{_mb_edge[2.0]}",
+)
+
+# The slab's reported ceiling is bounded by the plant's own, whatever cap the
+# caller passes: 531 °C is the unclamped settlement cap at the schema's
+# minimum transfer, and a 45 °C rating is a low-temperature store. A cap under
+# the rating passes through untouched (the null row).
+_mb_ceil = {}
+for _mb_name, _mb_fields in (("single zone", {}), ("two zones", {"two_zone_enabled": True})):
+    for _mb_cap, _mb_rating in ((531.0, 70.0), (531.0, 45.0), (27.0, 70.0)):
+        _mb_v = _mb_build(_mb_cold, slab_max=_mb_cap, buffer_max_temp=_mb_rating, **_mb_fields)
+        _mb_ceil[(_mb_name, _mb_cap, _mb_rating)] = next(
+            c.max_temperature for c in _mb_v.components if c.name == "slab"
+        )
+R.check(
+    "the slab's reported ceiling is clamped to the plant's rating, single- or two-zone "
+    "(battery.build's slab clamp)",
+    all(v == min(k[1], k[2]) for k, v in _mb_ceil.items())
+    and {v for k, v in _mb_ceil.items() if k[1] == 531.0} == {70.0, 45.0},
+    f"{_mb_ceil}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
