@@ -24463,7 +24463,7 @@ R.check(
     "with the flag off the installer's curve is published untouched",
     _c2b._ecl110_current_displace == 5.0,
 )
-_c2c = _t2_coord(curve_learning_enabled=True)
+_c2c = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
 _c2c._current_state.room_temperature = 21.5
 _c2c._track_curve_comfort(datetime(2026, 1, 15, 12, 0, tzinfo=UTC))
 _c2c._current_state.room_temperature = 20.2
@@ -24594,7 +24594,7 @@ R.check(
 
 # #2's evidence collection stands down when the floor it reads is not the
 # floor being enforced: away setbacks and frozen learners both fake a miss.
-_c2e = _t2_coord(curve_learning_enabled=True)
+_c2e = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
 _c2e._curve_learner.bias = -1.0
 _c2e._away_state.active = True
 _c2e._current_state.room_temperature = 15.0  # deep in the away setback
@@ -24605,7 +24605,7 @@ R.check(
     "the tracker reads the normal floor; away lowers it only inside the "
     "solve envelope",
 )
-_c2f = _t2_coord(curve_learning_enabled=True)
+_c2f = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
 _c2f._curve_learner.bias = -1.0
 _c2f._vent_cusum.tripped = True
 _c2f._current_state.room_temperature = 15.0
@@ -53666,6 +53666,7 @@ _T2_CURVE_GATE_CFG = {
     "outdoor_temp_entity": "sensor.outdoor",
     "dhw_tank_volume": 180.0,
     "curve_learning_enabled": True,
+    "ecl110_displace_set_topic": "ecl/set",
     "heat_pump_defrost_entity": "sensor.defrost",
 }
 
@@ -54063,7 +54064,7 @@ from homeassistant.util import dt as _t2_dt  # noqa: E402
 
 
 def _t2_room_readers(**config):
-    c = _t2_coord(curve_learning_enabled=True, **config)
+    c = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set", **config)
     c._learning_frozen = lambda *keys, **_kw: None
     c._mode = "auto"
     now = datetime(2026, 1, 21, 6, 0, tzinfo=UTC)
@@ -54103,7 +54104,7 @@ R.check(
     f"{_wzm((20.0, None, float('nan'), 19.5), 19.0)!r}, "
     f"{_wzm((None, float('nan')), 19.0)!r}",
 )
-_t2_nan_zones = _t2_coord(curve_learning_enabled=True, indoor_temp_entity="sensor.indoor")
+_t2_nan_zones = _t2_coord(curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set", indoor_temp_entity="sensor.indoor")
 _t2_nan_zones._learning_frozen = lambda *keys, **_kw: None
 _t2_nan_zones._current_state = _dc_replace(
     _t2_nan_zones._current_state, room_temperature=float("nan"),
@@ -64739,7 +64740,7 @@ R.check(
 )
 
 # _track_curve_comfort folds YESTERDAY's worst margin when a new day starts.
-_p8s_cc = _Coord(_FakeHass(), _FakeEntry(data={**_P8_CFG, "curve_learning_enabled": True}))
+_p8s_cc = _Coord(_FakeHass(), _FakeEntry(data={**_P8_CFG, "curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set"}))
 _p8s_cc._learning_frozen = lambda key, **_kw: None
 _p8s_days = []
 _p8s_cc._curve_learner = _p8s_ns(

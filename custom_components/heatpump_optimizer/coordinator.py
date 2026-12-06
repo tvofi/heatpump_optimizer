@@ -8976,6 +8976,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         if not ctx._config.curve_learning_enabled:
             return
+        if not heat_curve.commanded(ctx._config):
+            # No displace sink, so no bias reaches the plant: a comfortable day
+            # is no evidence for one, and a bias stored here before is dropped.
+            self._curve_learner = CurveLearner()
+            return
         # An away setback sits deliberately below the normal floor this
         # tracker reads (the lowered floor lives only inside the solve's
         # snapshot/unwind envelope), so every vacation, and its recovery,
