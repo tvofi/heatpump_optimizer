@@ -15,3 +15,5 @@
 1796510008 HB module name_match rc=0 status=measured killed=3 survived=7
 1796510011 GATE prefill_offer stopped
 1796510017 DONE
+1796520104 RESUMED from 9b4c5e73a179
+1796520104 INIT box mutpin-b08b
