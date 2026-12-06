@@ -1,77 +1,13 @@
-MUTANT mp_overlap_next_start: SURVIVED
-  tests/features_surface.py rc=0
-        raise OSError("disk full")
-    OSError: disk full
-  tests/manual_plan.py rc=0
-      ok   ManualPlanError is a ValueError
-      ok   a naive expiry does not raise TypeError
-        raise RuntimeError("no HTTP session available in the test stub")
-  tests/features_actuation.py rc=0
-MUTANT dhw_empty_range_reason: KILLED
-  tests/features_surface.py rc=1
-      FAIL apply_schedule refuses dhw_windows '07:00-07:00' as windows_empty_range, filled with the user's own token (#3798)  [got ('windows_invalid_range', {'token': '07:00-07:00'}) want ('windows_empty_range', {'token': '07:00-07:00'})]
-        raise OSError("disk full")
-    OSError: disk full
-  tests/manual_plan.py rc=0
-      ok   ManualPlanError is a ValueError
-      ok   a naive expiry does not raise TypeError
-        raise RuntimeError("no HTTP session available in the test stub")
-  tests/features_actuation.py rc=0
-MUTANT dhw_selector_token_blank: KILLED
-  tests/features_surface.py rc=1
-      FAIL apply_schedule refuses dhw_windows 'Mo' as windows_selector_without_range, filled with the user's own token (#3798)  [got ('windows_selector_without_range', {'token': ''}) want ('windows_selector_without_range', {'token': 'Mo'})]
-        raise OSError("disk full")
-    OSError: disk full
-  tests/manual_plan.py rc=0
-      ok   ManualPlanError is a ValueError
-      ok   a naive expiry does not raise TypeError
-        raise RuntimeError("no HTTP session available in the test stub")
-  tests/features_actuation.py rc=0
-MUTANT mp_beyond_window_first_slot: SURVIVED
-  tests/features_surface.py rc=0
-        raise OSError("disk full")
-    OSError: disk full
-  tests/manual_plan.py rc=0
-      ok   ManualPlanError is a ValueError
-      ok   a naive expiry does not raise TypeError
-        raise RuntimeError("no HTTP session available in the test stub")
-  tests/features_actuation.py rc=0
-MUTANT mp_nonstr_value_blank: SURVIVED
-  tests/features_surface.py rc=0
-        raise OSError("disk full")
-    OSError: disk full
-  tests/manual_plan.py rc=0
-      ok   ManualPlanError is a ValueError
-      ok   a naive expiry does not raise TypeError
-        raise RuntimeError("no HTTP session available in the test stub")
-  tests/features_actuation.py rc=0
-MUTANT svc_no_prices_as_no_plan: SURVIVED
-  tests/features_surface.py rc=0
-        raise OSError("disk full")
-    OSError: disk full
-  tests/manual_plan.py rc=0
-      ok   ManualPlanError is a ValueError
-      ok   a naive expiry does not raise TypeError
-        raise RuntimeError("no HTTP session available in the test stub")
-  tests/features_actuation.py rc=0
-MUTANT dhw_invalid_range_token_msg: KILLED
-  tests/features_surface.py rc=1
-      FAIL apply_schedule refuses dhw_windows '07:00' as windows_invalid_range, filled with the user's own token (#3798)  [got ('windows_invalid_range', {'token': "Invalid window '07:00'"}) want ('windows_invalid_range', {'token': '07:00'})]
-        raise OSError("disk full")
-    OSError: disk full
-  tests/manual_plan.py rc=0
-      ok   ManualPlanError is a ValueError
-      ok   a naive expiry does not raise TypeError
-        raise RuntimeError("no HTTP session available in the test stub")
-  tests/features_actuation.py rc=0
-MUTANT null_comment: SURVIVED
-  tests/features_surface.py rc=0
-        raise OSError("disk full")
-    OSError: disk full
-  tests/manual_plan.py rc=0
-      ok   ManualPlanError is a ValueError
-      ok   a naive expiry does not raise TypeError
-        raise RuntimeError("no HTTP session available in the test stub")
-  tests/features_actuation.py rc=0
-DIFF-CLEAN True
-rc=0
+MUTANT mp_overlap_next_start rc=1 KILLED
+  FAIL apply_manual_plan refuses two overlapping slots as manual_plan_slots_overlap, filled with the call's own values (#3798)  [got ('manual_plan_slots_overlap', {'start': '2030-06-01T10:00:00+00:00', 'end': '2030-06-01T12:00:00+00:00', 'next_start': '2030-06-01T10:00:00+00:00'}) want ('manual_plan_slots_overlap', {'start': '2030-06-01T10:00:00+00:00', 'end': '2030-06-01T12:00:00+00:00', 'next_st
+1 of 533 FEATURE CHECKS (surface) FAILED
+MUTANT mp_beyond_window_first_slot rc=1 KILLED
+  FAIL apply_manual_plan refuses a second slot past the window as manual_plan_slot_beyond_window, filled with the call's own values (#3798)  [got ('manual_plan_slot_beyond_window', {'start': '2026-12-06T11:00:00+00:00', 'hours': '20'}) want ('manual_plan_slot_beyond_window', {'start': '2026-12-07T08:00:00+00:00', 'hours': '20'})]
+1 of 533 FEATURE CHECKS (surface) FAILED
+MUTANT mp_nonstr_value_blank rc=1 KILLED
+  FAIL apply_manual_plan refuses a start that is not text as manual_plan_invalid_datetime, filled with the call's own values (#3798)  [got ('manual_plan_invalid_datetime', {'value': ''}) want ('manual_plan_invalid_datetime', {'value': '1030'})]
+1 of 533 FEATURE CHECKS (surface) FAILED
+MUTANT svc_no_prices_as_no_plan rc=1 KILLED
+  FAIL simulate_plan with a plan but no prices is refused as simulate_plan_no_prices (#3798)  [plan=True got ('simulate_plan_no_plan', {'entry_ids': 'test_entry'})]
+1 of 533 FEATURE CHECKS (surface) FAILED
+MUTANT null_comment rc=0 SURVIVED
