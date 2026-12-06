@@ -21510,8 +21510,8 @@ from heatpump_optimizer.const import (
 )
 from heatpump_optimizer.drift import Cusum
 from heatpump_optimizer.snapshots import (
+    BIAS_BAND_C,
     BIAS_TRIP_DAYS,
-    RING_SIZE,
     SnapshotRing,
 )
 
@@ -22667,9 +22667,13 @@ for d in range(120):
             healthy=True,
         )
         _taken += 1
+# Eight is README.md's "the last eight are kept", stated as a literal: a check
+# reading RING_SIZE would follow any change to it.
 R.check(
     "snapshots are weekly and the ring keeps eight",
-    _taken == 18 and len(_ring.snapshots) == RING_SIZE,
+    _taken == 18 and len(_ring.snapshots) == 8
+    and len(SnapshotRing.from_dict(_ring.as_dict() | {
+        "snapshots": _ring.snapshots * 2}).snapshots) == 8,
     f"{_taken} takes, {len(_ring.snapshots)} kept",
 )
 _r2 = SnapshotRing()
@@ -22796,7 +22800,7 @@ class _QwSink(_qw_logging.Handler):
             self.warnings.append(record.getMessage())
 
 
-def _qw_quarantine_warnings(module, load, payload):
+def _qw_quarantine_warnings(module, load, payload, prefix="Quarantined"):
     sink, logger = _QwSink(), module._LOGGER
     real_level = logger.level
     logger.addHandler(sink)
@@ -22806,7 +22810,7 @@ def _qw_quarantine_warnings(module, load, payload):
     finally:
         logger.removeHandler(sink)
         logger.setLevel(real_level)
-    return [m for m in sink.warnings if m.startswith("Quarantined")]
+    return [m for m in sink.warnings if m.startswith(prefix)]
 
 
 _qw_snap = {"taken_at": "2026-01-01T00:00:00+00:00", "accuracy": None,
@@ -22866,6 +22870,64 @@ R.check(
     SnapshotRing.from_dict(_r9.as_dict())._streak_started
     == _r9._streak_started
     and _r9._streak_started != "",
+)
+# The band edge: |bias| == BIAS_BAND_C is in band for the alarm, as it is for
+# best_restore's restore filter; the next float above it counts.
+_r10_edge, _r10_over = SnapshotRing(), SnapshotRing()
+for d in range(1, 8):
+    _r10_edge.observe_bias(_T4 + timedelta(days=d), -BIAS_BAND_C, True)
+    _r10_over.observe_bias(
+        _T4 + timedelta(days=d), float(np.nextafter(BIAS_BAND_C, 1.0)), True)
+R.check(
+    "a bias exactly on the band edge never counts toward the alarm",
+    not _r10_edge.alarmed and _r10_edge._bias_days == 0 and _r10_over.alarmed,
+    f"edge: alarmed={_r10_edge.alarmed} days={_r10_edge._bias_days}; "
+    f"one ulp over: alarmed={_r10_over.alarmed}",
+)
+# Outside an alarm the streak filter is off: a streak still short of
+# BIAS_TRIP_DAYS leaves a snapshot taken inside it restorable, the newest.
+_r11 = SnapshotRing()
+_r11.take(_T4 - timedelta(days=10), {"older": True}, {"temperature_bias": 0.1}, True)
+_r11.observe_bias(_T4 + timedelta(days=1), 0.9, True)
+_r11.take(_T4 + timedelta(days=2), {"inside": True}, {"temperature_bias": 0.3}, True)
+_r11.observe_bias(_T4 + timedelta(days=2), 0.9, True)
+R.check(
+    "before the alarm raises, restore keeps a snapshot taken inside the streak",
+    not _r11.alarmed and _r11._streak_started != ""
+    and (_r11.best_restore() or {}).get("learners") == {"inside": True},
+    f"alarmed={_r11.alarmed} streak={_r11._streak_started!r} "
+    f"restore={(_r11.best_restore() or {}).get('learners')}",
+)
+# The streak's own first day is inside it: a snapshot taken that day carries
+# the day's drift, so during the alarm only an older one qualifies.
+_r12 = SnapshotRing()
+_r12.take(_T4 - timedelta(days=10), {"older": True}, {"temperature_bias": 0.1}, True)
+_r12.observe_bias(_T4 + timedelta(days=1), 0.9, True)  # streak starts day 1
+_r12.take(_T4 + timedelta(days=1, hours=2), {"streak_day": True},
+          {"temperature_bias": 0.1}, True)
+for d in range(2, 6):
+    _r12.observe_bias(_T4 + timedelta(days=d), 0.9, True)
+R.check(
+    "during an alarm, a snapshot taken on the streak's first day is skipped",
+    _r12.alarmed
+    and _r12.snapshots[-1]["taken_at"][:10] == _r12._streak_started
+    and (_r12.best_restore() or {}).get("learners") == {"older": True},
+    f"restore={(_r12.best_restore() or {}).get('learners')}",
+)
+# best_restore's docstring: a malformed accuracy field is skipped WITH a
+# warning; an absent one (None, never evaluated) is skipped silently.
+_r13_snap = {"taken_at": "2026-06-01T00:00:00+00:00", "healthy": True,
+             "alarmed_at_capture": False, "learners": {}}
+_r13_bad = _qw_quarantine_warnings(
+    _qw_snap_mod, lambda p: SnapshotRing.from_dict(p).best_restore(),
+    {"snapshots": [_r13_snap | {"accuracy": "CORRUPT"}]}, prefix="Skipping snapshot")
+_r13_none = _qw_quarantine_warnings(
+    _qw_snap_mod, lambda p: SnapshotRing.from_dict(p).best_restore(),
+    {"snapshots": [_r13_snap | {"accuracy": None}]}, prefix="Skipping snapshot")
+R.check(
+    "restore warns once on a malformed accuracy field and never on an absent one",
+    len(_r13_bad) == 1 and "2026-06-01" in _r13_bad[0] and not _r13_none,
+    f"malformed warned {_r13_bad}, absent warned {_r13_none}",
 )
 
 # --- #42 through the coordinator: drift, rollback, restore -----------------------------
