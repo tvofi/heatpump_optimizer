@@ -1,0 +1,8 @@
+[
+ {
+  "name": "hvac_action_return_del",
+  "file": "custom_components/heatpump_optimizer/climate.py",
+  "old": "            return HVACAction.IDLE\n        return None\n\n    @property\n    def preset_mode",
+  "new": "            return HVACAction.IDLE\n        pass\n\n    @property\n    def preset_mode"
+ }
+]
