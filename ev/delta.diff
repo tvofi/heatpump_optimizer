@@ -1,0 +1,49 @@
+diff --git a/dev/audit/harnesses/r11_relay_update_conflict_mutants.json b/dev/audit/harnesses/r11_relay_update_conflict_mutants.json
+index 8aaa68d373..58c66083f4 100644
+--- a/dev/audit/harnesses/r11_relay_update_conflict_mutants.json
++++ b/dev/audit/harnesses/r11_relay_update_conflict_mutants.json
+@@ -52,5 +52,17 @@
+   "file": "tools/audit/seat/cloud_relay.sh",
+   "old": "cut -f1 \"$hf.tries\" \"$hf.conflict\" 2>/dev/null",
+   "new": "cut -f1 \"$hf.tries\" 2>/dev/null"
++ },
++ {
++  "name": "disposeanykey",
++  "file": "tools/audit/seat/cloud_relay.sh",
++  "old": "awk -v p=\"${1#refs/heads/handoff/} $2 \" 'index($0, p) == 1'",
++  "new": "awk 1"
++ },
++ {
++  "name": "conflictclear",
++  "file": "tools/audit/seat/cloud_relay.sh",
++  "old": "awk -F'\\t' -v k=\"$key\" '$1 != k' \"$f.conflict\" > \"$f.conflict.$$\"; mv -f \"$f.conflict.$$\" \"$f.conflict\"",
++  "new": ":"
+  }
+ ]
+\ No newline at end of file
+diff --git a/tools/audit/seat/cloud_relay.sh b/tools/audit/seat/cloud_relay.sh
+index bde5279abe..f0c27d03b3 100644
+--- a/tools/audit/seat/cloud_relay.sh
++++ b/tools/audit/seat/cloud_relay.sh
+@@ -1866,6 +1866,8 @@ exit 76
+   git -C "$t/o.git" update-ref refs/heads/main "$HS2"; handoff_arm >/dev/null 2>&1
+   chk "  once main moves it runs again" 0 test "$(rtcalls)" = 2
+   chk "  and is owed at the new main" 0 grep -q "handoff-update refs/heads/handoff/topic-a $HS2 CONFLICT main=${HS2:0:12}: fixer reconcile" "$LOG.level"
++  chk "  and .conflict holds that key once, at the new main: the stale entry is dropped (mut:conflictclear)" 0 \
++    test "$(grep -F "topic-a $HS2 " "$t/state/cloud-handoff-failed.conflict" | cut -f2)" = "$HS2"
+   git -C "$t/o.git" update-ref refs/heads/main "$M0"
+   # A CONFLICT (76) key is held in .conflict alone, never in cloud-handoff-failed: a dispose at its tip records it there too.
+   rtreset; handoff_arm >/dev/null 2>&1; dispose refs/heads/handoff/topic-a "$HS2" >/dev/null; handoff_arm >/dev/null 2>&1
+@@ -1885,6 +1887,12 @@ exit 76
+   chk "  a disposed content refusal is not owed again either" 1 grep -q "handoff-update refs/heads/handoff/topic-a" "$LOG.level"
+   bodyc "$HS2"; handoff_arm >/dev/null 2>&1
+   chk "  a new body reruns it (a new key)" 0 test "$(rtcalls)" = 2
++  # A dispose takes only the keys of the tip it names: a refusal at another tip of the topic stays owed (mut:disposeanykey).
++  rtreset; RT_MODE="unpinned sites"; handoff_arm >/dev/null 2>&1; hc next-tip; mkref handoff/topic-a; HS3=$(git -C "$t/pr" rev-parse HEAD); bodyc "$HS3"
++  handoff_arm >/dev/null 2>&1; dispose refs/heads/handoff/topic-a "$HS2" >/dev/null; handoff_arm >/dev/null 2>&1
++  chk "a dispose at one tip leaves another tip's refusal owed (mut:disposeanykey)" 0 grep -q "handoff-update refs/heads/handoff/topic-a $HS3 update_pr: REFUSE: unpinned sites: r\$" "$LOG.level"
++  chk "  and records only the disposed tip's key" 0 test "$(cut -d' ' -f2 "$t/state/cloud-handoff-failed.disposed")" = "$HS2"
++  git -C "$t/pr" reset -q --hard "$HS2"; mkref handoff/topic-a; bodyc "$HS2"
+   unset HPO_RELAY_RETRY_BACKOFF; rtreset; HPO_RELAY_UPDATE=$hu; unset RT_MODE
+   # V147: a failed update records why; a body updates only the code head its Code: trailer names
+   rm -f "$t/state/cloud-handoff-failed" "$t/state/cloud-handoff-failed.why"; : > "$LOG"; rm -f "$t/state/cloud-handoff-failed.tries"
