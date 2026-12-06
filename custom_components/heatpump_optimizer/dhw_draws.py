@@ -38,7 +38,7 @@ from typing import Any
 
 import numpy as np
 
-from .dhw_schedule import Window, format_clock
+from .dhw_schedule import Window, format_clock, hour_in_windows
 
 #: Occurrence totals kept per window — about six weeks of daily windows.
 MAX_EVENTS_PER_WINDOW = 40
@@ -174,6 +174,17 @@ def window_label(hour: float, windows: list[Window]) -> str:
         if inside:
             return f"{format_clock(start)}-{format_clock(end)}"
     return ""
+
+
+def occurrence_label(now: datetime, windows: list[Window], in_force: list[Window]) -> str:
+    """The flat window a draw at ``now`` folds under, or "" outside the day's windows ``in_force``.
+
+    The stats table is keyed by the flat windows, as the planner reads it;
+    whether the draw fell in a window is the day's own answer
+    (``dhw_schedule.windows_in_force``, D17-s3-51).
+    """
+    hour = now.hour + now.minute / 60.0
+    return window_label(hour, windows) if hour_in_windows(hour, in_force) else ""
 
 
 def labels_for(windows: list[Window]) -> list[str]:

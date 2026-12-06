@@ -38,8 +38,8 @@ from .const import (
     DHW_DAYTYPE_BLEND_K,
     DOMAIN,
 )
-from .dhw_schedule import hour_in_windows, windows_in_force
-from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
+from .dhw_schedule import windows_in_force
+from .dhw_draws import DrawStats, labels_for, occurrence_label
 from .heat_energy import SPAN_CLOSE_ALLOWANCE_H, HeatStep
 from .inputs import plausible_c
 from .thermal_model import ThermalParameters
@@ -283,7 +283,6 @@ class DhwProfileLearner:
             f"{DOMAIN}_{entry_id}_dhw_profile",
         )
 
-        # --- Hot water, v4.0.0 T3 -----------------------------------------
         # #18: day-type profiles learned BESIDE the pooled one, blended
         # toward pooled by their own evidence. A store that has only ever
         # seen the pooled profile loads with zero day-type samples, which
@@ -562,15 +561,13 @@ class DhwProfileLearner:
 
     async def _learn_fall(self, fall: Held, heated: bool = False, settling: bool = False, *,
                           charge: bool = False, recovered_k: float = 0.0) -> None:
-        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics.
-
-        D2-s3-08: an interval starting or ending on a heated sample holds
-        the charge-start dip, which the reading climbs out of while still
-        heated, so no unheated rise ever takes it back: it is no draw sample.
-        """
+        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics."""
         if not settling:
             await self.async_learn_usage(fall.previous_temp, fall.temp_drop, fall.dt_h, fall.now.hour, heated,
                                          weekend=fall.now.weekday() >= 5)
+        # D2-s3-08: an interval starting or ending on a heated sample holds
+        # the charge-start dip, which the reading climbs out of while still
+        # heated, so no unheated rise ever takes it back: it is no draw sample.
         if self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, evidence=Evidence(charge_open=heated)) is None:
             await self.async_fold_draw_stats(fall.now, fall.previous_temp, fall.temp_drop, fall.dt_h,
                                              charge=charge, recovered_k=recovered_k)
@@ -605,13 +602,8 @@ class DhwProfileLearner:
         cap = params.dhw_store.capacity_kwh_per_c
         intensity = max(0.0, temp_drop / dt_h - self._standby_rate(previous_temp))
         energy_kwh = intensity * dt_h * cap  # beyond standby
-        # The stats table is keyed by the flat windows, as the planner reads
-        # it; whether the draw fell in a window is the day's own answer
-        # (dhw_schedule.windows_in_force, D17-s3-51).
         windows = params.dhw_demand_windows
-        hour = now.hour + now.minute / 60.0
-        in_force = hour_in_windows(hour, windows_in_force(params, None, now, self._holidays(now)))
-        label = draw_window_label(hour, windows) if in_force else ""
+        label = occurrence_label(now, windows, windows_in_force(params, None, now, self._holidays(now)))
         self.draw_stats.prune(labels_for(windows))
         before = {k: len(v) for k, v in self.draw_stats.reservoirs.items()}
         taken_kwh = self.draw_stats.take_back(recovered_k * cap)
