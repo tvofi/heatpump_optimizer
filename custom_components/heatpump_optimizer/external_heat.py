@@ -136,12 +136,12 @@ def refused_rises(signals: PumpSignals, disinfecting: bool | None) -> dict[str, 
     Each input acts only on evidence (``None`` is none, as in
     ``PumpElectricHeat``), so an install configuring none of them reads both
     rises as before. The hot-water rise is refused while the tank's booster
-    element or a disinfection program heats it, and the buffer rise while the
-    space circuit's backup element runs: each warms its tank with the
-    compressor commanded off, and faster than the compressor could. The
-    buffer rise is also refused while the pump is observed cooling (the
-    condition of ``FREEZE_COOLING``), when an idle cooled buffer warms toward
-    room temperature; the hot-water rise still counts then.
+    element or a disinfection program heats it. The buffer rise is refused
+    while the space circuit's backup element runs. Each element warms its
+    tank with the compressor commanded off, and faster than the compressor
+    could. The buffer rise is also refused while the pump is observed cooling
+    (the condition of ``FREEZE_COOLING``): an idle cooled buffer warms toward
+    room temperature. The hot-water rise still counts then.
     """
     heat = signals.electric_heat
     return {
