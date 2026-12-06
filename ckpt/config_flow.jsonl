@@ -1,1 +1,12 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2913:GUARD_OFF:f021fd1e2e63", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 0.9615353020001294}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3214:GUARD_OFF:d1355ba448f3", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 8, "seconds": 21.008805878999965}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:1026:GUARD_OFF:9d227795a2c3", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 21.01586370500013}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3899:GUARD_OFF:5747c150e94e", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3315:RETURN_DEL:458cba072f07", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 0.8499270999998316}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2724:GUARD_OFF:591dc7aef4ac", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 21.006907031999845}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:798:BOOLOP:aaf4aa4cb718", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 0.7997904229998767}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:831:CMP_BOUND:a74915c3520a", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:1101:GUARD_OFF:e305eeb46c73", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2502:GUARD_OFF:6e7173f2d740", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 3, "seconds": 21.94498494200002}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3695:GUARD_OFF:afe7b6136cac", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 6, "seconds": 21.423626945000024}
