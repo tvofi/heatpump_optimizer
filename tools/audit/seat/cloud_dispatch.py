@@ -6,6 +6,7 @@
         [--env-id ID] [--model M] [--repo OWNER/NAME] [--overlay FILE] [--out FILE] [--publish]
     python3 -I tools/audit/seat/cloud_dispatch.py --role reviewer|fixer|probe --group G --model M \
         [--roster-ref REF] [--head <40-hex>] [--pr N] [--nonce N] [--overlay FILE]
+    python3 -I tools/audit/seat/cloud_dispatch.py pace [--record] [LABEL]   # before each fire: 0 fire, 3 hold
     python3 -I tools/audit/seat/cloud_dispatch.py --self-test
 
 THE GROUP PATH (`--group`, or `dispatch_group()` for a caller that hosts it) takes
@@ -70,6 +71,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -89,6 +91,7 @@ roster_lib = _sibling("roster_lib")
 topic_grammar = _sibling("topic_grammar")  # the one composition of a ref name from a group id
 proof_watch = _sibling("proof_watch")  # the bus-nonce line's one Python reader
 token_ledger = _sibling("token_ledger")  # the seat-key line every payload carries
+gh_read = _sibling("gh_read")  # the rate rule's one owner: `budget`, `below_floor`
 HOME = re.compile(ref_privacy.HOME_DIR)
 LOWER_HEX = frozenset("0123456789abcdef")
 
@@ -834,6 +837,100 @@ def stage_refusal(role: str, group_id: str, group: dict, repo_dir: str, environ)
     return None
 
 
+# THE FIRE PACER (R11-CI-RATE-BUDGET). On 2026-12-06 the shared token's core bucket
+# was spent by cloud seats started in a burst: 12:45-13:14Z it consumed about 4760
+# calls while about 12 seats started, against a baseline of about 1.4k/h measured
+# 12:35-12:45Z with few fires. Each constant below is one term of the floor.
+#: A cloud seat's core calls in its first half hour: (4760 - 1400 * 29 / 60) / 12
+#: = (4760 - 677) / 12 = 340. The excess over the baseline, shared by the starts.
+SEAT_CORE_CALLS = 340
+#: The window a seat's start-up cost lands in (that half hour), and the fires one
+#: window may start: 3 a window is 6 an hour, 6 * 340 + 1400 = 3440 an hour, under
+#: the 4000 a 5000 bucket spends before the refusers' trip below.
+PACE_WINDOW_S = 1800
+FIRES_PER_WINDOW = 3
+#: What the train and the beat rows spend over one window at the 1.4k/h baseline.
+TRAIN_RESERVE_CALLS = 1400 * PACE_WINDOW_S // 3600
+#: The fraction of the limit at which the existing refusers stop (orchestrator_tick's
+#: RATE_FLOOR, ci_probe's and sweep_driver's 20 %): a fire never spends into it.
+REFUSER_FLOOR = 0.20
+#: One line per fire, `<epoch> <label>`, under $HPO_STATE_DIR.
+FIRE_LOG = "cloud_fires.log"
+#: The `gh` runner the pacer reads rate_limit through; the self-test stubs it.
+RATE_RUN = gh_read._run_captured
+
+
+def core_floor(limit: int) -> int:
+    """The core calls a fire must leave: the refusers' trip, the train's reserve over a
+    window, and the start-up cost of every seat a window may start."""
+    return round(REFUSER_FLOOR * limit) + TRAIN_RESERVE_CALLS + SEAT_CORE_CALLS * FIRES_PER_WINDOW
+
+
+def _utc(epoch: float) -> str:
+    return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(epoch))
+
+
+def _fires(environ) -> "list[float] | None":
+    """The fire log's epochs, or None when there is none to read (no HPO_STATE_DIR: a
+    cloud seat), said on stderr as `stage_refusal` says its queue."""
+    state = environ.get("HPO_STATE_DIR")
+    try:
+        text = (Path(state) / FIRE_LOG).read_text() if state else None
+    except FileNotFoundError:
+        text = ""
+    except OSError as e:
+        text, state = None, f"{state} ({e.strerror or e})"
+    if text is None:
+        print(f"cloud_dispatch: the fire log was not read ({state or 'no HPO_STATE_DIR'}); "
+              "no window check", file=sys.stderr)
+        return None
+    return [float(f[0]) for f in (ln.split() for ln in text.splitlines()) if f and f[0].isdigit()]
+
+
+def pace_hold(environ, now: float) -> "tuple[str, float] | None":
+    """Why a fire must hold at `now`, and the earliest epoch it may go; None to fire.
+    The core bucket is read once (gh_read.budget); an unreadable answer is below the
+    floor (gh_read.below_floor). Then at most FIRES_PER_WINDOW in PACE_WINDOW_S."""
+    buckets = gh_read.budget(RATE_RUN)
+    limit, remaining, reset = (buckets or {}).get("core", (0, 0, 0))
+    floor = core_floor(limit)
+    if gh_read.below_floor(buckets, floor / limit if limit else 1.0, ("core",)):
+        if not limit:  # no reset to name: read again past the watchers' 60 s API floor
+            return "rate_limit was not read, which is below every floor", now + 60
+        return (f"core remaining {remaining} is below the floor {floor} "
+                f"(reset {_utc(reset)})", float(reset))
+    fires = sorted(t for t in _fires(environ) or [] if now - t < PACE_WINDOW_S)
+    if len(fires) >= FIRES_PER_WINDOW:
+        go = fires[-FIRES_PER_WINDOW] + PACE_WINDOW_S
+        return (f"{len(fires)} fires in the last {PACE_WINDOW_S} s, at most {FIRES_PER_WINDOW}", go)
+    return None
+
+
+def pace_refusal(environ) -> None:
+    """Refuse a mint the pacer would hold, in one line naming the earliest fire."""
+    held = pace_hold(environ, time.time())
+    if held:
+        raise Refusal(f"PACED: {held[0]}; earliest fire {_utc(held[1])}")
+
+
+def pace(argv: list[str], environ=None, now=None) -> int:
+    """`pace [--record] [LABEL]`: exit 0 and fire (with --record, its log line written),
+    or exit 3 and hold, printing the earliest fire time."""
+    environ = os.environ if environ is None else environ
+    now = time.time() if now is None else now
+    record = "--record" in argv
+    label = " ".join(a for a in argv if a != "--record") or "fire"
+    held = pace_hold(environ, now)
+    if held:
+        print(f"pace: hold: {held[0]}; earliest fire {_utc(held[1])}")
+        return 3
+    if record and environ.get("HPO_STATE_DIR"):
+        with open(Path(environ["HPO_STATE_DIR"]) / FIRE_LOG, "a") as f:
+            f.write(f"{int(now)} {label}\n")
+    print(f"pace: fire {_utc(now)}")
+    return 0
+
+
 def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
                    roster_ref: str | None = None, head: str = "", pr: str = "", nonce: str = "",
                    overlay: str | None = None, environ=None, design_exempt: str = "",
@@ -934,6 +1031,7 @@ def dispatch_group(role: str, group_id: str, model: str, *, repo_dir: str = ".",
                 + "".join(f"\n{ln}\n" for ln in (dline, pline) if ln),
                 reviewed_head=reviewed_head)
     head = head or _git(repo_dir, "rev-parse", f"{HEAD_REF}^{{commit}}").strip()
+    pace_refusal(environ)
     if role == "reviewer":
         render(role, head, **args, nonce=BUS_PROBE_NONCE)  # every other refusal, before the bus records
         nonce = _bus_dispatch(repo_dir, pr, head, model, nonce, environ, reviewed_head)
@@ -1098,6 +1196,16 @@ def _group_checks(check) -> None:
             stage_refusal("fixer", "R10-PEND", pend, str(work), {})
         check("dispatch: a seat with no drain state says the queue was not read, and does not refuse on it",
               "drain queue was not read (no HPO_STATE_DIR)" in err.getvalue())
+        global RATE_RUN
+        ample, RATE_RUN = RATE_RUN, rate_stub(10)
+        try:
+            check("dispatch: a mint below the core floor is refused PACED and publishes nothing, a reviewer's "
+                  "before the bus records",
+                  reason("R10-L", model="opus").startswith("PACED: core remaining 10 is below the floor 2720")
+                  and reason("R10-X", role="reviewer", head=tip, pr="7").startswith("PACED")
+                  and not git(work, "ls-remote", str(origin), "refs/heads/dispatch/fixer-r10-l").strip())
+        finally:
+            RATE_RUN = ample
 
         @contextlib.contextmanager
         def _env(extra):  # main() reads os.environ, as the orchestrator's shell gives it
@@ -1732,6 +1840,85 @@ def _flag_checks(check) -> None:
         globals()["dispatch_group"] = real
 
 
+def rate_stub(remaining: int, limit: int = 5000, reset: int = 1796571339, code: int = 0):
+    """A `gh api rate_limit` runner answering one core bucket, offline."""
+    body = json.dumps({"resources": {"core": {"limit": limit, "remaining": remaining, "reset": reset, "used": 0}}})
+    return lambda argv: (code, body if argv == ["gh", "api", "rate_limit"] else "")
+
+
+def _pace_checks(check) -> None:
+    """The fire pacer (R11-CI-RATE-BUDGET), offline: rate_limit is a stub, the fire log a temp dir."""
+    import contextlib
+    import io
+    import tempfile
+    global RATE_RUN
+    real, now = RATE_RUN, 1_796_000_000.0
+    floor = core_floor(5000)
+
+    def held(remaining, environ=None, **kw):
+        global RATE_RUN
+        RATE_RUN = rate_stub(remaining, **kw)
+        with contextlib.redirect_stderr(io.StringIO()):
+            return pace_hold({} if environ is None else environ, now)
+    try:
+        check("the floor at a 5000 bucket is 1000 + 700 + 3 * 340 = 2720", floor == 2720)
+        check("remaining at the floor fires (null control for the floor)", held(floor) is None)
+        got = held(floor - 1)
+        check("one below the floor holds, naming remaining, the floor and the reset UTC, until the reset",
+              got is not None and f"core remaining {floor - 1} is below the floor {floor}" in got[0]
+              and "2026-12-06T15:35:39Z" in got[0] and got[1] == 1796571339.0)
+        check("the floor scales its refuser term with the limit: 15000 holds below 3000 + 700 + 1020",
+              held(4719, limit=15000) is not None and held(4720, limit=15000) is None)
+        check("an unreadable rate_limit holds, whatever it says", held(14000, code=1) is not None)
+        RATE_RUN = lambda argv: (0, "not json")  # noqa: E731
+        with contextlib.redirect_stderr(io.StringIO()):
+            check("a rate_limit answer that does not parse holds", pace_hold({}, now) is not None)
+        with tempfile.TemporaryDirectory() as td:
+            env = {"HPO_STATE_DIR": td}
+            log = Path(td) / FIRE_LOG
+            check("ample quota and no log fires", held(14000, env) is None)
+            log.write_text("".join(f"{int(now - 60 * i)} dispatch/x-{i}\n" for i in (1, 2)))
+            check(f"{FIRES_PER_WINDOW - 1} fires in the window fire (null control for the window)", held(14000, env) is None)
+            log.write_text(log.read_text() + f"{int(now - 600)} dispatch/x-3\n")
+            got = held(14000, env)
+            check(f"{FIRES_PER_WINDOW} fires in the window hold until the oldest leaves it",
+                  got is not None and got[1] == now - 600 + PACE_WINDOW_S and "3 fires" in got[0])
+            log.write_text(f"{int(now - PACE_WINDOW_S)} old\n{int(now - 60)} a\n{int(now - 120)} b\n")
+            check("a fire PACE_WINDOW_S old has left the window", held(14000, env) is None)
+            log.write_text(f"{int(now - PACE_WINDOW_S + 1)} edge\n{int(now - 60)} a\n{int(now - 120)} b\n")
+            check("a fire one second inside the window counts", held(14000, env) is not None)
+            log.write_text("")
+            RATE_RUN = rate_stub(14000)
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = pace(["--record", "dispatch/fixer-t"], env, now)
+            check("pace --record with ample quota fires (0) and writes exactly its one log line",
+                  rc == 0 and log.read_text() == f"{int(now)} dispatch/fixer-t\n" and os.listdir(td) == [FIRE_LOG])
+            RATE_RUN = rate_stub(10)
+            with contextlib.redirect_stdout(out):
+                rc = pace(["--record"], env, now)
+            check("pace holds (3) below the floor, prints the earliest fire, and writes nothing",
+                  rc == 3 and "pace: hold: core remaining 10" in out.getvalue()
+                  and "earliest fire 2026-12-06T15:35:39Z" in out.getvalue()
+                  and log.read_text() == f"{int(now)} dispatch/fixer-t\n")
+        err = io.StringIO()
+        RATE_RUN = rate_stub(14000)
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            rc = pace(["--record"], {}, now)
+        check("with no HPO_STATE_DIR (a cloud seat) the window is said, not refused on, and nothing written",
+              rc == 0 and "fire log was not read (no HPO_STATE_DIR)" in err.getvalue())
+        RATE_RUN = rate_stub(10)
+        refused = ""
+        try:
+            pace_refusal({})
+        except Refusal as e:
+            refused = str(e)
+        check("a mint below the floor is refused in one PACED line", refused.startswith("PACED: core remaining 10")
+              and "\n" not in refused)
+    finally:
+        RATE_RUN = real
+
+
 def self_test() -> int:
     passed = failed = 0
 
@@ -2008,8 +2195,14 @@ def self_test() -> int:
           "FIND-ME" in render("fixer", head, **base, topic="t", brief="FIND-ME")["job_config"]["ccr"]
           ["events"][0]["data"]["message"]["content"])
     check("the rendered text carries no home directory", HOME.search(json.dumps(ok)) is None)
-    _flag_checks(check)
-    _group_checks(check)
+    global RATE_RUN
+    real, RATE_RUN = RATE_RUN, rate_stub(14000)  # every mint below, offline and fired
+    try:
+        _flag_checks(check)
+        _pace_checks(check)
+        _group_checks(check)
+    finally:
+        RATE_RUN = real
     print(f"cloud_dispatch self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
@@ -2067,6 +2260,8 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str]) -> int:
     if argv == ["--self-test"]:
         return self_test()
+    if argv[:1] == ["pace"]:
+        return pace(argv[1:])
     ap = _parser()
     args = ap.parse_args(argv)
     try:
@@ -2096,6 +2291,7 @@ def main(argv: list[str]) -> int:
                      reviewed_head=args.reviewed_head, **_config(args))
         if args.publish:
             ref = dispatch_ref(args.role, args.topic, args.pr)
+            pace_refusal(os.environ)
             if args.role == "fixer":  # a hand brief re-dispatching a split part keeps the part's line
                 known["brief"] = inherit_part(_prev_prompt(".", ref), brief)
             payload = publish_seat(".", ref, args.role, args.head, **known)
