@@ -635,4 +635,317 @@ R.check(
 )
 
 
+
+import asyncio  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+
+from harness import FakeEntry  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord  # noqa: E402
+from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner  # noqa: E402
+
+from homeassistant.util import dt as _rc_dt  # noqa: E402
+from heatpump_optimizer import const as _rc_const  # noqa: E402
+from heatpump_optimizer import coordinator as _rc_cm  # noqa: E402
+from heatpump_optimizer import heat_energy as _rc_he  # noqa: E402
+from heatpump_optimizer import learning_freeze as _rc_lf  # noqa: E402
+from heatpump_optimizer import pump_mode as _rc_pm  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _RcReader  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
+
+_RC_NOW = datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
+
+
+def _rc_owner(params):
+    """The learner's ``params``/``publish`` pair over one snapshot box, as ``_publish_params`` owns it."""
+    box = [params]
+    return {"params": lambda: box[0], "publish": lambda **fields: box.__setitem__(0, replace(box[0], **fields))}
+
+
+R.section("#3769 R11-RECUT-dhw-charge-heat: a charge the plan never flagged, read by its metered heat")
+
+# D2-s3-08's unflagged arm. The readings and the plan's flag are the same for a
+# self-setting pump's own charge with its start dip and for a real draw that
+# triggers the charge (m5_tankfall's unplanned_inputs_equal_draw_then_charge);
+# the hot-water heat the counter delivered is not. The trace is m5_tankfall's on
+# a separate tank: 10-minute samples, a 4 K fall reaching sample 2, the reading
+# flat to sample 3, then four 3 K climbs to sample 7. ``dip``: the tank lost
+# nothing, so the charge's heat lifts it 8 K; ``draw``: it lost 4 K, lifted 12 K.
+
+_UF_DT_H = 10 / 60
+
+
+def _uf_run(temps, steps, flagged=(), occupied_k=None, external=False, start=None, minutes=10):
+    """The production learner over ``temps`` at ``minutes`` samples, sample k handed ``steps(k, lrn)``."""
+    state = {"heating": False, "k": 0}
+    lrn = _TrLearner(
+        FakeHass(), "uf", **_rc_owner(ThermalParameters(dhw_enabled=True)),
+        frozen=lambda key, sample=_rc_lf.Sample.ROOM_AIR, evidence=_rc_lf.NO_EVIDENCE: (
+            "away" if state["k"] == occupied_k and sample != _rc_lf.Sample.PLANT
+            else _rc_lf.reason(_rc_lf.Facts(), (key,), sample, evidence)),
+        heating_active=lambda: state["heating"], external_heat_active=lambda: external,
+    )
+    t0 = start or datetime(2026, 1, 14, 6, 0, tzinfo=timezone.utc)
+    try:
+        for k, temp in enumerate(temps):
+            _rc_dt.freeze(t0 + timedelta(minutes=minutes * k))
+            state["heating"], state["k"] = k in flagged, k
+            asyncio.run(lrn.async_learn_dynamics(temp, steps(k, lrn) if k else None))
+    finally:
+        _rc_dt.freeze(None)
+    return lrn
+
+
+def _uf_booked(lrn):
+    return round(lrn.draw_stats.as_dict()["open_kwh"] + sum(sum(v) for v in lrn.draw_stats.reservoirs.values()), 4)
+
+
+def _uf_trace(true_lift_k, evidence="rise", quantum=0.01, heat=True, flagged=(), occupied_k=None,
+              heat_from=3, external=False, unread_k=None):
+    """The learner over the trace: (booked kWh, usage profile moved).
+
+    The charge's heat is ``true_lift_k`` x the tank's kWh/K, spread evenly over
+    the five intervals ending at samples 3..7. It is evidenced as hot water on a
+    rising interval alone (``rise``: no mode entity, the plan rule) or on each
+    one (``mode``: the dwell saw the duty). ``heat=False`` is no counter;
+    ``unread_k`` is the sample whose counter read failed."""
+    cap = ThermalParameters(dhw_enabled=True).dhw_store.capacity_kwh_per_c
+
+    def steps(k, lrn):
+        kwh = cap * true_lift_k / 5 if heat_from <= k <= 7 else 0.0
+        rose = _UF_TEMPS[k] - _UF_TEMPS[k - 1] > 1.0
+        step = _rc_he.HeatStep(kwh if evidence == "mode" or rose else 0.0, kwh, _UF_DT_H, quantum)
+        return step if heat and k != unread_k else None
+
+    lrn = _uf_run(_UF_TEMPS, steps, flagged, occupied_k, external)
+    return _uf_booked(lrn), lrn.hourly_profile != _UF_FRESH
+
+
+_UF_FRESH = _uf_run([], None).hourly_profile
+
+
+def _uf_temps(changes_k, temp=50.0, minutes=10):
+    """Readings from ``temp``, each interval cooling by the learner's own standby, then ``changes_k``'s step:
+    the tank the heat below is the balance of."""
+    out, sb = [temp], _uf_run([], None)._standby_rate
+    for change in changes_k:
+        out.append(out[-1] - sb(out[-1]) * minutes / 60 + change)
+    return out
+
+
+#: m5_tankfall's trace: a 4 K fall reaching sample 2, flat to 3, four 3 K climbs to 7.
+_UF_TEMPS = _uf_temps([0.0, -4.0, 0.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0])
+_UF_CAP = ThermalParameters(dhw_enabled=True).dhw_store.capacity_kwh_per_c
+#: The draw figures sit within one interval's standby fall (the learner's, ~0.07 K) of the
+#: fall: the beyond-standby part is what books.
+_UF_SB_K = 0.1
+_uf = {
+    "dip_rise": _uf_trace(8.0), "dip_mode": _uf_trace(8.0, "mode"),
+    "draw_rise": _uf_trace(12.0), "draw_mode": _uf_trace(12.0, "mode"),
+    "dip_none": _uf_trace(8.0, heat=False), "draw_none": _uf_trace(12.0, heat=False),
+}
+R.check(
+    "a charge the plan never flagged books no draw for its start dip when the counter's hot-water "
+    "heat over it is the tank's net rise, with or without a mode entity, and teaches no usage hour; "
+    "null control, the same readings with the heat of a real 4 K draw's refill book the draw in "
+    "full and teach the hour; with no counter both book the 4 K, as before (D2-s3-08, #3769)",
+    _uf["dip_rise"] == (0.0, False) and _uf["dip_mode"] == (0.0, False)
+    and _uf["dip_none"] == _uf["draw_none"] and _uf["draw_rise"] == _uf["draw_mode"]
+    and all(abs(_uf[k][0] - 4.0 * _UF_CAP) < _UF_SB_K * _UF_CAP and _uf[k][1] for k in ("draw_rise", "draw_none")),
+    f"{_uf} dip_equiv={4.0 * _UF_CAP:.4f}",
+)
+
+# The balance is the measurement, both ways: a draw of half the fall books half
+# (less the held fall's own standby, which the charge's heat refilled too).
+_uf_half = _uf_trace(10.0)
+R.check(
+    "a charge whose heat is the net rise plus half the fall books half the fall's draw: the "
+    "balance, not a rule over the readings, decides it",
+    abs(_uf_half[0] - 2.0 * _UF_CAP) < _UF_SB_K * _UF_CAP,
+    f"{_uf_half} half={2.0 * _UF_CAP:.4f}",
+)
+
+# The ends of the input range. Each releases what is held as it books without the
+# counter: a counter step coarser than the booking, a charge whose heat starts
+# past DHW_CHARGE_SETTLE_HOURS after the fall, and a flagged charge. A frozen
+# interval inside the episode drops it, as ChargeSettle's deferred hours are.
+_uf_edges = {
+    "coarse": _uf_trace(8.0, quantum=5.0), "late": _uf_trace(8.0, heat_from=5), "unread": _uf_trace(8.0, unread_k=3),
+    "frozen": _uf_trace(8.0, occupied_k=4), "flagged": _uf_trace(8.0, flagged=range(2, 8)),
+    "wood": _uf_trace(8.0, external=True),
+}
+R.check(
+    "the episode books as without the counter when the counter step is coarser than the booking "
+    "(5 kWh), no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS of the fall, or the counter "
+    "goes unread at the next sample; a frozen "
+    "interval inside it drops the held fall; a flagged charge books none (the planned control); "
+    "a wood burn books none (the fold's own skip)",
+    _uf_edges["coarse"][0] == _uf_edges["late"][0] == _uf_edges["unread"][0] == _uf["dip_none"][0]
+    and _uf_edges["frozen"][0] == 0.0 and _uf_edges["flagged"][0] == 0.0 and _uf_edges["wood"][0] == 0.0,
+    f"{_uf_edges}",
+)
+
+
+
+def _uf_shape(changes_k, dhw_k, mode=True, start=None, flagged=(), minutes=10):
+    """``_uf_temps(changes_k)`` with the hot-water heat ``dhw_k`` (sample -> K of tank), as a counter
+    with (``mode``) or without a mode entity books it: (booked kWh, the learner); and no counter."""
+    temps = _uf_temps(changes_k, minutes=minutes)
+
+    def steps(k, lrn):
+        kwh = _UF_CAP * dhw_k[k] if k in dhw_k else 0.0
+        rose = temps[k] - temps[k - 1] > 1.0
+        return _rc_he.HeatStep(kwh if mode or rose else 0.0, kwh, minutes / 60, 0.01)
+
+    metered = _uf_run(temps, steps, flagged, start=start, minutes=minutes)
+    bare = _uf_run(temps, lambda k, lrn: None, flagged, start=start, minutes=minutes)
+    return (_uf_booked(metered), metered), (_uf_booked(bare), bare)
+
+
+# The shapes at the rule's seams. A dip spread over two samples: both falls are
+# the episode's. A charge inside one interval whose reading recovers once it
+# stops: the interval after the charge closes the episode. A charge whose heat
+# exceeds the fall: never more than the falls one by one. A charge past
+# DHW_COOLING_MAX_SAMPLE_HOURS: released as booked.
+_UF_CHANGES = [0.0, -4.0, 0.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0]
+_uf_sh = {
+    "spread": _uf_shape([0.0, -3.0, -1.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0], {k: 1.6 for k in range(3, 8)}, mode=False),
+    "one_interval": _uf_shape([0.0, -4.0, 4.0, 0.0, 0.0], {2: 0.0001}),
+    "surplus": _uf_shape(_UF_CHANGES, {k: 4.0 for k in range(3, 8)}),
+    "long": _uf_shape([0.0, -4.0] + [0.1] * 40, {k: 0.1 for k in range(3, 43)}),
+    "draw_after": _uf_shape(_UF_CHANGES[:7] + [-3.0, 0.0, 0.0], {k: 1.6 for k in range(3, 8)}),
+}
+R.check(
+    "a dip spread over two samples books nothing; a one-interval charge whose reading recovers "
+    "after it books nothing; a 3 K draw on the interval closing the episode books once, 3 K; a charge with more heat than the net rise and the fall books the "
+    "falls one by one and no more; a charge past DHW_COOLING_MAX_SAMPLE_HOURS books as without "
+    "the counter; the unmetered learner books each fall in full (null control)",
+    _uf_sh["spread"][0][0] == 0.0 and _uf_sh["one_interval"][0][0] == 0.0
+    and _uf_sh["surplus"][0][0] == _uf_sh["surplus"][1][0] > 0.0 and _uf_sh["long"][0][0] == _uf_sh["long"][1][0] > 0.0
+    and all(_uf_sh[k][1][0] > 0.9 * 4.0 * _UF_CAP for k in ("spread", "one_interval"))
+    and abs(_uf_sh["draw_after"][0][0] - 3.0 * _UF_CAP) < _UF_SB_K * _UF_CAP,
+    f"{ {k: (v[0][0], v[1][0]) for k, v in _uf_sh.items()} }",
+)
+
+# A plain draw with no charge is learned alike by the metered and the unmetered
+# learner, the null control for every row above. Two arms: a Saturday (the
+# weekend profile), and a window where an earlier charge folded energy
+# provisionally (a draw while it settled). The released fall takes nothing back.
+_UF_SAT = datetime(2026, 1, 17, 6, 0, tzinfo=timezone.utc)
+_uf_plain = {
+    "saturday": _uf_shape([0.0, -3.0, 0.0, 0.0, 0.0], {}, start=_UF_SAT),
+    "after_settle": _uf_shape([0.0, 0.0, 0.0, -2.0, 0.0, 0.0, -3.0] + [0.0] * 6, {}, flagged={2}, minutes=5),
+}
+
+
+def _uf_alike(pair):
+    (bm, m), (bb, b) = pair
+    return (bm, m.profile_weekday, m.profile_weekend, m.daytype_samples) == (
+        bb, b.profile_weekday, b.profile_weekend, b.daytype_samples)
+
+
+R.check(
+    "a plain draw is learned alike with and without the counter: its booking, both day-type "
+    "profiles and their day counts, on a Saturday and after a charge's provisional fold",
+    all(_uf_alike(v) for v in _uf_plain.values()) and _uf_plain["saturday"][0][1].daytype_samples == [0, 1],
+    f"{ {k: (v[0][0], v[1][0], v[0][1].daytype_samples) for k, v in _uf_plain.items()} }",
+)
+
+
+def _uf_meter(sees_dhw=True, observed=False, rise=3.0, skip_read=False, step_kwh=2.0):
+    """Two half-hour cycles of a counter stepping 2 kWh: the meter's ``dhw_heat_step`` on a space plan."""
+    m = _rc_he.HeatEnergyMeter()
+    t0 = datetime(2026, 1, 12, 2, 0, tzinfo=timezone.utc)
+    sig = SimpleNamespace(mode=SimpleNamespace(key=_rc_pm.MODE_DHW if observed else None), mode_live=observed,
+                 mode_changed_at=t0 - timedelta(hours=1) if observed else None)
+    prm = SimpleNamespace(max_electrical_power=6.0, cop_nominal_floored=3.0)
+    for i in range(2):
+        heat = SimpleNamespace(ok=not (skip_read and i == 0), value=10.0 + step_kwh * i, entity_id="sensor.heat")
+        args = (t0 + timedelta(minutes=30 * i), sig, heat, None, 30.0, (0.5, 2.0), prm, 50.0 + rise * i)
+        m.observe_cycle(*args) if sees_dhw is None else m.observe_cycle(*args, sees_dhw)
+    return m.dhw_heat_step((2.0, 0.0))
+
+
+_uf_m = {"rise": _uf_meter(), "flat": _uf_meter(rise=0.0), "observed_flat": _uf_meter(observed=True, rise=0.0),
+         "unseen": _uf_meter(sees_dhw=False), "unread": _uf_meter(skip_read=True),
+         "default": _uf_meter(sees_dhw=None), "idle": _uf_meter(step_kwh=0.0),
+         "fresh": _rc_he.HeatEnergyMeter().dhw_heat_step((2.0, 0.0))}
+R.check(
+    "the meter's hot-water step: an unobserved space-plan cycle the tank rose past the band over is "
+    "all hot water (2 kWh), a flat one is no hot water but may have been all of it (max 2 kWh), an "
+    "observed hot-water cycle is hot water flat or not; a counter not declared to see the hot water, "
+    "or one unread at the previous cycle, gives none, as does a caller that does not say (the "
+    "default) and a meter that never read; a counter that did not move is a step of none",
+    _uf_m["rise"][:3] == (2.0, 2.0, 0.5) and _uf_m["flat"][:2] == (0.0, 2.0)
+    and _uf_m["observed_flat"][:2] == (2.0, 2.0) and _uf_m["unseen"] is None and _uf_m["unread"] is None
+    and _uf_m["default"] is None and _uf_m["fresh"] is None and _uf_m["idle"][:3] == (0.0, 0.0, 0.5),
+    f"{_uf_m}",
+)
+
+
+# The wiring: the coordinator's own cycle read hands the meter whether its counter
+# sees the hot water (CONF_HEAT_METER_SEES_DHW) and no heater is on, and the
+# learner's call reads the step on the commanded split.
+def _uf_wired(sees_dhw, immersion=False):
+    c = _t2_coord(**{_rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat", _rc_const.CONF_HEAT_METER_SEES_DHW: sees_dhw})
+    c._current_action = {"power": 3.0, "dhw_power": 0.0}
+    c._immersion_active = immersion
+    hass = FakeHass({})
+    reader = _RcReader(hass, {_rc_const.CONF_DHW_TEMP_ENTITY: "sensor.tank", _rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat"}, now=lambda: _RC_NOW)
+    for i, temp in enumerate((50.0, 53.0)):
+        at = _RC_NOW + timedelta(minutes=30 * i)
+        hass.states._states["sensor.tank"] = FakeState(str(temp), last_updated=minutes_ago(1, _RC_NOW), unit="°C")
+        hass.states._states["sensor.heat"] = FakeState(str(10.0 + 2.0 * i), last_updated=minutes_ago(1, _RC_NOW),
+                                                       unit="kWh")
+        _rc_cm._observe_heat_energy(c, reader, at)
+    return _rc_he.meter_of(c).dhw_heat_step(c._commanded_split())
+
+
+_uf_w = (_uf_wired(True), _uf_wired(False), _uf_wired(True, immersion=True))
+R.check(
+    "the coordinator's cycle read gives the learner the counter's hot-water step where the counter "
+    "is declared to see the hot water; not declared, or with the immersion element on, none",
+    _uf_w[0] is not None and _uf_w[0].dhw_kwh == 2.0 and _uf_w[1] is None and _uf_w[2] is None,
+    f"{_uf_w}",
+)
+
+
+
+# The full cycle (``_update_current_state``) hands the learner that step: two
+# half-hour cycles of a counter stepping 2 kWh under a flat tank.
+def _rc_cycle(sees_dhw):
+    """The ``heat`` the DHW learner received on each of two cycles."""
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+           "outdoor_temp_entity": "sensor.outdoor", "optimization_interval": 30.0,
+           "dhw_temp_entity": "sensor.tank", _rc_const.CONF_HEAT_ENERGY_ENTITY: "sensor.heat",
+           _rc_const.CONF_HEAT_METER_SEES_DHW: sees_dhw}
+    coord, got = Coord(FakeHass(), FakeEntry(data=cfg)), []
+    coord._snapshots_loaded = True
+
+    async def _spy(temp, heat=None):
+        got.append(heat)
+
+    coord._dhw_learner.async_learn_dynamics = _spy
+    try:
+        for i, kwh in enumerate((10.0, 12.0)):
+            at = _RC_NOW + timedelta(minutes=30 * i)
+            _rc_dt.freeze(at)
+            for entity, value, unit in (("sensor.indoor", "21.0", "°C"), ("sensor.outdoor", "5.0", "°C"),
+                                        ("sensor.tank", "48.0", "°C"), ("sensor.heat", str(kwh), "kWh")):
+                coord.hass.states.set(entity, FakeState(value, last_updated=at, unit=unit))
+            asyncio.run(coord._update_current_state())
+    finally:
+        _rc_dt.freeze(None)
+    return got
+
+
+_rc_cyc = {s: _rc_cycle(s) for s in (True, False)}
+R.check(
+    "the coordinator's cycle hands the DHW learner the counter's hot-water step once it read at two "
+    "cycles and is declared to see the hot water (2 kWh over a flat tank: none evidenced, all of it "
+    "possible); a counter not declared to see it hands none, and the first cycle none",
+    _rc_cyc[True][0] is None and _rc_cyc[True][1][:3] == (0.0, 2.0, 0.5) and _rc_cyc[False] == [None, None],
+    f"{_rc_cyc}",
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
