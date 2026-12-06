@@ -273,6 +273,20 @@ merge bot PRs automatically"; run and batch):
 
 from __future__ import annotations
 
+import os
+import sys
+
+if __name__ == "__main__" and sys.argv[1:2] == ["classify"] and os.environ.get("HPO_CLASSIFY"):
+    # THE classify hook (R11-INSTR-head-readiness, design section 2 A): every caller
+    # (bus.sh, cloud_relay.sh, merge_pr.sh, ci-watch.sh, review_packet.py) runs this
+    # file, so one variable replaces the command for all of them, a caller's own
+    # environment never the one that misses it. Read before the imports below, so a
+    # stubbed call costs an interpreter start and not this module's load.
+    import shlex
+    _hook = shlex.split(os.environ["HPO_CLASSIFY"])
+    _env = {k: v for k, v in os.environ.items() if k != "HPO_CLASSIFY"}
+    os.execvpe(_hook[0], [*_hook, *sys.argv[1:]], _env)
+
 import argparse
 import ast
 import contextlib
@@ -281,11 +295,9 @@ import fcntl
 import functools
 import io
 import json
-import os
 import re
 import signal
 import subprocess
-import sys
 import tempfile
 import time
 from pathlib import Path
@@ -849,6 +861,54 @@ SELFTESTS_STEP_READ = frozenset({"failure", "timed_out"})
 JOB_TIMED_OUT = "(the job concluded timed_out)"
 
 
+#: Names a module reads without binding them that are not a defect: the builtins
+#: and the module attributes the import system sets.
+MODULE_DUNDERS = frozenset({"__file__", "__name__", "__doc__", "__spec__", "__loader__", "__package__",
+                            "__path__", "__builtins__", "__annotations__", "__cached__", "__dict__"})
+
+
+def undefined_globals(src: str) -> "set[str] | None":
+    """The global names <src> reads and never binds at module level (an
+    assignment, def, class, import, or a `global` declaration assigned in a
+    function), less the builtins and MODULE_DUNDERS: the NameError a module
+    raises when the path runs. None when <src> does not compile; a star import
+    binds what it cannot see, so it reads as none. Pure, stdlib `symtable`."""
+    import builtins
+    import symtable
+    try:
+        top = symtable.symtable(src, "<merge>", "exec")
+        tree = ast.parse(src)
+    except (SyntaxError, ValueError):
+        return None
+    if any(isinstance(n, ast.ImportFrom) and any(a.name == "*" for a in n.names) for n in ast.walk(tree)):
+        return set()
+    bound = {x.get_name() for x in top.get_symbols() if x.is_assigned() or x.is_imported() or x.is_namespace()}
+    used: set[str] = set()
+    tables = [top]
+    while tables:
+        t = tables.pop()
+        tables.extend(t.get_children())
+        for x in t.get_symbols():
+            if x.is_global() and (x.is_assigned() or x.is_imported()) and x.is_declared_global():
+                bound.add(x.get_name())
+            elif x.is_referenced() and x.is_global():
+                used.add(x.get_name())
+    return used - bound - set(dir(builtins)) - MODULE_DUNDERS
+
+
+def collision_names(merged: "str | None", base: "str | None", head: "str | None") -> "list[str]":
+    """The undefined globals a merge introduces in one file: undefined in the
+    <merged> text and in neither parent's (#3661: #3651 moved SEAT_WINDOW_MIN out
+    of orchestrator_tick.py, #3635 added a read of it, each green alone). A
+    side without the file contributes nothing; a merged text that does not
+    compile while both sides do is the collision `<syntax>`."""
+    m = undefined_globals(merged) if merged is not None else set()
+    sides = [undefined_globals(x) if x is not None else set() for x in (base, head)]
+    if m is None:
+        return [] if None in sides else ["<syntax>"]
+    return sorted(m - set().union(*(x or set() for x in sides)))
+
+
 def selftest_job(runs) -> "dict | None":
     """The latest SELFTESTS check run in a commit's check runs, concluded or not
     (an Actions job's check-run id is its job id; a re-run's is higher), else None."""
@@ -880,15 +940,17 @@ def _selftest_scope():
     return mod
 
 
-def selftest_unreached(git, base: str, head: str) -> "set[str] | None":
+def selftest_unreached(git, base: str, head: str, tree: "str | None" = None) -> "set[str] | None":
     """The names of the gated SELFTESTS steps the three-dot diff base...head
-    does not reach, by tools/ci/selftest_scope.py's own `select` over <head>'s
-    workflow and table. None -- every red counts -- when the selection is FULL
-    or a read fails; an ungated or unknown step name is never in the set.
+    does not reach, by tools/ci/selftest_scope.py's own `select` over the
+    workflow and table at <tree> -- the commit CI ran, <head> when not given.
+    None -- every red counts -- when the selection is FULL or a read fails; an
+    ungated or unknown step name is never in the set.
     `git(*args)` returns stdout, or None when git refuses."""
     st = _selftest_scope()
     diff = git("diff", "--no-renames", "--name-status", f"{base}...{head}")
-    wf, table = git("show", f"{head}:{st.WORKFLOW}"), git("show", f"{head}:{st.TABLE}")
+    at = tree or head
+    wf, table = git("show", f"{at}:{st.WORKFLOW}"), git("show", f"{at}:{st.TABLE}")
     if diff is None or wf is None or table is None:
         return None
     changes = [(ln.split("\t")[0][:1], ln.split("\t")[1]) for ln in diff.splitlines() if ln.count("\t") == 1]
@@ -1026,6 +1088,17 @@ def gate_raise_only(train: "Train", runs) -> bool:
         if not out or out[0] != "fail" or not out[1] or not all(RAISE_REASON.match(x) for x in out[1]):
             return False
     return bool(reds)
+
+
+#: P671: `wait_ci` runs `rerun_stale` at poll STALE_POLL_FIRST and every
+#: STALE_POLL_EVERY polls after it while a waited-on context is pending: #3455
+#: at cbf80c6e waited 19 polls on a gate check-run queued over a completed run.
+STALE_POLL_FIRST, STALE_POLL_EVERY = 3, 6
+
+
+def stale_poll(k: int) -> bool:
+    """Whether `wait_ci`'s poll <k> (1-based) is one that runs the stale re-run."""
+    return k == STALE_POLL_FIRST or (k > STALE_POLL_FIRST and (k - STALE_POLL_FIRST) % STALE_POLL_EVERY == 0)
 
 
 def stale(cr: dict, run_status: str) -> bool:
@@ -1740,7 +1813,8 @@ def stale_merge(pr: int, head: str, merge: "str | None", blocked: "list[str | No
     return None
 
 
-def already_held(pr: int, verdict: "str | None", seen: dict, spooled: "set[int]") -> "str | None":
+def already_held(pr: int, verdict: "str | None", seen: dict, spooled: "set[int]",
+                 live_head=None) -> "str | None":
     """THE admission rule `add` (`train_add`) and the drain (`Train.queue_take`)
     both apply (P129, P189, P291): None admits <pr> at <verdict>, else why it
     is ALREADY held. `seen` is the live train's record (QUEUE_SEEN): per pull
@@ -1750,7 +1824,11 @@ def already_held(pr: int, verdict: "str | None", seen: dict, spooled: "set[int]"
     spooled entry, a pending one, one this train merged or ran, and one it
     skipped at this same verdict -- unless that skip's class is the
     environment's (READMIT_SAME_VERDICT). A skipped entry at a new verdict is
-    admitted: a skip is not pending."""
+    admitted: a skip is not pending. P690: nor is one skipped at this verdict
+    whose recorded skipped head is no longer the pull request's head
+    (`live_head()`, read only then): a merge-main bot push or a clean main merge
+    moved it, and `admit_add`'s carry rule decides whether the verdict reaches
+    the new head. A record with no head, or an unread live head, holds as before."""
     if pr in spooled:
         return "spooled for the live train's next batch"
     rec = seen.get(str(pr))
@@ -1764,9 +1842,19 @@ def already_held(pr: int, verdict: "str | None", seen: dict, spooled: "set[int]"
             return None
         if rec.get("class") in READMIT_SAME_VERDICT:
             return None
+        now = live_head() if live_head is not None and is_sha(rec.get("head") or "") else None
+        if is_sha(now or "") and now != rec["head"]:
+            return None
         return (f"skipped by this train at this same verdict {str(verdict)[:12]}"
                 + (f" [{rec['class']}]" if rec.get("class") else "") + "; a new verdict head re-admits it")
     return "merged by this train" if state == "merged" else "run by this train"
+
+
+def skipped_head(s: Stop, item: dict) -> "str | None":
+    """The head a skipped entry stopped at, for `Train.skip`'s QUEUE_SEEN record
+    (P690): a HeadRed's own head, else the recarry head the entry carried
+    (`rc_head`), else None -- a record with no head keeps the same-verdict hold."""
+    return getattr(s, "head", None) or item.get("rc_head")
 
 
 def queue_seen_read(state: Path) -> dict:
@@ -1962,7 +2050,8 @@ def train_add(t: "Train", item: dict, train_argv: "list[str]", launch=launch_det
         if front and str(pr).isdigit() and int(pr) in {int(e["pr"]) for e in spooled}:
             return spool_edit_locked(t, int(pr), "front")
         held = (already_held(int(pr), item.get("verdict"), queue_seen_read(t.state) if live else {},
-                             {int(e["pr"]) for e in spooled}) if str(pr).isdigit() else None)
+                             {int(e["pr"]) for e in spooled}, lambda: t.live_head(int(pr)))
+                if str(pr).isdigit() else None)
         if held:
             t.log(f"ALREADY #{pr}: {held} ({'live train pid %d' % live if live else 'no live train'}); nothing added")
             return 0
@@ -2157,6 +2246,7 @@ class Train:
         self.forks: "dict[int, tuple[str, str] | None]" = {}  # {pr: (head repository, head branch) | None}: `fork_head`
         self.contracted: dict[int, str] = {}  # {pr: head} the outside contract last held at (`outside_contract`)
         self.made_wts: list[Path] = []  # recarry worktrees THIS run created (release_worktrees)
+        self.stale_reran: dict[str, set[str]] = {}  # head -> run ids `rerun_stale` posted (once per head)
         self.held = False  # this run's HOLD_REF is published (hold_refresh/hold_release)
         self.hold_armed = False  # a train/batch owns the ref; `wait-ci` never publishes one
         self.built_heads: dict = {}  # {pr: head} of the entries build_queue admitted
@@ -2211,6 +2301,15 @@ class Train:
 
     def ok(self, *argv: str, cwd: Path = ROOT) -> bool:
         return self.run(list(argv), cwd=cwd)[0] == 0
+
+    def live_head(self, pr: int) -> "str | None":
+        """<pr>'s head sha now, None when unreadable: `already_held`'s P690 read,
+        which must never turn a failed read into a moved head."""
+        try:
+            h = self.head(pr)
+        except Stop:
+            return None
+        return h if is_sha(h or "") else None
 
     def head(self, pr: int) -> str:
         return self.out("gh", "pr", "view", str(pr), "--repo", self.repo, "--json", "headRefOid", "--jq", ".headRefOid")
@@ -2454,16 +2553,20 @@ class Train:
         return steps if isinstance(steps, list) else None
 
     def introduced(self, head: str, head_runs=None, base: "str | None" = None) -> "tuple[list[str] | None, str]":
-        """introduced_at at <head>, scoped by the diff against <base>, by default
-        the merge base `git merge-base origin/main <head>` (approval_owed's
-        base), read only when the head's job is red; a head read that fails is
-        a Stop, never an empty list, and a scope git cannot read counts every
-        red. <head_runs> spares the head's check-run read a caller already
-        made. Returns (names, what was read); names None while the job runs."""
+        """introduced_at at <head>, scoped by the diff against <base>, read only
+        when the head's job is red. With no <base>, the main commit CI merged
+        <head> into (`ci_merge`, PR 3682 item 674dc389: a step main added after
+        the merge base is in the tree CI ran, not in <head>'s, so <head>'s
+        table never put it out of scope), the step table read at that merge;
+        unreadable, the merge base `git merge-base origin/main <head>` and
+        <head>'s table, as before. A head read that fails is a Stop, never an
+        empty list, and a scope git cannot read counts every red. <head_runs>
+        spares the head's check-run read a caller already made. Returns
+        (names, what was read); names None while the job runs."""
         runs = self._check_runs(head) if head_runs is None else head_runs
         if runs is None:
             raise Stop("selftests", f"the check runs at {head[:12]} could not be read")
-        at = [base]
+        at, tree = [base], [None]
 
         def git(*a):
             code, out = self.run(["git", *a])
@@ -2471,14 +2574,36 @@ class Train:
 
         def scope():
             if at[0] is None:
+                got = self.ci_merge(runs, head)
+                if got:
+                    at[0], tree[0] = got
+            if at[0] is None:
                 out = git("merge-base", "origin/main", head)
                 at[0] = out.strip() if out and is_sha(out.strip()) else None
-            return selftest_unreached(git, at[0], head) if at[0] else None
+            return selftest_unreached(git, at[0], head, tree[0]) if at[0] else None
         try:
             names, how = introduced_at(runs, scope, self._job_steps)
         except ValueError as e:
             raise Stop("selftests", f"{e}: an introduced red cannot be ruled out (fail closed)")
-        return names, f"against {at[0] or '-'}: {how}"
+        return names, f"against {at[0] or '-'}{' merged as ' + tree[0][:12] if tree[0] else ''}: {how}"
+
+    def ci_merge(self, runs, head: str) -> "tuple[str, str] | None":
+        """(the main commit, the merge commit) of the pull_request run whose
+        SELFTESTS job is the head's latest: the run's display title carries
+        `sha=<github.sha>` (ci.yml run-name), the merge commit, whose first
+        parent is the main commit CI merged <head> into. None when any read
+        fails or the run ran <head> itself (a push or dispatch: no merge)."""
+        job = selftest_job(runs)
+        m = RUN_URL.search((job or {}).get("details_url") or "")
+        if not m:
+            return None
+        code, title = self.run(["gh", "api", f"repos/{self.repo}/actions/runs/{m.group(1)}", "--jq", ".display_title"])
+        sha = re.search(r"\bsha=([0-9a-f]{40})\b", title or "")
+        if code or not sha or sha.group(1) == head:
+            return None
+        self.run(["git", "fetch", "-q", "origin", sha.group(1)])
+        code, par = self.run(["git", "rev-parse", f"{sha.group(1)}^1"])
+        return (par.strip(), sha.group(1)) if code == 0 and is_sha(par.strip()) else None
 
     def _check_runs(self, h: str) -> "list[dict] | None":
         """One paged read of the check runs at <h>, parsed; None on a failed
@@ -2647,6 +2772,9 @@ class Train:
             runs = self._check_runs(h)
             self.pause_poll(runs, h)
             last = latest_runs(runs or ())
+            if runs is not None and stale_poll(k) and any(
+                    run_state(c) == "pending" for n, c in last.items() if only is None or n in only):
+                self.rerun_stale(h, runs)  # P671: a check-run stale over a completed run never concludes
             if only is not None and runs is not None:
                 state = classify(last, only, FINAL)
                 if GATE in state[2]:
@@ -3645,7 +3773,21 @@ class Train:
         if re.search(r"(?m)^\s*REFUSE\b", pf) or not re.search(r"(?m)^\s*clean\b", pf):
             raise Stop("preflight", "the title did not pass preflight.sh: " + pf.strip()[-200:])
         self.unstale(h)
-        said, swept, carried, undrafted = "(no output)", False, False, False
+        said, carried, undrafted = "(no output)", False, False
+        swept = []
+
+        def sweep(k: "int | None") -> None:
+            """P191, once per landing: a record PR that turned green mid-batch merges
+            now and the existing recovery recarries this entry. P562: never on a
+            non-policy refusal's attempt 1 (<k>), and for a policy refusal only
+            below its reading (<k> None), so a refusal that clears in the same
+            loop (#3405, 2026-11-11: a green proof voided) merges no record PR."""
+            if swept or not self.bot_prs or k == 1:
+                return
+            swept.append(k)
+            bot = self.sweep_bots()
+            if bot:
+                raise MainMoved("merge", f"the record PR #{bot} merged under the batch")
         k = waits = 0
         while k < self.merge_tries:
             k += 1
@@ -3679,14 +3821,10 @@ class Train:
                 undrafted = True
                 undraft(self, pr, h, item)
                 continue
-            if not swept and self.bot_prs:
-                # P191: a record PR that turned green mid-batch merges now, once
-                # per landing, and the existing recovery recarries this entry.
-                swept = True
-                bot = self.sweep_bots()
-                if bot:
-                    raise MainMoved("merge", f"the record PR #{bot} merged under the batch")
-            if BRANCH_POLICY_SAID.search(said):
+            policy = bool(BRANCH_POLICY_SAID.search(said))
+            if not policy:
+                sweep(k)
+            if policy:
                 why, wait, approval = self.policy_refusal(pr, h)
                 self.log(f"#{pr} base-branch policy refusal, whole: {' '.join(whole.split()) or '(no output)'}; "
                          f"read: {why}")
@@ -3705,6 +3843,7 @@ class Train:
                         self.log(f"#{pr} approved ({how}) at {h[:8]} after the policy refusal")
                         continue
                     why += f"; no approval carried: {item.get('carry_refused', 'unread')}"
+                sweep(None)  # the refusal is neither a wait nor a carriable approval: the s44 shape
                 raise Stop("merge", f"not merged after {k} attempt(s): parked, {why}; the last refusal: {said}",
                            cls=BRANCH_POLICY)
         else:
@@ -3885,23 +4024,28 @@ class Train:
                 self.log(f"#{pr} review run(s) {', '.join(open_)} at {h[:8]} still running; the merge waits "
                          f"({int(waited)} s of {cap} s)")
 
-    def release_worktrees(self) -> None:
+    def release_worktrees(self, pr: "int | None" = None) -> None:
         """Before the run's closing line (and again, a no-op, in `train`/`batch`'s
         finally), remove the recarry worktrees THIS run created under
         its state dir, so the next run's pre-flight does not find the train's
         own worktree holding a branch (train-b5, #2290: PARKed by
         ~/hpo-orch/train-b5/wt/2290). Never forced: one with changes stays,
-        logged NOT released; a queue entry's own `worktree` is never touched."""
+        logged NOT released; a queue entry's own `worktree` is never touched.
+        With <pr>, only that entry's (`skip`, P655: #3464's branch stayed
+        checked out in wt/3464 after its skip, so update_pr.sh exited 75 BUSY)."""
+        mine = [wt for wt in self.made_wts if pr is None or Path(wt) == self.state / "wt" / str(pr)]
+        if not mine:
+            return
         lc, listed = self.run(["git", "worktree", "list", "--porcelain"])
         reg = {str(Path(ln[9:]).resolve()) for ln in listed.splitlines() if ln.startswith("worktree ")}
-        for wt in self.made_wts:
+        for wt in mine:
             if lc == 0 and str(Path(wt).resolve()) not in reg and not Path(wt).exists():
                 self.log(f"released {wt} (already collected)")  # worktree_gc.sh took it with the merged branch
                 continue
             code, o = self.run(["git", "worktree", "remove", str(wt)])
             self.log(f"released {wt}" if code == 0 else
                      f"NOT released {wt} (rc={code}: {o.strip()[-160:]}); remove it by hand")
-        self.made_wts = []
+        self.made_wts = [wt for wt in self.made_wts if wt not in mine]
 
     def hold_refresh(self) -> None:
         """Publish, or refresh, the record-beat hold ref (R10-TRAIN-HOLD).
@@ -4406,6 +4550,18 @@ class Train:
             raise Stop("proof", f"could not read {RULESET}'s required contexts; no proof is judged against a guessed list")
         return names
 
+    def fetch_head(self, pr: int, h: str) -> None:
+        """<h>, the head of <pr>, fetched into this clone, checked: the train's
+        admission and queue_pre_flight.py's `entry` read it locally, and a head
+        just pushed, or a fork's (only under refs/pull/<pr>/head), is absent
+        until fetched, which a merge-base read misreports as `PARK files`
+        (R11-INSTR-head-readiness part D). A Stop when neither fetch lands it."""
+        if not self.run(["git", "fetch", "-q", "origin", h])[0]:
+            return
+        code, out = self.run(["git", "fetch", "-q", "origin", f"refs/pull/{pr}/head"])
+        if code or self.run(["git", "cat-file", "-e", f"{h}^{{commit}}"])[0]:
+            raise Stop("head", f"could not fetch #{pr}'s head {h[:12]} from origin: {out.strip()[-160:]}")
+
     def admit(self, item: dict, base: str, graders: list[str], mf, head_req: list[str]) -> dict:
         """The pull request as a batch entry: its head, its own files, and the
         merge_fastpath classes that route it serial (empty: it joins the batch).
@@ -4425,7 +4581,7 @@ class Train:
         # turn, once the batch's own merges moved main, is the App push. A head
         # still containing main then is refused there, as before.
         bot = self.bot_tip(h)
-        self.run(["git", "fetch", "-q", "origin", h])
+        self.fetch_head(pr, h)
         files = self.git("diff", "--no-renames", "--name-only", self.git("merge-base", base, h), h).split()
         measured = self.structure_measured(pr, h, base, files)
         route = sorted({c for f in files if (c := mf.file_class(f, graders, measured))} | ({BOT_ROUTE} if bot else set()))
@@ -4616,12 +4772,38 @@ class Train:
                          + (f" {tail}" if code else ""))
                 if code:
                     red.append(f"{name} ({tail})")
+            names = self.undefined_collisions(commit, base, head)
+            self.log(f"grade undefined-names {tree[:8]}: " + (f"RED {'; '.join(names)}" if names else "ok"))
+            if names:
+                red.append(f"undefined-names ({'; '.join(names)[:200]})")
         finally:
             code, said = self.run(["git", "worktree", "remove", "--force", str(wt)])
             if code:
                 self.log(f"grade: NOT removed {wt} (rc={code}: {said.strip()[-160:]}); the next run's "
                          "worktree_gc.sh prunes it")
         return red
+
+    def undefined_collisions(self, merge: str, base: str, head: str) -> "list[str]":
+        """Carry dd8248c8 (#3661), the merge-time undefined-name detector: for
+        each .py file both <base> and <head> changed since their merge base,
+        `collision_names` over the file at <merge>, <base> and <head>, as
+        `<path>: <name>, ...`. A merge base or diff git cannot read is a Stop
+        (`Train.git`), as every grade read: never a green on a guess.""" 
+        mb = self.git("merge-base", base, head)
+        if not is_sha(mb):
+            return []
+        sides = [set(self.git("diff", "--no-renames", "--name-only", mb, x).split()) for x in (base, head)]
+
+        def show(at, path):
+            code, o = self.run(["git", "show", f"{at}:{path}"])
+            return None if code else o
+        out = []
+        for path in sorted(sides[0] & sides[1]):
+            if path.endswith(".py"):
+                names = collision_names(show(merge, path), show(base, path), show(head, path))
+                if names:
+                    out.append(f"{path}: {', '.join(names)}")
+        return out
 
     def grade_merge(self, item: dict, h: str, rb: "str | None", files: list[str]) -> None:
         """Grade the tree <h> would land on, before a merge (R10-TRAIN-OVERLAP-GRADE).
@@ -4807,24 +4989,27 @@ class Train:
             reran = reran or code == 0
         return reran
 
-    def unstale(self, h: str) -> None:
-        """K15 (b), before a merge attempt: each check-run at <h> queued or in
-        progress over a workflow run that has completed is re-run, each run
-        once, logged with its run id (two recurrences on
-        2026-10-21, #2559 and #2567: a third goes to a root-cause seat), then
-        re-read until it concludes; still red or unconcluded is a stop. An
-        unreadable run is left pending: GitHub's own merge refusal follows."""
+    def rerun_stale(self, h: str, runs=None) -> "dict[str, str]":
+        """K15 (b)'s re-run half: {name: run id} for each check-run at <h> queued
+        or in progress over a workflow run that has completed. Each such run is
+        re-run once per head for the life of this Train (`stale_reran`), logged
+        with its run id; a later call at the same head names it again and posts
+        nothing. <runs> spares a check-run read the caller already made; an
+        unreadable run is left out (GitHub's own merge refusal follows)."""
         reran: dict[str, str] = {}
-        for name, c in latest_runs(self._check_runs(h) or ()).items():
+        done = self.stale_reran.setdefault(h, set())
+        posted = False
+        for name, c in latest_runs((self._check_runs(h) if runs is None else runs) or ()).items():
             m = RUN_URL.search(c.get("details_url") or "")
             if run_state(c) != "pending" or not m:
                 continue
             code, st = self.run(["gh", "api", f"repos/{self.repo}/actions/runs/{m.group(1)}", "--jq", ".status"])
             if code or not stale(c, st.strip()):
                 continue
-            if m.group(1) not in reran.values():
-                if not reran:
+            if m.group(1) not in done:
+                if not posted:
                     self.hold_reruns(h, "stale re-run")
+                posted = True
                 # #3885 L7: failed and cancelled jobs only; the whole run only when GitHub
                 # refuses that (no failed or cancelled job to re-run).
                 code, o = self.run(["gh", "api", "-X", "POST",
@@ -4833,7 +5018,17 @@ class Train:
                     code, o = self.run(["gh", "api", "-X", "POST", f"repos/{self.repo}/actions/runs/{m.group(1)}/rerun"])
                 self.log(f"STALE {name} at {h[:8]}: check-run {c.get('id')} {c.get('status')} over completed "
                          f"run {m.group(1)}; re-run once (rc={code}{': ' + o.strip()[-120:] if code else ''})")
+                done.add(m.group(1))
             reran[name] = m.group(1)
+        return reran
+
+    def unstale(self, h: str) -> None:
+        """K15 (b), before a merge attempt: `rerun_stale` at <h> (two recurrences
+        on 2026-10-21, #2559 and #2567: a third goes to a root-cause seat), then
+        each re-run name re-read until it concludes; still red or unconcluded is
+        a stop. `wait_ci` runs the same re-run half while it waits (P671), so a
+        run it already re-ran at this head is waited on, not posted again."""
+        reran = self.rerun_stale(h)
         if reran:
             red = self.wait_ci(h, only=sorted(reran), beat=f"stale re-run at {h[:8]}")
             if red:
@@ -4847,21 +5042,25 @@ class Train:
         return self.out("gh", "pr", "view", str(pr), "--repo", self.repo, "--json", "state,mergeCommit",
                         "--jq", '"\\(.state) \\(.mergeCommit.oid)"').startswith("MERGED")
 
-    def skip(self, pr: int, phase: str, why: str, cls: "str | None" = None) -> None:
+    def skip(self, pr: int, phase: str, why: str, cls: "str | None" = None,
+             head: "str | None" = None) -> None:
         """`--skip-bad`: record one skipped entry -- logged as
         `SKIP #<pr> <phase>: <reason>` (the reason echoed verbatim from the Stop
         that would otherwise have printed `TRAIN STOPPED`, its block class in
         brackets when the shape is a known one) and collected for skipped.json.
-        A red main is never skippable: the caller re-raises it."""
+        A red main is never skippable: the caller re-raises it. <head>, the head
+        the entry stopped at when the caller knows it, is kept in QUEUE_SEEN for
+        `already_held`'s moved-head re-admission (P690)."""
         self.log(f"SKIP #{pr} {phase}: " + (f"[{cls}] {why}" if cls else why))
         row = {"pr": pr, "phase": phase, "reason": why,
                "verdict": (getattr(self, "_seen", {}).get(str(pr)) or {}).get("verdict")}
         if cls:
             row["class"] = cls
         self.skipped.append(row)
-        self.seen_mark(pr, "skipped", cls)  # out of the pending layer: a skip is not still to run (P189)
+        self.seen_mark(pr, "skipped", cls, head)  # out of the pending layer: a skip is not still to run (P189)
+        self.release_worktrees(pr)  # P655: the skip ends the train's use of the entry's recarry worktree
 
-    def seen_mark(self, pr, state: str, cls: "str | None" = None) -> None:
+    def seen_mark(self, pr, state: str, cls: "str | None" = None, head: "str | None" = None) -> None:
         """Record <pr>'s new state in the live train's QUEUE_SEEN (and its
         QUEUE_PENDING view) under the lock; a no-op outside `batch`'s queue."""
         rec = getattr(self, "_seen", {}).get(str(pr))
@@ -4870,8 +5069,11 @@ class Train:
             return
         rec["state"] = state
         rec.pop("class", None)
+        rec.pop("head", None)
         if cls:
             rec["class"] = cls
+        if head and is_sha(head):
+            rec["head"] = head
         with queue_lock(self.state):
             if read_pid(self.state / QUEUE_OPEN) == os.getpid():
                 queue_seen_write(self.state, self._seen)
@@ -5041,7 +5243,8 @@ class Train:
                 self.log(f"ADD UNREADABLE (dropped): {ln[:160]}")
             fresh = []
             for e in self.drain_order(added):
-                held = already_held(int(e["pr"]), e.get("verdict"), self._seen, set())
+                held = already_held(int(e["pr"]), e.get("verdict"), self._seen, set(),
+                                    lambda n=int(e["pr"]): self.live_head(n))
                 if held:
                     self.log(f"ALREADY #{e['pr']}: {held}; not queued twice")
                     continue
@@ -5218,7 +5421,7 @@ class Train:
                 except Stop as s:
                     if s.step == "main":
                         raise
-                    self.skip(int(item["pr"]), s.step, s.why, s.cls)
+                    self.skip(int(item["pr"]), s.step, s.why, s.cls, skipped_head(s, item))
                     self.rejoin_candidate(item, s, rejoin)
             serial = [a for a in entries if a["route"]]
             # --overlap: re-carry every serial entry UP FRONT, before anything
@@ -5243,7 +5446,7 @@ class Train:
                     except Stop as s:
                         if s.step == "main" or not self.skip_bad:
                             raise
-                        self.skip(a["pr"], s.step, s.why, s.cls)
+                        self.skip(a["pr"], s.step, s.why, s.cls, skipped_head(s, a))
             if self.real and serial:
                 skipped = {s["pr"] for s in self.skipped[mine:]}
                 self.pre_approve([a for a in serial if a["pr"] not in skipped],
@@ -5309,7 +5512,7 @@ class Train:
                         raise
                     phase = "post-merge" if self.is_merged(a["pr"]) else s.step
                     recover = recover and phase != "post-merge"
-                    self.skip(a["pr"], phase, s.why, s.cls)
+                    self.skip(a["pr"], phase, s.why, s.cls, skipped_head(s, a))
             if cp:
                 self.sweep_bots()  # P289: after the batch's merges, before its serial entries recarry
             order = {int(item["pr"]): i for i, item in enumerate(queue)}
@@ -5329,7 +5532,7 @@ class Train:
                         if s.step == "main" or not self.skip_bad:
                             raise Stop(s.step, f"#{a['pr']} {s.why}", cls=s.cls) from None
                         self.skip(a["pr"], "post-merge" if self.is_merged(a["pr"]) else s.step,
-                                  f"#{a['pr']} {s.why}", s.cls)
+                                  f"#{a['pr']} {s.why}", s.cls, skipped_head(s, a))
                         self.rejoin_candidate(a, s, rejoin)
             if rejoin and self.real:
                 self.rejoin(rejoin, head_req)
@@ -5988,14 +6191,14 @@ def _self_test() -> int:
     # that turned green merges and the main-moved recovery recarries the entry.
     REF7 = (1, "X Pull request tvofi/r#7 is not mergeable: the merge commit cannot be cleanly created.")
     PEND, OK9 = (3, "AUTOMERGE PENDING #9"), (0, "AUTOMERGE OK #9")
-    rc, lines, calls = go({"bot_find": (0, "9"), "bot_guard": [PEND, OK9], "merge_outs": [REF7],
-                           "merge": ["OPEN None", "MERGED " + "e" * 40],
-                           "contains": [True, True, True, False, True], "heads": [H0, H0, H0, H1]},
+    rc, lines, calls = go({"bot_find": (0, "9"), "bot_guard": [PEND, OK9], "merge_outs": [REF7, REF7],
+                           "merge": ["OPEN None", "OPEN None", "MERGED " + "e" * 40],
+                           "contains": [True, True, True, True, False, True], "heads": [H0, H0, H0, H1]},
                           bot_prs=True, main_moved_tries=1)
-    check("P191: a refused attempt with a record PR now green merges it (BOT MERGED) and recovers "
+    check("P191: a second refused attempt with a record PR now green merges it (BOT MERGED) and recovers "
           "through MAIN-MOVED: recarried, merged at the new head",
           rc == 0 and [(c[3], c[-1]) for c in calls if c[:3] == ["gh", "pr", "merge"]]
-          == [("7", H0), ("9", "e" * 40), ("7", H1)]
+          == [("7", H0), ("7", H0), ("9", "e" * 40), ("7", H1)]
           and any(ln.startswith("BOT #9 MERGED") for ln in lines) and remerges(calls) == 1
           and any("[MAIN-MOVED] merge: the record PR #9 merged under the batch" in ln for ln in lines))
     for find, guard, word in (((0, "0"), OK9, "no open record PR"), ((0, "9"), PEND, "a record PR still pending")):
@@ -6007,6 +6210,26 @@ def _self_test() -> int:
               and sum("--find-open" in c for c in calls) == 2 and remerges(calls) == 0
               and "not merged after 3 attempts" in lines[-1] and not any("MAIN-MOVED" in ln for ln in lines)
               and (find[1] == "0" or sum(ln.startswith("BOT #9 pending") for ln in lines) == 2))
+    # P562 (S14-TRAIN-BOT-PR-VOIDS-PROOF): attempt 1's refusal sweeps nothing,
+    # and a policy refusal read as a wait sweeps nothing; a parked one still does.
+    POLREF = (1, "X Pull request tvofi/r#7 is not mergeable: the base branch policy prohibits the merge.")
+    for outs, what in (([REF7], "a refusal at attempt 1"), ([POLREF], "a policy refusal read as a wait")):
+        rc, lines, calls = go({"bot_find": (0, "9"), "bot_guard": [PEND, OK9], "merge_outs": list(outs),
+                               "merge": ["OPEN None", "MERGED " + "d" * 40]}, bot_prs=True, main_moved_tries=1)
+        check(f"P562: {what} with a green record PR open merges the entry at the next attempt, no BOT merge "
+              "(the #3405 shape: a green proof is not voided)",
+              rc == 0 and [c[3] for c in calls if c[:3] == ["gh", "pr", "merge"]] == ["7", "7"]
+              and not any(ln.startswith("BOT #9 MERGED") for ln in lines))
+    rc, lines, calls = go({"bot_find": (0, "9"), "bot_guard": [PEND, OK9], "merge_outs": [POLREF],
+                           "policy_state": (0, json.dumps({"mergeStateStatus": "BLOCKED", "reviewDecision": "APPROVED",
+                                                           "statusCheckRollup": [{"name": "fast", "status": "COMPLETED", "conclusion": "FAILURE"}]})),
+                           "merge": ["OPEN None", "OPEN None", "MERGED " + "e" * 40],
+                           "contains": [True, True, True, False, True], "heads": [H0, H0, H0, H1]},
+                          bot_prs=True, main_moved_tries=1)
+    check("P562: a policy refusal that parks (neither a wait nor a carriable approval) still sweeps the green "
+          "record PR first and recovers through MAIN-MOVED (the s44 shape, P191)",
+          any(ln.startswith("BOT #9 MERGED") for ln in lines)
+          and any("[MAIN-MOVED] merge: the record PR #9 merged under the batch" in ln for ln in lines))
     rc, lines, calls = go({"bot_find": (0, "9"), "merge_outs": [REF7] * 3, "merge": ["OPEN None"] * 3})
     check("P191 null: without --bot-prs a refused attempt sweeps nothing",
           rc == 1 and not any("record_row.py" in " ".join(c) for c in calls))
@@ -7130,6 +7353,28 @@ def _self_test() -> int:
     out, rm = release(["/nonexistent-state/wt/7"], "/nonexistent-state/wt/7", remove_rc=128)
     check("... and a failed remove of a registered one still logs NOT released (null control)",
           len(rm) == 1 and any("NOT released" in ln for ln in out))
+
+    def skip_release(pr):  # P655: a skip releases that entry's recarry worktree, and only it
+        out, calls_ = [], []
+        st = Path("/nonexistent-state")
+
+        def rrun(argv, cwd=ROOT, stdin=None):
+            calls_.append(argv)
+            if argv[:3] == ["git", "worktree", "list"]:
+                return 0, "".join(f"worktree {st}/wt/{n}\nHEAD {'a' * 40}\n\n" for n in (7, 8))
+            return 0, ""
+        t = Train("o/r", st, None, "the orchestrator", ("nightly-status",), 1,
+                  run=rrun, sleep=lambda s: None, log=out.append)
+        t.made_wts = [st / "wt" / "7", st / "wt" / "8"]
+        t.skip(pr, "recarry", f"#{pr} main does not merge without a resolution")
+        return out, [c[3] for c in calls_ if c[:3] == ["git", "worktree", "remove"]], t.made_wts
+    out, rm, left = skip_release(7)
+    check("P655: a skip releases the skipped entry's recarry worktree at the skip, never forced, and keeps "
+          "the other entry's", rm == ["/nonexistent-state/wt/7"] and left == [Path("/nonexistent-state/wt/8")]
+          and "released /nonexistent-state/wt/7" in out)
+    out, rm, left = skip_release(9)
+    check("P655 null: a skip of an entry whose worktree the run did not make (its queue entry's own) "
+          "removes nothing", rm == [] and len(left) == 2 and not any("released" in ln for ln in out))
     rc, lines, calls = go({"contains": [False], "heads": [H0, H1]})
     check("... and a queue entry's own worktree is never touched (null control)",
           rc == 0 and not any(c[:3] == ["git", "worktree", "remove"] for c in calls))
@@ -7302,6 +7547,8 @@ def _self_test() -> int:
     _queue_self_test(check)
     _stale_verdict_self_test(check)
     _introduced_self_test(check)
+    _moved_head_readmit_self_test(check)
+    _undefined_names_self_test(check)
     print(f"merge_train self-test: {passed + failed} checks, {failed} failed")
     return 1 if failed else 0
 
@@ -7350,6 +7597,134 @@ def selftest_scope_fixture() -> "tuple[str, str]":
     table = {"steps": {x.id: {"run_sha": x.run_sha, "files": [f"tools/{x.id}.py"], "probes": [], "dirs": [],
                               "index": False, "objects": False} for x in st.job_steps(wf) if x.gated}}
     return wf, json.dumps(table)
+
+
+def _undefined_names_self_test(check) -> None:
+    """Carry dd8248c8 (#3661): the merge-time undefined-name detector the grade runs."""
+    base = "SEAT_WINDOW_MIN = 120\n\ndef idle(age):\n    return age > 1\n"
+    moved = "import owatch\n\ndef idle(age):\n    return age > 1\n"  # #3651: the name moved out
+    uses = base.replace("age > 1", "age > SEAT_WINDOW_MIN")                 # #3635: a read of it added
+    merged = moved.replace("age > 1", "age > SEAT_WINDOW_MIN")
+    check("dd8248c8: the #3661 shape -- one side removes a module name, the other adds a read -- is a collision",
+          collision_names(merged, moved, uses) == ["SEAT_WINDOW_MIN"])
+    check("dd8248c8 null: the hotfix's text (the read through the owner module) is no collision",
+          collision_names(merged.replace("> SEAT_WINDOW_MIN", "> owatch.SEAT_WINDOW_MIN"), moved, uses) == [])
+    check("dd8248c8 null: an undefined name already in a parent is that parent's, not the merge's",
+          collision_names(merged, merged, uses) == [])
+    check("dd8248c8: builtins, module dunders, a `global` assigned in a function, a class or def name, an "
+          "import and a later module assignment are bound; a name only read is not",
+          undefined_globals("import os\nclass A: pass\ndef f():\n    global G\n    G = 1\n"
+                            "def g():\n    return len(__file__), os, A, f, G, LATE, Q\nLATE = 2\n") == {"Q"})
+    check("dd8248c8: a star import reads as nothing undefined; a text that does not compile is None",
+          undefined_globals("from os import *\nprint(path)\n") == set() and undefined_globals("def (:\n") is None)
+    check("dd8248c8: a merge that stops compiling while both sides compile is `<syntax>`",
+          collision_names("def (:\n", base, uses) == ["<syntax>"] and collision_names("def (:\n", "def (:\n", uses) == [])
+    files = {("M", "x.py"): merged, ("B", "x.py"): moved, ("H", "x.py"): uses,
+             ("M", "y.py"): "Q\n", ("B", "y.py"): "", ("H", "y.py"): ""}
+
+    def run(argv, cwd=ROOT, stdin=None):
+        if argv[:2] == ["git", "merge-base"]:
+            return 0, "a" * 40 + "\n"
+        if argv[:2] == ["git", "diff"]:
+            return 0, {"B": "x.py\nb.py\ny.md\n", "H": "x.py\nh.py\ny.md\n"}[argv[-1]]
+        if argv[:2] == ["git", "show"]:
+            at, path = argv[2].split(":", 1)
+            return (0, files[(at, path)]) if (at, path) in files else (128, "fatal: path does not exist")
+        return 1, "unexpected"
+    t = Train("o/r", Path(tempfile.gettempdir()), None, "", (), 1, run=run, sleep=lambda s: None)
+    check("dd8248c8: Train.undefined_collisions reads only .py files both sides changed, at the merge and each side",
+          t.undefined_collisions("M", "B", "H") == ["x.py: SEAT_WINDOW_MIN"])
+    MC = "c" * 40
+    files.update({(MC, k[1]): v for k, v in list(files.items()) if k[0] == "M"})
+
+    def grun(argv, cwd=ROOT, stdin=None):
+        if argv[:2] == ["git", "commit-tree"]:
+            return 0, MC + "\n"
+        if argv[:2] in (["git", "worktree"], ["node", POLICY_LINT_REL]):
+            return 0, ""
+        return run(argv, cwd, stdin)
+    with tempfile.TemporaryDirectory() as d:
+        out: list[str] = []
+        t = Train("o/r", Path(d), None, "", (), 1, run=grun, sleep=lambda s: None, log=out.append)
+        red = t.grade_tree("e" * 40, "B", "H", ["x.py"], structure=False)
+        check("dd8248c8: the merge-tree grade runs the detector and reads its finding red, beside a green policy_lint",
+              red == ["undefined-names (x.py: SEAT_WINDOW_MIN)"]
+              and "grade undefined-names eeeeeeee: RED x.py: SEAT_WINDOW_MIN" in out)
+        files[(MC, "x.py")] = uses
+        check("dd8248c8 null: the same grade over a merge text with no collision is green",
+              t.grade_tree("e" * 40, "B", "H", ["x.py"], structure=False) == [])
+
+
+def _moved_head_readmit_self_test(check) -> None:
+    """P690 / S14-TRAIN-ADD-NO-CARRY-AFTER-SKIP: a skip records the head it
+    stopped at, and `already_held` re-admits that entry at the same verdict once
+    the pull request's head has moved, leaving `admit_add`'s carry rule to decide."""
+    V, H0, H1 = "a" * 40, "b" * 40, "c" * 40
+    rec = {"7": {"verdict": V, "state": "skipped", "head": H0}}
+    check("P690: a skip at verdict v whose head has since moved (the #3386 shape) is admitted at v",
+          already_held(7, V, rec, set(), lambda: H1) is None)
+    check("P690 null: the same skip with the head unchanged stays ALREADY",
+          "same verdict" in (already_held(7, V, rec, set(), lambda: H0) or ""))
+    check("P690 null: an unreadable live head holds as before (a failed read is never a moved head)",
+          "same verdict" in (already_held(7, V, rec, set(), lambda: None) or ""))
+
+    def boom():
+        raise AssertionError("live head read without a recorded head")
+    check("P690 null: a record with no head keeps today's hold, and the live head is not read",
+          "same verdict" in (already_held(7, V, {"7": {"verdict": V, "state": "skipped"}}, set(), boom) or ""))
+    check("P690 null: a new verdict is admitted, and a pending entry still held, whatever the head",
+          already_held(7, "d" * 40, rec, set(), lambda: H0) is None
+          and "still to run" in already_held(7, V, {"7": {"verdict": V, "state": "pending", "head": H0}},
+                                             set(), lambda: H1))
+    check("P690: the skipped head is a HeadRed's own, else the entry's recarry head, else none",
+          skipped_head(HeadRed("red", H0, ["gate"]), {"rc_head": H1}) == H0
+          and skipped_head(Stop("approve", "head moved"), {"rc_head": H1}) == H1
+          and skipped_head(Stop("approve", "head moved"), {}) is None)
+    with tempfile.TemporaryDirectory() as d:
+        st = Path(d)
+        heads = {7: H0}
+        out: list[str] = []
+
+        def run(argv, cwd=ROOT, stdin=None):
+            if "headRefOid" in argv:
+                return 0, heads[7]
+            return 0, "false"
+        t = Train("o/r", st, None, "the orchestrator", (), 1, run=run, sleep=lambda s: None, log=out.append)
+        t._seen, t._queue = {"7": {"verdict": V, "state": "pending"}}, {"closed": False}
+        t.skip(7, "ci", "#7 red at its head: gate", None, H0)
+        check("P690: Train.skip records the stopped head in the live train's QUEUE_SEEN record",
+              t._seen["7"].get("head") == H0 and t._seen["7"]["state"] == "skipped")
+        (st / QUEUE_OPEN).write_text(f"{os.getpid()}\n")
+        queue_seen_write(st, t._seen)
+        t.held_for_stamp = lambda pr: None
+        t.readmit_refusal = lambda item, rec: None
+
+        def add(admit):
+            out.clear()
+            t.admit_add = lambda item: admit
+            (st / QUEUE_SPOOL).unlink(missing_ok=True)
+            rc = train_add(t, {"pr": 7, "verdict": V}, [], launch=lambda *a: (None, "no launch"))
+            return rc, list(out)
+        rc, lines = add(None)
+        check("P690 null: add at v with the head unchanged is ALREADY, rc 0, nothing spooled",
+              rc == 0 and lines and lines[0].startswith("ALREADY #7") and not (st / QUEUE_SPOOL).exists())
+        heads[7] = H1  # a clean main merge moved the head
+        rc, lines = add(None)
+        check("P690: add at v after the head moved passes the hold to admit_add, whose carry says yes: ADDED",
+              rc == 0 and lines and lines[0].startswith("ADDED #7") and (st / QUEUE_SPOOL).exists())
+        rc, lines = add(f"carry: the verdict {V[:12]} does not carry to head {H1[:12]}")
+        check("P690: a content-changing move is refused by admit_add's carry rule (ADD REFUSED carry)",
+              rc == 1 and lines and lines[0].startswith("ADD REFUSED #7 carry:"))
+        heads[7] = "HTTP 502: Server Error"
+        check("P690: Train.live_head is None when the head read is not a sha (a failed read is never a head)",
+              t.live_head(7) is None)
+        heads[7] = H1
+        check("P690 null: Train.live_head returns a sha head as read", t.live_head(7) == H1)
+        t.seen_mark(7, "skipped", "queue")
+        check("P690: a seen_mark carrying no head drops the record's earlier head (no stale head outlives its skip)",
+              t._seen["7"] == {"verdict": V, "state": "skipped", "class": "queue"})
+        t.seen_mark(7, "skipped", None, H1)
+        check("P690 null: a seen_mark carrying a head records it", t._seen["7"].get("head") == H1)
 
 
 def _introduced_self_test(check) -> None:
@@ -7427,6 +7802,57 @@ def _introduced_self_test(check) -> None:
           and any(c == f"git diff --no-renames --name-status {B}...{H}" for c in calls))
     check("the cost: one job-step read, and no read of the base's check runs or jobs",
           sum("actions/jobs/" in c for c in calls) == 1 and not any(f"commits/{B}/" in c for c in calls))
+    # PR 3682 item 674dc389: CI ran <head> merged into a newer main, whose step table
+    # holds a step main added after the merge base; its red is main's, not the PR's.
+    MB, MC = "3" * 40, "4" * 40
+    st_ = _selftest_scope()
+    wf2 = wf + ("      - name: added\n        id: added\n"
+                "        if: ${{ !cancelled() && steps.scope.outputs.added == 'true' }}\n"
+                "        run: python3 tools/added.py\n")
+    table2 = json.dumps({"steps": {x.id: {"run_sha": x.run_sha, "files": [f"tools/{x.id}.py"], "probes": [],
+                                          "dirs": [], "index": False, "objects": False}
+                                   for x in st_.job_steps(wf2) if x.gated}})
+    added_s = [{"name": "census", "conclusion": "failure"}, {"name": "added", "conclusion": "failure"}]
+
+    def merged_world(title):
+        calls2: list = []
+
+        def run(argv, cwd=ROOT, stdin=None):
+            a = " ".join(argv)
+            calls2.append(a)
+            if argv[:2] == ["git", "merge-base"]:
+                return 0, B + "\n"
+            if argv[:2] == ["git", "diff"]:
+                return 0, "M\ttools/census.py\n"
+            if argv[:2] == ["git", "show"]:
+                at, path = argv[2].split(":", 1)
+                return 0, ((wf2 if at == MC else wf) if path.endswith(".yml") else (table2 if at == MC else table))
+            if argv[:2] == ["git", "fetch"]:
+                return 0, ""
+            if argv[:2] == ["git", "rev-parse"] and argv[2].endswith("^1"):
+                return 0, MB + "\n"  # any merge's parent: only ci_merge's head guard rules out sha= the head
+            if "actions/runs/555" in a:
+                return (0, title) if title else (1, "HTTP 502")
+            if f"commits/{H}/check-runs" in a:
+                return 0, json.dumps(dict(job(11), details_url="https://github.com/o/r/actions/runs/555/job/11"))
+            if "actions/jobs/11" in a:
+                return 0, json.dumps(added_s)
+            return 1, "unexpected"
+        return Train("o/r", Path(tempfile.gettempdir()), None, "", (), 1, run=run, sleep=lambda s: None), calls2
+    tm, cm = merged_world(f"CI code pr=7 base=main sha={MC}")
+    rc, out = introduced_cmd(tm, H, None)
+    check("674dc389: a red on a step main added after the merge base is inherited: the scope is read at the "
+          "merge CI ran, against the main commit it merged into",
+          rc == 1 and out.splitlines()[0] == "INTRODUCED census" and len(out.splitlines()) == 2
+          and f"against {MB} merged as {MC[:12]}" in out
+          and any(c == f"git diff --no-renames --name-status {MB}...{H}" for c in cm)
+          and not any(c.startswith("git merge-base") for c in cm))
+    for why, title in (("an unreadable run", None), ("a run of the head itself (sha= the head)", f"CI code pr=- base=- sha={H}")):
+        tm, cm = merged_world(title)
+        rc, out = introduced_cmd(tm, H, None)
+        check(f"674dc389 null: {why} falls back to the merge base and the head's table (the main-added step counts)",
+              rc == 1 and out.splitlines()[:2] == ["INTRODUCED added", "INTRODUCED census"]
+              and f"against {B}: " in out and not any(c.startswith("git rev-parse") for c in cm))
     rc, line = classify_cmd(t, H, 7, False)
     check("classify --pr reads an introduced red RED with its INTRODUCED lines, the required set green",
           rc == 1 and line.startswith(f"RED {H} pending: none red: none introduced: 1")
@@ -8319,9 +8745,18 @@ def _gate_reader_barrier_self_test(check) -> None:
           and rollup_red_after_pass([stamped("gate", "SUCCESS", G2), stamped("gate", "FAILURE", G1),
                                      stamped("other", "FAILURE", "2026-11-12T12:00:00Z")], "gate") is False
           and rollup_red_after_pass([stamped("gate", "SUCCESS", ""), stamped("gate", "FAILURE", G2)], "gate") is False)
+    import inspect
+    check("R11-INSTR-head-readiness part D: Train.admit and queue_pre_flight.py's entry fetch the head through "
+          "the one checked Train.fetch_head, never an unchecked fetch of their own",
+          "self.fetch_head(pr, h)" in inspect.getsource(Train.admit)
+          and '"fetch", "-q", "origin", h])' not in inspect.getsource(Train.admit)
+          and "self.t.fetch_head(pr, h)" in (ROOT / "tools/audit/seat/queue_pre_flight.py").read_text())
     sh = (ROOT / "tools/audit/seat/merge_pr.sh").read_text()
-    check("P436 barrier: merge_pr.sh's raw latest-check red read is followed by a classify WAIT-wait before RED",
-          sh.index('conclusion=="failure"') < sh.index("merge_train.py} classify") < sh.index('echo "RED: $red"'))
+    check("P436 barrier (R11-INSTR-head-readiness part D): merge_pr.sh reads no check run of its own; its one "
+          "decision is the merge stage's classify, whose WAIT-wait precedes NOT READY",
+          "check-runs" not in sh.split("[ \"${1:-}\" = --self-test ]")[-1]
+          and sh.index("merge_train.py classify \"$S\"") < sh.index('[ "$crc" = 3 ] && { echo "WAIT-EXHAUSTED')
+          < sh.index('echo "NOT READY: $cls"') and "--stage merge" in sh)
 
 
 def _rollup_draft_self_test(check) -> None:
@@ -9697,6 +10132,28 @@ def _state_self_test(check, go, merged, throwaway_git_init) -> None:
     check("K15 (b): two stale check-runs over one workflow run re-run that run once, not once per check-run",
           rc == 0 and merged(calls) and sum(c[-1].endswith(("/rerun", "/rerun-failed-jobs")) for c in calls) == 1
           and sum(ln.startswith("STALE ") for ln in lines) == 1)
+    # P671 (TRAIN-WAIT-UNSTALE): a REQUIRED check-run queued over a completed run
+    # holds the head wait itself, which never reaches `land`'s `unstale`.
+    def wait_stale(run_status: str, clears: bool) -> dict:
+        w = {"runs": [cr("fast", "queued", None, cid=9, url=url)], "wf_runs": {"119308796140": run_status}}
+        if clears:
+            w["on_rerun"] = lambda: w.update(runs=[cr("fast", started="2")])
+        return w
+    posts = lambda calls: [c for c in calls if c[-1].endswith(("/rerun", "/rerun-failed-jobs"))]
+    rc, lines, calls = go(wait_stale("completed", True), polls=4)
+    check("P671: a required check-run queued over a completed run is re-run by the head wait at poll "
+          f"{STALE_POLL_FIRST}, once, and the wait concludes and merges (the #3455 shape)",
+          rc == 0 and merged(calls) and len(posts(calls)) == 1
+          and any(ln.startswith("STALE fast ") and "119308796140" in ln for ln in lines))
+    rc, lines, calls = go(wait_stale("in_progress", True), polls=4)
+    check("P671 null: a check-run pending over a run still in progress is not re-run, and the wait runs to its cap",
+          not merged(calls) and posts(calls) == [])
+    rc, lines, calls = go(wait_stale("completed", False), polls=3 + STALE_POLL_EVERY)
+    check("P671: a second stale pass at the same head re-runs nothing (one post across "
+          f"polls {STALE_POLL_FIRST} and {STALE_POLL_FIRST + STALE_POLL_EVERY})",
+          not merged(calls) and len(posts(calls)) == 1)
+    check("P671: the stale polls are 3, 9, 15 and no other in the first 15",
+          [k for k in range(1, 16) if stale_poll(k)] == [3, 9, 15])
     asked: list = []
 
     class _Hold:  # carry 6 (ii): a priority run queued for two polls, then none
@@ -12462,6 +12919,8 @@ def _parser() -> argparse.ArgumentParser:
                    help="a stamp's queue: the record pull requests every other queue holds HELD-FOR-STAMP "
                         "join it, so they merge in one batch before the tag (carry 15)")
     ad = sub.add_parser("add", parents=[common, train_opts],
+                        usage="merge_train.py add <pr> <verdict> [options] [-- train.sh flags]; <verdict> is owed "
+                              "except by --remove, and by --front on a spooled entry",
                         help="load one verdicted pull request into the state dir's live train (its next "
                              "batch), or start that train; the train.sh flags follow `--`")
     ad.add_argument("pr", type=int)

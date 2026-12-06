@@ -439,4 +439,42 @@ R.check(
 )
 
 
+# The floor-loop return probe is drawn in the lower-zone box and sits on that
+# zone's emitter loop, so its label names the lower answer. A radiator lower
+# floor's probe is a radiator-loop return, never a "floor loop" inside a box
+# titled "Lower floor (radiators)". Null control: floor, not given or invalid
+# keep the label every install had; one zone draws no such slot.
+def _ze_loop_labels(two, up, lo, language):
+    cfg = {"two_zone_mode": "on" if two else "off"}
+    if up is not None:
+        cfg[_ze_const.CONF_UPPER_EMITTER] = up
+    if lo is not None:
+        cfg[_ze_const.CONF_LOWER_EMITTER] = lo
+    return [s["label"] for s in _ze_topo.describe_setup(cfg, language)["slots"]
+            if s["key"] == _ze_const.CONF_FLOOR_RETURN_TEMP_ENTITY]
+
+
+_ze_loop_want = {
+    "en": ("Floor loop return", "Radiator loop return"),
+    "sv": ("Golvslingans retur", "Radiatorkretsens retur"),
+    "de": ("Fußbodenkreis-Rücklauf", "Heizkörperkreis-Rücklauf"),
+}
+_ze_loop_rows = {
+    (two, up, lo, lang): _ze_loop_labels(two, up, lo, lang)
+    for (two, up, lo) in _ze_rows for lang in _ze_loop_want
+}
+
+
+def _ze_loop_expect(two, up, lo, lang):
+    return [_ze_loop_want[lang][lo == "radiators"]] if two else []
+
+
+R.check(
+    f"zone emitters: the floor-loop return slot is named by the lower answer ({len(_ze_loop_rows)} rows)",
+    len(_ze_loop_rows) == 96
+    and all(v == _ze_loop_expect(*k) for k, v in _ze_loop_rows.items()),
+    str([(k, v) for k, v in _ze_loop_rows.items() if v != _ze_loop_expect(*k)][:4]),
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

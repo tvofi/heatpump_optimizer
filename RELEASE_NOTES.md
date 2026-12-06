@@ -1,3 +1,28 @@
+## v10.2.1
+
+**Patch stamp: 8 merges since v10.2.0 (`git log --first-parent --merges --format=%h v10.2.0..HEAD | wc -l`): you can now give the optimizer your heat pump's own COP performance map in place of the nominal COP curve; on a combi tank the hot-water cost and energy figures now count hot water by use, so space heat drawn from the tank is counted as space heating; the rest is tooling work.**
+
+No action is needed to update. The performance map is off until you enter one.
+
+### #4013 Heat pump performance map (COP) (R11-OUTSIDE-COP-SOURCE)
+
+The thermal-model options page has a new optional field, **Heat pump performance map (COP)**, where you can enter your heat pump's own COP figures from its data sheet (EN 14511 tables) or from your own measurements: a first line of outdoor temperatures, then one line per supply temperature with a COP for each outdoor temperature. With a map, plans are priced from it, interpolated between its points, instead of from the nominal COP curve; the learned COP correction still multiplies it and the price never falls below 1.0. A supply temperature above the map's top row, as a hot-water tank often needs, is priced from the top row reduced by the Carnot ratio. A second switch, **The map's values include defrost** (on by default), keeps the learned defrost loss from being applied on top of figures that already carry it. The page refuses a map it cannot read or whose points are out of range, and names the problem. Adding, editing or clearing the map, or flipping the defrost switch, restarts the learned COP correction, which then re-learns from your meter; while a map is in force, diagnostics show `cop_basis: map`. With no map entered, plans are unchanged. See *Performance map* in the configuration guide. English, German and Swedish. This is part 1 of #4002; part 2, an observed-COP sensor, follows. Thanks to @Markus8510, whose request on #4002 asked for this.
+
+### #4014 Combi tank: hot water counted by use (R11-SEAM-combi-split)
+
+On a combi tank the store also feeds the space heating, so what the pump spends in hot-water mode includes space heat the house then draws from the tank. **DHW Heating Cost (next 24 h)**, **DHW Cost (lifetime)** and **DHW Energy (lifetime)** counted all of it as hot water. They now count the tap's share of the heat the plan draws from the tank, and the space heat drawn from the tank counts as space heating; the `dhw_split` attribute says so. The plan itself, the predicted and baseline costs, savings and the totals are unchanged. A separate hot-water tank is counted as before. Lifetime figures already accumulated are not recounted.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4098 seat text: each role's stop channel in the cloud dispatch text (part 1).
+- #4101 a blocked seat's refusal is kept as a record its relay folds from.
+- #4102 tick owed lines part 2: one fire-stamp parser, one reader of a group's model field.
+- #4100 hotfix: the prepr self-test's kept-read arm sets its read age instead of waiting for it.
+- #4105 ci: main's measured self-test reads absorbed.
+- #4082 record: delivery rows for the merges since v10.2.0.
+
 ## v10.2.0
 
 **Minor stamp: 37 merges since v10.1.18 (`git log --first-parent --merges --format=%h v10.1.18..HEAD | wc -l`): a new diagnostic sensor, *Pump Duty Step*, reports what the pump did with each planned step, and the duty ledger behind it now survives a restart; a hot-water charge entered from a stopped compressor now gets the minimum hot-water leg; the first setup screen states that this is an experimental hobby project; the deprecated Home Assistant sentinel that Home Assistant 2026.12 warns about is gone; the rest is solver, test and tooling work.**
