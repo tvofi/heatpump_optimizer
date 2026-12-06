@@ -41,7 +41,7 @@ from .const import (
 from .dhw_schedule import hour_in_windows, windows_in_force
 from .dhw_draws import DrawStats, labels_for, window_label as draw_window_label
 from .inputs import plausible_c
-from .thermal_model import TANK_ROOM_AMBIENT_TEMP, ThermalParameters
+from .thermal_model import ThermalParameters
 from .learning_freeze import Evidence, Sample
 
 _LOGGER = logging.getLogger(__name__)
@@ -483,7 +483,7 @@ class DhwProfileLearner:
         """The modelled standby cooling, in °C/h, of a tank at ``previous_temp``."""
         return (
             self.cooling_rate
-            * max(0.0, previous_temp - TANK_ROOM_AMBIENT_TEMP)
+            * max(0.0, previous_temp - self._params().tank_room_temp)
             / DHW_COOLING_REFERENCE_DELTA
         )
 
@@ -540,7 +540,8 @@ class DhwProfileLearner:
             UA/C = -ln((T_end - T_amb) / (T_start - T_amb)) / Δt
 
         Scaled to the reference condition that gives a cooling rate in °C/h
-        directly comparable to the configured default.
+        directly comparable to the configured default. ``T_amb`` is ``tank_room_temp``;
+        a conductance at the reference *difference*, the rate survives a room change.
 
         Any hot water drawn during the interval inflates the estimate, which is
         why the result is folded in as a lower envelope rather than a plain
@@ -553,8 +554,9 @@ class DhwProfileLearner:
         if dhw_temp > previous_temp:
             return
 
-        start_delta = previous_temp - TANK_ROOM_AMBIENT_TEMP
-        end_delta = dhw_temp - TANK_ROOM_AMBIENT_TEMP
+        room = self._params().tank_room_temp
+        start_delta = previous_temp - room
+        end_delta = dhw_temp - room
         if start_delta < DHW_COOLING_MIN_DELTA or end_delta < DHW_COOLING_MIN_DELTA:
             return
 
