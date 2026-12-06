@@ -86,3 +86,4 @@
 {"k": "custom_components/heatpump_optimizer/dhw_planner.py:2198:CMP_BOUND:35b5431771b8", "s": "tests/block_duty.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/dhw_planner.py:1433:CLAMP_DROP:1c2c32a63568", "s": "tests/typing_ruler.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/dhw_planner.py:2198:CMP_BOUND:35b5431771b8", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:674:CMP_BOUND:fd7cffdcda6b", "s": "tests/features.py", "hit": false}
