@@ -1,0 +1,4 @@
+MUT drop-errexit rc=1
+  FAIL every `bash -c` / `sh -c` a check runs carries errexit, as GitHub's step shell does, unless it runs no workflow step (countermeasure B)  [read 316 of 406 tracked (INERT left out; beatd.py, INERT, is the excluded arm) sites=21 without errexit=['tools/audit/seat/open_driver.py:launch'] listed and unused=[] plants missed=[]; a step run under a bare `bash -c` passes a bare call errexit ends on 
+1 of 2896 ENTITY CHECKS FAILED
+DONE

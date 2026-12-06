@@ -1,0 +1,8 @@
+MUT [named=frozenset(),]:   FAIL part E classify --stage: an inherited red the body's ## Red checks names is Facts.named (row R admitted in a copy of the table: GREEN rc 0); null: the body naming none stays RED rc 1 merge_train self-test: 925 checks, 1 failed 
+MUT [main_at = None]:   FAIL A classify --stage: a required red also red at main's tip is classed inherited, RED rc 1 cause red-inherited (row R today); null: green at main's tip is introduced; main unreadable is unread   FAIL A classify --stage: a moved head is RED cause moved, DIRTY is cause conflict; a non-required red at UNSTABLE is GREEN at merge, named with its class   FAIL part E classify --stage: an inherited r
+MUT drop-errexit rc=1 ::   FAIL a3:roster  [1 registered, 84 in the committed collect() roster; missing=['binary_sensor.heat_pump_optimizer_away_mode', 'binary_sensor.heat_pump_optimizer_external_heat_source', 'binary_sensor.heat_pump_optimizer_input_problem', 'binary_sensor.heat_pump_optimizer_mold_floor_breach', 'binary_s
+  FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]
+  FAIL a3:finite  [1 non-finite; ['sensor.x.attributes.k=nan']]
+HEAD entities sample rc=0 ::   ok   no errexit `run:` block reads `$?` after a bare producer (the unit is every workflow and composite action, R10-RCA-HOTFIX-BATCH-ERREXIT A)
+  ok   and the errexit check reads the shapes, not one call (null controls)
+  ok   every `bash -c` / `sh -c` a check runs carries errexit, as GitHub's step shell does, unless it runs no workflow step (countermeasure B)
