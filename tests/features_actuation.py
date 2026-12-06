@@ -2061,6 +2061,24 @@ R.check(
     str(_nh_floor),
 )
 
+# The resume test (boost.hold_off's, margins RESUME_OUTDOOR_K and RESUME_ROOM_K)
+# reads the same room: at -9.5 degC, inside the outdoor margin, with a plan at
+# 21.0, a stand-in house keeps the space block released and a measured room
+# inside the room margin does too; neither releases outside the resume test.
+_nh_resume = {}
+for _nh_k, _nh_i, _nh_r in (("indoor 22", 22.0, _NH_ROOMS_COLD), ("indoor 21.2", 21.2, _NH_ROOMS_COLD),
+                            ("absent, quorum warm", None, _NH_ROOMS_WARM), ("absent, no quorum", None, _NH_ROOMS_NOQUORUM)):
+    _nh_c = _nh_cycle(_nh_i, _nh_r, outdoor=-9.5, plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    _nh_inp = _nh_c.arbiter_inputs()
+    _nh_resume[_nh_k] = tuple(_nh_boost.block_release_reason(_nh_c, "space", _NH_NOW, _nh_inp, resume=_nh_x)
+                              for _nh_x in (False, True))
+R.check(
+    "R11-D12-no-indoor-house: the resume test's margins apply to the measured room and leave a stand-in house unknown",
+    _nh_resume == {"indoor 22": (None, None), "indoor 21.2": (None, _nh_boost.RELEASE_COLD),
+                   "absent, quorum warm": (None, None), "absent, no quorum": (None, _nh_boost.RELEASE_COLD)},
+    str(_nh_resume),
+)
+
 
 R.section("R11-MUTPIN-pump-arbiter: the arbiter's boundaries -- the echo window, the set-point tolerance, the lease's warm room")
 
