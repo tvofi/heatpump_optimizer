@@ -1,0 +1,45 @@
+0
+  pinned   custom_components/heatpump_optimizer/prefill_offer.py:84 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/prefill_offer.py:103 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/prefill_offer.py:101 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:105 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:238 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:272 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:309 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:347 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:131 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:162 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:180 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:185 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:190 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:196 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:206 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:215 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:221 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/modbus_prefill.py:278 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/prefill_offer.py:84 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/prefill_offer.py:103 RETURN_DEL: pass
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:236 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/device_prefill.py:256 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:267 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:270 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:345 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:122 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:125 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:128 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/modbus_prefill.py:177 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:201 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:204 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:213 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/modbus_prefill.py:270 GUARD_OFF: if False:
+  pinned   custom_components/heatpump_optimizer/modbus_prefill.py:276 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/prefill_offer.py:101 GUARD_OFF: if False:
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+STRUCTURE RATCHET PASSED
+base RETURN_DEL unpinned: 108
+base GUARD_OFF unpinned: 299
+wt RETURN_DEL unpinned: 107
+wt GUARD_OFF unpinned: 298
+  MODE: SCOPED -- 1 script(s) run, 39 scoped out.
