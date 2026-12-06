@@ -8294,9 +8294,9 @@
     "From r11-outside-dhw-short-charge, body item 2b1802d5: Design notes d3 and d6: a learned approach, and a hot-water share entered from running heating (rule \"space\", 28.11. 15:00), both need a supply/tank/power series at 1 min or finer through a charge from a stop and through a continuing charge. Neither is built here. Lands in that group's brief in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-OUTSIDE-START-APPROACH (items 2b1802d5)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-outside-start-approach",
-    "commit": null,
+    "commit": "78efa66b59feea611d1b3cb57ff3f090f762a1e4",
     "last_step": null,
     "next_step": "designer (designer.md) when its last predecessor merges; design review; fixer only on Design review: approve",
     "pr": 3907,
@@ -12675,9 +12675,9 @@
     "From r11-d12-card-buffer-label, body item 6743c6f0: `defect-root-cause.md`: stale: prepr's `fill_red` (`tools/pr/prepr.sh`, the same at origin/main) writes ``- `mutation` at <sha>`` under `## Red checks`, while `pr-contract`'s red history names the check `tests / mutation`; `policy_lint.mjs` matches by substring, so a body prepr filled passes prepr and is refused by `pr-contract` once the red is in the head's history (#4116 at e80285823c, `gate` run 47560192610). Writing the check's full name in `fill_red` closes it; it is prepr body-check parity with pr-contract. Carry: R11-PREDICT-RESIDUE (items 6743c6f0)"
    ],
    "resume": {
-    "stage": "review",
+    "stage": "carries-open",
     "branch": "fix/r11-predict-residue",
-    "commit": null,
+    "commit": "50280679d7a08fb536403283c5c4bce2ce63cce7",
     "last_step": null,
     "next_step": "in review on #4111 (reviewer trig_01XkhAZN)",
     "note": "deferred to round-end instrument triage (ruling 2026-11-17): an instrument carry group not built mid-round; its four carries stay here verbatim, marked dismissed only so a deferred group strands nothing; the triage reads them from this group",
@@ -12846,9 +12846,9 @@
    ],
    "brief": "Part E of the approved design of R11-INSTR-head-readiness (design 63adc2d194, section 2 part E; design-verdict/R11-INSTR-head-readiness approves it; parts A, B, C and D are merged or handed off in R11-INSTR-head-readiness and R11-INSTR-head-readiness-P3, whose handed-off head takes no carry): the tick's review and merge readers in tools/audit/seat/orchestrator_tick.py and the merge-stage reader in tools/audit/seat/proof_watch.py (its required_state) call head_ready's gathering method instead of each deriving red and pending from check runs, under the design's section 0 rule (no new arm; the tick shrinks by extraction), and the merge-level function moves into tools/audit/seat/ledger.py as the design's section 2 part E states. No designer: the design is approved. Built on the merged heads of R11-CARRY-MERGE-TRAIN and R11-CARRY-TICK-OWED, re-reading both diffs at dispatch; the line numbers the design cites are the design's snapshot, so re-measure each at your own merge base. Failing self-test first, mutation proof and a null control for each reader, as the design's part A null control. The owner's open question about row R (whether a named unrelated red blocks review and merge) is the owner's; no cell of that row changes in this group.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-instr-head-readiness-p4",
-    "commit": null,
+    "commit": "f119b8260f172ada43f46066512adedd7e5537af",
     "last_step": null,
     "next_step": null,
     "note": "fixer at work: pushing to handoff-wip/r11-instr-head-readiness-p4 (9b889ab586 at 11:57Z, 2026-12-05)",
@@ -13871,9 +13871,9 @@
    "source": "user",
    "brief": "Mutation test debt for custom_components/heatpump_optimizer/binary_sensor.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 1 site(s), whose pins this group's PR lands, and left 3 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 0 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/binary_sensor` in commit 104c14c415a5d353fa3760301fbb6a094fe5e4cc (refs/heads/handoff-wip/finder-r11-mutpin-b16). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-binary-sensor): none. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/binary_sensor.py:229 CMP_BOUND (`_margin_c`); custom_components/heatpump_optimizer/binary_sensor.py:222 CMP_BOUND (`as_utc`); custom_components/heatpump_optimizer/binary_sensor.py:222 CMP_BOUND (`as_utc`). Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-mutpin-binary-sensor",
-    "commit": null,
+    "commit": "dc1c8966a79a1a915bdbe41865d5bc21fbf89aae",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure the survivors at the merge base first",
     "note": "created by the mut-pindown coordinator seat on the orchestrator's order (owner: \"Start 1-3\", 2026-12-05; mandate 6893738184); overlap admitted (R11-D3-MUTANT-SURVIVORS, R11-MUTATION-SURVIVOR-ROUTING, R11-MUTPIN-climate): per-module mutation test debt: shared ledger directories killed_by and survivor_triage, but each group writes only the rows of its own module, as the R11-D3-PINS groups did",
@@ -15293,13 +15293,13 @@
    "source": "user",
    "brief": "Mutation test debt for custom_components/heatpump_optimizer/manual_plan.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 4 site(s), whose pins this group's PR lands, and left 6 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 1 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/manual_plan` in commit 2c0a0337c2aef05c7e44acf19483ce2e0887af80 (refs/heads/handoff-wip/finder-r11-mutpin-b07c). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-manual-plan): custom_components/heatpump_optimizer/manual_plan.py:parse_channel GUARD_OFF 1375fd1e. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/manual_plan.py:91 GUARD_OFF ('isinstance'); custom_components/heatpump_optimizer/manual_plan.py:135 CMP_BOUND ('next_start'); custom_components/heatpump_optimizer/manual_plan.py:305 CMP_BOUND ('expires_ref'); custom_components/heatpump_optimizer/manual_plan.py:175 CMP_BOUND ('_coerce_awareness'); custom_components/heatpump_optimizer/manual_plan.py:201 CMP_BOUND ('step_starts'); custom_components/heatpump_optimizer/manual_plan.py:114 GUARD_OFF ('tuple'). Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-mutpin-manual-plan",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure the survivors at the merge base first",
     "note": "created by the mut-pindown coordinator seat on the orchestrator's order (owner: \"Start 1-3\", 2026-12-05; mandate 6893738184); overlap admitted (R11-MUTPIN-sensor, R11-MUTPIN-coordinator, R11-MUTPIN-sysid, R11-MUTPIN-repairs, R11-MUTPIN-ledger, R11-MUTPIN-store): per-module mutation test debt: shared ledger directories killed_by and survivor_triage, but each group writes only the rows of its own module, as the R11-D3-PINS groups did",
-    "pr": null
+    "pr": 4162
    },
    "carry": []
   },
@@ -15504,12 +15504,13 @@
     "From r11-reintake-test-barriers, body item 573ebc4b: brief-carry-marker: contradiction: the brief names the D13-s3-02 destination as `Carry: D13-s3`, and `carry_audit.py` refuses it (`BAD-DEST ... D13-s3 is not a group of the roster or of origin/handoff/audit-r11-roster`, roster 88761ac040). No roster group stands for the round-end instrument triage, so the item names this group as the pending ruling. Carry: R11-REINTAKE-test-barriers"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-reintake-test-barriers",
     "commit": null,
     "last_step": "created by the round-11 re-intake coordinator 2026-12-06 from judge batch 1 (handoff/audit-r11-reintake-judge-b1 1ae846ba9a)",
     "next_step": "fixer: re-measure at your merge base first, failing test first",
-    "note": null
+    "note": null,
+    "pr": 4163
    }
   },
   {
@@ -15550,13 +15551,13 @@
    "source": "user",
    "brief": "Mutation test debt for custom_components/heatpump_optimizer/narrative.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 0 site(s), whose pins this group's PR lands, and left 2 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 0 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/narrative` in commit e4cb04c815219d44d02ca05152a269e27a9005e6 (refs/heads/handoff-wip/finder-r11-mutpin-b11a). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-narrative): none. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/narrative.py:195 CMP_BOUND ('ZERO_ENERGY_REASONS'); custom_components/heatpump_optimizer/narrative.py:142 CMP_BOUND ('prices'). Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-mutpin-narrative",
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure the survivors at the merge base first",
     "note": "created by the mut-pindown coordinator seat on the orchestrator's order (owner: \"Start 1-3\", 2026-12-05; mandate 6893738184); overlap admitted (R11-MUTPIN-sensor, R11-MUTPIN-coordinator, R11-MUTPIN-sysid, R11-MUTPIN-repairs, R11-MUTPIN-ledger, R11-MUTPIN-store, R11-MUTPIN-manual-plan): per-module mutation test debt: shared ledger directories killed_by and survivor_triage, but each group writes only the rows of its own module, as the R11-D3-PINS groups did",
-    "pr": null
+    "pr": 4161
    },
    "carry": []
   }
