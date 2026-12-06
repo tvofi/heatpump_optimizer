@@ -335,6 +335,20 @@ R.check(
     and _wp_mix(80.0)[2] == _wp_mix(60.0)[2] is not None,
     f"{_wp_both} {_wp_mix(None)} {_wp_mix(60.0, top=None)}",
 )
+# The guard's input domain: every outlet x hp x wood-top cell, the expected share a literal per row
+# (L the no-mix line). Outlet None/below hp/mid/at top/top + margin/just past/far past; hp None, 45, or within
+# the margin of the top (74); wood top None or 75. A fire is held by the override throughout.
+_WP_OUT, _WP_HP = (None, 40.0, 60.0, 75.0, 77.0, 77.1, 90.0), (None, 45.0, 74.0)
+_WP_GRID = {(75.0, None): "0 0 0 0 0 0 0", (75.0, 45.0): "0 0 .5 1 1 L L", (75.0, 74.0): "0 0 0 0 0 L L",
+            (None, None): "0 0 0 0 0 0 0", (None, 45.0): "0 0 0 0 0 0 0", (None, 74.0): "0 0 0 0 0 0 0"}
+_wp_grid_bad = [((top, hp, o), got, want) for (top, hp), row in _WP_GRID.items()
+                for o, want in zip(_WP_OUT, row.split(), strict=True)
+                if (got := (lambda r: "L" if r[3] else f"{r[0]:g}".lstrip("0") or "0")(_wp_mix(o, hp=hp, top=top))) != want]
+R.check(
+    "row 9 domain: all 42 outlet x hp x wood-top cells read their literal share; the no-mix line only past top + margin",
+    sum(len(r.split()) for r in _WP_GRID.values()) == 42 and not _wp_grid_bad,
+    repr(_wp_grid_bad),
+)
 # The line clears once the outlet is back inside the mix, so it describes this interval only.
 _wp_det = ExternalHeatDetector(ExternalHeatConfig(enabled=True))
 for _o in (80.0, 80.0, 60.0):
@@ -422,6 +436,31 @@ R.check(
     and not any(_wp_cells[k][1].dhw_rise_refused or _wp_cells[k][1].buffer_rise_refused
                 for k in ("base dhw", "base buffer", "booster off dhw", "disinfect off dhw")),
     repr(_wp_act),
+)
+# refused_rises' whole input domain, 108 cells: booster x disinfection (None/False/True each) for the
+# hot-water flag, and backup heater x mode observed x cooling capability for the buffer flag. Each flag's
+# truth table is a literal in its inputs' order, and each flag reads only its own inputs.
+_WP_TRI = (None, False, True)
+_WP_DHW_TABLE = "FFT FFT TTT"  # booster rows, disinfection columns
+_WP_BUF_TABLE = "FF FT FF FT TT TT"  # backup x mode observed rows, cooling columns
+_wp_rr_bad = []
+for _bi, _bo in enumerate(_WP_TRI):
+    for _di, _ds in enumerate(_WP_TRI):
+        for _ki, _bk in enumerate(_WP_TRI):
+            for _oi, _ob in enumerate((False, True)):
+                for _ci, _cl in enumerate((False, True)):
+                    _sig = PumpSignals(mode=pump_mode.MODES[pump_mode.MODE_COOL] if _cl else pump_mode.MODES[pump_mode.MODE_HEAT],
+                                       mode_observed=_ob, electric_heat=PumpElectricHeat(backup_heater=_bk, dhw_booster=_bo))
+                    _got = _wp_eh.refused_rises(_sig, _ds)
+                    _want = {"dhw_rise_refused": _WP_DHW_TABLE.split()[_bi][_di] == "T",
+                             "buffer_rise_refused": _WP_BUF_TABLE.split()[_ki * 2 + _oi][_ci] == "T"}
+                    if _got != _want:
+                        _wp_rr_bad.append(((_bo, _ds, _bk, _ob, _cl), _got))
+R.check(
+    "refused_rises over its whole domain (108 cells): the hot-water flag is booster or disinfection on, the buffer "
+    "flag backup heater on or cooling observed, each a literal table, each blind to the other's inputs",
+    len(_WP_TRI) ** 3 * 4 == 108 and not _wp_rr_bad,
+    repr(_wp_rr_bad[:6]),
 )
 _wp_none = {"dhw_rise_refused": False, "buffer_rise_refused": False}
 _WP_COOL = pump_mode.MODES[pump_mode.MODE_COOL]
