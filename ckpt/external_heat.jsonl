@@ -91,3 +91,16 @@
 {"k": "custom_components/heatpump_optimizer/external_heat.py:185:GUARD_OFF:6fcf214970f6", "s": "tests/finite_boundary.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/external_heat.py:369:GUARD_OFF:2c3fd48db50b", "s": "tests/finite_boundary.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/features_plan.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:185:GUARD_OFF:6fcf214970f6", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:422:GUARD_OFF:a7a8f9045665", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:369:GUARD_OFF:2c3fd48db50b", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:185:GUARD_OFF:6fcf214970f6", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:422:GUARD_OFF:a7a8f9045665", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:185:GUARD_OFF:6fcf214970f6", "s": "tests/cycle_lane.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:422:GUARD_OFF:a7a8f9045665", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:369:GUARD_OFF:2c3fd48db50b", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:185:GUARD_OFF:6fcf214970f6", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:369:GUARD_OFF:2c3fd48db50b", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/external_heat.py:262:RETURN_DEL:b9c9630da06e", "s": "tests/cycle_lane.py", "hit": false}
