@@ -114,6 +114,61 @@
    "vote": "weaken",
    "vote_severity": "low",
    "metric_definition": "(a) offered heat-curve kinds a README Known-limitations sentence denies; (b) README sentences whose stated control-path count differs from the 'Control path' table's rows -- reported per half: (a) 0 at main (1 at baseline), (b) 5 at main."
+  },
+  {
+   "id": "D5-s1-03",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/page_names.py",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "missing_pages=1 (['Grid costs'], referenced twice: docs/how-it-works.md:780 and :823)",
+    "load1": 0.61,
+    "thread_factor": 1.0,
+    "outcome": "matches the finder exactly",
+    "perturbation": {
+     "change": "--perturb (grid_fees menu label renamed 'Grid costs' in memory)",
+     "got": "missing_pages=0",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "harness copied into $HOME/rv-base at its harness_path; same command",
+     "tree": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "1; --perturb 0",
+     "load1": 0.48,
+     "thread_factor": 1.0,
+     "outcome": "not needed (main matched), run for completeness; identical"
+    }
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 $HOME/rv-D5/seat/v2_page_names.py [--perturb]",
+    "metric": "distinct capitalised '<X> page' names across README.md and docs/*.md (whitespace-normalised) matching no options/config menu label AND no step title in en.json",
+    "got": "how_it_works_missing=1 ('Grid costs', 2 refs); --perturb (add 'Grid costs' as a step title) -> 0. all_docs_missing=4 at main, of which 'Health' and 'Plan' are dashboard-card tabs (not options pages, so not this phenomenon) and 'Hot water options' (docs/dashboard-card.md:592) is a second instance: no rendered label or title reads 'Hot water options' (labels: 'Hot water', 'Hot water tank and inlet', 'Hot water circulation'). The sub-claim 'baseline load entity' (how-it-works, capacity section) holds at main: 1 occurrence; en.json labels the field 'Whole-house power meter (optional)' and contains 'baseline load' 0 times",
+    "load1": 0.16,
+    "difference": "headline equal (1); my metric adds step titles (stricter for the finding: a title match would have voided it -- none does) and widens to every reader doc",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: counts -- passes",
+     "gate mode: n/a",
+     "grid artefact: not an aggregate -- n/a",
+     "null control: none stated; I ran: page references whose name IS a rendered label/title count 0 (3 such refs at main, e.g. menu labels), and the perturbed label set drops the count to 0 -- passes",
+     "reach in real HA: the labels are en.json strings HA renders in the options menu; the step titles were checked too, so the reader cannot meet a 'Grid costs' page header either",
+     "severity by consequence: a reader searches the menu for a name that is not there; the fee and masks are found under 'Transfer fees and contract' and 'Grid peak tariff'. No wrong value; hygiene, low as claimed",
+     "class reach: the seam rule ('(on|in) the [A-Z][^.]* page' over README.md docs/*.md) also reaches docs/dashboard-card.md:592 'Hot water options page' (matched by 'in the' variants only after line-wrap normalisation; the line-oriented grep misses wrapped references) -- the phenomenon has one more seam than the evidence counts"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 $HOME/rv-D5/seat/v2_page_names.py",
+     "got": "null_refs_matching_a_label=3, each counted 0"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "low",
+    "seam_rule": "enumerates the right files but is line-oriented: a reference wrapped across a line break ('on the Grid costs\\npage', 'the seven one-day fields on the Hot water options page') is missed by grep -n; normalise whitespace first",
+    "class": "hygiene"
+   },
+   "vote": "verify",
+   "vote_severity": "low",
+   "metric_definition": "Distinct capitalised '<X> page' names in docs/how-it-works.md (whitespace-normalised) matching no en.json options/config menu label or step title."
   }
  ]
 }
