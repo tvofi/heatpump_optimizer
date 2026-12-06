@@ -54,3 +54,13 @@
 {"k": "custom_components/heatpump_optimizer/inputs.py:1294:GUARD_OFF:df196d04a3d6", "s": "tests/doc_claims.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/inputs.py:915:GUARD_OFF:8cef33592649", "s": "tests/cycle_lane.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/inputs.py:1294:GUARD_OFF:df196d04a3d6", "s": "tests/cycle_lane.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:915:GUARD_OFF:8cef33592649", "s": "tests/boost_drift_replay.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1294:GUARD_OFF:df196d04a3d6", "s": "tests/boost_drift_replay.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:915:GUARD_OFF:8cef33592649", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1264:GUARD_OFF:1f6dcdb37ad9", "s": "tests/debug_collect.py", "hit": true, "rc": 1, "failed": 1, "seconds": 1.3291330730007758}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1259:GUARD_OFF:6dceaf029e86", "s": "tests/debug_collect.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1259:GUARD_OFF:6dceaf029e86", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1294:GUARD_OFF:df196d04a3d6", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1308:RETURN_DEL:142c57ecc569", "s": "tests/debug_collect.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1259:GUARD_OFF:6dceaf029e86", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/inputs.py:1308:RETURN_DEL:142c57ecc569", "s": "tests/block_duty.py", "hit": false}
