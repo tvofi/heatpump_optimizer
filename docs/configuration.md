@@ -1557,7 +1557,9 @@ with no tank is refused before anything is written.
 **`set_thermal_parameters`** writes model parameters at runtime. All 31 fields
 are optional and anything omitted is left alone. Unparseable `dhw_windows`
 frames are rejected — the call refuses rather than silently keeping the old
-windows. The three quiet-window fields (`quiet_silent_windows`,
+windows. On an entry with no hot water, `dhw_windows` and `dhw_tank_volume`
+are validated but not stored, so the call never switches hot water on; that is
+`apply_topology`'s `dhw` field. The three quiet-window fields (`quiet_silent_windows`,
 `quiet_off_windows`, `silent_mode_power_fraction`) are configuration rather
 than physics: they are stored and take effect on the next solve, with the
 same overlap refusals `apply_schedule` applies. The ranges below are the
@@ -1609,6 +1611,9 @@ windows are parsed and canonicalised before storing, and a day window that
 would never open is rejected — checked against the values that *would* be
 stored, not only against the ones in the call. A `silent_mode_power_fraction`
 of 1.0 replaces a stored lower fraction; leave the field out to keep it.
+On an entry with no hot water, `dhw_windows`, `dhw_min_temperature` and
+`dhw_setpoint` are validated but not stored, so a schedule never switches hot
+water on; that is `apply_topology`'s `dhw` field.
 
 **`assign_entity`** assigns or clears one optional sensor slot: `key` is one of
 the 21 assignable configuration keys (`outdoor_temp_entity`,
