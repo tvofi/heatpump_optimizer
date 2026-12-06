@@ -13,3 +13,5 @@
 1796515729 HB alive
 1796516333 HB alive
 1796516909 HB KILLED at 7200s session background limit mid-drain of external_heat (baselines green, null control survived, 0 modules reported); kit 52f9d4c has no SLICE-END, not relaunched; needs a chunked/sliced kit to resume
+1796520065 RESUMED from 7e71e7de997c
+1796520065 INIT box mutpin-b05a
