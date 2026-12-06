@@ -1,0 +1,10 @@
+  shared_steps_hover: renders 72, spilling 4, max 8.6 px, per vp/pointer {"375/fine":8.6}
+  tooltip_hover: renders 72, spilling 0, max 0 px, per vp/pointer {}
+RESULT renders=144 renders
+RESULT no_tooltip=0 renders where no tooltip was shown
+RESULT tip_spill_renders=4 shared_steps_hover renders with the tooltip >0.5 px past its chart
+RESULT tip_spill_max_px=8.6 px
+RESULT tip_spill_renders_null=0 tooltip_hover renders (null control)
+RESULT thread_factor=1 (no BLAS; node + chromium)
+RESULT load1=7.24
+RESULT swapins=0

@@ -4422,3 +4422,238 @@ Heat-curve entity number.x is unavailable: not written
   ok   the cap's UpdateFailed carries its translation and cycle count (#1546)
   ok   the next fallback raises UpdateFailed and skips the GIL solve
   ok   a second hass is not charged for the first one's streak
+  ok   a healthy worker clears the streak so the next fallback is allowed
+
+-- #1755 — the worker-fallback streak and cause are per entry, not per hass
+Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot load the job: module '__main__' has no attribute '_G511LocalOptimizer'); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot load the job: module '__main__' has no attribute '_G511LocalOptimizer'); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot load the job: module '__main__' has no attribute '_G511LocalOptimizer'); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot load the job: module '__main__' has no attribute '_G511LocalOptimizer'); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot load the job: module '__main__' has no attribute '_G511LocalOptimizer'); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+  ok   entry A caps at WORKER_FALLBACK_CAP despite entry B's successes on the same hass (#1755)
+  ok   and A's repair issue survives B's successes rather than flapping (#1755)
+Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot load the job: module '__main__' has no attribute '_G511LocalOptimizer'); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot load the job: module '__main__' has no attribute '_G511LocalOptimizer'); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot load the job: module '__main__' has no attribute '_G511LocalOptimizer'); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot load the job: module '__main__' has no attribute '_G511LocalOptimizer'); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: process worker cannot load the job: module '__main__' has no attribute '_G511LocalOptimizer'); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+  ok   null control: a single entry still caps at WORKER_FALLBACK_CAP, so the per-entry key did not weaken #783 (#1755)
+Process-solve worker unusable (ProcessWorkerUnavailable: A boom); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: B boom); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+  ok   a released entry drops its worker-fallback latch, so a removed entry cannot hold the shared issue or leak a key (#1755, review round 1)
+Process-solve worker unusable (ProcessWorkerUnavailable: A boom); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: B boom); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: A boom); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: B boom); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: A boom); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+Process-solve worker unusable (ProcessWorkerUnavailable: B boom); solving in this process instead. The plan is correct, but the solve holds the GIL (#199 #290 #511).
+  ok   two failing entries raise the shared notice once per cause, not once per interval (#511's latch, keyed per entry by #1755)
+
+-- #524 — an unpicklable solve RESULT must raise, never become the plan
+  ok   a result the child cannot send home raises instead of being returned
+  ok   and the error names both the value and why it would not pickle
+  ok   guard: the worker survives it -- same child, no respawn, unlike a load-err
+  ok   _await_optimize raises it as a solve failure instead of returning a plan
+  ok   and it is not mistaken for an unusable worker: no second, in-process solve
+  ok   null control: a picklable result still comes back as the plan, silently
+
+-- worker read timeout — a silent worker is reaped, not waited on
+  ok   the reply deadline sits in its derived band: 4 x 426 s <= deadline <= 30 min
+  ok   the stop path's lock wait and the timed-out reap stay at the 5 s design bound
+  ok   null control: a job that answers in time returns and keeps its worker
+  ok   a worker that gives no reply within the deadline raises ProcessWorkerTimeout
+  ok   and it frees the lock and the next job gets a fresh worker
+  ok   null control: a solve inside the deadline returns its plan through the worker
+process worker gave no reply within 5 s; keeping the last plan, a fresh worker starts next cycle
+  ok   _await_optimize keeps the last plan on a timeout: translated UpdateFailed, no in-process solve
+  ok   two timeouts in a row warn once, and the next solve logs the recovery
+  ok   null control: an off-loop job inside the deadline returns through the worker
+process worker gave no reply within 0.5 s; sleep skipped this cycle
+  ok   _await_off_loop raises a timeout to its caller instead of rerunning it on the executor
+  ok   two off-loop timeouts of one job warn once, naming it, and its next completion logs the recovery
+  ok   the reply frame deadline stays at its 60 s design value
+  ok   the reply frame size cap stays at its 256 MiB design value
+  ok   null control: a 50 MB reply arrives whole through the frame reader, inside its deadline
+  ok   null control: a reply frame written in two halves inside the frame deadline returns
+  ok   a worker stopped mid-reply raises ProcessWorkerTimeout, is reaped and frees the lock
+  ok   a worker that dies mid-reply is a transport fault, not a timeout
+  ok   null control: a reply under the frame size cap returns whole
+  ok   a reply frame past its size cap is a transport fault: the worker is reaped and the lock freed
+  ok   null control: a reply of two reads whose total is under the frame cap returns whole
+  ok   a reply whose reads each fit the frame cap but whose total exceeds it is refused and the worker reaped
+  ok   the frame reader's readline returns one line, the rest stays unread, and it stops at end of stream
+  ok   the frame reader refuses a declared length past its cap at once, and waits on one at it
+  ok   a worker pipe at fd >= 1024 answers in time and still times out as a timeout
+  ok   the stop path returns within its lock timeout while the lock is held
+  ok   null control: a diagnosis that runs is returned by the service
+  ok   a diagnosis failing with ProcessWorkerTimeout reaches the service caller translated
+  ok   a diagnosis failing with ProcessWorkerUnavailable reaches the service caller translated
+
+-- #525 — nothing blocking runs on Home Assistant's event loop
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   every lazy import a setup makes leaves the event loop (#525)
+  ok   and each went through the IMPORT executor, not the general one
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   null control: an inline executor puts them back on the loop thread
+  ok   an entry's setup registers the worker reap on Home Assistant's stop (#525)
+  ok   the reap Home Assistant's stop fires keeps the loop running (#525)
+  ok   null control: reaping inline DOES stall it, so the heartbeat can see a stall
+
+-- #533 — the atexit backstop reaps without polling the loop thread
+  ok   starting the worker still registers an atexit backstop (#533)
+  ok   what atexit will call reaps without a polling wait (#533)
+  ok   and the child is dead and reaped, not abandoned (#533)
+  ok   null control: the graceful reap DOES poll, so the probe can see polling
+
+-- R9 F1.5 — the worker's spawn and its stop (D1-s2-55, D1-s2-05)
+  ok   D1-s2-55: a spawn OSError is translated to ProcessWorkerUnavailable
+  ok   D1-s2-55: an install that cannot spawn a worker still gets its plan, from the in-process fallback, and it is never silent
+  ok   D1-s2-55: and the repair notice is raised, like every worker fallback
+  ok   D1-s2-05: the stop reaps the worker without waiting out the solve that holds the transport lock
+  ok   D1-s2-05 (null control): with no solve holding the lock, the reap is the same terminate-and-clear it always was
+  ok   R10-LOOP-CPU: a job that will not pickle degrades without touching the worker, which serves the next job as the same process
+  ok   R10-LOOP-CPU: a reply stream that faults reaps the child it came from, never leaves it running unheld
+
+-- 3L-G5 — DHW set-point consistency (#408)
+  ok   raised on a pump set-point below the configured disinfection temperature
+  ok   and that set-point notice carries a documentation link
+  ok   a second evaluate leaves exactly one issue (idempotent)
+  ok   not raised when the pump set-point meets disinfection
+  ok   not raised inside the 0.25 K deadband
+  ok   raised when the shortfall exceeds the deadband
+  ok   not raised with no entity configured
+  ok   a climate entity's target temperature is the pump set-point
+  ok   raised when the pump sits below the DHW minimum with legionella off
+  ok   cleared when the pump set-point is raised to the configured floor
+  ok   space_setpoint_unreadable is raised when the entity cannot be read
+  ok   space set-point is never recommended, only reported unreadable
+  ok   the deadband reuses MIXING_VALVE_WRITE_EPSILON
+  ok   the detector is called from the core update path
+  ok   the DHW repair confirm step shows a form before writing
+  ok   Fix writes the configured disinfection temperature to the number entity
+  ok   Fix deletes the issue after the write
+  ok   async_create_fix_flow returns the DHW consistency flow
+  ok   #2805: a fractional disinfection floor is written up to the entity's step in its own unit; an on-step floor writes unchanged
+  ok   Fix commands a climate entity through set_temperature
+  ok   the DHW consistency notice is translated in strings.json
+  ok   the space unreadable notice is translated in strings.json
+  ok   the DHW consistency notice is translated in translations/en.json
+  ok   the space unreadable notice is translated in translations/en.json
+  ok   the DHW consistency notice is translated in translations/de.json
+  ok   the space unreadable notice is translated in translations/de.json
+  ok   the DHW consistency notice is translated in translations/sv.json
+  ok   the space unreadable notice is translated in translations/sv.json
+
+-- 3L-G7 — monthly savings history
+  ok   February 10 uses 28 / 10
+  ok   day 1 uses divisor 1 (February 1 is 28 / 1)
+  ok   January 31 uses 31 / 31
+  ok   pct is baseline-relative and unclipped: the row's percent is its own two amounts' ratio
+  ok   pct is omitted when baseline_sek <= 0.01, not published as 0.0
+  ok   settlement books baseline kW×dt and actual kWh at spot
+  ok   missing baseline_kw writes neither line
+  ok   a month without savings_baseline is omitted, even if spot was booked
+  ok   open month scales the baseline, the actual and the saving by one factor
+  ok   rows are oldest first, newest last
+  ok   a closed month is unscaled; nothing saved reads baseline == actual on the energy basis
+
+-- #2255 — one cost source and a coverage-scaled open month
+  ok   the closed month's actual is the covered metered energy at spot plus fee, not the bill
+  ok   the saving prices both sides at spot plus the grid fee, covered intervals only
+  ok   the ledger's metered energy is spot plus immersion, the one energy figure
+  ok   the open month scales by the month's hours over the hours it settled
+  ok   the capacity line is in neither column: baseline less actual is the saving
+  ok   a month that settled more hours than it has is never scaled down
+  ok   the coverage survives the store round trip
+  ok   a month booked before its coverage began scales by the calendar-day ratio
+  ok   a negative month covered from its first settlement keeps the hours' scale
+  ok   R11-SEAM-money: month_hours counts a month's real hours in its zone (743 / 745 across DST, 744 in UTC)
+  ok   R11-SEAM-money: a spring-forward March settled every real hour scales by exactly 1.0
+  ok   R11-SEAM-money: coverage_factor is None a quarter-hour under MIN_COVERAGE_HOURS and scales at it
+  ok   R11-SEAM-money: the calendar-day fallback is None before the month has run MIN_COVERAGE_HOURS
+  ok   R11-SEAM-money: one settled quarter gives the open month no row; the closed month's row is unchanged
+  ok   R11-SEAM-money: MonthlySavingsSensor waits for open_month_coverage while only closed months have rows
+  ok   R11-SEAM-money: on a HUF instance priced in EUR the money fields, the fee page and its bound are in EUR
+  ok   R11-SEAM-money: with no feed code, or a Tibber source, the options dialog keeps the instance currency
+  ok   R11-SEAM-money: a Monday fee rule applies on a Monday and on neither neighbour (D2-s3-04, pinned)
+  ok   R11-SEAM-money: a day of prices averaging exactly the 1e-6 floor is not learned; 2e-6 is
+  ok   a month's first savings booking stamps the reference in force, once
+  ok   a month stamped 1, the spread reference, states no saving after the change
+  ok   a month stamped 2, booked before the valve-top reference, states no saving after the change
+  ok   a month stamped 3, booked before the single-zone valve reached its setpoint, states no saving after the change
+  ok   a month stamped 4, booked before the two-zone valve-fed slab reached its setpoint, states no saving after the change
+  ok   a month stamped 5, the reference in force, keeps stating its saving as it books on
+  ok   a v1 ledger migrates to v2: every month on the old basis, every line as stored
+  ok   an old-basis row keeps both columns and states no saving and no percent
+  ok   an old-basis month stays old when it books on: its total is mixed
+  ok   a v1 month with no savings booked at the upgrade books its first saving on the new reference
+  ok   a month with savings lines and no stamp reads as the old basis
+  ok   the booked reference reproduces its recorded digest on every pinned install (a change re-records it and bumps REFERENCE_BASIS)
+  ok   two-zone valve-fed slab: the plant at its pump, settled, holds the room at the valve's 21 C within 0.02 K, scalar step and batch twin
+  ok   two-zone valve-fed slab: a thermostat set to 21 C holds 21 C behind it
+  ok   two-zone valve curve: an unvalved install's curve and a direct slab's curve and day keep their bits
+  ok   two-zone valve curve: the curve the model reports is the plant's own, at zero wind and rain
+  ok   single-zone valve: the plant at its pump, settled, holds the curve's own target within 0.02 K
+  ok   single-zone valve: a thermostat set to 21 C holds 21 C behind it
+  ok   single-zone valve: the curve the model reports is the plant's own, at zero wind and rain
+  ok   single-zone valve: where the house's gains cover its loss the curve sits at its target, never below
+  ok   no valve: the priced flow curve of a single-zone direct plant is unchanged, bit for bit
+  ok   behind a valve with a wood tank, cold or warm, the thermostat's first step is its horizon mean, not 0 or an overshoot
+  ok   behind a valve with a wood tank, cold or warm, a positive reference with no zero step
+  ok   behind a valve with a wood tank, cold or warm, the thermostat's horizon does not inherit the measured buffer
+  ok   behind a valve with two zones and no wood tank, the thermostat's first step is its horizon mean, not 0 or an overshoot
+  ok   behind a valve with two zones and no wood tank, a positive reference with no zero step
+  ok   behind a valve with two zones and no wood tank, the thermostat's horizon does not inherit the measured buffer
+  ok   behind a valve with one zone and no wood tank, the thermostat's first step is its horizon mean, not 0 or an overshoot
+  ok   behind a valve with one zone and no wood tank, a positive reference with no zero step
+  ok   behind a valve with one zone and no wood tank, the thermostat's horizon does not inherit the measured buffer
+  ok   with wood configured a meter under the plan earns its saving: the calibration does not cancel it
+  ok   with no wood the calibration stands as specified: the meter cancels at every ratio
+  ok   with wood configured a model that under-reads the meter is still corrected, and the row publishes what it applied
+  ok   a wood house whose wood-free hours meter 0.8 of the plan publishes that calibration, not the floor's 1.0
+  ok   a wood house's model that reads the meter low on its wood-free hours is still corrected up
+  ok   at one flat price the wood-free calibrated row's saving is the volume difference alone
+  ok   a no-wood row is unchanged field by field at a meter of 1.0, 0.5 and 0.25 of the plan, the pair or not
+  ok   a wood month with too few wood-free kWh, or booked before the pair existed, keeps the floor's row exactly
+  ok   a booked reference under the meter floor of its metered kWh states no saving, keeps both columns and says why
+  ok   the meter floor is strict, skips a month under MIN_CALIBRATION_KWH metered, and leaves an old-basis row as old basis
+  ok   the meter floor's two bounds: exactly MIN_CALIBRATION_KWH metered is floored, a booked kWh of exactly METER_FLOOR of metered is not
+  ok   wood cannot trip the meter floor: a meter under the plan raises booked over metered
+  ok   the receipt event carries what the card states: no saving on the old basis, the percent unclipped, wood stated
+  ok   the receipt event says a row under the meter floor states no saving, and an ordinary row says it is not
+  ok   the reference has no wood: a wood tank, cold or warm, reads the plain valved house's kW
+  ok   a thermostat on a warm plain house buys no heat and sells none: not one reference step is negative
+  ok   a thermostat's end state is the house its booked power heats: a replay of the kW lands on it, warm day and swinging day
+  ok   a wood tank's usable heat, at the pump's COP, is the share of the solve's starts it covers: all, half, none when cold, none unread, none with no wood tank, none of nothing
+  ok   the start gap settles no wood: a measured wood tank, hot or cold, is the plan's own and debits nothing
+  ok   an interval of no length settles no hours: the stored coverage takes no sample
+  ok   #2492: a meter reading a fixed factor over the model saves 0 at one flat price when the thermostat's modelled volume is the plan's
+  ok   #2492: and the modelled basis (no plan line) books the model's gap as a loss (the control: the calibration is what moved it)
+  ok   #2492: over a varying profile the same month saves its timing, priced alike on both sides
+  ok   #2492: at one flat price the volume difference remains, at the meter's levels
+  ok   #2492: an install whose meter reads its model keeps the modelled figures byte-identical
+  ok   #2492: a month begun without the plan line stays modelled; the next one calibrates
+  ok   #2492: a month whose plan booked under one modelled kWh stays modelled (at one kWh it calibrates)
+  ok   R10-SAV-COMFORT: the month row settles the plan's stored-heat change at the row's metered kWh price
+  ok   R10-SAV-COMFORT: the comfort shortfall is published beside the saving, not netted out of it
+  ok   R10-SAV-COMFORT: a store charged cheap at COP 4 and drawn dear at COP 2 settles at one COP and one price, so its timing saving stays
+  ok   R10-SAV-COMFORT null control: an interval without either reading settles nothing
+  ok   R11-SEAM-tests (carry 0, M9): a calibrated month scales the stored-heat line as it scales the thermostat
+  ok   R11-SEAM-tests (carry 0, M10): a calibrated month scales the comfort line as it scales the thermostat
+  ok   R10-SAV-COMFORT: a step COP of zero converts the stored heat at the 1e-3 floor, not by a division by zero
+  ok   R10-SAV-COMFORT: the plan's per-step stored-heat change telescopes to the store's, uncapped
+  ok   R10-SAV-COMFORT: a house started 2 K under target books a comfort shortfall, and the action carries both
+  ok   R10-SAV-COMFORT: the settlement schedule sets exactly the state fields the plan carries (two_zone=False, buffer length None)
+  ok   R10-SAV-COMFORT: the settlement schedule sets exactly the state fields the plan carries (two_zone=False, buffer length 4)
+  ok   R10-SAV-COMFORT: the settlement schedule sets exactly the state fields the plan carries (two_zone=False, buffer length 3)
+  ok   R10-SAV-COMFORT: the settlement schedule sets exactly the state fields the plan carries (two_zone=False, buffer length 2)
+  ok   R10-SAV-COMFORT: the settlement schedule sets exactly the state fields the plan carries (two_zone=True, buffer length None)
+  ok   R10-SAV-COMFORT: the settlement schedule sets exactly the state fields the plan carries (two_zone=True, buffer length 4)
+  ok   R10-SAV-COMFORT: the settlement schedule sets exactly the state fields the plan carries (two_zone=True, buffer length 3)
+  ok   R10-SAV-COMFORT: the settlement schedule sets exactly the state fields the plan carries (two_zone=True, buffer length 2)
+  ok   R10-SAV-COMFORT: the baseline is booked on the steps it covers and no further
+  ok   R10-SAV-COMFORT: the comfort shortfall floors each demand at zero (outdoor 10.0)
+  ok   R10-SAV-COMFORT: the comfort shortfall floors each demand at zero (outdoor 20.2)
+  ok   R10-SAV-COMFORT: two-zone, the comfort shortfall is the lower floor's (outdoor 10.0)
+  ok   R10-SAV-COMFORT: two-zone, the comfort shortfall is the lower floor's (outdoor 20.2)
+  ok   R10-SAV-COMFORT: a COP below the floor settles at the floor, and one above it is kept
