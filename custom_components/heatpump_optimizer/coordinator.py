@@ -5149,9 +5149,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)
         wood_top = reader.read(CONF_WOOD_TANK_TOP_ENTITY)
         wood_bottom = reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY)
-        # The rise inputs take the probes alone: the published levels may be
-        # the plan's own open-loop seed, whose planned rise is no evidence of
-        # outside heat. ``hp_tank_temp`` is a level, so it keeps the estimate.
+        # The probes alone: an open-loop seed's planned rise is no outside heat, and its level
+        # no measured mix (D12 G1); the two-tank model's own plan state is the one level kept.
         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
         buffer = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY)
         observation = ExternalHeatObservation(
@@ -5166,7 +5165,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             outlet_temp=outlet.value if outlet.ok else None,
             wood_top=wood_top.value if wood_top.ok else None,
             wood_bottom=wood_bottom.value if wood_bottom.ok else None,
-            hp_tank_temp=ctx._current_state.buffer_tank_temperature,
+            hp_tank_temp=tank_levels(ctx._thermal_params.combi_tank_active, dhw, buffer, self._optimization_result
+                                     if ctx._thermal_params.two_tank_modelled else None, dt_util.now())[1],
             space_demand_kw=self._space_demand_kw(),
         )
         state = self._external_heat.update(observation)
