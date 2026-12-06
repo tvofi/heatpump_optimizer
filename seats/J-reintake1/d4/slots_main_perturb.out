@@ -1,23 +1,10 @@
-set HPO_PLANDATA to a plan_view.py payload
-node:internal/errors:983
-  const err = new Error(message);
-              ^
-
-Error: Command failed: node /root/j-main/dev/audit/rounds/round11/D4/s1/m1_browser.mjs
-    at genericNodeError (node:internal/errors:983:15)
-    at wrappedFn (node:internal/errors:537:14)
-    at checkExecSyncError (node:child_process:916:11)
-    at execFileSync (node:child_process:952:15)
-    at file:///root/j-main/dev/audit/rounds/round11/D4/s1/m1_slots.mjs:46:1
-    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
-    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5) {
-  status: 2,
-  signal: null,
-  output: [ null, null, null ],
-  pid: 2559,
-  stdout: null,
-  stderr: null
-}
-
-Node.js v22.23.5
+  per vp/pointer: {}
+  states: 
+RESULT renders=810 renders
+RESULT slot_targets=1476 slot-hit rects
+RESULT slot_under_floor=0 slot-hit rects under 24 px (44 coarse)
+RESULT slot_wcag_fail=0 of those, also failing WCAG 2.5.8's spacing exception (fine-pointer 24 px circle)
+RESULT slot_min_px=n/a px
+RESULT thread_factor=1 (no BLAS; node + chromium)
+RESULT load1=9.60
+RESULT swapins=0

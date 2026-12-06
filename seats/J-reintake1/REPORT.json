@@ -61,6 +61,22 @@
    ]
   },
   {
+   "id": "D4-s1-04",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "main c6e70c0b9c: slot_under_floor=45 of 1476 slot-hit rects (finder: 147 of 2700), slot_wcag_fail=0 (finder 99), slot_min_px=41 (finder 17.7); per vp/pointer {375/fine:3, 375/coarse:42}, 768/1280: 0; load1 17.0 (geometry count). Not reproduced at the finder's numbers (got 45 / 0 / 41 px on playwright 1.63.0, chromium rev 1243; finder 1.65.0 / rev 1254). Baseline 92d38ecb identical (45 / 0 / 41). PERTURB=1 (slotHitExtents keeps the grown floor): 45 -> 0 at main (to zero as stated, load1 9.60).",
+   "stop_rule_class": "hygiene",
+   "class": "P9",
+   "class_mechanism": "Card UI: a clipping ancestor, missing colour token or unfloored hit target",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "PW=/opt/node-tools/node_modules/playwright PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers HPO_PLANDATA=<tests/plan_view.py payload under a temp root> THEMES=light MOTION=reduce PYTHONPATH=tests/hastub node dev/audit/rounds/round11/D4/s1/m1_slots.mjs [PERTURB=1]  (~/judge/run_d4.sh, main and baseline)",
+   "null_control": "the 768 and 1280 px cells of the same run: 0 targets under the floor at main and at the baseline. Passes.",
+   "votes": "D4 verifier: weaken (low); comparable (same harness and browser build as mine: 45 / 0 / 41 px at main and baseline; V2 over 66 targets: 2 under, both 375/coarse dhw at 41.0/41.2 px).",
+   "note": "The finder's sub-24 px targets and WCAG 2.5.8 spacing failures do not reproduce on this build: no target is under 24 px and none fails the spacing circle. What remains is one boxed-in hot-water slot target, 41 px against the 44 px coarse-pointer floor, replicated over 14 states x 3 languages at 375/coarse plus the coarse_pointer state at 375/fine; the perturbation takes it to 0, so it is this mechanism (slotHitExtents' boxed-in shrink). Weakened to low and hygiene: 3 px under a touch-platform floor, no WCAG failure, and tests/card_browser.mjs accepts the boxed-in case by rule, so the residual is a design question (F1 has no boxed-in exception). The open seam is slotHitExtents' final overlap resolution at 375 px.",
+   "carry": null
+  },
+  {
    "id": "D5-s1-01",
    "verdict": "weakened",
    "severity": "low",
@@ -152,6 +168,68 @@
    "null_control": "--perturb reshape: verdict_prs 206 -> 205, rounds_mean 2.039 -> 2.044, one_round_yield 0.476 -> 0.473; 199-200 of 234 merges carry no bus-only verdict and keep their count. The effect lives on the 34 PRs the bus and the comments disagree on. Passes. (A count claim; no cost/time null owed.)",
    "votes": "D13 verifier: weaken (low); comparable (V2 reads bus commit subjects against any comment line: 45 bus-only, 9 nonce duplicates).",
    "note": "Instrument finding re-measured with the accused instrument (policy_lint.mjs statsHistogram over fetchWindow's comment+review stream). The two in-tree verdict readers (policy_lint.mjs --stats, comments; review_strength.py, the bus) count different populations of the same rounds. Weakened to low: rounds per merge is misread by 7.7 % and one-round yield by 0.03; no merge, gate or user value reads --stats. Bus-only verdicts sit mostly in one relay batch (2026-11-14), so the fix is on the relay's idempotence and the reader's population, as proposed.",
+   "carry": null
+  },
+  {
+   "id": "D13-s3-01",
+   "verdict": "weakened",
+   "severity": "low",
+   "value": "Over the finder's window 2026-11-09T12:00Z..2026-11-16T12:00Z (271 merges), fetched once into a private cache, at main c6e70c0b9c: cfr_raw_excl_delta_merge=0.0 (cfr_raw_merge_keyed 0.808 = cfr_raw_merge_unexcluded 0.808), cfr_job_excl_delta_merge=0.011 (3 merges whose only red is 'governance / record'); reproduced exact (thread_factor 1.013, load1 7.41). Perturbation --exclude 'governance / record': cfr_raw_merge_keyed 0.808 -> 0.797, delta 0.0 -> 0.011, exactly the 3 merges (up as stated).",
+   "stop_rule_class": "bug",
+   "class": "N-vocabulary-drift",
+   "class_mechanism": "A record's writer holds one vocabulary and its reader holds another, so the writer accepts a word no read can close",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && D13S3_CACHE=~/judge/d13/tmp/s3c TMPDIR=~/judge/d13/tmp PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/dora_by_job.py [--exclude 'governance / record' | --exclude record]  (~/judge/run_d13_s3.sh; one fetch, every arm from the cache)",
+   "null_control": "--exclude record (already in the map, so it adds nothing): cfr_raw_excl_delta_merge stays 0.0 while cfr_job_excl_delta_merge reads 0.011 -- the inert key, not a control that could move; the positive control is the full-name arm above. A rate claim over counts, no cost/time null owed.",
+   "votes": "D13 verifier: weaken (low); comparable (V2 drives the production cfr_keyings with one synthetic merge: merge_keyed 1.0 for 'governance / record' vs 0.0 for bare 'record'; same 3 merges in the window).",
+   "note": "Instrument finding re-measured with the accused instrument (dev/audit/rounds/round4/D11/dora_keys.py:cfr_keyings, unchanged since the baseline). cfr_exclusions.json's only key, 'record', is written in the job-id vocabulary while cfr_keyings compares full '<unit> / <job>' check-run names, so the key matches nothing. Weakened to low: the inert key over-reads the merge-keyed change-failure rate by 0.011 (3 of 271 merges); the head-keyed rate is 0.439 either way. Class: the finder's N-vocabulary-drift (writer and reader hold different vocabularies) fits, reused.",
+   "carry": null
+  },
+  {
+   "id": "D13-s3-02",
+   "verdict": "unreproduced",
+   "severity": "medium",
+   "value": "Harness VOID. ist_fail_merge_pass_head=186 at main c6e70c0b9c over the finder's window (271 merges; ist_fail_merge=200, ist_fail_head=18, merges_failing_only_ist_merge=162; TTR 2 episodes, median 65.82 h, max 106.19 h, still open; thread_factor 1.009-1.013) -- the number reproduces, but the stated perturbation --exclude 'governance / instrument-self-tests' leaves it at 186 (expected down). It moves cfr_raw_merge_keyed 0.808 -> 0.24 and merges_failing_only_excluded_jobs_merge 3 -> 165, not the finding's own number.",
+   "stop_rule_class": "bug",
+   "class": "R11-SELFTEST-TABLE-ADDITIONS",
+   "class_mechanism": "A merge adds a read a gated instrument-self-tests step makes that tools/ci/selftest_closures.json does not name; only main's push run measures reads, so no pull request sees it, and main's drift step is red until the table is re-recorded",
+   "status_at_main": "partially-fixed-at-main",
+   "fixed_by": "11212f8d48, 49cd6a5683",
+   "harness": "cd ~/j-main && D13S3_CACHE=~/judge/d13/tmp/s3c TMPDIR=~/judge/d13/tmp PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/dora_by_job.py --exclude 'governance / instrument-self-tests'",
+   "null_control": "absent in the finding; the verifier's per-name null (fail at merge, pass at head, every other name) reads at most 33 (gate) against 186, but a passing null does not rescue a void harness.",
+   "votes": "D13 verifier: verify (medium) -- not comparable as a verdict: the verifier itself measured the perturbation leave 186 unmoved (its V3 attack) and voted verify regardless; judge.md step 2 voids the harness whatever the votes.",
+   "note": "Void by judge.md step 2 and the orchestrator's batch-1 ruling: I ran the stated perturbation and the number did not move. NOTE (does not rescue the harness): no arm of dora_by_job.py moves ist_fail_merge_pass_head -- I ran --exclude record, --exclude 'governance / record' and --exclude 'governance / instrument-self-tests' (186 in all three), and dora_by_job.py:227-229 computes it from mfail/hruns with neither --exclude nor --fixture-revert entering the expression, so it cannot move by construction. The reproduced 186 and the 106 h open episode are history; the class mechanism is real, and the parts above are a code reading, not a measurement. Nothing folds into the round from this row; unreproduced is no kill, so it must be re-measured or refuted before the round is dry, with a harness whose perturbation moves its own number (for example a per-name fail-at-merge/pass-at-head count over a post-11212f8d48 window, perturbed by running the drift check at the head).",
+   "carry": "Carry: D13-s3",
+   "parts": [
+    {
+     "part": "a drift refusal the run's own measurement repairs reddens main",
+     "status": "fixed-at-main",
+     "commit": "11212f8d48 (check_cli absorbs, ABSORB OWED) + 49cd6a5683 (selftest-absorb.yml lands the table)",
+     "number": "not measured (void harness; the window is the finder's, pre-fix); code read only"
+    },
+    {
+     "part": "the drift check runs only on a push to main, so a pull-request head never sees selftest_scope.py check; a refusal the absorbed table cannot repair (UNMEASURED/EXTRA step, STALE with no new read) still reddens main unseen",
+     "status": "open-at-main",
+     "commit": null,
+     "number": "not measured (void harness); code read: .github/workflows/governance.yml:331 SELFTEST_TRACE set on github.event_name == 'push' only"
+    }
+   ]
+  },
+  {
+   "id": "D13-s3-03",
+   "verdict": "verified",
+   "severity": "medium",
+   "value": "omitted_share=0.893 over the finder's window (271 merges) at main c6e70c0b9c: head surface 3,100,885 s vs 28,895,795 s paid at every PR commit (filter=all) plus the merge commit; mean per merge 11,442 vs 106,627 s (9.3x under-read); 37,189 run attempts (5,331,965 s) hidden at the final heads alone; governance share 0.204 vs 0.186. Reproduced exact (thread_factor 1.017, load1 11.56). Aggregate: by day 0.857..0.921 over 8 cells, lowest day dropped 0.896; deduplicated across stacked PRs 0.887. Perturbation D13S3_HEAD_ONLY=1: 0.893 -> 0.0 (to zero as stated; thread_factor 1.051, durations are GitHub-reported, not CPU); --gov-drop pr-contract: governance share 0.204 -> 0.197, omitted_share unmoved.",
+   "stop_rule_class": "bug",
+   "class": "N-partial-cost-surface",
+   "class_mechanism": "A per-merge cost or count instrument sums an API listing whose default scope is the latest attempt at one commit, so every earlier attempt and every other commit the quantity includes is silently left out",
+   "status_at_main": "open-at-main",
+   "fixed_by": null,
+   "harness": "cd ~/j-main && D13S3_CACHE=~/judge/d13/tmp/s3c TMPDIR=~/judge/d13/tmp PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/ci_seconds.py [--gov-drop pr-contract]  (D13S3_HEAD_ONLY=1 for the perturbation; ~/judge/run_d13_s3.sh)",
+   "null_control": "re-run: null_control_single_commit_merges_omitted_share=0.492 -- over ONE merge (I added a counter in a copy, dev/audit/rounds/round11/D13/s3j/ci_seconds.py in my worktree only: judge_null_control_merges=1). It is not a vanishing null: it isolates the merge-commit push run the head surface omits by design. Weak as a control; the effect is carried by the 37,189 hidden same-suite re-run attempts and the HEAD_ONLY arm.",
+   "votes": "D13 verifier: verify (medium); comparable (V2 at the final heads only: the default listing hides 63.2 % of the head's seconds, 37,166 of 37,189 hidden runs share (suite, name) with a listed run).",
+   "note": "Instrument finding re-measured with the accused instrument's own symbols (governance_cost.py GOV/bare/dur, d11lib.check_runs's default listing; both unchanged since the baseline). Medium kept: the governance share survives, but the per-merge CI cost the instrument reports is under-read 9.3x and d11lib.check_runs's docstring premise (the listing shows a re-run) is false on this data. Class minted: N-partial-cost-surface, nearest N-partial-payload-parse (see new_classes).",
    "carry": null
   },
   {
@@ -255,6 +333,18 @@
    "why": "D13-s1-01 is weakened and its mechanism is the lead's: a verdict-coverage reading built on PR comments misses the 46 bus-only verdicts and double-counts the 9 relayed twice, so D11-s2's conformance table's verdict coverage by class inherits the same population gap; the fix to the reader's population covers both."
   },
   {
+   "leads_line": 209,
+   "closed_into": "D13-s3-01",
+   "ruling": "stays closed",
+   "why": "D13-s3-01 is weakened and holds this lead's object: the 'record' entry of dev/governance/config/cfr_exclusions.json is the inert key itself, so whatever its reason text says, the exclusion it justifies removes nothing until cfr_keyings keys on the job id; the fix to the keying covers the lead."
+  },
+  {
+   "leads_line": 239,
+   "closed_into": "D13-s3-02",
+   "ruling": "reopened",
+   "why": "D13-s3-02 is unreproduced (void harness), so it cannot hold a lead. The lead (tools/ci/selftest_scope.py check, the push-only drift check) goes back to D11-s2 as a lead, unmeasured here."
+  },
+  {
    "leads_line": 266,
    "closed_into": "D14-s3-02",
    "ruling": "stays closed",
@@ -271,6 +361,17 @@
    "minted_by": "judge, round 11 schema re-intake batch 1",
    "instances": [
     "R11 D14-s2-04"
+   ]
+  },
+  {
+   "id": "N-partial-cost-surface",
+   "kind": "instrument",
+   "mechanism": "A per-merge cost or count instrument sums an API listing whose default scope is the latest attempt at one commit, so every earlier attempt and every other commit the quantity includes is silently left out",
+   "nearest": "N-partial-payload-parse",
+   "differs": "no part of a fetched payload is dropped by the parser: the query's default scope (latest attempt, final head) never fetches the attempts and commits the cost includes, and the library states the opposite of what the listing returns",
+   "minted_by": "judge, round 11 schema re-intake batch 1",
+   "instances": [
+    "R11 D13-s3-03"
    ]
   }
  ]

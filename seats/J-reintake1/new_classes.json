@@ -1,5 +1,24 @@
-[{"id": "N-range-extract-drift", "kind": "instrument",
+[
+ {
+  "id": "N-range-extract-drift",
+  "kind": "instrument",
   "mechanism": "A self-test drives production shell code by extracting a line range between two comment markers and eval'ing it; an edit inserted between the markers moves the range's end inside an unterminated compound command, so the eval aborts on a parse error the pin never reads and the drive is no longer the code it names",
   "nearest": "N-move-stale-path",
   "differs": "nothing moved and nothing fails to resolve: the markers both still exist and the extraction succeeds; an insertion between them makes the extracted text unparsable, and the eval's parse failure is swallowed because the pin keys on output printed after the eval",
-  "minted_by": "judge, round 11 schema re-intake batch 1", "instances": ["R11 D14-s2-04"]}]
+  "minted_by": "judge, round 11 schema re-intake batch 1",
+  "instances": [
+   "R11 D14-s2-04"
+  ]
+ },
+ {
+  "id": "N-partial-cost-surface",
+  "kind": "instrument",
+  "mechanism": "A per-merge cost or count instrument sums an API listing whose default scope is the latest attempt at one commit, so every earlier attempt and every other commit the quantity includes is silently left out",
+  "nearest": "N-partial-payload-parse",
+  "differs": "no part of a fetched payload is dropped by the parser: the query's default scope (latest attempt, final head) never fetches the attempts and commits the cost includes, and the library states the opposite of what the listing returns",
+  "minted_by": "judge, round 11 schema re-intake batch 1",
+  "instances": [
+   "R11 D13-s3-03"
+  ]
+ }
+]
