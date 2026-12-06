@@ -171,10 +171,10 @@ class UnflaggedCharge:
     plan's flag are the same for both (m5_tankfall's ``draw_then_charge``
     arm). The hot-water heat the counter delivered is not. An unflagged
     interval whose fall books a draw is held, with each interval after it while
-    hot-water heat flows, or for DHW_CHARGE_SETTLE_HOURS until it does; once it
-    has flowed and stops, the held falls and the charge are one episode, whose
-    draw is the energy balance: the most heat hot water can have taken, less
-    the tank's net rise and its standby loss. The dip, which the charge refills
+    hot-water heat flows, or for DHW_CHARGE_SETTLE_HOURS until it does; the
+    first interval without it, whose reading the dip has left, closes the
+    episode, and the held falls' draw is its energy balance: the most heat hot
+    water can have taken, less the tank's net rise and its standby loss. The dip, which the charge refills
     without the tank having lost the heat, books nothing; the draw that
     triggered the charge books what the balance leaves, never more than the
     intervals book one by one. A fall whose booking is within one counter step
@@ -197,22 +197,25 @@ class UnflaggedCharge:
         """
         if heat is None or abs(heat.hours - obs.dt_h) > SPAN_CLOSE_ALLOWANCE_H:
             return self._release(1.0), False
-        if self.held and self._extends(obs, heat):
+        if self.held and self._joins(obs, heat):
             self.held.append(obs)
-            self.charged, self.heat_kwh = self.charged or heat.dhw_kwh > 0.0, self.heat_kwh + heat.dhw_max_kwh
+            self.heat_kwh += heat.dhw_max_kwh
+            if self.charged and not heat.dhw_kwh > 0.0:
+                return self._release(self._share(cap)), True
+            self.charged = self.charged or heat.dhw_kwh > 0.0
             return [], True
-        out = self._release(self._share(cap) if self.charged else 1.0)
+        out = self._release(1.0)
         if heat.quantum is None or cap * (obs.temp_drop - obs.standby_k) <= heat.quantum:
             return [*out, obs], True
         self.held, self.charged, self.heat_kwh = [obs], heat.dhw_kwh > 0.0, heat.dhw_max_kwh
         return out, True
 
-    def _extends(self, obs: Held, heat: HeatStep) -> bool:
-        """Whether ``obs`` joins the open episode: its charge's heat, or the wait for one."""
+    def _joins(self, obs: Held, heat: HeatStep) -> bool:
+        """Whether ``obs`` joins the open episode: its charge's heat, the interval after it, or the wait for one."""
         hours = sum(h.dt_h for h in self.held) + obs.dt_h
         if hours > DHW_COOLING_MAX_SAMPLE_HOURS:
             return False
-        return heat.dhw_kwh > 0.0 or (not self.charged and hours - self.held[0].dt_h <= DHW_CHARGE_SETTLE_HOURS)
+        return self.charged or heat.dhw_kwh > 0.0 or hours - self.held[0].dt_h <= DHW_CHARGE_SETTLE_HOURS
 
     def _share(self, cap: float) -> float:
         """The share of the held falls' beyond-standby part the episode's energy balance keeps."""
@@ -226,7 +229,7 @@ class UnflaggedCharge:
         """Empty the episode: each held fall with ``share`` of its beyond-standby part."""
         out = [replace(h, temp_drop=h.temp_drop - (1.0 - share) * max(0.0, h.temp_drop - h.standby_k))
                for h in self.held]
-        self.held, self.charged, self.heat_kwh = [], False, 0.0
+        self.held, self.charged = [], False
         return out
 
 
@@ -557,7 +560,6 @@ class DhwProfileLearner:
         if not took:
             await self._learn_fall(obs, heated_interval, settling, charge=started_heated or settling,
                                    recovered_k=recovered_k)
-        return None
 
     async def _learn_fall(self, fall: Held, heated: bool = False, settling: bool = False, *,
                           charge: bool = False, recovered_k: float = 0.0) -> None:

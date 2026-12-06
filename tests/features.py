@@ -105942,45 +105942,71 @@ R.section("#3769 R11-RECUT-dhw-charge-heat: a charge the plan never flagged, rea
 from heatpump_optimizer.heat_energy import HeatStep as _uf_Step  # noqa: E402
 
 _UF_DT_H = 10 / 60
-_UF_TEMPS = [50.0, 50.0, 46.0, 46.0, 49.0, 52.0, 55.0, 58.0, 58.0, 58.0]
 
 
-def _uf_trace(true_lift_k, evidence="rise", quantum=0.01, heat=True, flagged=(), occupied_k=None,
-              heat_from=3, external=False):
-    """The production learner over the trace: (booked kWh, usage profile moved).
-
-    The charge's heat (``true_lift_k`` x the tank's kWh/K, evenly over the five
-    intervals ending at samples 3..7) is booked to hot water on a rising interval
-    alone (``rise``: no mode entity, the plan rule) or on each one (``mode``: the
-    dwell saw the duty), plus the learner's own standby; ``heat=False`` is no counter."""
-    params = ThermalParameters(dhw_enabled=True)
-    cap = params.dhw_store.capacity_kwh_per_c
+def _uf_run(temps, steps, flagged=(), occupied_k=None, external=False, start=None, minutes=10):
+    """The production learner over ``temps`` at ``minutes`` samples, sample k handed ``steps(k, lrn)``."""
     state = {"heating": False, "k": 0}
     lrn = DhwProfileLearner(
-        FakeHass(), "uf", **_owned_params(params),
+        FakeHass(), "uf", **_owned_params(ThermalParameters(dhw_enabled=True)),
         frozen=lambda key, sample=_LF_K.ROOM_AIR, evidence=_lf.NO_EVIDENCE: (
             "away" if state["k"] == occupied_k and sample != _LF_K.PLANT
             else _lf.reason(_lf.Facts(), (key,), sample, evidence)),
         heating_active=lambda: state["heating"], external_heat_active=lambda: external,
     )
-    t0, before = datetime(2026, 1, 14, 6, 0, tzinfo=UTC), list(lrn.hourly_profile)
+    t0 = start or datetime(2026, 1, 14, 6, 0, tzinfo=UTC)
     try:
-        for k, temp in enumerate(_UF_TEMPS):
-            _lf_dt.freeze(t0 + _lf_td(minutes=10 * k))
+        for k, temp in enumerate(temps):
+            _lf_dt.freeze(t0 + _lf_td(minutes=minutes * k))
             state["heating"], state["k"] = k in flagged, k
-            sb_k = lrn._standby_rate(_UF_TEMPS[k - 1]) * _UF_DT_H if k else 0.0
-            kwh = cap * (true_lift_k / 5 + sb_k) if heat_from <= k <= 7 else 0.0
-            rose = k > 0 and temp - _UF_TEMPS[k - 1] > 1.0
-            step = _uf_Step(kwh if evidence == "mode" or rose else 0.0, kwh, _UF_DT_H, quantum)
-            _lf_aio.run(lrn.async_learn_dynamics(temp, step if heat and k else None))
+            _lf_aio.run(lrn.async_learn_dynamics(temp, steps(k, lrn) if k else None))
     finally:
         _lf_dt.freeze(None)
-    booked = lrn.draw_stats.as_dict()["open_kwh"] + sum(sum(v) for v in lrn.draw_stats.reservoirs.values())
-    return round(booked, 4), lrn.hourly_profile != before
+    return lrn
 
 
+def _uf_booked(lrn):
+    return round(lrn.draw_stats.as_dict()["open_kwh"] + sum(sum(v) for v in lrn.draw_stats.reservoirs.values()), 4)
+
+
+def _uf_trace(true_lift_k, evidence="rise", quantum=0.01, heat=True, flagged=(), occupied_k=None,
+              heat_from=3, external=False, unread_k=None):
+    """The learner over the trace: (booked kWh, usage profile moved).
+
+    The charge's heat (``true_lift_k`` x the tank's kWh/K, evenly over the five
+    intervals ending at samples 3..7) is booked to hot water on a rising interval
+    alone (``rise``: no mode entity, the plan rule) or on each one (``mode``: the
+    dwell saw the duty); ``heat=False`` is no counter, ``unread_k`` the sample
+    whose counter read failed."""
+    cap = ThermalParameters(dhw_enabled=True).dhw_store.capacity_kwh_per_c
+
+    def steps(k, lrn):
+        kwh = cap * true_lift_k / 5 if heat_from <= k <= 7 else 0.0
+        rose = _UF_TEMPS[k] - _UF_TEMPS[k - 1] > 1.0
+        step = _uf_Step(kwh if evidence == "mode" or rose else 0.0, kwh, _UF_DT_H, quantum)
+        return step if heat and k != unread_k else None
+
+    lrn = _uf_run(_UF_TEMPS, steps, flagged, occupied_k, external)
+    return _uf_booked(lrn), lrn.hourly_profile != _UF_FRESH
+
+
+_UF_FRESH = _uf_run([], None).hourly_profile
+
+
+def _uf_temps(changes_k, temp=50.0, minutes=10):
+    """Readings from ``temp``, each interval cooling by the learner's own standby, then ``changes_k``'s step:
+    the tank the heat below is the balance of."""
+    out, sb = [temp], _uf_run([], None)._standby_rate
+    for change in changes_k:
+        out.append(out[-1] - sb(out[-1]) * minutes / 60 + change)
+    return out
+
+
+#: m5_tankfall's trace: a 4 K fall reaching sample 2, flat to 3, four 3 K climbs to 7.
+_UF_TEMPS = _uf_temps([0.0, -4.0, 0.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0])
 _UF_CAP = ThermalParameters(dhw_enabled=True).dhw_store.capacity_kwh_per_c
-#: The figures sit within one interval's standby fall (the learner's, ~0.07 K) of the trace's own.
+#: The draw figures sit within one interval's standby fall (the learner's, ~0.07 K) of the
+#: fall: the beyond-standby part is what books.
 _UF_SB_K = 0.1
 _uf = {
     "dip_rise": _uf_trace(8.0), "dip_mode": _uf_trace(8.0, "mode"),
@@ -105993,8 +106019,8 @@ R.check(
     "null control, the same readings with the heat of a real 4 K draw's refill book the draw in "
     "full and teach the hour; with no counter both book the 4 K, as before (D2-s3-08, #3769)",
     _uf["dip_rise"] == (0.0, False) and _uf["dip_mode"] == (0.0, False)
-    and _uf["draw_rise"] == _uf["draw_mode"] == _uf["dip_none"] == _uf["draw_none"]
-    and abs(_uf["draw_none"][0] - 4.0 * _UF_CAP) < _UF_SB_K * _UF_CAP and _uf["draw_none"][1],
+    and _uf["dip_none"] == _uf["draw_none"] and _uf["draw_rise"] == _uf["draw_mode"]
+    and all(abs(_uf[k][0] - 4.0 * _UF_CAP) < _UF_SB_K * _UF_CAP and _uf[k][1] for k in ("draw_rise", "draw_none")),
     f"{_uf} dip_equiv={4.0 * _UF_CAP:.4f}",
 )
 
@@ -106013,22 +106039,98 @@ R.check(
 # heat starts past DHW_CHARGE_SETTLE_HOURS after the fall, a frozen interval inside
 # the episode (dropped, as ChargeSettle's deferred hours are), and a flagged charge.
 _uf_edges = {
-    "coarse": _uf_trace(8.0, quantum=5.0), "late": _uf_trace(8.0, heat_from=5),
+    "coarse": _uf_trace(8.0, quantum=5.0), "late": _uf_trace(8.0, heat_from=5), "unread": _uf_trace(8.0, unread_k=3),
     "frozen": _uf_trace(8.0, occupied_k=4), "flagged": _uf_trace(8.0, flagged=range(2, 8)),
     "wood": _uf_trace(8.0, external=True),
 }
 R.check(
     "the episode books as without the counter when the counter step is coarser than the booking "
-    "(5 kWh), or no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS of the fall; a frozen "
+    "(5 kWh), no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS of the fall, or the counter "
+    "goes unread at the next sample; a frozen "
     "interval inside it drops the held fall; a flagged charge books none (the planned control); "
     "a wood burn books none (the fold's own skip)",
-    _uf_edges["coarse"][0] == _uf_edges["late"][0] == _uf["dip_none"][0]
+    _uf_edges["coarse"][0] == _uf_edges["late"][0] == _uf_edges["unread"][0] == _uf["dip_none"][0]
     and _uf_edges["frozen"][0] == 0.0 and _uf_edges["flagged"][0] == 0.0 and _uf_edges["wood"][0] == 0.0,
     f"{_uf_edges}",
 )
 
 
-def _uf_meter(sees_dhw=True, observed=False, rise=3.0, skip_read=False):
+
+def _uf_shape(changes_k, dhw_k, mode=True, start=None, flagged=(), minutes=10):
+    """``_uf_temps(changes_k)`` with the hot-water heat ``dhw_k`` (sample -> K of tank), as a counter
+    with (``mode``) or without a mode entity books it: (booked kWh, the learner); and no counter."""
+    temps = _uf_temps(changes_k, minutes=minutes)
+
+    def steps(k, lrn):
+        kwh = _UF_CAP * dhw_k[k] if k in dhw_k else 0.0
+        rose = temps[k] - temps[k - 1] > 1.0
+        return _uf_Step(kwh if mode or rose else 0.0, kwh, minutes / 60, 0.01)
+
+    metered = _uf_run(temps, steps, flagged, start=start, minutes=minutes)
+    bare = _uf_run(temps, lambda k, lrn: None, flagged, start=start, minutes=minutes)
+    return (_uf_booked(metered), metered), (_uf_booked(bare), bare)
+
+
+# The shapes at the rule's seams: a dip spread over two samples (both falls are the
+# episode's), a charge inside one interval whose reading recovers once it stops (the
+# interval after the charge closes the episode), a charge whose heat exceeds the fall
+# (the episode never books more than the falls one by one), and a charge past
+# DHW_COOLING_MAX_SAMPLE_HOURS (released as booked).
+_UF_CHANGES = [0.0, -4.0, 0.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0]
+_uf_sh = {
+    "spread": _uf_shape([0.0, -3.0, -1.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0], {k: 1.6 for k in range(3, 8)}, mode=False),
+    "one_interval": _uf_shape([0.0, -4.0, 4.0, 0.0, 0.0], {2: 0.0001}),
+    "surplus": _uf_shape(_UF_CHANGES, {k: 4.0 for k in range(3, 8)}),
+    "long": _uf_shape([0.0, -4.0] + [0.1] * 40, {k: 0.1 for k in range(3, 43)}),
+}
+R.check(
+    "a dip spread over two samples books nothing; a one-interval charge whose reading recovers "
+    "after it books nothing; a charge with more heat than the net rise and the fall books the "
+    "falls one by one and no more; a charge past DHW_COOLING_MAX_SAMPLE_HOURS books as without "
+    "the counter; the unmetered learner books each fall in full (null control)",
+    _uf_sh["spread"][0][0] == 0.0 and _uf_sh["one_interval"][0][0] == 0.0
+    and _uf_sh["surplus"][0][0] == _uf_sh["surplus"][1][0] > 0.0 and _uf_sh["long"][0][0] == _uf_sh["long"][1][0] > 0.0
+    and all(_uf_sh[k][1][0] > 0.9 * 4.0 * _UF_CAP for k in ("spread", "one_interval")),
+    f"{ {k: (v[0][0], v[1][0]) for k, v in _uf_sh.items()} }",
+)
+
+# A plain draw with no charge is learned alike by the metered and the unmetered
+# learner, on a Saturday (the weekend profile) and when a charge earlier in the window
+# folded energy provisionally (a draw while it settled, which no rise took back): the
+# released fall takes nothing back. Null control for every row above.
+_UF_SAT = datetime(2026, 1, 17, 6, 0, tzinfo=UTC)
+_uf_plain = {
+    "saturday": _uf_shape([0.0, -3.0, 0.0, 0.0, 0.0], {}, start=_UF_SAT),
+    "after_settle": _uf_shape([0.0, 0.0, 0.0, -2.0, 0.0, 0.0, -3.0] + [0.0] * 6, {}, flagged={2}, minutes=5),
+}
+
+
+def _uf_alike(pair):
+    (bm, m), (bb, b) = pair
+    return (bm, m.profile_weekday, m.profile_weekend, m.daytype_samples) == (
+        bb, b.profile_weekday, b.profile_weekend, b.daytype_samples)
+
+
+R.check(
+    "a plain draw is learned alike with and without the counter: its booking, both day-type "
+    "profiles and their day counts, on a Saturday and after a charge's provisional fold",
+    all(_uf_alike(v) for v in _uf_plain.values()) and _uf_plain["saturday"][0][1].daytype_samples == [0, 1],
+    f"{ {k: (v[0][0], v[1][0], v[0][1].daytype_samples) for k, v in _uf_plain.items()} }",
+)
+
+
+from heatpump_optimizer.dhw_draws import occurrence_label as _uf_label  # noqa: E402
+
+_UF_645 = datetime(2026, 1, 14, 6, 45, tzinfo=UTC)
+R.check(
+    "a fold at 06:45 lands in the 06:30-08:00 window's occurrence when the day has it in force; "
+    "with no window in force that day it lands in none (D17-s3-51), as the learner's fold did",
+    _uf_label(_UF_645, [(6.5, 8.0)], [(6.5, 8.0)]) == "06:30-08:00" and _uf_label(_UF_645, [(6.5, 8.0)], []) == "",
+    f"{_uf_label(_UF_645, [(6.5, 8.0)], [(6.5, 8.0)])!r}",
+)
+
+
+def _uf_meter(sees_dhw=True, observed=False, rise=3.0, skip_read=False, step_kwh=2.0):
     """Two half-hour cycles of a counter stepping 2 kWh: the meter's ``dhw_heat_step`` on a space plan."""
     m = _uc_he.HeatEnergyMeter()
     t0 = datetime(2026, 1, 12, 2, 0, tzinfo=UTC)
@@ -106036,21 +106138,25 @@ def _uf_meter(sees_dhw=True, observed=False, rise=3.0, skip_read=False):
                  mode_changed_at=t0 - _lf_td(hours=1) if observed else None)
     prm = _lf_NS(max_electrical_power=6.0, cop_nominal_floored=3.0)
     for i in range(2):
-        heat = _lf_NS(ok=not (skip_read and i == 0), value=10.0 + 2.0 * i, entity_id="sensor.heat")
-        m.observe_cycle(t0 + _lf_td(minutes=30 * i), sig, heat, None, 30.0, (0.5, 2.0), prm, 50.0 + rise * i,
-                        sees_dhw)
+        heat = _lf_NS(ok=not (skip_read and i == 0), value=10.0 + step_kwh * i, entity_id="sensor.heat")
+        args = (t0 + _lf_td(minutes=30 * i), sig, heat, None, 30.0, (0.5, 2.0), prm, 50.0 + rise * i)
+        m.observe_cycle(*args) if sees_dhw is None else m.observe_cycle(*args, sees_dhw)
     return m.dhw_heat_step((2.0, 0.0))
 
 
 _uf_m = {"rise": _uf_meter(), "flat": _uf_meter(rise=0.0), "observed_flat": _uf_meter(observed=True, rise=0.0),
-         "unseen": _uf_meter(sees_dhw=False), "unread": _uf_meter(skip_read=True)}
+         "unseen": _uf_meter(sees_dhw=False), "unread": _uf_meter(skip_read=True),
+         "default": _uf_meter(sees_dhw=None), "idle": _uf_meter(step_kwh=0.0),
+         "fresh": _uc_he.HeatEnergyMeter().dhw_heat_step((2.0, 0.0))}
 R.check(
     "the meter's hot-water step: an unobserved space-plan cycle the tank rose past the band over is "
     "all hot water (2 kWh), a flat one is no hot water but may have been all of it (max 2 kWh), an "
     "observed hot-water cycle is hot water flat or not; a counter not declared to see the hot water, "
-    "or one unread at the previous cycle, gives none",
+    "or one unread at the previous cycle, gives none, as does a caller that does not say (the "
+    "default) and a meter that never read; a counter that did not move is a step of none",
     _uf_m["rise"][:3] == (2.0, 2.0, 0.5) and _uf_m["flat"][:2] == (0.0, 2.0)
-    and _uf_m["observed_flat"][:2] == (2.0, 2.0) and _uf_m["unseen"] is None and _uf_m["unread"] is None,
+    and _uf_m["observed_flat"][:2] == (2.0, 2.0) and _uf_m["unseen"] is None and _uf_m["unread"] is None
+    and _uf_m["default"] is None and _uf_m["fresh"] is None and _uf_m["idle"][:3] == (0.0, 0.0, 0.5),
     f"{_uf_m}",
 )
 
