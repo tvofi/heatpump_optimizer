@@ -51,7 +51,8 @@ per universe plants a fake repo (--repo) whose count it states, deletes one item
 move, then empties or removes the source and reads the refusal. It prints `SELF-TEST passed (N arms)`
 or names the failing arm and exits 1. It runs in a bare python3 (the governance job installs
 nothing), so it leaves out PRODUCTION's universes, whose gates import the integration and its
-requirements; tests/doc_claims.py runs their arms as self_test(production=True).
+requirements; tests/doc_claims.py runs their arms as self_test(production=True), which
+`--self-test --production` runs from an interpreter the integration imports in.
 """
 import argparse, ast, collections, collections.abc, contextlib, importlib, inspect, io, itertools, json, os, re, shutil, subprocess, sys, tempfile, types
 from datetime import datetime, timezone
@@ -1460,12 +1461,13 @@ def main(argv=None):
     ap.add_argument("--by-file", action="store_true")
     ap.add_argument("--ast", action="store_true")
     ap.add_argument("--self-test", action="store_true")
+    ap.add_argument("--production", action="store_true", help="with --self-test: PRODUCTION's arms alone")
     ap.add_argument("--briefs", action="store_true")
     ap.add_argument("--markdown", action="store_true")
     ap.add_argument("--installs", action="store_true")
     a = ap.parse_args(argv)
     if a.self_test:
-        return self_test()
+        return self_test(production=a.production)
     if not a.universe and not a.briefs:
         ap.error("universe required")
     try:
