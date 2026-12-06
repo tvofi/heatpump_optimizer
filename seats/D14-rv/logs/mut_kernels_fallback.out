@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+Traceback (most recent call last):
+<<<replay-json>>>{"arm": "fallback", "cycles": 6, "counts": {"executor": 4908, "executor:simulate_dhw_only": 27, "executor:simulate_dhw_step": 3421, "executor:simulate_trajectory": 9, "executor:simulate_trajectory_batch": 3, "executor:simulate_trajectory_with_dhw": 3, "executor:simulate_step": 1445}, "sites": {"executor topology.py:_advisor_replay simulate_step": 1152, "executor dhw_planner.py:_apply_dhw_min_run simulate_dhw_step": 1091, "executor dhw_planner.py:_dhw_raise_fits simulate_dhw_step": 914, "executor dhw_planner.py:_clamp_dhw_to_capacity simulate_dhw_step": 864, "executor dhw_plann

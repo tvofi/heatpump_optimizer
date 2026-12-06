@@ -1,0 +1,103 @@
+{
+ "round": 11,
+ "intake": "schema re-intake 2026-12-06",
+ "kit": "55ace1b088ee1c36741d6c99a19d9d6553722902",
+ "main_sha": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+ "baseline_sha": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "rows": [
+  {
+   "id": "D14-s2-04",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s2/prepr_1a3_eval.py",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22 ($HOME/rv-main)",
+    "got": "syntax_errors=1 count, block_lines=18, refuse_pin=1, null_pin=1 (stderr: 'environment: eval: line 44: syntax error: unexpected end of file')",
+    "load1": 0.65,
+    "thread_factor": 0.999,
+    "outcome": "matches the finder exactly (tolerance exact). At main tools/pr/prepr.sh:4301 still extracts blk1a3 with sed '/^# --- 1a3\\./,/^# --- 1b0\\./p' | sed '$d', and the extracted range (prepr.sh:4687-4704) ends inside `if [ -n \"$REUSE\" ]; then ... else` opened at :4702-4704, before '# --- 1b0.' at :4705.",
+    "perturbation": {
+     "change": "--anchor (end anchor moved to '^# One interpreter resolution', in memory)",
+     "got": "syntax_errors=0, block_lines=11, refuse_pin=1, null_pin=1 (load1 0.65, thread_factor 0.998)",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": null
+   },
+   "V2_independent": {
+    "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D14/seat/v2_s2_04_blockparse.py [--anchor-fix]  (from $HOME/rv-main; also from $HOME/rv-base)",
+    "metric": "over every `X=$(sed -n '/^A/,/^B/p' \"$PREPR_PATH\" ...)` block the --self-test extracts from prepr.sh, the number whose extracted text fails `bash -n`; plus stray /tmp/prepr-recpy.<pid> files created by eval'ing blk1a3 under the self-test's stubs",
+    "got": "main: extracted_blocks=5 (blk3, bc, blk1a2, bcg, blk1a3), unparsable_blocks=1 (blk1a3: 'line 19: syntax error: unexpected end of file'), stray_cache_files=1, eval rc=2; --anchor-fix: unparsable_blocks=0, stray_cache_files=0; baseline 92d38ecb: unparsable_blocks=1, stray_cache_files=1",
+    "load1": 0.65,
+    "difference": "the finder counts syntax-error lines from its replica of the early_head drive; V2 asks bash -n of every extracted block (whole-family enumeration) and counts the side effect. Same defect, one block of five; V2 also confirms the stray /tmp file claim and that the other four extracted blocks parse.",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: parse-error and file counts are contention-immune (load1 0.65). Survives.",
+     "gate mode: not a golden/env_drift mutant claim; n/a.",
+     "grid artefact: no aggregate; n/a.",
+     "null control: present and passing -- with the range ended at step 1a3's own fi, syntax_errors 0 while both pins stay 1 (finder) and unparsable_blocks 0 (V2). Survives.",
+     "reachability: instrument-only (prepr.sh --self-test, run by every prepr.sh invocation's self-test lane and by CI's self-test); no Home Assistant path. The 1a3 pins still discriminate their own production mutations because bash eval executes the leading complete `if` before the parser hits EOF (a mutation turning the null arm into an exit would still drop FELL-THROUGH), so the defect is a silent parse failure plus a stray /tmp file, not a blinded barrier. Real.",
+     "severity: low (hygiene) is earned: no user consequence; the instrument's drive no longer equals the code it claims to drive and leaks a /tmp file per self-test run."
+    ],
+    "null_control": {
+     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s2/prepr_1a3_eval.py --anchor",
+     "got": "syntax_errors=0 with refuse_pin=1, null_pin=1"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "low",
+    "seam_rule": "the seam_rule names only this harness plus a hand bash -n check of the other blocks; V2's enumeration (every sed-range extraction in prepr.sh's self-test, bash -n each) is the executable rule and finds exactly 5 blocks, 1 unparsable. Adequate in substance; the hand-checked half could be the V2 command.",
+    "class": "N-body-lint-bounce (instrument hygiene: a line-range extraction whose end marker moved past an unterminated compound command)"
+   },
+   "vote": "verify",
+   "vote_severity": "low",
+   "metric_definition": "Number of the prepr.sh --self-test's sed line-range extracted blocks that fail bash -n (1 of 5: blk1a3), and stray /tmp/prepr-recpy files left by eval'ing it (1)."
+  },
+  {
+   "id": "D14-s3-02",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s3/reap_lock.py",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22 ($HOME/rv-main)",
+    "got": "reload3_first_job_wall_s=17.00 s, reload3_ratio_to_one_job=2.83, reload_first_job_wall_s=5.00 s, reload_ratio_to_remaining=1.00, stop_wall_s=0.00 s, reload_null_wall_s=0.02 s, stop_null_wall_s=0.00 s",
+    "load1": 0.82,
+    "thread_factor": 1.823,
+    "outcome": "matches the finder exactly (17.00 / 5.00, tolerance +-0.3 s). thread_factor over 1.05 is structural here, not BLAS: the harness runs a deliberate job thread and an 8-thread executor, and every timed job is time.sleep in the child, so wall is set by JOB_S, not CPU (the harness does not subtract the deliberate threads' CPU as the README asks; noted, not disqualifying for a sleep-bound wall).",
+    "perturbation": {
+     "change": "--reap-on-unload (unload also runs coordinator._shutdown_process_pool on the executor)",
+     "got": "reload3_first_job_wall_s=0.02 s, reload_first_job_wall_s=0.03 s (load1 0.92, thread_factor 2.101); and --perturb (worker kill/terminate no-ops): stop_wall_s 0.00 -> 5.00 s, the _SHUTDOWN_LOCK_TIMEOUT_S bound (load1 1.21)",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": null
+   },
+   "V2_independent": {
+    "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D14/seat/v2_s3_02_unload_orphans.py [--reap|--null]  (from $HOME/rv-main)",
+    "metric": "of 3 worker jobs (4 s each, each writing a marker file as its last act) whose awaiting _refresh_task is torn down by the REAL HeatPumpOptimizerCoordinator.async_shutdown of three coordinators on a real asyncio loop + ThreadPoolExecutor, the number that still complete in the process worker afterwards (count); plus the wall of the next 0 s job (provisional)",
+    "got": "orphans_completed=3 of 3 (refreshes_cancelled=3), next_job_wall_s=11.40 s; --reap: orphans_completed=0, next_job_wall_s=0.03 s; --null: 0 / 0.00 s",
+    "load1": 1.23,
+    "difference": "the finder simulates the unload with task.cancel() on a bare _await_process task; V2 drives production async_shutdown on real coordinators and keys a contention-immune count on the job's own completion in the worker. Both say the same thing: every cancelled refresh's job still runs to completion under _PROCESS_LOCK and the next job waits for all of them (finder 17.0 s = 3x6 - 1; V2 11.4 s = 3x4 - 0.6).",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: walls are time.sleep inside the real child, so set by job length; the V2 count (3 of 3 orphans completed) is contention-immune; load1 0.82-1.45 on this probe box. Survives.",
+     "gate mode: not a suite/golden mutant claim; n/a.",
+     "grid artefact: no aggregate over cells; two seams (reload x1, x3) each measured directly. n/a.",
+     "null control: present and passing -- reload_null 0.02 s, stop_null 0.00 s (finder harness); V2 --null 0.00 s with 0 jobs. The effect vanishes with no job in flight and with the reap applied. Survives.",
+     "real HA reachability: the finder's reload arm and V2 both use a real asyncio loop and a real ThreadPoolExecutor (not FakeHass's inline executor). __init__.py:async_unload_entry awaits coordinator.async_shutdown (main __init__.py ~line 458); async_shutdown (coordinator.py:6418-6436) only cancels _refresh_task, set at coordinator.py:5900 for the running refresh; options save reloads via async_update_options -> hass.config_entries.async_reload (__init__.py:426). _shutdown_process_pool is reached only from EVENT_HOMEASSISTANT_STOP (coordinator.py:1892-1910) and atexit. loop.run_in_executor cannot cancel a started thread, so _run_in_process (coordinator.py:2033 `with _PROCESS_LOCK`) runs on. Reachable in real HA whenever an options save/reload lands during a solve.",
+     "severity: medium is earned and not inflated -- bounded cost (the reloaded entry's first solve waits out each orphaned solve; on a Pi a solve is median 18 s, max 426 s per the constants' comment; the orphan's CPU is spent for a discarded result), with a workaround (wait for the solve before saving options). No wrong money or comfort; the reload handover republishes the previous plan meanwhile."
+    ],
+    "null_control": {
+     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s3/reap_lock.py (null arms) ; python3 $HOME/rv-D14/seat/v2_s3_02_unload_orphans.py --null",
+     "got": "reload_null_wall_s=0.02 s, stop_null_wall_s=0.00 s; V2 null next_job_wall_s=0.00 s, orphans 0 (load1 1.45, thread_factor 1.333)"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "medium",
+    "seam_rule": "the seam_rule (reap_lock.py over stop and reload, plus the grep of _PROCESS_LOCK / _shutdown_process_pool / refresh.cancel holders) enumerates the teardown seams at main: stop (guarded), unload/reload (unguarded); the atexit route is the stop path's own. Adequate.",
+    "class": "N-reap-lock (teardown ordered behind the lock a solve holds, on the unload seam). Relation to round-11 D1-s3-04 (the fault arms' _reap_killed holding _PROCESS_LOCK, bounded at main by worker.wait(timeout=_SHUTDOWN_LOCK_TIMEOUT_S), coordinator.py:1997-2009): distinct mechanism. This finding's perturbation (reap on unload) does not move D1-s3-04's mechanism -- it EXERCISES that arm (killing the worker breaks the orphan's pipe read, so _run_in_process takes its transport-failure arm and runs _reap_killed under the lock, which is how the reload wall drops to 0.02-0.03 s); conversely D1-s3-04's bound does not touch this finding, which reproduces at main after that group merged (17.00 s). Not a duplicate."
+   },
+   "vote": "verify",
+   "vote_severity": "medium",
+   "metric_definition": "Count of worker jobs that still run to completion after the real async_shutdown tore down the refresh awaiting them (3 of 3), and the wall of the next job submitted through _await_process (11.40 s for 3x4 s orphans; finder's 17.00 s for 3x6 s)."
+  }
+ ]
+}
