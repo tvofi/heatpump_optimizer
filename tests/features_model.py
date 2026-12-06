@@ -921,4 +921,63 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
 R.check("every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)",
         not _tr_bad, f"{_tr_bad}")
 
+R.section("the diagnosis's finite, no-op and threshold guards (R11-MUTPIN-diagnosis)")
+
+# diagnosis.attribute re-runs one interval through the thermal model, one
+# realised input swapped in at a time. Three guards decide which swaps run
+# and which shifts publish; each case drives one at its edge.
+from heatpump_optimizer import diagnosis as _dg_mod  # noqa: E402
+
+_dg_model = _tr_tm.ThermalModel(_tr_tm.ThermalParameters())
+_dg_state = _tr_tm.ThermalState(room_temperature=20.0, slab_temperature=25.0, outdoor_temperature=0.0)
+_dg_planned = {"electrical_power": 2.0, "outdoor_temp": 0.0, "wind_speed": 2.0, "solar_radiation": 0.0,
+               "external_heat_kw": 0.0, "dt_hours": 1.0, "humidity": None, "hour_of_day": None}
+_dg_base = _dg_mod._room_after(_dg_model, _dg_state, _dg_planned)
+
+# An infinite realised outdoor reading drives the real model's room to +-inf:
+# swapped in, it would publish an infinite contribution and an infinite
+# unexplained term. The finite guard skips it, as it skips nan.
+_dg_inf = [_dg_mod.attribute(_dg_model, _dg_state, _dg_planned, {"outdoor_temp": _v}, _dg_base)
+           for _v in (float("inf"), float("-inf"))]
+R.check(
+    "an infinite realised value is skipped: no contribution, a finite unexplained term",
+    all(r is not None and r["contributions"] == {} and np.isfinite(r["unexplained"]) for r in _dg_inf),
+    f"{_dg_inf}",
+)
+
+
+class _DgEchoModel:
+    """Duck model whose room after a step IS the outdoor input, counting its
+    simulate_step calls: a swap's room shift equals the outdoor difference
+    exactly, so both thresholds in ``attribute`` are driven at their bounds."""
+
+    params = SimpleNamespace(two_zone_enabled=False)
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def simulate_step(self, *args, outdoor_temp, **kwargs):
+        self.calls += 1
+        return SimpleNamespace(room_temperature=outdoor_temp)
+
+
+def _dg_echo(realised_outdoor):
+    model = _DgEchoModel()
+    report = _dg_mod.attribute(model, _dg_state, {"outdoor_temp": 0.0}, {"outdoor_temp": realised_outdoor}, 0.0)
+    return model.calls, report["contributions"]
+
+
+_dg_rows = {v: _dg_echo(v) for v in (0.0, 1e-9, 0.005)}
+R.check(
+    "a realised value equal to the planned one costs no swap simulation, and one differing by "
+    "exactly the 1e-9 tolerance is swapped",
+    _dg_rows[0.0] == (1, {}) and _dg_rows[1e-9][0] == 2,
+    f"{_dg_rows}",
+)
+R.check(
+    "a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped",
+    _dg_rows[0.005] == (2, {"outdoor_temp": 0.005}),
+    f"{_dg_rows}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
