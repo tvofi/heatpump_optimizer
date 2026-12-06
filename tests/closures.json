@@ -2587,6 +2587,7 @@
    "tools/audit/seat/head_ready.py",
    "tools/audit/seat/ledger.py",
    "tools/audit/seat/merge_train.py",
+   "tools/audit/seat/open_driver.py",
    "tools/audit/seat/orchestrator_tick.py",
    "tools/audit/seat/owed_unactioned.py",
    "tools/audit/seat/owed_watch.py",
@@ -5748,7 +5749,6 @@
    "tools/audit/seat/merge_train.py",
    "tools/audit/seat/moved_paths.py",
    "tools/audit/seat/mutant_run.py",
-   "tools/audit/seat/open_driver.py",
    "tools/audit/seat/open_driver_selftest.py",
    "tools/audit/seat/orchestrator_tick.py",
    "tools/audit/seat/outside_intake.py",
@@ -5819,6 +5819,7 @@
   "tests/harness_headers.py": [
    "LICENSE",
    "dev/audit/harnesses/agreement_two_pr.mjs",
+   "dev/audit/harnesses/ancestry_tip_runs.py",
    "dev/audit/harnesses/archscore_layering_seam_census.py",
    "dev/audit/harnesses/archscore_shape_family_coverage.py",
    "dev/audit/harnesses/boost_duration_mutants.py",
@@ -5836,6 +5837,7 @@
    "dev/audit/harnesses/ci3885_light.py",
    "dev/audit/harnesses/ci3885_queue.py",
    "dev/audit/harnesses/ci3885_sampling.py",
+   "dev/audit/harnesses/ci_predict_import_roots.py",
    "dev/audit/harnesses/ci_script_seconds.py",
    "dev/audit/harnesses/claim_merge_census.py",
    "dev/audit/harnesses/claim_merge_mutants.py",
@@ -7588,7 +7590,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 158.4
+   "seconds": 162.6
   },
   "tests/features_surface.py": {
    "rc": 0,
