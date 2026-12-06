@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._max_pump_rise CLAMP_DROP d7363c5c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        thermal_kw = params.max_electrical_power * max(cop, 1.0)",
+  "reason": "CLAMP_DROP (`thermal_kw = params.max_electrical_power * (cop)`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator d7363c5c a COP under 1 rises as COP 1' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

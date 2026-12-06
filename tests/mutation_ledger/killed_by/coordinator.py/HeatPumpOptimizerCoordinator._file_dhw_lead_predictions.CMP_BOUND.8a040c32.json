@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._file_dhw_lead_predictions CMP_BOUND 8a040c32",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if 0 < idx < len(trajectory):",
+  "reason": "CMP_BOUND (`if 0 <= idx < len(trajectory):`, `if 0 < idx <= len(trajectory):`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 8a040c32 the DHW lead index bounds' fails under each mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

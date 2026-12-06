@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._forecast_arrays CMP_BOUND d8d3b75d",
+  "old": "            while len(series) < n_steps:",
+  "reason": "Equivalent (CMP_BOUND, `while len(series) < n_steps:` to `<=`). The mutant pads each of the five weather series to n_steps + 1 entries, the extra one past the horizon. Every consumer in _forecast_arrays slices [:n_steps] (outdoor, wind, precipitation, solar_list, humidity) or indexes humidity[i] for i < n_steps, and the lists are built per call by _weather_series (fresh lists, or the [x] * n_steps fallback) and passed through _apply_open_meteo, never kept, so the ForecastArrays returned is identical. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}

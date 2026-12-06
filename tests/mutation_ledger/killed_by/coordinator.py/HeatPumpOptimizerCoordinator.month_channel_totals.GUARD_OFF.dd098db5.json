@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.month_channel_totals GUARD_OFF dd098db5",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not entry:",
+  "reason": "GUARD_OFF (`if False:`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator dd098db5 an empty month has no channel totals' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}
