@@ -50,3 +50,15 @@ ph = sorted(per_head); R("v2_hidden_per_head_median", ph[len(ph)//2]); R("v2_hid
 print("top hidden names:", names.most_common(8))
 R("thread_factor", round((time.process_time()-t0p)/max(time.thread_time()-t0t,1e-9),3), "")
 R("load1", f"{os.getloadavg()[0]:.2f}", "")
+# how many merges the finder's null control (single-commit PR, no hidden attempt at the head) rests on
+nn = 0
+for p in glob.glob(f"{C}/*_pulls.json"):
+    sha = re.search(r"commits_([0-9a-f]{40})_pulls", p).group(1)
+    pl = json.load(open(p)); pr = [x for x in pl if x.get("merge_commit_sha") == sha] or pl
+    num = pr[0]["number"]; head = pr[0]["head"]["sha"]
+    cs = []
+    for q in sorted(glob.glob(f"{C}/repos_tvofi_heatpump_optimizer_pulls_{num}_commits_per_page_100_page_*.json")):
+        cs += json.load(open(q))
+    D = runs(head); A = runs(head, True)
+    if len(cs) == 1 and not (set(A) - set(D)): nn += 1
+R("null_control_merges", nn)

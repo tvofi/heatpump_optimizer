@@ -1,0 +1,4 @@
+ok D13-s1-01 vote=weaken
+ok D13-s3-01 vote=weaken
+ok D13-s3-02 vote=verify
+ok D13-s3-03 vote=verify

@@ -9,4 +9,5 @@ RESULT v2_hidden_per_head_median=97 count
 RESULT v2_hidden_per_head_max=1179 count
 top hidden names: [('codeql / Analyze', 1715), ('prelude', 1582), ('gate', 1580), ('kernel-points', 1579), ('refresh', 1579), ('cancel-superseded', 1579), ('budget-raise-gate / budget-raise-gate', 1576), ('arch-score / arch-score', 1450)]
 RESULT thread_factor=1.0 
-RESULT load1=1.64 
+RESULT load1=0.79 
+RESULT null_control_merges=1 count
