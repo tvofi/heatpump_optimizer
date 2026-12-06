@@ -5748,6 +5748,11 @@ def check_supported_installs() -> None:
     R.check("every row's gate is still referenced in its owning module", not unref, "; ".join(unref))
     R.check("a gate its module no longer references is red (null control)",
             len(si_unreferenced(reg, lambda m: "x = 1\n")) == sum(r["gate"]["kind"] != "k4" for r in reg["rows"]))
+    p = subprocess.run([sys.executable, "-I", "tools/audit/enumerate.py", "--self-test", "--production"],
+                       cwd=ROOT, capture_output=True, text=True)
+    R.check("enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out "
+            "because they import the integration", p.returncode == 0 and "SELF-TEST passed" in p.stdout and "leaving out" not in p.stderr,
+            (p.stderr + p.stdout)[-1500:])
 
 
 def main() -> int:
