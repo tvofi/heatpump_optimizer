@@ -1,0 +1,19 @@
+## base
+CMP_BOUND sites=16 unpinned=1
+GUARD_OFF sites=40 unpinned=1
+RETURN_DEL sites=22 unpinned=1
+BOOLOP sites=8 unpinned=0
+CLAMP_DROP sites=6 unpinned=0
+CONST sites=6 unpinned=0
+RAISE_DEL sites=0 unpinned=0
+## wt
+CMP_BOUND sites=16 unpinned=0
+GUARD_OFF sites=40 unpinned=0
+RETURN_DEL sites=22 unpinned=0
+BOOLOP sites=8 unpinned=0
+CLAMP_DROP sites=6 unpinned=0
+CONST sites=6 unpinned=0
+RAISE_DEL sites=0 unpinned=0
+## survivors rows
+base 0 triage=4
+wt 0 triage=4

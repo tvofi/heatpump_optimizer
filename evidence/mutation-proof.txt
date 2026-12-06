@@ -1,0 +1,47 @@
+### NULL (unmutated head)
+Quarantined 3 malformed ledger month(s) on load; the rest of the ledger was kept
+  ok   a NaN line or meta leaf quarantines its month, the healthy month survives (#1518)
+Quarantined 3 malformed ledger month(s) on load; the rest of the ledger was kept
+  ok   a bool line or meta leaf quarantines its month, the healthy month survives (#1518)
+  ok   month_summary() never raises on a malformed month, even reached directly
+
+ALL 14 FEATURES BLOCK PASSED
+rc=0
+### CMP_BOUND 285
+ custom_components/heatpump_optimizer/ledger.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+-                for name, e in meta.items() if int(_leaf(e["count"])) >= 1  # the first fold writes 1
++                for name, e in meta.items() if int(_leaf(e["count"])) > 1  # the first fold writes 1
+Quarantined 1 malformed ledger month(s) on load; the rest of the ledger was kept
+Quarantined 1 malformed ledger month(s) on load; the rest of the ledger was kept
+Quarantined 1 malformed ledger month(s) on load; the rest of the ledger was kept
+Quarantined 1 malformed ledger month(s) on load; the rest of the ledger was kept
+Quarantined 1 malformed ledger month(s) on load; the rest of the ledger was kept
+Quarantined 2 malformed ledger month(s) on load; the rest of the ledger was kept
+  FAIL a decimal comma line or meta leaf quarantines its month, the healthy month survives (#1518)  [months kept: ['2025-06', '2025-07']]
+Quarantined 2 malformed ledger month(s) on load; the rest of the ledger was kept
+  FAIL a list line or meta leaf quarantines its month, the healthy month survives (#1518)  [months kept: ['2025-06', '2025-07']]
+Quarantined 2 malformed ledger month(s) on load; the rest of the ledger was kept
+  FAIL a NaN line or meta leaf quarantines its month, the healthy month survives (#1518)  [months kept: ['2025-06', '2025-07']]
+Quarantined 2 malformed ledger month(s) on load; the rest of the ledger was kept
+  FAIL a bool line or meta leaf quarantines its month, the healthy month survives (#1518)  [months kept: ['2025-06', '2025-07']]
+4 of 14 FEATURES BLOCK FAILED
+rc=1
+### RETURN_DEL 437
+-        return float(entry["sum"]) / int(entry["count"])
++        pass
+TypeError: unsupported operand type(s) for -: 'NoneType' and 'float'
+rc=1
+### GUARD_OFF 582
+-        if isinstance(months, dict):
++        if False:
+  FAIL a wrong-shape 'lines' field (str) is quarantined, the healthy month survives  [months kept: []]
+  FAIL a wrong-shape 'lines' field (list) is quarantined, the healthy month survives  [months kept: []]
+  FAIL a wrong-shape 'lines' field (int) is quarantined, the healthy month survives  [months kept: []]
+  FAIL a wrong-shape 'lines' field (NoneType) is quarantined, the healthy month survives  [months kept: []]
+  FAIL a decimal comma line or meta leaf quarantines its month, the healthy month survives (#1518)  [months kept: []]
+  FAIL a list line or meta leaf quarantines its month, the healthy month survives (#1518)  [months kept: []]
+  FAIL a NaN line or meta leaf quarantines its month, the healthy month survives (#1518)  [months kept: []]
+  FAIL a bool line or meta leaf quarantines its month, the healthy month survives (#1518)  [months kept: []]
+8 of 14 FEATURES BLOCK FAILED
+rc=1
