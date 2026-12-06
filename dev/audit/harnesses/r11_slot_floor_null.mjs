@@ -11,7 +11,10 @@
 //   (c) route_mismatch: a tap (pointerdown + pointerup), a right-click or a
 //       Delete dispatched on the target at its centre whose remove rows are
 //       not its runs, or that removes without a menu on a shared target, or
-//       that does not remove a single slot on Delete.
+//       that does not remove a single slot on Delete;
+//   handles_outside: a `.slot-handle` (no tabindex, no role: the resize grip
+//       on a run's ink edge) not lying wholly inside the target of its run,
+//       so a press on it could not be read as a sub-region of that target.
 // The draft is restored after every press.
 //
 //   HPO_PLANDATA=<plan_view.py payload> node dev/audit/harnesses/r11_slot_floor_null.mjs \
@@ -53,7 +56,7 @@ const PROBE = `(async () => {
   const root = c.shadowRoot;
   const svgs = () => [...root.querySelectorAll(".chartwrap svg")];
   const num = (e, a) => Number(e.getAttribute(a));
-  const out = { dims: [], foreign: 0, route: 0, routed: 0, by: { tap: 0, context: 0, delete: 0 } };
+  const out = { dims: [], foreign: 0, route: 0, routed: 0, by: { tap: 0, context: 0, delete: 0 }, handles: 0, handlesOut: 0 };
   const list = [];
   svgs().forEach((svg, k) => {
     const inks = [...svg.querySelectorAll("rect.slot")].map((e) => ({ x1: num(e, "x"), x2: num(e, "x") + num(e, "width"), y: num(e, "y") }));
@@ -70,6 +73,15 @@ const PROBE = `(async () => {
         if (hx1 < ink.x2 - 0.01 && hx2 > ink.x1 + 0.01) out.foreign++;
       }
       list.push({ k, ch, index: hit.dataset.index, members });
+    }
+    const hits = [...svg.querySelectorAll("rect.slot-hit")];
+    for (const h of svg.querySelectorAll("rect.slot-handle")) {
+      out.handles++;
+      const t = hits.find((e) => e.dataset.channel === h.dataset.channel &&
+        (e.dataset.members || e.dataset.index).split(" ").includes(h.dataset.index));
+      const x1 = num(h, "x"), x2 = x1 + num(h, "width");
+      if (!t || h.hasAttribute("tabindex") || h.hasAttribute("role") ||
+        x1 < num(t, "x") - 0.01 || x2 > num(t, "x") + num(t, "width") + 0.01) out.handlesOut++;
     }
   });
   const saved = JSON.stringify(c.manual.draft());
@@ -109,7 +121,7 @@ const env = { ...process.env, OUT, LIGHT: "1", PROBE, HPO_PERTURB: JSON.stringif
 execFileSync("node", [path.join(tree, "dev/audit/rounds/round11/D4/s1/m1_browser.mjs")],
   { env, cwd: tree, stdio: ["ignore", "ignore", "inherit"] });
 const recs = readFileSync(path.join(OUT, "renders.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-let targets = 0, under = 0, foreign = 0, route = 0, routed = 0, threw = 0;
+let targets = 0, under = 0, foreign = 0, route = 0, routed = 0, threw = 0, handles = 0, handlesOut = 0;
 const by = { tap: 0, context: 0, delete: 0 };
 for (const r of recs) {
   const p = r.probe;
@@ -118,6 +130,7 @@ for (const r of recs) {
   targets += p.dims.length;
   under += p.dims.filter((d) => d < floor).length;
   foreign += p.foreign; route += p.route; routed += p.routed;
+  handles += p.handles; handlesOut += p.handlesOut;
   for (const k of Object.keys(by)) by[k] += p.by[k];
 }
 console.log(`RESULT arm=${ref}${arm ? "+" + arm : ""}`);
@@ -129,3 +142,5 @@ console.log(`RESULT foreign_cover=${foreign}`);
 console.log(`RESULT presses=${routed}`);
 console.log(`RESULT route_mismatch=${route}`);
 for (const k of Object.keys(by)) console.log(`RESULT route_mismatch_${k}=${by[k]}`);
+console.log(`RESULT handles=${handles}`);
+console.log(`RESULT handles_outside=${handlesOut}`);
