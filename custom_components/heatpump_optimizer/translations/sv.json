@@ -881,6 +881,15 @@
               "buffer_tank_volume": "Liter. Tanken mellan värmepumpen och värmekretsarna. Optimeraren planerar kring den som ett lager av billig värme först när en strypande shuntventil är inställd under Inställningar och tanken rymmer minst 100 liter; annars dimensionerar volymen bara tanken i modellen."
             }
           },
+          "plant_room": {
+            "name": "Rummet tankarna står i",
+            "data": {
+              "tank_room_temperature": "Temperatur i tankrummet"
+            },
+            "data_description": {
+              "tank_room_temperature": "Medeltemperaturen i luften runt förrådstankarna (varmvatten, ackumulator, ved och kombitank lika), som de förlorar stilleståndsvärme till. Behåll 20 °C för tankar inomhus; ange årsmedelvärdet för en ouppvärmd källare, ett garage eller en uthusbyggnad om dina står där."
+            }
+          },
           "combi": {
             "name": "Kombitank (varmvatten från ackumulatortanken)",
             "data": {
