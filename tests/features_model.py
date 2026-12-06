@@ -820,4 +820,60 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
 R.check("every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)",
         not _tr_bad, f"{_tr_bad}")
 
+# R11-D12-curve-learner-surface (D12 survey pass 3, P3-G6): the curve bias reaches the
+# plant only through heat_curve.publish's sinks, so with none stored the learner
+# collects no evidence, a stored bias is not loaded, and the option row is not offered.
+# The matrix: surface {none, ECL110 set, ECL110 legacy, number offset, input_number
+# offset, persistent} x learning {on, off} x room list {absent, mapped}, every cell
+# driven; the state topic alone is a read, no sink, so it is a second "none" row. The
+# stored bias is 0 (an install with no evidence) or BIAS_MIN (one on the clamp).
+from harness import FakeState as _ClsState  # noqa: E402
+from heatpump_optimizer.curve_learning import BIAS_MIN as _CLS_BIAS_MIN  # noqa: E402
+
+_CLS_SURFACES = {
+    "none": {},
+    "state_topic_only": {"ecl110_state_topic": "ecl/state"},
+    "ecl110_set": {"ecl110_displace_set_topic": "ecl/set"},
+    "ecl110_legacy": {"ecl110_command_topic": "ecl/cmd"},
+    "number_offset": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "offset"},
+    "input_number_offset": {"heat_curve_displace_entity": "input_number.curve", "heat_curve_target_kind": "offset"},
+    "persistent": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "persistent"},
+}
+_CLS_SINKLESS = ("none", "state_topic_only")
+_CLS_ROOMS = {
+    "absent": ({}, {}),
+    "mapped": ({"room_temperature_entities": ["climate.r1"]},
+               {"climate.r1": _ClsState("heat", attributes={"current_temperature": 22.5, "temperature": 21.0})}),
+}
+
+
+def _cls_cell(surface, learning, rooms, stored):
+    extra_cfg, extra_states = _CLS_ROOMS[rooms]
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+           "curve_learning_enabled": learning, **_CLS_SURFACES[surface], **extra_cfg}
+    c = Coord(FakeHass({"sensor.indoor": _ClsState("22.5"), **extra_states}), FakeEntry(data=cfg))
+    c._learning_frozen = lambda *keys, **_kw: None
+    c._load_t4b_learners({"curve_learner": {"bias": stored}})  # the store loader's and the snapshot restore's parser
+    c._current_state.room_temperature = 22.5
+    c._track_curve_comfort(_tr_dt.now().replace(hour=12))
+    offered = any(row.key == "curve_learning_enabled"
+                  for row in _tr_cf._page_rows("learning_features", dict(c._ctx._config.raw)))
+    return {"tracked": c._curve_day != "", "bias": c._curve_learner.bias, "offered": offered}
+
+
+_cls_cells = {(s, l, r, b): _cls_cell(s, l, r, b) for s in _CLS_SURFACES for l in (True, False)
+              for r in _CLS_ROOMS for b in (0.0, _CLS_BIAS_MIN)}
+_cls_wrong = {
+    k: v for k, v in _cls_cells.items()
+    if v != {"tracked": k[1] and k[0] not in _CLS_SINKLESS,
+             "bias": 0.0 if k[0] in _CLS_SINKLESS else k[3],
+             "offered": k[0] not in _CLS_SINKLESS}
+}
+R.check(
+    "the curve learner runs, keeps a stored bias and is offered only where a displace sink exists "
+    "(R11-D12-curve-learner-surface)",
+    len(_cls_cells) == 56 and not _cls_wrong,
+    f"{len(_cls_cells)} cells; wrong {_cls_wrong}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
