@@ -2557,6 +2557,7 @@
    "tools/audit/archscore/score.py",
    "tools/audit/archscore/vector.py",
    "tools/audit/carry_audit.py",
+   "tools/audit/enumerate.py",
    "tools/audit/judge_batch.py",
    "tools/audit/machinery_ratchet.py",
    "tools/audit/merge_throughput.py",
