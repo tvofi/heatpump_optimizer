@@ -1,0 +1,13 @@
+exclusion keys ['record']
+RESULT synthetic_prefixed_merge_keyed=1.0 rate
+RESULT synthetic_bare_merge_keyed=0.0 rate
+RESULT merges_read=271 count
+RESULT merges_missing_listing=0 count
+RESULT merges_failing_any=219 count
+RESULT v2_inert_merges=3 count
+RESULT thread_factor=1.0
+RESULT load1=1.46
+RESULT v2_merge_keyed_as_shipped=0.808 rate
+RESULT v2_merge_keyed_plus_full_name=0.797 rate
+RESULT v2_merge_keyed_null_plus_never_failing=0.808 rate
+RESULT v2_merge_keyed_empty=0.808 rate

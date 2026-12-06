@@ -64,6 +64,53 @@
    "vote": "weaken",
    "vote_severity": "low",
    "metric_definition": "Distinct (PR, verdict word, head40) bus verdicts for window merges that no comment/review on the PR names, plus comments repeating an earlier bus-nonce on the PR; read 2026-12-06 from origin's live bus refs over the finder's cached window v7.1.10..92d38ecb"
+  },
+  {
+   "id": "D13-s3-01",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/dora_by_job.py  (window 2026-11-09T12:00Z..2026-11-16T12:00Z fetched once, every D13-s3 arm from that cache)",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "merges=271 api_failures=0 exclusions=[record] cfr_raw_merge_keyed=0.808 cfr_raw_merge_unexcluded=0.808 cfr_raw_excl_delta_merge=0.0 cfr_job_merge_keyed=0.797 cfr_job_excl_delta_merge=0.011 merges_failing_only_excluded_jobs_merge=3",
+    "load1": 1.52,
+    "thread_factor": 1.018,
+    "outcome": "exact match to the finder (0.0; job-keyed 0.011, 3 merges). dora_keys.py and cfr_exclusions.json are unchanged since the baseline, so no baseline re-run was needed",
+    "perturbation": {
+     "change": "--exclude 'governance / record' (in memory)",
+     "got": "cfr_raw_merge_keyed 0.808 -> 0.797, cfr_raw_excl_delta_merge 0.0 -> 0.011 (exactly the 3 merges); --exclude record: cfr_raw_excl_delta_merge stays 0.0, cfr_job_excl_delta_merge 0.011",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": null
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 $HOME/rv-D13/seat/v2_s3_01_keying.py",
+    "metric": "(a) one synthetic merge failing only 'governance / record' through production dora_keys.cfr_keyings with the shipped exclusion map; (b) window merges whose every failing name's job id (after the last ' / ', matrix suffix stripped) is excluded but whose raw name is not; (c) production cfr_keyings over the window with the shipped map, the full name added, a never-failing name added, and an empty map",
+    "got": "synthetic merge_keyed=1.0 for 'governance / record' vs 0.0 for bare 'record'; v2_inert_merges=3 of 271 (219 failing any); window merge_keyed: shipped 0.808 = empty map 0.808; plus 'governance / record' 0.797; plus 'governance / no-such-job' 0.808",
+    "load1": 1.46,
+    "difference": "none: same 3 merges and same 0.808/0.797",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: counts and ratios over GitHub-reported conclusions; load1 1.46-1.52 irrelevant -- passes",
+     "gate mode: n/a (no golden/env_drift dimension)",
+     "grid artefact: the number is one subtraction over 271 merges, no grid; the 3 merges are the whole effect -- the claim is a mechanism (an inert key), demonstrated exactly by the synthetic one-cell probe, so no aggregation can create it",
+     "null control: the finder stated none. `--exclude record` is NOT a control: 'record' is already in the map, so the arm adds nothing to the exclusion set and cannot move by construction; it only shows the job-keyed arm differs. The positive control is `--exclude 'governance / record'` (0.0 -> 0.011). My null arm, a never-failing key 'governance / no-such-job' added, leaves merge_keyed at 0.808 -- passes",
+     "reach: not a Home Assistant path; the audit instrument dev/audit/rounds/round4/D11/dora_keys.py:cfr_keyings is reached with live check-run names in the real repository; no stub",
+     "severity: the inert exclusion over-reads the merge-keyed change-failure rate by 0.011 (3 of 271 merges); the 0.808 is dominated by instrument-self-tests (D13-s3-02), and the head-keyed rate, which the artifact itself names the gate surface, is untouched (0.439 both ways); a published-instrument wrong value of ~1 pp in an internal metric -- medium not earned, low"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 $HOME/rv-D13/seat/v2_s3_01_keying.py  (RESULT v2_merge_keyed_null_plus_never_failing)",
+     "got": "0.808 (unmoved, as a null must be)"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "low",
+    "seam_rule": "grep -nE 'names - drop|name in names|in excl' dev/audit/rounds/round4/D11/dora_keys.py at main prints lines 167, 200, 205, 208, 363, 365: line 167 is the seam; it does not list other exclusion consumers, and `grep -rn load_exclusions` finds only dora_keys.py and tests/entities.py -- the rule covers the phenomenon's one seam",
+    "class": "N-vocabulary-drift (key vocabulary went stale at the layout cut-over); stop-rule class bug"
+   },
+   "vote": "weaken",
+   "vote_severity": "low",
+   "metric_definition": "cfr_raw_excl_delta_merge = dora_keys.cfr_keyings(...)['merge_unexcluded'] - ['merge_keyed'] over the window's 271 first-parent merges, latest run per check-run name at the merge commit"
   }
  ]
 }

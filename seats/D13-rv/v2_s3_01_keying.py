@@ -50,3 +50,16 @@ print(f"RESULT merges_failing_any={failing_any} count")
 print(f"RESULT v2_inert_merges={inert} count")
 print(f"RESULT thread_factor={round((time.process_time()-t0p)/max(time.thread_time()-t0t,1e-9),3)}")
 print(f"RESULT load1={os.getloadavg()[0]:.2f}")
+# window arms through the production cfr_keyings (merge-commit keying only; latest run by started_at per name)
+mf = {}
+for sha in merges:
+    rs = []
+    for p in sorted(glob.glob(f"{cache}/*commits_{sha}_check-runs_per_page_100_page_*.json")):
+        rs += json.load(open(p)).get("check_runs", [])
+    L = {}
+    for r in rs:
+        if r["name"] not in L or (r.get("started_at") or "") > (L[r["name"]].get("started_at") or ""): L[r["name"]] = r
+    mf[sha] = {n for n, r in L.items() if r.get("conclusion") == "failure"}
+hf = {s: set() for s in mf}
+for tag, ex in (("as_shipped", excl), ("plus_full_name", excl | {"governance / record"}), ("null_plus_never_failing", excl | {"governance / no-such-job"}), ("empty", set())):
+    print(f"RESULT v2_merge_keyed_{tag}={DK.cfr_keyings(mf, hf, ex, len(mf))['merge_keyed']} rate")
