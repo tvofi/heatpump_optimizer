@@ -28089,9 +28089,11 @@ from homeassistant.config_entries import ConfigEntryState as _OU_State
 def _ou_integration(order, fail=None):
     async def _awaited(tag):
         # Eagerly started: runs to its first suspension before the next
-        # callback is popped, and the unload waits for its end.
+        # callback is popped, and the unload waits for its end. A timer, not
+        # ``sleep(0)``: a step already queued would still run before
+        # ``asyncio.run`` stops, so an unload that did not wait would pass.
         order.append(f"{tag} started")
-        await _asyncio.sleep(0)
+        await _asyncio.sleep(0.01)
         order.append(f"{tag} done")
 
     async def setup_entry(hass, entry):
