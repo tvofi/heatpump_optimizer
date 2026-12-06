@@ -63,6 +63,65 @@
    "vote": "verify",
    "vote_severity": "low",
    "metric_definition": "shared_steps_hover renders whose visible .tooltip box extends >0.5 px past its .chartwrap (getBoundingClientRect), per the finder's m1_tooltip.mjs; V2: same spill over every shared step hovered with a real mouse move"
+  },
+  {
+   "id": "D4-s1-04",
+   "status_at_main": "not-reproduced",
+   "V1_reproduce": {
+    "command": "PW=/opt/node-tools/node_modules/playwright PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers (playwright 1.63.0, Chromium rev 1243; finder used 1.65.0 / rev 1254) HPO_PLANDATA=<that tree's plan_view.py payload> PYTHONPATH=tests/hastub THEMES=light MOTION=reduce node dev/audit/rounds/round11/D4/s1/m1_slots.mjs",
+    "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "slot_under_floor=45 (of 1476 slot-hit rects, not 2700), slot_wcag_fail=0, slot_min_px=41; per vp/pointer {375/fine:3, 375/coarse:42}; every one a dhw target 41.0-41.2 x 44.5 px under the 44 px coarse floor (the 375/fine 3 are the coarse_pointer state); none under 24 px; 768/1280: 0",
+    "load1": 6.23,
+    "thread_factor": 1.0,
+    "outcome": "finder's 147 / 99 WCAG / min 17.7 px not reproduced: 45 / 0 / 41 px. A residual of the same mechanism exists (perturbation takes it to 0) but no target is under 24 px and none fails WCAG 2.5.8's spacing test.",
+    "perturbation": {
+     "change": "PERTURB=1 (slotHitExtents `if (t[p].r <= t[p + 1].l) continue;` -> `continue;`)",
+     "got": "0 (from 45)",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "same, from $HOME/rv-base with the harness dir copied in from main",
+     "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "slot_under_floor=45, slot_wcag_fail=0, slot_min_px=41, slot_targets=1476; per vp/pointer {375/fine:3, 375/coarse:42}",
+     "load1": 5.53,
+     "thread_factor": 1.0,
+     "outcome": "identical to main (slotHitExtents has no diff baseline..main). The finder's number does not reproduce at the baseline either: never reproduced in this environment. The finder's recorded run (m1_slots_result.txt) has 2700 slot-hit rects over the same 810 renders, 3.3 per render vs 1.8 here: the plan payload the finder rendered had more slot runs than plan_view.py writes here (payload kernel-invariant here: SkylakeX/Haswell/Sandybridge/Nehalem all md5 83cfa42e at main; space runs 2, dhw runs 9).",
+     "perturbation": {
+      "change": "PERTURB=1 as above",
+      "got": "0 (from 45)",
+      "moved_as_stated": true
+     }
+    }
+   },
+   "V2_independent": {
+    "command": "PW=/opt/node-tools/node_modules/playwright PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers (playwright 1.63.0, Chromium rev 1243; finder used 1.65.0 / rev 1254) HPO_PLANDATA=<that tree's plan_view.py payload> PYTHONPATH=tests/hastub node $HOME/rv-D4/seat/v2_geom.mjs [PERTURB=slot]  (main and baseline)",
+    "metric": "every rendered .slot-hit rect, plan and shared-step states with what_if, en, light, 375/768/1280 x fine/coarse; count rects under 24 px (44 coarse) on either axis; WCAG 2.5.8 fail = a 24 px circle on an undersized target's centre that reaches another target, or another undersized target's circle",
+    "got": "main: 2 of 66 under floor, both 375/coarse dhw at 41.0/41.2 px; WCAG fail 0; 768/1280: 0. Baseline identical. PERTURB=slot: 0 at both.",
+    "load1": 6.38,
+    "difference": "two states instead of 45 and en only; the same one boxed-in dhw target per state appears. Agrees with V1 here (min 41 px, 0 WCAG); disagrees with the finder's 17.7 px / 99.",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: geometry counts, load1 4.6-6.8; not a factor",
+     "gate mode: no golden check involved; n/a",
+     "grid artefact: the 45 are one boxed-in dhw target replicated: 14 states x 3 languages at 375/coarse + coarse_pointer x 3 langs at 375/fine. Distinct shortfalls: 1 target, 3 px under the coarse floor. The finder's 147 likewise multiplies a few targets across 45 states x 3 langs.",
+     "null control: 768 and 1280 px count 0 at main and baseline (present, passing); perturbation 45 -> 0",
+     "real HA reach: the lane renderer and slotHitExtents run in the real card in a browser; a touch device at 375 px reaches the 41 px target; no stub involvement",
+     "severity: medium not earned on this measure: no target under the 24 px WCAG 2.5.8 floor, 0 spacing-exception failures, the residual is 41 px vs a 44 px platform/HIG touch extra; tests/card_browser.mjs:1338-1341 accepts the boxed-in case by rule, so F1-without-exception vs the committed rule is a design question, low at most"
+    ],
+    "null_control": {
+     "command": "m1_slots.mjs per vp/pointer line, 768 and 1280 cells, main and baseline",
+     "got": "0 and 0"
+    },
+    "test_gap_mutation": "n/a (no test-gap claim)",
+    "severity": "low",
+    "seam_rule": "m1_slots.mjs enumerates slot-hit targets only; tests/card_browser.mjs's P9 small-target rule enumerates them but exempts a target abutted on both sides (boxed-in), so it would not report this class by design",
+    "class": "P9 (target size, boxed-in slot)"
+   },
+   "vote": "weaken",
+   "vote_severity": "low",
+   "metric_definition": "rendered .slot-hit rects under 24 px (44 px under a coarse pointer) on either axis, and of those the ones whose 24 px centre circle reaches another slot-hit, per the finder's m1_slots.mjs"
   }
  ]
 }
