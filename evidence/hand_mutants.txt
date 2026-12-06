@@ -1,0 +1,21 @@
+MUTANT coord _fold_measured_cop measured_heat->False: rc=1 2 of 30 FEATURE CHECKS (inputs) FAILED
+      FAIL the COP fold, _judge_ratio and _admits: 672 flat cycles reading no heat on a flow-heat install with a power meter probe nothing, like the thermal-entity twin (pending, no_heat_reading, the configured scale); one p
+      FAIL release and ScaleProbe.reset: a stored draw_off_ask latch owing its restore, loaded on a flow-heat install, resets the probe and drops the restore, the dither level kept, as the thermal-entity twin does; one probe
+MUTANT _admits and not measured_heat->and True: rc=1 2 of 30 FEATURE CHECKS (inputs) FAILED
+      FAIL the COP fold, _judge_ratio and _admits: 672 flat cycles reading no heat on a flow-heat install with a power meter probe nothing, like the thermal-entity twin (pending, no_heat_reading, the configured scale); one p
+      FAIL release and ScaleProbe.reset: a stored draw_off_ask latch owing its restore, loaded on a flow-heat install, resets the probe and drops the restore, the dither level kept, as the thermal-entity twin does; one probe
+MUTANT _judge_ratio _admits(...,False): rc=1 1 of 30 FEATURE CHECKS (inputs) FAILED
+      FAIL the COP fold, _judge_ratio and _admits: 672 flat cycles reading no heat on a flow-heat install with a power meter probe nothing, like the thermal-entity twin (pending, no_heat_reading, the configured scale); one p
+MUTANT release _admits(...,False): rc=1 1 of 30 FEATURE CHECKS (inputs) FAILED
+      FAIL release and ScaleProbe.reset: a stored draw_off_ask latch owing its restore, loaded on a flow-heat install, resets the probe and drops the restore, the dither level kept, as the thermal-entity twin does; one probe
+MUTANT release reset(False): rc=1 1 of 30 FEATURE CHECKS (inputs) FAILED
+      FAIL release and ScaleProbe.reset: a stored draw_off_ask latch owing its restore, loaded on a flow-heat install, resets the probe and drops the restore, the dither level kept, as the thermal-entity twin does; one probe
+MUTANT ScaleProbe.reset drop not measured_heat: rc=1 1 of 30 FEATURE CHECKS (inputs) FAILED
+      FAIL release and ScaleProbe.reset: a stored draw_off_ask latch owing its restore, loaded on a flow-heat install, resets the probe and drops the restore, the dither level kept, as the thermal-entity twin does; one probe
+MUTANT cop_measured measured_heat->False: rc=1 1 of 30 FEATURE CHECKS (inputs) FAILED
+      FAIL cop_measured: cycles reading 4.5 kW of heat on 1.5 kW folded on a flow-heat install record the measured COP 3.0, as the thermal-entity twin; one probe short, nothing is recorded (the scale alone)  [{'flow': (None,
+MUTANT can_duty_cycle drop frequency-in-writes: rc=1 1 of 30 FEATURE CHECKS (inputs) FAILED
+      FAIL a frequency write alone duty-cycles a switch-plus-setpoint surface; without it that surface cannot
+MUTANT can_duty_cycle drop self.frequency: rc=0 ALL 30 FEATURE CHECKS (inputs) PASSED
+MUTANT can_duty_cycle drop not on subset: rc=1 1 of 30 FEATURE CHECKS (inputs) FAILED
+      FAIL a frequency write alone duty-cycles a switch-plus-setpoint surface; without it that surface cannot

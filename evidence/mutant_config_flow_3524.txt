@@ -1,0 +1,2 @@
+mutant_run: per-mutant timeout 98s = max(60, 3 x max(tests/config_flow_steps.py recorded 32s, this host's baseline 26.3s))
+PROOF custom_components/heatpump_optimizer/config_flow.py:3524 LINE_REVERT: killed by tests/config_flow_steps.py, which the diff changed; green on the head and on an inert edit

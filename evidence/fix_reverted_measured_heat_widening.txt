@@ -1,0 +1,7 @@
+  FAIL a flow meter with both probes reads its heat beside a power or frequency signal, and the install measur
+  FAIL n2: flow heat lifts the unmetered-power freeze for a measured interval and refuses a cop_sample with no
+  FAIL the COP fold, _judge_ratio and _admits: 672 flat cycles reading no heat on a flow-heat install with a p
+  FAIL release and ScaleProbe.reset: a stored draw_off_ask latch owing its restore, loaded on a flow-heat inst
+  FAIL cop_measured: cycles reading 4.5 kW of heat on 1.5 kW folded on a flow-heat install record the measured
+5 of 30 FEATURE CHECKS (inputs) FAILED
+5 of 30 FEATURE CHECKS (inputs) FAILED
