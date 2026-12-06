@@ -17,7 +17,14 @@ from harness import Results, UTC
 from plants import _ct_params, _t2_coord
 from profiles import solve_inputs
 
+from harness import FakeState
+from homeassistant.util import dt as _wp_dt
+
+from heatpump_optimizer import external_heat as _wp_eh
 from heatpump_optimizer import heat_energy
+from heatpump_optimizer import pump_mode
+from heatpump_optimizer.external_heat import ExternalHeatConfig, ExternalHeatDetector, ExternalHeatObservation
+from heatpump_optimizer.pump_signals import PumpElectricHeat, PumpSignals
 from heatpump_optimizer import optimizer as _cr_om
 from heatpump_optimizer.accuracy import AccuracySample
 from heatpump_optimizer.dhw_planner import DhwPlanner
@@ -281,6 +288,153 @@ R.check(
     "combi recount: the pending snapshot carries the action's fraction, and none off a combi store",
     _cr_p_on.get("combi_dhw_fraction") == 0.25 and _cr_p_off.get("combi_dhw_fraction", 0.0) is None,
     f"{_cr_p_on.get('combi_dhw_fraction', 'absent')} {_cr_p_off.get('combi_dhw_fraction', 'absent')}",
+)
+
+
+R.section("R11-D12-wood-plant Part A: the mix law's no-mix guard and the rises the pump's own heat explains")
+# Design 3047aee6 (approved at 7a6cec5d) W1a and W6b-d. The owner is external_heat (the guard in
+# ExternalHeatDetector._update_displacement, the flags through refused_rises); the coordinator only
+# reads them in _update_external_heat_detection. F free heat, E wood energy; the matrix rows are the design's.
+_WP_T0 = datetime(2026, 12, 6, 6, 0, tzinfo=UTC)
+
+
+def _wp_mix(outlet, hp=45.0, top=75.0, bottom=None, demand=4.0):
+    """One active (entity override) update: (displacement, F, E, no-mix lines)."""
+    det = ExternalHeatDetector(ExternalHeatConfig(enabled=True, wood_tank_volume_l=1000.0))
+    st = det.update(ExternalHeatObservation(now=_WP_T0, override=True, outlet_temp=outlet, wood_top=top,
+                                            wood_bottom=bottom, hp_tank_temp=hp, space_demand_kw=demand))
+    nomix = [e for e in st.evidence if e.startswith(_wp_eh._NO_MIX)]
+    return (round(st.displacement, 6), round(st.free_heat_kw, 6),
+            None if st.wood_energy_kwh is None else round(st.wood_energy_kwh, 6), nomix)
+
+
+# Row 9: an outlet above the wood top by more than WOOD_TANK_MIN_MARGIN (2 K) measures no mix of
+# the two sides; main clamped (80 - 45) / (75 - 45) to 1.0. The margin's edge 77.0 still clamps,
+# 77.1 does not, so both the comparison and the margin are read.
+_wp_r9 = {o: _wp_mix(o) for o in (80.0, 77.1, 77.0, 60.0)}
+R.check(
+    "row 9: an outlet above wood top + margin is no mix: displacement and free heat 0, an evidence line says so",
+    _wp_r9[80.0][:2] == (0.0, 0.0) and _wp_r9[77.1][:2] == (0.0, 0.0)
+    and len(_wp_r9[80.0][3]) == 1 and len(_wp_r9[77.1][3]) == 1,
+    repr(_wp_r9),
+)
+R.check(
+    "row 9 null: at the margin's edge and inside the mix the law is today's, with no evidence line",
+    _wp_r9[77.0][:2] == (1.0, 4.0) and _wp_r9[60.0][:2] == (0.5, 2.0)
+    and _wp_r9[77.0][3] == [] and _wp_r9[60.0][3] == [],
+    repr(_wp_r9),
+)
+# Rows 1, 4, 6, 7 at the detector: the law reads no layout, so a folded layout's observation is
+# the 4-way one's; no outlet or no wood probes is F 0; E is unchanged by the guard.
+_wp_both = _wp_mix(60.0, bottom=65.0)
+R.check(
+    "rows 1/4/6/7: both probes and a mix read today's law; no outlet is F 0; no wood probes F 0 and E None; "
+    "the guard leaves E alone",
+    _wp_both[:2] == (0.5, 2.0) and _wp_both[2] == round((70.0 - 47.0) * 1000.0 * _wp_eh.WATER_SPECIFIC_HEAT, 6)
+    and _wp_mix(None)[:2] == (0.0, 0.0) and _wp_mix(60.0, top=None)[:3] == (0.0, 0.0, None)
+    and _wp_mix(80.0)[2] == _wp_mix(60.0)[2] is not None,
+    f"{_wp_both} {_wp_mix(None)} {_wp_mix(60.0, top=None)}",
+)
+# The line clears once the outlet is back inside the mix, so it describes this interval only.
+_wp_det = ExternalHeatDetector(ExternalHeatConfig(enabled=True))
+for _o in (80.0, 80.0, 60.0):
+    _wp_det.update(ExternalHeatObservation(now=_WP_T0, override=True, outlet_temp=_o, wood_top=75.0, hp_tank_temp=45.0))
+R.check(
+    "row 9: the no-mix line is this interval's, not a residue (gone once the outlet reads a mix again)",
+    _wp_det.state.evidence == ["user entity reports active"] and _wp_det.state.displacement == 0.5,
+    repr(_wp_det.state.evidence),
+)
+
+
+def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
+    """A wood house's detector through the coordinator's own wiring: (active per step, last observation).
+
+    No meter and nothing commanded, so the compressor reads off; each step is 20 minutes and a tank
+    rises by ``*_rise`` degC per hour. ``heat`` is the cycle's PumpElectricHeat, ``cooling`` an
+    observed cooling mode, ``disinfect`` the disinfection switch's state.
+    """
+    cfg = dict(wood_furnace_enabled=True, external_heat_detection_enabled=True, dhw_temp_entity="sensor.tank",
+               buffer_tank_temp_entity="sensor.buffer", wood_tank_top_entity="sensor.wood_top")
+    if disinfect is not None:
+        cfg["dhw_disinfection_switch_entity"] = "switch.disinfect"
+    coord = _t2_coord(**cfg)
+    coord._pump_signals = PumpSignals(
+        mode=pump_mode.MODES[pump_mode.MODE_COOL] if cooling else pump_mode.FULL_CAPABILITY,
+        mode_observed=bool(cooling), electric_heat=heat or PumpElectricHeat())
+    seen, real = [], coord._external_heat.update
+    coord._external_heat.update = lambda obs: seen.append(obs) or real(obs)
+    active = []
+    try:
+        for i in range(steps):
+            now = _WP_T0 + timedelta(minutes=20 * i)
+            _wp_dt.freeze(now)
+            for ent, val in (("sensor.tank", 45.0 + dhw_rise * i / 3.0), ("sensor.buffer", 35.0 + buffer_rise * i / 3.0),
+                             ("sensor.wood_top", 70.0)):
+                coord.hass.states.set(ent, FakeState(f"{val}", last_updated=now, unit="°C"))
+            if disinfect is not None:
+                coord.hass.states.set("switch.disinfect", FakeState(disinfect, last_updated=now))
+            coord._update_external_heat_detection()
+            active.append(coord._external_heat.state.active)
+    finally:
+        _wp_dt.freeze(None)
+    return active, seen[-1]
+
+
+_WP_ON = [False, False, True]  # the first sample has no rate; two confirmations activate
+_WP_OFF = [False, False, False]
+_wp_cells = {
+    "base dhw": _wp_cycle(dhw_rise=3.0),
+    "base buffer": _wp_cycle(buffer_rise=3.0),
+    "booster dhw": _wp_cycle(dhw_rise=3.0, heat=PumpElectricHeat(dhw_booster=True)),
+    "booster buffer": _wp_cycle(buffer_rise=3.0, heat=PumpElectricHeat(dhw_booster=True)),
+    "booster off dhw": _wp_cycle(dhw_rise=3.0, heat=PumpElectricHeat(dhw_booster=False, backup_heater=False)),
+    "disinfect on dhw": _wp_cycle(dhw_rise=3.0, disinfect="on"),
+    "disinfect off dhw": _wp_cycle(dhw_rise=3.0, disinfect="off"),
+    "disinfect unavailable dhw": _wp_cycle(dhw_rise=3.0, disinfect="unavailable"),
+    "backup buffer": _wp_cycle(buffer_rise=3.0, heat=PumpElectricHeat(backup_heater=True)),
+    "backup dhw": _wp_cycle(dhw_rise=3.0, heat=PumpElectricHeat(backup_heater=True)),
+    "cooling buffer": _wp_cycle(buffer_rise=3.0, cooling=True),
+    "cooling dhw": _wp_cycle(dhw_rise=3.0, cooling=True),
+}
+_wp_act = {k: v[0] for k, v in _wp_cells.items()}
+R.check(
+    "row 14: the hot-water booster or a disinfection program on, no meter: the hot-water rise is no evidence "
+    "and the buffer rise still is",
+    _wp_act["booster dhw"] == _wp_act["disinfect on dhw"] == _WP_OFF and _wp_act["booster buffer"] == _WP_ON,
+    repr(_wp_act),
+)
+R.check(
+    "row 18: the backup heater on, no meter, commanded off, buffer +3 degC/h: not evidence; the hot-water rise still is",
+    _wp_act["backup buffer"] == _WP_OFF and _wp_act["backup dhw"] == _WP_ON,
+    repr(_wp_act),
+)
+R.check(
+    "row 19 (buffer half): an observed cooling mode refuses the buffer rise; the hot-water rise still activates, "
+    "and the freeze reason is left to pump_signals",
+    _wp_act["cooling buffer"] == _WP_OFF and _wp_act["cooling dhw"] == _WP_ON,
+    repr(_wp_act),
+)
+R.check(
+    "rows 14/18/19 null: no electric-heat flags, flags read False, a switch off or unreadable, no mode entity: "
+    "both rises activate as at the base, and the observation carries no refusal",
+    all(_wp_act[k] == _WP_ON for k in ("base dhw", "base buffer", "booster off dhw", "disinfect off dhw",
+                                        "disinfect unavailable dhw"))
+    and not any(_wp_cells[k][1].dhw_rise_refused or _wp_cells[k][1].buffer_rise_refused
+                for k in ("base dhw", "base buffer", "booster off dhw", "disinfect off dhw")),
+    repr(_wp_act),
+)
+_wp_none = {"dhw_rise_refused": False, "buffer_rise_refused": False}
+_WP_COOL = pump_mode.MODES[pump_mode.MODE_COOL]
+R.check(
+    "refused_rises: each input acts only on evidence (None and False refuse nothing; a cooling capability "
+    "not observed refuses nothing), and each refuses only its own tank's rise",
+    _wp_eh.refused_rises(PumpSignals(), None) == _wp_none
+    and _wp_eh.refused_rises(PumpSignals(electric_heat=PumpElectricHeat(False, False)), False) == _wp_none
+    and _wp_eh.refused_rises(PumpSignals(mode=_WP_COOL, mode_observed=False), None) == _wp_none
+    and _wp_eh.refused_rises(PumpSignals(), True) == {"dhw_rise_refused": True, "buffer_rise_refused": False}
+    and _wp_eh.refused_rises(PumpSignals(mode=_WP_COOL, mode_observed=True), None)
+    == {"dhw_rise_refused": False, "buffer_rise_refused": True},
+    "heatpump_optimizer.external_heat.refused_rises",
 )
 
 

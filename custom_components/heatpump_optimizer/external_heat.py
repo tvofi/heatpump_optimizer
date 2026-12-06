@@ -26,6 +26,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from .drift import utc_elapsed_seconds
 from .const import (
@@ -35,7 +36,15 @@ from .const import (
 )
 from .payload import ExternalHeat, ExternalHeatView
 
+if TYPE_CHECKING:
+    from .pump_signals import PumpSignals
+
 _LOGGER = logging.getLogger(__name__)
+
+#: The evidence line's prefix when the valve outlet reads above the wood top
+#: by more than ``WOOD_TANK_MIN_MARGIN``: the clamped law would read that as
+#: a full share (R11-D12-wood-plant W1a).
+_NO_MIX = "valve outlet hotter than the wood tank top"
 
 
 def wood_mean_temperature(
@@ -116,6 +125,32 @@ class ExternalHeatObservation:
     #: Current space-heating demand, kW thermal, for scaling the displacement
     #: into an absolute free-heat figure.
     space_demand_kw: float | None = None
+    #: A tank's rise that is not evidence of outside heat this interval
+    #: (R11-D12-wood-plant W6): the pump's own electric heat or a cooling
+    #: mode warms it with the compressor off. See :func:`refused_rises`.
+    dhw_rise_refused: bool = False
+    buffer_rise_refused: bool = False
+
+
+
+def refused_rises(signals: PumpSignals, disinfecting: bool | None) -> dict[str, bool]:
+    """Which tank rises are no evidence of outside heat, as observation fields.
+
+    Each input acts only on evidence (``None`` is none, as in
+    ``PumpElectricHeat``), so an install configuring none of them reads both
+    rises as before. The hot-water rise is refused while the tank's booster
+    element or a disinfection program heats it, and the buffer rise while the
+    space circuit's backup element runs: each warms its tank with the
+    compressor commanded off, and faster than the compressor could. The
+    buffer rise is also refused while the pump is observed cooling (the
+    condition of ``FREEZE_COOLING``), when an idle cooled buffer warms toward
+    room temperature; the hot-water rise still counts then.
+    """
+    heat = signals.electric_heat
+    return {
+        "dhw_rise_refused": heat.dhw_booster is True or disinfecting is True,
+        "buffer_rise_refused": heat.backup_heater is True or (signals.mode_observed and signals.mode.cooling),
+    }
 
 
 @dataclass
@@ -302,11 +337,11 @@ class ExternalHeatDetector:
         evidence: list[str] = []
         idle = self._pump_idle(obs)
 
-        for name, rate, ceiling in (
-            ("DHW tank", dhw_rate, obs.dhw_max_rise_c_per_h),
-            ("buffer tank", buffer_rate, obs.buffer_max_rise_c_per_h),
+        for name, rate, ceiling, refused in (
+            ("DHW tank", dhw_rate, obs.dhw_max_rise_c_per_h, obs.dhw_rise_refused),
+            ("buffer tank", buffer_rate, obs.buffer_max_rise_c_per_h, obs.buffer_rise_refused),
         ):
-            if rate is None or rate < cfg.min_rise_c_per_h:
+            if refused or rate is None or rate < cfg.min_rise_c_per_h:
                 continue
             if idle:
                 evidence.append(
@@ -335,10 +370,12 @@ class ExternalHeatDetector:
         is zero unless a fire is active or fading (lighting one is human
         behaviour and is never predicted), zero when any needed sensor is
         missing or stale, zero when the wood side is too close to the pump
-        side to identify the mix, and zero once the measured wood tank can no
-        longer back it.
+        side to identify the mix, zero when the outlet reads hotter than the
+        wood side by more than that margin (no mix of the two is measured,
+        whatever the plumbing), and zero once the wood tank cannot back it.
         """
         state = self.state
+        state.evidence = [e for e in state.evidence if not e.startswith(_NO_MIX)]
 
         # Sensible energy left in the wood tank, when the pair is sensed.
         # The useful floor is the pump-tank side: below that the valve has
@@ -364,6 +401,9 @@ class ExternalHeatDetector:
             or obs.hp_tank_temp is None
             or obs.wood_top is None
         ):
+            return
+        if obs.outlet_temp > obs.wood_top + WOOD_TANK_MIN_MARGIN:
+            state.evidence.append(f"{_NO_MIX} ({obs.outlet_temp:.1f} > {obs.wood_top:.1f} °C): no mix is measured")
             return
         denom = obs.wood_top - obs.hp_tank_temp
         if denom < WOOD_TANK_MIN_MARGIN:
