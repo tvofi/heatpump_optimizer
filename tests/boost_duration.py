@@ -358,6 +358,52 @@ def _one_helper() -> None:
           lambda: asked == 1 and direct.refreshes == 1)
 
 
+def _extend_matrix(call, coords, tank, tankless, sw_space, sw_dhw) -> None:
+    """D12 rows of ``_block_targets``' extend arm past the freed-side loop.
+
+    An extension adds to the live blocks alone. A channel not live (freed,
+    lapsed, boosted) stays as it was. A tankless entry with its space block
+    freed starts nothing. The live tankless row is the null control."""
+    call(channel="all", block=True, entry_id="tank", duration=240)
+    _run(sw_space.async_turn_off())
+    _run(sw_dhw.async_turn_off())
+    call(channel="all", block=True, entry_id="tank", extend=60)
+    check("D12 E4 tank, both channels freed: extend starts no block",
+          lambda: tank.blocked == {} and not tank.full_block())
+    call(channel="all", block=True, entry_id="tank", duration=240)
+    lapsed = dt_mod.now() - M
+    tank.blocked[DHW] = lapsed
+    end = tank.blocked[SPACE]
+    call(channel="all", block=True, entry_id="tank", extend=60)
+    check("D12 E7 tank, hot water's block lapsed unexpired: extend adds to space alone, the lapsed end kept",
+          lambda: tank.blocked.get(DHW) == lapsed and tank.blocked[SPACE] == end + H)
+    call(channel="all", block=True, entry_id="tank", duration=240)
+    call(channel=SPACE, entry_id="tank", duration=60)
+    boost_end, end = tank.until[SPACE], tank.blocked[DHW]
+    call(channel="all", block=True, entry_id="tank", extend=60)
+    check("D12 E8 tank, space boosted beside a hot-water block: extend adds to hot water alone, the boost kept",
+          lambda: tank.until.get(SPACE) == boost_end and SPACE not in tank.blocked
+          and tank.blocked[DHW] == end + H)
+    call(channel="all", block=True, entry_id="tank", duration=240)
+    tank.held_off[SPACE] = (boost_mod.RELEASE_ROOM, dt_mod.now())
+    ends = dict(tank.blocked)
+    call(channel="all", block=True, entry_id="tank", extend=60)
+    check("D12 E10 tank, space block held off by a floor: extend adds an hour to both, the held-off one kept",
+          lambda: tank.blocked == {one: end + H for one, end in ends.items()} and len(ends) == 2)
+    tank.held_off.clear()
+    call(channel="all", block=True, entry_id="tank", active=False)
+    call(channel=SPACE, entry_id="tank", active=False)
+    sw_tl = switch_mod.BlockSpaceSwitch(coords["tankless"], coords["tankless"].entry)
+    end = tankless.blocked[SPACE]
+    call(channel="all", block=True, entry_id="tankless", extend=60)
+    check("D12 E5 tankless, space block live (null control): extend adds the hour",
+          lambda: tankless.blocked[SPACE] == end + H and DHW not in tankless.blocked)
+    _run(sw_tl.async_turn_off())
+    call(channel="all", block=True, entry_id="tankless", extend=60)
+    check("D12 E6 tankless, space block freed: extend starts no block",
+          lambda: tankless.blocked == {})
+
+
 def _tail() -> None:
     tails = {m: _rounded_hours(boost_mod.settle_tail(None if m is None else m * M))
              for m in (None, 120, 180, 240, 480, 600)}
@@ -381,9 +427,125 @@ def _tail() -> None:
           lambda: held.space_settle_until == NOW + 4 * H + boost_mod.settle_tail(4 * H))
 
 
+def _block_panel_service() -> None:
+    """R11-OWNER-HEAT-BLOCK evidence items 1 and 2: the card's block panel
+    through ``set_boost`` (``channel: all``, ``block: true``)."""
+    hass = FakeHass()
+    services_mod.async_register_services(hass)
+    coords = {}
+    for entry_id, dhw in (("tank", True), ("tankless", False)):
+        coord = _Coord(entry_id=entry_id, dhw=dhw)
+        coord.hass = hass
+        coord.entry.runtime_data = coord
+        coord.entry.state = ConfigEntryState.LOADED
+        hass.config_entries.entries.append(coord.entry)
+        coords[entry_id] = coord
+
+    def call(**data):
+        return _run(hass.services.async_call(const_mod.DOMAIN, "set_boost", data))
+
+    def refused(**data) -> str | None:
+        try:
+            call(**data)
+        except ServiceValidationError as exc:
+            return getattr(exc, "translation_key", None)
+        except vol.Invalid:
+            return "schema"
+        return None
+
+    tank, tankless = (boost_mod.held_for(coords[k]) for k in ("tank", "tankless"))
+    before = dt_mod.now()
+    call(channel="all", block=True, entry_id="tank", duration=360)
+    check("a six-hour panel block blocks space and hot water for six hours each",
+          lambda: tank.length_of(SPACE, block=True) == tank.length_of(DHW, block=True) == 6 * H
+          and tank.blocked[SPACE] == tank.blocked[DHW]
+          and 6 * H - M < tank.blocked[SPACE] - before <= 6 * H + M)
+    sw_space = switch_mod.BlockSpaceSwitch(coords["tank"], coords["tank"].entry)
+    sw_dhw = switch_mod.BlockDhwSwitch(coords["tank"], coords["tank"].entry)
+    check("both block switches read on and publish the six-hour window",
+          lambda: sw_space.is_on and sw_dhw.is_on
+          and sw_space.extra_state_attributes["duration"] == "6:00:00"
+          and sw_dhw.extra_state_attributes["duration"] == "6:00:00")
+    end = tank.blocked[SPACE]
+    call(channel="all", block=True, entry_id="tank", extend=60)
+    check("extend: 60 adds an hour to every live channel's block, the start kept",
+          lambda: tank.blocked[SPACE] == tank.blocked[DHW] == end + H
+          and tank.length_of(SPACE, block=True) == 7 * H)
+    # The design's "extend adds to every live channel's block" read from the
+    # freed side: a channel the user switched off mid-block stays free. The
+    # both-live case above is this check's null control.
+    for freed, kept, switch in ((DHW, SPACE, sw_dhw), (SPACE, DHW, sw_space)):
+        call(channel="all", block=True, entry_id="tank", duration=240)
+        _run(switch.async_turn_off())
+        end = tank.blocked[kept]
+        call(channel="all", block=True, entry_id="tank", extend=60)
+        check(f"extend after {freed}'s switch-off adds an hour to {kept} alone, {freed} stays free",
+              lambda: freed not in tank.blocked and tank.blocked[kept] == end + H
+              and not tank.full_block())
+    call(channel="all", block=True, entry_id="tankless", duration=240)
+    check("a tankless entry's panel block is its space block alone, a full block",
+          lambda: tankless.length_of(SPACE, block=True) == 4 * H and DHW not in tankless.blocked)
+    _extend_matrix(call, coords, tank, tankless, sw_space, sw_dhw)
+    call(channel="all", block=True, entry_id="tank", active=False)
+    check("active: false clears both channels",
+          lambda: tank.blocked == {} and tank.block_length == {})
+    check("a single channel's block with a length is refused, translated",
+          lambda: refused(channel=DHW, block=True, entry_id="tank", duration=360) == "block_length_needs_all"
+          and refused(channel=SPACE, block=True, entry_id="tank", extend=60) == "block_length_needs_all")
+    check("D12 X3 tankless: a hot-water block is refused like a hot-water boost, nothing blocked",
+          lambda: refused(channel=DHW, block=True, entry_id="tankless") == "boost_no_hot_water"
+          and DHW not in tankless.blocked)
+    check("channel all without block is refused, translated",
+          lambda: refused(channel="all", entry_id="tank", duration=240) == "boost_all_needs_block")
+    check("a panel length outside the bounds is refused, translated",
+          lambda: refused(channel="all", block=True, entry_id="tank", duration=600) == "boost_invalid_duration")
+    call(channel=SPACE, block=True, entry_id="tank")
+    check("null control: a single channel's lengthless block is the switch's two hours, unstored length",
+          lambda: tank.blocked.get(SPACE) is not None and SPACE not in tank.block_length
+          and DHW not in tank.blocked)
+    call(channel=SPACE, entry_id="tank", duration=60)
+    check("a boost pressed during a block wins its channel (later press wins)",
+          lambda: SPACE in tank.until and SPACE not in tank.blocked)
+
+
+def _block_persistence() -> None:
+    """A chosen block length is stored and restored; a two-hour block stores today's bytes."""
+    held = boost_mod.BoostState()
+    held.set(SPACE, True, NOW, block=True)
+    check("null control: a two-hour block stores the bytes it stored before the panel",
+          lambda: boost_mod._store_payload(held) == {"block_space": {"until": (NOW + 2 * H).isoformat()}})
+    held.set(DHW, True, NOW, block=True, duration=6 * H)
+    held.cool_off = True
+    payload = boost_mod._store_payload(held)
+    check("a six-hour block stores its hours, and the cooling mark is stored",
+          lambda: payload["block_dhw"] == {"until": (NOW + 6 * H).isoformat(), "hours": 6.0}
+          and payload["block_cool_off"] is True
+          and store_mod.admitted("boost", payload))
+    stamp = dt_mod.now
+    dt_mod.now = lambda: NOW
+    try:
+        coord = _Coord(entry_id="block-restore")
+        storage_stub._reset_store_disk()
+        _run(boost_mod._store(coord).async_save(payload))
+        _run(boost_mod.restore(coord))
+        back = boost_mod.held_for(coord)
+    finally:
+        dt_mod.now = stamp
+        storage_stub._reset_store_disk()
+    check("restore keeps the six-hour block's length and the cooling mark",
+          lambda: back.blocked[DHW] == NOW + 6 * H and back.length_of(DHW, block=True) == 6 * H
+          and back.cool_off is True)
+    stepped = boost_mod.BoostState()
+    stepped.set(SPACE, True, NOW, block=True, duration=6 * H)
+    stepped.expire(NOW - 3 * H)
+    check("a clock stepped back holds a six-hour block to six hours from now",
+          lambda: stepped.blocked[SPACE] == NOW + 3 * H)
+
+
 def main() -> int:
     for section in (_length_and_extension, _clock_step, _interval_boosted, _persistence,
-                    _attributes, _set_boost_service, _one_helper, _tail):
+                    _attributes, _set_boost_service, _one_helper, _tail,
+                    _block_panel_service, _block_persistence):
         try:
             section()
         except Exception as exc:  # noqa: BLE001 - a section that raises is red, the rest still run

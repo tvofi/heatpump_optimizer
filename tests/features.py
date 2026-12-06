@@ -4982,7 +4982,7 @@ R.check(
     and _block_space_action["power_normalized"] == 0.0
     and _block_space_action["heat_pump_on"] is True
     and _block_space_action["dhw_power"] == 0.4
-    and set(_block_space_action) == set(_block_base),
+    and _block_space_action["space_reason"] == "block" and set(_block_space_action) == set(_block_base) | {"space_reason"},
     str(_block_space_action),
 )
 R.check(
@@ -4991,7 +4991,7 @@ R.check(
     and _block_dhw_action["dhw_heating_active"] is False
     and _block_dhw_action["power"] == 1.2
     and _block_dhw_action["heat_pump_on"] is True
-    and set(_block_dhw_action) == set(_block_base),
+    and _block_dhw_action["dhw_reason"] == "block" and set(_block_dhw_action) == set(_block_base) | {"dhw_reason"},
     str(_block_dhw_action),
 )
 _block_excl = boost_mod.BoostState()
@@ -5228,13 +5228,12 @@ _block_why = _block_switch.BlockDhwSwitch(
     _block_why_coord, SimpleNamespace(entry_id="block-why"),
 )
 _r9f13_aio.run(boost_mod.set_block(_block_why_coord, "dhw", True, refresh=False))
+boost_mod.hold_off(boost_mod.held_for(_block_why_coord), lambda ch, resume=False: boost_mod.RELEASE_LEGIONELLA, _block_noon)
 R.check(
-    "a due cycle refuses the block press and the switch says why",
-    not _block_why.is_on
-    and "dhw" not in boost_mod.held_for(_block_why_coord).blocked
-    and _block_why.extra_state_attributes == {
-        "block_release": boost_mod.RELEASE_LEGIONELLA,
-    },
+    "a due cycle holds the block press off (kept, R-B) and the switch says why",
+    _block_why.is_on
+    and "dhw" in boost_mod.held_for(_block_why_coord).blocked
+    and _block_why.extra_state_attributes.get("block_release") == boost_mod.RELEASE_LEGIONELLA,
     f"on={_block_why.is_on} attrs={_block_why.extra_state_attributes}",
 )
 
@@ -42774,8 +42773,7 @@ _ET_KEYS = {
     "simulate_plan_invalid_windows": {"error", "windows"},
     "simulate_plan_failed": {"error", "entry_ids"},
     "diagnose_interval_failed": {"error", "entry_ids"},
-    "restore_learned_snapshot_no_snapshot": {"entry_ids"},
-    "restore_learned_snapshot_no_refit": {"entry_ids"},
+    "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
     "set_thermal_params_invalid_dhw_windows": {"error", "windows"},
     "set_temperature_comfort_band_violation": {"violations"},
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
@@ -42789,6 +42787,7 @@ _ET_KEYS = {
     "debug_collect_inactive": {"entry_id"},
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"},
+    "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
 }
 
 
@@ -66577,15 +66576,16 @@ _pa_run(_pa_blk_both, 1)
 _pa_blk_stale = _PaCoord(_PA_TUYA, duties="ss")
 _pa_blk_stale.stale = True
 boost_mod.held_for(_pa_blk_stale).set("space", True, _PA_T0, block=True)
+boost_mod.held_for(_pa_blk_stale).held_off["space"] = (boost_mod.RELEASE_STALE, _PA_T0)  # boost.apply's verdict
 _pa_run(_pa_blk_stale, 1)
 R.check(
     "a block drops that duty: a space step goes idle, a both step keeps heating, "
-    "and a stale plan releases the block onto the baseline",
+    "and a stale plan holds the block off onto the baseline",
     all(w[0] != "select" for w in _pa_blk_space.writes())
     and ("select", "select_option", "Heating") in _pa_blk_both.writes()
     and ("select", "select_option", "DHW (Hot Water)") not in _pa_blk_both.writes()
     and ("select", "select_option", "Heating + DHW") in _pa_blk_stale.writes()
-    and "space" not in boost_mod.held_for(_pa_blk_stale).blocked
+    and "space" in boost_mod.held_for(_pa_blk_stale).blocked
     and all(w[1] != "turn_off" for w in _pa_blk_space.writes()),
     f"{_pa_blk_space.writes()} / {_pa_blk_both.writes()} / {_pa_blk_stale.writes()}",
 )
@@ -91340,7 +91340,7 @@ def _sh_both(cold):
 
 
 _sh_boost_mod = importlib.import_module(_sa_pa.__package__ + ".boost")
-_sh_boost = lambda ch: SimpleNamespace(active=lambda c, _n: c == ch)  # noqa: E731
+_sh_boost = lambda ch: SimpleNamespace(active=lambda c, _n: c == ch, full_block=lambda _n=None: False)  # noqa: E731
 for _ms_name, _ms_got, _ms_want in (
     ("economy is a plan mode: an OFF three minutes into a run is held", _sh_at(12, False, 9, "on", mode="economy"), (None, True)),
     ("a fixed mode (comfort) passes an OFF three minutes into a run", _sh_at(12, False, 9, "on", mode="comfort"), (False, False)),

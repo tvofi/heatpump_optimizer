@@ -73,7 +73,7 @@ from typing import Any
 
 from homeassistant.util import dt as dt_util
 
-from . import fault_hold, issues, off_restore, pump_mode
+from . import boost, fault_hold, issues, off_restore, pump_mode
 from .boost import CHANNEL_DHW, CHANNEL_SPACE
 from .const import MODE_AUTO, MODE_ECONOMY, MODE_OFF
 from .entry_config import EntryConfig
@@ -155,6 +155,23 @@ def _held_for(inp: ArbiterInputs, value: bool, now: datetime) -> timedelta | Non
     return switch_age(switch, now)
 
 
+def switch_reads_on(inp: ArbiterInputs) -> bool | None:
+    """The supply switch's reading: on, off, or ``None`` unreadable or unconfigured."""
+    state = getattr(supply_switch(inp), "state", None)
+    return None if state is None or state in _UNREADABLE else state == "on"
+
+
+def block_link(coord: Any, inp: ArbiterInputs, signals: Any, value: bool | None) -> bool | None:
+    """``boost.supply_link`` over this gate's readings: the cooling mode and the switch."""
+    held = boost.held_for(coord)
+    marked = held.cool_off
+    out = boost.supply_link(held, value, cooling=cooling_mode(inp, signals) is not None,
+                            switch_on=switch_reads_on(inp), now=dt_util.now())
+    if held.cool_off != marked:
+        boost.persist_soon(coord)
+    return out
+
+
 def switch_age(switch: Any, now: datetime) -> timedelta | None:
     """How long the switch has held its value, by its ``last_changed``, or ``None``.
 
@@ -185,13 +202,16 @@ def _ends_soon(inp: ArbiterInputs, boosts: Any, now: datetime) -> bool:
 
 
 async def gated(on: bool, entry: Any, held: ArbiterState, inputs: Any, boosts: Any, signals: Any,
-                cutoff: Callable[[bool], bool], frost: Callable[[bool | None], bool | None]) -> tuple[bool | None, str]:
+                cutoff: Callable[[bool], bool], frost: Callable[[bool | None], bool | None],
+                link: Callable[[bool | None], bool | None]) -> tuple[bool | None, str]:
     """``on`` through every supply gate, and the reason the write carries on the duty ledger.
 
     The gates run in order: the early cut-off (``cutoff``), this module's
-    :func:`supply_write` and :func:`hold_supply`, the frost hold (``frost``),
-    then the fault hold (``fault_hold.gate``); ``coordinator._write_supply``
-    passes ``cutoff`` and ``frost``. The reason is the first gate whose
+    :func:`supply_write`, the block's link (``link``, :func:`block_link`),
+    :func:`hold_supply`, the frost hold (``frost``), then the fault hold
+    (``fault_hold.gate``); ``coordinator._write_supply`` passes ``cutoff``,
+    ``frost`` and ``link``. A write the block's link changes is noted
+    ``supply_hold``. The reason is the first gate whose
     output differs from its input, else the source of ``on``
     (:func:`supply_source`). The fault hold only turns an OFF into "leave",
     so it never names a write that lands, and ``duty_ledger.WRITE_REASONS``
@@ -199,7 +219,7 @@ async def gated(on: bool, entry: Any, held: ArbiterState, inputs: Any, boosts: A
     """
     gates: tuple[tuple[str, Callable[[Any], Any]], ...] = (
         ("early_cutoff", cutoff), ("supply_hold", lambda v: supply_write(entry, held, inputs(), v, signals)),
-        ("supply_hold", lambda v: hold_supply(held, inputs, boosts, v)), ("frost_hold", frost),
+        ("supply_hold", link), ("supply_hold", lambda v: hold_supply(held, inputs, boosts, v)), ("frost_hold", frost),
         ("fault_hold", lambda v: fault_hold.gate(entry, held, inputs(), v)))
     value: bool | None = on
     reason = source = supply_source(inputs(), boosts)
