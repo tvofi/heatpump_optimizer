@@ -25,3 +25,17 @@
 {"k": "custom_components/heatpump_optimizer/dhw_planner.py:674:CMP_BOUND:3bb8cdc5dc77", "s": "tests/guard_pins.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/dhw_planner.py:674:CMP_BOUND:3bb8cdc5dc77", "s": "tests/block_duty.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/dhw_planner.py:674:CMP_BOUND:3bb8cdc5dc77", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1430:CLAMP_DROP:24a024cd7d22", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1441:CMP_BOUND:f064094aeead", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:590:CLAMP_DROP:664f118d7bfe", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:590:CLAMP_DROP:664f118d7bfe", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:590:CLAMP_DROP:664f118d7bfe", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:590:CLAMP_DROP:664f118d7bfe", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:590:CLAMP_DROP:664f118d7bfe", "s": "tests/deployment_shape.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1441:CMP_BOUND:f064094aeead", "s": "tests/optimality.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1430:CLAMP_DROP:24a024cd7d22", "s": "tests/optimality.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:590:CLAMP_DROP:664f118d7bfe", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1441:CMP_BOUND:f064094aeead", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1430:CLAMP_DROP:24a024cd7d22", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1441:CMP_BOUND:f064094aeead", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/dhw_planner.py:1430:CLAMP_DROP:24a024cd7d22", "s": "tests/features_surface.py", "hit": false}
