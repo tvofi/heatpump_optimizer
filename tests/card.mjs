@@ -11990,41 +11990,55 @@ const STOCK_THEMES = {
       `${ncTips.filter((h) => /DHW heating/.test(h)).length}/${ncTips.length} no-DHW tip(s) name it, ` +
         `${dcTips.filter((h) => /DHW heating/.test(h)).length}/${dcTips.length} DHW`);
   }
+  {
+    // D12 pass 3, P3-G5, the combination matrix: DHW {present, absent} x tank
+    // probe {mapped, absent} x a foreign sensor.vp_dhw_temperature {absent,
+    // present} x view {live, panned 10 h into the recorded past}. The tank
+    // reading is this install's own probe or none; a foreign value is never
+    // read, asked for or drawn; the past DHW channels follow the DHW plan.
+    // A probe mapped on an install without hot water is the user-enabled
+    // sensor DHWEntityMixin keeps unavailable.
+    const FOREIGN = "sensor.vp_dhw_temperature";
+    const temp = { device_class: "temperature", unit_of_measurement: "°C" };
+    const pts = (c, key) => {
+      const s = (c._series || []).find((x) => x.key === key);
+      return s ? s.lines.flatMap((l) => l.points) : [];
+    };
+    for (const dhw of [true, false]) {
+      for (const probe of [true, false]) {
+        for (const foreign of [false, true]) {
+          const label = `DHW ${dhw ? "present" : "absent"}, probe ${probe ? "mapped" : "absent"}, foreign ${foreign ? "present" : "absent"}`;
+          const st = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: probe });
+          if (probe && !dhw) st[HISTORY_IDS.tank] = { state: "unavailable", attributes: temp };
+          if (foreign) st[FOREIGN] = { state: "48.5", attributes: temp };
+          if (!dhw) delete st[DEFAULT_DHW];
+          const want = dhw && probe ? 49.5 : null;
+          const live = build(st, {});
+          const read = live.plan.statNumber("_dhw_temperature");
+          const liveForeign = pts(live, "dhw_temp").some((p) => p.v === 48.5);
+          check(`D12 P3-G5 matrix (${label}), live: the tank reading is ${want}, no foreign value drawn`,
+            read === want && !liveForeign, `read ${read}, foreign drawn ${liveForeign}`);
+          const e = realisticHistory(FROZEN);
+          if (foreign) e[FOREIGN] = e[HISTORY_IDS.tank].map((r) => ({ ...r, state: "48.5" }));
+          const { c, api } = await deep(e, st, -10);
+          const asked = api.calls.some((p) => p.includes(FOREIGN));
+          const pastTank = past(c, "dhw_temp", "dhw_temp");
+          const pastDhw = past(c, "dhw_slots", "dhw_power").length;
+          const ok = !asked && !pastTank.some((p) => p.v === 48.5) &&
+            (pastTank.length > 0) === (dhw && probe) && (pastDhw > 0) === dhw;
+          check(`D12 P3-G5 matrix (${label}), history: own tank past only, DHW slots only with DHW`,
+            ok, `foreign asked ${asked}, past tank ${pastTank.length}, past DHW slots ${pastDhw}`);
+        }
+      }
+    }
+  }
 }
 
-// --- D12 pass 3, P3-G5: the tank probe is this install's own sensor or none --
-// The tank reading the chart draws comes from the sensor derived from this
-// card's own plan sensor. The two optional probes have no shape a foreign
-// thermometer lacks (HistorySource.entityIds states the rule), so a sensor of
-// another integration that merely ends in _dhw_temperature is never read in
-// its place: not when this install has no probe, not when it has no hot water.
+// --- D12 pass 3, P3-G5: a sensor created only with an optional part ---------
+// is read through the derivation from this card's own plan sensor, never by
+// a suffix scan (DERIVE_ONLY_SUFFIXES); the tank probe's combination matrix
+// is in the recorded-past block above.
 {
-  const FOREIGN = "sensor.vp_dhw_temperature";
-  const temp = { device_class: "temperature", unit_of_measurement: "°C" };
-  const tankPts = (c) => {
-    const s = (c._series || []).find((x) => x.key === "dhw_temp");
-    return s ? s.lines.flatMap((l) => l.points) : [];
-  };
-  const cases = [
-    // [label, our probe published, foreign sensor, DHW plan, expected reading]
-    ["DHW, probe mapped, no foreign", true, false, true, 49.5],
-    ["DHW, probe mapped, foreign present", true, true, true, 49.5],
-    ["DHW, no probe, no foreign", false, false, true, null],
-    ["DHW, no probe, foreign present", false, true, true, null],
-    ["no DHW, no foreign", false, false, false, null],
-    ["no DHW, foreign present", false, true, false, null],
-  ];
-  for (const [label, probe, foreign, dhw, want] of cases) {
-    const st = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: probe });
-    if (probe) delete st["sensor.heat_pump_optimizer_lower_floor_temperature"];
-    if (foreign) st[FOREIGN] = { state: "48.5", attributes: temp };
-    if (!dhw) delete st[DEFAULT_DHW];
-    const c = build(st, {});
-    const read = c.plan.statNumber("_dhw_temperature");
-    const drawn = tankPts(c).some((p) => p.v === 48.5);
-    check(`D12 P3-G5 (${label}): the tank reading is ${want}, and no foreign value is drawn`,
-      read === want && !drawn, `read ${read}, foreign point drawn ${drawn}`);
-  }
   // The hot-water and mixing-valve advisors exist only with their part: an
   // install without it does not read another entry's advisor as its own,
   // and one with it reads its own beside that other entry's.
