@@ -841,7 +841,7 @@ def _native_alias_check() -> None:
 
     Home Assistant 2026.11 moved the climate temperature API to the native
     names and made the old ones deprecated wrappers, which log for every
-    class still defining them; the supported floor (2025.2.0) has no native
+    class still defining them; the floor hacs.json declares has no native
     names and reads only the old ones. One stub entity, defining only the
     native members, is built against a base class of each shape: without
     the native names the three old names must be the scrubbed native
@@ -2143,7 +2143,6 @@ _A6_CELL_SPENT = {
     "debug:snapshots/#/t": 2,
     "dhw_draws:reservoirs/evening/#": 2,
     "dhw_draws:reservoirs/morning/#": 1,
-    "dhw_legionella:last_attempt": 1,
     "ledger:fuse_advisor/candidate_fuse_a": 8,
     "ledger:fuse_advisor/candidate_kw": 8,
     "ledger:fuse_advisor/comfort_shortfall_c": 8,
@@ -2181,7 +2180,6 @@ _A6_CELL_SPENT = {
     "ledger:score_day/spot_h": 5,
     "ledger:score_day/spot_sum": 5,
     "price_model:days_seen/#": 1,
-    "pump_duty:written/dhw_setpoint/#": 1,
     "thermal_learning:capacity_envelope/-1/#": 1,
     "thermal_learning:capacity_envelope/3/#": 1,
     "thermal_learning:cop_baseline_measured/4/#": 1,
@@ -3052,7 +3050,7 @@ def _version_arm(by_name) -> None:
     # The default hook's branches, directly: a major mismatch surfaces, older
     # or newer, and a minor-only one (same major) does not -- Home Assistant
     # then reads the document as stored on the NotImplementedError the hook
-    # raises either way. Newer matters at the 2025.2.0 floor, which has no
+    # raises either way. Newer matters at the floor hacs.json declares, which has no
     # UnsupportedStorageVersionError and hands a downgrade to this hook; the
     # stub models only the later releases' refusal, so this drives it here.
     verdicts = []
@@ -3098,14 +3096,14 @@ def _version_arm(by_name) -> None:
     _storage._DISK.pop(fkey, None)
     _storage._VERSIONS.pop(fkey, None)
     R.check(
-        "a store whose hook was handed a newer document (the 2025.2.0 floor's "
+        "a store whose hook was handed a newer document (the declared floor's "
         "downgrade) does not save over it (#1869)",
         floor_saves == 0 and minor_saves == 1,
         f"saves after the hook saw a newer major={floor_saves}; after a "
         f"minor-only mismatch={minor_saves} (want 1)",
     )
     # The ledger's own hook migrates a v1 document alone: any other major --
-    # a newer one the 2025.2.0 floor hands it on a downgrade -- or a v1
+    # a newer one the declared floor hands it on a downgrade -- or a v1
     # document that is not a mapping falls through to the default's refusal,
     # never into migrate_ledger_v1 and never to a silent None.
     ledger_verdicts = []
@@ -3216,14 +3214,14 @@ def _version_arm(by_name) -> None:
 
 
 def _version_floor_import() -> None:
-    """``store.py`` imports at the 2025.2.0 floor, where Home Assistant has no
+    """``store.py`` imports at the floor hacs.json declares, where Home Assistant has no
     ``UnsupportedStorageVersionError`` (it arrives in 2026.3).
 
     The stub defines the class, so every other check here imports a tree the
     floor cannot: the module is executed afresh, beside the live one, with
     the class taken out of the stub -- the floor's shape. An import that
     fails fails every module that persists anything, and the integration
-    with them (#1869's nightly-ha 2025.2.0 arm).
+    with them (#1869's nightly-ha floor arm).
     """
     import importlib.util
 
@@ -3240,7 +3238,7 @@ def _version_floor_import() -> None:
         _storage.UnsupportedStorageVersionError = held
         sys.modules.pop(name, None)
     R.check(
-        "store.py imports at the 2025.2.0 floor, which has no "
+        "store.py imports at the declared floor, which has no "
         "UnsupportedStorageVersionError (#1869)",
         got == "ok:QuarantiningStore",
         f"got={got}",
@@ -3251,7 +3249,7 @@ def _version_concurrent_reads() -> None:
     """Two reads in flight, and a reader whose read has landed.
 
     Home Assistant's ``Store.async_load`` parks a second concurrent load on
-    the first's future (``_load_future``, 2025.2.0 and since); the stub has no
+    the first's future (``_load_future``, at the declared floor and since); the stub has no
     such dedupe, so it is wrapped in one here. A migration's write-back from
     the first read must not wait on the second, which waits on the first. And
     once a task's read has landed, that task is a writer like any other: its
