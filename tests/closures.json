@@ -7,6 +7,7 @@
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/config_entries.py",
+   "tests/hastub/homeassistant/exceptions.py",
    "tests/hastub/homeassistant/helpers/__init__.py",
    "tests/seam_map.json",
    "tests/structure.py",
@@ -307,6 +308,7 @@
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/config_entries.py",
+   "tests/hastub/homeassistant/exceptions.py",
    "tests/hastub/homeassistant/helpers/__init__.py",
    "tests/structure.py",
    "tools/audit/archscore/__init__.py",
@@ -371,6 +373,7 @@
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
+   "tests/hastub/homeassistant/exceptions.py",
    "tests/hastub/homeassistant/helpers/__init__.py",
    "tests/hastub/homeassistant/helpers/config_validation.py",
    "tests/hastub/homeassistant/helpers/entity_registry.py",
@@ -4974,6 +4977,7 @@
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
+   "tests/hastub/homeassistant/exceptions.py",
    "tests/hastub/homeassistant/helpers/__init__.py",
    "tests/hastub/homeassistant/helpers/config_validation.py",
    "tests/hastub/homeassistant/helpers/entity_registry.py",
@@ -5280,6 +5284,7 @@
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
+   "tests/hastub/homeassistant/exceptions.py",
    "tests/hastub/homeassistant/helpers/__init__.py",
    "tests/hastub/homeassistant/helpers/config_validation.py",
    "tests/hastub/homeassistant/helpers/entity_registry.py",
@@ -7515,7 +7520,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 36.7
+   "seconds": 15.0
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -7523,7 +7528,7 @@
   },
   "tests/boost_duration.py": {
    "rc": 0,
-   "seconds": 7.1
+   "seconds": 2.0
   },
   "tests/card.mjs": {
    "rc": 0,
@@ -7635,7 +7640,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 387.4
+   "seconds": 184.0
   },
   "tests/plan_view.py": {
    "rc": 0,
