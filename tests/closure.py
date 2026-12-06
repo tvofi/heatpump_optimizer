@@ -621,6 +621,12 @@ INERT_EXCEPT = (
     # D5 unit enumerator. Same route as orchestrator_tick.py: tools/audit/ stays
     # INERT, this file joins the recorded closure.
     "tools/audit/text_ledger.py",
+    # R11-DOCS-SUPPORTED-INSTALLS: tests/doc_claims.py imports the supported-installs
+    # generator and reads its registry (check_supported_installs). CI's closures job
+    # said INERT READS UNDER-APPROXIMATED. Same route as text_ledger.py: the prefixes
+    # stay INERT, these two join the recorded closure, so an edit selects doc_claims.py.
+    "tools/audit/enumerate.py",
+    "dev/audit/config/supported_installs.json",
     # R10-FLY-REPLAN-DEFECTS: tests/entities.py runs the orchestrator tick's
     # self-test, whose closure holds roster_lib.py (a roster_lib edit must run it).
     # CI's closures-autofix refused: INERT and read. Same route as the files below:
