@@ -55,3 +55,25 @@
 {"k": "custom_components/heatpump_optimizer/wood_fuel.py:273:GUARD_OFF:a9b5e1a12de4", "s": "tests/config_flow_steps.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/wood_fuel.py:301:BOOLOP:066a92a601f2", "s": "tests/entities.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/wood_fuel.py:301:BOOLOP:066a92a601f2", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:301:BOOLOP:066a92a601f2", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:90a3b0ab020b", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:fa97390460e6", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:90a3b0ab020b", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:273:GUARD_OFF:a9b5e1a12de4", "s": "tests/features.py", "hit": true, "rc": 1, "failed": 4, "seconds": 1029.0783708339995}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:fa97390460e6", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:82:GUARD_OFF:9a2b137f3567", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:90a3b0ab020b", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:fa97390460e6", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:301:BOOLOP:066a92a601f2", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:500:CMP_BOUND:8bd1b1bc66e3", "s": "tests/wood_advisor.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:82:GUARD_OFF:9a2b137f3567", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 2, "seconds": 21.269812550000097}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:90a3b0ab020b", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:fa97390460e6", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:500:CMP_BOUND:8bd1b1bc66e3", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:379:CMP_BOUND:7fbf2cb36b54", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:90a3b0ab020b", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:90a3b0ab020b", "s": "tests/deployment_shape.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:fa97390460e6", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:fa97390460e6", "s": "tests/deployment_shape.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:90a3b0ab020b", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wood_fuel.py:380:CMP_BOUND:fa97390460e6", "s": "tests/finite_boundary.py", "hit": false}
