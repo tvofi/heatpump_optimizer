@@ -109,6 +109,18 @@ the `set_boost` service for this card's heat pump only, and never opens the
 enlarged view. With no boost switch the row is not drawn; `show_boost: false`
 hides it.
 
+A third panel under the two boosts, **Block**, has the same `2 h`, `4 h`, `6 h`
+and `8 h` pills and blocks heating, cooling and hot water together for the
+chosen period; while it runs it offers **+1 h** and **Stop** like a boost. It
+calls `set_boost` with `channel: all` and `block: true`. Frost hold, fault hold
+and the supply minimum run/pause keep acting over it, and a safety floor (the
+room at its floor, cold outside with the house below plan, an anti-legionella
+cycle due, disinfection, a cold tank in a demand window, a measurement
+experiment, a stale plan) holds the block off while it acts; the block then
+resumes for what is left of its period. Cooling can only be stopped through a
+configured supply switch. The block switches stay two-hour switches per
+channel.
+
 ### The legend
 
 The legend is a row of compact chips, one per series; on a phone it is a

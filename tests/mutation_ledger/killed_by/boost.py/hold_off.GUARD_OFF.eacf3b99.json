@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:hold_off GUARD_OFF eacf3b99",
+  "killed_by": "tests/block_duty.py",
+  "old": "        elif utc_elapsed_seconds(now, prior[1]) >= HOLD_OFF_MIN.total_seconds():",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`elif False:`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=3."
+}

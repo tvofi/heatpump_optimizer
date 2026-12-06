@@ -107,6 +107,11 @@ REASON_PUMP_MODE = "pump_mode"
 #: heating" was the costliest attribution category (#2256).
 REASON_BOOST = "boost"
 
+#: A channel is empty because the user blocked it with a block switch or the
+#: card's block panel (``boost.py``). Neither the plan nor the pump's mode
+#: chose that. The settlement books no planned heat on it (an idle code).
+REASON_BLOCK = "block"
+
 #: The user selected the global comfort mode, which commands a fixed share of
 #: nameplate power. Like ``REASON_BOOST`` it is a whole-action cause and not a
 #: plan step's reason; without it that mode's draw booked "untagged".
@@ -139,7 +144,7 @@ REASON_UNTAGGED = "untagged"
 #: and planned to another.
 IDLE_REASONS = frozenset({
     REASON_IDLE, REASON_IDLE_OTHER, REASON_IDLE_FUSE, REASON_IDLE_SOLAR,
-    REASON_IDLE_DEARER, REASON_IDLE_COASTING, REASON_PUMP_MODE,
+    REASON_IDLE_DEARER, REASON_IDLE_COASTING, REASON_PUMP_MODE, REASON_BLOCK,
 })
 
 #: The ledger lines a resistive element's kWh book under, one per source
