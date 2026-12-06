@@ -12,3 +12,4 @@
 1796518072 HB alive
 1796518676 HB alive
 1796519281 HB alive
+1796519846 HB KILLED: box_run.sh stopped at the session's 2 h background limit during accuracy drain (baselines green, null control survived, no module reported); grid_fee not started; not relaunched
