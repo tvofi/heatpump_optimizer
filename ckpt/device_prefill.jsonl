@@ -1,1 +1,3 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/device_prefill.py:256:GUARD_OFF:c8435fe577f6", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 17.88636416999998}
+{"k": "custom_components/heatpump_optimizer/device_prefill.py:256:GUARD_OFF:c8435fe577f6", "s": "tests/env_drift.py", "hit": false}
