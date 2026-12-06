@@ -1,0 +1,2 @@
+-        draw, drawn_kw, split, params, span, sample=not sweep and (running or not blocked))
++        draw, drawn_kw, split, params, span, sample=(running or not blocked))

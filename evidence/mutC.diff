@@ -1,0 +1,2 @@
+-            approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
++            approach=None,
