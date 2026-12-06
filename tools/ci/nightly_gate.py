@@ -143,10 +143,14 @@ def read_json(path) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
-def all_paths(root: Path = ROOT) -> dict:
+def all_paths(root: Path = ROOT, cases: dict | None = None) -> dict:
+    """Every lane's paths from the tree's tables. `cases` replaces the
+    tests/case_closures.json read: that table is on tests/closure.py's INERT
+    list, so a gate script may not open it (#357's refusal)."""
     declared = json.loads((root / LANES_FILE).read_text())
     closures = read_json(root / "tests/closures.json") or {}
-    cases = read_json(root / "tests/case_closures.json") or {}
+    if cases is None:
+        cases = read_json(root / "tests/case_closures.json") or {}
     return {lane: lane_paths(lane, closures, cases, declared) for lane in LANES}
 
 

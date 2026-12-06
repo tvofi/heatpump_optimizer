@@ -37410,21 +37410,18 @@ R.check(
 )
 
 
-# The mutation budget's `reason` is a claim about the tree like any other, and
-# the one it carried was falsifiable: both caps were said to wait on a
-# full-package run that "cannot happen until `mutation-nightly` is on main",
-# while `.github/workflows/tests.yml` defines that job and `tests/nightly_status.py`
-# requires it (#1136). A reason must not DEFER on a lane's EXISTENCE, because
 # The nightly change gate (owner order, tvofi 2026-12-05), through its own
 # decision function and the tree's measured lane closures (`all_paths`), never
 # a restated rule. Null controls: an unchanged night runs nothing and says so;
-# an HA-only bump runs the stable arm alone; a docs-only move runs no lane; a
+# an HA-only bump runs the stable arm alone; a docs-only move runs no lane. A
 # move inside one closure runs that lane; the workflow itself reaches every
 # lane; no record, a last sha off main's ancestry, or a forced run (the gate
 # disabled) runs every lane. The reporter half: a lane the gate skipped is
 # satisfied only by the recorded run showing that job green at that sha.
+# The case table is INERT, so these rows read the tree's closures with an
+# empty one; `lane_paths`' own check below drives a case table.
 try:
-    _NG_PATHS = _ng.all_paths()
+    _NG_PATHS = _ng.all_paths(cases={})
     _NG_REC = {"sha": "a" * 40, "ha": "2026.12.0",
                "lanes": {_l: {"sha": "a" * 40, "run": "7"} for _l in _ng.LANES}}
 
@@ -37554,8 +37551,13 @@ R.check(
     f"(green, red, other sha, unread, notice parsed, verdict satisfied, verdict bare) -> {_NG_REPORT}",
 )
 
-# `REQUIRED_LANES` is exactly the set the workflow defines; the check above
-# pins that equality. So a reason waiting for one of them to arrive is false
+# The mutation budget's `reason` is a claim about the tree like any other, and
+# the one it carried was falsifiable: both caps were said to wait on a
+# full-package run that "cannot happen until `mutation-nightly` is on main",
+# while `.github/workflows/tests.yml` defines that job and `tests/nightly_status.py`
+# requires it (#1136). A reason must not DEFER on a lane's EXISTENCE:
+# `REQUIRED_LANES` is exactly the set the workflow defines, and the check above
+# the change gate's pins that equality. So a reason waiting for one of them to arrive is false
 # however it is worded, and `last_measured` is the record that is owed instead.
 #
 # Key: (a lane in `REQUIRED_LANES` named in a deferral clause -- "until
@@ -39284,16 +39286,20 @@ R.check(
 )
 
 # The one-way total (carry of 2026-12-05): the committed max_unpinned_sites
-# holds at the recorded head and refuses one inserted unpinned site, a cap
-# raised above the base's, and a removed cap.
+# holds at this head and refuses one unpinned site past it, a cap raised
+# above the base's, and a removed cap. Main's pins lower the count below the
+# cap between records, so growth is measured from the cap, never from the
+# count, which equals the cap only at the head that recorded it.
 try:
     _TC_B = _mut.load_budgets()
     _TC_UN = _mut.unpinned_sites(_TC_B, _mut.inventory())
+    _TC_CAP = _TC_B[_mut.TOTAL_CAP]
+    _TC_PAST = [_dp_site(f"p.py:g CLAMP_DROP t{i}", "p.py", 1 + i)
+                for i in range(_TC_CAP - len(_TC_UN) + 1)]
     _TC_GOT = [
-        _mut.total_cap_refusal(_TC_B, _TC_UN, _TC_B.get(_mut.TOTAL_CAP)),
-        bool(_mut.total_cap_refusal(_TC_B, [*_TC_UN, _dp_site("p.py:g CLAMP_DROP t", "p.py", 1)])),
-        bool(_mut.total_cap_refusal({**_TC_B, _mut.TOTAL_CAP: len(_TC_UN) + 1}, _TC_UN,
-                                    _TC_B.get(_mut.TOTAL_CAP))),
+        _mut.total_cap_refusal(_TC_B, _TC_UN, _TC_CAP),
+        bool(_mut.total_cap_refusal(_TC_B, [*_TC_UN, *_TC_PAST])),
+        bool(_mut.total_cap_refusal({**_TC_B, _mut.TOTAL_CAP: _TC_CAP + 1}, _TC_UN, _TC_CAP)),
         bool(_mut.total_cap_refusal({k: v for k, v in _TC_B.items() if k != _mut.TOTAL_CAP}, _TC_UN)),
     ]
 except Exception as _tc_exc:  # noqa: BLE001 -- one red check, never a partial run
