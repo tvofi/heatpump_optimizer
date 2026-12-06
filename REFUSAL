@@ -1,0 +1,6 @@
+CARRY-MISSING R11-REINTAKE-test-barriers body item 65a7bbd5: not in its brief or carries: "- D13-s3-02's open part reproduces at this head: the `instrument-self-tests` drift step (`tools/ci/s"
+CARRY-MISSING R11-REINTAKE-test-barriers body item 573ebc4b: not in its brief or carries: 'brief-carry-marker: contradiction: the brief names the D13-s3-02 destination as `Carry: D13-s3`, and'
+CARRY-LANDED: 2 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
