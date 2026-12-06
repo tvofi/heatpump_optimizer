@@ -86,3 +86,8 @@
 {"k": "custom_components/heatpump_optimizer/optimizer.py:4432:CLAMP_DROP:fb5426f6513b", "s": "tests/guard_pins.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/optimizer.py:4432:CLAMP_DROP:fb5426f6513b", "s": "tests/manual_plan.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/optimizer.py:4432:CLAMP_DROP:fb5426f6513b", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:4742:CMP_BOUND:0f172e3db246", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:4742:CMP_BOUND:0f172e3db246", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:4742:CMP_BOUND:0f172e3db246", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:4742:CMP_BOUND:0f172e3db246", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:4742:CMP_BOUND:0f172e3db246", "s": "tests/config_flow_steps.py", "hit": false}
