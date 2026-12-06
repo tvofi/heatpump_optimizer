@@ -1,0 +1,22 @@
+{
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.channel_pins CMP_BOUND a62fd3c7": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "            in_slot = any(start < step_end and end > ref_at for start, end in spans)",
+    "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`in_slot = any(start <= step_end and end > ref_at for start, end in spans)`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=6. Each of the 2 sites under this anchor was killed."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.channel_pins RETURN_DEL 5a8ea1a0": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "        return pins",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:_slots_to_payload GUARD_OFF 242aa734": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "    if slots is None:",
+    "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/manual_plan.py:parse_channel GUARD_OFF 6aa15d4b": {
+    "killed_by": "tests/manual_plan.py",
+    "old": "        if not isinstance(item, dict) or \"start\" not in item or \"end\" not in item:",
+    "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/manual_plan.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}
