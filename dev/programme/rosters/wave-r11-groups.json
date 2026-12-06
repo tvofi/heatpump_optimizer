@@ -6735,7 +6735,8 @@
     "Moved from R11-INTAKE-R10-RESIDUE carry 91 (0-based at roster c7e683a6d4) by plan revision 4 (plan/r11 50a932de3b, dev/audit/rounds/round11/PLAN/INTAKE-TRIAGE.md): kept. Text verbatim:\n\nFrom #3563 (r10-user-text-verify-card), body item a0e752f6: `docs/img/card/advisor-*.png` show the old basis line and fuse step. This host's render of the merge base already differs from the committed advisor, savings and setup figures, so they need a re-take on the host that recorded them. Re-measure: `cmp` of a `card_browser.mjs` `HPO_PAGES_OUT` render at the base against the committed PNGs. Carry: R11-INTAKE-R10-RESIDUE (items a0e752f6)",
     "Left behind (carry census 2026-11-21): R11-INTAKE-R10-RESIDUE carry 86 (0-based, round-11 roster on handoff/audit-r10-roster) is marked moved to R11-OWNER-GENERIC-CONTROL-TEXT, which merged without it. From PR 3564 (r10-config-flow-text-verify), body item 452440fb: docs/configuration.md's row for what the control entity expects says the mixing-valve setting applies only where the two-zone model is configured; the code needs it only for a Flow temperature write target. Verify the sentence against the config flow's actual condition and correct it, translations of any matching string in the same change. Null control: a sentence that matches the flow's condition is not a finding. Re-measure the line at your merge base. Carry: R11-SEAM-docs (items 452440fb)",
     "From outside comment 6973525374 on #3299 (Bankaifan, credit by name): a controlled test (Luxtronik firmware 3.92.3, LWDV 91-1/3, optimizer off, 2026-11-08) reads the return target at five E/F pairs within 0.1 K of the formula in docs/heat-curve.md's stored-curve-parameter paragraph (docs/heat-curve.md:330 \"third party\"). Replace that sentence's *[third party]* mark with the measurement as evidence (one install, the firmware, five points) and state that T is the instantaneous outdoor temperature, not the controller's averaged one; add the mark to the legend sentence if it is new. Control: the formula at T=8.25 gives 27.12 for E/F 30/22 against 27.1 reported, and 27.59 at the averaged 6.5, so the two readings of T are told apart. Re-measure the line at your merge base. Carry: R11-SEAM-docs",
-    "From r11-docs-supported-installs, body item d28e5b31: Round-end regeneration (design \u00a78 (4) is the LEVELS group's): the round-end docs pass re-runs `--markdown` after the D12 groups merge, and removes each row's `planned:` mark whose group has merged (registry `planned` marks at this head: R11-D12-idle-floor x2, R11-D12-apply-schedule-dhw, R11-D12-card-buffer-label, R11-D12-wood-plant, R11-OWNER-WOOD-COST-SAVING, R11-D12-no-indoor-house, R11-D12-no-indoor-learners). Carry: R11-SEAM-docs (items d28e5b31)"
+    "From r11-docs-supported-installs, body item d28e5b31: Round-end regeneration (design \u00a78 (4) is the LEVELS group's): the round-end docs pass re-runs `--markdown` after the D12 groups merge, and removes each row's `planned:` mark whose group has merged (registry `planned` marks at this head: R11-D12-idle-floor x2, R11-D12-apply-schedule-dhw, R11-D12-card-buffer-label, R11-D12-wood-plant, R11-OWNER-WOOD-COST-SAVING, R11-D12-no-indoor-house, R11-D12-no-indoor-learners). Carry: R11-SEAM-docs (items d28e5b31)",
+    "From the round-11 schema re-intake (owner order tvofi 2026-12-06; judge batch 1, handoff/audit-r11-reintake-judge-b1 1ae846ba9a, JUDGE-reintake-b1.json under dev/audit/rounds/round11/J/reintake1/): four D5-s1 reader-doc findings, open at main c6e70c0b9c, class I5, low hygiene. (1) D5-s1-01 (weakened): docs/setup.md's Wood buffer tank row says a throttling mixing valve plus the wood-tank probes switch the two-tank physics on, and docs/configuration.md's layout catalog and its Wood tank top sensor row state a top-probe rule; the model (ThermalParameters.topology_layout via from_config(...).two_tank_modelled) needs valve + two zones + a wood probe, top or bottom; setup_md_mismatch 3, configuration_md_mismatch 1 of 16 cells; harness dev/audit/rounds/round11/D5/s1/two_tank_gate.py. (2) D5-s1-02, open part only (its Known-limitations half is fixed at main by 55b537cf5f): README.md states three control paths ('of three control paths', 'other two', 'over three paths', 'all three paths', 'only one of the three') above the five-row Control path table; harness dev/audit/rounds/round11/D5/s1/control_paths.py (its denial anchor was renamed at main). (3) D5-s1-03 (verified): docs/how-it-works.md twice sends the reader to a 'Grid costs page' no options menu shows (the masks are on 'Grid peak tariff', the transfer fee on 'Advanced settings -> Transfer fees and contract'); harness dev/audit/rounds/round11/D5/s1/page_names.py; the verifier found one more seam, docs/dashboard-card.md 'Hot water options page'. (4) D5-s1-04 (verified): docs/how-it-works.md says an over-bound fee component is 'flagged, not refused' while grid_fee.spec_problem refuses it on save (refused_rules 3 of 3); harness dev/audit/rounds/round11/D5/s1/fee_refusal.py. Leads LEADS.md 118, 182-188 and 310 stay closed on these. Carry: R11-SEAM-docs"
    ],
    "source": "audit",
    "resume": {
@@ -13543,7 +13544,7 @@
    "architect_note": "",
    "brief": "Follow-up to R11-D12-tank-ambient, added on the owner's ruling of 2026-12-05 (yes, add it), whose source is carry 19bc2919 (tank-ambient: outdoor placement). That group ships as it is, with the tank surroundings as a single yearly-mean number. This group adds an optional sensor entity for the buffer tank's surroundings, read per step, with the configured yearly-mean number as the fallback when the entity is absent or unavailable. It serves buffers that stand outdoors or in unheated spaces, where a yearly mean misprices the standing loss in every season. Design first under the new-feature-design-first ruling: a designer writes the architect note and a design review approves it before the fixer is dispatched. Do not dispatch the designer yet: it dispatches when R11-D12-tank-ambient (pull request 4113, in review) dispatches its last stage, because both edit the same option and the same ambient read. The note and the fixer carry the D12 combination matrix over every axis the entity reaches: buffer present or absent; entity present, absent or unavailable; number set or unset; wood or secondary heat; domestic hot water; cooling. Every row is tested, not sampled. Null control: an indoor buffer with no entity plans byte-identically to today, and the golden fixtures stay byte-identical. Failing test first, mutation proof, and a null control for every quantified claim.",
    "resume": {
-    "stage": "not-started",
+    "stage": "handoff",
     "branch": null,
     "commit": null,
     "last_step": null,
@@ -13553,7 +13554,8 @@
    },
    "carry": [
     "From r11-docs-supported-installs, body item b1c9c37d: Verdict note 2 (the per-step tank-surroundings gate): the row is not in the table, its predicate unmerged. When R11-D12-tank-ambient-entity adds it, its gate is the per-step entity read (true only with the entity configured), with `also_needs` that entity key; a gate true on the yearly-mean fallback is refused by the empty-M branch (e1). A `when=` gate it adds is red under check (i) until a row or a `not_user_facing` entry names it; the repair is the registry row and `python3 -I tools/audit/enumerate.py d12-installs --markdown` into docs/setup.md's block. Carry: R11-D12-tank-ambient-entity (items b1c9c37d)",
-    "From r11-docs-supported-installs, body item eee44c8d: The same for the standing-loss row: when R11-D12-tank-ambient's option lands, a row \"Tank standing loss by surroundings\" enters only if it cites a production predicate (expected cells `needs hot-water tank or buffer tank`, the disjunction \u00a72 renders); a `when=` gate it adds is red under check (i). Carry: R11-D12-tank-ambient (items eee44c8d)"
+    "From r11-docs-supported-installs, body item eee44c8d: The same for the standing-loss row: when R11-D12-tank-ambient's option lands, a row \"Tank standing loss by surroundings\" enters only if it cites a production predicate (expected cells `needs hot-water tank or buffer tank`, the disjunction \u00a72 renders); a `when=` gate it adds is red under check (i). Carry: R11-D12-tank-ambient (items eee44c8d)",
+    "From r11-d12-tank-ambient-entity, body item b9616ad9: A forecast-following buffer room: an outdoor buffer could follow the outdoor forecast per plan step, not only the probe's reading held over the horizon. That makes the DHW LP's constant standby gain a per-step series. It is an owner product question; the 2026-12-05 ruling (an entity with the number as fallback) did not cover it. Carry: R11-D12-tank-ambient-entity"
    ],
    "source": "user",
    "files": [
@@ -14517,7 +14519,7 @@
    "source": "user",
    "brief": "Mutation test debt for custom_components/heatpump_optimizer/sensor.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 30 site(s), whose pins this group's PR lands, and left 19 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 6 row(s) for this module, 5 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/sensor` in commit 1c07ebc1078060e4ab003a645fcb47650b48648f (refs/heads/handoff-wip/finder-r11-mutpin-b09). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-sensor): custom_components/heatpump_optimizer/sensor.py:CurrentCOPSensor.native_value RETURN_DEL d7923b87; custom_components/heatpump_optimizer/sensor.py:ObservedCOPSensor._waiting_for RETURN_DEL d7923b87; custom_components/heatpump_optimizer/sensor.py:PredictiveInsightSensor.extra_state_attributes RETURN_DEL fc97300a; custom_components/heatpump_optimizer/sensor.py:PredictiveInsightSensor.native_value CMP_BOUND 27dd2bb8; custom_components/heatpump_optimizer/sensor.py:ScheduleSensor.extra_state_attributes RETURN_DEL fc97300a; custom_components/heatpump_optimizer/sensor.py:SolarHeatGainSensor.extra_state_attributes RETURN_DEL fc97300a. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/sensor.py:2855 GUARD_OFF ('rate'); custom_components/heatpump_optimizer/sensor.py:2678 GUARD_OFF ('isinstance'); custom_components/heatpump_optimizer/sensor.py:873 GUARD_OFF ('diagnostics'); custom_components/heatpump_optimizer/sensor.py:1385 CMP_BOUND ('urgency'); custom_components/heatpump_optimizer/sensor.py:1524 GUARD_OFF ('coordinator'); custom_components/heatpump_optimizer/sensor.py:2973 BOOLOP ('sek_per_month'); custom_components/heatpump_optimizer/sensor.py:480 GUARD_OFF ('coordinator'); custom_components/heatpump_optimizer/sensor.py:912 GUARD_OFF ('coordinator'); custom_components/heatpump_optimizer/sensor.py:1304 RETURN_DEL ('schedule'); custom_components/heatpump_optimizer/sensor.py:2855 CMP_BOUND ('rate'); custom_components/heatpump_optimizer/sensor.py:1385 GUARD_OFF ('urgency'); custom_components/heatpump_optimizer/sensor.py:423 RAISE_DEL ('NotImplementedError'); custom_components/heatpump_optimizer/sensor.py:2822 CONST ('FALLBACK_ENERGY_PRICE_PER_KWH'); custom_components/heatpump_optimizer/sensor.py:1537 GUARD_OFF ('active_now'); custom_components/heatpump_optimizer/sensor.py:2457 GUARD_OFF ('data'); custom_components/heatpump_optimizer/sensor.py:2910 CMP_BOUND ('hp_vals'); custom_components/heatpump_optimizer/sensor.py:925 GUARD_OFF ('coordinator'); custom_components/heatpump_optimizer/sensor.py:2675 GUARD_OFF ('items'); custom_components/heatpump_optimizer/sensor.py:1383 CMP_BOUND ('solar_red'). Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-review",
     "branch": "fix/r11-mutpin-sensor",
     "commit": null,
     "last_step": null,
@@ -14565,7 +14567,7 @@
    "source": "user",
    "brief": "Mutation test debt for custom_components/heatpump_optimizer/coordinator.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 7 site(s), whose pins this group's PR lands, and left 46 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 7 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/coordinator` in commit 3148e34b06c1c68dd838adcfb264f02527948b36 (refs/heads/handoff-wip/finder-r11-mutpin-b04a). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-coordinator): custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._confidence_margins CMP_BOUND 789d92ca; custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_mixed_water CMP_BOUND 5e696d34; custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_mixed_water CMP_BOUND 8c38caee; custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_forecast CMP_BOUND e55af298; custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_override GUARD_OFF 1fcdcb9f; custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND 13bad77a; custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_publish_ecl110_command CLAMP_DROP f237d800. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/coordinator.py:5314 CMP_BOUND ('modelled_cop') [line 5316 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:2497 CMP_BOUND ('now_s') [line 2498 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9135 CMP_BOUND ('isfinite') [line 9137 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8228 GUARD_OFF ('entry') [line 8230 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8531 GUARD_OFF ('new_state') [line 8533 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:7232 CMP_BOUND ('n_steps') [line 7234 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9966 GUARD_OFF ('trajectory') [line 9968 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8914 GUARD_OFF ('entity_id') [line 8916 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:5045 CMP_BOUND ('capacity') [line 5047 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:10187 CMP_BOUND ('costs') [line 10189 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:10187 CMP_BOUND ('costs') [line 10189 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:5040 CLAMP_DROP ('thermal_kw') [line 5042 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:10005 CLAMP_DROP ('time_step_minutes') [line 10007 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8603 CMP_BOUND ('dhw_min_temp') [line 8605 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:4491 CLAMP_DROP ('dt_hours') [line 4493 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8550 CMP_BOUND ('spacing') [line 8552 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8550 CMP_BOUND ('spacing') [line 8552 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9584 GUARD_OFF ('state') [line 9586 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:5314 GUARD_OFF ('modelled_cop') [line 5316 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:7517 GUARD_OFF ('entity_id') [line 7519 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:4362 GUARD_OFF ('inlet') [line 4364 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8771 CMP_BOUND ('base_cold') [line 8773 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9131 CMP_BOUND ('capacity') [line 9133 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9131 CMP_BOUND ('capacity') [line 9133 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:5654 GUARD_OFF ('isfinite') [line 5656 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9974 CMP_BOUND ('trajectory') [line 9976 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9974 CMP_BOUND ('trajectory') [line 9976 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:7247 CLAMP_DROP ('clip') [line 7249 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:10010 CLAMP_DROP ('trajectory') [line 10012 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8899 CLAMP_DROP ('time_step_minutes') [line 8901 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:10245 GUARD_OFF ('closed') [line 10247 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8718 GUARD_OFF ('fuse') [line 8720 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9935 CMP_BOUND ('trajectory') [line 9937 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9935 CMP_BOUND ('trajectory') [line 9937 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9931 GUARD_OFF ('trajectory') [line 9933 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:5789 GUARD_OFF ('isfinite') [line 5791 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9666 GUARD_OFF ('_weather_forecast') [line 9668 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8800 CMP_BOUND ('_outage_dhw_until') [line 8802 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:8897 CMP_BOUND ('damp') [line 8899 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9147 CMP_BOUND ('SOLAR_APERTURE_MIN_SAMPLES') [line 9149 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:9147 CMP_BOUND ('SOLAR_APERTURE_MIN_SAMPLES') [line 9149 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:7449 CLAMP_DROP ('_ecl110_displace_min') [line 7451 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:5191 CMP_BOUND ('return arr if bool(np.any(arr > 0.0)) else None') [line 5193 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:4367 CMP_BOUND ('flow') [line 4369 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:5119 GUARD_OFF ('text') [line 5121 at 004f30d3f5]; custom_components/heatpump_optimizer/coordinator.py:4362 CMP_BOUND ('inlet') [line 4364 at 004f30d3f5]. Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-mutpin-coordinator",
     "commit": null,
     "last_step": null,
@@ -14805,7 +14807,7 @@
    "source": "user",
    "brief": "Mutation test debt for custom_components/heatpump_optimizer/ledger.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 3 site(s), whose pins this group's PR lands, and left 0 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 0 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/ledger` in commit db4aa9f4f449ce69ccffc1f3d58a726497670bae (refs/heads/handoff-wip/finder-r11-mutpin-b11a). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-ledger): none. Surviving sites from the box run (triage_key form): . Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
    "resume": {
-    "stage": "not-started",
+    "stage": "handoff",
     "branch": "fix/r11-mutpin-ledger",
     "commit": null,
     "last_step": null,
@@ -14950,7 +14952,7 @@
    "source": "user",
    "brief": "Mutation test debt for custom_components/heatpump_optimizer/store.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 2 site(s), whose pins this group's PR lands, and left 2 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 0 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/store` in commit 6744c52bcf569040c1a4679616ea7ca6eee4df13 (refs/heads/handoff-wip/finder-r11-mutpin-b11b). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-store): none. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/store.py:163 CMP_BOUND ('isinstance'); custom_components/heatpump_optimizer/store.py:111 CMP_BOUND ('ABSURD'). Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
    "resume": {
-    "stage": "not-started",
+    "stage": "handoff",
     "branch": "fix/r11-mutpin-store",
     "commit": null,
     "last_step": null,
@@ -15245,6 +15247,308 @@
     "tools/audit/seat/instruments/churn_guard.py.md",
     "tools/audit/seat/gh_read.py"
    ]
+  },
+  {
+   "group": "R11-MUTPIN-manual-plan",
+   "lane": "D3",
+   "kind": "test",
+   "class": "test-gap",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "tests/mutation_ledger/survivor_triage",
+    "tests/mutation_ledger/killed_by"
+   ],
+   "hot_files": [
+    "survivor_triage",
+    "killed_by"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "tests",
+   "architect_note": "Test seam: each surviving mutant of manual_plan.py gets a killing check in the driver that owns its behaviour, or an equivalence verdict with its reason.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Mutation test debt for custom_components/heatpump_optimizer/manual_plan.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 4 site(s), whose pins this group's PR lands, and left 6 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 1 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/manual_plan` in commit 2c0a0337c2aef05c7e44acf19483ce2e0887af80 (refs/heads/handoff-wip/finder-r11-mutpin-b07c). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-manual-plan): custom_components/heatpump_optimizer/manual_plan.py:parse_channel GUARD_OFF 1375fd1e. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/manual_plan.py:91 GUARD_OFF ('isinstance'); custom_components/heatpump_optimizer/manual_plan.py:135 CMP_BOUND ('next_start'); custom_components/heatpump_optimizer/manual_plan.py:305 CMP_BOUND ('expires_ref'); custom_components/heatpump_optimizer/manual_plan.py:175 CMP_BOUND ('_coerce_awareness'); custom_components/heatpump_optimizer/manual_plan.py:201 CMP_BOUND ('step_starts'); custom_components/heatpump_optimizer/manual_plan.py:114 GUARD_OFF ('tuple'). Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-mutpin-manual-plan",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure the survivors at the merge base first",
+    "note": "created by the mut-pindown coordinator seat on the orchestrator's order (owner: \"Start 1-3\", 2026-12-05; mandate 6893738184); overlap admitted (R11-MUTPIN-sensor, R11-MUTPIN-coordinator, R11-MUTPIN-sysid, R11-MUTPIN-repairs, R11-MUTPIN-ledger, R11-MUTPIN-store): per-module mutation test debt: shared ledger directories killed_by and survivor_triage, but each group writes only the rows of its own module, as the R11-D3-PINS groups did",
+    "pr": null
+   },
+   "carry": []
+  },
+  {
+   "group": "R11-REINTAKE-dhw-seeds",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "tests/optimality.py"
+   ],
+   "hot_files": [
+    "optimizer.py",
+    "optimality.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "solver",
+   "findings": [
+    "D0-s1-01"
+   ],
+   "classes": [
+    "P4"
+   ],
+   "architect_note": "The DHW-path space solve anchors its multi-start seeds on the thermostat demand, as the space-only path does.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "source": "user",
+   "brief": "The DHW-path space solve anchors its multi-start seeds on the thermostat demand, as the space-only path does. Owner order (tvofi, 2026-12-06): findings dropped at round-11 intake go to a new verifier and judge, and survivors fold into the ongoing round. This finding was rejected at intake for schema form only, normalised form-only (dispatch/reintake-r11-kit), verified (handoff/audit-r11-reverify-<D>) and judged at main c6e70c0b9c. D0-s1-01, verified medium, class P4: on the two-zone DHW solve at winter_typical and winter_moderate prices, HeatPumpOptimizer._solve_space ships plans 1.043 and 1.066 objective units above a feasible plan the same call reaches from one extra bang-bang seed anchored on the thermostat demand; the judge reproduced both at main, the perturbation (thermostat-anchored seeds on the DHW path) takes the winter_typical gap to 0.285, and the flat-price null control does not move. The space-only path already builds its starts from the thermostat demand (`_space_only_starts`, serving `_optimize_space_only`); `_solve_space` still anchors on its own initial guess. Fix scope: one shared seed builder both paths call, so the DHW path's bang-bang seeds are anchored on `_compute_baseline_power`'s demand; a check in tests/optimality.py over the finder's DHW cells that fails at main and passes after, and a null control at the flat profile. Harness: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D0/s1/race.py` (its header names the cells and the --perturb arm). judge record: `git fetch origin 1ae846ba9a && git show 1ae846ba9a:dev/audit/rounds/round11/J/reintake1/JUDGE-reintake-b1.json` (handoff/audit-r11-reintake-judge-b1; the .md beside it has one paragraph per finding). Expect golden drift on DHW two-zone captures: claim it per claim-files.md. Owner order (tvofi 2026-12-04/05): a change under custom_components/ carries a combination matrix over the D12 axes it reaches (buffer, secondary heat, mixing valve, DHW, control surface, optional sensors present/absent, emitters, zones, cooling), each row tested, plus the null control: unconfigured keys behave exactly as before and the goldens stay byte-identical.",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": "handoff/r11-reintake-dhw-seeds",
+    "commit": null,
+    "last_step": "created by the round-11 re-intake coordinator 2026-12-06 from judge batch 1 (handoff/audit-r11-reintake-judge-b1 1ae846ba9a)",
+    "next_step": "fixer: re-measure at your merge base first, failing test first",
+    "note": "lead LEADS.md line 105 (closed-loop MPC of the two-zone DHW plan against the seeds challenger, D0.M6) was reopened by the judge and returns to D0-s2 as a lead; it is not this group's work; overlap admitted (R11-D12-clamped-caps): re-intake judge b1 1ae846ba9a: D0-s1-01 verified medium, open at main"
+   }
+  },
+  {
+   "group": "R11-REINTAKE-unload-reap",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/__init__.py"
+   ],
+   "hot_files": [
+    "coordinator.py",
+    "__init__.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "cycle",
+   "findings": [
+    "D14-s3-02"
+   ],
+   "classes": [
+    "N-reap-lock"
+   ],
+   "architect_note": "An entry unload that cancels a refresh with a solve in the worker reaps that worker, as the stop path does, so the reloaded entry's first solve does not wait out the orphan.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "source": "user",
+   "brief": "An entry unload that cancels a refresh with a solve in the worker reaps that worker, as the stop path does, so the reloaded entry's first solve does not wait out the orphan. Owner order (tvofi, 2026-12-06): findings dropped at round-11 intake go to a new verifier and judge, and survivors fold into the ongoing round. This finding was rejected at intake for schema form only, normalised form-only (dispatch/reintake-r11-kit), verified (handoff/audit-r11-reverify-<D>) and judged at main c6e70c0b9c. D14-s3-02, verified medium, class N-reap-lock: HeatPumpOptimizerCoordinator.async_shutdown cancels the in-flight refresh, but the executor thread keeps running _run_in_process under _PROCESS_LOCK; `_shutdown_process_pool` runs only on EVENT_HOMEASSISTANT_STOP (`async_register_worker_shutdown`). Judge at main: the reloaded entry's first job waits 17.00 s (2.83x one 6 s job) after three reloads and 5.00 s after one; the stop path and the null arms read 0.00-0.02 s; the --reap-on-unload perturbation takes the reload walls to 0.03-0.04 s. Fix scope: on unload, when the cancelled refresh had a job in the worker, reap it the way the stop path does (kill first, bounded swap) so the orphan's read breaks. The registered D1-s3-04 (P2, the transport arm holding _PROCESS_LOCK, fixed by R11-SEAM-cycle-solve) is a different mechanism: the judge ran both perturbations across both harnesses and neither moves the other. Harness: `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s3/reap_lock.py` (arms in its header; walls are timing, so quote load1 and thread_factor). judge record: `git fetch origin 1ae846ba9a && git show 1ae846ba9a:dev/audit/rounds/round11/J/reintake1/JUDGE-reintake-b1.json` (handoff/audit-r11-reintake-judge-b1; the .md beside it has one paragraph per finding). Owner order (tvofi 2026-12-04/05): a change under custom_components/ carries a combination matrix over the D12 axes it reaches (buffer, secondary heat, mixing valve, DHW, control surface, optional sensors present/absent, emitters, zones, cooling), each row tested, plus the null control: unconfigured keys behave exactly as before and the goldens stay byte-identical.",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": "handoff/r11-reintake-unload-reap",
+    "commit": null,
+    "last_step": "created by the round-11 re-intake coordinator 2026-12-06 from judge batch 1 (handoff/audit-r11-reintake-judge-b1 1ae846ba9a)",
+    "next_step": "fixer: re-measure at your merge base first, failing test first",
+    "note": "overlap admitted: coordinator.py and __init__.py are hot files of many open groups; this is a teardown-path change (async_shutdown / async_unload_entry), ordered by hot-file merge; overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-tank-ambient-entity, R11-D12-no-indoor-lower-floor, R11-D12-peak-guard-lever, R11-D12-curve-learner-surface): re-intake judge b1 1ae846ba9a: D14-s3-02 verified medium, open at main"
+   }
+  },
+  {
+   "group": "R11-REINTAKE-card-slot-floor",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "low",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "tests/card_browser.mjs"
+   ],
+   "hot_files": [
+    "heatpump-optimizer-card.js",
+    "card_browser.mjs"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "card",
+   "findings": [
+    "D4-s1-04"
+   ],
+   "classes": [
+    "P9"
+   ],
+   "architect_note": "At 375 px with a coarse pointer, the plan editor's boxed-in hot-water slot target meets the coarse-pointer floor, or the floor's boxed-in exception is stated and pinned.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "source": "user",
+   "brief": "At 375 px with a coarse pointer, the plan editor's boxed-in hot-water slot target meets the coarse-pointer floor. Owner order (tvofi, 2026-12-06): findings dropped at round-11 intake go to a new verifier and judge, and survivors fold into the ongoing round. This finding was rejected at intake for schema form only, normalised form-only (dispatch/reintake-r11-kit), verified (handoff/audit-r11-reverify-<D>) and judged at main c6e70c0b9c. D4-s1-04, weakened to low hygiene, class P9: the finder's sub-24 px targets and WCAG 2.5.8 failures do not reproduce at main; what remains is one boxed-in hot-water slot target at 41 px against the 44 px coarse floor of dev/governance/dimensions/D4-criteria.md (F1), over 14 states x 3 languages at 375/coarse plus the coarse_pointer state at 375/fine (45 of 1476 slot-hit rects; 0 at 768 and 1280). The perturbation in `slotHitExtents`' final overlap resolution takes it to 0. tests/card_browser.mjs accepts the boxed-in case by rule and F1 has no boxed-in exception, Fix: grow the boxed-in hot-water slot target to the 44 px coarse floor in `slotHitExtents`, and pin it in tests/card_browser.mjs by retiring its boxed-in acceptance for slot hits, so that the harness reads 0 under 44 px at 375/coarse. Do not add an F1 exception: dev/governance/dimensions/D4-criteria.md is policy (CLAUDE.md), and the orchestrator ruled (2026-12-06) to grow the target instead. Harness: `THEMES=light MOTION=reduce PYTHONPATH=tests/hastub node dev/audit/rounds/round11/D4/s1/m1_slots.mjs [PERTURB=1]` with Playwright (PLAYWRIGHT_BROWSERS_PATH) and a private HPO_PLANDATA. judge record: `git fetch origin 1ae846ba9a && git show 1ae846ba9a:dev/audit/rounds/round11/J/reintake1/JUDGE-reintake-b1.json` (handoff/audit-r11-reintake-judge-b1; the .md beside it has one paragraph per finding). Owner order (tvofi 2026-12-04/05): a change under custom_components/ carries a combination matrix over the D12 axes it reaches (buffer, secondary heat, mixing valve, DHW, control surface, optional sensors present/absent, emitters, zones, cooling), each row tested, plus the null control: unconfigured keys behave exactly as before and the goldens stay byte-identical.",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": "handoff/r11-reintake-card-slot-floor",
+    "commit": null,
+    "last_step": "created by the round-11 re-intake coordinator 2026-12-06 from judge batch 1 (handoff/audit-r11-reintake-judge-b1 1ae846ba9a)",
+    "next_step": "fixer: re-measure at your merge base first, failing test first",
+    "note": "overlap admitted: the card file is shared with open card groups; slotHitExtents is touched by none of them at roster ab72cd8979; overlap admitted (R11-OWNER-LANGUAGES, R11-D12-card-chart-parts): re-intake judge b1 1ae846ba9a: D4-s1-04 weakened low, open at main"
+   }
+  },
+  {
+   "group": "R11-REINTAKE-test-barriers",
+   "lane": "D3",
+   "kind": "test",
+   "class": "test-gap",
+   "severity": "low",
+   "size": "S",
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "tests/harness.py",
+    "tests/replay.py"
+   ],
+   "hot_files": [
+    "harness.py",
+    "replay.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "tests",
+   "findings": [
+    "D1-s1-02",
+    "D14-s3-03"
+   ],
+   "classes": [
+    "P11",
+    "I1"
+   ],
+   "architect_note": "The suite's lifecycle stub runs Home Assistant's unload order, and the P10 replay barrier reaches the what-if pricing seam.",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "source": "user",
+   "brief": "The suite's lifecycle stub runs Home Assistant's unload order, and the P10 replay barrier reaches the what-if pricing seam. Owner order (tvofi, 2026-12-06): findings dropped at round-11 intake go to a new verifier and judge, and survivors fold into the ongoing round. This finding was rejected at intake for schema form only, normalised form-only (dispatch/reintake-r11-kit), verified (handoff/audit-r11-reverify-<D>) and judged at main c6e70c0b9c. Two test-instrument findings, both open at main. (1) D1-s1-02, verified low hygiene, class P11: tests/harness.py:ha_unload_entry runs each async_on_unload callback FIFO and drops a returned coroutine, so HeatPumpOptimizerCoordinator.async_shutdown runs once per unload where Home Assistant's LIFO-and-await order runs it twice; ha_setup_entry leaks registrations across ConfigEntryNotReady attempts (judge: 12 leaked, 3 alive after 3 NotReady setups; 0/0 under HA's order). Fix: ha_unload_entry pops LIFO and awaits an awaitable; ha_setup_entry runs the same processing when setup raises ConfigEntryNotReady; harness `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D1/s1/m1_lifecycle.py` (at main its diagnostic line 472 reads a removed attribute: read it through getattr, as the verifier did). Any check that the corrected order turns red is reported, never re-pinned to the old order. (2) D14-s3-03's open part, weakened low hygiene, class I1: tests/replay.py's P10 barrier replays only the synthetic DHW-only day, which reaches no fuse-advisor, power-cap or what-if seam, so moving whatif.reference_days back onto the event loop (the one-line mutation of the `_await_off_loop` call that R11-SEAM-cycle-solve added in coordinator.py) passes every gate while the judge's harness `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s3/p10_routes.py --arm owner-1h` counts 384 loop kernels. Fix: a replay or barrier arm that reaches the steady what-if, killing that mutant (prove it with tools/audit/seat/mutant_run.py, NULL surviving). (3) D13-s3-02's open part, re-measure only (judge b1: its harness is void, so nothing is fixed on it): the drift check runs only on a push to main. Re-measure it at the fixer's head with a perturbation that moves its own number, in the stated direction, and record the reading and its null control in the PR body. If the open part reproduces, report it there as a finding for the round-end instrument triage; it is not fixed in this group ('Carry: D13-s3'). The production half of D14-s3-03 is merged into D9-s1-04 and fixed at main. judge record: `git fetch origin 1ae846ba9a && git show 1ae846ba9a:dev/audit/rounds/round11/J/reintake1/JUDGE-reintake-b1.json` (handoff/audit-r11-reintake-judge-b1; the .md beside it has one paragraph per finding).",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "branch": "handoff/r11-reintake-test-barriers",
+    "commit": null,
+    "last_step": "created by the round-11 re-intake coordinator 2026-12-06 from judge batch 1 (handoff/audit-r11-reintake-judge-b1 1ae846ba9a)",
+    "next_step": "fixer: re-measure at your merge base first, failing test first",
+    "note": null
+   }
+  },
+  {
+   "group": "R11-MUTPIN-narrative",
+   "lane": "D3",
+   "kind": "test",
+   "class": "test-gap",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "tests/mutation_ledger/survivor_triage",
+    "tests/mutation_ledger/killed_by"
+   ],
+   "hot_files": [
+    "survivor_triage",
+    "killed_by"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "tests",
+   "architect_note": "Test seam: each surviving mutant of narrative.py gets a killing check in the driver that owns its behaviour, or an equivalence verdict with its reason.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Mutation test debt for custom_components/heatpump_optimizer/narrative.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 0 site(s), whose pins this group's PR lands, and left 2 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 0 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/narrative` in commit e4cb04c815219d44d02ca05152a269e27a9005e6 (refs/heads/handoff-wip/finder-r11-mutpin-b11a). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-narrative): none. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/narrative.py:195 CMP_BOUND ('ZERO_ENERGY_REASONS'); custom_components/heatpump_optimizer/narrative.py:142 CMP_BOUND ('prices'). Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-mutpin-narrative",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure the survivors at the merge base first",
+    "note": "created by the mut-pindown coordinator seat on the orchestrator's order (owner: \"Start 1-3\", 2026-12-05; mandate 6893738184); overlap admitted (R11-MUTPIN-sensor, R11-MUTPIN-coordinator, R11-MUTPIN-sysid, R11-MUTPIN-repairs, R11-MUTPIN-ledger, R11-MUTPIN-store, R11-MUTPIN-manual-plan): per-module mutation test debt: shared ledger directories killed_by and survivor_triage, but each group writes only the rows of its own module, as the R11-D3-PINS groups did",
+    "pr": null
+   },
+   "carry": []
   }
  ]
 }
