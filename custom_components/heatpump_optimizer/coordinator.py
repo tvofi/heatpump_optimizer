@@ -138,6 +138,7 @@ from .const import (
     SOLAR_SOURCE_OPEN_METEO,
     CONF_POWER_ENTITY,
     CONF_THERMAL_POWER_ENTITY,
+    CONF_COP_ENTITY,
     CONF_ENERGY_ENTITY,
     CONF_HEAT_ENERGY_ENTITY,
     CONF_HOUSE_POWER_ENTITY,
@@ -255,7 +256,9 @@ from .accuracy import (
     COP_REFUSED_DISTORTED,
     COP_REFUSED_FROST_BAND,
     COP_REFUSED_FROZEN,
+    COP_REFUSED_LEARNING_OFF,
     COP_REFUSED_MODELLED,
+    COP_REFUSED_NO_COP,
     COP_REFUSED_NO_HEAT,
     COP_REFUSED_NO_POWER,
     COP_REFUSED_OBSERVED,
@@ -339,7 +342,7 @@ from .freq_control import (
     resolve_reading,
 )
 from .flow_lift import FlowCurveBias, curve_supply_temp
-from .flow_meter import cop_evidence, observe_water, replay_freeze, space_reference_cop
+from .flow_meter import cop_evidence, learns_cop, observe_water, replay_freeze, space_reference_cop
 from .power_guard import GuardState, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
@@ -1191,10 +1194,13 @@ async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
 
     Which learners it reaches, and on what, is :func:`heat_energy.close_span`'s:
     the space share replays from the span's opening state, and the COP folds
-    on the two counters' deltas, judged on the span's duty.
+    on the two counters' deltas, judged on the span's duty. A COP sensor's
+    readings over the span fold as their electric-weighted mean, taken at
+    every turn of the span, whatever becomes of it (#4002).
     """
     ctx = _ctx_of(coord)
     meter = heat_energy.meter_of(coord)
+    span_cop = coord._flow_bias.take_span_cop() if meter.span_turned else None
     split = coord._commanded_split()
     modelled_cop = coord._thermal_model.compute_cop(ctx._current_state.outdoor_temperature)
     close = heat_energy.close_span(meter, clean, split, coord._last_house_sample, coord._last_house_sample_time,
@@ -1214,7 +1220,7 @@ async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
         await coord._async_learn_house_heat_loss(close.interval, close.space_kw)
     if close.cop:
         # With no power entity there is no per-cycle draw, so the span judges the floor.
-        coord._measured_cop.refusal = close.refusal or (None if coord._measured_power is not None else MeasuredCop.judge_floor(close.asked_kw, close.elec_kw, ctx._thermal_params, coord._accuracy.draw)) or coord._fold_cop_evidence(close.asked_kw, close.elec_kw, close.heat_kw, coord._cop_reference_curve(close.reference))
+        coord._measured_cop.refusal = close.refusal or (None if coord._measured_power is not None else MeasuredCop.judge_floor(close.asked_kw, close.elec_kw, ctx._thermal_params, coord._accuracy.draw)) or coord._fold_cop_evidence(close.asked_kw, close.elec_kw, close.heat_kw, coord._cop_reference_curve(close.reference), observed_cop=span_cop)
 
 
 def _watch_lift(coord: Any, dhw_curve: bool) -> tuple[float, bool | str] | None:
@@ -3297,7 +3303,7 @@ def machine_evidence(baseline: Mapping[Any, Any], frozen_refusals: int) -> dict[
     and the intervals a learner freeze refused since start.
     """
     bands = [
-        {"outdoor_c": 3 * band, "hot_water": curve is True, "samples": int(entry[1])}
+        {"outdoor_c": 3 * band, "hot_water": cop_law.hot_water_curve(curve), "samples": int(entry[1])}
         for (band, curve), entry in baseline.items()
         if np.isfinite(entry[1])
     ]
@@ -4580,12 +4586,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
     def _load_scalar_learners(self, stored: Mapping[str, Any]) -> None:
         """The four scalar learners and their sample counts: the store loader's and the snapshot restore's one parser
-        (a COP scale learned on another law than the one in force is not loaded: ``cop_law.scale_key``)."""
+        (a COP scale learned on another law than the one in force is not loaded: ``cop_law.scale_key``;
+        nor one with the COP learner off, which prices the configured scale)."""
+        ctx = getattr(self, "_ctx", self)
         n = [_stored_learner(stored, key, samples, apply) for key, samples, apply in (
             ("buffer_cooling_rate", "buffer_cooling_samples", self._apply_buffer_cooling_rate),
             ("house_heat_loss_scale", "house_heat_loss_samples", self._apply_house_heat_loss_scale),
             ("lower_floor_loss_ratio", "lower_floor_loss_samples", self._apply_lower_floor_loss_ratio),
-            (cop_law.scale_key(stored, getattr(self, "_ctx", self)._thermal_params.cop_map, _COP_STORE_KEY),
+            (cop_law.scale_key(stored, ctx._thermal_params.cop_map, _COP_STORE_KEY) if learns_cop(ctx._config) else None,
              "cop_samples", self._apply_cop_scale))]
         cur = (self._buffer_cooling_samples, self._house_heat_loss_samples, self._lower_floor_loss_samples, self._cop_samples)
         (self._buffer_cooling_samples, self._house_heat_loss_samples, self._lower_floor_loss_samples,
@@ -5219,13 +5227,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         #1067: without a measured heat the space reference is the COP the
         plan priced: the commanded inference already carries a harder lift in
         the draw, and lifting the reference too counts it twice. A measured
-        heat is judged at the supply it ran at (``flow_meter.space_reference_cop``).
+        heat is judged at the supply it ran at (``flow_meter.space_reference_cop``), and so is a COP sensor's reading.
         """
         ctx = getattr(self, "_ctx", self)
         outdoor = ctx._current_state.outdoor_temperature
         bias = self._flow_bias
         heat_kw, a = span or (bias.heat_output_kw, heat_energy.meter_of(self).attribution(self._commanded_split()))
-        space_ref = (space_reference_cop(self._thermal_model, outdoor, heat_kw, bias.last_supply_c), False, None)
+        observed = heat_kw is not None or bias.cop_reading is not None
+        space_ref = (space_reference_cop(self._thermal_model, outdoor, observed, bias.last_supply_c), False, None)
         if not self._pump_signals.mode_observed:
             return space_ref
         duty = heat_energy.cop_duty(a, self._COP_CURVE_SHARE)
@@ -5251,23 +5260,27 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         when it folded.
         """
         ctx = getattr(self, "_ctx", self)
+        if not learns_cop(ctx._config):
+            return COP_REFUSED_LEARNING_OFF
         # #2261: a heat counter folds its COP at the span close, on the two
         # counters' deltas, so a counter is exempt here; its floor is judged there.
         if self._measured_power is None and not heat_energy.meter_of(self).counter:
             return COP_REFUSED_NO_POWER
-        heat_kw = self._flow_bias.heat_output_kw  # read first: an open window moves no measured heat
-        if self._learning_frozen(CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY, sample=learning_freeze.space_heat(heat_kw is not None or heat_energy.meter_of(self).counter), evidence=_space_evidence(self, self._commanded_split())):
+        heat_kw, cop = self._flow_bias.heat_output_kw, self._flow_bias.cop_reading  # read first: an open window moves no measured heat
+        if self._learning_frozen(CONF_POWER_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY, CONF_COP_ENTITY, sample=learning_freeze.space_heat(heat_kw is not None or cop is not None or heat_energy.meter_of(self).counter), evidence=_space_evidence(self, self._commanded_split())):
             self._measured_cop.frozen_refusals += 1  # machine_evidence's tally
             return COP_REFUSED_FROZEN
 
         commanded = self._commanded_power()
-        params, measured_heat, priced = ctx._thermal_params, probe_install(ctx._config).measured_heat, self._cop_scale
+        install = probe_install(ctx._config)
+        # A COP sensor's reading is a measured ratio as a heat reading is: no tracking judgement (#4002).
+        params, measured_heat, priced = ctx._thermal_params, install.measured_heat or install.cop_sensor, self._cop_scale
         # Past the freeze gate (a frozen cycle moves no scale), two things happen. First the held intervals
         # ``MeasuredCop.release`` lets out. Then the scale its heat-ask probe owes this cycle (``owed_scale``;
         # owner ruling D4). An experiment's cycle reads as no interval: its row is never admitted.
         experiment = self._current_action.get("mode") == "system_identification"
         for row in self._measured_cop.release(draw, params, dt_util.now(), measured_heat):
-            self._fold_cop_evidence(row.asked_kw, row.drawn_kw, None, row.reference, row.cop_scale)
+            self._fold_cop_evidence(row.asked_kw, row.drawn_kw, None, row.reference, row.cop_scale, observed_cop=None)
         if (owed := self._measured_cop.owed_scale(lambda: ctx._config.cop_scale, dt_util.now(), not experiment)) is not None:
             self._apply_cop_scale(owed)
         if refusal := MeasuredCop.judge_floor(commanded, self._measured_power, params, draw, experiment, draw_range.inside_approach(draw) is not None):
@@ -5296,16 +5309,24 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # deadlocks past it), a draw off the ask on draw_range's evidence; heat skips both.
         row = CopInterval(commanded, cast(float, self._measured_power), self._cop_reference_curve(), priced, dt_util.now())
         ewma = self._measured_cop.walk_ratio(row.ratio)
-        if heat_kw is None and (refusal := self._measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):
+        if heat_kw is None and not install.cop_sensor and (refusal := self._measured_cop.judge_ratio(ewma, row, params, draw, measured_heat)):
             return refusal
-        return self._fold_cop_evidence(commanded, row.drawn_kw, heat_kw, row.reference)
+        return self._fold_cop_evidence(commanded, row.drawn_kw, heat_kw, row.reference, observed_cop=cop)
 
     def _fold_cop_evidence(
         self, commanded: float, electrical_kw: float, heat_kw: float | None,
         reference: tuple[float | None, bool, float | None], read_scale: float | None = None,
+        *, observed_cop: float | None = None,
     ) -> str | None:
-        """The COP fold's tail on one interval's evidence: a cycle's, a counter span's, or a held one's read at ``read_scale``."""
-        modelled_cop, cop_curve_dhw, cop_dhw_temp = reference
+        """The COP fold's tail on one interval's evidence: a cycle's, a counter span's, or a held one's read at ``read_scale``.
+
+        ``observed_cop`` is a COP sensor's figure for that evidence, which on an
+        install with one answers alone (``flow_meter.cop_evidence``), passed by each caller.
+        """
+        config = _ctx_of(self)._config
+        if not learns_cop(config):
+            return COP_REFUSED_LEARNING_OFF
+        install, (modelled_cop, cop_curve_dhw, cop_dhw_temp) = probe_install(config), reference
         if modelled_cop is None:
             # A genuinely blended interval: one ratio cannot be attributed to
             # either curve, and guessing puts a DHW-shaped error into the
@@ -5313,15 +5334,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return COP_REFUSED_BLENDED
         if modelled_cop <= 0.1:
             return COP_REFUSED_MODELLED
-        if (measured := probe_install(_ctx_of(self)._config).cop_sample(heat_kw, bool(cop_curve_dhw))) is None:
-            return COP_REFUSED_NO_HEAT
+        if (measured := install.cop_sample(observed_cop if install.cop_sensor else heat_kw, bool(cop_curve_dhw))) is None:
+            return COP_REFUSED_NO_COP if install.cop_sensor else COP_REFUSED_NO_HEAT
 
         # ``cop_scale`` multiplies the *nameplate* curve and ``modelled_cop``
         # already carries it, so the target is the current scale times the
         # observed correction; the correction alone makes 1.0 the only fixed
         # point. ``cop_evidence`` owns both inferences.
         observed_cop, target_scale = cop_evidence(
-            modelled_cop, commanded, electrical_kw, heat_kw, self._cop_scale if read_scale is None else read_scale
+            modelled_cop, commanded, electrical_kw, heat_kw, self._cop_scale if read_scale is None else read_scale,
+            observed_cop if install.cop_sensor else None,
         )
         if not np.isfinite(observed_cop) or observed_cop <= 0.1:
             return COP_REFUSED_OBSERVED
@@ -5349,7 +5371,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # low duty, feeds the health watch; an inference or estimate trains the scale alone.
         if measured:
             self._measured_cop.record(observed_cop, cop_curve_dhw, cop_dhw_temp, dt_util.now())
-            self._observe_cop_health(float(observed_cop), cop_curve_dhw)
+            self._observe_cop_health(float(observed_cop), cop_curve_dhw, install.cop_sensor)
         # #17 (gated): and the capacity envelope, for the same reason.
         self._fold_capacity_envelope(float(observed_cop), heat_kw)
         return None
@@ -6615,7 +6637,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # The pump's own water (#1067; ``flow_meter.observe_water``), after the
         # mode read its run state reads. Written every cycle INCLUDING the
         # unreadable case: ``observe_temps`` clears what it is not given.
-        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals)
+        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)),
+                      self._pump_signals, heat_energy.meter_of(self), self._measured_power)
         self._check_pump_mode_expired()
         # The arbiter's own gate, wired here: the coordinator owns both
         # sides of the seam, so setpoint_check needs no import-time hook
@@ -7762,7 +7785,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             "pump_max_power": getattr(self._optimization_result, "solve_band", None) or None,
             "cop_observability": cop_observability(
                 electric=install.cop_electric(), measured_heat=install.measured_heat,
-                estimated=install.heat_estimated or install.power_estimated,
+                estimated=install.cop_estimated if install.cop_sensor else install.heat_estimated or install.power_estimated,
+                sensor=install.cop_sensor,
             ),
             "defrost_derate": self._defrost.factor(
                 ctx._current_state.outdoor_temperature, self._current_humidity()
@@ -9186,7 +9210,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._internal_gains_profile, ctx._thermal_params, previous_time, residual, dt_h
         )
     def _observe_cop_health(
-        self, observed_cop: float, dhw_curve: bool = False
+        self, observed_cop: float, dhw_curve: bool = False, sensor: bool = False
     ) -> None:
         """#12: the weeks-scale compressor-health watch.
 
@@ -9209,6 +9233,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if judged is None:
             return
         lift, curve = judged
+        # A COP sensor's samples keep baselines of their own (#4002): never a heat meter's.
+        curve = cop_law.sensor_curve(curve) if sensor else curve
         observed_cop = observed_cop / lift
         outdoor = float(getattr(self, "_ctx", self)._current_state.outdoor_temperature)
         bucket = (int(np.floor(outdoor / 3.0)), curve)

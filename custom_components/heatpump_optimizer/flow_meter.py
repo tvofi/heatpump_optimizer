@@ -12,6 +12,10 @@ inference (``probe_install``'s ``flow_heat``), whatever electrical signal the
 install has. The meter sits in the heat-pump loop, on the probes' water. An
 install with none of the keys reads exactly what it read before.
 
+A COP sensor (#4002, Markus8510) is the COP evidence alone where configured
+(:func:`read_cop`): it moves the COP scale and the health watch, and the heat
+above keeps every other use.
+
 Kept free of Home Assistant imports so it can be unit-tested directly, like
 ``flow_lift``.
 """
@@ -34,6 +38,10 @@ MIN_RUN_FLOW_KG_S = 0.02
 RUN_METERED = "metered"
 RUN_STOPPED = "stopped"
 RUN_UNSEEN = "unseen"
+
+#: The COP readings :func:`read_cop` takes as evidence, inclusive. An idle
+#: pump's 0 and a start-up spike are outside it: no measurement of a run.
+COP_READING_RANGE = (0.5, 10.0)
 
 
 def metered_run(running: bool | None, duty: str | None, sees_dhw: bool) -> str | None:
@@ -72,6 +80,36 @@ def needs_probes(page: Any, current: Any) -> dict[str, str]:
     if changed and saved.get(flow) and not all(map(saved.get, probes)):
         return {"base": "flow_meter_needs_probes"}
     return {}
+
+
+def cop_entity_needs_power(page: Any, current: Any) -> dict[str, str]:
+    """The options flow's refusal of a COP sensor with no electrical figure to weigh it by.
+
+    Neither a power entity nor a heat counter leaves the COP learner no
+    running interval to fold the reading on. Judged, like :func:`needs_probes`,
+    only on a save that changes one of the three keys.
+    """
+    saved = {**current, **page}
+    keys = (const.CONF_COP_ENTITY, const.CONF_POWER_ENTITY, const.CONF_HEAT_ENERGY_ENTITY)
+    changed = any(k in page and page[k] != current.get(k) for k in keys)
+    if changed and saved.get(keys[0]) and not any(map(saved.get, keys[1:])):
+        return {"base": "cop_entity_needs_power"}
+    return {}
+
+
+def learns_cop(config: Any) -> bool:
+    """Whether the COP learner takes evidence at all (``CONF_COP_LEARNING_ENABLED``, #4002)."""
+    return bool((config or {}).get(const.CONF_COP_LEARNING_ENABLED, const.DEFAULT_COP_LEARNING_ENABLED))
+
+
+def read_cop(reader: Any, config: Any) -> float | None:
+    """This cycle's COP sensor reading, or ``None``: unset, unreadable or
+    outside :data:`COP_READING_RANGE`. An unset slot is not read."""
+    if not (config or {}).get(const.CONF_COP_ENTITY):
+        return None
+    got = reader.read(const.CONF_COP_ENTITY)
+    low, high = COP_READING_RANGE
+    return got.value if got.ok and low <= got.value <= high else None
 
 
 def thermal_output_kw(
@@ -166,28 +204,31 @@ def cop_evidence(
     electrical_kw: float,
     heat_kw: float | None,
     cop_scale: float,
+    observed_cop: float | None = None,
 ) -> tuple[float, float]:
     """``(observed COP, cop_scale target)`` for one interval.
 
-    With ``heat_kw`` measured the COP is observed outright, heat over
-    electricity, and the target is the current scale times its ratio to
-    ``modelled_cop``. Without it the delivered heat is assumed to be what the
+    A COP sensor's ``observed_cop`` is the observed COP. Otherwise, with
+    ``heat_kw`` measured the COP is observed outright, heat over
+    electricity. Either way the target is the current scale times its ratio to
+    ``modelled_cop``. Without both the delivered heat is assumed to be what the
     plan intended, ``commanded_kw`` at ``modelled_cop``, which is the
     v4.0.5 inference and its float order, kept bit for bit.
     """
-    if heat_kw is None:
+    if heat_kw is None and observed_cop is None:
         observed = modelled_cop * commanded_kw / electrical_kw
         return observed, cop_scale * commanded_kw / electrical_kw
-    observed = heat_kw / electrical_kw
+    observed = heat_kw / electrical_kw if observed_cop is None else observed_cop
     return observed, cop_scale * observed / modelled_cop
 
 
 def space_reference_cop(
-    model: Any, outdoor_c: float, heat_kw: float | None, supply_c: float | None
+    model: Any, outdoor_c: float, observed: bool, supply_c: float | None
 ) -> float:
     """The space COP an interval's evidence is judged against.
 
-    A measured COP (``heat_kw``) carries the lift of the supply the machine
+    A measured COP (``observed``: a measured heat, or a COP sensor's reading)
+    carries the lift of the supply the machine
     ran at, so it is judged at that supply: the one COP law at a known water
     temperature, which :meth:`~.thermal_model.ThermalModel.compute_cop_dhw`
     is. The scale then learns what is left once lift is accounted for, and no
@@ -196,18 +237,23 @@ def space_reference_cop(
     before: the commanded inference already carries the lift in the draw
     (``_cop_reference_curve``'s #1067 note).
     """
-    if heat_kw is None or supply_c is None:
+    if not observed or supply_c is None:
         return float(model.compute_cop(outdoor_c))
     return float(model.compute_cop_dhw(outdoor_c, supply_c))
 
 
 def observe_water(
-    bias: Any, reader: Any, config: Any, running: bool | None = None, signals: Any = None
+    bias: Any, reader: Any, config: Any, running: bool | None = None, signals: Any = None,
+    meter: Any = None, power_kw: float | None = None,
 ) -> None:
-    """Fold this cycle's supply temperature and heat output into the flow-bias holder.
+    """Fold this cycle's supply temperature, heat output and COP reading into the flow-bias holder.
 
     ``running`` is the compressor's settled class and ``signals`` this cycle's
-    ``pump_signals`` read, whose duty :func:`metered_run` reads.
+    ``pump_signals`` read, whose duty :func:`metered_run` reads. On a heat
+    counter's ``meter`` the COP reading is weighed into the open span by the
+    cycle's electricity (``HeatEnergyMeter.cycle_elec_kwh`` of ``power_kw``,
+    the power entity's reading); never the commanded kW, the inference a
+    COP sensor replaces.
     """
     temps = read_water_temps(reader)
     duty = None if signals is None else observed_duty(signals.mode.key, signals.mode_live)
@@ -215,3 +261,5 @@ def observe_water(
     bias.observe_temps(
         temps[0], heat_output_kw=read_heat_output_kw(reader, config, temps, run)
     )
+    counter = meter is not None and meter.counter
+    bias.observe_cop(read_cop(reader, config), meter.cycle_elec_kwh(power_kw) if counter else None)

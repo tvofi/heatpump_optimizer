@@ -1360,6 +1360,18 @@ ESTIMATE_ID_MARK: Final = "estimat"
 #: never assumed: off, a hot-water interval records no measured COP.
 CONF_HEAT_METER_SEES_DHW: Final = "heat_meter_sees_dhw"
 DEFAULT_HEAT_METER_SEES_DHW: Final = False
+#: Optional sensor carrying the pump's instantaneous COP, as a helper dividing
+#: a heat meter by a power meter does (#4002, Markus8510). A configured one is
+#: the COP evidence alone (``flow_meter.read_cop``); its source answers as
+#: ``CONF_POWER_SOURCE``'s does, and its own hot-water flag falls back to
+#: ``CONF_HEAT_METER_SEES_DHW``.
+CONF_COP_ENTITY: Final = "heat_pump_cop_entity"
+CONF_COP_SOURCE: Final = "heat_pump_cop_source"
+CONF_COP_SEES_DHW: Final = "heat_pump_cop_sees_dhw"
+#: Off: no interval reaches the COP learner, and the plan prices the law in
+#: force (map or nameplate) at the configured ``cop_scale`` (#4002).
+CONF_COP_LEARNING_ENABLED: Final = "cop_learning_enabled"
+DEFAULT_COP_LEARNING_ENABLED: Final = True
 CONF_FREQ_CONTROL_MODE: Final = "freq_control_mode"
 #: The two frequency-control stages. Anything unrecognised in config reads
 #: as observe. Here rather than in ``freq_control`` because ``entry_config``
@@ -1905,6 +1917,8 @@ INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_RETURN_TEMP_ENTITY] = 30.0
 INPUT_MAX_AGE_MINUTES[CONF_FLOW_METER_ENTITY] = 30.0
 # A thermal meter is read with the electrical one it is divided by.
 INPUT_MAX_AGE_MINUTES[CONF_THERMAL_POWER_ENTITY] = 30.0
+# A COP reading is that ratio, at the same instant.
+INPUT_MAX_AGE_MINUTES[CONF_COP_ENTITY] = 30.0
 
 # Humidity drives the mold floor: a frozen sensor would hold a raised floor
 # forever, so it gets the reader's indoor-scale limit.
@@ -1933,6 +1947,8 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     CONF_FLOW_METER_ENTITY: math.inf,
     # Heat holds 0 kW while the pump idles, as electricity does.
     CONF_THERMAL_POWER_ENTITY: math.inf,
+    # A helper's ratio holds while its two inputs do.
+    CONF_COP_ENTITY: math.inf,
     # The room probe's own humidity channel: the room's quiet-store bound.
     CONF_INDOOR_HUMIDITY_ENTITY: QUIET_STORE_MAX_AGE_MINUTES,
 }

@@ -452,6 +452,9 @@ class _InBias:
     def observe_temps(self, supply, heat_output_kw=None):
         self.seen = (supply, heat_output_kw)
 
+    def observe_cop(self, cop, elec_kwh):
+        self.cop = (cop, elec_kwh)
+
 
 def _in_obs(flow, running, mode_key, live=True, sees=False):
     extra = {_in_const.CONF_POWER_ENTITY: "sensor.p"}
@@ -632,6 +635,254 @@ R.check(
     and _in_src.index("_observe_heat_energy(self, reader, _mode_now)")
     < _in_src.index("observe_water(self._flow_bias")
     and _in_src.index("self._pump_signals = pump_arbiter.own(") < _in_src.index("observe_water(self._flow_bias"),
+)
+
+
+R.section("a COP sensor answers alone for COP evidence, and the COP learner can be turned off (R11-OUTSIDE-COP-SOURCE part 2, #4002)")
+
+# R11-OUTSIDE-COP-SOURCE part 2 (outside request #4002 by Markus8510): a COP
+# sensor the user chooses (``flow_meter.read_cop``) is the COP evidence alone
+# where configured, read once per cycle; on a heat-counter install its readings
+# fold once per span as their electric-weighted mean. The switch
+# ``cop_learning_enabled`` (Markus8510's comment on #4002) stops the learner.
+# Null control throughout: an install without the keys folds as before (the
+# heat-metered and inference arms below, and the unchanged checks above).
+import asyncio  # noqa: E402
+
+from heatpump_optimizer import coordinator as _cs_cm  # noqa: E402
+from heatpump_optimizer.flow_lift import FlowCurveBias as _CsBias  # noqa: E402
+from heatpump_optimizer.thermal_model import probe_install as _cs_probe  # noqa: E402
+
+_CS_COP = _in_const.CONF_COP_ENTITY
+_CS_POWER = {_in_const.CONF_POWER_ENTITY: "sensor.hp_power"}
+_CS_SENSOR = {**_CS_POWER, _CS_COP: "sensor.cop"}
+_CS_BOUNDS = (_cs_cm.HOUSE_LOSS_MIN_SAMPLE_HOURS, _cs_cm.HOUSE_LOSS_MAX_SAMPLE_HOURS)
+
+
+class _CsReader:
+    """A reader holding one COP reading and no other slot; records each key asked."""
+
+    def __init__(self, cop):
+        self.cop, self.asked = cop, []
+
+    def read(self, key):
+        self.asked.append(key)
+        value = self.cop if key == _CS_COP else None
+        return _InNs(ok=value is not None, value=value)
+
+
+_cs_cfg = {_CS_COP: "sensor.cop"}
+_cs_reads = {v: _in.read_cop(_CsReader(v), _cs_cfg) for v in (0.49, 0.5, 3.4, 10.0, 10.01)}
+_cs_unset = _CsReader(3.4)
+R.check(
+    "read_cop takes a reading inside 0.5..10 inclusive and none just outside; an unset slot is not read",
+    _cs_reads == {0.49: None, 0.5: 0.5, 3.4: 3.4, 10.0: 10.0, 10.01: None}
+    and _in.read_cop(_cs_unset, {}) is None and _cs_unset.asked == []
+    and _in.read_cop(_CsReader(None), _cs_cfg) is None,
+    f"{_cs_reads} asked {_cs_unset.asked}",
+)
+_cs_real = _InReader(FakeHass({"sensor.cop": FakeState("3.4", last_updated=minutes_ago(1, _IN_NOW))}),
+                     _cs_cfg, now=lambda: _IN_NOW)
+_cs_dead = _InReader(FakeHass({"sensor.cop": FakeState("3.4", last_updated=minutes_ago(600, _IN_NOW),
+                                                       last_reported=minutes_ago(45, _IN_NOW))}),
+                     _cs_cfg, now=lambda: _IN_NOW)
+_cs_idle = _InReader(FakeHass({"sensor.cop": FakeState("0", last_updated=minutes_ago(1, _IN_NOW))}),
+                     _cs_cfg, now=lambda: _IN_NOW)
+R.check(
+    "through the input reader a unitless COP state reads as itself; one re-reported and then silent "
+    "past 30 min, and an idle 0, are no reading",
+    _in.read_cop(_cs_real, _cs_cfg) == 3.4 and _in.read_cop(_cs_dead, _cs_cfg) is None
+    and _in.read_cop(_cs_idle, _cs_cfg) is None,
+    f"{_in.read_cop(_cs_real, _cs_cfg)!r} {_in.read_cop(_cs_dead, _cs_cfg)!r}",
+)
+
+
+def _cs_p(**cfg):
+    return _cs_probe({**_CS_SENSOR, **cfg})
+
+
+R.check(
+    "probe_install: a COP sensor's ratio is measured unless marked an estimate, whatever the power "
+    "meter's class; its hot-water flag is its own and falls back to the heat reading's",
+    _cs_p().cop_measured(False) and not _cs_p().cop_measured(True)
+    and not _cs_p(heat_pump_cop_source="estimate").cop_measured(False)
+    and not _cs_probe({**_CS_POWER, _CS_COP: "sensor.pump_estimated_cop"}).cop_measured(False)
+    and _cs_probe({"heat_pump_power_entity": "sensor.pump_estimated_power_draw", _CS_COP: "sensor.cop"}).cop_measured(False)
+    and _cs_p(heat_meter_sees_dhw=True).cop_measured(True)
+    and not _cs_p(heat_meter_sees_dhw=True, heat_pump_cop_sees_dhw=False).cop_measured(True)
+    and _cs_p(heat_pump_cop_sees_dhw=True).cop_measured(True) and not _cs_p(heat_pump_cop_sees_dhw=True).heat_sees_dhw
+    and not _cs_probe(_CS_POWER).cop_sensor and not _cs_probe({_CS_COP: ""}).cop_sensor,
+)
+R.check(
+    "the options flow refuses a COP sensor with neither a power meter nor a heat counter, judged only "
+    "on a save that touches one of the three keys",
+    _in.cop_entity_needs_power({_CS_COP: "sensor.cop"}, {}) == {"base": "cop_entity_needs_power"}
+    and _in.cop_entity_needs_power({_CS_COP: "sensor.cop"}, _CS_POWER) == {}
+    and _in.cop_entity_needs_power({_CS_COP: "sensor.cop"}, {"heat_pump_heat_energy_entity": "sensor.he"}) == {}
+    and _in.cop_entity_needs_power({"heat_pump_cop_sees_dhw": True}, {_CS_COP: "sensor.cop"}) == {}
+    and _in.cop_entity_needs_power({_in_const.CONF_POWER_ENTITY: None}, _CS_SENSOR) == {"base": "cop_entity_needs_power"},
+)
+
+
+def _cs_fold(ratio, heat=None, dhw=False, **cfg):
+    """One interval through the fold's tail, the sensor reading ``ratio`` x the modelled COP (``None``: no reading).
+
+    ``heat`` is a measured heat in units of the modelled COP x the 2 kW drawn.
+    ``(refusal, scale before, scale after, samples, baseline, measured COP)``.
+    """
+    c = _t2_coord(**cfg)
+    c._current_state.outdoor_temperature = 8.0
+    model = c._thermal_model.compute_cop_dhw(8.0, 48.0) if dhw else c._thermal_model.compute_cop(8.0)
+    before = c._cop_scale
+    refusal = c._fold_cop_evidence(2.0, 2.0, None if heat is None else heat * model * 2.0, (model, dhw, 48.0 if dhw else None),
+                                   observed_cop=None if ratio is None else ratio * model)
+    return refusal, before, c._cop_scale, c._cop_samples, dict(c._cop_baseline), c._measured_cop.cop
+
+
+_cs_up, _cs_null = _cs_fold(1.2, **_CS_SENSOR), _cs_fold(1.0, **_CS_SENSOR)
+_CS_THERMAL = {**_CS_POWER, _in_const.CONF_THERMAL_POWER_ENTITY: "sensor.heat"}
+_cs_rank = _cs_fold(1.2, heat=0.8, **_CS_THERMAL, **{_CS_COP: "sensor.cop"})
+_cs_heat = _cs_fold(None, heat=0.8, **_CS_THERMAL)
+R.check(
+    "a sensor reading 1.2 x the modelled COP targets 1.2 x the scale, and one reading the model leaves it "
+    "(null control); over a heat meter reading 0.8 x the sensor answers, while the meter alone lowers it",
+    abs(_in.cop_evidence(2.5, 2.0, 2.0, None, 1.0, 1.2 * 2.5)[1] - 1.2) < 1e-12
+    and _in.cop_evidence(2.5, 2.0, 2.0, 4.0, 1.0, 3.0) == (3.0, 1.0 * 3.0 / 2.5)
+    and _cs_up[0] is None and _cs_up[2] > _cs_up[1] and _cs_up[3] == 1
+    and _cs_null[0] is None and abs(_cs_null[2] - _cs_null[1]) < 1e-12 and _cs_null[3] == 1
+    and _cs_rank[0] is None and _cs_rank[2] == _cs_up[2]
+    and _cs_heat[0] is None and _cs_heat[2] < _cs_heat[1],
+    f"up {_cs_up[:4]} null {_cs_null[:4]} rank {_cs_rank[:4]} heat {_cs_heat[:4]}",
+)
+_cs_dead_fold = _cs_fold(None, heat=1.1, **_CS_THERMAL, **{_CS_COP: "sensor.cop"})
+_cs_infer = _cs_fold(None, **_CS_POWER)
+R.check(
+    "a configured sensor with no reading refuses no_cop_reading with a heat reading present, never "
+    "falling back to the heat or the inference; with no sensor the inference still folds (null)",
+    _cs_dead_fold[0] == "no_cop_reading" == _in_acc.COP_REFUSED_NO_COP
+    and _cs_dead_fold[2] == _cs_dead_fold[1] and _cs_dead_fold[3] == 0
+    and _cs_infer[0] is None and _cs_infer[3] == 1,
+    f"dead {_cs_dead_fold[:4]} inference {_cs_infer[:4]}",
+)
+_cs_est = _cs_fold(1.2, **_CS_SENSOR, heat_pump_cop_source="estimate")
+R.check(
+    "an estimate-class sensor trains the scale but records no measured COP and no health-watch sample; "
+    "a meter-class one records both, under the sensor's own baseline, apart from a heat meter's",
+    _cs_est[0] is None and _cs_est[2] == _cs_up[2] and _cs_est[3] == 1 and _cs_est[4] == {} and _cs_est[5] is None
+    and list(_cs_up[4]) == [(2, "sensor")] and _cs_up[5] is not None
+    and list(_cs_fold(None, heat=1.2, **_CS_THERMAL)[4]) == [(2, False)],
+    f"estimate {_cs_est} meter {_cs_up[4]} {_cs_up[5]}",
+)
+_cs_dhw = {f: _cs_fold(1.0, dhw=True, **_CS_SENSOR, **cfg)[4] for f, cfg in (
+    ("own on", {"heat_pump_cop_sees_dhw": True}), ("falls back", {"heat_meter_sees_dhw": True}),
+    ("own off", {"heat_meter_sees_dhw": True, "heat_pump_cop_sees_dhw": False}), ("unset", {}))}
+R.check(
+    "a hot-water interval records the sensor's hot-water baseline only where its own flag, or the heat "
+    "reading's it falls back to, says it sees that circuit",
+    {k: list(v) for k, v in _cs_dhw.items()} == {
+        "own on": [(2, "sensor:dhw")], "falls back": [(2, "sensor:dhw")], "own off": [], "unset": []},
+    f"{_cs_dhw}",
+)
+_cs_learn_off = _cs_fold(1.2, **_CS_SENSOR, cop_learning_enabled=False)
+_cs_off = _t2_coord(**_CS_SENSOR, cop_learning_enabled=False)
+_cs_nopower = _t2_coord()
+_cs_on, _cs_onoff = _t2_coord(**_CS_SENSOR), _t2_coord(**_CS_SENSOR, cop_learning_enabled=False)
+_cs_on._load_scalar_learners({"cop_scale": 1.3, "cop_samples": 40})
+_cs_onoff._load_scalar_learners({"cop_scale": 1.3, "cop_samples": 40})
+R.check(
+    "the COP learner turned off refuses every interval, before the power check, and loads no learned "
+    "scale: the plan prices the configured one; on, the stored scale loads (null)",
+    _cs_learn_off[0] == "cop_learning_off" == _in_acc.COP_REFUSED_LEARNING_OFF
+    and _cs_learn_off[2] == _cs_learn_off[1] and _cs_learn_off[3] == 0
+    and _cs_off._fold_measured_cop(None) == "cop_learning_off" and _cs_nopower._fold_measured_cop(None) == "no_measured_power"
+    and (_cs_on._cop_scale, _cs_on._cop_samples) == (1.3, 40)
+    and (_cs_onoff._cop_scale, _cs_onoff._cop_samples) == (_cs_onoff._config.cop_scale, 0)
+    and _cs_onoff._thermal_params.cop_scale == _cs_onoff._config.cop_scale,
+    f"off {_cs_learn_off[:4]} loads on {(_cs_on._cop_scale, _cs_on._cop_samples)} "
+    f"off {(_cs_onoff._cop_scale, _cs_onoff._cop_samples)}",
+)
+
+# The span's figure: readings 3, 4, 5 at 1, 1, 2 kWh read 4.25, where an
+# unweighted mean reads 4.0 and the last reading 5.0 (the design's null 5).
+_cs_b = _CsBias()
+for _cs_cop, _cs_kwh in ((3.0, 1.0), (4.0, 1.0), (5.0, 2.0), (9.0, None), (9.0, 0.0), (None, 3.0)):
+    _cs_b.observe_cop(_cs_cop, _cs_kwh)
+_cs_span = _cs_b.take_span_cop()
+R.check(
+    "the span's sensor COP is the electric-weighted mean, a reading without electricity weighs nothing, "
+    "taking it resets, and the persisted flow bias carries none of it",
+    _cs_span == 4.25 and _cs_b.take_span_cop() is None and _cs_b.cop_reading is None
+    and _cs_b.as_dict() == {"bias_k": 0.0, "samples": 0},
+    f"{_cs_span!r}",
+)
+_cs_m = heat_energy.HeatEnergyMeter()
+for _cs_h, _cs_e in ((0.0, 100.0), (0.5, 100.8), (1.0, 100.5)):
+    _cs_m.observe_counters(_IN_NOW + timedelta(hours=_cs_h), 10.0 + _cs_h, _cs_e, configured=True,
+                           cadence_h=0.5, bounds_h=_CS_BOUNDS, max_heat_kw=30.0)
+    if _cs_h == 0.5:
+        _cs_cyc = (_cs_m.cycle_elec_kwh(3.0), _cs_m.cycle_elec_kwh(None))
+R.check(
+    "a cycle's electricity is the power reading over the cycle, else the electric counter's step; a "
+    "counter running backwards, or no figure at all, is none",
+    _cs_cyc[0] == 1.5 and abs(_cs_cyc[1] - 0.8) < 1e-9 and _cs_m.cycle_elec_kwh(None) is None
+    and heat_energy.HeatEnergyMeter().cycle_elec_kwh(2.0) is None,
+    f"{_cs_cyc} backwards {_cs_m.cycle_elec_kwh(None)!r}",
+)
+
+
+def _cs_counter(cycles, power=True, energy=True, first=None):
+    """Counter spans with a COP sensor through ``observe_water`` and the span close, as a cycle runs them.
+
+    ``cycles``: ``(COP reading, kW drawn)`` per cycle, from the opening read; a
+    span closes every second cycle after it. ``first``: ``"frozen"`` makes the
+    first span an unplanned charge, ``"refused"`` resets its heat counter.
+    Returns the coordinator and each cycle's ``(refusal, measured COP)``.
+    """
+    c = _t2_coord(**(_CS_POWER if power else {}), **({"heat_pump_energy_entity": "sensor.e"} if energy else {}),
+                  heat_pump_heat_energy_entity="sensor.he", heat_pump_cop_entity="sensor.cop")
+    c._current_state.outdoor_temperature = 8.0
+    c._current_action = {"power": 2.0}
+    m, heat, elec, out = heat_energy.meter_of(c), 100.0, 50.0, []
+    for i, (cop, kw) in enumerate(cycles):
+        at = _IN_NOW + timedelta(hours=0.5 * i)
+        heat += 3.0 * kw * 0.5  # the counter's own heat: the sensor answers for the COP
+        elec += kw * 0.5
+        if first == "refused" and i == 2:
+            heat -= 50.0
+        m.observe_counters(at, heat, elec if energy else None, configured=True, cadence_h=0.5,
+                           bounds_h=_CS_BOUNDS, max_heat_kw=60.0)
+        m.tank_c = (m.tank_c[1], 40.0 + (10.0 if first == "frozen" and i == 2 else 0.0))
+        c._measured_power = kw if power else None
+        _in.observe_water(c._flow_bias, _CsReader(cop), c.effective_config, None, None, m, c._measured_power)
+        c._last_house_sample, c._last_house_sample_time = replace(c._current_state), at
+        c._learn_measured_cop()
+        asyncio.run(_cs_cm._async_learn_heat_span(c, {"cop": c._measured_cop.refusal == _in_acc.COP_REFUSED_SPAN_OPEN}))
+        out.append((c._measured_cop.refusal, c._measured_cop.cop))
+    return c, out
+
+
+# The opening read's reading is before the span; then 3.0 at 2 kW and 5.0 at
+# 6 kW: (3 x 1 + 5 x 3) / 4 = 4.5 (unweighted 4.0, last 5.0).
+_CS_ONE = [(7.0, 2.0), (3.0, 2.0), (5.0, 6.0)]
+_cs_w = {k: _cs_counter(_CS_ONE, **kw)[1][-1] for k, kw in (("power", {}), ("counter only", {"power": False}))}
+_cs_dead_span = _cs_counter([(None, 2.0)] * 3)[1][-1]
+R.check(
+    "a counter span folds the sensor's electric-weighted mean once, at its close, weighed by the power "
+    "reading or, without one, the electric counter's step; a span with no reading refuses no_cop_reading",
+    _cs_w == {"power": (None, 4.5), "counter only": (None, 4.5)}
+    and _cs_dead_span[0] == "no_cop_reading",
+    f"{_cs_w} dead {_cs_dead_span}",
+)
+# A first span frozen (an unplanned charge) or refused (its counter reset) still
+# takes its readings, 9.0 each, so the next span reads its own 3.0 alone.
+_CS_TWO = [(7.0, 2.0), (9.0, 2.0), (9.0, 2.0), (3.0, 2.0), (3.0, 2.0)]
+_cs_next = {k: _cs_counter(_CS_TWO, first=k)[1] for k in ("frozen", "refused", None)}
+R.check(
+    "a span frozen or refused at its close still drops its readings, so the next span folds its own alone",
+    _cs_next["frozen"][2][0] == "learners_frozen" and _cs_next["frozen"][4] == (None, 3.0)
+    and _cs_next["refused"][2][0] == "counter_reset" and _cs_next["refused"][4] == (None, 3.0)
+    and _cs_next[None][2] == (None, 9.0) and _cs_next[None][4] == (None, 3.0),
+    f"{_cs_next}",
 )
 
 

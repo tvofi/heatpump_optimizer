@@ -31,7 +31,7 @@ Kept free of Home Assistant imports so it can be unit-tested directly, like
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -148,6 +148,11 @@ class FlowCurveBias:
     #: This cycle's thermal output in kW read off the flow meter, or
     #: ``None`` (#2016). Set by ``observe_temps``; not persisted.
     heat_output_kw: float | None = None
+    #: This cycle's COP sensor reading (#4002), or ``None``. Not persisted.
+    cop_reading: float | None = None
+    #: The open counter span's sensor COP x electricity and electricity, kWh
+    #: (:meth:`take_span_cop`). Not persisted: a restart drops a partial span.
+    span_cop: tuple[float, float] = field(default=(0.0, 0.0), repr=False)
 
     def observe_temps(
         self,
@@ -169,6 +174,21 @@ class FlowCurveBias:
             else None
         )
         self.heat_output_kw = heat_output_kw
+
+    def observe_cop(self, cop: float | None, elec_kwh: float | None) -> None:
+        """Record this cycle's COP reading, and weigh it into the open span by
+        the cycle's electricity (``None`` off a counter span, or unknown)."""
+        self.cop_reading = cop
+        if cop is not None and elec_kwh is not None and elec_kwh > 0.0:
+            weighted, elec = self.span_cop
+            self.span_cop = (weighted + cop * elec_kwh, elec + elec_kwh)
+
+    def take_span_cop(self) -> float | None:
+        """The closing span's electric-weighted mean COP, the sensor's heat
+        over the span's electricity; ``None`` with no weighed reading. Resets."""
+        weighted, elec = self.span_cop
+        self.span_cop = (0.0, 0.0)
+        return weighted / elec if elec > 0.0 else None
 
     def observe(self, measured_supply: float, curve_supply: float) -> None:
         """Fold one (measured, curve) pair into the bias."""
