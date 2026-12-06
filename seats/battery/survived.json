@@ -1,0 +1,9 @@
+{
+  "custom_components/heatpump_optimizer/battery.py:StorageComponent.soc CMP_BOUND 98af9e22": "        if usable <= 1e-9:",
+  "custom_components/heatpump_optimizer/battery.py:VirtualBattery.hours_of_autonomy CMP_BOUND e40d56fc": "        if rate <= 1e-6:",
+  "custom_components/heatpump_optimizer/battery.py:VirtualBattery.hours_of_autonomy GUARD_OFF e40d56fc": "        if rate <= 1e-6:",
+  "custom_components/heatpump_optimizer/battery.py:VirtualBattery.round_trip_efficiency CMP_BOUND 0e07e8fd": "        if stored <= 1e-9:",
+  "custom_components/heatpump_optimizer/battery.py:VirtualBattery.soc CMP_BOUND 98af9e22": "        if usable <= 1e-9:",
+  "custom_components/heatpump_optimizer/battery.py:VirtualBattery.soc GUARD_OFF 98af9e22": "        if usable <= 1e-9:",
+  "custom_components/heatpump_optimizer/battery.py:build CLAMP_DROP 614109f3": "                else min(float(slab_max), float(params.buffer_max_temp))"
+}

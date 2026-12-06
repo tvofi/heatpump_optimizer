@@ -1,0 +1,50 @@
+MODULE DRAIN custom_components/heatpump_optimizer/battery.py: 10 unpinned site(s)
+  10 unpinned site(s) of 8837 candidate sites, 10 at the ratchet base HEAD^1; the ledger agrees with the deterministic inventory; this scope drives neither tests/harness_headers.py, tests/stress.py -- each measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011) -- and 17 recorded killed_by disposition(s) name one, so those pins stay in the ledger and this lane re-verifies none of them
+MUTATION TABLE -- scope full: every production module
+  SKIP tests/harness_headers.py (this scope does not drive it at all: it measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011))
+  SKIP tests/stress.py (this scope does not drive it at all: it measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011))
+DRAIN -- 10 of 10 unpinned site(s), whole anchors under --seed 20261205, to drive; 108 recorded survivor anchor(s) drawn last
+  10 mutant(s) over 114 file(s); drivers in play: tests/arch_score_head.py, tests/block_duty.py, tests/boost_drift_replay.py, tests/boost_duration.py, tests/config_flow_steps.py, tests/cycle_lane.py, tests/debug_collect.py, tests/deployment_shape.py, tests/doc_claims.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_actuation.py, tests/features_inputs.py, tests/features_model.py, tests/features_plan.py, tests/features_surface.py, tests/finite_boundary.py, tests/guard_pins.py, tests/manual_plan.py, tests/plan_view.py, tests/solar_alignment.py, tests/structure.py, tests/typing_ruler.py, tests/wood_advisor.py
+  ref-driven drivers compare against 'HEAD^1' (run.sh's GOLDEN_REF resolution)
+  null control: custom_components/heatpump_optimizer/battery.py:47 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  baseline tests/arch_score_head.py: rc=0 failed=0 52s
+  baseline tests/block_duty.py: rc=0 failed=0 12s
+  baseline tests/env_drift.py: rc=0 failed=0 249s
+  baseline tests/boost_duration.py: rc=0 failed=0 1s
+  baseline tests/boost_drift_replay.py: rc=0 failed=0 194s
+  baseline tests/config_flow_steps.py: rc=0 failed=0 18s
+  baseline tests/debug_collect.py: rc=0 failed=0 1s
+  baseline tests/deployment_shape.py: rc=0 failed=0 2s
+  baseline tests/cycle_lane.py: rc=0 failed=0 42s
+  baseline tests/doc_claims.py: rc=0 failed=0 37s
+  baseline tests/features_actuation.py: rc=0 failed=0 2s
+  baseline tests/features_inputs.py: rc=0 failed=0 17s
+  baseline tests/features_model.py: rc=0 failed=0 1s
+  baseline tests/entities.py: rc=0 failed=0 858s
+  baseline tests/features.py: rc=0 failed=0 878s
+  baseline tests/features_surface.py: rc=0 failed=0 22s
+  baseline tests/features_plan.py: rc=0 failed=0 89s
+  baseline tests/guard_pins.py: rc=0 failed=0 7s
+  baseline tests/manual_plan.py: rc=0 failed=0 6s
+  baseline tests/plan_view.py: rc=0 failed=0 1s
+  baseline tests/solar_alignment.py: rc=0 failed=0 1s
+  baseline tests/structure.py: rc=0 failed=0 23s
+  baseline tests/wood_advisor.py: rc=0 failed=0 1s
+  baseline tests/typing_ruler.py: rc=0 failed=0 22s
+  baseline tests/finite_boundary.py: rc=0 failed=0 94s
+  null control custom_components/heatpump_optimizer/battery.py:47 NULL_COMMENT survived every driver
+  3 mutant(s) rewrite a line a ledger row pins: each row is hidden from that mutant's tree, so it cannot read killed for the row's sake (invalidated_rows)
+  REACH SKIP: 90 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  UNPINNED custom_components/heatpump_optimizer/battery.py:67 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/battery.py:112 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/battery.py:112 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/battery.py:136 CMP_BOUND -- lives
+  UNPINNED custom_components/heatpump_optimizer/battery.py:136 GUARD_OFF -- lives
+  UNPINNED custom_components/heatpump_optimizer/battery.py:148 CMP_BOUND -- lives
+  pinned   custom_components/heatpump_optimizer/battery.py:148 GUARD_OFF -- killed by tests/entities.py
+  pinned   custom_components/heatpump_optimizer/battery.py:151 CLAMP_DROP -- killed by tests/env_drift.py
+  pinned   custom_components/heatpump_optimizer/battery.py:151 CLAMP_DROP -- killed by tests/env_drift.py
+  UNPINNED custom_components/heatpump_optimizer/battery.py:316 CLAMP_DROP -- lives
+
+PIN KILLED: 3 pinned, 7 left unpinned (7 survived, 0 not started for the budget, 0 exclusive tails cut, 0 timed out, 0 skipped) -- a survivor needs a killing check or a survivor_triage verdict, which no tool writes
+DRAIN: measured, 2 anchor(s) to record, 7 site(s) left for a human verdict
