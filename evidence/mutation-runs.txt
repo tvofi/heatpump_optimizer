@@ -1,0 +1,15 @@
+head NULL rc=0  ALL 468 P PASSED
+1
+head start_exclusive rc=1   FAIL at a step boundary the step starting there covers now, not the one ending  [floor=None expected=19.57 is_on=False]  1 of 468 P FAILED
+1
+head end_inclusive rc=1   FAIL at a step boundary the step starting there covers now, not the one ending  [floor=11.9 expected=19.57 is_on=False]  1 of 468 P FAILED
+1
+head margin_strict rc=1   FAIL a shortfall exactly at the configured margin fires the breach  [shortfall=3.57 margin=3.57 is_on=False]  1 of 468 P FAILED
+base NULL rc=0  ALL 466 P PASSED
+1
+base start_exclusive rc=0  ALL 466 P PASSED
+1
+base end_inclusive rc=0  ALL 466 P PASSED
+1
+base margin_strict rc=0  ALL 466 P PASSED
+head(base-prefix file) return_del rc=1  9 of 466 P FAILED
