@@ -13,3 +13,5 @@
 1796510288 HB alive
 1796510892 HB alive
 1796511458 HB STOPPED: runner killed by the session's 2h background limit mid-drain of config_flow (baselines green, null control survived, mutants running); no module reported, no result ref; needs re-fire on a host without the cap
+1796520595 RESUMED from c81597d5d330
+1796520595 INIT box mutpin-b08a
