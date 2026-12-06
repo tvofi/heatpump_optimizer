@@ -287,3 +287,222 @@
   ok   and it writes the table in the layout closure.layout_errors accepts
   ok   --apply-inert leaves the table byte-identical where nothing is predicted (null control)
   ok   and 6d's step line names --apply-inert, not ci-autofix.md's wait, when every red is an INERT READS
+  ok   6d reads no glob from three listed siblings that left INERT, which a glob never files there (R10-CI-LAYOUT-P1)
+  ok   and predicts it from three listed INERT siblings, the same plant otherwise (null control)
+  ok   6d predicts UNDER-SCOPED for a file an INERT edit takes out while the table lists it under inert_reads alone (r10-rca-inert-closure-recording)
+  ok   and is quiet once the closure lists it, the INERT edit otherwise the same (null control)
+  ok   6d refuses an INERT READS a new top-level import adds (the import-edge arm)
+  ok   --apply-inert writes the import-edge arm's entry too, and the prediction then clears
+  ok   an UNDER-SCOPED prediction names --single for its scripts, not ci-autofix.md's wait (M3)
+  ok   an UNCLASSIFIED prediction names the classification, a closure or INERT (M3)
+  ok   and a quiet diff prints no repair (null control)
+  ok   body_push refuses the probe head (a new harness, no inert_reads line) and pushes no body (M2)
+  ok   and pushes it once --apply-inert's entry is committed
+  ok   body_push pushes a head the predictor is quiet on (null control)
+  ok   and refuses a checkout with no predictor rather than passing it silently
+  ok   a topic with no handoff/<topic> is a result body, and the pr-body lint is not run on it (null control)
+  ok   body_push refuses a PR body whose Forward-carry names no file and whose Friction does not parse, printing each ERROR, and pushes nothing (#2524)
+  ok   and refuses the cloud harness's session-link line under Friction by the attribution arm alone, pushing nothing (R10-FLY-NO-FOOTERS)
+  ok   and refuses a body whose Forward-carry the lint passes and carry_audit reads as unrouted, pushing nothing
+  ok   and pushes a body the lint passes (null control: the same body without the session link)
+  ok   and that body's commit names the handoff head it describes in a Code: trailer (V147)
+  ok   a result body, with no handoff/<topic>, names no Code: (null control)
+  ok   and refuses a body the review packet's handoff refusals refuse, naming the signal and pushing nothing (P256)
+  ok   and pushes, saying so, when the handoff refusals cannot be run (rc 3 is never a refusal)
+  ok   and refuses a body whose carry its group does not hold, naming it and pushing nothing (CARRY 11)
+  ok   and pushes, saying so, when the roster cannot be read (rc 3 is never a refusal)
+  ok   and refuses a body pushed from a checkout that is not the head at handoff/<topic>
+  ok   6d stays quiet on a new selectable script: the derive plans its recording by construction (C1)
+  ok   6d predicts ADDED UNPINNED for a guard the diff adds with no pin
+  ok   and an unpinned site warns, never refuses: mutation-autofix may pin it after the push
+  ok   6d predicts STALE PIN for a pinned line the diff edits, and refuses on it (rc=1)
+  ok   a stale pin refuses, unlike an unpinned site: mutation-autofix never drops a pin
+  ok   a stale pin main already carries warns and names main, never refuses an unrelated branch (null control)
+  ok   6d charges no branch with an unrecorded script main already carries (null control)
+  ok   and so the unrelated branch passes 6d
+  ok   6d predicts pr-contract's carry refusal for a destination the roster lacks, and refuses (rc=1)
+  ok   6d stays quiet on a body with no finding to carry (null control)
+  ok   6d charges no branch that only edits the derive script with a script main already left unrecorded (C1: a lane edit can drop nothing)
+  ok   6d writes the three planted site keys for step 7d
+  ok   and a line holding two comparison mutants is one key carrying its multiplicity
+  ok   7d refuses a body with no ## Unpinned sites when sites are owed
+  ok   7d refuses a section that omits a listed site
+  ok   and names the omitted site
+  ok   7d passes a section naming every listed site (null control)
+  ok   7d reads the keys under ## Unpinned sites only, not anywhere in the body
+  ok   7d refuses a section whose heading is not exactly ## Unpinned sites
+  ok   and its refusal names the heading it found and the one it expects
+  ok   7d passes keys written in backticks (null control)
+  ok   7d matches a key whole, never inside a longer key
+  ok   and passes the same key named whole (null control)
+  ok   7d rule A refuses a 'deleted' sentence for a file the head still draws a site in
+  ok   and names rule A and the key
+  ok   7d rule A reads the second backticked file on a line at its own offset
+  ok   7d rule A passes a 'deleted' sentence for a file with no drawn site (null control)
+  ok   7d rule A refuses a 'deleted' sentence naming the function that holds a drawn site (RCA 6.1)
+  ok   and names the function and the key
+  ok   7d rule A passes a 'deleted' sentence naming a function that holds no drawn site (null control)
+  ok   7d rule B refuses 'pinned by mutation-autofix' for the one site of an equivalent-mutant function
+  ok   and names rule B and the function
+  ok   7d rule B passes a site disposed by a value check (null control)
+  ok   7d rule B passes two drawn sites in one function (not the one drawn site; null control)
+  ok   7d owes nothing when the diff adds no site
+  ok   fill_red writes nothing when step 6d listed no site (null control)
+  ok   and leaves the body byte-identical
+  ok   and a body not naming the mutation red stays refused (null control)
+  ok   fill_red writes the mutation line when step 6d listed sites
+  ok   and policy_lint's red arm then passes the body
+  ok   and the line replaces the section's `none`
+  ok   a body already naming mutation is left alone
+  ok   byte-identical
+  ok   a section with an answer keeps it and gains the line below it
+  ok   --fill-red at the pmut head predicts its sites and writes the line
+  ok   body_push runs --fill-red on the body before the --body-check lint
+  ok   --fill-red asks the predictor one arm, the only one whose sites it writes
+  ok   and ci_predict names that arm, so --only cannot select none
+  ok   6d asks the predictor to record each changed file's own self-test (SELF-TEST READS)
+  ok   and predict_line turns its fifth argument into --record-self-tests on the predictor's command line
+  ok   privacy_line refuses a host path in an added line
+  ok   and names the file and line
+  ok   the same line made home-relative passes (null control)
+  ok   hazard_line refuses an early-exit pipe and a raw wc compare in added lines
+  ok   and names each file, line and rule
+  ok   the here-string and the stripped count pass (null control)
+  ok   step 3f8 calls hazard_line, the function the rows above drive
+  ok   inline_walk_line passes over a tree whose copies match the helper (null control)
+  ok   inline_walk_line refuses a harness whose inlined repo_root differs from the helper
+  ok   and names the drifted file
+  ok   step 3f9 calls inline_walk_line, the function the rows above drive
+  ok   the pin reader finds codeowners_gap.py in a pinned job that grades main
+  ok   this script and these workflows pass the verdict (null control)
+  ok   a pin that never grades main is not counted, and is not a problem (null control)
+  ok   a callee pin falling back to the dispatched PR's base is the PR-only class, not counted and not a problem
+  ok   and led by the restore source ci.yml's prelude resolves, it is still that class (R10-HOTFIX-RESTORE-BASE-SKEW)
+  ok   and led by any other input, it stays unclassified (null control)
+  ok   and a bare `inputs.base` fallback, a branch name no checkout resolves, stays unclassified (null control)
+  ok   a job writing the event base's blob into the checkout under another name than PINNED is unclassified
+  ok   the same restore from a classified PINNED is the PR-only class, not a problem (null control)
+  ok   and from a PINNED of any other source, it stays unclassified (null control)
+  ok   a `git show` to stdout, writing no file, restores nothing (null control)
+  ok   a `git show` of the run's own `${GITHUB_SHA}` writes the tree under test, no pin
+  ok   and a ref merely prefixed GITHUB_SHA stays unclassified (null control)
+  ok   a reader that finds no pinned grader at all is refused
+  ok   a pinned grader with its local run deleted is named
+  ok   a pinned grader whose local run is commented out is named
+  ok   a pinned grader called only above rc=0 is named
+  ok   governance.yml perturbed (unquoted), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (braced), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (no-pinned-line), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (env-indirect), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (x-flag), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (x-flag), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (bare-python), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (bare-python), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (uv-run), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (uv-run), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (continuation), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (continuation), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (indent4), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (indent4), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (renamed), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (queue-base), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (queue-base), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (restore-input), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (restore-input), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (restore-prelude), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (restore-prelude), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (restore-gate), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (restore-gate), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (restore-step), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (restore-step), with step 3e's run present, passes (null control)
+  ok   governance.yml perturbed (foreign-source), with step 3e's run deleted, is refused
+  ok   governance.yml perturbed (foreign-source), with step 3e's run present, is still refused
+  ok   a problem names the file its job is in, not the file read next
+  ok   a pin named outside every job is refused
+  ok   a change to a pinned .mjs touches a pin
+  ok   a change under a pinned directory touches a pin
+  ok   a change to no pinned path touches none (null control)
+  ok   a diff touching one role contract runs step 4's wave-script (P75)
+  ok   and one touching a dimension brief
+  ok   a diff touching only README.md still skips it (null control)
+  ok   6g skips a diff touching nothing the generator reads
+  ok   6g runs on a diff naming only strings.json (not skipped, rc 0)
+  ok   and a diff touching only tests/features.py, outside the read set, still skips (null control)
+  ok   6g passes a docs diff whose register the generator rewrites byte-identical (null control)
+  ok   6g refuses a README link added without re-recording (#2609)
+  ok   and names the stale files and the moved header RESULT
+  ok   6g refuses when the generator fails, never passes it
+  ok   6g's header parsers import without voluptuous or homeassistant (the governance job's python3)
+  ok   6g's copy pathspec names only paths HEAD holds (a rename refuses the copy, never grades short)
+  ok   6g copies a link target the enumeration does not name, so an unlisted link passes (#2853)
+  ok   and a target the repository lacks is not copied, so the register is refused (null control)
+  ok   6g spawns the same few interpreters for 40 link targets as for 4 (3/3): no per-target interpreter
+  ok   preflight refuses an unintended closing keyword
+  ok   preflight accepts an intended one (null control)
+  ok   step 7 refuses Closes on a roster never-issue though the caller forwards it (#2838's Closes #2428)
+  ok   and names the forwarded number it ignored
+  ok   and passes Closes on an issue a group fixes (null control)
+  ok   and on an unrostered issue, as pr-contract treats it (null control)
+  ok   INTENDED_JQ is pr-contract's own derivation, byte for byte
+  ok   transport: a code head over a base that carries a transport file passes (null control)
+  ok   transport: a code commit above a body transport commit is refused
+  ok   transport: a body added and deleted again is still refused
+  ok   transport: a resume note hidden behind a tree-identical merge is refused
+  ok   transport: deleting a transport file main carries passes (null control)
+  ok   transport: merging a main that carries a transport file passes (null control)
+  ok   transport: a body written in a merge's own resolution is refused
+  ok   transport: an unreadable range is refused, never passed
+  ok   a change to prepr.sh owes the self-test
+  ok   a change to a program a step runs owes the self-test
+  ok   a change to a fixture owes the self-test
+  ok   a change to none of them owes nothing (null control)
+  ok   the derived inputs name tools/pr/preflight.sh
+  ok   the derived inputs name tools/policy/figure_lint.mjs
+  ok   the derived inputs name tests/env_drift.py
+  ok   the derived inputs name tools/policy/counts.mjs
+  ok   the derived inputs name tools/policy/render_md.mjs
+  ok   stamp_paths names a manifest version line followed by 2 MB of diff
+  ok   stamp_paths names a notes heading followed by 2 MB of diff
+  ok   and names nothing in 2 MB with no version line or heading (null control)
+  ok   a mktemp file or directory inside the self-test lands under its root
+  ok   and the root is gone after a normal exit
+  ok   and after the run is killed with TERM
+  ok   a temp dir under the floor refuses with rc 3
+  ok   and says ENVIRONMENT, not a test failure
+  ok   a temp dir with room passes the floor (null control)
+  ok   an unmeasurable temp dir runs anyway, never refuses
+  ok   no early-exit grep reads a pipe under pipefail in the drained scripts
+  ok   and a planted early-exit grep site is found (null control)
+  ok   the hooks step prints the failing hook's row, not only the count
+  ok   the main flow takes a heavy slot
+  ok   and frees it on the way out, a mid-run refusal included
+  ok   and both EXIT traps -- release on the success arm, unleased-marker clear on the failure arm -- preserve the run's own exit status
+  ok   and exports its label, so a nested heavy step joins this slot
+  ok   and joins a slot it was already inside instead of taking a second
+  ok   a run that cannot take a slot counts itself in slot-status
+  ok   and clears the count on the way out
+  ok   the main flow calls take_slot at the mutants, field coverage, self-test, closures and diff-mutants steps (and defines it once; 3f5 is light and stays unleased)
+  ok   and the first call sits after the light policy_lint step: a run that skips every heavy step never takes one
+  ok   the mutants drive runs inside the slot (take_slot precedes its heavy_run)
+  ok   the self-test runs inside the slot
+  ok   a plan where the mutants skip and field coverage runs takes the slot before 3f3's recorder (skip mutants take run tools/policy/field_coverage.mjs )
+  ok   and a plan skipping both takes no slot (null control)
+  ok   closures_owes_slot: a scoped diff with scripts, on a machine that records, owes the slot
+  ok   and a skip diff owes none
+  ok   and a full diff owes none (CI re-records every closure)
+  ok   and a machine that leaves recording to CI owes none
+  ok   and a scoped diff whose affected.scripts is empty owes none (null control)
+  ok   take_slot called twice takes exactly one slot (idempotent)
+  ok   a failing slot-take is attempted once across two take_slot calls (no re-queue on the WARN path)
+  ok   and the unleased marker is written once
+  ok   a take_slot inside an inherited slot takes none (null control: a nested heavy step joins)
+  ok   the main flow derives the branch's gate priority
+  ok   and exports it for the slot-take and every nested leased step
+  ok   and derives it before the heavy slot is taken
+  ok   gate_priority.py's derived-default self-test passes
+  ok   the self-test checks the floor, then takes its temp root, before any fixture
+  ok   a KILL to the prepr during a heavy step leaves no step or step lane running behind it
+  ok   a TERM to the prepr alone during a heavy step ends it, the step and the step's lane at once
+  ok   a TERM to the prepr's process group during a heavy step ends all three
+Terminated
+rc=124

@@ -1,0 +1,59 @@
+{
+ "id": "D14-s3-03",
+ "status_at_main": "partially-fixed",
+ "V1_reproduce": {
+  "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s3/p10_routes.py --arm owner-1h",
+  "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22 ($HOME/rv-main)",
+  "got": "owner-1h_loop=0 count, owner-1h_executor=0, owner-1h_worker=5334 (cycles=2); --arm synthetic: synthetic_loop=0, worker=13794",
+  "load1": 2.16,
+  "thread_factor": 0.999,
+  "outcome": "differs from the finder's 384 beyond tolerance (exact): main reads 0. coordinator.py:10975 now runs whatif.reference_days through _await_off_loop (`# D9-s1-04`, commit 1c935b8d8a R11-SEAM-cycle-solve), so the 384 kernels moved into the worker (main worker 5334 vs baseline 3066). The event-loop half is fixed at main; re-run at the baseline below.",
+  "perturbation": {
+   "change": "P10_PERTURB_WHATIF=1 (whatif.schedule_days -> None) --arm owner-1h",
+   "got": "main: owner-1h_loop 0 -> 0 (nothing left to move; load1 7.26, thread_factor 1.000); baseline: 384 -> 0",
+   "moved_as_stated": false
+  },
+  "baseline_rerun": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s3/p10_routes.py --arm owner-1h  (harness dir dev/audit/rounds/round11/D14/s3/*.py copied from main into $HOME/rv-base, which lacks it)",
+   "tree": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692 ($HOME/rv-base)",
+   "got": "owner-1h_loop=384 count (seam loop optimizer.py:_compute_baseline_power ThermalModel.simulate_step x384; stack ... <- optimizer.py:reference_day <- whatif.py:schedule_days <- coordinator.py:async_simulate <- coordinator.py:_maybe_run_fuse_advisor <- coordinator.py:_best_effort_cycle_step), worker=3066, loop_kernel_cpu 13.2 ms (provisional)",
+   "load1": 6.88,
+   "thread_factor": 1.0,
+   "outcome": "reproduces the finder's 384 exactly: fixed since the baseline, not never-reproduced",
+   "perturbation": {
+    "change": "P10_PERTURB_WHATIF=1 --arm owner-1h",
+    "got": "owner-1h_loop 384 -> 0 (load1 4.24, thread_factor 1.000)",
+    "moved_as_stated": true
+   }
+  }
+ },
+ "V2_independent": {
+  "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D14/seat/v2_s3_03_refday_stack.py --hours 1  (from $HOME/rv-main, $HOME/rv-base, and $HOME/rv-mut = main + the one-line mutation below)",
+  "metric": "ThermalModel.simulate_step calls made under HeatPumpOptimizer.reference_day calls whose Python stack holds no process_worker.run_worker frame, over the owner fixture cut to 1 h at 30-min steps (stack-keyed, not the thread-local route flags)",
+  "got": "main: loop_refday_kernels=0, refday_calls_loop=0, refday_calls_worker=2, refday_kernels_all_routes=384; baseline: 384 on the loop (refday_calls_loop=2, worker=0); mutant: 384 on the loop (refday_calls_loop=2)",
+  "load1": 5.84,
+  "difference": "none in value: V2 reaches the same 384 simulate_step calls by a different key (call stack under reference_day) and agrees on every tree: 384 at baseline, 0 at main, 384 at the mutant.",
+  "comparable": true
+ },
+ "V3_reach_class": {
+  "attacks": [
+   "contention: all numbers are counts (contention-immune); loads 2.2-7.4 during the parallel runs. The 13.2 ms loop CPU at baseline is provisional and not relied on. Survives.",
+   "gate mode: the test-gap half was checked against the barrier the finding names (tests/replay.py's P10 kernel_checks, all 5 arms) and the whole of tests/features.py; not a golden mutant. Survives.",
+   "grid artefact: no aggregate; one arm (owner-1h) carries the count, the synthetic arm is the control. n/a.",
+   "null control: present and passing -- the barrier's own fixture (--arm synthetic) reads 0 at main (13794 worker kernels), and the perturbed owner arm reads 0 at the baseline, so all 384 are this seam.",
+   "real HA reachability: the seam (async_simulate steady=True -> schedule_days/reference_days) is reached from the fuse advisor's cycle step, the what-if service and the power-cap tiles in real HA; FakeHass's inline executor does not matter for the baseline's loop count, since that call was never handed to any executor. At main the call goes to the process worker. The event-loop half is therefore fixed at main; the test-gap half is about the suite, not HA.",
+   "severity: the finder's medium was earned at the baseline (loop CPU on every fuse-advisor cycle, bounded). At main the production defect is gone; what remains is a barrier gap: the single-line regression below restores 384 loop kernels per 1 h of the owner day and no gate script notices. A gap in a 7-round recurring class's barrier is real but has no user consequence until a regression lands: low."
+  ],
+  "null_control": {
+   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D14/s3/p10_routes.py --arm synthetic  (main)",
+   "got": "synthetic_loop=0, synthetic_worker=13794 (load1 7.38, thread_factor 1.001)"
+  },
+  "test_gap_mutation": "custom_components/heatpump_optimizer/coordinator.py:10975 -- `whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs)))` -> `whatif.schedule_days(*whatif.reference_days(_scratch({})[:2], (scratch, inputs)))`. In $HOME/rv-mut: tests/replay.py kernel_checks() -> all 5 P10 verdicts PASS (base/fallback/sysid/away/learner, loop=0 on each), tests/features.py -> 'ALL 6460 FEATURE CHECKS PASSED' rc=0; while the finder's p10_routes.py --arm owner-1h reads owner-1h_loop=384 and V2 reads 384. The gap stands: the barrier's only fixture (synthetic-dhw-only.json) never reaches the fuse advisor/what-if seam.",
+  "severity": "low",
+  "seam_rule": "p10_routes.py over every arm (synthetic, synthetic-learner, synthetic-surfaces, owner, owner-learner, owner-1h) enumerates the routes a configured install reaches; it caught the seam the barrier misses (384 at the mutant). Adequate; the barrier itself does not enumerate it.",
+  "class": "P10 (model kernels on the event loop) -- production half: same seam and fix as D9-s1-04 (group R11-SEAM-cycle-solve, PR #3738, merged), a duplicate for the judge; barrier half: a P10 detector-coverage gap (the replay barrier's fixture set), not covered by D9-s1-04."
+ },
+ "vote": "weaken",
+ "vote_severity": "low",
+ "metric_definition": "simulate_step calls under HeatPumpOptimizer.reference_day outside process_worker.run_worker over the owner fixture's first hour: 0 at main, 384 at baseline and at the one-line mutant, which tests/replay.py's P10 barrier and tests/features.py both pass."
+}

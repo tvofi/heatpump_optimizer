@@ -1,0 +1,8 @@
+RESULT cycles=2 count
+RESULT refday_calls_loop=0 count
+RESULT refday_calls_worker=2 count
+RESULT loop_refday_kernels=0 count
+RESULT refday_kernels_all_routes=384 count
+RESULT thread_factor=1.000
+RESULT load1=5.84
+RESULT swapins=0
