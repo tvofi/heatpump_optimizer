@@ -7371,9 +7371,12 @@ def _self_test() -> int:
           and _DETACHED == [([sys.executable, "-I", tool("postmerge"), "drain", "--queue-state", q],
                              str(Path(q) / "postmerge.drain.log"))])
 
+    pm_seen: list = []  # the wrapper answers postmerge itself, so the fake's call list never holds it
+
     def owed_pm(base_run):
         def run(argv, cwd=ROOT, stdin=None):
             if any("postmerge.py" in a for a in argv):
+                pm_seen.append(list(argv))
                 if "--defer" in argv:
                     return 2, "postmerge #7 NOT SPOOLED: [Errno 28] No space left on device"
                 return 1, "OWED record: the #201 comment was refused\nset-stage owed R10-X " + "e" * 40
@@ -7386,7 +7389,7 @@ def _self_test() -> int:
           rc == 0 and merged(calls) and any(ln.startswith("#7 OWED record:") for ln in lines)
           and any(ln.startswith("#7 set-stage owed R10-X ") for ln in lines)
           and any(ln.startswith("#7 postmerge spool refused (rc=2") for ln in lines)
-          and [a[-1] for a in pm(calls)] == ["--defer", q] and not _DETACHED)
+          and [a[-1] for a in pm_seen] == ["--defer", q] and not _DETACHED)
     # train-b5, #2290: eight silent refusals. Each is now logged in GitHub's
     # words, the stop names the last, and a base-moved refusal is recovered.
     REF = (1, "X Pull request tvofi/r#7 is not mergeable: the merge commit cannot be cleanly created.")

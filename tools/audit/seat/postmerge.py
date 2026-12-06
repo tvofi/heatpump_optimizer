@@ -488,7 +488,9 @@ def board(q: Path, now: float) -> "list[str]":
         st = d.get("stepped") or {}
         sha = st.get("sha") or ""
         pr = str(d.get("pr"))
-        if live is not None and not any(s == pr and (not sha or h == sha) for s, h in live):
+        # sha known: its event; none and stepped: the merge was unreadable, so no event names
+        # it and it is always reported; not stepped: a record the overlay drainer moved.
+        if live is not None and not ((pr, sha) in live if sha else bool(st) or any(s == pr for s, _ in live)):
             continue
         why = "; ".join(f"{n}: {w}" for n, w in st.get("owed") or []) or "owed by the drain"
         lines.append(f"postmerge-drain: OWED #{pr} {sha[:8] or '-'} {why[:200]}")
@@ -824,6 +826,8 @@ def _drain_self_test(check, fake, full) -> None:
     real = rb.facts
 
     def facts(pr, repo, run):
+        if pr == 99:
+            raise rb.Owed("#99 could not be read (HTTP 502)")
         return {"sha": full, "branch": "fix/r10-x", "issues": [], "body": bodies.get(pr, "")}
 
     def drained(st, rc=None, said=None, lease=lambda q, w: os.open(os.devnull, os.O_RDONLY), hook=None,
@@ -955,6 +959,13 @@ def _drain_self_test(check, fake, full) -> None:
         check("board: an owed record whose ledger event is open is OWED #<pr> <sha8>; closed, none",
               any(l.startswith(f"postmerge-drain: OWED #61 {full[:8]} carry: #61 R10-G2") for l in open_lines)
               and not any("OWED #61" in l for l in board(home, time.time())), open_lines)
+    with tempfile.TemporaryDirectory() as st:
+        spooled(st, 99)
+        code, lines, log = drained(st)
+        got = board(Path(st), time.time())
+        check("board: a merge the drain could not read is owed with no ledger event, and reported all the same",
+              where(st)["owed"] == [99] and not any("ledger.py open" in c for c in log)
+              and got == ["postmerge-drain: OWED #99 - record: #99 could not be read (HTTP 502)"], got)
     with tempfile.TemporaryDirectory() as st:
         (Path(st) / SPOOL).mkdir(parents=True)
         (Path(st) / SPOOL / "1-71.json").write_text(json.dumps({"v": 2, "pr": 71, "repo": "o/r"}))
