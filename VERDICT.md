@@ -1,21 +1,25 @@
-Fix review: blocked 0ba97e6861286fc2e341cd9642c88ce729d9fc0a class-open: axis d12 unenumerated (e.g. dhw_probe_non_combi: a separate hot-water tank with its probe mapped and no buffer probe)
+Fix review: merge d5176676feb593318a957b985be1968d9454e775
 
-bus-nonce: fbad6c217f000297920a4f99f5949864
+bus-nonce: 5ad0a6e4f968d21af33f934307500fba
 
-## Block
+## Scope
 
-- The diff routes the hot-water reading into `tank_levels(ctx._thermal_params.combi_tank_active, dhw, buffer, ...)[1]`, so the DHW axis is reached, but the D12 matrix in `tests/features.py` enumerates the hot-water probe only on combi rows (`combi_dhw_probe`, `combi_buffer_probe`). It has no non-combi row with a hot-water probe mapped and no buffer probe, which is the common separate-DHW-tank install.
-- Mutant `combi_true`: `tank_levels(ctx._thermal_params.combi_tank_active, dhw` becomes `tank_levels(True, dhw` in `custom_components/heatpump_optimizer/coordinator.py:5162`. It **survives** the killing block (`ALL 8 FEATURES BLOCK PASSED`, ev/mutants.txt). On that row it changes behaviour: the reviewer-built probe `ev/dhw_noncombi_probe.py` (non-combi, `dhw_temp_entity` 60 degC, no buffer probe, wood 75/55, outlet 50) prints `combi_active=False hp_tank_temp=None ... wood_energy_kwh=None` at head and `hp_tank_temp=60.0 ... wood_energy_kwh=1.74` under the mutant. The hot-water probe is fed in as the buffer level and a wood energy gets published from it.
-- The production code at head is correct on that row. What is missing is a tested row. To clear: add a matrix row such as `("dhw_probe_non_combi", dict(dhw_probe=47.0), [None] * 2, False, False)` (plus a two-tank twin with the seed) and show it kills `combi_true`.
+Round 2, a delta over the reviewed head 0ba97e6861286fc2e341cd9642c88ce729d9fc0a. `git diff 0ba97e6861 d5176676fe --stat` touches `tests/features.py` only (15 insertions, 16 deletions). The production line in `custom_components/heatpump_optimizer/coordinator.py` has not changed since the last review, so the scope is not widened.
+
+## Previous finding
+
+- Resolved: `class-open: axis d12 unenumerated (e.g. dhw_probe_non_combi)`. The eleven listed rows are now the full product two-tank x combi x buffer probe (unmapped/ok/unavailable) x hot-water probe (unmapped/ok/unavailable) x plan seed (present/absent), 72 cells. The check asserts `len(_r11wp_cells) == 72`. The separate-DHW-tank row is now cells 3/4 (single-tank) and 39/40 (two-tank). The mutant `combi_true` that survived last round is killed: `1 of 8 FEATURES BLOCK FAILED`, with 8 cells red (4 single-tank and 4 two-tank), as the body states.
+- I derived each quadrant's expected string from `tank_levels`/`combi_tank_seed`/`_seed_store` myself and did not take it from the fixer's table: `------BBBBBB------`, `--DD--BBBBBB--DD--`, `S-S-S-BBBBBBS-S-S-`, `S-DDS-BBBBBBS-DDS-`. All four match the literals in `_r11wp_grid`. The rig (`_r10bo_run`) maps a probe only when it is given (`probe is not None`), so the "unmapped" axis value really leaves the probe unmapped.
 
 ## Evidence
 
-- RESULT classify: `GREEN 0ba97e6861286fc2e341cd9642c88ce729d9fc0a pending: none red: none` (rc 0, ev/classify.txt).
-- RESULT merge-tree: `git merge-tree --write-tree origin/main 0ba97e6861286fc2e341cd9642c88ce729d9fc0a` rc 0, no conflict. Roles drift since merge base: empty.
-- RESULT review_carry 5af3fc5e52 -> head: `CARRY`. The body's figures were taken at 5af3fc5e52; between that and the head there is only a clean main merge plus the delivery row. Three-dot diff: 5 files, no VERSION, manifest or notes heading touched, no claim files.
-- RESULT killing block at head: `ALL 8 FEATURES BLOCK PASSED`.
-- RESULT the body's mutants (re-run by hand at head): revert 2 of 8 failed, combi_off 1 of 8, two_tank_gate_off 1 of 8, two_tank_gate_always 2 of 8, dhw_index 2 of 8. All killed, with the red rows the body names.
-- RESULT vacuous_probe: `VACUOUS-PROBE: PASS -- rule A 0, B 0, C 0` (ev/vacuous_probe.txt).
-- RESULT carried harness at head (ev/harness_head.txt) matches the body's head figures exactly: `cycle:unmapped hp_tank_temp=None free_heat_kw=0.000`, `cycle:probe 45.0/0.400/10.44`, detector arms 1.000/10.44, 0.000/None, 1.714/13.34, 2.667/19.14. Base-end figures were not re-taken.
-- Not run: the scoped gate and the mutation table (CI's heavy runs are cited, and CI is green). `cloud-setup.sh --kernels` was not run: this block does not turn on a solve float.
-- `ev/dhw_noncombi_probe.py` is the reviewer's own instrument, not the finder's.
+- RESULT classify: `GREEN d5176676feb593318a957b985be1968d9454e775 pending: none red: none` (rc 0, ev/classify.txt).
+- RESULT merge-tree: `git merge-tree --write-tree origin/main d5176676fe` rc 0, no conflict. The roles drift since the merge base is empty.
+- RESULT killing block at head: `ALL 8 FEATURES BLOCK PASSED` (ev/block_head.txt).
+- RESULT mutants (ev/mutants.txt), each applied by hand to the head and then restored: revert 2 of 8 failed (matches the body's fix-reverted claim); combi_true 1 of 8; combi_off 1; args_swapped 2; two_tank_gate_off 1; two_tank_gate_always 2; dhw_index 2; combi_seed_planless 1; combi_seed_dhw_trajectory 1; combi_hot_water_first 1. Two mutants are the reviewer's own and are not in the body: now_none_plan (the level forced to None unless the buffer reads), 1 of 8; and current_state_twotank (the old `_current_state` level kept under two-tank), 1 of 8. All 12 were killed by the 72-cell matrix check.
+- RESULT vacuous_probe (round note): `VACUOUS-PROBE: PASS -- rule A 0, B 0, C 0` (ev/vacuous_probe.txt).
+- RESULT features_freeze `HOLDS (0 refusal(s))`; structure `STRUCTURE RATCHET PASSED`; `tests/features.py` 106451 lines, matching the body (ev/cheap.txt).
+- RESULT D12 (owner order): the axes the changed line reaches (two-tank, combi, buffer probe, hot-water probe, plan seed) are fully enumerated and tested. The body places the axes not reached (valve, emitters, zones, cooling, control surface, other secondary heat) outside the changed line. `hp_tank_temp` has a single reader, `external_heat.py`. Furnace-off, detection-off and no-wood-probes are covered by the unchanged gated-off check.
+- Not run: the full `tests/features.py`, the scoped gate and the mutation table. CI's heavy runs are cited instead, and CI is green at this head. `cloud-setup.sh --kernels` was not run: the delta is test-only and the block does not depend on a solve float. The finder's harness was not re-run in this round: production is unchanged since 0ba97e6861, where the previous verdict matched its head figures.
+- The mutant runner (`mut.sh`, out of tree) is the reviewer's instrument, not the finder's.
+- Red checks: none. No owed red.
