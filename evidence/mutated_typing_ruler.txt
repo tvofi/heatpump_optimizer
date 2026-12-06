@@ -1,0 +1,6 @@
+  climate.py                          1
+  FAIL errors did not grow  [recorded 0, measured 1 (+1)]
+  FAIL by_code[return] did not grow  [recorded 0, measured 1 (+1)]
+2 of 10 typing-ruler checks FAILED
+  FAIL the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
+1 of 12 typing-ruler source checks FAILED
