@@ -1029,7 +1029,7 @@ def is_plan_idle_reading(drawn_kw: float, split: tuple[float, float], min_kw: fl
     the plan asks, so the learned floor never refuses a draw at the minimum."""
     return (
         not blocked
-        and not any(planned_draw_runs(kw, modulation_floor=0.0) for kw in split)
+        and not planned_draw_runs(*split)
         and IDLE_MARGIN * drawn_kw < min_kw
     )
 
@@ -1115,7 +1115,7 @@ def _fold_window(
     experiment_s: float | None = None,
     ceiling_frozen: bool = False,
     sweep: bool = False,
-    plan_idle: bool = False,
+    plan_idle: bool,
 ) -> None:
     """:func:`fold`'s window, idle and ceiling arms, the map rows already
     committed: the interval as a running sample (``running``,

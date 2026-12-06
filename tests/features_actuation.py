@@ -1473,7 +1473,20 @@ R.check(
     and _mr_dr.is_plan_idle_reading(0.4, (0.0, 0.0), 0.5, blocked=False) is False
     and _mr_dr.is_plan_idle_reading(0.3, (1.0, 0.0), 0.5, blocked=False) is False
     and _mr_dr.is_plan_idle_reading(0.3, (0.0, 1.0), 0.5, blocked=False) is False
-    and _mr_dr.is_plan_idle_reading(0.3, (0.0, 0.0), 0.5, blocked=True) is False,
+    and _mr_dr.is_plan_idle_reading(0.3, (0.0, 0.0), 0.5, blocked=True) is False
+    and _mr_dr.is_plan_idle_reading(0.3, (0.5, 0.0), 0.5, blocked=False) is False
+    and _mr_dr.is_plan_idle_reading(0.3, (0.06, 0.06), 0.5, blocked=False) is False,
+)
+_pi_default = _mr_dr.DrawRange()
+for _pi_k in range(12):
+    _mr_dr.fold(_pi_default, 0.3, (0.0, 0.0), _MrParams(), frozen=False, distorted=False, defrost=False,
+                span=_mr_dr.Span(_SW_S0 + 1800.0 * _pi_k, _SW_S0 + 1800.0 * (_pi_k + 1)))
+R.check(
+    "a fold not told plan_idle keeps the gate rule: twelve asked-nothing readings "
+    "with no flow command learn no idle draw (the default is the flow-set-point "
+    "route, which every caller before this rule took)",
+    len(_pi_default.idle) == 0,
+    f"{list(_pi_default.idle)}",
 )
 
 
