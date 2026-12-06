@@ -1599,8 +1599,7 @@ def levels_clamped(config: Any) -> bool:
 UNMETERED_POWER_FREEZE = "unmetered_power"
 
 #: Freeze reason when the house-heat-loss learner has no observed room
-#: (#2508): the indoor temperature entity is not configured, so
-#: ``ThermalState.room_temperature`` is still its 21.0 C constructor default.
+#: (#2508): the indoor temperature entity is not configured.
 INDOOR_UNCONFIGURED_FREEZE = f"not_configured:{const.CONF_INDOOR_TEMP_ENTITY}"
 
 
@@ -1612,9 +1611,9 @@ def learner_room_unread(config: Any) -> str | None:
     and the slots it protects there (power, outdoor, thermal power) are
     regressors the replay can do without. The house heat-loss learner's
     observed variable IS the room, so its absence removes the measurement
-    rather than one term of it -- ``_update_current_state`` writes
-    ``room_temperature`` only under ``if indoor.ok``, leaving the constructor
-    default to be replayed and compared as if it had been read. A configured
+    rather than one term of it: without it ``room_temperature`` is a stand-in
+    (``coordinator.house_level``: the rooms' mean, the plan's own trajectory or
+    the default), never the sensor this learner is fitted to. A configured
     slot is left to ``_learning_frozen``, which freezes on any unusable
     reading of it.
 

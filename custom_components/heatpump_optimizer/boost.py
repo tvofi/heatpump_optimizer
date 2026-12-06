@@ -905,7 +905,7 @@ def _dhw_floor(coord: Any, snap: Any, now: datetime) -> str | None:
 
 
 def _space_floor(snap: Any, now: datetime) -> str | None:
-    room = getattr(snap.state, "room_temperature", None)
+    room = snap.room_c()
     if (
         room is not None
         and float(room) <= ECONOMY_ABSOLUTE_FLOOR + SPACE_PUMP_FLOOR_MARGIN_C
