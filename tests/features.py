@@ -26962,6 +26962,55 @@ R.check(
     _dreport_noop is not None
     and "outdoor_temp" not in _dreport_noop["contributions"],
 )
+# An infinite realised outdoor reading drives the real model's room to +-inf, so
+# swapping it in would publish an infinite contribution and an infinite
+# unexplained term; the finite guard must skip it as it skips nan.
+_dreport_inf = [
+    diagnosis_mod.attribute(_dmodel, _dstate, _dplanned, {"outdoor_temp": _inf}, _dbase)
+    for _inf in (float("inf"), float("-inf"))
+]
+R.check(
+    "an infinite realised value is skipped: no contribution, a finite unexplained term",
+    all(r is not None and r["contributions"] == {} and np.isfinite(r["unexplained"])
+        for r in _dreport_inf),
+    f"{_dreport_inf}",
+)
+
+
+class _DiagEchoModel:
+    """Duck model whose room after a step IS the outdoor input, counting calls:
+    a swap's room shift equals the outdoor difference exactly, so the two
+    thresholds in ``attribute`` can be driven at their bounds."""
+
+    def __init__(self) -> None:
+        self.params = _DiagFakeParams()
+        self.calls = 0
+
+    def simulate_step(self, *args, outdoor_temp, **kwargs):
+        self.calls += 1
+        return _DiagFakeState(outdoor_temp)
+
+
+def _diag_echo(realised_outdoor):
+    model = _DiagEchoModel()
+    report = diagnosis_mod.attribute(
+        model, _dstate, {"outdoor_temp": 0.0}, {"outdoor_temp": realised_outdoor}, 0.0
+    )
+    return model.calls, report["contributions"]
+
+
+_diag_echo_rows = {v: _diag_echo(v) for v in (0.0, 1e-9, 0.005)}
+R.check(
+    "a realised value equal to the planned one costs no swap simulation, and one differing by "
+    "exactly the 1e-9 tolerance is swapped",
+    _diag_echo_rows[0.0] == (1, {}) and _diag_echo_rows[1e-9][0] == 2,
+    f"{_diag_echo_rows}",
+)
+R.check(
+    "a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped",
+    _diag_echo_rows[0.005] == (2, {"outdoor_temp": 0.005}),
+    f"{_diag_echo_rows}",
+)
 
 _drecord_bad = {
     "when": _T6.isoformat(),
