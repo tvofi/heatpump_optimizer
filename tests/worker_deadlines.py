@@ -179,6 +179,72 @@ def _cancelled_awaits(R, _parent: int) -> None:
         return {"cancelled": task.cancelled(), "handle_dead": handle is not None and handle.poll() is not None}
 
     late = _asyncio.run(_late_cancel())
+
+    async def _cancel_after_leave():
+        # The cancel lands once the job has left the worker, before its await
+        # resumes: the worker is idle and serves the next job, so it is spared.
+        pool = _cf.ThreadPoolExecutor(2)
+        loop = _asyncio.get_running_loop()
+        hass = _PoolHass(loop, pool)
+        await _coord._await_process(hass, _os.getpid)
+        real_run = _coord._run_in_process
+        task = None
+
+        def _run_then_cancel(*a):
+            out = real_run(*a)
+            loop.call_soon_threadsafe(task.cancel)
+            began = _ct.monotonic()
+            while len(a) > 2 and not a[2].is_set() and _ct.monotonic() - began < 5:
+                _ct.sleep(0.01)
+            with getattr(_coord, "_JOB_LOCK", _wt_null_lock()):
+                pass
+            return out
+
+        _coord._run_in_process = _run_then_cancel
+        try:
+            task = _asyncio.ensure_future(_coord._await_process(hass, _os.getpid))
+            try:
+                await task
+            except _asyncio.CancelledError:
+                pass
+            pool.shutdown(wait=True)
+        finally:
+            _coord._run_in_process = real_run
+        handle = _coord._PROCESS_WORKER
+        return {"cancelled": task.cancelled(), "handle_alive": handle is not None and handle.poll() is None}
+
+    left = _asyncio.run(_cancel_after_leave())
+    R.check(
+        "a cancel landing after the job left the worker spares the idle worker",
+        left["cancelled"] and left["handle_alive"],
+        f"{left!r}",
+    )
+    import subprocess as _wt_sp
+
+    first = _wt_sp.run(
+        [sys.executable, "-c", (
+            "import asyncio\n"
+            "import custom_components.heatpump_optimizer.coordinator as c\n"
+            "class H:\n"
+            "    async def async_add_executor_job(self, fn, *a):\n"
+            "        await asyncio.Event().wait()\n"
+            "async def main():\n"
+            "    t = asyncio.ensure_future(c._await_process(H(), len))\n"
+            "    await asyncio.sleep(0.05)\n"
+            "    t.cancel()\n"
+            "    try:\n"
+            "        await t\n"
+            "    except asyncio.CancelledError:\n"
+            "        print('CANCELLED')\n"
+            "asyncio.run(main())\n")],
+        cwd=_root, capture_output=True, text=True, timeout=120,
+        env={**_os.environ, "PYTHONPATH": _os.pathsep.join([str(_Path(_root) / "tests" / "hastub"), _root])},
+    )
+    R.check(
+        "a fresh interpreter's first await, cancelled before any job ran, raises CancelledError",
+        first.stdout.strip() == "CANCELLED",
+        f"rc={first.returncode} out={first.stdout.strip()!r} err={first.stderr.strip()[-300:]!r}",
+    )
     R.check(
         "a cancel landing after the reply leaves no dead worker installed for the next job",
         late["cancelled"] and not late["handle_dead"],
