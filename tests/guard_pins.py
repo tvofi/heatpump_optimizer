@@ -5698,12 +5698,12 @@ def _msv_pins() -> dict[str, bool]:
 
 
 # --- R11-MUTPIN-legionella
-# The seven legionella.py sites the mutpin drain at 004f30d3f5 left alive: the
-# hold rule's cap, its threshold and its reset band (async_track), the boost
-# judge's credit instant and its reached-temperature edge (async_track_cycle),
-# and the mode-block notice's due edge and its memo (check_mode_block). Each
-# pin drives LegionellaGuard on a frozen clock at the boundary the line states,
-# with the step past it as the null control.
+# The seven legionella.py sites the mutpin drain at 004f30d3f5 left alive.
+# In async_track: the hold rule's cap, its threshold and its reset band. In
+# async_track_cycle: the credit instant and the reached-temperature edge. In
+# check_mode_block: the due edge and the notice memo. Each pin drives
+# LegionellaGuard on a frozen clock at the boundary the line states, with the
+# step past it as the null control.
 
 _LGM_T0 = datetime(2026, 3, 2, 12, 0, tzinfo=timezone.utc)
 
