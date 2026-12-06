@@ -1,0 +1,15 @@
+== NULL rc=0
+ALL 70 FEATURE CHECKS (MODEL SEAM) PASSED
+== L228_CMP_BOUND rc=1
+  FAIL a statistic landing exactly on the threshold trips the detector  [stat 1.5; the trip line is `stat >= threshold`]
+  FAIL a statistic decaying exactly onto the release level releases it  [stat 0.375; the release line is `stat <= threshold / 4`]
+2 of 70 FEATURE CHECKS (MODEL SEAM) FAILED
+== L236_CMP_BOUND rc=1
+  FAIL a statistic decaying exactly onto the release level releases it  [stat 0.375; the release line is `stat <= threshold / 4`]
+1 of 70 FEATURE CHECKS (MODEL SEAM) FAILED
+== L304_GUARD_OFF rc=1
+  FAIL an untripped detector is never 'released as stale', however long unfed  [starvation releases a latch; a quiet detector keeps its statistic]
+1 of 70 FEATURE CHECKS (MODEL SEAM) FAILED
+== L310_RETURN_DEL rc=1
+  FAIL an unknown feed history is never released on first sight, even at a zero-hour window  [the clock starts now; releasing needs an observed gap]
+1 of 70 FEATURE CHECKS (MODEL SEAM) FAILED

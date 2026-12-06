@@ -1,0 +1,14 @@
+== debug_collect unmutated
+ALL 194 DEBUG COLLECT CHECKS PASSED
+rc=0
+== stored_instant GUARD_OFF L112 -> debug_collect
+6
+== typing_ruler unmutated
+ALL 12 typing-ruler source checks PASSED
+rc=0
+        pass
+== Cusum.update RETURN_DEL L240 -> typing_ruler
+  FAIL the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
+
+1 of 12 typing-ruler source checks FAILED
+rc=1
