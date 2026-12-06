@@ -14,3 +14,10 @@ Cause already removed on main: #4069 (R11-HOTFIX-MUTATION-BUDGET, merged 4fc133a
 `tests/entities.py` (from #4069) drives `drive_pool` with: the EXCLUSIVE tail admitted late and cut as SKIP-BUDGET-TAIL ("exclusive" arm), a 25-driver mutant whose serial sweep overruns 7200 s admitted at --jobs 3 ("pr-lane"), a driver longer than the budget still SKIP-BUDGET ("one-run-too-long"; "none"), an admitted mutant's owed runs charged to the next (the owed-term check), and no deadline driving everything ("unbounded"). So the brief's null controls (a site that fits is admitted as before; a site that cannot finish is still NOT RUN) are pinned at main. Nothing to build.
 
 Carry 0 (4014's Red checks item): answered by main, figures 1 and 2. Carry: dismissed: main admits all six of 4014's sites under --budget-minutes 120 since #4069 (figure 1)
+
+## Re-measured by a second fire, 2026-12-06, at origin/main 8a9c9a5e54
+`git diff --quiet a181b4980a 8a9c9a5e54 -- tests/mutation_table.py` exits 0, so figure 1 describes main's admission unchanged.
+- Before, the lane's command reproduced locally. In a detached worktree at 36ee0cea99: `python3 tests/mutation_table.py --scope changed --base 2bccf085c19e7ea56403f848fe6a77a41edd8a39 --max 10 --jobs 3 --budget-minutes 120`, 10:30:36Z to 10:35:30Z, rc=1: `MUTATION TABLE REFUSED -- nothing was measured: 0 mutant(s) timed out, 5 not started for --budget-minutes`. The five carried sites were NOT RUN, which matches CI jobs 144322181839 and 144188252003.
+- After, the same command as figure 1 at a181b4980a, 10:35:30Z to 10:56:14Z, rc=0: `MUTATION TABLE PASSED`, `0 survivor(s) of 6 evaluated = 0.0%`, `PIN RE-VERIFICATION: 6 reproduced, 0 not reproduced, 0 not re-verified`, the same six kill rows as figure 1, 0 NOT RUN lines.
+- admit_sim.py at 8a9c9a5e54: `lane` kills all 5 (shared sweep 6509 s, tail 5955 s not charged at admission). At 2bccf085c1: `lane` SKIP-BUDGET x5, `tail-free` kills all 5.
+The dismissal stands; nothing is built. Carry: dismissed: main admits the carried sites at --budget-minutes 120 (both re-runs above)
