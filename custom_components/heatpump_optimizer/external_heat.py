@@ -26,7 +26,6 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import TYPE_CHECKING
 
 from .drift import utc_elapsed_seconds
 from .const import (
@@ -35,9 +34,7 @@ from .const import (
     WOOD_TANK_MIN_MARGIN,
 )
 from .payload import ExternalHeat, ExternalHeatView
-
-if TYPE_CHECKING:
-    from .pump_signals import PumpSignals
+from .pump_signals import PumpSignals
 
 _LOGGER = logging.getLogger(__name__)
 
