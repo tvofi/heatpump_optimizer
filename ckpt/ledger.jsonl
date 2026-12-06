@@ -1,1 +1,2 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/ledger.py:437:RETURN_DEL:39cff40c7c00", "s": "tests/features.py", "hit": true, "rc": 1, "failed": 1, "seconds": 175.45424961900017}
