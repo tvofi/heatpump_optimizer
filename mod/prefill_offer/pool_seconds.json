@@ -1,0 +1,21 @@
+{
+ "head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62",
+ "seconds": {
+  "tests/arch_score_head.py": 57.8,
+  "tests/block_duty.py": 16.0,
+  "tests/boost_duration.py": 1.0,
+  "tests/config_flow_steps.py": 21.7,
+  "tests/deployment_shape.py": 2.9,
+  "tests/doc_claims.py": 42.2,
+  "tests/entities.py": 915.5,
+  "tests/env_drift.py": 285.3,
+  "tests/features.py": 915.9,
+  "tests/features_model.py": 0.8,
+  "tests/features_plan.py": 90.1,
+  "tests/features_surface.py": 16.2,
+  "tests/finite_boundary.py": 105.9,
+  "tests/manual_plan.py": 7.4,
+  "tests/structure.py": 24.5,
+  "tests/typing_ruler.py": 22.2
+ }
+}
