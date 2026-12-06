@@ -50,6 +50,7 @@ import logging
 import math
 import time
 from collections import deque
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 from weakref import WeakKeyDictionary
@@ -58,6 +59,7 @@ from homeassistant.util import dt as dt_util
 
 from . import fault_hold, off_restore
 from .const import DOMAIN, HEAT_CURVE_KIND_PERSISTENT
+from .entry_config import EntryConfig
 from .payload import CurrentAction, Ecl110Payload
 from .inputs import NumberReading, number_reading, setpoint_step, write_setpoint
 from .log_latch import log_held
@@ -107,6 +109,16 @@ def state_for(entry: Any) -> HeatCurveState:
     if held is None:
         held = _STATES[entry] = HeatCurveState()
     return held
+
+
+def commanded(config: Mapping[str, Any]) -> bool:
+    """Whether :func:`publish` has a sink: an ECL110 command topic or the curve entity.
+
+    The state topic only reads. Without a sink no displace leaves the
+    integration, so nothing applies a learned curve bias either.
+    """
+    parsed = EntryConfig.from_mapping(config)
+    return bool(parsed.ecl110_displace_set_topic or parsed.ecl110_command_topic or parsed.heat_curve_displace_entity)
 
 
 def _restorer(config: Any) -> off_restore.Restorer | None:
