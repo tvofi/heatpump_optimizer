@@ -278,7 +278,7 @@ jobs:
           cache: pip
           cache-dependency-path: tests/requirements-*.txt
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: needs.closure-scope.outputs.fast_skip != 'skip'
         with:
           node-version: "22"
@@ -638,7 +638,7 @@ jobs:
           cache: pip
           cache-dependency-path: tests/requirements-*.txt
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.STAND_DOWN != 'true'
         with:
           node-version: "22"
@@ -721,7 +721,7 @@ jobs:
           fetch-depth: 0
           fetch-tags: true
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
 
@@ -1731,7 +1731,7 @@ jobs:
           python3 tests/coverage_ratchet.py \
             --coverage "$RUNNER_TEMP/coverage/coverage.json"
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: ${{ !cancelled() && steps.changed.outputs.governance == 'true' }}
         with:
           node-version: "22"
@@ -2194,7 +2194,7 @@ jobs:
       # node, the pinned dependencies, nor strace. On any diff the gate can
       # scope -- full or scoped -- every one of these steps runs exactly as it
       # did before the fast lane existed.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: env.DOCS_ONLY_FAST != 'true' && env.MACHINERY_IDLE != 'true'
         with:
           node-version: "22"
