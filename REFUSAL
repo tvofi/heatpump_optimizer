@@ -1,0 +1,11 @@
+ancestry reds ok: [code-scanning alerts NOT READ: FAIL closed: code-scanning/analyses page 1: HTTP 403] the body answers every red this branch pushed (governance / instrument-self-tests tests / closures tests / closures-autofix)
+pr-body ok: PR-BODY: 0 error(s) in /home/user/body.md -- no budget leaf raised over f6ac703681...9ce0619f9e
+REFUSE carry: UNROUTED body item 24894b2e (## Friction) [section]: 'dev/governance/roles/fixer.md: contradiction: the repair brief prescribes a stdlib-only enumerate.py (const.py' -- CARRY-AUDIT: 8 finding item(s): 7 routed, 1 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster 2b9626f8f3
+preflight ok
+figures ok: FIGURES: 7 resolved, 1 not verified, 0 refused
+figure blocks ok: figure_block verify: 0 stored block marker(s) refused
+ref_privacy ok: ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 580 line(s) added since f6ac703681eb judged, 0 refused
+ref_privacy (body) ok: no host identity in the body
+body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
+body_push: REFUSED BODY-LINT
+exit 1
