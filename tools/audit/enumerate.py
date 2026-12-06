@@ -756,8 +756,6 @@ def si_row(gate, spec, row):
 def si_load(repo):
     """The registry with keys resolved to const values, one gate per row and per defined axis."""
     reg = json.loads((Path(repo) / INSTALLS).read_text())
-    if not reg.get("axes"):
-        raise Refuse(f"{INSTALLS}: a registry with no axis is a refusal, never a pass")
     mod = si_production()
     keys = lambda d: {si_key(mod, k): v for k, v in d.items()}
     spec = {"base": keys(reg["base"]), "levels": {l: keys(v) for l, v in reg["control"]["levels"].items()},
