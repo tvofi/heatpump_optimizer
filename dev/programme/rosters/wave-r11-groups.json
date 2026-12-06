@@ -12741,7 +12741,8 @@
    "source": "programme",
    "brief": "The remaining parts of the approved design of R11-SEAM-store-cells (design/R11-SEAM-store-cells at e6977c1f00, Design review: approve at design-verdict/R11-SEAM-store-cells a8486c7799; part 0 merged as pull request 4011 and part 4 as pull request 4080): parts 1 (money), 2 (accuracy), 3 (thermal and draws), 5 (pump duty and legionella), 6 (away) and 7 (debug), one pull request each, in the order of the design's section 7. Each cell-only declaration recorded in `_A6_CELL_SPENT` (tests/finite_boundary.py) owes a whole= reason or a loader that keeps its neighbours, by the design's rule (section 2). No designer: the design is approved. Each part re-measures the cell-spent result line of tests/finite_boundary.py at its own merge base (PYTHONPATH=tests/hastub python3 tests/finite_boundary.py); its failing test, mutation targets and null control are the design's section 6. Carried below verbatim.\n\nD12 GENERALIZATION (owner order tvofi 2026-12-05, \"make sure any ongoing groups make sure their features are generalised\"; the rule of 2026-12-04 that every feature brief carries a combination matrix and a null control). Cross-checked against dev/governance/dimensions/D12.md and the pass-1 survey dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828. Before building, write a combination matrix over every D12 axis this change reaches: buffer (modelled store; small or absent); secondary heat (none; wood with a separate tank; wood coil; generic external heat; PV); mixing valve (throttling; absent); DHW (none; separate tank with diverter; combi store; wood coil); control surface (on/off; space set-point or heat curve; frequency; power); each optional sensor it reads, present and absent; emitters (underfloor; radiators); zones (one; two); cooling (none; a circuit). State each row's expected behaviour (an omitted optional entity leaves its dependents unused or unavailable, never fabricated or crashed; no path invents a tank, zone, sensor or mode the config omitted), name an axis the change does not reach as unreached with its reason, and pin the rows with tests. Null control: unconfigured keys behave exactly as before, golden fixtures byte-identical. Perturbation: dropping one sensor, DHW, wood or a zone moves the result of the rows that reach it.",
    "carry": [
-    "Moved from R11-SEAM-store-cells carry 0 (0-based at roster 63555d03e1) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-SEAM-store-cells is carries-open and takes no carry). Measured at origin/main 034dbb7f0d: the table still holds the entries parts 1 to 3 and 5 to 7 own; part 4 removed the manual_plan ones. Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-INTAKE-R10-RESIDUE carry 176 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom #3714 (r11-outside-honest-metered-floor-p2), body item 8b287256: The 86 cell-only declarations recorded in `_A6_CELL_SPENT` cost other leaves through their real loaders at head 2469c526: each owes a `whole=` reason or a loader that keeps its neighbours. Control: the cell check refuses any such field missing from the table, and refuses a stale entry. Re-measure with `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py` (`RESULT domain_cell_spent`). This group is carries-open, so the carry goes to the intake group. Carry: R11-INTAKE-R10-RESIDUE (items 8b287256)"
+    "Moved from R11-SEAM-store-cells carry 0 (0-based at roster 63555d03e1) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-SEAM-store-cells is carries-open and takes no carry). Measured at origin/main 034dbb7f0d: the table still holds the entries parts 1 to 3 and 5 to 7 own; part 4 removed the manual_plan ones. Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nMoved from R11-INTAKE-R10-RESIDUE carry 176 (0-based at roster ae31cab3a2) by the round-11 architect, plan revision 7, on the owner's ruling of 2026-12-02 that nothing is deferred to round 12 (the orchestrator's un-deferral under mandate 6893738184). Text verbatim:\n\nFrom #3714 (r11-outside-honest-metered-floor-p2), body item 8b287256: The 86 cell-only declarations recorded in `_A6_CELL_SPENT` cost other leaves through their real loaders at head 2469c526: each owes a `whole=` reason or a loader that keeps its neighbours. Control: the cell check refuses any such field missing from the table, and refuses a stale entry. Re-measure with `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py` (`RESULT domain_cell_spent`). This group is carries-open, so the carry goes to the intake group. Carry: R11-INTAKE-R10-RESIDUE (items 8b287256)",
+    "From D12 survey pass 3 (BODY.md at 66fcb7282b64, its Carry for D5), checked by the roster-cut seat at origin/main c6e70c0b9c: tests/finite_boundary.py names the supported Home Assistant floor as 2025.2.0 in docstrings, comments and assertion messages around the store hook and the native-alias checks (grep -n \"2025.2.0\" tests/finite_boundary.py), while hacs.json declares 2025.6.0 and the nightly-ha floor arm resolves its image from hacs.json. Fix: restate each as the floor hacs.json declares, or as the declared floor with no number; where a sentence states what that version lacks, re-check the claim at 2025.6.0 before rewording it. Null control: no check's logic changes and the script's results are byte-identical. Carry: R11-SEAM-store-cells-loaders"
    ],
    "resume": {
     "stage": "not-started",
@@ -14905,6 +14906,289 @@
     "docs/configuration.md",
     "docs/automations.md",
     "tests/features.py"
+   ]
+  },
+  {
+   "group": "R11-MUTPIN-store",
+   "lane": "D3",
+   "kind": "test",
+   "class": "test-gap",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "tests/mutation_ledger/survivor_triage",
+    "tests/mutation_ledger/killed_by"
+   ],
+   "hot_files": [
+    "survivor_triage",
+    "killed_by"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "seam": "tests",
+   "architect_note": "Test seam: each surviving mutant of store.py gets a killing check in the driver that owns its behaviour, or an equivalence verdict with its reason.",
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "source": "user",
+   "brief": "Mutation test debt for custom_components/heatpump_optimizer/store.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 2 site(s), whose pins this group's PR lands, and left 2 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 0 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/store` in commit 6744c52bcf569040c1a4679616ea7ca6eee4df13 (refs/heads/handoff-wip/finder-r11-mutpin-b11b). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-store): none. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/store.py:163 CMP_BOUND ('isinstance'); custom_components/heatpump_optimizer/store.py:111 CMP_BOUND ('ABSURD'). Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-mutpin-store",
+    "commit": null,
+    "last_step": null,
+    "next_step": "dispatch the fixer; re-measure the survivors at the merge base first",
+    "note": "created by the mut-pindown coordinator seat on the orchestrator's order (owner: \"Start 1-3\", 2026-12-05; mandate 6893738184); overlap admitted (R11-MUTPIN-snapshots, R11-MUTPIN-sensor, R11-MUTPIN-coordinator, R11-MUTPIN-sysid, R11-MUTPIN-diagnosis, R11-MUTPIN-topology, R11-MUTPIN-repairs, R11-MUTPIN-ledger): per-module mutation test debt: shared ledger directories killed_by and survivor_triage, but each group writes only the rows of its own module, as the R11-D3-PINS groups did",
+    "pr": null
+   },
+   "carry": []
+  },
+  {
+   "group": "R11-D12-clamped-caps",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "optimizer.py",
+    "thermal_model.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "Clamped (on/off) projection under per-step caps below the compressor floor: which contract wins, the cap or p_min. Designed first (contract choice); designer.md.",
+   "brief": "Cut 2026-12-06 by a roster-cut seat from D12 survey pass 3 (read-only probe report BODY.md at commit 66fcb7282b64, ref handoff-body/r11-d12-survey-p3), on the owner's order of 2026-12-05 that generality have no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P3-G3 (MEASURED, medium). DESIGN FIRST (designer.md): a designer writes the architect note at design/<group> and a design review approves it before the fixer is dispatched; the survey sized it M and ruled design first because a contract must be chosen. `silent_mode.caps` sets the silent ceiling at max(fraction, `CAPACITY_FLOOR_FRACTION`) x p_max. In `optimizer._projection` the clamped (on/off) branch is `optimizer._realize_draw`, which calls `thermal_model._onto_band`; that raises every sub-floor step to p_min and ignores the per-step cap, and `optimizer._stage_box` does the same for DHW. Where p_min is above the cap the plan runs over the ceiling and nothing reports it: the plan's `power_cap_breach_c` is 0.0 in every arm. docs/configuration.md states the ceiling as the plan's power ceiling inside those hours, and the docstring of `optimizer._run_plans` says a cap under the floor is held by every mask; the duty-cycle branch holds it, the clamped branch does not. The design must first rule which contract wins when the cap is below p_min: the ceiling (switch the step off, as the duty branch does) or the compressor floor (refuse the window, with a notice); with --nodhw the plan today publishes 60 space steps at 2.1 kW, below p_min, which the on/off band forbids, so one of the two contracts breaks either way. The design also reads whether the same bypass reaches the fuse guard's and the capacity envelope's per-step caps below p_min (READ only in pass 3, not measured): measure it before claiming it. Failing test: the pass-3 harness silent_cap_onoff (Python). The harness exists only in that BODY.md's Appendix A: commit it byte for byte, in your own pull request, under the round-11 harness directory D12-survey-p3 (dev/audit/rounds/round11/ beside D12), citing commit 66fcb7282b64, and run it from the repo root with PYTHONPATH=tests/hastub at your merge base and at your head (the finder's harness at both ends, fixer.md). Metric: the RESULT over_cap line for arm onoff_hi, the published plan steps inside the silent window whose space plus DHW total exceeds the cap (window 00:00-23:59, fraction 0.6, p_max 3.5 kW, cap 2.1 kW): pass 3 at 004f30d3f5 = 67/96 (max 3.30 kW), this cut at origin/main c6e70c0b9c = 79/96 (max 3.299 kW; arm onoff_2p2 68); it must reach 0 under the ceiling ruling, or, under the floor ruling, the window must be refused with a notice and the harness extended to count that refusal. Null control: modulating at p_min 3.0 (arm mod_hi, 0) and on/off at p_min 1.2 (arm onoff_lo, 0) stay byte-identical plans; with no silent window the goldens are unchanged (reference arm onoff_hi_nosilent 46 at main). Enumeration rule: grep -n \"power_caps_extra\\|caps(\" custom_components/heatpump_optimizer/optimizer.py custom_components/heatpump_optimizer/silent_mode.py; every per-step cap the clamped projection must honour, each dispositioned. D12 combination matrix, every row tested: modulation {on_off, modulating, auto with supply switch and set-point} x p_min {below, above the cap} x cap source {silent window, fuse guard, capacity envelope} x DHW {absent, present}. Owner: optimizer.py `_projection` and `_stage_box`, and thermal_model.py `_onto_band`. Failing test first in the suite as well as the harness; mutation proof on the changed lines. Every figure here is a snapshot (pass 3 at 004f30d3f5, this cut at origin/main c6e70c0b9c): re-measure at your own merge base.",
+   "enumeration": "grep -n \"power_caps_extra\\|caps(\" custom_components/heatpump_optimizer/optimizer.py custom_components/heatpump_optimizer/silent_mode.py",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-06 from D12 survey pass 3 gap P3-G3 (66fcb7282b64); design first per the survey (contract choice), size M; overlap admitted (R11-SEAM-docs, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-tank-ambient-entity, R11-DOCS-SUPPORTED-INSTALLS-LEVELS, R11-DOCS-SCREENSHOTS, R11-D12-peak-guard-lever): thermal_model.py and docs/configuration.md shared: this group owns only the clamped projection under per-step caps and the silent ceiling sentence | set-size M -> L",
+    "pr": null
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/silent_mode.py",
+    "docs/configuration.md",
+    "tests/features_plan.py"
+   ]
+  },
+  {
+   "group": "R11-D12-card-chart-parts",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-06 by a roster-cut seat from D12 survey pass 3 (read-only probe report BODY.md at commit 66fcb7282b64, ref handoff-body/r11-d12-survey-p3), on the owner's order of 2026-12-05 that generality have no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gaps P3-G4 (MEASURED, low) and P3-G5 (MEASURED, medium), one direct fix, no designer. P3-G4: the card's history absorb (`HistorySource` absorb in www/heatpump-optimizer-card.js) writes a zero dhw_power for every action row carrying power_kw, which the action sensor always publishes, so on a no-DHW install panning the chart into the past draws DHW slots and every past hover adds a DHW heating 0 kW row; the live chart is clean. P3-G5: the chart's tank point reads the probe through the plan source's statNumber for the _dhw_temperature suffix, and `PlanSource` statEntity falls back, after the prefix derivation fails, to scanning every sensor with that suffix with no shape check. This integration's own tank sensor is not created, or is registry-disabled, without hot water or without a probe, so another entity with the suffix (a second optimizer entry, a heat-pump integration's tank sensor) is read and drawn as a DHW tank temperature point and tooltip row. The card's own history path already states the rule this breaks, in the comment above the shape table in `HistorySource` entityIds: the two optional probes have no shape a foreign thermometer lacks, so they are never scanned for. Failing test: the pass-3 harness chart_parts (node, .mjs, over a states dump from the round-11 D12 cells harness with --dump; HPO_PLANDATA set). The harness exists only in that BODY.md's Appendix A: commit it byte for byte, in your own pull request, under the round-11 harness directory D12-survey-p3 (dev/audit/rounds/round11/ beside D12), citing commit 66fcb7282b64, and run it from the repo root at your merge base and at your head (the finder's harness at both ends, fixer.md). Metrics: RESULT part=dhw invented_history must reach 0 (pass 3: 134 of 134 no-DHW plants); under --arm registry, foreign_probe_dhw_absent and foreign_probe_dhw_present must reach 0 (pass 3: 134 and 12). This cut re-ran the harness at origin/main c6e70c0b9c on a 9-plant subset (cells harness --cell over the emitter floor and radiators, era pre_1960 and the DHW tank-probe absent and present levels; 3 no-DHW plants): invented_history 3 of 3 no-DHW plants; under --arm registry foreign_probe_dhw_absent 3 of 3 and foreign_probe_dhw_present 1; the gate-dhw-hist and registry-noscan arms take those to 0; DHW present renders live 3 of 3; 0 throws. Re-run the whole dump (every plant) at your merge base. Null control: DHW present renders live on every DHW plant as before (pass 3: 203 of 203), the other parts' invented_live unchanged, and the round-11 card_cells harness keeps card_fail_plants 0. The harness's in-memory arms gate-dhw-hist and registry-noscan are the perturbations and show the fix shape: gate dhw_power on a published DHW plan, and never suffix-scan for the optional probes. Enumeration rule: grep -n \"statNumber(\\|statEntity(\" custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js; every call whose suffix has no shape check dispositioned in the body. D12 combination matrix, every row tested: DHW {absent, present} x probe {mapped, absent} x foreign tank sensor with the suffix {absent, present} x view {live, history pan}. The card file is also edited by R11-D12-card-buffer-label (PR 4116), R11-OWNER-LANGUAGES and R11-SEAM-product-text: hot-file order. Owner: the card's `HistorySource` absorb, and `PlanSource` statEntity with the series builder. Failing test first in the suite as well as the harness; mutation proof on the changed lines. Every figure here is a snapshot (pass 3 at 004f30d3f5, this cut at origin/main c6e70c0b9c): re-measure at your own merge base.",
+   "enumeration": "grep -n \"statNumber(\\|statEntity(\" custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-06 from D12 survey pass 3 gaps P3-G4 and P3-G5 (66fcb7282b64); direct fix, no designer; overlap admitted (R11-OWNER-LANGUAGES): card file shared: this group owns only the history absorb DHW gate and the tank-probe suffix scan; hot-file order with R11-OWNER-LANGUAGES",
+    "pr": null
+   },
+   "carry": [
+    "From D12 survey pass 3 (BODY.md at 66fcb7282b64, its Carry for D4), measured by the roster-cut seat at origin/main c6e70c0b9c: the plan chart's default window starts at now (defaultWindow in the card file www/heatpump-optimizer-card.js) and the series builder drops every point before the window start, so the plan step in progress is not drawn once now passes that step's start. Probe current_step.mjs at commit f9756f76d0 (ref survey/r11-d12-p3-carry-probes), run from the repo root as node <probe> <states.json> <offset-minutes> over a round-11 D12 cells --dump: the plants whose live chart carries a point at the first forecast step's time, with the clock frozen at that step's start plus the offset. Offset 0, the null control: 6 of 6 plants. Offsets 7 and 14 minutes: 0 of 6. Fix: the window keeps the step that contains now (it opens at the step boundary at or before now); the null control, a clock on a step boundary, stays byte-identical. Commit the probe beside the pass-3 harnesses and re-measure at your merge base over the whole dump. Carry: R11-D12-card-chart-parts"
+   ],
+   "source": "audit",
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "tests/card.mjs"
+   ]
+  },
+  {
+   "group": "R11-D12-curve-learner-surface",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "low",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "coordinator.py",
+    "config_flow.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-06 by a roster-cut seat from D12 survey pass 3 (read-only probe report BODY.md at commit 66fcb7282b64, ref handoff-body/r11-d12-survey-p3), on the owner's order of 2026-12-05 that generality have no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P3-G6 (MEASURED, low, hygiene), direct fix, no designer. The curve-learning option (`CONF_CURVE_LEARNING_ENABLED`) is offered unconditionally in config_flow.py (no when= gate); `coordinator._track_curve_comfort` learns with no surface check; the bias is applied only in `coordinator.async_publish_ecl110_command`, whose only sink is `heat_curve.publish` (the ECL110 topics or the curve entity). With neither configured the learner walks the bias down, publishes it as the coordinator's heat_curve bias_k, and on a comfort miss logs from curve_learning.py that the curve bias was applied and reset; nothing ever applied it. Failing test: the pass-3 harness curve_learner_no_surface (Python). The harness exists only in that BODY.md's Appendix A: commit it byte for byte, in your own pull request, under the round-11 harness directory D12-survey-p3 (dev/audit/rounds/round11/ beside D12), citing commit 66fcb7282b64, and run it from the repo root with PYTHONPATH=tests/hastub at your merge base and at your head (the finder's harness at both ends, fixer.md). Metric: RESULT learned_unapplied_arms, pass 3 at 004f30d3f5 = 2 and this cut at origin/main c6e70c0b9c = 2 (arms no surface and no surface with a room list: bias -1.4, applied 0); it must reach 0 with RESULT null_offset_applied_k still -1 (at main: -1). Null control: with a surface present the bias reaches the write as before (-1 K in the number-offset arm); --learning-off gives 0 in every arm. Fix shape: the learner does not run, and publishes no bias, without a curve surface; the option row is not offered without one (or carries the dormant notice), and the log line no longer claims an application that did not happen. Enumeration rule: grep -n \"curve_learning_enabled\" custom_components/heatpump_optimizer/*.py; every reader dispositioned in the body. D12 combination matrix, every row tested: curve surface {none, ECL110 set, ECL110 legacy, number offset, input_number offset, persistent} x learning {on, off} x room list {absent, mapped}. Owner: coordinator.py `_track_curve_comfort` and the config_flow.py option row. Failing test first in the suite as well as the harness; mutation proof on the changed lines. Every figure here is a snapshot (pass 3 at 004f30d3f5, this cut at origin/main c6e70c0b9c): re-measure at your own merge base.",
+   "enumeration": "grep -n \"curve_learning_enabled\" custom_components/heatpump_optimizer/*.py",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-06 from D12 survey pass 3 gap P3-G6 (66fcb7282b64); direct fix, no designer; overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-tank-ambient-entity, R11-D12-no-indoor-lower-floor, R11-D12-peak-guard-lever): shared files: this group owns only the curve learner surface gate and its option row",
+    "pr": null
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/curve_learning.py",
+    "tests/features.py"
+   ]
+  },
+  {
+   "group": "R11-D17-lower-setpoint-max",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "low",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "optimizer.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-06 by a roster-cut seat from D12 survey pass 3 (read-only probe report BODY.md at commit 66fcb7282b64, ref handoff-body/r11-d12-survey-p3), on the owner's order of 2026-12-05 that generality have no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Pass 3's Carry for D2/D17 (lead 4, MEASURED; VOID for D12 because the formula never reads the emitter). On every two-zone plant `optimizer._zone_setpoints` publishes the lower zone's set-point as min_temp + p_norm x (span + 1.0), against the upper's min_temp + p_norm x span, so at full power the published lower set-point (current_action lower_setpoint, the lower_floor_setpoint attribute and the climate entity) sits 1.0 K above the user's max_temperature through an undocumented constant; the upper never exceeds it. Display only: the value is published, not written to the pump. Failing test: the pass-3 harness lower_setpoint_emitter (Python). The harness exists only in that BODY.md's Appendix A: commit it byte for byte, in your own pull request, under the round-11 harness directory D12-survey-p3 (dev/audit/rounds/round11/ beside D12), citing commit 66fcb7282b64, and run it from the repo root with PYTHONPATH=tests/hastub at your merge base and at your head (the finder's harness at both ends, fixer.md). Metric: its RESULT over_max line per emitter, the largest published lower set-point minus max_temperature over the horizon: pass 3 +0.90 K floor and +1.00 K radiators; this cut at origin/main c6e70c0b9c +1.00 K on both (published lower 23.9 and 24.0 C against max 23.0, upper 22.9 and 23.0). It must reach 0.00 K or below. Null control: the published upper set-point never exceeds max_temperature and stays byte-identical; single-zone installs publish no zone set-points and stay byte-identical; the plan itself (power schedule) is unchanged. Perturbation: --max 25 moves the gain and leaves over_max at +1.00 K, so the constant, not the span, is the cause. Fix shape: the published lower set-point is bounded by max_temperature as the upper is. If the 1.0 K offset turns out to carry a documented purpose (a floor emitter's target above the room's), stop and raise it as a blocker rather than documenting a new contract yourself. Enumeration rule: grep -n \"_zone_setpoints\\|lower_setpoint\" custom_components/heatpump_optimizer/*.py; every reader of the published zone set-points dispositioned. Combination matrix, every row tested: zones {one, two} x lower emitter {floor, radiators} x max_temperature {default, raised} x room list {absent, mapped}. Owner: optimizer.py `_zone_setpoints`. Failing test first in the suite as well as the harness; mutation proof on the changed lines. Every figure here is a snapshot (pass 3 at 004f30d3f5, this cut at origin/main c6e70c0b9c): re-measure at your own merge base.",
+   "enumeration": "grep -n \"_zone_setpoints\\|lower_setpoint\" custom_components/heatpump_optimizer/*.py",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-06 from D12 survey pass 3 Carry (lead 4, for D2/D17; 66fcb7282b64); direct fix, no designer; overlap admitted (R11-D12-clamped-caps): optimizer.py shared: this group owns only the published zone set-points in _zone_setpoints",
+    "pr": null
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "tests/features_plan.py"
+   ]
+  },
+  {
+   "group": "R11-CI-NIGHTLY-HA-TYPED",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "low",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-CI-MUTATION-BUDGET"
+   ],
+   "hot_files": [
+    "action.yml",
+    "nightly.yml",
+    "tests.yml",
+    "entities.py"
+   ],
+   "fixture": false,
+   "owner_gate": "ruled 2026-12-06 (tvofi, \"B\"): keep the two arms floor and stable (2026-12-03 ruling); keep the typing pin on the latest stable release and add a check refusing a pin behind it; no third arm. Code-owned paths: the owner's approving review at merge",
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Cut 2026-12-06 by a roster-cut seat from D12 survey pass 3 item 3 (read-only probe report BODY.md at commit 66fcb7282b64, ref handoff-body/r11-d12-survey-p3), on the owner's ruling of 2026-12-06 that CI tooling is not subject to the instrument freeze; it supersedes proposal P-R11-NIGHTLY-HA-TYPED-ARM. A test-infrastructure gap, not a generality gap. The typing job pins Home Assistant 2026.11.3 in tests/requirements-typing.txt and runs mypy against it: a static check only. At runtime the nightly-ha lane (the composite action .github/actions/nightly-ha/action.yml, called by tests.yml's pull-request arm and nightly.yml's schedule arm) runs two images: floor, which the action resolves from hacs.json (2025.6.0), and stable, a floating tag. So the release the typing job checks against is run for real only while stable happens to be that release. Measurement (READ at origin/main c6e70c0b9c, recount at your merge base): runtime arms whose resolved tag equals the typing pin, 0 of 2 in each matrix; tests/entities.py pins each matrix as exactly floor and stable. OWNER RULING, binding: the owner ruled on 2026-12-03 that the lane tests the floor version and the latest version (tests/entities.py pins each matrix as exactly floor and stable), and on 2026-12-06 chose option B over a third typed arm: keep the two arms, floor and stable; keep the typing pin on the latest stable Home Assistant release; and add a check that refuses a typing pin behind it, so the release the typing job checks against is the one the stable arm runs. A third matrix arm is refused by that ruling. Failing test first in tests/entities.py beside the existing nightly-ha matrix pin: a typing pin behind the latest stable release is refused (decide and document where the latest stable is read from, and how the check behaves when that read is unavailable, so the gate is never red on a network failure alone); the bump of the pin to the latest stable lands in the same pull request. Mutation proof on the changed lines. Null control: the floor arm keeps resolving its tag from hacs.json, the floor-names verify step still runs only on the floor arm, every image the action pulls or runs stays the resolved tag (never the raw input), and the stable arm is unchanged, each matrix stays exactly floor and stable, and required contexts are unchanged. Enumeration rule: grep -rn \"nightly-ha\" .github tests/entities.py tests/nightly_status.py; every reader of the lane's arm names (the nightly status report keys on the check name, nightly-ha with the image in brackets) dispositioned in the body. Code-owned paths (.github/workflows/ and .github/actions/): the owner's approving review is required at merge. Hot files: .github/actions/nightly-ha/action.yml and .github/workflows/nightly.yml are also in R11-CI-MUTATION-BUDGET (PR 4123): after-edge, start from main once it merges. Owner: the CI lane.",
+   "enumeration": "grep -rn \"nightly-ha\" .github tests/entities.py tests/nightly_status.py",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-06 from D12 survey pass 3 item 3 on the owner's ruling that CI tooling is not freeze-subject; supersedes P-R11-NIGHTLY-HA-TYPED-ARM; option B ruled by the owner 2026-12-06 (two arms kept, typing pin tracks latest stable)",
+    "pr": null
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    ".github/actions/nightly-ha/action.yml",
+    ".github/workflows/nightly.yml",
+    ".github/workflows/tests.yml",
+    "tests/entities.py",
+    "tests/requirements-typing.txt"
    ]
   }
  ]
