@@ -47338,6 +47338,7 @@ R.check(
 import worker_deadlines as _worker_deadlines  # noqa: E402
 
 _worker_deadlines.run(R, _g3_parent)
+_worker_deadlines.unload_mid_solve(R, _solve_coord)
 
 # ---------------------------------------------------------------------------
 R.section("#525 — nothing blocking runs on Home Assistant's event loop")
