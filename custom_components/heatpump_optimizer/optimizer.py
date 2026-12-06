@@ -3970,9 +3970,7 @@ class HeatPumpOptimizer:
         """Per-zone setpoints implied by a power schedule.
 
         Empty in single-zone mode, where there is only one setpoint series.
-        Both zones map the one power schedule onto [min_temp, max_temp]: a
-        lower zone scaled over span + 1.0 published 1.0 K above the user's
-        max_temperature at full power (R11-D17-lower-setpoint-max).
+        Both zones map the one power schedule onto [min_temp, max_temp].
         """
         if not self.model.params.two_zone_enabled:
             return [], []
