@@ -1,0 +1,228 @@
+{
+ "round": 11,
+ "intake": "schema re-intake 2026-12-06",
+ "kit": "55ace1b088ee1c36741d6c99a19d9d6553722902",
+ "main_sha": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+ "baseline_sha": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "rows": [
+  {
+   "id": "D5-s1-01",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/two_tank_gate.py",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "setup_md_mismatch=3, configuration_md_mismatch=1",
+    "load1": 0.61,
+    "thread_factor": 1.0,
+    "outcome": "matches the finder exactly (3 and 1)",
+    "perturbation": {
+     "change": "--perturb (topology_layout drops the two-zone condition, in memory)",
+     "got": "setup_md_mismatch=0, configuration_md_mismatch=4",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "harness copied into $HOME/rv-base at its harness_path; same command",
+     "tree": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "3 and 1; --perturb 0 and 4",
+     "load1": 0.48,
+     "thread_factor": 1.0,
+     "outcome": "not needed (main matched), run for completeness; identical"
+    }
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 $HOME/rv-D5/seat/v2_two_tank.py",
+    "metric": "cells of a 32-cell grid (furnace x two_zone x valve x probes) where the rule PARSED from the doc text (setup.md 'Wood buffer tank' row; configuration.md layout-catalog bullet) disagrees with two_tank_modelled",
+    "got": "furnace-on half: setup=3 (reading 'any probe') and 3 (reading 'both probes'), configuration=1; null-control sentence stating the code's rule = 0",
+    "load1": 0.21,
+    "difference": "none on the furnace-on half; my metric reads the docs, the finder's hardcodes each doc's rule, so the finder's harness would not move under a doc-only fix (it is a code-side harness). The furnace-off half is outside the docs' context (both rows sit under the wood-furnace question) and is not counted",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: counts, contention-immune; load1 0.21-0.61 on this box -- passes",
+     "gate mode: no golden or env_drift involvement -- n/a",
+     "grid artefact: 16-cell grid; the 3 setup.md cells are exactly the single-zone + valve + probe cells, a structural rule difference, not an aggregate; drop any one cell and >=2 remain -- passes",
+     "null control: absent in the finding; I ran one: cells where doc and code agree (two_zone on, valve, top/both probes) count 0 in both arms, and a sentence stating the code rule parses to 0 mismatches -- passes",
+     "reach in real HA: reachable through the real options flow; quick_setup.py writes two_zone_mode=off on 'Two-zone house: no' and the wood probe fields are offered on the building page whenever the furnace is on (config_flow.py:1829) -- not a stub artefact",
+     "severity by consequence: no wrong money or comfort follows from the doc; the model runs single_tank_valve and the reader is told it runs two tanks. A reader who believes setup.md expects physics that cannot run in a single-zone house; nothing actuates differently -- medium is not earned, low",
+     "method weakness noted: the finder's harness hardcodes the doc rules (setup_says/conf_says), so it re-measures the code, not the docs; a fix review must re-derive with a doc-reading harness such as v2_two_tank.py"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 $HOME/rv-D5/seat/v2_two_tank.py (null arm)",
+     "got": "v2_null_mismatch_furnace_on=0"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "low",
+    "seam_rule": "the stated grep enumerates setup.md:170 and configuration.md:1111/1435/1479; it misses no seam I found (README has no two-tank activation rule)",
+    "class": "bug (doc contradicts code; judge sets)"
+   },
+   "vote": "weaken",
+   "vote_severity": "low",
+   "metric_definition": "Cells of the wood-furnace-on grid (two_zone x valve x probes) where the activation rule parsed from each doc's text disagrees with ThermalParameters.two_tank_modelled."
+  },
+  {
+   "id": "D5-s1-02",
+   "status_at_main": "partially-fixed",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/control_paths.py",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "no number: StopIteration at control_paths.py:33 -- README's Known-limitations bullet starting '**ECL110 control' no longer exists at main (it is now '**Heat-curve control needs MQTT or a `number` entity...', and affirms the stored kind: 'a curve setting the controller stores, which wears its memory and is capped at a few writes a day')",
+    "load1": 0.61,
+    "thread_factor": null,
+    "outcome": "harness anchor moved; denied half no longer present at main (0 grep hits for 'stored curve parameter is not supported'); count half not reachable through this harness at main",
+    "perturbation": {
+     "change": "--perturb (HEAT_CURVE_TARGET_KINDS cut to offset)",
+     "got": "same StopIteration at main; at baseline denied_kinds 1 -> 0",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "harness copied into $HOME/rv-base/dev/audit/rounds/round11/D5/s1/control_paths.py; same command",
+     "tree": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "denied_kinds=1, readme_path_rows=5, readme_path_count_stated=3; --perturb denied_kinds=0",
+     "load1": 0.48,
+     "thread_factor": 1.0,
+     "outcome": "reproduces the finder exactly at baseline: the denial half is fixed since the baseline, not never-reproduced"
+    }
+   },
+   "V2_independent": {
+    "command": "cd <tree> && PYTHONPATH=tests/hastub python3 $HOME/rv-D5/seat/v2_control_paths.py",
+    "metric": "(a) offered heat-curve kinds named in a Known-limitations sentence saying 'not supported'/'is refused'; (b) README sentences stating a control-path count that differs from the rows of the 'Control path' table",
+    "got": "main: (a)=0, table_rows=5, (b)=5 ('three control paths', 'other two', 'over three paths', 'all three paths', 'only one of the three'); baseline: (a)=1, (b)=5. In-memory perturbation (baseline's denial sentence restored into main's README): (a) 0 -> 1",
+    "load1": 0.29,
+    "difference": "(a) agrees with the finder at baseline (1) and shows the fix at main (0); (b) counts sentences, the finder counts rows vs a stated number -- same phenomenon, comparable",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: counts, contention-immune -- passes",
+     "gate mode: n/a",
+     "grid artefact: not an aggregate -- n/a",
+     "null control: none stated; I ran: a count sentence equal to the row count ('over five paths') counts 0; the peak-tariff 'mean of the three highest' sentence is excluded as not a path count; at main the offset kind, which no limitations sentence denies, counts 0 -- passes",
+     "reach in real HA: README text, no runtime path; the options selector at main still offers ['offset', 'persistent'] -- the denial half's consequence (a reader told a supported kind does not exist) is gone at main",
+     "severity by consequence: the surviving half is a counting inconsistency -- README consistently groups three paths (switch; heat curve, 'three ways'; frequency), and only the table's 'Control path' header lists the heat-curve kinds as five rows. A reader loses nothing actionable; hygiene, low. medium was earned only by the denial half, now fixed",
+     "harness defect: the finder's harness keys on the literal bullet head '**ECL110 control' and crashes when it is renamed rather than reporting 0; a fix review needs a harness that survives the rename (v2_control_paths.py)"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 $HOME/rv-D5/seat/v2_control_paths.py",
+     "got": "null_count_contradictions=0; offset kind denied=0"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "low",
+    "seam_rule": "the stated grep at main prints README.md:229, 244, 265 and the Known-limitations lines; it does not match 'of the three' (README Known limitations, on/off bullet), which also states the count -- the rule under-enumerates one seam",
+    "class": "hygiene"
+   },
+   "vote": "weaken",
+   "vote_severity": "low",
+   "metric_definition": "(a) offered heat-curve kinds a README Known-limitations sentence denies; (b) README sentences whose stated control-path count differs from the 'Control path' table's rows -- reported per half: (a) 0 at main (1 at baseline), (b) 5 at main."
+  },
+  {
+   "id": "D5-s1-03",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/page_names.py",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "missing_pages=1 (['Grid costs'], referenced twice: docs/how-it-works.md:780 and :823)",
+    "load1": 0.61,
+    "thread_factor": 1.0,
+    "outcome": "matches the finder exactly",
+    "perturbation": {
+     "change": "--perturb (grid_fees menu label renamed 'Grid costs' in memory)",
+     "got": "missing_pages=0",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "harness copied into $HOME/rv-base at its harness_path; same command",
+     "tree": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "1; --perturb 0",
+     "load1": 0.48,
+     "thread_factor": 1.0,
+     "outcome": "not needed (main matched), run for completeness; identical"
+    }
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 $HOME/rv-D5/seat/v2_page_names.py [--perturb]",
+    "metric": "distinct capitalised '<X> page' names across README.md and docs/*.md (whitespace-normalised) matching no options/config menu label AND no step title in en.json",
+    "got": "how_it_works_missing=1 ('Grid costs', 2 refs); --perturb (add 'Grid costs' as a step title) -> 0. all_docs_missing=4 at main, of which 'Health' and 'Plan' are dashboard-card tabs (not options pages, so not this phenomenon) and 'Hot water options' (docs/dashboard-card.md:592) is a second instance: no rendered label or title reads 'Hot water options' (labels: 'Hot water', 'Hot water tank and inlet', 'Hot water circulation'). The sub-claim 'baseline load entity' (how-it-works, capacity section) holds at main: 1 occurrence; en.json labels the field 'Whole-house power meter (optional)' and contains 'baseline load' 0 times",
+    "load1": 0.16,
+    "difference": "headline equal (1); my metric adds step titles (stricter for the finding: a title match would have voided it -- none does) and widens to every reader doc",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: counts -- passes",
+     "gate mode: n/a",
+     "grid artefact: not an aggregate -- n/a",
+     "null control: none stated; I ran: page references whose name IS a rendered label/title count 0 (3 such refs at main, e.g. menu labels), and the perturbed label set drops the count to 0 -- passes",
+     "reach in real HA: the labels are en.json strings HA renders in the options menu; the step titles were checked too, so the reader cannot meet a 'Grid costs' page header either",
+     "severity by consequence: a reader searches the menu for a name that is not there; the fee and masks are found under 'Transfer fees and contract' and 'Grid peak tariff'. No wrong value; hygiene, low as claimed",
+     "class reach: the seam rule ('(on|in) the [A-Z][^.]* page' over README.md docs/*.md) also prints docs/dashboard-card.md:592 'on the Hot water options page', a page no rendered label or title names -- the phenomenon has one more seam than the evidence (how-it-works only) counts"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 $HOME/rv-D5/seat/v2_page_names.py",
+     "got": "null_refs_matching_a_label=3, each counted 0"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "low",
+    "seam_rule": "enumerates the phenomenon's seams: at main it prints how-it-works.md:780 and :823 and dashboard-card.md:592 (plus card-tab references such as 'the Health page', which a reviewer discards as not options pages)",
+    "class": "hygiene"
+   },
+   "vote": "verify",
+   "vote_severity": "low",
+   "metric_definition": "Distinct capitalised '<X> page' names in docs/how-it-works.md (whitespace-normalised) matching no en.json options/config menu label or step title."
+  },
+  {
+   "id": "D5-s1-04",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D5/s1/fee_refusal.py",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "refused_rules=3 of 3 (each grid_fee_rules_implausible)",
+    "load1": 0.61,
+    "thread_factor": 1.0,
+    "outcome": "matches the finder exactly",
+    "perturbation": {
+     "change": "--perturb (grid_fee.fee_bound -> inf, in memory)",
+     "got": "refused_rules=0",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "harness copied into $HOME/rv-base at its harness_path; same command",
+     "tree": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "3; --perturb 0",
+     "load1": 0.48,
+     "thread_factor": 1.0,
+     "outcome": "not needed (main matched), run for completeness; identical"
+    }
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 $HOME/rv-D5/seat/v2_fee_refusal.py [--perturb]",
+    "metric": "over-bound rule texts for which the page's own save check HeatPumpOptimizerOptionsFlow._grid_fee_errors (async_step_grid_fees's check=) returns errors; plus how-it-works sentences saying an over-bound fee is 'not refused', read from the doc",
+    "got": "refused_over=4 of 4 (25, 10.5, 11, 250 SEK/kWh), null_refused_under=0 of 2 (0.25, 9.99), doc_says_not_refused=1; --perturb: refused_over=0. Identical at baseline",
+    "load1": 0.06,
+    "difference": "none in direction; mine drives the page's check method (one layer above spec_problem) and reads the doc, the finder calls spec_problem and hardcodes the doc side",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: counts -- passes",
+     "gate mode: n/a",
+     "grid artefact: 3-4 probes, all refused, not an aggregate -- n/a",
+     "null control: absent in the finding; I ran: rules under the bound (0.25, 9.99) are refused 0 of 2 at main and baseline -- passes",
+     "reach in real HA: the refusal is the options page's check= on async_step_grid_fees (config_flow.py:4007-4029); the flat-figure field is capped at 5/kWh by its selector (config_flow.py:1927), so the 'flagged, not refused' path (coordinator.py:7381 notices.report 'grid_fee_magnitude') is reached only by a live fee sensor or a stored value. how-it-works.md:780-786 names rules, a flat figure and a live sensor and then says an over-bound component 'is flagged, not refused', citing the 100x slip typed into a field -- the case the page refuses",
+     "severity by consequence: a reader is told the wrong outcome of a save; nothing is priced wrongly (the page refuses, the runtime flags). hygiene, low as claimed"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub python3 $HOME/rv-D5/seat/v2_fee_refusal.py",
+     "got": "null_refused_under=0 of 2"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "low",
+    "seam_rule": "the stated grep at main prints how-it-works.md:786 ('flagged, not refused') and configuration.md:1359 ('refused when the page is saved'); it enumerates both sides of the contradiction",
+    "class": "hygiene"
+   },
+   "vote": "verify",
+   "vote_severity": "low",
+   "metric_definition": "Over-bound fee rule texts the options page's save check refuses, against how-it-works sentences saying an over-bound fee is not refused."
+  }
+ ]
+}

@@ -1,0 +1,4 @@
+ok D5-s1-01 vote=weaken
+ok D5-s1-02 vote=weaken
+ok D5-s1-03 vote=verify
+ok D5-s1-04 vote=verify
