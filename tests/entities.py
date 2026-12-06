@@ -37645,17 +37645,17 @@ R.check(
     "(paths the lanes' jobs read that run no such lane, the review's seams that skip slow, "
     f"slow and HA reads derived, an exact-only slow input runs slow, docs run nothing) -> {_NG_ENUM}",
 )
-# Each derivation rule `job_reads` applies, on a tree built here so a rule the
-# repository's lanes happen not to need at this head is still exercised: an
-# inline `sys.path` insert plus import, a measured script's closure (not
-# scanned), `import a.b`, `from a import b`, `import_module("a.b")` and
-# `from .. import c` resolved from the importer's own directory (no scanned
-# module's directory holds `c`), a `/` chain, a path handed to `open`, the tail
-# of a tracked path, a bare file name in a scanned module's directory, and a
-# literal naming a directory of files, read as its glob and searched for
+# Each derivation rule `job_reads` applies, on a tree built here. A rule the
+# repository's lanes do not need at this head is still exercised. The rules:
+# an inline `sys.path` insert plus import; a measured script's closure, not
+# scanned; `import a.b`, `from a import b` and `import_module("a.b")`; and
+# `from .. import c` resolved from the importer's own directory, where no
+# scanned module's directory holds `c`. Then the literals: a `/` chain, a path
+# handed to `open`, the tail of a tracked path, a bare file name beside a
+# scanned module, and a directory of files, read as its glob and searched for
 # imports. A lane whose job the workflow lacks is refused. The tree index scans
-# each module once however many lanes ask (the gate job and this file both
-# derive all five).
+# each module once however many lanes ask; the gate job and this file both
+# derive all five.
 try:
     with _tempfile.TemporaryDirectory() as _ngd_td:
         _ngd_files = {
