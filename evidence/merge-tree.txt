@@ -1,0 +1,12 @@
+7a23dc576c9d8265d953654094b3f6027a3d05a2
+100644 f6719088d3501847bd7610f0986ec710fc94330b 1	tests/guard_pins.py
+100644 2618db2237ee39fef11bc2740841ab2554af072d 2	tests/guard_pins.py
+100644 529938a009608ee4344aa4b29b02ec1f5089f3ae 3	tests/guard_pins.py
+
+Auto-merging tests/guard_pins.py
+CONFLICT (content): Merge conflict in tests/guard_pins.py
+Auto-merging tests/mutation_survivors.json
+rc=1
+origin/main=ada6dbb0832765dddcf932f1d98a5ea4b2cc3b43
+merge-base=4ef23b9b357b33eca3eb6579e20842faab287f6d
+f21855160a guard_pins: pin topology.py's render, COP and Pulse-suggestion guards
