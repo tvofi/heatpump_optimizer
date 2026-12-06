@@ -1,0 +1,33 @@
+MODULE DRAIN custom_components/heatpump_optimizer/device_prefill.py: 1 unpinned site(s)
+CKPT /root/.boxcomms-r11-mutpin-b08b/tree/ckpt/device_prefill.jsonl: 0 recorded driver run(s) at 004f30d3f5
+  1 unpinned site(s) of 8837 candidate sites, 1 at the ratchet base HEAD^1; the ledger agrees with the deterministic inventory; this scope drives neither tests/harness_headers.py, tests/stress.py -- each measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011) -- and 17 recorded killed_by disposition(s) name one, so those pins stay in the ledger and this lane re-verifies none of them
+MUTATION TABLE -- scope full: every production module
+  SKIP tests/harness_headers.py (this scope does not drive it at all: it measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011))
+  SKIP tests/stress.py (this scope does not drive it at all: it measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011))
+DRAIN -- 1 of 1 unpinned site(s), whole anchors under --seed 20261205, to drive; 108 recorded survivor anchor(s) drawn last
+  1 mutant(s) over 114 file(s); drivers in play: tests/arch_score_head.py, tests/block_duty.py, tests/boost_duration.py, tests/config_flow_steps.py, tests/deployment_shape.py, tests/doc_claims.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_model.py, tests/features_plan.py, tests/features_surface.py, tests/finite_boundary.py, tests/manual_plan.py, tests/structure.py, tests/typing_ruler.py
+  ref-driven drivers compare against 'HEAD^1' (run.sh's GOLDEN_REF resolution)
+  null control: custom_components/heatpump_optimizer/device_prefill.py:125 NULL_COMMENT, a comment-only edit every driver in play must let survive
+  baseline tests/arch_score_head.py: rc=0 failed=0 52s
+  baseline tests/block_duty.py: rc=0 failed=0 13s
+  baseline tests/boost_duration.py: rc=0 failed=0 1s
+  baseline tests/config_flow_steps.py: rc=0 failed=0 20s
+  baseline tests/deployment_shape.py: rc=0 failed=0 3s
+  baseline tests/doc_claims.py: rc=0 failed=0 43s
+  baseline tests/env_drift.py: rc=0 failed=0 138s
+  baseline tests/features_model.py: rc=0 failed=0 1s
+  baseline tests/features.py: rc=0 failed=0 886s
+  baseline tests/entities.py: rc=0 failed=0 907s
+  baseline tests/features_surface.py: rc=0 failed=0 17s
+  baseline tests/features_plan.py: rc=0 failed=0 90s
+  baseline tests/manual_plan.py: rc=0 failed=0 7s
+  baseline tests/structure.py: rc=0 failed=0 25s
+  baseline tests/typing_ruler.py: rc=0 failed=0 17s
+  baseline tests/finite_boundary.py: rc=0 failed=0 98s
+  null control custom_components/heatpump_optimizer/device_prefill.py:125 NULL_COMMENT survived every driver
+  REACH SKIP: 4 driver run(s) not started, each on a line its traced baseline never executed (reach_skip); --no-reach-skip drives them
+  pinned   custom_components/heatpump_optimizer/device_prefill.py:256 GUARD_OFF -- killed by tests/config_flow_steps.py
+
+PIN KILLED: 1 pinned, 0 left unpinned
+DRAIN: measured, 1 anchor(s) to record, 0 site(s) left for a human verdict
+SLICE replayed=0 fresh=4 sliced=False
