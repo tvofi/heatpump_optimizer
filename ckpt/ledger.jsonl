@@ -1,2 +1,5 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
 {"k": "custom_components/heatpump_optimizer/ledger.py:437:RETURN_DEL:39cff40c7c00", "s": "tests/features.py", "hit": true, "rc": 1, "failed": 1, "seconds": 175.45424961900017}
+{"k": "custom_components/heatpump_optimizer/ledger.py:285:CMP_BOUND:b7e6a9208c19", "s": "tests/features.py", "hit": true, "rc": 1, "failed": 7, "seconds": 639.3842519549999}
+{"k": "custom_components/heatpump_optimizer/ledger.py:582:GUARD_OFF:02972d3b27c8", "s": "tests/features.py", "hit": true, "rc": 1, "failed": 15, "seconds": 644.5293168740002}
+{"k": "custom_components/heatpump_optimizer/ledger.py:582:GUARD_OFF:02972d3b27c8", "s": "tests/env_drift.py", "hit": false}
