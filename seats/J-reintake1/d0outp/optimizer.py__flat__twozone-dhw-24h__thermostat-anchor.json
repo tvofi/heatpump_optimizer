@@ -1,0 +1,36 @@
+{
+ "cell": "optimizer.py/flat/twozone-dhw-24h",
+ "perturb": "thermostat-anchor",
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "n_calls": 1,
+ "status": "optimal",
+ "objective_value": 108.63216917598501,
+ "predicted_cost": 98.38833674354856,
+ "shipped_energy_kwh": 81.99028061962377,
+ "lbfgsb_runs": 18,
+ "lbfgsb_hit_maxiter": 0,
+ "lbfgsb_abnormal": 1,
+ "calls": [
+  {
+   "call": 0,
+   "n": 96,
+   "maxiter": 300,
+   "n_candidates": 9,
+   "batch": true,
+   "has_dhw_arg": true,
+   "f_prod": 108.63216917598501,
+   "prod_feas": {
+    "bound_viol": 0.0,
+    "comfort_lo": 1.061693161830135e-06,
+    "comfort_hi": 0.0,
+    "dhw_err": "ThermalModel.simulate_trajectory_with_dhw() got an unexpected keyword argument 'start_hour'"
+   },
+   "shipped": true,
+   "energy_cost_prod": 89.94706787407459,
+   "challengers": {}
+  }
+ ],
+ "wall_s": 6.28,
+ "cpu_s": 4.3,
+ "thread_factor": 1.001
+}

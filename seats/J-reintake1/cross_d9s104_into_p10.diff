@@ -1,0 +1,26 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 9f256d6271..4b9da5eb2f 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -11244,7 +11244,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         horizon_hours, dt_hours = ctx._opt_config.horizon_hours, ctx._opt_config.dt_hours
+         # A schedule change is priced by the thermostat's day energy on both
+         # sides, at this instant on these arrays; anything else by the pair.
+-        days = whatif.schedule_days(_scratch({})[:2], (scratch, inputs)) if steady else None
++        days = (lambda d: None if d[0][0] == d[1][0] else (d[0][1], d[1][1]))(await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs))) if steady else None
+         pair = await whatif.steady_pair(
+             held, result if base is None else base, (solve_at, state, banded), _held_solve, overrides,
+         ) if steady and days is None else None
+diff --git a/custom_components/heatpump_optimizer/whatif.py b/custom_components/heatpump_optimizer/whatif.py
+index 2d19e2f255..39693caf75 100644
+--- a/custom_components/heatpump_optimizer/whatif.py
++++ b/custom_components/heatpump_optimizer/whatif.py
+@@ -215,3 +215,8 @@ async def steady_pair(
+         return None
+     held.live_steady = (anchor, key, live)
+     return live, sim
++
++
++def reference_days(live, sim):
++    """Judge cross-run: D9-s1-04's perturbation, both reference_day calls as one worker job."""
++    return tuple(o.reference_day(i) for o, i in (live, sim))
