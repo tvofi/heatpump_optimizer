@@ -86,6 +86,7 @@ from .const import (
     CONF_MIXING_VALVE_WRITE_ENTITY,
     CONF_MIXING_VALVE_WRITE_TARGET_KIND,
     DEFAULT_BUFFER_MAX_TEMP,
+    DEFAULT_TANK_ROOM_TEMP,
     DEFAULT_MIXING_VALVE_TARGET,
     DEFAULT_MIXING_VALVE_WRITE_TARGET_KIND,
     CONF_FLOW_CURVE_COP_ENABLED,
@@ -161,6 +162,7 @@ from .const import (
     CONF_RADIATOR_POWER_FRACTION,
     CONF_UPPER_FLOOR_AREA_RATIO,
     CONF_BUFFER_TANK_VOLUME,
+    CONF_TANK_ROOM_TEMP,
     COMBI_TANK_CUSTOM,
     COMBI_TANK_PRESETS,
     CONF_COMBI_DHW_EFFECTIVENESS,
@@ -1816,6 +1818,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("building", CONF_FLOW_CURVE_COP_ENABLED, DEFAULT_FLOW_CURVE_COP_ENABLED, selector.BooleanSelector(), group="valve"),
     _F("building", CONF_BUFFER_TANK_VOLUME, DEFAULT_BUFFER_TANK_VOLUME, _number(10, 1500, 5, 'L'), group="buffer"),
     _F("building", CONF_BUFFER_MAX_TEMP, DEFAULT_BUFFER_MAX_TEMP, _number(40, 90, 1, '°C', slider=True), group="buffer"),
+    _F("building", CONF_TANK_ROOM_TEMP, DEFAULT_TANK_ROOM_TEMP, _number(-10, 35, 0.5, '°C'), group="plant_room"),
     _F("building", CONF_DHW_COMBI_TANK_ENABLED, DEFAULT_DHW_COMBI_TANK_ENABLED, selector.BooleanSelector(), group="combi"),
     _F("building", CONF_DHW_COMBI_TANK_TYPE, DEFAULT_DHW_COMBI_TANK_TYPE, _select([*COMBI_TANK_PRESETS, COMBI_TANK_CUSTOM], 'dhw_combi_tank_type'), group="combi"),
     _F("building", CONF_COMBI_DHW_EFFECTIVENESS, DEFAULT_COMBI_DHW_EFFECTIVENESS, _number(0.1, 1.0, 0.01), group="combi"),
@@ -2509,16 +2512,16 @@ def _omit_unstored_computed(
 #: The DHW pair is presence-inferred (either key switches hot-water planning
 #: on); the wood trio and the wood-valve probe publish ``None`` while absent;
 #: the Tibber token could not be shown equivalent, and the initial flow
-#: always stores it; the two set-point limit sensors are read only inside a
-#: running feedback loop, which no refresh of an idle install reaches, so
-#: their absence is not shown equivalent either. ``tests/config_flow_steps.py``
-#: derives this whole set and fails when it moves.
+#: always stores it; the set-point limit sensors are read only in a running
+#: feedback loop, which no idle refresh reaches; the emitter answers reach the
+#: setup diagram only when given. ``tests/config_flow_steps.py`` derives this
+#: whole set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
     CONF_WOOD_TYPE, CONF_WOOD_PACKING, CONF_WOOD_FURNACE_EFFICIENCY,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
-    CONF_TIBBER_TOKEN,
+    CONF_TIBBER_TOKEN, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
 })
 
 

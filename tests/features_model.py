@@ -14,20 +14,37 @@ the law moves.
 """
 from __future__ import annotations
 
+import ast
 import asyncio
+import io
 import sys
-from dataclasses import replace
+import tokenize
+from dataclasses import astuple, replace
+from datetime import timedelta
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
 
 import numpy as np
 
 from harness import FakeEntry, FakeHass, Results
 
+from heatpump_optimizer import const as _tr_const
+from heatpump_optimizer import config_flow as _tr_cf
 from heatpump_optimizer import cop_law as _cm_law
+from heatpump_optimizer import entry_config as _tr_ec
+from heatpump_optimizer import dhw_planner as _tr_dp
+from heatpump_optimizer import mixing_valve as _tr_mv
+from heatpump_optimizer import optimizer as _tr_opt
+from heatpump_optimizer import sysid as _tr_sysid
+from heatpump_optimizer import thermal_model as _tr_tm
+from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner
 from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer.coordinator import _publish_params as _cm_publish, _watch_lift as _cm_watch_lift
 from homeassistant.helpers import storage as _cm_storage
-from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParameters as _CmTP
+from homeassistant.util import dt as _tr_dt
+from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParameters as _CmTP, ThermalState
 
 R = Results("Feature modules: the model seam")
 
@@ -375,5 +392,533 @@ R.check("a baseline key reads as its bucket and curve, writes back as itself, an
         and _cm_unknown == ["KeyError", "ValueError"]
         and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
         f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
+
+# ---------------------------------------------------------------------------
+# R11 D12 P2-G4: each drawn zone's emitter is published, so the card types the
+# box from the answer the model derives its slab store from rather than from
+# the box's position. The single-zone house is modelled from the lower answer
+# (`presets.derive`'s loop emitter), so the house's emitter is that answer,
+# pinned here against the model's own slab mass. An answer not given, or not
+# one of `presets.EMITTERS`, is None. With no answer at all the field is
+# absent. That is the null control: an install that never answered describes
+# itself, and so renders its goldens, as before, and the card draws the
+# positional picture.
+# ---------------------------------------------------------------------------
+R.section("R11 D12 P2-G4: the setup description publishes each zone's emitter")
+
+from heatpump_optimizer import const as _ze_const  # noqa: E402
+from heatpump_optimizer import presets as _ze_presets  # noqa: E402
+from heatpump_optimizer import topology as _ze_topo  # noqa: E402
+
+
+def _ze(two_zone, **answers):
+    cfg = {"two_zone_mode": "on" if two_zone else "off"}
+    for k, v in answers.items():
+        cfg[{"upper": _ze_const.CONF_UPPER_EMITTER, "lower": _ze_const.CONF_LOWER_EMITTER}[k]] = v
+    return _ze_topo.describe_setup(cfg).get("zone_emitters")
+
+
+_ze_rows = {
+    (two, up, lo): _ze(two, **{k: v for k, v in (("upper", up), ("lower", lo)) if v is not None})
+    for two in (False, True)
+    for up in (*_ze_presets.EMITTERS, None, "steam")
+    for lo in (*_ze_presets.EMITTERS, None, "steam")
+}
+
+
+def _ze_want(two, up, lo):
+    def ok(a):
+        return a if a in _ze_presets.EMITTERS else None
+    want = {"upper_zone": ok(up), "lower_zone": ok(lo)} if two else {"upper_zone": ok(lo), "lower_zone": None}
+    return want if any(want.values()) else None
+
+
+R.check(
+    f"zone emitters: every row of the matrix publishes each drawn zone's answer ({len(_ze_rows)} rows)",
+    len(_ze_rows) == 32 and all(v == _ze_want(*k) for k, v in _ze_rows.items()),
+    str([(k, v) for k, v in _ze_rows.items() if v != _ze_want(*k)][:4]),
+)
+
+
+def _ze_slab(up, lo):
+    return _ze_presets.derive(_ze_presets.BuildingPreset(upper_emitter=up, lower_emitter=lo).validate())[
+        "slab_thermal_mass"]
+
+
+R.check(
+    "zone emitters: the single-zone house is drawn from the answer the model reads "
+    "(the slab follows the lower answer, never the upper)",
+    _ze(False, upper="floor", lower="radiators")["upper_zone"] == "radiators"
+    and _ze_slab("floor", "radiators") == _ze_slab("radiators", "radiators")
+    and _ze_slab("floor", "radiators") != _ze_slab("floor", "floor"),
+    f"{_ze(False, upper='floor', lower='radiators')} "
+    f"{_ze_slab('floor', 'radiators')} {_ze_slab('radiators', 'radiators')} {_ze_slab('floor', 'floor')}",
+)
+
+
+# The floor-loop return probe is drawn in the lower-zone box and sits on that
+# zone's emitter loop, so its label names the lower answer. A radiator lower
+# floor's probe is a radiator-loop return, never a "floor loop" inside a box
+# titled "Lower floor (radiators)". Null control: floor, not given or invalid
+# keep the label every install had; one zone draws no such slot.
+def _ze_loop_labels(two, up, lo, language):
+    cfg = {"two_zone_mode": "on" if two else "off"}
+    if up is not None:
+        cfg[_ze_const.CONF_UPPER_EMITTER] = up
+    if lo is not None:
+        cfg[_ze_const.CONF_LOWER_EMITTER] = lo
+    return [s["label"] for s in _ze_topo.describe_setup(cfg, language)["slots"]
+            if s["key"] == _ze_const.CONF_FLOOR_RETURN_TEMP_ENTITY]
+
+
+_ze_loop_want = {
+    "en": ("Floor loop return", "Radiator loop return"),
+    "sv": ("Golvslingans retur", "Radiatorkretsens retur"),
+    "de": ("Fußbodenkreis-Rücklauf", "Heizkörperkreis-Rücklauf"),
+}
+_ze_loop_rows = {
+    (two, up, lo, lang): _ze_loop_labels(two, up, lo, lang)
+    for (two, up, lo) in _ze_rows for lang in _ze_loop_want
+}
+
+
+def _ze_loop_expect(two, up, lo, lang):
+    return [_ze_loop_want[lang][lo == "radiators"]] if two else []
+
+
+R.check(
+    f"zone emitters: the floor-loop return slot is named by the lower answer ({len(_ze_loop_rows)} rows)",
+    len(_ze_loop_rows) == 96
+    and all(v == _ze_loop_expect(*k) for k, v in _ze_loop_rows.items()),
+    str([(k, v) for k, v in _ze_loop_rows.items() if v != _ze_loop_expect(*k)][:4]),
+)
+
+
+R.section("every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)")
+
+# One option, ``tank_room_temperature``, names the air around every storage
+# tank. The census drives each production reader of it at three rooms: the
+# option unset, set to the 20 °C default (the null control: bitwise equal to
+# unset), and an 8 °C cellar, where each reader must lose more heat. Its
+# precondition is an AST enumeration of the readers, so a new one the census
+# does not drive refuses here rather than reading the default silently.
+_TR_ROOMS = (None, 20.0, 8.0)
+_TR_PKG = Path(_cm_law.__file__).parent
+
+
+def _tr_params(room, **fields):
+    config = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
+    return replace(_CmTP.from_config(config), **fields)
+
+
+def _tr_readers():
+    """``{(module, qualname)}`` of every production function reading the tank's room."""
+    found = set()
+    for path in sorted(_TR_PKG.glob("*.py")):
+        tree = ast.parse(path.read_text())
+
+        def walk(node, scope):
+            for child in ast.iter_child_nodes(node):
+                if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    walk(child, scope + (child.name,))
+                    continue
+                if isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c") \
+                        and isinstance(child.ctx, ast.Load):
+                    found.add((path.stem, ".".join(s for s in scope if not s.startswith("<"))))
+                walk(child, scope)
+        walk(tree, ())
+    return found
+
+
+def _tr_fixed_ambients():
+    """``{(module, NAME): count}`` of every upper-case *AMBIENT* name a production module's code holds."""
+    counts = {}
+    for path in sorted(_TR_PKG.glob("*.py")):
+        for tok in tokenize.generate_tokens(io.StringIO(path.read_text()).readline):
+            if tok.type == tokenize.NAME and "AMBIENT" in tok.string and tok.string.isupper():
+                counts[(path.stem, tok.string)] = counts.get((path.stem, tok.string), 0) + 1
+    return counts
+
+
+R.check("the fixed ambient names survive only as the default's definition and the two dataclass defaults",
+        _tr_fixed_ambients() == {("const", "DHW_COOLING_REFERENCE_AMBIENT_TEMP"): 3,
+                                 ("thermal_model", "TANK_ROOM_AMBIENT_TEMP"): 3},
+        f"{_tr_fixed_ambients()}")
+
+_tr_p = {r: _tr_params(r) for r in _TR_ROOMS}
+R.check("the option reads into the parameters and the hot-water store; unset is the 20 °C reference room",
+        [(_tr_p[r].tank_room_temp, _tr_p[r].dhw_store.ambient_c) for r in _TR_ROOMS]
+        == [(20.0, 20.0), (20.0, 20.0), (8.0, 8.0)]
+        and _tr_const.DEFAULT_TANK_ROOM_TEMP == _tr_const.DHW_COOLING_REFERENCE_AMBIENT_TEMP,
+        f"{[(_tr_p[r].tank_room_temp, _tr_p[r].dhw_store.ambient_c) for r in _TR_ROOMS]}")
+
+_tr_field = [f for f in _tr_cf._OPTION_FIELDS if f.key == _tr_const.CONF_TANK_ROOM_TEMP]
+R.check("the options flow asks for the room once, on the heat-storage page, -10..35 °C, default the reference room",
+        [(f.step, f.group, f.default, f.widget.config["min"], f.widget.config["max"]) for f in _tr_field]
+        == [("building", "plant_room", 20.0, -10, 35)], f"{_tr_field}")
+R.check("a stored non-number repairs to its number, or to the reference room when it is none",
+        _tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "12.5", "x": 1})
+        == {_tr_const.CONF_TANK_ROOM_TEMP: 12.5}
+        and _tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: "cellar"})
+        == {_tr_const.CONF_TANK_ROOM_TEMP: 20.0},
+        f"{_tr_ec.number_repairs({_tr_const.CONF_TANK_ROOM_TEMP: '12.5'})}")
+_TR_W = 8
+_tr_weather = _tr_tm.WeatherSeries(outdoor_temps=np.full(_TR_W, -5.0), wind_speeds=np.zeros(_TR_W),
+                                   precipitation=np.zeros(_TR_W), solar_radiation=np.zeros(_TR_W),
+                                   humidity=np.full(_TR_W, 80.0), external_heat_kw=np.zeros(_TR_W))
+_TR_PLANTS = {
+    # The D12 axes this change reaches: zones x valve x wood x hot water x combi.
+    "one zone, no valve": {},
+    "one zone, valve": {"mixing_valve_mode": _tr_mv.MODE_MANUAL, "buffer_tank_volume": 300.0},
+    "two zones, no valve": {"two_zone_enabled": True, "buffer_tank_volume": 300.0},
+    "two zones, valve": {"two_zone_enabled": True, "buffer_tank_volume": 300.0,
+                         "mixing_valve_mode": _tr_mv.MODE_MANUAL},
+    "two zones, valve, wood tank": {"two_zone_enabled": True, "buffer_tank_volume": 300.0,
+                                    "mixing_valve_mode": _tr_mv.MODE_MANUAL, "wood_tank_configured": True,
+                                    "wood_tank_volume": 1000.0},
+    "two zones, valve, combi": {"two_zone_enabled": True, "buffer_tank_volume": 300.0, "dhw_enabled": True,
+                                "mixing_valve_mode": _tr_mv.MODE_MANUAL, "dhw_combi_tank_enabled": True},
+}
+
+_tr_combi_flags = (_tr_p[8.0].dhw_store.combi, _tr_params(8.0, **_TR_PLANTS["two zones, valve, combi"]).dhw_store.combi)
+R.check("the room rides the store without moving its combi flag (separate tank: no; combi: yes)",
+        _tr_combi_flags == (False, True), f"{_tr_combi_flags}")
+
+
+def _tr_state(wood):
+    return ThermalState(room_temperature=21.0, slab_temperature=24.0, outdoor_temperature=-5.0,
+                        upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                        buffer_tank_temperature=50.0, dhw_temperature=55.0,
+                        wood_tank_temperature=70.0 if wood else None)
+
+
+def _tr_walk(room, plant):
+    """(scalar trajectory, batch row, hot-water trajectory) of one plant at one room, pump off."""
+    fields = _TR_PLANTS[plant]
+    model = _CmTM(_tr_params(room, **fields))
+    state = _tr_state(fields.get("wood_tank_configured", False))
+    hours = np.arange(_TR_W) * 0.25
+    scalar = model.simulate_trajectory(state, np.zeros(_TR_W), _tr_weather, step_hours=hours)
+    batch = model.simulate_trajectory_batch(state, np.zeros((1, _TR_W)), _tr_weather, step_hours=hours)
+    dhw = model.simulate_trajectory_with_dhw(state, np.zeros(_TR_W), np.zeros(_TR_W), _tr_weather,
+                                             step_hours=hours, dhw_draw_rates=np.zeros(_TR_W))
+    return scalar, batch, dhw
+
+
+_tr_walks = {(r, k): _tr_walk(r, k) for r in _TR_ROOMS for k in _TR_PLANTS}
+
+
+def _tr_same(a, b):
+    if isinstance(a, dict):
+        return a.keys() == b.keys() and all(_tr_same(a[k], b[k]) for k in a)
+    if isinstance(a, (tuple, list)):
+        return len(a) == len(b) and all(_tr_same(x, y) for x, y in zip(a, b))
+    if a is None or b is None:
+        return a is b
+    return np.array_equal(np.asarray(a), np.asarray(b))
+
+
+_tr_null = [k for k in _TR_PLANTS if not _tr_same(_tr_walks[(None, k)], _tr_walks[(20.0, k)])]
+R.check("null control: every plant's trajectories at an explicit 20 °C room equal the option unset, bit for bit",
+        not _tr_null, f"{_tr_null}")
+_tr_parity = [k for k in _TR_PLANTS
+              if not np.array_equal(_tr_walks[(8.0, k)][0][4], _tr_walks[(8.0, k)][1]["buffer"][0])
+              or (_tr_walks[(8.0, k)][0][6] is not None
+                  and not np.array_equal(_tr_walks[(8.0, k)][0][6], _tr_walks[(8.0, k)][1]["wood"][0]))]
+R.check("in an 8 °C room the batch twin still equals the scalar walk's buffer and wood tank, bit for bit",
+        not _tr_parity, f"{_tr_parity}")
+# The buffer is modelled as a store everywhere but a one-zone plant with no
+# valve; the separate hot-water tank everywhere but combi, where the buffer is it.
+_tr_buf_cold = {k: float(_tr_walks[(20.0, k)][0][4][-1] - _tr_walks[(8.0, k)][0][4][-1]) for k in _TR_PLANTS}
+_tr_dhw_cold = {k: float(_tr_walks[(20.0, k)][2][4][-1] - _tr_walks[(8.0, k)][2][4][-1]) for k in _TR_PLANTS}
+R.check("a colder room ends every modelled buffer colder; the unmodelled one-zone tank is untouched",
+        all((v > 1e-6) == (k != "one zone, no valve") for k, v in _tr_buf_cold.items())
+        and _tr_buf_cold["one zone, no valve"] == 0.0, f"{_tr_buf_cold}")
+R.check("a colder room ends every hot-water store colder, combi's shared one included",
+        all(v > 1e-6 for v in _tr_dhw_cold.values()), f"{_tr_dhw_cold}")
+_tr_wood = {r: _tr_walks[(r, "two zones, valve, wood tank")][0][6][-1] for r in (20.0, 8.0)}
+R.check("a colder room ends the wood tank colder", _tr_wood[8.0] < _tr_wood[20.0] - 1e-6, f"{_tr_wood}")
+
+# Decay depends on the height above the room alone: the coast from 55 to 45 °C
+# in an 8 °C room is the coast from 67 to 57 °C in a 20 °C one.
+_tr_coast = (_CmTM(_tr_p[8.0]).dhw_coast_hours(55.0, 45.0), _CmTM(_tr_p[None]).dhw_coast_hours(67.0, 57.0))
+R.check("a tank's coast between two temperatures depends only on their height above its room",
+        _tr_coast[0] == _tr_coast[1] and 0.0 < _tr_coast[0] < 168.0, f"{_tr_coast}")
+
+# Each remaining reader, one driver each: (option unset, 20 °C, 8 °C) and the
+# direction a colder room must move it.
+_tr_store = _tr_p[8.0].dhw_store
+_tr_combi = {r: _tr_tm.dhw_store_of(_tr_params(r, **_TR_PLANTS["two zones, valve, combi"])) for r in _TR_ROOMS}
+
+
+def _tr_tm_model(room, plant="two zones, valve"):
+    return _CmTM(_tr_params(room, **_TR_PLANTS[plant]))
+
+
+def _tr_optimizer(room, plant="two zones, valve", **fields):
+    return _tr_opt.HeatPumpOptimizer(
+        _CmTM(_tr_params(room, **{**_TR_PLANTS[plant], **fields})),
+        _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15, target_temp=21.0,
+                                   min_temp=19.0, max_temp=23.0))
+
+
+def _tr_learner(room):
+    learner = _TrLearner(FakeHass(), f"tr{room}", lambda: _tr_params(room, dhw_enabled=True),
+                         publish=lambda *a, **k: None, frozen=lambda *a, **k: None,
+                         heating_active=lambda: False, external_heat_active=lambda: False)
+    asyncio.run(learner.async_learn_cooling(50.0, 49.0, 2.0))
+    return learner.cooling_rate, learner._standby_rate(50.0)
+
+
+# Standing loss is a function of the tank's height above its room alone: half a
+# kelvin above it, the modelled standby rate is half a kelvin's share of the
+# reference difference, in either room.
+_tr_half = [_TrLearner(FakeHass(), f"trh{r}", lambda r=r: _tr_params(r, dhw_enabled=True),
+                       publish=lambda *a, **k: None, frozen=lambda *a, **k: None, heating_active=lambda: False,
+                       external_heat_active=lambda: False)._standby_rate(r + 0.5) for r in (20.0, 8.0)]
+R.check("half a kelvin above its room, a tank's standby rate is the rate x 0.5 / 25 in a 20 and an 8 °C room",
+        _tr_half == [_tr_params(None).dhw_cooling_rate * 0.5 / _tr_const.DHW_COOLING_REFERENCE_DELTA] * 2,
+        f"{_tr_half}")
+_tr_below = _TrLearner(FakeHass(), "trb8", lambda: _tr_params(8.0, dhw_enabled=True), publish=None, frozen=None,
+                       heating_active=None, external_heat_active=None)._standby_rate(7.0)
+R.check("a tank below its room is modelled with no standby cooling, never a negative one", _tr_below == 0.0,
+        f"{_tr_below}")
+
+
+def _tr_ceiling(room):
+    """The charge ceiling with no house draw (25 °C out) and a COP falling to 0 at 90 °C."""
+    opt = _tr_optimizer(room, buffer_tank_volume=750.0, buffer_max_temp=90.0)
+    with mock.patch.object(opt.model, "marginal_cop", lambda *a, store_temp, **k: 0.002 * (90.0 - store_temp)):
+        return opt._buffer_charge_ceiling(25.0)
+
+
+def _tr_planner(room, **fields):
+    planner = _tr_dp.DhwPlanner(_CmTM(_tr_params(room, dhw_enabled=True, **fields)),
+                                _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15))
+    return planner
+
+
+def _tr_floors(room):
+    planner = _tr_planner(room, dhw_tank_volume=1500.0, dhw_daily_consumption=50.0)
+    windows, _ = planner._effective_dhw_windows()
+    n = 96
+    return planner._dhw_window_floors(planner.model.params, windows, np.arange(n) * 0.25 % 24.0,
+                                      None, 0.25, n, None)[6]
+
+
+def _tr_clamp(room):
+    planner = _tr_planner(room)
+    n = 8
+    return planner._clamp_dhw_to_capacity(np.full(n, 3.0), 59.0, np.full(n, 0.0), np.zeros(n), 0.25,
+                                          np.full(n, 60.0))
+
+
+def _tr_baseline(room):
+    planner = _tr_planner(room)
+    n = 8
+    return planner._baseline_dhw_economics(np.zeros(n), n, 55.0, lambda x: float(np.sum(x)),
+                                           np.zeros(n), np.zeros(n), np.zeros(n))[0]
+
+
+def _tr_sweep(room):
+    opts = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
+    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
+                                              "outdoor_temp_entity": "sensor.outdoor"},
+                                        options=opts, entry_id=f"trs{room}"))
+    coord._thermal_params.dhw_enabled = True
+    coord._prices = [{"total": 1.0}] * 24
+    return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
+
+
+def _tr_buffer_learn(room):
+    opts = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
+    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
+                                              "outdoor_temp_entity": "sensor.outdoor"},
+                                        options=opts, entry_id=f"trb{room}"))
+    rates = []
+    coord._buffer_cooling_bounds = lambda: (0.0, 1e9)
+    coord._apply_buffer_cooling_rate = rates.append
+
+    async def no_save():
+        return None
+
+    coord._async_save_thermal_learning = no_save
+    coord._learning_frozen = lambda *a, **k: None
+    coord._current_action = {"power": 0.0}
+    base = _tr_dt.now()
+    coord._last_buffer_temp_sample, coord._last_buffer_sample_time = 50.0, base - timedelta(hours=1)
+    coord._buffer_heating_since_sample = False
+    _tr_dt.freeze(base)
+    try:
+        asyncio.run(coord._async_learn_buffer_cooling(48.0))
+    finally:
+        _tr_dt.freeze(None)
+    return rates[0] if rates else float("nan")
+
+
+_TR_DRIVERS = {
+    # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
+    ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
+    ("thermal_model", "combi_space_net_kw"): (
+        lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
+    ("thermal_model", "_single_valve_rates"): (
+        lambda r: _tr_tm._single_valve_rates(_tr_tm_model(r, "one zone, valve").params, 50.0, 24.0, 0.0,
+                                             -5.0, 0.1, None, 0.25)[1], "less"),
+    ("thermal_model", "valve_charge_demand"): (
+        lambda r: _tr_tm.valve_charge_demand(_tr_tm_model(r), _tr_state(False), 2.0, -5.0, 0.0, 0.0, 0.25),
+        "more"),
+    ("thermal_model", "_valve_two_zone_delivery"): (
+        lambda r: _tr_walks[(r, "two zones, valve, wood tank")][0][6][-1], "less"),
+    ("thermal_model", "ThermalModel.dhw_coast_hours"): (
+        lambda r: _tr_tm_model(r).dhw_coast_hours(55.0, 45.0), "less"),
+    ("thermal_model", "ThermalModel.simulate_dhw_step"): (
+        lambda r: _tr_tm_model(r).simulate_dhw_step(55.0, 0.0, 0.0, draw_power=0.0), "less"),
+    ("thermal_model", "ThermalModel._simulate_step_two_zone"): (
+        lambda r: _tr_walks[(r, "two zones, no valve")][0][4][-1], "less"),
+    ("thermal_model", "ThermalModel.simulate_trajectory_batch"): (
+        lambda r: _tr_walks[(r, "two zones, valve, wood tank")][1]["buffer"][0][-1], "less"),
+    ("optimizer", "_thermostat_demand"): (
+        lambda r: _tr_opt._thermostat_demand(_tr_tm_model(r, "two zones, no valve"), _tr_state(False), 21.0,
+                                             -5.0, 0.0, 0.0, 0.0, 0.25, 1.0), "more"),
+    ("optimizer", "HeatPumpOptimizer._buffer_survival"): (
+        lambda r: _tr_optimizer(r, buffer_tank_volume=750.0)._buffer_survival(np.full(96, 15.0), None, 70.0),
+        "less"),
+    ("optimizer", "HeatPumpOptimizer._buffer_charge_ceiling.net"): (_tr_ceiling, "less"),
+    ("dhw_planner", "_tank_decay"): (lambda r: _tr_dp._tank_decay(_tr_p[r].dhw_store, 0.25)[1], "less"),
+    ("dhw_planner", "DhwPlanner._baseline_dhw_economics"): (lambda r: float(_tr_baseline(r)[0]), "more"),
+    ("dhw_planner", "DhwPlanner._dhw_window_floors"): (lambda r: float(np.max(_tr_floors(r))), "more"),
+    # Held on its ceiling, the clamp buys exactly the standing loss at 60 °C:
+    # the 8 °C room's (60 - 8) over the 20 °C room's (60 - 20), at one COP.
+    ("dhw_planner", "DhwPlanner._clamp_dhw_to_capacity"): (lambda r: float(_tr_clamp(r)[1]), "more"),
+    ("dhw_learning", "DhwProfileLearner._standby_rate"): (lambda r: _tr_learner(r)[1], "more"),
+    ("dhw_learning", "DhwProfileLearner.async_learn_cooling"): (lambda r: _tr_learner(r)[0], "less"),
+    # The tank's room enters the held balance's tank row only, which fixes the
+    # hold power Q -- a value _held_state discards -- so its state is inert to it.
+    ("sysid", "_held_state"): (
+        lambda r: astuple(_tr_sysid._held_state(_tr_tm_model(r), 21.0, -5.0))[:6], "inert"),
+    ("coordinator", "HeatPumpOptimizerCoordinator._dhw_setpoint_sweep"): (lambda r: _tr_sweep(r)[-1], "more"),
+    ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"): (
+        lambda r: _tr_buffer_learn(r), "less"),
+}
+# No hot-water tank: the sweep reads no room (it answers nothing). Stored or
+# seeded learner state reads none either: a rate learned before the option was
+# set is kept as stored, unconverted, in every room.
+_tr_nodhw = []
+for _tr_r in _TR_ROOMS:
+    _tr_c = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"},
+                                        options={} if _tr_r is None else {_tr_const.CONF_TANK_ROOM_TEMP: _tr_r},
+                                        entry_id=f"trn{_tr_r}"))
+    _tr_c._prices = [{"total": 1.0}] * 24
+    _tr_nodhw.append((_tr_c._dhw_setpoint_sweep(), _tr_c._buffer_cooling_rate,
+                      _TrLearner(FakeHass(), f"trl{_tr_r}", lambda r=_tr_r: _tr_params(r, dhw_cooling_rate=0.7),
+                                 publish=None, frozen=None, heating_active=None, external_heat_active=None).cooling_rate))
+R.check("no hot-water tank: no sweep in any room; the buffer and hot-water rates seed the same in every room",
+        _tr_nodhw[0] == _tr_nodhw[1] == _tr_nodhw[2] and _tr_nodhw[0][0] == {} and _tr_nodhw[0][2] == 0.7,
+        f"{_tr_nodhw}")
+_tr_hold = (_tr_clamp(8.0)[1], _tr_clamp(None)[1])
+R.check("on its ceiling the clamp buys the standing loss: 8 °C room / 20 °C room = (60 - 8) / (60 - 20)",
+        abs(_tr_hold[0] / _tr_hold[1] - 52.0 / 40.0) < 1e-9, f"{_tr_hold}")
+
+
+def _tr_sweep_at(room, dhw_min):
+    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"},
+                                        options={_tr_const.CONF_TANK_ROOM_TEMP: room, _tr_const.CONF_DHW_MIN_TEMP: dhw_min},
+                                        entry_id=f"trw{room}{dhw_min}"))
+    coord._thermal_params.dhw_enabled = True
+    coord._prices = [{"total": 1.0}] * 24
+    return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
+
+
+# The sweep's standby is taken at the band's mean, 0.5 x (setpoint + minimum),
+# above the room: a 12 K colder room with a 24 K lower minimum prices the same.
+_tr_sweeps = (_tr_sweep_at(8.0, 16.0), _tr_sweep_at(20.0, 40.0))
+R.check("the setpoint sweep's standby depends on the band's mean height above the room alone",
+        _tr_sweeps[0] == _tr_sweeps[1], f"{_tr_sweeps}")
+
+
+def _tr_base_at(room, setpoint):
+    planner = _tr_planner(room)
+    return float(planner._baseline_dhw_economics(np.zeros(4), 4, setpoint, lambda x: float(np.sum(x)),
+                                                 np.zeros(4), np.zeros(4), np.zeros(4))[0][0])
+
+
+# A 30 °C setpoint (the services' minimum) in a 29.5, 30 and 35 °C room: half a
+# kelvin of standby, then none, and none again -- never a gain from the room.
+_tr_bases = [_tr_base_at(r, 30.0) for r in (29.5, 30.0, 35.0)]
+R.check("the always-hot baseline's standby stops at the room: a setpoint at or below it loses nothing",
+        _tr_bases[0] > _tr_bases[1] == _tr_bases[2], f"{_tr_bases}")
+
+
+def _tr_edge_ceiling():
+    """The charge ceiling in a 35 °C room, the pump's heat falling to the standing loss half a kelvin above it."""
+    opt = _tr_optimizer(35.0, buffer_tank_volume=750.0, buffer_max_temp=90.0)
+    p = opt.model.params
+    k = p.buffer_tank_heat_loss_coefficient / (9.0 * p.max_electrical_power)
+    with mock.patch.object(opt.model, "marginal_cop", lambda *a, store_temp, **kw: k * (40.0 - store_temp)):
+        return opt._buffer_charge_ceiling(25.0)
+
+
+R.check("in a 35 °C room the charge ceiling closes where the heat meets the loss, 35.5 °C, not at the floor",
+        abs(_tr_edge_ceiling() - 35.5) < 1e-6, f"{_tr_edge_ceiling()!r}")
+_tr_decay = _tr_dp._tank_decay(_tr_p[None].dhw_store, 0.25)
+R.check("the planner's decay keeps less than all of a lossy store's heat per step",
+        0.0 < _tr_decay[0] < 1.0, f"{_tr_decay}")
+
+
+def _tr_runup(room):
+    """The legionella run-up floor the step before a noon cycle needs, the tank idle and undrawn."""
+    params = _tr_params(room, dhw_enabled=True)
+    planner = _tr_dp.DhwPlanner(_CmTM(params), _tr_opt.OptimizationConfig(horizon_hours=24, time_step_minutes=15))
+    horizon = SimpleNamespace(n_steps=96, dt=0.25, outdoor_temps=np.zeros(96), humidity=None)
+    return planner._dhw_legionella_ceilings(
+        horizon, params=params, draw_rates=np.zeros(96), floor_temps=np.full(96, 40.0), p_dhw_run=2.0,
+        legionella_due=True, legionella_hour=12.0, legionella_step=48).runup_temps[47]
+
+
+_tr_runups = (_tr_runup(None), _tr_runup(20.0), _tr_runup(8.0))
+R.check("the legionella run-up must start hotter in a colder room, and reads the reference room unset",
+        _tr_runups[0] == _tr_runups[1] < _tr_runups[2], f"{_tr_runups}")
+_tr_ctx = _tr_dp._DhwPlanContext(prices=np.zeros(4), import_prices=np.zeros(4), outdoor_temps=np.zeros(4),
+                                 humidity=None, n_steps=4, dt=0.25, store=_tr_p[8.0].dhw_store, p_dhw_max=2.0,
+                                 min_run_power=0.5, max_lead_steps=4)
+R.check("the planners' shared context decays its store toward the store's own room",
+        _tr_ctx.tank_decay == _tr_dp._tank_decay(_tr_p[8.0].dhw_store, 0.25) != _tr_dp._tank_decay(_tr_p[None].dhw_store, 0.25),
+        f"{_tr_ctx.tank_decay}")
+_tr_thermo_m = _tr_tm_model(None, "two zones, no valve")
+_tr_thermo = [_tr_opt._thermostat_demand(_tr_thermo_m, replace(_tr_state(False), buffer_tank_temperature=b), 21.0,
+                                         -5.0, 0.0, 0.0, 0.0, 0.25, 1.0) for b in (20.0, 20.5, 19.0)]
+R.check("the reference thermostat buys a buffer's loss above its room only: half a kelvin up costs 0.5 UA, below it nothing",
+        _tr_thermo[0] == _tr_thermo[2]
+        and abs((_tr_thermo[1] - _tr_thermo[0]) - 0.5 * _tr_thermo_m.params.buffer_tank_heat_loss_coefficient) < 1e-12,
+        f"{_tr_thermo}")
+
+
+def _tr_ready_at(room, dhw_min):
+    planner = _tr_planner(room, dhw_tank_volume=1500.0, dhw_daily_consumption=50.0, dhw_min_temp=dhw_min)
+    windows, _ = planner._effective_dhw_windows()
+    ready = planner._dhw_window_floors(planner.model.params, windows, np.arange(96) * 0.25 % 24.0,
+                                       None, 0.25, 96, None)[6]
+    return ready[ready > 0.0] - dhw_min
+
+
+# The ready floor's standby is taken at the band's mean above the room, like the
+# sweep's: a 12 K colder room with a 24 K lower minimum asks the same rise.
+_tr_readies = (_tr_ready_at(8.0, 16.0), _tr_ready_at(20.0, 40.0))
+R.check("the ready floor's standby depends on the band's mean height above the room alone",
+        len(_tr_readies[0]) > 0 and np.allclose(_tr_readies[0], _tr_readies[1], rtol=0.0, atol=1e-9),
+        f"{_tr_readies}")
+_tr_unread = sorted(set(_tr_readers()) ^ set(_TR_DRIVERS))
+R.check("the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)",
+        not _tr_unread, f"{_tr_unread}")
+_tr_got = {k: [d(r) for r in _TR_ROOMS] for k, (d, _w) in _TR_DRIVERS.items()}
+_tr_bad = {}
+for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
+    _tr_unset, _tr_20, _tr_8 = _tr_got[_tr_k]
+    _tr_moved = {"less": lambda: _tr_8 < _tr_20, "more": lambda: _tr_8 > _tr_20,
+                 "inert": lambda: np.allclose(_tr_8, _tr_20, rtol=1e-12, atol=0.0)}[_tr_way]()
+    if not (_tr_unset == _tr_20 and _tr_moved):
+        _tr_bad[_tr_k] = _tr_got[_tr_k]
+R.check("every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)",
+        not _tr_bad, f"{_tr_bad}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

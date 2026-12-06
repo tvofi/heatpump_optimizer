@@ -81,7 +81,7 @@ from .const import (
     DEFAULT_DHW_DAILY_CONSUMPTION,
     DEFAULT_DHW_COOLING_RATE,
     DHW_COOLING_REFERENCE_DELTA,
-    DHW_COOLING_REFERENCE_AMBIENT_TEMP,
+    DEFAULT_TANK_ROOM_TEMP,
     DHW_MIXED_USE_TEMP,
     DHW_COOLING_RATE_MIN,
     DHW_COOLING_RATE_MAX,
@@ -130,11 +130,9 @@ _LOGGER = logging.getLogger(__name__)
 # re-exported here so the many uses below read unchanged.
 WATER_SPECIFIC_HEAT: float = _WATER_SPECIFIC_HEAT
 
-# Air temperature around the storage tanks -- DHW, buffer and wood alike; they
-# are assumed to stand indoors. The one name every tank's standing loss is
-# taken against (#1741), and the reference ambient the learned DHW cooling
-# rate is stated against.
-TANK_ROOM_AMBIENT_TEMP: float = DHW_COOLING_REFERENCE_AMBIENT_TEMP
+# The storage tanks' room when the entry names none; every standing loss is taken
+# against ``ThermalParameters.tank_room_temp`` (#1741), which defaults to it.
+TANK_ROOM_AMBIENT_TEMP: float = DEFAULT_TANK_ROOM_TEMP
 
 # Physical floor for the thermal-mass stores the per-step model divides by.
 # 0.1 kWh/°C is about 90 litres of water — already implausibly small for a
@@ -515,6 +513,7 @@ class ThermalParameters:
     # The cold-water inlet (annual mean): the one default `from_config` and
     # the options flow also read, so moving it moves every site at once.
     dhw_inlet_temp: float = DEFAULT_DHW_INLET_TEMP  # °C
+    tank_room_temp: float = TANK_ROOM_AMBIENT_TEMP  # °C air every tank loses standby heat to
     #: Seasonal swing amplitude, °C; 0 keeps the inlet constant year-round.
     dhw_inlet_seasonal_amplitude: float = 0.0
     #: The inlet the coordinator resolved for "now" (live sensor, or the
@@ -991,6 +990,7 @@ class ThermalParameters:
             # enable hot water on an entry that has none.
             "dhw_inlet_temp": "DHW_INLET_TEMP",
             "dhw_inlet_seasonal_amplitude": "DHW_INLET_SEASONAL_AMPLITUDE",
+            "tank_room_temp": "TANK_ROOM_TEMP",
             "greywater_recovery": "GREYWATER_RECOVERY",
             "dhw_legionella_min_interval_days": "DHW_LEGIONELLA_MIN_INTERVAL_DAYS",
             # Learned corrections
@@ -2098,6 +2098,8 @@ class DhwStore:
     effectiveness: float
     inlet_c: float
     combi: bool
+    #: The air the store stands in, °C (``ThermalParameters.tank_room_temp``).
+    ambient_c: float = TANK_ROOM_AMBIENT_TEMP
 
     def store_temp_for_tap(self, tap_c: float) -> float:
         """The store temperature at which the tap delivers ``tap_c``."""
@@ -2137,7 +2139,7 @@ def dhw_store_of(p: ThermalParameters) -> DhwStore:
         return DhwStore(
             p.dhw_tank_thermal_mass, p.dhw_tank_heat_loss_coefficient,
             p.dhw_tank_volume, p.dhw_max_temp, p.dhw_hard_max_temp, 1.0,
-            p.dhw_inlet_reference, False,
+            p.dhw_inlet_reference, False, p.tank_room_temp,
         )
     eps = float(p.combi_dhw_effectiveness)
     eps = min(1.0, eps) if eps >= COMBI_DHW_EFFECTIVENESS_FLOOR else COMBI_DHW_EFFECTIVENESS_FLOOR
@@ -2145,7 +2147,7 @@ def dhw_store_of(p: ThermalParameters) -> DhwStore:
         _buffer_capacity(p), p.buffer_tank_heat_loss_coefficient,
         p.buffer_store_volume, min(p.dhw_max_temp, p.buffer_max_temp),
         min(p.dhw_hard_max_temp, p.buffer_max_temp), eps,
-        p.dhw_inlet_reference, True,
+        p.dhw_inlet_reference, True, p.tank_room_temp,
     )
 
 
@@ -2261,7 +2263,7 @@ def combi_space_net_kw(
     is counted once and the loss once (R10-COMBI-TANK design, Solver)."""
     temps = np.asarray(buffer_temps, dtype=float)
     gained = store.capacity_kwh_per_c * np.diff(temps) / max(dt_hours, 1e-6)
-    loss = store.ua_kw_per_c * (temps[:-1] - TANK_ROOM_AMBIENT_TEMP)
+    loss = store.ua_kw_per_c * (temps[:-1] - store.ambient_c)
     return gained + loss - np.asarray(dhw_net_kw, dtype=float)
 
 
@@ -2353,7 +2355,7 @@ def _single_valve_rates(
     c_buf = _buffer_capacity(p)
     flow_set = _valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua)
     q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
-        T_buf - TANK_ROOM_AMBIENT_TEMP
+        T_buf - p.tank_room_temp
     )
     drawn = np.maximum(0.0, ua * (np.minimum(T_buf, flow_set) - T_slab))
     q_slab = _tank_bounded_draw(
@@ -2500,7 +2502,7 @@ def valve_charge_demand(
     tank = state.buffer_tank_temperature
     goal = valve_hold_temperature(
         model, state, need_kw, outdoor_temp, wind_speed, precipitation)
-    loss = p.buffer_tank_heat_loss_coefficient * (tank - TANK_ROOM_AMBIENT_TEMP)
+    loss = p.buffer_tank_heat_loss_coefficient * (tank - p.tank_room_temp)
     return (
         _circuit_draw(circuits, tank) + loss
         + _buffer_capacity(p) * (goal - tank) / dt_hours
@@ -2598,7 +2600,7 @@ def _valve_two_zone_delivery(
         # written with `* (1/dt)`.
         T_w = T_buf if wood_temp is None else wood_temp
         C_w = p.wood_tank_thermal_mass
-        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - TANK_ROOM_AMBIENT_TEMP)
+        q_wood_loss = p.wood_tank_heat_loss_coefficient * (T_w - p.tank_room_temp)
         w = wood_share(T_w, T_buf, flow_set, floor_temp)
         avail_wood = ext - q_wood_loss + C_w * max(
             0.0, T_w - floor_temp
@@ -3661,11 +3663,10 @@ class ThermalModel:
         self,
         from_temp: float,
         to_temp: float,
-        ambient_temp: float = TANK_ROOM_AMBIENT_TEMP,
     ) -> float:
         """Hours of pure standby decay between two tank temperatures.
 
-        Exact solution of ``C·dT/dt = -UA·(T - T_ambient)``:
+        Exact solution of ``C·dT/dt = -UA·(T - T_ambient)``, the store's room:
 
             t = (C / UA) · ln((T_from - T_amb) / (T_to - T_amb))
 
@@ -3680,8 +3681,8 @@ class ThermalModel:
         # disagreement, not a guard. A zero coefficient is the only guard left.
         store = p.dhw_store
         c_dhw, ua = store.capacity_kwh_per_c, store.ua_kw_per_c
-        hot = from_temp - ambient_temp
-        cold = to_temp - ambient_temp
+        hot = from_temp - store.ambient_c
+        cold = to_temp - store.ambient_c
         if hot <= 0.0:
             return 0.0
         if cold <= 0.0 or ua <= 0.0:
@@ -3694,7 +3695,6 @@ class ThermalModel:
         dhw_temp: float,
         dhw_power_thermal: float,
         hour_of_day: float,
-        ambient_temp: float = TANK_ROOM_AMBIENT_TEMP,
         dt_hours: float = 0.25,
         draw_power: float | None = None,
         exo_kw: float = 0.0,
@@ -3706,23 +3706,23 @@ class ThermalModel:
             dhw_temp: Current DHW tank temperature (°C)
             dhw_power_thermal: Thermal power from HP to DHW (kW)
             hour_of_day: Current hour (0-24) for draw pattern
-            ambient_temp: Ambient temperature near the tank (°C)
             dt_hours: Time step (hours)
             draw_power: Pre-computed nominal draw power (kW); avoids recomputing
                 the hourly pattern inside hot optimization loops.
             exo_kw: In combi, the space side's net flux into the shared store.
-            store: The parameters' ``dhw_store``, hoisted by a walk; None reads it.
+            store: The parameters' ``dhw_store`` (its room included), hoisted by a walk; None reads it.
 
         Returns:
             New DHW tank temperature (°C); the refused, floor-injected and
             debited heat of the step are booked on the ``_step_dhw_*`` ledgers.
         """
         q_draw = self.dhw_draw_rate(hour_of_day) if draw_power is None else draw_power
+        store = self.params.dhw_store if store is None else store
         (new_temp, self._step_dhw_refused, self._step_dhw_floor_injected,
          self._step_dhw_draw_kw) = store_step(
-            self.params.dhw_store if store is None else store, dhw_temp,
+            store, dhw_temp,
             dhw_power_thermal + exo_kw if exo_kw else dhw_power_thermal,
-            q_draw, ambient_temp, dt_hours,
+            q_draw, store.ambient_c, dt_hours,
         )
         return new_temp
 
@@ -3992,7 +3992,7 @@ class ThermalModel:
         rad_fraction = p.radiator_power_fraction
 
         # Buffer tank loss to the room it stands in
-        q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - TANK_ROOM_AMBIENT_TEMP)
+        q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - p.tank_room_temp)
 
         if throttled:
             (q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss,
@@ -4646,7 +4646,7 @@ class ThermalModel:
                 if p.two_zone_enabled:
                     u_upper, u_lower = u_first, u_second
                     q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
-                        T_buf - TANK_ROOM_AMBIENT_TEMP
+                        T_buf - p.tank_room_temp
                     )
                     # COP: only the flow-temp correction varies per element
                     # (the scalar law is _batch_cop's); the draws' heat per
@@ -4674,7 +4674,7 @@ class ThermalModel:
                         drawn = q_rad + q_floor
                         if two_tank and T_wood is not None:
                             q_wood_loss = p.wood_tank_heat_loss_coefficient * (
-                                T_wood - TANK_ROOM_AMBIENT_TEMP
+                                T_wood - p.tank_room_temp
                             )
                             w = _wood_share_vec(
                                 T_wood, T_buf, flow_set, floor_temp
@@ -4946,7 +4946,6 @@ class ThermalModel:
                         self, state.dhw_temperature, dhw_power_schedule[i],
                         outdoor_temps[i], _step_humidity(humidity, i)),
                     hour_of_day=float(hours[i]),
-                    ambient_temp=TANK_ROOM_AMBIENT_TEMP,
                     dt_hours=dt_hours,
                     draw_power=draw_i,
                 )
