@@ -11,3 +11,14 @@
 {"k": "custom_components/heatpump_optimizer/config_flow.py:2502:GUARD_OFF:6e7173f2d740", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 3, "seconds": 21.94498494200002}
 {"k": "custom_components/heatpump_optimizer/config_flow.py:3695:GUARD_OFF:afe7b6136cac", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 6, "seconds": 21.423626945000024}
 {"k": "custom_components/heatpump_optimizer/config_flow.py:3330:RETURN_DEL:fa5a35d391c0", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3899:GUARD_OFF:5747c150e94e", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:831:CMP_BOUND:a74915c3520a", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:1101:GUARD_OFF:e305eeb46c73", "s": "tests/features.py", "hit": true, "rc": 1, "failed": 2, "seconds": 1079.865890048}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2761:GUARD_OFF:d1355ba448f3", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 24, "seconds": 23.368969728999673}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3330:RETURN_DEL:fa5a35d391c0", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:694:GUARD_OFF:969918d3370b", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 22.670113369999854}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3341:GUARD_OFF:ab0a18fbbf71", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 3, "seconds": 22.384480519000135}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:1986:GUARD_OFF:c59cc6074c00", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 19, "seconds": 23.038010724000287}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2632:RETURN_DEL:d85efb3e0be9", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 0.8624975139996423}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2533:RETURN_DEL:bdb3b7cb5e32", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 10.47962907200008}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:1364:GUARD_OFF:6dceaf029e86", "s": "tests/config_flow_steps.py", "hit": false}
