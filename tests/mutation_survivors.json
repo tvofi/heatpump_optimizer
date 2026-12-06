@@ -104,41 +104,6 @@
     "old": "    if area <= 0.0 or capacity <= 0.0:",
     "run": "47457229117"
   },
-  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._confidence_margins CMP_BOUND 789d92ca": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "        if damp <= 1e-9:",
-    "run": "47454846151"
-  },
-  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_mixed_water CMP_BOUND 5e696d34": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "        if 40.0 - inlet < 1.0:",
-    "run": "47454846151"
-  },
-  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_mixed_water CMP_BOUND 8c38caee": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "        if flow > 0:",
-    "run": "47242562693"
-  },
-  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_forecast CMP_BOUND e55af298": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "        return arr if bool(np.any(arr > 0.0)) else None",
-    "run": "47457229117"
-  },
-  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_override GUARD_OFF 1fcdcb9f": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "        if not reading.ok or reading.text is None:",
-    "run": "47454846151"
-  },
-  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND 13bad77a": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "        if m[\"n\"] >= SOLAR_APERTURE_MIN_SAMPLES and m[\"var\"] > 1e-6:",
-    "run": "47242562693"
-  },
-  "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_publish_ecl110_command CLAMP_DROP f237d800": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "            np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)",
-    "run": "47242562693"
-  },
   "custom_components/heatpump_optimizer/curve_learning.py:<module> CONST 07c4986a": {
     "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
     "old": "COMFORT_MARGIN_C = 0.3",
