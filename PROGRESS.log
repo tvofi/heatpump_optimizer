@@ -3,3 +3,4 @@
 1796582600 CKPT resumed from handoff-wip b0b470c698; code head 5cc664645e; scoped gate running; self-tests postmerge 70/0 beat_jobs 290/0 snapshot 9a70e229e271
 1796582769 CKPT self-tests 70/290/929 green at 5cc664645e; archscore dS 0 NULL; structure PASSED; hand + drawn mutants running; gate entities.py running snapshot e1e10f4c5bf1
 1796583203 HB alive
+1796583689 CKPT scoped gate green (MODE: SCOPED 2 run); hand mutants 5/5 killed, drawn LINE_REVERT 5 PROOF; scoped prepr running snapshot 5ab470953392
