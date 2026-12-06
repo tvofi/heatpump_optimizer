@@ -83,9 +83,7 @@ def off_under_floor(off: Any, caps: Any, floor: float | None) -> Any:
     under = np.asarray(caps, dtype=float) < float(floor) - _SLACK
     if not bool(np.any(under)):
         return off
-    if off is None:
-        return under
-    mask = np.asarray(off, dtype=bool)
+    mask = np.zeros(0, dtype=bool) if off is None else np.asarray(off, dtype=bool)
     n = max(mask.size, under.size)
     return np.pad(mask, (0, n - mask.size)) | np.pad(under, (0, n - under.size))
 
