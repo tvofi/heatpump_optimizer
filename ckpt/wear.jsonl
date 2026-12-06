@@ -1,1 +1,6 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:241:CMP_BOUND:394c49cc6b51", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:241:GUARD_OFF:8fbdb162324b", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/block_duty.py", "hit": false}
