@@ -163,7 +163,7 @@ def _literals(tree) -> tuple[list[str], list[tuple[str, int, list[str]]]]:
     inner = {id(side) for n in divs for side in (n.left, n.right)}
     lits += ["/".join(x for x in (p.strip().strip("/") for p in _chain(n)) if x)
              for n in divs if id(n) not in inner]
-    return [x for x in lits if x and len(x) < 256 and not any(c.isspace() for c in x)], mods
+    return [x for x in lits if x], mods
 
 
 class TreeIndex:
@@ -215,9 +215,8 @@ def _resolve(rel: str, scanned, roots: set[str], tracked: set[str]) -> list[str]
     return out
 
 
-def static_reads(starts, tracked: set[str], root: Path = ROOT, measured=None,
-                 search=("tests/hastub",), index: TreeIndex | None = None,
-                 ) -> tuple[set[str], set[str]]:
+def static_reads(starts, index: TreeIndex, measured=None,
+                 search=("tests/hastub",)) -> tuple[set[str], set[str]]:
     """(files, leaf directories) the scripts `starts` read, transitively.
 
     A script `measured` (tests/closures.json's table) records is its
@@ -226,9 +225,7 @@ def static_reads(starts, tracked: set[str], root: Path = ROOT, measured=None,
     `sys.path` insert is followed whatever form it takes. A literal is read
     when it is a tracked path, the tail of one, or a file name in a
     directory the scanned files name."""
-    if index is None or index.tracked is not tracked or index.root != root:
-        index = TreeIndex(tracked, root)
-    every_dir, leaf, by_name = index.every_dir, index.leaf, index.by_name
+    tracked, every_dir, leaf, by_name = index.tracked, index.every_dir, index.leaf, index.by_name
     measured = measured or {}
     roots, parsed, files = set(search), {}, set()
     todo = {s for s in starts if s.endswith(".py") and s in tracked}
@@ -258,16 +255,15 @@ def static_reads(starts, tracked: set[str], root: Path = ROOT, measured=None,
     return files, leaves
 
 
-def job_reads(lane: str, root: Path = ROOT, tracked: set[str] | None = None,
-              workflow: str | None = None,
+def job_reads(lane: str, root: Path = ROOT, workflow: str | None = None,
               measured: dict | None = None,
               index: TreeIndex | None = None) -> tuple[set[str], list[str]]:
     """(files, globs) the jobs `lane` decides read: every tracked path their
     text names, each local composite action they use, and every script among
     them (or imported from a directory an inline `sys.path` names) followed
     by `static_reads`, a measured script by its closure."""
-    if tracked is None:
-        tracked = index.tracked if index is not None else tracked_files(root)
+    index = index or TreeIndex(tracked_files(root), root)
+    tracked = index.tracked
     if measured is None:
         measured = (read_json(root / "tests/closures.json") or {}).get("closures", {})
     flow = (root / WORKFLOW).read_text() if workflow is None else workflow
@@ -278,7 +274,7 @@ def job_reads(lane: str, root: Path = ROOT, tracked: set[str] | None = None,
     for d in _SYS_PATH.findall(text):
         named |= {f"{d.strip('/')}/{m.replace('.', '/')}.py"
                   for m in _IMPORT.findall(text)} & tracked
-    files, leaves = static_reads(sorted(named), tracked, root, measured, index=index)
+    files, leaves = static_reads(sorted(named), index, measured)
     return named | files, sorted(f"{d}/*" for d in leaves)
 
 
@@ -352,14 +348,12 @@ def all_paths(root: Path = ROOT, cases: dict | None = None) -> dict:
     closures = read_json(root / "tests/closures.json") or {}
     if cases is None:
         cases = read_json(root / "tests/case_closures.json") or {}
-    tracked = tracked_files(root)
     flow = (root / WORKFLOW).read_text()
-    index = TreeIndex(tracked, root)
+    index = TreeIndex(tracked_files(root), root)
     out = {}
     for lane in LANES:
         exact, globs = lane_paths(lane, closures, cases, declared)
-        files, leaves = job_reads(lane, root, tracked, flow, closures.get("closures", {}),
-                                  index)
+        files, leaves = job_reads(lane, root, flow, closures.get("closures", {}), index)
         out[lane] = (exact | files, [*globs, *leaves])
     return out
 

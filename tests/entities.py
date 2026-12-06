@@ -37648,14 +37648,23 @@ R.check(
 # Each derivation rule `job_reads` applies, on a tree built here so a rule the
 # repository's lanes happen not to need at this head is still exercised: an
 # inline `sys.path` insert plus import, a measured script's closure (not
-# scanned), a `/` chain, a path handed to `open`, and a literal naming a
-# directory of files, read as its glob. The tree index scans each module once
-# however many lanes ask (the gate job and this file both derive all five).
+# scanned), `import a.b`, `from a import b` and `from .. import c` resolved from
+# the importer's own directory, a `/` chain, a path handed to `open`, the tail
+# of a tracked path, a bare file name in a scanned module's directory, and a
+# literal naming a directory of files, read as its glob and searched for
+# imports. A lane whose job the workflow lacks is refused. The tree index scans
+# each module once however many lanes ask (the gate job and this file both
+# derive all five).
 try:
     with _tempfile.TemporaryDirectory() as _ngd_td:
         _ngd_files = {
             "run.py": 'from pathlib import Path\nROOT = Path(__file__).parent\n'
-                      'A = ROOT / "data" / "a.json"\nB = open("cfg/b.txt")\nC = ROOT / "cases"\n',
+                      'A = ROOT / "data" / "a.json"\nB = open("cfg/b.txt")\nC = ROOT / "cases"\n'
+                      'D = open("deep/conf.yaml")\nE = ROOT / "lib2"\nimport helper2\n'
+                      'from pkg.deep import x\n',
+            "pkg/deep/x.py": 'import pkg.mod_a\nfrom .. import up\nN = open("near.txt")\n',
+            "pkg/mod_a.py": "", "pkg/up.py": "", "pkg/deep/near.txt": "", "lib2/helper2.py": "",
+            "etc/deep/conf.yaml": "",
             "m.py": 'import never_followed\n', "m_dep.txt": "", "lib/helper.py": "",
             "data/a.json": "", "cfg/b.txt": "", "cases/one.json": "", "unread.txt": "",
         }
@@ -37674,20 +37683,28 @@ try:
                         for _ in range(2)]
         finally:
             _ng._literals = _ngd_real_literals
+        try:
+            _ngd_no_job = _ng.job_reads("mutation-nightly", Path(_ngd_td), workflow=_ngd_flow,
+                                        measured={}, index=_ngd_ix)
+        except ValueError as _ngd_ve:
+            _ngd_no_job = f"ValueError: {_ngd_ve}"
     _NG_DERIVE = [
-        _ngd_got[0] == ({"run.py", "m.py", "m_dep.txt", "lib/helper.py", "data/a.json", "cfg/b.txt"},
-                        ["cases/*"]),
+        _ngd_got[0] == ({"run.py", "m.py", "m_dep.txt", "lib/helper.py", "data/a.json", "cfg/b.txt",
+                         "etc/deep/conf.yaml", "lib2/helper2.py", "pkg/deep/x.py", "pkg/mod_a.py",
+                         "pkg/up.py", "pkg/deep/near.txt"},
+                        ["cases/*", "lib2/*"]),
         _ngd_got[1] == _ngd_got[0],
         len(_ngd_scans),
+        str(_ngd_no_job).startswith("ValueError: ") and "mutation-nightly" in str(_ngd_no_job),
         _ngd_got[0],
     ]
 except Exception as _ngd_exc:  # noqa: BLE001 -- one red check, never a partial run
     _NG_DERIVE = [f"{type(_ngd_exc).__name__}: {_ngd_exc}"]
 R.check(
     "the gate's read derivation follows each rule it states, scanning each module once per tree",
-    _NG_DERIVE[:3] == [True, True, 2],
-    "(sys.path import, measured closure, `/` chain, open literal and directory glob derived; "
-    f"the same on a second lane; modules scanned for both; the reads) -> {_NG_DERIVE}",
+    _NG_DERIVE[:4] == [True, True, 6, True],
+    "(every rule's read derived; the same on a second lane; modules scanned for both; "
+    f"a lane with no job refused; the reads) -> {_NG_DERIVE}",
 )
 
 # The mutation budget's `reason` is a claim about the tree like any other, and
