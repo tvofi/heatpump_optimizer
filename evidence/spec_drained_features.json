@@ -1,0 +1,26 @@
+[
+ {
+  "name": "_set_away_requires_a_field.RETURN_DEL.0",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "    return data",
+  "new": "    pass"
+ },
+ {
+  "name": "handle_apply_schedule.GUARD_OFF.1",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "    if not updates:",
+  "new": "    if False:"
+ },
+ {
+  "name": "handle_run_optimization.GUARD_OFF.2",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "        if reason is not None:",
+  "new": "        if False:"
+ },
+ {
+  "name": "handle_run_optimization.GUARD_OFF.3",
+  "file": "custom_components/heatpump_optimizer/services.py",
+  "old": "        if \"no_prices\" in not_run.values():",
+  "new": "        if False:"
+ }
+]

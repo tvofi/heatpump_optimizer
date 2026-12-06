@@ -1,0 +1,5 @@
+mutant_run: per-mutant timeout 72s = max(60, 3 x max(tests/typing_ruler.py recorded 1s, this host's baseline 24.0s))
+SURVIVED NULL
+KILLED handle_apply_manual_plan.RETURN_DEL
+KILLED handle_apply_topology.RETURN_DEL
+rc=0
