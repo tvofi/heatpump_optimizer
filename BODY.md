@@ -1,0 +1,87 @@
+Tests-only pins for the solver seam's last 28 judged survivors (#3755, class I1), judged at a826f55f8c (`dev/audit/rounds/round11/D3/wave-judge/JUDGE.json`), in the shape `dev/audit/rounds/round11/PLAN/ADR-011-survivor-pins.md` (at e8aefbb452) fixes. This is part 3 of `R11-D3-PINS-solver` (ADR-011 decision 6): the findings part 1 (#3977) left unbuilt because #3907 (R11-OUTSIDE-START-APPROACH) rewrote their enclosing functions; #3907 merged at 78efa66b59, an ancestor of this base, and every pin is derived from the landed text. Of the 28, 26 get one check each in `tests/guard_pins.py` (block `# >>> R11-D3-PINS-solver G`, reported as `R11-D3-PINS-solver <key8> ...`) and two are non-findings at this base (below). Part 1 (#3977) took 97 of #3920's 131 and part 2 six; this is the last part, and with it every one of the 131 is pinned or returned as a non-finding. No file under `custom_components/` is edited.
+
+Refs #3920
+
+Refs #3755
+
+Each pin calls the production method the judge's probe instruments (`DhwPlanner._build_dhw_requirements`, `DhwPlanner._plan_dhw_min_cost`, `HeatPumpOptimizer._analyze_forecast_trajectory`, `HeatPumpOptimizer.optimize` for `_optimize_with_dhw`'s published fields and the pin-release loop) and asserts the outcome the probe measured on the probe's own input: a tank shortfall bound, a zero or non-zero kWh sum over named steps, a plan's argmax step, `None` against a raise, a linprog call count, a dict of six neutral keys, a published list or hour count, a released-step list. A boundary mutant is fed its tie value (200 W/m2, 0.1 mm/h, a 0.5 pin, demand `p_total_max - 1e-6`, coasting exactly `requirement - 0.5`). Four pins replace the solver itself with a stub or spy: `_plan_dhw_min_cost`'s `linprog` (an unsuccessful result, a call count, the LP arguments) and `_dhw_cop_profile` (held flat so the first pass converges); the pin-release pins replace `_safety_release_steps`, as part 1's `68ef00f4` does. No pin asserts a solver float beyond an order (`> 1.0`, `< 1e-3`) or a published 2-decimal field.
+
+**Non-findings at this base, returned to the judge (no pin written):**
+- `D3-wave-24ef8e54dad20484` (`_analyze_forecast_trajectory`, `if typical_heat_loss > 0:` -> `>= 0`): `tests/guard_pins.py` at the merge base already fails under the patch (`KILLED 24ef8e54dad20484` in the base screen under `## Figures`); the ledger carries its row `killed_by/optimizer.py/HeatPumpOptimizer._analyze_forecast_trajectory.CMP_BOUND.b65ba388.json`, landed by 6233e14da5 (R11-D3-mutant-survivors).
+- `D3-wave-de02e0a048abc451` (`_build_dhw_requirements`, the first `if blocked:` -> `if False:`): the probe's number no longer moves. Its metric, `DhwPlan.external_heat_suppressed_steps`, was deleted at f99ae8a4ef; the probe's remaining arms read `schedule_sum_baseline=0.000000 kW`, `schedule_sum_mutant=0.000000 kW`, `null_unblocked_delta_kw=0.000000 kW`. The ledger already triages the anchor `equivalent` (`survivor_triage/dhw_planner.py/DhwPlanner._build_dhw_requirements.GUARD_OFF.d5301036.json`, 6233e14da5).
+
+## Head
+
+9f309485a3c56f33623c0b119cbfab6e10d4293b, merge base 0dca3ae40a2b4215429fef610fdf3c5f73770c04, measured 2026-12-06T22:29Z; `origin/main` stood at 0dca3ae40a2b4215429fef610fdf3c5f73770c04 and `git merge-tree --write-tree origin/main HEAD` reported no conflict.
+
+## Mutation proof
+
+Each judged one-line patch is an entry of `dev/audit/rounds/round11/D3/pins-solver/G.json`, located by its text at the merge base (`old` widened by the preceding lines where the text occurs twice: b25e80c5, b7a6f145). `bash dev/audit/rounds/round11/D3/pins-solver/run.sh G` drives them through `tools/audit/seat/mutant_run.py` against `env PYTHONPATH=tests/hastub python3 tests/guard_pins.py` and printed `SURVIVED NULL` first, then `KILLED <key>` for all 26, rc 0. The checks named below are the `FAIL` lines `tests/guard_pins.py` printed with that one patch applied to a `git archive` copy of the head; every key's own `<key8>` check is among them (26 of 26), and no check outside block G failed under any patch.
+
+| key | sev | ledger anchor | ledger | FAIL under the patch |
+|---|---|---|---|---|
+| 8fa714bbb756e11e | medium | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 051a1593` | no row (twin sites survive) | `R11-D3-PINS-solver 8fa714bb external heat suppresses 2 h of DHW` |
+| a66e107749d0ae11 | medium | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw CLAMP_DROP 8d062eb9` | row | `R11-D3-PINS-solver a66e1077 required now is the ready level in a window` |
+| b25e80c59b31c20d | medium | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements GUARD_OFF f02474b2` | row | `R11-D3-PINS-solver b25e80c5 off-pinned DHW energy re-bought`; `R11-D3-PINS-solver cd7bc939 off-pin block reaches the planners` |
+| cd7bc939ea82fecd | medium | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements GUARD_OFF 07639b21` | row | `R11-D3-PINS-solver b25e80c5 off-pinned DHW energy re-bought`; `R11-D3-PINS-solver cd7bc939 off-pin block reaches the planners` |
+| 1721e50b7537a426 | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize GUARD_OFF 5fc3725f` | row | `R11-D3-PINS-solver 1721e50b released hot-water step reported` |
+| 2074f3eefe8521aa | low | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost GUARD_OFF ad23eebb` | row | `R11-D3-PINS-solver 2074f3ee unsuccessful LP returns no plan` |
+| 247372989ae65baa | low | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP a1bf87cc` | row | `R11-D3-PINS-solver 24737298 zero step length returns no plan` |
+| 2693e4fc04518cbf | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize BOOLOP de6d4fb9` | row | `R11-D3-PINS-solver 2693e4fc abandon frees forced-off slots only` |
+| 4c7e296370fc452d | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CMP_BOUND 253672a0` | row | `R11-D3-PINS-solver 4c7e2963 rain threshold is strict` |
+| 4e5a67b907d13871 | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw CMP_BOUND ac159d7b` | row | `R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours` |
+| 64576dd552491452 | low | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost GUARD_OFF 7f918304` | row | `R11-D3-PINS-solver 64576dd5 COP-consistent first pass is final` |
+| 6999e2dab9790b53 | low | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CMP_BOUND 2dd7d27e` | row | `R11-D3-PINS-solver 6999e2da DHW pin 0.5 plans as a force-on` |
+| 7f026b4dd7d44269 | low | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 7f740eda` | row | `R11-D3-PINS-solver 7f026b4d pre-heat lead capped at the hold time` |
+| 7f048d7823b17826 | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CLAMP_DROP 22184b9a` | row | `R11-D3-PINS-solver 7f048d78 solar fraction divisor floor` |
+| 9644a454ac8f288b | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CLAMP_DROP 86078a63` | row | `R11-D3-PINS-solver 9644a454 rain intensity saturates` |
+| a1576c7241b67401 | low | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CMP_BOUND d209e002` | row | `R11-D3-PINS-solver a1576c72 external-heat coverage tie at requirement-0.5` |
+| b1074e70396100d8 | low | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP f0477740` | row | `R11-D3-PINS-solver b1074e70 refill window is local` |
+| b7a6f145165338bf | low | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost RETURN_DEL 90660fdb` | row | `R11-D3-PINS-solver 24737298 zero step length returns no plan`; `R11-D3-PINS-solver b7a6f145 LP raising returns no plan` |
+| be95c184bf4746ff | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory GUARD_OFF 2641a2a6` | row | `R11-D3-PINS-solver be95c184 empty forecast is the neutral summary` |
+| c1d6f40c74ee74ad | low | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP 90437bf4` | row | `R11-D3-PINS-solver c1d6f40c zero tank decay plans without a warning` |
+| ddf4602569b157b1 | low | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CMP_BOUND a55f69b0` | row | `R11-D3-PINS-solver ddf46025 demand 1e-6 under the ceiling is not spare` |
+| deb281264473bdd6 | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw CMP_BOUND f3bd0f4a` | row | `R11-D3-PINS-solver deb28126 0.1 kW steps not logged active` |
+| e53563e772b70dbc | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CMP_BOUND ed2d6ba6` | row | `R11-D3-PINS-solver e53563e7 solar peak threshold is strict` |
+| ed5e3ec5b879ed90 | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw CMP_BOUND 24899d07` | row | `R11-D3-PINS-solver ed5e3ec5 0.1 kW steps count no pre-heat` |
+| f56e3474baa75dc5 | low | `custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize GUARD_OFF 7add1271` | row | `R11-D3-PINS-solver f56e3474 released space step reported` |
+| b1a8d3056bf42597 | nit | `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP 0a81eaf0` | row | `R11-D3-PINS-solver b1a8d305 negative space demand prices as zero` |
+
+Ledger: one `tests/mutation_ledger/killed_by/` row per anchor whose every inventory site the pins kill (25 rows). Each site under each of the 26 findings' anchors (31 sites) was driven against `tests/guard_pins.py` in a `git archive` copy of the head through `mutation_table.run_script`, judged by `mutation_table.killed` against the unedited copy's run (rc 0, failed 0), and written in `mutation_table.pin_entry`'s and `row_text`'s bytes. Anchor `CLAMP_DROP 051a1593` (8fa714bb's line) gets no row: its other two sites, `horizon = (n_steps)` and `horizon = min(n_steps, max(1, int(round(2.0 / (dt)))))`, are not judged findings and survive. Anchor `CLAMP_DROP a1bf87cc` (24737298's line) held a surviving twin, `window = (1)`; the extra check `R11-D3-PINS-solver a1bf87cc refill window spans 6 h` kills it (passes on the head, fails with the twin applied), so that anchor takes its row.
+
+## Null control
+
+- Unpatched head: `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` -> `ALL 485 GUARD PIN CHECKS PASSED`.
+- `mutant_run.py` ran its `NULL` mutant with no edit first: `SURVIVED NULL`, so a `KILLED` line is the patch and not the command.
+- Base screen, the other direction: the same 28 patches (G.json plus the two non-findings) driven by `mutant_run.py` against `tests/guard_pins.py` on a checkout of `origin/main` 0dca3ae40a, before block G: `SURVIVED NULL`, 27 `SURVIVED`, `KILLED 24ef8e54dad20484`. So each of the 26 pins is the check that kills its patch, and 24ef8e54's was already killed.
+- Pins carry their own null arm where the line cannot matter: 200.1 W/m2 is a peak, 0.2 mm/h is rain, an on-pin block is honoured, a 28 h hold leads over the whole horizon, external heat off buys in steps 1-7, the float predecessor of the coverage tie is not covered, unmocked linprog returns a plan, a live COP profile takes two solves, demand 1.0 at step 0 changes the LP's `b_ub`.
+- No production line changed: `git diff --stat $(git merge-base origin/main HEAD)...HEAD -- custom_components/` prints nothing.
+
+## Figures
+
+- Re-location, from the export of e8aefbb452 (`$EXPORT/dev/audit/rounds/round11/PLAN/d3_fnstate.py` sha1 12167cf457102840685558bc28c9c6833e3aae11, `$EXPORT/dev/audit/rounds/round11/PLAN/D3-FOLD.json` sha1 25231ce450a8ddf169b7b56f7f6f3b05b6944900): `python3 -I $EXPORT/dev/audit/rounds/round11/PLAN/d3_fnstate.py $EXPORT/dev/audit/rounds/round11/PLAN/D3-FOLD.json 0dca3ae40a2b4215429fef610fdf3c5f73770c04 --group R11-D3-PINS-solver --ids` -> `same 62 changed 66 gone 0 module 3`; all 28 of this part's ids are `changed`. Every patch was located by its text inside its enclosing function at the merge base, never its line; three texts occur twice in their function (b25e80c5 `if dhw_pins is not None:`, de02e0a0 `if blocked:`, b7a6f145 `return best` four times), and the judged site is the first occurrence at the baseline 92d38ecb64 and was taken as the first at the merge base.
+- Finder's harness at the merge base: the judge's probes from the export of a826f55f8c (`$EXPORT/dev/audit/rounds/round11/D3/s1/wave/D3-g{14,17,18,19,21,26}/probes/probe_<key>.py`) run over a `git archive` of 0dca3ae40a, `PYTHONPATH=tests/hastub python3 <probe>`. Re-keyed first, because each anchors its mutant by the baseline's line number: the D3-g17 and D3-g19 probes' line literals shifted to the current line of the same text; `_g14lib.mutant_method` made to find its line by text, and its `horizon()` given a `start_time` (#3907 made `_build_dhw_requirements` read `h.start_time`); three D3-g14 probes (8fa714bb, a1576c72, de02e0a0) had their `external_heat_suppressed_steps` lines blanked (field deleted at f99ae8a4ef). The D3-g18, D3-g21 and D3-g26 probes anchor by text and ran unedited. Result: 28 exit 0. 26 move with no null arm moved, e.g. b25e80c5 `baseline_shortfall_c=0.2711` -> `mutant_shortfall_c=6.3719`, a66e1077 `required_now_baseline=55.0` -> `required_now_mutant=20.0`, 8fa714bb `kwh_steps0_7` 0.0000 -> 0.8000, a1576c72 `step0_kw` 0.000000 -> 3.200000, f56e3474 `released_space` 4 -> 28; 24ef8e54 moves (1.0 -> 0.6) but is killed already; de02e0a0 reads flat (above). The diff leaves every line the probes mutate alone, so they read the same at the head, flat at both ends by construction; the companion reading the defect is each pin's FAIL under its patch, above.
+- Gate scope: `D=$(mktemp -d); python3 tests/closure.py select --diff $(git merge-base origin/main HEAD) --workdir "$D"` -> `MODE: SCOPED -- 3 script(s) run, 37 scoped out` (doc_claims, entities, guard_pins).
+- Scoped scripts, `PYTHONPATH=tests/hastub`: `python3 tests/guard_pins.py` -> ALL 485 GUARD PIN CHECKS PASSED; `python3 tests/doc_claims.py` -> ALL 449 checks PASSED; `python3 tests/entities.py` -> ALL 2898 ENTITY CHECKS PASSED. run_always: `python3 tests/env_drift.py --claims-only 0dca3ae40a2b4215429fef610fdf3c5f73770c04` -> ok; `python3 tests/closure.py selftest` -> ALL 118 closure shrink pins PASSED; `python3 tests/layout.py` -> ok; `python3 tests/harness_headers.py` -> ALL 112 HARNESS HEADER CHECKS PASSED.
+- Kernels: `PYTHONPATH=tests/hastub bash tools/audit/seat/cloud-setup.sh --kernels python3 <block-G runner>` (a runner calling each of block G's `_pin_*` and exiting 1 on any not `True`) -> `ran SkylakeX Haswell Sandybridge Nehalem; red on none`.
+- Structure: `python3 tests/structure.py` -> STRUCTURE RATCHET PASSED. Architecture score: dS 0 (no file under `custom_components/` changed; ADR-011 Consequences).
+- Pre-PR: `PREPR_SKIP_CLOSURES=1 bash tools/pr/prepr.sh <body>` at 9f309485a3 -> every code step ok (`ci predict`: no closures, fast, governance or instrument red predicted against 0dca3ae40a2b), rc 1 on the body alone: a closing keyword on issue 3920 is not in the intended list, which takes only issues a roster group lists under `fixes`. With the reference changed to `Refs`, `PREPR_SKIP_CLOSURES=1 PREPR_SKIP_CODE=1 bash tools/pr/prepr.sh <body>` on the same head -> rc=0. Closures were skipped as `fixer.md` step 5 sets prepr's scope; the `ci predict` step above predicted no closures red.
+- Ledger: `cd tests && python3 -c "import mutation_table as m; b=m.load_budgets(); s=m.inventory(); print(m.layout_problems(), m.completeness_problems(b, s))"` -> `[] []`.
+
+## Red checks
+
+none
+
+## Forward-carry
+
+- Anchor `custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 051a1593` holds two surviving sites beside the killed judged one: `horizon = (n_steps)` (external-heat suppression over the whole horizon, not 2 h) and `horizon = min(n_steps, max(1, int(round(2.0 / (dt)))))` (differs from production only at `dt <= 0`, which `_Horizon` does not carry; possibly equivalent, a verdict this seat did not take). Each owes a killing check or a `survivor_triage` record before the anchor can take a row. Control: `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --anchor 'custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 051a1593' --scripts tests/guard_pins.py` prints one verdict per site. Carry: #3755
+- `D3-wave-24ef8e54dad20484` and `D3-wave-de02e0a048abc451` are non-findings at this base (evidence above), for the judge's record. Carry: #3755
+
+## Friction
+
+- fixer.md: cost: 20 of the 28 judge probes (D3-g14, D3-g17, D3-g19) locate their mutant by the baseline's line number and one rig (`_g14lib.horizon`) builds a `_Horizon` with `start_time=None`, which the landed `_build_dhw_requirements` dereferences; step 2 (run the judge's probe at the merge base) needed each re-keyed by hand, as part 1 reported. Carry: #3755
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: `none`.
