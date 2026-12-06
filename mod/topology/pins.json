@@ -1,0 +1,47 @@
+{
+  "custom_components/heatpump_optimizer/topology.py:_advisor_replay RETURN_DEL fee1234a": {
+    "killed_by": "tests/env_drift.py",
+    "old": "    return state",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/env_drift.py from rc=0 failed=0 to rc=1 failed=10."
+  },
+  "custom_components/heatpump_optimizer/topology.py:_sensor_gap_lines GUARD_OFF e757547d": {
+    "killed_by": "tests/features.py",
+    "old": "    if not ranked:",
+    "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/topology.py:layout_edges GUARD_OFF ca80a601": {
+    "killed_by": "tests/env_drift.py",
+    "old": "    if dhw:",
+    "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/env_drift.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/topology.py:looks_like_pulse_power GUARD_OFF 624a2695": {
+    "killed_by": "tests/features.py",
+    "old": "    if str(device_class or \"\").lower() != \"power\":",
+    "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/topology.py:peak_miss_sek RETURN_DEL b2319fea": {
+    "killed_by": "tests/guard_pins.py",
+    "old": "    return max(0.0, (true_peak - blind_peak) * float(price_per_kw) / max(int(count), 1))",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/topology.py:rank_sensor_advisor GUARD_OFF 78863994": {
+    "killed_by": "tests/entities.py",
+    "old": "    if not candidates:",
+    "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=3."
+  },
+  "custom_components/heatpump_optimizer/topology.py:rank_sensor_gaps RETURN_DEL d0d73124": {
+    "killed_by": "tests/env_drift.py",
+    "old": "    return ranked",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/env_drift.py from rc=0 failed=0 to rc=1 failed=1."
+  },
+  "custom_components/heatpump_optimizer/topology.py:render_text_summary GUARD_OFF 75061fb1": {
+    "killed_by": "tests/features.py",
+    "old": "        if not two_tank:",
+    "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+  },
+  "custom_components/heatpump_optimizer/topology.py:suggest_house_power_entity RETURN_DEL da9e8e97": {
+    "killed_by": "tests/typing_ruler.py",
+    "old": "    return None",
+    "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  }
+}

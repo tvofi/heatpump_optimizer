@@ -1,0 +1,11 @@
+custom_components/heatpump_optimizer/topology.py:726 GUARD_OFF
+custom_components/heatpump_optimizer/topology.py:833 GUARD_OFF
+custom_components/heatpump_optimizer/topology.py:843 GUARD_OFF
+custom_components/heatpump_optimizer/topology.py:848 GUARD_OFF
+custom_components/heatpump_optimizer/topology.py:793 GUARD_OFF
+custom_components/heatpump_optimizer/topology.py:729 GUARD_OFF
+custom_components/heatpump_optimizer/topology.py:772 GUARD_OFF
+custom_components/heatpump_optimizer/topology.py:875 GUARD_OFF
+custom_components/heatpump_optimizer/topology.py:997 GUARD_OFF
+custom_components/heatpump_optimizer/topology.py:875 CMP_BOUND
+custom_components/heatpump_optimizer/topology.py:875 CMP_BOUND
