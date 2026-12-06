@@ -3107,17 +3107,16 @@ const LEGACY_STAT_SUFFIXES = {
   "_plan_monthly_savings": "_monthly_savings",
   "_cost_current_electricity_price": "_current_electricity_price",
 };
-// The suffixes of the sensors this install creates only with an optional
-// part: the tank and lower-floor probes (entity.py's DHWEntityMixin, #1542)
-// and the hot-water and mixing-valve advisors. Without the part the
-// derivation from this card's own plan sensor finds nothing, and a suffix
-// scan would read another entry's or another integration's sensor of that
-// name as this install's own, which no shape tells apart. So `statEntity`
-// reads them through the derivation only, the rule `HistorySource.entityIds`
-// keeps for the two probes (D12 pass 3, P3-G5).
+// The `statEntity` suffixes whose sensor this install creates only with an
+// optional part: the tank probe (entity.py's DHWEntityMixin, #1542) and the
+// hot-water and mixing-valve advisors. Without the part the derivation from
+// this card's own plan sensor finds nothing, and a suffix scan would read
+// another entry's or another integration's sensor of that name as this
+// install's own, which no shape tells apart. So `statEntity` reads them
+// through the derivation only, the rule `HistorySource.entityIds` keeps for
+// both optional probes (D12 pass 3, P3-G5).
 const DERIVE_ONLY_SUFFIXES = new Set([
   "_dhw_temperature",
-  "_lower_floor_temperature",
   "_dhw_setpoint_advisor",
   "_valve_target_recommendation",
 ]);
@@ -7365,8 +7364,8 @@ class HistorySource {
     // device_class / options / unit sensor.py publishes); the prefix
     // derivation needs no such check, because it is keyed on OUR resolved
     // plan sensor and renames travel with the device. The two optional
-    // probes (DERIVE_ONLY_SUFFIXES) have no shape a foreign thermometer
-    // lacks, so they are never scanned for.
+    // probes have no shape a foreign thermometer lacks, so they are never
+    // scanned for.
     const temp = (a) => !!a && a.device_class === "temperature";
     const shapes = {
       _indoor_temperature_optimizer: temp,
