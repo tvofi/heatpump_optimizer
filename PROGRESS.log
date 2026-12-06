@@ -14,3 +14,5 @@
 1796556695 HB alive
 1796556725 CKPT ledger 8 file(s)
 1796556729 SEAT ledger reported
+1796556732 HB module ledger rc=0 status=measured killed=3 survived=0
+0
