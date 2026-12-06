@@ -50,3 +50,17 @@ run=3 tests/run.sh(full,drift) rc=0 3171s load1=1.15
 run=4 tests/guard_pins.py rc=0 8s
 run=4 tests/features_model.py rc=0 2s
 run=4 tests/features_actuation.py rc=0 2s
+run=4 tests/features_surface.py rc=0 20s
+run=4 tests/features_inputs.py rc=0 17s
+run=4 tests/config_flow_steps.py rc=0 18s
+run=4 tests/validate.py rc=0 24s
+run=4 tests/doc_claims.py rc=0 38s
+run=4 tests/block_duty.py rc=0 12s
+run=4 tests/edge.py rc=0 39s
+run=4 tests/run.sh(full,drift) rc=1 3065s load1=1.15
+=== run=4 KILLED-BY run.sh:   [17:13:27] FAILED python3 tests/features.py (1167s)   FAIL the flow-curve bias is a plain mean for its first five samples, then an EWMA from the sixth (D3-wave-2aa0f17a216035ee)  [after 5 2.0, after 6 3.6]   ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)   ok   the ratchet FAILS on an improvement instead of printing a note (#350)   ok   a pump command that FAILED is not remembered as done 
+=== START run=5 17:45:01 load1=1.15 diff=+        if self.samples <= FLOW_BIAS_MIN_SAMPLES:
+run=5 tests/guard_pins.py rc=0 7s
+run=5 tests/features_model.py rc=0 2s
+run=5 tests/features_actuation.py rc=0 3s
+run=5 tests/features_surface.py rc=0 25s

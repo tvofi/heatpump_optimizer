@@ -1,0 +1,13 @@
+
+=== Feature modules: the inputs seam ===
+
+-- R11-SEAM-combi-split: hot water counted by use on a combi store, the fraction and the forecast
+  ok   combi recount: the fraction is the tap's kWh over the tap's plus the space heat drawn from the store (draw 1, space drawn 3, a charging step 2: 0.25; a half kWh tap alone: 1.0)
+  ok   and no series, or no outflow at all, is no fraction (never 0 or 1)
+  ok   combi recount (forecast): with a fraction the hot-water cost is the fraction of the duty's, and the baseline and predicted costs, which savings reads, do not move
+  ok   combi recount null control (forecast): with no fraction the hot-water cost is bitwise the marginal-cost rule's, predicted minus the space plan priced alone
+  ok   combi recount (forecast, solve): the exchange's solve carries a fraction in (0, 1) and its hot-water cost is under the share of the predicted cost twice that fraction allows; the zero-round solve carries none
+  ok   combi recount: the current action carries the solve's fraction to the settlement; with none (zero rounds, a separate tank) the key is absent
+  ok   the current action's predictive factors: absent from the solve's insight they read 1.0, 1.0 and 0.0, and the exchange day's action carries all three
+  ok   combi recount: an optimizer's next solve with no exchange round carries no fraction from its last one (the fraction is reset at each solve's first hot-water build)
+  ok   combi recount (solve): the published fraction is heat_energy's rule over the space flux the last hot-water build was handed, the settled one, bitwise -- and that day's first round and its sign-flipped flux each give another fraction, so the pin tells them apart
