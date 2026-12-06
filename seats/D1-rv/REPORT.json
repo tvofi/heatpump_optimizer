@@ -1,0 +1,68 @@
+{
+ "round": 11,
+ "intake": "schema re-intake 2026-12-06",
+ "kit": "55ace1b088ee1c36741d6c99a19d9d6553722902",
+ "main_sha": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+ "baseline_sha": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "rows": [
+  {
+   "id": "D1-s1-02",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D1/seat/m1copy/m1_lifecycle.py --unload harness (copy of dev/audit/rounds/round11/D1/s1/ at main; line 472 diagnostic-only read of the removed private co3._optimization_running replaced by getattr, because the unmodified harness raises AttributeError there at main) ; PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D1/s1/m1_notready.py --setup harness (unmodified)",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "shutdown_runs_per_unload=1 (per unload [1,1,1]), dropped_coroutines=3, unload_saves=10; failed_attempt_leaks=12, failed_attempts_alive=3",
+    "load1": 0.71,
+    "thread_factor": 1.02,
+    "outcome": "claimed metric reproduced exactly (1 vs finder 1; 12/3 vs finder 12/3). unload_saves is 10 at main vs finder's 9 (faithful 13 vs 12): the +1 save is in both arms, so the delta of 3 (one extra save per extra shutdown) is unchanged; production at main saves once more per lifecycle. The unmodified harness at main crashes at m1_lifecycle.py:472 (AttributeError: _optimization_running, moved to solve_gate) -- a harness staleness, not a change in the measured seam.",
+    "perturbation": {
+     "change": "--unload harness_awaiting (ha_unload_entry with the one-line await repair)",
+     "got": "shutdown_runs_per_unload=2, dropped_coroutines=0, unload_saves=13 (thread_factor 1.024, load1 0.74)",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D1/s1/m1_lifecycle.py --unload harness|faithful|harness_awaiting ; m1_notready.py --setup harness|faithful (harness dir copied from main into $HOME/rv-base, unmodified)",
+     "tree": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "harness: 1, 3 dropped, 9 saves; faithful: 2, 0, 12; harness_awaiting: 2, 0, 12; notready harness 12/3, faithful 0/0",
+     "load1": 0.73,
+     "thread_factor": 1.016,
+     "outcome": "run because the harness failed unmodified at main; reproduces the finder's numbers exactly",
+     "perturbation": {
+      "change": "--unload harness_awaiting",
+      "got": "2, 0, 12 (thread_factor 1.030, load1 0.62)",
+      "moved_as_stated": true
+     }
+    }
+   },
+   "V2_independent": {
+    "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D1/seat/v2_on_unload.py --arm stock|faithful|stock_awaiting (from $HOME/rv-main root)",
+    "metric": "one setup+unload of the real integration (plants._LC_DATA, entity prices) through tests/harness.py: on_unload callbacks whose returned awaitable the helper never awaits; HeatPumpOptimizerCoordinator.async_shutdown entries in the unload; LIFO order flag; and after one setup whose first refresh raises ConfigEntryNotReady, entry._on_unload callbacks never run",
+    "got": "stock: callbacks=5, unawaited=1, shutdown_entries=1, lifo=0, notready_unrun=3; faithful (my own LIFO+await processor): 0, 2, 1, 0; stock_awaiting (one-line repair): 0, 2, lifo=0, notready_unrun=3",
+    "load1": 0.22,
+    "difference": "Same direction and same per-unload shutdown count (1 vs 2). My NotReady count is callbacks left unrun on the entry (3), the finder's is live registrations reaching the failed coordinator (12 over 3 attempts = 4 each); different units of the same seam. My run also shows the await repair alone does not fix the order (lifo=0) nor the NotReady seam (3 unrun), so the proposed fix needs all three parts.",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: counts only, contention-immune; thread_factor 1.000-1.030, load1 0.22-0.82 -> not applicable",
+     "gate mode: not a golden/env_drift claim -> not applicable",
+     "grid artefact: no aggregate; per-unload counts identical across the 3 unloads ([1,1,1] / [2,2,2]) -> not applicable",
+     "null control: present and passing -- finder's --unload faithful at main gives 2 shutdowns, 0 dropped; --setup faithful 0 leaks, 0 alive; my faithful arm 0 unawaited / 0 unrun",
+     "real-HA reach: the claim is that the stub, not production, diverges. Real HA's DataUpdateCoordinator registers async_shutdown on the entry and ConfigEntry._async_process_on_unload pops LIFO and awaits returned jobs, also on ConfigEntryNotReady, so in real HA the production coordinator's async_shutdown runs twice per unload (async_unload_entry's explicit await plus the registered callback). Production impact in HA: none measured beyond one redundant pump_duty save per unload (saves 10->13 over 3 unloads); no extra actuator writes (unload_writes=0 in both arms). homeassistant core is not installed here, so the HA order is from the stub's comment and the finder's rl.ha_unload_faithful plus my own reading, not executed against core",
+     "severity: low earned -- an instrument divergence that hides behaviour from the suite; no user-visible consequence at main"
+    ],
+    "null_control": {
+     "command": "PYTHONPATH=tests/hastub python3 m1_lifecycle.py --unload faithful ; m1_notready.py --setup faithful (main); v2_on_unload.py --arm faithful",
+     "got": "2 shutdowns/unload, 0 dropped, 13 saves; 0 leaks, 0 alive; V2: 0 unawaited, 0 unrun"
+    },
+    "test_gap_mutation": "custom_components/heatpump_optimizer/coordinator.py:6454 `self._background_tasks.clear()` -> `self._background_tasks = None`: the first async_shutdown completes unchanged, the second raises TypeError. Executed in memory: v2_on_unload.py --mutate under stock ha_unload_entry -> mutant_shutdown_errors=0, unload succeeds (the suite cannot see it); under the HA order (faithful) -> 1 TypeError; under the one-line-repaired helper -> TypeError escapes (rc=1). The behaviour the suite cannot see: async_shutdown's idempotence on its second, HA-issued run (and on the NotReady path, every on_unload callback).",
+    "severity": "low",
+    "seam_rule": "grep -n 'def ha_setup_entry\\|def ha_unload_entry\\|_on_unload' tests/harness.py -- enumerates both seams (ha_setup_entry has no NotReady on_unload processing, ha_unload_entry's FIFO non-awaiting loop) plus FakeEntry's registration; complete for this mechanism",
+    "class": "instrument divergence from Home Assistant core (test stub skips/misorders ConfigEntry._async_process_on_unload); new"
+   },
+   "vote": "verify",
+   "vote_severity": "low",
+   "metric_definition": "per unload of the real integration through tests/harness.py:ha_unload_entry, HeatPumpOptimizerCoordinator.async_shutdown entries (1) vs HA's LIFO+await on_unload order (2); after a ConfigEntryNotReady setup through ha_setup_entry, on_unload callbacks never run (3 vs 0)."
+  }
+ ]
+}
