@@ -2150,6 +2150,15 @@ const editable = () => {
   // The dialog's chart is the editor; the inline tile's lanes take no press.
   const editorSvg = () => { const all = chartSvgs(drag.shadowRoot); return all[all.length - 1]; };
   const svgIndex = chartSvgs(drag.shadowRoot).indexOf(editorSvg());
+  // A second editable heating slot, so the space lane has a crowd too.
+  {
+    const sp = drag.manual.draft().space;
+    const [, hiB] = drag.manual.bounds();
+    const clear = (t) => !sp.some((r) => r.start < t + 2 * HOUR && r.end > t - HOUR);
+    let t = lo + HOUR;
+    while (t < hiB - 2 * HOUR && !clear(t)) t += 15 * 60000;
+    drag.lanes.commitRuns("space", fn("SlotModel").add(sp, t, 15 * 60000, drag.manual.bounds()));
+  }
   const geomAt = drag.geomAt;
   drag.geomAt = (k) => ({ ...geomAt.call(drag, k), minTargetX: 900 });
   drag.lanes.refreshLanes();
@@ -2168,12 +2177,29 @@ const editable = () => {
       document.activeElement === shared[0],
       document.activeElement && `${document.activeElement.tagName} ${document.activeElement.className}`);
   }
+  // D12 row "space lane dense": the same pass on the heating channel, and its
+  // own remove-row sentence.
+  const spaceShared = [...editorSvg().querySelectorAll(".slot-hit")]
+    .filter((e) => e.dataset.channel === "space" && e.dataset.members);
+  const spaceFree = drag.manual.draft().space.filter((r) => r.end > lo && r.start >= lo).length;
+  check("the heating lane shares a target the same way when crowded",
+    spaceFree >= 2 && spaceShared.length === 1 && spaceShared[0].dataset.members.split(" ").length === spaceFree,
+    `${spaceFree} free; ${JSON.stringify(spaceShared.map((e) => e.dataset.members))}`);
+  if (spaceShared.length === 1) {
+    fire(svgOf(drag), "contextmenu", evAt(drag.manual.draft().space[Number(spaceShared[0].dataset.index)].start,
+      { dataset: { ...spaceShared[0].dataset } }));
+    check("and its chooser reads the heating-slot sentence per member",
+      /Remove the heating slot \d\d:\d\d[^–<]*–\d\d:\d\d/.test(menuText()) &&
+        rowsOf().length === spaceFree, menuText());
+    drag.lanes.closeMenu();
+  }
   const noShare = drag.lanes.laneGroupInner(drag.geomAt(svgIndex));
   check("at the recorded floor no target carries data-members (singleton markup)",
     /class="slot-hit"/.test(noShare) && !/data-members/.test(noShare));
   const readOnly = drag.lanes.laneGroupInner({ ...drag.geomAt(svgIndex), minTargetX: 900, interactive: false });
   check("a read-only chart (what_if off) draws no target, shared or not",
     !/slot-hit/.test(readOnly));
+  drag.manual.reset();
   drag._render();
 }
 
