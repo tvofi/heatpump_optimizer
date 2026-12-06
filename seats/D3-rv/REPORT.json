@@ -361,7 +361,62 @@
   },
   {
    "id": "D3-s1-67",
-   "vote": "pending"
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_050fdc4a.py",
+    "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "holiday_unset_baseline_{absent,empty,none}=None, mutant=[] each; unset_forms_moved=3 null_delta=0 reach_unset_calls=3 (identical; guard at main thermal_model.py:165)",
+    "load1": 1.9,
+    "thread_factor": 1.0,
+    "outcome": "reproduced",
+    "perturbation": {
+     "change": "GUARD_OFF `    if not spec:` -> `    if False:` in _holiday_dhw_windows, in memory",
+     "got": "None -> [] for all 3 unset forms",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_050fdc4a.py (harness copied into $HOME/rv-base at its harness_path)",
+     "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "identical to main and to the finder",
+     "load1": 0.49,
+     "thread_factor": 1.0,
+     "outcome": "reproduced exactly",
+     "perturbation": {
+      "change": "GUARD_OFF `    if not spec:` -> `    if False:` in _holiday_dhw_windows, in memory",
+      "got": "same",
+      "moved_as_stated": true
+     }
+    }
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && python3 tools/audit/seat/mutant_run.py --in-place --spec $HOME/rv-D3/seat/v2/spec.json --cmd 'bash $HOME/rv-D3/seat/v2/v2cmd.sh' --timeout 9000  (stage 1: guard_pins, features_model/actuation/surface/inputs, config_flow_steps, validate, doc_claims, block_duty, edge, stop at first red; stage 2: GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a (main^1; GOLDEN_REF=main trips env_drift's and stress.py's self-comparison refusal) tests/run.sh, which runs env_drift.py --all and every script incl. stress.py). NULL: SURVIVED NULL (full gate rc=0, 3078 s, load1 1.14); own probe: cd <clean main worktree> && PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-67",
+    "metric": "(decisive) mutant_run.py verdict for THIS finding's exact old->new line at main through the full CI gate; (beside it) cases of own inputs whose public output moves under the whole-module mutant, null case must be 0",
+    "got": "SURVIVED D3-s1-67_050fdc4a: stage 1 rc=0, full gate rc=0 (3086 s, load1 1.09). Own probe: moved=4/4 unset forms (absent, '', None, and an empty list), null=0 (a configured '06:00-07:00'); through the public ThermalParameters.from_config({}) the stored dhw_holiday_windows goes None -> []",
+    "load1": 1.09,
+    "difference": "none; my fourth unset form ([]) also moves",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: the verdict is a pass/fail count and the probe numbers are deterministic floats/labels, immune to load; gate wall provisional (load1 ~1.1) -- holds",
+     "gate mode: run at main through GATE_SCOPE=full GOLDEN_MODE=drift (env_drift.py --all against main^1) -- the CI mode, not the 5-fixture default; SURVIVED there -- holds",
+     "grid artefact: not an aggregate; own V2 cases are listed one by one -- holds",
+     "null control: mutant_run's automatic NULL SURVIVED on the full gate (rc=0), and both probes' null arms read 0 -- present and passing",
+     "real HA vs stub: dhw_holiday_windows reaches dhw_planner._dhw_windows_at -> dhw_schedule.windows_for_day, where `holiday and holiday_windows is not None` returns the holiday list: under the mutant an install with a holiday calendar (CONF_HOLIDAY_CALENDAR_ENTITY) and the holiday-windows option unset, the common case, gets NO demand windows on holidays instead of its ordinary ones. Without a holiday calendar the flag is never true and nothing moves -- reachable on real HA for holiday-calendar users",
+     "severity by consequence: the mutant would silently drop holiday hot-water demand windows for holiday-calendar users (a comfort effect if it shipped); as a test gap the cost is bounded to a hypothetical regression, so low as filed is defensible; noted that the consequence of the uncaught regression is a comfort one"
+    ],
+    "null_control": {
+     "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-67",
+     "got": "null=0; gate NULL SURVIVED"
+    },
+    "test_gap_mutation": "custom_components/heatpump_optimizer/thermal_model.py:165 `    if not spec:` -> `    if False:` (main; baseline :169)",
+    "severity": "low",
+    "seam_rule": "the finder's rule (tabulate.py --tsv | grep SURVIVED) lists its own baseline survivor table, a record and not a re-measure at main; it does enumerate the phenomenon (surviving single-line mutants) as a class, so it is accepted as the class rule, with mutant_run.py over the line as the per-seam check at main",
+    "class": "hygiene"
+   },
+   "vote": "verify",
+   "vote_severity": "low",
+   "metric_definition": "mutant_run verdict for the exact line edit through the full CI gate at main; probe: parsed holiday windows for unset option forms"
   },
   {
    "id": "D3-s1-68",

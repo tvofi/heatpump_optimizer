@@ -1,0 +1,7 @@
+diff --git a/custom_components/heatpump_optimizer/thermal_model.py b/custom_components/heatpump_optimizer/thermal_model.py
+index a276f9014b..ff2bcf10a2 100644
+--- a/custom_components/heatpump_optimizer/thermal_model.py
++++ b/custom_components/heatpump_optimizer/thermal_model.py
+@@ -2628 +2628 @@ def _valve_two_zone_delivery(
+-        ) / max(dt_hours, 1e-6)
++        ) / min(dt_hours, 1e-6)

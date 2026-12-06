@@ -75,3 +75,19 @@ run=5 tests/run.sh(full,drift) rc=1 3000s load1=1.28
 === START run=6 18:38:06 load1=1.28 diff=+    if False:
 run=6 tests/guard_pins.py rc=0 7s
 run=6 tests/features_model.py rc=0 2s
+run=6 tests/features_actuation.py rc=0 3s
+run=6 tests/features_surface.py rc=0 20s
+run=6 tests/features_inputs.py rc=0 17s
+run=6 tests/config_flow_steps.py rc=0 19s
+run=6 tests/validate.py rc=0 21s
+run=6 tests/doc_claims.py rc=0 40s
+run=6 tests/block_duty.py rc=0 11s
+run=6 tests/edge.py rc=0 34s
+run=6 tests/run.sh(full,drift) rc=0 3086s load1=1.09
+=== START run=7 19:32:26 load1=1.09 diff=+        ) / min(dt_hours, 1e-6)
+run=7 tests/guard_pins.py rc=1 8s
+=== run=7 KILLED-BY tests/guard_pins.py
+=== START run=8 19:32:34 load1=1.32 diff=+            shortfall_price = 1000.0 * (float(np.min(np.abs(prices))) + 1.0)
+run=8 tests/guard_pins.py rc=0 8s
+run=8 tests/features_model.py rc=0 1s
+run=8 tests/features_actuation.py rc=0 3s
