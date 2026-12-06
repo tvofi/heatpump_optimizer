@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/snapshots.py:<module> CONST ad6e2476",
+  "killed_by": "tests/features.py",
+  "old": "RING_SIZE = 8",
+  "reason": "Recorded by `mutant_run.py --spec` over the #42 snapshot block of tests/features.py (features_block.py) at 0be896bd8e: CONST (`RING_SIZE = 16`) KILLED, its NULL SURVIVED, failing the check 'snapshots are weekly and the ring keeps eight'; the same spec at merge base 8a9c9a5e5 SURVIVED."
+}
