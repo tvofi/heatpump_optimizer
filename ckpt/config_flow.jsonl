@@ -71,3 +71,11 @@
 {"k": "custom_components/heatpump_optimizer/config_flow.py:1364:GUARD_OFF:6dceaf029e86", "s": "tests/env_drift.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/config_flow.py:1364:GUARD_OFF:6dceaf029e86", "s": "tests/arch_score_head.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/config_flow.py:2190:CMP_BOUND:5168eb745a9a", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2344:BOOLOP:78d10948f4ee", "s": "tests/entities.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2344:BOOLOP:78d10948f4ee", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2344:BOOLOP:78d10948f4ee", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2344:BOOLOP:78d10948f4ee", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2344:BOOLOP:78d10948f4ee", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2344:BOOLOP:78d10948f4ee", "s": "tests/deployment_shape.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2344:BOOLOP:78d10948f4ee", "s": "tests/finite_boundary.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2344:BOOLOP:78d10948f4ee", "s": "tests/doc_claims.py", "hit": false}
