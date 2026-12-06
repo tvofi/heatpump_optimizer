@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/repairs.py:DhwSetpointRepairFlow.async_step_confirm BOOLOP e2b4d39d",
-  "killed_by": "tests/typing_ruler.py",
+  "killed_by": "tests/features.py",
   "old": "        if entity_id and value is not None:",
-  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`if entity_id or value is not None:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+  "reason": "R11-MUTPIN-repairs: BOOLOP (`if entity_id or value is not None:`) sends a notice naming its entity but no value or target to `float(None)`, which raises and leaves the flow unfinished. `a repair naming its entity but no value writes nothing and still closes the flow` reads it: `mutant_run.py --spec` over that features.py block, SURVIVED NULL, KILLED BOOLOP. The nightly drain at 004f30d3f5 also recorded tests/typing_ruler.py rc=0 -> rc=1 on it."
 }
