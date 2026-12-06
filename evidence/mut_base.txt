@@ -1,0 +1,6 @@
+mutant_run: per-mutant timeout 571s = max(60, 3 x max(tests/finite_boundary.py recorded 190s, this host's baseline 124.8s))
+SURVIVED NULL
+SURVIVED poisoned_int_bound
+SURVIVED bound_instants_len
+KILLED parses_len
+rc=0

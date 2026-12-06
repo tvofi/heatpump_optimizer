@@ -1,0 +1,1 @@
+[{"name": "fields_guard_off", "file": "custom_components/heatpump_optimizer/store.py", "old": "    if isinstance(value, dict):\n        for key, child in value.items():\n            if not isinstance(node.get(key), dict):", "new": "    if False:\n        for key, child in value.items():\n            if not isinstance(node.get(key), dict):"}]
