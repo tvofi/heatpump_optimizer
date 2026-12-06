@@ -464,7 +464,13 @@
       "message": "Ungültiger Wert für return_time „{return_time}“: kein Datum mit Uhrzeit"
     },
     "boost_invalid_duration": {
-      "message": "Ungültiger Wert für {field} „{value}“: ein Boost dauert {min} bis {max} Minuten"
+      "message": "Ungültiger Wert für {field} „{value}“: ein Boost oder eine Sperre dauert {min} bis {max} Minuten"
+    },
+    "boost_all_needs_block": {
+      "message": "Der Kanal all braucht block: true: er sperrt alle Kanäle und boostet keinen"
+    },
+    "block_length_needs_all": {
+      "message": "Eine Sperre allein für {channel} ist die Zwei-Stunden-Sperre des Schalters: sie nimmt keine Dauer oder Verlängerung an; für eine andere Länge den Kanal all verwenden"
     },
     "boost_no_hot_water": {
       "message": "Für {entry_ids} ist kein Warmwasser konfiguriert: es gibt keinen Speicher zum Boosten"
@@ -2447,7 +2453,7 @@
       "fields": {
         "channel": {
           "name": "Kanal",
-          "description": "Welcher Boost: dhw (Warmwasser) oder space (Raumheizung)."
+          "description": "Welcher Boost: dhw (Warmwasser) oder space (Raumheizung). Mit block: true auch all, das alle Kanäle des Eintrags sperrt."
         },
         "entry_id": {
           "name": "Konfigurationseintrag",
@@ -2460,6 +2466,10 @@
         "duration": {
           "name": "Dauer",
           "description": "Minuten, die der Boost ab jetzt läuft, 15 bis 480. Ein Druck auf einen laufenden Boost startet ihn neu. Nicht zusammen mit einer Verlängerung."
+        },
+        "block": {
+          "name": "Sperren",
+          "description": "Sperren statt boosten: der Kanal wird auf null gehalten. Ein einzelner Kanal ist die Zwei-Stunden-Sperre des Schalters; der Kanal all mit Dauer (15 bis 480 Minuten) oder Verlängerung sperrt Raumheizung, Kühlung und Warmwasser gemeinsam. Aktiv aus hebt die Sperre auf."
         },
         "extend": {
           "name": "Verlängern um",

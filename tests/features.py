@@ -2241,45 +2241,44 @@ R.check(
 )
 
 
-# The wood arm: the level input ``hp_tank_temp`` is the useful floor of the
-# wood energy and the reference of the displacement, so it reads the best
-# level estimate (the seed), never None. Wood 70/60 degC (mean 65), outlet 55.
+# The wood arm (R11-D12-wood-hp-tank-probe, D12 G1): ``hp_tank_temp`` is a probe reading ok (combi: either probe of the
+# one store) or the two-tank model's plan state, else None ("zero when any needed sensor is missing"). Wood 70/60, outlet 55.
 def _r10bo_wood_expect(hp):
-    energy = (max(0.0, 65.0 - (hp + _r10bo_eh.WOOD_TANK_MIN_MARGIN))
-              * 1000.0 * _r10bo_eh.WATER_SPECIFIC_HEAT)
-    return round(energy, 6), round(min(1.0, max(0.0, (55.0 - hp) / (70.0 - hp))), 6)
+    if hp is None:
+        return None, 0.0, 0.0
+    energy = max(0.0, 65.0 - (hp + _r10bo_eh.WOOD_TANK_MIN_MARGIN)) * 1000.0 * _r10bo_eh.WATER_SPECIFIC_HEAT
+    return round(energy, 6), round(min(1.0, max(0.0, (55.0 - hp) / (70.0 - hp))), 6), None
 
 
-def _r10bo_wood(**kw):
-    _, _, _, coord = _r10bo_run(wood=True, **kw)
-    st = coord._external_heat.state
-    return (None if st.wood_energy_kwh is None else round(st.wood_energy_kwh, 6),
-            round(st.displacement, 6))
+def _r11wp(wood=True, **kw):
+    _, _, obs, coord = _r10bo_run(wood=wood, **kw)
+    st, p = coord._external_heat.state, getattr(coord, "_ctx", coord)._thermal_params
+    return ([o.hp_tank_temp for o in obs], (None if st.wood_energy_kwh is None else round(st.wood_energy_kwh, 6), round(
+        st.displacement, 6), 0.0 if st.free_heat_kw == 0.0 else None), p.two_tank_modelled, p.combi_tank_active)
 
 
-_r10bo_wlv, _, _r10bo_wobs, _ = _r10bo_run(wood=True)
-_r10bo_w = _r10bo_wood()
-R.check(
-    "R10-BUFFER-OPENLOOP (wood_seed): with no buffer probe the wood reference "
-    "hp_tank_temp is the plan's seed, and wood energy and displacement follow it",
-    [o.hp_tank_temp for o in _r10bo_wobs] == [41.0, 43.0]
-    and _r10bo_w == _r10bo_wood_expect(43.0) != _r10bo_wood_expect(40.0),
-    "hp_tank_temp=%r outputs=%r expect(43)=%r expect(40)=%r"
-    % ([o.hp_tank_temp for o in _r10bo_wobs], _r10bo_w,
-       _r10bo_wood_expect(43.0), _r10bo_wood_expect(40.0)),
-)
-R.check(
-    "R10-BUFFER-OPENLOOP (wood_seed): a buffer probe wins and the wood outputs "
-    "follow the reading (null control)",
-    _r10bo_wood(probe=38.0) == _r10bo_wood_expect(38.0),
-    "outputs=%r expect=%r" % (_r10bo_wood(probe=38.0), _r10bo_wood_expect(38.0)),
-)
-R.check(
-    "R10-BUFFER-OPENLOOP (wood_seed): no seed and no reading keeps today's 40 degC "
-    "level, so wood energy and displacement stay on, as at base",
-    _r10bo_wood(trajectory=()) == _r10bo_wood_expect(40.0),
-    "outputs=%r expect=%r" % (_r10bo_wood(trajectory=()), _r10bo_wood_expect(40.0)),
-)
+# The D12 matrix: every cell of two-tank x combi x buffer probe x hot-water probe x plan seed, 72 in all. A probe is unmapped,
+# reads (38.0 buffer, 47.0 hot water) or is "unavailable"; plan seeds 41.0, 43.0, the rig's valve and 500 L buffer. A quadrant's
+# literal is the expected hp_tank_temp per cell in that axis order: B the buffer reading, D the hot-water one, S the seed, - None.
+# The separate hot-water tank (non-combi, hot-water probe, no buffer probe) is the "------" quadrant's third and fourth cells.
+_r11wp_tt, _r11wp_cb = {"two_zone_mode": "on", "topology_layout": "two_tank_4way"}, {"dhw_combi_tank_enabled": True, "dhw_enabled": True}
+_r11wp_lv, _r11wp_ax = {"B": [38.0] * 2, "D": [47.0] * 2, "S": [41.0, 43.0], "-": [None] * 2}, (None, 38.0, "unavailable")
+_r11wp_grid = {(False, False): "------BBBBBB------", (False, True): "--DD--BBBBBB--DD--",
+               (True, False): "S-S-S-BBBBBBS-S-S-", (True, True): "S-DDS-BBBBBBS-DDS-"}
+_r11wp_cells = [(tt, cb, b, d, pl, code) for (tt, cb), codes in _r11wp_grid.items() for (b, d, pl), code in zip([
+    (b, d, pl) for b in _r11wp_ax for d in (None, 47.0, "unavailable") for pl in (True, False)], codes, strict=True)]
+_r11wp_bad = [(cell, got) for cell in _r11wp_cells if (got := _r11wp(probe=cell[2], dhw_probe=cell[3], extra={**(
+    _r11wp_tt if cell[0] else {}), **(_r11wp_cb if cell[1] else {})}, **({} if cell[4] else {"trajectory": ()}))) != (
+    _r11wp_lv[cell[5]], _r10bo_wood_expect(_r11wp_lv[cell[5]][-1]), cell[0], cell[1])]
+R.check("R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else "
+        "None, and wood energy, displacement and free heat follow it (all 72 matrix cells)", len(_r11wp_cells) == 72 and not _r11wp_bad,
+        "cells=%d off=%r" % (len(_r11wp_cells), _r11wp_bad))
+_r11wp_off = {arm: _r11wp(**kw) for arm, kw in (
+    ("furnace_off", dict(extra={"wood_furnace_enabled": False})), ("no_wood_probes", dict(wood=False)),
+    ("detection_off", dict(extra={"external_heat_detection_enabled": False})), ("furnace_off_probe", dict(probe=38.0, extra={"wood_furnace_enabled": False})))}
+R.check("R11-D12-wood-hp-tank-probe: a gated-off detector hands the solve no free heat whatever the level, and an install with no wood probes publishes no wood energy",
+        all(out[1:] == (0.0, 0.0) for _hp, out, *_ in _r11wp_off.values()) and _r11wp_off["furnace_off"][0] == [None] * 2 and _r11wp_off[
+            "no_wood_probes"][1][0] is None and _r11wp_off["furnace_off_probe"][1][0] == _r10bo_wood_expect(38.0)[0], "off arms=%r" % (_r11wp_off,))
 
 # --- R10-DEMAND-OVERBOOK (#2499): the slab advances by the heat delivered ----
 R.section("R10-DEMAND-OVERBOOK: the unsensed slab advances by metered heat (#2499)")
@@ -4983,7 +4982,7 @@ R.check(
     and _block_space_action["power_normalized"] == 0.0
     and _block_space_action["heat_pump_on"] is True
     and _block_space_action["dhw_power"] == 0.4
-    and set(_block_space_action) == set(_block_base),
+    and _block_space_action["space_reason"] == "block" and set(_block_space_action) == set(_block_base) | {"space_reason"},
     str(_block_space_action),
 )
 R.check(
@@ -4992,7 +4991,7 @@ R.check(
     and _block_dhw_action["dhw_heating_active"] is False
     and _block_dhw_action["power"] == 1.2
     and _block_dhw_action["heat_pump_on"] is True
-    and set(_block_dhw_action) == set(_block_base),
+    and _block_dhw_action["dhw_reason"] == "block" and set(_block_dhw_action) == set(_block_base) | {"dhw_reason"},
     str(_block_dhw_action),
 )
 _block_excl = boost_mod.BoostState()
@@ -5229,13 +5228,12 @@ _block_why = _block_switch.BlockDhwSwitch(
     _block_why_coord, SimpleNamespace(entry_id="block-why"),
 )
 _r9f13_aio.run(boost_mod.set_block(_block_why_coord, "dhw", True, refresh=False))
+boost_mod.hold_off(boost_mod.held_for(_block_why_coord), lambda ch, resume=False: boost_mod.RELEASE_LEGIONELLA, _block_noon)
 R.check(
-    "a due cycle refuses the block press and the switch says why",
-    not _block_why.is_on
-    and "dhw" not in boost_mod.held_for(_block_why_coord).blocked
-    and _block_why.extra_state_attributes == {
-        "block_release": boost_mod.RELEASE_LEGIONELLA,
-    },
+    "a due cycle holds the block press off (kept, R-B) and the switch says why",
+    _block_why.is_on
+    and "dhw" in boost_mod.held_for(_block_why_coord).blocked
+    and _block_why.extra_state_attributes.get("block_release") == boost_mod.RELEASE_LEGIONELLA,
     f"on={_block_why.is_on} attrs={_block_why.extra_state_attributes}",
 )
 
@@ -42776,8 +42774,7 @@ _ET_KEYS = {
     "simulate_plan_no_prices": {"entry_ids"},
     "simulate_plan_invalid_wood_slots": {"entry_ids"}, "simulate_plan_wood_fuel_not_ready": {"entry_ids"},
     "simulate_plan_failed": {"entry_ids"}, "diagnose_interval_failed": {"entry_ids"},
-    "restore_learned_snapshot_no_snapshot": {"entry_ids"},
-    "restore_learned_snapshot_no_refit": {"entry_ids"},
+    "restore_learned_snapshot_no_snapshot": {"entry_ids"}, "restore_learned_snapshot_no_refit": {"entry_ids"},
     "set_temperature_comfort_band_violation": {"violations"},
     # #1546: the coordinator's UpdateFailed raises, through _raise_update_failed.
     "process_worker_unusable": {"cycles"},
@@ -42790,6 +42787,7 @@ _ET_KEYS = {
     "debug_collect_inactive": {"entry_id"},
     # R10-FACTORY-RESET: an unload Home Assistant refuses.
     "factory_reset_not_applied": {"entry_id"},
+    "boost_all_needs_block": set(), "block_length_needs_all": {"channel"},  # R11-OWNER-HEAT-BLOCK
 }
 
 
@@ -66578,15 +66576,16 @@ _pa_run(_pa_blk_both, 1)
 _pa_blk_stale = _PaCoord(_PA_TUYA, duties="ss")
 _pa_blk_stale.stale = True
 boost_mod.held_for(_pa_blk_stale).set("space", True, _PA_T0, block=True)
+boost_mod.held_for(_pa_blk_stale).held_off["space"] = (boost_mod.RELEASE_STALE, _PA_T0)  # boost.apply's verdict
 _pa_run(_pa_blk_stale, 1)
 R.check(
     "a block drops that duty: a space step goes idle, a both step keeps heating, "
-    "and a stale plan releases the block onto the baseline",
+    "and a stale plan holds the block off onto the baseline",
     all(w[0] != "select" for w in _pa_blk_space.writes())
     and ("select", "select_option", "Heating") in _pa_blk_both.writes()
     and ("select", "select_option", "DHW (Hot Water)") not in _pa_blk_both.writes()
     and ("select", "select_option", "Heating + DHW") in _pa_blk_stale.writes()
-    and "space" not in boost_mod.held_for(_pa_blk_stale).blocked
+    and "space" in boost_mod.held_for(_pa_blk_stale).blocked
     and all(w[1] != "turn_off" for w in _pa_blk_space.writes()),
     f"{_pa_blk_space.writes()} / {_pa_blk_both.writes()} / {_pa_blk_stale.writes()}",
 )
@@ -91341,7 +91340,7 @@ def _sh_both(cold):
 
 
 _sh_boost_mod = importlib.import_module(_sa_pa.__package__ + ".boost")
-_sh_boost = lambda ch: SimpleNamespace(active=lambda c, _n: c == ch)  # noqa: E731
+_sh_boost = lambda ch: SimpleNamespace(active=lambda c, _n: c == ch, full_block=lambda _n=None: False)  # noqa: E731
 for _ms_name, _ms_got, _ms_want in (
     ("economy is a plan mode: an OFF three minutes into a run is held", _sh_at(12, False, 9, "on", mode="economy"), (None, True)),
     ("a fixed mode (comfort) passes an OFF three minutes into a run", _sh_at(12, False, 9, "on", mode="comfort"), (False, False)),

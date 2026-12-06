@@ -47,6 +47,11 @@ from plants import (  # the shared fixture plants, not local copies
     _mr_plain,
     _MR_T0,
     _MrParams,
+    _PA_T0,
+    _PA_TUYA,
+    _pa_run,
+    _pa_settled,
+    _PaCoord,
 )
 
 from heatpump_optimizer import boost as _ca_boost
@@ -1972,5 +1977,67 @@ R.check(
     f"raised {type(_dg_err).__name__}: key={getattr(_dg_err, 'translation_key', None)!r} "
     f"placeholders={getattr(_dg_err, 'translation_placeholders', None)!r} str={str(_dg_err)!r}",
 )
+
+
+R.section("R11-MUTPIN-pump-arbiter: the arbiter's boundaries -- the echo window, the set-point tolerance, the lease's warm room")
+
+
+# The echo window is half-open, as _edited reads it: a differing reading at
+# exactly ECHO_GRACE_S after the write is past it and written back; one a
+# second earlier is not.
+def _mp_grace_pass(seconds):
+    coord = _PaCoord(_PA_TUYA)
+    _pa_run(coord, 0)
+    coord.device("number.dhw_set", "48")
+    coord.device("number.water_set", "25")
+    coord.device("select.pump_mode", "Heating")
+    coord.hass.services.calls.clear()
+    _asyncio.run(_ca_pa.apply(coord, _PA_T0 + timedelta(seconds=seconds)))
+    return coord.writes()
+
+
+_mp_grace_at = _mp_grace_pass(_ca_pa.ECHO_GRACE_S)
+_mp_grace_in = _mp_grace_pass(_ca_pa.ECHO_GRACE_S - 1.0)
+R.check(
+    "a differing reading at exactly the echo window's end is written back; one a second inside it is not",
+    _mp_grace_at == [("select", "select_option", "DHW (Hot Water)")] and _mp_grace_in == [],
+    f"at {_mp_grace_at} / inside {_mp_grace_in}",
+)
+
+# A set-point reading exactly SETPOINT_TOLERANCE from the write is held, the
+# inclusive band _cut_of and the misdeclared-indoor bound read too; a larger
+# gap differs. Two doubles differ by exactly fl(0.3) only below about 0.5
+# degC (the ulp of a larger value is coarser than fl(0.3)'s last bit), so the
+# edge is driven with the write at 0.0.
+R.check(
+    "a set-point reading exactly the tolerance from the write is held; 0.5 K from it differs",
+    not _ca_pa._differs("space_setpoint", _ca_pa.SETPOINT_TOLERANCE, 0.0)
+    and _ca_pa._differs("space_setpoint", 0.5, 0.0),
+    f"{_ca_pa._differs('space_setpoint', _ca_pa.SETPOINT_TOLERANCE, 0.0)=}",
+)
+
+
+# The lease's warm test is inclusive: a room exactly at the plan's
+# temperature is not cold, as block_cold_lease reads the same pair, so the
+# lease keeps hot water; a room just below it is released.
+def _mp_warm_lease(room):
+    coord = _PaCoord(_PA_TUYA, duties="d" + "-" * 11)
+    coord._current_state.room_temperature = room
+    _pa_settled(coord, 0)
+    _pa_settled(coord, 89)
+    _pa_run(coord, 91)
+    return coord.writes()
+
+
+_mp_warm_at = _mp_warm_lease(21.0)
+_mp_warm_below = _mp_warm_lease(20.9)
+R.check(
+    "a room exactly at the plan's temperature keeps the DHW-only lease past it; "
+    "one 0.1 K below is handed Heating + DHW",
+    _mp_warm_at == []
+    and ("select", "select_option", "Heating + DHW") in _mp_warm_below,
+    f"at {_mp_warm_at} / below {_mp_warm_below}",
+)
+
 
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))
