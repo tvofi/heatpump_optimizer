@@ -7762,6 +7762,53 @@ R.check(
     f"stale floor={_stale_entity.extra_state_attributes.get('floor_c')!r} "
     f"unplanned floor={_unplanned_entity.extra_state_attributes.get('floor_c')!r}",
 )
+# A plan step covers [its label, the next label): at an instant equal to a
+# boundary the step STARTING there covers it, not the one ending there. The
+# clock is pinned to the second label, whose -3 °C step fires the cold damp
+# room; the step ending there forecasts +20 °C and would leave it quiet.
+# An exclusive start reads no covering step (no floor), an inclusive end reads
+# the +20 °C step's floor: each boundary of _plan_outdoor_now's interval.
+_edge_coord, _edge_entity = _breach_sensor(_breach_config, _breach_states)
+# Taken after the humidity reading is stamped: a clock frozen before that
+# stamp reads the reading as from the future, which publishes no floor.
+_edge_now = dt_util.utcnow()
+_edge_coord.data["space_plan"]["forecast"] = [
+    {"t": (_edge_now - timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
+    {"t": _edge_now.isoformat(), "outdoor": -3.0},
+    {"t": (_edge_now + timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
+]
+_edge_expected = _edge_coord._mold_floor_series(_np_breach.array([-3.0]))
+dt_util.freeze(_edge_now)
+try:
+    _edge_attrs = _edge_entity.extra_state_attributes
+    _edge_is_on = _edge_entity.is_on
+finally:
+    dt_util.freeze(None)
+R.check(
+    "at a step boundary the step starting there covers now, not the one ending",
+    _edge_expected is not None
+    and _edge_attrs["floor_c"] == round(float(_edge_expected[0]), 2)
+    and _edge_is_on,
+    f"floor={_edge_attrs.get('floor_c')!r} "
+    f"expected={None if _edge_expected is None else round(float(_edge_expected[0]), 2)!r} "
+    f"is_on={_edge_is_on}",
+)
+# The margin is inclusive: a shortfall exactly at the configured margin fires.
+# The margin is set to the cold damp room's own published shortfall, so the
+# comparison is the equality case and nothing else.
+_at_margin_config = {
+    **_breach_config,
+    const.CONF_MOLD_FLOOR_BREACH_MARGIN: _breach_attrs["shortfall_c"],
+}
+_at_margin_coord, _at_margin_entity = _breach_sensor(_at_margin_config, _breach_states)
+_at_margin_shortfall = _at_margin_entity.extra_state_attributes["shortfall_c"]
+R.check(
+    "a shortfall exactly at the configured margin fires the breach",
+    _at_margin_shortfall == _at_margin_entity._margin_c()
+    and _at_margin_entity.is_on,
+    f"shortfall={_at_margin_shortfall!r} margin={_at_margin_entity._margin_c()!r} "
+    f"is_on={_at_margin_entity.is_on}",
+)
 
 # The floor is taken at the forecast the SOLVE used, not at the thermometer:
 # a real solve under a -10 °C forecast with a stale outdoor thermometer last
