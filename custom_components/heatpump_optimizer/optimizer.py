@@ -2362,7 +2362,7 @@ def _idle_caps(caps: np.ndarray | None, floor: float | None) -> np.ndarray | Non
     """``caps`` as the idle classifiers read them: a cap under a clamped
     pump's ``floor`` leaves no level to run at, so it reads 0 (``idle_fuse``)."""
     under = runs.off_under_floor(None, caps, floor)
-    return caps if under is None else np.where(under, 0.0, caps)
+    return caps if under is None or caps is None else np.where(under, 0.0, caps)
 
 
 def _heating_draws(
