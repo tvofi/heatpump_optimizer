@@ -1,0 +1,116 @@
+{
+ "cell": "optimizer.py/winter_extreme/twozone-dhw-24h",
+ "perturb": null,
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "n_calls": 1,
+ "status": "optimal",
+ "objective_value": 131.3594343559926,
+ "predicted_cost": 114.53017151905321,
+ "shipped_energy_kwh": 79.67903503820827,
+ "lbfgsb_runs": 10,
+ "lbfgsb_hit_maxiter": 0,
+ "lbfgsb_abnormal": 0,
+ "calls": [
+  {
+   "call": 0,
+   "n": 96,
+   "maxiter": 300,
+   "n_candidates": 5,
+   "batch": true,
+   "has_dhw_arg": true,
+   "f_prod": 131.3594343559926,
+   "prod_feas": {
+    "bound_viol": 0.0,
+    "comfort_lo": 1.1711666729752324e-06,
+    "comfort_hi": 0.0,
+    "dhw_err": "ThermalModel.simulate_trajectory_with_dhw() got an unexpected keyword argument 'start_hour'"
+   },
+   "shipped": true,
+   "energy_cost_prod": 98.52569645373949,
+   "challengers": {
+    "seeds": {
+     "f": 130.87664513801576,
+     "feas": {
+      "bound_viol": 0.0,
+      "comfort_lo": 1.2859281603994077e-06,
+      "comfort_hi": 0.0,
+      "dhw_err": "ThermalModel.simulate_trajectory_with_dhw() got an unexpected keyword argument 'start_hour'"
+     },
+     "feasible": true,
+     "cpu_s": 5.635,
+     "energy_cost": 98.60591834995721
+    },
+    "budget": {
+     "f": 131.3594343559926,
+     "feas": {
+      "bound_viol": 0.0,
+      "comfort_lo": 1.1711666729752324e-06,
+      "comfort_hi": 0.0,
+      "dhw_err": "ThermalModel.simulate_trajectory_with_dhw() got an unexpected keyword argument 'start_hour'"
+     },
+     "feasible": true,
+     "cpu_s": 2.129,
+     "energy_cost": 98.52569645373949
+    },
+    "eps-1e-6": {
+     "f": 131.72862895190644,
+     "feas": {
+      "bound_viol": 0.0,
+      "comfort_lo": 1.315250202083007e-07,
+      "comfort_hi": 0.0,
+      "dhw_err": "ThermalModel.simulate_trajectory_with_dhw() got an unexpected keyword argument 'start_hour'"
+     },
+     "feasible": true,
+     "cpu_s": 1.725,
+     "energy_cost": 100.05142173459986
+    },
+    "eps-1e-3": {
+     "f": 130.82279563473114,
+     "feas": {
+      "bound_viol": 0.0,
+      "comfort_lo": 0.005753561955668118,
+      "comfort_hi": 0.0,
+      "dhw_err": "ThermalModel.simulate_trajectory_with_dhw() got an unexpected keyword argument 'start_hour'"
+     },
+     "feasible": false,
+     "cpu_s": 1.67,
+     "energy_cost": 98.12574586902711
+    },
+    "global": {
+     "f": 133.9185199681694,
+     "feas": {
+      "bound_viol": 0.0,
+      "comfort_lo": 1.0980809221905474e-06,
+      "comfort_hi": 0.0,
+      "dhw_err": "ThermalModel.simulate_trajectory_with_dhw() got an unexpected keyword argument 'start_hour'"
+     },
+     "feasible": true,
+     "cpu_s": 1.389,
+     "energy_cost": 94.17158270926262
+    },
+    "warm": {
+     "f": 130.87664513801576,
+     "feas": {
+      "bound_viol": 0.0,
+      "comfort_lo": 1.2859281603994077e-06,
+      "comfort_hi": 0.0,
+      "dhw_err": "ThermalModel.simulate_trajectory_with_dhw() got an unexpected keyword argument 'start_hour'"
+     },
+     "feasible": true,
+     "from_": "seeds",
+     "energy_cost": 98.60591834995721
+    }
+   },
+   "best": "seeds",
+   "f_best": 130.87664513801576,
+   "gap": 0.48278921797682983,
+   "gap_rel": 0.0036753296049405917,
+   "infeasible_cheaper": {
+    "eps-1e-3": 130.82279563473114
+   }
+  }
+ ],
+ "wall_s": 15.47,
+ "cpu_s": 14.63,
+ "thread_factor": 1.001
+}

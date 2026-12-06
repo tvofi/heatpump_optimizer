@@ -1,0 +1,38 @@
+RESULT obj_prod[winter_typical]=88.534453 objective
+RESULT obj_anchor[winter_typical]=87.776365 objective
+RESULT d_obj_anchor[winter_typical]=0.758088 objective
+RESULT cost_prod[winter_typical]=69.3626 cost_anchor=69.0252 currency
+RESULT comfort_below_prod[winter_typical]=0 comfort_below_anchor=0 degree-steps
+RESULT e_ref[winter_typical]=93.8029763404877 kWh  status optimal / optimal
+RESULT obj_prod[winter_typical]=88.534453 objective
+RESULT obj_dense[winter_typical]=87.676754 objective
+RESULT d_obj_dense[winter_typical]=0.857699 objective
+RESULT cost_prod[winter_typical]=69.3626 cost_dense=68.4963 currency
+RESULT comfort_below_prod[winter_typical]=0 comfort_below_dense=0 degree-steps
+RESULT e_ref[winter_typical]=93.8029763404877 kWh  status optimal / optimal
+RESULT obj_prod[winter_moderate]=107.087218 objective
+RESULT obj_anchor[winter_moderate]=106.856303 objective
+RESULT d_obj_anchor[winter_moderate]=0.230915 objective
+RESULT cost_prod[winter_moderate]=88.4125 cost_anchor=85.7678 currency
+RESULT comfort_below_prod[winter_moderate]=0 comfort_below_anchor=0 degree-steps
+RESULT e_ref[winter_moderate]=94.05273453105093 kWh  status optimal / optimal
+RESULT obj_prod[winter_moderate]=107.087218 objective
+RESULT obj_dense[winter_moderate]=105.520029 objective
+RESULT d_obj_dense[winter_moderate]=1.56719 objective
+RESULT cost_prod[winter_moderate]=88.4125 cost_dense=94.4809 currency
+RESULT comfort_below_prod[winter_moderate]=0 comfort_below_dense=0 degree-steps
+RESULT e_ref[winter_moderate]=94.05273453105093 kWh  status optimal / optimal
+RESULT obj_prod[flat]=108.632169 objective
+RESULT obj_anchor[flat]=108.632169 objective
+RESULT d_obj_anchor[flat]=0 objective
+RESULT cost_prod[flat]=98.3883 cost_anchor=98.3883 currency
+RESULT comfort_below_prod[flat]=0 comfort_below_anchor=0 degree-steps
+RESULT e_ref[flat]=93.96614252038093 kWh  status optimal / optimal
+RESULT obj_prod[flat]=108.632169 objective
+RESULT obj_dense[flat]=108.324964 objective
+RESULT d_obj_dense[flat]=0.307205 objective
+RESULT cost_prod[flat]=98.3883 cost_dense=99.8468 currency
+RESULT comfort_below_prod[flat]=0 comfort_below_dense=0 degree-steps
+RESULT e_ref[flat]=93.96614252038093 kWh  status optimal / optimal
+RESULT thread_factor=1.000
+RESULT load1=2.76

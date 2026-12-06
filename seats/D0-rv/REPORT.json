@@ -1,0 +1,45 @@
+{"round": 11, "intake": "schema re-intake 2026-12-06", "kit": "55ace1b088ee1c36741d6c99a19d9d6553722902", "main_sha": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22", "baseline_sha": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692", "rows": [
+{"id": "D0-s1-01",
+ "main_sha": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+ "status_at_main": "reproduced",
+ "V1_reproduce": {
+  "command": "cd $HOME/rv-main && D0S1_OUT=$HOME/rv-D0/seat/out-main PYTHONPATH=tests/hastub /opt/hpo/venv-ci/bin/python3 dev/audit/rounds/round11/D0/s1/race.py --cell optimizer.py/winter_typical/twozone-dhw-24h (and winter_moderate, flat; then --all --only twozone-dhw for the 8 profiles)",
+  "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+  "got": "winter_typical gap=1.04297 (rel 0.0117804, best=seeds, f_prod 88.534453); winter_moderate gap=1.06599 (rel 0.00995437, best=warm, seeds challenger alone 1.06588); flat gap=0.255775 (best=global; seeds challenger alone 0.04058)",
+  "load1": 1.95, "thread_factor": 1.0,
+  "outcome": "reproduced: equal to the finder's 1.04297 / 1.06599 within the 1e-6 relative tolerance; one multi-start call per cell, the shipped one",
+  "perturbation": {
+   "change": "anchor.py twozone-dhw (race.py --perturb thermostat-anchor, in memory) at main, D0S1_OUT private",
+   "got": "winter_typical 1.04297 -> 0.284882 (f_prod 88.534453 -> 87.776365); winter_moderate 1.06599 -> 0.83507; flat 0.255775 -> 0.255775; thread_factor 1.001, load1 2.26",
+   "moved_as_stated": true},
+  "baseline_rerun": {
+   "command": "same commands from $HOME/rv-base with race.py, cells.py, anchor.py copied from main's dev/audit/rounds/round11/D0/s1/ into the same path in $HOME/rv-base (the harness is not in the baseline tree); D0S1_OUT=$HOME/rv-D0/seat/out-base",
+   "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+   "got": "winter_typical 1.04297, winter_moderate 1.06599, flat 0.255775 -- identical to main; perturbation 1.04297 -> 0.284882, 1.06599 -> 0.83507, flat unmoved",
+   "load1": 1.95, "thread_factor": 1.0,
+   "outcome": "re-run although main matched, to answer the coordinator note: main and baseline give byte-identical f_prod and gaps, so the 81 optimizer.py commits did not close the gap",
+   "perturbation": {"change": "anchor.py twozone-dhw at the baseline", "got": "1.04297 -> 0.284882; 1.06599 -> 0.83507; 0.255775 -> 0.255775; load1 2.48", "moved_as_stated": true}}},
+ "V2_independent": {
+  "command": "cd $HOME/rv-main && PYTHONPATH=tests/hastub /opt/hpo/venv-ci/bin/python3 $HOME/rv-D0/seat/v2_shipped.py winter_typical winter_moderate flat (same at $HOME/rv-base)",
+  "metric": "d_obj = objective_value of the OptimizationResult HeatPumpOptimizer.optimize ships (golden two-zone DHW 24 h, winter_cold) minus the same with thermostat-reference-anchored bang-bang seeds {1.0, 0.35, 0.20}x plus the reference schedule added to every DHW-arg _multi_start_minimize call ('anchor'), or a dense 0.10..1.50x ladder ('dense'); comfort degree-steps below the floor of the shipped room trajectory reported beside it",
+  "got": "main: anchor d_obj winter_typical 0.758088, winter_moderate 0.230915, flat 0.000000; dense 0.857699, 1.56719, flat 0.307205; comfort below floor 0 in every arm; predicted_cost anchor 69.3626 -> 69.0252 (wt), 88.4125 -> 85.7678 (wm); baseline: identical to every digit",
+  "load1": 2.76,
+  "difference": "end-to-end shipped objective, not the captured call's race gap: the anchored seed set alone lowers the shipped plan by 0.758 (wt), matching race's 1.04297 - 0.284882 = 0.758088, and 0.231 (wm, = 1.06599 - 0.83507); the rest of winter_moderate's gap (0.835) is reached by a dense ladder or the warm/global challengers, not by the thermostat anchors",
+  "comparable": true},
+ "V3_reach_class": {
+  "attacks": [
+   "contention: the metric is an objective difference, contention-immune; load1 1.95-2.91 on 4 vCPU, thread_factor 1.000-1.001 -- passes",
+   "gate mode: no golden-fixture mutant claim is made; the test-gap half rests on tests/optimality.py:_cert_inputs setting dhw_enabled = False (tests/optimality.py:733), so no _CERT_CELLS cell reaches _solve_space -- the attack does not apply, gap stands",
+   "grid artefact: 8 twozone-dhw-24h profiles at main: range 4.1e-10..1.06599, mean 0.40499, drop-most-favourable mean 0.31056 (finder: 7 cells, 0.31969); gaps > 0.1 at winter_typical, winter_moderate, winter_extreme 0.48279, winter_narrow 0.39237, flat 0.25578; summer/shoulder ~0 -- not carried by one cell",
+   "null control: flat: anchor perturbation 0.255775 -> 0.255775 (unmoved), V2 anchor d_obj at flat 0.000000; the flat residual 0.256 is the global challenger's, the seeds challenger at flat is 0.04058 -- the anchor mechanism vanishes at flat prices; caveat: V2's dense ladder still gains 0.307 at flat, so part of the DHW-path gap is a multi-start breadth effect not specific to the thermostat anchor",
+   "real HA reach: the path is HeatPumpOptimizer.optimize -> _solve_space (initial solve, warm_start None) for any config with DHW and two_zone enabled, no FakeHass executor involvement; reachable whenever no warm start is handed in (first solve, or a rejected warm start) -- passes, with the note that warm-started re-solves take a different start list",
+   "severity: medium earned: 0.758 objective units (0.86 % of the shipped objective) end to end at winter_typical with 0 comfort cost and 0.34 currency/day energy saved; winter_moderate anchor part 0.231 -- a bounded cost, not a wrong comfort or published value"],
+  "null_control": {"command": "race.py --cell optimizer.py/flat/twozone-dhw-24h; anchor.py twozone-dhw; v2_shipped.py flat (main and baseline)", "got": "flat gap 0.255775 (best=global, seeds 0.04058); anchor perturbation leaves it 0.255775; V2 anchor d_obj 0.000000"},
+  "test_gap_mutation": "custom_components/heatpump_optimizer/optimizer.py:5119-5128 (main): delete the _price_ranked_start(prices, energy * _LOW_ENERGY_START_FRACTION, ...) start in HeatPumpOptimizer._solve_space -- tests/optimality.py's certificate cannot see it because every _CERT_CELLS cell is built with dhw_enabled = False (tests/optimality.py:733); not executed against the suite by this seat (only golden fixture drift could notice it)",
+  "severity": "medium",
+  "seam_rule": "the finder's grep at main prints optimizer.py:2125-2127 (_space_scope/initial-guess helper), 2207-2219 (_space_only_starts: the shared reference-power builder, used only by _optimize_space_only at 5668) and 5112-5123 (_solve_space: energy = sum(min(init_base, headroom))*dt, 1.0x and 0.35x only, no reference seed, no deep anchor) -- it enumerates both seed paths; the refactor's shared builder did not reach _solve_space",
+  "class": "multi-start seed coverage: a solve path whose seed set does not bracket the optimum's energy (the R1-D0-01 / R7-D0-01 family, applied to the DHW path)"},
+ "vote": "verify",
+ "vote_severity": "medium",
+ "metric_definition": "f_prod - f_best on the captured DHW-path _multi_start_minimize call's own objective/args/bounds (race.py), cross-checked by the end-to-end shipped objective_value delta when the thermostat-anchored seeds are added (v2_shipped.py)"}
+]}

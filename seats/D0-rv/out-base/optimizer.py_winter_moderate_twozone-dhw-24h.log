@@ -1,0 +1,7 @@
+RESULT f_prod[optimizer.py/winter_moderate/twozone-dhw-24h]=107.08721843424271 objective
+RESULT gap[optimizer.py/winter_moderate/twozone-dhw-24h]=1.06599 objective
+RESULT gap_rel[optimizer.py/winter_moderate/twozone-dhw-24h]=0.00995437 ratio
+RESULT best[optimizer.py/winter_moderate/twozone-dhw-24h]=warm
+RESULT cpu_s[optimizer.py/winter_moderate/twozone-dhw-24h]=12.99 s provisional
+RESULT thread_factor=1.0
+RESULT load1=1.96
