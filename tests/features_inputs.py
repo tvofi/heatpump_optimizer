@@ -360,6 +360,22 @@ R.check(
 )
 
 
+def _wp_rise(rate, **flags):
+    """Three bare observations 20 minutes apart, the hot-water tank rising ``rate`` degC/h: active per step."""
+    det = ExternalHeatDetector(ExternalHeatConfig(enabled=True))
+    return [det.update(ExternalHeatObservation(now=_WP_T0 + timedelta(minutes=20 * i), dhw_temp=45.0 + rate * i / 3.0,
+                                               **flags)).active for i in range(3)]
+
+
+R.check(
+    "an observation built without the refusal flags refuses nothing (both default False), and a rise exactly at "
+    "min_rise_c_per_h (1.5) is still evidence while 1.2 is not",
+    _wp_rise(3.0) == [False, False, True] and _wp_rise(1.5) == [False, False, True]
+    and _wp_rise(1.2) == [False, False, False] and _wp_rise(3.0, dhw_rise_refused=True) == [False, False, False],
+    f"{_wp_rise(3.0)} {_wp_rise(1.5)} {_wp_rise(1.2)}",
+)
+
+
 def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
     """A wood house's detector through the coordinator's own wiring: (active per step, last observation).
 
