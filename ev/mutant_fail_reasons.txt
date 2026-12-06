@@ -1,0 +1,12 @@
+L1497_CMP_BOUND rc 1
+      FAIL a room exactly at the plan's temperature keeps the DHW-only lease past it; one 0.1 K below is handed Heating + DHW  [at [('select', 'select_option', 'Heating + DHW'), ('number', 'set_value', 35)] / below [('select
+    1 of 108 FEATURE CHECKS (ACTUATION SEAM) FAILED
+L1513_CMP_BOUND rc 1
+      FAIL a set-point reading exactly the tolerance from the write is held; 0.5 K from it differs  [_ca_pa._differs('space_setpoint', _ca_pa.SETPOINT_TOLERANCE, 0.0)=True]
+    1 of 108 FEATURE CHECKS (ACTUATION SEAM) FAILED
+L1550_CMP_BOUND rc 1
+      FAIL a differing reading at exactly the echo window's end is written back; one a second inside it is not  [at [] / inside []]
+    1 of 108 FEATURE CHECKS (ACTUATION SEAM) FAILED
+L1559_CMP_BOUND rc 1
+      FAIL a differing reading at exactly the echo window's end is written back; one a second inside it is not  [at [] / inside []]
+    1 of 108 FEATURE CHECKS (ACTUATION SEAM) FAILED

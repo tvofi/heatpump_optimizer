@@ -1,0 +1,6 @@
+[
+ {"name":"L1497_CMP_BOUND","file":"custom_components/heatpump_optimizer/pump_arbiter.py","old":"float(room) >= float(planned)","new":"float(room) > float(planned)"},
+ {"name":"L1513_CMP_BOUND","file":"custom_components/heatpump_optimizer/pump_arbiter.py","old":"abs(observed - value) > SETPOINT_TOLERANCE)","new":"abs(observed - value) >= SETPOINT_TOLERANCE)"},
+ {"name":"L1550_CMP_BOUND","file":"custom_components/heatpump_optimizer/pump_arbiter.py","old":"utc_elapsed_seconds(now, at) < ECHO_GRACE_S:","new":"utc_elapsed_seconds(now, at) <= ECHO_GRACE_S:"},
+ {"name":"L1559_CMP_BOUND","file":"custom_components/heatpump_optimizer/pump_arbiter.py","old":"if held.misses[slot] > 1:","new":"if held.misses[slot] >= 1:"}
+]
