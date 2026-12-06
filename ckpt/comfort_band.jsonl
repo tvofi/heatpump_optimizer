@@ -75,3 +75,5 @@
 {"k": "custom_components/heatpump_optimizer/comfort_band.py:167:CMP_BOUND:a29ecc311f24", "s": "tests/config_flow_steps.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/comfort_band.py:255:CMP_BOUND:c76cbd12a2dd", "s": "tests/cycle_lane.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/comfort_band.py:255:CMP_BOUND:c76cbd12a2dd", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:255:CMP_BOUND:c76cbd12a2dd", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/comfort_band.py:255:CMP_BOUND:c76cbd12a2dd", "s": "tests/boost_drift_replay.py", "hit": false}
