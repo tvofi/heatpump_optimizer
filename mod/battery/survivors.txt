@@ -1,0 +1,7 @@
+custom_components/heatpump_optimizer/battery.py:148 CMP_BOUND
+custom_components/heatpump_optimizer/battery.py:316 CLAMP_DROP
+custom_components/heatpump_optimizer/battery.py:136 CMP_BOUND
+custom_components/heatpump_optimizer/battery.py:112 CMP_BOUND
+custom_components/heatpump_optimizer/battery.py:112 GUARD_OFF
+custom_components/heatpump_optimizer/battery.py:67 CMP_BOUND
+custom_components/heatpump_optimizer/battery.py:136 GUARD_OFF

@@ -1,0 +1,7 @@
+{
+  "custom_components/heatpump_optimizer/snapshots.py:<module> CONST ad6e2476": "RING_SIZE = 8",
+  "custom_components/heatpump_optimizer/snapshots.py:SnapshotRing.best_restore BOOLOP f70f59c9": "            if self.alarmed and self._streak_started:",
+  "custom_components/heatpump_optimizer/snapshots.py:SnapshotRing.best_restore CMP_BOUND c2b4c0a7": "                if not taken_day or taken_day >= self._streak_started:",
+  "custom_components/heatpump_optimizer/snapshots.py:SnapshotRing.best_restore GUARD_OFF d44ac013": "                if accuracy is not None:",
+  "custom_components/heatpump_optimizer/snapshots.py:SnapshotRing.observe_bias CMP_BOUND c96c879e": "            and abs(float(bias)) > BIAS_BAND_C"
+}
