@@ -1,0 +1,10 @@
+base 4ef23b9b357b33eca3eb6579e20842faab287f6d
+4
+2
+GUARD_OFF all=8 unpinned=4
+RETURN_DEL all=4 unpinned=0
+CMP_BOUND all=2 unpinned=2
+CLAMP_DROP all=0 unpinned=0
+RAISE_DEL all=0 unpinned=0
+BOOLOP all=0 unpinned=0
+CONST all=0 unpinned=0
