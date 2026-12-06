@@ -1,0 +1,10 @@
+D3-s1-62 grid_fee.py:173 `if not sep:` | at main lines [209] | ledger: none
+D3-s1-63 grid_fee.py:355 `if abs(rule.rate) > worst:` | at main lines [391] | ledger: ['killed_by:custom_components/heatpump_optimizer/grid_fee.py:max_abs_component GUARD_OFF 4a974762 -> tests/features.py']
+D3-s1-64 grid_fee.py:383 `if rule.rate < lowest:` | at main lines [419] | ledger: ['killed_by:custom_components/heatpump_optimizer/grid_fee.py:min_component GUARD_OFF f5134440 -> tests/features.py']
+D3-s1-65 flow_lift.py:47 `FLOW_BIAS_ALPHA = 0.1` | at main lines [47] | ledger: none
+D3-s1-66 flow_lift.py:188 `if self.samples < FLOW_BIAS_MIN_SAMPLES:` | at main lines [180] | ledger: ['killed_by:custom_components/heatpump_optimizer/flow_lift.py:FlowCurveBias.observe GUARD_OFF 718210d3 -> tests/features.py']
+D3-s1-67 thermal_model.py:169 `if not spec:` | at main lines [165] | ledger: none
+D3-s1-68 thermal_model.py:2593 `) / max(dt_hours, 1e-6)` | at main lines [2608, 2611, 2628] | ledger: ['killed_by:custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CLAMP_DROP 11808d14 -> tests/guard_pins.py', 'killed_by:custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CLAMP_DROP 11808d14#2 -> tests/guard_pins.py', 'killed_by:custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CLAMP_DROP 11808d14#3 -> tests/guard_pins.py']
+D3-s1-69 dhw_planner.py:1559 `shortfall_price = 1000.0 * (float(np.max(np.abs(prices))) + 1.0)` | at main lines [1453] | ledger: none
+D3-s1-70 coordinator.py:8806 `if tariff.enabled and factor > 0.0:` | at main lines [8571] | ledger: ['killed_by:custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._on_power_event CMP_BOUND bbe3b0ca -> tests/guard_pins.py', 'killed_by:custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._on_power_event GUARD_OFF bbe3b0ca -> tests/features.py']
+D3-s1-71 price_model.py:252 `if float(np.mean(values)) <= 1e-6:` | at main lines GONE | ledger: none

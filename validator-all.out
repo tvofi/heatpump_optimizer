@@ -1,0 +1,27 @@
+D0-s1-01.json PASS
+D1-s1-02.json PASS
+D13-s1-01.json PASS
+D13-s3-01.json PASS
+D13-s3-02.json PASS
+D13-s3-03.json PASS
+D14-s2-04.json PASS
+D14-s3-02.json PASS
+D14-s3-03.json PASS
+D3-s1-52.json PASS
+D3-s1-62.json PASS
+D3-s1-63.json PASS
+D3-s1-64.json PASS
+D3-s1-65.json PASS
+D3-s1-66.json PASS
+D3-s1-67.json PASS
+D3-s1-68.json PASS
+D3-s1-69.json PASS
+D3-s1-70.json PASS
+D3-s1-71.json PASS
+D4-s1-02.json PASS
+D4-s1-04.json PASS
+D5-s1-01.json PASS
+D5-s1-02.json PASS
+D5-s1-03.json PASS
+D5-s1-04.json PASS
+validator: jsonschema Draft7, 26 files, 0 failing
