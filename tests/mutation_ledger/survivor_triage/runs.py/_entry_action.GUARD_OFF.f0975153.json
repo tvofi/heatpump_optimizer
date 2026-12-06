@@ -1,0 +1,8 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/runs.py:_entry_action GUARD_OFF f0975153",
+  "due": "2027-01-11",
+  "old": "    if not entry_kwh > 0.0:",
+  "owner": "debt:D3-s3",
+  "reason": "Survived every check of tests/features_plan.py's approach section (its 15 checks, including the six checks this repair to pull request 3907 added, which kill 25 of the diff's 30 unpinned sites), driven one mutant at a time with a comment-only null control surviving beside it; with the guard off every entry_kwh takes the lambda. At entry_kwh == 0.0 it equals _shift (see the CMP_BOUND row on this line); it differs only for a negative or NaN entry, and commit's one source of a non-default entry_kwh is runs.Approach.entry_kwh, a sum of np.maximum(entry - level, 0.0) over finite levels times a positive bin width, never negative or NaN. Not shown equivalent for a direct call with one. Measured at 9983dab637 plus the repair's checks.",
+  "verdict": "gap"
+}
