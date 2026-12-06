@@ -1,8 +1,16 @@
 diff --git a/tools/audit/seat/orchestrator_tick.py b/tools/audit/seat/orchestrator_tick.py
-index 730107b69a..981acb1972 100644
+index 730107b69a..4e4d60b7b9 100644
 --- a/tools/audit/seat/orchestrator_tick.py
 +++ b/tools/audit/seat/orchestrator_tick.py
-@@ -336,10 +336,81 @@ class Tick:
+@@ -119,6 +119,7 @@ import re
+ import subprocess
+ import sys
+ import tempfile
++import threading
+ from pathlib import Path
+ 
+ SELF = "tools/audit/seat/orchestrator_tick.py"
+@@ -336,10 +337,81 @@ class Tick:
      def git(self, argv: list[str]) -> tuple[int, str]:
          if self._git is not None:
              return self._git(argv)
@@ -84,7 +92,55 @@ index 730107b69a..981acb1972 100644
      def proc(self, pattern: str) -> list[tuple[int, str]]:
          if self._proc is not None:
              return self._proc(pattern)
-@@ -6066,6 +6137,48 @@ def self_test() -> int:
+@@ -360,11 +432,38 @@ class Tick:
+         argv is BUS_ORPHANS_ARGV, which the stub receives too."""
+         if self._bus is not None:
+             return self._bus(list(BUS_ORPHANS_ARGV))
++        early = self.__dict__.pop("_bus_early", None)
++        if early is not None:  # started by run(), beside the sections (tick-speed)
++            early[0].join()
++            if isinstance(early[1].get("r"), BaseException):
++                raise early[1]["r"]
++            return early[1]["r"]
++        return self._bus_read()
++
++    def _bus_read(self) -> "tuple[int, list[str]]":
+         r = subprocess.run(["bash", str(SEAT / "bus.sh"), *BUS_ORPHANS_ARGV],
+                            cwd=self.checkout, capture_output=True, text=True)
+         return r.returncode, [l.strip() for l in r.stdout.splitlines()
+                               if l.strip()]
+ 
++    def _bus_start(self) -> None:
++        """Start the orphans read beside the sections (tick-speed): it is a subprocess
++        over its own refs/hpo-orphans namespace that reads nothing the tick writes,
++        and REPLAN, its one reader, joins it. Only for the real runner; a stub runs
++        where REPLAN asks."""
++        if self._bus is not None:
++            return
++        box: dict = {}
++
++        def go() -> None:
++            try:
++                box["r"] = self._bus_read()
++            except BaseException as e:  # re-raised in the reader's thread
++                box["r"] = e
++        th = threading.Thread(target=go, name="bus-orphans", daemon=True)
++        th.start()
++        self._bus_early = (th, box)
++
+     def _roster_ref(self, S: str, rl, announce: bool = True) -> str:
+         """The ref this tick reads the roster at: --roster-ref, else
+         roster_lib's `default_roster_ref` (O17: the round's roster branch,
+@@ -2838,6 +2937,8 @@ class Tick:
+         order = ["TRAIN", "PRS", "ETA", "WORKERS", "PLAN", "MAIN", "STATE",
+                  "REPLAN"]
+         todo = [s for s in order if not only or s in only]
++        if "REPLAN" in todo:
++            self._bus_start()
+         if only and "CARRY" in only:  # opt-in: never in the default pass
+             todo.append("CARRY")
+         for s in todo:  # stable section order in the report
+@@ -6066,6 +6167,73 @@ def self_test() -> int:
              else:
                  os.environ["HPO_STATE_DIR"] = saved_state
  
@@ -121,6 +177,31 @@ index 730107b69a..981acb1972 100644
 +             tf.git(["fetch", "-q", "origin", "refs/heads/handoff/y"])[0] != 0),
 +            ("null control: main before the pass's own main fetch still fetches, and fails",
 +             Tick("o/r", str(Path(d) / "w")).git(["fetch", "-q", "origin", "main"])[0] != 0),
++        ])
++        total, failed = total + a, failed + f
++        tb = Tick("o/r", str(Path(d) / "w"))
++        tb_calls = []
++        tb._bus_read = lambda: (tb_calls.append(threading.current_thread().name), (1, ["ORPHAN t x"]))[1]
++        tb._bus_start()
++        tb_got = tb.bus()
++        te = Tick("o/r", str(Path(d) / "w"))
++
++        def te_fail():
++            raise OSError("no bash")
++        te._bus_read = te_fail
++        te._bus_start()
++        try:
++            te.bus()
++            te_raised = False
++        except OSError:
++            te_raised = True
++        tn = Tick("o/r", str(Path(d) / "w"))
++        tn._bus_read = lambda: (tb_calls.append("direct"), (0, []))[1]
++        a, f = check("tick-speed: the orphans read runs beside the sections and REPLAN's read joins it", [
++            ("the early read's result is what bus() returns, read once, off the main thread",
++             tb_got == (1, ["ORPHAN t x"]) and tb_calls == ["bus-orphans"] and "_bus_early" not in tb.__dict__),
++            ("an error in the early read reaches bus()'s caller as before", te_raised),
++            ("null control: unstarted, bus() reads in place", tn.bus() == (0, []) and tb_calls[-1] == "direct"),
 +        ])
 +        total, failed = total + a, failed + f
 +        tf._refspecs = ["+refs/heads/*:refs/remotes/origin/*", "^refs/heads/handoff/n*"]

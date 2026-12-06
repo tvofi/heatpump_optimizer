@@ -1,5 +1,1 @@
-orchestrator_tick self-test: 433 checks, 0 failed
-
-real	0m3.578s
-user	0m1.507s
-sys	0m0.319s
+orchestrator_tick self-test: 436 checks, 0 failed

@@ -1,0 +1,2 @@
+  FAIL tick-speed: the orphans read runs beside the sections and REPLAN's read joins it: the early read's result is what bus() returns, read once, off the main thread
+orchestrator_tick self-test: 436 checks, 1 failed

@@ -9,4 +9,4 @@ ORPHAN r11-mutpin-sysid-4156-conflict 8dda25b286dd5ce574dac539070d156c55183e27 0
 ORPHAN r11-reintake-unload-reap 0d735bca5007808bc8590de2f8e0408d7bdf59a3 1.4h uncovered=8 repair=opener
 ORPHAN r11-seam-docs 13986a60afa9e9ccea6ca578a1b49014f8b0b1f5 0.0h uncovered=10 repair=opener
 ORPHAN r11-tick-speed-nullctl 6a0eb65a5b256ed875f4d1270ba6e9e7cefe91ef 3.0h uncovered=1 repair=opener
-orphans: 11 stranded, 0 superseded; skipped no-body=176 named=44 ancestor=353 young=0 merged-pr=1; /tmp/claude-0/-home-user-heatpump-optimizer/1bff3bd2-d801-5a5c-bd11-8621b4c7a7a8/scratchpad/frozen.git main f119b82
+orphans: 11 stranded, 0 superseded; skipped no-body=176 named=44 ancestor=353 young=0 merged-pr=1; $SCRATCH/frozen.git main f119b82

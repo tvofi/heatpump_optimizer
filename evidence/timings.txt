@@ -1,0 +1,10 @@
+new rc=1 secs=4
+orig rc=1 secs=181
+orig --no-content secs=68
+new --no-content secs=2
+orig --no-ancestry --no-content secs=57
+new --no-ancestry --no-content secs=8
+orig --no-body --no-content secs=84
+new --no-body --no-content secs=12
+orig --exclude-topic r11-tick-speed-nullctl --no-content secs=70
+new --exclude-topic r11-tick-speed-nullctl --no-content secs=1

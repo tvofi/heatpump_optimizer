@@ -1,0 +1,12 @@
+ORPHAN dep-pr-4140 6c4cf5f0414ca4e4d1619d33e1a1bdd532f228f0 6.9h uncovered=1 repair=opener
+ORPHAN dep-pr-4142 c5678b8229d61c07537dd589b502b041f528c4ce 4.6h uncovered=2 repair=opener
+ORPHAN r11-d12-no-indoor-learners-4136-merge 3a1bcc8a66721f533497b1228d5a934784f67c0d 1.3h uncovered=3 repair=opener
+ORPHAN r11-d12-peak-guard-lever-4155-merge e0dea711378e47c5ee288adc15ef15a99fc704d3 1.6h uncovered=1 repair=opener
+ORPHAN r11-d12-peak-guard-lever-4155-red 2d3916f02ab148a6dcb080e82121537cbea40983 2.5h uncovered=2 repair=opener
+ORPHAN r11-d12-tank-ambient-entity-4154-red 1cef92f1f51c3f94605a01bcc647e62b618a5f68 3.0h uncovered=2 repair=opener
+ORPHAN r11-mutpin-coordinator-4153-conflict 8457e19b183d50dcee4c652ed3bc68a32cf7db0e 0.5h uncovered=1 repair=opener
+ORPHAN r11-mutpin-sysid-4156-conflict 8dda25b286dd5ce574dac539070d156c55183e27 0.5h uncovered=1 repair=opener
+ORPHAN r11-reintake-unload-reap 0d735bca5007808bc8590de2f8e0408d7bdf59a3 1.5h uncovered=8 repair=opener
+ORPHAN r11-seam-docs 13986a60afa9e9ccea6ca578a1b49014f8b0b1f5 0.1h uncovered=10 repair=opener
+ORPHAN r11-tick-speed-nullctl 6a0eb65a5b256ed875f4d1270ba6e9e7cefe91ef 3.0h uncovered=1 repair=opener
+orphans: 11 stranded, 0 superseded; skipped no-body=176 named=44 ancestor=353 young=0 merged-pr=1; $SCRATCH/frozen.git main f119b82
