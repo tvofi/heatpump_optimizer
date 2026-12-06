@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_predict_step_excursion CMP_BOUND 7e3f92fd",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if ua <= 1e-9 or capacity <= 1e-9:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): both CMP_BOUND mutants (`ua < 1e-9`, `capacity < 1e-9`) fails the `R11-MUTPIN-sysid 7e3f92fd` check of tests/guard_pins.py, which requires (inf, inf) for a UA and for a room mass exactly at 1e-9 (mutants: (0.32, 0.32), (17.0, 17.0)); NULL mutant survived."
+}
