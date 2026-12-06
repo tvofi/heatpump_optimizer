@@ -4,3 +4,12 @@
 {"k": "custom_components/heatpump_optimizer/wear.py:241:CMP_BOUND:394c49cc6b51", "s": "tests/features.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/wear.py:241:GUARD_OFF:8fbdb162324b", "s": "tests/features.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/doc_claims.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/deployment_shape.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/wear.py:231:CMP_BOUND:943094207bf0", "s": "tests/finite_boundary.py", "hit": false}
