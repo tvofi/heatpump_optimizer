@@ -207,9 +207,8 @@ R.check(
     _int_edge == {"at": None, "neg": None, "below": int(_store.ABSURD) - 1},
     f"scrubbed={_int_edge!r}",
 )
-# The shortest leaf that is a date and a time, ``YYYY-MM-DDTHH:MM`` (16
-# characters), is an instant the bound reads: beyond the clock it is bounded,
-# inside it it is kept, and a date-only day key is not an instant at all.
+# The shortest instant leaf, ``YYYY-MM-DDTHH:MM`` (16 characters), is bounded
+# beyond the clock and kept inside it. A date-only day key is no instant.
 _bi_bound = _dt.datetime(2026, 1, 1, tzinfo=_dt.timezone.utc)
 _bi_got = [_store._bound_instants(v, _bi_bound, "probe")
            for v in ("2030-01-01T00:00", "2025-06-01T12:00", "2030-01-01")]
