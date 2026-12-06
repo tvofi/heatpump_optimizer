@@ -1,0 +1,11 @@
+head 15036d67672a0c1b725dba1c55a5e7f2dd3644c5, each mutant in a git-archive copy, killing check: python3 dev/audit/harnesses/r11_nightly_gate_block.py (all blocks); control: 7 PASS, 0 FAIL
+MUTANT [tools/ci/nightly_gate.py:87: 'if f in exact or any(' -> 'if any('] FAILs=0 SURVIVED
+MUTANT [tools/ci/nightly_gate.py: 'if hit else (False' -> 'if True else (False'] FAILs=2 KILLED
+MUTANT [tools/ci/nightly_gate.py: 'if forced:' -> 'if False:'] FAILs=2 KILLED
+MUTANT [tools/ci/nightly_gate.py: 'and ha == record.get("ha")' -> ''] FAILs=1 KILLED
+MUTANT [tools/ci/nightly_gate.py: 'if ok.returncode != 0:' -> 'if False:'] FAILs=1 KILLED
+MUTANT [tests/mutation_table.py: 'len(unpinned) > cap' -> 'len(unpinned) >= cap'] FAILs=1 KILLED
+MUTANT [tests/nightly_status.py gate_satisfied: conclusion == "success" -> True] FAILs=1 KILLED
+MUTANT [tests/nightly_status.py gate_satisfied: head_sha == entry sha -> True] FAILs=1 KILLED
+MUTANT [tests/nightly_status.py gate_satisfied: 'and all(oks)' dropped] FAILs=1 KILLED
+Survivor equivalence: under the nightly_gate.py:87 mutant, the slow lane's 18 exact-only inputs (all_paths()['slow'] exact set not matched by its globs, e.g. tests/case_select.py, dev/audit/harnesses/r10_demand_overbook.py) no longer run the lane: not equivalent.

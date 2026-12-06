@@ -1,0 +1,7 @@
+changed=tools/replay/export.py: slow=skip (no input changed since A)
+changed=tools/replay/synthesize.py: slow=skip (no input changed since A)
+changed=tools/replay/cut_day.py: slow=skip (no input changed since A)
+changed=tests/nightly_ha.py: slow=skip (no input changed since A)
+changed=tests/replay_cost_draws.tsv: slow=skip (no input changed since A)
+changed=.github/workflows/tests.yml: slow=skip (no input changed since A)
+changed=tests/profiles.py: slow=RUN (1 input(s) changed, e.g. tests/profiles.py)
