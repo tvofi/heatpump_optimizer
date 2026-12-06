@@ -1046,7 +1046,6 @@ def fold(
     command: Any = None,
     ceiling_frozen: bool = False,
     span: Span | None = None,
-    plan_idle: bool = False,
 ) -> None:
     """Fold one interval into ``draw`` when it is a running sample.
 
@@ -1056,7 +1055,7 @@ def fold(
     (``pump_arbiter.flow_command``: ``written_c``, ``gate_c``,
     ``ceiling_c``), or ``None`` where nothing commands the draw. An interval
     held at the gate with no hot water asked is an idle reading; with
-    ``plan_idle`` (an install no flow set-point drives), one
+    ``span.plan_idle`` (an install no flow set-point drives), one
     :func:`is_plan_idle_reading` names is.
 
     ``span.experiment``: the system-identification experiment commanded the
@@ -1097,10 +1096,15 @@ def fold(
     running = is_running_space(drawn_kw, *split, frozen=frozen, distorted=distorted, defrost=defrost)
     kind = None if span is None else note_approach(
         draw, drawn_kw, split, params, span, sample=not sweep and (running or not blocked))
+    reading = None if kind else drawn_kw
+    if span is not None and span.plan_idle:
+        idle = reading is not None and is_plan_idle_reading(
+            reading, split, float(params.min_electrical_power), blocked=blocked)
+    else:
+        idle = is_idle_reading(split[1], command, blocked=blocked)
     _fold_window(
-        draw, None if kind else drawn_kw, split, params, blocked=blocked, running=running,
-        command=command, experiment_s=experiment_s, ceiling_frozen=ceiling_frozen, sweep=sweep,
-        plan_idle=plan_idle)
+        draw, reading, split, params, idle=idle, running=running,
+        command=command, experiment_s=experiment_s, ceiling_frozen=ceiling_frozen, sweep=sweep)
 
 
 def _fold_window(
@@ -1109,28 +1113,22 @@ def _fold_window(
     split: tuple[float, float],
     params: Any,
     *,
-    blocked: bool,
+    idle: bool,
     running: bool,
     command: Any = None,
     experiment_s: float | None = None,
     ceiling_frozen: bool = False,
     sweep: bool = False,
-    plan_idle: bool,
 ) -> None:
     """:func:`fold`'s window, idle and ceiling arms, the map rows already
     committed: the interval as a running sample (``running``,
-    :func:`is_running_space`), an idle reading (nothing ``blocked`` on the
-    meter; by the plan's ask where ``plan_idle``), or a ceiling-store sample.
-    ``drawn_kw`` is ``None`` after the approach took the interval; ``sweep``
-    marks a sweep's interval.
+    :func:`is_running_space`), an idle reading (``idle``, which :func:`fold`
+    decided), or a ceiling-store sample. ``drawn_kw`` is ``None`` after the
+    approach took the interval; ``sweep`` marks a sweep's interval.
     """
-    space, dhw = split
+    space = split[0]
     if drawn_kw is None:
         return
-    idle = (
-        is_plan_idle_reading(drawn_kw, split, float(params.min_electrical_power), blocked=blocked)
-        if plan_idle else is_idle_reading(dhw, command, blocked=blocked)
-    )
     if not sweep and idle:
         draw.observe_idle(drawn_kw)
     if not running:
@@ -1154,6 +1152,10 @@ class Span(NamedTuple):
     charged: bool = False
     #: The system-identification experiment commanded it (``fold``'s ceiling arm).
     experiment: bool = False
+    #: No flow set-point drives the install (``thermal_model.flow_setpoint_driven``
+    #: false): an interval the plan asked nothing of is an idle reading
+    #: (``is_plan_idle_reading``), not only one held at the gate.
+    plan_idle: bool = False
 
 
 def inside_approach(draw: DrawRange | None) -> float | None:

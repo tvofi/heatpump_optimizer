@@ -12,7 +12,7 @@ then 24 the plan asked 1.5 kW of space whose meter still read the idle draw
 (the pump's own controller holding the compressor off). The flow-set-point
 surface holds its command at the gate while nothing is asked and at mid range
 while space is asked; every other surface has no flow command. Each surface is
-an entry configuration, and where ``fold`` takes ``plan_idle`` it is the
+an entry configuration, and where ``Span`` carries ``plan_idle`` it is the
 coordinator's own reading, ``not thermal_model.flow_setpoint_driven(config)``;
 a tree without it takes the gate rule alone. ``power``: a flow set-point the
 arbiter only observes (duty mode ``observe``), so no write commands the draw.
@@ -26,7 +26,6 @@ nothing is learned or kept anywhere. Exits 1 where a null control fails.
 """
 from __future__ import annotations
 
-import inspect
 import sys
 from types import SimpleNamespace
 
@@ -55,14 +54,14 @@ HALF_HOUR_S = 1800.0
 def run(surface: str, idle_kw: float, metered: bool) -> tuple:
     draw = dr.DrawRange()
     flow = flow_setpoint_driven(SURFACES[surface])
-    extra = {"plan_idle": not flow} if "plan_idle" in inspect.signature(dr.fold).parameters else {}
+    extra = {"plan_idle": not flow} if "plan_idle" in dr.Span._fields else {}
     for i in range(48):
         asked = 0.0 if i < 24 else 1.5
         command = (GATE if asked == 0.0 else MID) if flow else None
         dr.fold(
             draw, idle_kw if metered else None, (asked, 0.0), PARAMS,
             frozen=False, distorted=False, defrost=False, command=command,
-            span=dr.Span(i * HALF_HOUR_S, (i + 1) * HALF_HOUR_S), **extra,
+            span=dr.Span(i * HALF_HOUR_S, (i + 1) * HALF_HOUR_S, **extra),
         )
     booked = dr.space_draw_kw(draw, idle_kw if metered else None, (1.0, 0.0), shared=False, space_served=True)
     return draw.idle_kw(), booked, len(draw.samples), len(draw._evidence())

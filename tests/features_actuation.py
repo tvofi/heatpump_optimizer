@@ -1482,7 +1482,7 @@ for _pi_k in range(12):
     _mr_dr.fold(_pi_default, 0.3, (0.0, 0.0), _MrParams(), frozen=False, distorted=False, defrost=False,
                 span=_mr_dr.Span(_SW_S0 + 1800.0 * _pi_k, _SW_S0 + 1800.0 * (_pi_k + 1)))
 R.check(
-    "a fold not told plan_idle keeps the gate rule: twelve asked-nothing readings "
+    "a span not marked plan_idle keeps the gate rule: twelve asked-nothing readings "
     "with no flow command learn no idle draw (the default is the flow-set-point "
     "route, which every caller before this rule took)",
     len(_pi_default.idle) == 0,
@@ -1500,7 +1500,7 @@ def _pi_day(idle_kw, *, plan_idle, running_kw=None, n_idle=24, command=None):
         asked = 0.0 if k < n_idle else 1.5
         drawn = idle_kw if asked == 0.0 or running_kw is None else running_kw
         _mr_dr.fold(d, drawn, (asked, 0.0), _MrParams(), frozen=False, distorted=False, defrost=False,
-                    command=command, span=_mr_dr.Span(t, t + 1800.0), plan_idle=plan_idle)
+                    command=command, span=_mr_dr.Span(t, t + 1800.0, plan_idle=plan_idle))
         t += 1800.0
     return d
 
@@ -1510,7 +1510,7 @@ R.check(
     "a pump idling at 0.35 kW, above RUNNING_FLOOR_KW, on a surface no flow set-point "
     "drives: the plan's idle intervals learn the idle draw, so the space draw booked "
     "for an idle reading is 0.0 and none of the 24 idle readings the plan asked space "
-    "of is run evidence; null: the gate rule alone (plan_idle False, no command) learns "
+    "of is run evidence; null: the gate rule alone (Span.plan_idle False, no command) learns "
     "nothing and books the 0.35 kW as running, as before",
     _pi_on.idle_kw() == 0.35 and _mr_dr.running_kw(_pi_on, 0.35) == 0.0 and _pi_on._evidence() == []
     and _pi_off.idle_kw() is None and _mr_dr.running_kw(_pi_off, 0.35) == 0.35
@@ -1545,7 +1545,7 @@ R.check(
 
 
 def _pi_coord_plan_idle(cfg):
-    """The ``plan_idle`` the coordinator's interval close hands ``draw_range.fold``
+    """The ``Span.plan_idle`` the coordinator's interval close hands ``draw_range.fold``
     for an entry ``cfg``: the production call, the fold itself captured."""
     coord = Coord(FakeHass({}), FakeEntry(data={**_LC_DATA, "heat_pump_power_entity": "sensor.p", **cfg}))
     coord._measured_power = 0.35
@@ -1554,7 +1554,7 @@ def _pi_coord_plan_idle(cfg):
         "predicted_temp": 20.5, "power": 0.0, "space_power": 0.0, "dhw_power": 0.0,
         "outdoor_temp": 8.0, "indoor_entity": "sensor.indoor"}
     seen, real = [], _mr_dr.fold
-    _mr_dr.fold = lambda *a, **kw: seen.append(kw.get("plan_idle"))
+    _mr_dr.fold = lambda *a, **kw: seen.append(kw["span"].plan_idle)
     try:
         coord._record_accuracy()
     except Exception:  # noqa: BLE001 -- the fold is the call measured; what follows it is not
@@ -1566,7 +1566,7 @@ def _pi_coord_plan_idle(cfg):
 
 _PI_FLOW = {"pump_duty_mode": "control", "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
 R.check(
-    "the coordinator hands the fold plan_idle on every surface no flow set-point drives "
+    "the coordinator marks the fold's span plan_idle on every surface no flow set-point drives "
     "(a power switch, an indoor set-point, a frequency write, a flow set-point only "
     "observed); null: a flow-set-point install keeps the gate rule (plan_idle False)",
     _pi_coord_plan_idle({"pump_duty_mode": "control", "heat_pump_switch_entity": "switch.hp"}) == [True]
