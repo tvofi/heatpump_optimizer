@@ -1,0 +1,6 @@
+version/manifest/notes/golden/budget diff end
+0
+1
+RECORD PR CLAIMS: three-dot touches neither card nor solver fixtures, so both claim files must be left exactly as this branch found them. They differ from the baseline's, which means this branch is about to add or DELETE a claim it did not write -- and a squash-merge applies that deletion to the baseline. Restore the files to the baseline's content.
+
+STRUCTURE RATCHET PASSED
