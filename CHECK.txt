@@ -1,0 +1,15 @@
+ok D0-s1-01 verdict=verified
+ok D1-s1-02 verdict=verified
+ok D4-s1-02 verdict=weakened(low)
+ok D4-s1-04 verdict=weakened(low)
+ok D5-s1-01 verdict=weakened(low)
+ok D5-s1-02 verdict=weakened(low)
+ok D5-s1-03 verdict=verified
+ok D5-s1-04 verdict=verified
+ok D13-s1-01 verdict=weakened(low)
+ok D13-s3-01 verdict=weakened(low)
+ok D13-s3-02 verdict=unreproduced
+ok D13-s3-03 verdict=verified
+ok D14-s2-04 verdict=verified
+ok D14-s3-02 verdict=verified
+ok D14-s3-03 verdict=weakened(low)
