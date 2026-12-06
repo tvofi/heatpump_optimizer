@@ -1,1 +1,17 @@
 {"head": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62"}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/plan_view.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/plan_view.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/guard_pins.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/block_duty.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/typing_ruler.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/features_surface.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:142:CMP_BOUND:82e42da94048", "s": "tests/deployment_shape.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/structure.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/narrative.py:195:CMP_BOUND:7b4ca502735d", "s": "tests/deployment_shape.py", "hit": false}
