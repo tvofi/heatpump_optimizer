@@ -614,6 +614,10 @@ lane_units() {
   # dev/audit/harnesses/features_freeze.py names for a span over the arbiter
   # and the supply gate.
   run "$PYTHON" tests/features_actuation.py
+  # The cycle seam script (R11-OWNER-FEATURES-SPLIT), the seam
+  # dev/audit/harnesses/features_freeze.py names for a span naming no
+  # production module but const, coordinator and the package.
+  run "$PYTHON" tests/features_cycle.py
   run "$PYTHON" tests/entities.py
   # The block-switch mutants, without features.py's solves (R9-SW-5). A
   # selectable script left out of every lane fails the gate twice: unwired
