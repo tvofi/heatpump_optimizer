@@ -20,7 +20,7 @@ import io
 import sys
 import tokenize
 from dataclasses import astuple, replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -42,6 +42,7 @@ from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner
 from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer.coordinator import _publish_params as _cm_publish, _watch_lift as _cm_watch_lift
+from heatpump_optimizer.drift import Cusum
 from homeassistant.helpers import storage as _cm_storage
 from homeassistant.util import dt as _tr_dt
 from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParameters as _CmTP, ThermalState
@@ -392,6 +393,38 @@ R.check("a baseline key reads as its bucket and curve, writes back as itself, an
         and _cm_unknown == ["KeyError", "ValueError"]
         and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
         f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
+
+R.section("the CUSUM latch edges and its starvation release (R11-MUTPIN-drift)")
+
+_CU_T = datetime(2026, 1, 15, 7, 0, tzinfo=UTC)
+# Both latch edges are inclusive. Dyadic inputs make each total exact:
+# 1.75 - 0.25 lands ON the 1.5 trip line, then 1.5 - 0.875 - 0.25 lands ON
+# the default release line 1.5 / 4 = 0.375.
+_cu_edge = Cusum(threshold=1.5, drift=0.25, side=-1)
+_cu_trip = _cu_edge.update(_CU_T, -1.75)
+R.check("a statistic landing exactly on the threshold trips the detector",
+        _cu_trip and _cu_edge.tripped and _cu_edge.stat == 1.5,
+        f"stat {_cu_edge.stat!r}; the trip line is `stat >= threshold`")
+_cu_rel = _cu_edge.update(_CU_T + timedelta(minutes=30), 0.875)
+R.check("a statistic decaying exactly onto the release level releases it",
+        _cu_rel and not _cu_edge.tripped and _cu_edge.stat == 0.375,
+        f"stat {_cu_edge.stat!r}; the release line is `stat <= threshold / 4`")
+
+_cu_quiet = Cusum(threshold=1.2, drift=0.08, side=-1)
+_cu_quiet.update(_CU_T, -0.4)
+_cu_quiet_evidence = list(_cu_quiet.evidence)
+R.check("an untripped detector is never 'released as stale', however long unfed",
+        not _cu_quiet.release_if_starved(_CU_T + timedelta(hours=10), 6.0)
+        and not _cu_quiet.tripped and _cu_quiet.stat > 0.0
+        and _cu_quiet.evidence == _cu_quiet_evidence,
+        "starvation releases a latch; a quiet detector keeps its statistic")
+
+_cu_blind = Cusum(threshold=1.2, drift=0.08, side=-1)
+_cu_blind.load({"stat": 2.0, "tripped": True})  # a pre-cap payload, no last_fed
+R.check("an unknown feed history is never released on first sight, even at a zero-hour window",
+        not _cu_blind.release_if_starved(_CU_T, 0.0)
+        and _cu_blind.tripped and _cu_blind.last_fed == _CU_T,
+        "the clock starts now; releasing needs an observed gap")
 
 R.section("every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)")
 
