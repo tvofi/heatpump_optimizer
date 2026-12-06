@@ -1,0 +1,2 @@
+FAIL HPO_ALLOW_STALE_TOOLS: the same staleness is a NOTICE and exit 0: got (1, 'STALE CHECKOUT b1f14a8eb2e8 behind toolchain/stable 6b7ce25e82da by 2 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py', ''), want (0, 'NOTICE: STALE CHECKOUT b1f14a8eb2e8 behind toolchain/stable 6b7ce25e82da by 2 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py; HPO_ALLOW_STALE_TOOLS is set, so this run goes on', '')
+toolchain self-test: 50 checks, 1 failed

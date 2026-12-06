@@ -1,0 +1,28 @@
+=== cloud_relay mut:relayfresh: if relay_fresh -> if true
+ tools/audit/seat/cloud_relay.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1
+  FAIL a promotion of a seat path past the relay's checkout: one RELAY-STALE line naming STALE CHECKOUT, and no arm runs (rc=1, want 0)
+  FAIL a stale --loop never exits on it: two passes, two RELAY-STALE lines, no arm, ended only by the loop's own sleep (rc=1, want 0)
+  FAIL HPO_ALLOW_STALE_TOOLS=1: the NOTICE is printed and every arm runs (rc=1, want 0)
+  FAIL an absent toolchain/stable is RELAY-STALE naming the init command, never a pass (rc=1, want 0)
+cloud_relay self-test: 564 checks, 4 failed
+=== cloud_relay: relay_fresh drops --fetch (own mutant)
+ tools/audit/seat/cloud_relay.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1
+  FAIL a promotion of a seat path past the relay's checkout: one RELAY-STALE line naming STALE CHECKOUT, and no arm runs (rc=1, want 0)
+  FAIL a stale --loop never exits on it: two passes, two RELAY-STALE lines, no arm, ended only by the loop's own sleep (rc=1, want 0)
+  FAIL HPO_ALLOW_STALE_TOOLS=1: the NOTICE is printed and every arm runs (rc=1, want 0)
+  FAIL an absent toolchain/stable is RELAY-STALE naming the init command, never a pass (rc=1, want 0)
+cloud_relay self-test: 564 checks, 4 failed
+=== cloud_relay: tools_level checks out origin/main again (own mutant)
+ tools/audit/seat/cloud_relay.sh | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1
+  FAIL a relayed update runs from the levelled tools tree, at origin/toolchain/stable, and passes the guard (P283) (rc=1, want 0)
+  FAIL the tools tree was moved from the commit behind to the promoted ref, never to main's newer tip (rc=1, want 0)
+  FAIL a lock whose pid is dead is taken over and the update runs (rc=1, want 0)
+  FAIL with no stub, the relay launches the levelled tree's update_pr.sh as a job and returns, the slot's lock held by the job; a TERM ends the update in its own order and frees the slot (was: runs update_pr.sh beside it as the lead) (rc=1, want 0)
+cloud_relay self-test: 564 checks, 4 failed
+done

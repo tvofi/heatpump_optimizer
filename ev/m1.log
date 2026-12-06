@@ -1,0 +1,5 @@
+FAIL behind --bound N: n = N passes silently, n = N + 1 refuses (the bound is a ceiling, not a floor): got ((1, 'STALE CHECKOUT 290ddf96bca0 behind toolchain/stable 5997f853bfa6 by 2 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py', ''), 1), want ((0, '', ''), 1)
+FAIL null: a checkout at the ref passes --bound 0: got (1, 'STALE CHECKOUT 5997f853bfa6 behind toolchain/stable 5997f853bfa6 by 0 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py', ''), want (0, '', '')
+FAIL null: a checkout at main, ahead of the ref, passes --bound 0: main moving stales no seat: got (1, 'STALE CHECKOUT 25ba1041c2e4 behind toolchain/stable 5997f853bfa6 by 0 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py', ''), want (0, '', '')
+FAIL behind --bound --fetch reads a promotion from origin before judging; without --fetch it is unseen: got (1, 1), want (0, 1)
+toolchain self-test: 50 checks, 4 failed

@@ -1,0 +1,6 @@
+python3 -I tools/audit/seat/toolchain.py --self-test rc=0 :: toolchain self-test: 50 checks, 0 failed
+python3 -I tools/audit/seat/remerge_main_selftest.py rc=0 :: remerge_main self-test: 11 checks, 0 failed
+python3 -I tools/audit/seat/open_driver.py --self-test rc=0 :: open_driver self-test: 114 checks, 0 failed
+bash tools/audit/seat/train.sh --self-test rc=0 :: train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses)
+bash tools/audit/seat/pr_args.sh --self-test rc=0 :: pr_args self-test: 299 checks, 0 failed
+bash tools/audit/seat/cloud_relay.sh --self-test rc=0 :: cloud_relay self-test: 564 checks, 0 failed
