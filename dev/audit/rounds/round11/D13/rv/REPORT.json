@@ -1,0 +1,213 @@
+{
+ "round": 11,
+ "intake": "schema re-intake 2026-12-06",
+ "kit": "55ace1b088ee1c36741d6c99a19d9d6553722902",
+ "main_sha": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+ "baseline_sha": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "rows": [
+  {
+   "id": "D13-s1-01",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && D13S1_CACHE=$HOME/rv-D13/tmp/s1c/window.json PYTHONPATH=tests/hastub node dev/audit/rounds/round11/D13/s1/yield_rounds.mjs  (window v7.1.10..92d38ecb fetched once 2026-12-06T12:12:57Z; every arm from that cache; bus refs read live by git ls-remote)",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "merges=234 api_failures=0 comment_verdicts=420 verdict_prs=206 first_verdict_yield=0.583 one_round_yield=0.476 rounds_mean=2.039 relay_duplicates=9 (8 PRs) bus_verdicts=456 bus_only_verdicts=46 (25 blocked, 34 PRs, 46/46 heads on the merged branch) bus_verdict_prs_read_as_no_verdict=2 (#3618 #3517)",
+    "load1": 1.52,
+    "thread_factor": 1.0,
+    "outcome": "comment side exact (420, 9, 2.039, 0.476, 206). Bus side outside 'exact': 46 bus-only (finder 42), 456 bus verdicts (finder 452). The 4 extra are #3598 merge ca0e06eb3 and #3602 merge 38c254f3f / blocked fef885f94 / merge 5b33358e8, pushed to the bus 2026-11-17T21:52-21:53Z, after the finder's 2026-11-16 read; same mechanism, live state grew. Not a tree difference (baseline rerun identical).",
+    "perturbation": {
+     "change": "--perturb dedup,bus-union (in memory)",
+     "got": "comment_verdicts 420 -> 457, rounds_mean 2.039 -> 2.197, verdict_prs 206 -> 208, one_round_yield 0.476 -> 0.447, instrument_repeat_rounds 9 -> 0; dedup alone 420 -> 411, rounds_mean 1.995; bus-union alone 420 -> 466, 2.240",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "harness files yield_rounds.mjs + window_fetch.mjs copied into $HOME/rv-base/dev/audit/rounds/round11/D13/s1/ (untracked there), same cache, same command",
+     "tree": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "identical to main: comment_verdicts=420 rounds_mean=2.039 one_round_yield=0.476 relay_duplicates=9 bus_verdicts=456 bus_only_verdicts=46; dedup,bus-union 457 / 2.197 / 0.447; reshape verdict_prs 206 -> 205",
+     "load1": 1.6,
+     "thread_factor": 1.0,
+     "outcome": "main == baseline: the 42 -> 46 drift is GitHub/bus live state, not code; nothing fixed since the baseline",
+     "perturbation": {
+      "change": "--perturb dedup,bus-union",
+      "got": "457 / 2.197",
+      "moved_as_stated": true
+     }
+    }
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && python3 $HOME/rv-D13/seat/v2_s1_01_bus.py $HOME/rv-D13/tmp/s1c/window.json ; node $HOME/rv-D13/seat/v2_s1_01_premerge.mjs $HOME/rv-D13/tmp/s1c/window.json $HOME/rv-D13/seat/out/v2_s1.main.out",
+    "metric": "bus (PR, word, head40) from bus commit subjects with NO comment/review naming that word+head on ANY body line (not first line only); nonce duplicates over comments+reviews; split by bus commit author time vs merged_at; then production statsHistogram with dedup + only the bus-only verdicts whose bus commit precedes merged_at",
+    "got": "v2_bus_verdicts=456 v2_bus_only=45 (25 blocked, 33 PRs) v2_nonce_dups=9 (8 PRs); bus commit before merged_at 7, after 38; statsHistogram with dedup + those 7: rounds_mean 2.019, one_round_yield 0.483, verdict_prs 207",
+    "load1": 4.18,
+    "difference": "45 vs harness 46: one bus verdict is named on a non-first line of a PR comment (my matcher reads any line). 38 of 45 bus commits post-date the merge, BUT the bus commit time is the relay push time, not the review time: #3461's five 2026-11-14 blocked verdicts carry VERDICT.md evidence polled 2026-11-12T01:29-01:51Z at head 3a47c7c1 (merged 16:35Z), i.e. pre-merge reviews relayed two days late. So the 7-only arm (2.019) is a lower bound, not a refutation.",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: count-only over a cached window; load1 1.5-4.2 irrelevant -- passes",
+     "gate mode: no golden / env_drift dimension; n/a",
+     "grid artefact: per-PR cells; bus-only verdicts sit on 34 of 234 PRs (min 1, max 5 per PR); dropping the most favourable PR (#3461, 5) leaves 41; dropping the whole 2026-11-14T09:45-10:45Z relay batch (34 verdicts) leaves 12 bus-only plus 9 relay duplicates -- not one cell, but concentrated in one relay batch",
+     "null control: the reshape arm moves verdict_prs 206 -> 205 and 200 of 234 PRs carry no bus-only verdict (finder stated 202: live-state drift of the same 4 verdicts); the null holds",
+     "reach: not a Home Assistant path -- a governance instrument (policy_lint.mjs --stats) read on GitHub data; reachable in the real repository, no test stub involved",
+     "severity: rounds_mean is misread by 2.039 vs 2.197 (+7.7%) and one-round yield by 0.476 vs 0.447; the cause is relay latency/duplication plus a comment-only reader; no merge, gate or user-facing value depends on --stats; medium is high for a reporting gap -- weaken to low",
+     "attack refuted: 'bus-only verdicts are post-merge writes, not review rounds' -- 38 of 45 bus commits post-date merged_at, yet #3461's VERDICT.md evidence shows the review ran pre-merge; bus commit time is relay time"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && D13S1_CACHE=... PYTHONPATH=tests/hastub node dev/audit/rounds/round11/D13/s1/yield_rounds.mjs --perturb reshape",
+     "got": "verdict_prs 206 -> 205, comment_verdicts 420 -> 419, first_verdict_yield 0.583 -> 0.580; prs_without_bus_only_verdicts=200 (finder 202)"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "low",
+    "seam_rule": "the stated rule (grep of bus-only lines and RESULT bus_only_verdicts|relay_duplicates) enumerates the two seams demonstrated (relay never / relay twice) for the --stats reader; it does not enumerate other verdict readers (review_strength.py reads the bus) -- adequate for the phenomenon as stated",
+    "class": "I4 (two in-tree readers of one population disagree); stop-rule class bug"
+   },
+   "vote": "weaken",
+   "vote_severity": "low",
+   "metric_definition": "Distinct (PR, verdict word, head40) bus verdicts for window merges that no comment/review on the PR names, plus comments repeating an earlier bus-nonce on the PR; read 2026-12-06 from origin's live bus refs over the finder's cached window v7.1.10..92d38ecb"
+  },
+  {
+   "id": "D13-s3-01",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/dora_by_job.py  (window 2026-11-09T12:00Z..2026-11-16T12:00Z fetched once, every D13-s3 arm from that cache)",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "merges=271 api_failures=0 exclusions=[record] cfr_raw_merge_keyed=0.808 cfr_raw_merge_unexcluded=0.808 cfr_raw_excl_delta_merge=0.0 cfr_job_merge_keyed=0.797 cfr_job_excl_delta_merge=0.011 merges_failing_only_excluded_jobs_merge=3",
+    "load1": 1.52,
+    "thread_factor": 1.018,
+    "outcome": "exact match to the finder (0.0; job-keyed 0.011, 3 merges). dora_keys.py and cfr_exclusions.json are unchanged since the baseline, so no baseline re-run was needed",
+    "perturbation": {
+     "change": "--exclude 'governance / record' (in memory)",
+     "got": "cfr_raw_merge_keyed 0.808 -> 0.797, cfr_raw_excl_delta_merge 0.0 -> 0.011 (exactly the 3 merges); --exclude record: cfr_raw_excl_delta_merge stays 0.0, cfr_job_excl_delta_merge 0.011",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": null
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 $HOME/rv-D13/seat/v2_s3_01_keying.py",
+    "metric": "(a) one synthetic merge failing only 'governance / record' through production dora_keys.cfr_keyings with the shipped exclusion map; (b) window merges whose every failing name's job id (after the last ' / ', matrix suffix stripped) is excluded but whose raw name is not; (c) production cfr_keyings over the window with the shipped map, the full name added, a never-failing name added, and an empty map",
+    "got": "synthetic merge_keyed=1.0 for 'governance / record' vs 0.0 for bare 'record'; v2_inert_merges=3 of 271 (219 failing any); window merge_keyed: shipped 0.808 = empty map 0.808; plus 'governance / record' 0.797; plus 'governance / no-such-job' 0.808",
+    "load1": 1.46,
+    "difference": "none: same 3 merges and same 0.808/0.797",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: counts and ratios over GitHub-reported conclusions; load1 1.46-1.52 irrelevant -- passes",
+     "gate mode: n/a (no golden/env_drift dimension)",
+     "grid artefact: the number is one subtraction over 271 merges, no grid; the 3 merges are the whole effect -- the claim is a mechanism (an inert key), demonstrated exactly by the synthetic one-cell probe, so no aggregation can create it",
+     "null control: the finder stated none. `--exclude record` is NOT a control: 'record' is already in the map, so the arm adds nothing to the exclusion set and cannot move by construction; it only shows the job-keyed arm differs. The positive control is `--exclude 'governance / record'` (0.0 -> 0.011). My null arm, a never-failing key 'governance / no-such-job' added, leaves merge_keyed at 0.808 -- passes",
+     "reach: not a Home Assistant path; the audit instrument dev/audit/rounds/round4/D11/dora_keys.py:cfr_keyings is reached with live check-run names in the real repository; no stub",
+     "severity: the inert exclusion over-reads the merge-keyed change-failure rate by 0.011 (3 of 271 merges); the 0.808 is dominated by instrument-self-tests (D13-s3-02), and the head-keyed rate, which the artifact itself names the gate surface, is untouched (0.439 both ways); a published-instrument wrong value of ~1 pp in an internal metric -- medium not earned, low"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 $HOME/rv-D13/seat/v2_s3_01_keying.py  (RESULT v2_merge_keyed_null_plus_never_failing)",
+     "got": "0.808 (unmoved, as a null must be)"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "low",
+    "seam_rule": "grep -nE 'names - drop|name in names|in excl' dev/audit/rounds/round4/D11/dora_keys.py at main prints lines 167, 200, 205, 208, 363, 365: line 167 is the seam; it does not list other exclusion consumers, and `grep -rn load_exclusions` finds only dora_keys.py and tests/entities.py -- the rule covers the phenomenon's one seam",
+    "class": "N-vocabulary-drift (key vocabulary went stale at the layout cut-over); stop-rule class bug"
+   },
+   "vote": "weaken",
+   "vote_severity": "low",
+   "metric_definition": "cfr_raw_excl_delta_merge = dora_keys.cfr_keyings(...)['merge_unexcluded'] - ['merge_keyed'] over the window's 271 first-parent merges, latest run per check-run name at the merge commit"
+  },
+  {
+   "id": "D13-s3-02",
+   "status_at_main": "partially-fixed",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/dora_by_job.py",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "ist_fail_merge=200 ist_fail_head=18 ist_fail_merge_pass_head=186 merges_failing_only_ist_merge=162 cfr_raw_merge_keyed=0.808; ttr_by_name['governance / instrument-self-tests']=[2 episodes, median 65.82 h, max 106.19 h, still_open=true]; gate [19, 0.34 h]",
+    "load1": 1.52,
+    "thread_factor": 1.018,
+    "outcome": "exact match over the finder's closed window (GitHub history; the harness's production import dora_keys.py is unchanged since the baseline, so no baseline re-run). The 'four failure logs show the drift check refusing 11 then 27 steps' half was NOT re-read: no log fetch is among the harnesses' cached readers and the brief allows no other gh call",
+    "perturbation": {
+     "change": "--exclude 'governance / instrument-self-tests' (in memory)",
+     "got": "cfr_raw_merge_keyed 0.808 -> 0.24, merges_failing_only_excluded_jobs_merge 3 -> 165; ist_fail_merge_pass_head stays 186 (the evidence value does not move)",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": null
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c python3 $HOME/rv-D13/seat/v2_s3_02_ist.py",
+    "metric": "merges whose latest-by-completed_at (not started_at) run of a name ending 'instrument-self-tests' failed at the merge commit while the latest at pulls[0].head.sha succeeded; null: the same count for every other check-run name",
+    "got": "v2_fail_merge=200 v2_fail_head=18 v2_fail_merge_pass_head=186; v2_only_red_merges=154 (finder 162); null: next names gate 33, tests / fast (3.14) 19, every other <= 1",
+    "load1": 1.3,
+    "difference": "186 identical under a different latest-run key. Only-red 154 vs 162: my count treats a schedule-only or record red beside IST as a second red; the finder's harness sets those aside. Comparable on 186; the 162 is definition-dependent",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: GitHub-reported conclusions and timestamps; contention-immune -- passes",
+     "gate mode: n/a",
+     "grid artefact: 186 of 270 merges with both surfaces, spread over the 7-day window with 2 red episodes; the null arm shows no other name above 33; dropping the longer 106 h episode leaves the 65.82 h one -- not a one-cell artefact, though 2 episodes are the whole TTR sample",
+     "null control: the finder stated none. Mine: the same fail-at-merge/pass-at-head count over every other name: gate 33, tests / fast 19, the rest <= 1 -- IST's 186 is specific to the job; passes",
+     "perturbation attack: the stated perturbation moves cfr_raw_merge_keyed (0.808 -> 0.24) and merges_failing_only_excluded_jobs_merge (3 -> 165), NOT the finding's own number: ist_fail_merge_pass_head is 186 in both arms. It proves the job carries the CFR but not that 186 is keyed on a production seam an honest fix would move; the fix the finding proposes (drift check on the PR event, or auto-commit of the table) would move 186 only on a new window",
+     "reach at main (the question asked): the drift check still never runs where a pull request can see it -- .github/workflows/governance.yml:331 `SELFTEST_TRACE: ${{ github.event_name == 'push' && inputs.light != 'true' && '1' || '' }}` and :1756 the drift step `if: ${{ !cancelled() && env.SELFTEST_TRACE != '' }}`. So a PR whose diff reaches tools/ still cannot see `selftest_scope.py check`. But it no longer reddens main in the common case: tools/ci/selftest_scope.py:1194-1225 `check_cli(... absorb_out)` passes with `ABSORB OWED` when absorbing the run's own measurement repairs every refusal (governance.yml:1761-1768, added 11212f8d48 2026-11-21), .github/workflows/selftest-absorb.yml (49cd6a5683, 2026-11-29) lands the absorbed table, and tools/pr/ci_predict.py:688 selftest_scope_preds runs `precheck` seat-side before a handoff. A refusal the absorbed table still makes (UNMEASURED/EXTRA step, STALE with no new read, selftest_scope.py:1224-1225) still reds main where no PR head saw it. Neither these mechanisms existed at the baseline (precheck count 0, no selftest-absorb.yml). Not re-measured on a post-fix window: the brief fixes the finder's window",
+     "reach: CI on the real repository; no Home Assistant or stub path",
+     "severity: at the baseline a red standing on main 65.8 h / 106.2 h that masks every new red of the job and carries the merge-keyed CFR from 0.24 to 0.808 -- a wrong published process value with a workaround (read the head-keyed rate); medium earned at the baseline"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c python3 $HOME/rv-D13/seat/v2_s3_02_ist.py  (RESULT null_max_other_name_fail_merge_pass_head)",
+     "got": "33 (gate) against 186 for instrument-self-tests"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "medium",
+    "seam_rule": "the stated rule (per-name lines with head=0.0 (0)) prints IST is NOT among them at main's re-run: IST reads head=0.066 (18), so the rule `grep 'head=0.0 (0)'` enumerates 'governance / record' and 'record-autofix' and misses the finding's own job -- the seam rule does not enumerate the demonstrated seam; a rule keyed on fail-at-merge-pass-at-head per name (my null arm) would",
+    "class": "R10-SELFTEST-RED-INTRODUCED (push-only check, red invisible at the PR head); stop-rule class bug"
+   },
+   "vote": "verify",
+   "vote_severity": "medium",
+   "metric_definition": "ist_fail_merge_pass_head = window merges whose latest governance / instrument-self-tests run failed at the merge commit and succeeded at the PR head; TTR first failing to next succeeding run at a later merge, first-parent order"
+  },
+  {
+   "id": "D13-s3-03",
+   "status_at_main": "reproduced",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/ci_seconds.py",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "merges=271 api_failures=0 head_total_seconds=3100885 full_total_seconds=28895795 omitted_share=0.893 (unique runs 0.887; by day 0.857..0.921 over 8 cells; drop lowest day 0.896) head_total_seconds_mean=11442 full_total_seconds_mean=106627 head_governance_share=0.204 full_governance_share=0.186 rerun_attempts_hidden_at_final_heads=37189 rerun_seconds_hidden_at_final_heads=5331965 null_control_single_commit_merges_omitted_share=0.492",
+    "load1": 2.12,
+    "thread_factor": 1.019,
+    "outcome": "exact match on every figure; governance_cost.py and d11lib.py unchanged since the baseline, so no baseline re-run",
+    "perturbation": {
+     "change": "D13S3_HEAD_ONLY=1; and --gov-drop pr-contract",
+     "got": "HEAD_ONLY: omitted_share 0.893 -> 0.0, full mean 106627 -> 11442 (thread_factor 1.071 on that arm: above 1.05, but every figure is a GitHub-reported duration or count, not a CPU timing); gov-drop: head_governance_share 0.204 -> 0.197, full 0.186 -> 0.181, omitted_share unmoved 0.893",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": null
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c python3 $HOME/rv-D13/seat/v2_s3_03_attempts.py",
+    "metric": "at each final PR head only (no earlier commit, no merge commit): 1 - concluded seconds in the default check-runs listing / concluded seconds with filter=all; each hidden run classified by whether its (check_suite id, name) is one the default listing shows (a re-run attempt) or not",
+    "got": "v2_hidden_runs=37189, v2_hidden_seconds=5331965 s, v2_head_hidden_seconds_share=0.632; 37166 of 37189 hidden runs share (suite, name) with a listed run, 0 sit in an unlisted suite; 15012 have zero duration; per head median 97, max 1179",
+    "load1": 0.79,
+    "difference": "a narrower surface than the finder's (final head only): the default listing alone hides 63.2% of the final head's seconds, and they are re-run attempts of the very jobs it lists -- so d11lib.check_runs's docstring premise (the listing, unlike the summary, shows a red-then-re-run job) is false on this data; the finder's 0.893 adds earlier commits and the merge commit on top",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: GitHub-reported durations; contention-immune; the one thread_factor above 1.05 (1.071, HEAD_ONLY arm) cannot move a reported duration -- passes",
+     "gate mode: n/a",
+     "grid artefact: 8 day cells 0.857..0.921, dropping the lowest 0.896; deduplicated across stacked PRs 0.887; final-head-only 0.632 -- the effect does not hinge on one cell",
+     "null control: the stated null (single-commit, no-rerun merges still omit 0.492) reproduces but rests on ONE merge (null_control_merges=1) and is not a vanishing null: it isolates the merge-commit push run. The vanishing arm is D13S3_HEAD_ONLY=1 (0.893 -> 0.0), which only shows the surface definition moves the number. So the stated null is weak; the effect is carried by V2's direct classification (37166 same-suite re-run attempts)",
+     "scope attack: governance_cost.py's docstring defines its metrics 'at the merged head', so head-only is its stated surface, not a hidden bug; but its title reads 'what the governance loop costs per merge' and d11lib.check_runs claims the listing shows re-runs, which the data refutes -- the defect is the per-merge cost reading and the docstring, not the share",
+     "reach: CI cost instrument on the real repository; no Home Assistant or stub path",
+     "severity: the governance share survives (0.204 vs 0.186) while per-merge seconds are under-read 9.3x (11442 vs 106627 s mean) and the library docstring is false; a wrong published process value with a bounded consequence -- medium earned"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/ci_seconds.py (RESULT null_control_single_commit_merges_omitted_share); merge count from $HOME/rv-D13/seat/v2_s3_03_attempts.py (RESULT null_control_merges)",
+     "got": "0.492 over 1 merge"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "medium",
+    "seam_rule": "grep -nE 'check_runs\\(|check-runs\\?' over the three directories lists governance_cost.py:87 and d11lib.py's listing among others -- it enumerates every check-runs reader, which is the phenomenon's seam set (a default-filter read standing for all attempts); adequate",
+    "class": "new (default check-runs filter read as every attempt); stop-rule class bug"
+   },
+   "vote": "verify",
+   "vote_severity": "medium",
+   "metric_definition": "omitted_share = 1 - concluded check-run seconds at the final PR head (default listing) / concluded seconds at every PR commit (filter=all) plus the merge commit, over the window's 271 merges"
+  }
+ ]
+}

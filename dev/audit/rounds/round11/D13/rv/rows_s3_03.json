@@ -1,0 +1,38 @@
+{"id": "D13-s3-03",
+ "status_at_main": "reproduced",
+ "V1_reproduce": {
+  "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/ci_seconds.py",
+  "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+  "got": "merges=271 api_failures=0 head_total_seconds=3100885 full_total_seconds=28895795 omitted_share=0.893 (unique runs 0.887; by day 0.857..0.921 over 8 cells; drop lowest day 0.896) head_total_seconds_mean=11442 full_total_seconds_mean=106627 head_governance_share=0.204 full_governance_share=0.186 rerun_attempts_hidden_at_final_heads=37189 rerun_seconds_hidden_at_final_heads=5331965 null_control_single_commit_merges_omitted_share=0.492",
+  "load1": 2.12, "thread_factor": 1.019,
+  "outcome": "exact match on every figure; governance_cost.py and d11lib.py unchanged since the baseline, so no baseline re-run",
+  "perturbation": {"change": "D13S3_HEAD_ONLY=1; and --gov-drop pr-contract", "got": "HEAD_ONLY: omitted_share 0.893 -> 0.0, full mean 106627 -> 11442 (thread_factor 1.071 on that arm: above 1.05, but every figure is a GitHub-reported duration or count, not a CPU timing); gov-drop: head_governance_share 0.204 -> 0.197, full 0.186 -> 0.181, omitted_share unmoved 0.893", "moved_as_stated": true},
+  "baseline_rerun": null
+ },
+ "V2_independent": {
+  "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c python3 $HOME/rv-D13/seat/v2_s3_03_attempts.py",
+  "metric": "at each final PR head only (no earlier commit, no merge commit): 1 - concluded seconds in the default check-runs listing / concluded seconds with filter=all; each hidden run classified by whether its (check_suite id, name) is one the default listing shows (a re-run attempt) or not",
+  "got": "v2_hidden_runs=37189, v2_hidden_seconds=5331965 s, v2_head_hidden_seconds_share=0.632; 37166 of 37189 hidden runs share (suite, name) with a listed run, 0 sit in an unlisted suite; 15012 have zero duration; per head median 97, max 1179",
+  "load1": 0.79,
+  "difference": "a narrower surface than the finder's (final head only): the default listing alone hides 63.2% of the final head's seconds, and they are re-run attempts of the very jobs it lists -- so d11lib.check_runs's docstring premise (the listing, unlike the summary, shows a red-then-re-run job) is false on this data; the finder's 0.893 adds earlier commits and the merge commit on top",
+  "comparable": true
+ },
+ "V3_reach_class": {
+  "attacks": [
+   "contention: GitHub-reported durations; contention-immune; the one thread_factor above 1.05 (1.071, HEAD_ONLY arm) cannot move a reported duration -- passes",
+   "gate mode: n/a",
+   "grid artefact: 8 day cells 0.857..0.921, dropping the lowest 0.896; deduplicated across stacked PRs 0.887; final-head-only 0.632 -- the effect does not hinge on one cell",
+   "null control: the stated null (single-commit, no-rerun merges still omit 0.492) reproduces but rests on ONE merge (null_control_merges=1) and is not a vanishing null: it isolates the merge-commit push run. The vanishing arm is D13S3_HEAD_ONLY=1 (0.893 -> 0.0), which only shows the surface definition moves the number. So the stated null is weak; the effect is carried by V2's direct classification (37166 same-suite re-run attempts)",
+   "scope attack: governance_cost.py's docstring defines its metrics 'at the merged head', so head-only is its stated surface, not a hidden bug; but its title reads 'what the governance loop costs per merge' and d11lib.check_runs claims the listing shows re-runs, which the data refutes -- the defect is the per-merge cost reading and the docstring, not the share",
+   "reach: CI cost instrument on the real repository; no Home Assistant or stub path",
+   "severity: the governance share survives (0.204 vs 0.186) while per-merge seconds are under-read 9.3x (11442 vs 106627 s mean) and the library docstring is false; a wrong published process value with a bounded consequence -- medium earned"
+  ],
+  "null_control": {"command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/ci_seconds.py (RESULT null_control_single_commit_merges_omitted_share); merge count from $HOME/rv-D13/seat/v2_s3_03_attempts.py (RESULT null_control_merges)", "got": "0.492 over 1 merge"},
+  "test_gap_mutation": "n/a",
+  "severity": "medium",
+  "seam_rule": "grep -nE 'check_runs\\(|check-runs\\?' over the three directories lists governance_cost.py:87 and d11lib.py's listing among others -- it enumerates every check-runs reader, which is the phenomenon's seam set (a default-filter read standing for all attempts); adequate",
+  "class": "new (default check-runs filter read as every attempt); stop-rule class bug"
+ },
+ "vote": "verify",
+ "vote_severity": "medium",
+ "metric_definition": "omitted_share = 1 - concluded check-run seconds at the final PR head (default listing) / concluded seconds at every PR commit (filter=all) plus the merge commit, over the window's 271 merges"}

@@ -1,0 +1,10 @@
+RESULT merges=271 count
+RESULT merges_without_head_listing=0 count
+RESULT v2_fail_merge=200 count
+RESULT v2_fail_head=18 count
+RESULT v2_fail_merge_pass_head=186 count
+RESULT v2_only_red_merges=154 count
+RESULT thread_factor=1.0 
+RESULT load1=1.30 
+null per-name fail_merge_pass_head (name, count, merges with both): [('governance / instrument-self-tests', 186, 270), ('gate', 33, 271), ('tests / fast (3.14)', 19, 270), ('prelude', 1, 271), ('governance / env-matrix', 1, 270)]
+RESULT null_max_other_name_fail_merge_pass_head=33 count

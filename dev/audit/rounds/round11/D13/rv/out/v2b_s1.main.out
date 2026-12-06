@@ -1,0 +1,9 @@
+RESULT dedup_dropped=9 count
+RESULT premerge_bus_only_added=7 count
+RESULT comment_verdicts=418 count
+RESULT verdict_prs=207 count
+RESULT rounds_mean=2.019 verdicts/merge
+RESULT one_round_yield=0.483 ratio
+RESULT first_verdict_yield=0.585 ratio
+RESULT thread_factor=1 (single JS thread; process cpu 0.20 s)
+RESULT load1=3.18 

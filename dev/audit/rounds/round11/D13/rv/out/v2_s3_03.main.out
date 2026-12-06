@@ -1,0 +1,13 @@
+RESULT heads=271 count
+RESULT v2_hidden_runs=37189 count
+RESULT v2_hidden_seconds=5331965 s
+RESULT v2_head_hidden_seconds_share=0.632 ratio
+RESULT v2_hidden_same_suite_same_name=37166 count
+RESULT v2_hidden_in_suite_not_listed=0 count
+RESULT v2_hidden_zero_duration=15012 count
+RESULT v2_hidden_per_head_median=97 count
+RESULT v2_hidden_per_head_max=1179 count
+top hidden names: [('codeql / Analyze', 1715), ('prelude', 1582), ('gate', 1580), ('kernel-points', 1579), ('refresh', 1579), ('cancel-superseded', 1579), ('budget-raise-gate / budget-raise-gate', 1576), ('arch-score / arch-score', 1450)]
+RESULT thread_factor=1.0 
+RESULT load1=0.79 
+RESULT null_control_merges=1 count

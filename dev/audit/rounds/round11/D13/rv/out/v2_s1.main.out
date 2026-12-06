@@ -1,0 +1,58 @@
+RESULT window_prs=234 count
+RESULT bus_tips=420 count
+RESULT bus_tips_unfetchable=0 count
+RESULT v2_bus_verdicts=456 count
+RESULT v2_bus_only=45 count
+RESULT v2_bus_only_blocked=25 count
+RESULT v2_bus_only_prs=33 count
+RESULT v2_bus_only_written_before_merge=7 count
+RESULT v2_bus_only_written_after_merge=38 count
+  before-merge #3444 blocked 8e2b7d99d bus=2026-11-11T09:13:42+01:00 merged=2026-11-12T09:54:54Z
+  before-merge #3469 merge 580f12908 bus=2026-11-11T20:24:12+01:00 merged=2026-11-12T02:35:05Z
+  before-merge #3532 merge 29370fdbb bus=2026-11-13T01:10:25+01:00 merged=2026-11-14T19:27:43Z
+  before-merge #3562 merge 7db7de155 bus=2026-11-13T20:11:57+01:00 merged=2026-11-14T15:25:11Z
+  before-merge #3618 merge 60073e460 bus=2026-11-15T18:15:20+01:00 merged=2026-11-15T19:51:14Z
+  before-merge #3641 merge 5023cde19 bus=2026-11-16T13:39:06+01:00 merged=2026-11-16T13:09:45Z
+  before-merge #3647 merge 5c753a73c bus=2026-11-16T08:09:18+01:00 merged=2026-11-16T08:07:39Z
+  after-merge #3404 merge d7347d0cb bus=2026-11-14T10:45:25+01:00 merged=2026-11-12T02:31:13Z
+  after-merge #3425 merge c6becb317 bus=2026-11-14T10:46:12+01:00 merged=2026-11-11T11:13:49Z
+  after-merge #3428 merge baaf00643 bus=2026-11-14T11:10:49+01:00 merged=2026-11-12T13:35:32Z
+  after-merge #3430 blocked a4eac74f1 bus=2026-11-14T10:47:32+01:00 merged=2026-11-12T13:20:09Z
+  after-merge #3430 blocked ba0ed526c bus=2026-11-14T10:47:14+01:00 merged=2026-11-12T13:20:09Z
+  after-merge #3430 merge 822a3556d bus=2026-11-14T10:46:54+01:00 merged=2026-11-12T13:20:09Z
+  after-merge #3442 merge 7c398bfbd bus=2026-11-14T10:48:26+01:00 merged=2026-11-12T08:21:17Z
+  after-merge #3448 blocked bb3933b18 bus=2026-11-14T11:12:59+01:00 merged=2026-11-12T16:52:03Z
+  after-merge #3461 blocked 84405a2a2 bus=2026-11-14T10:50:52+01:00 merged=2026-11-12T16:35:54Z
+  after-merge #3461 blocked 112f0d777 bus=2026-11-14T10:50:34+01:00 merged=2026-11-12T16:35:54Z
+  after-merge #3461 blocked 42659b971 bus=2026-11-14T10:50:18+01:00 merged=2026-11-12T16:35:54Z
+  after-merge #3461 blocked 1b3707d0b bus=2026-11-14T10:50:02+01:00 merged=2026-11-12T16:35:54Z
+  after-merge #3461 blocked 3a47c7c15 bus=2026-11-14T10:49:46+01:00 merged=2026-11-12T16:35:54Z
+  after-merge #3464 merge f0f6b47f2 bus=2026-11-14T10:51:20+01:00 merged=2026-11-12T00:47:00Z
+  after-merge #3465 blocked befd1f541 bus=2026-11-14T11:12:31+01:00 merged=2026-11-12T04:29:39Z
+  after-merge #3465 blocked 9647bc111 bus=2026-11-14T11:12:13+01:00 merged=2026-11-12T04:29:39Z
+  after-merge #3471 blocked 1131843cf bus=2026-11-14T11:15:12+01:00 merged=2026-11-12T08:12:23Z
+  after-merge #3477 merge bd93b5634 bus=2026-11-14T11:06:12+01:00 merged=2026-11-12T04:09:54Z
+  after-merge #3478 blocked b3b51d425 bus=2026-11-14T11:10:25+01:00 merged=2026-11-12T02:23:06Z
+  after-merge #3479 merge 336a6ca07 bus=2026-11-14T10:52:48+01:00 merged=2026-11-12T11:15:41Z
+  after-merge #3479 merge 433536b65 bus=2026-11-14T10:52:25+01:00 merged=2026-11-12T11:15:41Z
+  after-merge #3488 blocked 138644142 bus=2026-11-14T11:05:40+01:00 merged=2026-11-12T08:20:56Z
+  after-merge #3498 blocked d0c9eb664 bus=2026-11-14T10:54:15+01:00 merged=2026-11-13T02:38:55Z
+  after-merge #3503 blocked b131ad0ad bus=2026-11-14T11:11:42+01:00 merged=2026-11-13T01:50:44Z
+  after-merge #3505 blocked 594238bfd bus=2026-11-14T11:09:16+01:00 merged=2026-11-13T10:08:42Z
+  after-merge #3510 blocked 9d3da2820 bus=2026-11-14T11:13:49+01:00 merged=2026-11-13T06:34:44Z
+  after-merge #3512 blocked a936a11d4 bus=2026-11-14T11:45:42+01:00 merged=2026-11-13T13:12:29Z
+  after-merge #3512 blocked 5dea8264f bus=2026-11-14T11:09:56+01:00 merged=2026-11-13T13:12:29Z
+  after-merge #3516 blocked dbe75142a bus=2026-11-14T11:07:29+01:00 merged=2026-11-13T09:31:47Z
+  after-merge #3517 merge dac5a8086 bus=2026-11-12T20:39:46+01:00 merged=2026-11-12T19:24:38Z
+  after-merge #3520 blocked 81ea9ea29 bus=2026-11-14T11:07:04+01:00 merged=2026-11-13T14:14:21Z
+  after-merge #3520 blocked 510c46643 bus=2026-11-14T11:06:47+01:00 merged=2026-11-13T14:14:21Z
+  after-merge #3526 merge 74dbd998d bus=2026-11-14T10:56:07+01:00 merged=2026-11-13T17:11:20Z
+  after-merge #3533 blocked d95a3490e bus=2026-11-14T11:13:16+01:00 merged=2026-11-13T06:26:10Z
+  after-merge #3598 merge ca0e06eb3 bus=2026-11-17T22:51:54+01:00 merged=2026-11-15T21:29:46Z
+  after-merge #3602 merge 5b33358e8 bus=2026-11-17T22:53:14+01:00 merged=2026-11-16T19:03:08Z
+  after-merge #3602 blocked fef885f94 bus=2026-11-17T22:52:50+01:00 merged=2026-11-16T19:03:08Z
+  after-merge #3602 merge 38c254f3f bus=2026-11-17T22:52:22+01:00 merged=2026-11-16T19:03:08Z
+RESULT v2_nonce_dups=9 count
+RESULT v2_nonce_dup_prs=8 count
+RESULT thread_factor=1.0 
+RESULT load1=3.29 
