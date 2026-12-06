@@ -31,14 +31,18 @@ reruns what it did not prove.
 from __future__ import annotations
 
 import argparse
+import ast
 import fnmatch
 import json
+import posixpath
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LANES_FILE = "tools/ci/nightly_lanes.json"
+WORKFLOW = ".github/workflows/nightly.yml"
 
 # The gate lanes, named as the jobs `tests/nightly_status.py` reads; the
 # ledger's plan and push follow `mutation-ledger`.
@@ -79,6 +83,178 @@ def lane_paths(lane: str, closures: dict, case_closures: dict,
             exact.update(files[i] for i in idx if isinstance(i, int)
                          and 0 <= i < len(files))
     return exact, [*declared.get("common", []), *spec.get("paths", [])]
+
+
+# What a lane's own jobs read, derived (R11-CI-MUTATION-BUDGET review,
+# 2026-12-06). A script a job runs with no measured closure (tests/replay.py,
+# tests/rolling.py, tests/nightly_ha.py, tests/ha_floor.py,
+# tests/mutation_table.py) read paths no declared glob named, such as
+# tools/replay/export.py, so a move there ran no lane. The job's text names the
+# scripts; each is followed through its imports, resolved on every directory a
+# scanned file names (the way it extends sys.path), and its path literals, `/`
+# chains folded. A literal naming a directory that holds only files
+# (tests/replay, tools/replay) is read whole, as a glob, so a file added there
+# runs the lane too. Over-reach runs a lane for nothing; under-reach is the
+# defect, so every resolution errs wide.
+
+_PATH_TOKEN = re.compile(r"[\w./*-]+")
+_SYS_PATH = re.compile(r"sys\.path\.(?:append|insert)\((?:\s*0\s*,)?\s*[\"']([\w./-]+)[\"']")
+_IMPORT = re.compile(r"\b(?:from|import)\s+([\w.]+)")
+_PATH_CALLS = frozenset({"Path", "PurePath", "PurePosixPath", "open", "joinpath"})
+
+
+def lane_jobs(lane: str) -> list[str]:
+    """The workflow jobs a gate lane decides: its own (an HA arm's matrix
+    job) and its followers."""
+    return [lane.split(" (")[0], *(f for f, lead in FOLLOWERS.items() if lead == lane)]
+
+
+def job_text(workflow: str, job: str) -> str:
+    """One job's block of `workflow`, comment lines dropped."""
+    m = re.search(rf"^  {re.escape(job)}:[ \t]*$", workflow, re.M)
+    if not m:
+        raise ValueError(f"{WORKFLOW} has no job {job!r}")
+    end = re.search(r"^  [\w-]+:[ \t]*$", workflow[m.end():], re.M)
+    return _uncommented(workflow[m.end(): m.end() + end.start() if end else len(workflow)])
+
+
+def _uncommented(yml: str) -> str:
+    return "\n".join(ln for ln in yml.splitlines() if not ln.lstrip().startswith("#"))
+
+
+def tracked_files(root: Path = ROOT) -> set[str]:
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True,
+                         text=True, check=True)
+    return set(filter(None, out.stdout.split("\0")))
+
+
+def _chain(node) -> list[str]:
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return [node.value]
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+        return _chain(node.left) + _chain(node.right)
+    return []
+
+
+def _literals(tree) -> tuple[list[str], list[tuple[str, int, list[str]]]]:
+    """A module's path literals and imports. A path literal is a `/` chain
+    (folded to one, `ROOT / "tests" / "x.json"` -> tests/x.json) or a constant
+    handed to a path constructor or `open`; a constant handed to
+    `import_module` or `__import__` is an import. A bare string elsewhere (a
+    list of names, a message) is no read."""
+    inner = {id(side) for n in ast.walk(tree)
+             if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div)
+             for side in (n.left, n.right)}
+    lits, mods = [], []
+    for n in ast.walk(tree):
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) and id(n) not in inner:
+            lits.append("/".join(x for x in (p.strip().strip("/") for p in _chain(n)) if x))
+        elif isinstance(n, ast.Call) and n.args and isinstance(n.args[0], ast.Constant) \
+                and isinstance(n.args[0].value, str):
+            f = n.func
+            name = f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else ""
+            if name in _PATH_CALLS:
+                lits.append(n.args[0].value.strip().removeprefix("./").strip("/"))
+            elif name in ("import_module", "__import__"):
+                mods.append((n.args[0].value, 0, []))
+        elif isinstance(n, ast.Import):
+            mods += [(a.name, 0, []) for a in n.names]
+        elif isinstance(n, ast.ImportFrom):
+            mods.append((n.module or "", n.level, [a.name for a in n.names]))
+    return [x for x in lits if x and len(x) < 256 and not any(c.isspace() for c in x)], mods
+
+
+def _ancestry(d: str) -> list[str]:
+    out = []
+    while d:
+        out.append(d)
+        d = posixpath.dirname(d)
+    return out
+
+
+def _resolve(rel: str, scanned, roots: set[str], tracked: set[str]) -> list[str]:
+    """The tracked modules `rel`'s imports reach."""
+    out = []
+    for name, level, names in scanned[1]:
+        if level:
+            base = posixpath.dirname(rel)
+            for _ in range(level - 1):
+                base = posixpath.dirname(base)
+            bases = [base]
+        else:
+            bases = sorted(roots | {""})
+        stem_parts = [x for x in name.split(".") if x]
+        for base in bases:
+            stem = "/".join(x for x in [base, *stem_parts] if x)
+            out += [c for c in (f"{stem}.py", f"{stem}/__init__.py",
+                                *(f"{stem}/{n}.py" for n in names)) if c in tracked]
+    return out
+
+
+def static_reads(starts, tracked: set[str], root: Path = ROOT, measured=None,
+                 search=("tests/hastub",)) -> tuple[set[str], set[str]]:
+    """(files, leaf directories) the scripts `starts` read, transitively.
+
+    A script `measured` (tests/closures.json's table) records is its
+    measured closure and is not scanned. Imports resolve on every directory any scanned file names (the script
+    directories, `search`, and a literal naming a tracked directory), so a
+    `sys.path` insert is followed whatever form it takes. A literal is read
+    when it is a tracked path, the tail of one, or a file name in a
+    directory the scanned files name."""
+    every_dir = {a for p in tracked for a in _ancestry(posixpath.dirname(p))}
+    leaf = every_dir - {posixpath.dirname(d) for d in every_dir}
+    by_name: dict[str, list[str]] = {}
+    for p in tracked:
+        by_name.setdefault(posixpath.basename(p), []).append(p)
+    measured = measured or {}
+    roots, parsed, files = set(search), {}, set()
+    todo = {s for s in starts if s.endswith(".py") and s in tracked}
+    while todo:  # to a fixpoint: a new root can resolve an earlier import
+        for rel in todo & set(measured):
+            files |= {rel, *measured[rel]}
+            parsed[rel] = ([], [])
+        for rel in todo - set(measured):
+            parsed[rel] = _literals(ast.parse((root / rel).read_text(encoding="utf-8")))
+            roots.add(posixpath.dirname(rel))
+            roots.update(lit for lit in parsed[rel][0] if lit in every_dir)
+        todo = {m for rel, scanned in parsed.items()
+                for m in _resolve(rel, scanned, roots, tracked)} - set(parsed)
+    files, leaves = files | set(parsed), set()
+    for lits, _ in parsed.values():
+        for lit in lits:
+            if lit in tracked:
+                files.add(lit)
+            elif lit in every_dir:
+                leaves.update({lit} & leaf)
+            elif "/" in lit:
+                files.update(p for p in by_name.get(posixpath.basename(lit), ())
+                             if p.endswith("/" + lit))
+            else:
+                files.update(p for p in (f"{d}/{lit}" if d else lit for d in roots | {""})
+                             if p in tracked)
+    return files, leaves
+
+
+def job_reads(lane: str, root: Path = ROOT, tracked: set[str] | None = None,
+              workflow: str | None = None,
+              measured: dict | None = None) -> tuple[set[str], list[str]]:
+    """(files, globs) the jobs `lane` decides read: every tracked path their
+    text names, each local composite action they use, and every script among
+    them (or imported from a directory an inline `sys.path` names) followed
+    by `static_reads`, a measured script by its closure."""
+    tracked = tracked_files(root) if tracked is None else tracked
+    if measured is None:
+        measured = (read_json(root / "tests/closures.json") or {}).get("closures", {})
+    flow = (root / WORKFLOW).read_text() if workflow is None else workflow
+    text = "\n".join(job_text(flow, job) for job in lane_jobs(lane))
+    for action in re.findall(r"uses:\s*\./(\.github/actions/[\w./-]+)", text):
+        text += "\n" + _uncommented((root / action.rstrip("/") / "action.yml").read_text())
+    named = {t.removeprefix("./").rstrip(".") for t in _PATH_TOKEN.findall(text)} & tracked
+    for d in _SYS_PATH.findall(text):
+        named |= {f"{d.strip('/')}/{m.replace('.', '/')}.py"
+                  for m in _IMPORT.findall(text)} & tracked
+    files, leaves = static_reads(sorted(named), tracked, root, measured)
+    return named | files, sorted(f"{d}/*" for d in leaves)
 
 
 def touches(changed: list[str], paths: tuple[set[str], list[str]]) -> list[str]:
@@ -151,7 +327,14 @@ def all_paths(root: Path = ROOT, cases: dict | None = None) -> dict:
     closures = read_json(root / "tests/closures.json") or {}
     if cases is None:
         cases = read_json(root / "tests/case_closures.json") or {}
-    return {lane: lane_paths(lane, closures, cases, declared) for lane in LANES}
+    tracked = tracked_files(root)
+    flow = (root / WORKFLOW).read_text()
+    out = {}
+    for lane in LANES:
+        exact, globs = lane_paths(lane, closures, cases, declared)
+        files, leaves = job_reads(lane, root, tracked, flow, closures.get("closures", {}))
+        out[lane] = (exact | files, [*globs, *leaves])
+    return out
 
 
 def outputs(decision: dict, record: dict | None, unchanged: bool,
