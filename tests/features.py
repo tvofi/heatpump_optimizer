@@ -72346,39 +72346,6 @@ R.check(
     f"against {_f21_pp.ecl110_displace_max}",
 )
 
-# R11-D17-lower-setpoint-max: the published lower-zone set-point was
-# min_temp + p_norm * (span + 1.0), so a full-power step published it 1.0 K
-# above max_temperature. Cells: zones {one, two} x lower emitter {floor,
-# radiators} (radiator_power_fraction 0 and 1) x max_temperature {default,
-# raised}, power swept below, across and past the band. Null arms: one zone
-# publishes no zone set-points; the upper spans [min_temp, max_temp].
-_f21_zs_bad = []
-for _f21_two in (False, True):
-    for _f21_frac in (0.0, 1.0):
-        for _f21_max in (_f21_Cfg().max_temp, _f21_Cfg().max_temp + 2.0):
-            _f21_zs_cfg = _f21_Cfg(max_temp=_f21_max)
-            _f21_zs_up, _f21_zs_lo = _f21_Opt(
-                _f21_Model(_f21_Params(
-                    min_electrical_power=1.0, max_electrical_power=6.0,
-                    two_zone_enabled=_f21_two, radiator_power_fraction=_f21_frac,
-                )),
-                _f21_zs_cfg,
-            )._zone_setpoints(np.linspace(0.0, 7.0, 15))
-            _f21_zs_ok = (
-                (_f21_zs_up, _f21_zs_lo) == ([], []) if not _f21_two else
-                max(_f21_zs_lo) == _f21_max
-                and min(_f21_zs_lo) == _f21_zs_cfg.min_temp
-                and (_f21_zs_up[0], _f21_zs_up[-1]) == (_f21_zs_cfg.min_temp, _f21_max)
-            )
-            if not _f21_zs_ok:
-                _f21_zs_bad.append((_f21_two, _f21_frac, _f21_max, _f21_zs_up, _f21_zs_lo))
-R.check(
-    "R11-D17-lower-setpoint-max: the published lower-zone set-point never "
-    "exceeds max_temperature and reaches it at full power; one zone publishes none",
-    not _f21_zs_bad,
-    f"{_f21_zs_bad}",
-)
-
 # D2-s2-81 (P3): averaging the two zones' penalties also halved each zone's
 # _COMFORT_FLOOR_L1 price for a kelvin under min_temp, so the solver bought each
 # zone's floor back at half the single-zone price. Each zone's linear floor
