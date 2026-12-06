@@ -37550,6 +37550,41 @@ R.check(
     _NG_REPORT == [{"slow": "run 7 at aaaaaaa"}, {}, {}, {}, True, "PASSED", "ABSENT"],
     f"(green, red, other sha, unread, notice parsed, verdict satisfied, verdict bare) -> {_NG_REPORT}",
 )
+# Every input a lane's own jobs read reaches that lane (R11-CI-MUTATION-BUDGET
+# review, 2026-12-06: tools/replay/export.py, which tests/replay.py imports, ran
+# no lane). The enumeration is the gate's own (`job_reads`): the scripts each
+# lane's jobs run, named in nightly.yml and the composite actions those jobs use,
+# followed through their imports and path literals. Each path it returns, moved
+# alone, must run that lane. The review's seams are named, so a derivation that
+# loses them is red here too; a docs path is the control that runs nothing. The
+# exact-closure probe is a slow input no lane's glob matches, so `touches`
+# dropping its exact operand is red.
+try:
+    _NG_READS = {_l: _ng.job_reads(_l) for _l in _ng.LANES}
+    _NG_UNREACHED = sorted(f"{_l}: {_p}" for _l, (_fs, _gs) in _NG_READS.items()
+                           for _p in sorted(_fs) if _l not in _ng_runs(_NG_REC, changed=[_p])[0])
+    _NG_SEAMS = ["tools/replay/export.py", "tools/replay/synthesize.py", "tools/replay/cut_day.py",
+                 "tests/nightly_ha.py", "tests/replay_cost_draws.tsv", ".github/workflows/tests.yml",
+                 "tests/rolling.py", "tests/replay.py"]
+    _NG_SEAM_MISS = [_p for _p in _NG_SEAMS if "slow" not in _ng_runs(_NG_REC, changed=[_p])[0]]
+    _NG_GLOBS = [_g for _l in _ng.LANES for _g in _NG_PATHS[_l][1]]
+    _NG_EXACT_ONLY = sorted(_p for _p in _NG_PATHS["slow"][0]
+                            if not any(_ng.fnmatch.fnmatch(_p, _g) for _g in _NG_GLOBS))
+    _NG_ENUM = [
+        _NG_UNREACHED,
+        _NG_SEAM_MISS,
+        bool(_NG_READS["slow"][0]) and bool(_NG_READS["nightly-ha (stable)"][0]),
+        bool(_NG_EXACT_ONLY) and "slow" in _ng_runs(_NG_REC, changed=_NG_EXACT_ONLY[:1])[0],
+        _ng_runs(_NG_REC, changed=["docs/README.md"]) == ([], False),
+    ]
+except Exception as _ng_enum_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_ENUM = [f"{type(_ng_enum_exc).__name__}: {_ng_enum_exc}"]
+R.check(
+    "every path a nightly lane's own jobs read runs that lane when it moves alone",
+    _NG_ENUM == [[], [], True, True, True],
+    "(paths the lanes' jobs read that run no such lane, the review's seams that skip slow, "
+    f"slow and HA reads derived, an exact-only slow input runs slow, docs run nothing) -> {_NG_ENUM}",
+)
 
 # The mutation budget's `reason` is a claim about the tree like any other, and
 # the one it carried was falsifiable: both caps were said to wait on a
