@@ -718,6 +718,15 @@ INERT_EXCEPT = (
     # INERT, this file joins the recorded closure, so a carry-rule edit selects
     # tests/entities.py.
     "tools/audit/seat/review_carry.py",
+    # R11-MUTATION-SURVIVOR-ROUTING: tests/entities.py now opens the nightly
+    # survivor record and loads check_scopes.py and enumerate.py. CI's closures
+    # job 145952155874 on #4130 was UNDER-SCOPED on all three and
+    # closures-autofix ended skip-merge-failed (INERT and read). Same route as
+    # review_carry.py: the INERT entries stay, these files join the recorded
+    # closure, so an edit to any of them selects tests/entities.py.
+    "tests/mutation_survivors.json",
+    "tools/audit/check_scopes.py",
+    "tools/audit/enumerate.py",
     # R9-RO-6: the device-fixture scripts moved under tools/devices/, which is
     # INERT. tests/entities.py and tests/features.py import them, so an edit
     # selects those scripts. Left inside the prefix they would be declared
