@@ -1,0 +1,8 @@
+review_carry: aa887ab89 -> dd81bffd9  main=origin/main
+  branch-only commits: 4
+  why: 55d64109c0992a27f34ce0583009171463248149 is not the automatic merge of its parents
+  55d64109c  Merge origin/main into r11-owner-heat-block
+  980167cea  Record module_excess_loc 21670 -> 21669 at the merge with main
+  cfe00ec22  Merge the PR head aa887ab897 so the conflict repair fast-forwards from it
+  dd81bffd9  Merge commit 'cfe00ec2223d4ea474fa740300a00ea0e9c397db' into fix/r11-owner-heat-block
+review_carry: FRESH-REVIEW
