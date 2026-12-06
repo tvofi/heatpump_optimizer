@@ -20023,6 +20023,27 @@ R.check(
     "the state flag the solver reads follows the guard",
     _c._current_state.peak_guard_active is True,
 )
+
+# R11-D12-peak-guard-lever: the same two events on the same plant without its
+# lever (no ECL110 topic, no hot water) latch nothing -- the handler, not only
+# the registration, refuses -- so nothing publishes suppression.
+_c_nolever = _t2_coord(
+    peak_guard_enabled=True,
+    house_power_entity="sensor.house_power",
+    main_fuse_amperes=16.0,
+    main_fuse_phases=1,
+)
+_c_nolever._on_power_event(_ev)
+_c_nolever._peak_guard._last_event = None
+_c_nolever._guard_last_fold -= timedelta(seconds=MIN_EVENT_SPACING_S + 1)
+_c_nolever._on_power_event(_ev)
+R.check(
+    "without a lever the same two events engage nothing and publish no suppression",
+    _c_nolever._peak_guard.suppressing is False
+    and _c_nolever._current_state.peak_guard_active is False
+    and not _c_nolever._peak_guard.evidence,
+    f"suppressing {_c_nolever._peak_guard.suppressing}, evidence {_c_nolever._peak_guard.evidence}",
+)
 R.check(
     "the evidence trail says what happened and when",
     any("suppressing" in e for e in _c._peak_guard.evidence),
