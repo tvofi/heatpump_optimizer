@@ -37618,7 +37618,7 @@ R.check(
 # dropping its exact operand is red.
 try:
     _ng_ix = _ng.TreeIndex(_ng.tracked_files())  # one scan of the tree for all five lanes
-    _NG_READS = {_l: _ng.job_reads(_l, index=_ng_ix) for _l in _ng.LANES}
+    _NG_READS = {_l: _ng.job_reads(_l, _ng_ix) for _l in _ng.LANES}
     _NG_UNREACHED = sorted(f"{_l}: {_p}" for _l, (_fs, _gs) in _NG_READS.items()
                            for _p in sorted(_fs) if _l not in _ng_runs(_NG_REC, changed=[_p])[0])
     _NG_SEAMS = ["tools/replay/export.py", "tools/replay/synthesize.py", "tools/replay/cut_day.py",
@@ -37648,8 +37648,9 @@ R.check(
 # Each derivation rule `job_reads` applies, on a tree built here so a rule the
 # repository's lanes happen not to need at this head is still exercised: an
 # inline `sys.path` insert plus import, a measured script's closure (not
-# scanned), `import a.b`, `from a import b` and `from .. import c` resolved from
-# the importer's own directory, a `/` chain, a path handed to `open`, the tail
+# scanned), `import a.b`, `from a import b`, `import_module("a.b")` and
+# `from .. import c` resolved from the importer's own directory (no scanned
+# module's directory holds `c`), a `/` chain, a path handed to `open`, the tail
 # of a tracked path, a bare file name in a scanned module's directory, and a
 # literal naming a directory of files, read as its glob and searched for
 # imports. A lane whose job the workflow lacks is refused. The tree index scans
@@ -37662,8 +37663,9 @@ try:
                       'A = ROOT / "data" / "a.json"\nB = open("cfg/b.txt")\nC = ROOT / "cases"\n'
                       'D = open("deep/conf.yaml")\nE = ROOT / "lib2"\nimport helper2\n'
                       'from pkg.deep import x\n',
-            "pkg/deep/x.py": 'import pkg.mod_a\nfrom .. import up\nN = open("near.txt")\n',
-            "pkg/mod_a.py": "", "pkg/up.py": "", "pkg/deep/near.txt": "", "lib2/helper2.py": "",
+            "pkg/deep/x.py": 'import other.mod_a\nfrom .. import up\nN = open("near.txt")\n'
+                             'import importlib\nD = importlib.import_module("dyn.mod")\n',
+            "other/mod_a.py": "", "dyn/mod.py": "", "pkg/up.py": "", "pkg/deep/near.txt": "", "lib2/helper2.py": "",
             "etc/deep/conf.yaml": "",
             "m.py": 'import never_followed\n', "m_dep.txt": "", "lib/helper.py": "",
             "data/a.json": "", "cfg/b.txt": "", "cases/one.json": "", "unread.txt": "",
@@ -37678,19 +37680,20 @@ try:
         _ngd_real_literals, _ngd_scans = _ng._literals, []
         _ng._literals = lambda _t: (_ngd_scans.append(1), _ngd_real_literals(_t))[1]
         try:
-            _ngd_got = [_ng.job_reads("slow", Path(_ngd_td), workflow=_ngd_flow,
-                                      measured={"m.py": ["m_dep.txt"]}, index=_ngd_ix)
+            _ngd_got = [_ng.job_reads("slow", _ngd_ix, workflow=_ngd_flow,
+                                      measured={"m.py": ["m_dep.txt"]})
                         for _ in range(2)]
         finally:
             _ng._literals = _ngd_real_literals
         try:
-            _ngd_no_job = _ng.job_reads("mutation-nightly", Path(_ngd_td), workflow=_ngd_flow,
-                                        measured={}, index=_ngd_ix)
+            _ngd_no_job = _ng.job_reads("mutation-nightly", _ngd_ix, workflow=_ngd_flow,
+                                        measured={})
         except ValueError as _ngd_ve:
             _ngd_no_job = f"ValueError: {_ngd_ve}"
     _NG_DERIVE = [
         _ngd_got[0] == ({"run.py", "m.py", "m_dep.txt", "lib/helper.py", "data/a.json", "cfg/b.txt",
-                         "etc/deep/conf.yaml", "lib2/helper2.py", "pkg/deep/x.py", "pkg/mod_a.py",
+                         "etc/deep/conf.yaml", "lib2/helper2.py", "pkg/deep/x.py", "other/mod_a.py",
+                         "dyn/mod.py",
                          "pkg/up.py", "pkg/deep/near.txt"},
                         ["cases/*", "lib2/*"]),
         _ngd_got[1] == _ngd_got[0],
@@ -37702,7 +37705,7 @@ except Exception as _ngd_exc:  # noqa: BLE001 -- one red check, never a partial 
     _NG_DERIVE = [f"{type(_ngd_exc).__name__}: {_ngd_exc}"]
 R.check(
     "the gate's read derivation follows each rule it states, scanning each module once per tree",
-    _NG_DERIVE[:4] == [True, True, 6, True],
+    _NG_DERIVE[:4] == [True, True, 7, True],
     "(every rule's read derived; the same on a second lane; modules scanned for both; "
     f"a lane with no job refused; the reads) -> {_NG_DERIVE}",
 )

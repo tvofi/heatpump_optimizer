@@ -215,7 +215,7 @@ def _resolve(rel: str, scanned, roots: set[str], tracked: set[str]) -> list[str]
     return out
 
 
-def static_reads(starts, index: TreeIndex, measured=None,
+def static_reads(starts, index: TreeIndex, measured: dict,
                  search=("tests/hastub",)) -> tuple[set[str], set[str]]:
     """(files, leaf directories) the scripts `starts` read, transitively.
 
@@ -226,7 +226,6 @@ def static_reads(starts, index: TreeIndex, measured=None,
     when it is a tracked path, the tail of one, or a file name in a
     directory the scanned files name."""
     tracked, every_dir, leaf, by_name = index.tracked, index.every_dir, index.leaf, index.by_name
-    measured = measured or {}
     roots, parsed, files = set(search), {}, set()
     todo = {s for s in starts if s.endswith(".py") and s in tracked}
     while todo:  # to a fixpoint: a new root can resolve an earlier import
@@ -255,15 +254,13 @@ def static_reads(starts, index: TreeIndex, measured=None,
     return files, leaves
 
 
-def job_reads(lane: str, root: Path = ROOT, workflow: str | None = None,
-              measured: dict | None = None,
-              index: TreeIndex | None = None) -> tuple[set[str], list[str]]:
+def job_reads(lane: str, index: TreeIndex, workflow: str | None = None,
+              measured: dict | None = None) -> tuple[set[str], list[str]]:
     """(files, globs) the jobs `lane` decides read: every tracked path their
     text names, each local composite action they use, and every script among
     them (or imported from a directory an inline `sys.path` names) followed
     by `static_reads`, a measured script by its closure."""
-    index = index or TreeIndex(tracked_files(root), root)
-    tracked = index.tracked
+    root, tracked = index.root, index.tracked
     if measured is None:
         measured = (read_json(root / "tests/closures.json") or {}).get("closures", {})
     flow = (root / WORKFLOW).read_text() if workflow is None else workflow
@@ -353,7 +350,7 @@ def all_paths(root: Path = ROOT, cases: dict | None = None) -> dict:
     out = {}
     for lane in LANES:
         exact, globs = lane_paths(lane, closures, cases, declared)
-        files, leaves = job_reads(lane, root, flow, closures.get("closures", {}), index)
+        files, leaves = job_reads(lane, index, flow, closures.get("closures", {}))
         out[lane] = (exact | files, [*globs, *leaves])
     return out
 
