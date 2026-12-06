@@ -1,0 +1,106 @@
+R11-D12-curve-learner-surface (D12 survey pass 3, gap P3-G6, ref handoff-body/r11-d12-survey-p3 at 66fcb7282b64). The curve bias reaches the plant only through `heat_curve.publish`'s sinks: an ECL110 command topic (`ecl110_displace_set_topic`, `ecl110_command_topic`) or the curve entity (`heat_curve_displace_entity`). With none stored, `_track_curve_comfort` still learned, walked the bias down, published it as the coordinator's `heat_curve.bias_k`, and on a comfort miss logged from curve_learning.py that the bias had been applied and reset; nothing applied it.
+
+The fix names the sinks once, `heat_curve.commanded` (heat_curve.py owns `publish`), and reads it at the three places the learner's surface is decided:
+
+- `_track_curve_comfort`: the existing `curve_learning_enabled` guard also requires a sink, so no evidence is collected and no bias moves without one. The "applied; bias reset" log line is reached only from this method, so it now fires only where `publish` applies the bias.
+- `_load_t4b_learners` (the store loader's and the snapshot restore's one parser): a stored curve bias is loaded only beside a sink. An install that learned a bias before this fix with no sink starts at 0, so the bias it never validated is not applied the first time a sink is added (a sink change is an options save, which reloads the entry through this loader).
+- the options row `curve_learning_enabled` takes `when=heat_curve.commanded`: not offered without a sink.
+
+docs/configuration.md's row for the option says when it is shown, in the form the page's other gated rows use ("Shown when ...").
+
+Alternatives that lost: a separate guard plus a runtime reset in `_track_curve_comfort` (the first draft): +5 lines in the coordinator class, breaching `class_excess_loc`, `max_class_loc` and `module_excess_loc` at zero headroom; folding the check into the existing guard and the existing loader condition costs the class no line. A dormant notice on the option row instead of hiding it: the row would still be stored and read, and the hidden row is the pattern the table already uses for a gated row (`when=`). Rewording the log line: it is true wherever it can still fire, so no wording change is owed. The bias application in `async_publish_ecl110_command` is left as is: it feeds `publish`, which sends nothing without a sink.
+
+## Setup matrix
+
+D12 axes this change reaches: control surface, learning flag, room list (a learner input), and the stored learner state at both ends of its range. Every cell is one row of the check "the curve learner runs, keeps a stored bias and is offered only where a displace sink exists (R11-D12-curve-learner-surface)" in tests/features_model.py, which drives the real `_load_t4b_learners`, `_track_curve_comfort` and `config_flow._page_rows("learning_features", ...)`:
+
+| curve surface | learning | room list | stored bias | tracked | bias after | row offered |
+|---|---|---|---|---|---|---|
+| none | on / off | absent / mapped | 0 / BIAS_MIN | no | 0 | no |
+| ECL110 state topic only (a read, no sink) | on / off | absent / mapped | 0 / BIAS_MIN | no | 0 | no |
+| ECL110 set topic | on | absent / mapped | 0 / BIAS_MIN | yes | stored | yes |
+| ECL110 legacy command topic | on | absent / mapped | 0 / BIAS_MIN | yes | stored | yes |
+| number offset entity | on | absent / mapped | 0 / BIAS_MIN | yes | stored | yes |
+| input_number offset entity | on | absent / mapped | 0 / BIAS_MIN | yes | stored | yes |
+| persistent (number entity, kind persistent) | on | absent / mapped | 0 / BIAS_MIN | yes | stored | yes |
+| any of the five sinks above | off | absent / mapped | 0 / BIAS_MIN | no | stored | yes |
+
+7 surfaces x 2 learning x 2 room lists x 2 stored biases = 56 cells, asserted as a count. The bias reaching the write with a sink present is pinned at the base already ("the published displace carries the learned bias" for ECL110 and "the learned curve bias reaches the entity: 3 with a -1 bias sends 2; with curve learning off, 3" for the entity, both tests/features.py) and re-measured by the finder's harness's `offset` arm below. Buffer, secondary heat, mixing valve, DHW, emitters, zones beyond the room list, cooling and the optional sensors other than the room list: not reached; the learner reads only the zone temperatures and the base comfort floor, and the gate reads only the three sink slots.
+
+Enumeration (fixer.md step 8), `grep -n "curve_learning_enabled" custom_components/heatpump_optimizer/*.py` at the head, four lines, each dispositioned:
+
+- const.py:1273 `CONF_CURVE_LEARNING_ENABLED` (the key's definition): no behaviour; its one form reader, the config_flow.py `learning_features` row (read by constant name, so the grep does not return it), is closed in this diff (`when=heat_curve.commanded`).
+- entry_config.py:177 (the parse): no behaviour.
+- coordinator.py:7446 `async_publish_ecl110_command` (the bias joins the displace): already guarded by route; its one sink is `heat_curve.publish`, which writes nothing without a sink, and the bias it adds is now 0 on a sinkless install (not learned, not loaded).
+- coordinator.py:8977 `_track_curve_comfort`: closed in this diff.
+
+The predicate's input domain (fixer.md step 8): the three sink slots, each alone, the read-only state topic alone, none, and the entity under both target kinds, are the matrix's surface axis; the hand mutants below remove each `or` arm and add the state topic, each killed.
+
+## Head
+
+`0e0afc8a9281a97c3fea853f8119d2c391198510`, merge base `4ef23b9b357b33eca3eb6579e20842faab287f6d` (origin/main, Merge #4131), gate and figures measured 2026-12-06 13:00Z to 2026-12-06T15:48Z.
+
+## Mutation proof
+
+Each probed with `python3 tools/audit/seat/mutant_run.py --probe --diff 4ef23b9b357b33eca3eb6579e20842faab287f6d...HEAD --mutant '<site>' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_model.py'` at 54eb06c975 (production unchanged since):
+
+- `PROOF custom_components/heatpump_optimizer/coordinator.py:8977 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (the learner's gate, reverted to `curve_learning_enabled` alone)
+- `PROOF custom_components/heatpump_optimizer/coordinator.py:4625 LINE_REVERT: ...` (the loader's condition, reverted), the same text
+- `PROOF custom_components/heatpump_optimizer/config_flow.py:1959 LINE_REVERT: ...` (the row without `when=`)
+- `PROOF custom_components/heatpump_optimizer/coordinator.py:8977 GUARD_OFF: ...`, `PROOF custom_components/heatpump_optimizer/coordinator.py:4625 GUARD_OFF: ...`
+- `PROOF custom_components/heatpump_optimizer/heat_curve.py:121 RETURN_DEL: ...`, `PROOF custom_components/heatpump_optimizer/heat_curve.py:120 STMT_DEL: ...`
+
+Hand mutants (`--spec`, same command): `and` to `or` in each of the two guards (`load_boolop_or`, `track_boolop_or`), each `or` arm of `commanded` removed (`drop_set_topic`, `drop_command_topic`, `drop_entity`), the state topic added as a sink (`add_state_topic`), and `return True`: all seven `PROOF ... killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`.
+
+With the fix reverted (a `git archive 4ef23b9b35` copy with the head's tests/features_model.py): `1 of 67 FEATURE CHECKS (MODEL SEAM) FAILED`, the matrix check, wrong in 16 cells, every sinkless cell (none and state topic only, x learning x room list x stored bias) and no sink cell.
+
+## Unpinned sites
+
+`tools/pr/ci_predict.py`: 5 sites the diff adds with no ledger pin. Two replace lines whose `killed_by` pins named the old text (`_track_curve_comfort.GUARD_OFF.8cec65d2`, `_load_t4b_learners.GUARD_OFF.aac9118d`), read STALE PIN by the same predictor and deleted in this branch, since mutation-autofix never drops one:
+
+- custom_components/heatpump_optimizer/coordinator.py:4625 BOOLOP: pinned by mutation-autofix; killed here by `load_boolop_or` (`## Mutation proof`)
+- custom_components/heatpump_optimizer/coordinator.py:4625 GUARD_OFF: pinned by mutation-autofix (old pin aac9118d); killed here by the GUARD_OFF probe
+- custom_components/heatpump_optimizer/coordinator.py:8977 BOOLOP: pinned by mutation-autofix; killed here by `track_boolop_or`
+- custom_components/heatpump_optimizer/coordinator.py:8977 GUARD_OFF: pinned by mutation-autofix (old pin 8cec65d2); killed here by the GUARD_OFF probe
+- custom_components/heatpump_optimizer/heat_curve.py:121 RETURN_DEL: pinned by mutation-autofix; killed here by the RETURN_DEL probe
+
+## Null control
+
+- Installs not setting the key: `curve_learning_enabled` defaults off, and the bias is published unchanged wherever a sink exists. Goldens: `GOLDEN_MODE=drift python3 tests/env_drift.py --all 4ef23b9b357b33eca3eb6579e20842faab287f6d` (the gate's run) reads every solve and coordinator fixture byte-identical to the merge base; the one fixture that moves is `config_flow` (float-free), whose config stores no sink: `config_flow.learning_features.model.fields.curve_learning_enabled: present on one side only`, removed at this head, claimed in tests/golden/claimed_drift.txt (main's inherited R11-D12-tank-ambient line replaced) and re-recorded with `golden.py --record --only config_flow`.
+- The one behaviour that moves with the key unset: a sinkless install holding a stored curve bias from before (learned while the flag was on) now publishes `bias_k` 0 instead of it; the matrix's learning-off, sinkless, BIAS_MIN cells pin it. No fixture stores one.
+- With a sink, the finder's harness's `offset` arm: `null_offset_applied_k=-1` at base and head; `--learning-off` gives `learned_unapplied_arms=0` and `null_offset_applied_k=0` at both.
+- Existing learner tests that enabled curve learning on a sinkless fixture (tests/features.py `_c2c`, `_c2e`, `_c2f`, `_T2_CURVE_GATE_CFG`, `_t2_room_readers`, `_t2_nan_zones`, `_p8s_cc`, the T4b round trip `_cq4`, the factory-reset undo's `_FR_DATA`; tests/guard_pins.py `_lrn_curve`; tests/finite_boundary.py `_build_coord`, whose loader sweep round-trips the stored curve learner) now store `ecl110_displace_set_topic`, the configuration they model; each asserts what it asserted before. tests/config_flow_steps.py's render seed stores the same topic so the gated row renders in "every field every page renders is a registry row for that page".
+
+## Figures
+
+At `0e0afc8a9281a97c3fea853f8119d2c391198510`, PYTHONPATH=tests/hastub, this host (x86_64, OPENBLAS_CORETYPE Haswell):
+
+- finder's harness, committed byte for byte from 66fcb7282b64's BODY.md Appendix A as dev/audit/rounds/round11/D12-survey-p3/curve_learner_no_surface.py (sha1 acd49e7a04a0ef0fa98db2efe4a4faa0f5742dd6): `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D12-survey-p3/curve_learner_no_surface.py`
+  - at 4ef23b9b357b (merge base): `RESULT learned_unapplied_arms=2`, `RESULT null_offset_applied_k=-1` (cells nosurf and nosurf_rooms `bias_k=-1.4 applied_k=0.0`, offset `bias_k=-1.4 applied_k=-1`)
+  - at the head: `RESULT learned_unapplied_arms=0`, `RESULT null_offset_applied_k=-1` (nosurf and nosurf_rooms `bias_k=0.0`, offset `bias_k=-1.4 applied_k=-1`)
+  - `--learning-off`, both ends: `learned_unapplied_arms=0`, `null_offset_applied_k=0`
+- tests/features_model.py: `ALL 67 FEATURE CHECKS (MODEL SEAM) PASSED` (66 at the merge base): `PYTHONPATH=tests/hastub python3 tests/features_model.py`; under every kernel CI draws: `bash tools/audit/seat/cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/features_model.py` reads `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`
+- matrix cells: 56, the product of the four axes' sizes (7 x 2 x 2 x 2), asserted by the check as a count; at the merge base 16 wrong, all sinkless
+- structure: `python3 tests/structure.py` reads `STRUCTURE RATCHET PASSED`; the first draft read class_excess_loc, max_class_loc and module_excess_loc +5 each, paid by folding the check into the existing guard and loader condition (no raise)
+- Architecture score: `python3 tools/audit/archscore/score.py --diff 4ef23b9b357b33eca3eb6579e20842faab287f6d HEAD` reads `Architecture score: dS +0.0000 NULL` (the first draft read `coord_footprint 2473->2476`, WORSENS)
+- `python3 dev/audit/harnesses/features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))`; the matrix section homes to the model seam (curve_learning, with config_flow as surface, ties to model by ORDER); tests/features.py's line count is unchanged from the merge base (the edits there are 1:1)
+- scope: `python3 tests/closure.py select --diff 4ef23b9b357b33eca3eb6579e20842faab287f6d` reads `MODE: SCOPED -- 30 script(s) run, 10 scoped out`; run at this head as `GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=4ef23b9b357b33eca3eb6579e20842faab287f6d PYTHONPATH=tests/hastub ./tests/run.sh`: `32 TEST SCRIPT(S) PASSED; 9 SCOPED OUT AND NOT RUN`, exit 0 (tests/features.py `ALL 6460 FEATURE CHECKS PASSED`, tests/entities.py `ALL 2896 ENTITY CHECKS PASSED`, tests/env_drift.py `NO UNCLAIMED DRIFT: 56 scenario(s) checked` and `NO STALE FIXTURE: 56 committed fixture(s)` among them)
+- closures: the new harness joins tests/harness_headers.py's recorded closure (`tests/derive_closures.sh --single tests/harness_headers.py`, Linux), since that script's discovery opens `dev/audit/rounds/round*/D*/*.py`
+- `PYTHONPATH=tests/hastub python3 tests/env_drift.py --claims-only 4ef23b9b357b33eca3eb6579e20842faab287f6d`: `claims hygiene: 4ef23b9b357b33eca3eb6579e20842faab287f6d ok`
+
+## Red checks
+
+- `tests / mutation` (predicted, not yet run: no pull request exists): `tools/pr/ci_predict.py` predicts the five ADDED UNPINNED sites under `## Unpinned sites`, each killed by tests/features_model.py (`## Mutation proof`). The cheaper detector exists and ran: `tools/pr/ci_predict.py` inside `prepr.sh`, 21 s here, which is how the sites are named above; mutation-autofix commits the pins (`ci-autofix.md`), and the reviewer re-checks this line after that commit.
+
+## Forward-carry
+
+none
+
+## Friction
+
+none
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
