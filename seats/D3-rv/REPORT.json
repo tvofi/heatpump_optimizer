@@ -538,7 +538,62 @@
   },
   {
    "id": "D3-s1-70",
-   "vote": "pending"
+   "status_at_main": "fixed-at-main",
+   "V1_reproduce": {
+    "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_5e8d48ef.py",
+    "tree": "main c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "caseB_enabled_factor0 baseline=(5.0, 10.0) suppressing=False, mutant=(0.0, 3.0) False; caseA_disabled_factor1 baseline=(5.0, 10.0) False, mutant=(5.0, 3.0) True; null_moved=0 (identical; line at main coordinator.py:8571)",
+    "load1": 1.9,
+    "thread_factor": 1.0,
+    "outcome": "probe reproduced; the survival half does not hold at main (see V2)",
+    "perturbation": {
+     "change": "`and` -> `or` in `if tariff.enabled and factor > 0.0:`, in memory",
+     "got": "caseA guard engages (False -> True); caseB threshold 10 -> 3",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": {
+     "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D3/s1/probe_5e8d48ef.py (harness copied into $HOME/rv-base at its harness_path)",
+     "tree": "baseline 92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+     "got": "identical to main and to the finder",
+     "load1": 0.49,
+     "thread_factor": 1.0,
+     "outcome": "reproduced exactly",
+     "perturbation": {
+      "change": "`and` -> `or` in `if tariff.enabled and factor > 0.0:`, in memory",
+      "got": "same",
+      "moved_as_stated": true
+     }
+    }
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && python3 tools/audit/seat/mutant_run.py --in-place --spec $HOME/rv-D3/seat/v2/spec.json --cmd 'bash $HOME/rv-D3/seat/v2/v2cmd.sh' --timeout 9000  (stage 1: guard_pins, features_model/actuation/surface/inputs, config_flow_steps, validate, doc_claims, block_duty, edge, stop at first red; stage 2: GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=8a9c9a5e54b9a42fcc70d0baab4f765bfbeaee3a (main^1; GOLDEN_REF=main trips env_drift's and stress.py's self-comparison refusal) tests/run.sh, which runs env_drift.py --all and every script incl. stress.py). NULL: SURVIVED NULL (full gate rc=0, 3078 s, load1 1.14); own probe: cd <clean main worktree> && PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-70",
+    "metric": "(decisive) mutant_run.py verdict for THIS finding's exact old->new line at main through the full CI gate; (beside it) cases of own inputs whose public output moves under the whole-module mutant, null case must be 0",
+    "got": "KILLED D3-s1-70_5e8d48ef at main in stage 1 by tests/guard_pins.py (7 s, load1 1.10): 1 of 444 checks fails, 'R11-D3-PINS-fabric 25fb4eaf factor-0 window never guards' (tests/guard_pins.py:3709, added by 6a370cbdcc 'R11-D3-PINS-fabric pins for 34 learners-seam survivors', 2026-11-30; absent from the baseline's guard_pins.py, grep 0). It pins the enabled/factor-0 arm (the finder's caseB); this one kill is enough to close the and->or gap. Own probe (16 kW fuse, 7 kW meter, 4 kW stale peak): moved=2/2 -- disabled tariff ((7,16) False -> (7,4) True, the guard engages on a disabled tariff), masked-month enabled ((7,16) -> (0,4)); null=0 (enabled, factor 1)",
+    "load1": 1.1,
+    "difference": "fixed since the baseline: the killing pin postdates the baseline",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: the verdict is a pass/fail count and the probe numbers are deterministic floats/labels, immune to load; gate wall provisional (load1 ~1.1) -- holds",
+     "gate mode: run at main through GATE_SCOPE=full GOLDEN_MODE=drift (env_drift.py --all against main^1) -- the CI mode, not the 5-fixture default; KILLED there in stage 1 by tests/guard_pins.py",
+     "grid artefact: not an aggregate; own V2 cases are listed one by one -- holds",
+     "null control: mutant_run's automatic NULL SURVIVED on the full gate (rc=0), and both probes' null arms read 0 -- present and passing",
+     "real HA vs stub: _on_power_event is the real meter listener; a disabled tariff with peaks restored by PeakTracker.from_dict and an enabled tariff whose months mask excludes the month are both real states -- reachable. The probe and mine call the method on a SimpleNamespace with real PeakTracker/GuardState, which is a stub-level drive but does not touch the FakeHass executor trap",
+     "severity by consequence: at the baseline the mutant would have let a disabled capacity tariff's stale peak engage the peak guard and suppress heating silently (wrong comfort if it shipped); as a test gap, low; at main nil"
+    ],
+    "null_control": {
+     "command": "PYTHONPATH=tests/hastub python3 $HOME/rv-D3/seat/rv_v2.py D3-s1-70",
+     "got": "null=0; gate NULL SURVIVED"
+    },
+    "test_gap_mutation": "custom_components/heatpump_optimizer/coordinator.py:8571 (main; baseline :8806) `and` -> `or`; at main tests/guard_pins.py:3709 fails on it",
+    "severity": "low",
+    "seam_rule": "the finder's rule (tabulate.py --tsv | grep SURVIVED) lists its own baseline survivor table, a record and not a re-measure at main; it does enumerate the phenomenon (surviving single-line mutants) as a class, so it is accepted as the class rule, with mutant_run.py over the line as the per-seam check at main",
+    "class": "hygiene"
+   },
+   "vote": "verify",
+   "vote_severity": "low",
+   "metric_definition": "mutant_run verdict for the exact line edit through the full CI gate at main; probe: (projection, threshold) handed to GuardState.update and its suppressing flag"
   },
   {
    "id": "D3-s1-71",

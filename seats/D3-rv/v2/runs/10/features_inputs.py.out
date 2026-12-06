@@ -1,0 +1,8 @@
+
+=== Feature modules: the inputs seam ===
+
+-- R11-SEAM-combi-split: hot water counted by use on a combi store, the fraction and the forecast
+  ok   combi recount: the fraction is the tap's kWh over the tap's plus the space heat drawn from the store (draw 1, space drawn 3, a charging step 2: 0.25; a half kWh tap alone: 1.0)
+  ok   and no series, or no outflow at all, is no fraction (never 0 or 1)
+  ok   combi recount (forecast): with a fraction the hot-water cost is the fraction of the duty's, and the baseline and predicted costs, which savings reads, do not move
+  ok   combi recount null control (forecast): with no fraction the hot-water cost is bitwise the marginal-cost rule's, predicted minus the space plan priced alone
