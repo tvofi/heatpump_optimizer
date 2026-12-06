@@ -2973,12 +2973,19 @@ SYSID_KERNELS = ("identify", "identify_slab", "_size_step_power", "_unadoptable"
 #: ``away`` holds the set_away override with a return ahead and the house
 #: below its recovery target (D14-s1-01: the recovery estimate); ``learner``
 #: opens the space-heating learners' gates, which the DHW-only fixture keeps
-#: shut, so the interval replay runs.
-KERNEL_ARMS = {"base": 3.0, "fallback": 3.0, "sysid": 6.0, "away": 3.0, "learner": 3.0}
+#: shut, so the interval replay runs; ``whatif`` replays the owner's day,
+#: whose steady plan prices the fuse advisor's what-if reference days
+#: (``whatif.reference_days``), a seam the DHW-only day never reaches
+#: (D14-s3-03). Each arm: (fixture, hours replayed).
+_SYNTHETIC = "synthetic-dhw-only.json"
+KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
+               "sysid": (_SYNTHETIC, 6.0), "away": (_SYNTHETIC, 3.0),
+               "learner": (_SYNTHETIC, 3.0),
+               "whatif": ("owner-2026-10-30-away.json", 1.0)}
 
 
-def kernel_routes(arm: str, hours: float) -> dict:
-    """Kernel calls per route over ``hours`` of the synthetic day, in this process."""
+def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
+    """Kernel calls per route over ``hours`` of ``fixture``'s day, in this process."""
     import threading
     from collections import Counter
 
@@ -3126,7 +3133,7 @@ def kernel_routes(arm: str, hours: float) -> dict:
         # power on a DHW-only day) are their business, not this arm's.
         cm.HeatPumpOptimizerCoordinator._learning_frozen = lambda self, *a, **k: None
         cm.HeatPumpOptimizerCoordinator._interval_space_power = lambda self: 3.0
-    src = json.loads((FIXTURES / "synthetic-dhw-only.json").read_text())
+    src = json.loads((FIXTURES / fixture).read_text())
     start = datetime.fromisoformat(src["window"]["start"])
     src["window"]["end"] = (start + timedelta(hours=hours)).isoformat()
     with tempfile.TemporaryDirectory() as tmp:
@@ -3140,11 +3147,13 @@ def kernel_routes(arm: str, hours: float) -> dict:
 
 def kernel_checks() -> list[tuple[str, bool, str]]:
     """Each arm in its own interpreter (patches never leak), run side by side."""
-    tz = json.loads((FIXTURES / "synthetic-dhw-only.json").read_text()).get("time_zone") or "UTC"
+    def tz(fixture):
+        return json.loads((FIXTURES / fixture).read_text()).get("time_zone") or "UTC"
+
     procs = {arm: subprocess.Popen(
         [sys.executable, str(Path(__file__).resolve()), "--kernels", arm],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-        env=child_env(tz), cwd=ROOT) for arm in KERNEL_ARMS}
+        env=child_env(tz(fixture)), cwd=ROOT) for arm, (fixture, _) in KERNEL_ARMS.items()}
     runs: dict[str, dict | None] = {}
     for arm, proc in procs.items():
         out, err = proc.communicate()
@@ -3198,6 +3207,11 @@ def kernel_verdicts(runs: dict[str, dict | None]) -> list[tuple[str, bool, str]]
          reached("learner", "coordinator.py:_replay_interval")
          and got("learner", "loop") == 0 and got("learner", "executor") == 0,
          detail("learner")),
+        ("P10: the fuse advisor's what-if prices its reference days in the "
+         "process worker, never on the loop (D14-s3-03)",
+         reached("whatif", "whatif.py:reference_days")
+         and got("whatif", "loop") == 0 and got("whatif", "executor") == 0,
+         detail("whatif")),
     ]
 
 
@@ -3246,7 +3260,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     if args.kernels:
-        print(MARK + json.dumps(kernel_routes(args.kernels, KERNEL_ARMS[args.kernels])))
+        print(MARK + json.dumps(kernel_routes(args.kernels, *KERNEL_ARMS[args.kernels])))
         return 0
 
     if args.one:
