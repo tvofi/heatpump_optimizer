@@ -12009,6 +12009,17 @@ const STOCK_THEMES = {
       `single-zone ${lowerPast(oc)}, two-zone ${lowerPast(tc)} past lower point(s)`);
   }
   {
+    // And for the irradiance: a solar sensor publishing no horizon draws no
+    // recorded irradiance; the same history beside its horizon does.
+    const dark = twoZone(withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true }));
+    dark[SOLAR_ID] = { ...dark[SOLAR_ID], attributes: { ...dark[SOLAR_ID].attributes, forecast: [] } };
+    const { c: sc } = await deep(realisticHistory(FROZEN), dark, -10);
+    const { c: lc } = await deep(realisticHistory(FROZEN), undefined, -10);
+    check("D12 P3-G4: a solar sensor with no published horizon draws no recorded irradiance",
+      past(sc, "solar", "ghi").length === 0 && past(lc, "solar", "ghi").length > 0,
+      `no horizon ${past(sc, "solar", "ghi").length}, horizon ${past(lc, "solar", "ghi").length} past point(s)`);
+  }
+  {
     // D12 pass 3, P3-G5, the combination matrix: DHW {present, absent} x tank
     // probe {mapped, absent} x a foreign sensor.vp_dhw_temperature {absent,
     // present} x view {live, panned 10 h into the recorded past}. The tank
