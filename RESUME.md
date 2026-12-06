@@ -33,3 +33,14 @@ the mutated lines of 62, 65, 67, 69; same-line pins exist for 63, 64, 66, 68, 70
 5. On return: fold survivors open at main as in b1 (fold/make_fold.py ROUTE -> D3 destinations; fold/make_groups.py
    pattern; brief_lint; queue lines to main; fixers via fold/fire_fixers.sh, max 4), append b2 rows to the register ref,
    and send main the per-finding summary.
+
+# Update 2026-12-06 ~21:45Z, cloud seat RIC (moved from the local seat after the reboot)
+- Cloud comms: wip refs/heads/handoff-wip/finder-r11-RIC (PROGRESS.log, seats/RIC/STATE.md, brief.tmpl); inbox refs/heads/inbox/finder-r11-RIC.
+- RV-D3 RETURNED: handoff/audit-r11-reverify-D3 c0834b012ce5636a0eccf3ed4fe0b297bd4aad26
+  (REPORT at dev/audit/rounds/round11/D3/rv/REPORT.json). Votes: 52 63 64 62 65 66 67 68 70 71 verify; 69 weaken.
+  Verifier status_at_main: 65, 66 fixed-at-main; others reproduced (see REPORT).
+- Judge b2 PUBLISHED (not fired): dispatch/probe-reintake-r11-judge-b2 95abfc9b02e44478147bd373b2745939b9100ee3,
+  PROMPT.md pinned at 7e829f9d78e5fb55161761417a1b77868bbb00bf; head c6e70c0b (the verifier's head, same as b1).
+  Box RJ2; returns handoff/audit-r11-reintake-judge-b2, handoff-body/reintake-r11-judge-b2, handoff-wip/finder-r11-RJ2.
+- NEEDS MAIN: fire PAYLOAD.json from that ref (main was unreachable from the cloud seat: no peer sessions).
+- Steps 4-5 of "Next step" (watch J2, fold survivors) stay with whoever holds this seat when the judge returns.
