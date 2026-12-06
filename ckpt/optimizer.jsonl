@@ -42,3 +42,6 @@
 {"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:e3471c406763", "s": "tests/edge.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:6c35546e20dd", "s": "tests/edge.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/optimizer.py:2400:GUARD_OFF:64bdff7d275b", "s": "tests/edge.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:e3471c406763", "s": "tests/optimality.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:5102:CLAMP_DROP:6c35546e20dd", "s": "tests/optimality.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/optimizer.py:2400:GUARD_OFF:64bdff7d275b", "s": "tests/optimality.py", "hit": false}
