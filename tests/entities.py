@@ -746,9 +746,16 @@ R.check(
     f"_OPTION_PAGES has {len(config_flow._OPTION_PAGES)}, "
     f"strings name {len(_page_labels)}",
 )
-_missing_labels = [label for label in _page_labels if label not in readme]
+# The page-by-page table has one home, docs/configuration.md's "Changing
+# settings later" section, which the README links (R11-SEAM-docs, one home
+# per fact); the labels are read there, table rows only.
+_cfg_text = Path("docs/configuration.md").read_text()
+_cfg_later = _cfg_text.split("\n## Changing settings later", 1)[-1].split("\n## ", 1)[0]
+_cfg_rows = {_row.split("|")[1].strip() for _row in _cfg_later.splitlines() if _row.startswith("| ")}
+_missing_labels = [label for label in _page_labels if label not in _cfg_rows]
 R.check(
-    "the README names every options page by its real menu label",
+    "the README links the options-page table, and it names every options page by its real menu label",
+    "./docs/configuration.md#changing-settings-later" in readme and
     not _missing_labels,
     ", ".join(_missing_labels[:8]),
 )
