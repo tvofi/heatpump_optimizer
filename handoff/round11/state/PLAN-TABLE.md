@@ -287,7 +287,7 @@ gantt
 | R11-INSTR-head-readiness-P3 | IN | 1 | done | - | opus/opus | - | Parts C to E of the approved design of R11-INSTR-head-readiness (design 63adc2d194; part A merged as pull request 4027, part B as pull request 4068): the han... |  |
 | R11-OWNER-FLOW-METER-HEAT | CORE | 1 | review | - | opus/opus | - | Owner item (tvofi, 2026-12-04), folded into round 11. |  |
 | R11-OWNER-HEAT-BLOCK | CORE | 1 | review | - | opus/opus | - | Owner item (tvofi, 2026-12-04), folded into round 11, owner verbatim: "add a group to the plan and start it, a third 2,4,6,8h panel on the card under the boo... |  |
-| R11-RELAY-UPDATE-CONFLICT | IN | 1 | review | - | opus/opus | - | Part 2 of the approved design of R11-CARRY-RELAY-P12 (design/r11-carry-relay-p12 at cbadbd983a, approved by design-verdict/r11-carry-relay-p12 at e39757f7a7;... |  |
+| R11-RELAY-UPDATE-CONFLICT | IN | 1 | carries-open | - | opus/opus | - | Part 2 of the approved design of R11-CARRY-RELAY-P12 (design/r11-carry-relay-p12 at cbadbd983a, approved by design-verdict/r11-carry-relay-p12 at e39757f7a7;... |  |
 | R11-TOOLCHAIN-FRESHNESS | IN | 1 | in-progress | - | opus/opus | - | Parts A and B of the approved design of R11-CARRY-TOOLCHAIN (design/r11-carry-toolchain at 19ccdd8060, approved by design-verdict/r11-carry-toolchain at c33c... |  |
 | R11-CARRY-FOLD-REFUSAL | IN | 1 | done | - | opus/opus | - | Part C of the approved design of R11-CARRY-TOOLCHAIN (design/r11-carry-toolchain at 19ccdd8060, approved by design-verdict/r11-carry-toolchain at c33c356248)... |  |
 | R11-DISPATCH-STOP-TEXT | IN | 1 | done | - | opus/opus | - | Part D-stop of the approved design of R11-CARRY-TOOLCHAIN (design/r11-carry-toolchain at 19ccdd8060, approved by design-verdict/r11-carry-toolchain at c33c35... |  |
@@ -331,8 +331,8 @@ gantt
 | R11-MUTPIN-sensor | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/sensor.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-coordinator | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/coordinator.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-sysid | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/sysid.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
-| R11-MUTPIN-diagnosis | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/diagnosis.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
-| R11-MUTPIN-topology | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/topology.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
+| R11-MUTPIN-diagnosis | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/diagnosis.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
+| R11-MUTPIN-topology | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/topology.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-repairs | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/repairs.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-ledger | D3 | 1 | not-started | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/ledger.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-D12-no-indoor-lower-floor | CORE | 3 | not-started | - | opus/opus | - | Cut 2026-12-06 by a roster-cut seat from D12 survey pass 3 (read-only probe report BODY.md at commit 66fcb7282b64, ref handoff-body/r11-d12-survey-p3), on th... |  |
