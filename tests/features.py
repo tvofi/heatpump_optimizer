@@ -2241,45 +2241,44 @@ R.check(
 )
 
 
-# The wood arm: the level input ``hp_tank_temp`` is the useful floor of the
-# wood energy and the reference of the displacement, so it reads the best
-# level estimate (the seed), never None. Wood 70/60 degC (mean 65), outlet 55.
+# The wood arm (R11-D12-wood-hp-tank-probe, D12 G1): ``hp_tank_temp`` is a probe reading ok (combi: either probe of the
+# one store) or the two-tank model's plan state, else None ("zero when any needed sensor is missing"). Wood 70/60, outlet 55.
 def _r10bo_wood_expect(hp):
-    energy = (max(0.0, 65.0 - (hp + _r10bo_eh.WOOD_TANK_MIN_MARGIN))
-              * 1000.0 * _r10bo_eh.WATER_SPECIFIC_HEAT)
-    return round(energy, 6), round(min(1.0, max(0.0, (55.0 - hp) / (70.0 - hp))), 6)
+    if hp is None:
+        return None, 0.0, 0.0
+    energy = max(0.0, 65.0 - (hp + _r10bo_eh.WOOD_TANK_MIN_MARGIN)) * 1000.0 * _r10bo_eh.WATER_SPECIFIC_HEAT
+    return round(energy, 6), round(min(1.0, max(0.0, (55.0 - hp) / (70.0 - hp))), 6), None
 
 
-def _r10bo_wood(**kw):
-    _, _, _, coord = _r10bo_run(wood=True, **kw)
-    st = coord._external_heat.state
-    return (None if st.wood_energy_kwh is None else round(st.wood_energy_kwh, 6),
-            round(st.displacement, 6))
+def _r11wp(wood=True, **kw):
+    _, _, obs, coord = _r10bo_run(wood=wood, **kw)
+    st, p = coord._external_heat.state, getattr(coord, "_ctx", coord)._thermal_params
+    return ([o.hp_tank_temp for o in obs], (None if st.wood_energy_kwh is None else round(st.wood_energy_kwh, 6), round(
+        st.displacement, 6), 0.0 if st.free_heat_kw == 0.0 else None), p.two_tank_modelled, p.combi_tank_active)
 
 
-_r10bo_wlv, _, _r10bo_wobs, _ = _r10bo_run(wood=True)
-_r10bo_w = _r10bo_wood()
-R.check(
-    "R10-BUFFER-OPENLOOP (wood_seed): with no buffer probe the wood reference "
-    "hp_tank_temp is the plan's seed, and wood energy and displacement follow it",
-    [o.hp_tank_temp for o in _r10bo_wobs] == [41.0, 43.0]
-    and _r10bo_w == _r10bo_wood_expect(43.0) != _r10bo_wood_expect(40.0),
-    "hp_tank_temp=%r outputs=%r expect(43)=%r expect(40)=%r"
-    % ([o.hp_tank_temp for o in _r10bo_wobs], _r10bo_w,
-       _r10bo_wood_expect(43.0), _r10bo_wood_expect(40.0)),
-)
-R.check(
-    "R10-BUFFER-OPENLOOP (wood_seed): a buffer probe wins and the wood outputs "
-    "follow the reading (null control)",
-    _r10bo_wood(probe=38.0) == _r10bo_wood_expect(38.0),
-    "outputs=%r expect=%r" % (_r10bo_wood(probe=38.0), _r10bo_wood_expect(38.0)),
-)
-R.check(
-    "R10-BUFFER-OPENLOOP (wood_seed): no seed and no reading keeps today's 40 degC "
-    "level, so wood energy and displacement stay on, as at base",
-    _r10bo_wood(trajectory=()) == _r10bo_wood_expect(40.0),
-    "outputs=%r expect=%r" % (_r10bo_wood(trajectory=()), _r10bo_wood_expect(40.0)),
-)
+# The D12 matrix: every cell of two-tank x combi x buffer probe x hot-water probe x plan seed, 72 in all. A probe is unmapped,
+# reads (38.0 buffer, 47.0 hot water) or is "unavailable"; plan seeds 41.0, 43.0, the rig's valve and 500 L buffer. A quadrant's
+# literal is the expected hp_tank_temp per cell in that axis order: B the buffer reading, D the hot-water one, S the seed, - None.
+# The separate hot-water tank (non-combi, hot-water probe, no buffer probe) is the "------" quadrant's third and fourth cells.
+_r11wp_tt, _r11wp_cb = {"two_zone_mode": "on", "topology_layout": "two_tank_4way"}, {"dhw_combi_tank_enabled": True, "dhw_enabled": True}
+_r11wp_lv, _r11wp_ax = {"B": [38.0] * 2, "D": [47.0] * 2, "S": [41.0, 43.0], "-": [None] * 2}, (None, 38.0, "unavailable")
+_r11wp_grid = {(False, False): "------BBBBBB------", (False, True): "--DD--BBBBBB--DD--",
+               (True, False): "S-S-S-BBBBBBS-S-S-", (True, True): "S-DDS-BBBBBBS-DDS-"}
+_r11wp_cells = [(tt, cb, b, d, pl, code) for (tt, cb), codes in _r11wp_grid.items() for (b, d, pl), code in zip([
+    (b, d, pl) for b in _r11wp_ax for d in (None, 47.0, "unavailable") for pl in (True, False)], codes, strict=True)]
+_r11wp_bad = [(cell, got) for cell in _r11wp_cells if (got := _r11wp(probe=cell[2], dhw_probe=cell[3], extra={**(
+    _r11wp_tt if cell[0] else {}), **(_r11wp_cb if cell[1] else {})}, **({} if cell[4] else {"trajectory": ()}))) != (
+    _r11wp_lv[cell[5]], _r10bo_wood_expect(_r11wp_lv[cell[5]][-1]), cell[0], cell[1])]
+R.check("R11-D12-wood-hp-tank-probe: the wood reference hp_tank_temp is a probe reading or the two-tank model's plan state, else "
+        "None, and wood energy, displacement and free heat follow it (all 72 matrix cells)", len(_r11wp_cells) == 72 and not _r11wp_bad,
+        "cells=%d off=%r" % (len(_r11wp_cells), _r11wp_bad))
+_r11wp_off = {arm: _r11wp(**kw) for arm, kw in (
+    ("furnace_off", dict(extra={"wood_furnace_enabled": False})), ("no_wood_probes", dict(wood=False)),
+    ("detection_off", dict(extra={"external_heat_detection_enabled": False})), ("furnace_off_probe", dict(probe=38.0, extra={"wood_furnace_enabled": False})))}
+R.check("R11-D12-wood-hp-tank-probe: a gated-off detector hands the solve no free heat whatever the level, and an install with no wood probes publishes no wood energy",
+        all(out[1:] == (0.0, 0.0) for _hp, out, *_ in _r11wp_off.values()) and _r11wp_off["furnace_off"][0] == [None] * 2 and _r11wp_off[
+            "no_wood_probes"][1][0] is None and _r11wp_off["furnace_off_probe"][1][0] == _r10bo_wood_expect(38.0)[0], "off arms=%r" % (_r11wp_off,))
 
 # --- R10-DEMAND-OVERBOOK (#2499): the slab advances by the heat delivered ----
 R.section("R10-DEMAND-OVERBOOK: the unsensed slab advances by metered heat (#2499)")
@@ -76754,10 +76753,10 @@ R.check(
     list(_eg_req) == [50.0, 60.0, 64.0] and list(_eg_ceil) == [60.0, 60.0, 65.0],
     f"{list(_eg_req)} under {list(_eg_ceil)}",
 )
-_eg_decay, _eg_gain = _eg_dhw._tank_decay(ua=2.0, dt=1.0, c_dhw=0.5)
+_eg_decay, _eg_gain = _eg_dhw._tank_decay(_eg_dhw.DhwStore(0.5, 2.0, 0.0, 0.0, 0.0, 1.0, 0.0, False), 1.0)
 R.check(
     "EG-A2 an absurdly leaky tank's decay is clamped at 0, never a negative (unstable) factor",
-    _eg_decay == 0.0 and _eg_dhw._tank_decay(0.0, 1.0, 0.5)[0] == 1.0,
+    _eg_decay == 0.0 and _eg_dhw._tank_decay(_eg_dhw.DhwStore(0.5, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, False), 1.0)[0] == 1.0,
     f"decay {_eg_decay}",
 )
 _eg_conf, _ = _eg_sysid._r2_confidence(np.array([5.0, -5.0, 5.0]), np.array([1.0, 2.0, 3.0]), 12)
