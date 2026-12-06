@@ -37478,10 +37478,11 @@ R.check(
     "mutation lanes, workflow -> all, no record, off ancestry, forced, record carries "
     f"skipped lanes) -> {_NG_GOT}",
 )
-# The gate's own inputs and outputs: a lane's measured closure (a script's
-# recorded closure, its case closures' indexed files, `drivers_of`'s scripts),
-# git's answer in a scratch repository (an ancestor's diff, and None off the
-# ancestry), the step outputs, and the two subcommands end to end.
+# The gate's own inputs and outputs. The first is a lane's measured closure (a
+# script's recorded closure, its case closures' indexed files, `drivers_of`'s
+# scripts). The rest are git's answer in a scratch repository (an ancestor's
+# diff, and None off the ancestry), the step outputs, and the two subcommands
+# end to end.
 try:
     _ng_decl = {"common": ["g"], "lanes": {"x": {"drivers_of": ["custom_components/*"],
                                                  "scripts": ["tests/c.py"], "paths": ["h"]}}}
@@ -37553,8 +37554,8 @@ R.check(
     f"(green, red, other sha, unread, notice parsed, verdict satisfied, verdict bare) -> {_NG_REPORT}",
 )
 
-# `REQUIRED_LANES` is exactly the set the workflow defines -- the check above
-# pins that equality -- so a reason waiting for one of them to arrive is false
+# `REQUIRED_LANES` is exactly the set the workflow defines; the check above
+# pins that equality. So a reason waiting for one of them to arrive is false
 # however it is worded, and `last_measured` is the record that is owed instead.
 #
 # Key: (a lane in `REQUIRED_LANES` named in a deferral clause -- "until
