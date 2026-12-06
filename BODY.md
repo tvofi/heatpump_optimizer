@@ -35,6 +35,10 @@ Null control (D12): no production file changes, so every golden is byte-identica
 
 ## Head
 
+Head delta for re-review from `9ce0619f9e7e13c439eec018dfe37e37c2618e32`: none. The repair seat pushed no code, because the prescribed repair cannot pass the bare self-test (see `## Red checks`).
+
+`9ce0619f9e7e13c439eec018dfe37e37c2618e32` is this PR's head, unchanged: its code was already in it and main merged cleanly, so the orchestrator's script set this body without a push.
+
 `9ce0619f9e7e13c439eec018dfe37e37c2618e32` adds one commit to the previous head, containing only this PR's own row, `dev/programme/delivery/4132.md`. The authored code head is `41b76d6de445b16306dcba7a98a8436aae692fe2`.
 
 `17e87a84ffdbcfc9dee8068fc549a99c84a94476` merges origin/main `f6ac703681` into the authored code head `41b76d6de445b16306dcba7a98a8436aae692fe2` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below).
@@ -102,6 +106,7 @@ At the merge base the universe does not exist (`python3 -I tools/audit/enumerate
 
 ## Red checks
 
+- `governance / instrument-self-tests` (job 145904348092 at 9ce0619f): introduced by this branch, **not repaired at this head**. Cause: d12-installs in `tools/audit/enumerate.py` imports the integration package (`si_production`), and the governance job runs `python3 -I tools/audit/enumerate.py --self-test` on a python3 without the integration's requirements, so the import fails at `tests/hastub/homeassistant/config_entries.py` (`No module named 'voluptuous'`). Loading const.py by file path is not enough. The registry's gates call `config_flow` (aiohttp, voluptuous), `sensor` (the HA stub) and `thermal_model` (numpy), and with the package `__init__` bypassed the same run refuses at `config_flow._power_switch: No module named 'aiohttp'`. The repair is held on a design question, recorded in BLOCKED.md on handoff-wip/r11-docs-supported-installs. Cheaper detector: `python3 -I tools/audit/enumerate.py --self-test` in a bare python3 before handoff, which scoped prepr (PREPR_SKIP_CODE/CLOSURES) does not run.
 - `tests / closures` (job 145785973198 at 29b91f72) and `tests / mutation` (jobs 145785694348 at 29b91f72, 145806575577 at be0a6a61): inherited, not this branch's. Both commits are #4113's (R11-D12-tank-ambient: its delivery row and the bot's `ci: re-record closures`), and they entered this ancestry through the merge of origin/main f6ac703681 (17e87a84). Main repaired both there: the closures red by `closures-autofix`'s `ci: re-record closures` (be0a6a61) and the mutation red by `mutation-autofix`'s `ci: pin killed mutants` (3d2df025), both ahead of #4113's merge. None of this branch's own commits (74d1a04e, 1b269411, 00068cd0, 41b76d6d) carries a red closures or mutation run, and `tools/pr/ci_predict.py` at 41b76d6d predicts no closures, fast, governance or instrument red. Cheaper detector: none is owed here. The autofix jobs are that detector, and they repaired both on #4113's own branch before it merged.
 
 ## Forward-carry
@@ -116,10 +121,11 @@ At the merge base the universe does not exist (`python3 -I tools/audit/enumerate
 
 ## Friction
 
-none
+dev/governance/roles/fixer.md: contradiction: the repair brief prescribes a stdlib-only enumerate.py (const.py by file path, no requirement added to the job), yet the d12-installs registry gates are production calls into config_flow, sensor and thermal_model that need aiohttp, voluptuous and numpy, so the bare self-test cannot pass under it; the seat stopped with a question in BLOCKED.md and ran no prepr. Carry: dismissed: held as the question in BLOCKED.md on handoff-wip/r11-docs-supported-installs, for the dispatcher
 
 ## Contribution licence
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
 
