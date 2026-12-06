@@ -7344,14 +7344,24 @@
    "git": []
   },
   "gantt-and-verdict-audit": {
-   "run_sha": "16bbc5a7a78f977e26aabe9f3756fcab21ffc79c4ad03ac92f57d5a1fbfdc634",
+   "run_sha": "bae37501fc9694c34802656e7501cb9a999b9bd3a11247564cedc623230bd11a",
    "files": [
     "tests/throwaway_git.py",
+    "tools/audit/seat/beat_jobs.py",
+    "tools/audit/seat/churn_guard.py",
+    "tools/audit/seat/churn_guard_selftest.py",
+    "tools/audit/seat/ci_priority.py",
+    "tools/audit/seat/fixtures/churn_3907/world.json",
+    "tools/audit/seat/gh_read.py",
+    "tools/audit/seat/merge_train.py",
     "tools/audit/seat/owed_watch.py",
     "tools/audit/seat/roster_lib.py",
     "tools/audit/seat/sweep_gantt.py",
     "tools/audit/seat/topic_grammar.py",
-    "tools/audit/seat/verdict_audit.py"
+    "tools/audit/seat/verdict_audit.py",
+    "tools/ci/shards.py",
+    "tools/plan/replan.py",
+    "tools/release/stamp.py"
    ],
    "probes": [
     ".",
@@ -7361,11 +7371,17 @@
     "tests",
     "tools",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/ci",
+    "tools/plan",
+    "tools/policy/policy_lint.mjs",
+    "tools/release"
    ],
    "dirs": [
     "tests",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/ci",
+    "tools/release"
    ],
    "index": false,
    "objects": false,

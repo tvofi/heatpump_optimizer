@@ -1,0 +1,724 @@
+{
+ "_comment": "churn_guard.py replay's frozen world: #3907 at 2026-12-04T21:00:00Z (first-parent commits of 9f9a4990 off main at that time, verdict/3907 at 7ef6ab50 truncated to it, check-run conclusions completed by it) and the clean control #4106 at 2026-12-05T19:55:00Z; reds = merge_train.py owed-reds on 2026-12-05; cp and dependents from the round roster at 6fb985dd (design section 5). Each pull request's _frozen names the refs it was read from.",
+ "prs": [
+  {
+   "_frozen": {
+    "at": "2026-12-04T21:00:00Z",
+    "head_ref": "9f9a499011ba879b5abc998e2e02d6e8d3f0a870",
+    "main_at": "8a3ed5e2e89f19e1ab251fc98511d541fa6bd897",
+    "verdict_ref": "7ef6ab500c52f0e703094854a1fcc2e4ccaa1fca"
+   },
+   "commits": [
+    [
+     "9a1622a9dc55bcc977083ad23335231c54146fe5",
+     1796416015.0,
+     "github-actions[bot]",
+     true
+    ],
+    [
+     "7cd654bd0b572ef5ab7837890e18681524481dd8",
+     1796408905.0,
+     "github-actions[bot]",
+     true
+    ],
+    [
+     "27873884c7dd7ed209ee7a4474bec76d4c5a867a",
+     1796393478.0,
+     "tvofi",
+     true
+    ],
+    [
+     "258b50511488628b99a512b6032964ce0107fa4d",
+     1796349276.0,
+     "tvofi",
+     true
+    ],
+    [
+     "880305b8f20691c2773b56d0372c8f91875cf07b",
+     1796349273.0,
+     "tvofi",
+     false
+    ],
+    [
+     "a88965769668e7d0e5430a6f62e3dfed78d90e0d",
+     1796337208.0,
+     "github-actions[bot]",
+     false
+    ],
+    [
+     "8d25d2c5647be87de4c9fffc6fdec335222a9c1d",
+     1796310202.0,
+     "tvofi",
+     true
+    ],
+    [
+     "4bcd9eea76552645c60ddcd5efd6a24e9ac57964",
+     1796310200.0,
+     "tvofi",
+     false
+    ],
+    [
+     "9d313a333fce56153519a19d45d8d965daf7458c",
+     1796257016.0,
+     "github-actions[bot]",
+     false
+    ],
+    [
+     "7144d7884c98a7a61d14a50f4db0e3dd42a25e7e",
+     1796224533.0,
+     "tvofi",
+     false
+    ],
+    [
+     "ed81004e799cfb625df23876c457a1f6087c68b7",
+     1796218878.0,
+     "tvofi",
+     false
+    ],
+    [
+     "ed3d797fe717589c3bdcb079379a00d103e2a5cd",
+     1796218275.0,
+     "tvofi",
+     true
+    ],
+    [
+     "909299b612adf9f952d08214bdfc8059e2be335a",
+     1796195799.0,
+     "tvofi",
+     false
+    ],
+    [
+     "6f4295fedf3ddef90b55b263ec97ecda23f181cb",
+     1796179142.0,
+     "tvofi",
+     false
+    ],
+    [
+     "f20b87f84bfa0588916d2c58b0df4ea80bdfd9d5",
+     1796174324.0,
+     "github-actions[bot]",
+     false
+    ],
+    [
+     "02cc0ddf0e01bf9103feffd683f9ff7a9e7f4816",
+     1796128086.0,
+     "tvofi",
+     true
+    ],
+    [
+     "fdc41f499e95a240dd70630e33132edf82cb5fb6",
+     1796111250.0,
+     "tvofi",
+     true
+    ],
+    [
+     "f1c4ce4082e1be85351d123e2425fe0076ba566c",
+     1796100784.0,
+     "tvofi",
+     true
+    ],
+    [
+     "b976ba9c0fb382c413ac60ed221ac6db4fd7118c",
+     1796086381.0,
+     "tvofi",
+     false
+    ],
+    [
+     "bdaa5d8c7491c3824f5278e9b464efbb184e5a8a",
+     1796057901.0,
+     "tvofi",
+     true
+    ],
+    [
+     "a72f846271c28c4c4fe886ce2f7aa15711b7c0fa",
+     1796057896.0,
+     "tvofi",
+     false
+    ],
+    [
+     "38a556747c3fcea4f118d9466da5ee0d3e1d565b",
+     1796045430.0,
+     "tvofi",
+     true
+    ],
+    [
+     "05d1f9a20d2b1207d1fb5418b59267be55c66b8c",
+     1796045429.0,
+     "tvofi",
+     false
+    ],
+    [
+     "030f36576b5a6ceac09f6120551f0e1144e10ac6",
+     1796036317.0,
+     "github-actions[bot]",
+     false
+    ],
+    [
+     "f344041697405d7e408a5879cd6386f3415d3fa5",
+     1796024267.0,
+     "tvofi",
+     false
+    ],
+    [
+     "97ded21e78fc9ae06d120b2b0ab4a051fcea2281",
+     1796008398.0,
+     "tvofi",
+     false
+    ],
+    [
+     "235b29b1c2c28c53d93d8ed47c530f40620abe4a",
+     1795990360.0,
+     "tvofi",
+     false
+    ],
+    [
+     "6a354d0ed5539474f8528caab4c7d0c26e19a049",
+     1795980854.0,
+     "tvofi",
+     true
+    ],
+    [
+     "51ec1012cf613e477f27af80db55d47546bd9349",
+     1795980852.0,
+     "tvofi",
+     false
+    ],
+    [
+     "8cd47bdde5abdef26f961447aa12fed763eaeee3",
+     1795964487.0,
+     "tvofi",
+     false
+    ],
+    [
+     "9b009b7453439161376e728800ec98c541a62326",
+     1795956190.0,
+     "github-actions[bot]",
+     false
+    ],
+    [
+     "2e095242e21b132bd4722bd75990844283da6840",
+     1795951829.0,
+     "tvofi",
+     true
+    ],
+    [
+     "06491443d5e941db37a442b7b5b61773f80675b1",
+     1795948096.0,
+     "tvofi",
+     true
+    ],
+    [
+     "93ec047a1b597484821a7770deba3ebbfebc168d",
+     1795940465.0,
+     "tvofi",
+     true
+    ],
+    [
+     "4721cd36754ee34204e4307916c8dc1bc0e5317d",
+     1795932043.0,
+     "tvofi",
+     true
+    ],
+    [
+     "b70b1acb07d4bfefcbf6fcba3a43f28f86b46d85",
+     1795932041.0,
+     "tvofi",
+     false
+    ],
+    [
+     "4eb26dc4af608fb60e504989ea344677ac0e862f",
+     1795905464.0,
+     "tvofi",
+     true
+    ],
+    [
+     "8c3f64114f6eb60679562cbd6e0f6a1fdab4b588",
+     1795885758.0,
+     "tvofi",
+     true
+    ],
+    [
+     "b4ec753ae11812d765b174cf943c0f48213e207e",
+     1795885755.0,
+     "tvofi",
+     false
+    ],
+    [
+     "a493b1f00dd500f330b05538b6279765195067c6",
+     1795874943.0,
+     "tvofi",
+     false
+    ],
+    [
+     "90b1fb1da7327eafed1f1dd7f225cf0007f6095a",
+     1795872476.0,
+     "tvofi",
+     true
+    ],
+    [
+     "8a4501245c91e9853081ae9b4a442c9885308430",
+     1795872475.0,
+     "tvofi",
+     false
+    ],
+    [
+     "6ade1643e20a9518e7600703c348abe46feba4a1",
+     1795859139.0,
+     "tvofi",
+     false
+    ],
+    [
+     "46cdd1f9191180fc1f420a0d5eedd0f758b947ad",
+     1795675106.0,
+     "tvofi",
+     false
+    ],
+    [
+     "4ded335674c641878a08b5ee3cba1c5c75863e55",
+     1795667654.0,
+     "tvofi",
+     false
+    ],
+    [
+     "c1d1056a0cecd9f70acfc41fa81fcdc1d8373c53",
+     1795666817.0,
+     "tvofi",
+     false
+    ],
+    [
+     "2c6174a723a1917c90bcdb09128c8d4f528fc228",
+     1795665928.0,
+     "tvofi",
+     true
+    ],
+    [
+     "b0313f213ad282889d25c72fa756e7927283c9ad",
+     1795641466.0,
+     "tvofi",
+     true
+    ],
+    [
+     "18849164a8da98e53ea605e9ca642331094aa302",
+     1795630617.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "89316354b58d509c89c30a66524934efdcec0e54",
+     1795627743.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "6e6b19d03909de6de7252563f1d17533e6e08c2d",
+     1795624725.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "5b0a009fde79b73f56e5c454cc33578f55ee0141",
+     1795624634.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "bac243c128fe8a41fb461f4c8cd8fcd6a3f63520",
+     1795624061.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "703db6bd565f99cf913a4b455c5938992697369d",
+     1795622858.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "d7ef0d51b7a5bc7f01babc36138dbcc1d7362690",
+     1795622002.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "a394952848d44ea22fa8270b14b9246512518aa0",
+     1795621970.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "10f987ccdd7343a4cb61cdb3ebdf30ef79dcf5a6",
+     1795621924.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "fe546780f9067529a2dac000285decd6cbfda632",
+     1795621189.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "e07d8c80883e5348e0a9273d7fe90e321bdcd015",
+     1795621074.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "08343ae82b0d8d3a5a6c836f4c625bd276373672",
+     1795621033.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "b69c9b82d14290348cceeada785f55a3f85bf4c3",
+     1795620607.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "d972dae309a4891b304cba17a222173326b200d8",
+     1795619558.0,
+     "hpo-fixer",
+     true
+    ]
+   ],
+   "cp": 1,
+   "cp_dependents": 0,
+   "created": 1795667648.0,
+   "failed": {
+    "258b50511488628b99a512b6032964ce0107fa4d": [
+     "gate",
+     "tests / mutation",
+     "tests / nightly-status"
+    ],
+    "27873884c7dd7ed209ee7a4474bec76d4c5a867a": [
+     "gate",
+     "tests / fast (3.14, 2/4)",
+     "tests / mutation",
+     "tests / mutation-autofix",
+     "tests / nightly-status"
+    ],
+    "7cd654bd0b572ef5ab7837890e18681524481dd8": [
+     "gate",
+     "governance / instrument-self-tests",
+     "tests / fast (3.14, 2/4)",
+     "tests / mutation",
+     "tests / mutation-autofix",
+     "tests / nightly-status"
+    ],
+    "8d25d2c5647be87de4c9fffc6fdec335222a9c1d": [
+     "gate",
+     "tests / mutation",
+     "tests / mutation-autofix",
+     "tests / nightly-status"
+    ],
+    "9a1622a9dc55bcc977083ad23335231c54146fe5": [
+     "tests / fast (3.14, 4/4)",
+     "tests / mutation",
+     "tests / nightly-status",
+     "tests / replay"
+    ],
+    "ed3d797fe717589c3bdcb079379a00d103e2a5cd": []
+   },
+   "gid": null,
+   "head": "9a1622a9dc55bcc977083ad23335231c54146fe5",
+   "held": 0,
+   "number": 3907,
+   "other_dependents": 5,
+   "verdicts": [
+    [
+     1796223404.0,
+     "blocked",
+     "ed81004e799cfb625df23876c457a1f6087c68b7",
+     "tests-red"
+    ],
+    [
+     1796202579.0,
+     "merge",
+     "909299b612adf9f952d08214bdfc8059e2be335a",
+     ""
+    ],
+    [
+     1796049110.0,
+     "blocked",
+     "38a556747c3fcea4f118d9466da5ee0d3e1d565b",
+     "tests-lost"
+    ],
+    [
+     1795977315.0,
+     "blocked",
+     "8cd47bdde5abdef26f961447aa12fed763eaeee3",
+     "introduced-red"
+    ],
+    [
+     1795927580.0,
+     "blocked",
+     "4eb26dc4af608fb60e504989ea344677ac0e862f",
+     "introduced-red"
+    ],
+    [
+     1795893126.0,
+     "blocked",
+     "8c3f64114f6eb60679562cbd6e0f6a1fdab4b588",
+     "introduced-red"
+    ],
+    [
+     1795862378.0,
+     "blocked",
+     "6ade1643e20a9518e7600703c348abe46feba4a1",
+     "mutation-vacuous"
+    ],
+    [
+     1795679079.0,
+     "blocked",
+     "46cdd1f9191180fc1f420a0d5eedd0f758b947ad",
+     "introduced-red"
+    ]
+   ]
+  },
+  {
+   "_frozen": {
+    "at": "2026-12-05T19:55:00Z",
+    "head_ref": "a5d6c53088c438d49effbfa085f0b39dad7b5820",
+    "main_at": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62",
+    "verdict_ref": "194793fc422d16e51a43fb419240714a0b6d5917"
+   },
+   "commits": [
+    [
+     "6afe7c97e4f808a7a50b7463b8b1e4163e252ef1",
+     1796495703.0,
+     "github-actions[bot]",
+     false
+    ],
+    [
+     "eaaca4829d8f68c734aaeadcfe71b86692b459e9",
+     1796477685.0,
+     "github-actions[bot]",
+     false
+    ],
+    [
+     "38be59b15f9e8dbfc8215d305a2b379bcdbf6cc2",
+     1796475200.0,
+     "tvofi",
+     true
+    ],
+    [
+     "c539696cc39dc1f39feddcbe3184e16f1494f493",
+     1796463454.0,
+     "tvofi",
+     false
+    ],
+    [
+     "1e341d6381694e8fad114db2561557dc16c3e84e",
+     1796463119.0,
+     "tvofi",
+     true
+    ],
+    [
+     "d8e1ed30f6cee1e623a66ed2ec1a95c4a3f99e23",
+     1796443906.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "62949ab91c7353a9e24c105239d9b08435672720",
+     1796441268.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "8b9bbf70b5e418cfeeba8bbe4cd14fc6eacd1afc",
+     1796441195.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "e88ca1b5d7b665efcde94e5847ac45d812febafd",
+     1796438855.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "b30367bf548cb0130763c51a44a71d8b32cd74ef",
+     1796438086.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "56ac96979a7dfde2332d50b725d722e52b46dfdf",
+     1796434981.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "5fbf759c0c5c5ef8081c2536369959a31ec1ae4a",
+     1796434927.0,
+     "hpo-fixer",
+     true
+    ],
+    [
+     "d9f364e5164b6f6c4fd64b6a20b30ffdf564a7e1",
+     1796434909.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "c43b27adfeb1b511a03969db7667c45eb61e7caf",
+     1796320439.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "227bcdb08c9cb8af520ce867e288caa0e71b996e",
+     1796318604.0,
+     "hpo-fixer",
+     true
+    ],
+    [
+     "62795d960881612f25ec7e5310d78366a83e3cf5",
+     1796209748.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "fd66d364c9c8c39feeb321a945207af8b2ad3800",
+     1796208710.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "790fffba89b5c3b8cbfa4c1cb620f78859259cbc",
+     1796208561.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "ce1849aaabdafb80b80c1e7d319dc978e069239d",
+     1796207571.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "e45816435bc12ea5dd057bee77c9fb41be388221",
+     1796207490.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "7f616054554cfba9c8a8889e74d70d1a80291329",
+     1796206472.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "deeeb447845aa56dacd7f24e490802b6cd5483ee",
+     1796206390.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "8693dee892d445e4e512fc783ae3a9bb07d88a5d",
+     1796206314.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "ad1b4bf2092380fb0851efe0ea08263e43c99191",
+     1796206168.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "9bd10388395087b89f518d9efc8ade2121a121ac",
+     1796206072.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "e77d792b448ba254daef54f3d06bc451c54901e7",
+     1796204241.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "dba1fd794b094459fb3928f5004a7c73d197f0e7",
+     1796204209.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "2090658531fba7db5f8aaed823445e950282494f",
+     1796204008.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "084b378003c747203ce2c264c789d88db9487d8a",
+     1796203655.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "f26c12afbe786621ffa6236a527a057bc400030e",
+     1796203562.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "7e0b48229fae7dda4997e2dbbc351426d68c048e",
+     1796203546.0,
+     "hpo-fixer",
+     false
+    ],
+    [
+     "6f7484658fdc901906b5fd8c1e533f6a24ff2640",
+     1796202834.0,
+     "hpo-fixer",
+     false
+    ]
+   ],
+   "cp": 1,
+   "cp_dependents": 0,
+   "created": 1796463444.0,
+   "failed": {
+    "38be59b15f9e8dbfc8215d305a2b379bcdbf6cc2": [
+     "gate",
+     "pr-contract / pr-contract",
+     "tests / closures",
+     "tests / mutation",
+     "tests / replay"
+    ]
+   },
+   "gid": null,
+   "head": "6afe7c97e4f808a7a50b7463b8b1e4163e252ef1",
+   "held": 0,
+   "number": 4106,
+   "other_dependents": 1,
+   "verdicts": []
+  }
+ ],
+ "reds": [
+  "arch-score / arch-score",
+  "budget-raise-gate / budget-raise-gate",
+  "codeql / Analyze (actions)",
+  "codeql / Analyze (javascript-typescript)",
+  "codeql / Analyze (python)",
+  "gate",
+  "governance / env-matrix",
+  "governance / policy-docs",
+  "governance / wave-script",
+  "hassfest / hassfest",
+  "pr-contract / pr-contract",
+  "tests / arch-instrument",
+  "tests / briefs",
+  "tests / browser",
+  "tests / closure-scope",
+  "tests / closures",
+  "tests / coverage",
+  "tests / coverage-ratchet",
+  "tests / fast (3.14)",
+  "tests / mutation",
+  "tests / typing",
+  "validate / validate-hacs"
+ ]
+}
