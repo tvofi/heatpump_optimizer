@@ -12,28 +12,34 @@ D12 matrix: n/a. The diff touches nothing under `custom_components/` or `www/`, 
 
 ## Head
 
-15c2b60ee80a9912e223e3ee200c469dc7b5b864 (merge base 0718b3c629e8df7da8167fb20d604ccd7ca593e5 = origin/main at measurement, 2026-12-06 UTC).
+31c069c5c5f7f77ac7e10ad246946422931db786 (merge base 78efa66b59feea611d1b3cb57ff3f090f762a1e4; origin/main f119b8260f at measurement, 2026-12-06 UTC).
+
+Since 15c2b60ee8:
+- Merge of origin/main and the bot's closure re-record 304e09dda0 (UNDER-SCOPED, `tests / closures`).
+- d2263f9da9: the D1-s1-02 block moves whole out of `tests/features.py` into a new seam script, `tests/features_cycle.py`. The freeze refused 74 new lines in features.py (106456 against the manifest's cap of 106383, `tests / fast 2/4`). `features_freeze.py --seam` names `cycle` as the block's home: the span names no production module except `const` and the package. `tests/features.py` is byte-identical to the merge base. The script is wired the way the freeze docstring states: a `tests/run.sh` run line, a `case_select.SCRIPTS` entry, and its closure (`derive_closures.sh --single tests/features_cycle.py`).
+- fc48c85c75: two `tests/harness.py` docstring sentences are split under the comment ratchet's 40 words (`tests/doc_claims.py`, `tests / fast 3/4`).
+- 31c069c5c5: `tests/entities.py`'s closure re-recorded on Linux (`derive_closures.sh --single tests/entities.py`, 632 files). It now lists `tests/features_cycle.py`, which case_select.py's self-test reads; prepr's CI predict had read `tests / closures` UNDER-SCOPED.
 
 ## Mutation proof
 
-All lines below are from `tools/audit/seat/mutant_run.py --probe --diff 0718b3c629...HEAD`. Its drawn-mutant pass skips `tests/`, so every mutant is a hand spec (`{name, file, old, new}`). Each one is `PROOF` = killed, green on the head and on an inert edit (the NULL). All were run at 15c2b60ee8.
+All lines below are from `tools/audit/seat/mutant_run.py --probe --diff 78efa66b59...HEAD`, run at fc48c85c75. Its drawn-mutant pass skips `tests/`, so every mutant is a hand spec (`{name, file, old, new}`). Each one is `PROOF` = killed, green on the head and on an inert edit (the NULL).
 
-Harness lines (`tests/harness.py`). Killing check: `features_block.py` over the new block, `'# D1-s1-02: the harness runs' '# The solve runs in an executor thread while learners'`, with the prelude `--emit-prelude` derives.
+Harness lines (`tests/harness.py`). Killing check: `env PYTHONPATH=tests/hastub python3 tests/features_cycle.py`. Each line also prints `ADVISORY rule C` (advisory only).
 - `PROOF fifo-pop`: `on_unload.pop()()` -> `on_unload.pop(0)()`
 - `PROOF no-await-tasks`: `await asyncio.gather(*tasks)` -> `pass`
-- `PROOF not-eager`: `eager_start=True` -> `eager_start=False`
+- `PROOF not-eager`: `asyncio.Task(job, eager_start=True)` -> `asyncio.Task(job, eager_start=False)`
 - `PROOF setup-skips-on-unload`: `ha_setup_entry`'s `await _process_on_unload(entry)` -> `pass`
 - `PROOF authfailed-not-caught`: `except (ConfigEntryNotReady, ConfigEntryAuthFailed)` -> `except (ConfigEntryNotReady,)`
-- `PROOF state-swap`: `SETUP_RETRY` -> `SETUP_ERROR`
+- `PROOF state-swap`: `entry.state = (ConfigEntryState.SETUP_RETRY` -> `entry.state = (ConfigEntryState.SETUP_ERROR`
 - `PROOF unload-skips-processing`: `ha_unload_entry`'s `await _process_on_unload(entry)` -> `pass`
 
 `no-await-tasks` first SURVIVED. The check's coroutine suspended on `sleep(0)`, and that queued step still ran before `asyncio.run` stopped. Commit 003131419f makes it suspend on a 10 ms timer, and the mutant is now killed.
 
-Fix reverted (`git stash -- tests/harness.py`, same block): `3 of 3 FEATURES BLOCK FAILED`:
-- `ran ['first', 'second', 'third']`
+Fix reverted: the head tree with the merge base's `tests/harness.py`, same script, reads `3 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED`, rc 1:
+- `ran ['first', 'second', 'third'], left 0`
 - `ran [], left 4, state ConfigEntryState.SETUP_IN_PROGRESS`, twice
 
-P10 arm, the brief's mutant `custom_components/heatpump_optimizer/coordinator.py` `_maybe_run_fuse_advisor`'s steady branch:
+P10 arm, the brief's mutant `custom_components/heatpump_optimizer/coordinator.py` `_maybe_run_fuse_advisor`'s steady branch (measured at 15c2b60ee8; neither the arm nor production has changed since):
 - Mutation: `whatif.schedule_days(*await _await_off_loop(self.hass, whatif.reference_days, _scratch({})[:2], (scratch, inputs)))` -> `whatif.schedule_days(*whatif.reference_days(_scratch({})[:2], (scratch, inputs)))`.
 - Killing check: `python3 tests/replay.py --kernel-checks whatif`: `PROOF whatif-reference-days-on-loop: killed by tests/replay.py`.
 - On the mutant copy the arm reads `FAIL ... {'loop': 384, 'loop:simulate_step': 384} {'loop optimizer.py:_compute_baseline_power simulate_step': 384}`, rc 1, at 1 h. The same 384 appear at 0.5 h (`kernel_routes('whatif', ..., 0.5)` on the mutant: `cycles` 1, `loop` 384), which is why the arm replays one cycle.
@@ -50,6 +56,13 @@ These reproduce the judge's figures exactly.
 The `whatif` arm at the head reads `loop` 0 and `executor` 0, with `worker:simulate_step` 768. That is 384 more than the mutant's 384 at the same 0.5 h, which shows the same 384 calls move route rather than vanish.
 
 The D13 enumerator's null control is a step known to run on pull requests: `Show the self-test scope (tools/ci/selftest_scope.py) refusing its own fixtures` reads `pr_facing_events_running_step=3 of 3`.
+
+## Raise justification
+
+`tests/ci_budgets.json` `script_runs_per_push` 68 -> 70 and `script_runs_full_case_pr` 80 -> 82. That is +2 each for the new seam script `tests/features_cycle.py`: the closures instrument measures it once, the coverage fast stage measures it once, and each full-case pull-request run adds one more. The raise is requested under mandate 6893738184 (scope all). Its approval is the orchestrator's, not this seat's.
+
+Payments tried: (1) raise nothing by placing the block in an existing seam script: tested in a scratch tree with the block appended to `tests/features_surface.py`, and `features_freeze.py --check` refused it (`seam: tests/features_surface.py holds span "D1-s1-02 ..." whose home is tests/features_cycle.py`), the same for any seam other than cycle. (2) raise nothing by placing the block in an existing non-seam script that already drives `ha_setup_entry`/`ha_unload_entry`: tested in a scratch tree with the block appended to `tests/entities.py` and `features_cycle.py` with its wiring and both budget rows reverted. `score.py --diff 78efa66b59` read `dS +0.0000 NULL` and `tests/structure.py` passed, so the score does not read it worse. Judged not sounder: it grows the 46738-line entity-platform script with a harness-lifecycle test that has nothing to do with entities, and it steps around the freeze's own rule that new feature tests go to their seam script. Taking it would buy the budget row and nothing in the code. (`tests/config_flow_steps.py` and `tests/manual_plan.py` are config-flow and manual-plan scripts, so neither is a home either.) (3) raise the freeze manifest's `lines` 106383 -> 106456 instead: that is itself a budget raise, and it grows the frozen file the freeze exists to stop. (4) net the 74 lines out inside `tests/features.py`: that deletes working checks, which CLAUDE.md rule 2 forbids. (5) fold the check into `tests/harness.py` itself: that is a shared library, not a run script, so nothing would run the check.
+Architecture score: dS +0.0000 NULL
 
 ## Figures
 
@@ -73,18 +86,26 @@ Readings for `Refuse a self-test read set the committed table misses` (the step 
 
 The open part reproduces: a pull-request head never runs the drift check.
 
-Scoped gate (`tests/closure.py select --diff 0718b3c629`): `MODE: SCOPED -- 28 script(s) run, 12 scoped out`. Run locally were the scripts that call the changed helpers:
-- `tests/config_flow_steps.py`: `ALL 765 checks PASSED`
-- `tests/manual_plan.py`: `ALL 132 manual plan checks PASSED`
-- `tests/features_surface.py`: `ALL 504 FEATURE CHECKS (surface) PASSED`
-- `tests/features.py`: `ALL 6463 FEATURE CHECKS PASSED` (1005 s)
-- `tests/entities.py`: not completed locally. Its background run hit the 30-minute task limit before reaching its P10 block. That block's only call, `_replay.kernel_checks()`, was run directly (6 of 6 `ok`, above); the rest of entities.py and the other scoped scripts go to CI.
-
-`python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+At fc48c85c75 (and ed853ea90f for entities.py):
+- `python3 dev/audit/harnesses/features_freeze.py --check`: `FEATURES FREEZE: HOLDS (0 refusal(s))`. `tests/features.py` is byte-identical to the merge base.
+- `PYTHONPATH=tests/hastub python3 tests/features_cycle.py`: `ALL 3 FEATURE CHECKS (CYCLE SEAM) PASSED`.
+- `PYTHONPATH=tests/hastub python3 tests/doc_claims.py`: `ALL 449 checks PASSED`. At ed853ea90f it read 1 of 449 failed: `tests/harness.py` long units 2 -> 3.
+- `PYTHONPATH=tests/hastub python3 tests/entities.py` at ed853ea90f, run in full (18 min): `1 of 2897 ENTITY CHECKS FAILED`. The one failure is `these force the FULL suite when touched: RESUME.md`, the cloud seat's note, which e320884c69 deletes. The other `FAIL` lines in its log are the nested self-test fixtures' own output.
+- `tests/closure.py select`: `MODE: FULL`. `tests/run.sh` and `tests/case_select.py` are gate files, as at the features_actuation.py precedent 79c31bf5f8.
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`.
+- `python3 tools/audit/archscore/score.py --diff 78efa66b59 HEAD`: `Architecture score: dS +0.0000 NULL`.
 
 ## Red checks
 
-none
+At c2a16757c4, the previous head before 304e09dda0's merge:
+- `tests / fast (3.14, 2/4)`: the features.py freeze refused the D1-s1-02 block. Repaired by d2263f9da9; `features_freeze.py --check` HOLDS.
+- `tests / fast (3.14, 3/4)`: `tests/doc_claims.py`'s comment ratchet (`tests/harness.py` long units 2 -> 3). Repaired by fc48c85c75; the script passes.
+- `tests / closures`: UNDER-SCOPED on five scripts. Repaired by the bot re-record 304e09dda0.
+- `tests / coverage-ratchet`: package 92.03 % against 96.0 %, in the run where two fast shards failed. Not reproduced locally; the next run at this head is its reading.
+- `tests / replay`: cycle_cost on `owner-2026-10-30-away` (cpu_ratio 593.3 against 589.7). Not this diff's. The CI job runs plain `python3 tests/replay.py`, whose `run_fixture` path the diff leaves unchanged, and `replay.py` imports nothing from `harness.py`. The job is unrequired.
+- `tests / nightly-status`: main's nightly, not this branch's.
+- `gate`: aggregates the above.
+- `budget-raise-gate`: this diff raises `tests/ci_budgets.json` `script_runs_per_push` 68 -> 70 and `script_runs_full_case_pr` 80 -> 82, so the gate is red until the raise is approved at the head (the owner's review, or the mandate approval `## Raise justification` asks for). No cheaper detector separates it: the raise is the change itself.
 
 ## Forward-carry
 
