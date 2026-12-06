@@ -1,0 +1,16 @@
+== wtb f6ac703681eb68fc7d03ea01a0b4e97d13dccf40
+CMP_BOUND unpinned=2
+GUARD_OFF unpinned=2
+RETURN_DEL unpinned=2
+BOOLOP unpinned=0
+CLAMP_DROP unpinned=0
+CONST unpinned=0
+RAISE_DEL unpinned=0
+== wt 715bda27f17bb882734afdf6248a9a7a1118fb15
+CMP_BOUND unpinned=0
+GUARD_OFF unpinned=0
+RETURN_DEL unpinned=0
+BOOLOP unpinned=0
+CLAMP_DROP unpinned=0
+CONST unpinned=0
+RAISE_DEL unpinned=0
