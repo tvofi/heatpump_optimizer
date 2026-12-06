@@ -1,0 +1,2 @@
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/config_flow.py:3524 -- no result in the body for the line restored to its base text ('errors = errors or _written_entity_collision(merged)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 5 changed production file(s); rule A 0, B 0, C 1 (4 line revert(s), 0 hand-owed)
