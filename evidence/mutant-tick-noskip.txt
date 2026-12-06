@@ -1,0 +1,4 @@
+  FAIL tick-speed: a fetch of what the pass already holds is skipped, anything else still fetches: a local commit sha is held: rc 0 with origin gone
+  FAIL tick-speed: a fetch of what the pass already holds is skipped, anything else still fetches: main after the pass's own main fetch, with a local head, is held
+  FAIL tick-speed: a fetch of what the pass already holds is skipped, anything else still fetches: a ref this pass's ls-remote read is held and its remote-tracking ref set
+orchestrator_tick self-test: 433 checks, 3 failed

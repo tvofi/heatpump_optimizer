@@ -1,0 +1,135 @@
+diff --git a/tools/audit/seat/orchestrator_tick.py b/tools/audit/seat/orchestrator_tick.py
+index 730107b69a..981acb1972 100644
+--- a/tools/audit/seat/orchestrator_tick.py
++++ b/tools/audit/seat/orchestrator_tick.py
+@@ -336,10 +336,81 @@ class Tick:
+     def git(self, argv: list[str]) -> tuple[int, str]:
+         if self._git is not None:
+             return self._git(argv)
++        if argv[:3] == ["fetch", "-q", "origin"] and len(argv) > 3 and self._fetch_held(argv[3:]):
++            return 0, ""
+         r = subprocess.run(["git", *argv], cwd=self.checkout,
+                            capture_output=True, text=True)
++        if r.returncode == 0:
++            self._fetch_note(argv, r.stdout)
+         return r.returncode, r.stdout + r.stderr
+ 
++    # A fetch the pass already holds is skipped (tick-speed): each `git fetch`
++    # costs a connectivity walk over every local ref (15-20 s on the seat's
++    # thousands of refs), and the arms fetch only to read a sha they already
++    # have. A name is held when it is a 40-hex commit present locally, `main`
++    # after this pass's own `fetch origin main`, or `refs/heads/<x>` whose sha
++    # this pass's ls-remote read and which is present locally -- that one also
++    # gets the remote-tracking update the fetch would have made. Anything else
++    # fetches as before, so a missing object still reads as a failed fetch.
++    def _fetch_note(self, argv: list[str], out: str) -> None:
++        if argv == ["fetch", "-q", "origin", "main"]:
++            self._main_held = True
++        elif argv[:2] == ["ls-remote", "origin"]:
++            seen = self.__dict__.setdefault("_ls_seen", {})
++            for l in out.splitlines():
++                f = l.split()
++                if len(f) == 2 and f[1].startswith("refs/heads/") and re.fullmatch(r"[0-9a-f]{40}", f[0]):
++                    seen[f[1]] = f[0]
++
++    def _local_commit(self, sha: str) -> bool:
++        return bool(re.fullmatch(r"[0-9a-f]{40}", sha)) and subprocess.run(
++            ["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=self.checkout,
++            capture_output=True).returncode == 0
++
++    def _fetch_held(self, names: list[str]) -> bool:
++        seen, track = self.__dict__.get("_ls_seen", {}), []
++        for n in names:
++            if n == "main":
++                if not getattr(self, "_main_held", False):
++                    return False
++            elif n.startswith("refs/heads/"):
++                if n not in seen or not self._local_commit(seen[n]):
++                    return False
++                track.append((n, seen[n]))
++            elif not self._local_commit(n):
++                return False
++        for ref, sha in track:
++            dst = self._tracking(ref)
++            if dst and subprocess.run(["git", "update-ref", dst, sha], cwd=self.checkout,
++                                      capture_output=True).returncode:
++                return False
++        return True
++
++    def _tracking(self, ref: str) -> "str | None":
++        """The remote-tracking ref origin's configured fetch refspecs map `ref` to (the update a
++        `git fetch origin <ref>` makes opportunistically), honouring `^` negatives; None: none."""
++        if "_refspecs" not in self.__dict__:
++            r = subprocess.run(["git", "config", "--get-all", "remote.origin.fetch"], cwd=self.checkout,
++                               capture_output=True, text=True)
++            self._refspecs = r.stdout.split() if r.returncode == 0 else []
++
++        def match(pat: str) -> "str | None":
++            if "*" not in pat:
++                return "" if pat == ref else None
++            a, _, b = pat.partition("*")
++            mid = ref[len(a):len(ref) - len(b)]
++            return mid if ref.startswith(a) and ref.endswith(b) and len(ref) >= len(a) + len(b) else None
++        if any(match(sp[1:]) is not None for sp in self._refspecs if sp.startswith("^")):
++            return None
++        for sp in self._refspecs:
++            if sp.startswith("^") or ":" not in sp:
++                continue
++            src, _, dst = sp.lstrip("+").partition(":")
++            m = match(src)
++            if m is not None and dst:
++                return dst.replace("*", m, 1) if "*" in dst else dst
++        return None
++
+     def proc(self, pattern: str) -> list[tuple[int, str]]:
+         if self._proc is not None:
+             return self._proc(pattern)
+@@ -6066,6 +6137,48 @@ def self_test() -> int:
+             else:
+                 os.environ["HPO_STATE_DIR"] = saved_state
+ 
++    # ---- tick-speed: a fetch the pass already holds is skipped, through the real git
++    # runner (no stub): origin is a bare remote that is moved away after the reads, so a
++    # fetch that runs fails and a skipped one succeeds.
++    tgf = _module("throwaway_git_fetchskip", "tests/throwaway_git.py")
++    with tempfile.TemporaryDirectory() as d:
++        envf = tgf.throwaway_git_init(str(Path(d) / "w"), "-q", "-b", "main")
++        tgf.throwaway_git_init(str(Path(d) / "r.git"), "-q", "--bare")
++
++        def fg(*argv):
++            return subprocess.run(["git", *argv], cwd=str(Path(d) / "w"), env=envf,
++                                  capture_output=True, text=True).stdout.strip()
++        fg("commit", "-q", "--allow-empty", "-m", "c")
++        fc = fg("rev-parse", "HEAD")
++        fg("remote", "add", "origin", str(Path(d) / "r.git"))
++        fg("push", "-q", "origin", "HEAD:refs/heads/handoff/x", "HEAD:refs/heads/main")
++        tf = Tick("o/r", str(Path(d) / "w"))
++        ls_ok = tf.git(["ls-remote", "origin", "refs/heads/handoff/*"])[0] == 0
++        main_first = tf.git(["fetch", "-q", "origin", "main"])[0] == 0
++        os.rename(str(Path(d) / "r.git"), str(Path(d) / "gone.git"))
++        a, f = check("tick-speed: a fetch of what the pass already holds is skipped, anything else still fetches", [
++            ("the reads ran against the live remote", ls_ok and main_first),
++            ("a local commit sha is held: rc 0 with origin gone", tf.git(["fetch", "-q", "origin", fc])[0] == 0),
++            ("main after the pass's own main fetch, with a local head, is held",
++             tf.git(["fetch", "-q", "origin", "main", fc])[0] == 0),
++            ("a ref this pass's ls-remote read is held and its remote-tracking ref set",
++             tf.git(["fetch", "-q", "origin", "refs/heads/handoff/x"])[0] == 0
++             and fg("rev-parse", "refs/remotes/origin/handoff/x") == fc),
++            ("null control: a sha not held locally still fetches, and fails",
++             tf.git(["fetch", "-q", "origin", "f" * 40])[0] != 0),
++            ("null control: a ref no ls-remote read still fetches, and fails",
++             tf.git(["fetch", "-q", "origin", "refs/heads/handoff/y"])[0] != 0),
++            ("null control: main before the pass's own main fetch still fetches, and fails",
++             Tick("o/r", str(Path(d) / "w")).git(["fetch", "-q", "origin", "main"])[0] != 0),
++        ])
++        total, failed = total + a, failed + f
++        tf._refspecs = ["+refs/heads/*:refs/remotes/origin/*", "^refs/heads/handoff/n*"]
++        a, f = check("tick-speed: the remote-tracking update follows the configured refspecs", [
++            ("a glob refspec maps the ref", tf._tracking("refs/heads/handoff/x") == "refs/remotes/origin/handoff/x"),
++            ("null control: a negative refspec excludes it", tf._tracking("refs/heads/handoff/nx") is None),
++        ])
++        total, failed = total + a, failed + f
++
+     print(f"orchestrator_tick self-test: {total} checks, {failed} failed")
+     return 1 if failed else 0
+ 

@@ -1,0 +1,150 @@
+diff --git a/tools/audit/seat/bus.sh b/tools/audit/seat/bus.sh
+index e94783948c..ef19f096d6 100755
+--- a/tools/audit/seat/bus.sh
++++ b/tools/audit/seat/bus.sh
+@@ -1132,7 +1132,7 @@ watch() {
+ 
+ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--exclude-topic T]... -> one ORPHAN line each, rc 1 when any stranded
+   local ns=refs/hpo-orphans LF=$'\n' min_age=2 no_body=0 no_ancestry=0 no_content=0 excl=$'\n'
+-  local t ref tip main fix_nl fix_heads bodies_nl landed_nl why hit arms
++  local t ref tip main fix_nl fix_heads landed_nl why hit arms rows cand pre margs st n1 n2 h
+   local reported=0 superseded=0 nb=0 named=0 anc=0 young=0 mrg=0 mt merged_nl
+   local ct now age_s age_t word dn H bt
+   while [ $# -gt 0 ]; do
+@@ -1163,15 +1163,66 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
+   main=$(git rev-parse --verify "$ns/main") || die "orphans: $REMOTE has no main to compare against"
+   fix_nl=$LF"$(git for-each-ref --format='%(refname)' "$ns/fix/")"$LF
+   fix_heads=$(git for-each-ref --format='%(objectname)' "$ns/fix/")
+-  bodies_nl=$LF"$(git for-each-ref --format='%(refname)' "$ns/handoff-body/")"$LF
++  # TRIAGE, one awk join (tick-speed: a bash `case`/`${x#*pat}` search of a
++  # thousand-ref string per ref cost minutes under bash 3.2): one row per
++  # handoff ref, in ref order, `<t> <tip> X|B|C [<name>...]` -- X excluded, B no
++  # body (OWED fails), C read on, with the exact fix/<t> and fix/<t>-pr names
++  # that exist for the DISCHARGED name half.
++  rows=$( { git for-each-ref --format='H %(refname) %(objectname)' "$ns/handoff/"
++            git for-each-ref --format='B %(refname)' "$ns/handoff-body/"
++            git for-each-ref --format='F %(refname)' "$ns/fix/"
++            printf '%s' "$excl" | awk 'NF { print "E " $0 }'; } \
++    | awk -v ns="$ns" -v nobody="$no_body" '
++        $1 == "H" { n++; tt[n] = substr($2, length(ns "/handoff/") + 1); ts[n] = $3; next }
++        $1 == "B" { b[substr($2, length(ns "/handoff-body/") + 1)] = 1; next }
++        $1 == "F" { f[substr($2, length(ns "/fix/") + 1)] = 1; next }
++        $1 == "E" { e[$2] = 1; next }
++        END { for (i = 1; i <= n; i++) { k = tt[i]
++                st = (k in e) ? "X" : (nobody != 1 && !(k in b)) ? "B" : "C"; l = k " " ts[i] " " st
++                if (st == "C") { if (k in f) l = l " " k; if ((k "-pr") in f) l = l " " k "-pr" }
++                print l } }') \
++    || die "orphans: the handoff refs could not be listed"
++  # OWED: the protocol's own statement that this ref owed a pull request,
++  # `open_pr.sh`'s precondition (B rows). DISCHARGED, name half: the exact
++  # branch names (`fix/<t>` or `fix/<t>-pr`), at a head that carries the tip. A
++  # name alone is no discharge: a pull request behind its own newer handoff read
++  # as delivered for hours (#2411, 2026-10-18), and the repair word below names
++  # it `update`. A de-prefixed name is NOT a discharge either -- see the repair word.
++  cand=""
++  while read -r t tip st n1 n2; do
++    [ -n "$t" ] || continue
++    case $st in X) continue ;; B) nb=$((nb + 1)); continue ;; esac
++    hit=0
++    for dn in $n1 $n2; do
++      git merge-base --is-ancestor "$tip" "$ns/fix/$dn" && { hit=1; break; }
++    done
++    if [ "$hit" = 1 ]; then named=$((named + 1)); continue; fi
++    cand="$cand$t $tip$LF"
++  done <<EOF
++$rows
++EOF
+   # LANDED: ledger.py's classifier, the one owner of "main already carries this
+-  # tip" (the relay's handoff-no-pr level folds through the same function), asked
+-  # once for every handoff tip: `<tip> <why>`, `-` when nothing carries it.
++  # tip" (the relay's handoff-no-pr level folds through the same function),
++  # asked only for the tips the loop below reads (tick-speed: the no-body and
++  # named tips were classified and never read, ~7 s each). Its `ancestor` arm is
++  # answered first for every tip at once: a handoff ref `--merged` into main or
++  # any fix head is one whose `rev-list <tip> --not <main> <heads>` is empty,
++  # the same test ledger.py runs per tip; only the rest go to the classifier.
++  # `<tip> <why>`, `-` when nothing carries it.
++  pre=""
++  if [ "$no_ancestry" != 1 ]; then
++    margs=(--merged="$main")
++    for h in $fix_heads; do margs+=(--merged="$h"); done
++    pre=$(git for-each-ref --format='%(objectname)' "${margs[@]}" "$ns/handoff/") \
++      || die "orphans: the ancestry pre-pass could not read the handoff refs"
++  fi
+   arms=()
+   [ "$no_ancestry" = 1 ] && arms+=(--no-ancestry)
+   [ "$no_content" = 1 ] && arms+=(--no-content)
+-  landed_nl=$LF"$(git for-each-ref --format='%(objectname)' "$ns/handoff/" \
+-    | python3 -I "$ROOT/tools/audit/seat/ledger.py" landed ${arms[@]+"${arms[@]}"} "$main" $fix_heads)"$LF \
++  landed_nl=$( { printf '%s\n' "$pre" | awk 'NF { print "P " $1 }'
++                 printf '%s' "$cand" | awk 'NF { print "C " $2 }'; } \
++      | awk '$1 == "P" { p[$2] = 1; next } !($2 in p) && !s[$2]++ { print $2 }' \
++      | python3 -I "$ROOT/tools/audit/seat/ledger.py" landed ${arms[@]+"${arms[@]}"} "$main" $fix_heads) \
+     || die "orphans: ledger.py landed could not classify the handoff tips"
+   # MERGED, the level's last arm (R10-LEDGER-RESIDUE, #2721): a pull request of the topic merged at or
+   # after the tip's commit time delivered it, and main has since moved the files on, which no ref test
+@@ -1184,33 +1235,22 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
+     | awk -F'\t' 'NF == 2 && $2 ~ /^[0-9]+$/ { t = $1; sub(/^fix\//, "", t); sub(/-pr$/, "", t)
+                   if ($2 > m[t]) m[t] = $2 } END { for (t in m) print t " " m[t] }')"$LF
+   case $merged_nl in *" "[0-9]*) ;; *) echo "orphans: merged pull requests unread; a merged handoff reads ORPHAN here" >&2 ;; esac
++  # The join the loop reads, in ref order: `<t> <tip> <why> <merged-epoch|->`.
++  cand=$( { printf '%s\n' "$pre" | awk 'NF { print "P " $1 }'
++            printf '%s\n' "$landed_nl" | awk 'NF == 2 { print "L " $1 " " $2 }'
++            printf '%s' "$merged_nl" | awk 'NF == 2 { print "M " $1 " " $2 }'
++            printf '%s' "$cand" | awk 'NF { print "C " $1 " " $2 }'; } \
++    | awk '$1 == "P" { w[$2] = "ancestor"; next }
++           $1 == "L" { if (!($2 in w)) w[$2] = $3; next }
++           $1 == "M" { m[$2] = $3; next }
++           { print $2, $3, (($3 in w) ? w[$3] : "-"), (($2 in m) ? m[$2] : "-") }')
+   now=$(date +%s)
+   # A while-read over a heredoc, not a pipe: the counters survive the loop.
+-  while read -r ref tip; do
+-    [ -n "$ref" ] || continue
+-    t=${ref#"$ns/handoff/"}
+-    case $excl in *"$LF$t$LF"*) continue ;; esac
+-    # OWED: the protocol's own statement that this ref owed a pull request,
+-    # `open_pr.sh`'s precondition.
+-    if [ "$no_body" != 1 ]; then
+-      case $bodies_nl in *"$LF$ns/handoff-body/$t$LF"*) ;; *) nb=$((nb + 1)); continue ;; esac
+-    fi
+-    # DISCHARGED, name half: the exact branch names (`fix/<t>` or `fix/<t>-pr`),
+-    # at a head that carries the tip. A name alone is no discharge: a pull
+-    # request behind its own newer handoff read as delivered for hours (#2411,
+-    # 2026-10-18), and the repair word below names it `update`. A de-prefixed
+-    # name is NOT a discharge either -- see the repair word.
+-    hit=0
+-    for dn in "$t" "$t-pr"; do
+-      case $fix_nl in
+-        *"$LF$ns/fix/$dn$LF"*) git merge-base --is-ancestor "$tip" "$ns/fix/$dn" && { hit=1; break; } ;;
+-      esac
+-    done
+-    if [ "$hit" = 1 ]; then named=$((named + 1)); continue; fi
++  while read -r t tip why mt; do
++    [ -n "$t" ] || continue
+     # DISCHARGED, ancestry half: the tip is inside `main` or the live `fix/*`
+     # heads already, or outside them only by clean merges. Both halves are
+     # required; each alone over-reports.
+-    why=${landed_nl#*"$LF$tip "}; why=${why%%"$LF"*}
+     case $why in ancestor|merges-only) anc=$((anc + 1)); continue ;; esac
+     # AGED: a ref pushed moments ago is a lane's own in-flight handoff, not an
+     # orphan. A stamp ahead of the clock reads as young, never as aged.
+@@ -1219,9 +1259,7 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
+       printf 'ORPHAN %s %s unknown-age uncovered=? repair=review\n' "$t" "$tip"
+       reported=$((reported + 1)); continue
+     fi
+-    mt=${merged_nl#*"$LF$t "}
+-    if [ "$mt" != "$merged_nl" ]; then
+-      mt=${mt%%"$LF"*}
++    if [ "$mt" != - ]; then
+       if [ "$mt" -ge "$ct" ]; then mrg=$((mrg + 1)); continue; fi
+     fi
+     age_s=$((now - ct)); [ "$age_s" -lt 0 ] && age_s=0
+@@ -1255,7 +1293,7 @@ orphans() { # [--min-age-h N] [--no-body] [--no-ancestry] [--no-content] [--excl
+       "$(git rev-list --count "$tip" --not "$main" $fix_heads)" "$word"
+     reported=$((reported + 1))
+   done <<EOF
+-$(git for-each-ref --format='%(refname) %(objectname)' "$ns/handoff/")
++$cand
+ EOF
+   printf 'orphans: %s stranded, %s superseded; skipped no-body=%s named=%s ancestor=%s young=%s merged-pr=%s; %s main %s\n' \
+     "$reported" "$superseded" "$nb" "$named" "$anc" "$young" "$mrg" "$REMOTE" "${main:0:7}"
