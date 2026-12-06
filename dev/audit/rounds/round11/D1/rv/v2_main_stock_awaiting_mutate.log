@@ -1,0 +1,31 @@
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+Traceback (most recent call last):
+  File "/root/rv-D1/seat/v2_on_unload.py", line 188, in <module>
+    n_cb, unawaited, sh, lifo, nr = asyncio.run(main(arm))
+                                    ~~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/root/rv-D1/seat/v2_on_unload.py", line 151, in main
+    await unload(entry, hass, log)
+  File "/root/rv-D1/seat/v2_on_unload.py", line 67, in stock_awaiting_unload
+    if inspect.isawaitable(r := callback()): await r
+                                             ^^^^^^^
+  File "/root/rv-D1/seat/v2_on_unload.py", line 106, in tracker
+    return await r
+           ^^^^^^^
+  File "/root/rv-D1/seat/v2_on_unload.py", line 55, in _counted_shutdown
+    return await _orig_shutdown(self, *a, **k)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/rv-D1/seat/v2_on_unload.py", line 128, in mutated
+    await inner(self, *a, **k)
+  File "/root/rv-main/custom_components/heatpump_optimizer/coordinator.py", line 6442, in async_shutdown
+    pending = [t for t in self._background_tasks if not t.done()]
+                          ^^^^^^^^^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not iterable

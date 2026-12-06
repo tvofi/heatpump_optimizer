@@ -1,0 +1,88 @@
+census_lines=41
+LINE ran  leaks=0 | add_update_listener custom_components/heatpump_optimizer/__init__.py:345 async_setup_entry
+LINE ran  leaks=0 | async_add_executor_job custom_components/heatpump_optimizer/coordinator.py:1958 async_register_worker_shutdown._stop
+LINE ran  leaks=0 | async_add_executor_job custom_components/heatpump_optimizer/coordinator.py:2129 _await_process
+LINE ran  leaks=0 | async_add_executor_job custom_components/heatpump_optimizer/coordinator.py:2152 _await_off_loop
+LINE ran  leaks=0 | async_add_executor_job custom_components/heatpump_optimizer/coordinator.py:2336 _await_optimize
+LINE ran  leaks=0 | async_add_executor_job custom_components/heatpump_optimizer/debugger.py:595 DebugCollector._read
+LINE ran  leaks=0 | async_add_executor_job custom_components/heatpump_optimizer/debugger.py:664 DebugCollector._async_replay
+LINE ran  leaks=0 | async_add_executor_job custom_components/heatpump_optimizer/debugger.py:672 DebugCollector._async_replay
+LINE ran  leaks=0 | async_add_executor_job custom_components/heatpump_optimizer/frontend.py:193 async_register_frontend
+LINE ran  leaks=0 | async_call_later custom_components/heatpump_optimizer/running_signal.py:194 _arm_timer
+LINE ran  leaks=0 | async_create_background_task custom_components/heatpump_optimizer/__init__.py:353 async_setup_entry
+LINE ran  leaks=0 | async_create_background_task custom_components/heatpump_optimizer/debugger.py:692 async_setup_debugger
+LINE ran  leaks=0 | async_create_background_task custom_components/heatpump_optimizer/entity.py:354 off_the_action
+LINE ran  leaks=0 | async_create_background_task custom_components/heatpump_optimizer/notifier.py:327 async_setup_notifier
+LINE ran  leaks=0 | async_create_task custom_components/heatpump_optimizer/away.py:258 _watch._changed
+LINE ran  leaks=0 | async_create_task custom_components/heatpump_optimizer/boost.py:713 _schedule_persist
+LINE ran  leaks=0 | async_create_task custom_components/heatpump_optimizer/coordinator.py:3591 HeatPumpOptimizerCoordinator.__init__
+LINE ran  leaks=0 | async_create_task custom_components/heatpump_optimizer/coordinator.py:3623 HeatPumpOptimizerCoordinator._spawn
+LINE ran  leaks=0 | async_create_task custom_components/heatpump_optimizer/early_cutoff.py:326 on_room_event
+LINE ran  leaks=0 | async_create_task custom_components/heatpump_optimizer/pump_arbiter.py:2166 _listen._changed
+LINE ran  leaks=0 | async_listen_once custom_components/heatpump_optimizer/coordinator.py:1961 async_register_worker_shutdown
+LINE ran  leaks=0 | async_on_unload custom_components/heatpump_optimizer/__init__.py:345 async_setup_entry
+LINE ran  leaks=0 | async_on_unload custom_components/heatpump_optimizer/coordinator.py:1960 async_register_worker_shutdown
+LINE ran  leaks=0 | async_on_unload custom_components/heatpump_optimizer/debugger.py:698 async_setup_debugger
+LINE ran  leaks=0 | async_on_unload custom_components/heatpump_optimizer/notifier.py:339 async_setup_notifier
+LINE ran  leaks=0 | async_track_cycle custom_components/heatpump_optimizer/legionella.py:552 LegionellaGuard.async_observe
+LINE ran  leaks=0 | async_track_state_change_event custom_components/heatpump_optimizer/away.py:260 _watch
+LINE ran  leaks=0 | async_track_state_change_event custom_components/heatpump_optimizer/coordinator.py:663 _track_states
+LINE ran  leaks=0 | async_track_state_change_event custom_components/heatpump_optimizer/coordinator.py:8701 HeatPumpOptimizerCoordinator._async_setup_defrost_watch
+LINE ran  leaks=0 | async_track_state_change_event custom_components/heatpump_optimizer/coordinator.py:8746 HeatPumpOptimizerCoordinator._async_setup_peak_guard
+LINE ran  leaks=0 | async_track_state_change_event custom_components/heatpump_optimizer/early_cutoff.py:185 arm
+LINE ran  leaks=0 | async_track_state_change_event custom_components/heatpump_optimizer/pump_arbiter.py:2174 _listen
+LINE ran  leaks=0 | async_track_state_change_event custom_components/heatpump_optimizer/running_signal.py:112 attach
+LINE ran  leaks=0 | async_track_time_interval custom_components/heatpump_optimizer/pump_arbiter.py:2062 note_supply
+LINE ran  leaks=0 | async_track_time_interval custom_components/heatpump_optimizer/pump_arbiter.py:2168 _listen
+LINE ran  leaks=0 | entry async_migrate_entry
+LINE ran  leaks=0 | entry async_remove_entry
+LINE ran  leaks=0 | entry async_setup
+LINE ran  leaks=0 | entry async_setup_entry
+LINE ran  leaks=0 | entry async_unload_entry
+LINE ran  leaks=0 | entry async_update_options
+ALIVE-AFTER reload: []
+ALIVE-AFTER unload: []
+ALIVE-AFTER final: []
+UNLOAD 0: {'shutdowns': 1, 'writes': [], 'saves': 3, 'saved_keys': ['debug', 'off_restore', 'pump_duty'], 'dropped_coroutines': 1}
+UNLOAD 1: {'shutdowns': 1, 'writes': [], 'saves': 3, 'saved_keys': ['debug', 'off_restore', 'pump_duty'], 'dropped_coroutines': 1}
+UNLOAD 2: {'shutdowns': 1, 'writes': [], 'saves': 3, 'saved_keys': ['debug', 'off_restore', 'pump_duty'], 'dropped_coroutines': 1}
+WARNLOG DEBUG heatpump_optimizer_test_entry_price_model: 1 stored field(s) off their declared domain: ['']
+WARNLOG DEBUG Fetched 48 price entries
+WARNLOG WARNING No weather entity configured. Plans continue on the last forecast, marked stale.
+WARNLOG DEBUG Fetched 48 price entries
+WARNLOG WARNING No weather forecast available — using current conditions. Predictive optimization will be limited.
+WARNLOG DEBUG Forecast data: 96 steps (96 from published prices), wind range=0.0-0.0 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+WARNLOG DEBUG Forecast data: 96 steps (96 from published prices), wind range=0.0-0.0 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+WARNLOG DEBUG Forecast data: 96 steps (96 from published prices), wind range=0.0-0.0 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+WARNLOG DEBUG Fetched 48 price entries
+WARNLOG WARNING No weather entity configured. Plans continue on the last forecast, marked stale.
+WARNLOG DEBUG Fetched 48 price entries
+WARNLOG WARNING No weather forecast available — using current conditions. Predictive optimization will be limited.
+WARNLOG DEBUG Forecast data: 96 steps (96 from published prices), wind range=0.0-0.0 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+WARNLOG DEBUG Fetched 48 price entries
+WARNLOG DEBUG Forecast data: 96 steps (96 from published prices), wind range=0.0-0.0 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+WARNLOG WARNING Process-solve worker unusable (ProcessWorkerUnavailable: harness: worker forced unavailable); solving in this process instead. The plan is correct, bu
+WARNLOG DEBUG Forecast data: 96 steps (96 from published prices), wind range=0.0-0.0 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+WARNLOG DEBUG Fetched 48 price entries
+WARNLOG WARNING No weather entity configured. Plans continue on the last forecast, marked stale.
+WARNLOG WARNING No weather forecast available — using current conditions. Predictive optimization will be limited.
+WARNLOG DEBUG Forecast data: 96 steps (96 from published prices), wind range=0.0-0.0 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+WARNLOG ---- resolve after restore
+WARNLOG DEBUG Forecast data: 96 steps (96 from published prices), wind range=0.0-0.0 m/s, precip range=0.0-0.0 mm/h, solar range=0-0 W/m²
+WARNLOG ---- resolved=None prices=48 running=False
+RESULT census_lines_ran=41 lines
+RESULT leaks_total=0 holders
+RESULT escaped_exceptions=0 count
+RESULT error_logs=0 count
+RESULT first_cycle_ok=3 of 3
+RESULT away_override_restored=1,1 flags
+RESULT resolve_after_restore=None (None = solved)
+INFO away_active published on restored instance: True
+RESULT shutdown_runs_per_unload=1 count (harness; per unload [1, 1, 1])
+RESULT dropped_coroutines=3 count
+RESULT unload_writes=0 calls
+RESULT unload_saves=9 saves
+RESULT thread_factor=1.016
+RESULT deliberate_thread_cpu=0.529 s
+RESULT load1=0.73
+RESULT swapins=0
