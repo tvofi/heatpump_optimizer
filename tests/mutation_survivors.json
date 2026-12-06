@@ -609,16 +609,6 @@
     "old": "    frsi = min(max(frsi, 0.3), 0.98)",
     "run": "47457229117"
   },
-  "custom_components/heatpump_optimizer/topology.py:outdoor_cop_miss_sek CMP_BOUND d3739792": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "    if cop_true <= 0.0 or cop_guess <= 0.0:",
-    "run": "47457229117"
-  },
-  "custom_components/heatpump_optimizer/topology.py:suggest_house_power_entity GUARD_OFF 84888766": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "        if not entity_id:",
-    "run": "47242562693"
-  },
   "custom_components/heatpump_optimizer/wood_fuel.py:_scan_wood_night CMP_BOUND 2e10144a": {
     "head": "3f27f27d600a4427b574d282377658979ecb700f",
     "old": "        if (hour >= 18.0 or hour < 6.0) and margin > best_margin:",
