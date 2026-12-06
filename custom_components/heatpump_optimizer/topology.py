@@ -187,6 +187,7 @@ _SV: dict[str, str] = {
     "Indoor temperature": "Inomhustemperatur",
     "Lower floor temperature": "Temperatur nedre plan",
     "Floor loop return": "Golvslingans retur",
+    "Radiator loop return": "Radiatorkretsens retur",
     "Heat pump switch": "Värmepumpens brytare",
     "Power meter": "Effektmätare",
     "Energy meter": "Energimätare",
@@ -276,6 +277,8 @@ _DE: dict[str, str] = {
         "Temperatur Untergeschoss",
     "Floor loop return":
         "Fußbodenkreis-Rücklauf",
+    "Radiator loop return":
+        "Heizkörperkreis-Rücklauf",
     "Heat pump switch":
         "Wärmepumpenschalter",
     "Power meter":
@@ -623,6 +626,11 @@ def describe_setup(
     """
     p = ThermalParameters.from_config(config)
     valve = mixing_valve.is_throttling(p.mixing_valve_mode)
+    zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled)
+    # The floor-loop return probe is drawn in the lower-zone box and sits on
+    # that zone's emitter loop, so a radiator answer names it as such.
+    labels = {CONF_FLOOR_RETURN_TEMP_ENTITY: "Radiator loop return"} if (
+        zone_emitters["lower_zone"] == "radiators") else {}
     # Whether the wood tank is simulated as its own store, or folded into the
     # heat-pump tank. Both read from the model, never re-derived here, so a
     # picture cannot claim physics the model does not run (issue #40) — the
@@ -643,7 +651,7 @@ def describe_setup(
     slots = [
         {
             "key": key,
-            "label": _tr(label, language),
+            "label": _tr(labels.get(key, label), language),
             "place": _place_home(place, two_tank=two_tank),
             "entity": config.get(key) or None,
             # Carried so the card's picker offers only what the service will
@@ -746,7 +754,6 @@ def describe_setup(
     # Published only where the install answered at least one emitter
     # question, so an install that never did describes itself exactly as
     # before; the card reads an absent field as the positional picture.
-    zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled)
     if any(zone_emitters.values()):
         setup["zone_emitters"] = zone_emitters
     return setup
