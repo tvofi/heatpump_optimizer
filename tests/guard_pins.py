@@ -5977,9 +5977,20 @@ def _pin_mpc_f237d800():
             and sent_in == [int(lo + hi) // 2])
 
 
+class _MpcUpstreamStates:
+    """``hass.states`` keeping Home Assistant's ``StateMachine.get``: a miss retries ``entity_id.lower()``, so
+    ``get(None)`` raises (tests/ha_contract.py "StateMachine.get(None) raises"), where FakeStates returns None."""
+
+    def __init__(self, states):
+        self._states = states
+
+    def get(self, entity_id):
+        return self._states.get(entity_id) or self._states.get(entity_id.lower())
+
+
 def _mpc_valve_calls(write_entity):
-    """_command_valve_target in smart_write mode with ``write_entity`` as the valve's write entity; the
-    service calls it made."""
+    """_command_valve_target in smart_write mode with ``write_entity`` as the valve's write entity, over
+    upstream-shaped states; the service calls it made."""
     extra = {"mixing_valve_mode": "smart_write", "mixing_valve_target": 30.0}
     states = {}
     if write_entity:
@@ -5987,12 +5998,14 @@ def _mpc_valve_calls(write_entity):
         states[write_entity] = FakeState("25.0")
     c = _mpc_coord(states, **extra)
     c._mode = coordinator_mod.MODE_AUTO
+    c.hass.states = _MpcUpstreamStates(c.hass.states._states)
     asyncio.run(c._command_valve_target())
     return list(c.hass.services.calls)
 
 
 def _pin_mpc_84888766_valve():
-    """_command_valve_target: smart_write with no valve write entity calls no service; with one it writes (84888766)."""
+    """_command_valve_target: smart_write with no valve write entity reads no state and calls no service; with one it
+    writes (84888766)."""
     return _mpc_valve_calls(None) == [] and len(_mpc_valve_calls("number.valve_target")) == 1
 
 
