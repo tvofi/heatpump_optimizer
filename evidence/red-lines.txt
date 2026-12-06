@@ -1,0 +1,10 @@
+== tests / mutation job 144439596382
+MUTATION TABLE REFUSED -- 1070 unpinned site(s) against 1050 at the ratchet base 17c0fdfc7927e2872870825bb03cc9a2f3d098fb, 20 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_t
+== budget-raise-gate / budget-raise-gate job 144439764903
+RAISE tests/ci_budgets.json: script_runs_full_case_pr: 76 -> 78 (a cap went up)
+RAISE tests/ci_budgets.json: script_runs_per_push: 64 -> 66 (a cap went up)
+RAISE tests/structure_budgets.json: class_excess_loc: 17046 -> 17085 (a cap went up)
+RAISE tests/structure_budgets.json: duplication_copies: 3 -> 5 (a cap went up)
+RAISE tests/structure_budgets.json: max_class_loc: 7630 -> 7635 (a cap went up)
+RAISE tests/structure_budgets.json: module_excess_loc: 21798 -> 21854 (a cap went up)
+REFUSED: no decisive review by tvofi (id 70032254) on this pull request

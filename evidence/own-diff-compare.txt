@@ -1,0 +1,304 @@
+82c82
+< index ca95fc882b..0a94fe3f25 100644
+---
+> index 3dc2c95fb0..41f09941ae 100644
+85c85
+< @@ -235,6 +235,7 @@ from .fabric_learning import (
+---
+> @@ -236,6 +236,7 @@ from .fabric_learning import (
+93c93
+< @@ -451,10 +452,10 @@ def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
+---
+> @@ -452,10 +453,10 @@ def _stored_isoformat(raw: Any, kept: datetime | None) -> datetime | None:
+107c107
+< @@ -1247,8 +1248,11 @@ def _watch_lift(coord: Any, dhw_curve: bool) -> tuple[float, bool | str] | None:
+---
+> @@ -1248,8 +1249,11 @@ def _watch_lift(coord: Any, dhw_curve: bool) -> tuple[float, bool | str] | None:
+121c121
+< @@ -4531,8 +4535,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -4532,8 +4536,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+132c132
+< @@ -4545,9 +4549,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -4546,9 +4550,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+144c144
+< @@ -4584,12 +4588,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -4585,12 +4589,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+162c162
+< @@ -4659,6 +4666,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -4660,6 +4667,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+170c170
+< @@ -7763,6 +7771,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -7759,6 +7767,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+466c466
+< index ab1324a768..6ce6c046ba 100644
+---
+> index 4e444d43c5..137311c29d 100644
+469c469
+< @@ -2168,6 +2168,7 @@ class ModelStatusSensor(HeatPumpOptimizerSensorBase):
+---
+> @@ -2170,6 +2170,7 @@ class ModelStatusSensor(HeatPumpOptimizerSensorBase):
+478c478
+< index 22fa0fb55a..9aa2f1c18a 100644
+---
+> index 950aed88f4..cac44a2453 100644
+514c514
+< index f2892e79de..df247e2374 100644
+---
+> index c4fe9b7d64..bd3c41f119 100644
+545c545
+< @@ -3317,7 +3324,8 @@ class ThermalModel:
+---
+> @@ -3316,7 +3323,8 @@ class ThermalModel:
+555c555
+< @@ -3325,7 +3333,8 @@ class ThermalModel:
+---
+> @@ -3324,7 +3332,8 @@ class ThermalModel:
+565c565
+< @@ -3348,20 +3357,22 @@ class ThermalModel:
+---
+> @@ -3347,20 +3356,22 @@ class ThermalModel:
+598c598
+< @@ -3382,6 +3393,28 @@ class ThermalModel:
+---
+> @@ -3381,6 +3392,28 @@ class ThermalModel:
+627c627
+< @@ -3481,7 +3514,7 @@ class ThermalModel:
+---
+> @@ -3480,7 +3513,7 @@ class ThermalModel:
+636c636
+< @@ -4469,20 +4502,18 @@ class ThermalModel:
+---
+> @@ -4468,20 +4501,18 @@ class ThermalModel:
+665c665
+< index b0b6bb64df..ad6db852dc 100644
+---
+> index 0f8c66f4b2..c47263f584 100644
+701c701
+< index 22fa0fb55a..9aa2f1c18a 100644
+---
+> index 950aed88f4..cac44a2453 100644
+737c737
+< index 442b494443..403ed26d98 100644
+---
+> index 0023453a5a..06aef12e45 100644
+773c773
+< index ead1c0a29c..f33202f5ff 100644
+---
+> index 2a4d0d7a1c..b2e058edd3 100644
+778c778
+<                "setpoint_check rooms room_history room_record",
+---
+>                "setpoint_check rooms room_history room_record entry_config",
+893c893
+< index 2675de8e76..80e9183d54 100644
+---
+> index 7d67dbb782..00f1492abd 100644
+906c906
+< index 374c93bcca..5624393c3f 100644
+---
+> index 5396111026..48d6135f6f 100644
+1011c1011
+< index 21baba1895..5daa4c48f8 100644
+---
+> index ad393f701b..e9290ca172 100644
+1054c1054
+< @@ -790,6 +795,7 @@
+---
+> @@ -792,6 +797,7 @@
+1062c1062
+< @@ -928,6 +934,7 @@
+---
+> @@ -932,6 +938,7 @@
+1070c1070
+< @@ -1066,6 +1073,7 @@
+---
+> @@ -1071,6 +1078,7 @@
+1078c1078
+< @@ -1224,6 +1232,7 @@
+---
+> @@ -1230,6 +1238,7 @@
+1086c1086
+< @@ -1347,6 +1356,7 @@
+---
+> @@ -1353,6 +1362,7 @@
+1094c1094
+< @@ -1493,6 +1503,7 @@
+---
+> @@ -1499,6 +1509,7 @@
+1102c1102
+< @@ -1652,6 +1663,7 @@
+---
+> @@ -1658,6 +1669,7 @@
+1110c1110
+< @@ -1836,6 +1848,7 @@
+---
+> @@ -1842,6 +1854,7 @@
+1118c1118
+< @@ -1949,6 +1962,7 @@
+---
+> @@ -1956,6 +1969,7 @@
+1126c1126
+< @@ -2070,6 +2084,7 @@
+---
+> @@ -2077,6 +2091,7 @@
+1134c1134
+< @@ -2282,6 +2297,7 @@
+---
+> @@ -2289,6 +2304,7 @@
+1142c1142
+< @@ -2641,6 +2657,7 @@
+---
+> @@ -2651,6 +2667,7 @@
+1150c1150
+< @@ -2860,6 +2877,7 @@
+---
+> @@ -2871,6 +2888,7 @@
+1158c1158
+< @@ -3034,6 +3052,7 @@
+---
+> @@ -3047,6 +3065,7 @@
+1165,1168c1165,1168
+<     "custom_components/heatpump_optimizer/defrost.py",
+< @@ -3138,6 +3157,135 @@
+<     "tests/hastub/homeassistant/util/dt.py",
+<     "tests/plants.py"
+---
+>     "custom_components/heatpump_optimizer/debugger.py",
+> @@ -3158,6 +3177,135 @@
+>     "tests/plants.py",
+>     "tests/profiles.py"
+1302c1302
+< @@ -3153,6 +3301,7 @@
+---
+> @@ -3173,6 +3321,7 @@
+1310c1310
+< @@ -3288,6 +3437,7 @@
+---
+> @@ -3308,6 +3457,7 @@
+1318c1318
+< @@ -3442,6 +3592,7 @@
+---
+> @@ -3463,6 +3613,7 @@
+1326c1326
+< @@ -3608,6 +3759,7 @@
+---
+> @@ -3629,6 +3780,7 @@
+1334c1334
+< @@ -3824,6 +3976,7 @@
+---
+> @@ -3846,6 +3998,7 @@
+1342c1342
+< @@ -4013,6 +4166,7 @@
+---
+> @@ -4036,6 +4189,7 @@
+1350c1350
+< @@ -4433,6 +4587,7 @@
+---
+> @@ -4457,6 +4611,7 @@
+1358c1358
+< @@ -4582,6 +4737,7 @@
+---
+> @@ -4607,6 +4762,7 @@
+1366c1366
+< @@ -4638,6 +4794,7 @@
+---
+> @@ -4664,6 +4820,7 @@
+1374c1374
+< @@ -4763,6 +4920,7 @@
+---
+> @@ -4790,6 +4947,7 @@
+1382c1382
+< @@ -4876,6 +5034,7 @@
+---
+> @@ -4903,6 +5061,7 @@
+1390c1390
+< @@ -4941,6 +5100,7 @@
+---
+> @@ -4968,6 +5127,7 @@
+1398c1398
+< @@ -5059,6 +5219,7 @@
+---
+> @@ -5086,6 +5246,7 @@
+1406c1406
+< @@ -5165,6 +5326,7 @@
+---
+> @@ -5192,6 +5353,7 @@
+1414c1414
+< @@ -5221,6 +5383,7 @@
+---
+> @@ -5248,6 +5410,7 @@
+1422c1422
+< @@ -5752,6 +5915,7 @@
+---
+> @@ -5783,6 +5946,7 @@
+1430c1430
+< @@ -7175,6 +7339,10 @@
+---
+> @@ -7208,6 +7372,10 @@
+1432c1432
+<     "seconds": 1.5
+---
+>     "seconds": 5.1
+1440c1440
+<     "seconds": 36.7
+---
+>     "seconds": 76.3
+1473c1473
+< index 7869d3641f..4d0da82612 100644
+---
+> index 555af86ecf..d913593d53 100644
+1476c1476
+< @@ -43522,6 +43522,7 @@ _egb3_resolve = {
+---
+> @@ -43628,6 +43628,7 @@ _egb3_resolve = {
+1485c1485
+< index 1400b30f96..7b19612af6 100644
+---
+> index 2053fcfb7d..00a7fb43ea 100644
+1785c1785
+< index 7ded78a464..4a439a112f 100644
+---
+> index de50f6e236..efb38fbc9f 100644
+1789c1789
+<  # v10.1.16: boost duration picker, learner noise term, store cells. The stamp empties the list; the
+---
+>  # v10.1.17: admin-only actions, minimum Home Assistant 2025.6, cooling auto-return and a hot-water charge fix. The stamp empties the list; the
+1793d1792
+<  config_flow # R11-OWNER-COOLING-AUTORETURN: the pump-entities page gains the no_cooling_circuit option (a BooleanSelector, default off, shown only with a mode entity set), so the seed and the seeded render each gain the key; the plain render has no mode entity and does not. Both moved leaves are "new", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture stores the option, so every other fixture is byte-identical to the merge base.
+1795a1795
+>  # -1.2171e-03, deterministic on one box), so which runner sees it move is the
+2543c2543
+< index 149a624be9..ba97c4328e 100644
+---
+> index 35fd619812..e6ecc22f63 100644
+2548,2549c2548,2549
+< - "class_excess_loc": 17053,
+< + "class_excess_loc": 17092,
+---
+> - "class_excess_loc": 17046,
+> + "class_excess_loc": 17085,
+2559c2559
+<   "functions_cc_over_25": 7,
+---
+>   "functions_cc_over_25": 6,
+2563,2564c2563,2564
+< - "max_class_loc": 7637,
+< + "max_class_loc": 7642,
+---
+> - "max_class_loc": 7630,
+> + "max_class_loc": 7635,
+2568,2569c2568,2569
+< - "module_excess_loc": 21803,
+< + "module_excess_loc": 21859,
+---
+> - "module_excess_loc": 21798,
+> + "module_excess_loc": 21854,
+2571c2571
+<   "recorded_at": "e7c66fb4a447acfc5a30405da855cdcd5f467611",
+---
+>   "recorded_at": "b622014654b3fb6772feae63a7d012666e6b9af1",
