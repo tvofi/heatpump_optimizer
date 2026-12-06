@@ -440,7 +440,7 @@ R.check(
 
 
 # The floor-loop return probe is drawn in the lower-zone box and sits on that
-# zone's emitter loop, so its label names the lower answer: a radiator lower
+# zone's emitter loop, so its label names the lower answer. A radiator lower
 # floor's probe is a radiator-loop return, never a "floor loop" inside a box
 # titled "Lower floor (radiators)". Null control: floor, not given or invalid
 # keep the label every install had; one zone draws no such slot.
