@@ -1,0 +1,8 @@
+MUTANT lt->le: rc=1 CASE-SELECT SELF-TEST: 1 FAILED (87 checks) 
+MUTANT drop-lower-bound: rc=1 CASE-SELECT SELF-TEST: 1 FAILED (87 checks) 
+MUTANT never: rc=1 CASE-SELECT SELF-TEST: 1 FAILED (87 checks) 
+MUTANT drop-header-arm: rc=1 CASE-SELECT SELF-TEST: 1 FAILED (87 checks) 
+MUTANT drop-span-arm: rc=1 CASE-SELECT SELF-TEST: 1 FAILED (87 checks) 
+MUTANT n+1: rc=1 CASE-SELECT SELF-TEST: 1 FAILED (87 checks) 
+MUTANT selftest-skip-live: rc=0 CASE-SELECT SELF-TEST: PASSED (87 checks) 
+REVERT-TABLE: CASE-SELECT SELF-TEST: 1 FAILED (87 checks)
