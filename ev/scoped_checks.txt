@@ -1,0 +1,35 @@
+== normalize
+NORMALIZED mutation_budgets.json and mutation_ledger/: 7632 disposition(s), 0 retired key(s) naming no site
+== closure select
+  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
+      tests/frontend.py
+      tests/mutation_ledger/killed_by/frontend.py/_register_lovelace_resource.BOOLOP.38740219.json
+      tests/mutation_ledger/killed_by/frontend.py/_register_lovelace_resource.BOOLOP.82edf9b6.json
+      tests/mutation_ledger/killed_by/frontend.py/_register_lovelace_resource.GUARD_OFF.4a3e0a82.json
+      tests/mutation_ledger/killed_by/frontend.py/_register_lovelace_resource.GUARD_OFF.6932e9fb.json
+      tests/mutation_ledger/killed_by/frontend.py/_register_lovelace_resource.GUARD_OFF.8bed99e2.json
+      tests/mutation_ledger/killed_by/frontend.py/_www_dir.RETURN_DEL.d3737df2.json
+      tests/mutation_ledger/killed_by/frontend.py/async_register_frontend.GUARD_OFF.4d947b84.json
+      tests/mutation_survivors.json
+== frontend
+ALL FRONTEND CHECKS PASSED
+== entities
+ModuleNotFoundError: No module named 'homeassistant'
+== doc_claims
+ALL 449 checks PASSED
+== structure
+STRUCTURE RATCHET PASSED
+== version/manifest/notes touched:
+(empty above = untouched)
+== diff paths
+dev/programme/delivery/4124.md
+tests/frontend.py
+tests/mutation_ledger/killed_by/frontend.py/_register_lovelace_resource.BOOLOP.38740219.json
+tests/mutation_ledger/killed_by/frontend.py/_register_lovelace_resource.BOOLOP.82edf9b6.json
+tests/mutation_ledger/killed_by/frontend.py/_register_lovelace_resource.GUARD_OFF.4a3e0a82.json
+tests/mutation_ledger/killed_by/frontend.py/_register_lovelace_resource.GUARD_OFF.6932e9fb.json
+tests/mutation_ledger/killed_by/frontend.py/_register_lovelace_resource.GUARD_OFF.8bed99e2.json
+tests/mutation_ledger/killed_by/frontend.py/_www_dir.RETURN_DEL.d3737df2.json
+tests/mutation_ledger/killed_by/frontend.py/async_register_frontend.GUARD_OFF.4d947b84.json
+tests/mutation_survivors.json
+note: the entities line above ran without PYTHONPATH=tests/hastub (ModuleNotFoundError); the hastub re-run was stopped as a heavy run, entities is cited from CI's green tests / fast (3.14, 1/3..3/3) at this head

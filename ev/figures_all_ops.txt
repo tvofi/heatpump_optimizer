@@ -1,0 +1,7 @@
+base BOOLOP listed=3 unpinned=2 head_unpinned=0
+base CLAMP_DROP listed=0 unpinned=0 head_unpinned=0
+base CMP_BOUND listed=0 unpinned=0 head_unpinned=0
+base CONST listed=0 unpinned=0 head_unpinned=0
+base GUARD_OFF listed=13 unpinned=4 head_unpinned=0
+base RAISE_DEL listed=0 unpinned=0 head_unpinned=0
+base RETURN_DEL listed=1 unpinned=1 head_unpinned=0

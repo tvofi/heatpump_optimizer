@@ -1,0 +1,5 @@
+L79 rc 1 ['  FAIL  absent lovelace data logs only the not-initialised debug note', '1 FRONTEND CHECK(S) FAILED']
+L87 rc 1 ['  FAIL  object-style lovelace without resources gets the manual-add INFO, no warning', '1 FRONTEND CHECK(S) FAILED']
+L135 rc 1 ['  FAIL  no shadow-copy warning for an unrelated resource or our own stale entry', '1 FRONTEND CHECK(S) FAILED']
+L189 rc 1 ['  FAIL  a second config entry registers neither the static path nor the resource again', '1 FRONTEND CHECK(S) FAILED']
+L123 rc 1 ['  FAIL  a resources object without async_items() falls back to .data', '  FAIL  the shadowing copy found via .data is named in a warning', '2 FRONTEND CHECK(S) FAILED']
