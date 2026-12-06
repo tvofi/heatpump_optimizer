@@ -277,6 +277,7 @@ class EntryConfig(Mapping[str, Any]):
     dhw_legionella_temperature: float = _key(const.DEFAULT_DHW_LEGIONELLA_TEMP, finite_float)
     dhw_min_temperature: float = _key(const.DEFAULT_DHW_MIN_TEMP, finite_float)
     dhw_setpoint: float = _key(const.DEFAULT_DHW_SETPOINT, finite_float)
+    tank_room_temperature: float = _key(const.DEFAULT_TANK_ROOM_TEMP, finite_float)
     ecl110_pid_time_constant_hours: float = _key(const.DEFAULT_ECL110_PID_TIME_CONSTANT, finite_float)
     flow_heat_c: float = _key(const.DEFAULT_FLOW_HEAT_C, finite_float)
     flow_min_lift_k: float = _key(const.DEFAULT_FLOW_MIN_LIFT_K, finite_float)
