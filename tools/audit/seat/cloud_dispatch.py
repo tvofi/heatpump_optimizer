@@ -1106,7 +1106,9 @@ def _group_checks(check) -> None:
     def git(cwd, *a):
         return subprocess.run(["git", "-C", str(cwd), *a], capture_output=True, text=True, check=True).stdout
 
-    env = {"HPO_CLOUD_ENV_ID": "env_x", "HPO_CLOUD_MODEL": "ignored"}
+    # bus.sh dispatch reads the pull request and its check-runs through HPO_BUS_GH: a failing
+    # stand-in keeps the self-test offline (it spent 8 core calls a run on the shared token).
+    env = {"HPO_CLOUD_ENV_ID": "env_x", "HPO_CLOUD_MODEL": "ignored", "HPO_BUS_GH": "false"}
     users = "/" + "Users/"
     with tempfile.TemporaryDirectory() as td, throwaway_git_environ():
         origin, work = Path(td) / "origin.git", Path(td) / "work"
