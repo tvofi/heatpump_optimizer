@@ -11,9 +11,9 @@ Alternatives (design section 4, each lost on the code): a push count from the ac
 
 ## Head
 
-`9d9a76cd957bdb291a514b1ebb0d9cb88a2926e8`, on merge base `3f27f27d600a4427b574d282377658979ecb700f` (origin/main at measurement, `date -u` 2026-12-06T02:02Z; `git merge-tree --write-tree origin/main HEAD` clean, so not merged).
+`74ebf8ee78ab08dd070283e76d18406696549ca8`, on merge base `3f27f27d600a4427b574d282377658979ecb700f` (`git merge-tree --write-tree origin/main HEAD` clean at 2026-12-06T10:48Z, so not merged; the PR's branch tip dea5081f is a merge of 9d9a76cd, tree-identical to it).
 
-Delta for re-review from `00e7f9672160a63a84abd37bb74c6de7f3168985` (`git diff --stat 00e7f967 9d9a76cd` names one file, `tools/audit/seat/churn_guard_selftest.py`, 9 insertions, 6 deletions): the n10 import case passed `HPO_STATE_DIR=tempfile.mktemp()` to its child, a name returned unreserved (code-scanning alert 71, `py/insecure-temporary-file`). It now passes `os.path.join(tmp, "state")` under a `tempfile.TemporaryDirectory()` that the test never populates, so the path is created by nobody and is absent when the child runs; the child's `os.path.exists(os.environ['HPO_STATE_DIR'])` still prints `False`. `grep -n 'mktemp(' $(git diff --name-only 3f27f27d60...HEAD)` prints nothing. The case keeps its meaning: with a planted arm appended to `churn_guard.py` that runs `os.makedirs(os.environ["HPO_STATE_DIR"])` on import, `churn_guard.py --self-test` prints `FAIL import: merge_train under python3 -I gives both reads, no signal handler, no state dir (n10)` and `94 checks, 1 failed` (rc 1); reverted, `94 checks, 0 failed`. Every other figure below was taken at d64c2a818f/cffb9535, whose tree differs from this head only in that one test case.
+Delta for re-review from `9d9a76cd957bdb291a514b1ebb0d9cb88a2926e8` (`git diff --stat 9d9a76cd 74ebf8ee` names one file, `tools/ci/shards.py`, 2 insertions): `governance / instrument-self-tests` failed at dea5081f (run 47597402719, job 145918317435) on `shards.py --self-test`'s census `FAIL #3902: every file naming the fast job is routed in READERS ... got (['tools/audit/seat/churn_guard_selftest.py', 'tools/audit/seat/fixtures/churn_3907/world.json'], [])`. Both new files name `tests / fast (3.14, K/4)` only as planted self-test inputs or recorded check-run data; they are routed `fixture`. `churn_guard.py` itself reads the red set through `merge_train.py owed-reds` and prefix-matches matrix legs (`red_hit`), so it names no job. `python3 -I tools/ci/shards.py --self-test` now prints `shards self-test: 28 checks, 0 failed`; before the edit, `28 checks, 1 failed`. Every other figure below was taken at d64c2a818f/cffb9535/9d9a76cd, whose `tools/audit/seat/` tree is this head's.
 
 ## Mutation proof
 
@@ -51,12 +51,9 @@ Delta for re-review from `00e7f9672160a63a84abd37bb74c6de7f3168985` (`git diff -
 
 ## Red checks
 
-Reds at `00e7f9672160a63a84abd37bb74c6de7f3168985`:
+Reds at `dea5081f3e330cfa66444c46df9bc41b614280a2`:
 
-- `code-scanning alert 71 (py/insecure-temporary-file)` and its check `CodeQL`: this branch's own defect, `tempfile.mktemp()` at `tools/audit/seat/churn_guard_selftest.py:248`, repaired in 9d9a76cd (## Head). The cheaper detector: `tools/audit/seat/tmp_paths.py --check`, which prepr and governance already run in seconds over every tracked `.py` under `tools/`, refuses fixed temp names but has no class for `tempfile.mktemp(`; one more `git grep` pattern there would have caught this before push, at a standing cost of one regex over the same scanned set per run. Not built in this group (its seam is tmp_paths.py's), so CodeQL stays the detector for this class.
-- `pr-contract / pr-contract`: refused the previous body, whose `## Red checks` read `none` while alert 71 was open; this body names it.
-- `gate`: red because no CI run at that head was judged against main (`FAIL run 47587190615: unreadable title`, the pr-contract failure of that run); not a defect of the diff, and it clears with the fresh run this push queues.
-- `tests / arch-instrument`, `tests / browser`, `tests / closures`, `tests / coverage`, `tests / coverage-ratchet`, `tests / mutation`, `tests / typing`, `tests / fast (3.14)` (legs 1/4 to 4/4), `governance / env-matrix`, `budget-raise-gate / budget-raise-gate`, `arch-score / arch-score`, `codeql / Analyze (javascript-typescript)`: conclusion `cancelled`, none failed. The head's `CI code` run 47585144000 was cancelled at 2026-12-06T00:27Z by the CI-priority cancel; not a defect of the diff, and this push queues a fresh run. No detector is owed for a cancellation.
+- `governance / instrument-self-tests`: this branch's own defect, two new files naming the fast job unrouted in `tools/ci/shards.py` READERS, repaired in 74ebf8ee (## Head). The cheaper detector already exists and ran nowhere before CI: `python3 -I tools/ci/shards.py --self-test` (under a second) catches it, and was not run locally before the push. Not in the owed-reds set (`merge_train.py owed-reds`), so recorded only.
 
 ## Forward-carry
 
