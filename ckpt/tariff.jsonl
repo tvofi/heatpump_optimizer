@@ -63,3 +63,4 @@
 {"k": "custom_components/heatpump_optimizer/tariff.py:314:CMP_BOUND:5559aa2b5fe1", "s": "tests/typing_ruler.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/tariff.py:708:CMP_BOUND:7e1d6840dea9", "s": "tests/edge.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/tariff.py:708:CMP_BOUND:7e1d6840dea9", "s": "tests/cycle_lane.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/tariff.py:708:CMP_BOUND:7e1d6840dea9", "s": "tests/boost_drift_replay.py", "hit": false}
