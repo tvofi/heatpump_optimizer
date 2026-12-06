@@ -5852,8 +5852,8 @@ def _sidM_lm_damping_floor():
 
 def _sidM_lm_tiny_step_continues():
     # 5bc864cc: a step of exactly 1e-10 does not stop the solve. c is searched (nextafter)
-    # so that the first step of [x0 - c] from 0 is exactly 1e-10; the solve then keeps
-    # going to cost 8.9e-30, where the mutant stops at 1.0e-24.
+    # so that the first step of [x0 - c] from 0 is exactly 1e-10. The solve then keeps
+    # going to cost 8.9e-30. The mutant stops at 1.0e-24.
     s = sysid_mod
 
     def first(c):
@@ -6036,10 +6036,10 @@ def _sidM_microsecond_gap_skipped():
 def _sidM_noise_bound_tie_admitted():
     # f030484a (`sigma2 >= x1_spread2 / 9`): a noise estimate exactly a ninth of the delta
     # column's spread is not refused. Dyadic rooms make both sides exact, and no solve
-    # enters either: five alternating STEP rows give three exact second differences
-    # (sigma2 = 1/6), and the eight delta rows' variance is 1.3125 (21/16), so
-    # x1_spread2 / 9 = 1.3125 * 8 / 7 / 9 = 1/6 too. The mutant refuses the tie as noise;
-    # 19.75 in place of the last delta row lowers the spread and both refuse (null). The
+    # enters either. Five alternating STEP rows give three exact second differences
+    # (sigma2 = 1/6). The eight delta rows' variance is 1.3125 (21/16), so
+    # x1_spread2 / 9 = 1.3125 * 8 / 7 / 9 = 1/6 too. The mutant refuses the tie as noise.
+    # 19.75 in place of the last delta row lowers the spread, and both refuse (null). The
     # anchor's other mutant (`sigma2 >= 0.0`) is equivalent: at sigma2 == 0 the second
     # conjunct reads 0 > x / 9 for a variance x >= 0, false either way.
     s = sysid_mod
