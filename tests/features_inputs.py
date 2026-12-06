@@ -839,6 +839,35 @@ R.check(
     f"loads on {(_cs_on._cop_scale, _cs_on._cop_samples)} off {(_cs_onoff._cop_scale, _cs_onoff._cop_samples)}",
 )
 
+# The fold before the tail: on a COP-sensor install no interval is judged on
+# draw tracking and the ask probe never runs, read or not (InstallCapability.reads_cop,
+# FlowCurveBias.observed). The null is the same one-probe-short install without the
+# sensor, whose 672 flat cycles probe and latch draw_off_ask (the check above).
+_CS_N2 = dict(_in_n2_null, **{_CS_COP: "sensor.cop"})
+_cs_dead_run = _in_cop_end(_in_cop(_CS_N2))
+_cs_live_c = _in_cop(_CS_N2, pairs=[])
+_cs_live_c._flow_bias.cop_reading = 3.0
+_cs_live_run = _in_cop_end(_in_cop(_cs_live_c, pairs=_in_flat[:40]))
+R.check(
+    "a COP-sensor install never judges draw tracking or probes the ask: 672 flat cycles off the ask with "
+    "a dead sensor refuse no_cop_reading at the configured scale, the probe idle; with a reading each "
+    "cycle folds it; without the sensor the same cycles probe and latch draw_off_ask (null)",
+    _cs_dead_run == (1.0, _in_acc.ASK_PENDING, "no_cop_reading", None, False)
+    and _cs_live_c._cop_samples == 40 and _cs_live_run[2] is None and _cs_live_run[0] != 1.0
+    and _in_cop_runs["one probe"][1:3] == (_in_acc.ASK_IGNORED, _in_acc.COP_REFUSED_OFF_ASK),
+    f"dead {_cs_dead_run} live {_cs_live_run} samples {_cs_live_c._cop_samples}",
+)
+# n6: a held interval released later folds at its own scale and never takes the
+# cycle's sensor reading: the tail reads none itself.
+_cs_held = _t2_coord(**_CS_SENSOR)
+_cs_held._flow_bias.cop_reading = 3.0
+_cs_held_model = _cs_held._thermal_model.compute_cop(8.0)
+R.check(
+    "a released held interval on a COP-sensor install never folds the cycle's reading: it refuses no_cop_reading",
+    _cs_held._fold_cop_evidence(2.0, 2.0, None, (_cs_held_model, False, None), 1.0) == "no_cop_reading"
+    and _cs_held._cop_samples == 0,
+)
+
 # The span's figure: readings 3, 4, 5 at 1, 1, 2 kWh read 4.25, where an
 # unweighted mean reads 4.0 and the last reading 5.0 (the design's null 5).
 _cs_b = _CsBias()

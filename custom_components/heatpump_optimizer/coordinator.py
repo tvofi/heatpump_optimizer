@@ -5276,7 +5276,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # owner ruling D4). An experiment's cycle reads as no interval: its row is never admitted.
         experiment = self._current_action.get("mode") == "system_identification"
         for row in self._measured_cop.release(draw, params, dt_util.now(), measured_heat):
-            self._fold_cop_evidence(row.asked_kw, row.drawn_kw, None, row.reference, row.cop_scale, observed_cop=None)
+            self._fold_cop_evidence(row.asked_kw, row.drawn_kw, None, row.reference, row.cop_scale)
         if (owed := self._measured_cop.owed_scale(lambda: ctx._config.cop_scale, dt_util.now(), not experiment)) is not None:
             self._apply_cop_scale(owed)
         if refusal := MeasuredCop.judge_floor(commanded, self._measured_power, params, draw, experiment, draw_range.inside_approach(draw) is not None):
