@@ -1868,27 +1868,37 @@ def mutant_self_test(root: Path) -> int:
 
 
 def null_control_self_test(root: Path) -> int:
-    """`null_control_preds` over a comment-free pool, a commented one and a mix."""
+    """`null_control_preds` over a comment-free pool, a commented one and a mix.
+
+    Both files are planted under a scratch `mutation_table.ROOT`: a production
+    module named here is a fixture any edit adding a comment to it breaks, as
+    #4108's flow_meter.py did, though the predicate never changed.
+    """
+    import tempfile
     sys.path[:0] = [str(root / "tests"), str(root / "tests" / "hastub")]
     import mutation_table as m
-    base = "custom_components/heatpump_optimizer"
-    bare, commented = f"{base}/flow_meter.py", f"{base}/button.py"
+    bare, commented = "pool/bare.py", "pool/commented.py"
     bad = 0
-    for label, files, want in (
-            ("a pool of only a comment-free file is predicted red", [bare], 1),
-            ("null control: a pool holding a commented file predicts nothing", [commented], 0),
-            ("a mixed pool still has a null control", [bare, commented], 0),
-            ("an empty pool predicts nothing", [], 0)):
-        got = len(null_control_preds(m, files))
-        print(f"  {'ok  ' if got == want else 'FAIL'} {label}")
-        bad += got != want
-    # The real path: predict(only="mutation") over a diff adding one unpinned
-    # site, so `unpinned()`'s call site and `is_red` are driven, not only the
-    # predicate (review of #3042 round 1: both survived). Only site discovery
-    # is stubbed; `null_for` reads the real file.
-    keep = {n: getattr(m, n) for n in ("load_budgets", "inventory", "unpinned_sites",
+    keep = {n: getattr(m, n) for n in ("ROOT", "load_budgets", "inventory", "unpinned_sites",
             "completeness_problems", "base_unpinned_sites", "added_unpinned", "diff_sides")}
+    scratch = tempfile.TemporaryDirectory()
     try:
+        m.ROOT = Path(scratch.name)
+        (m.ROOT / "pool").mkdir()
+        (m.ROOT / bare).write_text("x = 1\n")
+        (m.ROOT / commented).write_text("# a whole-line comment\nx = 1\n")
+        for label, files, want in (
+                ("a pool of only a comment-free file is predicted red", [bare], 1),
+                ("null control: a pool holding a commented file predicts nothing", [commented], 0),
+                ("a mixed pool still has a null control", [bare, commented], 0),
+                ("an empty pool predicts nothing", [], 0)):
+            got = len(null_control_preds(m, files))
+            print(f"  {'ok  ' if got == want else 'FAIL'} {label}")
+            bad += got != want
+        # The real path: predict(only="mutation") over a diff adding one unpinned
+        # site, so `unpinned()`'s call site and `is_red` are driven, not only the
+        # predicate (review of #3042 round 1: both survived). Only site discovery
+        # is stubbed; `null_for` reads the planted file.
         for label, f, want in (
                 ("an unpinned site in a comment-free file is refused, rc=1", bare, 1),
                 ("null control: the same site in a commented file is no refusal, rc=0", commented, 0)):
@@ -1906,6 +1916,7 @@ def null_control_self_test(root: Path) -> int:
     finally:
         for n, v in keep.items():
             setattr(m, n, v)
+        scratch.cleanup()
     return bad
 
 
