@@ -5697,6 +5697,137 @@ def _msv_pins() -> dict[str, bool]:
 # <<< R11-D3-mutant-survivors
 
 
+
+# --- R11-MUTPIN-legionella
+# The seven legionella.py sites the mutpin drain at 004f30d3f5 left alive.
+# In async_track: the hold rule's cap, its threshold and its reset band. In
+# async_track_cycle: the credit instant and the reached-temperature edge. In
+# check_mode_block: the due edge and the notice memo. Each pin drives
+# LegionellaGuard on a frozen clock at the boundary the line states, with the
+# step past it as the null control.
+
+_LGM_T0 = datetime(2026, 3, 2, 12, 0, tzinfo=timezone.utc)
+
+
+def _lgm_guard(*, free=True, probe=True, action=None, hass=None):
+    params = ThermalParameters(dhw_legionella_temp=60.0, dhw_legionella_enabled=True,
+                               dhw_enabled=True, dhw_legionella_interval_days=7.0)
+    config = {"dhw_free_disinfection_enabled": free}
+    if probe:
+        config["dhw_temp_entity"] = "sensor.tank"
+    guard = LegionellaGuard(
+        hass or FakeHass(), "guard-pins-lgm", lambda p=params: p, config,
+        action=action or (lambda: {}),
+        disinfect=DisinfectionSwitch({}, lambda *a, **k: None, lambda e: None),
+        dhw_blocked=lambda: False,
+    )
+    return guard
+
+
+def _lgm_at(minutes):
+    return mock.patch.object(legionella_mod.dt_util, "now", lambda m=minutes: _LGM_T0 + timedelta(minutes=m))
+
+
+def _lgm_track(guard, readings):
+    """``async_track`` on each (minutes after _LGM_T0, tank reading) in turn."""
+    for minutes, reading in readings:
+        with _lgm_at(minutes):
+            asyncio.run(guard.async_track(reading))
+    return guard
+
+
+def _lgm_hold_credits(gap_min, hold_min=None):
+    """(credited, hold_minutes) after two hot readings ``gap_min`` apart, optionally under another hold."""
+    guard = _lgm_guard()
+    patch = (mock.patch.object(legionella_mod, "DHW_LEGIONELLA_HOLD_MINUTES", hold_min)
+             if hold_min is not None else contextlib.nullcontext())
+    with patch:
+        _lgm_track(guard, ((0.0, 60.0), (gap_min, 60.0)))
+    return guard.last_cycle is not None, guard.hold_minutes
+
+
+def _lgm_reset_band(reading):
+    """hold_minutes after a cold reading lands on a 10-minute hold."""
+    guard = _lgm_guard()
+    guard.hold_minutes = 10.0
+    _lgm_track(guard, ((0.0, reading),))
+    return guard.hold_minutes
+
+
+def _lgm_boost(peak, *, credit_at_start):
+    """A commanded boost peaking at ``peak``, closed one cycle later: (attempt, unreachable raised)."""
+    action = {"dhw_reason": legionella_mod.REASON_LEGIONELLA}
+    hass = FakeHass()
+    guard = _lgm_guard(action=lambda: action, hass=hass)
+    if credit_at_start:
+        guard.last_cycle = _LGM_T0
+    with _lgm_at(0.0):
+        asyncio.run(guard.async_track_cycle(peak))
+    action.clear()
+    with _lgm_at(30.0):
+        asyncio.run(guard.async_track_cycle(peak))
+    return guard.attempt, "dhw_legionella_unreachable" in _standing(hass)
+
+
+def _lgm_mode_block(hours_since):
+    """mode_block_notice after one blocked check, the last cycle ``hours_since`` ago on a 7-day interval."""
+    guard = _lgm_guard()
+    with _lgm_at(0.0):
+        guard.last_cycle = _LGM_T0 - timedelta(hours=hours_since)
+        guard.check_mode_block(True)
+    return guard.mode_block_notice
+
+
+def _lgm_mode_block_calls(states):
+    """How many times the notice writer ran over ``check_mode_block`` on each state in turn, 13 days overdue."""
+    guard = _lgm_guard()
+    with _lgm_at(0.0), mock.patch.object(legionella_mod, "set_issue") as writer:
+        guard.last_cycle = _LGM_T0 - timedelta(days=20)
+        for blocked in states:
+            guard.check_mode_block(blocked)
+    return writer.call_count
+
+
+def _lgm_pins() -> dict[str, bool]:
+    hold = legionella_mod.DHW_LEGIONELLA_HOLD_MINUTES
+    return {
+        # 20ba716f: a hot-to-hot gap claims at most 90 minutes; under a hold
+        # above 90 one 120-minute gap is not enough, an 80-minute one claims 80.
+        "20ba716f one long observation gap claims at most 90 min of hold": (
+            _lgm_hold_credits(120.0, hold_min=120.0) == (False, 90.0)
+        ),
+        "null 20ba716f a gap under the cap claims all of it": (
+            _lgm_hold_credits(80.0, hold_min=120.0) == (False, 80.0)
+        ),
+        # 667a5f81: a hold of exactly DHW_LEGIONELLA_HOLD_MINUTES credits.
+        "667a5f81 a hold of exactly the hold minutes credits the cycle": _lgm_hold_credits(hold)[0],
+        "null 667a5f81 a minute short of the hold credits nothing": not _lgm_hold_credits(hold - 1.0)[0],
+        # 44ac87d4: target less 1.5 is still inside the band that keeps the hold.
+        "44ac87d4 a reading on target less 1.5 keeps the hold": _lgm_reset_band(58.5) == 10.0,
+        "null 44ac87d4 a reading under target less 1.5 starts it over": _lgm_reset_band(58.49) == 0.0,
+        # dc140971: a credit at the boost's start instant counts as during it.
+        "dc140971 a credit at the boost's start instant is success": (
+            _lgm_boost(59.0, credit_at_start=True) == (None, False)
+        ),
+        "null dc140971 an uncredited boost records its attempt": (
+            _lgm_boost(59.0, credit_at_start=False)[0] is not None
+        ),
+        # bb4d484e: a peak on target less 1.0 reached temperature.
+        "bb4d484e a peak on target less 1.0 raises no unreachable notice": (
+            _lgm_boost(59.0, credit_at_start=False)[1] is False
+        ),
+        "null bb4d484e a peak under target less 1.0 raises it": (
+            _lgm_boost(58.99, credit_at_start=False)[1] is True
+        ),
+        # d21ebba6: due in exactly 0 h is due, not overdue.
+        "d21ebba6 a cycle due this hour is not mode-blocked overdue": _lgm_mode_block(7 * 24.0) is None,
+        "null d21ebba6 an hour past due is one day overdue": _lgm_mode_block(7 * 24.0 + 1.0) == 1,
+        # 6a65d5f8: an unchanged overdue count writes the notice once.
+        "6a65d5f8 an unchanged mode block writes its notice once": _lgm_mode_block_calls((True, True)) == 1,
+        "null 6a65d5f8 a cleared block writes again": _lgm_mode_block_calls((True, False)) == 2,
+    }
+# <<< R11-MUTPIN-legionella
+
 # --- R11-RECUT-sysid
 # The six D3 sysid survivors R11-D3-PINS-sysid left until R11-SEAM-learners part 2
 # landed (#3921): conditions_met's outdoor floor, _in_night's wrapped end hour and
@@ -5891,6 +6022,8 @@ def main() -> int:
         R.check(f"R11-D3-mutant-survivors {name}", ok)
     for name, ok in _sidE_pins().items():
         R.check(f"R11-RECUT-sysid {name}", ok)
+    for name, ok in _lgm_pins().items():
+        R.check(f"R11-MUTPIN-legionella {name}", ok)
     return R.close("GUARD PIN CHECKS")
 
 

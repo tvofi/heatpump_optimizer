@@ -6475,6 +6475,14 @@ async def untouched_option_pages_do_not_reload():
         const.CONF_DHW_ENABLED not in minimal
         and not config_flow.dhw_enabled_from_config(minimal)
     )
+    # A `_DYNAMIC` row (the building questionnaire) posts the keys its builder
+    # returns, each at the default it shows, so those keys are read from the
+    # builder rather than from the row's own empty key.
+    def _dynamic_keys(row):
+        if row.default is not config_flow._DYNAMIC:
+            return []
+        return [str(getattr(k, "schema", k)) for k in row.widget(minimal)]
+
     expected = [
         page.step for page in config_flow._OPTION_PAGES
         if any(
@@ -6483,6 +6491,10 @@ async def untouched_option_pages_do_not_reload():
             and not (
                 no_dhw
                 and row.key in config_flow._DHW_PRESENCE_PAIR_DEFAULTS
+            )
+            or any(
+                k in config_flow._ABSENT_IS_NOT_DEFAULT and k not in minimal
+                for k in _dynamic_keys(row)
             )
             for row in config_flow._page_rows(page.step, minimal)
         )
