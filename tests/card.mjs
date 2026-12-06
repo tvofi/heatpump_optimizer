@@ -2060,6 +2060,110 @@ const editable = () => {
   }
 }
 
+// R11-REINTAKE-card-slot-floor: every press on a target routes to the runs it
+// stands for, never to whatever lies under the pointer's time. A grown
+// target's margin is off its ink, so the time alone used to offer Add.
+{
+  drag.manual.reset();
+  drag._render();
+  const runs = drag.manual.draft().dhw;
+  const [lo] = drag.manual.bounds();
+  const free = runs.map((r, i) => i).filter((i) => runs[i].end > lo && runs[i].start >= lo);
+  check("there are two editable hot water slots to share a target", free.length >= 2, String(free.length));
+  const indexAt = (t) => runs.findIndex((r) => t >= r.start && t < r.end);
+  const i = free[0], j = free[1];
+  const offInk = [runs[i].start - 60000, runs[i].end + 60000].find((t) => t >= lo && indexAt(t) < 0);
+  check("a time in the target's margin is off every ink", offInk !== undefined);
+  const menuText = () => {
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    return m ? collect(m).join("") : "";
+  };
+  if (offInk !== undefined) {
+    const one = { dataset: { channel: "dhw", index: String(i) } };
+    fire(svgOf(drag), "pointerdown", evAt(offInk, one));
+    fire(svgOf(drag), "pointerup", {});
+    check("a tap in a slot target's margin offers to remove that slot",
+      /Remove this hot water slot/.test(menuText()), menuText());
+    drag.lanes.closeMenu();
+    fire(svgOf(drag), "contextmenu", evAt(offInk, one));
+    check("a right-click in a slot target's margin offers to remove that slot",
+      /Remove this hot water slot/.test(menuText()), menuText());
+    drag.lanes.closeMenu();
+  }
+  const pair = { dataset: { channel: "dhw", index: String(i), members: `${i} ${j}` } };
+  const rowsOf = () => {
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    return m ? [...m.querySelectorAll("button")].map((b) => `${b.dataset.act}:${b.dataset.index}`) : [];
+  };
+  fire(svgOf(drag), "contextmenu", evAt(runs[i].start + 60000, pair));
+  check("a right-click on a shared target lists one remove row per member",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  check("and labels each row by its time",
+    /Remove the hot water slot \d\d:\d\d[^–<]*–\d\d:\d\d/.test(menuText()), menuText());
+  const before = drag.manual.draft().dhw.map((r) => `${r.start}-${r.end}`);
+  const menu = drag.shadowRoot.querySelector(".slot-menu");
+  if (menu) {
+    fire(menu, "click", { target: { dataset: { act: "remove", index: String(j) } }, stopPropagation() {} });
+    const after = drag.manual.draft().dhw.map((r) => `${r.start}-${r.end}`);
+    check("choosing a member's row removes that member and no other",
+      after.length === before.length - 1 && !after.includes(before[j]) && after.includes(before[i]),
+      JSON.stringify(after));
+  }
+  drag.manual.reset();
+  drag._render();
+  fire(svgOf(drag), "pointerdown", evAt(runs[i].start + 60000, pair));
+  fire(svgOf(drag), "pointerup", {});
+  check("a tap on a shared target lists one remove row per member",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  drag.lanes.closeMenu();
+
+  // Delete on a shared target cannot know which slot is meant: it opens the
+  // chooser with focus and removes nothing.
+  const svg = svgOf(drag);
+  const n = drag.manual.draft().dhw.length;
+  svg._listeners.keydown.forEach((f) => f({ key: "Delete", target: pair, preventDefault() {}, stopPropagation() {} }));
+  check("Delete on a shared target removes nothing",
+    drag.manual.draft().dhw.length === n, `${n} -> ${drag.manual.draft().dhw.length}`);
+  check("and opens the member chooser",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  check("with focus on its first row",
+    !!document.activeElement && document.activeElement.tagName === "BUTTON" &&
+      (document.activeElement.dataset || {}).index === String(i));
+  drag.lanes.closeMenu();
+
+  // The renderer: under a floor wider than the free slots' space, they share
+  // one target, emitted at its first member, and focus comes back to it for
+  // any member (restoreFocus).
+  // The dialog's chart is the editor; the inline tile's lanes take no press.
+  const editorSvg = () => { const all = chartSvgs(drag.shadowRoot); return all[all.length - 1]; };
+  const svgIndex = chartSvgs(drag.shadowRoot).indexOf(editorSvg());
+  const geomAt = drag.geomAt;
+  drag.geomAt = (k) => ({ ...geomAt.call(drag, k), minTargetX: 900 });
+  drag.lanes.refreshLanes();
+  drag.geomAt = geomAt;
+  const shared = [...editorSvg().querySelectorAll(".slot-hit")]
+    .filter((e) => e.dataset.channel === "dhw" && e.dataset.members);
+  check("a crowded lane draws one shared target carrying its members",
+    shared.length === 1 && shared[0].dataset.members.split(" ").length === free.length &&
+      shared[0].dataset.index === String(i),
+    JSON.stringify(shared.map((e) => e.dataset.members)));
+  check("whose spoken label offers the choice",
+    shared.length === 1 && /Press Enter or Delete to choose a slot/.test(shared[0].getAttribute("aria-label")));
+  if (shared.length === 1) {
+    drag.lanes.restoreFocus("dhw", j, svgIndex);
+    check("restoring focus to a non-first member lands on its shared target",
+      document.activeElement === shared[0],
+      document.activeElement && `${document.activeElement.tagName} ${document.activeElement.className}`);
+  }
+  const noShare = drag.lanes.laneGroupInner(drag.geomAt(svgIndex));
+  check("at the recorded floor no target carries data-members (singleton markup)",
+    /class="slot-hit"/.test(noShare) && !/data-members/.test(noShare));
+  const readOnly = drag.lanes.laneGroupInner({ ...drag.geomAt(svgIndex), minTargetX: 900, interactive: false });
+  check("a read-only chart (what_if off) draws no target, shared or not",
+    !/slot-hit/.test(readOnly));
+  drag._render();
+}
+
 // D4-s1-02: the slot-menu used to be placed at the raw tap point, unclamped
 // -- opened near the right edge or the bottom of a short chart it spilled
 // past its own chart and past the viewport. `offsetWidth`/`offsetHeight` are
@@ -12460,6 +12564,67 @@ check("without an indoor reading the corner now label is absent",
     check(`slotHitExtents ${name}: every hit target covers its own ink`, covers);
     check(`slotHitExtents ${name}: no two hit targets in the lane overlap`, disjoint);
   }
+}
+
+{
+  // R11-REINTAKE-card-slot-floor (D4-criteria F1): a slot whose space between
+  // its neighbours' inks is under the floor shares one target with a free
+  // neighbour instead of covering foreign ink. Membership is pinned, not only
+  // bounds: which slots share is what a press then offers.
+  const slotHitGroups = fn("slotHitGroups");
+  const ids = (gs) => JSON.stringify(gs.map((g) => g.members));
+  const audit = (name, spans, plotL, plotR, minTarget, locked, want) => {
+    const drawn = spans.map(([x1, x2]) => ({ x1, x2, shown: true }));
+    const free = (d) => !locked.includes(drawn.indexOf(d));
+    const gs = slotHitGroups(drawn, plotL, plotR, minTarget, free);
+    check(`slotHitGroups ${name}: members ${want}`, ids(gs) === want, ids(gs));
+    const seen = gs.flatMap((g) => g.members).sort((a, b) => a - b);
+    check(`slotHitGroups ${name}: every shown run is in exactly one target`,
+      JSON.stringify(seen) === JSON.stringify(drawn.map((d, i) => i)), JSON.stringify(seen));
+    const foreign = gs.filter((g) => drawn.some((d, i) => !g.members.includes(i) &&
+      g.left < d.x2 - 1e-9 && g.right > d.x1 + 1e-9));
+    check(`slotHitGroups ${name}: no target covers a non-member's ink`, foreign.length === 0, ids(foreign));
+    const own = gs.every((g) => g.members.every((i) => g.left <= drawn[i].x1 + 1e-9 && g.right >= drawn[i].x2 - 1e-9));
+    check(`slotHitGroups ${name}: every target covers each member's ink`, own);
+    return gs;
+  };
+  // BLOCKED.md's shared_steps dhw lane at 375 px under a coarse pointer
+  // (handoff-wip ff2ba28d): 321 px across 900 units, a 44.5 px floor, inks
+  // A-E; C sat at 41.04 px between B's and D's inks.
+  const px = 321 / 900, floor = 44.5 / px;
+  const geo375 = [[102.52, 110.77], [374.88, 399.64], [440.91, 449.16], [515.19, 589.47], [639.0, 672.01]];
+  const atFloor = (gs, lockedIdx = []) => gs.filter((g) => !g.members.some((m) => lockedIdx.includes(m)))
+    .every((g) => g.right - g.left >= floor - 1e-6);
+  const g375 = audit("375 coarse", geo375, 77.76, 870.1, floor, [], "[[0],[1,2],[3],[4]]");
+  check("slotHitGroups 375 coarse: every target reaches the 44.5 px floor", atFloor(g375),
+    g375.map((g) => ((g.right - g.left) * px).toFixed(2)).join(" "));
+  // The mirror (x -> 900 - x): the pair is C,D in its own left-to-right
+  // order, and float residue after a merge must not merge B into it.
+  const mirror = geo375.map(([a, b]) => [900 - b, 900 - a]).reverse();
+  const gm = audit("375 coarse mirrored", mirror, 900 - 870.1, 900 - 77.76, floor, [], "[[0],[1],[2,3],[4]]");
+  check("slotHitGroups 375 coarse mirrored: every target reaches the floor", atFloor(gm),
+    gm.map((g) => ((g.right - g.left) * px).toFixed(2)).join(" "));
+  // The P9 crowds above, at the fine floor (24 px + slack in units of 1 px).
+  const boxed = [[100, 103], [113, 116], [126, 129]];
+  audit("boxed_in", boxed, 0, 400, 24.5, [], "[[0,1],[2]]");
+  audit("pair_close", [[100, 103], [108, 111]], 0, 400, 24.5, [], "[[0],[1]]");
+  audit("shared_steps_like", [[50, 54], [60, 64], [70, 74], [80, 84], [90, 94]], 0, 400, 24.5, [], "[[0,1,2,3],[4]]");
+  // A locked run never joins: its free neighbour merges to the free side.
+  audit("boxed_in, run 0 locked", boxed, 0, 400, 24.5, [0], "[[0],[1,2]]");
+  // Between two locked runs no merge is possible: the residual is reported
+  // at its real width, not grown over locked ink.
+  const res = audit("boxed_in, runs 0 and 2 locked", boxed, 0, 400, 24.5, [0, 2], "[[0],[1],[2]]");
+  check("slotHitGroups boxed in by locked runs: the residual target stays at 23 units",
+    Math.abs(res[1].right - res[1].left - 23) < 1e-9, String(res[1].right - res[1].left));
+  // D12 rows: an empty lane (DHW absent) has no targets; a read-only chart
+  // (what_if off) grows nothing and shares nothing.
+  check("slotHitGroups: an empty lane has no targets", slotHitGroups([], 0, 400, 24.5, () => true).length === 0);
+  check("slotHitGroups: a lane with nothing editable shares no target",
+    ids(slotHitGroups(boxed.map(([x1, x2]) => ({ x1, x2, shown: true })), 0, 400, 24.5, () => false)) === "[[0],[1],[2]]");
+  const targetMembers = fn("targetMembers");
+  check("targetMembers: a shared target's members, a slot's own index, a lane's null",
+    JSON.stringify([targetMembers({ index: "3", members: "3 4" }), targetMembers({ index: "2" }),
+      targetMembers({ channel: "dhw" })]) === "[[3,4],[2],null]");
 }
 
 {
