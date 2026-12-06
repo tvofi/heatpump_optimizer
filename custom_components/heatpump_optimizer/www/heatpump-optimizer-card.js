@@ -7726,23 +7726,19 @@ const HISTORY_FIELDS = [
 ];
 
 /** The recorded past a plan's series may carry: each overlay point cut to
- * the HISTORY_FIELDS the install's own published plan carries a value for,
- * and a point left with none dropped. A sensor the plan does not model is
+ * the HISTORY_FIELDS the install's own published plan carries a value for.
+ * A sensor the plan does not model is
  * not drawn as a channel the live chart never has (D12 pass 3, P3-G4). Two
  * such: the action rows' power_kw where no DHW plan is published, and a
  * lower-floor probe beside a single-zone plan. */
 function pastOfPlan(past, planFc) {
   const fields = HISTORY_FIELDS.map(([field]) => field).filter((field) =>
     planFc.some((p) => p[field] !== null && p[field] !== undefined));
-  const out = [];
-  for (const p of past) {
-    const kept = fields.filter((field) => field in p);
-    if (!kept.length) continue;
+  return past.map((p) => {
     const q = { t: p.t, partial: p.partial, price_known: p.price_known };
-    for (const field of kept) q[field] = p[field];
-    out.push(q);
-  }
-  return out;
+    for (const field of fields) if (field in p) q[field] = p[field];
+    return q;
+  });
 }
 
 /** One plan step [t, end) of a time-sorted {t, v} log. `undefined` when no
