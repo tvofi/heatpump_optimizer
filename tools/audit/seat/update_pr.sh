@@ -31,6 +31,9 @@
 # (pass it as the code sha); HPO_UPDATE_BODY_ONLY=1 (the relay's) refuses any run that would move the
 # head, pushing nothing. pr-contract re-runs on the `edited` event. HPO_BODY_PATCH replaces
 # body_patch.sh (the self-test's stub).
+# CONFLICT (R11-RELAY-UPDATE-CONFLICT): a merge of the code head or of origin/main stopped on conflicting paths is
+# aborted and exits 76 (pr_args.sh's merge_or_conflict, PR_CONFLICT_RC), printing `update_pr: CONFLICT main=<sha>
+# merging <what>: <paths>`: a fixer's reconcile, which cloud_relay.sh does not rerun until the handoff, its body or main moves.
 # --self-test runs delivery_row.sh's self-test, then pr_args.sh's, under pr_args.sh's self-test bound.
 . "$(dirname -- "$0")/delivery_row.sh"; . "$(dirname -- "$0")/pr_args.sh"
 [ "${1:-}" = --self-test ] && { [ -n "${PR_BOUND:-}" ] || pr_bounded update_pr bash "$0" --self-test  # pr_args.sh's bound
@@ -86,7 +89,7 @@ N=${PR_N:-$(gh pr list -R $R --head "$BR" --state open --json number -q '.[0].nu
 [ -n "$N" ] || { echo "no open pull request at $BR, so no row to check"; exit 1; }
 pr_not_merged "$N" $R
 NOTE=""
-if [ "$C" != "-" ]; then merge_main_with_drivers . $C -q; NOTE="merges the authored code head \`$C\`"; fi
+if [ "$C" != "-" ]; then merge_or_conflict . $C "the authored code head $C" -q; NOTE="merges the authored code head \`$C\`"; fi  # mut:updcodeconflict
 OLD=$(git rev-parse HEAD)
 # Ruling R4 (Lean flow K12): origin/main is merged only when the pull request is DIRTY or the merge
 # would conflict; a clean head is not moved to absorb main (fixer.md step 6, orchestrator.md section 6). An
@@ -95,7 +98,7 @@ ST=$(gh pr view "$N" -R $R --json mergeStateStatus -q .mergeStateStatus 2>/dev/n
 MAIN=""
 git merge-tree --write-tree origin/main HEAD >/dev/null 2>&1 || MAIN=1
 [ "$ST" != DIRTY ] || MAIN=1
-[ -z "$MAIN" ] || merge_main_with_drivers . origin/main -q
+[ -z "$MAIN" ] || merge_or_conflict . origin/main origin/main -q  # mut:updconflict
 # Keys taken at the code sha, or at the previous head when none was given, re-keyed where the merges
 # only shifted their lines (ci_predict.py --rekey-body; open_pr.sh's why).
 python3 "$PRT/ci_predict.py" --rekey-body "$B" --from "$([ "$C" = - ] && echo "$OLD" || echo "$C")" || echo "update_pr: the unpinned-site re-key did not run; prepr reads the body as written" >&2
