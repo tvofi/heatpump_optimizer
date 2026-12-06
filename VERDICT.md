@@ -1,0 +1,22 @@
+Fix review: blocked 15036d67672a0c1b725dba1c55a5e7f2dd3644c5 class-open: axis slow lane inputs unenumerated (e.g. tools/replay/export.py)
+
+bus-nonce: 6777c103e10d4e680b15831698363bb8
+
+Round: first (review scope full, no prior reviewed head).
+
+## Block
+
+- class-open: axis slow lane inputs unenumerated (e.g. tools/replay/export.py). The body claims a main move runs a lane when the diff meets its closure, with `tools/ci/nightly_lanes.json` globs declared "for what no closure measures". `tests/replay.py` has no measured closure (absent from `tests/closures.json`), and the slow lane's declared globs (`tools/ci/nightly_lanes.json:24`) omit what it reads: it puts `tools/replay` on `sys.path` (`tests/replay.py:127-130`), and `main` runs `synthetic_reproduces()` (synthesize.py + export.py) and nightly_ha's A10 rule, reads `.github/workflows/tests.yml` (`REPLAY_WORKFLOW`, `tests/replay.py:632`) and `tests/replay_cost_draws.tsv` (`COST_DRAWS`). Driven through `decide()` with the tree's own `all_paths()`, a main move touching only any of `tools/replay/export.py`, `tools/replay/synthesize.py`, `tools/replay/cut_day.py`, `tests/nightly_ha.py`, `tests/replay_cost_draws.tsv` or `.github/workflows/tests.yml` reads `slow=skip (no input changed since A)`; the control `tests/profiles.py` reads `slow=RUN` (ev/slow_lane_gap.txt). A regression there goes unseen by the nightly until something else moves. Repair: give the replay lane a measured input set (or declare `tools/replay/*`, `tests/nightly_ha.py`, `tests/replay_cost_draws.tsv`, `.github/workflows/tests.yml` for slow), and pin a check that fails when a script the slow job runs reads a path no lane input covers. The same enumeration applies to `tests/rolling.py` (also no closure; its imports harness/profiles/custom_components are covered at this head).
+- mutation-vacuous: tools/ci/nightly_gate.py:87 `if f in exact or any(...)` -> `if any(...)` SURVIVED under `python3 dev/audit/harnesses/r11_nightly_gate_block.py` (all blocks, 0 FAIL). Not equivalent: the slow lane alone has 18 inputs matched only by the exact closure (e.g. `tests/case_select.py`), which the mutant stops from running the lane. The body's `## Unpinned sites` does not list it; the "move inside one lane's closure runs that lane alone" null control evidently uses a path a glob also matches. A killing check moves a path in a lane's measured closure that no declared glob matches. Survivors: tools/ci/nightly_gate.py:87 (exact-closure operand dropped).
+
+## Evidence
+
+- RESULT: head reviewed 15036d67672a0c1b725dba1c55a5e7f2dd3644c5; the PR's live head read back as the same SHA (REST pulls API).
+- RESULT: `git merge-tree --write-tree origin/main 15036d67672a0c1b725dba1c55a5e7f2dd3644c5` exit 0; `LEDGER-MERGE: resolved tests/closures.json` (set merge). No conflict.
+- RESULT: VERSION, manifest, RELEASE_NOTES.md, custom_components/, www/, tests/golden/ and both claim files untouched in the three-dot diff from 0718b3c629. D12: no combination matrix reachable (no production path in the diff).
+- RESULT: `python3 dev/audit/harnesses/r11_nightly_gate_block.py` at the head: 7 PASS, 0 FAIL. 9 targeted mutants: 8 KILLED, 1 SURVIVED (ev/mutants.txt).
+- RESULT: vacuous probe (round note) against 0718b3c629: `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0`.
+- RESULT: unpinned total re-derived at the head by the body's enumerator: 982; `max_unpinned_sites` 982 in tests/mutation_budgets.json. Matches the body.
+- Not re-derived: the 30-night replay (145 of 150), the before-figures (runner minutes 1022/922, 69-minute baseline share), the doc_claims/structure lines; cited CI's heavy runs rather than re-running.
+- CI: `merge_train.py classify 15036d67672a0c1b725dba1c55a5e7f2dd3644c5 --pr 4138` printed `WAIT ... pending: gate red: none` (rc 3) at each poll through 19:23:46Z (ev/classify.log); polling stopped once the code block above was established, since a blocked verdict does not turn on CI. Packet digest at render: `budget-raise-gate` failure (owner approval, owed-reds set; answered in the body), `tests / fast (3.14, 2/4)` failure on an earlier run (answered in body; re-run pending in `gate`), `tests / nightly-status` failure (not in the owed-reds set).
+- review_packet refused `head-ready` (GraphQL unavailable from this session, classify unreadable inside the packet); the packet was still written, and classify was re-read directly by REST.
