@@ -292,7 +292,8 @@ INERT = (
     # `drain_pool`, in the nightly `mutation-ledger` lane, reads it, and
     # `mutation-ledger-push` rewrites it on main. No gate script reads it; the
     # functions that read and write it are pinned in tests/entities.py on
-    # temporary files. An unreadable record draws as no record.
+    # temporary files. An unreadable record draws as no record. INERT_EXCEPT
+    # overrides this entry: tests/entities.py grades the record's routing.
     "tests/mutation_survivors.json",
     # The private-advisory pointer (#801). GitHub renders it; no gate script
     # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root
@@ -718,15 +719,6 @@ INERT_EXCEPT = (
     # INERT, this file joins the recorded closure, so a carry-rule edit selects
     # tests/entities.py.
     "tools/audit/seat/review_carry.py",
-    # R11-MUTATION-SURVIVOR-ROUTING: tests/entities.py now opens the nightly
-    # survivor record and loads check_scopes.py and enumerate.py. CI's closures
-    # job 145952155874 on #4130 was UNDER-SCOPED on all three and
-    # closures-autofix ended skip-merge-failed (INERT and read). Same route as
-    # review_carry.py: the INERT entries stay, these files join the recorded
-    # closure, so an edit to any of them selects tests/entities.py.
-    "tests/mutation_survivors.json",
-    "tools/audit/check_scopes.py",
-    "tools/audit/enumerate.py",
     # R9-RO-6: the device-fixture scripts moved under tools/devices/, which is
     # INERT. tests/entities.py and tests/features.py import them, so an edit
     # selects those scripts. Left inside the prefix they would be declared
@@ -1131,6 +1123,16 @@ INERT_EXCEPT = (
     # and runs its `tree_refusals` over tests/features.py, so an edit to the
     # seam rule or the refusals selects it.
     "dev/audit/harnesses/features_freeze.py",
+    # R11-MUTATION-SURVIVOR-ROUTING: tests/entities.py now reads the committed
+    # survivor register and, through the routing grade, these two tools/audit/
+    # scripts. Closures job 145952155874 was INERT READS UNDER-APPROXIMATED on
+    # all three, and
+    # closures-autofix ended skip-merge-failed. Same route as
+    # orchestrator_tick.py: the prefixes stay INERT, the files join the
+    # recorded closure, so an edit to any of them selects tests/entities.py.
+    "tests/mutation_survivors.json",
+    "tools/audit/check_scopes.py",
+    "tools/audit/enumerate.py",
 )
 
 
