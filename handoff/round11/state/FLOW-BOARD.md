@@ -1,8 +1,8 @@
 # Flow board
 
-Window ends 2026-12-06T01:16:26+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-12-06T01:21:32+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
-Sources: tree `origin/main`, roster `a8efd38b8d3580ec905f69d7c454fc61602e51d3`, bus `origin/review/*`
+Sources: tree `origin/main`, roster `205d571bc430d871a1d0ceb7b2c534bba2bf1366`, bus `origin/review/*`
 
 | measure | last 1 h | last 24 h |
 |---|---|---|
