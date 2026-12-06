@@ -1582,17 +1582,17 @@ def budget_table_problems(table: dict) -> list[str]:
                                       low_open=True)
                 if problem:
                     out.append(problem.replace(": ", f": {label} ", 1))
-        if "simulate_allowance" in entry:
-            allow = entry["simulate_allowance"]
+        for key in (k for k in WORK_ALLOWANCE_KEYS.values() if k in entry):
+            allow = entry[key]
             factor = allow.get("factor") if isinstance(allow, dict) else None
             below = allow.get("baseline_below") if isinstance(allow, dict) else None
             if (isinstance(factor, bool) or not isinstance(factor, (int, float))
-                    or not np.isfinite(factor) or factor <= 0
+                    or not 0 < factor < DETECTION_TARGET
                     or isinstance(below, bool) or not isinstance(below, int)
                     or below <= 0):
-                out.append(f"{BUDGET_TABLE_PATH}: {label} simulate_allowance="
-                           f"{allow!r} needs a finite factor > 0 and an "
-                           f"integer baseline_below > 0")
+                out.append(f"{BUDGET_TABLE_PATH}: {label} {key}={allow!r} "
+                           f"needs a factor in (0, {DETECTION_TARGET:g}) and "
+                           f"an integer baseline_below > 0")
     return out
 
 
@@ -1920,23 +1920,30 @@ def work_over_verdict(
     return observed > recorded * factor
 
 
-def simulate_work_factor(table: dict, label: str, base_sim: int) -> float:
-    """The simulate-channel factor for one scenario: its recorded allowance
-    where one applies, else SCENARIO_WORK_FACTOR.
+#: The per-scenario, per-channel allowance keys of the budget table: the
+#: work channel a row's allowance widens, by the baseline count it reads.
+WORK_ALLOWANCE_KEYS = {"evals": "evals_allowance", "simulate": "simulate_allowance"}
 
-    The allowance is one scenario's recorded raise for a change that
-    legitimately multiplies its simulate work on an unchanged plan
-    (R11-SEAM-solver, D0-s2-01: the wood-covered start set; owner-mandate
-    raise, CLAUDE.md rule 2). It applies only while the live baseline still
-    reads the pre-change count (below ``baseline_below``, the geometric mean
-    of the pre-change 37824 and post-change 122592 counts), so once main
-    carries the change the global factor judges the scenario again and the
-    allowance is inert -- it never widens the gate on any other scenario or
-    channel.
+
+def work_channel_factor(table: dict, label: str, channel: str, base: int) -> float:
+    """One scenario's factor on one work channel (``evals`` or ``simulate``):
+    its recorded allowance where one applies, else SCENARIO_WORK_FACTOR.
+
+    An allowance is one scenario's recorded raise for a change that
+    legitimately multiplies its work on an unchanged plan, under an
+    owner-mandate raise (CLAUDE.md rule 2): R11-SEAM-solver's wood-covered
+    start set (D0-s2-01) on the simulate channel, R11-REINTAKE-dhw-seeds'
+    thermostat-anchored DHW seeds (D0-s1-01) on both. It applies only while
+    the live baseline still reads the pre-change count (below
+    ``baseline_below``, the geometric mean of the pre- and post-change
+    counts), so once main carries the change the global factor judges the
+    scenario again and the allowance is inert -- it never widens the gate on
+    any other scenario or channel, and the table check refuses one at or
+    over DETECTION_TARGET, which would blind the scenario to a 2x.
     """
     row = table.get(label)
-    allow = row.get("simulate_allowance") if isinstance(row, dict) else None
-    if isinstance(allow, dict) and base_sim < allow["baseline_below"]:
+    allow = row.get(WORK_ALLOWANCE_KEYS[channel]) if isinstance(row, dict) else None
+    if isinstance(allow, dict) and base < allow["baseline_below"]:
         return float(allow["factor"])
     return SCENARIO_WORK_FACTOR
 
@@ -2986,11 +2993,12 @@ def work_drift_compare(
             )
             continue
         verdict.covered.append(label)
-        if work_over_verdict(got, base_evals):
+        evals_factor = work_channel_factor(table or {}, label, "evals", base_evals)
+        if work_over_verdict(got, base_evals, evals_factor):
             verdict.over.append(
                 f"{label} took {got} solver evaluations against the "
                 f"baseline's {base_evals} = {got / base_evals:.2f}x, over "
-                f"the {SCENARIO_WORK_FACTOR:.2f}x factor, on an unchanged "
+                f"the {evals_factor:.2f}x factor, on an unchanged "
                 f"plan (objective {_fmt_objective(objective)})"
             )
         # The kernel channel (#1229). A baseline row without a usable
@@ -3001,7 +3009,7 @@ def work_drift_compare(
         base_sim = entry.get("simulate") if isinstance(entry, dict) else None
         got_sim = observed_simulate[label]
         sim_factor = (
-            simulate_work_factor(table or {}, label, base_sim)
+            work_channel_factor(table or {}, label, "simulate", base_sim)
             if isinstance(base_sim, int) and base_sim > 0
             else SCENARIO_WORK_FACTOR
         )
@@ -4300,50 +4308,55 @@ if __name__ == "__main__":
         f"added: {_added.only_here}, deleted: {_deleted.only_baseline}",
     )
 
-    # (e2) the per-scenario simulate allowance: self-expiring, one scenario,
-    # one channel.
+    # (e2) the per-scenario work allowances: self-expiring, one scenario,
+    # one channel each.
     _AL, _OT = "allowed/scenario", "other/scenario"
     _al_table = {
-        _AL: {"simulate_allowance": {"factor": 3.25, "baseline_below": 68093}},
+        _AL: {"simulate_allowance": {"factor": 1.95, "baseline_below": 68093},
+              "evals_allowance": {"factor": 1.95, "baseline_below": 1700}},
         _OT: {"ratio": 1.0},
     }
 
-    def _al_rule(label, base_sim, grown):
+    def _al_rule(label, base, grown, channel):
+        evals, sim = (base, 37824) if channel == "evals" else (1000, base)
+        got_e, got_s = (int(evals * grown), sim) if channel == "evals" else (evals, int(sim * grown))
         return work_drift_compare(
-            {label: 100}, {label: int(base_sim * grown)}, {label: 1.0},
-            {label: 0.0},
-            {label: {"evals": 100, "simulate": base_sim, "objective": 1.0}},
+            {label: got_e}, {label: got_s}, {label: 1.0}, {label: 0.0},
+            {label: {"evals": evals, "simulate": sim, "objective": 1.0}},
             table=_al_table,
         )
 
-    _al_pre = _al_rule(_AL, 37824, 3.2)
-    _al_post = _al_rule(_AL, 122592, 3.2)
-    _al_other = _al_rule(_OT, 37824, 2.0)
+    for _ch, _pre, _post in (("simulate", 37824, 122592), ("evals", 1468, 2808)):
+        _fired = (lambda v: v.sim_over) if _ch == "simulate" else (lambda v: v.over)
+        _al_pre = _al_rule(_AL, _pre, 1.9, _ch)
+        _al_post = _al_rule(_AL, _post, 1.9, _ch)
+        _al_other = _al_rule(_OT, _pre, 1.9, _ch)
+        R.check(
+            f"the {_ch}-channel allowance excuses its scenario while the baseline "
+            "predates the change",
+            not _al_pre.over and not _al_pre.sim_over and _al_pre.covered == [_AL],
+            f"1.9x on a pre-change baseline fired {_fired(_al_pre)}",
+        )
+        R.check(
+            f"...and the {_ch} allowance is inert once the baseline carries the change",
+            [f.split()[0] for f in _fired(_al_post)] == [_AL],
+            f"1.9x on a post-change baseline fired {_fired(_al_post)}",
+        )
+        R.check(
+            f"...and never widens the {_ch} channel on a scenario without one",
+            [f.split()[0] for f in _fired(_al_other)] == [_OT],
+            f"1.9x on a scenario with no allowance fired {_fired(_al_other)}",
+        )
     R.check(
-        "a simulate allowance excuses its scenario while the baseline "
-        "predates the change",
-        not _al_pre.sim_over and _al_pre.covered == [_AL],
-        f"3.2x on a pre-change baseline fired {_al_pre.sim_over}",
-    )
-    R.check(
-        "...and is inert once the baseline carries the change",
-        [f.split()[0] for f in _al_post.sim_over] == [_AL],
-        f"3.2x on a post-change baseline fired {_al_post.sim_over}",
-    )
-    R.check(
-        "...and never widens the gate on a scenario without one",
-        [f.split()[0] for f in _al_other.sim_over] == [_OT],
-        f"2.0x on a scenario with no allowance fired {_al_other.sim_over}",
-    )
-    R.check(
-        "a malformed simulate allowance is refused by the budget table check",
-        len(budget_table_problems(
-            {_AL: {"simulate_allowance": {"factor": float("nan"),
-                                          "baseline_below": 5}}})) == 1
-        and len(budget_table_problems(
-            {_AL: {"simulate_allowance": {"factor": 3.0}}})) == 1
+        "a malformed work allowance is refused by the budget table check",
+        all(len(budget_table_problems({_AL: {_key: _bad}})) == 1
+            for _key in WORK_ALLOWANCE_KEYS.values()
+            for _bad in ({"factor": float("nan"), "baseline_below": 5},
+                         {"factor": 1.5},
+                         {"factor": DETECTION_TARGET, "baseline_below": 5}))
         and not budget_table_problems(_al_table),
-        "a NaN factor or a missing baseline_below was accepted",
+        "a NaN factor, a missing baseline_below or a factor at "
+        "DETECTION_TARGET was accepted",
     )
 
     # (f) the cheaper side, at both ends of its range. #288 and #289 make
