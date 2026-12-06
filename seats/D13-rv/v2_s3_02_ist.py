@@ -45,3 +45,16 @@ R("merges", n); R("merges_without_head_listing", nohead)
 R("v2_fail_merge", fm); R("v2_fail_head", fh); R("v2_fail_merge_pass_head", fmph); R("v2_only_red_merges", only)
 R("thread_factor", round((time.process_time()-t0p)/max(time.thread_time()-t0t,1e-9),3), "")
 R("load1", f"{os.getloadavg()[0]:.2f}", "")
+# NULL: the same fail-at-merge/pass-at-head count for every other check-run name present at both surfaces
+import collections
+per = collections.Counter(); both = collections.Counter()
+for p in glob.glob(f"{C}/*_pulls.json"):
+    sha = re.search(r"commits_([0-9a-f]{40})_pulls", p).group(1)
+    pl = json.load(open(p)); pr = [x for x in pl if x.get("merge_commit_sha") == sha] or pl
+    M = latest(runs(sha)); H = latest(runs(pr[0]["head"]["sha"]))
+    for k in set(M) & set(H):
+        both[k] += 1
+        if M[k].get("conclusion") == "failure" and H[k].get("conclusion") == "success": per[k] += 1
+top = [(k, v, both[k]) for k, v in per.most_common(6)]
+print("null per-name fail_merge_pass_head (name, count, merges with both):", top)
+R("null_max_other_name_fail_merge_pass_head", max((v for k, v in per.items() if not k.endswith("instrument-self-tests")), default=0))

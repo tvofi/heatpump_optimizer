@@ -1,2 +1,85 @@
 window 2026-11-09T12:00:00Z..2026-11-16T12:00:00Z: 271 merges
 version tags in window: ['v7.1.9', 'v7.1.10', 'v7.1.11', 'v7.1.12', 'v7.1.13', 'v7.1.14', 'v7.1.15', 'v7.1.16', 'v7.1.17', 'v10.0.0', 'v10.0.1', 'v10.0.2']
+  per name 'governance / instrument-self-tests': merge=0.738 (200) head=0.066 (18)
+  per name 'gate': merge=0.122 (33) head=0.007 (2)
+  per name 'tests / fast (3.14)': merge=0.07 (19) head=0.0 (0)
+  per name 'governance / record': merge=0.059 (16) head=0.0 (0)
+  per name 'tests / ci-ratchet': merge=0.048 (13) head=0.0 (0)
+  per name 'record-autofix': merge=0.022 (6) head=0.0 (0)
+  per name 'nightly-ha (2025.2.0)': merge=0.007 (2) head=0.0 (0)
+  per name 'nightly-ha (stable)': merge=0.007 (2) head=0.0 (0)
+  per name 'slow': merge=0.007 (2) head=0.0 (0)
+  per name 'governance / env-matrix': merge=0.004 (1) head=0.0 (0)
+  per name 'mutation-ledger (1)': merge=0.004 (1) head=0.0 (0)
+  per name 'mutation-ledger (2)': merge=0.004 (1) head=0.0 (0)
+  per name 'mutation-ledger (3)': merge=0.004 (1) head=0.0 (0)
+  per name 'mutation-ledger (4)': merge=0.004 (1) head=0.0 (0)
+  per name 'mutation-nightly': merge=0.004 (1) head=0.0 (0)
+  per name 'prelude': merge=0.004 (1) head=0.0 (0)
+  per name 'sweep': merge=0.004 (1) head=0.0 (0)
+  per name 'codeql / Analyze (python)': merge=0.0 (0) head=0.004 (1)
+  per name 'governance / delivery-status': merge=0.0 (0) head=0.03 (8)
+  per name 'pr-contract / pr-contract': merge=0.0 (0) head=0.004 (1)
+  per name 'tests / nightly-ha (2025.2.0)': merge=0.0 (0) head=0.004 (1)
+  per name 'tests / nightly-ha (stable)': merge=0.0 (0) head=0.004 (1)
+  per name 'tests / nightly-status': merge=0.0 (0) head=0.395 (107)
+  per name 'tests / replay': merge=0.0 (0) head=0.004 (1)
+  reverted merges: {}
+  ttr 'gate': episodes=19 median_h=0.34 max_h=9.25 still_open=False
+  ttr 'governance / env-matrix': episodes=1 median_h=0.07 max_h=0.07 still_open=False
+  ttr 'governance / instrument-self-tests': episodes=2 median_h=65.82 max_h=106.19 still_open=True
+  ttr 'governance / record': episodes=2 median_h=3.11 max_h=3.65 still_open=False
+  ttr 'mutation-ledger (1)': episodes=1 median_h=27.48 max_h=27.48 still_open=False
+  ttr 'mutation-ledger (2)': episodes=1 median_h=27.23 max_h=27.23 still_open=False
+  ttr 'mutation-ledger (3)': episodes=1 median_h=27.01 max_h=27.01 still_open=False
+  ttr 'mutation-ledger (4)': episodes=1 median_h=27.5 max_h=27.5 still_open=False
+  ttr 'mutation-nightly': episodes=1 median_h=25.74 max_h=25.74 still_open=False
+  ttr 'nightly-ha (2025.2.0)': episodes=1 median_h=7.62 max_h=7.62 still_open=False
+  ttr 'nightly-ha (stable)': episodes=1 median_h=7.84 max_h=7.84 still_open=False
+  ttr 'prelude': episodes=1 median_h=0.53 max_h=0.53 still_open=False
+  ttr 'record-autofix': episodes=3 median_h=0.63 max_h=2.21 still_open=False
+  ttr 'slow': episodes=1 median_h=24.01 max_h=24.01 still_open=True
+  ttr 'sweep': episodes=1 median_h=2.91 max_h=2.91 still_open=False
+  ttr 'tests / ci-ratchet': episodes=5 median_h=1.31 max_h=7.94 still_open=False
+  ttr 'tests / fast (3.14)': episodes=7 median_h=0.93 max_h=8.74 still_open=False
+
+RESULT merges=271
+RESULT window_days=7.0 d
+RESULT releases_in_window=12
+RESULT releases_per_day=1.71 releases/day
+RESULT merges_per_release=22.6
+RESULT lead_time_n=271
+RESULT lead_time_median_h=7.49 h
+RESULT lead_time_p90_h=19.54 h
+RESULT unreleased_merges=0
+RESULT exclusions=["governance / instrument-self-tests", "record"]
+RESULT cfr_raw_merge_keyed=0.24
+RESULT cfr_raw_head_keyed=0.41
+RESULT cfr_raw_merge_unexcluded=0.808
+RESULT cfr_raw_head_unexcluded=0.439
+RESULT cfr_raw_excl_delta_merge=0.568
+RESULT cfr_job_merge_keyed=0.199
+RESULT cfr_job_head_keyed=0.41
+RESULT cfr_job_excl_delta_merge=0.609
+RESULT merges_failing_only_excluded_jobs_merge=165
+RESULT schedule_only_jobs=mutation-ledger,mutation-nightly,nightly-ha,slow
+RESULT merges_failing_only_schedule_jobs_merge=4
+RESULT ist_fail_merge=200
+RESULT ist_fail_head=18
+RESULT ist_fail_merge_pass_head=186
+RESULT merges_failing_only_ist_merge=0
+RESULT reverted_merges=0
+RESULT cfr_job_merge_keyed_with_reverts=0.199
+RESULT merges_without_head_runs=0
+RESULT cfr_by_name={"codeql / Analyze (python)":[0.0,0.004],"gate":[0.122,0.007],"governance / delivery-status":[0.0,0.03],"governance / env-matrix":[0.004,0.0],"governance / instrument-self-tests":[0.738,0.066],"governance / record":[0.059,0.0],"mutation-ledger (1)":[0.004,0.0],"mutation-ledger (2)":[0.004,0.0],"mutation-ledger (3)":[0.004,0.0],"mutation-ledger (4)":[0.004,0.0],"mutation-nightly":[0.004,0.0],"nightly-ha (2025.2.0)":[0.007,0.0],"nightly-ha (stable)":[0.007,0.0],"pr-contract / pr-contract":[0.0,0.004],"prelude":[0.004,0.0],"record-autofix":[0.022,0.0],"slow":[0.007,0.0],"sweep":[0.004,0.0],"tests / ci-ratchet":[0.048,0.0],"tests / fast (3.14)":[0.07,0.0],"tests / nightly-ha (2025.2.0)":[0.0,0.004],"tests / nightly-ha (stable)":[0.0,0.004],"tests / nightly-status":[0.0,0.395],"tests / replay":[0.0,0.004]}
+RESULT ttr_names=17
+RESULT ttr_by_name={"gate":[19,0.34,9.25,false],"governance / env-matrix":[1,0.07,0.07,false],"governance / instrument-self-tests":[2,65.82,106.19,true],"governance / record":[2,3.11,3.65,false],"mutation-ledger (1)":[1,27.48,27.48,false],"mutation-ledger (2)":[1,27.23,27.23,false],"mutation-ledger (3)":[1,27.01,27.01,false],"mutation-ledger (4)":[1,27.5,27.5,false],"mutation-nightly":[1,25.74,25.74,false],"nightly-ha (2025.2.0)":[1,7.62,7.62,false],"nightly-ha (stable)":[1,7.84,7.84,false],"prelude":[1,0.53,0.53,false],"record-autofix":[3,0.63,2.21,false],"slow":[1,24.01,24.01,true],"sweep":[1,2.91,2.91,false],"tests / ci-ratchet":[5,1.31,7.94,false],"tests / fast (3.14)":[7,0.93,8.74,false]}
+RESULT api_failures=0
+RESULT worker_thread_cpu=1.77 s
+RESULT thread_factor=1.01
+RESULT load1=1.38
+RESULT swapins=0
+RESULT cache_dir=/root/rv-D13/tmp/s3c
+RESULT baseline_sha=92d38ecb640bd462f2e19c0814d0f0b7df1ee692
+RESULT window=2026-11-09T12:00:00Z..2026-11-16T12:00:00Z
+exit=0

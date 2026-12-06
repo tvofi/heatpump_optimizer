@@ -111,6 +111,55 @@
    "vote": "weaken",
    "vote_severity": "low",
    "metric_definition": "cfr_raw_excl_delta_merge = dora_keys.cfr_keyings(...)['merge_unexcluded'] - ['merge_keyed'] over the window's 271 first-parent merges, latest run per check-run name at the merge commit"
+  },
+  {
+   "id": "D13-s3-02",
+   "status_at_main": "partially-fixed",
+   "V1_reproduce": {
+    "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c PYTHONPATH=tests/hastub python3 dev/audit/rounds/round11/D13/s3/dora_by_job.py",
+    "tree": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+    "got": "ist_fail_merge=200 ist_fail_head=18 ist_fail_merge_pass_head=186 merges_failing_only_ist_merge=162 cfr_raw_merge_keyed=0.808; ttr_by_name['governance / instrument-self-tests']=[2 episodes, median 65.82 h, max 106.19 h, still_open=true]; gate [19, 0.34 h]",
+    "load1": 1.52,
+    "thread_factor": 1.018,
+    "outcome": "exact match over the finder's closed window (GitHub history; the harness's production import dora_keys.py is unchanged since the baseline, so no baseline re-run). The 'four failure logs show the drift check refusing 11 then 27 steps' half was NOT re-read: no log fetch is among the harnesses' cached readers and the brief allows no other gh call",
+    "perturbation": {
+     "change": "--exclude 'governance / instrument-self-tests' (in memory)",
+     "got": "cfr_raw_merge_keyed 0.808 -> 0.24, merges_failing_only_excluded_jobs_merge 3 -> 165; ist_fail_merge_pass_head stays 186 (the evidence value does not move)",
+     "moved_as_stated": true
+    },
+    "baseline_rerun": null
+   },
+   "V2_independent": {
+    "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c python3 $HOME/rv-D13/seat/v2_s3_02_ist.py",
+    "metric": "merges whose latest-by-completed_at (not started_at) run of a name ending 'instrument-self-tests' failed at the merge commit while the latest at pulls[0].head.sha succeeded; null: the same count for every other check-run name",
+    "got": "v2_fail_merge=200 v2_fail_head=18 v2_fail_merge_pass_head=186; v2_only_red_merges=154 (finder 162); null: next names gate 33, tests / fast (3.14) 19, every other <= 1",
+    "load1": 1.3,
+    "difference": "186 identical under a different latest-run key. Only-red 154 vs 162: my count treats a schedule-only or record red beside IST as a second red; the finder's harness sets those aside. Comparable on 186; the 162 is definition-dependent",
+    "comparable": true
+   },
+   "V3_reach_class": {
+    "attacks": [
+     "contention: GitHub-reported conclusions and timestamps; contention-immune -- passes",
+     "gate mode: n/a",
+     "grid artefact: 186 of 270 merges with both surfaces, spread over the 7-day window with 2 red episodes; the null arm shows no other name above 33; dropping the longer 106 h episode leaves the 65.82 h one -- not a one-cell artefact, though 2 episodes are the whole TTR sample",
+     "null control: the finder stated none. Mine: the same fail-at-merge/pass-at-head count over every other name: gate 33, tests / fast 19, the rest <= 1 -- IST's 186 is specific to the job; passes",
+     "perturbation attack: the stated perturbation moves cfr_raw_merge_keyed (0.808 -> 0.24) and merges_failing_only_excluded_jobs_merge (3 -> 165), NOT the finding's own number: ist_fail_merge_pass_head is 186 in both arms. It proves the job carries the CFR but not that 186 is keyed on a production seam an honest fix would move; the fix the finding proposes (drift check on the PR event, or auto-commit of the table) would move 186 only on a new window",
+     "reach at main (the question asked): the drift check still never runs where a pull request can see it -- .github/workflows/governance.yml:331 `SELFTEST_TRACE: ${{ github.event_name == 'push' && inputs.light != 'true' && '1' || '' }}` and :1756 the drift step `if: ${{ !cancelled() && env.SELFTEST_TRACE != '' }}`. So a PR whose diff reaches tools/ still cannot see `selftest_scope.py check`. But it no longer reddens main in the common case: tools/ci/selftest_scope.py:1194-1225 `check_cli(... absorb_out)` passes with `ABSORB OWED` when absorbing the run's own measurement repairs every refusal (governance.yml:1761-1768, added 11212f8d48 2026-11-21), .github/workflows/selftest-absorb.yml (49cd6a5683, 2026-11-29) lands the absorbed table, and tools/pr/ci_predict.py:688 selftest_scope_preds runs `precheck` seat-side before a handoff. A refusal the absorbed table still makes (UNMEASURED/EXTRA step, STALE with no new read, selftest_scope.py:1224-1225) still reds main where no PR head saw it. Neither these mechanisms existed at the baseline (precheck count 0, no selftest-absorb.yml). Not re-measured on a post-fix window: the brief fixes the finder's window",
+     "reach: CI on the real repository; no Home Assistant or stub path",
+     "severity: at the baseline a red standing on main 65.8 h / 106.2 h that masks every new red of the job and carries the merge-keyed CFR from 0.24 to 0.808 -- a wrong published process value with a workaround (read the head-keyed rate); medium earned at the baseline"
+    ],
+    "null_control": {
+     "command": "cd $HOME/rv-main && D13S3_CACHE=$HOME/rv-D13/tmp/s3c python3 $HOME/rv-D13/seat/v2_s3_02_ist.py  (RESULT null_max_other_name_fail_merge_pass_head)",
+     "got": "33 (gate) against 186 for instrument-self-tests"
+    },
+    "test_gap_mutation": "n/a",
+    "severity": "medium",
+    "seam_rule": "the stated rule (per-name lines with head=0.0 (0)) prints IST is NOT among them at main's re-run: IST reads head=0.066 (18), so the rule `grep 'head=0.0 (0)'` enumerates 'governance / record' and 'record-autofix' and misses the finding's own job -- the seam rule does not enumerate the demonstrated seam; a rule keyed on fail-at-merge-pass-at-head per name (my null arm) would",
+    "class": "R10-SELFTEST-RED-INTRODUCED (push-only check, red invisible at the PR head); stop-rule class bug"
+   },
+   "vote": "verify",
+   "vote_severity": "medium",
+   "metric_definition": "ist_fail_merge_pass_head = window merges whose latest governance / instrument-self-tests run failed at the merge commit and succeeded at the PR head; TTR first failing to next succeeding run at a later merge, first-parent order"
   }
  ]
 }
