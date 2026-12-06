@@ -1,0 +1,2 @@
+FAIL behind from a subdirectory of the checkout counts the seat paths from the top, as from the root: got (0, 2), want (2, 2)
+toolchain self-test: 50 checks, 1 failed
