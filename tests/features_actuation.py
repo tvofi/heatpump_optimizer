@@ -2030,6 +2030,10 @@ def _pg_changes(lever):
 
 
 R.check(
+    "a GuardState built without the flag has a lever, so every direct user engages as before",
+    _pg_Guard().lever is True,
+)
+R.check(
     "a lever-less guard reports no change and never engages on crossing projections",
     _pg_changes(False) == ([False, False, False], False) and _pg_changes(True) == ([False, True, False], True),
     f"lever-less {_pg_changes(False)}, with a lever {_pg_changes(True)}",
