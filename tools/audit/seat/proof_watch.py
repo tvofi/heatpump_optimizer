@@ -232,7 +232,12 @@ class Watcher:
         """merge_train's Train over this watch's runner: its readers, never copies."""
         return _train().Train(self.repo, state=self.state, mandate=None,
                               role="proof-watch", ignore=(), min_runs=0,
-                              run=self.run, sleep=self.sleep, log=self.say, wall=self.wall)
+                              run=self._train_run, sleep=self.sleep, log=self.say, wall=self.wall)
+
+    def _train_run(self, argv: list[str], cwd: Path | None = None, stdin: str | None = None) -> tuple[int, str]:
+        """This watch's runner under the Train's signature (`Train.out` passes stdin);
+        the watch feeds no command input, so a stdin is refused, never dropped."""
+        return (1, "proof_watch: no command input") if stdin is not None else self.run(argv, cwd)
 
     def required_names(self) -> list[str]:
         """The ruleset's required contexts, through merge_train's own reader."""
@@ -244,11 +249,19 @@ class Watcher:
             raise Abort(f"required contexts unreadable, no merge is judged "
                         f"against a guessed list: {e.step}: {e.why}") from e
 
-    def required_state(self) -> tuple[list[str], list[str]]:
-        # A red gate that is an edit run's deferral, while gate.py's `busy`
-        # names a code run at the head, is pending (merge_train.classify_at).
-        _, pending, red = self.train().classify_at(self.sha, self.check_runs(), self.required_names())
-        return red, pending
+    def required_state(self, live: str):
+        """The merge stage's answer at the pinned head (R11-INSTR-head-readiness part E):
+        `Train.readiness` over this watch's runs, the ruleset's list and <live>, the head
+        this poll read, so head_ready's table decides red and pending (a deferral red
+        beside a busy code run is pending there, merge_train.classify_at). The merge
+        state is this watch's own `mergeable` read, after the green."""
+        merge_train = _train()
+        try:
+            return self.train().readiness(self.sha, self.pr, "merge", runs=self.check_runs(),
+                                          req=self.required_names(), row={"headRefOid": live})[0]
+        except merge_train.Stop as e:
+            raise Abort(f"the merge stage is unreadable at {self.sha[:12]}: {e.step}: {e.why}; "
+                        f"nothing merged") from e
 
     # -- the verdict -------------------------------------------------------
 
@@ -367,11 +380,12 @@ class Watcher:
                 if conc != "success":
                     raise Abort(f"named check '{self.check}' did not succeed at "
                                 f"{self.sha[:12]}: conclusion {conc}; nothing merged")
-                red, pending = self.required_state()
-                if red:
-                    raise Abort(f"REQUIRED RED at {self.sha[:12]}: {', '.join(red)}; "
+                ans = self.required_state(live)
+                if ans.answer == "not-ready":
+                    reds = ", ".join(f"{n}={c}" for n, c in sorted(ans.reds.items())) or "none"
+                    raise Abort(f"REQUIRED RED at {self.sha[:12]}: {reds} (cause: {ans.cause}); "
                                 f"nothing merged")
-                if not pending:
+                if ans.answer == "ready":
                     break
             if self.clock() - start > deadline:
                 raise Abort(f"BUDGET EXCEEDED after {self.budget_h}h: '{self.check}' "
@@ -507,6 +521,7 @@ def self_test() -> int:
             self.required = "gate"
             self.ci_runs: list[dict] = []  # the head's ci.yml runs (merge_train's deferral read)
             self.mergeable = "MERGEABLE"
+            self.main_sha, self.main_checks = "", []  # main's tip and its runs (the merge stage's class read)
             self.now = [0.0]
             self.epoch = 0.0  # the wall clock's origin; now[0] advances it
             self.evidence = self.root / "evidence"
@@ -534,6 +549,10 @@ def self_test() -> int:
                 return gh_read.fake_ruleset(argv, "23698884", self.required)
             if any("actions/workflows/ci.yml/runs" in a for a in argv):
                 return 0, "".join(json.dumps(r) + "\n" for r in self.ci_runs)
+            if f"repos/{REPO}/commits/main" in argv:
+                return (0, self.main_sha + "\n") if self.main_sha else (9, "stub: main's tip unread\n")
+            if self.main_sha and any(f"commits/{self.main_sha}/check-runs" in a for a in argv):
+                return 0, "".join(json.dumps(c) + "\n" for c in self.main_checks)
             if any(a.startswith("repos/") and "/check-runs" in a for a in argv):
                 return 0, "".join(json.dumps(c) + "\n" for c in self.checks)
             if "mergeable" in argv:
@@ -687,6 +706,42 @@ def self_test() -> int:
     except Abort as e:
         st("REQUIRED RED" in str(e) and "gate" in str(e), True, "(g) the red context is named")
         st(f.merge_calls, [], "(g) no merge on red")
+
+    # (g5) R11-INSTR-head-readiness part E: the watch's required reading is the merge stage's
+    # answer (head_ready's table through Train.readiness), not a classify of its own. A required
+    # red also red at main's tip aborts under today's table and merges under a copy of the table
+    # that admits an inherited red at merge; null: the same red only at the head (introduced)
+    # aborts under both, naming its cause.
+    import head_ready as hr
+    _dec = hr.decide
+    admit = tuple((c, {**cells, "merge": (hr.READY, None)}) if c in ("inherited-named", "inherited")
+                  else (c, cells) for c, cells in hr.TABLE)
+    try:
+        for what, at_main, table, cause in (("inherited, today's table", "failure", None, "red-inherited"),
+                                            ("inherited, the merge cell admitted", "failure", admit, None),
+                                            ("null: introduced, today's table", "success", None, "red-introduced"),
+                                            ("null: introduced, the merge cell admitted", "success", admit,
+                                             "red-introduced")):
+            hr.decide = _dec if table is None else (lambda fa, sg, table=table: _dec(fa, sg, table))
+            f = Fixture(); cases.append(f); f.set_verdict()
+            f.checks.append({"name": "gate", "status": "completed", "conclusion": "failure",
+                             "started_at": "2026-10-12T00:02:00Z", "check_suite": {"id": 2}})
+            f.main_sha = "d" * 40
+            f.main_checks = [{"name": "gate", "status": "completed", "conclusion": at_main,
+                              "started_at": "2026-10-11T00:00:00Z", "check_suite": {"id": 3}}]
+            try:
+                f.watcher(out=[]).watch()
+                got = "merged"
+            except Abort as e:
+                got = str(e)
+            st(("REQUIRED RED" in got and f"gate={cause[4:]}" in got and f"cause: {cause}" in got) if cause
+               else got == "merged", True, f"(g5) part E {what}: " + (f"aborts, cause {cause}" if cause else "merges"))
+    finally:
+        hr.decide = _dec
+
+    f = Fixture(); cases.append(f)
+    st(f.watcher()._train_run(["gh", "api", "x"], stdin="body")[0], 1,
+       "(g5) the Train's runner refuses command input the watch never feeds, never dropping it")
 
     # (g2) A5: an OLDER red gate suite beside a newer green one is red too --
     # GitHub refuses the merge while any suite's gate is red (#2009) -- and a
