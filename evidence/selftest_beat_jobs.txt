@@ -1,0 +1,2 @@
+  ok   mutant darwin_lease_not_released killed by: darwin-selftest: the heavy slot is held around a detached worktree the row makes and removes
+beat_jobs self-test: 296 checks, 0 failed

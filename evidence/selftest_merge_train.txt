@@ -1,0 +1,3 @@
+  ok   dd8248c8 null: the same grade over a merge text with no collision is green
+merge_train self-test: 925 checks, 0 failed
+rc=0

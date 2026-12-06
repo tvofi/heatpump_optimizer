@@ -1,0 +1,3 @@
+LEDGER-MERGE: resolved tests/closures.json
+a970acc1c97a663503dc24cc8a065f0f2362043e
+rc=0
