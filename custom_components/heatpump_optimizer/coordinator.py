@@ -340,7 +340,7 @@ from .freq_control import (
 )
 from .flow_lift import FlowCurveBias, curve_supply_temp
 from .flow_meter import cop_evidence, observe_water, replay_freeze, space_reference_cop
-from .power_guard import GuardState, project_window_mean
+from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
 from . import pump_schedule
@@ -8490,11 +8490,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._defrost_window.observe(dt_util.now(), flag)
 
     async def _async_setup_peak_guard(self) -> None:
-        """Register the meter listener — only when the guard is switched on.
+        """Register the meter listener — only when the guard is switched on
+        and has a lever (``power_guard.has_lever``).
 
         The flag gates *registration*, not just behaviour: an opt-out
-        install carries no listener at all, so the event path cannot even
-        run. The subscription follows the whole-house meter when one exists
+        install, or one with nothing to hold back, carries no listener at
+        all, so the event path cannot even run. The subscription follows the whole-house meter when one exists
         (the billed quantity), else the heat pump's own meter.
         """
         ctx = getattr(self, "_ctx", self)
@@ -8506,6 +8507,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             _LOGGER.warning(
                 "Peak guard enabled but no power meter configured; "
                 "the guard stays dormant"
+            )
+            return
+        if not has_lever(ctx._config):
+            _LOGGER.warning(
+                "Peak guard enabled but nothing to hold back (no hot water, "
+                "no heat-curve surface); the guard stays dormant"
             )
             return
         self._unsub_peak_guard = async_track_state_change_event(
@@ -8553,6 +8560,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if tariff.enabled:
             self._peak_tracker.observe(now, kw, tariff, dt_hours=dt_h)
 
+        # Nothing to hold back, nothing to latch (``has_lever``): the
+        # published flag would state an action that never happens.
+        if not has_lever(ctx._config):
+            return
         key, mean, elapsed, factor = self._peak_tracker.window_snapshot(
             now, tariff
         )

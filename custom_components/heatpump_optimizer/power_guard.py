@@ -27,12 +27,16 @@ its shape is a de-risking decision:
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 import numpy as np
 
+from . import const
 from .drift import EvidenceNotes, utc_elapsed_seconds
+from .thermal_model import dhw_enabled_from_config
 
 #: Consecutive agreeing projections needed to engage or release.
 HYSTERESIS_SAMPLES = 2
@@ -41,6 +45,26 @@ HYSTERESIS_SAMPLES = 2
 #: report several times a second; the projection cannot meaningfully change
 #: on that timescale and the listener must never become a busy loop.
 MIN_EVENT_SPACING_S = 10.0
+#: Where the displace nudge lands: the two ECL110 topics and the heat-curve
+#: entity (an offset or a persistent target), the keys ``heat_curve.publish``
+#: writes through.
+CURVE_SURFACE_KEYS = (
+    const.CONF_ECL110_DISPLACE_SET_TOPIC,
+    const.CONF_ECL110_COMMAND_TOPIC,
+    const.CONF_HEAT_CURVE_DISPLACE_ENTITY,
+)
+
+
+def has_lever(config: Mapping[str, Any]) -> bool:
+    """Whether the guard has anything to hold back on this install.
+
+    Its levers are exactly two: the hot-water plan, which suppression keeps
+    from charging, and a heat-curve surface the displace nudge reaches. With
+    neither, an engaged guard would publish suppression while nothing is
+    held back, so the coordinator registers no listener and the options flow
+    offers no row.
+    """
+    return dhw_enabled_from_config(config) or any(config.get(key) for key in CURVE_SURFACE_KEYS)
 
 
 def project_window_mean(
