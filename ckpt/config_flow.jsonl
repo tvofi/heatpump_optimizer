@@ -46,3 +46,14 @@
 {"k": "custom_components/heatpump_optimizer/config_flow.py:3899:GUARD_OFF:5747c150e94e", "s": "tests/doc_claims.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/config_flow.py:831:CMP_BOUND:a74915c3520a", "s": "tests/doc_claims.py", "hit": false}
 {"k": "custom_components/heatpump_optimizer/config_flow.py:1364:GUARD_OFF:6dceaf029e86", "s": "tests/features.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3899:GUARD_OFF:5747c150e94e", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:831:CMP_BOUND:a74915c3520a", "s": "tests/env_drift.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3899:GUARD_OFF:5747c150e94e", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3301:RETURN_DEL:1829922d54e0", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 0.9091491890003454}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3228:GUARD_OFF:ba5090f858cf", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 1, "seconds": 22.674108479000097}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:831:CMP_BOUND:a74915c3520a", "s": "tests/arch_score_head.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:3079:GUARD_OFF:d1355ba448f3", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 4, "seconds": 0.8573813990005874}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:821:GUARD_OFF:151a1f5349f5", "s": "tests/config_flow_steps.py", "hit": false}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2735:GUARD_OFF:d7e7442e06bc", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 3, "seconds": 24.296455714999865}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2013:RETURN_DEL:8b9d9f9c1da0", "s": "tests/config_flow_steps.py", "hit": true, "rc": 1, "failed": 37, "seconds": 23.53252762200009}
+{"k": "custom_components/heatpump_optimizer/config_flow.py:2190:CMP_BOUND:5d654c82f556", "s": "tests/config_flow_steps.py", "hit": false}
