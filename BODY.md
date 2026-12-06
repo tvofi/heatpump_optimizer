@@ -12,7 +12,19 @@ D12 combination matrix: n/a. No `custom_components/` or `www/` line changes, so 
 
 ## Head
 
-e63428b3cf266a23a565e47af128d5d752d9cae8, merge base 3f27f27d600a4427b574d282377658979ecb700f (= origin/main at 2026-12-05T23:49Z).
+`aa853746257d0db082362918affd9cbc1071163f`: a conflict-repair merge for re-review from `6b312a2198e45245087e95b24faa28f5caa69062`. It is a merge commit (parents `6b312a21` and main `f6ac703681eb68fc7d03ea01a0b4e97d13dccf40`, #4113 r11-d12-tank-ambient). It is not a rebase. Merge base is now `f6ac703681` (= origin/main at 2026-12-06T01:21Z). The merge touched only `tests/features_model.py`, which held 2 conflict hunks. Both were resolved as the union of the two sides:
+
+- Hunk 1, the import block. #4113 added `ast`, `io`, `tokenize`, `astuple`, `Path`, `SimpleNamespace` and `mock`, and its own `from datetime import timedelta`. This PR added `from datetime import UTC, datetime, timedelta`. The result keeps every #4113 import and the single line `from datetime import UTC, datetime, timedelta`. Git auto-merged both `from heatpump_optimizer.drift import Cusum` (this PR) and `_tr_dt` / `ThermalState` (#4113).
+- Hunk 2, the end of the script. Both sides appended a section before `sys.exit(R.close(...))`. The result has this PR's section `the CUSUM latch edges and its starvation release (R11-MUTPIN-drift)` first, byte-identical. #4113's `every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)` follows it, also byte-identical. The two use disjoint name prefixes (`_cu_` and `_tr_`/`_TR_`).
+
+The PR's own delta is unchanged. Command: `diff <(git diff 3f27f27d60...6b312a21 | grep '^[+-]' | grep -v '^+++\|^---') <(git diff f6ac703681...HEAD | grep '^[+-]' | grep -v '^+++\|^---')`. It differs in exactly one line: the added `-from datetime import timedelta`, which is main's import line that this PR's datetime import now widens. Nothing else changed, and no pending carry of the group was taken.
+
+Re-taken at `aa853746`:
+- `PYTHONPATH=tests/hastub python3 tests/features_model.py` prints `ALL 70 FEATURE CHECKS (MODEL SEAM) PASSED`, rc 0. That is the 45 checks below plus #4113's.
+- `PYTHONPATH=tests/hastub python3 tools/audit/seat/mutant_run.py --spec <spec> --cmd 'python3 tests/features_model.py'` with the four survivors' spec at the merge head prints `SURVIVED NULL`, `KILLED L228_CMP_BOUND`, `KILLED L236_CMP_BOUND`, `KILLED L304_GUARD_OFF` and `KILLED L310_RETURN_DEL`. In a `git archive` copy, each mutant applied in turn fails only this PR's checks, the same attribution as below: L228 fails 2 of 70 (trip edge, release edge), L236 fails 1 (release edge), L304 fails 1 (untripped starvation) and L310 fails 1 (zero-hour first sight). No #4113 check fails under any of them.
+- `python3 tests/closure.py select --diff f6ac703681` prints `MODE: SCOPED -- 3 script(s) run, 37 scoped out`. `tests/doc_claims.py` prints `ALL 449 checks PASSED`, and `tests/entities.py` prints `ALL 2896 ENTITY CHECKS PASSED`, rc 0. `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED`.
+
+The sections below are the pre-merge record at `6b312a21`, whose merge base was `3f27f27d600a4427b574d282377658979ecb700f`.
 
 ## Mutation proof
 
@@ -75,3 +87,4 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
