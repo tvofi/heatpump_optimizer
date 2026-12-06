@@ -96,12 +96,22 @@ class GuardState(EvidenceNotes):
 
     #: Whether electric DHW is currently being held back.
     suppressing: bool = False
+    #: Whether the install has anything to hold back (``has_lever``). Without
+    #: a lever the guard never engages: a latched flag would publish an
+    #: action that does not happen.
+    lever: bool = True
     #: Human-readable evidence for the current state, newest last.
     evidence: list[str] = field(default_factory=list)
     _over_count: int = 0
     _clear_count: int = 0
     _window_key: str = ""
     _last_event: datetime | None = None
+
+    def dormant_reason(self, meter: str | None) -> str | None:
+        """Why the guard cannot act on this install, or None when it can."""
+        if not meter:
+            return "no power meter configured"
+        return None if self.lever else "nothing to hold back (no hot water, no heat-curve surface)"
 
     def throttled(self, now: datetime) -> bool:
         """Whether this event arrives too soon after the last processed one."""
@@ -127,6 +137,8 @@ class GuardState(EvidenceNotes):
         bill never outranks protecting the house.
         """
         self._last_event = now
+        if not self.lever:
+            return False
 
         window_changed = False
         if window_key != self._window_key:

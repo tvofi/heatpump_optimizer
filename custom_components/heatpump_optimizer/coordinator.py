@@ -3890,7 +3890,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._peak_tracker = PeakTracker()
 
         # --- Live peak guard, fuse and outage recovery (v4.0.0 T2) ---------
-        self._peak_guard = GuardState()
+        self._peak_guard = GuardState(lever=has_lever(self._ctx._config))
         self._unsub_peak_guard: Callable[[], None] | None = None
         self._guard_last_fold: datetime | None = None
         self._fuse_advisor: FuseAdvisor = {}
@@ -8490,8 +8490,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._defrost_window.observe(dt_util.now(), flag)
 
     async def _async_setup_peak_guard(self) -> None:
-        """Register the meter listener only when the guard is switched on and has a lever
-        (``has_lever``): the flag gates *registration*, so an opt-out or lever-less install
+        """Register the meter listener only when the guard is switched on, has a meter and has a
+        lever (``GuardState.dormant_reason``): the flag gates *registration*, so an opt-out install
         carries no listener and the event path cannot run. It follows the whole-house meter
         when one exists (the billed quantity), else the heat pump's own meter.
         """
@@ -8500,9 +8500,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if self._entry_released or not ctx._config.peak_guard_enabled:
             return
         entity = ctx._config.house_power_entity or ctx._config.heat_pump_power_entity
-        if not entity or not has_lever(ctx._config):
-            _LOGGER.warning("Peak guard enabled but %s; the guard stays dormant", "nothing to hold back (no hot "
-                            "water, no heat-curve surface)" if entity else "no power meter configured")
+        why = self._peak_guard.dormant_reason(entity)
+        if why:
+            _LOGGER.warning("Peak guard enabled but %s; the guard stays dormant", why)
             return
         self._unsub_peak_guard = async_track_state_change_event(
             self.hass, [entity], self._on_power_event
@@ -8549,8 +8549,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if tariff.enabled:
             self._peak_tracker.observe(now, kw, tariff, dt_hours=dt_h)
 
-        if not has_lever(ctx._config):  # nothing to hold back: a latched flag would claim an action
-            return
         key, mean, elapsed, factor = self._peak_tracker.window_snapshot(
             now, tariff
         )
