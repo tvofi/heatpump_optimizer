@@ -10344,6 +10344,7 @@ runtime_only = {
     "defrost_derate",           # learned per temperature/humidity bucket
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
+    "buffer_room_current",      # resolved per refresh: the buffer-room sensor, else None
     "dhw_window_ready_energy",  # learned per-window quantiles, set per solve
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
@@ -25005,6 +25006,8 @@ _r10st_same = {
     "solar_radiation_entity": "fails safe",
     # A silent meter leaves step 0 on the PV forecast (D1-s2-02): fails safe.
     "pv_production_entity": "fails safe",
+    # Stale, the buffer's room is the configured tank-room number (R11-D12-tank-ambient-entity).
+    "buffer_room_temp_entity": "fails safe",
 }
 _r10st_poll = _r9f41_const.INPUT_MAX_AGE_MINUTES
 _r10st_change = getattr(_r9f41_const, "INPUT_ON_CHANGE_MAX_AGE_MINUTES", {})
