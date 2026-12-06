@@ -1,0 +1,8 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/frontend.py recorded 0s, this host's baseline 0.2s))
+SURVIVED NULL
+SURVIVED L79
+SURVIVED L87
+SURVIVED L135
+SURVIVED L189
+KILLED L123
+rc=0

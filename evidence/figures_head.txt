@@ -1,0 +1,10 @@
+== head GUARD_OFF
+0
+== head BOOLOP
+0
+== head RETURN_DEL
+0
+== all operators head (frontend UNPINNED):
+usage: mutation_table.py [-h] [--scope {changed,full}] [--base BASE]
+                         [--scripts SCRIPTS] [--per-file PER_FILE] [--max MAX]
+                         [--jobs JOBS] [--seed SEED] [--timeout TIMEOUT]
