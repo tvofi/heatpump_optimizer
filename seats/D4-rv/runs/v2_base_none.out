@@ -1,0 +1,30 @@
+  tip 375/fine {"coarse":false,"hovers":4,"none":0,"spill":0,"max_px":0,"max_height_minus_cap":-5.4,"xs":4}
+  tip 375/coarse {"coarse":true,"hovers":4,"none":0,"spill":0,"max_px":0,"max_height_minus_cap":-45.4,"xs":4}
+  tip 768/fine {"coarse":false,"hovers":4,"none":0,"spill":0,"max_px":0,"max_height_minus_cap":-59.6,"xs":4}
+  tip 768/coarse {"coarse":true,"hovers":4,"none":0,"spill":0,"max_px":0,"max_height_minus_cap":-155.5,"xs":4}
+  tip 1280/fine {"coarse":false,"hovers":4,"none":0,"spill":0,"max_px":0,"max_height_minus_cap":-267.1,"xs":4}
+  tip 1280/coarse {"coarse":true,"hovers":4,"none":0,"spill":0,"max_px":0,"max_height_minus_cap":-267.1,"xs":4}
+  slot 375/fine/plan {"coarse":false,"n":5,"under":0,"wcag":0,"minW":24.5}
+  slot 375/fine/shared {"coarse":false,"n":6,"under":0,"wcag":0,"minW":24.5}
+  slot 375/coarse/plan {"coarse":true,"n":5,"under":1,"wcag":0,"minW":41.2}
+  slot 375/coarse/shared {"coarse":true,"n":6,"under":1,"wcag":0,"minW":41}
+  slot 768/fine/plan {"coarse":false,"n":5,"under":0,"wcag":0,"minW":24.5}
+  slot 768/fine/shared {"coarse":false,"n":6,"under":0,"wcag":0,"minW":24.5}
+  slot 768/coarse/plan {"coarse":true,"n":5,"under":0,"wcag":0,"minW":44.5}
+  slot 768/coarse/shared {"coarse":true,"n":6,"under":0,"wcag":0,"minW":44.5}
+  slot 1280/fine/plan {"coarse":false,"n":5,"under":0,"wcag":0,"minW":24.5}
+  slot 1280/fine/shared {"coarse":false,"n":6,"under":0,"wcag":0,"minW":24.5}
+  slot 1280/coarse/plan {"coarse":true,"n":5,"under":0,"wcag":0,"minW":44.5}
+  slot 1280/coarse/shared {"coarse":true,"n":6,"under":0,"wcag":0,"minW":44.5}
+RESULT perturb=none
+RESULT tip_hovers=24
+RESULT tip_spill_hovers=0
+RESULT tip_spill_hovers_375=0
+RESULT tip_spill_max_px=0
+RESULT slot_targets=66
+RESULT slot_under_floor=2
+RESULT slot_under_floor_375=2
+RESULT slot_under_floor_null_768_1280=0
+RESULT slot_wcag_fail=0
+RESULT thread_factor=1
+RESULT load1=6.76
