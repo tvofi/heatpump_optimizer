@@ -11,12 +11,15 @@ expects the named case to fail; a mutant that crashes the cases is no kill.
 """
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -106,6 +109,14 @@ def cases(cg) -> "dict[str, bool]":
     res["null set: a non-looping pull request (two classes, 14 pushes, 2 reds, a 3 h verdict) is silent"] = (
         cg.emit(cg.evaluate({"reds": REDS, "prs": [null_pr]}, NOW), {}, NOW)[:2] == ([], []))
 
+    tie = [[NOW - H - i, "blocked", sha(600 + i), c] for i, c in enumerate(["zeta", "alpha", "zeta", "alpha"])]
+    res["B24: two classes tied in 24 h name the first in sorted order, whatever the list order"] = (
+        cg.counts(mk(verdicts=tie), REDS, NOW)["cls"] == "alpha")
+    old_rr = [[sha(310 + i), NOW - (73 + i) * H, "dev", True] for i in range(3)]
+    res["RR window: three red main merges older than 72 h count nothing"] = cg.counts(
+        mk(commits=[[sha(909), NOW - H, "dev", False]] + old_rr,
+           failed={c[0]: ["tests / fast (3.14, 1/4)"] for c in old_rr}), REDS, NOW)["RR"] == 0
+
     # -- the boundaries: a commit at now, a merge at lo, two merge verdicts in list order, a bot commit at the verdict
     res["boundary: a commit stamped exactly now is the live head"] = (
         cg.counts(mk(commits=[[sha(950), NOW, "dev", False], [sha(951), NOW - H, "dev", False]]), REDS, NOW)["head"]
@@ -136,6 +147,13 @@ def cases(cg) -> "dict[str, bool]":
     rc_ = cg.counts(race, REDS, NOW)
     res["cause: LV whose first move after the verdict is the bot is AUTOFIX-RACE"] = (
         cg.cause(rc_, cg.rules(rc_)) == "AUTOFIX-RACE")
+    race2 = mk(commits=[[sha(903), NOW - H, "dev", False], [sha(902), NOW - 5 * H, cg.BOT, False],
+                        [sha(901), NOW - 7 * H, "dev", False]], verdicts=[[NOW - 6 * H, "merge", sha(901), ""]])
+    late = mk(commits=[[sha(903), NOW - H, cg.BOT, False], [sha(902), NOW - 5 * H, "dev", False],
+                       [sha(901), NOW - 7 * H, "dev", False]], verdicts=[[NOW - 6 * H, "merge", sha(901), ""]])
+    r2, l2 = cg.counts(race2, REDS, NOW), cg.counts(late, REDS, NOW)
+    res["cause: the FIRST move after the verdict decides: bot then dev is AUTOFIX-RACE, dev then bot is not"] = (
+        cg.cause(r2, cg.rules(r2)) == "AUTOFIX-RACE" and cg.cause(l2, cg.rules(l2)) == "HEAD-CHURN")
     res["cause: RR outranks everything (MAIN-ABSORB), blocks are REVIEW-BLOCK"] = (
         cg.cause(c, ["B72", "RR", "LV"]) == "MAIN-ABSORB" and cg.cause(c, ["B24", "H72"]) == "REVIEW-BLOCK")
     res["score: 30 cp + 10 cp dependents + 3 others + 2 held"] = cg.score(mk(cp=1, deps=(1, 2), held=1)) == 48
@@ -155,6 +173,8 @@ def cases(cg) -> "dict[str, bool]":
     flag6 = mk(n=7, verdicts=[[v[0] + 6 * H, *v[1:]] for v in blocks(3)])
     _, ev4, m4 = one(flag6, m2, NOW + 6 * H)
     res["emission: the reminder bucket re-emits with remind=1"] = len(ev4) == 1 and ev4[0].count(" remind=1") == 1
+    _, ev4b, _ = one(flag6, m4, NOW + 7 * H)
+    res["emission: a reminder already printed is not printed again in its bucket"] = ev4b == []
     _, ev5, m5 = one(mk(n=7), m4, NOW + 6 * H)
     _, ev6, _ = one(mk(n=7), m5, NOW + 6 * H)
     res["emission: a drop prints one CHURN-CLEAR, then nothing"] = (
@@ -218,6 +238,14 @@ def cases(cg) -> "dict[str, bool]":
     calls, level, _, _, _ = acted(cp_pr, raise_=True)
     res["action: an unreadable ledger adds nothing, front-owed ledger-unreadable"] = (
         calls == [] and level[0].endswith(" front-owed ledger-unreadable"))
+    def boom():
+        raise KeyError("a defect, not an unreadable ledger")
+    try:
+        cg.actor("o/r", "/co", {}, [], lambda *a, **k: (0, ""), lambda: (boom, lambda r: None))(cp_pr, cg.counts(
+            cp_pr, REDS, NOW), "HEAD-CHURN")
+        res["action: a stop read failing with anything but Unreadable propagates"] = False
+    except KeyError:
+        res["action: a stop read failing with anything but Unreadable propagates"] = True
     calls, level, _, _, _ = acted(cp_pr, live=None)
     res["action: no live train adds nothing and starts nothing, front-owed no-live-train"] = (
         calls == [] and level[0].endswith(" front-owed no-live-train"))
@@ -227,10 +255,12 @@ def cases(cg) -> "dict[str, bool]":
         calls == [] and "front-owed" not in level[0])
     newer_block = dict(cp_pr, verdicts=v_head + [[NOW - 2 * H, "blocked", sha(901), "x"]])
     res["action: a newer blocked verdict at the head adds nothing"] = acted(newer_block)[0] == []
-    calls, level, _, mem3, _ = acted(cp_pr, rc=2, out="mandate: none\ntrain.sh: checkout behind origin/main\n")
+    calls, level, ev_f, mem3, _ = acted(cp_pr, rc=2, out="mandate: none\n\ntrain.sh: checkout behind origin/main\n")
     calls4 = acted(cp_pr, mem=mem3)[0]
     res["action: an add that fails owes front-owed add-rc<k> and is tried again next pass (n8)"] = (
         len(calls) == 1 and level[0].endswith(" front-owed add-rc2") and len(calls4) == 1)
+    res["action: CHURN-ACT quotes the add's first line past the mandate banner and blank lines"] = (
+        ev_f == [f"CHURN-ACT #5 front {sha(901)[:8]} rc=2 train.sh: checkout behind origin/main"])
     calls, level, _, _, _ = acted(cp_pr, rc=1, out="ADD REFUSED #5 admit: x\n")
     res["action: ADD REFUSED owes front-owed add-rc1"] = level[0].endswith(" front-owed add-rc1")
     calls, level, _, _, _ = acted(dict(cp_pr, cp=0))
@@ -252,9 +282,154 @@ def cases(cg) -> "dict[str, bool]":
     res["import: merge_train under python3 -I gives both reads, no signal handler, no state dir (n10)"] = (
         out.returncode == 0 and out.stdout.split() == ["True", "True", "True", "False"] and out.stderr == "")
 
+    with tempfile.TemporaryDirectory() as d:
+        rc_sh, out_sh = cg.sh([os.path.join(d, "no-such-binary")])
+    res["sh: a command that cannot start is rc 127 and its exception, never a crash"] = (
+        rc_sh == 127 and out_sh.startswith("FileNotFoundError: "))
+    res.update(self_test_reads(cg))
+    res.update(self_test_cli(cg))
     res.update(self_test_reader(cg))
     res.update(self_test_ci_priority())
     res.update(self_test_replay(cg))
+    return res
+
+
+def self_test_reads(cg) -> "dict[str, bool]":
+    """The read helpers on fake answers: pagination, the failed-read message, check-runs, hot files, standing."""
+    res = {}
+
+    def pager(sizes, rc=0):
+        asked = []
+
+        def run(argv, cwd=None):
+            page = int(argv[2].rsplit("page=", 1)[1])
+            asked.append(page)
+            return rc, json.dumps([page] * (sizes[page - 1] if page <= len(sizes) else 0))
+        return run, asked
+    run, asked = pager([100, 100, 3])
+    got = cg.gh_pages(run, "repos/o/r/pulls?state=open&", "w")
+    res["pages: 100, 100, 3 read pages 1, 2, 3 and stop at the short one"] = (
+        asked == [1, 2, 3] and got == [1] * 100 + [2] * 100 + [3] * 3)
+    run, asked = pager([99, 5])
+    res["pages null: a short first page is the last"] = cg.gh_pages(run, "p?", "w") == [1] * 99 and asked == [1]
+
+    def why(run, what="w", pick=lambda g: g):
+        try:
+            cg.gh_pages(run, "p?", what, pick)
+        except cg.Unreadable as e:
+            return str(e)
+        return None
+    long_out = json.dumps({"message": "x" * 300 + "END"})
+    res["pages: a page that is no list is Unreadable quoting the output's last TAIL characters"] = (
+        why(lambda a, cwd=None: (0, long_out)) == f"w: rc=0 {long_out[-120:]}" and cg.TAIL == 120)
+    res["pages: a nonzero gh exit is Unreadable"] = why(lambda a, cwd=None: (1, "[]")) is not None
+    res["pages: check-runs whose body lacks the list is Unreadable"] = all(
+        why(lambda a, cwd=None, o=o: (0, o), "c", lambda g: g["check_runs"]) is not None
+        for o in ("{}", "[]", json.dumps({"check_runs": {}}), "not json"))
+    try:
+        cg.git_read(lambda a, cwd=None: (128, "  fatal: " + "y" * 200 + "  "), "/co", "fetch", "fetch")
+        res["git_read: a nonzero git exit is Unreadable naming the read"] = False
+    except cg.Unreadable as e:
+        res["git_read: a nonzero git exit is Unreadable naming the read"] = str(e) == "fetch: " + "y" * 120
+    res["git_read null: rc 0 returns the output"] = cg.git_read(lambda a, cwd=None: (0, "out"), "/co", "w") == "out"
+
+    def checks(runs):
+        return lambda a, cwd=None: (0, json.dumps({"check_runs": runs}))
+    cache: dict = {}
+    pending = [{"name": "tests / a", "status": "completed", "conclusion": "timed_out"},
+               {"name": "tests / b", "status": "in_progress", "conclusion": None},
+               {"name": "tests / c", "status": "completed", "conclusion": "success"}]
+    got = cg.check_reds("o/r", sha(1), cache, checks(pending))
+    res["check-runs: timed_out is red, success is not, and a sha with a run in progress is not cached"] = (
+        got == ["tests / a"] and cache == {})
+    done = [dict(r, status="completed", conclusion="failure" if r["name"] == "tests / b" else r["conclusion"])
+            for r in pending]
+    res["check-runs null: once every run completed the sha is cached"] = (
+        cg.check_reds("o/r", sha(1), cache, checks(done)) == ["tests / a", "tests / b"]
+        and cache == {sha(1): ["tests / a", "tests / b"]})
+
+    values = {**{v: True for v in cg.NO_DRIVER if v}, "ledgermerge": False, "union": False, "claimnotes": False}
+    roster = {"groups": [{"group": f"G{i}", "hot_files": [f"f{i}.py"], "files": [f"d/f{i}.py"],
+                          "resume": {"stage": "fixing"}} for i in range(len(values) + 1)]}
+    answers = {f"d/f{i}.py": (0, f"d/f{i}.py: merge: {v}\n") for i, v in enumerate(values)}
+    answers[f"d/f{len(values)}.py"] = (1, "fatal: not a git repository")
+    hot = cg.hot_files(roster, "/co", lambda a, cwd=None: answers[a[-1]])
+    want = {f"G{i}": ({f"f{i}.py"} if keep else set()) for i, keep in enumerate(values.values())}
+    want[f"G{len(values)}"] = {f"f{len(values)}.py"}
+    res[f"hot files: {len(values)} merge values plus a failed read, held unless a named driver resolves"] = hot == want
+
+    groups = [{"group": "G-A", "resume": {"stage": "fixing"}},
+              {"group": "G-B", "resume": {"stage": "fixing"}},
+              {"group": "G-D", "after": ["G-A"], "resume": {"stage": "not-started"}},
+              {"group": "G-E", "after": ["G-A"], "resume": {"stage": "not-started"}},
+              {"group": "G-F", "after": ["G-A"], "resume": {"stage": "done"}}]
+    gids = {1: "G-A", 2: "G-B", 3: "G-A", 4: None}
+    hot = {"G-A": {"h.py"}, "G-B": {"h.py"}}
+    st = cg.standing({"groups": groups}, {"g-a", "g-d"}, gids, hot, 1)
+    res["standing: cp, one cp dependent and one other (a done one neither), held by the other group only"] = (
+        st == {"cp": 1, "cp_dependents": 1, "other_dependents": 1, "held": 1})
+    res["standing null: a pull request with no group is cp 0, no dependents, holds nobody"] = (
+        cg.standing({"groups": groups}, {"g-a"}, gids, hot, 4)
+        == {"cp": 0, "cp_dependents": 0, "other_dependents": 0, "held": 0})
+    return res
+
+
+def self_test_cli(cg) -> "dict[str, bool]":
+    """main()'s argument contract, and the script's exit through `python3 -I`."""
+    res = {}
+    fixture, iso = str(HERE / "fixtures" / "churn_3907"), "2026-12-04T21:00:00Z"
+
+    def cli(argv):
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
+                rc = cg.main(argv)
+        except SystemExit as e:
+            rc = ("exit", e.code)
+        except Exception as e:  # a crash fails the case, never the run
+            rc = ("crash", e.__class__.__name__)
+        return rc, buf.getvalue().splitlines()
+    want: list = []
+    rc_r = cg.replay(fixture, cg._t(iso), want.append)
+    res["replay: rc 0, the level lines and the first-flag events both printed"] = (
+        rc_r == 0 and any(ln.startswith("LEVEL ") for ln in want)
+        and [ln for ln in want if not ln.startswith("LEVEL ")] == [ln[6:] for ln in want if ln.startswith("LEVEL ")])
+    res["cli: replay --fixture --now prints replay's lines, rc 0"] = cli(["replay", "--fixture", fixture, "--now", iso]) == (
+        0, want)
+    res["cli: replay without --now or --fixture, scan without --repo or --memory, an unknown command exit 2"] = all(
+        cli(a)[0] == ("exit", 2) for a in (["replay", "--fixture", fixture], ["replay", "--now", iso],
+                                           ["scan", "--repo", "o/r"], ["scan", "--memory", "m"], ["bogus"]))
+    rc_h, help_ = cli(["--help"])
+    res["cli: --help exits 0 with the module's first line"] = (
+        rc_h == ("exit", 0) and " ".join(cg.__doc__.splitlines()[0].split()) in " ".join(" ".join(help_).split()))
+    got = []
+    real = cg.scan
+    cg.scan = lambda *a: (got.append(a), 7)[1]
+    try:
+        t0 = time.time()
+        rc1, _ = cli(["scan", "--repo", "o/r", "--memory", "m.json", "--checkout", "co", "--roster-ref", "R", "--now", iso])
+        rc2, _ = cli(["scan", "--repo", "o/r", "--memory", "m.json"])
+        t1 = time.time()
+    finally:
+        cg.scan = real
+    res["cli: scan passes repo, the absolute checkout, memory, roster ref and --now, and returns scan's rc"] = (
+        rc1 == 7 and got[:1] == [("o/r", os.path.abspath("co"), "m.json", "R", cg._t(iso))])
+    res["cli: scan with no --now or --checkout reads now from the clock and the checkout as ."] = (
+        rc2 == 7 and len(got) == 2 and got[1][:4] == ("o/r", os.path.abspath("."), "m.json", None)
+        and t0 - 1 <= got[1][4] <= t1 + 1)
+    p = subprocess.run([sys.executable, "-I", cg.__file__, "replay", "--fixture", fixture, "--now", iso],
+                       capture_output=True, text=True)
+    res["cli: the script under python3 -I prints replay's lines and exits 0"] = (
+        p.returncode == 0 and p.stdout.splitlines() == want)
+    p = subprocess.run([sys.executable, "-I", cg.__file__, "replay", "--now", iso], capture_output=True, text=True)
+    res["cli null: the script exits 2 on a refused argument"] = p.returncode == 2
+    with tempfile.TemporaryDirectory() as d:
+        bad = Path(d) / "mem.json"
+        bad.write_text("{not json")
+        p = subprocess.run([sys.executable, "-I", cg.__file__, "scan", "--repo", "o/r", "--memory", str(bad),
+                            "--checkout", d], capture_output=True, text=True)
+    res["cli: the script's exit status is scan's: an unreadable memory exits 2 with its one line"] = (
+        p.returncode == 2 and p.stdout.startswith(f"churn: UNREADABLE memory {bad}") and len(p.stdout.splitlines()) == 1)
     return res
 
 
@@ -325,7 +500,8 @@ def self_test_reader(cg) -> "dict[str, bool]":
                    "resume": {"stage": "fixing", "branch": "fix/g-c"}},
                   {"group": "G-D", "after": ["G-A"], "resume": {"stage": "not-started"}},
                   {"group": "G-E", "after": ["G-A"], "resume": {"stage": "done"}}]
-        (o / ".gitattributes").write_text("x/shared.json merge=ledgermerge\n")
+        # A bare `merge` is git's own text merge, no driver: x/hot.py still holds its sharer.
+        (o / ".gitattributes").write_text("x/shared.json merge=ledgermerge\nx/hot.py merge\n")
         (o / roster_lib.CRITICAL_PATH_NAME).parent.mkdir(parents=True)
         (o / roster_lib.CRITICAL_PATH_NAME).write_text(json.dumps({"critical": ["G-A"]}))
         base = commit(f"{roster_lib.ROSTERS_DIR}/wave-r11-groups.json", json.dumps({"groups": groups}), NOW - 90 * H)
@@ -344,9 +520,26 @@ def self_test_reader(cg) -> "dict[str, bool]":
                                           (NOW - 9 * H, f"verdict: #11 Fix review: merge {am}"),
                                           (NOW - 8 * H, "verdict: #11 a note with no verdict")]):
             commit("VERDICT.md", str(i), when, msg=subj)
-        for n, br in ((12, "fix/g-b"), (13, "fix/g-c")):
-            g("checkout", "-q", "-b", br, base)
-            g("update-ref", f"refs/pull/{n}/head", commit(f"{n}.txt", "x", NOW - 5 * H))
+        g("checkout", "-q", "-b", "side", base)
+        commit("side.txt", "s", NOW - 45 * H)
+        g("checkout", "-q", "-b", "fix/g-b", base)
+        g("merge", "-q", "--no-ff", "-m", "Merge side", "side", when=NOW - 44 * H)
+        bm = g("rev-parse", "HEAD")
+        g("update-ref", "refs/pull/12/head", commit("12.txt", "x", NOW - 5 * H))
+        g("checkout", "-q", "-b", "fix/g-c", base)
+        g("merge", "-q", "--no-ff", "-m", "Merge main", "main", when=NOW - 80 * H)
+        c_old = g("rev-parse", "HEAD")
+        g("checkout", "-q", "main")
+        commit("m.txt", "3", NOW - 75 * H)
+        g("checkout", "-q", "fix/g-c")
+        g("merge", "-q", "--no-ff", "-m", "Merge main", "main", when=NOW - 72 * H)  # exactly at the window floor
+        c_lo = g("rev-parse", "HEAD")
+        g("update-ref", "refs/pull/13/head", commit("13.txt", "x", NOW - 5 * H))
+        g("checkout", "-q", "--orphan", "bare")
+        g("rm", "-rqf", ".")
+        commit("README", "no roster here", NOW - 90 * H)
+        g("checkout", "-q", "-b", "badcrit", "main")
+        commit(roster_lib.CRITICAL_PATH_NAME, "not json", NOW - 90 * H)
         g("checkout", "-q", "main")
         throwaway_git_clone(o, co, "-q")
         pulls = [{"number": n, "created_at": "2026-01-15T00:00:00Z", "draft": False, "head": {"sha": h, "ref": r}}
@@ -354,9 +547,11 @@ def self_test_reader(cg) -> "dict[str, bool]":
                                  (13, g("rev-parse", "refs/pull/13/head"), "fix/g-c"))]
         seen = []
 
-        def fake(pulls_rc=0, reds_rc=0, extra=()):
+        def fake(pulls_rc=0, reds_rc=0, extra=(), fail=None):
             def run(argv, cwd=None):
                 seen.append(argv)
+                if argv[0] == "git" and fail and fail in argv:
+                    return 128, "fatal: the planted failure"
                 if argv[0] == "gh" and "/pulls?" in argv[2]:
                     return pulls_rc, json.dumps(pulls + list(extra)) if not pulls_rc else "HTTP 502"
                 if argv[0] == "gh" and "/check-runs" in argv[2]:
@@ -376,7 +571,13 @@ def self_test_reader(cg) -> "dict[str, bool]":
         res["reader: verdict subjects parsed, a note with none skipped"] = (
             [v[1:] for v in a["verdicts"]] == [["merge", am, ""], ["blocked", a1, "tests-red"]])
         res["reader: a main merge's failed check-runs read and cached once all completed"] = (
-            a["failed"] == {am: ["gate", "tests / fast (3.14, 1/4)"]} and cache == {am: a["failed"][am]})
+            a["failed"] == {am: ["gate", "tests / fast (3.14, 1/4)"]} and cache[am] == a["failed"][am])
+        res["reader: a two-parent commit whose second parent is off main is no main merge"] = (
+            [c[0] for c in w[12]["commits"]][1:] == [bm] and w[12]["commits"][1][3] is False
+            and w[12]["failed"] == {} and bm not in cache)
+        res["reader: check-runs read for a main merge exactly at the window floor, none for one before it"] = (
+            [c[3] for c in w[13]["commits"]] == [False, True, True] and set(w[13]["failed"]) == {c_lo}
+            and c_old not in cache)
         res["reader: cp from the critical path, a dependent counted, a done one not"] = (
             a["cp"] == 1 and a["cp_dependents"] == 0 and a["other_dependents"] == 1 and w[12]["cp"] == 0)
         res["reader: a shared hot file holds its sharer, one under a merge= driver holds nobody"] = (
@@ -395,13 +596,35 @@ def self_test_reader(cg) -> "dict[str, bool]":
                          lines.append)
             res[f"UNREADABLE: {name} is exactly one line, rc 2, no memory"] = (
                 rc == 2 and len(lines) == 1 and lines[0].startswith("churn: UNREADABLE ") and not mem.exists())
-        mem, lines = Path(d) / "mem.json", []
+        for what, fail, ref in (("roster at origin/bare", None, "origin/bare"),
+                                ("critical path", None, "origin/badcrit"),
+                                ("ls-remote verdict", "ls-remote", "origin/main"),
+                                ("fetch", "fetch", "origin/main"),
+                                ("#11 commits", "--first-parent", "origin/main"),
+                                ("verdict/11", f"{cg.TMP_REF}/verdict/11", "origin/main")):
+            mem, lines = Path(d) / f"mem-{len(res)}.json", []
+            rc = cg.scan("o/r", str(co), str(mem), ref, NOW, fake(fail=fail), lambda: (lambda: [], lambda r: None),
+                         lines.append)
+            res[f"UNREADABLE: a failed {what} read is exactly one line naming it, rc 2, no memory"] = (
+                rc == 2 and len(lines) == 1 and lines[0].startswith(f"churn: UNREADABLE {what}") and not mem.exists())
+        mem, lines = Path(d) / "bad-mem.json", []
+        mem.write_text("{not json")
+        rc = cg.scan("o/r", str(co), str(mem), "origin/main", NOW, fake(), lambda: (lambda: [], lambda r: None),
+                     lines.append)
+        res["UNREADABLE: a memory file that does not parse is one line, rc 2, the file untouched"] = (
+            rc == 2 and len(lines) == 1 and lines[0].startswith(f"churn: UNREADABLE memory {mem}")
+            and mem.read_text() == "{not json")
+        mem, lines = Path(d) / "new" / "dir" / "mem.json", []
         rc = cg.scan("o/r", str(co), str(mem), "origin/main", NOW, fake(), lambda: (lambda: [], lambda r: None),
                      lines.append)
         lv = [ln for ln in lines if ln.startswith("LEVEL ")]
         res["scan: a readable pass levels and emits #11's stale merge verdict (LV), #12 and #13 silent, memory written"] = (
             rc == 0 and len(lv) == 1 and lv[0].startswith(f"LEVEL CHURN-CP #11 {a3[:8]} ep=1 score=35 HEAD-CHURN LV ")
             and lines[1:] == [lv[0][len("LEVEL "):]] and mem.exists())
+        written = json.loads(mem.read_text()) if mem.exists() else {}
+        res["scan: the memory, under a directory it creates, holds #11 flagged at ep 1 and the check cache, keys sorted"] = (
+            written.get("prs", {}).get("11", {}).get("flagged") is True and written["prs"]["11"]["ep"] == 1
+            and set(written.get("checks", {})) == set(cache) and mem.read_text() == json.dumps(written, sort_keys=True))
     return res
 
 
@@ -439,7 +662,7 @@ MUTANTS = {
                            "        return 2\n    mem", "UNREADABLE: gh rc 1 is exactly one line, rc 2, no memory"),
     "owed_reds_rc": ("    if rc != 0:\n        raise Unreadable(f\"owed-reds", "    if False:\n        raise Unreadable(f\"owed-reds",
                      "UNREADABLE: owed-reds rc 2 is exactly one line, rc 2, no memory"),
-    "merge_driver": ('not in ("unspecified", "unset", "")', 'in ()',
+    "merge_driver": ('not in NO_DRIVER', 'in ()',
                      "reader: a shared hot file holds its sharer, one under a merge= driver holds nobody"),
     "pre_b": ('if not pr["cp"] or not c["merge_at_head"]:', 'if not pr["cp"]:',
               "action: a newest verdict off the live head adds nothing and owes nothing"),
@@ -482,4 +705,11 @@ def run(target: Path) -> int:
             print(f"  {'ok  ' if killed else 'FAIL'} mutant {mname} killed by: {case}")
             failed += not killed
     print(f"churn_guard self-test: {total} checks, {failed} failed")
-    return 1 if failed else 0
+    if failed:  # raised here, so the exit status does not rest on churn_guard.py's own `sys.exit(main())` line
+        raise SystemExit(1)
+    return 0
+
+
+if __name__ == "__main__":  # a second entry, so a mutant of churn_guard.py's own `__main__` lines meets a check
+    sys.path.insert(0, str(HERE))
+    sys.exit(run(HERE / "churn_guard.py"))

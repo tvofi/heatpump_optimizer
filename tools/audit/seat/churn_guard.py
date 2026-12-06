@@ -32,7 +32,8 @@ Score = 30 x cp + 10 x cp dependents + 3 x other dependents + 2 x held. cp is
 `roster_lib.dispatch_rank <= RANK_TOP` (exactly gate_priority's derived priority >= 1, the
 critical path included); dependents are open roster groups whose `after` names the group
 (a closeout group is a plain one); held is the open pull requests whose group shares a
-`hot_files` basename with this one, less a file `.gitattributes` gives a `merge=` driver.
+`hot_files` basename with this one, less a file `.gitattributes` gives a `merge=<driver>` that
+resolves (a bare `merge`, `-merge`, `merge=text` and `merge=binary` resolve nothing: NO_DRIVER).
 Cause, first match: RR MAIN-ABSORB; LV whose first head move after the verdict is a
 github-actions[bot] commit AUTOFIX-RACE; B72/B24 REVIEW-BLOCK; else HEAD-CHURN.
 
@@ -84,6 +85,8 @@ EXCLUDED_REDS = ("tests / mutation", "gate")  # the pin-autofix job and the edit
 BOT = "github-actions[bot]"
 VERDICT = re.compile(r"Fix review: (merge|blocked) ([0-9a-f]{40})(?: ([A-Za-z][\w-]*):)?")
 TMP_REF = "refs/churn"
+TAIL = 120             # the characters of a failed read's output an UNREADABLE line quotes
+NO_DRIVER = ("unspecified", "unset", "set", "text", "binary", "")  # `merge` values that resolve nothing
 
 
 class Unreadable(Exception):
@@ -262,26 +265,53 @@ def actor(repo: str, checkout: str, mem: dict, events: list, run=sh, hooks=train
 
 
 # ------------------------------------------------------------------ the reads
+def tail(out: str) -> str:
+    return out.strip()[-TAIL:]
+
+
+def gh_pages(run, path: str, what: str, pick=lambda got: got) -> list:
+    """Every page of one paginated gh read (per_page=100, from page 1); Unreadable names `what`."""
+    items, page = [], 1
+    while True:
+        rc, out = run(["gh", "api", f"{path}per_page=100&page={page}"])
+        try:
+            got = pick(json.loads(out)) if rc == 0 else None
+            if not isinstance(got, list):
+                raise ValueError(tail(out))
+        except (ValueError, KeyError, TypeError) as e:
+            raise Unreadable(f"{what}: rc={rc} {e}")
+        items += got
+        if len(got) < 100:
+            return items
+        page += 1
+
+
+def git_read(run, checkout: str, what: str, *args) -> str:
+    """One git read's output; a nonzero exit is Unreadable naming `what`."""
+    rc, out = run(["git", "-C", checkout, *args])
+    if rc:
+        raise Unreadable(f"{what}: {tail(out)}")
+    return out
+
+
+def standing(roster: dict, crit: set, gids: dict, hot: dict, n: int) -> dict:
+    """cp, its dependents split by cp, and held, of pull request n: the score's roster terms."""
+    gid = gids[n]
+    deps = [g for g in roster_lib.open_groups(roster).values() if gid and gid in (g.get("after") or [])]
+    cpd = sum(roster_lib.dispatch_rank(roster, g["group"], crit) <= roster_lib.RANK_TOP for g in deps)
+    held = sum(1 for q, qg in gids.items() if q != n and qg and qg != gid and hot.get(gid, set()) & hot.get(qg, set()))
+    return {"cp": int(gid is not None and roster_lib.dispatch_rank(roster, gid, crit) <= roster_lib.RANK_TOP),
+            "cp_dependents": cpd, "other_dependents": len(deps) - cpd, "held": held}
+
+
 def read_world(repo: str, checkout: str, roster_ref, cache: dict, now: float, run=sh) -> dict:
     """Every input of one pass, read over gh and git; Unreadable names the first read that failed."""
-    git = lambda *a: run(["git", "-C", checkout, *a])
-    prs, page = [], 1
-    while True:
-        rc, out = run(["gh", "api", f"repos/{repo}/pulls?state=open&per_page=100&page={page}"])
-        try:
-            got = json.loads(out) if rc == 0 else None
-            if not isinstance(got, list):
-                raise ValueError(out.strip()[-120:])
-        except ValueError as e:
-            raise Unreadable(f"open pull requests: rc={rc} {e}")
-        prs += got
-        if len(got) < 100:
-            break
-        page += 1
+    git = lambda what, *a: git_read(run, checkout, what, *a)
+    prs = gh_pages(run, f"repos/{repo}/pulls?state=open&", "open pull requests")
     rc, out = run([sys.executable, "-I", os.path.join(checkout, "tools/audit/seat/merge_train.py"),
                    "owed-reds", "--repo", repo])
     if rc != 0:
-        raise Unreadable(f"owed-reds rc={rc}: {(out.strip().splitlines() or [''])[-1][:120]}")
+        raise Unreadable(f"owed-reds rc={rc}: {(out.strip().splitlines() or [''])[-1][:TAIL]}")
     reds = [ln.strip() for ln in out.splitlines() if ln.strip()]
     ref = roster_lib.reader_ref(checkout, roster_ref)
     try:
@@ -291,56 +321,40 @@ def read_world(repo: str, checkout: str, roster_ref, cache: dict, now: float, ru
     crit, why = roster_lib.critical_path_read(checkout, ref)
     if crit is None:
         raise Unreadable(f"critical path: {why}")
-    rc, out = git("ls-remote", "origin", "refs/heads/verdict/*")
-    if rc:
-        raise Unreadable(f"ls-remote verdict: {out.strip()[-120:]}")
-    have = {ln.split()[1] for ln in out.splitlines() if len(ln.split()) == 2}
+    have = {ln.split()[1] for ln in git("ls-remote verdict", "ls-remote", "origin", "refs/heads/verdict/*").splitlines()
+            if len(ln.split()) == 2}
     specs = [f"+refs/heads/main:{TMP_REF}/main"]
     for p in prs:
         specs.append(f"+refs/pull/{p['number']}/head:{TMP_REF}/pull/{p['number']}")
         if f"refs/heads/verdict/{p['number']}" in have:
             specs.append(f"+refs/heads/verdict/{p['number']}:{TMP_REF}/verdict/{p['number']}")
-    rc, out = git("fetch", "-q", "--no-tags", "origin", *specs)
-    if rc:
-        raise Unreadable(f"fetch: {out.strip()[-120:]}")
+    git("fetch", "fetch", "-q", "--no-tags", "origin", *specs)
     world = {"reds": reds, "prs": []}
     gids = {p["number"]: roster_lib.group_for_branch(roster, p["head"]["ref"] or "")
             or roster_lib.group_for_pr(roster, p["number"]) for p in prs}
     hot = hot_files(roster, checkout, run)
     for p in prs:
         n, head = p["number"], p["head"]["sha"]
-        rc, out = git("log", "--first-parent", "--format=%H %ct %P%x09%an", f"{TMP_REF}/pull/{n}", f"^{TMP_REF}/main")
-        if rc:
-            raise Unreadable(f"#{n} commits: {out.strip()[-120:]}")
         commits = []
-        for ln in out.splitlines():
+        for ln in git(f"#{n} commits", "log", "--first-parent", "--format=%H %ct %P%x09%an",
+                      f"{TMP_REF}/pull/{n}", f"^{TMP_REF}/main").splitlines():
             meta, _, author = ln.partition("\t")
             sha, t, *parents = meta.split()
-            main_merge = len(parents) == 2 and git("merge-base", "--is-ancestor", parents[1], f"{TMP_REF}/main")[0] == 0
+            main_merge = len(parents) == 2 and run(["git", "-C", checkout, "merge-base", "--is-ancestor",
+                                                    parents[1], f"{TMP_REF}/main"])[0] == 0
             commits.append([sha, float(t), author, main_merge])
         verdicts = []
         if f"refs/heads/verdict/{n}" in have:
-            rc, out = git("log", "--format=%ct%x09%s", f"{TMP_REF}/verdict/{n}")
-            if rc:
-                raise Unreadable(f"verdict/{n}: {out.strip()[-120:]}")
-            for ln in out.splitlines():
+            for ln in git(f"verdict/{n}", "log", "--format=%ct%x09%s", f"{TMP_REF}/verdict/{n}").splitlines():
                 t, _, subj = ln.partition("\t")
                 v = parse_verdict(subj)
                 if v:
                     verdicts.append([float(t), *v])
         created = _t(p["created_at"])
-        failed = {}
-        for c in commits:
-            if c[3] and c[1] >= max(created, now - WINDOW_S):
-                failed[c[0]] = check_reds(repo, c[0], cache, run)
-        gid = gids[n]
-        cp = gid is not None and roster_lib.dispatch_rank(roster, gid, crit) <= roster_lib.RANK_TOP
-        deps = [g for g in roster_lib.open_groups(roster).values() if gid and gid in (g.get("after") or [])]
-        cpd = sum(roster_lib.dispatch_rank(roster, g["group"], crit) <= roster_lib.RANK_TOP for g in deps)
-        held = sum(1 for q in prs if q["number"] != n and gids[q["number"]] and gids[q["number"]] != gid
-                   and hot.get(gid, set()) & hot.get(gids[q["number"]], set()))
-        world["prs"].append({"number": n, "created": created, "head": head, "gid": gid, "cp": int(cp),
-                             "cp_dependents": cpd, "other_dependents": len(deps) - cpd, "held": held,
+        failed = {c[0]: check_reds(repo, c[0], cache, run) for c in commits
+                  if c[3] and c[1] >= max(created, now - WINDOW_S)}
+        world["prs"].append({"number": n, "created": created, "head": head, "gid": gids[n],
+                             **standing(roster, crit, gids, hot, n),
                              "verdicts": verdicts, "commits": commits, "failed": failed})
     return world
 
@@ -349,19 +363,8 @@ def check_reds(repo: str, sha: str, cache: dict, run=sh) -> list:
     """The failed check-run names at one sha, cached once every run there completed."""
     if sha in cache:
         return cache[sha]
-    runs, page = [], 1
-    while True:
-        rc, out = run(["gh", "api", f"repos/{repo}/commits/{sha}/check-runs?per_page=100&page={page}"])
-        try:
-            got = json.loads(out)["check_runs"] if rc == 0 else None
-            if not isinstance(got, list):
-                raise ValueError(out.strip()[-120:])
-        except (ValueError, KeyError, TypeError) as e:
-            raise Unreadable(f"check-runs {sha[:12]}: rc={rc} {e}")
-        runs += got
-        if len(got) < 100:
-            break
-        page += 1
+    runs = gh_pages(run, f"repos/{repo}/commits/{sha}/check-runs?", f"check-runs {sha[:12]}",
+                    lambda got: got["check_runs"])
     failed = sorted({r["name"] for r in runs if r.get("conclusion") in ("failure", "timed_out")})
     if all(r.get("status") == "completed" for r in runs):
         cache[sha] = failed
@@ -377,7 +380,7 @@ def hot_files(roster: dict, checkout: str, run=sh) -> dict:
             path = next((f for f in g.get("files") or [] if os.path.basename(f) == base), base)
             if path not in attr:
                 rc, o = run(["git", "-C", checkout, "check-attr", "merge", "--", path])
-                attr[path] = rc == 0 and o.strip().rsplit(": ", 1)[-1] not in ("unspecified", "unset", "")
+                attr[path] = rc == 0 and o.strip().rsplit(": ", 1)[-1] not in NO_DRIVER
             if not attr[path]:
                 keep.add(base)
         out[gid] = keep
