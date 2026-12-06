@@ -1,0 +1,4 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/debug_collect.py recorded 2s, this host's baseline 2.0s))
+SURVIVED NULL
+KILLED fields_guard_off
+rc=0
