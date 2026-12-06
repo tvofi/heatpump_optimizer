@@ -1,0 +1,5 @@
+mutant_run: per-mutant timeout 475s = max(60, 3 x max(tests/features_plan.py recorded 158s, this host's baseline 111.8s))
+SURVIVED NULL
+KILLED battery.py:67 CMP_BOUND
+KILLED battery.py:136 GUARD_OFF
+rc=0

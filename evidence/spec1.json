@@ -1,0 +1,14 @@
+[
+ {
+  "name": "battery.py:67 CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/battery.py",
+  "old": "        if usable <= 1e-9:\n            return 0.0\n        return min(1.0, self.stored_kwh / usable)\n\n    @property\n    def standing_loss_kw",
+  "new": "        if usable < 1e-9:\n            return 0.0\n        return min(1.0, self.stored_kwh / usable)\n\n    @property\n    def standing_loss_kw"
+ },
+ {
+  "name": "battery.py:136 GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/battery.py",
+  "old": "        if rate <= 1e-6:",
+  "new": "        if False:"
+ }
+]
