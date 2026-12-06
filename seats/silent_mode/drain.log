@@ -1,0 +1,12 @@
+MODULE DRAIN custom_components/heatpump_optimizer/silent_mode.py: 4 unpinned site(s)
+CKPT /root/.boxcomms-r11-mutpin-b17/tree/ckpt/silent_mode.jsonl: 0 recorded driver run(s) at 004f30d3f5
+  4 unpinned site(s) of 8837 candidate sites, 4 at the ratchet base HEAD^1; the ledger agrees with the deterministic inventory; this scope drives neither tests/harness_headers.py, tests/stress.py -- each measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011) -- and 17 recorded killed_by disposition(s) name one, so those pins stay in the ledger and this lane re-verifies none of them
+MUTATION TABLE -- scope full: every production module
+  SKIP tests/harness_headers.py (this scope does not drive it at all: it measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011))
+  SKIP tests/stress.py (this scope does not drive it at all: it measures the machine, so its own limits judged a comment-only null control on a shared runner and refused the lane: harness_headers.py SIGXCPU rc=-24 (run 37108891698), stress.py 8.0x against its own 7.9x budget (run 37189092011))
+DRAIN -- 4 of 4 unpinned site(s), whole anchors under --seed 20261205, to drive; 108 recorded survivor anchor(s) drawn last
+  4 mutant(s) over 114 file(s); drivers in play: tests/arch_score_head.py, tests/block_duty.py, tests/boost_drift_replay.py, tests/config_flow_steps.py, tests/cycle_lane.py, tests/debug_collect.py, tests/deployment_shape.py, tests/doc_claims.py, tests/entities.py, tests/env_drift.py, tests/features.py, tests/features_surface.py, tests/finite_boundary.py, tests/manual_plan.py, tests/plan_view.py, tests/solar_alignment.py, tests/structure.py, tests/typing_ruler.py, tests/wood_advisor.py
+  ref-driven drivers compare against 'HEAD^1' (run.sh's GOLDEN_REF resolution)
+
+MUTATION TABLE REFUSED -- no full-line comment in any file in the pool, so the run has no null control and no verdict can be told apart from a driver reacting to the diff itself
+SLICE replayed=0 fresh=0 sliced=False
