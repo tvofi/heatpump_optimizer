@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/tmp.2ZLVOWbocj/wt/custom_components/heatpump_optimizer/store.py", line 861, in save_held
+  File "/tmp/claude-0/rev4104/wt/custom_components/heatpump_optimizer/store.py", line 871, in save_held
     await save()
-  File "/tmp/tmp.2ZLVOWbocj/wt/tests/features_surface.py", line 498, in async_save
+  File "/tmp/claude-0/rev4104/wt/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -35,7 +35,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/tmp.2ZLVOWbocj/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/tmp/claude-0/rev4104/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -53,6 +53,9 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
   ok   D1-s3-07 seam rule: a diagnosis whose baseline cannot be simulated is no report (None), and leaves a DEBUG record with its traceback
   ok   D1-s3-07 census: each named handler's function holds a broad handler (precondition: the seam is where the census reads it) and none of them is silent
   ok   D10-s1-01: set_away refuses each of six return times that neither clear nor parse with the translated away_invalid_return_time, before any write; null control, the clearing values and two parseable times reach the coordinator unchanged
+  ok   set_away's schema refuses a call carrying neither active nor return_time; null control, each field alone passes through unchanged
+  ok   set_away hands the coordinator exactly the fields the call carried: active alone (False and True), return_time alone, and both
+  ok   apply_topology writes the default tank volume only when the call enables hot water and no volume is configured in options or data; disabling hot water writes no volume, and a call without a dhw field touches neither key
   ok   D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of the old context keeps the values it was handed (it saw both edits through the shared config)
   ok   ADR-003 stale holder: after the cutoff is armed, a published configuration change is what the held cutoff reads at the next reading (its threshold rises by the 3.0 K the comfort target rose); null control, the threshold read before the change is the old target's
 
@@ -862,5 +865,14 @@ No electricity price data available; skipping optimization until prices can be f
 The interval diagnosis could not run for test_entry: process worker cannot start: tk-planted
   ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
 
-ALL 533 FEATURE CHECKS (surface) PASSED
-rc=0
+-- R11-MUTPIN-name-match: the name matcher's guards and bounds
+  ok   a phrase with no words scores nothing against any name, and refuses no name
+  ok   two records' shared leading words are the device name; one record has none
+  ok   an entity id that is another's leading words bounds the device prefix
+  ok   the device's own words are stripped from a name that starts with them, and only from that one
+  ok   a role's device class refuses a candidate that lacks it, name and unit notwithstanding
+  ok   a best score exactly on the threshold suggests
+  ok   a lead over the runner-up exactly the margin suggests
+
+ALL 543 FEATURE CHECKS (surface) PASSED
+tests/features_surface.py rc=0
