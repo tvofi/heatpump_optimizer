@@ -49,11 +49,6 @@
     "old": "        return state",
     "run": "47590023953"
   },
-  "custom_components/heatpump_optimizer/battery.py:VirtualBattery.hours_of_autonomy GUARD_OFF e40d56fc": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "        if rate <= 1e-6:",
-    "run": "47454846151"
-  },
   "custom_components/heatpump_optimizer/comfort_band.py:_pair_violations CMP_BOUND fff830d9": {
     "head": "3f27f27d600a4427b574d282377658979ecb700f",
     "old": "    if pair_day < minimum or pair_day > maximum:",
@@ -338,11 +333,6 @@
     "head": "3f27f27d600a4427b574d282377658979ecb700f",
     "old": "        while keep < min(len(common), len(run)) and common[keep] == run[keep]:",
     "run": "47590023953"
-  },
-  "custom_components/heatpump_optimizer/name_match.py:score_name GUARD_OFF 9f3c78a6": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "    if not wanted or not name:",
-    "run": "47242562693"
   },
   "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF ddea020a": {
     "head": "2747609a02559596d4f494996e26a029c49b7190",
