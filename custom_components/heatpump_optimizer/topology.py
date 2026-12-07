@@ -197,6 +197,7 @@ _SV: dict[str, str] = {
     "Online status": "Anslutningsstatus",
     "Fault alarm": "Fellarm",
     "Buffer tank temperature": "Buffertankens temperatur",
+    "System water temperature": "Systemvattnets temperatur",
     "Valve target": "Ventilens börvärde",
     "Hot water temperature": "Varmvattentemperatur",
     "Stove or flue sensor": "Kamin- eller rökgivare",
@@ -208,6 +209,7 @@ _SV: dict[str, str] = {
     "Heat pump": "Värmepump",
     "Heat pump tank": "Värmepumpstank",
     "Buffer tank": "Buffertank",
+    "System water": "Systemvatten",
     "Mixing valve": "Blandningsventil",
     "Hot water tank": "Varmvattentank",
     "Wood furnace tank": "Vedpannans tank",
@@ -227,6 +229,21 @@ _SV: dict[str, str] = {
     "Valve on the radiators, slab fed direct":
         "Ventil på elementen, plattan matas direkt",
     "Separate slab shunt": "Separat plattshunt",
+    "Valve on the upper floor, lower floor fed direct":
+        "Ventil på övervåningen, nedervåningen matas direkt",
+    "Separate lower-floor shunt": "Separat shunt för nedervåningen",
+    "Only the upper floor's circuit sits behind the valve; the lower "
+    "floor drinks raw tank water.":
+        "Bara övervåningens krets sitter bakom ventilen; nedervåningen får "
+        "outblandat tankvatten.",
+    "A second shunt on the lower floor's circuit. Recorded as a known "
+    "layout; not selectable until physics exists for it.":
+        "En andra shunt på nedervåningens krets. Känd layout; går inte att "
+        "välja förrän fysiken för den finns.",
+    "a throttling valve, two zones, and no wood-tank probe (no "
+    "model exists for two tanks with a direct-fed lower floor)":
+        "en strypande ventil, två zoner och ingen vedtanksgivare (modell "
+        "saknas för två tankar med direktmatad nedervåning)",
     "Everything the pump makes reaches the emitters; the tank is a "
     "pass-through with a standing loss.":
         "Allt pumpen producerar når värmeavgivarna; tanken är en "
@@ -297,6 +314,8 @@ _DE: dict[str, str] = {
         "Störungsmeldung",
     "Buffer tank temperature":
         "Pufferspeichertemperatur",
+    "System water temperature":
+        "Systemwassertemperatur",
     "Valve target":
         "Ventil-Sollwert",
     "Hot water temperature":
@@ -319,6 +338,8 @@ _DE: dict[str, str] = {
         "Wärmepumpenspeicher",
     "Buffer tank":
         "Pufferspeicher",
+    "System water":
+        "Systemwasser",
     "Mixing valve":
         "Mischventil",
     "Hot water tank":
@@ -351,6 +372,16 @@ _DE: dict[str, str] = {
         "Ventil am Heizkörperkreis, Estrich direkt versorgt",
     "Separate slab shunt":
         "Separate Estrich-Beimischung",
+    "Valve on the upper floor, lower floor fed direct":
+        "Ventil am Obergeschoss, Untergeschoss direkt versorgt",
+    "Separate lower-floor shunt":
+        "Separate Beimischung für das Untergeschoss",
+    "Only the upper floor's circuit sits behind the valve; the lower floor drinks raw tank water.":
+        "Nur der Kreis des Obergeschosses liegt hinter dem Ventil; das Untergeschoss bezieht ungemischtes Speicherwasser.",
+    "A second shunt on the lower floor's circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "Eine zweite Beimischung im Kreis des Untergeschosses. Als bekanntes Layout erfasst; nicht wählbar, bis es dafür ein Physikmodell gibt.",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
+        "ein drosselndes Ventil, zwei Zonen und kein Holzspeicher-Fühler (es gibt kein Modell für zwei Speicher mit direkt versorgtem Untergeschoss)",
     "Everything the pump makes reaches the emitters; the tank is a pass-through with a standing loss.":
         "Alles, was die Pumpe erzeugt, erreicht die Heizflächen; der Speicher ist nur ein Durchlauf mit Standverlust.",
     "The valve regulates one shared flow to every circuit; wood heat, if any, is folded into the heat-pump tank.":
@@ -462,6 +493,11 @@ class Layout:
     #: variant exists — promising physics nobody wrote is the exact failure
     #: this catalog ends.
     selectable: bool = True
+    #: The (label, description, requirement) naming the floors instead of
+    #: the emitters the default text assumes (upper radiators, lower slab),
+    #: for an install whose answers contradict them. None where the default
+    #: names no emitter.
+    by_floor: tuple[str, str, str] | None = None
 
 
 LAYOUTS: dict[str, Layout] = {
@@ -495,6 +531,13 @@ LAYOUTS: dict[str, Layout] = {
             "drinks raw tank water.",
             "a throttling valve, two zones, and no wood-tank probe (no "
             "model exists for two tanks with a direct-fed slab)",
+            by_floor=(
+                "Valve on the upper floor, lower floor fed direct",
+                "Only the upper floor's circuit sits behind the valve; the "
+                "lower floor drinks raw tank water.",
+                "a throttling valve, two zones, and no wood-tank probe (no "
+                "model exists for two tanks with a direct-fed lower floor)",
+            ),
         ),
         Layout(
             TOPOLOGY_SLAB_SHUNT,
@@ -503,6 +546,12 @@ LAYOUTS: dict[str, Layout] = {
             "layout; not selectable until physics exists for it.",
             "not selectable: no model variant exists yet",
             selectable=False,
+            by_floor=(
+                "Separate lower-floor shunt",
+                "A second shunt on the lower floor's circuit. Recorded as a "
+                "known layout; not selectable until physics exists for it.",
+                "not selectable: no model variant exists yet",
+            ),
         ),
     )
 }
@@ -631,6 +680,22 @@ def describe_setup(
     # that zone's emitter loop, so a radiator answer names it as such.
     labels = {CONF_FLOOR_RETURN_TEMP_ENTITY: "Radiator loop return"} if (
         zone_emitters["lower_zone"] == "radiators") else {}
+    # A buffer the optimizer does not plan around is named by that role, as
+    # the card names its box (R11 D12 G6).
+    if not p.buffer_is_store:
+        labels[CONF_BUFFER_TANK_TEMP_ENTITY] = "System water temperature"
+    # The direct-slab layouts' default names assume upper radiators and a
+    # lower slab; two-zone answers saying otherwise get the floor names.
+    by_floor = p.two_zone_enabled and (
+        zone_emitters["upper_zone"] == "floor"
+        or zone_emitters["lower_zone"] == "radiators"
+    )
+
+    def named(layout: Layout) -> tuple[str, str, str]:
+        if by_floor and layout.by_floor:
+            return layout.by_floor
+        return (layout.label, layout.description, layout.requirement)
+
     # Whether the wood tank is simulated as its own store, or folded into the
     # heat-pump tank. Both read from the model, never re-derived here, so a
     # picture cannot claim physics the model does not run (issue #40) — the
@@ -682,14 +747,14 @@ def describe_setup(
     catalog = [
         {
             "key": layout.key,
-            "label": _tr(layout.label, language),
-            "description": _tr(layout.description, language),
+            "label": _tr(named(layout)[0], language),
+            "description": _tr(named(layout)[1], language),
             # The prose half of the validity predicate. The card renders it
             # when a drawing matches a layout the configuration cannot store;
             # omitting it was the "needs: undefined" bug (#40 feedback,
             # item 5) — the one message meant to say exactly what is missing
             # said nothing at all.
-            "requirement": _tr(layout.requirement, language),
+            "requirement": _tr(named(layout)[2], language),
             "selectable": layout.selectable,
             "valid": layout.selectable
             and topology_layout_valid(
@@ -822,7 +887,8 @@ def render_text_summary(setup: dict[str, Any]) -> str:
     tank = [
         # With a second modelled store the bare word "buffer" stops
         # identifying which tank is meant, so name it by what fills it.
-        t("Heat pump tank" if two_tank else "Buffer tank")
+        t(("Heat pump tank" if two_tank else "Buffer tank") if buf["is_store"]
+          else "System water")
         + f": {buf['volume_l']:.0f} L"
         + (
             f", {t('used as a store up to')} {buf['max_temp']:.0f} °C"

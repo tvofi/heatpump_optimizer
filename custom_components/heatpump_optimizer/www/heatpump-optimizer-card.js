@@ -91,7 +91,7 @@ const STRINGS = {
     "health.input_dhw_setpoint_entity": "Heat pump DHW set-point entity",
     "health.input_dhw_temp_entity": "Hot water tank temperature sensor",
     "health.input_external_heat_entity": "Stove or flue sensor",
-    "health.input_floor_return_temp_entity": "Floor heating return temperature sensor",
+    "health.input_floor_return_temp_entity": "Lower floor heating return temperature sensor",
     "health.input_flow_meter_entity": "Water flow sensor",
     "health.input_grid_fee_entity": "Live fee sensor",
     "health.input_heat_pump_backup_heater_entity": "Space backup heater",
@@ -712,6 +712,7 @@ const STRINGS = {
     "setup.no_valve_caption": "no mixing valve: delivery is not throttled",
     "setup.box_dhw_tank": "Hot water tank",
     "setup.dhw_combi_caption": "made in the buffer tank (combi)",
+    "setup.dhw_combi_caption_hp_tank": "made in the heat pump tank (combi)",
     "setup.dhw_coil_caption": "refilled through a wood tank coil",
     "setup.dhw_coil_preheats": "preheats the mains water",
     "setup.dhw_coil_off": "coil configured, not modelled",
@@ -1028,7 +1029,7 @@ const STRINGS = {
     "health.input_dhw_setpoint_entity": "Värmepumpens börvärdesenhet för varmvatten",
     "health.input_dhw_temp_entity": "Givare för varmvattenberedarens temperatur",
     "health.input_external_heat_entity": "Givare för panna eller rökgas",
-    "health.input_floor_return_temp_entity": "Givare för golvvärmens returtemperatur",
+    "health.input_floor_return_temp_entity": "Givare för returtemperatur från värmen på nedervåningen",
     "health.input_flow_meter_entity": "Givare för vattenflöde",
     "health.input_grid_fee_entity": "Sensor för aktuell avgift",
     "health.input_heat_pump_backup_heater_entity": "Elpatron för värme",
@@ -1616,6 +1617,7 @@ const STRINGS = {
     "setup.no_valve_caption": "ingen shuntventil: leveransen stryps inte",
     "setup.box_dhw_tank": "Varmvattentank",
     "setup.dhw_combi_caption": "görs i ackumulatortanken (kombi)",
+    "setup.dhw_combi_caption_hp_tank": "görs i värmepumpstanken (kombi)",
     "setup.dhw_coil_caption": "återfylls genom en slinga i vedtanken",
     "setup.dhw_coil_preheats": "förvärmer kallvattnet",
     "setup.dhw_coil_off": "slinga vald, inte modellerad",
@@ -1913,7 +1915,7 @@ const STRINGS = {
     "health.input_dhw_setpoint_entity": "Warmwasser-Sollwert-Entität der Wärmepumpe",
     "health.input_dhw_temp_entity": "Temperatursensor Warmwasserspeicher",
     "health.input_external_heat_entity": "Kaminofen- oder Abgassensor",
-    "health.input_floor_return_temp_entity": "Rücklauftemperatursensor Fußbodenheizung",
+    "health.input_floor_return_temp_entity": "Rücklauftemperatursensor Heizung im Untergeschoss",
     "health.input_flow_meter_entity": "Wasserdurchflusssensor",
     "health.input_grid_fee_entity": "Live-Entgelt-Sensor",
     "health.input_heat_pump_backup_heater_entity": "Zuheizer für Raumheizung",
@@ -2387,6 +2389,7 @@ const STRINGS = {
     "setup.no_valve_caption": "kein Mischventil: Abgabe wird nicht gedrosselt",
     "setup.box_dhw_tank": "Warmwasserspeicher",
     "setup.dhw_combi_caption": "im Pufferspeicher bereitet (Kombi)",
+    "setup.dhw_combi_caption_hp_tank": "im Wärmepumpenspeicher bereitet (Kombi)",
     "setup.dhw_coil_caption": "wird über eine Holzspeicher-Wendel nachgeladen",
     "setup.dhw_coil_preheats": "wärmt das Leitungswasser vor",
     "setup.dhw_coil_off": "Wendel konfiguriert, nicht modelliert",
@@ -3602,15 +3605,24 @@ const PLACE_LABELS = {
   slab_shunt: "places.slab_shunt",
 };
 
-/** A place id as something a person can read; unknown ids stay as-is. */
-function placeLabel(id) {
+/** The buffer box's title: the tank by its layout where the optimizer plans
+ * around it (`buffer.is_store`), else the water it is (R11 D12 G6). */
+function bufferTitle(topo) {
+  if (!((topo || {}).buffer || {}).is_store) return L("setup.box_system_water");
+  return L(topo.two_tank_modelled ? "setup.box_hp_tank" : "setup.box_buffer_tank");
+}
+
+/** A place id as something a person can read; unknown ids stay as-is. With
+ * the topology, the buffer is named as its box is. */
+function placeLabel(id, topo) {
+  if (id === "buffer_tank" && topo && topo.buffer) return bufferTitle(topo);
   return PLACE_LABELS[id] ? L(PLACE_LABELS[id]) : id;
 }
 
 /** "mixing_valve>lower_zone" as something a person can read. */
-function edgeLabel(name) {
+function edgeLabel(name, topo) {
   const [a, b] = String(name).split(">");
-  return `${placeLabel(a)} → ${placeLabel(b)}`;
+  return `${placeLabel(a, topo)} → ${placeLabel(b, topo)}`;
 }
 
 // The options page each place's inputs are configured on, by place id, as the
@@ -4501,7 +4513,6 @@ function setupSvgHtml(topo, ctx) {
   // With two modelled stores the names have to say which tank is which,
   // and the one valve is the physical 4-way device the wood tank, the
   // heat-pump tank and both floors all meet at.
-  const tankTitle = L(twoTank ? "setup.box_hp_tank" : "setup.box_buffer_tank");
   const valveTitle = L(
     twoTank ? "setup.box_4way_valve" : "setup.box_mixing_valve"
   );
@@ -4528,8 +4539,7 @@ function setupSvgHtml(topo, ctx) {
   }
   // Water the optimizer cannot plan around -- no buffer at all is modelled as
   // 35 L of loop water -- is named by that role, not as a tank (R11 D12 G6).
-  const bufTitle = buf.is_store ? tankTitle : L("setup.box_system_water");
-  box(1, `${bufTitle} (${Math.round(buf.volume_l || 0)} L)`,
+  box(1, `${bufferTitle(topo)} (${Math.round(buf.volume_l || 0)} L)`,
     ["buffer_tank"], bufExtra);
   // Where a coil is possible at all -- a wood tank and a hot water tank --
   // the hot water box says which of the three states it is in, in words, so
@@ -4543,7 +4553,7 @@ function setupSvgHtml(topo, ctx) {
   // box says so, and its pipe leaves the buffer rather than the pump.
   const combi = topo.dhw_source === "combi";
   if (topo.dhw) box(1, L("setup.box_dhw_tank"), ["dhw_tank"],
-    combi ? [L("setup.dhw_combi_caption")] : [],
+    combi ? [L(twoTank ? "setup.dhw_combi_caption_hp_tank" : "setup.dhw_combi_caption")] : [],
     topo.wood && topo.wood.present ? coilWords[coilState].map((k) => L(k)) : []);
   box(2, L(topo.two_zone ? "setup.box_upper_floor" : "setup.box_house"),
     ["upper_zone"]);
@@ -4754,7 +4764,7 @@ function setupSvgHtml(topo, ctx) {
   const pipeKb = editing
     ? (edge) =>
         ` tabindex="0" role="button" aria-label="${esc(
-          L("setup.pipe_remove_aria", { label: edgeLabel(edge) })
+          L("setup.pipe_remove_aria", { label: edgeLabel(edge, topo) })
         )}"`
     : () => "";
   // The coil's pipe carries mains water, not heating water, so it is the one
@@ -15450,14 +15460,14 @@ class LayoutEditor {
     if (extra.length) {
       parts.push(
         L("setup.verdict_extra_edges", {
-          edges: extra.map(edgeLabel).join("; "),
+          edges: extra.map((k) => edgeLabel(k, topo)).join("; "),
         })
       );
     }
     if (missing.length) {
       parts.push(
         L("setup.verdict_missing_edges", {
-          edges: missing.map(edgeLabel).join("; "),
+          edges: missing.map((k) => edgeLabel(k, topo)).join("; "),
         })
       );
     }
