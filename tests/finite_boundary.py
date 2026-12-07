@@ -2399,6 +2399,51 @@ def _duty_night_bounds_check() -> None:
     )
 
 
+#: The pair reason and the clock edges, as literals. Reading either off the
+#: declaration stays green when that declaration is reverted to its base line.
+_DUTY_PAIR = "an unreadable value or time drops the slot's (value, at) pair"
+_DUTY_EDGES = {
+    "night_start_hour": (0, 23), "night_end_hour": (0, 23),
+    "night_start_minute": (0, 59), "night_end_minute": (0, 59),
+}
+
+
+def _duty_written_pair_check() -> None:
+    """Each value field the three line-reverts touch is declared to drop its
+    pair, and the loader does drop it, against literals rather than the table."""
+    from heatpump_optimizer import arbiter_record
+    table = _store.DOMAINS["pump_duty"]
+    keys = ("written/silent/0", *(f"written/{slot}/0" for slot in _DUTY_EDGES))
+    bare = [k for k in keys if table[k].whole != _DUTY_PAIR]
+    split = []
+    for slot, (lo, hi) in _DUTY_EDGES.items():
+        domain = table[f"written/{slot}/0"]
+        for value in (lo - 1, lo, hi, hi + 1):
+            inside = lo <= value <= hi
+            if arbiter_record.writable(slot, value) is not inside or _store.in_domain(domain, value) is not inside:
+                split.append((slot, value))
+    at = "2026-01-10T06:00:00+00:00"
+    doc = {"written": {
+        "mode": ["heat", at], "silent": ["on", at],
+        "night_start_hour": [24, at], "night_start_minute": [0, at],
+        "night_end_hour": [6, at], "night_end_minute": [60, at],
+    }}
+    _storage._DISK.clear()
+    _storage._VERSIONS.clear()
+    saved = arbiter_record.store_of(FakeHass({}), "pair")
+    asyncio.run(saved.async_save(doc))
+    held = arbiter_record.ArbiterState()
+    asyncio.run(arbiter_record.load_record(
+        held, lambda: arbiter_record.store_of(FakeHass({}), "pair"), FakeHass({})))
+    loaded = {slot: value for slot, (value, _at) in held.written.items()}
+    R.check(
+        "a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, "
+        "and those value fields are declared whole for that reason",
+        not bare and not split and loaded == {"mode": "heat", "night_start_minute": 0, "night_end_hour": 6},
+        f"bare={bare} split={split[:4]} loaded={loaded}",
+    )
+
+
 #: The peak list's planted marker: the loader pairs it with its labels by index.
 _A6_PEAKS_ZIPPED = "the billed-peak mean ranks the peaks, zipped with `peak_days`"
 
@@ -3553,6 +3598,7 @@ def _main() -> int:
     _class_arm()
     _domain_arm()
     _duty_night_bounds_check()
+    _duty_written_pair_check()
     _kinds_arm()
     _publish_arm()
     _no_rewrap_check()
