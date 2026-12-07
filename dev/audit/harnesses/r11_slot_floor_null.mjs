@@ -39,7 +39,14 @@ let tree = process.cwd();
 if (ref !== "WORKTREE") {
   tree = path.join(tmp, "tree");
   execFileSync("mkdir", ["-p", tree]);
-  execFileSync("sh", ["-c", `git archive "$1" | tar -x -C "$2"`, "sh", ref, tree]);
+  // argv arrays, no shell: the ref resolves to a commit id before it reaches
+  // `git archive`, so neither a shell nor git's option parser reads it.
+  const sha = execFileSync("git", ["rev-parse", "--verify", "--quiet", "--end-of-options", `${ref}^{commit}`],
+    { encoding: "utf8" }).trim();
+  if (!/^[0-9a-f]{40,64}$/.test(sha)) { console.error(`not a commit: ${ref}`); process.exit(2); }
+  const tar = path.join(tmp, "tree.tar");
+  execFileSync("git", ["archive", "--format=tar", "-o", tar, sha]);
+  execFileSync("tar", ["-x", "-f", tar, "-C", tree]);
 }
 const PERTURB = {
   "": [],

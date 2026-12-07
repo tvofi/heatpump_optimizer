@@ -8,7 +8,7 @@ import { makeCardContext, CLAIM_FILE, parseClaims, claimVersionError, frozenDate
          justifiesSolverClaim, justifiesCardClaim, movesClaimable,
          threeDotFiles, claimsAreThisBranchs, sameClaimMap, judgeCardClaims,
          historyApi, historyFixture, HISTORY_IDS, flushHistory, AD_PRONE_NAME, cardNames,
-         withActuals, realisticHistory, haStamp, HA_HISTORY_ROW_KEYS } from "./card_rig.mjs";
+         withActuals, realisticHistory, haStamp, HA_HISTORY_ROW_KEYS, namesSlotTarget } from "./card_rig.mjs";
 
 // Plan payload written by tests/plan_view.py earlier in the run. The path is
 // argv[2], or HPO_PLANDATA, or a default derived from this checkout's tests/
@@ -2202,7 +2202,7 @@ const editable = () => {
     /class="slot-hit"/.test(noShare) && !/data-members/.test(noShare));
   const readOnly = drag.lanes.laneGroupInner({ ...drag.geomAt(svgIndex), minTargetX: 900, interactive: false });
   check("a read-only chart (what_if off) draws no target, shared or not",
-    !/slot-hit/.test(readOnly));
+    !namesSlotTarget(readOnly));
   drag.manual.reset();
   drag._render();
 }
