@@ -1,0 +1,3 @@
+RESULT current_step_drawn=14 of 14 plants (offset_min=0)
+RESULT current_step_drawn=14 of 14 plants (offset_min=7)
+RESULT current_step_drawn=14 of 14 plants (offset_min=14)

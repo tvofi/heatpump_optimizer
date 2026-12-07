@@ -1,0 +1,52 @@
+REVERT_DHW: rc=1 fails=6 KILLED
+    FAIL  D12 P3-G4: a no-DHW install's recorded past draws no DHW slot step
+    FAIL  D12 P3-G4: and no past hover on it names DHW heating, as the DHW install's does
+    FAIL  D12 P3-G5 matrix (DHW absent, probe mapped, foreign absent), history: own tank past only, DHW slots only with DHW
+    FAIL  D12 P3-G5 matrix (DHW absent, probe mapped, foreign present), history: own tank past only, DHW slots only with DHW
+    FAIL  D12 P3-G5 matrix (DHW absent, probe absent, foreign absent), history: own tank past only, DHW slots only with DHW
+    FAIL  D12 P3-G5 matrix (DHW absent, probe absent, foreign present), history: own tank past only, DHW slots only with DHW
+REVERT_SPACE: rc=1 fails=1 KILLED
+    FAIL  D12 P3-G4: a single-zone plan's recorded past draws no lower-floor trace, a two-zone plan's does
+REVERT_SOLAR: rc=1 fails=1 KILLED
+    FAIL  D12 P3-G4: a solar sensor with no published horizon draws no recorded irradiance
+FILTER_OFF: rc=1 fails=8 KILLED
+    FAIL  D12 P3-G4: a no-DHW install's recorded past draws no DHW slot step
+    FAIL  D12 P3-G4: and no past hover on it names DHW heating, as the DHW install's does
+    FAIL  D12 P3-G4: a single-zone plan's recorded past draws no lower-floor trace, a two-zone plan's does
+    FAIL  D12 P3-G4: a solar sensor with no published horizon draws no recorded irradiance
+    FAIL  D12 P3-G5 matrix (DHW absent, probe mapped, foreign absent), history: own tank past only, DHW slots only with DHW
+    FAIL  D12 P3-G5 matrix (DHW absent, probe mapped, foreign present), history: own tank past only, DHW slots only with DHW
+    FAIL  D12 P3-G5 matrix (DHW absent, probe absent, foreign absent), history: own tank past only, DHW slots only with DHW
+    FAIL  D12 P3-G5 matrix (DHW absent, probe absent, foreign present), history: own tank past only, DHW slots only with DHW
+NULL_COUNTS: rc=1 fails=1 KILLED
+    FAIL  D12 P3-G4: a single-zone plan's recorded past draws no lower-floor trace, a two-zone plan's does
+GUARD_DEL: rc=1 fails=4 KILLED
+    FAIL  D12 P3-G5 matrix (DHW present, probe absent, foreign present), live: the tank reading is null, no foreign value drawn
+    FAIL  D12 P3-G5 matrix (DHW absent, probe absent, foreign present), live: the tank reading is null, no foreign value drawn
+    FAIL  D12 P3-G5: the dhw advisor is this install's own or none
+    FAIL  D12 P3-G5: the valve advisor is this install's own or none
+TANK_MEMBER: rc=1 fails=2 KILLED
+    FAIL  D12 P3-G5 matrix (DHW present, probe absent, foreign present), live: the tank reading is null, no foreign value drawn
+    FAIL  D12 P3-G5 matrix (DHW absent, probe absent, foreign present), live: the tank reading is null, no foreign value drawn
+DHW_ADVISOR_MEMBER: rc=1 fails=1 KILLED
+    FAIL  D12 P3-G5: the dhw advisor is this install's own or none
+VALVE_MEMBER: rc=1 fails=1 KILLED
+    FAIL  D12 P3-G5: the valve advisor is this install's own or none
+WINDOW_LOOP_DEL: rc=1 fails=2 KILLED
+    FAIL  carry D4: the window opens at the start of the step containing now
+    FAIL  carry D4: seven minutes into a step, the card still draws that step
+WINDOW_CMP_BOUND: rc=1 fails=5 KILLED
+    FAIL  a hass without callApi keeps the forward-only pan
+    FAIL  history recorder off snaps the view back to the live edge
+    FAIL  history api refused snaps the view back to the live edge
+    FAIL  carry D4: the window opens at the start of the step containing now
+    FAIL  carry D4: on the next step boundary it opens at now (null control)
+WINDOW_LT_LE: rc=0 fails=0 SURVIVED
+WINDOW_STEP_HALF: rc=1 fails=1 KILLED
+    FAIL  carry D4: the window opens at the start of the step containing now
+PAST_NO_PARTIAL: rc=0 fails=0 SURVIVED
+PAST_NO_PRICEKNOWN: rc=0 fails=0 SURVIVED
+PAST_IN_UNCOND: rc=0 fails=0 SURVIVED
+DHW_DISPLAY_PLAN: rc=0 fails=0 SURVIVED
+SPACE_GATED_BY_DHW: rc=0 fails=0 SURVIVED
+INERT: rc=0 fails=0 SURVIVED
