@@ -23,3 +23,15 @@ Reading: every single-zone set that holds a thermostat anchor (a, b, c, e, i, j,
 Sweep, r11_dhw_seeds_sweep.py cells (64 DHW cells, shipped objective vs main, delta under 1e-6 same; CPU provisional, shared 4-core box): b down 15 / up 10, sum -0.884, cpu 115.8 s vs 121.9; k down 9 / up 9, sum -1.095; m down 6 / up 3, sum -0.758, cpu 117.4 s.
 Stress work, m against the merge base, stress.capture_work_rows under OPENBLAS_CORETYPE=SkylakeX, 54 rows: largest ratio 1.215x (winter/tariff+pv+cycle evals 1142 -> 1388), under the 1.80x factor; no row over it. Plans moved on 18 rows, both ways: shoulder/tariff+cycle 18.790695 -> 20.924468 (+2.13), winter_extreme/2z/dhw +0.372, winter/2z/dhw -0.603. b's and the other variants' work rows were not captured.
 Not measured at this stop: the owner replay cost (owner-2026-10-30-away.json, ~25-50 min per side), golden drift claims, the mutation proof, prepr.sh. The tip's tests/features.py cold-start check and tests/optimality.py's D0-s1-01 section still describe the earlier nine-start set and are not updated; optimality.py at variant a read FAIL on winter_moderate (+0.230915) and flat (+0.245429).
+
+---
+
+Second stop: `bash tools/audit/seat/body_push.sh r11-reintake-dhw-seeds-r2 BODY.md` refuses the code tip 5fbc6138c2 with PREDICTOR. Its last lines:
+
+    CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
+    CI PREDICT: 2 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+    CI PREDICT: 1 predicted red(s) on ledger against 578ebe43c3ae -- repair before the handoff; the lines above name each arm's repair
+    body_push: REFUSED PREDICTOR
+    body_push: refused body kept at handoff-wip/r11-reintake-dhw-seeds-r2-body bae70c007c03a94727c80997498a6e7b52b528d0
+
+The stale pins are round 1's four `_space_starts` sites, whose lines this tip rewrote. The body cannot repair them. Re-pinning them, the features.py cold-start check and optimality.py's D0-s1-01 section belong to whichever seed set the orchestrator rules, so none was touched here.
