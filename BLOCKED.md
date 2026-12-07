@@ -15,3 +15,16 @@ Driver: golden flat-price scenario, `optimize()` with and without +0.25 on every
 (C) The allowance rows. With main's CPU and memory columns restored, budget_raise_gate.file_raises lists 30 RAISE lines, every one an allowance leaf: eight rows, shoulder/tariff+pv at 2.10/2.11 among them. The other seven sit under 2.0 (1.86-1.93). The earlier BLOCKED.md (d8ad745ac2) measured that CI's SkylakeX kernel needs flat/2z/dhw (1.818/1.826) and the three summer DHW rows (1.857 evals) over the 1.80x factor. Without those rows, the merge push's stress run goes red.
 
 (D) The CPU budgets. With main's table and SOLVE_BUDGET_RATIO 244.07 restored, CI's main reads shoulder/tariff+pv+cycle at 165.4x (Haswell, job 146325140460). The head adds about 1.8x on that scenario (capture_work_rows, Haswell evals 1.812), so the merge push may read about 300x against the live ceiling of 268.5x. This box does not reproduce main's figures (main read 206.6x here), so the documented re-record rule cannot be applied on it. Re-recording on the hpo-ci container, or a ruling, is owed before the merge push.
+
+---
+
+Second stop: `bash tools/audit/seat/body_push.sh r11-reintake-dhw-seeds-4174-red <BODY.md>` exits 4. The body passed `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh` first (`PRE-PR: 6d04ae288f426bc05d8c5ba9304512ad6535371b 00000000000000000 rc=0`), and the vacuous probe reads `PASS ... rule A 0, B 0, C 0`. Its last lines:
+
+    review-packet handoff: no group at 6d04ae288f42, 0 live, 0 dispatched carries, 0 refused
+    CARRY-MISSING R11-REINTAKE-dhw-seeds body item e951bb1c: not in its brief or carries: '- The flat-fee null control, the owner replay cost, the seven sub-2.0 allowance rows and the CPU cei'
+    CARRY-LANDED: 1 missing
+    body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+    body_push: REFUSED CARRY-LANDED
+    body_push: refused body kept at handoff-wip/r11-reintake-dhw-seeds-4174-red-body 9a4cbf7a5277d97d81ac86967964e25ac735b4af
+
+The carry names this group, pending the orchestrator's rulings on questions (A)-(D) above. The relay folds it and re-runs body_push.sh. The code head stays 6d04ae288f426bc05d8c5ba9304512ad6535371b on refs/heads/handoff/r11-reintake-dhw-seeds-4174-red.
