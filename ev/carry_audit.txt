@@ -1,0 +1,8 @@
+NOTE body item 98dbea8f: R11-OUTSIDE-HYBRID-SOURCE: R11-OUTSIDE-HYBRID-SOURCE resolved on origin/handoff/audit-r11-roster
+NOTE body item 1f71bcea: R11-OUTSIDE-HYBRID-SOURCE: R11-OUTSIDE-HYBRID-SOURCE resolved on origin/handoff/audit-r11-roster
+NOTE body item 9a8aed07: R11-OUTSIDE-HYBRID-SOURCE: R11-OUTSIDE-HYBRID-SOURCE resolved on origin/handoff/audit-r11-roster
+NOTE body item 5bfc492a: R11-OUTSIDE-HYBRID-SOURCE: R11-OUTSIDE-HYBRID-SOURCE resolved on origin/handoff/audit-r11-roster
+NOTE body item 0bb0282c: R11-OUTSIDE-HYBRID-SOURCE: R11-OUTSIDE-HYBRID-SOURCE resolved on origin/handoff/audit-r11-roster
+NOTE body item 39b32c0d: R11-OUTSIDE-HYBRID-SOURCE: R11-OUTSIDE-HYBRID-SOURCE resolved on origin/handoff/audit-r11-roster
+NOTE body item c852b3e1: dismissed:P-R11-PREPR-FILLRED-CHECKNAME already owns it
+CARRY-AUDIT: 7 finding item(s): 7 routed, 0 unrouted, 0 bad destination(s)

@@ -1,0 +1,41 @@
+commit 3d55076021d93863d18427abf612c9066948ef42
+Merge: 4905ff6a6e 7a0615c593
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 7 08:04:11 2026 +0000
+
+    Merge origin/main into fix/r11-outside-hybrid-source
+    
+    tests/features_model.py: both sides appended a section after the cop_law
+    baseline-key check; kept the branch's hybrid-source block, then main's CUSUM
+    latch-edge block (R11-MUTPIN-drift). No line of either side dropped.
+
+diff --git a/tests/features_model.py b/tests/features_model.py
+remerge CONFLICT (content): Merge conflict in tests/features_model.py
+index 1f6bafb8d5..7ff5366f26 100644
+--- a/tests/features_model.py
++++ b/tests/features_model.py
+@@ -399,7 +399,6 @@ R.check("a baseline key reads as its bucket and curve, writes back as itself, an
+         and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
+         f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
+ 
+-<<<<<<< 4905ff6a6e (Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source)
+ from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
+ from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
+ 
+@@ -830,7 +829,7 @@ R.check(
+         for k, i in (("room", 0), ("slab", 1), ("upper", 2), ("lower", 3), ("buffer", 4))),
+     f"upper scalar {np.asarray(_hy_ft[2]).tolist()} batch {_hy_fb['upper'][0].tolist()}",
+ )
+-=======
++
+ R.section("the CUSUM latch edges and its starvation release (R11-MUTPIN-drift)")
+ 
+ _CU_T = datetime(2026, 1, 15, 7, 0, tzinfo=UTC)
+@@ -862,7 +861,6 @@ R.check("an unknown feed history is never released on first sight, even at a zer
+         not _cu_blind.release_if_starved(_CU_T, 0.0)
+         and _cu_blind.tripped and _cu_blind.last_fed == _CU_T,
+         "the clock starts now; releasing needs an observed gap")
+->>>>>>> 7a0615c593 (Merge pull request #4125 from tvofi/fix/r11-mutpin-drift)
+ 
+ 
+ # ---------------------------------------------------------------------------

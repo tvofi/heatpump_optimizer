@@ -1,0 +1,10 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16983 + both deltas = 16960
+  module_excess_loc: 21663 + both deltas = 21483
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/features_actuation.py: merged as a set (141 entries)
+  recorded.tests/cycle_lane.py.seconds: took the larger of 58.8 and 64.3
+  re-run the gate that owns this file before pushing
+3e850c7a8a303519f3b735599aac5ae55fd4ca95
+rc=0 origin/main=004cfc929684a08173d725982f3a46b80a9ab750
