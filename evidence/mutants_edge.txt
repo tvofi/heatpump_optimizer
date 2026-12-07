@@ -1,0 +1,10 @@
+custom_components/heatpump_optimizer/coordinator.py:2888 [if room.ok else None/if True else None] ->   FAIL the buffer's room is the sensor's usable reading, else the number; the other tanks keep the number throughout  [{'stale past the quie 
+custom_components/heatpump_optimizer/const.py:1820 [^INPUT/pass  # INPUT] -> 
+sed: -e expression #1, char 68: unknown option to `s'
+NOCHANGE custom_components/heatpump_optimizer/const.py:1965
+custom_components/heatpump_optimizer/coordinator.py:2888 [room.value if room.ok else None/None] ->   FAIL a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit  [{('coordinato   FAIL the buffer's room is the sensor's usable reading, else the number; the other tanks keep the number throughout  [{'a fresh reading': (   FAIL every one of the 144 D12 rows: the probe moves the buffer and a combi store its air's way, the rest never; no probe or an unusable on 
+custom_components/heatpump_optimizer/coordinator.py:2888 [if room.ok else None/if True else None] -> 
+custom_components/heatpump_optimizer/const.py:1820 [^INPUT/pass  # INPUT] -> 
+sed: -e expression #1, char 68: unknown option to `s'
+NOCHANGE custom_components/heatpump_optimizer/const.py:1965
+custom_components/heatpump_optimizer/coordinator.py:2888 [room.value if room.ok else None/None] ->   FAIL the live-sensor resolver returns the probe beside the inlet's configured mean (10 °C, no inlet probe)  [{'dhw_inlet_current': 10.0,  
