@@ -23,6 +23,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-RELAY-UPDATE-CONFLICT (stage carries-open, branch `fix/r11-relay-update-conflict`): `git fetch origin fix/r11-relay-update-conflict && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-TOOLCHAIN-FRESHNESS (stage in-progress, branch `fix/r11-toolchain-freshness`): `git fetch origin fix/r11-toolchain-freshness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-PREDICT-RESIDUE (stage carries-open, branch `fix/r11-predict-residue`): `git fetch origin fix/r11-predict-residue && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-SEAM-store-cells-loaders (stage in-progress, branch `fix/r11-seam-store-cells-loaders`): `git fetch origin fix/r11-seam-store-cells-loaders && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-INSTR-head-readiness-P4 (stage carries-open, branch `fix/r11-instr-head-readiness-p4`): `git fetch origin fix/r11-instr-head-readiness-p4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-wood-plant (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-card-buffer-label (stage carries-open): no branch pushed yet, so nothing to fetch
