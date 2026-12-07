@@ -1,39 +1,49 @@
-Fix review: merge a2272f6e080eeba72ec2a57cc1a4088b943b99ac
+Fix review: blocked 4905ff6a6e60f36c79b7034c4427e5696926ac3e mutation-vacuous: vacuous_probe FAIL rule C 19 at this head, the body's line-revert results name the pre-merge line numbers
 
-bus-nonce: 8b1d46231d1fc2a0128a1c7a6f260087
+bus-nonce: 130927ea8fc63196004592834e8b9cb5
 
-Round 2 of this review: a delta round over the reviewed head 6afe7c97e4f808a7a50b7463b8b1e4163e252ef1, with the hand resolution at 262c2bbb03 reviewed as the fire note asks. The tree at a2272f6e is the same as at 262c2bbb03 (`git diff --stat 262c2bbb a2272f6e` is empty).
+Round 3 of this review is a delta round over the reviewed head a2272f6e080eeba72ec2a57cc1a4088b943b99ac. The delta is four merges from origin/main. Only one of them differs from git's automatic merge tree.
 
-## Previous findings
+## Block
 
-- Block 1, `class-open: axis d12 unenumerated`: resolved. The body now has a `## D12 combination matrix` covering every row round 1 named. The combi store with `buffer_exo_kw` travelling beside the source, scalar and batch, at one and two sub-steps, is checked. So are free heat of 3 kW with the source, a separate tank charging 0 and 1 kW, and a wood probe on a single-zone valve. Cooling, control surface and the optional sensors are stated as not reached, with the reason for each. I re-drove two of the body's D12 mutants at this head, and each fails the `hybrid source, D12 rows ...` check alone (`1 of 76`). The first is `thermal_model.py:417` `elif self.wood_tank_configured:`. The second is `thermal_model.py:4496` `exo_i = 0.0` (ev/hand_mutants.txt).
-- Block 2, `mutation-vacuous`: resolved. `vacuous_probe.py --repo . --head HEAD --base f6ac703681 --body <live body>` at this head prints `VACUOUS-PROBE: PASS -- 4 changed production file(s); rule A 0, B 0, C 0 (24 line revert(s), 0 hand-owed)` (ev/vacuous_probe.txt).
-- The round-1 finding on stale hand-mutant counts: resolved. The body's counts are re-taken. I re-drove `* spread_ratio` dropped at `valve_store.py:386` and got `5 of 76 FEATURE CHECKS (MODEL SEAM) FAILED`, as the body says.
-
-## Evidence
-
-- RESULT resolution: only one merge in 6afe7c97..a2272f6e differs from git's automatic merge tree: 262c2bbb03. For every other merge, `git diff <merge-tree of its parents> <merge>` is empty. The diff from 262c2bbb03 to the automatic tree f03ddb64 (`git merge-tree --write-tree 03ae7b79 f6ac703681`) is 3 files, +11/−309 (ev/resolution_vs_auto.diff).
-  - `thermal_model.py`, −299: this is main's conflicted copy of the valve-store block (`_valve_ua` through `valve_charge_demand`, and the batch two-zone branch) that this PR moved into `valve_store.py`. The resolution drops it.
-  - `valve_store.py`: two loss lines switch from `TANK_ROOM_AMBIENT_TEMP` to `p.tank_room_temp`, and the now-unused aliased import is removed.
-  - `tests/features_model.py`: the conflict markers go, both sides' sections are kept, and the tank-room census drivers are re-pointed at `valve_store`. A driver is added for `_valve_two_zone_batch`.
-- RESULT #4113 preserved: I compared #4113's own edit lines in `thermal_model.py` (`git diff 3f27f27d60 f6ac703681`) with the lines this merge brings into the PR's `thermal_model.py` (`git diff 03ae7b79 262c2bbb`). The only differences are two lines that now sit in `valve_store.py`: `single_valve_rates` `T_buf - p.tank_room_temp` and `valve_charge_demand` `loss = ... (tank - p.tank_room_temp)`. There is also one re-indented `T_wood - p.tank_room_temp`, which is in `_valve_two_zone_batch` because the PR moved the batch branch there (ev/4113_lines_vs_merge_thermal.txt). Every other #4113 line is present in `thermal_model.py`. At this head, `git grep TANK_ROOM_AMBIENT_TEMP custom_components` finds only the constant's definition and the two dataclass defaults, the state #4113's own first check pins.
-- RESULT #4113's checks at the head: all 25 of the `every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)` section print `ok`. That includes the AST census (`the census drives exactly the readers the AST enumerates`) and its physics check (ev/4113_section_head.txt). Because the census enumerates readers by AST, it would refuse a moved reader left unpointed. It passes with the readers now in `valve_store`.
-- RESULT resolution mutants, each `PYTHONPATH=tests/hastub python3 tests/features_model.py` with the file restored afterwards (ev/hand_mutants.txt):
-  - `valve_store.py:120` `T_buf - 20.0`: `3 of 76 FAILED` (`a colder room ends every modelled buffer colder ...`, census coverage, census physics).
-  - `valve_store.py:281` `tank - 20.0`: `2 of 76 FAILED`.
-  - Both together: `3 of 76 FAILED`.
-  #4113's checks therefore guard the moved copies.
-- RESULT no behaviour of either side dropped: I ran `features_model.py` at each parent, 03ae7b79 (`ALL 51 ... PASSED`) and f6ac703681 (`ALL 66 ... PASSED`), and at the head. The sorted union of the parents' check names has 76 entries and equals the head's set exactly (`comm -3` is empty; ev/checks_*.txt, ev/union.txt).
-- RESULT kernels: `PYTHONPATH=tests/hastub bash tools/audit/seat/cloud-setup.sh --kernels python3 tests/features_model.py` printed `ALL 76 FEATURE CHECKS (MODEL SEAM) PASSED` four times, then `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (ev/kernels_features_model.txt). A first attempt without the hastub path failed on `ModuleNotFoundError: homeassistant` under every kernel. That was a harness setup error, not a result; the run above supersedes it.
-- RESULT drift: in a clean worktree at the head, `PYTHONPATH=tests/hastub python3 tests/env_drift.py --all origin/main` printed `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main` and `NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes`, rc 0 (ev/env_drift_all_clean.txt). An earlier run shared a worktree with my hand mutants and timed out. I discarded it.
-- RESULT untouched: `git diff --stat f6ac703681...a2272f6e -- VERSION RELEASE_NOTES.md custom_components/heatpump_optimizer/manifest.json tests/golden/` prints nothing. The delta's `VERSION` and notes lines are main's v10.2.1 stamp, which arrived through the merge.
-- RESULT merge: `git merge-tree --write-tree origin/main a2272f6e` at origin/main 8a9c9a5e54 exits 0 (ev/merge_tree.txt).
-- RESULT ci: `merge_train.py classify a2272f6e --pr 4106` printed `GREEN a2272f6e080eeba72ec2a57cc1a4088b943b99ac pending: none red: none` at the start and again before this verdict (ev/classify.txt). There are no owed reds (`owed-reds`: `tests / mutation`, `tests / typing`, `validate / validate-hacs`, all green), so no `## Red checks` answer is due.
-- RESULT head: the live PR head read over REST is `a2272f6e080eeba72ec2a57cc1a4088b943b99ac`, the head I measured (ev/HEAD.txt).
-- Scope: the production part of the delta, beyond main's own merged changes, is the resolution's two `valve_store.py` loss lines and the removed import. The 309 removed lines are copies this PR had already moved. Nothing outside the resolution is widened.
-- `review_packet.py` refused `head-ready` because its classify read used GraphQL (HTTP 403). It still wrote the packet (ev/review-packet.md). I re-read the live checks with `merge_train.py classify`, which reads GREEN.
-- Not re-run: the gate, the mutation table and `tests/features.py`. I cite CI's runs, which are green at this head.
+- The round note R11-RCA-MUTATION-VACUOUS makes every unanswered rule A/B/C line a mutation-vacuous block. At this head, `python3 vacuous_probe.py --repo . --head HEAD --base $(git merge-base origin/main HEAD) --body <live body>` (proto/vacuous-probe) prints `VACUOUS-PROBE: FAIL -- 4 changed production file(s); rule A 0, B 0, C 19 (24 line revert(s), 0 hand-owed)` (ev/vacuous_probe_full.txt).
+- The cause is the main merges. They added one line above the PR's sites in `thermal_model.py`, so each of the 19 thermal_model.py line reverts moved down by one line: 2146→2147, 2290→2291, 2303→2304, 3377→3378, 3724→3725, 3726→3727, 3834→3835, 3914→3915, 4013→4014, 4025→4026, 4042→4043, 4062→4063, 4179→4180, 4206→4207, 4449→4450, 4513→4514, 4608→4609, 4610→4611, 4696→4697. The body still records the old numbers, for example `thermal_model.py:4179 LINE_REVERT`.
+- The code and tests are sound: I re-drove all 19 at this head, and every one is killed (ev/redrive_19.txt, listed below). The fix needs only a body edit, with no push, so the head does not move. Replace the line-revert entries with the numbers and results from ev/redrive_19.txt, and the probe line with the PASS it then prints. Those results are:
+  - `custom_components/heatpump_optimizer/thermal_model.py:2147 LINE_REVERT`: killed by tests/features_model.py rc=1 (NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:2291 LINE_REVERT`: killed by tests/features_model.py rc=1 (NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:2304 LINE_REVERT`: killed by tests/features_model.py rc=1 (NameError: name '_valve_flow_set' is not defined. Did you mean: 'valve_flow_set'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:3378 LINE_REVERT`: killed by tests/features.py rc=1 (NameError: name '_valve_flow_set' is not defined. Did you mean: 'valve_flow_set'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:3725 LINE_REVERT`: killed by tests/features_model.py rc=1 (NameError: name '_single_valve_rates' is not defined. Did you mean: 'single_valve_rates'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:3727 LINE_REVERT`: killed by tests/features_model.py rc=1 (2 of 79 FEATURE CHECKS (MODEL SEAM) FAILED)
+  - `custom_components/heatpump_optimizer/thermal_model.py:3835 LINE_REVERT`: killed by tests/features_model.py rc=1 (NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:3915 LINE_REVERT`: killed by tests/features_model.py rc=1 (2 of 79 FEATURE CHECKS (MODEL SEAM) FAILED)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4014 LINE_REVERT`: killed by tests/features_model.py rc=1 (2 of 79 FEATURE CHECKS (MODEL SEAM) FAILED)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4026 LINE_REVERT`: killed by tests/features_model.py rc=1 (2 of 79 FEATURE CHECKS (MODEL SEAM) FAILED)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4043 LINE_REVERT`: killed by tests/features_model.py rc=1 (2 of 79 FEATURE CHECKS (MODEL SEAM) FAILED)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4063 LINE_REVERT`: killed by tests/features_model.py rc=1 (2 of 79 FEATURE CHECKS (MODEL SEAM) FAILED)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4180 LINE_REVERT`: killed by tests/features_model.py rc=1 (NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4207 LINE_REVERT`: killed by tests/features_model.py rc=1 (NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4450 LINE_REVERT`: killed by tests/features_model.py rc=1 (NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4514 LINE_REVERT`: killed by tests/features_model.py rc=1 (NameError: name '_valve_flow_set' is not defined. Did you mean: 'valve_flow_set'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4609 LINE_REVERT`: killed by tests/features_model.py rc=1 (NameError: name '_single_valve_rates' is not defined. Did you mean: 'single_valve_rates'?)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4611 LINE_REVERT`: killed by tests/features_model.py rc=1 (2 of 79 FEATURE CHECKS (MODEL SEAM) FAILED)
+  - `custom_components/heatpump_optimizer/thermal_model.py:4697 LINE_REVERT`: killed by tests/features_model.py rc=1 (ValueError: too many values to unpack (expected 7, got 8))
 
 ## Findings
 
-- D12 crossing introduced by this merge: #4113's tank-room option now reaches the source law, because `q_buf_loss` (`valve_store.py:117-119`, read against `p.tank_room_temp`) feeds `_tank_bounded_draw` inside the lifted branch of `single_valve_rates`. The census drives every reader only with the source off, so no check covers a room other than 20 °C with the source on. The body declares this row not added and carries it. Tank-room temperature is not one of the owner order's enumerated axes, so this does not block. Part 3's matrix, where a caller first passes a source, should add a source-on row in an 8 °C room, re-measured at its own base. Carry: R11-OUTSIDE-HYBRID-SOURCE
+- The previous verdict's D12 crossing is still open, and this delta does not settle it. #4113's tank-room option reaches the source law through `q_buf_loss` (`valve_store.py`), which feeds `_tank_bounded_draw` in `single_valve_rates`'s lifted branch. No check covers an 8 °C room with the source on. Part 3's matrix should add that row, re-measured at its own base. Carry: R11-OUTSIDE-HYBRID-SOURCE
+
+## Evidence
+
+- RESULT previous findings: round 2 had no block, and its one finding (the D12 crossing above) is carried on unchanged. The previous blocks (round 1's D12 matrix and vacuous probe) were resolved at a2272f6e. The probe regression at this head comes only from the renumbering above.
+- RESULT resolution: the delta has four merges: 6bc900bf (bot), b90eca4b (hand), a6311e59 and 4905ff6a6e60f36c79b7034c4427e5696926ac3e. For each, `git diff $(git merge-tree --write-tree ^1 ^2) <merge>` is empty except for b90eca4b. That merge resolved two conflicts against the auto tree 78343ed3 (ev/resolution_vs_auto.diff):
+  - `optimizer.py` ~5737: it keeps this PR's 8-tuple unpack (the extra `_` for the source track) and main's argument `_shipped_and_received(self, optimal_power, None, None)[2]` (#3907, R11-OUTSIDE-START-APPROACH). Both sides are kept. `_space_traj` returns `simulate_trajectory`'s 8-tuple, and every other unpack site at this head (`optimizer.py:5275`, `:5515`) also reads 8.
+  - `tests/features_model.py`: the conflict markers are removed and both sides' sections are kept.
+- Scope: the production part of the delta, beyond main's own merged changes, is that one resolved `optimizer.py` line. It is main's line with the PR's arity, and it adds no D12 axis, so the matrix is not widened. Nothing else is widened.
+- RESULT tests at the head: `PYTHONPATH=tests/hastub python3 tests/features_model.py` → `ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED` (ev/features_model_head.txt), which matches the body's line.
+- RESULT kernels: `PYTHONPATH=tests/hastub bash tools/audit/seat/cloud-setup.sh --kernels python3 tests/features_model.py` → `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (ev/kernels_features_model.txt).
+- RESULT merge: `git merge-tree --write-tree origin/main 4905ff6a6e60f36c79b7034c4427e5696926ac3e` at origin/main 578ebe43c3 exits 0 (ev/merge_tree.txt). REST reports mergeable_state `clean`.
+- RESULT ci: `merge_train.py classify 4905ff6a6e60f36c79b7034c4427e5696926ac3e --pr 4106` printed `GREEN 4905ff6a6e60f36c79b7034c4427e5696926ac3e pending: none red: none` at the start and again before this verdict (ev/classify.txt). The owed reds (ev/owed_reds.txt) are all green, so no `## Red checks` answer is due.
+- RESULT head: the live PR head read over REST is `4905ff6a6e60f36c79b7034c4427e5696926ac3e` (ev/live_head.txt, ev/HEAD.txt).
+- `review_packet.py` refused `head-ready` because its classify read uses GraphQL (HTTP 403 from this session). It still wrote the packet (ev/review-packet.md). I re-read the live checks with `merge_train.py classify`.
+- Not re-run: the gate, the mutation table and a full `tests/features.py` beyond the one re-driven mutant at 3378. I cite CI's runs, which are green at this head.

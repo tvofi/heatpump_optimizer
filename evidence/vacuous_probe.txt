@@ -1,2 +1,8 @@
-VACUOUS-PROBE: PASS -- 4 changed production file(s); rule A 0, B 0, C 0 (24 line revert(s), 0 hand-owed)
-rc=0
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/thermal_model.py:4180 -- no result in the body for the line restored to its base text ('buf_row = design_power / design_dt / _buffer_capacity(p)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/thermal_model.py:4207 -- no result in the body for the line restored to its base text ('c_buf = _buffer_capacity(p)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/thermal_model.py:4450 -- no result in the body for the line restored to its base text ('C_buf = _buffer_capacity(p)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/thermal_model.py:4514 -- no result in the body for the line restored to its base text ('flow_set = _valve_flow_set(p, vt, out_i, u_first, ua_rad + ua_floor, u'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/thermal_model.py:4609 -- no result in the body for the line restored to its base text ('q_slab, dT_sub, refused_sub = _single_valve_rates('); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/thermal_model.py:4611 -- no result in the body for the line restored to its base text ('u_first, vt, dt,'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/thermal_model.py:4697 -- no result in the body for the line restored to its base text ('humidity, external_heat_kw, _) = astuple(weather)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 4 changed production file(s); rule A 0, B 0, C 19 (24 line revert(s), 0 hand-owed)

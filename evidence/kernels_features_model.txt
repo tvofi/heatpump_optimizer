@@ -54,6 +54,11 @@
   ok   hybrid source, D12 rows: a combi store's hot-water flux travels with the source through the scalar step and the batch twin to the bit at one and two sub-steps, single- and two-zone, and takes over source heat; free heat with the source alike; a separate tank's charge leaves the space side as the space-only walk; a wood probe on a single-zone valve is no second store and the source lifts as without one; each feature at zero reads as absent
   ok   two-zone valve batch twin at the store's floor: a store just above the coldest zone with the pump off gives the emitters nothing, bit for bit as the scalar step
 
+-- R11 D12 P2-G4: the setup description publishes each zone's emitter
+  ok   zone emitters: every row of the matrix publishes each drawn zone's answer (32 rows)
+  ok   zone emitters: the single-zone house is drawn from the answer the model reads (the slab follows the lower answer, never the upper)
+  ok   zone emitters: the floor-loop return slot is named by the lower answer (96 rows)
+
 -- every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)
   ok   the fixed ambient names survive only as the default's definition and the two dataclass defaults
   ok   the option reads into the parameters and the hot-water store; unset is the 20 °C reference room
@@ -81,7 +86,7 @@
   ok   the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)
   ok   every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)
 
-ALL 76 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Feature modules: the model seam ===
@@ -139,6 +144,11 @@ cloud-setup kernels: SkylakeX exit 0
   ok   hybrid source, D12 rows: a combi store's hot-water flux travels with the source through the scalar step and the batch twin to the bit at one and two sub-steps, single- and two-zone, and takes over source heat; free heat with the source alike; a separate tank's charge leaves the space side as the space-only walk; a wood probe on a single-zone valve is no second store and the source lifts as without one; each feature at zero reads as absent
   ok   two-zone valve batch twin at the store's floor: a store just above the coldest zone with the pump off gives the emitters nothing, bit for bit as the scalar step
 
+-- R11 D12 P2-G4: the setup description publishes each zone's emitter
+  ok   zone emitters: every row of the matrix publishes each drawn zone's answer (32 rows)
+  ok   zone emitters: the single-zone house is drawn from the answer the model reads (the slab follows the lower answer, never the upper)
+  ok   zone emitters: the floor-loop return slot is named by the lower answer (96 rows)
+
 -- every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)
   ok   the fixed ambient names survive only as the default's definition and the two dataclass defaults
   ok   the option reads into the parameters and the hot-water store; unset is the 20 °C reference room
@@ -166,7 +176,7 @@ cloud-setup kernels: SkylakeX exit 0
   ok   the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)
   ok   every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)
 
-ALL 76 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Feature modules: the model seam ===
@@ -224,6 +234,11 @@ cloud-setup kernels: Haswell exit 0
   ok   hybrid source, D12 rows: a combi store's hot-water flux travels with the source through the scalar step and the batch twin to the bit at one and two sub-steps, single- and two-zone, and takes over source heat; free heat with the source alike; a separate tank's charge leaves the space side as the space-only walk; a wood probe on a single-zone valve is no second store and the source lifts as without one; each feature at zero reads as absent
   ok   two-zone valve batch twin at the store's floor: a store just above the coldest zone with the pump off gives the emitters nothing, bit for bit as the scalar step
 
+-- R11 D12 P2-G4: the setup description publishes each zone's emitter
+  ok   zone emitters: every row of the matrix publishes each drawn zone's answer (32 rows)
+  ok   zone emitters: the single-zone house is drawn from the answer the model reads (the slab follows the lower answer, never the upper)
+  ok   zone emitters: the floor-loop return slot is named by the lower answer (96 rows)
+
 -- every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)
   ok   the fixed ambient names survive only as the default's definition and the two dataclass defaults
   ok   the option reads into the parameters and the hot-water store; unset is the 20 °C reference room
@@ -251,7 +266,7 @@ cloud-setup kernels: Haswell exit 0
   ok   the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)
   ok   every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)
 
-ALL 76 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Feature modules: the model seam ===
@@ -309,6 +324,11 @@ cloud-setup kernels: Sandybridge exit 0
   ok   hybrid source, D12 rows: a combi store's hot-water flux travels with the source through the scalar step and the batch twin to the bit at one and two sub-steps, single- and two-zone, and takes over source heat; free heat with the source alike; a separate tank's charge leaves the space side as the space-only walk; a wood probe on a single-zone valve is no second store and the source lifts as without one; each feature at zero reads as absent
   ok   two-zone valve batch twin at the store's floor: a store just above the coldest zone with the pump off gives the emitters nothing, bit for bit as the scalar step
 
+-- R11 D12 P2-G4: the setup description publishes each zone's emitter
+  ok   zone emitters: every row of the matrix publishes each drawn zone's answer (32 rows)
+  ok   zone emitters: the single-zone house is drawn from the answer the model reads (the slab follows the lower answer, never the upper)
+  ok   zone emitters: the floor-loop return slot is named by the lower answer (96 rows)
+
 -- every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)
   ok   the fixed ambient names survive only as the default's definition and the two dataclass defaults
   ok   the option reads into the parameters and the hot-water store; unset is the 20 °C reference room
@@ -336,7 +356,6 @@ cloud-setup kernels: Sandybridge exit 0
   ok   the census drives exactly the readers the AST enumerates (no reader undriven, no driver stale)
   ok   every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)
 
-ALL 76 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
-rc=0
