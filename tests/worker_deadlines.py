@@ -792,7 +792,6 @@ def run(R, _parent: int) -> None:
             isinstance(_wt_dg_err, _wt_HAE)
             and not isinstance(_wt_dg_err, _wt_svc_coord_mod.ProcessWorkerUnavailable)
             and getattr(_wt_dg_err, "translation_key", None) == "diagnose_interval_failed"
-            and getattr(_wt_dg_err, "translation_placeholders", None)
-            == {"entry_ids": "e1", "error": str(_wt_dg_exc)},
+            and getattr(_wt_dg_err, "translation_placeholders", None) == {"entry_ids": "e1"},
             f"raised {_wt_dg_err!r}",
         )
