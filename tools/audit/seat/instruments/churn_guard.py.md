@@ -15,7 +15,7 @@
   `30 cp + 10 cp-dependents + 3 other dependents + 2 held` (cp is
   `roster_lib.dispatch_rank <= RANK_TOP`; held counts open pull requests sharing a
   `hot_files` basename no `merge=<driver>` resolves: a bare `merge`, `-merge`,
-  `merge=text` and `merge=binary` resolve nothing, so they hold). Prints `LEVEL CHURN[-CP] ...`
+  `merge=`, `merge=text` and `merge=binary` resolve nothing, so they hold). Prints `LEVEL CHURN[-CP] ...`
   for every flagged pull request (the beat `churn` row's level, owed through
   `owed_unactioned.py --churn` until `DISPOSED CHURN <UTC> #<n> <head8> ep=<k>
   [ttl=<h>] <action>`), and the transitions `CHURN[-CP]` (new key, or a new

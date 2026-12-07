@@ -33,7 +33,7 @@ Score = 30 x cp + 10 x cp dependents + 3 x other dependents + 2 x held. cp is
 critical path included); dependents are open roster groups whose `after` names the group
 (a closeout group is a plain one); held is the open pull requests whose group shares a
 `hot_files` basename with this one, less a file `.gitattributes` gives a `merge=<driver>` that
-resolves (a bare `merge`, `-merge`, `merge=text` and `merge=binary` resolve nothing: NO_DRIVER).
+resolves (a bare `merge`, `-merge`, `merge=`, `merge=text` and `merge=binary` resolve nothing: NO_DRIVER).
 Cause, first match: RR MAIN-ABSORB; LV whose first head move after the verdict is a
 github-actions[bot] commit AUTOFIX-RACE; B72/B24 REVIEW-BLOCK; else HEAD-CHURN.
 
@@ -380,7 +380,8 @@ def hot_files(roster: dict, checkout: str, run=sh) -> dict:
             path = next((f for f in g.get("files") or [] if os.path.basename(f) == base), base)
             if path not in attr:
                 rc, o = run(["git", "-C", checkout, "check-attr", "merge", "--", path])
-                attr[path] = rc == 0 and o.strip().rsplit(": ", 1)[-1] not in NO_DRIVER
+                # `merge=` prints "<path>: merge: ": strip() would drop the empty value
+                attr[path] = rc == 0 and o.rstrip("\r\n").rsplit(": ", 1)[-1] not in NO_DRIVER
             if not attr[path]:
                 keep.add(base)
         out[gid] = keep

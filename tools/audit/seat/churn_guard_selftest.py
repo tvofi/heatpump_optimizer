@@ -298,20 +298,23 @@ def self_test_reads(cg) -> "dict[str, bool]":
     """The read helpers on fake answers: pagination, the failed-read message, check-runs, hot files, standing."""
     res = {}
 
-    def pager(sizes, rc=0):
+    def pager(total, rc=0):
+        """The API's slicing: `total` rows served `per_page` at a time, the page size the read asks for."""
         asked = []
 
         def run(argv, cwd=None):
-            page = int(argv[2].rsplit("page=", 1)[1])
-            asked.append(page)
-            return rc, json.dumps([page] * (sizes[page - 1] if page <= len(sizes) else 0))
+            q = dict(kv.split("=", 1) for kv in argv[2].split("?", 1)[1].split("&") if "=" in kv)
+            per, page = int(q["per_page"]), int(q["page"])
+            asked.append((per, page))
+            return rc, json.dumps(list(range(total))[(page - 1) * per:page * per])
         return run, asked
-    run, asked = pager([100, 100, 3])
+    run, asked = pager(203)
     got = cg.gh_pages(run, "repos/o/r/pulls?state=open&", "w")
-    res["pages: 100, 100, 3 read pages 1, 2, 3 and stop at the short one"] = (
-        asked == [1, 2, 3] and got == [1] * 100 + [2] * 100 + [3] * 3)
-    run, asked = pager([99, 5])
-    res["pages null: a short first page is the last"] = cg.gh_pages(run, "p?", "w") == [1] * 99 and asked == [1]
+    res["pages: 203 rows read as pages 1, 2, 3 of 100 and stop at the short one"] = (
+        asked == [(100, 1), (100, 2), (100, 3)] and got == list(range(203)))
+    run, asked = pager(99)
+    res["pages null: a short first page is the last"] = (
+        cg.gh_pages(run, "p?", "w") == list(range(99)) and asked == [(100, 1)])
 
     def why(run, what="w", pick=lambda g: g):
         try:
@@ -348,7 +351,9 @@ def self_test_reads(cg) -> "dict[str, bool]":
         cg.check_reds("o/r", sha(1), cache, checks(done)) == ["tests / a", "tests / b"]
         and cache == {sha(1): ["tests / a", "tests / b"]})
 
-    values = {**{v: True for v in cg.NO_DRIVER if v}, "ledgermerge": False, "union": False, "claimnotes": False}
+    # literal, never read from cg.NO_DRIVER: dropping a member there must fail here (git prints `merge: ` for `merge=`)
+    values = {"unspecified": True, "unset": True, "set": True, "text": True, "binary": True, "": True,
+              "ledgermerge": False, "union": False, "claimnotes": False}
     roster = {"groups": [{"group": f"G{i}", "hot_files": [f"f{i}.py"], "files": [f"d/f{i}.py"],
                           "resume": {"stage": "fixing"}} for i in range(len(values) + 1)]}
     answers = {f"d/f{i}.py": (0, f"d/f{i}.py: merge: {v}\n") for i, v in enumerate(values)}
