@@ -5999,15 +5999,16 @@ def _mpo_forecast(solar, precip=None, outdoor=None, n=None):
         np.full(n, 0.0) if outdoor is None else np.array(outdoor, dtype=float), 1.0)
 
 
-def _mpo_dhw_plan(cap=None):
-    """predictive_info of a 6-step hot-water + space solve from a 40 C tank at 06:00,
-    under a total-power cap of ``cap`` kW on every step (None: uncapped)."""
+def _mpo_dhw_plan(cap=None, hour=6):
+    """A 6-step hot-water + space solve from a 40 C tank starting at ``hour``:00 (the
+    default windows are 06-10 and 17-22), under a total-power cap of ``cap`` kW on
+    every step (None: uncapped)."""
     from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
     lim = SolveLimits() if cap is None else SolveLimits(power_caps_extra=np.full(6, cap))
     res = _mpo_opt(dhw_enabled=True).optimize(inputs=SolveInputs(
         state=ThermalState(room_temperature=20.0, slab_temperature=22.0, outdoor_temperature=-5.0,
                            dhw_temperature=40.0),
-        start_time=datetime(2026, 1, 15, 6, 0),
+        start_time=datetime(2026, 1, 15, hour, 0),
         forecast=ForecastSeries(prices=np.array([1.0, 2.0, 3.0, 1.0, 2.0, 3.0]),
                                 outdoor_temps=np.full(6, -5.0)),
         limits=lim))
@@ -6152,21 +6153,26 @@ def _mpo_ddd90b1f_guard():
     return stored_heat_survival(0.1, 15.0, 1.0, ambient=20.0) == 1.0
 
 
-def _mpo_row_cost(cop_end, cop_buffer):
+def _mpo_row_cost(cop_end, cop_buffer, refill=None):
+    """One plan's terminal cost: a 1 kWh slab and a 1 kWh buffer deficit at 2 SEK/kWh."""
     from heatpump_optimizer.optimizer import _terminal_row_cost
     row_cost, _ = _terminal_row_cost(
-        2.0, cop_end, cop_buffer, ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)))
+        2.0, cop_end, cop_buffer, ((1.0, "slab", 30.0, 1.0), (1.0, "buffer", 50.0, 1.0)), refill)
     return row_cost([1.0, 1.0])
 
 
 def _mpo_1a5e5be6():
-    """_terminal_row_cost: a zero house COP beside a working buffer COP prices finitely (1a5e5be6)."""
-    return math.isfinite(_mpo_row_cost(0.0, 2.0)) and _mpo_row_cost(0.0, 2.0) > _mpo_row_cost(1.0, 2.0)
+    """_terminal_row_cost: under a part-load refill, a zero house COP beside a working buffer COP prices finitely (1a5e5be6)."""
+    refill = lambda kwh: 1.25 * kwh  # noqa: E731
+    return (math.isfinite(_mpo_row_cost(0.0, 2.0, refill))
+            and _mpo_row_cost(0.0, 2.0, refill) > _mpo_row_cost(1.0, 2.0, refill))
 
 
 def _mpo_a8295e2d():
-    """_terminal_row_cost: a zero buffer COP beside a working house COP prices finitely (a8295e2d)."""
-    return math.isfinite(_mpo_row_cost(2.0, 0.0)) and _mpo_row_cost(2.0, 0.0) > _mpo_row_cost(2.0, 1.0)
+    """_terminal_row_cost: under a part-load refill, a zero buffer COP beside a working house COP prices finitely (a8295e2d)."""
+    refill = lambda kwh: 1.25 * kwh  # noqa: E731
+    return (math.isfinite(_mpo_row_cost(2.0, 0.0, refill))
+            and _mpo_row_cost(2.0, 0.0, refill) > _mpo_row_cost(2.0, 1.0, refill))
 
 
 def _mpo_9bb715a6():
@@ -6445,9 +6451,10 @@ def _mpo_8d062eb9():
 
 
 def _mpo_dhw_floor_level():
-    """A capped hot-water plan whose blocks sit at the planner's 0.1 kW floor, and an uncapped one."""
-    capped, free = _mpo_dhw_plan(0.1), _mpo_dhw_plan()
-    return capped, free
+    """From 02:00, ahead of the 06:00 window: a plan capped at 0.1 kW total, whose blocks sit at
+    the planner's 0.1 kW floor (dhw_planner.py: a cap that low is an infeasibility, not a plan),
+    and the uncapped plan, whose block is real heating."""
+    return _mpo_dhw_plan(0.1, hour=2), _mpo_dhw_plan(hour=2)
 
 
 def _mpo_ac159d7b():
@@ -6460,10 +6467,10 @@ def _mpo_ac159d7b():
 
 def _mpo_24899d07():
     """_optimize_with_dhw: blocks at the 0.1 kW planning floor are not pre-heat hours (24899d07)."""
-    capped, _ = _mpo_dhw_floor_level()
-    run = [v == 0.1 for v in capped.dhw_power_schedule]
-    window = capped.predictive_info["dhw_in_demand_window"]
-    return any(run) and window is True and capped.predictive_info["dhw_preheat_hours"] == 0.0
+    capped, free = _mpo_dhw_floor_level()
+    return (capped.dhw_power_schedule[0] == 0.1 and capped.predictive_info["dhw_in_demand_window"] is False
+            and capped.predictive_info["dhw_preheat_hours"] == 0.0
+            and free.predictive_info["dhw_preheat_hours"] > 0.0)
 
 
 def _mpo_495d6b24():
