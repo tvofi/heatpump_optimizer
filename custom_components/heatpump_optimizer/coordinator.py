@@ -6400,7 +6400,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if CONF_DHW_COOLING_RATE in params:
             # An explicit value replaces the learned one and resets its
             # sample count, so the learner starts from it again.
-            self._dhw_learner.set_cooling_rate(float(params[CONF_DHW_COOLING_RATE]))
+            self._dhw_learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))
         ctx = _ctx_of(self)
         self._ctx = replace(ctx, _config=_with_quiet_keys(ctx._config, params))  # #1910
 
@@ -7728,9 +7728,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         snaps = ring.snapshots
         install = probe_install(ctx._config)
         return {
-            "dhw_cooling_rate": round(self._dhw_learner.cooling_rate, 3),
-            "dhw_cooling_samples": self._dhw_learner.cooling_samples,
-            "dhw_cooling_rate_learned": self._dhw_learner.cooling_samples > 0,
+            "dhw_cooling_rate": round(self._dhw_learner.standby.rate, 3),
+            "dhw_cooling_samples": self._dhw_learner.standby.samples,
+            "dhw_cooling_rate_learned": self._dhw_learner.standby.samples > 0,
             "buffer_cooling_rate": self._buffer_cooling_rate,
             "buffer_cooling_samples": self._buffer_cooling_samples,
             "buffer_cooling_rate_learned": self._buffer_cooling_samples > 0,
