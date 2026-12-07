@@ -1,48 +1,26 @@
-base=c6e70c0b9ca71d907797db0bc0810bc0f5a48e22
+## vacuous probe
 VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0 (0 line revert(s), 0 hand-owed)
+## features_freeze
 FEATURES FREEZE: HOLDS (0 refusal(s))
-NORMALIZED mutation_budgets.json and mutation_ledger/: 7640 disposition(s), 0 retired key(s) naming no site
-STRUCTURE RATCHET PASSED
-
-NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main
-NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
-  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
-      tests/features_surface.py
-      tests/mutation_ledger/killed_by/snapshots.py/@module.CONST.ad6e2476.json
-      tests/mutation_ledger/killed_by/snapshots.py/SnapshotRing.best_restore.BOOLOP.f70f59c9.json
-      tests/mutation_ledger/killed_by/snapshots.py/SnapshotRing.best_restore.CMP_BOUND.c2b4c0a7.json
-      tests/mutation_ledger/killed_by/snapshots.py/SnapshotRing.best_restore.GUARD_OFF.d44ac013.json
+## normalize
+NORMALIZED mutation_budgets.json and mutation_ledger/: 7909 disposition(s), 0 retired key(s) naming no site
+?? ".git\n/"
+## unpinned snapshots.py
 BOOLOP 0
 CMP_BOUND 0
 CONST 0
 GUARD_OFF 0
 RETURN_DEL 0
 CLAMP_DROP 0
-BOOLOP
-BOOLOP.log
-BR_CMP
-BR_CMP.log
-CONST
-CONST.log
-D_GO_FD
-D_GO_FD.log
-D_GO_OB
-D_GO_OB.log
-D_NULL_TR
-D_NULL_TR.log
-D_RD_BR
-D_RD_BR.log
-D_RD_OB
-D_RD_OB.log
-GUARD
-GUARD.log
-NULL
-NULL.log
-OB_CMP
-OB_CMP.log
-X_CONST9
-X_CONST9.log
-X_DROPALARM
-X_DROPALARM.log
+RAISE_DEL 0
+## structure
 
-[exited with code 0]
+STRUCTURE RATCHET PASSED
+## closure
+  MODE: FULL -- every test script runs, nothing is scoped out.
+## entities
+ModuleNotFoundError: No module named 'homeassistant'
+## closure (after removing stray untracked dir)
+  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
+## entities
+(entities.py stopped by the reviewer after ~8 min without output; CI gate green at this head covers it)

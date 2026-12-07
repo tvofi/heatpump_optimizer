@@ -1,4 +1,0 @@
-head b5128c7290647d642d044dc26d8c5bd0954e53b2; mutant OB_CMP
-  FAIL a bias exactly on the band edge never counts toward the drift alarm; one ulp over does  [edge alarmed=True days=7; over alarmed=True]
-1 of 509 FEATURE CHECKS (surface) FAILED
-rc=1

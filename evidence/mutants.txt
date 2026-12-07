@@ -1,0 +1,34 @@
+== NULL
+Traceback (most recent call last):
+  ok   frost hold: null control: a write passed above the threshold does not
+  ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
+== CONST
+Traceback (most recent call last):
+  ok   frost hold: null control: a write passed above the threshold does not
+  FAIL the ring keeps the last eight weekly snapshots, taken or loaded  [taken 16, loaded 16]
+  ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
+1 of 548 FEATURE CHECKS (surface) FAILED
+== BOOLOP
+Traceback (most recent call last):
+  ok   frost hold: null control: a write passed above the threshold does not
+  FAIL before the alarm raises, restore keeps a snapshot taken inside the streak  [alarmed=False streak='2026-01-16' restore={'older': True}]
+  ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
+1 of 548 FEATURE CHECKS (surface) FAILED
+== CMP_BOUND_br
+Traceback (most recent call last):
+  ok   frost hold: null control: a write passed above the threshold does not
+  FAIL during an alarm, a snapshot taken on the streak's first day is skipped for an older one  [alarmed=True restore={'streak_day': True}]
+  ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
+1 of 548 FEATURE CHECKS (surface) FAILED
+== CMP_BOUND_ob
+Traceback (most recent call last):
+  ok   frost hold: null control: a write passed above the threshold does not
+  FAIL a bias exactly on the band edge never counts toward the drift alarm; one ulp over does  [edge alarmed=True days=7; over alarmed=True]
+  ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
+1 of 548 FEATURE CHECKS (surface) FAILED
+== GUARD_OFF_br
+Traceback (most recent call last):
+  ok   frost hold: null control: a write passed above the threshold does not
+  FAIL restore warns once on a malformed accuracy field and never on an absent one  [malformed warned [], absent warned []]
+  ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
+1 of 548 FEATURE CHECKS (surface) FAILED
