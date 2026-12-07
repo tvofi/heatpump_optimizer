@@ -73,6 +73,23 @@ Why it checks what it checks
     either, and before this rule `--check` printed PLAN OK on one.
     `--self-test` plants each violation and proves the refusal fires.
 
+Token capacity (tvofi 2026-12-06/07)
+    `--capacity FILE` (else `$HPO_CAPACITY`) names the owner's capacity file:
+    run windows by account, pause windows with a reason, the accounts' use,
+    resets and burn. The schedule is drawn in seat time, where a pause has no
+    length; a pause cuts every running seat and each cut costs the file's
+    `straddle_resume_minutes` (default STRADDLE_RESUME_MINUTES, not measured);
+    a group not yet started that a pause would cut waits for the next window
+    when the wait costs no more than the cut, and its slot goes to the next
+    group in priority order. `apply_capacity` then moves every instant past
+    the pauses before it and restates the slack in wall hours; the plan
+    gains `capacity` (pauses, runs, accounts, burn, exhaustion, the closure
+    without pauses, the groups cut and deferred) and, with `--group-costs FILE`
+    (else `$HPO_GROUP_COSTS`, written by `tools/plan/group_costs.py`, read and
+    never imported), the per-window allocation of estimated cost against each
+    window's budget. Without a capacity file none of this runs and the plan is
+    byte-identical to one drawn without the option.
+
 plan.json shape
     schema; generated {roster_ref, roster_blob, start, version, round, durations,
     model {sizes_hours, live_remaining_fraction, sizes_provenance}, caps,
@@ -1066,7 +1083,8 @@ def git_commits_since_tag(repo: str) -> list:
 def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
                version: str, roster_ref: str = "", roster_blob: str = "",
                roster_path: str = "", *, round_n: int, since_tag: list | None = None,
-               evidence: dict | None = None, legacy: dict | None = None) -> dict:
+               evidence: dict | None = None, legacy: dict | None = None,
+               capacity: dict | None = None) -> dict:
     closing, why = closure_version(version, round_n)
     if why:
         raise PlanError(f"the round-close stamp: {why}")
@@ -1182,6 +1200,36 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     overflow_base = slots + 100
     exempt: set = set()         # critical-path groups started past the slots cap
     exempt_coord: set = set()   # ... or past the coordinator cap
+    # Token capacity (`capacity_bounds`): the seat-time minutes at which a
+    # pause cuts every running seat, what a cut costs, and whether a group
+    # that would be cut waits for the next window instead. None: no pauses.
+    cap_run = capacity_bounds(capacity, start) if capacity else None
+    cuts: dict = {}             # n -> pauses its work is cut by
+    deferred: set = set()       # groups the capacity rule held to the next window
+
+    def work_span(n: str, t: int) -> int:
+        """Seat minutes from a start at `t` to the end of the work: its
+        duration, plus the resume cost of every pause that cuts it."""
+        d = 0 if n in settled else dur_min[n]
+        if cap_run is None or d == 0:
+            return d
+        k, end = 0, t + d
+        for b in cap_run["bounds"]:
+            if t < b < end:
+                k += 1
+                end += cap_run["penalty"]
+        if k:
+            cuts[n] = k
+        return end - t
+
+    def waits_for_window(n: str, t: int) -> int | None:
+        """The bound a group starts at instead of being cut: the first pause
+        its work would cross, when waiting for it costs no more than the cut
+        does. None when it runs now."""
+        if cap_run is None or not cap_run["defer"] or n in started:
+            return None
+        b = next((b for b in cap_run["bounds"] if t < b < t + dur_min[n]), None)
+        return b if b is not None and b - t <= cap_run["penalty"] else None
 
     def free_slot() -> int | None:
         # A slot is held from the start to the merge, not to the end of the
@@ -1211,6 +1259,9 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             if coord[n] and n not in started and cc >= coord_cap and not cap_exempt:
                 coord_held.add(n)
                 continue
+            if waits_for_window(n, now) is not None:
+                deferred.add(n)
+                continue
             key = priority(n)
             if best is None or key < best[0]:
                 best = (key, n)
@@ -1232,7 +1283,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             s = held_slot()
             start_t[n] = t
             slot_of[n] = s
-            work_end[n] = t + (0 if n in settled else dur_min[n])
+            work_end[n] = t + work_span(n, t)
             running[n] = (s, work_end[n])
             if t == 0:
                 inherited.add(n)
@@ -1249,7 +1300,7 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
             s = free_slot()
             start_t[n] = t
             slot_of[n] = s
-            work_end[n] = t + dur_min[n]
+            work_end[n] = t + work_span(n, t)
             running[n] = (s, work_end[n])
             ready.discard(n)
             pending.discard(n)
@@ -1269,16 +1320,18 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
                 exempt.add(n)
             start_t[n] = t
             slot_of[n] = s
-            work_end[n] = t + dur_min[n]
+            work_end[n] = t + work_span(n, t)
             running[n] = (s, work_end[n])
             ready.discard(n)
             pending.discard(n)
 
-        if not running and not finished:
+        held_for = sorted({w for n in ready if (w := waits_for_window(n, t)) is not None})
+        if not running and not finished and not held_for:
             break
 
-        # 2. Advance to the next event: a finish, or the end of a batch window.
-        events = [we for _, we in running.values()]
+        # 2. Advance to the next event: a finish, or the end of a batch window
+        #    (or the window a capacity-held group waits for).
+        events = [we for _, we in running.values()] + held_for[:1]
         if finished:
             events.append(min(finished.values()) + batch_window)
         t = max(t, min(events))
@@ -1479,6 +1532,12 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
         }
         if n in exempt:
             groups_out[n]["exempt"] = True
+        if cap_run is not None:
+            groups_out[n]["work_minutes"] = work_end[n] - start_t[n]
+            if n in cuts:
+                groups_out[n]["pause_cuts"] = cuts[n]
+            if n in deferred and start_t[n] in cap_run["bounds"]:
+                groups_out[n]["capacity_deferred"] = True
         if n in exempt_coord:
             groups_out[n]["exempt_coordinator"] = True
         if n in design_only:
@@ -1597,7 +1656,8 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
 def build_round_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
                      version: str, roster_ref: str = "", roster_blob: str = "",
                      roster_path: str = "", *, round_n: int, since_tag: list | None = None,
-                     evidence: dict | None = None, legacy: dict | None = None) -> dict:
+                     evidence: dict | None = None, legacy: dict | None = None,
+                     capacity: dict | None = None) -> dict:
     """`build_plan` over the groups of round `round_n` only, plus the next
     round's preliminary plan under `next_round` when the roster holds its
     groups. A round's plan, closure and lanes cover that round's groups
@@ -1608,22 +1668,25 @@ def build_round_plan(roster: dict, durations: dict, caps: dict, start: dt.dateti
     if not later:
         return build_plan(roster, durations, caps, start, version, roster_ref, roster_blob,
                           roster_path, round_n=round_n, since_tag=since_tag,
-                          evidence=evidence, legacy=legacy)
+                          evidence=evidence, legacy=legacy, capacity=capacity)
     for n, g in groups_of(roster).items():
         a = next((a for a in g.get("after") or [] if a in later), None)
         if n not in later and a:
             raise PlanError(f"{n}: after-edge names a group of a later round: {a}")
     plan = build_plan(roster_lib.round_roster(roster, round_n), durations, caps, start, version,
                       roster_ref, roster_blob, roster_path, round_n=round_n,
-                      since_tag=since_tag, evidence=evidence, legacy=legacy)
+                      since_tag=since_tag, evidence=evidence, legacy=legacy,
+                      capacity=capacity)
     plan["next_round"] = next_round_preview(later, durations, caps, plan, roster_ref,
-                                            roster_blob, roster_path, evidence, legacy)
+                                            roster_blob, roster_path, evidence, legacy,
+                                            capacity)
     return plan
 
 
 def next_round_preview(later: dict, durations: dict, caps: dict,
                        plan: dict, roster_ref: str, roster_blob: str, roster_path: str,
-                       evidence: dict | None, legacy: dict | None) -> dict:
+                       evidence: dict | None, legacy: dict | None,
+                       capacity: dict | None = None) -> dict:
     """The next round's preliminary plan: its groups on the same duration model
     and caps, starting at `plan`'s closure. Only the nearest later round is
     scheduled; groups of rounds past it are counted in `beyond`. An
@@ -1640,7 +1703,7 @@ def next_round_preview(later: dict, durations: dict, caps: dict,
     try:
         out["plan"] = build_plan(sub, durations, caps, at, plan["summary"]["closure_stamp"],
                                  roster_ref, roster_blob, roster_path, round_n=nxt,
-                                 evidence=evidence, legacy=legacy)
+                                 evidence=evidence, legacy=legacy, capacity=capacity)
     except PlanError as exc:
         out["unavailable"] = str(exc)
     return out
@@ -1726,6 +1789,313 @@ def peak_seats(groups_out: dict, start: dt.datetime) -> int:
 
 def iso(start: dt.datetime, minutes: int) -> str:
     return (start + dt.timedelta(minutes=int(round(minutes)))).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+# ------------------------------------------------------------------- capacity
+#
+# The owner's token capacity (tvofi 2026-12-06: "make the plan html visualise
+# and account for any gaps due to my weekly limit"). Seats run on weekly-limited
+# accounts; while every account is spent no seat runs. `--capacity FILE` (or
+# HPO_CAPACITY) names the file: run and pause windows, the accounts, their
+# resets and the measured burn. The schedule is drawn in SEAT time, in which a
+# pause has no length, so its order, caps and critical path are the model's own;
+# `apply_capacity` then moves every instant past the pauses before it. Two
+# rules act in seat time: a pause cuts every running seat, and a cut costs
+# `straddle_resume_minutes` (the re-fired seat resumes from its refs); a group
+# not yet started whose work a pause would cut waits for the next window when
+# that wait costs no more than the cut, and its slot goes to the next group in
+# priority order. Without the file, nothing here runs and the plan is
+# byte-identical to one drawn before it existed.
+
+CAPACITY_ENV = "HPO_CAPACITY"
+GROUP_COSTS_ENV = "HPO_GROUP_COSTS"
+#: The resume cost of a cut when the capacity file names none. Not measured:
+#: the plan records which figure it used (`capacity.straddle_resume_minutes`).
+STRADDLE_RESUME_MINUTES = 60
+_ISO_IN_TEXT = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
+
+
+def _utc(s: str) -> dt.datetime:
+    """An ISO 8601 instant as naive UTC, floored to the plan's minute."""
+    t = dt.datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    if t.tzinfo is not None:
+        t = t.astimezone(dt.timezone.utc).replace(tzinfo=None)
+    return t.replace(second=0, microsecond=0)
+
+
+def _mins(a: dt.datetime, b: dt.datetime) -> int:
+    return int((b - a).total_seconds() // 60)
+
+
+def load_capacity(path) -> dict:
+    """The capacity file, read and refused rather than guessed: a window of an
+    unknown kind, an unreadable instant, a pause without both ends, or two
+    pauses that overlap is a PlanError. Returns {"doc", "pauses"}, the pauses
+    as sorted (from, to, reason)."""
+    try:
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise PlanError(f"capacity file {path}: {exc}") from exc
+    wins = doc.get("windows") if isinstance(doc, dict) else None
+    if not isinstance(wins, list):
+        raise PlanError(f"capacity file {path}: no windows list")
+    pauses = []
+    for i, w in enumerate(wins):
+        if w.get("kind") not in ("run", "pause"):
+            raise PlanError(f"capacity window {i}: kind {w.get('kind')!r} is not run or pause")
+        try:
+            a = _utc(w["from"])
+            b = _utc(w["to"]) if w.get("to") else None
+        except (KeyError, TypeError, ValueError) as exc:
+            raise PlanError(f"capacity window {i}: unreadable instant ({exc})") from exc
+        if w["kind"] == "pause":
+            if b is None or b <= a:
+                raise PlanError(f"capacity window {i}: a pause needs from < to")
+            pauses.append((a, b, str(w.get("reason") or "")))
+    pauses.sort()
+    for (_, b1, _), (a2, _, _) in zip(pauses, pauses[1:]):
+        if a2 < b1:
+            raise PlanError("capacity: two pause windows overlap")
+    return {"doc": doc, "pauses": pauses}
+
+
+def wall_minutes(origin: dt.datetime, pauses: list, work: int) -> int:
+    """Wall minutes from `origin` once `work` seat minutes have run: a pause
+    counts zero. Work that ends exactly where a pause begins ends there."""
+    t, left = origin, work
+    for a, b, _ in pauses:
+        if b <= t:
+            continue
+        if a > t:
+            room = _mins(t, a)
+            if left <= room:
+                return _mins(origin, t) + left
+            left -= room
+        t = b
+    return _mins(origin, t) + left
+
+
+def work_minutes(origin: dt.datetime, pauses: list, wall: int) -> int:
+    """Seat minutes run between `origin` and `origin + wall`."""
+    end = origin + dt.timedelta(minutes=wall)
+    paused = sum(max(0, _mins(max(a, origin), min(b, end))) for a, b, _ in pauses)
+    return wall - paused
+
+
+def capacity_bounds(capacity: dict, start: dt.datetime) -> dict:
+    """What `build_plan` needs, relative to its own `start` (a next round's plan
+    starts at this one's closure, in seat time): the seat minute of every pause
+    start after `start`, the cut's cost, and whether the deferral rule acts."""
+    origin = capacity.get("origin") or start
+    off = _mins(origin, start)
+    bounds = sorted({work_minutes(origin, capacity["pauses"], _mins(origin, a)) - off
+                     for a, _, _ in capacity["pauses"] if a > origin})
+    return {"bounds": [b for b in bounds if b > 0],
+            "penalty": int(capacity.get("penalty", STRADDLE_RESUME_MINUTES)),
+            "defer": bool(capacity.get("defer", True))}
+
+
+def capacity_run(cap: dict, origin: dt.datetime, defer: bool = True) -> dict:
+    """`build_plan`'s `capacity` argument from a loaded capacity file."""
+    doc = cap["doc"]
+    pen = doc.get("straddle_resume_minutes", STRADDLE_RESUME_MINUTES)
+    if isinstance(pen, bool) or not isinstance(pen, (int, float)) or pen < 0:
+        raise PlanError(f"capacity: straddle_resume_minutes {pen!r} is not a minute count")
+    return {"origin": origin, "pauses": cap["pauses"], "penalty": int(pen), "defer": defer}
+
+
+def _warp(p: dict, conv, top: bool) -> None:
+    """Every instant of plan `p` through `conv`, in place, the nested next
+    round's plan included. Instants inside prose (a start reason) move too."""
+    def text(s):
+        return _ISO_IN_TEXT.sub(lambda m: conv(m.group(0)), s) if isinstance(s, str) else s
+
+    def move(d: dict, *keys: str) -> None:
+        for k in keys:
+            if d.get(k):
+                d[k] = conv(d[k])
+    for g in (p.get("groups") or {}).values():
+        move(g, "start", "finish")
+        if "start_reason" in g:
+            g["start_reason"] = text(g["start_reason"])
+    for w in p.get("waves") or []:
+        move(w, "opens", "drains")
+    for x in (p.get("batches") or []) + (p.get("stamps") or []):
+        move(x, "at")
+    move(p.get("summary") or {}, "closure", "post_closure_finish")
+    for x in (p.get("binding") or {}).get("links") or []:
+        move(x, "start", "finish")
+    for x in (p.get("generated") or {}).get("inherited_dependency_violations") or []:
+        move(x, "dependent_start", "dependency_finish")
+    if not top:
+        move(p.get("generated") or {}, "start")
+    nr = p.get("next_round")
+    if nr:
+        move(nr, "starts_at")
+        if nr.get("plan"):
+            _warp(nr["plan"], conv, top=False)
+
+
+def apply_capacity(plan: dict, cap: dict, unpaused: dict | None = None,
+                   costs: dict | None = None) -> dict:
+    """Plan `plan`, drawn in seat time, moved to wall time; and its `capacity`
+    record for the page. `unpaused` is the same roster planned with no capacity
+    file: its closure is the page's "without pauses". Order, caps and the
+    critical path are unchanged; every start, finish, wave, batch, stamp and
+    the closure move past the pauses before them, and the slack is restated in
+    wall hours."""
+    origin = _utc(plan["generated"]["start"])
+    pauses = cap["pauses"]
+
+    def conv(s: str) -> str:
+        return iso(origin, wall_minutes(origin, pauses, _mins(origin, _utc(s))))
+
+    seat_closure = plan["summary"]["closure"]
+    work = {n: (_mins(origin, _utc(g["start"])), g.get("work_minutes"))
+            for n, g in plan["groups"].items() if g.get("start") and not g.get("done")}
+    _warp(plan, conv, top=True)
+    s, b = plan["summary"], plan.get("binding") or {}
+    closure = _utc(s["closure"])
+    s["wall_hours"] = round(_mins(origin, closure) / 60.0, 2)
+    s["closure_seat_time"] = seat_closure
+    if b:
+        cp_end = wall_minutes(origin, pauses, int(round(b["critical_path_hours"] * 60)))
+        b["critical_path_slack_seat_hours"] = b["critical_path_slack_hours"]
+        b["critical_path_slack_hours"] = round((_mins(origin, closure) - cp_end) / 60.0, 2)
+    doc = cap["doc"]
+    shown = [(a, z, r) for a, z, r in pauses if z > origin and a < closure]
+    rec = {
+        "measured_at": doc.get("measured_at"),
+        "straddle_resume_minutes": int(doc.get("straddle_resume_minutes",
+                                               STRADDLE_RESUME_MINUTES)),
+        "pauses": [{"from": iso(a, 0), "to": iso(z, 0), "reason": r,
+                    "hours": round(_mins(max(a, origin), min(z, closure)) / 60.0, 2)}
+                   for a, z, r in shown],
+        "paused_hours": round(sum(max(0, _mins(max(a, origin), min(z, closure)))
+                                  for a, z, _ in pauses) / 60.0, 2),
+        "runs": [{"from": w.get("from"), "to": w.get("to"), "account": w.get("account")}
+                 for w in doc["windows"] if w.get("kind") == "run"
+                 and (not w.get("to") or _utc(w["to"]) > origin)],
+        "accounts": [{k: v for k, v in a.items() if not k.startswith("_")}
+                     for a in doc.get("accounts") or []],
+        "burn_pct_per_hour": _burn(doc),
+        "exhaustion": _exhaustion(doc),
+        "deferred": sorted(n for n, g in plan["groups"].items() if g.get("capacity_deferred")),
+        "cut": {n: g["pause_cuts"] for n, g in sorted(plan["groups"].items())
+                if g.get("pause_cuts")},
+    }
+    if unpaused is not None:
+        rec["closure_without_pauses"] = unpaused["summary"]["closure"]
+        rec["wall_hours_without_pauses"] = unpaused["summary"]["wall_hours"]
+    if costs is not None:
+        rec["allocation"] = allocation(origin, pauses, doc, work, plan["groups"], costs,
+                                       closure)
+        rec["costs"] = {k: costs[k] for k in ("unit", "generated_at", "scale", "scale_unit",
+                                              "classes", "overhead", "totals") if k in costs}
+    plan["capacity"] = rec
+    return plan
+
+
+def _burn(doc: dict) -> dict:
+    """Measured burn, % of the account's week per hour, by account id."""
+    out = {}
+    for a in doc.get("accounts") or []:
+        v = a.get("burn_pct_per_hour", doc.get(f"burn_pct_per_hour_{a.get('id')}"))
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            out[str(a.get("id"))] = float(v)
+    return out
+
+
+def _exhaustion(doc: dict) -> dict:
+    """When each account with a measured use and burn reaches 100 %, at that burn."""
+    out, burn = {}, _burn(doc)
+    for a in doc.get("accounts") or []:
+        i, used = str(a.get("id")), a.get("weekly_used_pct")
+        if i in burn and burn[i] > 0 and isinstance(used, (int, float)) and doc.get("measured_at"):
+            at = _utc(doc["measured_at"]) + dt.timedelta(hours=(100.0 - used) / burn[i])
+            out[i] = iso(at.replace(second=0, microsecond=0), 0)
+    return out
+
+
+def load_group_costs(path) -> dict:
+    """The per-group cost file the cost seat writes (unit `pct_week_A`;
+    `groups: {id: {p50, p90}}`). Read, never recomputed here: its blend and
+    scale are the cost model's, and the page only copies them."""
+    try:
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise PlanError(f"group costs {path}: {exc}") from exc
+    if not isinstance(doc, dict) or not isinstance(doc.get("groups"), dict):
+        raise PlanError(f"group costs {path}: no groups map")
+    if doc.get("unit") != "pct_week_A":
+        raise PlanError(f"group costs {path}: unit {doc.get('unit')!r}, expected pct_week_A")
+    return doc
+
+
+def _budget(doc: dict, w: dict, origin: dt.datetime) -> tuple:
+    """(budget in % of A's week, basis) for run window `w`, or (None, why)."""
+    if isinstance(w.get("budget_pct_A"), (int, float)):
+        return float(w["budget_pct_A"]), "the window's budget_pct_A"
+    acc = next((a for a in doc.get("accounts") or [] if a.get("id") == w.get("account")), None)
+    if acc is None:
+        return None, f"no account {w.get('account')!r}"
+    burn_a = _burn(doc).get("A")
+    if "usable_hours_after_reset" in acc:
+        if burn_a is None:
+            return None, "no measured burn for A to price usable hours"
+        return (round(acc["usable_hours_after_reset"] * burn_a, 2),
+                f"{acc['usable_hours_after_reset']} h at A's {burn_a} %/h")
+    used, reset = acc.get("weekly_used_pct"), acc.get("resets_at")
+    if reset and _utc(w["from"]) >= _utc(reset):
+        return 100.0, f"a fresh week after the {reset} reset"
+    if isinstance(used, (int, float)):
+        return round(100.0 - used, 2), f"100 - {used} % used at {doc.get('measured_at')}"
+    return None, "no weekly_used_pct"
+
+
+def allocation(origin, pauses, doc, work, groups, costs, closure) -> list:
+    """Per run window: the groups whose work falls in it, their estimated cost
+    (p50 and p90, spread over each group's seat minutes), the window's budget
+    and what is left. A group the cost file does not price is listed as
+    unpriced, never given a cost."""
+    rows = []
+    for w in doc["windows"]:
+        if w.get("kind") != "run":
+            continue
+        a = max(_utc(w["from"]), origin)
+        z = _utc(w["to"]) if w.get("to") else closure
+        if z <= a:
+            continue
+        wa, wz = work_minutes(origin, pauses, _mins(origin, a)), work_minutes(origin, pauses, _mins(origin, z))
+        p50 = p90 = 0.0
+        names, unpriced = [], []
+        for n, (s0, span) in sorted(work.items()):
+            span = span if span is not None else groups[n].get("duration_minutes") or 0
+            lo, hi = max(s0, wa), min(s0 + span, wz)
+            if hi <= lo and not (span == 0 and wa <= s0 < wz):
+                continue
+            share = (hi - lo) / span if span else 1.0
+            c = costs["groups"].get(n)
+            if not c:
+                unpriced.append(n)
+                continue
+            names.append(n)
+            p50 += share * float(c.get("p50") or 0)
+            p90 += share * float(c.get("p90") or 0)
+        budget, basis = _budget(doc, w, origin)
+        # Seat-independent spend (orchestrator, local seats) is charged to no
+        # group: the capacity file's rate, else the cost model's measured one.
+        rate = doc.get("overhead_pct_A_per_hour")
+        if rate is None:
+            rate = (costs.get("overhead") or {}).get("pct_per_hour") or 0
+        overhead = float(rate) * (wz - wa) / 60.0
+        left = None if budget is None else round(budget - overhead - p50, 2)
+        rows.append({"account": w.get("account"), "from": iso(a, 0), "to": iso(z, 0),
+                     "open_ended": not w.get("to"), "budget_pct": budget,
+                     "budget_basis": basis, "overhead_pct": round(overhead, 2),
+                     "p50_pct": round(p50, 2), "p90_pct": round(p90, 2), "left_pct": left,
+                     "groups": names, "unpriced": unpriced})
+    return rows
 
 
 # ---------------------------------------------------------------------- check
@@ -2998,6 +3368,129 @@ def selftest() -> int:
     expect("the gate price includes the cancelled-leg rerun",
            abs(gate - want_gate) < 1e-6, f"{gate} != {want_gate}")
 
+    # Token capacity (tvofi 2026-12-06/07): pauses count zero seat time; a
+    # pause cuts running seats; a group that would be cut waits for the next
+    # window when that is cheaper. Every arm is offline.
+    o = dt.datetime(2026, 1, 5, 0, 0)
+    caps = dict(DEFAULT_CAPS, slots=6, seats=8)
+    croster = {"groups": [
+        {"group": "A", "size": "S", "lane": "Core model", "kind": "defect",
+         "after": [], "resume": {"stage": "not-started"}},
+        {"group": "B", "size": "M", "lane": "Core model", "kind": "defect",
+         "after": ["A"], "resume": {"stage": "not-started"}},
+        {"group": "C", "size": "S", "lane": "Instruments", "kind": "instrument",
+         "after": [], "resume": {"stage": "not-started"}},
+        {"group": "D", "size": "L", "lane": "Learners", "kind": "owner",
+         "after": ["B"], "resume": {"stage": "not-started"}}]}
+    start = o
+    cbase = build_plan(croster, durations, caps, start, "v1.0.0", round_n=FIXTURE_ROUND)
+    pz = [(o + dt.timedelta(minutes=60), o + dt.timedelta(minutes=180), "spent")]
+    expect("capacity: seat minutes before a pause are wall minutes; after it they "
+           "move by its length; work ending at its start ends there",
+           [wall_minutes(o, pz, w) for w in (0, 30, 60, 61, 100)] == [0, 30, 60, 181, 220]
+           and work_minutes(o, pz, 220) == 100 and work_minutes(o, pz, 120) == 60,
+           str([wall_minutes(o, pz, w) for w in (0, 30, 60, 61, 100)]))
+    expect("capacity: an origin inside a pause starts at its end",
+           wall_minutes(o + dt.timedelta(minutes=90), pz, 0) == 90
+           and wall_minutes(o + dt.timedelta(minutes=90), pz, 1) == 91)
+
+    def cap_of(pauses, penalty=0, windows=None):
+        doc = {"windows": windows or [
+            {"kind": "pause", "from": iso(a, 0), "to": iso(b, 0), "reason": r}
+            for a, b, r in pauses], "straddle_resume_minutes": penalty}
+        return {"doc": doc, "pauses": list(pauses)}
+
+    def run_cap(rost, cap, defer=True, caps_=caps):
+        seat = build_plan(rost, durations, caps_, start, "v1.0.0", round_n=FIXTURE_ROUND,
+                          capacity=capacity_run(cap, start, defer))
+        return apply_capacity(json.loads(json.dumps(seat)), cap, cbase)
+
+    # Shift: a pause whose length is L, with no resume cost and no deferral,
+    # moves every instant after its start by exactly L and none before it.
+    base_close = _utc(cbase["summary"]["closure"])
+    mid = start + (base_close - start) / 2
+    mid = mid.replace(second=0, microsecond=0)
+    L = dt.timedelta(hours=7, minutes=13)
+    shifted = run_cap(croster, cap_of([(mid, mid + L, "fixture")]), defer=False)
+
+    def moved(a, b):
+        ta, tb = _utc(a), _utc(b)
+        return tb - ta == (L if ta > mid else dt.timedelta(0))
+    pairs = [(cbase["summary"]["closure"], shifted["summary"]["closure"])]
+    pairs += [(g[k], shifted["groups"][n][k]) for n, g in cbase["groups"].items()
+              for k in ("start", "finish") if g.get(k)]
+    pairs += [(a["at"], b["at"]) for a, b in zip(cbase["stamps"], shifted["stamps"])]
+    pairs += [(a["at"], b["at"]) for a, b in zip(cbase["batches"], shifted["batches"])]
+    expect("capacity: a schedule spanning a pause shifts by exactly the pause length "
+           "(closure, every start, finish, batch and stamp after it; nothing before it)",
+           all(moved(a, b) for a, b in pairs)
+           and _utc(shifted["summary"]["closure"]) - base_close == L
+           and shifted["capacity"]["closure_without_pauses"] == cbase["summary"]["closure"]
+           and shifted["critical_path"] == cbase["critical_path"] and check_plan(shifted) == [],
+           str([(a, b) for a, b in pairs if not moved(a, b)][:3]))
+    # Null control: a capacity file with no pause leaves every instant, the
+    # order and the critical path as they were (unlimited capacity: today's cbase).
+    same = run_cap(croster, cap_of([], penalty=60, windows=[
+        {"kind": "run", "account": "A", "from": iso(start, 0), "to": None}]))
+    keys = ("groups", "waves", "batches", "stamps", "critical_path")
+    strip = {"work_minutes", "pause_cuts", "capacity_deferred"}
+    expect("capacity null control: no pause, the same plan (order, instants, critical path)",
+           all(json.dumps({n: {k: v for k, v in g.items() if k not in strip}
+                           for n, g in same[k].items()} if k == "groups" else same[k],
+                          sort_keys=True)
+               == json.dumps(cbase[k], sort_keys=True) for k in keys)
+           and same["summary"]["closure"] == cbase["summary"]["closure"]
+           and not same["capacity"]["cut"] and not same["capacity"]["deferred"])
+    # Capacity-aware order: one slot, a long group (L, 6 h) ahead of a short one
+    # (S, 2 h) by height, a pause 2.5 h in, a cut costing 3 h. Naive: L runs
+    # into the pause and pays the cut, S waits behind it. Aware: S fills the
+    # window's tail, L waits for the next window, and the round closes earlier.
+    one = dict(caps, slots=1, seats=1)
+    pair = {"groups": [
+        {"group": "LONG", "size": "L", "lane": "Core model", "kind": "defect", "after": [],
+         "resume": {"stage": "not-started"}},
+        {"group": "SHORT", "size": "S", "lane": "Instruments", "kind": "instrument",
+         "after": [], "resume": {"stage": "not-started"}}]}
+    gap = [(start + dt.timedelta(minutes=150), start + dt.timedelta(hours=20), "fixture")]
+    naive = run_cap(pair, cap_of(gap, penalty=180), defer=False, caps_=one)
+    aware = run_cap(pair, cap_of(gap, penalty=180), defer=True, caps_=one)
+    deadline = _utc(aware["summary"]["closure"]) + dt.timedelta(minutes=30)
+    expect("capacity-aware order: naive ordering misses a closure deadline the aware order "
+           "meets (short work fills the window's tail; the long group waits, uncut)",
+           _utc(naive["summary"]["closure"]) > deadline
+           and naive["groups"]["LONG"].get("pause_cuts") == 1
+           and aware["groups"]["LONG"].get("pause_cuts") is None
+           and aware["groups"]["LONG"].get("capacity_deferred") is True
+           and aware["groups"]["SHORT"]["start"] == iso(start, 0)
+           and naive["groups"]["SHORT"]["start"] > naive["groups"]["LONG"]["start"]
+           and check_plan(naive) == [] and check_plan(aware) == [],
+           f'naive {naive["summary"]["closure"]} aware {aware["summary"]["closure"]}')
+    # The allocation: budgets from the accounts, cost spread over seat minutes,
+    # an unpriced group listed and never given a cost.
+    acap = cap_of([], windows=[
+        {"kind": "run", "account": "A", "from": iso(start, 0), "to": iso(mid, 0)},
+        {"kind": "run", "account": "B", "from": iso(mid, 0), "to": None}])
+    acap["doc"].update(accounts=[{"id": "A", "weekly_used_pct": 80, "burn_pct_per_hour": 2.0},
+                                 {"id": "B", "usable_hours_after_reset": 10}],
+                       measured_at=iso(start, 0))
+    seat = build_plan(croster, durations, caps, start, "v1.0.0", round_n=FIXTURE_ROUND,
+                      capacity=capacity_run(acap, start))
+    priced = {"unit": "pct_week_A", "groups": {"A": {"p50": 4.0, "p90": 6.0},
+                                               "B": {"p50": 8.0, "p90": 12.0}}}
+    al = apply_capacity(seat, acap, cbase, priced)["capacity"]["allocation"]
+    expect("capacity allocation: budgets from the accounts (A 100-80, B 10 h at A's burn), "
+           "the priced cost conserved across windows, an unpriced group listed, not costed",
+           [r["budget_pct"] for r in al] == [20.0, 20.0]
+           and abs(sum(r["p50_pct"] for r in al) - 12.0) < 0.05
+           and all("D" not in r["groups"] for r in al)
+           and any("D" in r["unpriced"] for r in al)
+           and al[0]["left_pct"] == round(20.0 - al[0]["p50_pct"], 2), str(al))
+    try:
+        load_capacity(Path(__file__))
+        expect("capacity: an unreadable capacity file is refused", False)
+    except PlanError:
+        expect("capacity: an unreadable capacity file is refused", True)
+
     # Each arm above must go red when its subject is deleted. A self-test that
     # survives its own removal is the defect the arms exist to catch. The
     # harness first proves the copy is sound UNMUTATED -- with durations.json
@@ -3037,6 +3530,12 @@ def selftest() -> int:
             return "".join(parts)
 
         mutations = [
+            ("capacity-warp",
+             _m("def wall_minutes(origin: ", "dt.datetime, pauses: list, work: int) -> int:"),
+             _m("left -= ", "room"), "pass"),
+            ("capacity-defer",
+             _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
+             _m("if waits_for_window(n, now) ", "is not None:"), "if False:"),
             ("earliest-attempt",
              _m("def _ingest_check_runs(", "lines, want) -> dict:"),
              _m("if prev is None or started ", '< prev["started"]:'), "if prev is None:"),
@@ -3525,6 +4024,12 @@ def parse_args(argv=None):
     p.add_argument("--coordinator-cap", type=int, default=DEFAULT_CAPS["coordinator_cap"])
     p.add_argument("--stamp-every", type=int, default=DEFAULT_CAPS["stamp_every"])
     p.add_argument("--batch-window-minutes", type=int, default=None)
+    p.add_argument("--capacity", default=None,
+                   help=f"token capacity file (run/pause windows); default ${CAPACITY_ENV}; "
+                        "absent: no pauses, the plan is unchanged")
+    p.add_argument("--group-costs", default=None,
+                   help=f"per-group cost file (pct_week_A) for the capacity allocation; "
+                        f"default ${GROUP_COSTS_ENV}")
     return p.parse_args(argv)
 
 
@@ -3626,6 +4131,21 @@ def main(argv=None) -> int:
     plan = build_round_plan(roster, durations, caps, start, version, ref, blob,
                             roster_path=src, round_n=round_n, since_tag=since_tag,
                             evidence=evidence, legacy=legacy)
+    cap_path = args.capacity or os.environ.get(CAPACITY_ENV)
+    if cap_path:
+        # The same roster with no capacity is the page's "without pauses";
+        # the capacity plan is drawn in seat time, checked, then moved.
+        cap = load_capacity(cap_path)
+        unpaused = plan
+        plan = build_round_plan(roster, durations, caps, start, version, ref, blob,
+                                roster_path=src, round_n=round_n, since_tag=since_tag,
+                                evidence=evidence, legacy=legacy,
+                                capacity=capacity_run(cap, start))
+        costs_path = args.group_costs or os.environ.get(GROUP_COSTS_ENV)
+        bad = check_plan(plan)
+        if not bad:
+            plan = apply_capacity(plan, cap, unpaused,
+                                  load_group_costs(costs_path) if costs_path else None)
     bad = check_plan(plan)
     if bad:
         print("the model produced a violating plan; refusing to write it", file=sys.stderr)
@@ -3652,6 +4172,11 @@ def print_waves(plan: dict) -> None:
           f"| inherited coordinator {len(ic.get('groups') or [])}/{ic.get('cap')} "
           f"({len(g.get('inherited_dependency_violations') or [])} inherited "
           f"dependency inversion(s))")
+    c = plan.get("capacity")
+    if c:
+        print(f"capacity: closure {s['closure']} with pauses, "
+              f"{c.get('closure_without_pauses')} without | paused {c['paused_hours']} h | "
+              f"deferred {len(c['deferred'])} | cut {len(c['cut'])}")
     for n, a in (plan.get("absorbed") or {}).items():
         print(f"absorbed: {n} -> {a['into'] or '?'}" + (f"  {a['advisory']}" if a["advisory"] else ""))
     if s.get("post_closure"):
