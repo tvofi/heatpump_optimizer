@@ -778,6 +778,24 @@ R.check(
     and _cs_map_null[0] is None and abs(_cs_map_null[2] - _cs_map_null[1]) < 1e-12,
     f"flow {_cs_flow_rank[:4]} map {_cs_map_up[:4]} null {_cs_map_null[:4]}",
 )
+# A sensor's COP carries the lift of the supply the machine ran at, as a heat
+# reading's does, so the space reference is the law at that supply; without a
+# reading (null) it is the plan's own price.
+_cs_ref = _t2_coord(**_CS_SENSOR)
+_cs_ref._current_state.outdoor_temperature = 8.0
+_cs_ref._flow_bias.last_supply_c = 45.0
+_cs_ref_null = _cs_ref._cop_reference_curve()[0]
+_cs_ref._flow_bias.cop_reading = 3.0
+_cs_ref_read = _cs_ref._cop_reference_curve()[0]
+R.check(
+    "a COP sensor's reading is judged at the supply it ran at, as a heat reading is; with no reading the "
+    "reference is the plan's price (null)",
+    _cs_ref_read == _cs_ref._thermal_model.compute_cop_dhw(8.0, 45.0) != _cs_ref_null
+    and _cs_ref_null == _cs_ref._thermal_model.compute_cop(8.0)
+    and _in.space_reference_cop(_cs_ref._thermal_model, 8.0, True, 45.0) == _cs_ref_read
+    and _in.space_reference_cop(_cs_ref._thermal_model, 8.0, False, 45.0) == _cs_ref_null,
+    f"read {_cs_ref_read!r} null {_cs_ref_null!r}",
+)
 _cs_dead_fold = _cs_fold(None, heat=1.1, **_CS_THERMAL, **{_CS_COP: "sensor.cop"})
 _cs_infer = _cs_fold(None, **_CS_POWER)
 R.check(
