@@ -24,7 +24,7 @@ import io
 import sys
 import tokenize
 from dataclasses import astuple, replace
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -47,6 +47,7 @@ from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner
 from heatpump_optimizer import sensor as _cm_sensor
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord
 from heatpump_optimizer.coordinator import _publish_params as _cm_publish, _watch_lift as _cm_watch_lift
+from heatpump_optimizer.drift import Cusum
 from homeassistant.helpers import storage as _cm_storage
 from homeassistant.util import dt as _tr_dt
 from heatpump_optimizer.thermal_model import ThermalModel as _CmTM, ThermalParameters as _CmTP, ThermalState
@@ -829,6 +830,38 @@ R.check(
     f"upper scalar {np.asarray(_hy_ft[2]).tolist()} batch {_hy_fb['upper'][0].tolist()}",
 )
 
+R.section("the CUSUM latch edges and its starvation release (R11-MUTPIN-drift)")
+
+_CU_T = datetime(2026, 1, 15, 7, 0, tzinfo=UTC)
+# Both latch edges are inclusive. Dyadic inputs make each total exact:
+# 1.75 - 0.25 lands ON the 1.5 trip line, then 1.5 - 0.875 - 0.25 lands ON
+# the default release line 1.5 / 4 = 0.375.
+_cu_edge = Cusum(threshold=1.5, drift=0.25, side=-1)
+_cu_trip = _cu_edge.update(_CU_T, -1.75)
+R.check("a statistic landing exactly on the threshold trips the detector",
+        _cu_trip and _cu_edge.tripped and _cu_edge.stat == 1.5,
+        f"stat {_cu_edge.stat!r}; the trip line is `stat >= threshold`")
+_cu_rel = _cu_edge.update(_CU_T + timedelta(minutes=30), 0.875)
+R.check("a statistic decaying exactly onto the release level releases it",
+        _cu_rel and not _cu_edge.tripped and _cu_edge.stat == 0.375,
+        f"stat {_cu_edge.stat!r}; the release line is `stat <= threshold / 4`")
+
+_cu_quiet = Cusum(threshold=1.2, drift=0.08, side=-1)
+_cu_quiet.update(_CU_T, -0.4)
+_cu_quiet_evidence = list(_cu_quiet.evidence)
+R.check("an untripped detector is never 'released as stale', however long unfed",
+        not _cu_quiet.release_if_starved(_CU_T + timedelta(hours=10), 6.0)
+        and not _cu_quiet.tripped and _cu_quiet.stat > 0.0
+        and _cu_quiet.evidence == _cu_quiet_evidence,
+        "starvation releases a latch; a quiet detector keeps its statistic")
+
+_cu_blind = Cusum(threshold=1.2, drift=0.08, side=-1)
+_cu_blind.load({"stat": 2.0, "tripped": True})  # a pre-cap payload, no last_fed
+R.check("an unknown feed history is never released on first sight, even at a zero-hour window",
+        not _cu_blind.release_if_starved(_CU_T, 0.0)
+        and _cu_blind.tripped and _cu_blind.last_fed == _CU_T,
+        "the clock starts now; releasing needs an observed gap")
+
 
 # ---------------------------------------------------------------------------
 # R11 D12 P2-G4: each drawn zone's emitter is published, so the card types the
@@ -1359,5 +1392,64 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
         _tr_bad[_tr_k] = _tr_got[_tr_k]
 R.check("every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)",
         not _tr_bad, f"{_tr_bad}")
+
+R.section("the diagnosis's finite, no-op and threshold guards (R11-MUTPIN-diagnosis)")
+
+# diagnosis.attribute re-runs one interval through the thermal model, one
+# realised input swapped in at a time. Three guards decide which swaps run
+# and which shifts publish; each case drives one at its edge.
+from heatpump_optimizer import diagnosis as _dg_mod  # noqa: E402
+
+_dg_model = _tr_tm.ThermalModel(_tr_tm.ThermalParameters())
+_dg_state = _tr_tm.ThermalState(room_temperature=20.0, slab_temperature=25.0, outdoor_temperature=0.0)
+_dg_planned = {"electrical_power": 2.0, "outdoor_temp": 0.0, "wind_speed": 2.0, "solar_radiation": 0.0,
+               "external_heat_kw": 0.0, "dt_hours": 1.0, "humidity": None, "hour_of_day": None}
+_dg_base = _dg_mod._room_after(_dg_model, _dg_state, _dg_planned)
+
+# An infinite realised outdoor reading drives the real model's room to +-inf:
+# swapped in, it would publish an infinite contribution and an infinite
+# unexplained term. The finite guard skips it, as it skips nan.
+_dg_inf = [_dg_mod.attribute(_dg_model, _dg_state, _dg_planned, {"outdoor_temp": _v}, _dg_base)
+           for _v in (float("inf"), float("-inf"))]
+R.check(
+    "an infinite realised value is skipped: no contribution, a finite unexplained term",
+    all(r is not None and r["contributions"] == {} and np.isfinite(r["unexplained"]) for r in _dg_inf),
+    f"{_dg_inf}",
+)
+
+
+class _DgEchoModel:
+    """Duck model whose room after a step IS the outdoor input, counting its
+    simulate_step calls: a swap's room shift equals the outdoor difference
+    exactly, so both thresholds in ``attribute`` are driven at their bounds."""
+
+    params = SimpleNamespace(two_zone_enabled=False)
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def simulate_step(self, *args, outdoor_temp, **kwargs):
+        self.calls += 1
+        return SimpleNamespace(room_temperature=outdoor_temp)
+
+
+def _dg_echo(realised_outdoor):
+    model = _DgEchoModel()
+    report = _dg_mod.attribute(model, _dg_state, {"outdoor_temp": 0.0}, {"outdoor_temp": realised_outdoor}, 0.0)
+    return model.calls, report["contributions"]
+
+
+_dg_rows = {v: _dg_echo(v) for v in (0.0, 1e-9, 0.005)}
+R.check(
+    "a realised value equal to the planned one costs no swap simulation, and one differing by "
+    "exactly the 1e-9 tolerance is swapped",
+    _dg_rows[0.0] == (1, {}) and _dg_rows[1e-9][0] == 2,
+    f"{_dg_rows}",
+)
+R.check(
+    "a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped",
+    _dg_rows[0.005] == (2, {"outdoor_temp": 0.005}),
+    f"{_dg_rows}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
