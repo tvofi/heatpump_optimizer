@@ -17,7 +17,7 @@
 # Once the PR exists and its row is pushed (PR_ATTEMPT opened), the opener's checkout is collected
 # (pr_collect_wt, carry 6): update_pr.sh keeps the one per-PR checkout from then on, so a PR holds one
 # ~140 MB checkout, not two; a dirty or unpushed one is kept and named by pr_release_wt.
-# The tools are refused when origin/main is ahead of their checkout under tools/ (pr_tools_fresh).
+# The tools are refused when origin/toolchain/stable is ahead of their checkout under the seat paths (pr_tools_fresh).
 # The row is written and committed by delivery_row.sh's commit_row, the one
 # function update_pr.sh's ensure_row also calls (its header says why).
 # The arguments are checked before anything runs and every other stop reports
