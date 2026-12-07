@@ -1,0 +1,17 @@
+MUTANT slot_place_GUARD_OFF line 766: rc=1
+  FAIL R11-MUTPIN-topology each heading lists only the slots at its own place
+  FAIL R11-MUTPIN-topology a two-zone house lists the lower zone and floor loop, one zone does not
+2 of 465 GUARD PIN CHECKS FAILED
+MUTANT manual_setpoint_GUARD_OFF line 769: rc=1
+  FAIL R11-MUTPIN-topology a valve target with no entity shows its manual setpoint
+1 of 465 GUARD PIN CHECKS FAILED
+MUTANT two_zone_GUARD_OFF line 812: rc=1
+  FAIL R11-MUTPIN-topology a two-zone house lists the lower zone and floor loop, one zone does not
+1 of 465 GUARD PIN CHECKS FAILED
+MUTANT valve_GUARD_OFF line 833: rc=1
+  FAIL R11-MUTPIN-topology a valve target with no entity shows its manual setpoint
+  FAIL R11-MUTPIN-topology a throttling valve is named with its mode and its slots
+2 of 465 GUARD PIN CHECKS FAILED
+MUTANT gap_lines_GUARD_OFF line 873: rc=1
+  FAIL R11-MUTPIN-topology a priced sensor gap adds the gap panel; an unpriced one does not
+1 of 465 GUARD PIN CHECKS FAILED
