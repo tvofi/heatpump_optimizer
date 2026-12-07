@@ -895,11 +895,11 @@ R.check(
 )
 
 
-# UnflaggedCharge's wait for a charge's heat, at its edges. A fall is held; an
-# interval with no hot-water heat ending exactly DHW_CHARGE_SETTLE_HOURS after
-# it still joins (the wait is inclusive); the next one, past the wait and still
-# without heat, closes the episode and releases every held fall as booked
-# without the counter. Quarter-hour intervals keep the sums exact in binary.
+# UnflaggedCharge's wait for a charge's heat, at its edges. A fall is held. An
+# unheated interval ending exactly DHW_CHARGE_SETTLE_HOURS after it still joins:
+# the wait is inclusive. The next unheated one closes the episode and releases
+# every held fall as booked without the counter. Quarter-hour intervals keep the
+# sums exact in binary.
 from heatpump_optimizer.dhw_learning import DHW_CHARGE_SETTLE_HOURS, Held, UnflaggedCharge  # noqa: E402
 
 
