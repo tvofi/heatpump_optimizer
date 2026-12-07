@@ -1,0 +1,8 @@
+== wt-base 578ebe43c3ae3fdf1151e2404b1c6bec9457598f
+tree reads a COP sensor: False
+counter_sensor: the span's sensor figure None (unweighted 4.0, last 5.0)
+RESULT null=1.000000/withheld sensor_meter=1.000000/withheld sensor_estimate=1.000000/withheld sensor_dead=1.003000/graded thermal_meter=0.994000/graded counter_sensor=0.995087/graded
+== wt-head eba27052119b6359af7e883a5e5024ec35b02f2e
+tree reads a COP sensor: True
+counter_sensor: the span's sensor figure 4.25 (unweighted 4.0, last 5.0)
+RESULT null=1.000000/withheld sensor_meter=1.006000/graded sensor_estimate=1.006000/withheld sensor_dead=1.000000/refused:no_cop_reading thermal_meter=0.994000/graded counter_sensor=1.005540/graded

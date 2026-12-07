@@ -1,0 +1,29 @@
+onal sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [outside source (wood furnace), with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [outside source (wood furnace), with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [outside source (wood furnace), with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [outside source (wood furnace), with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [outside source (wood furnace), with optional sensors] factory_reset: an administrator reaches the handler
+
+ALL 507 FEATURE CHECKS (surface) PASSED
