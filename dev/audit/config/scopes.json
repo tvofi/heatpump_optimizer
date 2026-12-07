@@ -412,7 +412,7 @@
       "tools/audit/seat/{p,q,r,s,t,u,v,w,x,y,z}*",
       "tools/audit/*",
       "tools/audit/{archscore,round4}/**",
-      "tools/{ci,coverage,devices,merge,plan,release,replay,site}/**"
+      "tools/{ci,coverage,devices,merge,release,replay,site}/**"
      ],
      "steps": [
       "M1",
@@ -466,6 +466,7 @@
       ".claude/hooks/*.sh",
       ".claude/workflows/*.js",
       "dev/audit/harnesses/**",
+      "tools/plan/**",
       "tools/policy/**",
       "tests/g*"
      ],
