@@ -977,7 +977,6 @@ R.check(
     f"{len(_cls_cells)} cells; wrong {_cls_wrong}",
 )
 
-
 R.section("the diagnosis's finite, no-op and threshold guards (R11-MUTPIN-diagnosis)")
 
 # diagnosis.attribute re-runs one interval through the thermal model, one
