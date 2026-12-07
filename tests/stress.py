@@ -1949,9 +1949,9 @@ WORK_ALLOWANCE_KEYS = {"evals": "evals_allowance", "simulate": "simulate_allowan
 #: the solver evaluations and 2.103x the simulate steps on a byte-equal plan
 #: (objective 13.031796647591033 on both sides), approved under mandate
 #: 6893738184. EXPIRY: the row's allowance is live only while the baseline
-#: reads the pre-change count (``baseline_below``); once main carries the
-#: change it is inert and the scenario is judged at SCENARIO_WORK_FACTOR
-#: (1.80x) again, so the row and this entry are then dead weight to delete.
+#: reads the pre-change count (``baseline_below``). Once main carries the
+#: change it is inert, and the scenario is judged at SCENARIO_WORK_FACTOR
+#: (1.80x) again; the row and this entry are then dead weight to delete.
 #: Every other scenario and channel stays under DETECTION_TARGET.
 OVER_TARGET_ALLOWANCES = {
     ("shoulder/tariff+pv", "evals_allowance"): 2.10,
@@ -1963,9 +1963,9 @@ def work_channel_factor(table: dict, label: str, channel: str, base: int) -> flo
     """One scenario's factor on one work channel (``evals`` or ``simulate``):
     its recorded allowance where one applies, else SCENARIO_WORK_FACTOR.
 
-    An allowance is one scenario's recorded raise for a change that
-    legitimately multiplies its work on an unchanged plan, under an
-    owner-mandate raise (CLAUDE.md rule 2): R11-SEAM-solver's wood-covered
+    An allowance is one scenario's recorded raise, under an owner-mandate
+    raise (CLAUDE.md rule 2), for a change that legitimately multiplies its
+    work on an unchanged plan. Two carry one: R11-SEAM-solver's wood-covered
     start set (D0-s2-01) on the simulate channel, R11-REINTAKE-dhw-seeds'
     thermostat-anchored DHW seeds (D0-s1-01) on both. It applies only while
     the live baseline still reads the pre-change count (below
