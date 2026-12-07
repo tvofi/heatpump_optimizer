@@ -1,0 +1,20 @@
+  error: subprocess-exited-with-error
+  
+  × installing build dependencies for habluetooth did not run successfully.
+  │ exit code: 1
+  ╰─> [8 lines of output]
+      Collecting setuptools==84.2.1
+        Using cached setuptools-84.2.1-py3-none-any.whl (876 kB)
+      Collecting Cython==3.3.2
+        Downloading cython-3.3.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (3.5 MB)
+           ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.5/3.5 MB 64.8 MB/s  0:00:00
+      Collecting poetry-core>=2.0.0
+      ERROR: In --require-hashes mode, all requirements must have their versions pinned with ==. These do not:
+          poetry-core>=2.0.0 from https://files.pythonhosted.org/packages/b7/25/7ed0a2ea4fe12f7fd0394387b5debbcd6fdbd06e5ac9daab96ba11471da8/poetry_core-2.5.0-py3-none-any.whl
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+
+[notice] A new release of pip is available: 26.2.1 -> 26.3
+[notice] To update, run: /tmp/claude-0/-home-user-heatpump-optimizer/d246042f-ee7f-5e18-a902-b8db741ab409/scratchpad/rv/12668d424d551d2ee573844577fe421f8b43c4b0/V/bin/python -m pip install --upgrade pip
+ERROR: Failed to build 'habluetooth' when installing build dependencies for habluetooth
