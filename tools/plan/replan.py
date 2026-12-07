@@ -119,6 +119,7 @@ from pathlib import Path
 sys.path.insert(0, os.environ.get("REPLAN_SEAT_DIR")
                or str(Path(__file__).resolve().parent.parent / "audit" / "seat"))
 import roster_lib  # noqa: E402 -- the one owner of which roster a tool reads
+from gh_calls import STAMP as _ISO_IN_TEXT  # noqa: E402 -- the one ISO-instant grammar
 
 sys.path.insert(0, str(Path(roster_lib.__file__).resolve().parents[2] / "release"))
 import stamp  # noqa: E402 -- the one owner of the version a stamp assigns
@@ -1815,7 +1816,6 @@ GROUP_COSTS_ENV = "HPO_GROUP_COSTS"
 #: The resume cost of a cut when the capacity file names none. Not measured:
 #: the plan records which figure it used (`capacity.straddle_resume_minutes`).
 STRADDLE_RESUME_MINUTES = 60
-_ISO_IN_TEXT = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 
 
 def _utc(s: str) -> dt.datetime:
