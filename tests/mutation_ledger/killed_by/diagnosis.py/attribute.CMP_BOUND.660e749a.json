@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/diagnosis.py:attribute CMP_BOUND 660e749a",
+  "killed_by": "tests/features_model.py",
+  "old": "        if abs(delta) >= 0.005:",
+  "reason": "Killed at 8f97edbb0a by `mutant_run.py --spec` (NULL survived) through tests/features_model.py: CMP_BOUND (`if abs(delta) > 0.005:`) fails \"a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped\" -- a room shift of exactly 0.005 K is dropped: contributions {} instead of {'outdoor_temp': 0.005}."
+}

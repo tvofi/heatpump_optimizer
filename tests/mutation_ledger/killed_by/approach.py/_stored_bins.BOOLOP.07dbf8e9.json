@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:_stored_bins BOOLOP 07dbf8e9",
+  "killed_by": "tests/features_plan.py",
+  "old": "        b.extend(v for cell in (cells if isinstance(cells, list) else []) if (v := finite_float(cell)) is not None and v >= 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`b.extend(v for cell in (cells if isinstance(cells, list) else []) if (v := finite_float(cell)) is not None or v >= 0.0)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}
