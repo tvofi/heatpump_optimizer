@@ -13,7 +13,7 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 ```
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
-- R11-SEAM-product-text (stage review, branch `handoff/r11-seam-product-text`): `git fetch origin handoff/r11-seam-product-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-SEAM-product-text (stage carries-open, branch `handoff/r11-seam-product-text`): `git fetch origin handoff/r11-seam-product-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-docs (stage in-progress, branch `handoff/r11-seam-docs`): `git fetch origin handoff/r11-seam-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-solver-p3 (stage carries-open, branch `handoff/r11-d3-pins-solver-p3`): `git fetch origin handoff/r11-d3-pins-solver-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-HYBRID-SOURCE (stage review): no branch pushed yet, so nothing to fetch
