@@ -1,0 +1,6 @@
+review_packet: REFUSE brief-carries: carry 1 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 2 is not named in the body (`Carry N`)
+review-packet handoff: R11-RECUT-dhw-charge-heat at 717205a5840e, 4 live, 4 dispatched carries, 2 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
