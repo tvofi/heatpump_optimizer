@@ -3274,6 +3274,7 @@
    "custom_components/heatpump_optimizer/presets.py",
    "custom_components/heatpump_optimizer/price_model.py",
    "custom_components/heatpump_optimizer/price_tiles.py",
+   "custom_components/heatpump_optimizer/process_worker.py",
    "custom_components/heatpump_optimizer/pump_arbiter.py",
    "custom_components/heatpump_optimizer/pump_mode.py",
    "custom_components/heatpump_optimizer/pump_schedule.py",
@@ -7518,7 +7519,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 36.7
+   "seconds": 15.4
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
@@ -7526,7 +7527,7 @@
   },
   "tests/boost_duration.py": {
    "rc": 0,
-   "seconds": 7.1
+   "seconds": 1.4
   },
   "tests/card.mjs": {
    "rc": 0,
@@ -7542,7 +7543,7 @@
   },
   "tests/cycle_lane.py": {
    "rc": 0,
-   "seconds": 129.5
+   "seconds": 53.4
   },
   "tests/debug_collect.py": {
    "rc": 0,
@@ -7586,7 +7587,7 @@
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 6.1
+   "seconds": 3.0
   },
   "tests/features_plan.py": {
    "rc": 0,
