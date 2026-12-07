@@ -5242,9 +5242,9 @@ _EC_RESIDUAL = {
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
-    "flow_meter.py": "read_heat_output_kw .gets the flow-meter key off the config mapping it "
-                     "is handed and passes that mapping to probe_install; EntryConfig does "
-                     "not declare the key",
+    "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
+                     "the config mapping it is handed and passes that mapping to probe_install; "
+                     "EntryConfig does not declare the keys",
     "grid_fee.py": "GridFeeSchedule.from_config is parsed once per EntryConfig, cached on identity",
     "price_model.py": "pull_prices resolves the price source from the merged mapping each pull",
     # #2816 moved the questionnaire's own reads here from config_flow.py, which
