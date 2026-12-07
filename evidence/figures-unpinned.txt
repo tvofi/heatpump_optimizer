@@ -1,0 +1,4 @@
+/tmp/claude-0/wtbase sysid=41 all=889
+/tmp/claude-0/wt4156 sysid=0 all=848
+wtbase survivors sysid rows: 7
+wt4156 survivors sysid rows: 0
