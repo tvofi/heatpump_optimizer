@@ -1,10 +1,7 @@
-pr-body ok: PR-BODY: 0 error(s) in /root/body.md -- 2 budget raise(s), budget-raise-gate red until tvofi approves at the head: tests/stress_budgets.json: summer/2z/space/wood-two-tank.simulate_allowance.baseline_below: 68093 -> None (a pinned value the gate cannot sign as routine)
-REFUSE carry: UNROUTED body item b81168c8 [owed carry]: "The three carries on this group's roster entry stand as follows. Carry 0, the `stress.py` budget ruling, was a" -- CARRY-AUDIT: 4 finding item(s): 3 routed, 1 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster b18386ca75
-preflight ok
-figures ok: FIGURES: 16 resolved, 0 not verified, 0 refused
-figure blocks ok: figure_block verify: 0 stored block marker(s) refused
-ref_privacy ok: ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 339 line(s) added since f119b8260f17 judged, 0 refused
-ref_privacy (body) ok: no host identity in the body
-body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
-body_push: REFUSED BODY-LINT
+review_packet: REFUSE brief-carries: carry 0 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 1 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 2 is not named in the body (`Carry N`)
+review-packet handoff: R11-REINTAKE-dhw-seeds at 765557d14472, 3 live, 3 dispatched carries, 3 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
 exit 1
