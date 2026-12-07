@@ -3692,6 +3692,70 @@ R.check(
     f"{_sco_box}",
 )
 
+R.section("D14-s3-02: the solve an unload cancels, and the forecast both solve builds hand the solve")
+# The fixture is this script's own: a coordinator whose refresh reaches the
+# solve, with prices and weather for 48 h from the last whole hour.
+import worker_deadlines as _uf_wd  # noqa: E402
+from heatpump_optimizer.optimizer import ForecastSeries as _UfSeries  # noqa: E402
+
+
+class _UfHass(FakeHass):
+    """Real tasks once a loop runs; the constructor's store loads are closed."""
+
+    def async_create_task(self, coro, name=None, eager_start=None):
+        try:
+            return _asyncio.get_running_loop().create_task(coro)
+        except RuntimeError:
+            coro.close()
+            return None
+
+
+def _uf_coord():
+    states = {"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("-5.0", unit="°C")}
+    coord = Coord(_UfHass(states), _DsFakeEntry(data={
+        "tibber_token": "x", "weather_entity": "weather.home", "heat_pump_switch_entity": "switch.heat_pump",
+        "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}))
+    coord._skip_solve_once = False
+    t0 = _sa_dt.now().replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
+    coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12.0, 4), "starts_at": (t0 + timedelta(hours=h)).isoformat(),
+                      "level": "NORMAL"} for h in range(48)]
+    coord._weather_forecast = [{"datetime": (t0 + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
+                                "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+    coord._solar_radiation_forecast = [0.0] * 48
+
+    async def _none():
+        return None
+
+    for name in ("_update_current_state", "_fetch_tibber_prices", "_fetch_weather_forecast",
+                 "_fetch_solar_forecast", "_async_learn_price_shape"):
+        setattr(coord, name, _none)
+    return coord
+
+
+_uf_wd.unload_mid_solve(R, _uf_coord)
+
+# ForecastArrays.series() folded the two field-by-field ForecastSeries builds:
+# the scheduled build and the what-if hand their solves the horizon's own series.
+_uf_c = _uf_coord()
+_uf_mod = sys.modules[type(_uf_c).__module__]
+_uf_now = _sa_dt.now()
+_uf_h = _uf_c._forecast_arrays(_uf_now)
+_uf_cfg, _uf_par, _uf_st = _uf_c._solve_hubs(len(_uf_h.prices), banded=False)
+_uf_builds = {
+    "live": _uf_c._solve_record(_uf_mod.plan_step_start(_uf_now), _uf_h).inputs.forecast,
+    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False)[1].forecast,
+}
+_uf_names = ("prices", "outdoor_temps", "wind_speeds", "precipitation", "solar_radiation",
+             "price_known", "pv_surplus", "price_sigma")
+_uf_bad = {k: ["type"] if not isinstance(fc, _UfSeries) else
+           [n for n in _uf_names if not np.array_equal(getattr(fc, n), getattr(_uf_h, n))]
+           + ([] if (fc.humidity is None) == (_uf_mod._humidity_with_data(_uf_h.humidity) is None) else ["humidity"])
+           for k, fc in _uf_builds.items()}
+R.check(
+    "the scheduled build and the what-if hand their solves the horizon's forecast series",
+    _uf_bad == {"live": [], "whatif": []} and len(_uf_h.prices) > 0,
+    f"mismatched fields {_uf_bad}; steps {len(_uf_h.prices)}",
+)
 
 R.section("R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp")
 
