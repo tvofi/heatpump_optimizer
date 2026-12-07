@@ -68,6 +68,7 @@ import datetime as dt
 import html
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -97,6 +98,8 @@ _ROUND_PREFIX = re.compile(r"\AR\d+-")
 _GROUP_ID = re.compile(rf"\b(?:{roster_lib.GROUP_NAME})\b")
 _DELIVERY_TITLE = re.compile(rf"\A({roster_lib.GROUP_NAME}):")
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
+# The swimlanes' floor on a narrow screen: px per hour of timeline.
+LANE_MIN_PX_PER_HOUR = 6
 
 
 def _t(s: str) -> dt.datetime:
@@ -338,11 +341,18 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
     slots = plan["generated"]["caps"]["slots"]
     span_h = max(1.0, (end - now).total_seconds() / 3600)
     W, LW, RH = 1180, 120, 24
+    # A phone never shrinks the lanes (tvofi 2026-12-07): the chart is drawn
+    # at least its own width, so a lane is never under RH px, and at least
+    # LANE_MIN_PX_PER_HOUR px per hour; a narrower screen scrolls the timeline.
+    min_w = max(W, math.ceil(W * span_h * LANE_MIN_PX_PER_HOUR / (W - LW - 20)))
 
     def px(t: dt.datetime) -> float:
         return LW + (t - now).total_seconds() / 3600 / span_h * (W - LW - 20)
 
-    open_rows = [dict(r, s=_t(r["start"]), f=_t(r["finish"]))
+    segs_of = {n: [(_t(a), _t(b)) for a, b in g["segments"]]
+               for n, g in plan["groups"].items() if g.get("segments")}
+    open_rows = [dict(r, s=_t(r["start"]), f=_t(r["finish"]),
+                      segs=segs_of.get(r["g"]) or [(_t(r["start"]), _t(r["finish"]))])
                  for r in rows if r["st"] != "done" and r["start"]]
     lanes = list(replan.LANES) + sorted({r["lane"] for r in open_rows} - set(replan.LANES))
     tracks_of: dict = {lane: [] for lane in lanes}
@@ -357,7 +367,8 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
     # Occupancy: groups in flight each hour against the slot cap, from the
     # plan's own start and finish -- the constraint made visible, not re-run.
     occ = [(now + dt.timedelta(hours=h),
-            sum(1 for r in open_rows if r["s"] <= now + dt.timedelta(hours=h) < r["f"]))
+            sum(1 for r in open_rows if any(a <= now + dt.timedelta(hours=h) < b
+                                            for a, b in r["segs"])))
            for h in range(int(span_h) + 1)]
     top = max([slots] + [c for _, c in occ])
 
@@ -413,8 +424,13 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
                 if w < 16:  # widen a narrow bar's hover target, not the bar
                     parts.append(f'<rect x="{x0 - 3:.1f}" y="{yy}" width="{w + 8:.1f}" '
                                  f'height="{RH}" fill="transparent"/>')
-                parts.append(f'<rect x="{x0:.1f}" y="{yy}" width="{w:.1f}" height="{RH}" '
-                             f'rx="3" class="bar {r["st"]}{" crit" if r["crit"] else ""}"/>')
+                # One rect per work segment: a pause the plan moved the work
+                # past is a gap in the bar, never drawn as work.
+                for a, b in r["segs"]:
+                    sx0, sx1 = px(a), px(b)
+                    parts.append(f'<rect x="{sx0:.1f}" y="{yy}" width="{max(sx1 - sx0, 4):.1f}" '
+                                 f'height="{RH}" rx="3" '
+                                 f'class="bar {r["st"]}{" crit" if r["crit"] else ""}"/>')
                 if r["crit"]:
                     parts.append(f'<text x="{x0 + 3:.1f}" y="{yy + 16}" class="critmark">◆</text>')
                 if txt:
@@ -440,7 +456,8 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
             parts.append(f'<line x1="{x:.1f}" y1="22" x2="{x:.1f}" y2="{y}" class="stampline"/>'
                          f'<text x="{x + 3:.1f}" y="{y + 14}" class="stamplab">'
                          f'{html.escape(s["version"])}</text>')
-    svg = (f'<svg viewBox="0 0 {W} {y + 22}" width="{W}" role="img" aria-label="Swimlanes">'
+    svg = (f'<svg viewBox="0 0 {W} {y + 22}" width="{W}" class="lanes" '
+           f'style="min-width:{min_w}px" role="img" aria-label="Swimlanes">'
            + "".join(parts).replace("__H__", str(y)).replace("__PH__", str(y - 22))
            + "".join(arrows) + "</svg>")
     return svg, len(arrows)
@@ -1577,6 +1594,42 @@ def _self_test() -> int:
                   and 'id="capacity-strip"' in cpage and "close without pauses" in cpage
                   and "A resets" in cpage and "A burns 2 % of its week per hour" in cpage
                   and 0 <= cpage.find('id="capacity-strip"') < cpage.find("<h2>Swimlanes"))
+            # No work drawn in a pause (tvofi 2026-12-07): a group's bar is one
+            # rect per plan segment, a gap where the plan moved its work past a
+            # pause; a group without segments is one rect (the null control).
+            segd = json.loads(json.dumps(plan))
+            sg_n, sg = next((n, g) for n, g in sorted(segd["groups"].items())
+                            if g.get("start") and g.get("finish") and not g.get("done")
+                            and _t(g["finish"]) - _t(g["start"]) >= dt.timedelta(hours=3))
+            s0, f0 = _t(sg["start"]), _t(sg["finish"])
+            sg["segments"] = [[sg["start"], iso_(s0 + (f0 - s0) / 3)],
+                              [iso_(s0 + 2 * (f0 - s0) / 3), sg["finish"]]]
+            rows_s = build_rows(roster, segd, snap)
+
+            def bars_of(svg_, name):
+                m_ = re.search(r'<g class="grp"[^>]*data-name="%s".*?</g>' % re.escape(short(name)),
+                               svg_, re.S)
+                return re.findall(r'<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" '
+                                  r'height="[\d.]+" rx="3" class="bar', m_.group(0)) if m_ else None
+            two, one = bars_of(swimlanes(segd, rows_s)[0], sg_n), bars_of(
+                swimlanes(plan, build_rows(roster, plan, snap))[0], sg_n)
+            check("swimlanes: a group's bar is one rect per plan segment, with a gap where "
+                  "the plan moved its work past a pause; no segments, one rect",
+                  two is not None and len(two) == 2 and one is not None and len(one) == 1
+                  and float(two[0][0]) + float(two[0][1]) < float(two[1][0]), (two, one))
+            # A phone never shrinks the lanes (tvofi 2026-12-07): the chart keeps
+            # at least its own width and LANE_MIN_PX_PER_HOUR, and scrolls instead.
+            mw = re.search(r'<svg viewBox="0 0 (\d+) [\d.]+" width="\d+" class="lanes" '
+                           r'style="min-width:(\d+)px"', page)
+            ax0, ax1 = time_axis(plan)
+            span_ = max(1.0, (ax1 - ax0).total_seconds() / 3600)
+            check("swimlanes: drawn at least their own width and LANE_MIN_PX_PER_HOUR px per "
+                  "hour, unshrunk on a narrow screen (the timeline scrolls)",
+                  mw is not None and int(mw.group(2)) >= int(mw.group(1))
+                  and (int(mw.group(2)) * (int(mw.group(1)) - 140) / int(mw.group(1))
+                       >= span_ * LANE_MIN_PX_PER_HOUR - 1)
+                  and "svg.lanes{max-width:none" in page and page.count('class="lanes"') == 1,
+                  mw.groups() if mw else page[:0])
             check("capacity null control: a plan without capacity draws no band, strip or "
                   "allocation",
                   "pauseband" not in page.split("</style>", 1)[1]
@@ -2074,6 +2127,7 @@ td.d{min-width:200px;max-width:420px;overflow-wrap:anywhere}
 td.blk{overflow-wrap:anywhere}
 .wrap{white-space:normal;overflow-wrap:anywhere}
 svg{max-width:100%;height:auto}
+svg.lanes{max-width:none;width:100%}
 .strip.hero .stat{flex:1 1 200px}
 .stat em{display:block;font-style:normal;font-size:.78rem;color:var(--muted);margin-top:2px}
 .stat.alt b{font-size:1.15rem;padding-top:6px}
