@@ -1474,10 +1474,11 @@ def probe_install(config: Any) -> InstallCapability:
         on_off=declared_modulation(cfg) is False,
         cop_sensor=bool(cop_entity),
         # A COP sensor answers alone; else a counter outranks the entity on its side, and is read as metered.
-        cop_estimated=_estimated(cfg.get(const.CONF_COP_SOURCE), cop_entity) if cop_entity else (
-            not cfg.get(const.CONF_HEAT_ENERGY_ENTITY) and any(_estimated(cfg.get(src), cfg.get(key)) for src, key in (
-                (const.CONF_THERMAL_POWER_SOURCE, const.CONF_THERMAL_POWER_ENTITY),
-                (const.CONF_POWER_SOURCE, const.CONF_POWER_ENTITY)))),
+        cop_estimated=_estimated(cfg.get(const.CONF_COP_SOURCE, const.DEFAULT_METER_SOURCE), cop_entity) if cop_entity else (
+            not cfg.get(const.CONF_HEAT_ENERGY_ENTITY) and (
+                _estimated(cfg.get(const.CONF_THERMAL_POWER_SOURCE, const.DEFAULT_METER_SOURCE),
+                           cfg.get(const.CONF_THERMAL_POWER_ENTITY))
+                or _estimated(cfg.get(const.CONF_POWER_SOURCE, const.DEFAULT_METER_SOURCE), cfg.get(const.CONF_POWER_ENTITY)))),
         cop_sees_dhw=bool(cfg.get(const.CONF_COP_SEES_DHW, heat_sees_dhw)) if cop_entity else heat_sees_dhw,
     )
 
