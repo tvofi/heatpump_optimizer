@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.2.2";
+const CARD_VERSION = "10.2.3";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -454,9 +454,9 @@ const STRINGS = {
     "reasons.scheduled": "Keeping the house at target",
     "reasons.terminal_value": "Leaving the house warm past the horizon",
     "reasons.solar_surplus": "Using solar surplus",
-    "reasons.dhw_window": "Hot water needed now",
+    "reasons.dhw_window": "Charging the tank inside a hot water window",
     "reasons.dhw_ready": "Getting the tank ready for a demand window",
-    "reasons.dhw_preheat": "Charging the tank while electricity is cheap",
+    "reasons.dhw_preheat": "Charging the tank outside the hot water windows",
     "reasons.legionella": "Anti-legionella cycle",
     "reasons.manual_plan": "You scheduled this",
     // The generic fallback; the channel-aware variants below are what a
@@ -772,11 +772,11 @@ const STRINGS = {
     "setup.picker_filter_placeholder": "Type to narrow the list…",
     "setup.picker_filter_aria": "Filter entities for {slot}",
     "setup.picker_showing": "Showing {n} of {total} — type to narrow.",
-    "setup.picker_no_match": "Nothing matches “{q}”.",
+    "setup.picker_no_match": "Nothing matches \"{q}\".",
     "setup.picker_missing": "not available right now",
     "setup.confirm_clear": "Confirm: clear this sensor",
     "setup.confirm_clear_hint":
-      "This removes {entity} from “{label}” and reloads the integration. " +
+      "This removes {entity} from \"{label}\" and reloads the integration. " +
       "Press Assign again to confirm.",
     "setup.assigned_reloading": "Assigned {entity}. Reloading…",
     "setup.cleared_reloading": "Cleared. Reloading…",
@@ -788,7 +788,7 @@ const STRINGS = {
 
     // errors and diagnostics
     "errors.not_connected": "Not connected to Home Assistant.",
-    "errors.invalid_window_time": "The window “{window}” is not a valid time.",
+    "errors.invalid_window_time": "The window \"{window}\" is not a valid time.",
     "errors.day_start_equals_end":
       "The heating day starts and ends at the same hour, which would " +
       "leave no comfort period at all.",
@@ -1370,9 +1370,9 @@ const STRINGS = {
     "reasons.scheduled": "Håller huset på önskad temperatur",
     "reasons.terminal_value": "Lämnar huset varmt bortom horisonten",
     "reasons.solar_surplus": "Använder solöverskott",
-    "reasons.dhw_window": "Varmvatten behövs nu",
+    "reasons.dhw_window": "Laddar tanken inom ett varmvattenfönster",
     "reasons.dhw_ready": "Gör tanken redo inför ett behovsfönster",
-    "reasons.dhw_preheat": "Laddar tanken medan elen är billig",
+    "reasons.dhw_preheat": "Laddar tanken utanför varmvattenfönstren",
     "reasons.legionella": "Legionellaskyddscykel",
     "reasons.manual_plan": "Du har schemalagt detta",
     "reasons.pump_mode":
@@ -1676,11 +1676,11 @@ const STRINGS = {
     "setup.picker_filter_placeholder": "Skriv för att filtrera listan…",
     "setup.picker_filter_aria": "Filtrera entiteter för {slot}",
     "setup.picker_showing": "Visar {n} av {total} — skriv för att filtrera.",
-    "setup.picker_no_match": "Inget matchar ”{q}”.",
+    "setup.picker_no_match": "Inget matchar \"{q}\".",
     "setup.picker_missing": "inte tillgänglig just nu",
     "setup.confirm_clear": "Bekräfta: rensa sensorn",
     "setup.confirm_clear_hint":
-      "Detta tar bort {entity} från ”{label}” och laddar om integrationen. " +
+      "Detta tar bort {entity} från \"{label}\" och laddar om integrationen. " +
       "Tryck Tilldela igen för att bekräfta.",
     "setup.assigned_reloading": "Tilldelade {entity}. Laddar om…",
     "setup.cleared_reloading": "Rensat. Laddar om…",
@@ -1691,7 +1691,7 @@ const STRINGS = {
     "setup.setpoint_reloading": "Börvärde {n} °C. Laddar om…",
 
     "errors.not_connected": "Inte ansluten till Home Assistant.",
-    "errors.invalid_window_time": "Fönstret ”{window}” är inte en giltig tid.",
+    "errors.invalid_window_time": "Fönstret \"{window}\" är inte en giltig tid.",
     "errors.day_start_equals_end":
       "Värmedagen börjar och slutar vid samma timme, vilket inte skulle " +
       "lämna någon komfortperiod alls.",
@@ -2227,9 +2227,9 @@ const STRINGS = {
     "reasons.scheduled": "Haus auf Zieltemperatur halten",
     "reasons.terminal_value": "Haus über den Planungshorizont hinaus warm halten",
     "reasons.solar_surplus": "Solarüberschuss nutzen",
-    "reasons.dhw_window": "Warmwasser wird jetzt benötigt",
+    "reasons.dhw_window": "Speicher laden in einem Warmwasser-Zeitfenster",
     "reasons.dhw_ready": "Speicher für ein Bedarfsfenster vorbereiten",
-    "reasons.dhw_preheat": "Speicher laden, solange Strom günstig ist",
+    "reasons.dhw_preheat": "Speicher laden außerhalb der Warmwasser-Zeitfenster",
     "reasons.legionella": "Legionellenschaltung",
     "reasons.manual_plan": "Von dir eingeplant",
     "reasons.pump_mode": "Durch den Betriebsmodus der Wärmepumpe pausiert (am Gerät selbst eingestellt)",

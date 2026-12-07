@@ -963,7 +963,6 @@ def test_quiet_window_arms(R: Results) -> None:
     try:
         _refuse_quiet(
             {CONF_QUIET_OFF_WINDOWS: "05:00-07:00"},
-            "apply_schedule_invalid_quiet_windows",
             "", "", "06:00-08:30",
         )
         refused = False
