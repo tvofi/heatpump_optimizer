@@ -13270,7 +13270,9 @@
     "branch": null,
     "note": "cut 2026-12-05 from the D12 survey (645103d828), gap G5; its named destination R11-OUTSIDE-START-APPROACH has pull request 3907 open"
    },
-   "carry": [],
+   "carry": [
+    "From r11-d12-idle-floor, body item cef61ff5: The compressor-start counter's meter threshold, `thermal_model.on_threshold_kw` = max(0.1, half the configured minimum), read through `running_signal.source` and `wear.compressor_running`, classes a 0.40 kW standby as running on a meter-sourced install whose minimum is at most 0.8 kW. Measured with `PYTHONPATH=tests/hastub:custom_components python3 -c` over `on_threshold_kw` and `compressor_running`: minimum 0.5 or 0.8 kW reads `[False, True, True]` for 0.15, 0.40 and 0.45 kW. Null: a 1.5 kW minimum reads `[False, False, False]`, and 0.15 kW is never running. It is the survey's \"run/stop counts\" half of G5, on a different threshold outside `draw_range`. The learned idle this pull request extends (`DrawRange.idle_kw`) is the evidence such a fix would read. It reaches three readers outside `draw_range`'s classifier: `running_signal.source`, the pump-duty arbiter's ledger threshold and `draw_range.power_floor_kw`. Each changes flow-set-point installs, which the brief's null control holds exact. No live roster group owns these readers: the `carry_audit` run at `origin/handoff/audit-r11-roster` b18386ca75 refused `R11-OUTSIDE-START-APPROACH` as `carries-open`. So this group holds the seam pending the orchestrator's ruling: build it in a further part, or cut a group for it. Re-measure at that stage's own merge base. Destination file: `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-D12-idle-floor (items cef61ff5)"
+   ],
    "source": "audit",
    "files": [
     "custom_components/heatpump_optimizer/draw_range.py"
@@ -15286,7 +15288,9 @@
     "note": "cut 2026-12-06 by the orchestrator's dispatch-prep seat on the owner's order (\"Yes, dispatch it\") after the REST core bucket was spent by a cloud-seat burst; freeze-exempt; mandate 6893738184",
     "pr": null
    },
-   "carry": [],
+   "carry": [
+    "From r11-ci-rate-budget, body item b3addf43: `dev/programme/rosters/wave-r11-groups.json`, group R11-CI-RATE-BUDGET: (2), the churn_guard rate-limit back-off, is owed once PR 4127 merges: it is built from main in the churn guard and its self-test that R11-CHURN-GUARD adds, to the shape above. Carry: R11-CI-RATE-BUDGET (items b3addf43)"
+   ],
    "source": "user",
    "files": [
     "tools/audit/seat/cloud_dispatch.py",
