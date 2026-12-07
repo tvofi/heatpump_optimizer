@@ -1011,6 +1011,71 @@ R.check(
     f"refused={_cr_refused} calls={_cr_away_coord.calls}",
 )
 
+# -- R11-MUTPIN-services: set_away needs a field, and forwards exactly the fields sent --
+_cr_away_schema = {}
+for _cr_name, _cr_data in (("empty", {}), ("active", {"active": True}), ("return_time", {"return_time": None})):
+    try:
+        _cr_away_schema[_cr_name] = _cr_svc.SERVICE_SCHEMA_SET_AWAY(_cr_data)
+    except _cr_svc.vol.Invalid as _cr_err:
+        _cr_away_schema[_cr_name] = f"Invalid: {_cr_err}"
+R.check(
+    "set_away's schema refuses a call carrying neither active nor return_time; null control, "
+    "each field alone passes through unchanged",
+    str(_cr_away_schema["empty"]).startswith("Invalid: at least one of active or return_time")
+    and _cr_away_schema["active"] == {"active": True}
+    and _cr_away_schema["return_time"] == {"return_time": None},
+    f"{_cr_away_schema}",
+)
+_cr_away_fwd = _CrAwayCoord()
+_cr_svc._loaded_coordinators = lambda hass, target_entry=None: [("e1", _cr_away_fwd)]
+try:
+    for _cr_data in ({"active": False}, {"active": True}, {"return_time": None},
+                     {"active": True, "return_time": None}):
+        _cr_aio.run(_cr_svc.handle_set_away(FakeHass(), _CrNS(data=_cr_data)))
+finally:
+    _cr_svc._loaded_coordinators = _cr_loaded
+R.check(
+    "set_away hands the coordinator exactly the fields the call carried: active alone (False and "
+    "True), return_time alone, and both",
+    _cr_away_fwd.calls == [{"active": False}, {"active": True}, {"return_time": None},
+                           {"active": True, "return_time": None}],
+    f"calls={_cr_away_fwd.calls}",
+)
+
+# -- R11-MUTPIN-services: apply_topology fills a missing tank volume only when it enables hot water --
+_CR_VOL, _CR_DHW_ON = _cr_svc.CONF_DHW_TANK_VOLUME, _cr_svc.CONF_DHW_ENABLED
+_CR_TOPO_ROWS = [
+    # (row, the call's dhw field, entry data extra, entry options, want volume option, want dhw option)
+    ("dhw on, no volume anywhere", {"dhw": True}, {}, {}, _cr_svc.DEFAULT_DHW_TANK_VOLUME, True),
+    ("dhw on, volume in options", {"dhw": True}, {}, {_CR_VOL: 150.0}, 150.0, True),
+    ("dhw on, volume in data only", {"dhw": True}, {_CR_VOL: 120.0}, {}, None, True),
+    ("dhw off, no volume anywhere", {"dhw": False}, {}, {}, None, False),
+    ("dhw off, volume in options", {"dhw": False}, {}, {_CR_VOL: 150.0}, 150.0, False),
+    ("no dhw field (null control)", {}, {}, {}, None, None),
+]
+_cr_topo_got = []
+_cr_loaded_entries = _cr_svc._loaded_entries
+try:
+    for _cr_row, _cr_field, _cr_extra, _cr_opts, _cr_want_vol, _cr_want_on in _CR_TOPO_ROWS:
+        _cr_t_entry = _CrEntry(data={**_FL_LC_DATA, **_cr_extra}, options=dict(_cr_opts))
+        _cr_written = []
+        _cr_t_hass = _CrNS(config_entries=_CrNS(
+            async_update_entry=lambda entry, options, _w=_cr_written: _w.append(dict(options))))
+        _cr_svc._loaded_entries = lambda hass, target_entry=None, _e=_cr_t_entry: [_e]
+        _cr_aio.run(_cr_svc.handle_apply_topology(
+            _cr_t_hass, _CrNS(data={"layout": "no_valve", **_cr_field})))
+        _cr_out = _cr_written[0] if len(_cr_written) == 1 else {}
+        _cr_topo_got.append((_cr_row, len(_cr_written), _cr_out.get(_CR_VOL), _cr_out.get(_CR_DHW_ON)))
+finally:
+    _cr_svc._loaded_entries = _cr_loaded_entries
+R.check(
+    "apply_topology writes the default tank volume only when the call enables hot water and no "
+    "volume is configured in options or data; disabling hot water writes no volume, and a call "
+    "without a dhw field touches neither key",
+    _cr_topo_got == [(r[0], 1, r[4], r[5]) for r in _CR_TOPO_ROWS],
+    f"{_cr_topo_got}",
+)
+
 # -- D7-s2-03 / ADR-003: a change publishes a new context; the held cutoff reads it --
 _cr_ctx = _cr_coord()
 _cr_old = _cr_ctx._ctx
@@ -2222,6 +2287,110 @@ R.check(
     _ms_bad_pick is None and _ms_none_pick is None
     and len(_ms_bad) == 1 and "2026-06-01" in _ms_bad[0] and not _ms_none,
     f"malformed warned {_ms_bad}, absent warned {_ms_none}",
+)
+
+
+R.section("R11-MUTPIN-name-match: the name matcher's guards and bounds")
+# Each guard and bound of name_match.py read at the input that separates it
+# from its mutant. A call that raises is reported as a value, so a broken
+# guard fails its check rather than crashing the script.
+from heatpump_optimizer import name_match as _nmp  # noqa: E402
+from heatpump_optimizer.const import CONF_OUTDOOR_TEMP_ENTITY as _NMP_OUTDOOR  # noqa: E402
+
+
+def _nmp_call(fn, *args, **kwargs):
+    """``fn``'s value, or the exception it raised, as a comparable value."""
+    try:
+        return fn(*args, **kwargs)
+    except Exception as exc:  # noqa: BLE001 -- the check names what was raised
+        return f"raised {type(exc).__name__}"
+
+
+def _nmp_record(entity_id, name, device_class="temperature"):
+    """A Celsius sensor record shaped like the registry entries the matcher reads."""
+    return _fl_dp.EntityRecord(
+        "some_brand_heatpump", entity_id.split(".", 1)[-1], entity_id, name, None,
+        device_class, "°C", "measurement",
+    )
+
+
+R.check(
+    "a phrase with no words scores nothing against any name, and refuses no name",
+    _nmp_call(_nmp.score_name, "outdoor temperature", "--") == 0.0
+    and _nmp_call(_nmp.score_name, "outdoor temperature", "") == 0.0
+    and _nmp_call(_nmp.score_name, "", "outdoor temperature") == 0.0,
+    f"words={_nmp_call(_nmp.score_name, 'outdoor temperature', '--')!r} "
+    f"empty={_nmp_call(_nmp.score_name, 'outdoor temperature', '')!r}",
+)
+# Two records are enough to read a device prefix from: their shared leading
+# run of words. One record has nothing to share it with.
+_nmp_pair = [
+    _nmp_record("sensor.rotenso_windmi_outlet_water_temperature_t1", "Outlet water temperature (T1)"),
+    _nmp_record("sensor.rotenso_windmi_outdoor_temperature_t4", "Outdoor temperature (T4)"),
+]
+R.check(
+    "two records' shared leading words are the device name; one record has none",
+    _nmp_call(_nmp._device_words, _nmp_pair) == ("rotenso", "windmi")
+    and _nmp_call(_nmp._device_words, _nmp_pair[:1]) == (),
+    f"pair={_nmp_call(_nmp._device_words, _nmp_pair)!r} "
+    f"one={_nmp_call(_nmp._device_words, _nmp_pair[:1])!r}",
+)
+# An entity id that is the whole of another's leading run: the prefix stops
+# at the shorter one's end, wherever in the pool the shorter one sits.
+_nmp_nested = [
+    _nmp_record("sensor.pump_outdoor_temperature", "Outdoor temperature"),
+    _nmp_record("sensor.pump", "Pump"),
+]
+R.check(
+    "an entity id that is another's leading words bounds the device prefix",
+    _nmp_call(_nmp._device_words, _nmp_nested) == ("pump",)
+    and _nmp_call(_nmp._device_words, _nmp_nested[::-1]) == ("pump",),
+    f"long-first={_nmp_call(_nmp._device_words, _nmp_nested)!r} "
+    f"short-first={_nmp_call(_nmp._device_words, _nmp_nested[::-1])!r}",
+)
+R.check(
+    "the device's own words are stripped from a name that starts with them, and "
+    "only from that one",
+    _nmp._names(_nmp_pair[0], ("rotenso", "windmi"))
+    == ("outlet water temperature t 1", "outlet water temperature t 1")
+    and _nmp._names(_nmp_pair[0], ())
+    == ("rotenso windmi outlet water temperature t 1", "outlet water temperature t 1"),
+    f"{_nmp._names(_nmp_pair[0], ('rotenso', 'windmi'))!r}",
+)
+# The role's device class is part of the hard filter: a Celsius sensor named
+# exactly like the outdoor probe, but published with no temperature device
+# class, is not a candidate -- and the same record with the class is one.
+_nmp_classless = [_nmp_record("sensor.cabin_outdoor_temperature", "Outdoor temperature", None)]
+_nmp_classed = [_nmp_classless[0]._replace(device_class="temperature")]
+R.check(
+    "a role's device class refuses a candidate that lacks it, name and unit notwithstanding",
+    _nmp.matches(_nmp_classless) == []
+    and [hit.role for hit in _nmp.matches(_nmp_classed)] == [_NMP_OUTDOOR],
+    f"classless={_nmp.matches(_nmp_classless)} classed={_nmp.matches(_nmp_classed)}",
+)
+# The decision rule's two bounds are inclusive: a best score exactly on the
+# threshold, and a lead exactly the margin, each suggest. The scores are
+# dyadic, so the subtraction is exact and the boundary is the boundary.
+_nmp_on_threshold = _nmp.matches(
+    _nmp_classed, threshold=0.5, margin=0.25, name_score=lambda name, phrase: 0.5)
+_nmp_lead = [
+    _nmp_record("sensor.pump_alpha", "Alpha"),
+    _nmp_record("sensor.pump_beta", "Beta"),
+]
+_nmp_on_margin = _nmp.matches(
+    _nmp_lead, threshold=0.5, margin=0.25,
+    name_score=lambda name, phrase: 0.75 if "alpha" in name else 0.5)
+R.check(
+    "a best score exactly on the threshold suggests",
+    [(hit.entity_id, hit.score, hit.runner_up) for hit in _nmp_on_threshold]
+    == [("sensor.cabin_outdoor_temperature", 0.5, 0.0)],
+    f"{_nmp_on_threshold}",
+)
+R.check(
+    "a lead over the runner-up exactly the margin suggests",
+    [(hit.entity_id, hit.score, hit.runner_up) for hit in _nmp_on_margin]
+    == [("sensor.pump_alpha", 0.75, 0.5)],
+    f"{_nmp_on_margin}",
 )
 
 

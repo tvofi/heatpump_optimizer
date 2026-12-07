@@ -393,6 +393,107 @@ R.check("a baseline key reads as its bucket and curve, writes back as itself, an
         and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
         f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
 
+# ---------------------------------------------------------------------------
+# R11 D12 P2-G4: each drawn zone's emitter is published, so the card types the
+# box from the answer the model derives its slab store from rather than from
+# the box's position. The single-zone house is modelled from the lower answer
+# (`presets.derive`'s loop emitter), so the house's emitter is that answer,
+# pinned here against the model's own slab mass. An answer not given, or not
+# one of `presets.EMITTERS`, is None. With no answer at all the field is
+# absent. That is the null control: an install that never answered describes
+# itself, and so renders its goldens, as before, and the card draws the
+# positional picture.
+# ---------------------------------------------------------------------------
+R.section("R11 D12 P2-G4: the setup description publishes each zone's emitter")
+
+from heatpump_optimizer import const as _ze_const  # noqa: E402
+from heatpump_optimizer import presets as _ze_presets  # noqa: E402
+from heatpump_optimizer import topology as _ze_topo  # noqa: E402
+
+
+def _ze(two_zone, **answers):
+    cfg = {"two_zone_mode": "on" if two_zone else "off"}
+    for k, v in answers.items():
+        cfg[{"upper": _ze_const.CONF_UPPER_EMITTER, "lower": _ze_const.CONF_LOWER_EMITTER}[k]] = v
+    return _ze_topo.describe_setup(cfg).get("zone_emitters")
+
+
+_ze_rows = {
+    (two, up, lo): _ze(two, **{k: v for k, v in (("upper", up), ("lower", lo)) if v is not None})
+    for two in (False, True)
+    for up in (*_ze_presets.EMITTERS, None, "steam")
+    for lo in (*_ze_presets.EMITTERS, None, "steam")
+}
+
+
+def _ze_want(two, up, lo):
+    def ok(a):
+        return a if a in _ze_presets.EMITTERS else None
+    want = {"upper_zone": ok(up), "lower_zone": ok(lo)} if two else {"upper_zone": ok(lo), "lower_zone": None}
+    return want if any(want.values()) else None
+
+
+R.check(
+    f"zone emitters: every row of the matrix publishes each drawn zone's answer ({len(_ze_rows)} rows)",
+    len(_ze_rows) == 32 and all(v == _ze_want(*k) for k, v in _ze_rows.items()),
+    str([(k, v) for k, v in _ze_rows.items() if v != _ze_want(*k)][:4]),
+)
+
+
+def _ze_slab(up, lo):
+    return _ze_presets.derive(_ze_presets.BuildingPreset(upper_emitter=up, lower_emitter=lo).validate())[
+        "slab_thermal_mass"]
+
+
+R.check(
+    "zone emitters: the single-zone house is drawn from the answer the model reads "
+    "(the slab follows the lower answer, never the upper)",
+    _ze(False, upper="floor", lower="radiators")["upper_zone"] == "radiators"
+    and _ze_slab("floor", "radiators") == _ze_slab("radiators", "radiators")
+    and _ze_slab("floor", "radiators") != _ze_slab("floor", "floor"),
+    f"{_ze(False, upper='floor', lower='radiators')} "
+    f"{_ze_slab('floor', 'radiators')} {_ze_slab('radiators', 'radiators')} {_ze_slab('floor', 'floor')}",
+)
+
+
+# The floor-loop return probe is drawn in the lower-zone box and sits on that
+# zone's emitter loop, so its label names the lower answer. A radiator lower
+# floor's probe is a radiator-loop return, never a "floor loop" inside a box
+# titled "Lower floor (radiators)". Null control: floor, not given or invalid
+# keep the label every install had; one zone draws no such slot.
+def _ze_loop_labels(two, up, lo, language):
+    cfg = {"two_zone_mode": "on" if two else "off"}
+    if up is not None:
+        cfg[_ze_const.CONF_UPPER_EMITTER] = up
+    if lo is not None:
+        cfg[_ze_const.CONF_LOWER_EMITTER] = lo
+    return [s["label"] for s in _ze_topo.describe_setup(cfg, language)["slots"]
+            if s["key"] == _ze_const.CONF_FLOOR_RETURN_TEMP_ENTITY]
+
+
+_ze_loop_want = {
+    "en": ("Floor loop return", "Radiator loop return"),
+    "sv": ("Golvslingans retur", "Radiatorkretsens retur"),
+    "de": ("Fußbodenkreis-Rücklauf", "Heizkörperkreis-Rücklauf"),
+}
+_ze_loop_rows = {
+    (two, up, lo, lang): _ze_loop_labels(two, up, lo, lang)
+    for (two, up, lo) in _ze_rows for lang in _ze_loop_want
+}
+
+
+def _ze_loop_expect(two, up, lo, lang):
+    return [_ze_loop_want[lang][lo == "radiators"]] if two else []
+
+
+R.check(
+    f"zone emitters: the floor-loop return slot is named by the lower answer ({len(_ze_loop_rows)} rows)",
+    len(_ze_loop_rows) == 96
+    and all(v == _ze_loop_expect(*k) for k, v in _ze_loop_rows.items()),
+    str([(k, v) for k, v in _ze_loop_rows.items() if v != _ze_loop_expect(*k)][:4]),
+)
+
+
 R.section("every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)")
 
 # One option, ``tank_room_temperature``, names the air around every storage
@@ -819,5 +920,64 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
         _tr_bad[_tr_k] = _tr_got[_tr_k]
 R.check("every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)",
         not _tr_bad, f"{_tr_bad}")
+
+R.section("the diagnosis's finite, no-op and threshold guards (R11-MUTPIN-diagnosis)")
+
+# diagnosis.attribute re-runs one interval through the thermal model, one
+# realised input swapped in at a time. Three guards decide which swaps run
+# and which shifts publish; each case drives one at its edge.
+from heatpump_optimizer import diagnosis as _dg_mod  # noqa: E402
+
+_dg_model = _tr_tm.ThermalModel(_tr_tm.ThermalParameters())
+_dg_state = _tr_tm.ThermalState(room_temperature=20.0, slab_temperature=25.0, outdoor_temperature=0.0)
+_dg_planned = {"electrical_power": 2.0, "outdoor_temp": 0.0, "wind_speed": 2.0, "solar_radiation": 0.0,
+               "external_heat_kw": 0.0, "dt_hours": 1.0, "humidity": None, "hour_of_day": None}
+_dg_base = _dg_mod._room_after(_dg_model, _dg_state, _dg_planned)
+
+# An infinite realised outdoor reading drives the real model's room to +-inf:
+# swapped in, it would publish an infinite contribution and an infinite
+# unexplained term. The finite guard skips it, as it skips nan.
+_dg_inf = [_dg_mod.attribute(_dg_model, _dg_state, _dg_planned, {"outdoor_temp": _v}, _dg_base)
+           for _v in (float("inf"), float("-inf"))]
+R.check(
+    "an infinite realised value is skipped: no contribution, a finite unexplained term",
+    all(r is not None and r["contributions"] == {} and np.isfinite(r["unexplained"]) for r in _dg_inf),
+    f"{_dg_inf}",
+)
+
+
+class _DgEchoModel:
+    """Duck model whose room after a step IS the outdoor input, counting its
+    simulate_step calls: a swap's room shift equals the outdoor difference
+    exactly, so both thresholds in ``attribute`` are driven at their bounds."""
+
+    params = SimpleNamespace(two_zone_enabled=False)
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def simulate_step(self, *args, outdoor_temp, **kwargs):
+        self.calls += 1
+        return SimpleNamespace(room_temperature=outdoor_temp)
+
+
+def _dg_echo(realised_outdoor):
+    model = _DgEchoModel()
+    report = _dg_mod.attribute(model, _dg_state, {"outdoor_temp": 0.0}, {"outdoor_temp": realised_outdoor}, 0.0)
+    return model.calls, report["contributions"]
+
+
+_dg_rows = {v: _dg_echo(v) for v in (0.0, 1e-9, 0.005)}
+R.check(
+    "a realised value equal to the planned one costs no swap simulation, and one differing by "
+    "exactly the 1e-9 tolerance is swapped",
+    _dg_rows[0.0] == (1, {}) and _dg_rows[1e-9][0] == 2,
+    f"{_dg_rows}",
+)
+R.check(
+    "a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped",
+    _dg_rows[0.005] == (2, {"outdoor_temp": 0.005}),
+    f"{_dg_rows}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
