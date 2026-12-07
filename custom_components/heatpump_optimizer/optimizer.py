@@ -2185,14 +2185,13 @@ def _space_starts(
     bounds: list[tuple[float, float]],
     p_max: float,
     dt: float,
-    headroom: np.ndarray | None = None,
-    guess_kwh: float = 0.0,
+    dhw: tuple[np.ndarray, float] | None = None,
 ) -> list[np.ndarray]:
     """A space solve's multi-start set, the initial guess first.
 
-    The DHW path passes ``headroom``, the space power its hot-water plan
-    leaves, and ``guess_kwh``, the guess's energy inside it; every seed is cut
-    to the headroom. On one zone it keeps the guess-anchored set; on two, the
+    The DHW path passes ``dhw``: the headroom, the space power its hot-water
+    plan leaves, and the guess's energy inside it; every seed is cut to the
+    headroom. On one zone it keeps the guess-anchored set; on two, the
     thermostat's low-energy anchors replace the half-headroom and 0.35x guess
     seeds: anchored on the guess alone, the two-zone solve shipped about 1 %
     above a thermostat-anchored seed's plan (D0-s1-01). A thermostat anchor on
@@ -2217,8 +2216,8 @@ def _space_starts(
     scaled seeds and the all-off start are one zero schedule, each copy of
     which would pay a full descent and polish to reach the same plan.
     """
-    if headroom is not None:
-        reference_power = np.minimum(reference_power, headroom)
+    if dhw is not None:
+        reference_power = np.minimum(reference_power, dhw[0])
     reference_kwh = float(np.sum(reference_power) * dt)
     covered = _wood_covered_share(model, state, reference_kwh, target)
     seed_power = reference_power * (1.0 - covered)
@@ -2226,7 +2225,7 @@ def _space_starts(
     fractions = (_LOW_ENERGY_START_FRACTION,) + (
         (_DEEP_LOW_ENERGY_START_FRACTION,) if model.params.two_zone_enabled else ()
     )
-    if headroom is None:
+    if dhw is None:
         starts = [
             initial_power,
             _price_ranked_start(prices, energy, p_max, dt),
@@ -2236,6 +2235,7 @@ def _space_starts(
               for f in (1.0, *fractions)),
         ]
     else:
+        headroom, guess_kwh = dhw
         ranked = [guess_kwh] + (
             [energy * f for f in reversed(fractions)] if len(fractions) > 1
             else [guess_kwh * _LOW_ENERGY_START_FRACTION]
@@ -5129,8 +5129,8 @@ class HeatPumpOptimizer:
         # structural candidates only matter on the initial solve.
         starts = [guess] if warm_start is not None else _space_starts(
             self.model, h.initial_state, self.config.target_temp, guess,
-            reference_power, prices, bounds, p_max, dt, headroom,
-            float(np.sum(np.minimum(init_base, headroom)) * dt),
+            reference_power, prices, bounds, p_max, dt,
+            (headroom, float(np.sum(np.minimum(init_base, headroom)) * dt)),
         )
         if h.extra_starts:
             starts = list(h.extra_starts) + starts

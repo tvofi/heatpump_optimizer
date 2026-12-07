@@ -38830,7 +38830,7 @@ _ss_n = 3
 _ss_dt = 1.0
 _ss_prices = np.array([1.0, 2.0, 3.0])
 _ss_init = np.array([3.0, 3.0, 3.0])
-_ss_ref, _ss_state = np.array([0.5, 2.5, 1.5]), ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
+_ss_ref, _ss_state = np.array([5.0, 2.5, 1.5]), ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
 _ss_obj = lambda x, dhw=None: float(np.sum(x))
 _ss_batch = lambda M, dhw=None: np.sum(M, axis=1)
 _ss_h = _SsNS(
@@ -38946,13 +38946,32 @@ _ss_tz = _st_copy.deepcopy(_ss_opt.model)
 _ss_tz.params.two_zone_enabled = True
 _ss_2z = [list(s) for s in _ss_mod._space_starts(
     _ss_tz, _ss_state, _ss_opt.config.target_temp, np.array([3.0, 3.0, 3.0]), _ss_ref, _ss_prices, _ss_bd,
-    _ss_pmax, _ss_dt, _ss_hi, 9.0)]
-_ss_2z_want = [[3.0, 3.0, 3.0], [4.0, 3.0, 0.0], [0.9, 0.0, 0.0], [1.575, 0.0, 0.0], _ss_off]
+    _ss_pmax, _ss_dt, (_ss_hi, 9.0))]
+# The thermostat's [5, 2.5, 1.5] cut to the headroom: 8 kWh, so 1.6 and 2.8 (9 kWh uncut: 1.8 and 3.15).
+_ss_2z_want = [[3.0, 3.0, 3.0], [4.0, 3.0, 0.0], [1.6, 0.0, 0.0], [2.8, 0.0, 0.0], _ss_off]
 R.check(
-    "two zones: the thermostat's 0.2x and 0.35x bang-bang anchors replace half the headroom and the guess's "
-    "0.35x seed (D0-s1-01)",
+    "two zones: the thermostat's 0.2x and 0.35x bang-bang anchors, its demand cut to the headroom, replace "
+    "half the headroom and the guess's 0.35x seed (D0-s1-01)",
     _ss_2z == _ss_2z_want,
-    f"{_ss_2z}, want {_ss_2z_want}: [2,3,3] or [3.15,0,0] = the guess's one-zone seeds on two zones")
+    f"{_ss_2z}, want {_ss_2z_want}: [2,3,3] or [3.15,0,0] = the guess's one-zone seeds on two zones; "
+    f"[1.8,0,0] = the thermostat not cut to the headroom")
+_ss_share = _ss_mod._wood_covered_share
+_ss_mod._wood_covered_share = lambda *_a, **_k: 0.5
+try:
+    _ss_so = [list(s) for s in _ss_mod._space_starts(
+        _ss_opt.model, _ss_state, _ss_opt.config.target_temp, np.array([3.0, 3.0, 3.0]), _ss_ref, _ss_prices,
+        _ss_bd, _ss_pmax, _ss_dt)]
+finally:
+    _ss_mod._wood_covered_share = _ss_share
+# Half of the thermostat's 9 kWh covered by wood: seeds at 4.5 kWh, then the reference's own 9 kWh.
+_ss_so_want = [[3.0, 3.0, 3.0], [4.5, 0.0, 0.0], [2.5, 1.25, 0.75], [1.575, 0.0, 0.0], [6.0, 3.0, 0.0],
+               [3.15, 0.0, 0.0], _ss_off]
+R.check(
+    "space only: the guess, bang-bang at the wood-scaled thermostat energy, its schedule, 0.35x of it, then "
+    "bang-bang at the reference's own energy and 0.35x, all-off last (D0-s2-01, D0-s3-02)",
+    _ss_so == _ss_so_want,
+    f"{_ss_so}, want {_ss_so_want}: [6,6,6] = the reference seed drawn at twice its energy; "
+    f"a [4,3,0] = the DHW set on the space-only path")
 
 _ss_pin_h = _SsNS(
     power_caps=None, power_caps_extra=None,
