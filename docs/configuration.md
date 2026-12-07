@@ -63,7 +63,7 @@ install with no entry yet has it off, so this never fires on first setup.)
 Every route ends on the same read-only review screen, and confirming there is
 what actually creates the entry.
 
-### 1 · Basics — Heat Pump Optimizer Setup
+### 1 · Basics — Heat Pump Optimizer setup
 
 Where the prices, the forecast and your own measurements come from. The token
 is checked against Tibber before the flow continues, and a network failure is
@@ -164,7 +164,7 @@ empty skips the screen. Where each suggestion comes from is listed under
 | Fault text | read from the device | Suggested only while the slot is empty, as a one-entity list: the Tuya integration's *Fault Description*. A GCHV package's four alarm sensors are not suggested; pick them on **Heat pump telemetry**. |
 | After saving | Menu | The options page's own navigation control, shown on this form too; setup continues to the finish menu whatever it says. |
 
-### 4 · Temperature Settings
+### 4 · Temperature settings
 
 The gap between your target and your minimum is what makes savings possible:
 the wider it is, the further the house may coast through an expensive hour.
@@ -225,7 +225,7 @@ on, and a fresh install should not be given a two-zone model it did not ask
 for. If your house does have two independently modelled floors, turn it on
 afterwards on **Advanced settings → Thermal model (expert)**.
 
-#### Thermal Model & Optimization
+#### Thermal model & optimization
 
 **Enter thermal values directly** opens this screen. It is for someone holding a real energy
 declaration, and asks the model's own numbers:
@@ -244,7 +244,7 @@ declaration, and asks the model's own numbers:
 | How hard to chase low prices | 1.0 | 0.1–10, 0.1 steps | Higher moves more heating into cheap hours, at the cost of more temperature swing. |
 | How strictly to hold the temperature | 5.0 | 0.1–20, 0.1 steps | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 or more behaves like an ordinary thermostat. |
 
-#### Two-Zone & Solar Configuration
+#### Two-zone & solar configuration
 
 The direct path continues on the two-zone and solar screen:
 
@@ -267,7 +267,7 @@ The tick box at the top decides the two-zone model; the zone fields only apply
 while it is on. The questionnaire path skips this screen, so a fresh install
 is single-zone until you turn two-zone on.
 
-### 6 · Hot water — Domestic Hot Water (DHW) Configuration
+### 6 · Hot water — Domestic hot water (DHW) configuration
 
 Tell the optimizer when you actually need hot water. It then aims to have
 a usable tank temperature ready during those periods and heats in the cheapest hours
@@ -294,7 +294,7 @@ Per-weekday windows are an options-page feature (see
 single field takes the same grammar, including day selectors such as
 `weekdays 06:00-08:30, weekend 08:00-09:30`.
 
-### 7 · Weather Sensitivity Parameters
+### 7 · Weather sensitivity parameters
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
@@ -377,7 +377,7 @@ slots are shown as empty on purpose — the point is to reveal what is missing.
 ### Comfort and temperatures
 
 The seven weekday fields are those of the
-[Temperature Settings](#4--temperature-settings) screen, with the same
+[Temperature settings](#4--temperature-settings) screen, with the same
 defaults, ranges and cross-checks. The weekend and holiday schedules live here
 too, and each of their fields starts as a copy of the weekday value it mirrors;
 leave every one at that default and weekends and holidays simply follow the
@@ -1013,8 +1013,8 @@ writes, at every 15-minute plan step:
   this, so the plan places no charge on a warmer tank and buys what the hot
   water minimum still needs at a step the pump will start; the step's target is
   the disinfection temperature on a disinfection step and the hot water
-  set-point on any other. A charge planned for the current step is kept, as it
-  may already be running. A hot water minimum above the start temperature
+  set-point on any other. A charge already under way at the current step is
+  kept. A hot water minimum above the start temperature
   cannot be held by such a pump: the plan shows the tank under it and a repair
   notice says so. *Heating start hysteresis* (K): on a flow or return set-point
   the lift over the measured water at the lowest planned level is never below
