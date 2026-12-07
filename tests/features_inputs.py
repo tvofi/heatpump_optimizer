@@ -1121,6 +1121,45 @@ R.check(
     and _cs_held._cop_samples == 0,
 )
 
+
+def _cs_unusable(state):
+    """One interval whose COP sensor state ``state`` (``None``: no reading) is read through the InputReader
+    into the fold. Returns ``(refusal, frozen tally, freeze reason, steps run)``, the steps the held-interval
+    release and the probe's owed scale, spied: a frozen cycle runs neither."""
+    reader = _InReader(FakeHass({"sensor.cop": state} if state else {}), _CS_SENSOR, now=lambda: _IN_NOW)
+    c = _t2_coord(**_CS_SENSOR)
+    c._current_state.outdoor_temperature = 8.0
+    c._current_action, c._measured_power = {"power": 2.0}, 2.0
+    _in.observe_water(c._flow_bias, reader, c.effective_config, None, None, heat_energy.meter_of(c), 2.0)
+    c._input_health, steps, mc = reader.health, [], c._measured_cop
+    release, owed = mc.release, mc.owed_scale
+    mc.release = lambda *a, **k: steps.append("release") or release(*a, **k)
+    mc.owed_scale = lambda *a, **k: steps.append("probe") or owed(*a, **k)
+    refusal = c._fold_measured_cop(None)
+    return refusal, mc.frozen_refusals, c._learning_frozen(_CS_COP), steps
+
+
+# An unavailable, stale or missing COP sensor is an unusable input: the shared learning freeze
+# refuses the cycle (CONF_COP_ENTITY among the fold's keys) before any held interval is
+# released or the probe steps. A reading that reads but is out of 0.5..10 (an idle 0)
+# is no freeze: it refuses no_cop_reading in the tail.
+_cs_unus = {k: _cs_unusable(s) for k, s in (
+    ("unavailable", FakeState("unavailable", last_updated=minutes_ago(1, _IN_NOW))), ("missing", None),
+    ("stale", FakeState("3.4", last_updated=minutes_ago(600, _IN_NOW), last_reported=minutes_ago(45, _IN_NOW))),
+    ("idle 0", FakeState("0", last_updated=minutes_ago(1, _IN_NOW))),
+    ("live", FakeState("3.4", last_updated=minutes_ago(1, _IN_NOW))))}
+R.check(
+    "an unavailable, stale or missing COP sensor read through the input reader freezes the COP fold on its own key "
+    "(learners_frozen, the reason naming heat_pump_cop_entity, the frozen tally counted) and runs no held "
+    "release nor probe step; an idle 0 refuses no_cop_reading unfrozen, and a live reading folds (null)",
+    all(_cs_unus[k][0] == _in_acc.COP_REFUSED_FROZEN and _cs_unus[k][1] == 1 and _cs_unus[k][3] == []
+        and (_cs_unus[k][2] or "").endswith(":" + _CS_COP) for k in ("unavailable", "stale", "missing"))
+    and _cs_unus["stale"][2] == "stale:" + _CS_COP
+    and _cs_unus["idle 0"][:3] == ("no_cop_reading", 0, None) and _cs_unus["idle 0"][3] == ["release", "probe"]
+    and _cs_unus["live"][:3] == (None, 0, None) and _cs_unus["live"][3] == ["release", "probe"],
+    f"{_cs_unus}",
+)
+
 # The span's figure: readings 3, 4, 5 at 1, 1, 2 kWh read 4.25, where an
 # unweighted mean reads 4.0 and the last reading 5.0 (the design's null 5).
 _cs_b = _CsBias()
