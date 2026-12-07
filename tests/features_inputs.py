@@ -851,22 +851,23 @@ R.check(
 )
 
 
-def _uf_meter(sees_dhw=True, observed=False, rise=3.0, skip_read=False, step_kwh=2.0):
-    """Two half-hour cycles of a counter stepping 2 kWh: the meter's ``dhw_heat_step`` on a space plan."""
+def _uf_meter(sees_dhw=True, observed=False, rise=3.0, unread=(), step_kwh=2.0, cycles=2):
+    """``cycles`` half-hour cycles of a counter stepping 2 kWh, unread at the cycles ``unread``: the meter's
+    ``dhw_heat_step`` on a space plan."""
     m = _rc_he.HeatEnergyMeter()
     t0 = datetime(2026, 1, 12, 2, 0, tzinfo=timezone.utc)
     sig = SimpleNamespace(mode=SimpleNamespace(key=_rc_pm.MODE_DHW if observed else None), mode_live=observed,
                  mode_changed_at=t0 - timedelta(hours=1) if observed else None)
     prm = SimpleNamespace(max_electrical_power=6.0, cop_nominal_floored=3.0)
-    for i in range(2):
-        heat = SimpleNamespace(ok=not (skip_read and i == 0), value=10.0 + step_kwh * i, entity_id="sensor.heat")
+    for i in range(cycles):
+        heat = SimpleNamespace(ok=i not in unread, value=10.0 + step_kwh * i, entity_id="sensor.heat")
         args = (t0 + timedelta(minutes=30 * i), sig, heat, None, 30.0, (0.5, 2.0), prm, 50.0 + rise * i)
         m.observe_cycle(*args) if sees_dhw is None else m.observe_cycle(*args, sees_dhw)
     return m.dhw_heat_step((2.0, 0.0))
 
 
 _uf_m = {"rise": _uf_meter(), "flat": _uf_meter(rise=0.0), "observed_flat": _uf_meter(observed=True, rise=0.0),
-         "unseen": _uf_meter(sees_dhw=False), "unread": _uf_meter(skip_read=True),
+         "unseen": _uf_meter(sees_dhw=False), "unread": _uf_meter(unread=(0,)),
          "default": _uf_meter(sees_dhw=None), "idle": _uf_meter(step_kwh=0.0),
          "fresh": _rc_he.HeatEnergyMeter().dhw_heat_step((2.0, 0.0))}
 R.check(
@@ -879,6 +880,44 @@ R.check(
     and _uf_m["observed_flat"][:2] == (2.0, 2.0) and _uf_m["unseen"] is None and _uf_m["unread"] is None
     and _uf_m["default"] is None and _uf_m["fresh"] is None and _uf_m["idle"][:3] == (0.0, 0.0, 0.5),
     f"{_uf_m}",
+)
+
+# A step spans exactly one cycle: the counter's last read must be at the cycle's
+# own start. Read at cycles 0 and 2 but not 1, the counter rose 4 kWh over two
+# cycles, which no one cycle's split can attribute; read at all three, the last
+# cycle's 2 kWh is its step (the control).
+_uf_gap = {"gap": _uf_meter(cycles=3, unread=(1,)), "read": _uf_meter(cycles=3)}
+R.check(
+    "a counter unread at the previous cycle gives no step even when it reads now and has risen "
+    "since its last read two cycles back; read at every cycle, the last cycle's 2 kWh is its step",
+    _uf_gap["gap"] is None and _uf_gap["read"] is not None and _uf_gap["read"][:3] == (2.0, 2.0, 0.5),
+    f"{_uf_gap}",
+)
+
+
+# UnflaggedCharge's wait for a charge's heat, at its edges. A fall is held. An
+# unheated interval ending exactly DHW_CHARGE_SETTLE_HOURS after it still joins:
+# the wait is inclusive. The next unheated one closes the episode and releases
+# every held fall as booked without the counter. Quarter-hour intervals keep the
+# sums exact in binary.
+from heatpump_optimizer.dhw_learning import DHW_CHARGE_SETTLE_HOURS, Held, UnflaggedCharge  # noqa: E402
+
+
+def _uf_settle():
+    dt_h = DHW_CHARGE_SETTLE_HOURS
+    t0 = datetime(2026, 1, 14, 6, 0, tzinfo=timezone.utc)
+    obs = [Held(t0 + timedelta(hours=dt_h * (k + 1)), 50.0 - 4.0 * min(k, 1), drop, dt_h, 0.05)
+           for k, drop in enumerate((4.0, 0.0, 0.0))]
+    ep, none = UnflaggedCharge(), _rc_he.HeatStep(0.0, 0.0, dt_h, 0.01)
+    return obs, [ep.step(o, none, _UF_CAP) for o in obs]
+
+
+_uf_set_obs, _uf_set = _uf_settle()
+R.check(
+    "an unflagged fall is held, an unheated interval ending exactly DHW_CHARGE_SETTLE_HOURS after it "
+    "joins the wait, and the next unheated one releases all three as booked without the counter",
+    _uf_set == [([], True), ([], True), (_uf_set_obs, True)],
+    f"{_uf_set}",
 )
 
 
