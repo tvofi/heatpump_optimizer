@@ -4829,6 +4829,461 @@ def _solver_pins_F() -> dict[str, bool]:
 # <<< R11-D3-PINS-solver F
 
 
+# >>> R11-D3-PINS-solver G
+# Part 3 (#3920): the judged survivors in the five functions #3907 rewrote, each pin derived from the
+# landed text. Planner pins call the DhwPlanner method the probe instrumented; trajectory, hot-water
+# publish and pin-release pins call HeatPumpOptimizer._analyze_forecast_trajectory or optimize.
+_SVG_N = 96
+
+
+def _svg_planner(**kw):
+    """(DhwPlanner, params): a 200 L tank under a 24 h, 15-minute optimizer, as the D3-g14 probes build it."""
+    p = ThermalParameters(**{"dhw_enabled": True, "dhw_tank_volume": 200.0, **kw})
+    opt = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig(
+        horizon_hours=24, time_step_minutes=15, target_temp=21.0, min_temp=17.0, max_temp=23.0))
+    return DhwPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known), p
+
+
+def _svg_windowed():
+    """The planner with one 18:00-20:00 demand window and a 45 C usable minimum."""
+    from heatpump_optimizer.dhw_schedule import parse_windows
+    return _svg_planner(dhw_schedule_enabled=True, dhw_windows=parse_windows("18:00-20:00"), dhw_min_temp=45.0)[0]
+
+
+def _svg_state(tank=48.0, since=20.0, **kw):
+    return ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-5.0,
+                        dhw_temperature=tank, dhw_hours_since_legionella=since, buffer_tank_temperature=40.0, **kw)
+
+
+def _svg_build(pl, prices, state=None, dhw_pins=None, **kw):
+    """The DhwPlan of _build_dhw_requirements over a 96-step horizon starting at midnight, -5 C outside."""
+    n = _SVG_N
+    h = _Horizon(
+        initial_state=state or _svg_state(), prices=np.asarray(prices, dtype=float),
+        outdoor_temps=np.full(n, -5.0), wind_speeds=np.zeros(n), precipitation=np.zeros(n),
+        solar_radiation=np.zeros(n), start_time=datetime(2026, 1, 5, tzinfo=timezone.utc), n_steps=n, dt=0.25,
+        comfort_targets=np.full(n, 21.0), temp_min_bounds=np.full(n, 17.0), temp_max_bounds=np.full(n, 23.0),
+        step_hours=np.arange(n) * 0.25 % 24.0, solar_gains=np.zeros(n), heat_loss_factors=np.ones(n),
+        forecast={}, t_start=0.0, dhw_pins=dhw_pins)
+    return pl._build_dhw_requirements(h, p_max=4.0, **kw)[0]
+
+
+def _svg_offpin_shortfall(pins_from=8, pins_to=16):
+    """(worst simulated tank shortfall below the plan's own floor/ready requirement in C, kWh on the pinned steps)
+    for the cheap night steps pinned OFF."""
+    pl = _svg_windowed()
+    prices = np.full(_SVG_N, 1.0)
+    prices[8:16] = 0.1
+    pins = np.full(_SVG_N, np.nan)
+    pins[pins_from:pins_to] = 0.0
+    plan = _svg_build(pl, prices, dhw_pins=pins)
+    temps = pl.model.simulate_dhw_only(
+        initial_temp=48.0, dhw_power_schedule=plan.schedule, outdoor_temps=np.full(_SVG_N, -5.0),
+        draw_rates=plan.draw_rates, dt_hours=0.25)
+    short = float(np.max(np.maximum(plan.floor_temps, plan.ready_temps) - temps[1:]))
+    return short, float(plan.schedule[pins_from:pins_to].sum())
+
+
+def _pin_b25e80c5():
+    """_build_dhw_requirements: energy a DHW off-pin removes is re-bought elsewhere, the tank stays within 1 C of its requirement (b25e80c5)."""
+    short, pinned = _svg_offpin_shortfall()
+    return short < 1.0 and pinned == 0.0
+
+
+def _pin_cd7bc939():
+    """_build_dhw_requirements: an off-pin block reaches the planners as forced-off steps, an on-pin block does not (cd7bc939)."""
+    short, pinned = _svg_offpin_shortfall()
+    on = np.full(_SVG_N, np.nan)
+    on[40:44] = 1.0
+    honoured = _svg_build(_svg_windowed(), np.full(_SVG_N, 1.0), dhw_pins=on).schedule[40:44]
+    return short < 1.0 and pinned == 0.0 and bool(np.all(honoured > 0.0))
+
+
+def _pin_6999e2da():
+    """_build_dhw_requirements: a pin of exactly 0.5 is a force-on, planned as a 1.0 pin is, not as an off-pin (6999e2da)."""
+    pl = _svg_windowed()
+    prices = np.full(_SVG_N, 1.0)
+    prices[8:16] = 0.1
+
+    def plan(v):
+        pins = np.full(_SVG_N, np.nan)
+        pins[13] = v
+        return _svg_build(pl, prices, dhw_pins=pins).schedule
+    half, on, off = plan(0.5), plan(1.0), plan(0.0)
+    return bool(np.array_equal(half, on)) and not bool(np.array_equal(half, off))
+
+
+def _svg_lead_steps(cooling):
+    """(max_lead_steps the planners' shared context is built with, the plan's max_lead_hours)."""
+    import heatpump_optimizer.dhw_planner as dp
+    seen, real = [], dp._DhwPlanContext
+
+    def capture(*a, **k):
+        ctx = real(*a, **k)
+        seen.append(ctx.max_lead_steps)
+        return ctx
+    pl = _svg_planner(dhw_schedule_enabled=True, dhw_min_temp=45.0, dhw_cooling_rate=cooling)[0]
+    prices = np.full(_SVG_N, 1.0)
+    prices[0:8] = 0.01
+    with mock.patch.object(dp, "_DhwPlanContext", capture):
+        plan = _svg_build(pl, prices)
+    return seen, plan.max_lead_hours
+
+
+def _pin_7f026b4d():
+    """_build_dhw_requirements: pre-heating leads no further than the store holds its heat; a 28 h hold spans the whole 24 h horizon (7f026b4d)."""
+    short, short_hold = _svg_lead_steps(2.0)
+    long, long_hold = _svg_lead_steps(0.3)
+    return (short_hold < 6.0 and long_hold > 24.0 and len(short) == 1 == len(long)
+            and short[0] < _SVG_N and short[0] * 0.25 >= short_hold and long[0] == _SVG_N)
+
+
+def _pin_8fa714bb():
+    """_build_dhw_requirements: under running external heat no electric DHW is bought in the next 2 h while coasting covers it (8fa714bb)."""
+    pl = _svg_windowed()
+    prices = np.full(_SVG_N, 1.0)
+    prices[1:8] = 0.05
+    ext = _svg_build(pl, prices, state=_svg_state(48.0, external_heat_active=True)).schedule
+    own = _svg_build(pl, prices, state=_svg_state(48.0, external_heat_active=False)).schedule
+    return float(ext[:8].sum()) == 0.0 and float(own[1:8].sum()) > 0.5
+
+
+_SVG_TIE_C = 44.646992926832446   # the start temperature whose coasting after step 0 equals requirement[0] - 0.5
+
+
+def _pin_a1576c72():
+    """_build_dhw_requirements: coasting exactly 0.5 C under the requirement still counts as covered by external heat (a1576c72)."""
+    pl = _svg_planner(dhw_schedule_enabled=False)[0]
+    prices = np.full(_SVG_N, 1.0)
+    prices[0] = 0.01
+
+    def step0(tank):
+        return float(_svg_build(pl, prices, state=_svg_state(tank, 1.0, external_heat_active=True)).schedule[0])
+    return step0(_SVG_TIE_C) == 0.0 and step0(float(np.nextafter(_SVG_TIE_C, -np.inf))) > 1.0
+
+
+def _svg_cost_case(n=16):
+    """(planner, params, prices, requirement, space demand) of the D3-g17 contention case: spare cheap step 0,
+    steps 1-13 and 15 full, step 10 the cheapest, a 55 C requirement at step 11."""
+    pl, p = _sve_planner()
+    prices = np.full(n, 3.0)
+    prices[0], prices[14], prices[10] = 0.9, 4.0, 0.1
+    sd = np.full(n, 5.0)
+    sd[0] = sd[14] = 0.0
+    req = np.full(n, 40.0)
+    req[11] = 55.0
+    return pl, p, prices, req, sd
+
+
+def _svg_min_cost(pl, ctx, req, n, sd=None, pmax=None, t0=45.0):
+    return pl._plan_dhw_min_cost(ctx, t0, req, np.zeros(n), np.full(n, 65.0), sd, pmax)
+
+
+def _pin_b1074e70():
+    """_plan_dhw_min_cost: displaced space heat is re-bought within the local window, so the spare cheap step 0 wins over step 10 (b1074e70)."""
+    pl, p, prices, req, sd = _svg_cost_case()
+    plan = _svg_min_cost(pl, _sve_ctx(p, prices), req, 16, sd, 3.0)
+    return int(np.argmax(plan)) == 0 and float(plan[10]) < 1e-3
+
+
+def _pin_a1bf87cc():
+    """_plan_dhw_min_cost: the refill window spans 6 h, so a busy step 9 at 0.1 re-buys its space heat at the spare step 3 and still wins (anchor a1bf87cc, twin of 24737298)."""
+    pl, p = _sve_planner()
+    prices = np.full(16, 3.0)
+    prices[3], prices[9] = 1.0, 0.1
+    sd = np.full(16, 5.0)
+    sd[3] = 0.0
+    req = np.full(16, 40.0)
+    req[11] = 55.0
+    plan = _svg_min_cost(pl, _sve_ctx(p, prices), req, 16, sd, 3.0)
+    return int(np.argmax(plan)) == 9 and float(plan[3]) < 1e-3
+
+
+def _pin_ddf46025():
+    """_plan_dhw_min_cost: space demand exactly 1e-6 under the ceiling leaves no spare room, so step 0 is not bought (ddf46025)."""
+    pl, p = _sve_planner()
+    prices = np.array([1.0, 3.0, 3.0, 3.0, 3.0, 3.0])
+    req = np.array([40.0, 40.0, 40.0, 40.0, 55.0, 40.0])
+    plan = _svg_min_cost(pl, _sve_ctx(p, prices), req, 6, np.array([3.0 - 1e-6, 0, 0, 0, 0, 0]), 3.0)
+    return float(plan[0]) < 1e-3 and int(np.argmax(plan)) == 3
+
+
+def _svg_lp_args(sd0):
+    """The arguments of the first linprog call for the contention case with step 0's space demand ``sd0``."""
+    import heatpump_optimizer.dhw_planner as dp
+    pl, p, prices, req, sd = _svg_cost_case()
+    sd[0] = sd0
+    calls, real = [], dp.linprog
+
+    def spy(c, A_ub=None, b_ub=None, bounds=None, **k):
+        calls.append((np.array(c), np.array(A_ub), np.array(b_ub), list(bounds)))
+        return real(c, A_ub=A_ub, b_ub=b_ub, bounds=bounds, **k)
+    with mock.patch.object(dp, "linprog", spy):
+        _svg_min_cost(pl, _sve_ctx(p, prices), req, 16, sd, 3.0)
+    return calls[0]
+
+
+def _pin_b1a8d305():
+    """_plan_dhw_min_cost: a negative space demand (export) prices exactly as zero demand, no extra headroom (b1a8d305)."""
+    neg, zero, busy = _svg_lp_args(-2.0), _svg_lp_args(0.0), _svg_lp_args(1.0)
+    same = all(np.array_equal(a, b) for a, b in zip(neg[:3], zero[:3])) and neg[3] == zero[3]
+    return same and not np.array_equal(busy[2], zero[2])
+
+
+def _svg_quiet(fn):
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        return fn()
+
+
+def _pin_247372989():
+    """_plan_dhw_min_cost: a zero step length returns None (no plan), never a ZeroDivisionError (24737298)."""
+    from dataclasses import replace
+    pl, p, prices, req, sd = _svg_cost_case()
+    ctx = _sve_ctx(p, prices)
+    zero = _svg_quiet(lambda: _svg_min_cost(pl, replace(ctx, dt=0.0), req, 16, sd, 3.0))
+    return zero is None and _svg_min_cost(pl, ctx, req, 16, sd, 3.0) is not None
+
+
+def _pin_b7a6f145():
+    """_plan_dhw_min_cost: a NaN price makes linprog raise and the planner returns None, never an unbound result (b7a6f145)."""
+    pl, p, prices, req, _sd = _svg_cost_case()
+    prices[3] = float("nan")
+    return _svg_quiet(lambda: _svg_min_cost(pl, _sve_ctx(p, prices), req, 16)) is None
+
+
+def _pin_2074f3ee():
+    """_plan_dhw_min_cost: an LP reported unsuccessful returns None even when it carries a vector (2074f3ee)."""
+    import heatpump_optimizer.dhw_planner as dp
+    pl, p, prices, req, _sd = _svg_cost_case()
+    real = dp.linprog
+
+    def failing(*a, **k):
+        r = real(*a, **k)
+        r.success, r.status, r.message = False, 1, "stub: iteration limit"
+        return r
+    with mock.patch.object(dp, "linprog", failing):
+        out = _svg_min_cost(pl, _sve_ctx(p, prices), req, 16)
+    return out is None and _svg_min_cost(pl, _sve_ctx(p, prices), req, 16) is not None
+
+
+def _svg_lp_calls(flat_cop):
+    """How many linprog solves _plan_dhw_min_cost runs, with the COP profile held flat or left live."""
+    import heatpump_optimizer.dhw_planner as dp
+    pl, p, prices, req, _sd = _svg_cost_case()
+    calls, real = [], dp.linprog
+
+    def count(*a, **k):
+        calls.append(1)
+        return real(*a, **k)
+    flat = mock.patch.object(DhwPlanner, "_dhw_cop_profile", lambda self, out, temps, hum: np.full(len(out), 3.0))
+    with mock.patch.object(dp, "linprog", count), (flat if flat_cop else contextlib.nullcontext()):
+        _svg_min_cost(pl, _sve_ctx(p, prices), req, 16)
+    return len(calls)
+
+
+def _pin_64576dd5():
+    """_plan_dhw_min_cost: a first pass whose COP already matches its own trajectory is final, one solve (64576dd5)."""
+    return _svg_lp_calls(True) == 1 and _svg_lp_calls(False) == 2
+
+
+def _pin_c1d6f40c():
+    """_plan_dhw_min_cost: a tank whose per-step decay underflows to 0 plans without a divide-by-zero warning (c1d6f40c)."""
+    pl, p = _sve_planner(dhw_cooling_rate=3.0)
+    prices = np.linspace(0.5, 3.0, 24)
+    ctx = _sve_ctx(p, prices, cap=0.01)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        plan = pl._plan_dhw_min_cost(ctx, 45.0, np.full(24, 50.0), np.zeros(24), np.full(24, 65.0))
+    return float(ctx.tank_decay[0]) == 0.0 and plan is not None
+
+
+def _svg_traj(sr, precip, out):
+    """HeatPumpOptimizer._analyze_forecast_trajectory on a 24 h, hourly optimizer, no wind."""
+    o = _svd_opt(24)
+    n = len(sr)
+    return _svg_quiet(lambda: o._analyze_forecast_trajectory(
+        np.asarray(sr, dtype=float), np.zeros(n), np.asarray(precip, dtype=float), np.asarray(out, dtype=float), 1.0))
+
+
+def _pin_be95c184():
+    """_analyze_forecast_trajectory: an empty forecast is the neutral summary, urgency 0.5, the six keys only (be95c184)."""
+    r = _svg_traj([], [], [])
+    return r == {"future_solar_energy_kwh": 0.0, "solar_peak_indices": [], "pre_heat_urgency": 0.5,
+                 "solar_reduction_factor": 1.0, "wind_anticipation_factor": 1.0, "rain_anticipation_factor": 1.0}
+
+
+def _pin_e53563e7():
+    """_analyze_forecast_trajectory: 200 W/m2 is not a solar peak, 200.1 is (e53563e7)."""
+    def peaks(v):
+        return _svg_traj([0.0] * 3 + [v] + [0.0] * 4, [0.0] * 8, [0.0] * 8)["solar_peak_indices"]
+    return peaks(200.0) == [] and peaks(200.1) == [3]
+
+
+def _pin_7f048d78():
+    """_analyze_forecast_trajectory: a near-zero heat loss floors its 6 h divisor at 0.1 kWh, so a trickle of sun is no full reduction; strong sun caps it at 40 % (7f048d78)."""
+    near_zero = _svg_traj([1.0] * 24, [0.0] * 24, [20.99] * 24)["solar_reduction_factor"]
+    sunny = _svg_traj([1000.0] * 24, [0.0] * 24, [20.99] * 24)["solar_reduction_factor"]
+    return 0.8 < near_zero < 1.0 and abs(sunny - 0.6) < 1e-12
+
+
+def _pin_4c7e2963():
+    """_analyze_forecast_trajectory: an average of exactly 0.1 mm/h of rain is no rain, 0.2 is (4c7e2963)."""
+    def rain(v, n):
+        return _svg_traj([0.0] * n, [v] * n, [0.0] * n)["rain_anticipation_factor"]
+    return rain(0.1, 1) == 1.0 and rain(0.2, 4) > 1.0
+
+
+def _pin_9644a454():
+    """_analyze_forecast_trajectory: rain intensity saturates at 2 mm/h, 4 mm/h anticipates no more (9644a454)."""
+    def rain(v):
+        return _svg_traj([0.0] * 24, [v] * 24, [0.0] * 24)
+    four, two, one = rain(4.0), rain(2.0), rain(1.0)
+    return (four["rain_anticipation_factor"] == two["rain_anticipation_factor"]
+            and four["pre_heat_urgency"] == two["pre_heat_urgency"]
+            and one["rain_anticipation_factor"] < two["rain_anticipation_factor"])
+
+
+def _svg_dhw_solve(hour=0, tank=42.0, cap20=None):
+    """(OptimizationResult, the logged DHW active-step count) of a 24 h hot-water optimize."""
+    import heatpump_optimizer.optimizer as om
+    from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
+    o = HeatPumpOptimizer(ThermalModel(ThermalParameters(dhw_enabled=True)), OptimizationConfig(
+        horizon_hours=24, time_step_minutes=60, target_temp=21.0, min_temp=19.0, max_temp=23.0))
+    prices = np.array([0.5] * 6 + [1.0] * 10 + [3.0] * 4 + [1.0] * 4)
+    limits = None
+    if cap20 is not None:
+        caps = np.full(24, 6.0)
+        caps[20] = cap20
+        limits = SolveLimits(power_caps_extra=caps)
+    outdoor = 5.0 if cap20 is not None else -5.0
+    logged = []
+
+    class _Grab(logging.Handler):
+        def emit(self, rec):
+            if str(rec.msg).startswith("DHW+Space optimization completed"):
+                logged.append(int(rec.args[3]))
+    grab, level = _Grab(), om._LOGGER.level
+    om._LOGGER.addHandler(grab)
+    om._LOGGER.setLevel(logging.INFO)
+    try:
+        r = o.optimize(inputs=SolveInputs(
+            state=ThermalState(room_temperature=21.0, slab_temperature=25.0, outdoor_temperature=outdoor,
+                               dhw_temperature=tank),
+            start_time=datetime(2026, 1, 15, hour, 0),
+            forecast=ForecastSeries(prices=prices, outdoor_temps=np.full(24, outdoor)),
+            **({"limits": limits} if limits is not None else {})))
+    finally:
+        om._LOGGER.removeHandler(grab)
+        om._LOGGER.setLevel(level)
+    return r, (logged[-1] if logged else None)
+
+
+_SVG_CAPPED: list = []
+
+
+def _svg_capped():
+    """The 0.1 kW-capped hot-water solve, shared by three pins: (result, logged count, steps at exactly 0.1 kW)."""
+    if not _SVG_CAPPED:
+        r, logged = _svg_dhw_solve(cap20=0.1)
+        _SVG_CAPPED.append((r, logged, int(np.sum(np.asarray(r.dhw_power_schedule, dtype=float) == 0.1))))
+    return _SVG_CAPPED[0]
+
+
+def _pin_deb28126():
+    """_optimize_with_dhw: steps planned at exactly 0.1 kW are not logged as active DHW steps (deb28126)."""
+    _r, logged, at = _svg_capped()
+    return at > 0 and logged == 0
+
+
+def _pin_4e5a67b9():
+    """_optimize_with_dhw: steps planned at exactly 0.1 kW are not published as planned heating hours (4e5a67b9)."""
+    r, _logged, at = _svg_capped()
+    return at > 0 and r.predictive_info["dhw_planned_heating_hours"] == []
+
+
+def _pin_ed5e3ec5():
+    """_optimize_with_dhw: steps planned at exactly 0.1 kW count no pre-heat hours (ed5e3ec5)."""
+    r, _logged, at = _svg_capped()
+    return at > 0 and r.predictive_info["dhw_preheat_hours"] == 0.0
+
+
+def _pin_a66e1077():
+    """_optimize_with_dhw: inside a morning demand window the required tank temperature now is the 55 C ready level, not the floor (a66e1077)."""
+    r, _logged = _svg_dhw_solve(hour=5, tank=50.0)
+    return float(r.predictive_info["dhw_required_temperature_now"]) == 55.0
+
+
+def _svg_release(space=None, dhw=None, rounds_of=None):
+    """(manual_released_space, manual_released_dhw) of a 6-step optimize whose safety check names ``rounds_of``
+    = [(space ids, dhw ids), ...] on successive calls, then nothing; with ``rounds_of`` None it never settles and
+    names the first still-forced-off space step every time."""
+    from heatpump_optimizer.optimizer import ForecastSeries, SolveInputs, SolveLimits
+    queue = list(rounds_of or [])
+
+    def release(self, result, tmin, sp, dp):
+        if rounds_of is None:
+            return ([] if sp is None else [i for i, v in enumerate(sp) if v < 0.5][:1]), []
+        return queue.pop(0) if queue else ([], [])
+    with mock.patch.object(HeatPumpOptimizer, "_safety_release_steps", release):
+        res = _svd_opt(6, dhw_enabled=dhw is not None).optimize(inputs=SolveInputs(
+            state=ThermalState(room_temperature=20.0, slab_temperature=22.0, outdoor_temperature=-10.0),
+            start_time=datetime(2026, 1, 15, 12, 0),
+            forecast=ForecastSeries(prices=np.full(6, 2.0), outdoor_temps=np.full(6, -10.0)),
+            limits=SolveLimits(space_pins=space, dhw_pins=dhw)))
+    return list(res.manual_released_space), list(res.manual_released_dhw)
+
+
+def _pin_f56e3474():
+    """optimize: a space step the safety check names is freed and reported released (f56e3474)."""
+    return _svg_release(space=np.zeros(6), rounds_of=[([1], [])]) == ([1], [])
+
+
+def _pin_1721e50b():
+    """optimize: a hot-water step the safety check names is freed and reported released (1721e50b)."""
+    return _svg_release(dhw=np.zeros(6), rounds_of=[([], [2])]) == ([], [2])
+
+
+def _pin_2693e4fc():
+    """optimize: abandoning an unrepairable space plan frees its forced-off slots only, never its forced-on ones (2693e4fc)."""
+    pins = np.array([1.0, 1.0, 0.0, 0.0, 0.0, 0.0])
+    return _svg_release(space=pins) == ([2, 3, 4, 5], [])
+
+
+def _solver_pins_G() -> dict[str, bool]:
+    pins = {
+        "b25e80c5 off-pinned DHW energy re-bought": _pin_b25e80c5,
+        "cd7bc939 off-pin block reaches the planners": _pin_cd7bc939,
+        "6999e2da DHW pin 0.5 plans as a force-on": _pin_6999e2da,
+        "7f026b4d pre-heat lead capped at the hold time": _pin_7f026b4d,
+        "8fa714bb external heat suppresses 2 h of DHW": _pin_8fa714bb,
+        "a1576c72 external-heat coverage tie at requirement-0.5": _pin_a1576c72,
+        "b1074e70 refill window is local": _pin_b1074e70,
+        "a1bf87cc refill window spans 6 h": _pin_a1bf87cc,
+        "ddf46025 demand 1e-6 under the ceiling is not spare": _pin_ddf46025,
+        "b1a8d305 negative space demand prices as zero": _pin_b1a8d305,
+        "24737298 zero step length returns no plan": _pin_247372989,
+        "b7a6f145 LP raising returns no plan": _pin_b7a6f145,
+        "2074f3ee unsuccessful LP returns no plan": _pin_2074f3ee,
+        "64576dd5 COP-consistent first pass is final": _pin_64576dd5,
+        "c1d6f40c zero tank decay plans without a warning": _pin_c1d6f40c,
+        "be95c184 empty forecast is the neutral summary": _pin_be95c184,
+        "e53563e7 solar peak threshold is strict": _pin_e53563e7,
+        "7f048d78 solar fraction divisor floor": _pin_7f048d78,
+        "4c7e2963 rain threshold is strict": _pin_4c7e2963,
+        "9644a454 rain intensity saturates": _pin_9644a454,
+        "deb28126 0.1 kW steps not logged active": _pin_deb28126,
+        "4e5a67b9 0.1 kW steps not planned heating hours": _pin_4e5a67b9,
+        "ed5e3ec5 0.1 kW steps count no pre-heat": _pin_ed5e3ec5,
+        "a66e1077 required now is the ready level in a window": _pin_a66e1077,
+        "f56e3474 released space step reported": _pin_f56e3474,
+        "1721e50b released hot-water step reported": _pin_1721e50b,
+        "2693e4fc abandon frees forced-off slots only": _pin_2693e4fc,
+    }
+    return {name: _solver_safe(fn) for name, fn in pins.items()}
+# <<< R11-D3-PINS-solver G
+
+
 def _sysid_noise_night(quantised: bool, white_seed: int | None = None):
     """One declared-plant step night (ua x1.0, room capacity x0.7), read noise-free, by a
     0.1 degC sensor (seed 2), or with 0.02 degC white noise (``white_seed``): the nights
@@ -6010,6 +6465,8 @@ def main() -> int:
     for name, ok in _solver_pins_E().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _solver_pins_F().items():
+        R.check(f"R11-D3-PINS-solver {name}", ok)
+    for name, ok in _solver_pins_G().items():
         R.check(f"R11-D3-PINS-solver {name}", ok)
     for name, ok in _inp_pins().items():
         R.check(f"R11-D3-PINS-inputs {name}", ok)
