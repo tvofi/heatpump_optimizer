@@ -1,5 +1,5 @@
-CARRY-MISSING R11-MUTATION-SURVIVOR-ROUTING body item 55e1d0f5: not in its brief or carries: "- mutation-table-const-literal: unenforced: the CONST operator's `_NUM` pattern (`-?\\d+\\.?\\d*`) doub"
-CARRY-LANDED: 1 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+review_packet: REFUSE structure: tests/structure.py refuses the head merged with main: head does not merge cleanly with origin/main: ['100644 2c1ecfb14675525b5f64f8556b04a53783dba7cb 2\ttests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._analyze_forecast_trajectory.CLAMP_DROP.22184b9a.json', '100644 09c26bd938096d759b4d6f209e8ae3510d844f3f 3\ttests/mutation_ledger/killed_by/optimizer.py/HeatPumpOptimizer._analyze_forecast_trajectory.CLAMP_DROP.22184b9a.json']
+review-packet handoff: R11-MUTPIN-optimizer at e4ede30b9ad1, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
