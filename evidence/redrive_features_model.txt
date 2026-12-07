@@ -1,0 +1,10 @@
+dhw_planner.py:823:LINE_REVERT: features_model rc=0 ['ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED']
+optimizer.py:5275:LINE_REVERT: features_model rc=0 ['ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED']
+optimizer.py:5515:LINE_REVERT: features_model rc=0 ['ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED']
+optimizer.py:5988:LINE_REVERT: features_model rc=0 ['ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED']
+thermal_model.py:2147:LINE_REVERT: features_model rc=1 ["NameError: name '_buffer_capacity' is not defined. Did you mean: 'buffer_capacity'?"]
+Traceback (most recent call last):
+  File "/root/drive.py", line 6, in <module>
+    assert src.count(m["old"]) == 1, m["name"]
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: thermal_model.py:2291:LINE_REVERT

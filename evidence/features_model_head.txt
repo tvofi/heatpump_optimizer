@@ -1,3 +1,0 @@
-  ok   every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)
-
-ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED
