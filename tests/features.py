@@ -35001,6 +35001,7 @@ class _Split:
         self._measured_power = measured
         self._immersion_active = False
         self._pump_signals = signals
+        self._accuracy = AccuracyTracker()  # R11-OUTSIDE-START-APPROACH: the tracking gate reads its draw window
 
 
 _sp_blind = _Split(PumpSignals())
@@ -83359,7 +83360,7 @@ def _wrr_folded(command, experiment_s=None):
     """A fresh store after one running 3.0 kW space interval held at ``command``."""
     d = _dr.DrawRange()
     _dr.fold(d, 3.0, (5.0, 0.0), _dr_params(1.5, 5.5), frozen=False, distorted=False,
-             defrost=False, command=command, experiment_s=experiment_s)
+             defrost=False, command=command, span=None if experiment_s is None else _dr.Span(experiment_s, experiment_s, experiment=True))
     return d
 
 
@@ -83812,13 +83813,6 @@ R.check(
         _fm.read_heat_output_kw(*_fm_reader({}, bad)) is None
         for bad in ("unavailable", "unknown", "-3.0", "nan")
     ),
-)
-R.check(
-    "a power or a frequency signal keeps the estimate off (the signal outranks the flow meter)",
-    _fm.read_heat_output_kw(*_fm_reader({_fb_const.CONF_POWER_ENTITY: "sensor.p"}, "15.0")) is None
-    and _fm.read_heat_output_kw(
-        *_fm_reader({_fb_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, "15.0")
-    ) is None,
 )
 _fm_unset = _fm_reader({}, "15.0")
 _fm_unset[1].pop(_fb_const.CONF_FLOW_METER_ENTITY)
@@ -84331,8 +84325,6 @@ R.check(
 # breaking the replay.
 _FM_ARMS = (
     # label, extra config, planted meter, plant kwargs, commanded action
-    ("a power entity", {_fb_const.CONF_POWER_ENTITY: "sensor.hp_power"}, 2.0, {}, None),
-    ("a frequency sensor", {_fb_const.CONF_COMPRESSOR_FREQ_SENSOR: "sensor.hz"}, None, {}, None),
     ("stale (45 min against the key's 30)", {}, None, {"age_min": 45}, None),
     ("negative (-3.0 L/min)", {}, None, {"flow": "-3.0"}, None),
     ("unreadable (unavailable)", {}, None, {"flow": "unavailable"}, None),
@@ -84350,18 +84342,22 @@ for _fm_label, _fm_cfg, _fm_meter, _fm_plant_kw, _fm_action in _FM_ARMS:
         action=_fm_action,
         **_fm_plant_kw,
     )
+# A power entity or a frequency sensor no longer outranks the flow meter
+# (R11-OWNER-FLOW-METER-HEAT): both reach the learner, as the null controls do.
+_fm_beside = [_fm_replay(_HOUSE_LEARNER, config={k: "sensor.x"}, meter=m)[0] for k, m in (
+    (_fb_const.CONF_POWER_ENTITY, 2.0), (_fb_const.CONF_COMPRESSOR_FREQ_SENSOR, None))]
 # Each refusal's own null control: the same fixture with the one refused thing
 # put right does reach the replay, so a learner that refused everything could
-# not pass the seven above.
+# not pass the six above.
 _fm_fresh_seen, _fm_fresh = _fm_replay(_HOUSE_LEARNER, age_min=20)
 _fm_space_seen, _fm_space = _fm_replay(
     _HOUSE_LEARNER, action={"power": 2.0, "dhw_power": 0.0}
 )
 R.check(
-    "an outranked, stale, negative, unreadable, unknown-unit, hot-water or "
+    "a stale, negative, unreadable, unknown-unit, hot-water or "
     "nothing-commanded interval reaches no learner input (null controls: "
-    "20 min old, and the same interval with the hot water at zero, both "
-    "reach one)",
+    "20 min old, the hot water at zero, a power entity and a frequency "
+    "sensor all reach one)",
     all(
         seen["kwargs"].get("measured_heat_kw") is None
         and coord._t2_escaped is None
@@ -84370,8 +84366,8 @@ R.check(
     )
     and _fm_fresh_seen["kwargs"].get("measured_heat_kw") is not None
     and abs(_fm_fresh_seen["kwargs"]["measured_heat_kw"] - _FM_LEARN_KW) < 1e-9
-    and _fm_space_seen["kwargs"].get("measured_heat_kw") is not None
-    and abs(_fm_space_seen["kwargs"]["measured_heat_kw"] - _FM_LEARN_KW) < 1e-9,
+    and all(abs((seen["kwargs"].get("measured_heat_kw") or 0.0) - _FM_LEARN_KW) < 1e-9
+            for seen in (_fm_space_seen, *_fm_beside)),
     f"{ {k: v[0]['kwargs'].get('measured_heat_kw') for k, v in _fm_refusals.items()} } "
     f"samples {[v[1]._house_heat_loss_samples for v in _fm_refusals.values()]} "
     f"fresh {_fm_fresh_seen['kwargs'].get('measured_heat_kw')!r} space-only "
@@ -87702,14 +87698,16 @@ R.check(
 )
 
 # The interval learners. The unmetered-power freeze (#1955 c) lifts for an
-# interval a heat meter measured, and only for it: every other reason, an
-# interval without a reading and a flow-meter figure all keep it.
+# interval a heat meter (or a flow meter with both probes, n2) measured, and only
+# for it. Every other reason, no reading, and a flow meter one probe short keep it.
 _tp_heat_cfg = {_TP_KEY: "sensor.heat"}
+_tp_flow_short = {k: v for k, v in _FM_FLOW_CFG.items() if k != _fb_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY}
 R.check(
     "the unmetered freeze lifts only for a heat-metered interval with a reading",
     _tp_replay_freeze(_PP_FREEZE, _tp_heat_cfg, 4.2) is None
     and _tp_replay_freeze(_PP_FREEZE, _tp_heat_cfg, None) == _PP_FREEZE
-    and _tp_replay_freeze(_PP_FREEZE, _FM_FLOW_CFG, 4.2) == _PP_FREEZE
+    and _tp_replay_freeze(_PP_FREEZE, _FM_FLOW_CFG, 4.2) is None
+    and _tp_replay_freeze(_PP_FREEZE, _tp_flow_short, 4.2) == _PP_FREEZE
     and _tp_replay_freeze("ventilation", _tp_heat_cfg, 4.2) == "ventilation"
     and _tp_replay_freeze(None, _tp_heat_cfg, 4.2) is None,
 )
@@ -87742,8 +87740,8 @@ _tp_unk_seen, _tp_unk = _tp_replay(_HOUSE_LEARNER, config=_PP_UNMETERED, heat_st
 _fm_un_seen, _fm_un = _fm_replay(_HOUSE_LEARNER, config=_PP_UNMETERED)
 R.check(
     "on an unmetered switch-plus-setpoint install both interval learners replay "
-    "the measured heat (null controls: an unreadable heat meter freezes, and "
-    "the flow meter keeps today's freeze)",
+    "the measured heat, and so does a flow meter's (n2; null control: an "
+    "unreadable heat meter freezes)",
     _tp_un._t2_escaped is None
     and _tp_un._house_heat_loss_samples == 1
     and abs((_tp_un_seen["kwargs"].get("measured_heat_kw") or 0.0) - 4.2) < 1e-9
@@ -87751,8 +87749,8 @@ R.check(
     and abs((_tp_un_lf_seen["kwargs"].get("measured_heat_kw") or 0.0) - 4.2) < 1e-9
     and _tp_unk._house_heat_loss_samples == 0
     and _tp_unk._learner_freezes.last is not None
-    and _fm_un._house_heat_loss_samples == 0
-    and _fm_un._learner_freezes.last == _PP_FREEZE,
+    and _fm_un._house_heat_loss_samples == 1
+    and _fm_un._learner_freezes.last is None,
     f"house {_tp_un_seen['kwargs'].get('measured_heat_kw')!r} samples "
     f"{_tp_un._house_heat_loss_samples}; lower "
     f"{_tp_un_lf_seen['kwargs'].get('measured_heat_kw')!r}; unreadable "
@@ -89779,8 +89777,9 @@ R.check(
 
 # The earned basis. A thermal-power install's first replay of a measured heat
 # earns ``measured_heat``: the void path resets the scale before that fold, the
-# basis is saved, and a later fold does not void again. Null controls: the
-# same interval with no heat reading, and a flow-meter install, keep theirs.
+# basis is saved, and a later fold does not void again. A flow meter with both
+# probes earns it alike (n2). Null controls: the same interval with no heat
+# reading, and a flow meter one probe short, keep theirs.
 def _he_earn(config, heat_state="4200", scale=1.4, runs=2, flow=False):
     out = []
     dt_util.freeze(NOW)
@@ -89809,17 +89808,19 @@ def _he_earn(config, heat_state="4200", scale=1.4, runs=2, flow=False):
 _he_earned, _he_earned_c = _he_earn({_TP_KEY: "sensor.heat"})
 _he_unread_e, _ = _he_earn({_TP_KEY: "sensor.heat"}, heat_state="unavailable")
 _he_flow_e, _ = _he_earn(dict(_FM_FLOW_CFG), flow=True)
+_he_short_e, _ = _he_earn(dict(_tp_flow_short), flow=True)
 R.check(
     "the first fold that replays a measured heat earns the measured_heat basis, "
     "voiding the earlier fit first; the next fold keeps it (null controls: no "
-    "heat reading and a flow-meter estimate keep their basis and scale)",
+    "heat reading and a flow meter one probe short keep their basis and scale)",
     _he_earned[0][3] == "measured_heat" and _he_earned[1][3] == "measured_heat"
     and _he_earned[0][2] == 1 and _he_earned[1][2] == 2
     and abs(_he_earned[0][1] - 1.0) < 0.2 and abs(_he_earned[1][1] - _he_earned[0][1]) < 0.2
     and all(row[:3] == (1.4, 1.4, 25) and row[3] == "commanded" for row in _he_unread_e)
-    and _he_flow_e[0][2] == 26 and abs(_he_flow_e[0][1] - 1.4) < 0.2
-    and all(row[3] == "commanded" for row in _he_flow_e),
-    f"earned {_he_earned}; unreadable {_he_unread_e}; flow {_he_flow_e}",
+    and [row[2:] for row in _he_flow_e] == [(1, "measured_heat"), (2, "measured_heat")]
+    and _he_short_e[0][2] == 26 and abs(_he_short_e[0][1] - 1.4) < 0.2
+    and all(row[3] == "commanded" for row in _he_short_e),
+    f"earned {_he_earned}; unreadable {_he_unread_e}; flow {_he_flow_e}; short {_he_short_e}",
 )
 _he_saved_payload = _he_earned_c._thermal_learning_payload()
 _he_restored = _t2_house(**{_TP_KEY: "sensor.heat"})
@@ -93966,7 +93967,7 @@ def _cp_params(lo=1.0, hi=5.0):
 
 def _cp_fold(d, drawn, command, experiment_s, split=(5.0, 0.0), hi=5.0):
     _cp_dr.fold(d, drawn, split, _cp_params(hi=hi), frozen=False, distorted=False,
-                defrost=False, command=command, experiment_s=experiment_s)
+                defrost=False, command=command, span=None if experiment_s is None else _cp_dr.Span(experiment_s, experiment_s, experiment=True))
 
 
 def _cp_store(values, newest_s=_CP_NOW):
@@ -94388,7 +94389,7 @@ def _cp_pump(house, nights, late=False, noise=0.02, seed=3):
                 drawn = (3.0 if pending["command"] is _CP_CEIL else 1.5) * (1.0 + noise * rng.standard_normal())
                 _cp_dr.fold(store, drawn, (pending["power"], 0.0), _cp_params(), frozen=False,
                             distorted=False, defrost=False, command=pending["command"],
-                            experiment_s=pending["when"] if key == "system_identification" else None)
+                            span=_cp_dr.Span(pending["when"], pending["when"], experiment=True) if key == "system_identification" else None)
             pending = {"mode": mode, "power": power, "when": now.timestamp(),
                        "command": _CP_CEIL if power >= 5.0 else _CP_MID}
             prev_mode = mode
@@ -99747,16 +99748,8 @@ R.check(
 # plan the true objective scores above the one that kept it. Such a solve
 # therefore descends twice, with the switch operand and as a solve that
 # prices no stop would, and the true objective judges the candidates of both.
-# Two duty-cycle days, one where each descent supplies the plan that ships.
-# Each is the duty-cycle solve at price phase 30 that
-# dev/audit/harnesses/r11_honest_starts_runs.py's descents mode runs, at an
-# outdoor mean of 1.0 (mild) and -1.0 (cold), both and each descent alone
-# (design verdict r2). The scores are of one
-# non-convex solve per arm (``fixer.md`` step 15). So each day is one whose
-# shipping arm stands apart, by the 0.01 the checks ask for, in each of four
-# kernel classes measured. They are OPENBLAS_CORETYPE unset with numpy's own
-# dispatch, Haswell without AVX-512, and Sandybridge and Nehalem without AVX,
-# numpy narrowed to match by NPY_DISABLE_CPU_FEATURES.
+# That it ships the lower of the two is pinned at the commit stage, in
+# tests/features_plan.py's R11-OUTSIDE-HONEST-DHW-RUNS span.
 _dsp_real_plans, _dsp_real_term = _dsp_om._relaxed_plans, _dsp_om._switch_cost_fn
 _dsp_descents = []
 
@@ -99782,77 +99775,15 @@ def _dsp_arm(arm, **kw):
         _dsp_om._relaxed_plans, _dsp_om._switch_cost_fn = _dsp_real_plans, _dsp_real_term
 
 
-_dsp_days = {
-    day: {arm: _dsp_arm(arm, **kw) for arm in ("both", "operand", "unpriced", "no operand")}
-    # Both days moved with R11-OUTSIDE-HONEST-DHW-RUNS. With the hot water
-    # committed as runs both descents ship one plan at -4 degC. At 2 degC
-    # the operand's descent alone comes within 0.01 of the shipped plan once
-    # numpy's dispatch has no AVX.
-    for day, kw in (("mild", {"out_mean": 1.0}), ("cold", {"out_mean": -1.0}))
-}
-# What the commit stage guarantees is read where it decides: each commit call
-# scores the committed form of every relaxed plan (one per descent) on the
-# true objective, start term included, and ships the lowest. The solve's final
-# objective is not that score: stages after the commit move it. So which arm
-# alone ships the lower final objective is a property of one non-convex solve
-# per arm, and it moved with the CPU class (``fixer.md`` step 15). With hot
-# water committed as runs, the 2 degC day's operand arm alone scored under both
-# descents on one CI runner class and on arm64, and above them on another.
-# The 1 degC day chosen over four x86 kernel classes failed on arm64.
-_dsp_real_best, _dsp_real_commit = _dsp_om._best_runs, _dsp_om._commit_runs
-
-
-def _dsp_commit_calls(**kw):
-    """Per commit call of one priced duty-cycle solve with both descents:
-    each descent's committed (score, plan) and the plan that shipped."""
-    calls = []
-
-    def best(*args):
-        out = _dsp_real_best(*args)
-        calls[-1][0].append((float(out[0]), np.array(out[1], float)))
-        return out
-
-    def commit(*args, **kwargs):
-        calls.append(([], None))
-        out = _dsp_real_commit(*args, **kwargs)
-        calls[-1] = (calls[-1][0], np.array(out[0], float))
-        return out
-
-    _dsp_om._best_runs, _dsp_om._commit_runs = best, commit
-    try:
-        _dsp_solve(_DSP_PAIR, _DSP_OFF, **kw)
-    finally:
-        _dsp_om._best_runs, _dsp_om._commit_runs = _dsp_real_best, _dsp_real_commit
-    return calls
-
-
-_dsp_stage = {day: _dsp_commit_calls(**kw) for day, kw in (("mild", {}), ("cold", {"out_mean": -1.0}))}
-_dsp_stage_calls = [c for calls in _dsp_stage.values() for c in calls]
-_dsp_stage_scores = [[round(c[0], 6) for c in cands] for cands, _ in _dsp_stage_calls]
-R.check(
-    "a solve that prices a stop commits both descents and ships the lower: on the "
-    "duty-cycle days at 2 and -1 degC every commit call scores one committed plan per "
-    "descent and ships the one that scores lowest",
-    bool(_dsp_stage_calls)
-    and all(
-        len(cands) == 2 and shipped is not None
-        and np.array_equal(shipped, min(cands, key=lambda c: c[0])[1])
-        for cands, shipped in _dsp_stage_calls
-    ),
-    f"{_dsp_stage_scores}",
-)
-R.check(
-    "and the choice is live: on some commit call the unpriced descent's committed plan "
-    "scores below the operand's, so shipping the first descent's plan would ship the higher",
-    any(len(cands) == 2 and cands[1][0] < cands[0][0] - 1e-9 for cands, _ in _dsp_stage_calls),
-    f"{_dsp_stage_scores}",
-)
+# The cold day is -1 degC since R11-OUTSIDE-HONEST-DHW-RUNS: with the hot water
+# committed as runs both descents ship one plan at -4 degC.
+_dsp_cold = {arm: _dsp_arm(arm, out_mean=-1.0) for arm in ("both", "no operand")}
 R.check(
     "the relaxed descent still leaves a priced switch: with the switch operand "
     "taken out of the relaxed closure the cold day's plan scores higher on the "
     "true objective",
-    _dsp_days["cold"]["both"] < _dsp_days["cold"]["no operand"] - 0.01,
-    f"{_dsp_days['cold']}",
+    _dsp_cold["both"] < _dsp_cold["no operand"] - 0.01,
+    f"{_dsp_cold}",
 )
 _dsp_descents.clear()
 _dsp_real_min = _dsp_om._multi_start_minimize
@@ -102174,7 +102105,7 @@ R.check(
     and _mf_set_attrs == _mf_cfg_attrs
     and _mf_min_attrs == {
         "pump_min_power": {"configured_min_kw": 0.53, "planned_min_kw": 1.1,
-                           "learned_min_kw": 1.1, "samples": 0},
+                           "learned_min_kw": 1.1, "samples": 0, "approach_kwh": None},
         "pump_min_power_source": "metered", "pump_min_power_reason": "measured"}
     and _mf_sensor._pump_min_power(_mf_within.as_dict())["pump_min_power"]["samples"]
     == _mf_within.min_samples != _mf_within.samples
@@ -105723,7 +105654,7 @@ def _cf_fold(drawn, floor_kw=None):
     frozen = _lf.reason(_lf.Facts(), (), _LF_K.CEILING,
                         _lf.Evidence(at_running_floor=_cf_dr.at_running_floor(d, drawn))) is not None
     _cf_dr.fold(d, drawn, (6.0, 0.0), _CF_P, frozen=False, distorted=False, defrost=False,
-                command=_CF_CEIL, experiment_s=1.0e9, ceiling_frozen=frozen)
+                command=_CF_CEIL, span=_cf_dr.Span(1.0e9, 1.0e9, experiment=True), ceiling_frozen=frozen)
     return frozen, len(d.ceiling), len(d.samples) - window
 
 
