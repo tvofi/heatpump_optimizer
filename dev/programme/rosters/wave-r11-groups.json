@@ -10306,12 +10306,13 @@
    ],
    "brief": "Tests-only pins for the solver seam, part 3 of R11-D3-PINS-solver (ADR-011 decision 6): production mutants the full gate did not kill (class I1, issue #3755), judged in dev/audit/rounds/round11/D3/wave-judge/JUDGE.json at a826f55f8c, which part 1 (#3977) did not build because an open pull request rewrote their enclosing function; the ids are this group's findings, routed to #3920 by #3977. No production file is edited; custom_components/heatpump_optimizer/optimizer.py and custom_components/heatpump_optimizer/dhw_planner.py are read. Build these findings once #3907 (R11-OUTSIDE-START-APPROACH) merges, never before; they sit in _analyze_forecast_trajectory, _build_dhw_requirements, _optimize_with_dhw, _plan_dhw_min_cost and optimize, which #3907 rewrites, so each pin is derived from the landed text. Per finding, in this order. (1) Re-derive: the wave's lines are at its baseline 92d38ecb64; dev/audit/rounds/round11/PLAN/d3_fnstate.py, run on dev/audit/rounds/round11/PLAN/D3-FOLD.json (both at e8aefbb452), prints which enclosing functions differ at your merge base, and a finding in one is re-located by its patch text, never by its line. (2) Apply the finding's one-line patch and run the judge's probe: a number that no longer moves, or a check that already fails under the patch, is a non-finding at your base; list it for the judge and write no pin. (3) Failing test first: the pin fails under the patch and passes without it, both runs in the body. A pin asserts the behaviour the probe measured through the production entry point and never re-states the production expression (tests/README.md). Medium survivors are built before low ones. A pin that cannot pass on the unpatched tree has found a production defect: stop, and carry it to the seam's owning group; it is not fixed here. A kill is claimed from the pin under the patch on Linux CI. Pin home and proof are fixed by dev/audit/rounds/round11/PLAN/ADR-011-survivor-pins.md (at e8aefbb452): no design is owed. tests/guard_pins.py is a hot file: an open pull request that touches it lands first and this group rebases; the part-1 pins are the blocks R11-D3-PINS-solver A..E there.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-d3-pins-solver-p3",
     "commit": null,
     "last_step": "split from R11-D3-PINS-solver after #3977 merged",
     "next_step": "fixer after #3907 (R11-OUTSIDE-START-APPROACH) merges",
-    "note": "overlap admitted (R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-D3-PINS-solver-p2): split of R11-D3-PINS-solver after PR 3977: same seam and pin home (ADR-011); tests/guard_pins.py is hot, an open PR touching it lands first and this group rebases"
+    "note": "overlap admitted (R11-D3-PINS-actuation, R11-D3-PINS-inputs, R11-D3-PINS-solver-p2): split of R11-D3-PINS-solver after PR 3977: same seam and pin home (ADR-011); tests/guard_pins.py is hot, an open PR touching it lands first and this group rebases",
+    "pr": 4168
    }
   },
   {
@@ -15493,12 +15494,13 @@
     "From r11-reintake-card-slot-floor, body item f58199e5: Residual: a free run boxed in between two locked runs cannot reach the floor without covering locked ink; the locked-both unit row reports it at 23 units. No state `m1_browser.mjs` draws produces it (head arm: `under_floor=0`); if a reachable state does, F1 against the ink rule is an owner ruling (pending owner confirmation, not decided by this seat). Carry: R11-REINTAKE-card-slot-floor"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "handoff/r11-reintake-card-slot-floor",
     "commit": null,
     "last_step": "created by the round-11 re-intake coordinator 2026-12-06 from judge batch 1 (handoff/audit-r11-reintake-judge-b1 1ae846ba9a)",
     "next_step": "fixer: re-measure at your merge base first, failing test first",
-    "note": "overlap admitted: the card file is shared with open card groups; slotHitExtents is touched by none of them at roster ab72cd8979; overlap admitted (R11-OWNER-LANGUAGES, R11-D12-card-chart-parts): re-intake judge b1 1ae846ba9a: D4-s1-04 weakened low, open at main"
+    "note": "overlap admitted: the card file is shared with open card groups; slotHitExtents is touched by none of them at roster ab72cd8979; overlap admitted (R11-OWNER-LANGUAGES, R11-D12-card-chart-parts): re-intake judge b1 1ae846ba9a: D4-s1-04 weakened low, open at main",
+    "pr": 4169
    }
   },
   {
