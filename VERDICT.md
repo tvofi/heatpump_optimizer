@@ -1,23 +1,27 @@
-Fix review: merge 715bda27f17bb882734afdf6248a9a7a1118fb15
+Fix review: merge 869c146a4ebdc888f8509efcb46567b4af2f4997
 
-bus-nonce: 98dc06f95b95d4888c466a2271659b0f
+bus-nonce: a263f0fdef7760a6bf9c301bac2964e3
 
 ## Summary
 
-Round 1 (first review of #4125; no --reviewed-head). Test-only diff: `tests/features_model.py` (4 new checks), 6 `killed_by` ledger entries for `custom_components/heatpump_optimizer/drift.py`, and `dev/programme/delivery/4125.md`. No `custom_components/` or `www/` line changes, so `cloud-setup.sh --kernels` and the D12 matrix do not apply. The body's statement that the D12 matrix is n/a holds: the checks drive the `Cusum` primitive alone.
+Round 2, a delta review over the reviewed head 715bda27f17bb882734afdf6248a9a7a1118fb15, whose verdict was `merge` and listed no findings. `review_carry.py 715bda27f1 869c146a4e` prints `FRESH-REVIEW` because 5f3932b3b2 is not the automatic merge of its parents (ev/review-carry.txt). The delta is a merge of origin/main f119b8260f with one hand-resolved conflict in `tests/features_model.py`. The PR's own diff, `git diff $(merge-base)...head`, is the same 8 files as at the reviewed head. The ledger entries and `dev/programme/delivery/4125.md` are byte-identical. The only change in `tests/features_model.py` is one more blank line. The diff touches no `custom_components/` or `www/` line, so the scope does not widen, and neither `--kernels` nor the D12 matrix applies.
 
 ## Evidence
 
-- RESULT mutation proof at head (ev/mutants-head.txt, my own driver ev/mut.sh, which applies each body-named mutant to drift.py in turn and runs `PYTHONPATH=tests/hastub python3 tests/features_model.py`): NULL rc=0 `ALL 70 ... PASSED`. L228 CMP_BOUND rc=1 fails 2 of 70 (trip edge, release edge). L236 CMP_BOUND rc=1 fails 1 (release edge). L304 GUARD_OFF rc=1 fails 1 (untripped starvation). L310 RETURN_DEL rc=1 fails 1 (zero-hour first sight). Each fails on the check that names the reason the body states.
-- RESULT tests-reverted control at merge base f6ac703681 (ev/mutants-base.txt): the same five mutants all rc=0 with `ALL 66 ... PASSED`, so every kill belongs to the new checks, and none of the four checks passes vacuously.
-- RESULT drained pins (ev/drained-pins.txt): `stored_instant GUARD_OFF` (drift.py:112) takes `tests/debug_collect.py` from `ALL 194 ... PASSED` rc=0 to rc=1, with 6 FAIL/Error lines. `Cusum.update RETURN_DEL` (drift.py:240) takes `tests/typing_ruler.py` from `ALL 12 ... PASSED` to `1 of 12 ... FAILED` rc=1. Both match their `reason`.
-- RESULT unpinned drift.py sites, `mutation_table.py --list <KIND> | grep 'UNPINNED .../drift.py' | grep -c .` (ev/unpinned.txt): base CMP_BOUND 2, GUARD_OFF 2, RETURN_DEL 2, others 0. Head: all 0. This matches the body's 6 -> 0 and its 6/6 kill rate.
-- RESULT figures (ev/figures.txt): `closure.py select --diff f6ac703681` prints `MODE: SCOPED -- 3 script(s) run, 37 scoped out.`. `structure.py` prints `STRUCTURE RATCHET PASSED`. `mutation_table.py --normalize` leaves `git status --short` empty. `features_freeze.py --check` prints `FEATURES FREEZE: HOLDS (0 refusal(s))`. `tests/features.py`, `VERSION`, `manifest.json`, `RELEASE_NOTES.md` and `tests/golden/` are untouched (three-dot diff empty). Claim files are untouched and no fixture moves, so there is nothing for `env_drift.py --all` to reconcile.
-- RESULT vacuous probe (ev/vacuous-probe.txt): `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0`. The probe has no production lines to read for a test-only diff; the mutant runs above are the binding proof.
-- RESULT metric earned (step 14): every new `killed_by` entry was reproduced by a mutant that fails under the head's tests and survives with them reverted. No budget, closure, INERT entry or golden moves.
-- RESULT merge with main: `git merge-tree --write-tree origin/main <head>` rc=0, no conflict (ev/merge-tree.txt).
-- RESULT CI: `merge_train.py classify 715bda27f17bb882734afdf6248a9a7a1118fb15 --pr 4125` printed `GREEN 715bda27f17bb882734afdf6248a9a7a1118fb15 pending: none red: none` rc=0 (ev/classify1.txt). The live check-runs list has 67 runs, every one success or skipped (ev/check-runs.txt). No owed red (ev/owed-reds.txt), so no `## Red checks` answer is owed. The body's `## Red checks: none` agrees.
-- RESULT head: the PR API reads head 715bda27f17bb882734afdf6248a9a7a1118fb15, which is what I measured, and the body's `## Head` names it.
-- `review_packet.py` refused `head-ready` because its classify read used GraphQL (HTTP 403 in this session). I re-read the live state over REST and ran classify directly, as above. The packet is in ev/review-packet.md.
-- Finder's harness: none named. This is a mutation-pin group, and the finder's harness is the mutation table's UNPINNED listing, which I re-ran at both ends above.
+- RESULT resolution (ev/resolution-remerge-diff.txt): `git show --remerge-diff 5f3932b3b2` shows that the conflict was resolved by keeping both sides. This PR's CUSUM section goes first, then main's R11 D12 P2-G4 zone-emitter section. Only the conflict markers are removed and one blank line is added. Neither side loses a check. The second merge, 869c146a4e, has an empty remerge-diff.
+- RESULT mutation proof at head (ev/mutants-head.txt, from my own driver ev/mut.sh): the NULL run of `tests/features_model.py` printed `ALL 73 ... PASSED` rc=0. That is round 1's 70 checks plus the zone-emitter checks main brought in. L228 CMP_BOUND: rc=1, 2 of 73 fail (the trip and release edges). L236 CMP_BOUND: rc=1, 1 fails (the release edge). L304 GUARD_OFF: rc=1, 1 fails (the untripped starvation check). L310 RETURN_DEL: rc=1, 1 fails (first sight at a zero-hour window). Each named check fails for the reason the body states. The drained pins still kill. L240 RETURN_DEL takes `tests/typing_ruler.py` from 12/12 to 1 of 12 FAILED. L112 GUARD_OFF takes `tests/debug_collect.py` from `ALL 194 ... PASSED` to rc=1.
+- RESULT the tests-reverted control was taken at round 1 (merge base f6ac703681, all five mutants survived). `drift.py` is unchanged between the two heads, so that control carries.
+- RESULT unpinned drift.py sites at head (ev/unpinned.txt): CMP_BOUND 0, GUARD_OFF 0, RETURN_DEL 0, CLAMP_DROP 0.
+- RESULT vacuous probe (ev/vacuous-probe.txt): `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0`.
+- RESULT `structure.py` printed `STRUCTURE RATCHET PASSED` (ev/structure.txt). The three-dot diff over `VERSION`, `manifest.json`, `RELEASE_NOTES.md` and `tests/golden/` is empty. Claim files are untouched.
+- RESULT merge with main (ev/merge-tree.txt): `git merge-tree --write-tree origin/main 869c146a4e` rc=0 at origin/main a470a20d6e. The head is behind main and merges cleanly.
+- RESULT CI (ev/classify.txt): `merge_train.py classify 869c146a4ebdc888f8509efcb46567b4af2f4997 --pr 4125` printed `GREEN 869c146a4ebdc888f8509efcb46567b4af2f4997 pending: none red: none` rc=0. The live check-runs list has 54 runs (ev/check-runs.txt). Its only failure is `tests / nightly-status`, which is not in the 22-name `owed-reds` set (ev/owed-reds.txt), so no `## Red checks` answer is owed and it blocks nothing.
+- RESULT head: the PR API reads head 869c146a4ebdc888f8509efcb46567b4af2f4997 with mergeable_state `clean`, and the body's `## Head` names it.
+- `review_packet.py` refused `head-ready` because its classify read used GraphQL (HTTP 403 in this session). I ran classify directly over REST, as above. The packet is in ev/review-packet.md.
+- Note: body-wording: the body's `## Head` says 869c146a4e "merges ... 5f3932b3b2 and then merges origin/main f119b8260f". In the graph, 5f3932b3b2 is itself the merge of f119b8260f, which contains the hand resolution, and 869c146a4e merges 5f3932b3b2 into 715bda27f1. The paragraph that follows describes the resolution correctly. Carry: dismissed: paperwork on a merged-on-green test-only PR, no later stage reads it
+- Finder's harness: none named. This is a mutation-pin group, and its harness is the mutation table's UNPINNED listing, re-run above.
 - Forward-carry: none named in the body, and none owed.
+
+## Findings
+
+none

@@ -1,19 +1,14 @@
 CodeQL completed success
 arch-score / arch-score completed success
 arch-score / arch-score completed success
-arch-score / arch-score completed success
 budget-raise-gate / budget-raise-gate completed success
 budget-raise-gate / budget-raise-gate completed success
-budget-raise-gate / budget-raise-gate completed success
-cancel-superseded completed success
 cancel-superseded completed success
 cancel-superseded completed success
 codeql / Analyze (actions) completed success
 codeql / Analyze (javascript-typescript) completed success
 codeql / Analyze (python) completed success
 codeql completed skipped
-codeql completed skipped
-gate completed success
 gate completed success
 gate completed success
 governance / env-matrix completed success
@@ -22,20 +17,14 @@ governance / policy-docs completed success
 governance / record completed skipped
 governance / wave-script completed success
 governance completed skipped
-governance completed skipped
 hassfest / hassfest completed success
 hassfest completed skipped
-hassfest completed skipped
-kernel-points completed skipped
 kernel-points completed skipped
 kernel-points completed skipped
 pr-contract / pr-contract completed success
 pr-contract / pr-contract completed success
-pr-contract completed skipped
 prelude completed success
 prelude completed success
-prelude completed success
-sweep-self completed skipped
 sweep-self completed skipped
 sweep-self completed skipped
 tests / arch-instrument completed success
@@ -57,11 +46,9 @@ tests / mutation completed success
 tests / mutation-autofix completed skipped
 tests / mutation-pins completed skipped
 tests / nightly-ha completed skipped
-tests / nightly-status completed success
+tests / nightly-status completed failure
 tests / replay completed skipped
 tests / typing completed success
 tests completed skipped
-tests completed skipped
 validate / validate-hacs completed success
-validate completed skipped
 validate completed skipped
