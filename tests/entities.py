@@ -39910,10 +39910,11 @@ R.check(
     f"(no ref, r10 newest and closed, r11 live, the list, owner closed, owner live, fetch fails) -> {_LG_GOT}",
 )
 
-# The board read: `--routing --today D` over a ledger and record of its own
-# prints the summary line, an UNROUTED row with the live group that names its
-# module as the proposed owner, a seat proposal for one no group names, an
-# EXPIRED gap, then exits 1 on the refusals; a bad --today exits 2.
+# The board read: `--routing --today D` runs over a ledger and record of its
+# own. It prints the summary line and one UNROUTED line per unowned row. A row
+# whose module a live group names is proposed to that group, any other to its
+# D3 seat. It prints an EXPIRED gap, then exits 1 on the refusals. A bad
+# --today exits 2.
 _BR_DIR = Path(tempfile.mkdtemp(prefix="hpo-routing-board-"))
 _BR_SAVED = (_mut.BUDGETS, _mut.SURVIVORS)
 try:
