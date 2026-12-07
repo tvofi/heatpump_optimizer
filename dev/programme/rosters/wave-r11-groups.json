@@ -14106,7 +14106,8 @@
     "R11-D12-wood-hp-tank-probe",
     "R11-D12-wood-plant",
     "R11-D12-idle-floor",
-    "R11-DOCS-SUPPORTED-INSTALLS"
+    "R11-DOCS-SUPPORTED-INSTALLS",
+    "R11-OUTSIDE-THERMAL-PRICE"
    ],
    "files": [
     "docs/img/card/**",
@@ -15717,7 +15718,9 @@
    "severity": "medium",
    "size": "L",
    "wave": 1,
-   "issues": [],
+   "issues": [
+    4167
+   ],
    "fixes": [],
    "after": [
     "R11-OUTSIDE-COP-SOURCE-P2",
