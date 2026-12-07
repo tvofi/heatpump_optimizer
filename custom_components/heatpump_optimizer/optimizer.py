@@ -2186,13 +2186,18 @@ def _space_starts(
     p_max: float,
     dt: float,
     headroom: np.ndarray | None = None,
+    guess_kwh: float = 0.0,
 ) -> list[np.ndarray]:
     """A space solve's multi-start set, the initial guess first.
 
-    Both paths anchor here on the reference thermostat's demand; the DHW path
-    passes ``headroom``, the space power its hot-water plan leaves, and every
-    seed is cut to it. Anchored on the price guess alone, its two-zone solve
-    shipped about 1 % above a thermostat-anchored seed's plan (D0-s1-01).
+    The DHW path passes ``headroom``, the space power its hot-water plan
+    leaves, and ``guess_kwh``, the guess's energy inside it; every seed is cut
+    to the headroom. On one zone it keeps the guess-anchored set; on two, the
+    thermostat's low-energy anchors replace the half-headroom and 0.35x guess
+    seeds: anchored on the guess alone, the two-zone solve shipped about 1 %
+    above a thermostat-anchored seed's plan (D0-s1-01). A thermostat anchor on
+    one zone moved the flat-fee null control's night energy past its bound on
+    one BLAS kernel, so that set stays as it was.
 
     The smooth price-weighted guess, a bang-bang schedule that buys the
     cheapest steps first, the reference thermostat's own schedule, and the
@@ -2221,21 +2226,25 @@ def _space_starts(
     fractions = (_LOW_ENERGY_START_FRACTION,) + (
         (_DEEP_LOW_ENERGY_START_FRACTION,) if model.params.two_zone_enabled else ()
     )
-    starts = [initial_power, _price_ranked_start(prices, energy, p_max, dt)]
     if headroom is None:
-        starts += [
+        starts = [
+            initial_power,
+            _price_ranked_start(prices, energy, p_max, dt),
             seed_power,  # inside the bounds: the reference never passes the pump
             *(_price_ranked_start(prices, energy * f, p_max, dt) for f in fractions),
             *(_price_ranked_start(prices, reference_kwh * f, p_max, dt)
               for f in (1.0, *fractions)),
         ]
     else:
-        # The thermostat's low-energy anchors replace the guess's; on one zone the
-        # half-headroom start keeps main's fifth slot, on two the deep anchor takes it.
-        starts += [_price_ranked_start(prices, energy * f, p_max, dt) for f in fractions]
+        ranked = [guess_kwh] + (
+            [energy * f for f in reversed(fractions)] if len(fractions) > 1
+            else [guess_kwh * _LOW_ENERGY_START_FRACTION]
+        )
+        starts = [initial_power] + [
+            np.minimum(_price_ranked_start(prices, kwh, p_max, dt), headroom) for kwh in ranked
+        ]
         if len(fractions) == 1:
-            starts.append(headroom * 0.5)
-        starts[1:] = [np.minimum(start, headroom) for start in starts[1:]]
+            starts.insert(2, headroom * 0.5)
     starts.append(_lower_bound_start(bounds))
     unique: dict[bytes, np.ndarray] = {}
     for start in starts:
@@ -5121,6 +5130,7 @@ class HeatPumpOptimizer:
         starts = [guess] if warm_start is not None else _space_starts(
             self.model, h.initial_state, self.config.target_temp, guess,
             reference_power, prices, bounds, p_max, dt, headroom,
+            float(np.sum(np.minimum(init_base, headroom)) * dt),
         )
         if h.extra_starts:
             starts = list(h.extra_starts) + starts
