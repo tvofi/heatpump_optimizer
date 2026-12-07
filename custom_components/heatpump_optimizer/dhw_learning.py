@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import logging
 import math
-from collections.abc import Callable, Collection
+from collections.abc import Awaitable, Callable, Collection
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Any
@@ -236,8 +236,131 @@ class UnflaggedCharge:
         return out
 
 
+class StandbyCooling:
+    """The tank's self-learned standby cooling, in °C/h at the reference
+    condition (45 °C tank, 20 °C ambient), owned by ``DhwProfileLearner``.
+
+    Seeded from the configured default until enough quiet decay has been
+    observed. ``params`` reads the published ``ThermalParameters`` and
+    ``publish`` proposes the rate to their one writer; ``save`` persists the
+    owner's profile store, which holds ``rate`` and ``samples`` under
+    ``cooling_rate`` and ``cooling_samples``.
+    """
+
+    def __init__(
+        self,
+        params: Callable[[], ThermalParameters],
+        publish: Callable[..., None],
+        save: Callable[[], Awaitable[None]],
+    ) -> None:
+        self._params = params
+        self._publish = publish
+        self._save = save
+        self.rate: float = float(params().dhw_cooling_rate)
+        self.samples: int = 0
+
+    def load(self, stored: dict[str, Any]) -> None:
+        """Restore the rate and its sample count from the profile store."""
+        rate = stored.get("cooling_rate")
+        if rate is None:
+            return
+        try:
+            self.apply(float(rate))
+            self.samples = max(0, int(stored.get("cooling_samples", 0)))
+        except (TypeError, ValueError, OverflowError) as err:
+            _LOGGER.debug("Could not load learned DHW cooling rate: %s", err)
+            return
+        _LOGGER.info(
+            "Loaded learned DHW tank cooling rate %.2f °C/h (%d samples)",
+            self.rate,
+            self.samples,
+        )
+
+    def apply(self, rate: float) -> None:
+        """Clamp a cooling rate to a plausible range and push it to the model."""
+        self.rate = float(
+            np.clip(rate, DHW_COOLING_RATE_MIN, DHW_COOLING_RATE_MAX)
+        )
+        self._publish(dhw_cooling_rate=self.rate)
+
+    def reset(self, rate: float) -> None:
+        """An explicit value replaces the learned one and resets the sample
+        count, so the learner treats it as the new starting point. A caller
+        that can run before the startup read lands awaits the profile
+        learner's ``async_wait_for_read`` first (ls-r1)."""
+        self.apply(rate)
+        self.samples = 0
+
+    def at(self, previous_temp: float) -> float:
+        """The modelled standby cooling, in °C/h, of a tank at ``previous_temp``."""
+        return (
+            self.rate
+            * max(0.0, previous_temp - self._params().tank_room_temp)
+            / DHW_COOLING_REFERENCE_DELTA
+        )
+
+    async def async_learn(self, previous_temp: float, dhw_temp: float, dt_h: float) -> None:
+        """Refine the tank cooling model from an interval with no heating.
+
+        Standby decay follows ``C·dT/dt = -UA·(T - T_ambient)``, so a pair of
+        temperatures bracketing an idle interval pins down the time constant:
+
+            UA/C = -ln((T_end - T_amb) / (T_start - T_amb)) / Δt
+
+        Scaled to the reference condition that gives a cooling rate in °C/h
+        directly comparable to the configured default. ``T_amb`` is ``tank_room_temp``;
+        a conductance at the reference *difference*, the rate survives a room change.
+
+        Any hot water drawn during the interval inflates the estimate, which is
+        why the result is folded in as a lower envelope rather than a plain
+        average — see the alpha constants.
+        """
+        if dt_h < DHW_COOLING_MIN_SAMPLE_HOURS:
+            return
+        # A rise means the tank was heated or refilled from a hotter source;
+        # either way it says nothing about standby loss.
+        if dhw_temp > previous_temp:
+            return
+
+        room = self._params().tank_room_temp
+        start_delta = previous_temp - room
+        end_delta = dhw_temp - room
+        if start_delta < DHW_COOLING_MIN_DELTA or end_delta < DHW_COOLING_MIN_DELTA:
+            return
+
+        time_constant = -np.log(end_delta / start_delta) / dt_h  # 1/h
+        observed = float(time_constant * DHW_COOLING_REFERENCE_DELTA)
+        if not np.isfinite(observed):
+            return
+        if observed < DHW_COOLING_RATE_MIN or observed > DHW_COOLING_RATE_MAX:
+            return
+
+        alpha = (
+            DHW_COOLING_ALPHA_DOWN
+            if observed < self.rate
+            else DHW_COOLING_ALPHA_UP
+        )
+        self.apply(
+            (1.0 - alpha) * self.rate + alpha * observed
+        )
+        self.samples += 1
+
+        _LOGGER.debug(
+            "Learned DHW cooling: %.2f°C→%.2f°C over %.2fh gives %.2f °C/h, "
+            "model now %.2f °C/h (%d samples)",
+            previous_temp,
+            dhw_temp,
+            dt_h,
+            observed,
+            self.rate,
+            self.samples,
+        )
+        await self._save()
+
+
 class DhwProfileLearner:
-    """Usage profile, day-type profiles, draw statistics and cooling rate.
+    """Usage profile, day-type profiles, draw statistics and, through
+    ``standby`` (``StandbyCooling``), the cooling rate.
 
     ``params`` reads the coordinator's published ``ThermalParameters`` and
     ``publish`` proposes the pattern and the cooling rate to their one
@@ -275,11 +398,7 @@ class DhwProfileLearner:
         self.hourly_profile: list[float] = self.normalize_profile(
             params().dhw_hourly_draw_pattern
         )
-        # Self-learned standby cooling of the tank, in °C/h at the reference
-        # condition (45 °C tank, 20 °C ambient). Seeded from the configured
-        # default until enough quiet decay has been observed.
-        self.cooling_rate: float = float(params().dhw_cooling_rate)
-        self.cooling_samples: int = 0
+        self.standby = StandbyCooling(params, publish, self.async_save_profile)
         self.heating_since_sample: bool = False
         self.charge_settle = ChargeSettle()
         self.unflagged = UnflaggedCharge()
@@ -356,36 +475,7 @@ class DhwProfileLearner:
             _LOGGER.info("Loaded learned DHW usage profile from storage")
 
         self._restore_daytypes(stored, reset_missing=True)
-
-        rate = stored.get("cooling_rate")
-        if rate is None:
-            return
-        try:
-            self.apply_cooling_rate(float(rate))
-            self.cooling_samples = max(0, int(stored.get("cooling_samples", 0)))
-        except (TypeError, ValueError, OverflowError) as err:
-            _LOGGER.debug("Could not load learned DHW cooling rate: %s", err)
-            return
-        _LOGGER.info(
-            "Loaded learned DHW tank cooling rate %.2f °C/h (%d samples)",
-            self.cooling_rate,
-            self.cooling_samples,
-        )
-
-    def apply_cooling_rate(self, rate: float) -> None:
-        """Clamp a cooling rate to a plausible range and push it to the model."""
-        self.cooling_rate = float(
-            np.clip(rate, DHW_COOLING_RATE_MIN, DHW_COOLING_RATE_MAX)
-        )
-        self._publish(dhw_cooling_rate=self.cooling_rate)
-
-    def set_cooling_rate(self, rate: float) -> None:
-        """An explicit value replaces the learned one and resets the sample
-        count, so the learner treats it as the new starting point. A caller
-        that can run before the startup read lands awaits
-        ``async_wait_for_read`` first (ls-r1)."""
-        self.apply_cooling_rate(rate)
-        self.cooling_samples = 0
+        self.standby.load(stored)
 
     async def async_wait_for_read(self) -> None:
         """Return once the profile store's startup read, if in flight, has landed.
@@ -403,8 +493,8 @@ class DhwProfileLearner:
         """
         return {
             "hourly_profile": self.hourly_profile,
-            "cooling_rate": self.cooling_rate,
-            "cooling_samples": self.cooling_samples,
+            "cooling_rate": self.standby.rate,
+            "cooling_samples": self.standby.samples,
             # #18: additive — old loaders ignore these keys.
             "profile_weekday": self.profile_weekday,
             "profile_weekend": self.profile_weekend,
@@ -425,7 +515,7 @@ class DhwProfileLearner:
         rate = profile.get("cooling_rate")
         if rate is not None:
             try:
-                self.apply_cooling_rate(float(rate))
+                self.standby.apply(float(rate))
             except (TypeError, ValueError):
                 pass
 
@@ -550,8 +640,8 @@ class DhwProfileLearner:
             heated_interval, settling, [previous_temp, temp_drop, dt_h, now.hour, weekend]
         )
         if not heated_interval:
-            await self.async_learn_cooling(previous_temp, dhw_temp, dt_h)
-        obs = Held(now, previous_temp, temp_drop, dt_h, self._standby_rate(previous_temp) * dt_h)
+            await self.standby.async_learn(previous_temp, dhw_temp, dt_h)
+        obs = Held(now, previous_temp, temp_drop, dt_h, self.standby.at(previous_temp) * dt_h)
         readable = not occupied and self.charge_settle.quiet(heated_interval, settling)
         falls, took = self.unflagged.step(obs, heat if readable else None, self._params().dhw_store.capacity_kwh_per_c)
         if occupied:
@@ -578,14 +668,6 @@ class DhwProfileLearner:
             await self.async_fold_draw_stats(fall.now, fall.previous_temp, fall.temp_drop, fall.dt_h,
                                              charge=charge, recovered_k=recovered_k)
 
-    def _standby_rate(self, previous_temp: float) -> float:
-        """The modelled standby cooling, in °C/h, of a tank at ``previous_temp``."""
-        return (
-            self.cooling_rate
-            * max(0.0, previous_temp - self._params().tank_room_temp)
-            / DHW_COOLING_REFERENCE_DELTA
-        )
-
     async def async_fold_draw_stats(
         self, now: datetime, previous_temp: float, temp_drop: float, dt_h: float,
         *, charge: bool = False, recovered_k: float = 0.0,
@@ -606,7 +688,7 @@ class DhwProfileLearner:
         if not params.dhw_enabled:
             return
         cap = params.dhw_store.capacity_kwh_per_c
-        intensity = max(0.0, temp_drop / dt_h - self._standby_rate(previous_temp))
+        intensity = max(0.0, temp_drop / dt_h - self.standby.at(previous_temp))
         energy_kwh = intensity * dt_h * cap  # beyond standby
         # The stats table is keyed by the flat windows, as the planner reads
         # it; whether the draw fell in a window is the day's own answer
@@ -628,66 +710,6 @@ class DhwProfileLearner:
         if before != after or energy_kwh > 1e-4 or taken_kwh > 1e-4:
             await self.async_save_draws()
 
-    async def async_learn_cooling(
-        self, previous_temp: float, dhw_temp: float, dt_h: float
-    ) -> None:
-        """Refine the tank cooling model from an interval with no heating.
-
-        Standby decay follows ``C·dT/dt = -UA·(T - T_ambient)``, so a pair of
-        temperatures bracketing an idle interval pins down the time constant:
-
-            UA/C = -ln((T_end - T_amb) / (T_start - T_amb)) / Δt
-
-        Scaled to the reference condition that gives a cooling rate in °C/h
-        directly comparable to the configured default. ``T_amb`` is ``tank_room_temp``;
-        a conductance at the reference *difference*, the rate survives a room change.
-
-        Any hot water drawn during the interval inflates the estimate, which is
-        why the result is folded in as a lower envelope rather than a plain
-        average — see the alpha constants.
-        """
-        if dt_h < DHW_COOLING_MIN_SAMPLE_HOURS:
-            return
-        # A rise means the tank was heated or refilled from a hotter source;
-        # either way it says nothing about standby loss.
-        if dhw_temp > previous_temp:
-            return
-
-        room = self._params().tank_room_temp
-        start_delta = previous_temp - room
-        end_delta = dhw_temp - room
-        if start_delta < DHW_COOLING_MIN_DELTA or end_delta < DHW_COOLING_MIN_DELTA:
-            return
-
-        time_constant = -np.log(end_delta / start_delta) / dt_h  # 1/h
-        observed = float(time_constant * DHW_COOLING_REFERENCE_DELTA)
-        if not np.isfinite(observed):
-            return
-        if observed < DHW_COOLING_RATE_MIN or observed > DHW_COOLING_RATE_MAX:
-            return
-
-        alpha = (
-            DHW_COOLING_ALPHA_DOWN
-            if observed < self.cooling_rate
-            else DHW_COOLING_ALPHA_UP
-        )
-        self.apply_cooling_rate(
-            (1.0 - alpha) * self.cooling_rate + alpha * observed
-        )
-        self.cooling_samples += 1
-
-        _LOGGER.debug(
-            "Learned DHW cooling: %.2f°C→%.2f°C over %.2fh gives %.2f °C/h, "
-            "model now %.2f °C/h (%d samples)",
-            previous_temp,
-            dhw_temp,
-            dt_h,
-            observed,
-            self.cooling_rate,
-            self.cooling_samples,
-        )
-        await self.async_save_profile()
-
     async def async_learn_usage(
         self,
         previous_temp: float,
@@ -706,7 +728,7 @@ class DhwProfileLearner:
         if temp_drop < 0.15 or heated:
             return
 
-        draw_intensity = temp_drop / dt_h - self._standby_rate(previous_temp)
+        draw_intensity = temp_drop / dt_h - self.standby.at(previous_temp)
         if draw_intensity <= 0.05:
             return
 

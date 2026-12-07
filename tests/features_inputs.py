@@ -726,7 +726,7 @@ _UF_FRESH = _uf_run([], None).hourly_profile
 def _uf_temps(changes_k, temp=50.0, minutes=10):
     """Readings from ``temp``, each interval cooling by the learner's own standby, then ``changes_k``'s step:
     the tank the heat below is the balance of."""
-    out, sb = [temp], _uf_run([], None)._standby_rate
+    out, sb = [temp], _uf_run([], None).standby.at
     for change in changes_k:
         out.append(out[-1] - sb(out[-1]) * minutes / 60 + change)
     return out

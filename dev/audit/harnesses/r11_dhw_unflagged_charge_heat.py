@@ -83,7 +83,7 @@ def trace(shape, learner, t0, temp0):
     rows, temp, t = [], temp0, t0
     for k in range(30):
         rows.append((t, temp, heat_on[0] <= k <= heat_on[1]))
-        nxt = temp - learner._standby_rate(temp) * (DT.total_seconds() / 3600.0)
+        nxt = temp - learner.standby.at(temp) * (DT.total_seconds() / 3600.0)
         if shape in ("long_a", "unplanned", "draw_then_charge") and k == 1:
             nxt -= DIP_K
         if shape == "long_b" and k == 2:
@@ -114,7 +114,7 @@ def heat_steps(shape, variant, rows, learner, cap):
         if j not in CHARGE_ENDS or shape == "short":
             out.append(HeatStep(0.0, 0.0, DT.total_seconds() / 3600.0, quantum))
             continue
-        kwh = cap * (per_k + learner._standby_rate(temps[j - 1]) * DT.total_seconds() / 3600.0)
+        kwh = cap * (per_k + learner.standby.at(temps[j - 1]) * DT.total_seconds() / 3600.0)
         rose = temps[j] - temps[j - 1] > UNPLANNED_CHARGE_RISE_K
         evidenced = variant == "mode" or rose
         out.append(HeatStep(kwh if evidenced else 0.0, kwh, DT.total_seconds() / 3600.0, quantum))
