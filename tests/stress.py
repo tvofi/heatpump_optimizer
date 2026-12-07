@@ -231,19 +231,7 @@ from heatpump_optimizer import pv as pv_model
 #: dearest recorded ratio is now 185.44, and the wobble cap below requires
 #: the live ceiling, 244.07 x 1.10 = 268.5x, to stay under 2 x 185.44,
 #: which it does).
-#:
-#: RE-DERIVED for R11-REINTAKE-dhw-seeds (D0-s1-01), a raise approved under
-#: mandate 6893738184: the DHW path's thermostat-anchored seeds add
-#: descents, so the two-zone DHW and tariff scenarios cost more on a
-#: byte-equal plan. Three consecutive --record-budgets sweeps at the head
-#: under an exclusive gate_lock.py lease (cloud Linux box, CPython 3.14,
-#: OpenBLAS Haswell) measured the dearest scenario, shoulder/tariff+pv+cycle,
-#: at 354.45x / 471.99x / 334.81x its beside-it reference -- mean 387.08x, so
-#: by the same rule the floor is 1.41421 x 387.08 = 547.42. The table is
-#: re-recorded in the same change from the first sweep (dearest recorded
-#: 354.45), and the live ceiling 547.42 x 1.10 = 602.2x stays under
-#: 2 x 354.45 = 708.9.
-SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "547.42"))
+SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "244.07"))
 
 #: The reference solve (96-element L-BFGS) does not scale with a real
 #: ``optimize()`` call. On CI ubuntu-latest that inflates the observed
@@ -295,9 +283,7 @@ def live_solve_budget_ratio() -> float:
 #: mean recorded ratio is 37.08x, so 1.41421 x 37.08 = 52.44 keeps the
 #: same margin over the mean sample the 134.32 derivation held over its
 #: 94.98.
-#: Re-derived with R11-REINTAKE-dhw-seeds' re-recorded table by the same
-#: rule: its mean recorded ratio is 85.68x, so 1.41421 x 85.68 = 121.18.
-SWEEP_BUDGET_RATIO = float(os.environ.get("STRESS_SWEEP_RATIO", "121.18"))
+SWEEP_BUDGET_RATIO = float(os.environ.get("STRESS_SWEEP_RATIO", "52.44"))
 
 #: Backstop only: a solve this slow is pathological whatever the machine is
 #: doing -- a non-converging objective, not a busy box.
@@ -1944,18 +1930,23 @@ WORK_ALLOWANCE_KEYS = {"evals": "evals_allowance", "simulate": "simulate_allowan
 
 #: The only allowance rows the table check admits at or above
 #: DETECTION_TARGET, each by its scenario and channel, with its ceiling.
-#: R11-REINTAKE-dhw-seeds (D0-s1-01): on the SkylakeX kernel CI's runners
-#: load (run 47667462020, job 146140583249), shoulder/tariff+pv takes 2.099x
-#: the solver evaluations and 2.103x the simulate steps on a byte-equal plan
-#: (objective 13.031796647591033 on both sides), approved under mandate
-#: 6893738184. EXPIRY: the row's allowance is live only while the baseline
-#: reads the pre-change count (``baseline_below``); once main carries the
-#: change it is inert and the scenario is judged at SCENARIO_WORK_FACTOR
-#: (1.80x) again, so the row and this entry are then dead weight to delete.
+#: R11-REINTAKE-dhw-seeds (D0-s1-01) names shoulder/tariff+pv, approved
+#: under mandate 6893738184. On the SkylakeX kernel CI's runners load (run
+#: 47667462020, job 146140583249) it takes 2.099x the solver evaluations and
+#: 2.103x the simulate steps. The plan is byte-equal: objective
+#: 13.031796647591033 on both sides.
+#: EXPIRY: the row is live only while the baseline reads the pre-change
+#: count (``baseline_below``). Once main carries the change it is inert, and
+#: the scenario is judged at SCENARIO_WORK_FACTOR (1.80x) again. The row and
+#: this entry are then dead weight to delete.
+#: summer/2z/space/wood-two-tank is main's own R11-SEAM-solver row (D0-s2-01),
+#: kept as recorded. Main's baseline reads 141504 steps, at or over its 68093
+#: expiry, so it is already inert.
 #: Every other scenario and channel stays under DETECTION_TARGET.
 OVER_TARGET_ALLOWANCES = {
     ("shoulder/tariff+pv", "evals_allowance"): 2.10,
     ("shoulder/tariff+pv", "simulate_allowance"): 2.11,
+    ("summer/2z/space/wood-two-tank", "simulate_allowance"): 3.25,
 }
 
 
@@ -1963,17 +1954,18 @@ def work_channel_factor(table: dict, label: str, channel: str, base: int) -> flo
     """One scenario's factor on one work channel (``evals`` or ``simulate``):
     its recorded allowance where one applies, else SCENARIO_WORK_FACTOR.
 
-    An allowance is one scenario's recorded raise for a change that
-    legitimately multiplies its work on an unchanged plan, under an
-    owner-mandate raise (CLAUDE.md rule 2): R11-SEAM-solver's wood-covered
-    start set (D0-s2-01) on the simulate channel, R11-REINTAKE-dhw-seeds'
-    thermostat-anchored DHW seeds (D0-s1-01) on both. It applies only while
-    the live baseline still reads the pre-change count (below
-    ``baseline_below``, the geometric mean of the pre- and post-change
-    counts), so once main carries the change the global factor judges the
-    scenario again and the allowance is inert -- it never widens the gate on
-    any other scenario or channel, and the table check refuses one at or
-    over DETECTION_TARGET, which would blind the scenario to a 2x.
+    An allowance is one scenario's recorded raise, under an owner-mandate
+    raise (CLAUDE.md rule 2), for a change that multiplies its work on an
+    unchanged plan. R11-SEAM-solver's wood-covered start set (D0-s2-01)
+    holds one on the simulate channel. R11-REINTAKE-dhw-seeds'
+    thermostat-anchored DHW seeds (D0-s1-01) hold them on both channels.
+    It applies only while the live baseline still reads the pre-change count:
+    below ``baseline_below``, the geometric mean of the pre- and post-change
+    counts. Once main carries the change, the global factor judges the
+    scenario again and the allowance is inert. It never widens the gate on
+    any other scenario or channel. The table check refuses one at or over
+    DETECTION_TARGET, which would blind the scenario to a 2x, bar the rows
+    OVER_TARGET_ALLOWANCES names.
     """
     row = table.get(label)
     allow = row.get(WORK_ALLOWANCE_KEYS[channel]) if isinstance(row, dict) else None
