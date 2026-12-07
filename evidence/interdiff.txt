@@ -1,0 +1,144 @@
+2c2
+< index e8bdfecf40..df194b1205 100644
+---
+> index 7f04fff30d..e385dd92ab 100644
+5c5
+< @@ -109,6 +109,7 @@ from .thermal_model import (
+---
+> @@ -110,6 +110,7 @@ from .thermal_model import (
+13c13
+< @@ -871,7 +872,8 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
+---
+> @@ -942,7 +943,8 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
+23c23
+< @@ -1225,13 +1227,45 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
+---
+> @@ -1251,13 +1253,45 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
+73c73
+< index 8f57e3280f..ec532ab9b6 100644
+---
+> index db36a8e0d1..a06253ac75 100644
+76c76
+< @@ -7094,6 +7094,17 @@ class PlanSource {
+---
+> @@ -7142,6 +7142,17 @@ class PlanSource {
+94c94
+< @@ -11944,7 +11955,8 @@ class ManualPlan {
+---
+> @@ -12019,7 +12030,8 @@ class ManualPlan {
+104c104
+< @@ -11959,7 +11971,7 @@ class ManualPlan {
+---
+> @@ -12034,7 +12046,7 @@ class ManualPlan {
+113c113
+< @@ -13213,6 +13225,7 @@ class WhatIfPanel {
+---
+> @@ -13288,6 +13300,7 @@ class WhatIfPanel {
+121c121
+< @@ -13259,7 +13272,7 @@ class WhatIfPanel {
+---
+> @@ -13334,7 +13347,7 @@ class WhatIfPanel {
+130c130
+< @@ -13291,7 +13304,7 @@ class WhatIfPanel {
+---
+> @@ -13366,7 +13379,7 @@ class WhatIfPanel {
+139c139
+< @@ -13327,7 +13340,7 @@ class WhatIfPanel {
+---
+> @@ -13402,7 +13415,7 @@ class WhatIfPanel {
+148c148
+< @@ -13354,7 +13367,7 @@ class WhatIfPanel {
+---
+> @@ -13429,7 +13442,7 @@ class WhatIfPanel {
+157c157
+< @@ -13372,7 +13385,9 @@ class WhatIfPanel {
+---
+> @@ -13447,7 +13460,9 @@ class WhatIfPanel {
+168c168
+< @@ -13877,11 +13892,10 @@ class WhatIfPanel {
+---
+> @@ -13952,11 +13967,10 @@ class WhatIfPanel {
+181c181
+< @@ -13910,22 +13924,33 @@ class WhatIfPanel {
+---
+> @@ -13985,22 +13999,33 @@ class WhatIfPanel {
+231c231
+< index b2b876bbee..b81b9c5d9a 100644
+---
+> index aced336619..eaa806ec9d 100644
+234c234
+< @@ -1550,7 +1550,9 @@ with no tank is refused before anything is written.
+---
+> @@ -1561,7 +1561,9 @@ block takes no length and is its switch's two hours.
+245c245
+< @@ -1602,6 +1604,9 @@ windows are parsed and canonicalised before storing, and a day window that
+---
+> @@ -1613,6 +1615,9 @@ windows are parsed and canonicalised before storing, and a day window that
+256c256
+< index 0f9512e4de..524cef9266 100644
+---
+> index 3f9a641a96..8fcdad60f9 100644
+259c259
+< @@ -614,7 +614,9 @@ along the top of the panel, from the plan sensor's `quiet_actions`.
+---
+> @@ -626,7 +626,9 @@ along the top of the panel, from the plan sensor's `quiet_actions`.
+271c271
+< index 1a2c3c195a..54796a11ba 100644
+---
+> index d0a3404f3f..947bf2a594 100644
+319c319
+< @@ -13370,8 +13408,9 @@ check("without an indoor reading the corner now label is absent",
+---
+> @@ -13519,8 +13557,9 @@ check("without an indoor reading the corner now label is absent",
+332c332
+< index 8d63b461af..e29a2447cf 100644
+---
+> index 3dfcea3cf2..b4aa16d6d3 100644
+335c335
+< @@ -17038,6 +17038,10 @@ R.check(
+---
+> @@ -17350,6 +17350,10 @@ R.check(
+346c346
+< @@ -17066,6 +17070,7 @@ R.check(
+---
+> @@ -17378,6 +17382,7 @@ R.check(
+354c354
+< @@ -17142,8 +17147,11 @@ R.check(
+---
+> @@ -17454,8 +17459,11 @@ R.check(
+368c368
+< index ab868911c5..76d2589741 100644
+---
+> index 500e4767fa..fdae89dbb1 100644
+371c371
+< @@ -28414,7 +28414,7 @@ _svc_check(
+---
+> @@ -28411,7 +28411,7 @@ _svc_check(
+380c380
+< @@ -28665,7 +28665,7 @@ R.check(
+---
+> @@ -28662,7 +28662,7 @@ R.check(
+389c389
+< @@ -42914,15 +42914,15 @@ try:
+---
+> @@ -42913,15 +42913,15 @@ try:
+409c409
+< index f1c3d7a5b8..fbd032822d 100644
+---
+> index ca46aa0e21..b3e070bb70 100644
+412c412
+< @@ -2111,4 +2111,164 @@ for _ad_label, _ad_shape in _ad_shapes.items():
+---
+> @@ -2176,6 +2176,168 @@ for _ad_label, _ad_shape in _ad_shapes.items():
+576c576,580
+<  sys.exit(R.close("FEATURE CHECKS (surface)"))
+---
+> +
+> +
+>  R.section("R11-SEAM-product-text: a refusal carries no English text (#3798)")
+>  
+>  # A refusal reaches the user in their language only if nothing English is
+578c582
+< index 1c78bcd415..eb80446979 100644
+---
+> index cc1162e06d..747470769e 100644

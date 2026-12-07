@@ -1,1 +1,2 @@
-VACUOUS-PROBE: PASS -- 1 changed production file(s); rule A 0, B 0, C 0 (1 line revert(s), 0 hand-owed)
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/services.py:1262 -- no result in the body for the line restored to its base text ('updated[entry.entry_id] = dict(updates)'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 1 changed production file(s); rule A 0, B 0, C 1 (1 line revert(s), 0 hand-owed)
