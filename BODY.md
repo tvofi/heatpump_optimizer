@@ -34,7 +34,7 @@ Production code (`custom_components/`) is untouched, so no D12 matrix is owed.
 
 ## Head
 
-`9ae9441f526b711990ab133dc18b604288a644bc`, the code head of `handoff/r11-plan-capacity-pauses-4172-red`, over the PR head `e97887ba01f9b919c90da16f1f281a6bb81d81b1`. Measured at 2026-12-07T05:2xZ with origin/main at `fda74e0427`. `git merge-tree --write-tree origin/main HEAD` is clean (rc 0), and no file is shared with main's 23 newer commits. On a scratch merge with `fda74e0427`, `check_scopes.py` D5 still passes, as do `selftest_scope static` (0 problems) and `roster_lib --self-test` (0 failed).
+`9ae9441f526b711990ab133dc18b604288a644bc`, the repaired code head for `handoff/r11-plan-capacity-pauses-4172-red`. That ref is NOT on origin: `handoff_push.sh` stopped at `no handoff/r11-plan-capacity-pauses-4172-red`, and no tracked instrument places the ref. The seven commits ride as a `git format-patch` series in this ref's `RESUME.md`, which `git am` onto `e97887ba` reproduces in tree, checked identical. The head is over the PR head `e97887ba01f9b919c90da16f1f281a6bb81d81b1`. Measured at 2026-12-07T05:2xZ with origin/main at `fda74e0427`. `git merge-tree --write-tree origin/main HEAD` is clean (rc 0), and no file is shared with main's 23 newer commits. On a scratch merge with `fda74e0427`, `check_scopes.py` D5 still passes, as do `selftest_scope static` (0 problems) and `roster_lib --self-test` (0 failed).
 
 ## Mutation proof
 
