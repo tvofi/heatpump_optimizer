@@ -384,6 +384,33 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-solver 1e3d6835 GIL yield between starts
   ok   R11-D3-PINS-solver b53efc64 first-ranked start wins a tie
   ok   R11-D3-PINS-solver 92e6a72a all solves failed raises
+  ok   R11-D3-PINS-solver b25e80c5 off-pinned DHW energy re-bought
+  ok   R11-D3-PINS-solver cd7bc939 off-pin block reaches the planners
+  ok   R11-D3-PINS-solver 6999e2da DHW pin 0.5 plans as a force-on
+  ok   R11-D3-PINS-solver 7f026b4d pre-heat lead capped at the hold time
+  ok   R11-D3-PINS-solver 8fa714bb external heat suppresses 2 h of DHW
+  ok   R11-D3-PINS-solver a1576c72 external-heat coverage tie at requirement-0.5
+  ok   R11-D3-PINS-solver b1074e70 refill window is local
+  ok   R11-D3-PINS-solver a1bf87cc refill window spans 6 h
+  ok   R11-D3-PINS-solver ddf46025 demand 1e-6 under the ceiling is not spare
+  ok   R11-D3-PINS-solver b1a8d305 negative space demand prices as zero
+  ok   R11-D3-PINS-solver 24737298 zero step length returns no plan
+  ok   R11-D3-PINS-solver b7a6f145 LP raising returns no plan
+  ok   R11-D3-PINS-solver 2074f3ee unsuccessful LP returns no plan
+  ok   R11-D3-PINS-solver 64576dd5 COP-consistent first pass is final
+  ok   R11-D3-PINS-solver c1d6f40c zero tank decay plans without a warning
+  ok   R11-D3-PINS-solver be95c184 empty forecast is the neutral summary
+  ok   R11-D3-PINS-solver e53563e7 solar peak threshold is strict
+  ok   R11-D3-PINS-solver 7f048d78 solar fraction divisor floor
+  ok   R11-D3-PINS-solver 4c7e2963 rain threshold is strict
+  ok   R11-D3-PINS-solver 9644a454 rain intensity saturates
+  ok   R11-D3-PINS-solver deb28126 0.1 kW steps not logged active
+  ok   R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours
+  ok   R11-D3-PINS-solver ed5e3ec5 0.1 kW steps count no pre-heat
+  ok   R11-D3-PINS-solver a66e1077 required now is the ready level in a window
+  ok   R11-D3-PINS-solver f56e3474 released space step reported
+  ok   R11-D3-PINS-solver 1721e50b released hot-water step reported
+  ok   R11-D3-PINS-solver 2693e4fc abandon frees forced-off slots only
   ok   R11-D3-PINS-inputs 37e0face short entity solar pads with zero
   ok   R11-D3-PINS-inputs 68c8ce17 partial Open-Meteo coverage logged
   ok   R11-D3-PINS-inputs 640a1a68 unset entity makes no lookup
@@ -492,7 +519,7 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-legionella 6a65d5f8 an unchanged mode block writes its notice once
   ok   R11-MUTPIN-legionella null 6a65d5f8 a cleared block writes again
 
-ALL 479 GUARD PIN CHECKS PASSED
+ALL 506 GUARD PIN CHECKS PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Guard pins (#805 non-coordinator) ===
@@ -880,6 +907,33 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-solver 1e3d6835 GIL yield between starts
   ok   R11-D3-PINS-solver b53efc64 first-ranked start wins a tie
   ok   R11-D3-PINS-solver 92e6a72a all solves failed raises
+  ok   R11-D3-PINS-solver b25e80c5 off-pinned DHW energy re-bought
+  ok   R11-D3-PINS-solver cd7bc939 off-pin block reaches the planners
+  ok   R11-D3-PINS-solver 6999e2da DHW pin 0.5 plans as a force-on
+  ok   R11-D3-PINS-solver 7f026b4d pre-heat lead capped at the hold time
+  ok   R11-D3-PINS-solver 8fa714bb external heat suppresses 2 h of DHW
+  ok   R11-D3-PINS-solver a1576c72 external-heat coverage tie at requirement-0.5
+  ok   R11-D3-PINS-solver b1074e70 refill window is local
+  ok   R11-D3-PINS-solver a1bf87cc refill window spans 6 h
+  ok   R11-D3-PINS-solver ddf46025 demand 1e-6 under the ceiling is not spare
+  ok   R11-D3-PINS-solver b1a8d305 negative space demand prices as zero
+  ok   R11-D3-PINS-solver 24737298 zero step length returns no plan
+  ok   R11-D3-PINS-solver b7a6f145 LP raising returns no plan
+  ok   R11-D3-PINS-solver 2074f3ee unsuccessful LP returns no plan
+  ok   R11-D3-PINS-solver 64576dd5 COP-consistent first pass is final
+  ok   R11-D3-PINS-solver c1d6f40c zero tank decay plans without a warning
+  ok   R11-D3-PINS-solver be95c184 empty forecast is the neutral summary
+  ok   R11-D3-PINS-solver e53563e7 solar peak threshold is strict
+  ok   R11-D3-PINS-solver 7f048d78 solar fraction divisor floor
+  ok   R11-D3-PINS-solver 4c7e2963 rain threshold is strict
+  ok   R11-D3-PINS-solver 9644a454 rain intensity saturates
+  ok   R11-D3-PINS-solver deb28126 0.1 kW steps not logged active
+  ok   R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours
+  ok   R11-D3-PINS-solver ed5e3ec5 0.1 kW steps count no pre-heat
+  ok   R11-D3-PINS-solver a66e1077 required now is the ready level in a window
+  ok   R11-D3-PINS-solver f56e3474 released space step reported
+  ok   R11-D3-PINS-solver 1721e50b released hot-water step reported
+  ok   R11-D3-PINS-solver 2693e4fc abandon frees forced-off slots only
   ok   R11-D3-PINS-inputs 37e0face short entity solar pads with zero
   ok   R11-D3-PINS-inputs 68c8ce17 partial Open-Meteo coverage logged
   ok   R11-D3-PINS-inputs 640a1a68 unset entity makes no lookup
@@ -988,7 +1042,7 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-legionella 6a65d5f8 an unchanged mode block writes its notice once
   ok   R11-MUTPIN-legionella null 6a65d5f8 a cleared block writes again
 
-ALL 479 GUARD PIN CHECKS PASSED
+ALL 506 GUARD PIN CHECKS PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Guard pins (#805 non-coordinator) ===
@@ -1376,6 +1430,33 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-solver 1e3d6835 GIL yield between starts
   ok   R11-D3-PINS-solver b53efc64 first-ranked start wins a tie
   ok   R11-D3-PINS-solver 92e6a72a all solves failed raises
+  ok   R11-D3-PINS-solver b25e80c5 off-pinned DHW energy re-bought
+  ok   R11-D3-PINS-solver cd7bc939 off-pin block reaches the planners
+  ok   R11-D3-PINS-solver 6999e2da DHW pin 0.5 plans as a force-on
+  ok   R11-D3-PINS-solver 7f026b4d pre-heat lead capped at the hold time
+  ok   R11-D3-PINS-solver 8fa714bb external heat suppresses 2 h of DHW
+  ok   R11-D3-PINS-solver a1576c72 external-heat coverage tie at requirement-0.5
+  ok   R11-D3-PINS-solver b1074e70 refill window is local
+  ok   R11-D3-PINS-solver a1bf87cc refill window spans 6 h
+  ok   R11-D3-PINS-solver ddf46025 demand 1e-6 under the ceiling is not spare
+  ok   R11-D3-PINS-solver b1a8d305 negative space demand prices as zero
+  ok   R11-D3-PINS-solver 24737298 zero step length returns no plan
+  ok   R11-D3-PINS-solver b7a6f145 LP raising returns no plan
+  ok   R11-D3-PINS-solver 2074f3ee unsuccessful LP returns no plan
+  ok   R11-D3-PINS-solver 64576dd5 COP-consistent first pass is final
+  ok   R11-D3-PINS-solver c1d6f40c zero tank decay plans without a warning
+  ok   R11-D3-PINS-solver be95c184 empty forecast is the neutral summary
+  ok   R11-D3-PINS-solver e53563e7 solar peak threshold is strict
+  ok   R11-D3-PINS-solver 7f048d78 solar fraction divisor floor
+  ok   R11-D3-PINS-solver 4c7e2963 rain threshold is strict
+  ok   R11-D3-PINS-solver 9644a454 rain intensity saturates
+  ok   R11-D3-PINS-solver deb28126 0.1 kW steps not logged active
+  ok   R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours
+  ok   R11-D3-PINS-solver ed5e3ec5 0.1 kW steps count no pre-heat
+  ok   R11-D3-PINS-solver a66e1077 required now is the ready level in a window
+  ok   R11-D3-PINS-solver f56e3474 released space step reported
+  ok   R11-D3-PINS-solver 1721e50b released hot-water step reported
+  ok   R11-D3-PINS-solver 2693e4fc abandon frees forced-off slots only
   ok   R11-D3-PINS-inputs 37e0face short entity solar pads with zero
   ok   R11-D3-PINS-inputs 68c8ce17 partial Open-Meteo coverage logged
   ok   R11-D3-PINS-inputs 640a1a68 unset entity makes no lookup
@@ -1484,7 +1565,7 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-legionella 6a65d5f8 an unchanged mode block writes its notice once
   ok   R11-MUTPIN-legionella null 6a65d5f8 a cleared block writes again
 
-ALL 479 GUARD PIN CHECKS PASSED
+ALL 506 GUARD PIN CHECKS PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Guard pins (#805 non-coordinator) ===
@@ -1872,6 +1953,33 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-solver 1e3d6835 GIL yield between starts
   ok   R11-D3-PINS-solver b53efc64 first-ranked start wins a tie
   ok   R11-D3-PINS-solver 92e6a72a all solves failed raises
+  ok   R11-D3-PINS-solver b25e80c5 off-pinned DHW energy re-bought
+  ok   R11-D3-PINS-solver cd7bc939 off-pin block reaches the planners
+  ok   R11-D3-PINS-solver 6999e2da DHW pin 0.5 plans as a force-on
+  ok   R11-D3-PINS-solver 7f026b4d pre-heat lead capped at the hold time
+  ok   R11-D3-PINS-solver 8fa714bb external heat suppresses 2 h of DHW
+  ok   R11-D3-PINS-solver a1576c72 external-heat coverage tie at requirement-0.5
+  ok   R11-D3-PINS-solver b1074e70 refill window is local
+  ok   R11-D3-PINS-solver a1bf87cc refill window spans 6 h
+  ok   R11-D3-PINS-solver ddf46025 demand 1e-6 under the ceiling is not spare
+  ok   R11-D3-PINS-solver b1a8d305 negative space demand prices as zero
+  ok   R11-D3-PINS-solver 24737298 zero step length returns no plan
+  ok   R11-D3-PINS-solver b7a6f145 LP raising returns no plan
+  ok   R11-D3-PINS-solver 2074f3ee unsuccessful LP returns no plan
+  ok   R11-D3-PINS-solver 64576dd5 COP-consistent first pass is final
+  ok   R11-D3-PINS-solver c1d6f40c zero tank decay plans without a warning
+  ok   R11-D3-PINS-solver be95c184 empty forecast is the neutral summary
+  ok   R11-D3-PINS-solver e53563e7 solar peak threshold is strict
+  ok   R11-D3-PINS-solver 7f048d78 solar fraction divisor floor
+  ok   R11-D3-PINS-solver 4c7e2963 rain threshold is strict
+  ok   R11-D3-PINS-solver 9644a454 rain intensity saturates
+  ok   R11-D3-PINS-solver deb28126 0.1 kW steps not logged active
+  ok   R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours
+  ok   R11-D3-PINS-solver ed5e3ec5 0.1 kW steps count no pre-heat
+  ok   R11-D3-PINS-solver a66e1077 required now is the ready level in a window
+  ok   R11-D3-PINS-solver f56e3474 released space step reported
+  ok   R11-D3-PINS-solver 1721e50b released hot-water step reported
+  ok   R11-D3-PINS-solver 2693e4fc abandon frees forced-off slots only
   ok   R11-D3-PINS-inputs 37e0face short entity solar pads with zero
   ok   R11-D3-PINS-inputs 68c8ce17 partial Open-Meteo coverage logged
   ok   R11-D3-PINS-inputs 640a1a68 unset entity makes no lookup
@@ -1980,6 +2088,7 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-legionella 6a65d5f8 an unchanged mode block writes its notice once
   ok   R11-MUTPIN-legionella null 6a65d5f8 a cleared block writes again
 
-ALL 479 GUARD PIN CHECKS PASSED
+ALL 506 GUARD PIN CHECKS PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+rc=0
