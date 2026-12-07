@@ -1,2 +1,0 @@
-  ok   mutant tried_pair killed by: action: a second pass at the same (n, head40) adds nothing
-churn_guard self-test: 94 checks, 0 failed
