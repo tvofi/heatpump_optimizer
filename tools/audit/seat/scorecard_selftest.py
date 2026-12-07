@@ -202,7 +202,7 @@ MUTANTS = {
                                "A_prod planted: a run red only"),
     "A_prod shortcut off": ('GREEN if r["c"] == "success" else', 'GREEN if False else', "A_prod, A_mach null"),
     "A_prod unread guessed": ('pairs.get(r["id"], (UNREAD, UNREAD))[i]', 'pairs.get(r["id"], (GREEN, GREEN))[i]', "A_prod: a failed run with no job"),
-    "latest attempt": ('(j.get("run_attempt") or 0) >= (best[j["name"]].get("run_attempt") or 0)', 'True', "A_prod: a job is read at its latest"),
+    "latest attempt": ('key=lambda j: j.get("run_attempt") or 0)', 'key=lambda j: -(j.get("run_attempt") or 0))', "A_prod: a job is read at its latest"),
     "no conclusion unfinished": ('"completed" if j.get("conclusion") else "in_progress"', '"completed"', "A_prod: a cached job with no conclusion"),
     "A_run counts cancelled green": ('sum(r["c"] == "success" for r in ok)', 'sum(r["c"] != "cancelled" for r in ok)', "A_run null"),
     "Y_rev not merge": ('first_merge = sum(v["kind"] == "merge"', 'first_merge = sum(v["kind"] != "merge"', "Y_rev null"),

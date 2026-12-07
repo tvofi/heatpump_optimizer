@@ -155,10 +155,7 @@ def load_gate(path: Path = GATE_PY):
 def latest_jobs(doc: dict) -> dict:
     """A cached listing (every attempt) as `status`'s input: each job name at its latest attempt,
     (status, conclusion). The cache keeps no status: a job with no conclusion is unfinished."""
-    best: dict = {}
-    for j in doc["jobs"]:
-        if j["name"] not in best or (j.get("run_attempt") or 0) >= (best[j["name"]].get("run_attempt") or 0):
-            best[j["name"]] = j
+    best = {j["name"]: j for j in sorted(doc["jobs"], key=lambda j: j.get("run_attempt") or 0)}  # the latest wins
     return {n: ("completed" if j.get("conclusion") else "in_progress", j.get("conclusion")) for n, j in best.items()}
 
 
