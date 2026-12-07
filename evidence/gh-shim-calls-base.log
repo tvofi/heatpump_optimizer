@@ -1,0 +1,12 @@
+api repos/tvofi/heatpump_optimizer/pulls/7 --jq "HEADREF:" + .head.ref + "
+" + (.body // "")
+api --paginate repos/tvofi/heatpump_optimizer/commits/b41ee33297ecb28a487a9ef821ac7aa4c87caac1/check-runs?per_page=100
+api repos/tvofi/heatpump_optimizer/pulls/7 --jq "HEADREF:" + .head.ref + "
+" + (.body // "")
+api --paginate repos/tvofi/heatpump_optimizer/commits/b41ee33297ecb28a487a9ef821ac7aa4c87caac1/check-runs?per_page=100
+api repos/tvofi/heatpump_optimizer/pulls/7 --jq "HEADREF:" + .head.ref + "
+" + (.body // "")
+api --paginate repos/tvofi/heatpump_optimizer/commits/b41ee33297ecb28a487a9ef821ac7aa4c87caac1/check-runs?per_page=100
+api repos/tvofi/heatpump_optimizer/pulls/81 --jq "HEADREF:" + .head.ref + "
+" + (.body // "")
+api --paginate repos/tvofi/heatpump_optimizer/commits/b41ee33297ecb28a487a9ef821ac7aa4c87caac1/check-runs?per_page=100
