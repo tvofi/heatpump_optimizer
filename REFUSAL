@@ -1,0 +1,5 @@
+CARRY-MISSING R11-MUTATION-SURVIVOR-ROUTING body item 55e1d0f5: not in its brief or carries: "- mutation-table-const-literal: unenforced: the CONST operator's `_NUM` pattern (`-?\\d+\\.?\\d*`) doub"
+CARRY-LANDED: 1 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
