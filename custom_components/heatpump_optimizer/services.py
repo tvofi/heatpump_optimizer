@@ -105,6 +105,7 @@ from .dhw_schedule import (
     parse_windows,
 )
 from .manual_plan import ManualPlanError, build_override
+from .wood_fuel import WOOD_SLOT_ERRORS
 from .thermal_model import (
     SINGLE_ZONE_HOUSE_FIELDS,
     TWO_ZONE_FIELDS,
@@ -406,9 +407,7 @@ def _quiet_schedule_fields(data: dict[str, Any]) -> dict[str, Any]:
     the rows, and is a real value — plus the silent power fraction as
     given. Refuses an unparseable spec with the apply-schedule error key.
     """
-    out: dict[str, Any] = _refuse_quiet(
-        data, "apply_schedule_invalid_quiet_windows", "", "", ""
-    )
+    out: dict[str, Any] = _refuse_quiet(data, "", "", "")
     # A fraction the call names is stored as named, the default included:
     # an explicit 1.0 resets a stored lower fraction (carry 56724b85), and
     # only an absent field leaves the stored one alone.
@@ -434,7 +433,7 @@ def _refuse_quiet_conflicts(
     for entry in targets:
         stored = {**entry.data, **entry.options}
         _refuse_quiet(
-            updates, "apply_schedule_invalid_quiet_windows",
+            updates,
             str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
             str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
             str(stored.get(CONF_DHW_WINDOWS) or ""),
@@ -442,9 +441,64 @@ def _refuse_quiet_conflicts(
         )
 
 
+def _windows_refused(message: str, reason: str, token: str) -> ServiceValidationError:
+    """The refusal of a window spec, in the user's language (#3798).
+
+    One translation key per rule the text broke (``DHWWindowError.reason``),
+    filled with the part of the user's own text that broke it: no
+    exception's English reaches the message.
+    """
+    return ServiceValidationError(
+        message,
+        translation_domain=DOMAIN,
+        translation_key=f"windows_{reason}",
+        translation_placeholders={"token": token},
+    )
+
+
+def _simulate_refused(entry_ids: str, answer: dict[str, Any]) -> HomeAssistantError:
+    """The refusal of a what-if whose first failing entry answered ``answer``.
+
+    Every error code is a translation key of its own (#3798). It is filled
+    with the entry ids or, for a window spec, the part of the user's text that
+    broke it. A solve's failure, whose English the coordinator has logged, is
+    ``simulate_plan_failed``.
+    """
+    error = answer["error"]
+    if error.startswith("invalid_windows:"):
+        return _windows_refused(
+            f"Invalid time window: {error[len('invalid_windows: '):]}",
+            answer["error_reason"], answer["error_token"],
+        )
+    if error == "no_plan":
+        return HomeAssistantError(
+            f"The what-if simulation could not run for {entry_ids}: "
+            "no plan exists yet, so there is nothing to compare "
+            "against; wait for the first optimization to complete",
+            translation_domain=DOMAIN,
+            translation_key="simulate_plan_no_plan",
+            translation_placeholders={"entry_ids": entry_ids},
+        )
+    if error == "no_prices":
+        return HomeAssistantError(
+            f"The what-if simulation could not run for {entry_ids}: "
+            "fewer than four electricity price steps were available",
+            translation_domain=DOMAIN,
+            translation_key="simulate_plan_no_prices",
+            translation_placeholders={"entry_ids": entry_ids},
+        )
+    return HomeAssistantError(
+        f"The what-if simulation could not run for {entry_ids}",
+        translation_domain=DOMAIN,
+        translation_key=(
+            f"simulate_plan_{error}" if error in WOOD_SLOT_ERRORS else "simulate_plan_failed"
+        ),
+        translation_placeholders={"entry_ids": entry_ids},
+    )
+
+
 def _refuse_quiet(
     data: dict[str, Any],
-    translation_key: str,
     stored_silent: str,
     stored_off: str,
     stored_dhw: str,
@@ -460,12 +514,7 @@ def _refuse_quiet(
     try:
         updates = _canonical_quiet_updates(data)
     except DHWWindowError as err:
-        raise ServiceValidationError(
-            f"Invalid quiet windows: {err}",
-            translation_domain=DOMAIN,
-            translation_key=translation_key,
-            translation_placeholders={"error": str(err)},
-        ) from err
+        raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
     effective = {
         CONF_QUIET_SILENT_WINDOWS: str(
             updates.get(CONF_QUIET_SILENT_WINDOWS, stored_silent) or ""
@@ -486,8 +535,10 @@ def _refuse_quiet(
         raise ServiceValidationError(
             f"Overlapping quiet windows: {overlap}",
             translation_domain=DOMAIN,
-            translation_key="quiet_windows_overlap",
-            translation_placeholders={"overlap": overlap},
+            translation_key=f"quiet_windows_overlap_{overlap.kind}",
+            translation_placeholders={
+                "window": overlap.window, "other": overlap.other, "day": overlap.day,
+            },
         )
     return updates
 
@@ -826,15 +877,7 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
             parse_windows(raw_windows)
             parse_weekly_windows(raw_windows)
         except DHWWindowError as err:
-            raise ServiceValidationError(
-                f"Invalid hot water windows {raw_windows!r}: {err}",
-                translation_domain=DOMAIN,
-                translation_key="set_thermal_params_invalid_dhw_windows",
-                translation_placeholders={
-                    "windows": str(raw_windows),
-                    "error": str(err),
-                },
-            ) from err
+            raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
 
     # #1910: the quiet specs get the same pre-write refusal, canonicalised
     # so what is stored is what the optimizer will read back, plus the
@@ -848,7 +891,7 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
         for _entry_id, coord in targets:
             stored = coord.effective_config
             _refuse_quiet(
-                params, "set_thermal_params_invalid_quiet_windows",
+                params,
                 str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
                 str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
                 coord.configured_dhw_windows(),
@@ -932,7 +975,7 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
         ):
             stored = coord.effective_config
             overrides = {**overrides, **_refuse_quiet(
-                overrides, "simulate_plan_invalid_quiet_windows",
+                overrides,
                 str(stored.get(CONF_QUIET_SILENT_WINDOWS) or ""),
                 str(stored.get(CONF_QUIET_OFF_WINDOWS) or ""),
                 coord.configured_dhw_windows(),
@@ -940,49 +983,12 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
             )}
         results[entry_id] = await coord.async_simulate(overrides, steady=True)
     errors = {
-        entry_id: answer["error"]
+        entry_id: answer
         for entry_id, answer in results.items()
         if isinstance(answer, dict) and answer.get("error")
     }
     if errors:
-        entry_ids = ", ".join(errors)
-        error = next(iter(errors.values()))
-        if error == "no_plan":
-            raise HomeAssistantError(
-                f"The what-if simulation could not run for {entry_ids}: "
-                "no plan exists yet, so there is nothing to compare "
-                "against; wait for the first optimization to complete",
-                translation_domain=DOMAIN,
-                translation_key="simulate_plan_no_plan",
-                translation_placeholders={"entry_ids": entry_ids},
-            )
-        if error == "no_prices":
-            raise HomeAssistantError(
-                f"The what-if simulation could not run for {entry_ids}: "
-                "fewer than four electricity price steps were available",
-                translation_domain=DOMAIN,
-                translation_key="simulate_plan_no_prices",
-                translation_placeholders={"entry_ids": entry_ids},
-            )
-        if error.startswith("invalid_windows:"):
-            windows = str(overrides.get("dhw_windows", ""))
-            raise ServiceValidationError(
-                f"Invalid hot water windows {windows!r}: "
-                f"{error[len('invalid_windows: '):]}",
-                translation_domain=DOMAIN,
-                translation_key="simulate_plan_invalid_windows",
-                translation_placeholders={
-                    "windows": windows,
-                    "error": error[len("invalid_windows: "):],
-                },
-            )
-        raise HomeAssistantError(
-            f"The what-if simulation could not run for {entry_ids}: "
-            f"{error}",
-            translation_domain=DOMAIN,
-            translation_key="simulate_plan_failed",
-            translation_placeholders={"entry_ids": entry_ids, "error": str(error)},
-        )
+        raise _simulate_refused(", ".join(errors), next(iter(errors.values())))
     return {"results": results}
 
 async def handle_assign_entity(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
@@ -1163,15 +1169,7 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
                 else format_windows(parse_windows(raw))
             )
         except DHWWindowError as err:
-            raise ServiceValidationError(
-                f"Invalid hot water windows {raw!r}: {err}",
-                translation_domain=DOMAIN,
-                translation_key="apply_schedule_invalid_dhw_windows",
-                translation_placeholders={
-                    "windows": str(raw),
-                    "error": str(err),
-                },
-            ) from err
+            raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
 
     updates.update(_quiet_schedule_fields(data))  # #1910: quiet rows + fraction
 
@@ -1313,8 +1311,8 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
         raise ServiceValidationError(
             str(err),
             translation_domain=DOMAIN,
-            translation_key="manual_plan_invalid_slots",
-            translation_placeholders={"error": str(err)},
+            translation_key=f"manual_plan_{err.reason}",
+            translation_placeholders=err.placeholders,
         ) from err
 
     applied: dict[str, Any] = {}
@@ -1438,11 +1436,13 @@ async def handle_diagnose_interval(hass: HomeAssistant, call: ServiceCall) -> di
     if failed:
         entry_ids = ", ".join(failed)
         error = next(iter(failed.values()))
+        # The worker's own text is for the log, not the user's language.
+        _LOGGER.warning("The interval diagnosis could not run for %s: %s", entry_ids, error)
         raise HomeAssistantError(
-            f"The interval diagnosis could not run for {entry_ids}: {error}",
+            f"The interval diagnosis could not run for {entry_ids}",
             translation_domain=DOMAIN,
             translation_key="diagnose_interval_failed",
-            translation_placeholders={"entry_ids": entry_ids, "error": error},
+            translation_placeholders={"entry_ids": entry_ids},
         )
     return {"diagnosis": reports}
 
