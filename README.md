@@ -254,8 +254,9 @@ act on" — pricing and planning without actuating anything.
 | **Heat curve, stored parameter** | a controller with no volatile offset, whose stored curve setting is a `number` entity (kind *persistent*) | its value before the first write plus the displace, within ±3 K and at most 12 writes a day by default; that value written back when the optimizer is turned off or unloaded |
 | **Compressor frequency** | the compressor frequency exposed as a `number` entity (typically from Modbus or ESPHome) | the recommended frequency via `number.set_value` — but only once you switch the mode to Control |
 
-Which features each install gets — by its hot-water tank, buffer, wood or
-other secondary heat, cooling circuit, indoor sensors, zones and control path —
+Which features each install gets — by its hot-water tank, mixing valve,
+buffer, wood or other secondary heat, cooling circuit, indoor sensor, room
+list, zones and control path —
 is one table, generated from the code: [What works on your
 install](./docs/setup.md#before-you-start-what-works-on-your-install).
 
