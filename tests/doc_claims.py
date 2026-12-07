@@ -5643,6 +5643,145 @@ def check_comment_length() -> None:
         R.check(name, passed, detail)
 
 
+# ---------------------------------------------------------------------------
+# Arm -- the supported-installs table is the code's own gates (R11-DOCS-SUPPORTED-INSTALLS)
+# ---------------------------------------------------------------------------
+#
+# docs/setup.md carries one generated block: `enumerate.py d12-installs --markdown`
+# computes every cell from the production predicate its registry row names
+# (dev/audit/config/supported_installs.json). A block differing from the
+# generator by one line is red, and so is a missing or empty one (anchor). The
+# null-control row is observed: a plan must publish on every install that
+# `--installs` prints. An `_OPTION_FIELDS` gate no row or `not_user_facing`
+# entry names is red. So is a row gate its owning module no longer references.
+
+import asyncio as _si_aio  # noqa: E402
+import math as _si_math  # noqa: E402
+import types as _si_types  # noqa: E402
+from datetime import datetime as _si_dt, timedelta as _si_td, timezone as _si_tz  # noqa: E402
+
+import enumerate as si_universe  # noqa: E402  (tools/audit, on the path above)
+
+SI_PAGE = ROOT / "docs" / "setup.md"
+SI_START = _si_dt(2026, 3, 2, 6, 0, tzinfo=_si_tz.utc)
+#: The sensors the installs name, read at plausible winter values.
+SI_STATES = {"sensor.outdoor": "-3.0", "sensor.indoor": "21.0", "sensor.room_a": "21.0", "sensor.room_b": "20.5",
+             "sensor.tank": "48.0", "sensor.buffer": "35.0", "sensor.wood_top": "30.0", "sensor.wood_bottom": "25.0"}
+
+
+def si_block(text: str) -> list[str] | None:
+    """The generated block's lines in a page, markers included, or None when a marker is missing."""
+    b, e = text.find(si_universe.SI_BEGIN), text.find(si_universe.SI_END)
+    return None if b < 0 or e < b else text[b:e + len(si_universe.SI_END)].splitlines()
+
+
+def si_block_drift(page: list[str] | None, code: list[str]) -> list[str]:
+    """Every line where the page's block and the generator's differ; no block, or one with no
+    feature row, is one finding."""
+    if not page or not any(l.startswith("| ") for l in page[3:]):
+        return ["the page carries no supported-installs block with a feature row"]
+    return [f"line {i}: page {a!r}, code {b!r}" for i, (a, b) in enumerate(itertools.zip_longest(page, code), 1) if a != b]
+
+
+def si_plan_published(install: dict, name: str, broken: bool = False) -> tuple[bool, str]:
+    """The null control's observable: the install set up on the stub, one refresh at a frozen
+    instant with a 48 h price entity, and a published plan of the horizon's step count, finite,
+    not failed. `broken` makes the solve raise, the observable's own null control."""
+    from harness import FakeEntry, FakeHass, FakeState
+    from homeassistant.util import dt as dtu
+    import heatpump_optimizer as integ
+    from heatpump_optimizer.optimizer import OptimizationConfig
+    dtu.freeze(SI_START)
+    try:
+        hass = FakeHass()
+        for e, v in SI_STATES.items():
+            hass.states.set(e, FakeState(v, unit="°C"))
+        hass.states.set("sensor.prices", FakeState("0.5", attributes={"raw_today": [
+            {"start": (SI_START + _si_td(hours=h)).isoformat(), "value": round(0.5 + 0.1 * (h % 4), 3)} for h in range(48)]}))
+        entry = FakeEntry(data=dict(install), entry_id=f"si_{name}")
+        _si_aio.run(integ.async_setup_entry(hass, entry))
+        coord = entry.runtime_data
+        if broken:
+            coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+        _si_aio.run(coord.async_refresh())
+        r = coord._optimization_result
+        ok = (r is not None and len(r.timestamps) == len(r.power_schedule) == OptimizationConfig().n_steps
+              and all(_si_math.isfinite(x) for x in r.power_schedule) and bool(r.status) and "fail" not in str(r.status).lower())
+        return ok, "no plan" if r is None else f"{len(r.timestamps)} steps, status {r.status}"
+    finally:
+        dtu.freeze(None)
+
+
+def si_unnamed_gates(fields, reg: dict) -> list[str]:
+    """Each options-field gate no row and no `not_user_facing` entry names (a lambda by its field's
+    key), and each `not_user_facing` entry naming no gate."""
+    gates = {f.when.__name__ if f.when.__name__ != "<lambda>" else f"<lambda> {f.key}" for f in fields if f.when}
+    named = {r["gate"]["call"].rpartition(".")[2] for r in reg["rows"] if r["gate"].get("call")}
+    return sorted(gates - named - set(reg["not_user_facing"])) + [f"stale {n}" for n in sorted(set(reg["not_user_facing"]) - gates)]
+
+
+def si_unreferenced(reg: dict, read) -> list[str]:
+    """Each row whose gate symbol (a const key, or a predicate's name) its owning module no longer
+    references as a name or an attribute: the guard the row describes is gone."""
+    out = []
+    for r in reg["rows"]:
+        g = r["gate"]
+        if g["kind"] == "k4":
+            continue
+        name = g.get("key") or g["call"].rpartition(".")[2]
+        tree = ast.parse(read(r["owner"]))
+        refs = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)} | {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute)}
+        if name not in refs:
+            out.append(f"{r['id']}: {name} in {r['owner']}")
+    return out
+
+
+def check_supported_installs() -> None:
+    R.section("docs/setup.md's supported-installs table vs the code's gates (R11-DOCS-SUPPORTED-INSTALLS)")
+    from heatpump_optimizer import config_flow
+    reg = json.loads((ROOT / si_universe.INSTALLS).read_text())
+    try:
+        code = si_universe.si_markdown(ROOT)
+    except si_universe.Refuse as e:
+        R.check("the registry renders (enumerate.py d12-installs --markdown)", False, str(e))
+        return
+    page = si_block(SI_PAGE.read_text())
+    drift = si_block_drift(page, code)
+    R.check("docs/setup.md's block is the generator's output, line by line", not drift, "; ".join(drift[:5]))
+    R.check("a page with no block is red (anchor)", bool(si_block_drift(None, code)) and bool(si_block_drift(code[:3] + code[-1:], code)))
+    flipped = page and [l.replace("| yes |", "| needs hot-water tank |", 1) if l.startswith("| Frost hold") else l for l in page]
+    R.check("one flipped cell is red (null control)", bool(si_block_drift(flipped, code)))
+    real = config_flow._power_switch
+    try:
+        config_flow._power_switch = lambda c: True
+        moved = si_universe.si_markdown(ROOT)
+    finally:
+        config_flow._power_switch = real
+    R.check("a production gate flipped moves the generated block (null control)", bool(si_block_drift(moved, code)))
+    failed = []
+    for inst in si_universe.si_installs(ROOT):
+        ok, detail = si_plan_published(inst["config"], inst["name"])
+        if not ok:
+            failed.append(f"{inst['name']} (toggles {inst['toggles']}): {detail}")
+    R.check("the null-control row: a plan is published on every install --installs prints", not failed, "; ".join(failed))
+    wood = next(i for i in si_universe.si_installs(ROOT) if i["name"] == "F - wood")
+    R.check("the observable reads false when the solve raises (its null control)", not si_plan_published(wood["config"], "broken", broken=True)[0])
+    unnamed = si_unnamed_gates(config_flow._OPTION_FIELDS, reg)
+    R.check("every options-field gate is a row's or a declared not-user-facing one", not unnamed, "; ".join(unnamed))
+    planted = [*config_flow._OPTION_FIELDS, _si_types.SimpleNamespace(key="x", when=lambda c: True),
+               _si_types.SimpleNamespace(key="y", when=si_unnamed_gates)]
+    R.check("a new gated field no row names is red (null control)", si_unnamed_gates(planted, reg) == ["<lambda> x", "si_unnamed_gates"])
+    unref = si_unreferenced(reg, lambda m: (PKG / m).read_text())
+    R.check("every row's gate is still referenced in its owning module", not unref, "; ".join(unref))
+    R.check("a gate its module no longer references is red (null control)",
+            len(si_unreferenced(reg, lambda m: "x = 1\n")) == sum(r["gate"]["kind"] != "k4" for r in reg["rows"]))
+    p = subprocess.run([sys.executable, "-I", "tools/audit/enumerate.py", "--self-test", "--production"],
+                       cwd=ROOT, capture_output=True, text=True)
+    R.check("enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out "
+            "because they import the integration", p.returncode == 0 and "SELF-TEST passed" in p.stdout and "leaving out" not in p.stderr,
+            (p.stderr + p.stdout)[-1500:])
+
+
 def main() -> int:
     check_figures()
     check_product_page()
@@ -5695,6 +5834,7 @@ def main() -> int:
     check_ha_free_imports()
     check_comment_length()
     check_prefill_fault_hold()
+    check_supported_installs()
     return R.close("checks")
 
 
