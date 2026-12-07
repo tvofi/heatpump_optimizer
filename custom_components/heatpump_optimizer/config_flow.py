@@ -502,6 +502,7 @@ from . import (
 from .wood_fuel import wood_furnace_on
 from .entry_config import placed
 from . import cop_law
+from .flow_meter import needs_probes
 from .thermal_model import (
     ThermalParameters,
     dhw_enabled_from_config,
@@ -745,9 +746,8 @@ RANGE_ZONE_THERMAL_MASS: Final = (0.25, 60.0)
 RANGE_ZONE_HEAT_LOSS: Final = (0.001, 1.0)
 
 
-# Shown on the expert page while the questionnaire is armed. English here
-# is the fallback; the translated text lives beside the page's own strings.
-# Shown on the expert page while the questionnaire is armed. Home Assistant
+# Shown on the expert page while the questionnaire is armed, English the
+# fallback. Home Assistant
 # validates strings.json against a fixed schema, and a step may only carry
 # title/description/data/data_description/menu_options/submit/sections -- a
 # free-standing sentence under the step is rejected by hassfest. A
@@ -2512,16 +2512,16 @@ def _omit_unstored_computed(
 #: The DHW pair is presence-inferred (either key switches hot-water planning
 #: on); the wood trio and the wood-valve probe publish ``None`` while absent;
 #: the Tibber token could not be shown equivalent, and the initial flow
-#: always stores it; the two set-point limit sensors are read only inside a
-#: running feedback loop, which no refresh of an idle install reaches, so
-#: their absence is not shown equivalent either. ``tests/config_flow_steps.py``
-#: derives this whole set and fails when it moves.
+#: always stores it; the set-point limit sensors are read only in a running
+#: feedback loop, which no idle refresh reaches; the emitter answers reach the
+#: setup diagram only when given. ``tests/config_flow_steps.py`` derives this
+#: whole set and fails when it moves.
 _ABSENT_IS_NOT_DEFAULT: Final = frozenset({
     CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME,
     CONF_WOOD_TYPE, CONF_WOOD_PACKING, CONF_WOOD_FURNACE_EFFICIENCY,
     CONF_VALVE_OUTLET_TEMP_ENTITY,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY, CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY,
-    CONF_TIBBER_TOKEN,
+    CONF_TIBBER_TOKEN, CONF_UPPER_EMITTER, CONF_LOWER_EMITTER,
 })
 
 
@@ -3521,7 +3521,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             cleaned = _clear_absent(flat, step_id, merged) if clear else flat
             if check is not None:
                 errors = await check(cleaned, current)
-            errors = errors or _written_entity_collision(merged)
+            errors = errors or _written_entity_collision(merged) or needs_probes(cleaned, current)
             if not errors:
                 return await self._save_or_menu(
                     finish(cleaned, merged) if finish is not None else cleaned
