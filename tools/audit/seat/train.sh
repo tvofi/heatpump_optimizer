@@ -63,12 +63,12 @@ recommended() {
   grep '^RECOMMENDED = (' "$(dirname -- "$0")/merge_train.py" | grep -o '"--[a-z-]*"' | tr -d '"'
 }
 
-# The checkout's tools against origin/main (PC-1113-10's first addendum: a train run from a
+# The checkout's tools against the promoted tools ref (PC-1113-10's first addendum: a train run from a
 # checkout days behind main drove every recarry and merge with tools main had replaced). Every
 # tool the train runs is <checkout>'s: merge_train.py, remerge_main.sh, the App push. So after a
 # fetch of origin main INTO that checkout, pr_args.sh's pr_tools_fresh -- open_pr.sh's and
-# update_pr.sh's rule -- refuses a checkout that origin/main has commits over under tools/audit/seat
-# or tools/pr; HPO_ALLOW_STALE_TOOLS=1 names it and goes on. A plain git fetch, unretried: the
+# update_pr.sh's rule, toolchain.py `behind --bound 0` -- refuses a checkout that toolchain/stable has
+# seat-path commits over; HPO_ALLOW_STALE_TOOLS=1 names it and goes on. A plain git fetch, unretried: the
 # seat venv's python3 is first on PATH by now, and a refused launch is relaunched by its caller.
 checkout_fresh() { # <checkout>: rc 0 with any NOTICE printed, else the REFUSE via die
   local f r=0
@@ -160,14 +160,18 @@ if [ "$selftest" = 1 ]; then
     fx=$(mktemp -d)
     throwaway_git_init "$fx/o" -q -b main && mkdir -p "$fx/o/tools/audit/seat" "$fx/o/tests" \
       && cp "$0" "$fx/o/tools/audit/seat/train.sh" \
-      && cp "$(dirname -- "$0")/pr_args.sh" "$(dirname -- "$0")/merge_train.py" "$fx/o/tools/audit/seat/" \
+      && cp "$(dirname -- "$0")/pr_args.sh" "$(dirname -- "$0")/merge_train.py" "$(dirname -- "$0")/toolchain.py" "$fx/o/tools/audit/seat/" \
       && cp "$(dirname -- "$0")/../../../tests/throwaway_git.sh" "$fx/o/tests/" \
-      && git -C "$fx/o" add -A && git -C "$fx/o" commit -qm fixture && throwaway_git_clone -q "$fx/o" "$fx/c" \
+      && git -C "$fx/o" add -A && git -C "$fx/o" commit -qm fixture && git -C "$fx/o" branch toolchain/stable \
+      && throwaway_git_clone -q "$fx/o" "$fx/c" \
       || { rm -rf "$fx"; die "self-test: the fixture checkout could not be built"; }
     TRAIN_FX=$fx bash "$fx/c/tools/audit/seat/train.sh" --self-test; rc=$?
     rm -rf "$fx"; exit "$rc"
   fi
   fxclone() { throwaway_git_clone -q "$TRAIN_FX/o" "$1"; }  # a checkout of the fixture's origin
+  # A stub venv python3 hands toolchain.py's freshness call (checkout_fresh) to the real interpreter, so
+  # each stub records the child's argv alone.
+  tcpy="case \"\$2\" in */toolchain.py) exec $(command -v python3) \"\$@\" ;; esac"
   # 1. missing required arguments refuse.
   for miss in "--repo x" "--state-dir x"; do
     if "$0" --queue /dev/null $miss >/dev/null 2>&1; then
@@ -194,7 +198,7 @@ if [ "$selftest" = 1 ]; then
   #    the child runs, so a refusal-text observable cannot see the bug.
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state"
-  printf '#!/bin/bash\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$st" \
+  printf '#!/bin/bash\n%s\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$tcpy" "$st" \
     > "$st/venv-ci/bin/python3"
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
@@ -242,7 +246,7 @@ if [ "$selftest" = 1 ]; then
   #    Same stub-argv technique as arm 4.
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state"
-  printf '#!/bin/bash\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$st" \
+  printf '#!/bin/bash\n%s\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$tcpy" "$st" \
     > "$st/venv-ci/bin/python3"
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
@@ -270,7 +274,7 @@ if [ "$selftest" = 1 ]; then
   #    records its cwd; the new options reach the child too.
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state"
-  printf '#!/bin/bash\npwd > "%s/cwd"\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$st" "$st" \
+  printf '#!/bin/bash\n%s\npwd > "%s/cwd"\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$tcpy" "$st" "$st" \
     > "$st/venv-ci/bin/python3"
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
@@ -294,7 +298,7 @@ if [ "$selftest" = 1 ]; then
   #    (the mutant) leaves the launch without it and this arm refuses.
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state"
-  printf '#!/bin/bash\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$st" \
+  printf '#!/bin/bash\n%s\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$tcpy" "$st" \
     > "$st/venv-ci/bin/python3"
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
@@ -353,7 +357,7 @@ if [ "$selftest" = 1 ]; then
   #     there passed every other arm, #2524's round-4 review).
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state"
-  printf '#!/bin/bash\nexit 3\n' > "$st/venv-ci/bin/python3"
+  printf '#!/bin/bash\n%s\nexit 3\n' "$tcpy" > "$st/venv-ci/bin/python3"
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
   HPO_STATE_DIR="$st" "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state" >/dev/null 2>&1; rc=$?
@@ -425,7 +429,7 @@ if [ "$selftest" = 1 ]; then
   #     --queue is refused.
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state"
-  printf '#!/bin/bash\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$st" \
+  printf '#!/bin/bash\n%s\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$tcpy" "$st" \
     > "$st/venv-ci/bin/python3"
   chmod +x "$st/venv-ci/bin/python3"
   sha=$(printf 'a%.0s' $(seq 40))
@@ -440,25 +444,30 @@ if [ "$selftest" = 1 ]; then
     "-u|tools/audit/seat/merge_train.py|add|7|$sha|--repo|x/r|--state-dir|"*"|--verdict-comment|42|--front|--only|--|--repo|x/r|--state-dir|"*"|--overlap|") : ;;
     *) die "self-test: add's argv shape wrong: $flags" ;;
   esac
-  # 12. the checkout's tools against origin/main (checkout_fresh). A commit lands on the fixture
-  #     origin's main after the checkout was cut: under docs/ the launch runs (null control); under
-  #     tools/pr the launch and `add` refuse STALE CHECKOUT before the child runs, and
+  # 12. the checkout's tools against the promoted toolchain/stable (checkout_fresh). A commit lands on
+  #     the fixture origin's main after the checkout was cut: under docs/, promoted, the launch runs
+  #     (null control); under tools/pr unpromoted it runs too (null control: main moving stales no
+  #     seat); promoted, the launch and `add` refuse STALE CHECKOUT before the child runs, and
   #     HPO_ALLOW_STALE_TOOLS=1 names it and goes on. Last, because the origin stays moved.
   st=$(mktemp -d)
   mkdir -p "$st/venv-ci/bin" "$st/state"
-  printf '#!/bin/bash\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$st" \
+  printf '#!/bin/bash\n%s\nfor a in "$@"; do printf "%%s\\n" "$a" >> "%s/argv"; done\nexit 0\n' "$tcpy" "$st" \
     > "$st/venv-ci/bin/python3"
   chmod +x "$st/venv-ci/bin/python3"
   : > "$st/queue.json"
   mainadds() { mkdir -p "$TRAIN_FX/o/$(dirname "$1")" && echo m > "$TRAIN_FX/o/$1" && git -C "$TRAIN_FX/o" add "$1" \
     && git -C "$TRAIN_FX/o" commit -qm "main: $1"; }
+  promote() { git -C "$TRAIN_FX/o" branch -f toolchain/stable main; }
   launch() { rm -f "$st/argv"; out=$(HPO_STATE_DIR="$st" "$@" 2>&1); rc=$?; ran=$([ -s "$st/argv" ] && echo ran || echo unrun); }
-  mainadds docs/zz
+  mainadds docs/zz && promote
   launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state"
   case "$rc $ran $out" in "0 ran "*STALE*) bad="docs: $rc $ran stale" ;; "0 ran "*) bad="" ;; *) bad="docs: $rc $ran $out" ;; esac
   mainadds tools/pr/zz
   launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state"
-  case "$rc $ran $out" in "2 unrun "*"train.sh: REFUSE: STALE CHECKOUT "*" by 1 commit(s) touching tools/audit/seat tools/pr"*) : ;; *) bad="$bad|stale: $rc $ran $out" ;; esac
+  case "$rc $ran $out" in "0 ran "*STALE*) bad="$bad|unpromoted: $rc $ran stale" ;; "0 ran "*) : ;; *) bad="$bad|unpromoted: $rc $ran $out" ;; esac
+  promote
+  launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state"
+  case "$rc $ran $out" in "2 unrun "*"train.sh: REFUSE: STALE CHECKOUT "*" behind toolchain/stable "*" by 1 commit(s) touching tools/audit/seat tools/pr tools/audit/carry_audit.py"*) : ;; *) bad="$bad|stale: $rc $ran $out" ;; esac
   launch "$0" add 7 "$sha" --repo x/r --state-dir "$st/state"
   case "$rc $ran $out" in "2 unrun "*"REFUSE: STALE CHECKOUT"*) : ;; *) bad="$bad|add: $rc $ran $out" ;; esac
   HPO_ALLOW_STALE_TOOLS=1 launch "$0" --queue "$st/queue.json" --repo x/r --state-dir "$st/state"
@@ -466,7 +475,7 @@ if [ "$selftest" = 1 ]; then
   rm -rf "$st"
   [ -z "$bad" ] || die "self-test: the checkout's freshness misjudged: $bad"
   echo "train.sh self-test: effective set of a bare launch: $want"
-  echo "train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind origin/main under tools/ refuses)"
+  echo "train.sh self-test: ok (5 refusals shown, root and options reach the child, a bare launch runs the six-flag recommended set, --no-<flag> and the mandate file switch it, the child's exit is the train's, a stop reaps the tree, merge_train.py first, add takes no pidfile, a checkout behind the promoted toolchain/stable under the seat paths refuses)"
   exit 0
 fi
 
