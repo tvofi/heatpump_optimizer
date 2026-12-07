@@ -38,7 +38,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-MUTPIN-repairs (stage in-progress, branch `fix/r11-mutpin-repairs`): `git fetch origin fix/r11-mutpin-repairs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-peak-guard-lever (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-clamped-caps (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-D12-card-chart-parts (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-D12-card-chart-parts (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-D12-curve-learner-surface (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D17-lower-setpoint-max (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-CI-RATE-BUDGET (stage in-progress): no branch pushed yet, so nothing to fetch
