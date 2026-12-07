@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/diagnosis.py:attribute GUARD_OFF 9b83418c",
+  "killed_by": "tests/features_model.py",
+  "old": "        if abs(value - planned_value) < 1e-9:",
+  "reason": "Killed at 8f97edbb0a by `mutant_run.py --spec` (NULL survived) through tests/features_model.py: GUARD_OFF (`if False:`) fails \"a realised value equal to the planned one costs no swap simulation, and one differing by exactly the 1e-9 tolerance is swapped\" -- a realised value equal to the planned one re-simulates the step: 2 simulate_step calls, not 1."
+}

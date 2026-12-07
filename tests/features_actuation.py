@@ -1357,7 +1357,7 @@ def _sw_fold(draw, drawn, command, experiment=True, *, sweep_pass=True, split=(2
         _mr_dr.note_pass(draw, _mr_pass(0, origin="sweep"))
     kw = {"frozen": False, "distorted": False, "defrost": False, **flags}
     _mr_dr.fold(draw, drawn, split, _MrParams(), command=command,
-                experiment_s=_SW_S0 if experiment else None, **kw)
+                span=_mr_dr.Span(_SW_S0, _SW_S0, experiment=True) if experiment else None, **kw)
     return len(draw.samples), len(draw.idle), [c[2] for c in draw.ceiling]
 
 
@@ -1369,6 +1369,51 @@ R.check(
     _sw_fold(_mr_dr.DrawRange(), 2.0, _SW_MID) == (0, 0, [])
     and _sw_fold(_mr_dr.DrawRange(), 3.2, _SW_CEIL) == (0, 0, ["sweep"])
     and _sw_fold(_mr_dr.DrawRange(), 0.3, _SW_GATE, split=(0.0, 0.0)) == (0, 0, []),
+)
+
+
+def _sw_approach(sweep_pass):
+    """A store whose approach learned three runs from off at 1.2 kW over a
+    0.5 kW ask, then one more entry whose first interval holds the band top:
+    a sweep's (``sweep_pass``) or the plan's own. Returns the entry bin's
+    sample count after it and the ceiling rows' sources."""
+    d, t = _mr_dr.DrawRange(), _SW_S0
+    for ask, drawn in [(0.0, 0.05)] * 2 + ([(0.5, 1.2)] * 3 + [(0.0, 0.05)] * 2) * 3:
+        _mr_dr.fold(d, drawn, (ask, 0.0), _MrParams(), frozen=False, distorted=False, defrost=False,
+                    span=_mr_dr.Span(t, t + 300.0))
+        t += 300.0
+    before = len(d.approach.entry[0])
+    if sweep_pass:
+        _mr_dr.note_pass(d, _mr_pass(0, origin="sweep"))
+    _mr_dr.fold(d, 3.9, (0.5, 0.0), _MrParams(), command=_SW_CEIL, frozen=False, distorted=False,
+                defrost=False, span=_mr_dr.Span(t, t + 300.0, experiment=True))
+    return before, len(d.approach.entry[0]), [c[2] for c in d.ceiling]
+
+
+R.check(
+    "a sweep's interval is no approach sample (draw_range.fold): at an entry the learned "
+    "approach covers, the sweep's band-top draw leaves the entry bin as it was and is "
+    "still its ceiling row; the plan's own interval there is a sample (the control)",
+    _sw_approach(True) == (3, 3, ["sweep"]) and _sw_approach(False) == (3, 4, []),
+)
+
+
+def _sw_after_charge(charged):
+    """Window samples after a sweep pass whose interval charged hot water
+    (``charged``) or ran space, then one plan interval running space."""
+    d = _mr_dr.DrawRange()
+    _mr_dr.note_pass(d, _mr_pass(0, origin="sweep"))
+    for k, split in enumerate([(0.0, 2.0) if charged else (2.0, 0.0), (2.0, 0.0)]):
+        _mr_dr.fold(d, 2.0, split, _MrParams(), command=_SW_MID, frozen=False, distorted=False, defrost=False,
+                    span=_mr_dr.Span(_SW_S0 + 300.0 * k, _SW_S0 + 300.0 * (k + 1), charged=charged and k == 0))
+    return len(d.samples)
+
+
+R.check(
+    "a sweep's mark ends with its interval (draw_range.fold commits the map rows before a "
+    "hot-water interval returns): the plan's next space interval is a window sample after "
+    "the sweep's charge as after its space interval",
+    _sw_after_charge(True) == 1 and _sw_after_charge(False) == 1,
 )
 R.check(
     "null: the same three intervals with no sweep pass in them route as before -- "
@@ -1516,7 +1561,7 @@ def _sw_night(sweep=True, levels=None, tank=None):
             before = len(coord.draw.ceiling)
             _mr_dr.fold(coord.draw, round(pump.kw(), 3), (pending["kw"], 0.0), coord._thermal_params,
                         frozen=False, distorted=False, defrost=False, command=pending["cmd"],
-                        experiment_s=pending["when"] if pending["sid"] else None)
+                        span=_mr_dr.Span(pending["when"], pending["when"], experiment=True) if pending["sid"] else None)
             taken += [round(pump.kw(), 3)] * (len(coord.draw.ceiling) - before)
         why = _sw_sid.sweep_hold_reason(s, lambda: _mr_pa.sweep_band_k(coord.arbiter_inputs()))
         assert why is None, why
