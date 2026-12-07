@@ -1909,6 +1909,44 @@ check("both channels get a lane",
 check("the plan is drawn as draggable slots", /class="slot"/.test(laneDump));
 check("slots carry resize handles", /class="slot-handle"/.test(laneDump));
 
+// R11-D12-apply-schedule-dhw: an install whose published topology says it has
+// no hot water gets no hot-water lane, window editor or minimum slider, and
+// neither the save nor the simulation sends the hot-water keys -- a stored
+// `dhw_windows` is a presence key, so saving it configured a tank the install
+// never had. Rows: hot water absent; present as a tank; present as a combi
+// store; topology unpublished (unknown claims nothing, so as before).
+for (const [name, topo, shown] of [
+  ["absent", { dhw: false, slots: [] }, false],
+  ["tank", { dhw: true, dhw_source: "tank", slots: [] }, true],
+  ["combi", { dhw: true, dhw_source: "combi", slots: [] }, true],
+  ["unpublished", null, true],
+]) {
+  const st = JSON.parse(JSON.stringify(slotStates));
+  if (topo) st[DEFAULT_SPACE].attributes.setup_topology = topo;
+  const k = build(st, { what_if: true });
+  k._hass = { ...mkHass(k._hass.states, () => ({})), user: { is_admin: true } };
+  k._onCardClick({});
+  const dump = collect(k.shadowRoot).join("\n");
+  const sim = k.whatIf.overrides();
+  called = null;
+  k.whatIf.pendingSave = true;
+  await k.whatIf.onSaveSchedule({ stopPropagation: () => {} });
+  const saved = called ? called.data : {};
+  const has = [
+    /data-channel="dhw"/.test(dump),
+    /class="wi-win-start"/.test(dump) || /class="wi-add"/.test(dump),
+    /class="wi-dhw-min"/.test(dump),
+    "dhw_windows" in saved && "dhw_min_temperature" in saved,
+    "dhw_windows" in sim && "dhw_min_temperature" in sim,
+  ];
+  check(`D12 hot-water axis, ${name}: lane, window editor, minimum, save and simulate keys ` +
+    (shown ? "all present" : "all absent"),
+    has.every((x) => x === shown) && /data-channel="space"/.test(dump) &&
+      "day_start_hour" in saved && "comfort_temp_day" in saved,
+    JSON.stringify({ has, saved: Object.keys(saved) }));
+  called = null;
+}
+
 const svgOf = (card) => card.shadowRoot.querySelector(".chartwrap svg");
 const fire = (el, type, ev) => (el._listeners[type] || []).forEach((f) => f(ev));
 
@@ -13684,8 +13722,9 @@ check("without an indoor reading the corner now label is absent",
     // that leave the card (R10-UX-SETUP). Without a topology the page is its
     // "not published" empty state and the census's own reach check fails on
     // the setup lines. That is the check doing its job: the fixture has to
-    // render the page a source line calls from.
-    s[DEFAULT_SPACE].attributes.setup_topology = setupTopo();
+    // render the page a source line calls from. With hot water, as the plan
+    // it renders has a hot-water channel whose lane the slot menu presses.
+    s[DEFAULT_SPACE].attributes.setup_topology = setupTopo({ dhw: true });
     return s;
   };
   // The registry lookup the card makes for its own config entry; real HA

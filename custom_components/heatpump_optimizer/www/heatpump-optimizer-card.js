@@ -7162,6 +7162,17 @@ class PlanSource {
     return !!slot && !slot.entity;
   }
 
+  /** True when the published topology says the install has no hot water.
+   *
+   * `setup_topology.dhw` is the backend's `dhw_enabled`. Unpublished topology
+   * claims nothing, so the hot-water controls stay as they were
+   * (R11-D12-apply-schedule-dhw).
+   */
+  hotWaterAbsent() {
+    const topo = this.attrRaw("setup_topology", null);
+    return !!topo && topo.dhw === false;
+  }
+
   /** Timestamp from which the plan's prices are the learned prior, or null. */
   estimatedPricesFrom() {
     const spFc = this.forecast(this.resolveEntity("space")) || [];
@@ -12056,7 +12067,8 @@ class ManualPlan {
     this.dirty = false;
   }
 
-  /** The two editable channels, in the order they are drawn. */
+  /** The editable channels, in the order they are drawn: no hot-water lane
+   * on an install without hot water. */
   laneSpecs() {
     return [
       {
@@ -12071,7 +12083,7 @@ class ManualPlan {
         field: "space_power",
         color: "#4a90e2",
       },
-    ];
+    ].filter((spec) => spec.channel !== "dhw" || !this.host.plan.hotWaterAbsent());
   }
 
   /** Whether the on-chart schedule editor is available. */
@@ -13325,6 +13337,7 @@ class WhatIfPanel {
     if (!this.host.config.what_if) return "";
     const draft = this.draft();
     const windows = draft.dhwWindows;
+    const noDhw = this.host.plan.hotWaterAbsent();
     const setpoint = this.host.plan.attr("dhw_setpoint", null);
     const ceiling = this.dhwMinCeiling();
     // Re-clamp on every render rather than only when the draft is seeded: the
@@ -13371,7 +13384,7 @@ class WhatIfPanel {
             <div class="wi-hint">${L("whatif.setback_hint")}</div>
           </div>
 
-          <div class="wi-group">
+          ${noDhw ? "" : `<div class="wi-group">
             <div class="wi-group-title">${esc(L("whatif.dhw_windows"))}</div>
             <div class="wi-windows">
               ${windows.length
@@ -13403,7 +13416,7 @@ class WhatIfPanel {
             <button type="button" class="wi-add">${esc(
               L("whatif.add_window")
             )}</button>
-          </div>
+          </div>`}
           ${this.quietGroupHtml(draft)}
         </div>
 
@@ -13439,7 +13452,7 @@ class WhatIfPanel {
               <span class="wi-value wi-comfort-value">${draft.comfort.toFixed(1)}&nbsp;°C</span>
             </label>
           </div>
-          <div class="wi-row">
+          ${noDhw ? "" : `<div class="wi-row">
             <label class="wi-field">
               <span>${esc(L("whatif.dhw_min"))}</span>
               <input type="range" class="wi-dhw-min" min="${DHW_MIN_FLOOR}"
@@ -13466,7 +13479,7 @@ class WhatIfPanel {
                   b: fmtTemp(draft.dhwMin),
                 })}</div>`
               : ""
-          }
+          }`}
         </div>
       </div>
     `;
@@ -13484,7 +13497,9 @@ class WhatIfPanel {
         dhwMin: this.currentDhwMin(),
         dayStart: this.host.plan.attr("day_start_hour", 7),
         dayEnd: this.host.plan.attr("day_end_hour", 22),
-        dhwWindows: this.currentDhwWindows(),
+        // None on an install without hot water, so the save's and the
+        // simulation's window checks judge no window the panel does not show.
+        dhwWindows: this.host.plan.hotWaterAbsent() ? [] : this.currentDhwWindows(),
         quietWindows: this.currentQuietWindows(),
         silentFraction: this.currentSilentFraction(),
         woodSlots: [],
@@ -13989,11 +14004,10 @@ class WhatIfPanel {
       await this.host.hass.callService("heatpump_optimizer", "apply_schedule", {
         day_start_hour: draft.dayStart,
         day_end_hour: draft.dayEnd,
-        dhw_windows: formatWindows(draft.dhwWindows),
+        ...this.hotWaterFields(draft),
         ...quietServiceFields(draft),
         comfort_temp_day: draft.comfort,
         target_temperature: draft.comfort,
-        dhw_min_temperature: draft.dhwMin,
       });
       out.className = "wi-result cheaper";
       out.textContent = L("whatif.saved_result");
@@ -14022,22 +14036,33 @@ class WhatIfPanel {
     }
   }
 
+  /** The hot-water half of a simulate or save call, none on an install
+   * without hot water: a `dhw_windows` the save stores is a presence key,
+   * and it configured a tank the install never had
+   * (R11-D12-apply-schedule-dhw). */
+  hotWaterFields(draft) {
+    if (this.host.plan.hotWaterAbsent()) return {};
+    return {
+      // Accepted by SERVICE_SCHEMA_SIMULATE_PLAN, which applies it to the
+      // coordinator's scratch parameters, and by
+      // SERVICE_SCHEMA_APPLY_SCHEDULE, which stores it as an option.
+      dhw_min_temperature: draft.dhwMin,
+      // Deliberately sent even when empty: an empty schedule is a legitimate
+      // thing to price, and it is how a user asks "what if I stopped
+      // guaranteeing hot water at fixed times?"
+      dhw_windows: formatWindows(draft.dhwWindows),
+    };
+  }
+
   /** Everything the draft changes, as service call arguments. */
   overrides() {
     const draft = this.draft();
     const out = {
       target_temp: draft.comfort,
       comfort_temp_day: draft.comfort,
-      // Already accepted by SERVICE_SCHEMA_SIMULATE_PLAN and applied to the
-      // scratch parameters by the coordinator, so pricing this needs no
-      // backend change; only the save path below did.
-      dhw_min_temperature: draft.dhwMin,
       day_start_hour: draft.dayStart,
       day_end_hour: draft.dayEnd,
-      // Deliberately sent even when empty: an empty schedule is a legitimate
-      // thing to price, and it is how a user asks "what if I stopped
-      // guaranteeing hot water at fixed times?"
-      dhw_windows: formatWindows(draft.dhwWindows),
+      ...this.hotWaterFields(draft),
       ...quietServiceFields(draft),
     };
     const slots = (draft.woodSlots || []).filter(
