@@ -1,0 +1,4 @@
+head 1c1655cbbaff6d22ff0060eb4c4bdbb8a6597b71, env PYTHONPATH=tests/hastub python3 tests/features_surface.py
+NULL: ALL 509 FEATURE CHECKS (surface) PASSED
+narrative.py:142 i < len(prices) -> i <= len(prices): FAIL "a step past the end of the price list counts its energy and hours at a zero price" ['one price short': IndexError, 'no prices': IndexError; null row (2.0, 5.0, 2.0) unchanged]
+narrative.py:195 entry["kwh"] < 0.05 -> <= 0.05: FAIL "the narrative keeps a reason that drew exactly 0.05 kWh ..." [space only/hot water only/both rows lose their 0.05 kWh reason]
