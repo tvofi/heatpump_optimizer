@@ -1,0 +1,6 @@
+== tests / closures 144649505164
+[36;1m# base's closure.py, and reddens where this one printed UNDER-SCOPED[0m
+UNDER-SCOPED: tests/features_inputs.py really reads 1 file(s) the committed closure does not list:
+== tests / replay 144649505174
+  FAIL synthetic-dhw-only.json: cycle_cost  [1 offender(s): loop_cpu_ratio 0.1548 over its budget 0.1527]
+1 of 204 replay checks FAILED
