@@ -771,7 +771,7 @@ const withReason = reasonHtml([
   { reason: "cheap_price" }, { reason: "cheap_price" }, { reason: "dhw_window" },
 ]);
 check("reason codes render as readable text",
-  /Cheapest hours/.test(withReason) && /Hot water needed now/.test(withReason));
+  /Cheapest hours/.test(withReason) && /Charging the tank inside a hot water window/.test(withReason));
 check("a repeated reason is not repeated in the tooltip",
   (withReason.match(/Cheapest hours/g) || []).length === 1);
 // R9-UX-1: reasonHtml still gives an idle step no reason LABEL ("Not
@@ -5942,7 +5942,7 @@ const restartStates = (patch = {}) => {
     /Värmepumpsplan/.test(svDump) && !/Heat pump plan/.test(svDump));
   check("reason codes explain themselves in Swedish",
     /Billigaste timmarna/.test(reasonHtml([{ reason: "cheap_price" }])) &&
-    /Varmvatten behövs nu/.test(reasonHtml([{ reason: "dhw_window" }])));
+    /Laddar tanken inom ett varmvattenfönster/.test(reasonHtml([{ reason: "dhw_window" }])));
   check("wire contracts stay untranslated under sv",
     /data-key="price"/.test(svDump) && /data-key="dhw_slots"/.test(svDump));
 
@@ -6275,7 +6275,7 @@ function ctxL(card, key) {
     check("narrative: one row per item", r.length === 3, r.join("\n"));
     check("narrative: the label is the card's reason string, not the sentence",
       /Pre-heating before colder weather/.test(r[0] || "") &&
-      /Charging the tank while electricity is cheap/.test(r[1] || "") &&
+      /Charging the tank outside the hot water windows/.test(r[1] || "") &&
       !d.includes("pre-heating 4.0 kWh before colder weather"), r[0]);
     check("narrative: kWh and cost sit in a number column of their own",
       /<span class="nl-num"><span class="nl-kwh">4\.0 kWh<\/span>\s*<span class="nl-cost">1\.22 SEK<\/span><\/span>/
