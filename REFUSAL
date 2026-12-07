@@ -1,0 +1,9 @@
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:_space_starts GUARD_OFF acaf7710#2: disposition names no site the inventory generates (old pin '    if headroom is not None:')
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2225 GUARD_OFF: if headroom is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2236 GUARD_OFF: if len(fractions) == 1:
+CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
+CI PREDICT: 2 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: 1 predicted red(s) on ledger against 578ebe43c3ae -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
