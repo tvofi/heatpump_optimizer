@@ -1080,12 +1080,7 @@ class InputReader:
     def _age_minutes(self, state: Any) -> float | None:
         """Minutes since the sensor last reported, or ``None`` if not knowable.
 
-        ``last_reported`` is preferred where Home Assistant provides it:
-        ``last_updated`` only moves when the state *object* changes, so a live
-        sensor re-reporting an unchanged value — a stable tank overnight — was
-        flagged stale while a genuinely dead sensor looked no different. A dead
-        sensor stops reporting too, so the fail-closed intent is preserved.
-        The chain and the comparison are :func:`state_age`'s.
+        The stamp chain (:func:`state_stamp`) and the comparison are :func:`state_age`'s.
         """
         age = state_age(state, self._utcnow())
         # A stamp ahead of now is not freshness. Clamping to 0.0 made a
@@ -1303,8 +1298,7 @@ class InputReader:
         )
         flag = parse_bool(reading.text, strict=strict_now)
         if flag is None:
-            if reading.problem is None:
-                reading.problem = "not_boolean"
+            _set_problem(reading, "not_boolean")
             return reading
         # Set even on a stale reading, mirroring ``read`` keeping ``value``:
         # ``ok`` is already False, and a caller that deliberately wants the
@@ -1321,8 +1315,7 @@ class InputReader:
         converted = normalize_power_kw(reading.value, state_unit(state))
         if converted is None:
             reading.value = None
-            if reading.problem is None:
-                reading.problem = "unknown_unit"
+            _set_problem(reading, "unknown_unit")
             return reading
         reading.value = converted
         return reading
@@ -1335,10 +1328,11 @@ class InputReader:
             return None
         return state_power_kw(self.hass.states.get(entity_id), sign=sign)
 
-    def read_flow_kg_s(self, key: str) -> InputReading:
+    def read_flow_kg_s(self, key: str, *, min_kg_s: float | None = None) -> InputReading:
         """Read a water-flow entity and normalise it to kg/s (#2016).
 
-        An unknown unit and a negative reading are absent, not adopted.
+        An unknown unit and a negative reading are absent, not adopted; a flow
+        under ``min_kg_s``, where water must move (``flow_meter.metered_run``), is ``no_flow``.
         """
         reading = self.read(key)
         if reading.value is None:
@@ -1350,6 +1344,8 @@ class InputReader:
             _set_problem(reading, "unknown_unit" if converted is None else "implausible")
             return reading
         reading.value = converted
+        if min_kg_s is not None and converted < min_kg_s:
+            _set_problem(reading, "no_flow")
         return reading
 
 
@@ -1536,6 +1532,7 @@ def stale_summary(health: InputHealth) -> str:
 PROBLEM_WORDS: dict[str, str] = {
     "implausible": "outside its plausible range",
     "missing_entity": "entity not found",
+    "no_flow": "no flow while the compressor runs",
     "not_boolean": "not a yes/no flag",
     "not_numeric": "not a number",
     "stale": "stale",
