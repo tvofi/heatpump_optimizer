@@ -106,6 +106,7 @@ from .const import (
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET_ENTITY,
     CONF_DHW_TEMP_ENTITY,
+    CONF_DHW_DISINFECTION_SWITCH_ENTITY,
     CONF_DHW_SCHEDULE_ENABLED,
     CONF_DHW_WINDOWS,
     CONF_DHW_IDLE_MIN_TEMP,
@@ -4960,7 +4961,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ``None`` means "skip this sample": the entity is configured but stale
         (`read_power_kw`'s ok=False contract) or contaminated. Without any
         power entity the commanded draw is the only electrical estimate; a
-        flow meter measures the interval's heat instead (#2016). The hot
+        flow meter measures the interval's heat, power or not (#2016). The hot
         water subtracted is ``_commanded_split``'s, which zeroes a channel the
         observed mode cannot serve: a phantom allocation would bias every
         sample low, in one direction (v5.3.0). A dwell that saw hot water, or an
@@ -5138,28 +5139,28 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # stalled hot probe would look like an indefinite free fire, which is
         # the expensive failure direction, so staleness maps to absence.
         reader = entry_reader(self.hass, ctx._config, now=dt_util.utcnow)
-        outlet = reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY)
-        wood_top = reader.read(CONF_WOOD_TANK_TOP_ENTITY)
-        wood_bottom = reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY)
         # The probes alone: an open-loop seed's planned rise is no outside heat, and its level
         # no measured mix (D12 G1); the two-tank model's own plan state is the one level kept.
         dhw = reader.read(CONF_DHW_TEMP_ENTITY)
         buffer = reader.read(CONF_BUFFER_TANK_TEMP_ENTITY)
         observation = ExternalHeatObservation(
             now=dt_util.now(),
-            dhw_temp=dhw.value if dhw.ok else None,
-            buffer_temp=buffer.value if buffer.ok else None,
+            dhw_temp=dhw.ok_value,
+            buffer_temp=buffer.ok_value,
             commanded_power_kw=self._commanded_power(),
             measured_power_kw=self._measured_power,
             dhw_max_rise_c_per_h=self._max_pump_rise("dhw"),
             buffer_max_rise_c_per_h=self._max_pump_rise("buffer"),
             override=self._external_heat_override(reader),
-            outlet_temp=outlet.value if outlet.ok else None,
-            wood_top=wood_top.value if wood_top.ok else None,
-            wood_bottom=wood_bottom.value if wood_bottom.ok else None,
+            outlet_temp=reader.read(CONF_VALVE_OUTLET_TEMP_ENTITY).ok_value,
+            wood_top=reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value,
+            wood_bottom=reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value,
             hp_tank_temp=tank_levels(ctx._thermal_params.combi_tank_active, dhw, buffer, self._optimization_result
                                      if ctx._thermal_params.two_tank_modelled else None, dt_util.now())[1],
             space_demand_kw=self._space_demand_kw(),
+            # The pump's own heat and a cooling mode move a tank with the compressor off (W6).
+            **extheat.refused_rises(self._pump_signals, reader.read_bool(
+                CONF_DHW_DISINFECTION_SWITCH_ENTITY, max_age_minutes=UNBOUNDED).flag),
         )
         state = self._external_heat.update(observation)
         self._external_heat_active = self._external_heat.suppressing
@@ -6515,17 +6516,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         # Measured electrical draw. Optional, and everything downstream has to
         # degrade cleanly without it, because most installs will not have one.
-        power_reading = reader.read_power_kw(CONF_POWER_ENTITY)
-        self._measured_power = power_reading.value if power_reading.ok else None
-        house_power = reader.read_power_kw(CONF_HOUSE_POWER_ENTITY)
-        self._measured_house_power = house_power.value if house_power.ok else None
+        self._measured_power = reader.read_power_kw(CONF_POWER_ENTITY).ok_value
+        self._measured_house_power = reader.read_power_kw(CONF_HOUSE_POWER_ENTITY).ok_value
         # #11: draw beyond what the compressor can pull means the immersion
         # element is running — a different appliance wearing the pump's meter.
         self._detect_immersion()
         # Part D: the latch and the commanded draw move here with no meter event.
         running_signal.refresh(running_signal.signal_for(self), dt_util.now())
-        energy_reading = reader.read(CONF_ENERGY_ENTITY)
-        self._measured_energy = energy_reading.value if energy_reading.ok else None
+        self._measured_energy = reader.read(CONF_ENERGY_ENTITY).ok_value
 
         # Solar radiation: a local pyranometer measures this house, so it
         # wins over any remote estimate; Open-Meteo fills in when no sensor
@@ -6561,12 +6559,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # falls back to the single-tank abstraction (free heat into the HP
         # tank) rather than a stalled hot probe; logged per transition.
         if _ctx_of(self)._thermal_params.two_tank_modelled:
-            wood_top = reader.read(CONF_WOOD_TANK_TOP_ENTITY)
-            wood_bottom = reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY)
             wood_mean = wood_mean_temperature(
-                wood_top.value if wood_top.ok else None,
-                wood_bottom.value if wood_bottom.ok else None,
-            )
+                reader.read(CONF_WOOD_TANK_TOP_ENTITY).ok_value, reader.read(CONF_WOOD_TANK_BOTTOM_ENTITY).ok_value)
             had = state.wood_tank_temperature is not None
             if wood_mean is None and had:
                 _LOGGER.warning(
@@ -6584,11 +6578,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             state.wood_tank_temperature = None
         _ctx_of(self).publish(self, state)
 
-        # The pump's own supply and return water (#1067; the reader's rules
-        # are in ``flow_meter.observe_water``). Written every cycle
-        # INCLUDING the unreadable case: ``observe_temps`` clears what it is
-        # not given, and a fresh supply reading gates the flow-bias fold.
-        observe_water(self._flow_bias, reader, self.effective_config)
         rooms.record(self, read_rooms(reader, ctx._config.room_temperature_entities))
 
         # The four heat-pump signals (v5.3.0), read through the same reader
@@ -6617,6 +6606,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._pump_mode_last_good = self._pump_signals.mode
             self._pump_mode_last_good_at = _mode_now
         _observe_heat_energy(self, reader, _mode_now)
+        # The pump's own water (#1067; ``flow_meter.observe_water``), after the
+        # mode read its run state reads. Written every cycle INCLUDING the
+        # unreadable case: ``observe_temps`` clears what it is not given.
+        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals)
         self._check_pump_mode_expired()
         # The arbiter's own gate, wired here: the coordinator owns both
         # sides of the seam, so setpoint_check needs no import-time hook
