@@ -16,6 +16,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-SEAM-product-text (stage review, branch `handoff/r11-seam-product-text`): `git fetch origin handoff/r11-seam-product-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-docs (stage in-progress, branch `handoff/r11-seam-docs`): `git fetch origin handoff/r11-seam-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-START-APPROACH (stage carries-open, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D3-PINS-solver-p3 (stage in-progress, branch `handoff/r11-d3-pins-solver-p3`): `git fetch origin handoff/r11-d3-pins-solver-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-HYBRID-SOURCE (stage review): no branch pushed yet, so nothing to fetch
 - R11-OWNER-WOOD-COST-SAVING (stage review): no branch pushed yet, so nothing to fetch
 - R11-CI-MUTATION-BUDGET (stage in-progress, branch `fix/r11-ci-mutation-budget`): `git fetch origin fix/r11-ci-mutation-budget && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -51,6 +52,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D17-lower-setpoint-max (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-MUTPIN-manual-plan (stage in-progress, branch `fix/r11-mutpin-manual-plan`): `git fetch origin fix/r11-mutpin-manual-plan && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-REINTAKE-unload-reap (stage in-progress, branch `handoff/r11-reintake-unload-reap`): `git fetch origin handoff/r11-reintake-unload-reap && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-REINTAKE-card-slot-floor (stage in-progress, branch `handoff/r11-reintake-card-slot-floor`): `git fetch origin handoff/r11-reintake-card-slot-floor && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-REINTAKE-test-barriers (stage in-progress, branch `handoff/r11-reintake-test-barriers`): `git fetch origin handoff/r11-reintake-test-barriers && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-narrative (stage in-progress, branch `fix/r11-mutpin-narrative`): `git fetch origin fix/r11-mutpin-narrative && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-TRAIN-THROUGHPUT (stage in-progress, branch `fix/r11-train-throughput-p1`): `git fetch origin fix/r11-train-throughput-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
