@@ -1,5 +1,5 @@
 {
- "class_excess_loc": 16985,
+ "class_excess_loc": 16983,
  "const_modules_over_50": 4,
  "coordinator_attrs": 133,
  "coordinator_multiassigned_attrs": 100,
@@ -18,7 +18,7 @@
  "methods_over_200": 6,
  "module_excess_loc": 21663,
  "name_kept_members": 38,
- "recorded_at": "c6e70c0b9ca71d907797db0bc0810bc0f5a48e22",
+ "recorded_at": "0dca3ae40a2b4215429fef610fdf3c5f73770c04",
  "seam_cut_total": 414,
  "unloaded_package_imports": 0
 }
