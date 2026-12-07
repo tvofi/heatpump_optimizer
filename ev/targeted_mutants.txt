@@ -1,0 +1,15 @@
+M1 whole_since default (True,True)->(False,False)
+ custom_components/heatpump_optimizer/rooms.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ALL 82 FEATURE CHECKS (MODEL SEAM) PASSED
+1 of 49 FEATURE CHECKS (inputs) FAILED
+M2 advance default (now,now)->(False,False)
+ custom_components/heatpump_optimizer/rooms.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+4 of 82 FEATURE CHECKS (MODEL SEAM) FAILED
+ALL 49 FEATURE CHECKS (inputs) PASSED
+M3 advance moved out (deleted at close)
+ custom_components/heatpump_optimizer/coordinator.py | 1 -
+ 1 file changed, 1 deletion(-)
+3 of 82 FEATURE CHECKS (MODEL SEAM) FAILED
+ALL 49 FEATURE CHECKS (inputs) PASSED
