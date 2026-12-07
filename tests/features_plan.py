@@ -3715,9 +3715,9 @@ def _orr_scope(valued):
 
 
 def _orr_resolve(p_min, p_max, plans):
-    params = _DspTP()
+    params = _dsp_om.ThermalParameters()
     params.min_electrical_power, params.max_electrical_power = p_min, p_max
-    opt = _DspOpt(_DspTM(params), _DspCfg(clamp_planned_levels=True, cycling_cost=0.3))
+    opt = _DspOpt(_dsp_om.ThermalModel(params), _DspCfg(clamp_planned_levels=True, cycling_cost=0.3))
     valued, runs_on = [], []
     real_run = _dsp_om._lbfgsb_run
 
@@ -3751,11 +3751,10 @@ R.check(
     f"result {None if _orr_mixed is None else _orr_mixed[1].round(6).tolist()}",
 )
 
-# The stage that reads it: an engaged fixed-speed solve (5.5 kW floor and
-# ceiling, start price 0.3, no hot water) commits every relaxed plan through
-# ``_best_runs``, which ships its lowest-scoring candidate when the re-solve
-# has nothing to add, and never falls back to the projection on that None.
-from heatpump_optimizer.thermal_model import ThermalState as _OrrTS  # noqa: E402
+# The stage that reads it: an engaged fixed-speed solve, 5.5 kW floor and
+# ceiling, start price 0.3, no hot water. Each relaxed plan is committed
+# through ``_best_runs``. It ships its lowest-scoring candidate when the
+# re-solve has nothing to add, and never falls back to the projection on that None.
 _orr_real_best, _orr_real_rr = _dsp_om._best_runs, _dsp_om._resolved_runs
 _orr_best_calls, _orr_rr_none = [], []
 
@@ -3776,15 +3775,15 @@ def _orr_rr(*args):
     return out
 
 
-_orr_params = _DspTP()
+_orr_params = _dsp_om.ThermalParameters()
 _orr_params.min_electrical_power = _orr_params.max_electrical_power = 5.5
 _orr_params.dhw_enabled, _orr_params.buffer_tank_volume, _orr_params.mixing_valve_mode = False, 750.0, "none"
 _orr_steps = np.arange(96)
 _orr_out = 2.0 + 3.0 * np.sin(2 * np.pi * (_orr_steps - 50) / 96.0)
 _dsp_om._best_runs, _dsp_om._resolved_runs = _orr_best, _orr_rr
 try:
-    _DspOpt(_DspTM(_orr_params), _DspCfg(clamp_planned_levels=True, cycling_cost=0.3)).optimize(inputs=solve_inputs(
-        initial_state=_OrrTS(
+    _DspOpt(_dsp_om.ThermalModel(_orr_params), _DspCfg(clamp_planned_levels=True, cycling_cost=0.3)).optimize(inputs=solve_inputs(
+        initial_state=_dsp_om.ThermalState(
             room_temperature=20.5, upper_floor_temperature=20.5, lower_floor_temperature=20.5,
             slab_temperature=21.0, outdoor_temperature=float(_orr_out[0]), buffer_tank_temperature=30.0,
             dhw_temperature=50.0),
