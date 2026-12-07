@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:ApproachProfile._clock CMP_BOUND f832ba8e",
+  "killed_by": "tests/features_plan.py",
+  "old": "        gap = self.seen_s is None or start_s - self.seen_s > end_s - start_s",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`gap = self.seen_s is None or start_s - self.seen_s >= end_s - start_s`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

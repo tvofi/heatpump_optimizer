@@ -5242,9 +5242,9 @@ _EC_RESIDUAL = {
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
-    "flow_meter.py": "read_heat_output_kw .gets the flow-meter key off the config mapping it "
-                     "is handed and passes that mapping to probe_install; EntryConfig does "
-                     "not declare the key",
+    "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
+                     "the config mapping it is handed and passes that mapping to probe_install; "
+                     "EntryConfig does not declare the keys",
     "grid_fee.py": "GridFeeSchedule.from_config is parsed once per EntryConfig, cached on identity",
     "price_model.py": "pull_prices resolves the price source from the merged mapping each pull",
     # #2816 moved the questionnaire's own reads here from config_flow.py, which
@@ -7761,6 +7761,53 @@ R.check(
     and _unplanned_entity.extra_state_attributes["floor_c"] is None,
     f"stale floor={_stale_entity.extra_state_attributes.get('floor_c')!r} "
     f"unplanned floor={_unplanned_entity.extra_state_attributes.get('floor_c')!r}",
+)
+# A plan step covers [its label, the next label): at an instant equal to a
+# boundary the step STARTING there covers it, not the one ending there. The
+# clock is pinned to the second label, whose -3 °C step fires the cold damp
+# room; the step ending there forecasts +20 °C and would leave it quiet.
+# An exclusive start reads no covering step (no floor), an inclusive end reads
+# the +20 °C step's floor: each boundary of _plan_outdoor_now's interval.
+_edge_coord, _edge_entity = _breach_sensor(_breach_config, _breach_states)
+# Taken after the humidity reading is stamped: a clock frozen before that
+# stamp reads the reading as from the future, which publishes no floor.
+_edge_now = dt_util.utcnow()
+_edge_coord.data["space_plan"]["forecast"] = [
+    {"t": (_edge_now - timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
+    {"t": _edge_now.isoformat(), "outdoor": -3.0},
+    {"t": (_edge_now + timedelta(minutes=15)).isoformat(), "outdoor": 20.0},
+]
+_edge_expected = _edge_coord._mold_floor_series(_np_breach.array([-3.0]))
+dt_util.freeze(_edge_now)
+try:
+    _edge_attrs = _edge_entity.extra_state_attributes
+    _edge_is_on = _edge_entity.is_on
+finally:
+    dt_util.freeze(None)
+R.check(
+    "at a step boundary the step starting there covers now, not the one ending",
+    _edge_expected is not None
+    and _edge_attrs["floor_c"] == round(float(_edge_expected[0]), 2)
+    and _edge_is_on,
+    f"floor={_edge_attrs.get('floor_c')!r} "
+    f"expected={None if _edge_expected is None else round(float(_edge_expected[0]), 2)!r} "
+    f"is_on={_edge_is_on}",
+)
+# The margin is inclusive: a shortfall exactly at the configured margin fires.
+# The margin is set to the cold damp room's own published shortfall, so the
+# comparison is the equality case and nothing else.
+_at_margin_config = {
+    **_breach_config,
+    const.CONF_MOLD_FLOOR_BREACH_MARGIN: _breach_attrs["shortfall_c"],
+}
+_at_margin_coord, _at_margin_entity = _breach_sensor(_at_margin_config, _breach_states)
+_at_margin_shortfall = _at_margin_entity.extra_state_attributes["shortfall_c"]
+R.check(
+    "a shortfall exactly at the configured margin fires the breach",
+    _at_margin_shortfall == _at_margin_entity._margin_c()
+    and _at_margin_entity.is_on,
+    f"shortfall={_at_margin_shortfall!r} margin={_at_margin_entity._margin_c()!r} "
+    f"is_on={_at_margin_entity.is_on}",
 )
 
 # The floor is taken at the forecast the SOLVE used, not at the thermometer:
@@ -22929,6 +22976,24 @@ R.check(
     f"case={_A_IR_ROOT['case']}: the ancestor match must exclude the root, "
     "or one LICENSE entry makes every root-level file entities.py's "
     "business",
+)
+# A read of a file INERT names exactly (tests/case_closures.json) widens to
+# nothing either: no unseen file can enter INERT by that entry without a
+# closure.py edit, a gate file. Its tests/ directory let a self-test's read of
+# the table re-derive tests/entities.py for every tests/ file (#4119). The
+# null control is a read INERT admits by a directory entry, which still widens.
+_A_IR_NAMED = _closure.inert_read_owners(
+    ["tests/typing_budgets.json", "tests/case_closures.json",
+     "dev/audit/rounds/round9/nonesuch_probe.py"],
+    {"tests/a.py": ["tests/case_closures.json"],
+     "tests/b.py": ["dev/audit/rounds/round9/D3/read.md"]},
+    {"tests/a.py", "tests/b.py"})
+R.check(
+    "a read of a file INERT names exactly selects only on that file, never its directory",
+    {s: v["changed"] for s, v in _A_IR_NAMED.items()}
+    == {"tests/a.py": ["tests/case_closures.json"],
+        "tests/b.py": ["dev/audit/rounds/round9/nonesuch_probe.py"]},
+    f"owners={_A_IR_NAMED}",
 )
 # The skip is decided by the TABLE, not by the hand-written INERT list, and
 # the order is why. Until #357, quality_scale.yaml was on INERT and inside

@@ -201,11 +201,15 @@ SERVICE_SCHEMA_SET_AWAY = vol.All(
 # minutes, extended by ``extend`` minutes, or cancelled with ``active: false``.
 # Neither length given starts the switch's two hours; both is refused here.
 # The range is judged in the handler, so its refusal is translated.
+# ``block: true`` blocks instead: the card's block panel sends channel
+# ``all`` (every channel the entry has) with a length; a single channel's
+# block is its switch's two-hour press, no length.
 SERVICE_SCHEMA_SET_BOOST = vol.Schema(
     {
-        vol.Required("channel"): vol.In(boost.CHANNELS),
+        vol.Required("channel"): vol.In((*boost.CHANNELS, boost.CHANNEL_ALL)),
         vol.Optional("entry_id"): cv.string,
         vol.Optional("active", default=True): cv.boolean,
+        vol.Optional("block", default=False): cv.boolean,
         vol.Exclusive("duration", "length"): vol.Coerce(float),
         vol.Exclusive("extend", "length"): vol.Coerce(float),
     }
@@ -682,7 +686,7 @@ def _boost_minutes(call: ServiceCall, key: str) -> timedelta | None:
     if length is None or boost.length_refused(length):
         low, high = (int(b.total_seconds() // 60) for b in (boost.BOOST_MIN, boost.BOOST_MAX))
         raise ServiceValidationError(
-            f'Invalid {key} "{minutes:g}": a boost lasts {low} to {high} minutes',
+            f'Invalid {key} "{minutes:g}": a boost or block lasts {low} to {high} minutes',
             translation_domain=DOMAIN,
             translation_key="boost_invalid_duration",
             translation_placeholders={
@@ -691,9 +695,32 @@ def _boost_minutes(call: ServiceCall, key: str) -> timedelta | None:
     return length
 
 
+def _refuse_block_shape(call: ServiceCall, channel: str, block: bool) -> None:
+    """Refuse ``all`` without ``block``, and a single channel's block given a
+    length: no single-channel chosen-length block exists (its switch is two
+    hours). A single channel's lengthless block passes."""
+    if block and channel != boost.CHANNEL_ALL and not any(call.data.get(k) is not None for k in ("duration", "extend")):
+        return
+    if channel == boost.CHANNEL_ALL:
+        raise ServiceValidationError(
+            "A channel of all needs block: true: it blocks every channel and boosts none",
+            translation_domain=DOMAIN,
+            translation_key="boost_all_needs_block",
+        )
+    raise ServiceValidationError(
+        f"A block of {channel} alone is the switch's two-hour block: it takes no duration or extend; "
+        "use channel all for a block of another length",
+        translation_domain=DOMAIN,
+        translation_key="block_length_needs_all",
+        translation_placeholders={"channel": channel},
+    )
+
+
 async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
-    """Start, extend or cancel one boost channel of each targeted entry (``boost.press``)."""
-    channel, active = call.data["channel"], call.data["active"]
+    """Start, extend or cancel one boost channel, or a block, of each targeted entry (``boost.press``)."""
+    channel, active, block = call.data["channel"], call.data["active"], call.data["block"]
+    if (channel == boost.CHANNEL_ALL) != block:
+        _refuse_block_shape(call, channel, block)
     duration = _boost_minutes(call, "duration")
     extend = _boost_minutes(call, "extend")
     targets = _loaded_entries(hass, call.data.get("entry_id"))
@@ -708,7 +735,8 @@ async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
         )
     for entry in targets:
         coord = entry.runtime_data
-        write = boost.set_channel(
+        setter = boost.set_block if block else boost.set_channel
+        write = setter(
             coord, channel, active, refresh=False,
             duration=duration or timedelta(hours=boost.BOOST_HOURS), extend=extend)
         await boost.press(

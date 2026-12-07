@@ -1009,6 +1009,7 @@ DEFAULT_DHW_INLET_TEMP: Final = 10.0
 CONF_DHW_INLET_SEASONAL_AMPLITUDE: Final = "dhw_inlet_seasonal_amplitude"
 DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE: Final = 0.0
 CONF_DHW_INLET_ENTITY: Final = "dhw_inlet_entity"  # live sensor wins over model
+CONF_TANK_ROOM_TEMP: Final = "tank_room_temperature"  # °C air every storage tank loses heat to
 #: Fraction of drain heat a greywater recovery unit returns to the inlet.
 CONF_GREYWATER_RECOVERY: Final = "greywater_recovery_effectiveness"
 DEFAULT_GREYWATER_RECOVERY: Final = 0.0
@@ -1331,10 +1332,10 @@ CONF_COMPRESSOR_FREQ_ENTITY: Final = "compressor_freq_entity"
 #: value — feedback read from one can never diverge, which makes the
 #: watchdog decorative and teaches the map against a frozen setpoint.
 CONF_COMPRESSOR_FREQ_SENSOR: Final = "compressor_freq_sensor"
-#: Optional water mass-flow sensor on the heating circuit (#2016). With the
-#: supply and return temperatures it gives the heat the pump hands the water
-#: (``flow_meter.read_heat_output_kw``), used only while the install has
-#: neither a power nor a frequency signal.
+#: Optional water mass-flow sensor in the heat pump's own loop (#2016), on its
+#: supply and return probes' water, upstream of any mixing valve or secondary
+#: source; past a DHW diverter on the space side, or before it with
+#: ``CONF_HEAT_METER_SEES_DHW`` on. Measured heat (``flow_meter``).
 CONF_FLOW_METER_ENTITY: Final = "flow_meter_entity"
 #: Optional sensor carrying the heat the pump delivers, in W or kW (#1955
 #: fold e). The direct reading of what the flow meter estimates, so it
@@ -1354,8 +1355,8 @@ METER_SOURCE_METER: Final = "meter"
 METER_SOURCE_ESTIMATE: Final = "estimate"
 DEFAULT_METER_SOURCE: Final = METER_SOURCE_AUTO
 ESTIMATE_ID_MARK: Final = "estimat"
-#: Whether the heat reading (the heat counter, else the thermal power entity)
-#: sees the hot-water circuit, as a meter ahead of the diverter does. Declared,
+#: Whether the heat reading (the heat counter, else the thermal power entity,
+#: else the flow meter) sees the hot-water circuit, as a meter ahead of the diverter does. Declared,
 #: never assumed: off, a hot-water interval records no measured COP.
 CONF_HEAT_METER_SEES_DHW: Final = "heat_meter_sees_dhw"
 DEFAULT_HEAT_METER_SEES_DHW: Final = False
@@ -1481,6 +1482,7 @@ DHW_COOLING_REFERENCE_AMBIENT_TEMP: Final = 20.0  # °C
 DHW_COOLING_REFERENCE_DELTA: Final = (
     DHW_COOLING_REFERENCE_TANK_TEMP - DHW_COOLING_REFERENCE_AMBIENT_TEMP
 )
+DEFAULT_TANK_ROOM_TEMP: Final = DHW_COOLING_REFERENCE_AMBIENT_TEMP  # °C, the reference room
 # Plausible bounds for the learned rate — a tank that appears to cool outside
 # these is being contaminated by draws or a bad sensor reading.
 DHW_COOLING_RATE_MIN: Final = 0.05  # °C/h
