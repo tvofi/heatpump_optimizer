@@ -1,0 +1,5 @@
+CARRY-MISSING R11-REINTAKE-dhw-seeds body item e951bb1c: not in its brief or carries: '- The flat-fee null control, the owner replay cost, the seven sub-2.0 allowance rows and the CPU cei'
+CARRY-LANDED: 1 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
