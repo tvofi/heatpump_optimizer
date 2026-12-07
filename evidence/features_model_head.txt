@@ -1,7 +1,3 @@
-Traceback (most recent call last):
-  File "/root/wt/tests/features_model.py", line 34, in <module>
-    from harness import FakeEntry, FakeHass, Results
-  File "/root/wt/tests/harness.py", line 29, in <module>
-    from homeassistant.config_entries import ConfigEntryState
-ModuleNotFoundError: No module named 'homeassistant'
-rc=1
+  ok   every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)
+
+ALL 79 FEATURE CHECKS (MODEL SEAM) PASSED
