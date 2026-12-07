@@ -656,11 +656,15 @@ async def _process_on_unload(entry) -> None:
     those tasks before returning. Upstream bounds the wait at 10 s and logs a
     failure; this raises it, which no passing upstream unload can trip."""
     on_unload = getattr(entry, "_on_unload", None)
+    loop = asyncio.get_running_loop()
     tasks = []
     while on_unload:
         job = on_unload.pop()()
         if job is not None and inspect.isawaitable(job):
-            tasks.append(asyncio.Task(job, eager_start=True)
+            # ``loop=`` as ``homeassistant.util.async_.create_eager_task``
+            # passes it: on 3.13 an eager ``Task`` built without one reads
+            # ``None.is_running()`` and raises (the coverage lane's floor).
+            tasks.append(asyncio.Task(job, loop=loop, eager_start=True)
                          if inspect.iscoroutine(job) else asyncio.ensure_future(job))
     if tasks:
         await asyncio.gather(*tasks)
