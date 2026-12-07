@@ -11886,9 +11886,15 @@ const STOCK_THEMES = {
   const fieldPointsOf = fn("fieldPoints");
   const STEP = Date.parse(plan.space_plan.forecast[1].t) - Date.parse(plan.space_plan.forecast[0].t);
   const firstFc = Date.parse(plan.space_plan.forecast[0].t);
+  // The default install has both probes, so its space plan models two
+  // zones: the recorded past fills only the fields the plan carries
+  // (pastOfPlan), and a lower floor beside a single-zone plan is not drawn.
+  const twoZone = (st) => ({ ...st, [DEFAULT_SPACE]: { ...st[DEFAULT_SPACE], attributes: {
+    ...st[DEFAULT_SPACE].attributes,
+    forecast: plan.space_plan.forecast.map((p) => ({ ...p, upper: p.room + 0.2, lower: p.room - 0.4 })) } } });
   const mk = (entries, states) => {
     const api = historyApi(entries);
-    const st = states || withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true });
+    const st = states || twoZone(withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true }));
     const c = build(st, {});
     c.hass = { states: st, callApi: api.callApi };
     return { c, api };
@@ -12104,6 +12110,165 @@ const STOCK_THEMES = {
     check("the live-edge chunk is fetched again once the clock has moved a plan step",
       ra.calls.length > before, `${before} -> ${ra.calls.length} call(s)`);
   }
+  {
+    // D12 pass 3, P3-G4: an install without hot water publishes no DHW plan,
+    // while its action sensor carries power_kw on every row. Panned into the
+    // past, the chart draws no DHW slot step and no past hover names "DHW
+    // heating": the recorded past rides only a plan the install publishes.
+    // The same history on the DHW install is the null control.
+    const VIEW_W = fn("VIEW_W");
+    const rect = { width: 900, height: 420, left: 0, top: 0 };
+    const pastTips = (c) => {
+      const tips = [];
+      for (let t = FROZEN - 10 * HOUR + STEP; t < firstFc; t += STEP) {
+        c._onPointerMove({ clientX: (c._plot.scaleX(t + 1) / VIEW_W) * rect.width,
+          currentTarget: { getBoundingClientRect: () => rect } });
+        const tt = c.shadowRoot.querySelector(".tooltip");
+        if (tt && !tt.hidden && tt._html) tips.push(tt._html);
+      }
+      return tips;
+    };
+    const noDhw = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
+    delete noDhw[DEFAULT_DHW];
+    const { c: nc } = await deep(realisticHistory(FROZEN), noDhw, -10);
+    const { c: dc } = await deep(realisticHistory(FROZEN), undefined, -10);
+    const ncTips = pastTips(nc);
+    const dcTips = pastTips(dc);
+    check("D12 P3-G4: a no-DHW install's recorded past draws no DHW slot step",
+      past(nc, "dhw_slots", "dhw_power").length === 0 &&
+        past(nc, "space_slots", "space_power").length > 0 &&
+        past(dc, "dhw_slots", "dhw_power").length > 0,
+      `no-DHW ${past(nc, "dhw_slots", "dhw_power").length}, DHW ${past(dc, "dhw_slots", "dhw_power").length} past DHW step(s)`);
+    check("D12 P3-G4: and no past hover on it names DHW heating, as the DHW install's does",
+      ncTips.length > 0 && ncTips.every((h) => !/DHW heating/.test(h)) &&
+        dcTips.some((h) => /DHW heating/.test(h)),
+      `${ncTips.filter((h) => /DHW heating/.test(h)).length}/${ncTips.length} no-DHW tip(s) name it, ` +
+        `${dcTips.filter((h) => /DHW heating/.test(h)).length}/${dcTips.length} DHW`);
+  }
+  {
+    // The same rule for the zones: a single-zone plan (no upper or lower in
+    // its forecast) beside a configured lower-floor probe draws no past
+    // lower-floor trace; the two-zone plan with the same history does.
+    const one = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true });
+    const { c: oc } = await deep(realisticHistory(FROZEN), one, -10);
+    const { c: tc } = await deep(realisticHistory(FROZEN), undefined, -10);
+    const lowerPast = (c) => past(c, "house_temp", "lower").length;
+    check("D12 P3-G4: a single-zone plan's recorded past draws no lower-floor trace, a two-zone plan's does",
+      lowerPast(oc) === 0 && past(oc, "house_temp", "room").length > 0 && lowerPast(tc) > 0,
+      `single-zone ${lowerPast(oc)}, two-zone ${lowerPast(tc)} past lower point(s)`);
+  }
+  {
+    // And for the irradiance: a solar sensor publishing no horizon draws no
+    // recorded irradiance; the same history beside its horizon does.
+    const dark = twoZone(withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true }));
+    dark[SOLAR_ID] = { ...dark[SOLAR_ID], attributes: { ...dark[SOLAR_ID].attributes, forecast: [] } };
+    const { c: sc } = await deep(realisticHistory(FROZEN), dark, -10);
+    const { c: lc } = await deep(realisticHistory(FROZEN), undefined, -10);
+    check("D12 P3-G4: a solar sensor with no published horizon draws no recorded irradiance",
+      past(sc, "solar", "ghi").length === 0 && past(lc, "solar", "ghi").length > 0,
+      `no horizon ${past(sc, "solar", "ghi").length}, horizon ${past(lc, "solar", "ghi").length} past point(s)`);
+  }
+  {
+    // D12 pass 3, P3-G5, the combination matrix: DHW {present, absent} x tank
+    // probe {mapped, absent} x a foreign sensor.vp_dhw_temperature {absent,
+    // present} x view {live, panned 10 h into the recorded past}. The tank
+    // reading is this install's own probe or none; a foreign value is never
+    // read, asked for or drawn; the past DHW channels follow the DHW plan.
+    // A probe mapped on an install without hot water is the user-enabled
+    // sensor DHWEntityMixin keeps unavailable.
+    const FOREIGN = "sensor.vp_dhw_temperature";
+    const temp = { device_class: "temperature", unit_of_measurement: "°C" };
+    const pts = (c, key) => {
+      const s = (c._series || []).find((x) => x.key === key);
+      return s ? s.lines.flatMap((l) => l.points) : [];
+    };
+    for (const dhw of [true, false]) {
+      for (const probe of [true, false]) {
+        for (const foreign of [false, true]) {
+          const label = `DHW ${dhw ? "present" : "absent"}, probe ${probe ? "mapped" : "absent"}, foreign ${foreign ? "present" : "absent"}`;
+          const st = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: probe });
+          if (probe && !dhw) st[HISTORY_IDS.tank] = { state: "unavailable", attributes: temp };
+          if (foreign) st[FOREIGN] = { state: "48.5", attributes: temp };
+          if (!dhw) delete st[DEFAULT_DHW];
+          const want = dhw && probe ? 49.5 : null;
+          const live = build(st, {});
+          const read = live.plan.statNumber("_dhw_temperature");
+          const liveForeign = pts(live, "dhw_temp").some((p) => p.v === 48.5);
+          check(`D12 P3-G5 matrix (${label}), live: the tank reading is ${want}, no foreign value drawn`,
+            read === want && !liveForeign, `read ${read}, foreign drawn ${liveForeign}`);
+          const e = realisticHistory(FROZEN);
+          if (foreign) e[FOREIGN] = e[HISTORY_IDS.tank].map((r) => ({ ...r, state: "48.5" }));
+          const { c, api } = await deep(e, st, -10);
+          const asked = api.calls.some((p) => p.includes(FOREIGN));
+          const pastTank = past(c, "dhw_temp", "dhw_temp");
+          const pastDhw = past(c, "dhw_slots", "dhw_power").length;
+          const ok = !asked && !pastTank.some((p) => p.v === 48.5) &&
+            (pastTank.length > 0) === (dhw && probe) && (pastDhw > 0) === dhw;
+          check(`D12 P3-G5 matrix (${label}), history: own tank past only, DHW slots only with DHW`,
+            ok, `foreign asked ${asked}, past tank ${pastTank.length}, past DHW slots ${pastDhw}`);
+        }
+      }
+    }
+  }
+}
+
+// --- D12 pass 3, P3-G5: a sensor created only with an optional part ---------
+// is read through the derivation from this card's own plan sensor, never by
+// a suffix scan (DERIVE_ONLY_SUFFIXES); the tank probe's combination matrix
+// is in the recorded-past block above.
+{
+  // The hot-water and mixing-valve advisors exist only with their part: an
+  // install without it does not read another entry's advisor as its own,
+  // and one with it reads its own beside that other entry's.
+  for (const [sfx, kind] of [["_dhw_setpoint_advisor", "dhw"], ["_valve_target_recommendation", "valve"]]) {
+    const other = { [`sensor.second_optimizer${sfx}`]: { state: "50", attributes: {} } };
+    const own = { [`sensor.heat_pump_optimizer${sfx}`]: { state: "52", attributes: {} } };
+    const without = build({ ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), ...other }, {}).plan;
+    const withOwn = build({ ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), ...other, ...own }, {}).plan;
+    check(`D12 P3-G5: the ${kind} advisor is this install's own or none`,
+      without.statEntity(sfx) === null && (withOwn.statEntity(sfx) || {}).state === "52",
+      `without: ${JSON.stringify(without.statEntity(sfx))}, with: ${(withOwn.statEntity(sfx) || {}).state}`);
+  }
+  // The other headline suffixes keep the hand-rename scan: a renamed
+  // narrative sensor is still found (the scan is refused for DERIVE_ONLY_SUFFIXES).
+  const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  st["sensor.renamed_plan_narrative"] = { state: "fine", attributes: {} };
+  check("D12 P3-G5: a hand-renamed headline sensor is still found by the suffix scan",
+    (build(st, {}).plan.statEntity("_plan_narrative") || {}).state === "fine");
+}
+
+// --- D12 pass-3 carry D4: the plan step in progress stays in the window ------
+// The default window used to open AT now, and buildSeries drops every point
+// before the window's start, so the step that began before now vanished from
+// the chart the moment now passed its start. The window opens at the start of
+// the published step containing now; a clock on a step boundary is unchanged.
+{
+  const defaultWindow = fn("defaultWindow");
+  const fc = plan.space_plan.forecast;
+  const t3 = Date.parse(fc[3].t);
+  const STEP_MS = Date.parse(fc[1].t) - Date.parse(fc[0].t);
+  const rows = [];
+  for (const off of [0, 1, 7, 14]) {
+    const w = defaultWindow(fc, [], 24, t3 + off * 60000);
+    rows.push(`${off}min:${w.start === t3}`);
+  }
+  check("carry D4: the window opens at the start of the step containing now",
+    rows.every((r) => r.endsWith("true")), rows.join(" "));
+  const atBoundary = defaultWindow(fc, [], 24, t3 + STEP_MS);
+  check("carry D4: on the next step boundary it opens at now (null control)",
+    atBoundary.start === t3 + STEP_MS, `${atBoundary.start - t3}`);
+  const after = Date.parse(fc[fc.length - 1].t) + 2 * STEP_MS;
+  check("carry D4: a clock past every published step keeps the full-extent fallback",
+    defaultWindow(fc, [], 24, after).start === Date.parse(fc[0].t));
+  const savedDate = ctx.Date;
+  try {
+    ctx.Date = frozenDateClass(RealDate, FROZEN + 7 * 60000);
+    const c = build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), {});
+    const drawn = (c._series || []).some((s) => s.hasData &&
+      (s.lines || []).some((l) => l.points.some((q) => q.t === FROZEN)));
+    check("carry D4: seven minutes into a step, the card still draws that step",
+      drawn && c._plot.windowStart === FROZEN, `windowStart-FROZEN ${c._plot.windowStart - FROZEN}`);
+  } finally { ctx.Date = savedDate; }
 }
 
 // --- The host stays small ---------------------------------------------------
