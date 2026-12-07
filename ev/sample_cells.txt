@@ -1,0 +1,8 @@
+level CONF_DHW_TEMP_ENTITY=absent
+level CONF_DHW_TEMP_ENTITY=present
+level CONF_SOLAR_RADIATION_ENTITY=absent
+level CONF_SOLAR_RADIATION_ENTITY=present
+level two_zone_mode=on
+level two_zone_mode=off
+level price_shape=shoulder
+level CONF_BUFFER_TANK_TEMP_ENTITY=present

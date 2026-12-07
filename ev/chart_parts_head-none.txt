@@ -1,0 +1,11 @@
+RESULT part=dhw arm=none absent=5 invented=0 invented_live=0 invented_history=0 present=9 rendered_live=9
+RESULT part=zones arm=none absent=6 invented=0 invented_live=0 invented_history=0 present=8 rendered_live=8
+RESULT part=wood arm=none absent=6 invented=0 invented_live=0 invented_history=0 present=8 rendered_live=8
+RESULT part=pv arm=none absent=0 invented=0 invented_live=0 invented_history=0 present=0 rendered_live=0
+RESULT part=buffer arm=none absent=0 invented=0 invented_live=0 invented_history=0 present=2 rendered_live=0
+RESULT part=freq arm=none absent=0 invented=0 invented_live=0 invented_history=0 present=0 rendered_live=0
+RESULT part=cooling arm=none absent=0 invented=0 invented_live=0 invented_history=0 present=0 rendered_live=0
+RESULT part=rooms arm=none absent=0 invented=0 invented_live=0 invented_history=0 present=0 rendered_live=0
+RESULT foreign_probe_dhw_absent=0 foreign_probe_dhw_present=1 arm=none
+RESULT action_hot_water_on_no_dhw=0
+RESULT runs=14 throws=0 arm=none
