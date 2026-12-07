@@ -336,8 +336,11 @@ class Sweep:
         """The code units (gate.REQUIRED["no-pr"], less `pinned_graders`: graded by the PR head's own code,
         never by the pin's programs) whose newest-started job at the head, across every run's latest attempt,
         concluded failure, or is still running (named with RUNNING: its run's completion sweeps, gate-sweep.yml
-        skipping no conclusion, and decides then; #3885 L2). A fresh dispatch would grade that code again: on
-        2026-11-22/23 none of the 16 STALE-PIN dispatches ended green (#3885). A cancelled job is no verdict and
+        skipping no conclusion, and decides then; #3885 L2). A job that has not started has started_at
+        null, which sorts after every real stamp (gate.fresh's '~'): '' sorts before every stamp, so an
+        older success or cancellation would win and this return would never see NOT_COMPLETED. A fresh
+        dispatch would grade that code again: on 2026-11-22/23 none of the 16 STALE-PIN dispatches ended
+        green (#3885). A cancelled job is no verdict and
         nothing else re-grades it at a stale pin, so it is left to the dispatch. A body unit re-reads the PR, and
         a pinned grader is read afresh, so their reds are left to the dispatch. Unreadable workflows: none, so
         the dispatch stands."""
@@ -351,9 +354,12 @@ class Sweep:
             for j in self.jobs_of(r["id"]):
                 n = j.get("name") or ""
                 if (n in REQUIRED["no-pr"] or shards.is_fast(n)) and not n.startswith(pinned):
-                    k = (j.get("started_at") or "", r["id"])
+                    started, status = j.get("started_at"), j.get("status", "completed")
+                    # null start and not completed: '~' beats every real stamp. A completed job with
+                    # no stamp stays '' so it cannot hide an older failure.
+                    k = ("~" if not started and status in NOT_COMPLETED else (started or ""), r["id"])
                     if j["name"] not in newest or k > newest[j["name"]][0]:
-                        newest[j["name"]] = (k, j.get("status", "completed"), j.get("conclusion"))
+                        newest[j["name"]] = (k, status, j.get("conclusion"))
         return sorted(n if st == "completed" else n + RUNNING for n, (_, st, c) in newest.items()
                       if c == "failure" or st in NOT_COMPLETED)
 
