@@ -651,7 +651,7 @@ import asyncio  # noqa: E402
 
 from heatpump_optimizer import coordinator as _cs_cm  # noqa: E402
 from heatpump_optimizer.flow_lift import FlowCurveBias as _CsBias  # noqa: E402
-from heatpump_optimizer.thermal_model import probe_install as _cs_probe  # noqa: E402
+from heatpump_optimizer.thermal_model import InstallCapability as _CsCap, probe_install as _cs_probe  # noqa: E402
 
 _CS_COP = _in_const.CONF_COP_ENTITY
 _CS_POWER = {_in_const.CONF_POWER_ENTITY: "sensor.hp_power"}
@@ -712,6 +712,17 @@ R.check(
     and not _cs_p(heat_meter_sees_dhw=True, heat_pump_cop_sees_dhw=False).cop_measured(True)
     and _cs_p(heat_pump_cop_sees_dhw=True).cop_measured(True) and not _cs_p(heat_pump_cop_sees_dhw=True).heat_sees_dhw
     and not _cs_probe(_CS_POWER).cop_sensor and not _cs_probe({_CS_COP: ""}).cop_sensor,
+)
+_cs_bare = _CsCap(frozenset(), True, False)
+_cs_health = _t2_coord(**_CS_SENSOR)
+_cs_health._current_state.outdoor_temperature = 8.0
+_cs_health._observe_cop_health(3.0, sensor=True)
+R.check(
+    "a capability built without the probe claims no COP sensor, no estimate and no hot-water cover; a "
+    "sensor's health sample on the default curve keys the sensor's space baseline",
+    (_cs_bare.cop_sensor, _cs_bare.cop_estimated, _cs_bare.cop_sees_dhw) == (False, False, False)
+    and list(_cs_health._cop_baseline) == [(2, "sensor")],
+    f"{_cs_bare} {dict(_cs_health._cop_baseline)}",
 )
 R.check(
     "the options flow refuses a COP sensor with neither a power meter nor a heat counter, judged only "
@@ -881,7 +892,7 @@ _cs_b.observe_cop(6.0, 1.0, turned=True)
 R.check(
     "the span's sensor COP is the electric-weighted mean, read only at its turn; a reading without "
     "electricity weighs nothing; the next span starts empty, and the persisted flow bias carries none of it",
-    _cs_span == 4.25 and _cs_open == [None] * 5 and _cs_b.span_cop == 6.0
+    _cs_span == 4.25 and _cs_open == [None] * 5 and _cs_b.span_cop == 6.0 and _CsBias().span_cop is None
     and _cs_b.as_dict() == {"bias_k": 0.0, "samples": 0},
     f"{_cs_span!r} open {_cs_open} next {_cs_b.span_cop!r}",
 )
@@ -891,12 +902,17 @@ for _cs_h, _cs_e in ((0.0, 100.0), (0.5, 100.8), (1.0, 100.5)):
                            cadence_h=0.5, bounds_h=_CS_BOUNDS, max_heat_kw=30.0)
     if _cs_h == 0.5:
         _cs_cyc = (_cs_m.cycle_elec_kwh(3.0), _cs_m.cycle_elec_kwh(None))
+_cs_still = heat_energy.HeatEnergyMeter()
+for _cs_h in (0.0, 0.5):
+    _cs_still.observe_counters(_IN_NOW + timedelta(hours=_cs_h), 10.0, 100.0, configured=True,
+                               cadence_h=0.5, bounds_h=_CS_BOUNDS, max_heat_kw=30.0)
 R.check(
-    "a cycle's electricity is the power reading over the cycle, else the electric counter's step; a "
-    "counter running backwards, or no figure at all, is none",
+    "a cycle's electricity is the power reading over the cycle, else the electric counter's step (0 kWh "
+    "for a counter that held); a counter running backwards, or no figure at all, is none",
     _cs_cyc[0] == 1.5 and abs(_cs_cyc[1] - 0.8) < 1e-9 and _cs_m.cycle_elec_kwh(None) is None
+    and _cs_still.cycle_elec_kwh(None) == 0.0
     and heat_energy.HeatEnergyMeter().cycle_elec_kwh(2.0) is None,
-    f"{_cs_cyc} backwards {_cs_m.cycle_elec_kwh(None)!r}",
+    f"{_cs_cyc} backwards {_cs_m.cycle_elec_kwh(None)!r} held {_cs_still.cycle_elec_kwh(None)!r}",
 )
 
 
