@@ -3579,15 +3579,19 @@ def inert_read_owners(files: list[str], inert_reads: dict[str, list[str]],
               repository lives there. The residual hole is a change in a
               subtree NO recording's own-or-parent directory reaches (a
               whole new ``round20/``): main's full arm stays its detector,
-              exactly as before this rule existed.
+              exactly as before this rule existed. Only an entry INERT admits
+              by a directory widens: an unseen file can join INERT by a
+              named entry (``tests/case_closures.json``) only through a
+              closure.py edit, a gate file, so the named read's directory
+              measures nothing about it.
     """
     allowed_by_script: dict[str, set[str]] = {}
     for s, reads in inert_reads.items():
         allowed = set()
         for e in reads:
             dirs = sorted(_ancestor_dirs(e))
-            if not dirs:
-                continue                      # a root-level entry (LICENSE)
+            if not dirs or e in INERT:
+                continue                      # root-level, or named by INERT
             allowed.add(dirs[-1])              # the entry's own directory
             if len(dirs) >= 2:
                 allowed.add(dirs[-2])          # and that directory's parent
