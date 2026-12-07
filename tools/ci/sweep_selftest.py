@@ -580,6 +580,38 @@ def run_checks():
     w.sweep()
     ok("stale pin, #3885: a code unit red beside a newer attempt still running is left, nothing dispatched",
        w.posts == [])
+    # #3885 L2: a code unit still running at the head (no red yet) leaves the stale red too; its run's completion
+    # sweeps (gate-sweep.yml skips no conclusion) and dispatches then, unless that code ended red.
+    for st in ("in_progress", "queued"):
+        busy = run(4, "1", started="4")
+        busy["units"] = [{"name": "tests / fast (3.14, 1/3)", "status": st, "conclusion": None, "started_at": "3",
+                          "completed_at": None}]
+        w = pinned(run(1, "1", started="5", units=["6"]), run(2, "1", started="5", units=["6"]), busy, v=2)
+        rc, out = w.sweep()
+        ok(f"stale pin, #3885 L2: a code unit {st} at the head with no red is left to its run's completion: "
+           "nothing dispatched or re-run, the unit named running",
+           rc == 0 and w.posts == [] and "left: tests / fast (3.14, 1/3) still running at this head" in out
+           and "dispatches=0" in out)
+    done = run(4, "1", started="4")
+    done["units"] = [{"name": "tests / fast (3.14, 1/3)", "conclusion": "success", "started_at": "3",
+                      "completed_at": "4"}]
+    w = pinned(run(1, "1", started="5", units=["6"]), run(2, "1", started="5", units=["6"]), done, v=2)
+    rc, out = w.sweep()
+    ok("stale pin, #3885 L2 null: the same unit completed green (its run's completion sweep) takes one dispatch",
+       w.posts == [dispatch] and "still running" not in out)
+    busy = run(4, "1", started="4")
+    busy["units"] = [{"name": "tests / mutation", "status": "in_progress", "conclusion": None, "started_at": "3",
+                      "completed_at": None}, {"name": "pr-contract / pr-contract", "status": "in_progress",
+                                              "conclusion": None, "started_at": "3", "completed_at": None}]
+    w = pinned(run(1, "1", started="5", units=["6"]), run(2, "1", started="5", units=["6"]), busy, v=2)
+    rc, out = w.sweep()
+    ok("stale pin, #3885 L2: a running code unit is named, a running body unit is not (the fresh run re-reads the PR)",
+       w.posts == [] and "left: tests / mutation still running" in out and "pr-contract" not in out.split("left:")[1])
+    busy["units"] = busy["units"][1:]
+    w = pinned(run(1, "1", started="5", units=["6"]), run(2, "1", started="5", units=["6"]), busy, v=2)
+    w.sweep()
+    ok("stale pin, #3885 L2 null: only a body unit running at the head still takes one dispatch",
+       w.posts == [dispatch])
     lower = code_red(concl="success")
     lower["units"][0]["started_at"] = "3"
     higher = run(4, "1", started="4")
