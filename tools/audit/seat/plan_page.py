@@ -321,6 +321,26 @@ def build_rows(roster: dict, plan: dict, snap: dict) -> list:
 
 # ---------------------------------------------------------------------- svg
 
+STAMP_LABEL_PX_PER_CHAR = 6.2  # a 10px bold label's advance, as the pause label's
+
+
+def stamp_label_rows(marks: list) -> list:
+    """`[(x, row, version)]`: each stamp's label in the first row whose last
+    label ends left of it, so two stamps close on the axis never print one
+    label over the other (#4172). Row 0 sits under the lanes; each next row 12px
+    lower."""
+    ends: list = []
+    out = []
+    for x, version in sorted(marks, key=lambda m: m[0]):
+        width = 3 + len(version) * STAMP_LABEL_PX_PER_CHAR + 4
+        row = next((i for i, e in enumerate(ends) if e <= x), len(ends))
+        if row == len(ends):
+            ends.append(0.0)
+        ends[row] = x + width
+        out.append((x, row, version))
+    return out
+
+
 def time_axis(plan: dict) -> tuple[dt.datetime, dt.datetime]:
     """The plan's time axis, `(start, end)`: the swimlanes' and the phases'.
     It runs to closure, which is the later of the round-close stamp and the
@@ -450,15 +470,18 @@ def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, 
         if abs(bx - ax) < 2 and abs(by - ay) < 2:
             continue  # back to back: the bars already touch
         arrows.append(f'<path d="M{ax:.1f},{ay:.1f} L{bx:.1f},{by:.1f}" class="critline"/>')
-    for s in plan["stamps"]:
-        x = px(_t(s["at"]))
-        if x <= W - 10:
-            parts.append(f'<line x1="{x:.1f}" y1="22" x2="{x:.1f}" y2="{y}" class="stampline"/>'
-                         f'<text x="{x + 3:.1f}" y="{y + 14}" class="stamplab">'
-                         f'{html.escape(s["version"])}</text>')
+    marks = stamp_label_rows([(px(_t(s["at"])), s["version"]) for s in plan["stamps"]
+                             if px(_t(s["at"])) <= W - 10])
+    for x, row, version in marks:
+        parts.append(f'<line x1="{x:.1f}" y1="22" x2="{x:.1f}" y2="{y + 4 + row * 12}" '
+                     f'class="stampline"/>'
+                     f'<text x="{x + 3:.1f}" y="{y + 14 + row * 12}" class="stamplab">'
+                     f'{html.escape(version)}</text>')
+    lanes_y = y
+    y += 12 * max([r for _, r, _ in marks], default=0)
     svg = (f'<svg viewBox="0 0 {W} {y + 22}" width="{W}" class="lanes" '
            f'style="min-width:{min_w}px" role="img" aria-label="Swimlanes">'
-           + "".join(parts).replace("__H__", str(y)).replace("__PH__", str(y - 22))
+           + "".join(parts).replace("__H__", str(lanes_y)).replace("__PH__", str(lanes_y - 22))
            + "".join(arrows) + "</svg>")
     return svg, len(arrows)
 
@@ -1548,6 +1571,23 @@ def _self_test() -> int:
                   page.count('class="stampline"') == len(plan["stamps"])
                   and _t(plan["stamps"][-1]["at"]) >= _t(plan["summary"]["closure"]),
                   (page.count('class="stampline"'), plan["stamps"], plan["summary"]["closure"]))
+            # Stamps close on the axis (#4172: nine of thirteen within 50px,
+            # two on one x) each keep a readable label: the chart's own label
+            # boxes, read back from the SVG, never intersect.
+            near = json.loads(json.dumps(plan))
+            at0 = _t(near["stamps"][0]["at"])
+            near["stamps"] = [dict(near["stamps"][0], version=f"v1.0.{i}",
+                                   at=(at0 + dt.timedelta(minutes=11 * (i // 2)))
+                                   .strftime("%Y-%m-%dT%H:%M:%SZ"))
+                              for i in range(6)] + near["stamps"][-1:]
+            nsvg, _ = swimlanes(near, build_rows(roster, near, snap))
+            labs = [(float(a), float(b), v) for a, b, v in re.findall(
+                r'<text x="([\d.]+)" y="([\d.]+)" class="stamplab">([^<]*)<', nsvg)]
+            boxes = [(a, b - 10, a + len(v) * STAMP_LABEL_PX_PER_CHAR, b) for a, b, v in labs]
+            clash = [(p_, q) for i, p_ in enumerate(boxes) for q in boxes[i + 1:]
+                     if p_[0] < q[2] and q[0] < p_[2] and p_[1] < q[3] and q[1] < p_[3]]
+            check("stamps close on the axis draw labels that never overlap (#4172)",
+                  len(labs) == len(near["stamps"]) and not clash, (labs, clash))
             check("the closure stamp renders as the round's major, kind round-close",
                   '<td class="mono">v9.0.0</td>' in page
                   and f'<td class="mono">{replan.ROUND_CLOSE}</td></tr>' in page

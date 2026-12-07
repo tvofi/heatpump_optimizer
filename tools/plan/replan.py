@@ -1370,7 +1370,13 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
                         patch += 1
                         v = bump(version, patch)
                         cut, carry = carry[:every], carry[every:]
-                        stamps.append({"version": v, "at": t + stamp_lead,
+                        # Stamps are serial: each waits for main's Tests to
+                        # pass and pushes, so the next is cut a stamp_lead
+                        # after it, never at the same instant -- a batch that
+                        # lands 2*every production groups cuts two stamps an
+                        # hour apart, not two on one minute (#4172).
+                        at = max([t + stamp_lead] + [s["at"] + stamp_lead for s in stamps[-1:]])
+                        stamps.append({"version": v, "at": at,
                                        "carries": cut, "kind": "patch",
                                        "batch": bid})
                         for c in cut:
@@ -1395,7 +1401,8 @@ def build_plan(roster: dict, durations: dict, caps: dict, start: dt.datetime,
     # major replaces hours later.
     for c in carry:
         stamp_by_group[c] = closing
-    stamps.append({"version": closing, "at": closure + closure_lead,
+    close_at = max([closure + closure_lead] + [s["at"] + stamp_lead for s in stamps[-1:]])
+    stamps.append({"version": closing, "at": close_at,
                    "carries": list(carry), "kind": ROUND_CLOSE, "batch": None})
 
     # Post-closure groups (owner steps after the closing stamp, and what
@@ -2264,6 +2271,12 @@ def check_plan(plan: dict) -> list:
     produced = credit + produced
     patch_stamps = [s for s in plan.get("stamps", []) if s["kind"] == "patch"]
     closes = [s for s in plan.get("stamps", []) if s["kind"] == ROUND_CLOSE]
+    # Stamps are serial (each waits for main's Tests, then pushes): no two on
+    # one instant and none before the one it follows (#4172's stacked markers).
+    at_mins = [mins(x["at"]) for x in plan.get("stamps", [])]
+    if any(b <= a for a, b in zip(at_mins, at_mins[1:])):
+        bad.append("stamp cadence: stamps are not strictly ordered in time "
+                   f"({[x['version'] for x, a, b in zip(plan['stamps'][1:], at_mins, at_mins[1:]) if b <= a]})")
     gen = plan.get("generated") or {}
     want, why = closure_version(str(gen.get("version") or ""), gen.get("round"))
     if len(closes) != 1 or plan["stamps"][-1] is not closes[0]:
@@ -2981,6 +2994,23 @@ def selftest() -> int:
         c = kw.pop("caps_", dict(caps, stamp_every=DEFAULT_CAPS["stamp_every"]))
         return build_plan({"groups": groups}, kw.pop("dur", durations), c, start,
                           "v1.0.0", round_n=FIXTURE_ROUND, **kw)
+
+    # Stamps are serial (#4172): six production groups merging in one batch
+    # cut two patch stamps, a stamp_lead apart, never two on one instant --
+    # the plan page drew such pairs as one stacked marker.
+    six = mk([fx(f"R10-SIX-{i}") for i in range(6)])
+    six_at = [_utc(x["at"]) for x in six["stamps"] if x["kind"] == "patch"]
+    expect("stamps: one batch of 2*every production merges cuts its patch stamps "
+           "a stamp_lead apart, not on one instant",
+           len(six["batches"]) == 1 and len(six_at) == 2
+           and six_at[1] - six_at[0] == dt.timedelta(minutes=durations["stamp_lead_minutes"])
+           and _utc(six["stamps"][-1]["at"]) > six_at[-1] and check_plan(six) == [],
+           str(six["stamps"]))
+    stacked = json.loads(json.dumps(six))
+    stacked["stamps"][1]["at"] = stacked["stamps"][0]["at"]
+    expect("--check refuses two stamps on one instant",
+           any("not strictly ordered" in b for b in check_plan(stacked)),
+           str(check_plan(stacked)))
 
     # 1. absorbed counts as done (carry 2)
     base_g = [fx("R10-A"), fx("R10-B", after=["R10-A"])]
@@ -3871,8 +3901,8 @@ def selftest() -> int:
              "closure = max([mins(x[\"at\"]) for x in close_stamps] + []"),
             ("round-close-version",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
-             _m("stamps.append({\"version\": closing, ", "\"at\": closure + closure_lead,"),
-             _m("stamps.append({\"version\": bump(version, ", "patch), \"at\": closure + closure_lead,")),
+             _m("stamps.append({\"version\": closing, ", "\"at\": close_at,"),
+             _m("stamps.append({\"version\": bump(version, ", "patch), \"at\": close_at,")),
             ("round-close-check",
              _m("def check_plan(plan: dict", ") -> list:"),
              _m("elif closes[0][\"version\"] != ", "want:"), "elif False:"),

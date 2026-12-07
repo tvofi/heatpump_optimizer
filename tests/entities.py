@@ -32075,6 +32075,10 @@ _SHELL_NOT_A_STEP = {
     ("tests/throwaway_git.py", "self_test"): "sources tests/throwaway_git.sh",
     ("tests/entities.py", "_cir_once_count"): "two lines of tools/coverage/coverage_tree.sh",
     ("tools/audit/judge_batch.py", "run"): "a judge's own command line",
+    # Read since #4172 moved gh_calls.py out of INERT (replan.py imports its
+    # STAMP). Its self-test's `via` probes are one-line gh calls whose logged
+    # parent must read exactly `sh -c`; an errexit flag would change that argv.
+    ("tools/audit/seat/gh_calls.py", "run"): "the gh shim self-test's own probe lines",
 }
 
 
