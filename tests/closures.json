@@ -1872,6 +1872,7 @@
    "tests/env_drift.py",
    "tests/features.py",
    "tests/features_actuation.py",
+   "tests/features_cycle.py",
    "tests/features_inputs.py",
    "tests/features_model.py",
    "tests/features_plan.py",
@@ -7767,7 +7768,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 184.0
+   "seconds": 615.4
   },
   "tests/plan_view.py": {
    "rc": 0,
