@@ -503,6 +503,7 @@ from . import (
 from .wood_fuel import wood_furnace_on
 from .entry_config import placed
 from . import cop_law
+from .flow_meter import needs_probes
 from .thermal_model import (
     ThermalParameters,
     dhw_enabled_from_config,
@@ -746,9 +747,8 @@ RANGE_ZONE_THERMAL_MASS: Final = (0.25, 60.0)
 RANGE_ZONE_HEAT_LOSS: Final = (0.001, 1.0)
 
 
-# Shown on the expert page while the questionnaire is armed. English here
-# is the fallback; the translated text lives beside the page's own strings.
-# Shown on the expert page while the questionnaire is armed. Home Assistant
+# Shown on the expert page while the questionnaire is armed, English the
+# fallback. Home Assistant
 # validates strings.json against a fixed schema, and a step may only carry
 # title/description/data/data_description/menu_options/submit/sections -- a
 # free-standing sentence under the step is rejected by hassfest. A
@@ -3523,7 +3523,7 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             cleaned = _clear_absent(flat, step_id, merged) if clear else flat
             if check is not None:
                 errors = await check(cleaned, current)
-            errors = errors or _written_entity_collision(merged)
+            errors = errors or _written_entity_collision(merged) or needs_probes(cleaned, current)
             if not errors:
                 return await self._save_or_menu(
                     finish(cleaned, merged) if finish is not None else cleaned

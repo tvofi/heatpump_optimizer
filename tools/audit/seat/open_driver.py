@@ -222,8 +222,10 @@ class World:
         rc = d / f"t-{stem(topic)}.rc"
         rc.unlink(missing_ok=True)
         # Paths and the topic travel as arguments, never as shell text: a ref name may hold `$(...)`.
-        cmd = 'o=$0; l=$1; r=$2; shift 2; bash "$o" "$@" > "$l" 2>&1; echo $? > "$r"'
-        argv = ["bash", "-c", cmd, str(self.opener), str(d / f"t-{stem(topic)}.log"), str(rc), topic, sha, title, group]
+        # Errexit, as countermeasure B requires of every `bash -c` outside INERT; the opener's
+        # status is caught by `||`, so a failed open still writes its rc rather than none.
+        cmd = 'o=$0; l=$1; r=$2; shift 2; s=0; bash "$o" "$@" > "$l" 2>&1 || s=$?; echo $s > "$r"'
+        argv = ["bash", "-e", "-c", cmd, str(self.opener), str(d / f"t-{stem(topic)}.log"), str(rc), topic, sha, title, group]
         return subprocess.Popen(argv, cwd=self.repo, start_new_session=True, stdin=subprocess.DEVNULL,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).pid
 

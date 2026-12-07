@@ -2186,6 +2186,8 @@ _PRECEDENCE_ROWS = [
      lambda r, k: r.read(k)),
     ("implausible", CONF_FLOW_METER_ENTITY, "-1", "kg/s",
      lambda r, k: r.read_flow_kg_s(k)),
+    ("no_flow", CONF_FLOW_METER_ENTITY, "0", "kg/s",
+     lambda r, k: r.read_flow_kg_s(k, min_kg_s=0.02)),
     ("unknown_unit", CONF_POWER_ENTITY, "2", "furlong",
      lambda r, k: r.read_power_kw(k)),
     ("unknown_value", CONF_OUTDOOR_TEMP_ENTITY, "banana", None,
