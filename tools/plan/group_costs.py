@@ -56,9 +56,13 @@ import math
 import os
 import random
 import re
-import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+sys.path.insert(0, os.environ.get("REPLAN_SEAT_DIR")
+                or str(Path(__file__).resolve().parent.parent / "audit" / "seat"))
+import roster_lib  # noqa: E402 -- the one owner of which roster a tool reads
 
 PRICE = {"opus": (5.0, 25.0), "fable": (10.0, 50.0), "sonnet": (3.0, 15.0), "haiku": (1.0, 5.0)}
 # Measured 2026-12-07 over local transcripts since 2026-12-01: API-equivalent
@@ -197,9 +201,11 @@ def usage_samples(cap):
 def load_roster(args):
     if args.roster:
         return json.load(open(args.roster))
-    ref, path = args.roster_ref.split(":", 1)
-    out = subprocess.run(["git", "show", f"{ref}:{path}"], capture_output=True, text=True, check=True)
-    return json.loads(out.stdout)
+    # No round is named here: roster_lib answers which roster a tool reads
+    # (the newest round's roster branch), as replan.py's own default does.
+    repo = str(Path(__file__).resolve().parents[2])
+    ref, _, path = (args.roster_ref or "").partition(":")
+    return roster_lib.show_roster(repo, roster_lib.reader_ref(repo, ref or None), path or None)
 
 
 # ---------------------------------------------------------------- model
@@ -563,7 +569,8 @@ def main(argv=None):
     ap.add_argument("--state", default=os.environ.get("HPO_STATE"),
                     help="the orchestrator's state directory (default: $HPO_STATE)")
     ap.add_argument("--roster")
-    ap.add_argument("--roster-ref", default="origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.json")
+    ap.add_argument("--roster-ref", help="REF or REF:PATH (default: roster_lib.default_roster_ref's "
+                    "answer, the newest roster in its tree)")
     ap.add_argument("--ledger")
     ap.add_argument("--tokens")
     ap.add_argument("--capacity")

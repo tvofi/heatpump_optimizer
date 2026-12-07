@@ -64,3 +64,10 @@
   and sample count with its scale. Without `capacity` none of these render.
   Null control for the layout: `dev/audit/harnesses/r11_plan_page_inventory.py`
   before against after misses only the removed external font link.
+- Swimlanes on a phone and across pauses (tvofi 2026-12-07): the chart is
+  never drawn narrower than its own width (so no lane is under 24 px) nor
+  under `LANE_MIN_PX_PER_HOUR` px per hour; a narrower screen scrolls the
+  timeline. A group's bar is one rect per `segments` entry `replan.py` writes
+  under `--capacity`, so work the plan moved past a pause leaves a gap there,
+  and the occupancy line counts only those segments; a plan without segments
+  draws one rect per group.

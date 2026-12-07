@@ -82,7 +82,10 @@ Token capacity (tvofi 2026-12-06/07)
     a group not yet started that a pause would cut waits for the next window
     when the wait costs no more than the cut, and its slot goes to the next
     group in priority order. `apply_capacity` then moves every instant past
-    the pauses before it and restates the slack in wall hours; the plan
+    the pauses before it and restates the slack in wall hours. No group work
+    lies in a pause: each group gains `segments`, its wall intervals with the
+    pauses it crosses cut out, a start at a pause's start moves to its end, and
+    a group crossing a pause ends that pause's length later. The plan
     gains `capacity` (pauses, runs, accounts, burn, exhaustion, the closure
     without pauses, the groups cut and deferred) and, with `--group-costs FILE`
     (else `$HPO_GROUP_COSTS`, written by `tools/plan/group_costs.py`, read and
@@ -116,6 +119,7 @@ from pathlib import Path
 sys.path.insert(0, os.environ.get("REPLAN_SEAT_DIR")
                or str(Path(__file__).resolve().parent.parent / "audit" / "seat"))
 import roster_lib  # noqa: E402 -- the one owner of which roster a tool reads
+from gh_calls import STAMP as _ISO_IN_TEXT  # noqa: E402 -- the one ISO-instant grammar
 
 sys.path.insert(0, str(Path(roster_lib.__file__).resolve().parents[2] / "release"))
 import stamp  # noqa: E402 -- the one owner of the version a stamp assigns
@@ -1812,7 +1816,6 @@ GROUP_COSTS_ENV = "HPO_GROUP_COSTS"
 #: The resume cost of a cut when the capacity file names none. Not measured:
 #: the plan records which figure it used (`capacity.straddle_resume_minutes`).
 STRADDLE_RESUME_MINUTES = 60
-_ISO_IN_TEXT = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ")
 
 
 def _utc(s: str) -> dt.datetime:
@@ -1875,6 +1878,42 @@ def wall_minutes(origin: dt.datetime, pauses: list, work: int) -> int:
     return _mins(origin, t) + left
 
 
+def wall_start_minutes(origin: dt.datetime, pauses: list, work: int) -> int:
+    """`wall_minutes` for a start: work that starts exactly where a pause
+    begins starts at its end, so no group is placed inside a pause."""
+    t, left = origin, work
+    for a, b, _ in pauses:
+        if b <= t:
+            continue
+        if a > t:
+            room = _mins(t, a)
+            if left < room:
+                return _mins(origin, t) + left
+            left -= room
+        t = b
+    return _mins(origin, t) + left
+
+
+def wall_segments(origin: dt.datetime, pauses: list, s: int, f: int) -> list:
+    """The wall intervals, `[(start, finish)]` in minutes from `origin`, in
+    which the seat-minute span `s`..`f` runs: the span split at every pause it
+    crosses, the pause itself never included. An empty span is one point."""
+    a, z = wall_start_minutes(origin, pauses, s), wall_minutes(origin, pauses, f)
+    if f <= s:
+        return [(a, a)]
+    out, t = [], a
+    for pa, pb, _ in pauses:
+        x, y = _mins(origin, pa), _mins(origin, pb)
+        if y <= t or x >= z:
+            continue
+        if x > t:
+            out.append((t, x))
+        t = max(t, y)
+    if z > t:
+        out.append((t, z))
+    return out
+
+
 def work_minutes(origin: dt.datetime, pauses: list, wall: int) -> int:
     """Seat minutes run between `origin` and `origin + wall`."""
     end = origin + dt.timedelta(minutes=wall)
@@ -1904,9 +1943,11 @@ def capacity_run(cap: dict, origin: dt.datetime, defer: bool = True) -> dict:
     return {"origin": origin, "pauses": cap["pauses"], "penalty": int(pen), "defer": defer}
 
 
-def _warp(p: dict, conv, top: bool) -> None:
+def _warp(p: dict, conv, top: bool, segs=None) -> None:
     """Every instant of plan `p` through `conv`, in place, the nested next
-    round's plan included. Instants inside prose (a start reason) move too."""
+    round's plan included. Instants inside prose (a start reason) move too.
+    `segs(start, finish)`, when given, sets each group's wall `segments` and
+    its start and finish from them, so a start never lies in a pause."""
     def text(s):
         return _ISO_IN_TEXT.sub(lambda m: conv(m.group(0)), s) if isinstance(s, str) else s
 
@@ -1915,7 +1956,11 @@ def _warp(p: dict, conv, top: bool) -> None:
             if d.get(k):
                 d[k] = conv(d[k])
     for g in (p.get("groups") or {}).values():
-        move(g, "start", "finish")
+        if segs and g.get("start") and g.get("finish") and not g.get("done"):
+            g["segments"] = segs(g["start"], g["finish"])
+            g["start"], g["finish"] = g["segments"][0][0], g["segments"][-1][1]
+        else:
+            move(g, "start", "finish")
         if "start_reason" in g:
             g["start_reason"] = text(g["start_reason"])
     for w in p.get("waves") or []:
@@ -1933,7 +1978,7 @@ def _warp(p: dict, conv, top: bool) -> None:
     if nr:
         move(nr, "starts_at")
         if nr.get("plan"):
-            _warp(nr["plan"], conv, top=False)
+            _warp(nr["plan"], conv, top=False, segs=segs)
 
 
 def apply_capacity(plan: dict, cap: dict, unpaused: dict | None = None,
@@ -1950,10 +1995,14 @@ def apply_capacity(plan: dict, cap: dict, unpaused: dict | None = None,
     def conv(s: str) -> str:
         return iso(origin, wall_minutes(origin, pauses, _mins(origin, _utc(s))))
 
+    def segs(s: str, f: str) -> list:
+        return [[iso(origin, a), iso(origin, z)] for a, z in wall_segments(
+            origin, pauses, _mins(origin, _utc(s)), _mins(origin, _utc(f)))]
+
     seat_closure = plan["summary"]["closure"]
     work = {n: (_mins(origin, _utc(g["start"])), g.get("work_minutes"))
             for n, g in plan["groups"].items() if g.get("start") and not g.get("done")}
-    _warp(plan, conv, top=True)
+    _warp(plan, conv, top=True, segs=segs)
     s, b = plan["summary"], plan.get("binding") or {}
     closure = _utc(s["closure"])
     s["wall_hours"] = round(_mins(origin, closure) / 60.0, 2)
@@ -3393,6 +3442,14 @@ def selftest() -> int:
     expect("capacity: an origin inside a pause starts at its end",
            wall_minutes(o + dt.timedelta(minutes=90), pz, 0) == 90
            and wall_minutes(o + dt.timedelta(minutes=90), pz, 1) == 91)
+    expect("capacity: work is split at a pause and never placed in it; work starting "
+           "where a pause begins starts at its end; no pause, one span",
+           wall_segments(o, pz, 30, 90) == [(30, 60), (180, 210)]
+           and wall_segments(o, pz, 60, 100) == [(180, 220)]
+           and wall_segments(o, pz, 0, 60) == [(0, 60)]
+           and wall_start_minutes(o, pz, 60) == 180 and wall_start_minutes(o, pz, 59) == 59
+           and wall_segments(o, [], 30, 90) == [(30, 90)],
+           str([wall_segments(o, pz, 30, 90), wall_segments(o, pz, 60, 100)]))
 
     def cap_of(pauses, penalty=0, windows=None):
         doc = {"windows": windows or [
@@ -3428,19 +3485,48 @@ def selftest() -> int:
            and shifted["capacity"]["closure_without_pauses"] == cbase["summary"]["closure"]
            and shifted["critical_path"] == cbase["critical_path"] and check_plan(shifted) == [],
            str([(a, b) for a, b in pairs if not moved(a, b)][:3]))
+    # No work inside a pause (tvofi 2026-12-07): a group's span is its wall
+    # segments, and none intersects a pause; a group whose seat-time span
+    # crosses the pause keeps its start, is split at the pause and ends exactly
+    # the pause's length later; a start never lies inside a pause.
+    pend = mid + L
+
+    def segs_ok(n, g):
+        sg = [(_utc(a), _utc(b)) for a, b in g.get("segments") or []]
+        b0 = cbase["groups"][n]
+        return (bool(sg) and sg[0][0] == _utc(g["start"]) and sg[-1][1] == _utc(g["finish"])
+                and all(a < b for a, b in sg)
+                and all(b <= a2 for (_, b), (a2, _) in zip(sg, sg[1:]))
+                and not any(a < pend and b > mid for a, b in sg)
+                and not (mid <= _utc(g["start"]) < pend)
+                and sum((b - a for a, b in sg), dt.timedelta(0))
+                == _utc(b0["finish"]) - _utc(b0["start"]))
+    timed = {n: g for n, g in shifted["groups"].items() if g.get("start") and not g.get("done")}
+    crossing = [n for n in timed if _utc(cbase["groups"][n]["start"]) < mid
+                < _utc(cbase["groups"][n]["finish"])]
+    expect("capacity: no group's span intersects a pause; a group crossing one is split "
+           "there, keeps its start and ends exactly the pause's length later",
+           bool(timed) and bool(crossing) and all(segs_ok(n, g) for n, g in timed.items())
+           and all(shifted["groups"][n]["start"] == cbase["groups"][n]["start"]
+                   and _utc(shifted["groups"][n]["finish"])
+                   - _utc(cbase["groups"][n]["finish"]) == L
+                   and len(shifted["groups"][n]["segments"]) == 2 for n in crossing),
+           str({n: g.get("segments") for n, g in timed.items() if not segs_ok(n, g)}))
     # Null control: a capacity file with no pause leaves every instant, the
     # order and the critical path as they were (unlimited capacity: today's cbase).
     same = run_cap(croster, cap_of([], penalty=60, windows=[
         {"kind": "run", "account": "A", "from": iso(start, 0), "to": None}]))
     keys = ("groups", "waves", "batches", "stamps", "critical_path")
-    strip = {"work_minutes", "pause_cuts", "capacity_deferred"}
+    strip = {"work_minutes", "pause_cuts", "capacity_deferred", "segments"}
     expect("capacity null control: no pause, the same plan (order, instants, critical path)",
            all(json.dumps({n: {k: v for k, v in g.items() if k not in strip}
                            for n, g in same[k].items()} if k == "groups" else same[k],
                           sort_keys=True)
                == json.dumps(cbase[k], sort_keys=True) for k in keys)
            and same["summary"]["closure"] == cbase["summary"]["closure"]
-           and not same["capacity"]["cut"] and not same["capacity"]["deferred"])
+           and not same["capacity"]["cut"] and not same["capacity"]["deferred"]
+           and all(g.get("segments") == [[g["start"], g["finish"]]]
+                   for g in same["groups"].values() if g.get("start") and not g.get("done")))
     # Capacity-aware order: one slot, a long group (L, 6 h) ahead of a short one
     # (S, 2 h) by height, a pause 2.5 h in, a cut costing 3 h. Naive: L runs
     # into the pause and pays the cut, S waits behind it. Aware: S fills the
@@ -3533,6 +3619,12 @@ def selftest() -> int:
             ("capacity-warp",
              _m("def wall_minutes(origin: ", "dt.datetime, pauses: list, work: int) -> int:"),
              _m("left -= ", "room"), "pass"),
+            ("capacity-split",
+             _m("def wall_segments(origin: ", "dt.datetime, pauses: list, s: int, f: int) -> list:"),
+             _m("t = max(t, ", "y)"), "pass"),
+            ("capacity-start-past-pause",
+             _m("def wall_start_minutes(origin: ", "dt.datetime, pauses: list, work: int) -> int:"),
+             _m("if left < ", "room:"), "if left <= room:"),
             ("capacity-defer",
              _m("def build_plan(roster: dict, ", "durations: dict, caps: dict, start: dt.datetime,"),
              _m("if waits_for_window(n, now) ", "is not None:"), "if False:"),
