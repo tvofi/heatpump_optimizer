@@ -84,7 +84,18 @@ _DAY_SELECTOR_RE = re.compile(
 
 
 class DHWWindowError(ValueError):
-    """Raised when a DHW window specification cannot be parsed."""
+    """Raised when a DHW window specification cannot be parsed.
+
+    ``reason`` names the rule the text broke and ``token`` the part of the
+    user's text that broke it, so a refusal can be worded in the user's
+    language (``services.py``: the ``windows_<reason>`` translation key);
+    the message is the English log line.
+    """
+
+    def __init__(self, message: str, *, reason: str, token: str) -> None:
+        super().__init__(message)
+        self.reason = reason
+        self.token = token
 
 
 def cyclic_span(start: int, end: int, size: int, first: int = 0) -> list[int]:
@@ -135,7 +146,7 @@ def _parse_day_selector(token: str) -> list[int]:
     return sorted(set(days))
 
 
-def _format_day_selector(days: list[int]) -> str:
+def format_day_selector(days: list[int]) -> str:
     """Render a weekday set back as a selector token, or "" for all seven."""
     if len(days) == 7:
         return "daily"
@@ -162,15 +173,21 @@ def _parse_time(token: str) -> float:
     token = token.strip()
     match = _TIME_RE.match(token)
     if not match:
-        raise DHWWindowError(f"Invalid time '{token}' (expected HH:MM)")
+        raise DHWWindowError(
+            f"Invalid time '{token}' (expected HH:MM)", reason="invalid_time", token=token
+        )
     hour = int(match.group(1))
     minute = int(match.group(2) or 0)
     if minute >= 60:
-        raise DHWWindowError(f"Invalid minute in '{token}'")
+        raise DHWWindowError(
+            f"Invalid minute in '{token}'", reason="invalid_minute", token=token
+        )
     if hour == 24 and minute == 0:
         return 24.0
     if hour > 23:
-        raise DHWWindowError(f"Invalid hour in '{token}'")
+        raise DHWWindowError(
+            f"Invalid hour in '{token}'", reason="invalid_hour", token=token
+        )
     return hour + minute / 60.0
 
 
@@ -217,7 +234,7 @@ def _segments(raw: str) -> list[str]:
     THE one segmenter, for both parsers (#329/#321). It used to live only in
     ``parse_weekly_windows`` while ``_raw_windows`` split on every comma, so
     the two grammars disagreed on exactly the comma-list selectors
-    ``_format_day_selector`` prefers -- 90 of the 127 non-empty day-sets. The
+    ``format_day_selector`` prefers -- 90 of the 127 non-empty day-sets. The
     renderer emitted what its own first loader rejected, and a canonicalised
     weekly schedule came back as a WARNING and no schedule at all.
     """
@@ -242,7 +259,9 @@ def _segments(raw: str) -> list[str]:
         # edit rather than intent. Refuse it with the text the user typed.
         raise DHWWindowError(
             f"Day selector '{pending_selector}' has no time window "
-            f"(expected e.g. 'weekdays 06:00-08:30')"
+            f"(expected e.g. 'weekdays 06:00-08:30')",
+            reason="selector_without_range",
+            token=pending_selector,
         )
     return segments
 
@@ -286,7 +305,9 @@ def _parse_one_range(chunk: str) -> list[Window]:
         chunk = chunk[m.end():]
     if "-" not in chunk:
         raise DHWWindowError(
-            f"Invalid window '{chunk}' (expected HH:MM-HH:MM)"
+            f"Invalid window '{chunk}' (expected HH:MM-HH:MM)",
+            reason="invalid_range",
+            token=chunk,
         )
     start_token, _, end_token = chunk.partition("-")
     start = _parse_time(start_token)
@@ -297,7 +318,9 @@ def _parse_one_range(chunk: str) -> list[Window]:
         if start == 0.0:
             return [FULL_DAY]
         raise DHWWindowError(
-            f"Invalid window '{chunk}' (start and end are identical)"
+            f"Invalid window '{chunk}' (start and end are identical)",
+            reason="empty_range",
+            token=chunk,
         )
     return [(start, end)]
 
@@ -369,7 +392,7 @@ def format_weekly_windows(weekly: list[list[Window]]) -> str:
     ):
         if not wins:
             continue
-        selector = _format_day_selector(days)
+        selector = format_day_selector(days)
         if selector == "daily":
             segments.append(format_windows(list(wins)))
             continue
