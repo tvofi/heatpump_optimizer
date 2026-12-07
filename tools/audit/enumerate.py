@@ -790,11 +790,31 @@ def si_check_spec(spec, rows):
             raise Refuse(f"axis {a['id']}: its defining predicate is not true with it present and false with it absent")
         if a.get("reads") and absent.log - set(a["keys"]):
             raise Refuse(f"axis {a['id']}: its defining predicate reads {sorted(absent.log - set(a['keys']))}, outside its key set")
+    si_check_bundles(spec, rows)
     for r in rows:
         for probe in spec["invariant"] if r["fn"] else ():
             for c in (full, si_install(spec, set(), SI_NONE)):
                 if r["fn"](c) != r["fn"]({**c, **probe}):
                     raise Refuse(f"row {r['id']}: moves with {sorted(probe)}, which no column declares")
+
+
+def si_check_bundles(spec, rows):
+    """An axis is one install choice: on the full install and on E plus the axis alone, at the full
+    level, every row that one of its keys moves by its own removal is moved by the same keys. Two
+    keys that gate different rows are two optional sensors, and the bundle hides the install with
+    one and not the other (D12: each optional sensor present/absent)."""
+    ids = {a["id"] for a in spec["axes"]}
+    for a in spec["axes"]:
+        moved = {}
+        for c in (si_install(spec, ids, spec["full"]), si_install(spec, {a["id"]}, spec["full"])):
+            for r in rows:
+                if r["fn"]:
+                    ks = {k for k in a["keys"] if k in c and r["fn"](c) != r["fn"]({x: v for x, v in c.items() if x != k})}
+                    moved.setdefault(r["id"], set()).update(ks)
+        sets = {frozenset(s) for s in moved.values() if s}
+        if len(sets) > 1:
+            raise Refuse(f"axis {a['id']}: its keys gate different rows, so it bundles independent choices; split it: "
+                         + "; ".join(f"{r} by {sorted(s)}" for r, s in sorted(moved.items()) if s))
 
 
 def si_cells(repo):
@@ -1134,12 +1154,30 @@ def si_self_test(arm):
         except Refuse:
             got = "Refuse"
         arm(f"si {label}", got, want)
+    spec["invariant"] = []
+    two = lambda *a: {"id": a[0], "needs": a[0].upper(), "keys": list(a), "present": {k: 1 for k in a}}
+    rows2 = lambda g1, g2: [{"id": "r1", "fn": g1}, {"id": "r2", "fn": g2}]
+    for label, axes, rows_, want in (
+            ("an axis two of whose keys gate different rows is refused", [ax("x"), two("w", "w2")],
+             rows2(lambda c: bool(c.get("w")), lambda c: bool(c.get("w2"))), "Refuse"),
+            ("the same rows over that axis split per key are accepted", [ax("x"), ax("w"), ax("w2")],
+             rows2(lambda c: bool(c.get("w")), lambda c: bool(c.get("w2"))), "ok"),
+            ("a key one row needs beside the key another needs alone is refused", [ax("x"), two("w", "w2")],
+             rows2(lambda c: bool(c.get("w")), lambda c: bool(c.get("w") and c.get("w2"))), "Refuse"),
+            ("an axis whose keys all gate the same rows is accepted", [ax("x"), two("w", "w2")],
+             rows2(lambda c: bool(c.get("w") and c.get("w2")), lambda c: bool(c.get("w") and c.get("w2") and c.get("x"))), "ok")):
+        try:
+            si_check_spec({**spec, "axes": axes}, rows_)
+            got = "ok"
+        except Refuse:
+            got = "Refuse"
+        arm(f"si {label}", got, want)
     root = Path(__file__).resolve().parents[2]
     with contextlib.redirect_stderr(io.StringIO()):
         live = run("d12-installs", root)
     reg = json.loads((root / INSTALLS).read_text())
     arm("si the live registry prints one line per row and column", len(live), len(reg["rows"]) * (len(reg["axes"]) + 2))
-    arm("si the live --installs are E, F, F - each axis, E + each axis and E + each level but none", len(si_installs(root)), 18)
+    arm("si the live --installs are E, F, F - each axis, E + each axis and E + each level but none", len(si_installs(root)), 22)
     for flag, want in (("--markdown", "\n".join(si_markdown(root))), ("--installs", json.dumps(si_installs(root), sort_keys=True))):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -1154,7 +1192,9 @@ def si_self_test(arm):
                             ("an observed row naming another observable", lambda d: d["rows"][0]["gate"].update(observed="plan_drawn")),
                             ("a gate naming no production symbol", lambda d: d["rows"][1]["gate"].update(kind="k1", call="thermal_model.no_such")),
                             ("a key naming no const", lambda d: d["base"].update(CONF_NO_SUCH=1)),
-                            ("the wood axis without a key wood_furnace_on infers from", lambda d: d["axes"][2]["keys"].remove("CONF_EXTERNAL_HEAT_ENTITY")),
+                            ("the wood axis without a key wood_furnace_on infers from", lambda d: _si_axis(d, "wood")["keys"].remove("CONF_EXTERNAL_HEAT_ENTITY")),
+                            ("the indoor sensor and the room list bundled in one axis", lambda d: _si_bundle(d, "indoor", "rooms")),
+                            ("the mixing valve and the buffer tank bundled in one axis", lambda d: _si_bundle(d, "buffer", "valve")),
                             ("a k5 projection declaring a field it does not read",
                              lambda d: next(r for r in d["rows"] if r["gate"]["kind"] == "k5")["gate"].update(reads=["show_whatif", "cheaper"]))):
             reg = json.loads((root / INSTALLS).read_text())
@@ -1163,6 +1203,18 @@ def si_self_test(arm):
             arm(f"si {label} is refused", _si_refused(t), "Refuse")
     finally:
         shutil.rmtree(t, ignore_errors=True)
+
+
+def _si_axis(reg, i):
+    return next(a for a in reg["axes"] if a["id"] == i)
+
+
+def _si_bundle(reg, keep, fold):
+    """`fold`'s keys and present values moved into axis `keep`, `fold` dropped: the bundled form."""
+    a, b = _si_axis(reg, keep), _si_axis(reg, fold)
+    a["keys"] += b["keys"]
+    a["present"].update(b["present"])
+    reg["axes"].remove(b)
 
 
 def _si_refused(repo):
