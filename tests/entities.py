@@ -39779,6 +39779,11 @@ try:
         # (v) the offline grammar takes a lower-case group ID; liveness refuses an absent one
         [_mut.owner_problem(o, "custom_components/heatpump_optimizer/climate.py") is None
          for o in ("R11-MUTPIN-binary-sensor", "issue:42", "issue:0", "group:R11-X", "debt:D3-s9", "r11-x")],
+        # a valid prefix with trailing text is refused for each form: all three are anchored
+        [_mut.owner_problem(o, "custom_components/heatpump_optimizer/climate.py") is None
+         for o in ("R11-X junk", "issue:42abc", "debt:D3-s2x")],
+        # a non-string owner is named as one, never a TypeError from the grammar
+        _mut.owner_problem(5, "custom_components/heatpump_optimizer/climate.py"),
         _rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x", "owner": "R11-MUTPIN-pump-arbiter"}},
                                         _RT_T, {"R11-OTHER": []}), _RT_ARB),
         _mut.routing_problems({}, {_RT_ARB: {"old": "x", "owner": "R11-MUTPIN-pump-arbiter"}},
@@ -39799,6 +39804,8 @@ try:
          for kw in ({"owner": "nobody"}, {"owner": "debt:D3-s3", "since": "yesterday"})],
     ]
     # The routed tree itself passes the offline half, and main() runs exactly it.
+    # A non-dict triage row is triage_problems' refusal; routing skips it, never raises.
+    _RT_GOT.append(_mut.routing_problems({_RT_CLIMATE: "junk"}, {}))
     _RT_GOT.append(_mut.routing_problems(_mut.load_budgets().get("survivor_triage", {}), _mut.load_survivors()))
     _RT_GOT.append("+ routing_problems(triage,\n" in _inspect.getsource(_mut.main)
                    and "load_survivors())\n    if problems:" in _inspect.getsource(_mut.main))
@@ -39808,13 +39815,14 @@ R.check(
     "every accepted gap and survivor row is owned and dated, graded offline on every lane and by date nightly",
     _RT_GOT == [[f"{_RT_CLIMATE}: gap verdict: no owner -- an accepted gap names who owes its killing check"],
                 [], [1, 0, 0], [], True, True, True, [False, True, False], [False, False, True],
-                [True, True, False, False, False, False], True, [], 1, [True, False],
+                [True, True, False, False, False, False], [False, False, False], "owner 5 is not a string",
+                True, [], 1, [True, False],
                 [True, True, True, True, True, True], [True, False],
-                True, [True, True], [], True],
+                True, [True, True], [], [], True],
     "(gap unowned, routed gap, age 4/3/0, offline age, no since, future since, wrong seat, climate "
-    "seats, arbiter seats, grammar, not live, live, empty live, gap owner not live/live, "
-    "due missing/bad/short/basic/week/stub, due past/today, "
-    f"equivalent owned, bad owner/since, routed tree, main wired) -> {_RT_GOT}",
+    "seats, arbiter seats, grammar, trailing text, non-string owner, not live, live, empty live, "
+    "gap owner not live/live, due missing/bad/short/basic/week/stub, due past/today, "
+    f"equivalent owned, bad owner/since, non-dict triage row, routed tree, main wired) -> {_RT_GOT}",
 )
 
 # (iv) The writer keeps a re-recorded row whole -- its owner and since -- and
@@ -39880,6 +39888,16 @@ try:
     _LG_GOT.append(_mut.live_groups(_LG_DIR / "here"))
     _LG_GOT.append(_lg_run({_RT_ARB: {"old": "x", "owner": "R11-DONE"}}))
     _LG_GOT.append(_lg_run({_RT_ARB: {"old": "x", "owner": "R11-LIVE"}}))
+    # A fetch that fails is named as the fetch: a ref under the tracking name
+    # makes the fetch's ref update refuse (a directory/file conflict).
+    _lg_here = lambda *a: _lg_git(*a, cwd=_LG_DIR / "here")  # noqa: E731
+    _lg_here("update-ref", "-d", "refs/remotes/origin/handoff/audit-r11-roster")
+    _lg_here("update-ref", "refs/remotes/origin/handoff/audit-r11-roster/blocker", "HEAD")
+    try:
+        _mut.live_groups(_LG_DIR / "here")
+        _LG_GOT.append("no ValueError")
+    except ValueError as _lg_fetch:
+        _LG_GOT.append(str(_lg_fetch).split(" failed:", 1)[0])
 except Exception as _lg_exc:  # noqa: BLE001 -- one red check, never a partial run
     _LG_GOT = [f"{type(_lg_exc).__name__}: {_lg_exc}"]
 finally:
@@ -39887,8 +39905,52 @@ finally:
 R.check(
     "the nightly routing step's live roster list is the newest round's live groups, red when unreadable or empty",
     _LG_GOT == [(1, "LIVE GROUPS UNREADABLE"), (1, "LIVE GROUPS EMPTY"), (0, "LIVE GROUPS"),
-                {"R11-LIVE": ["a.py", _RT_ARB]}, (1, "LIVE GROUPS"), (0, "LIVE GROUPS")],
-    f"(no ref, r10 newest and closed, r11 live, the list, owner closed, owner live) -> {_LG_GOT}",
+                {"R11-LIVE": ["a.py", _RT_ARB]}, (1, "LIVE GROUPS"), (0, "LIVE GROUPS"),
+                "fetching refs/heads/handoff/audit-r11-roster from origin"],
+    f"(no ref, r10 newest and closed, r11 live, the list, owner closed, owner live, fetch fails) -> {_LG_GOT}",
+)
+
+# The board read: `--routing --today D` over a ledger and record of its own
+# prints the summary line, an UNROUTED row with the live group that names its
+# module as the proposed owner, a seat proposal for one no group names, an
+# EXPIRED gap, then exits 1 on the refusals; a bad --today exits 2.
+_BR_DIR = Path(tempfile.mkdtemp(prefix="hpo-routing-board-"))
+_BR_SAVED = (_mut.BUDGETS, _mut.SURVIVORS)
+try:
+    (_BR_DIR / "ledger.json").write_text(json.dumps({"survivor_triage": {
+        _RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due="2026-12-09")}}))
+    (_BR_DIR / "survivors.json").write_text(json.dumps({
+        _RT_ARB: {"old": "x", "since": "2026-12-01"},
+        _RT_CLIMATE: {"old": "x", "since": "2026-12-09"},
+        "custom_components/heatpump_optimizer/drift.py:Cusum.update CMP_BOUND 6f85c405":
+            {"old": "x", "since": "2026-11-01", "owner": "R11-LIVE"}}))
+    (_BR_DIR / "live.json").write_text(json.dumps({"R11-LIVE": ["custom_components/heatpump_optimizer/pump_arbiter.py"]}))
+    _mut.BUDGETS, _mut.SURVIVORS = _BR_DIR / "ledger.json", _BR_DIR / "survivors.json"
+
+    def _br_main(today):
+        # main() line-buffers stdout with reconfigure(), which a StringIO lacks
+        out = _io.TextIOWrapper(_io.BytesIO(), encoding="utf-8")
+        with _contextlib.redirect_stdout(out):
+            rc = _mut.main(["--routing", "--today", today, "--live-groups", str(_BR_DIR / "live.json")])
+        out.flush()
+        return rc, out.buffer.getvalue().decode().splitlines()
+
+    _br_rc, _br_lines = _br_main("2026-12-10")
+    _BR_GOT = [_br_rc, _br_lines[:4], sum(ln.startswith("    - ") for ln in _br_lines), _br_main("2026-13-01")]
+except Exception as _br_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _BR_GOT = [f"{type(_br_exc).__name__}: {_br_exc}"]
+finally:
+    _mut.BUDGETS, _mut.SURVIVORS = _BR_SAVED
+    _mut_shutil.rmtree(_BR_DIR, ignore_errors=True)
+R.check(
+    "the --routing board read prints the summary, proposals and expiries, and exits 1 on a refusal and 2 on a bad date",
+    _BR_GOT == [1, ["MUTATION ROUTING @2026-12-10: 3 open, 1 routed, 2 unrouted (1 past 3 d), 1 gap, "
+                    "0 gap unowned, 1 gap past due",
+                    f"  UNROUTED {_RT_CLIMATE} since 2026-12-09 -> debt:D3-s2",
+                    f"  UNROUTED {_RT_ARB} since 2026-12-01 -> R11-LIVE",
+                    f"  EXPIRED {_RT_CLIMATE} due 2026-12-09 owner debt:D3-s2"],
+                2, (2, ["--today '2026-13-01' is not a YYYY-MM-DD date"])],
+    f"(rc, summary/unrouted/unrouted/expired, refusals, bad --today) -> {_BR_GOT}",
 )
 
 # Wired: the push job grades routing on a fresh main after the report, from
