@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/external_heat.py:refused_rises BOOLOP 20d374b6",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        \"buffer_rise_refused\": heat.backup_heater is True or (signals.mode_observed and signals.mode.cooling),",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`\"buffer_rise_refused\": heat.backup_heater is True or (signals.mode_observed or signals.mode.cooling),`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=2."
+}
