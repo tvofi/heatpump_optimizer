@@ -1,0 +1,4 @@
+shards self-test: 28 checks, 0 failed
+selftest_wiring: 0 index gap(s)
+tmp_paths: 0 refused, 0 stale allow entries at HEAD, ledger lines added since 3f27f27d600a
+STRUCTURE RATCHET PASSED
