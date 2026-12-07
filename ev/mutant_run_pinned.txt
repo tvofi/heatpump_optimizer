@@ -1,0 +1,2 @@
+mutant_run: refusing: mutant GUARD_OFF_72abb7dd_39: old text occurs 2 times in custom_components/heatpump_optimizer/sysid.py, not exactly once
+rc=2

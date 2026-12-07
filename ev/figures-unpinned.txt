@@ -1,0 +1,4 @@
+head(repo checkout) all=800 sysid=0
+base b49ff198f5 all=841 sysid=41
+b49ff198f5 survivors sysid rows: 9
+4b3f64c950 survivors sysid rows: 8
