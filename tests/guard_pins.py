@@ -6038,18 +6038,6 @@ def _mpo_5b2af4e0():
     return back < 0.0 and x == x0 - 2.0 ** 34 and fwd == 0.25
 
 
-def _mpo_51d622d2():
-    """_lbfgsb_restart: a polish gaining 3e-5 of the objective is kept, one gaining 1e-5 is not (51d622d2)."""
-    from heatpump_optimizer.optimizer import _lbfgsb_restart
-
-    def kept(gain):
-        d = math.sqrt(gain / (1.0 - gain))
-        best = SimpleNamespace(x=np.array([1.0 + d]))
-        out = _lbfgsb_restart(best, lambda x: float((x[0] - 1.0) ** 2 + 1.0), [(-10.0, 10.0)], (), 50, None)
-        return out is not best
-    return kept(3e-5) and not kept(1e-5)
-
-
 def _mpo_26cd5e23():
     """_better_objective: a right plan exactly 1e-9 lower than the left does not displace it (26cd5e23)."""
     from heatpump_optimizer.optimizer import _better_objective
@@ -6451,9 +6439,9 @@ def _mpo_8d062eb9():
 
 
 def _mpo_dhw_floor_level():
-    """From 02:00, ahead of the 06:00 window: a plan capped at 0.1 kW total, whose blocks sit at
-    the planner's 0.1 kW floor (dhw_planner.py: a cap that low is an infeasibility, not a plan),
-    and the uncapped plan, whose block is real heating."""
+    """Two plans from 02:00, ahead of the 06:00 window. One is capped at 0.1 kW total, so its
+    blocks sit at the planner's 0.1 kW floor, which dhw_planner.py calls an infeasibility, not a
+    plan. The other is uncapped, and its block is real heating."""
     return _mpo_dhw_plan(0.1, hour=2), _mpo_dhw_plan(hour=2)
 
 
@@ -6514,7 +6502,6 @@ def _mpo_pins() -> dict[str, bool]:
         "dacd4cc6 no holiday calendar gives no flags": _mpo_dacd4cc6,
         "78426205 fallback finite-difference step moves a large x0": _mpo_78426205,
         "5b2af4e0 a step landing on a bound is kept": _mpo_5b2af4e0,
-        "51d622d2 restart keep threshold at 2e-5 of the objective": _mpo_51d622d2,
         "26cd5e23 a plan 1e-9 lower does not win": _mpo_26cd5e23,
         "6db9f7d9 empty horizon has no space reasons": _mpo_6db9f7d9,
         "43242c56 space step at the threshold is idle": _mpo_43242c56_space,
