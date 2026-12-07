@@ -2221,22 +2221,20 @@ def _space_starts(
     fractions = (_LOW_ENERGY_START_FRACTION,) + (
         (_DEEP_LOW_ENERGY_START_FRACTION,) if model.params.two_zone_enabled else ()
     )
-    starts = [
-        initial_power,
-        _price_ranked_start(prices, energy, p_max, dt),
-        seed_power,  # inside the bounds: the reference never passes the pump
-        *(_price_ranked_start(prices, energy * f, p_max, dt) for f in fractions),
-    ]
-    starts.extend(
-        _price_ranked_start(prices, reference_kwh * f, p_max, dt)
-        for f in (1.0, *fractions)
-    )
-    if headroom is not None:
-        # The guess's own anchors stay: on flat prices they hold basins the
-        # reference's miss (without them the 48 h DHW solve lost 0.5).
-        guess_kwh = float(np.sum(initial_power) * dt)
-        starts += [_price_ranked_start(prices, guess_kwh, p_max, dt), headroom * 0.5,
-                   _price_ranked_start(prices, guess_kwh * _LOW_ENERGY_START_FRACTION, p_max, dt)]
+    starts = [initial_power, _price_ranked_start(prices, energy, p_max, dt)]
+    if headroom is None:
+        starts += [
+            seed_power,  # inside the bounds: the reference never passes the pump
+            *(_price_ranked_start(prices, energy * f, p_max, dt) for f in fractions),
+            *(_price_ranked_start(prices, reference_kwh * f, p_max, dt)
+              for f in (1.0, *fractions)),
+        ]
+    else:
+        # The thermostat's low-energy anchors replace the guess's; on one zone the
+        # half-headroom start keeps main's fifth slot, on two the deep anchor takes it.
+        starts += [_price_ranked_start(prices, energy * f, p_max, dt) for f in fractions]
+        if len(fractions) == 1:
+            starts.append(headroom * 0.5)
         starts[1:] = [np.minimum(start, headroom) for start in starts[1:]]
     starts.append(_lower_bound_start(bounds))
     unique: dict[bytes, np.ndarray] = {}
