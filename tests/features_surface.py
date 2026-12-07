@@ -2489,12 +2489,21 @@ _tk_entry = FakeEntry(data=_FL_LC_DATA)
 _fl_aio.run(_fl_setup_entry(_fl_integ, _tk_hass, _tk_entry))
 
 
+_tk_fallbacks = []
+
+
 def _tk_refusal(service, data):
-    """(translation_key, placeholders) of the call's refusal, or what it returned."""
+    """(translation_key, placeholders) of the call's refusal, or what it returned.
+
+    Each refusal's key, message arguments and whether it was raised from
+    another exception are kept for the fallback check below.
+    """
     try:
         return ("returned", _fl_aio.run(_tk_hass.services.async_call(
             "heatpump_optimizer", service, data, blocking=True, return_response=True)))
     except _AdHomeAssistantError as err:
+        _tk_fallbacks.append((service, data, err.translation_key, err.args,
+                              err.__cause__ is not None))
         return (err.translation_key, dict(err.translation_placeholders or {}))
     except Exception as err:  # noqa: BLE001 - an untranslated raise IS the finding
         return (type(err).__name__, str(err))
@@ -2640,6 +2649,35 @@ for _tk_case, _tk_data, _tk_want in (
         "call's own values (#3798)",
         _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
     )
+# Nor is an exception's English the refusal's own fallback, which Home
+# Assistant logs and an automation trace shows (#3798 remainder): a window or
+# manual-plan refusal passes no message, so Home Assistant renders str() from
+# the catalogue message with the same placeholders (upstream sets args to the
+# key, the stub leaves them empty: tests/ha_contract.py). That covers each one
+# raised from the module's error and the what-if's hot-water refusal, whose
+# coordinator answers a code and a token. Null control: a message argument,
+# the shape at the merge base, reads as a finding.
+def _tk_own_text(rows):
+    return [(svc, sorted(data), args) for svc, data, key, args, caused in rows
+            if (caused or (svc == "simulate_plan" and "dhw_windows" in data))
+            and args not in ((), (key,))]
+
+
+_tk_caused = [r for r in _tk_fallbacks if r[4]]
+R.check(
+    "no window or manual-plan refusal carries a message of its own beside its key "
+    f"({len(_tk_fallbacks)} refusals, {len(_tk_caused)} raised from the module's error)",
+    len(_tk_caused) >= 14
+    and any(svc == "simulate_plan" and "dhw_windows" in d for svc, d, *_ in _tk_fallbacks)
+    and not _tk_own_text(_tk_fallbacks),
+    f"{_tk_own_text(_tk_fallbacks)[:3]}",
+)
+R.check(
+    "the fallback rule reads a message beside the key, caused or the what-if's",
+    _tk_own_text([("apply_schedule", {"dhw_windows": 1}, "k", ("Invalid: boom",), True)])
+    and _tk_own_text([("simulate_plan", {"dhw_windows": 1}, "k", ("x",), False)])
+    and not _tk_own_text([("apply_schedule", {}, "k", ("k",), True)]),
+)
 # The diagnosis, when the worker cannot run it: the worker's English goes to
 # the log, never into the refusal -- not into a placeholder and not into the
 # English fallback str(err) returns. The button's twin of this check is in

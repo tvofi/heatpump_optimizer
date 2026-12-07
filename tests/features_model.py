@@ -528,6 +528,203 @@ R.check(
 )
 
 
+# The flow's own text for the same key is static, so it holds for either lower
+# answer: no label names floor heating alone, and every description names
+# radiators beside the floor loops. The card's health row is that label
+# (tests/card.mjs holds the two equal). Null control: the radiator-word rule
+# reads a description of floor loops alone as a miss.
+_ze_fr_words = {
+    "strings.json": (r"(?<!lower )floor heating", "radiator"),
+    "en.json": (r"(?<!lower )floor heating", "radiator"),
+    "sv.json": ("golvvärme", "element"), "de.json": ("fußbodenheizung", "heizkörper"),
+}
+import json as _json_ze  # noqa: E402
+import re as _re_ze  # noqa: E402
+
+_ze_fr_pkg = Path(_ze_topo.__file__).parent
+
+
+def _ze_fr_texts(name):
+    path = _ze_fr_pkg / (name if name == "strings.json" else f"translations/{name}")
+    out = []
+
+    def walk(node, trail):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                walk(v, (*trail, k))
+        elif trail[-1] == _ze_const.CONF_FLOOR_RETURN_TEMP_ENTITY:
+            out.append((trail[-2], node))
+    walk(_json_ze.loads(path.read_text(encoding="utf-8")), ())
+    return out
+
+
+def _ze_fr_bad(name, texts):
+    floor_only, radiator = _ze_fr_words[name]
+    return [f"{name} {kind}: {text[:60]}" for kind, text in texts
+            if (kind == "data" and _re_ze.search(floor_only, text.lower()))
+            or (kind == "data_description" and radiator not in text.lower())]
+
+
+_ze_fr = {name: _ze_fr_texts(name) for name in _ze_fr_words}
+R.check(
+    "zone emitters: the flow's floor-return text holds for a floor or radiator lower floor",
+    all(len(v) == 6 for v in _ze_fr.values())
+    and not any(_ze_fr_bad(n, t) for n, t in _ze_fr.items()),
+    str([b for n, t in _ze_fr.items() for b in _ze_fr_bad(n, t)][:4]),
+)
+R.check(
+    "zone emitters: the floor-return rule reads floor-only text as a miss",
+    _ze_fr_bad("en.json", [("data", "Floor heating return temperature sensor"),
+                           ("data_description", "A sensor in the floor loop itself")])
+    == ["en.json data: Floor heating return temperature sensor",
+        "en.json data_description: A sensor in the floor loop itself"]
+    and not _ze_fr_bad("en.json", [("data", "Lower floor heating return temperature sensor")]),
+)
+
+
+# The layout catalog's two direct-slab names say the upper circuit is radiators
+# and the lower a slab. They are kept wherever the answers do not contradict
+# that (upper radiators or not given, lower floor or not given) and on one
+# zone, where neither layout can be stored. Elsewhere each names the floors,
+# never an emitter. Null control: no answer at all keeps every name.
+_ze_positional = {
+    _ze_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+        "Valve on the radiators, slab fed direct",
+        "Only the radiator circuit sits behind the valve; the slab drinks raw tank water.",
+        "a throttling valve, two zones, and no wood-tank probe (no model exists for two "
+        "tanks with a direct-fed slab)"),
+    _ze_const.TOPOLOGY_SLAB_SHUNT: (
+        "Separate slab shunt",
+        "A second shunt on the slab circuit. Recorded as a known layout; not selectable "
+        "until physics exists for it.",
+        "not selectable: no model variant exists yet"),
+}
+_ze_by_floor = {
+    _ze_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+        "Valve on the upper floor, lower floor fed direct",
+        "Only the upper floor's circuit sits behind the valve; the lower floor drinks raw tank water.",
+        "a throttling valve, two zones, and no wood-tank probe (no model exists for two "
+        "tanks with a direct-fed lower floor)"),
+    _ze_const.TOPOLOGY_SLAB_SHUNT: (
+        "Separate lower-floor shunt",
+        "A second shunt on the lower floor's circuit. Recorded as a known layout; not "
+        "selectable until physics exists for it.",
+        "not selectable: no model variant exists yet"),
+}
+_ZE_CAT_FIELDS = ("label", "description", "requirement")
+_ze_slab_words = {"en": ("slab", "radiator"), "sv": ("platt", "element"), "de": ("estrich", "heizkörper")}
+
+
+def _ze_catalog(two, up, lo, language):
+    cfg = {"two_zone_mode": "on" if two else "off"}
+    if up is not None:
+        cfg[_ze_const.CONF_UPPER_EMITTER] = up
+    if lo is not None:
+        cfg[_ze_const.CONF_LOWER_EMITTER] = lo
+    return {e["key"]: e for e in _ze_topo.describe_setup(cfg, language)["catalog"]}
+
+
+_ze_cat_rows = {
+    (two, up, lo, lang): _ze_catalog(two, up, lo, lang)
+    for (two, up, lo) in _ze_rows for lang in _ze_loop_want
+}
+_ze_cat_base = {lang: _ze_catalog(True, None, None, lang) for lang in _ze_loop_want}
+
+
+def _ze_cat_bad(two, up, lo, lang):
+    cat = _ze_cat_rows[(two, up, lo, lang)]
+    positional = not two or (up not in ("floor",) and lo not in ("radiators",))
+    out = []
+    for key in _ze_positional:
+        text = " ".join(cat[key][f] for f in ("label", "description", "requirement")).lower()
+        if positional:
+            if cat[key] != _ze_cat_base[lang][key]:
+                out.append(f"{key} moved")
+        elif any(w in text for w in _ze_slab_words[lang]):
+            out.append(f"{key} names an emitter: {text[:80]}")
+    return out
+
+
+R.check(
+    f"zone emitters: the catalog names an emitter only where the answers agree "
+    f"with it ({len(_ze_cat_rows)} rows)",
+    len(_ze_cat_rows) == 96 and not any(_ze_cat_bad(*k) for k in _ze_cat_rows),
+    str([(k, _ze_cat_bad(*k)) for k in _ze_cat_rows if _ze_cat_bad(*k)][:3]),
+)
+def _ze_en_fields(two, up, lo):
+    cat = _ze_cat_rows[(two, up, lo, "en")]
+    return {k: tuple(cat[k][f] for f in _ZE_CAT_FIELDS) for k in _ze_positional}
+
+
+R.check(
+    "zone emitters: the catalog's English texts are the positional ones every install had, "
+    "and the floor ones where a two-zone answer contradicts them",
+    _ze_en_fields(True, None, None) == _ze_positional
+    and _ze_en_fields(False, "floor", "radiators") == _ze_positional
+    and _ze_en_fields(True, "radiators", "radiators") == _ze_by_floor
+    and _ze_en_fields(True, "floor", "floor") == _ze_by_floor,
+    str(_ze_en_fields(True, "radiators", "radiators")),
+)
+
+
+# R11 D12 G6's rule, the buffer named by its modelled role (`buffer.is_store`),
+# extends to the producer's two remaining tank names: the text summary's tank
+# heading and the buffer probe's slot label. Matrix: valve throttling or not x
+# volume under, at and over BUFFER_STORE_MIN_VOLUME x one or two tanks
+# modelled x language. Null control: every store row keeps its tank names.
+_bs_min = _ze_const.BUFFER_STORE_MIN_VOLUME
+_bs_names = {
+    "en": ("Buffer tank", "Heat pump tank", "System water", "Buffer tank temperature",
+           "System water temperature"),
+    "sv": ("Buffertank", "Värmepumpstank", "Systemvatten", "Buffertankens temperatur",
+           "Systemvattnets temperatur"),
+    "de": ("Pufferspeicher", "Wärmepumpenspeicher", "Systemwasser", "Pufferspeichertemperatur",
+           "Systemwassertemperatur"),
+}
+
+
+def _bs_row(valve, volume, two_tank, lang):
+    cfg = {_ze_const.CONF_MIXING_VALVE_MODE: valve, _ze_const.CONF_BUFFER_TANK_VOLUME: volume,
+           _ze_const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer"}
+    setup = _ze_topo.describe_setup(cfg, lang)
+    if two_tank:
+        setup = {**setup, "two_tank_modelled": True}
+    label = [s["label"] for s in setup["slots"] if s["key"] == _ze_const.CONF_BUFFER_TANK_TEMP_ENTITY]
+    heading = next(ln for ln in _ze_topo.render_text_summary(setup).splitlines()
+                   if ln.endswith(" L") or " L, " in ln)
+    return setup["buffer"]["is_store"], label, heading
+
+
+_bs_rows = {
+    (valve, vol, two, lang): _bs_row(valve, vol, two, lang)
+    for valve in ("none", "manual") for vol in (35.0, _bs_min, 750.0)
+    for two in (False, True) for lang in _bs_names
+}
+
+
+def _bs_bad(valve, vol, two, lang):
+    store, label, heading = _bs_rows[(valve, vol, two, lang)]
+    tank, hp_tank, water, tank_label, water_label = _bs_names[lang]
+    want_store = valve == "manual" and vol >= _bs_min
+    want_heading = (hp_tank if two else tank) if want_store else water
+    out = []
+    if store != want_store:
+        out.append(f"is_store {store}")
+    if label != [tank_label if want_store else water_label]:
+        out.append(f"label {label}")
+    if not heading.startswith(f"{want_heading}: {vol:.0f} L"):
+        out.append(f"heading {heading!r}")
+    return out
+
+
+R.check(
+    f"buffer role: the summary heading and the probe's label name a buffer that "
+    f"is not a store by its role ({len(_bs_rows)} rows)",
+    len(_bs_rows) == 36 and not any(_bs_bad(*k) for k in _bs_rows),
+    str([(k, _bs_bad(*k)) for k in _bs_rows if _bs_bad(*k)][:3]),
+)
+
+
 R.section("every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)")
 
 # One option, ``tank_room_temperature``, names the air around every storage

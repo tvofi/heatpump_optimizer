@@ -4999,6 +4999,41 @@ const restartStates = (patch = {}) => {
   }
 
   {
+    // R11 D12 G6's rule reaches the layout editor's pipe names: a pipe is
+    // named by the boxes it joins, so the buffer box's title is the buffer
+    // end's name -- the tank by its layout where it is a store, "System
+    // water" where it is not. Null control: a store keeps "Buffer tank".
+    const pipeName = (buffer, twoTank) => {
+      const c = mkEditor({ buffer, two_tank_modelled: twoTank });
+      clickOn(c.shadowRoot.querySelector(".layout-edit-toggle"));
+      const topo = c.plan.attrRaw("setup_topology", null);
+      const html = c.setup.svg(topo, { editing: true, edit: c.layoutEditor.edit }).html;
+      return (html.match(/data-edge="heat_pump>buffer_tank"[^>]*aria-label="([^"—]*) —/) || [])[1];
+    };
+    const rows = [
+      [{ volume_l: 500, is_store: true, max_temp: 65 }, false, "Heat pump → Buffer tank"],
+      [{ volume_l: 500, is_store: true, max_temp: 65 }, true, "Heat pump → Heat pump tank"],
+      [{ volume_l: 35, is_store: false, max_temp: 65 }, false, "Heat pump → System water"],
+      [{ volume_l: 35, is_store: false, max_temp: 65 }, true, "Heat pump → System water"],
+    ];
+    const got = rows.map(([b, two]) => pipeName(b, two));
+    check("a pipe to the buffer names it as its box does (R11 D12 G6)",
+      got.every((g, i) => g === rows[i][2]), JSON.stringify(got));
+    // The combi caption names the tank the hot water is made in as its box
+    // does: a combi store is always a store (`combi_tank_active` needs
+    // `buffer_is_store`), so the layout alone picks the name.
+    const caption = (twoTank) => pageHtml(mkEditor({
+      dhw: true, dhw_source: "combi", two_tank_modelled: twoTank,
+      buffer: { volume_l: 500, is_store: true, max_temp: 65 },
+    })).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+    const capRows = [[false, "made in the buffer tank (combi)"],
+      [true, "made in the heat pump tank (combi)"]];
+    check("the combi caption names the tank as its box does (R11 D12 G6)",
+      capRows.every(([two, want]) => caption(two).includes(want)),
+      JSON.stringify(capRows.map(([two]) => (caption(two).match(/made in [^)]*\)/) || [])[0])));
+  }
+
+  {
     // (5) The recorded trap: `_maybeRender` rebuilds the shadow root on the
     // coordinator's schedule, and an editor living in local state would be
     // wiped out mid-drawing every few minutes.
