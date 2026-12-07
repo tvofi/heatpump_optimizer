@@ -1,0 +1,16 @@
+MUTANT guard_off rc=1 3 3 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT margin_dropped rc=1 2 2 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT cmp_bound rc=1 2 2 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT residue_kept rc=1 1 1 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT refused_ignored rc=1 4 4 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT disinfect_dropped rc=1 3 3 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT cooling_dropped rc=1 3 3 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT cooling_unobserved rc=1 2 2 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT booster_dropped rc=1 2 2 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT backup_dropped rc=1 2 2 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT default_true rc=1 1 1 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT wiring_dropped rc=1 3 3 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT disinfect_none rc=1 1 1 of 43 FEATURE CHECKS (inputs) FAILED
+MUTANT ok_value_unguarded rc=0 0 ALL 43 FEATURE CHECKS (inputs) PASSED
+
+[exited with code 0]

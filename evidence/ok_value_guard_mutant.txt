@@ -1,0 +1,10 @@
+== okv_guard_pins: ALL 458 GUARD PIN CHECKS PASSED rc=0 
+== okv_features: ALL 6457 FEATURE CHECKS PASSED rc=0 
+== okv2_debug_collect: ALL 194 DEBUG COLLECT CHECKS PASSED rc=0 
+== okv2_edge: ALL EDGE CASES PASS rc=0 
+== okv2_features_actuation: ALL 110 FEATURE CHECKS (ACTUATION SEAM) PASSED rc=0 
+== okv2_features_model: ALL 69 FEATURE CHECKS (MODEL SEAM) PASSED rc=0 
+== okv2_features_plan: ALL 152 FEATURE CHECKS (PLAN SEAM) PASSED rc=0 
+== okv2_features_surface: ALL 507 FEATURE CHECKS (surface) PASSED rc=0 
+== okv2_wood_advisor: ALL 28 wood-advisor checks PASSED rc=0 
+== okv2_stress: ALL 123 STRESS CHECKS PASSED rc=0 
