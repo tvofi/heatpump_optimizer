@@ -1,0 +1,26 @@
+MUTANT NULL test=tests/features_model.py rc=0 :: ALL 73 FEATURE CHECKS (MODEL SEAM) PASSED
+MUTANT L228_CMP_BOUND test=tests/features_model.py rc=1 :: 2 of 73 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL a statistic landing exactly on the threshold trips the detector  [stat 1.5; the trip line is `stat >= threshold`]
+  FAIL a statistic decaying exactly onto the release level releases it  [stat 0.375; the release line is `stat <= threshold / 4`]
+MUTANT L236_CMP_BOUND test=tests/features_model.py rc=1 :: 1 of 73 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL a statistic decaying exactly onto the release level releases it  [stat 0.375; the release line is `stat <= threshold / 4`]
+MUTANT L304_GUARD_OFF test=tests/features_model.py rc=1 :: 1 of 73 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL an untripped detector is never 'released as stale', however long unfed  [starvation releases a latch; a quiet detector keeps its statistic]
+MUTANT L310_RETURN_DEL test=tests/features_model.py rc=1 :: 1 of 73 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL an unknown feed history is never released on first sight, even at a zero-hour window  [the clock starts now; releasing needs an observed gap]
+MUTANT NULL test=tests/typing_ruler.py rc=0 :: ALL 12 typing-ruler source checks PASSED
+MUTANT L240_RETURN_DEL test=tests/typing_ruler.py rc=1 :: 1 of 12 typing-ruler source checks FAILED
+  FAIL errors did not grow  [recorded 0, measured 1 (+1)]
+  FAIL by_code[return] did not grow  [recorded 0, measured 1 (+1)]
+  FAIL the pinned census passed under HPO_TYPING_PYTHON  [/opt/hpo/venv-ha/bin/python exited 1; its own output is above. A non-zero exit is the census growing, or guard 2 refusing an unpinned interpreter]
+MUTANT NULL test=tests/debug_collect.py rc=0 :: ALL 194 DEBUG COLLECT CHECKS PASSED
+  FAIL a16:debug_inline  [the download 1294B against the 40000B cap; 0 row(s) inline]
+  FAIL a16:debug_capped  [bundle NoneB against the 40000B cap; the download 13327B]
+  FAIL a16:debug_inline  [TypeError('not serializable')]
+  FAIL a16:debug_capped  [bundle 269020B against the 40000B cap; the download -1B]
+MUTANT L112_GUARD_OFF test=tests/debug_collect.py rc=1 :: 
+  FAIL a cycle row carries the release that wrote it, and the debug store admits it (#2209)  [{'t': '2026-01-12T00:00:00+00:00', 'mode': 'auto', 'solve_failures': 0, 'prices_rows': 0, 'version': '7.0.0'}]
+  FAIL a stored row inside its domain is kept, and one outside it is dropped
+  FAIL a row whose only field is its stamp is inside the domain
+  FAIL a row with no accuracy sample is kept; an empty or non-dict sample is dropped; a sample's stamp is stored aware  [absent=None empty=None listed=None kept=None]
+DONE
