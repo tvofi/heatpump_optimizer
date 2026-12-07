@@ -339,11 +339,6 @@
     "old": "        while keep < min(len(common), len(run)) and common[keep] == run[keep]:",
     "run": "47590023953"
   },
-  "custom_components/heatpump_optimizer/name_match.py:score_name GUARD_OFF 9f3c78a6": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "    if not wanted or not name:",
-    "run": "47242562693"
-  },
   "custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF ddea020a": {
     "head": "2747609a02559596d4f494996e26a029c49b7190",
     "old": "        if not self.times:",
