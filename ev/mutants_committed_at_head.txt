@@ -1,0 +1,8 @@
+M2 dup_fence share: exit 1 KILLED ["ull control: how-it-works.md's sequence diagram copied into README is a dup_fence fi"]
+M3 orphan predicate: exit 1 KILLED ['o paragraph, fenced block or document breaks the one-home rule  [orphan_doc: docs/CO']
+M4 MOVED_PAGES exemption dropped: exit 1 KILLED ['o paragraph, fenced block or document breaks the one-home rule  [orphan_doc: docs/ec']
+Traceback (most recent call last):
+  File "/root/wt2/dev/audit/harnesses/r11_seam_docs/mutants.py", line 31, in <module>
+    assert orig.count(a) == 1, (name, a)
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ('M5 paragraph word floor', 'if len(re.findall(r"[^\\W\\d_]{2,}", para)) >= 12:')
