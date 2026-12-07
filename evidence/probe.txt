@@ -1,0 +1,7 @@
+mutant_run: per-mutant timeout 571s = max(60, 3 x max(tests/finite_boundary.py recorded 190s, this host's baseline 103.4s))
+PROOF custom_components/heatpump_optimizer/store.py:589 LINE_REVERT: killed by tests/finite_boundary.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/store.py:592 LINE_REVERT: killed by tests/finite_boundary.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/store.py:593 LINE_REVERT: killed by tests/finite_boundary.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/store.py:594 LINE_REVERT: killed by tests/finite_boundary.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/arbiter_record.py:231 CMP_BOUND: killed by tests/finite_boundary.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/arbiter_record.py:230 CONST_SWAP: killed by tests/finite_boundary.py, which the diff changed; green on the head and on an inert edit
