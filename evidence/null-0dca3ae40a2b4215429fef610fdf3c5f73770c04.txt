@@ -1,0 +1,14 @@
+RESULT arm=0dca3ae40a2b4215429fef610fdf3c5f73770c04
+RESULT renders=270
+RESULT probe_threw=0
+RESULT targets=492
+RESULT under_floor=45
+RESULT foreign_cover=0
+RESULT presses=1476
+RESULT route_mismatch=423
+RESULT route_mismatch_tap=228
+RESULT route_mismatch_context=195
+RESULT route_mismatch_delete=0
+RESULT handles=984
+RESULT handles_outside=0
+rc=0
