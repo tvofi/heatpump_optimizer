@@ -5249,9 +5249,9 @@ _EC_RESIDUAL = {
                    "options at setup and written back through an options update; EntryConfig "
                    "does not declare it",
     "dhw_schedule.py": "day_overrides_enabled also judges the options form's answers",
-    "flow_meter.py": "read_heat_output_kw .gets the flow-meter key off the config mapping it "
-                     "is handed and passes that mapping to probe_install; EntryConfig does "
-                     "not declare the key",
+    "flow_meter.py": "read_heat_output_kw .gets the heat-counter and thermal-entity keys off "
+                     "the config mapping it is handed and passes that mapping to probe_install; "
+                     "EntryConfig does not declare the keys",
     "grid_fee.py": "GridFeeSchedule.from_config is parsed once per EntryConfig, cached on identity",
     "price_model.py": "pull_prices resolves the price source from the merged mapping each pull",
     # #2816 moved the questionnaire's own reads here from config_flow.py, which
@@ -22975,6 +22975,24 @@ R.check(
     f"case={_A_IR_ROOT['case']}: the ancestor match must exclude the root, "
     "or one LICENSE entry makes every root-level file entities.py's "
     "business",
+)
+# A read of a file INERT names exactly (tests/case_closures.json) widens to
+# nothing either: no unseen file can enter INERT by that entry without a
+# closure.py edit, a gate file. Its tests/ directory let a self-test's read of
+# the table re-derive tests/entities.py for every tests/ file (#4119). The
+# null control is a read INERT admits by a directory entry, which still widens.
+_A_IR_NAMED = _closure.inert_read_owners(
+    ["tests/typing_budgets.json", "tests/case_closures.json",
+     "dev/audit/rounds/round9/nonesuch_probe.py"],
+    {"tests/a.py": ["tests/case_closures.json"],
+     "tests/b.py": ["dev/audit/rounds/round9/D3/read.md"]},
+    {"tests/a.py", "tests/b.py"})
+R.check(
+    "a read of a file INERT names exactly selects only on that file, never its directory",
+    {s: v["changed"] for s, v in _A_IR_NAMED.items()}
+    == {"tests/a.py": ["tests/case_closures.json"],
+        "tests/b.py": ["dev/audit/rounds/round9/nonesuch_probe.py"]},
+    f"owners={_A_IR_NAMED}",
 )
 # The skip is decided by the TABLE, not by the hand-written INERT list, and
 # the order is why. Until #357, quality_scale.yaml was on INERT and inside
