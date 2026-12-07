@@ -104285,10 +104285,13 @@ _sv_idle = _sv_mock.Mock(config=_sv_mock.Mock(start_price=0.0, clamp_planned_lev
 _sv_low, _sv_twin = np.zeros(4), np.zeros(4)
 R.check(
     "an unengaged commit stage ships the relaxed plan its scope scores lowest, "
-    "the first on a tie, so the all-off plan a DHW solve hands it is ranked "
-    "there too (D0-s3-02)",
+    "the first on a tie, scored beside the hot-water plan it is handed, so the "
+    "all-off plan a DHW solve hands it is ranked there too (D0-s3-02)",
     _sv_optmod._commit_runs(_sv_idle, None, _sv_flat, [np.ones(4), _sv_low], None, 1)[0] is _sv_low
-    and _sv_optmod._commit_runs(_sv_idle, None, _sv_flat, [_sv_low, _sv_twin], None, 1)[0] is _sv_low,
+    and _sv_optmod._commit_runs(_sv_idle, None, _sv_flat, [_sv_low, _sv_twin], None, 1)[0] is _sv_low
+    and _sv_optmod._commit_runs(
+        _sv_idle, None, (None, lambda x, dhw: float(np.sum(x - 2.0 * dhw) ** 2), None, None),
+        [_sv_low, np.ones(4)], np.ones(4), 1)[0] is not _sv_low,
 )
 R.check(
     "the space-only solve commits the all-off plan beside the descent's run, "
