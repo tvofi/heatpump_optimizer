@@ -3692,4 +3692,63 @@ R.check(
     f"{_sco_box}",
 )
 
+R.section("R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing")
+# ``_resolved_runs`` driven directly on a three-step box with a quadratic
+# objective, the batch twin counting the points it values (row 0 of each
+# batch is the point itself, ``_fd_rows``). A candidate whose runs box fixes
+# every level (a fixed-speed install: floor and ceiling one level) has nothing
+# to re-solve; the winner's polish starts where its run stopped, a point that
+# run already valued.
+_orr_target = np.array([2.5, 0.0, 4.0])
+
+
+def _orr_scope(valued):
+    def objective(x, *_a):
+        return float(np.sum((np.asarray(x, float) - _orr_target) ** 2))
+
+    def batch(rows, *_a):
+        rows = np.asarray(rows, float)
+        valued.append(rows[0].tobytes())
+        return np.sum((rows - _orr_target) ** 2, axis=1)
+
+    return [(0.0, 5.0)] * 3, objective, batch, None
+
+
+def _orr_resolve(p_min, p_max, plans):
+    params = _DspTP()
+    params.min_electrical_power, params.max_electrical_power = p_min, p_max
+    opt = _DspOpt(_DspTM(params), _DspCfg(clamp_planned_levels=True, cycling_cost=0.3))
+    valued, runs_on = [], []
+    real_run = _dsp_om._lbfgsb_run
+
+    def run(*args, **kwargs):
+        runs_on.append([tuple(b) for b in args[3]])
+        return real_run(*args, **kwargs)
+
+    _dsp_om._lbfgsb_run = run
+    try:
+        out = _dsp_om._resolved_runs(opt, None, 300, [(np.array(x, float), _orr_scope(valued)) for x in plans])
+    finally:
+        _dsp_om._lbfgsb_run = real_run
+    return out, valued, runs_on
+
+
+_orr_fixed, _orr_fixed_valued, _orr_fixed_runs = _orr_resolve(5.0, 5.0, [[5.0, 0.0, 5.0], [0.0, 0.0, 5.0]])
+R.check(
+    "a candidate whose runs box fixes every level is not re-solved: on a fixed-speed "
+    "install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)",
+    _orr_fixed is None and not _orr_fixed_runs and not _orr_fixed_valued,
+    f"result {_orr_fixed}, runs {_orr_fixed_runs}, points valued {len(_orr_fixed_valued)}",
+)
+_orr_mixed, _orr_mixed_valued, _orr_mixed_runs = _orr_resolve(1.0, 5.0, [[2.0, 0.0, 3.0], [1.0, 0.0, 0.0]])
+_orr_repeats = len(_orr_mixed_valued) - len(set(_orr_mixed_valued))
+R.check(
+    "a modulating install's candidates are each re-solved once, inside their own runs box, "
+    "and the winner's polish values no point its run already valued",
+    len(_orr_mixed_runs) == 3 and _orr_mixed_runs[0] == _orr_mixed_runs[2] and _orr_repeats == 0
+    and _orr_mixed is not None and np.allclose(_orr_mixed[1], [2.5, 0.0, 4.0], atol=1e-4),
+    f"runs {len(_orr_mixed_runs)} boxes {_orr_mixed_runs}, repeated points {_orr_repeats}, "
+    f"result {None if _orr_mixed is None else _orr_mixed[1].round(6).tolist()}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
