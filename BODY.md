@@ -1,0 +1,131 @@
+R11-D12-tank-ambient-entity: carry 19bc2919 of R11-D12-tank-ambient (outdoor placement), owner ruling 2026-12-05 "yes, add it". The brief asks for a designer first; the roster's `resume` for this group (handoff/audit-r11-roster) dispatched the fixer directly, "M: no design per decision 0014", so no architect note exists and none was followed.
+
+An optional entity, `buffer_room_temp_entity` (options flow, heat-storage page, the "Room the tanks stand in" section beside `tank_room_temperature`), reads the air around the buffer tank. `ThermalParameters.buffer_room_temp` is its reading, or else the tank-room number. Every buffer standing-loss reader takes it in place of `tank_room_temp`.
+
+Decisions, each with the alternative that lost:
+
+- **Which tanks follow the sensor:** the buffer, and a combi store, because a combi store *is* the buffer (`dhw_store_of`'s combi branch). The separate hot-water tank and the wood tank keep the number. The brief names the buffer's surroundings. A sensor that moved every tank would contradict the number for tanks that do not stand beside it.
+- **Read per step = each refresh and each solve:** the reading rides `_model_corrections`, the one chokepoint through which the live model and every solve's record already take the inlet probe. The reading is held across the horizon. Lost: a per-plan-step series following the outdoor forecast. An arbitrary room sensor has no forecast, and a series would turn the DHW LP's constant gain `UA·T_room·dt/C` into a per-step input (`## Forward-carry`).
+- **Through `InputReader`, under the install's staleness rules:** `entry_reader(...).read(CONF_BUFFER_ROOM_TEMP_ENTITY)` with a polling limit of `QUIET_STORE_MAX_AGE_MINUTES` (air beside a tank is quiet), the same on-change limit (named "fails safe": a stale probe falls back to the number), and the `OUTDOOR_AIR_RANGE_C` window (an outdoor buffer's air is outdoor air). Unset, stale, unavailable, unknown, non-numeric, outside the window or missing from the state machine all read `None`, which means the number and never a guess. Lost: the bespoke age test `_dhw_inlet_c` uses, which bypasses the reader's unit, window and future-stamp rules.
+- **One resolver for both live sensors:** `_live_sensor_fields` (coordinator.py, module level) now resolves the inlet (probe, else the seasonal model) and the buffer room. The inlet's three-line resolution left the coordinator class (max_class_loc 7627 → 7622). Lost: a fourth read inside `_update_current_state` beside the valve target. It would have added class lines at zero headroom and published a snapshot each cycle. A read there would have put the probe in the Input Problem sensor's health; read here, it is not listed there. The inlet probe is not listed either, for the same reason.
+- **Learned buffer cooling rate:** neither re-anchored nor migrated. It is a conductance at the reference difference, and `fold_buffer_cooling` now fits new intervals against the probe's reading (`_async_learn_buffer_cooling`). The stored payload is unchanged.
+- `TANK_ROOM_AMBIENT_TEMP`, a second name for `DEFAULT_TANK_ROOM_TEMP` (one concept, two names), is removed. Its two dataclass defaults, two test references and dev/audit/harnesses/r10_dhw_charge_settle_p90.py read the const. The census's fixed-ambient rule (`_tr_fixed_ambients`) now admits only `const.DHW_COOLING_REFERENCE_AMBIENT_TEMP`.
+
+**A triage record this diff falsified.** tests/mutation_ledger/survivor_triage/optimizer.py/HeatPumpOptimizer._buffer_charge_ceiling.net.CLAMP_DROP.c52b53d0.json argued `max(0.0, temp - room)` equivalent because the number is capped at 35 °C, the bisection floor. A probe can read above it, and then the clamp binds. The record is deleted. The check "under 60 °C air the charge ceiling takes no gain from it, closing at the pump's own 50 °C; a 20 °C room's loss closes it lower" kills the clamp dropped by hand: it reads 50.47 against 50.0.
+
+## Setup matrix
+
+The D12 axes the entity reaches, every row driven through the coordinator's own read (`_tr_coord` → `_refresh_model_corrections`) in tests/features_model.py's section "the buffer's room follows an optional sensor, the number its fallback (R11-D12-tank-ambient-entity)". The rows are the full product, 2 × 3 × 2 × 2 × 3 × 2 = 144, asserted as `len(_TR_MX_ROWS)`:
+
+| axis | values |
+|---|---|
+| buffer | absent (one zone, no valve: not modelled as a store), present (two zones, throttling valve) |
+| probe | absent (not configured), live, unavailable (configured, state `unavailable`) |
+| number | unset (20 °C), 12 °C |
+| secondary heat | none, wood tank (two-tank) |
+| hot water | none, separate tank, combi |
+| season | heating (2 °C air, 50 °C buffer), cooling (32 °C air, 22 °C buffer) |
+
+Per row: `buffer_room_temp` is the probe when live, else the number. `tank_room_temp` is the number. The store's room is the buffer's only when `combi_tank_active`; a combi option with no modelled buffer is no combi store, and the row asserts that. An absent or unavailable probe leaves the scalar, batch and hot-water walks bitwise equal to the row's no-probe twin. A live probe moves a modelled buffer, scalar and batch both, toward its air (colder in heating, warmer in cooling), moves a combi store the same way, and leaves an unmodelled buffer and a separate hot-water tank bitwise unmoved. The plan has no cooling duty, so "cooling" is the cooling season: air above the buffer, where the signed standing term becomes a gain.
+
+Beyond the matrix: every reader the AST enumerates (`_tr_readers`, now including `buffer_room_temp`; 22 at this head) is driven again with the probe live at 8 °C over the unset number. The 11 readers in `_TR_FOLLOWS` move the number's way; `_held_state` is inert to 1e-12, as the predecessor's census established. The rest are bitwise inert. A second AST rule holds `_TR_FOLLOWS` equal to the production readers of `buffer_room_temp` plus the combi store, so the follow set cannot drift from the code. The edge, in tests/features_inputs.py's section "the buffer-room sensor at the edge: options field, entry slot, live read": the options field (one, `plant_room`, no default), the entry slot, and the resolver beside the inlet's mean.
+
+## Head
+
+`ec8b3262c466a2e5f7edc1e2a2b217d7edf538d6` (handoff/r11-d12-tank-ambient-entity-4154-conflict) is this body's code head: origin/main `0dca3ae40a` (v10.2.2 stamp) merged into the PR head 0764278663 together with the red-repair handoff `1cef92f1f51c3f94605a01bcc647e62b618a5f68`. The PR was conflicting after the stamp; two paths conflicted and both are resolved without changing production code:
+
+- tests/features_inputs.py: main's flow-meter section and this branch's buffer-room section were both appended at the file's end; both are kept, and this branch's separate harness import is dropped because main's harness line already imports `FakeHass` and `FakeState`.
+- tests/golden/claimed_drift.txt: the stamp expired the sibling tank-ambient claim; this branch's `config_flow` claim for `buffer_room_temp_entity` is kept.
+
+`4cbea7631d` (closures-autofix's re-record) is an ancestor of this head, so tests/closures.json lists the 8 files `## Red checks` names. The code under review is unchanged; the figures below were measured at `f2c0f0466c7371b0153d8010550be2e5fbc831e9`, merge base f6ac703681eb68fc7d03ea01a0b4e97d13dccf40 (origin/main, Merge #4113), 2026-12-06T02:10Z to 03:17Z, and are not re-measured on the conflict merge.
+
+## Mutation proof
+
+The fix's own reverts, `python3 tools/audit/seat/mutant_run.py --probe --diff f6ac703681...HEAD --mutant '<site> LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_model.py'` (at 4c99f09545; these lines have not moved since):
+
+- `PROOF custom_components/heatpump_optimizer/coordinator.py:5541 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (`_async_learn_buffer_cooling` back to `tank_room_temp`)
+- `PROOF custom_components/heatpump_optimizer/optimizer.py:1359 LINE_REVERT: ...` (`_thermostat_demand`), the same text
+- `PROOF custom_components/heatpump_optimizer/optimizer.py:3778 LINE_REVERT: ...` (`_buffer_survival`)
+- `PROOF custom_components/heatpump_optimizer/optimizer.py:6209 LINE_REVERT: ...` (`_buffer_charge_ceiling.net`)
+- `PROOF custom_components/heatpump_optimizer/thermal_model.py:2153 LINE_REVERT: ...` (`dhw_store_of`, combi)
+- `PROOF custom_components/heatpump_optimizer/thermal_model.py:2361 LINE_REVERT: ...` (`_single_valve_rates`)
+- `PROOF custom_components/heatpump_optimizer/thermal_model.py:2508 LINE_REVERT: ...` (`valve_charge_demand`)
+- `PROOF custom_components/heatpump_optimizer/thermal_model.py:3998 LINE_REVERT: ...` (`_simulate_step_two_zone`)
+- `PROOF custom_components/heatpump_optimizer/thermal_model.py:4652 LINE_REVERT: ...` (`simulate_trajectory_batch`, buffer)
+- `PROOF custom_components/heatpump_optimizer/sysid.py:251 LINE_REVERT: ...`. This kill comes only from "the probe-following readers are the AST's readers of buffer_room_temp ...", because `_held_state` discards the hold power the room fixes. No value check can see it, by design.
+- `PROOF custom_components/heatpump_optimizer/thermal_model.py:2105 LINE_REVERT` and `PROOF custom_components/heatpump_optimizer/coordinator.py:4281 LINE_REVERT` die of `NameError` (the base text names `TANK_ROOM_AMBIENT_TEMP` and the local `inlet`, both gone). That is not the fix's reason, so they are no proof. The behaviour they stood for is the alias's removal and the inlet's fold, held by "the fixed ambient name survives only as the default's definition, its delta and its alias" and "the live-sensor resolver returns the probe beside the inlet's configured mean (10 °C, no inlet probe)".
+
+The added lines, the other drawn mutants (`--list` minus LINE_REVERT, same command): every one KILLED but two. The added statements: const.py 1013 (the key), 1820 (its age row), 1961 (its window row); coordinator.py 2884, 2885, 2886 (the resolver), 4269 (its call); thermal_model.py 512, 513, 807 (the field and property), 2149, 2360, 4651. Constant swaps and deletes on the touched lines: optimizer.py 1359 CONST_SWAP, 6209 RETURN_DEL and CONST_SWAP, 1358 and 3777 STMT_DEL; thermal_model.py 2153 CONST_SWAP, 2105, 2508 and 3998 STMT_DEL; sysid.py 244 STMT_DEL. The two:
+
+- `PROOF custom_components/heatpump_optimizer/entry_config.py:137 STMT_DEL: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit` and `PROOF custom_components/heatpump_optimizer/config_flow.py:1659 STMT_DEL: killed by tests/features_inputs.py, ...`. The slot survived tests/features_model.py, so "the entry parses the sensor as an entity slot: its id, and unset when absent" was added for it.
+- custom_components/heatpump_optimizer/sysid.py:251 CONST_SWAP (the slab row's right-hand side `0.0` to `1.0`): a constant that predates this diff, on a line it changed only in the tank row's room term. The predecessor dismissed the same site. See `## Unpinned sites`.
+
+By hand, a scratch `git worktree` at HEAD: optimizer.py:6209 with `max(0.0, temp - p.buffer_room_temp)` replaced by `(temp - p.buffer_room_temp)` turns "under 60 °C air the charge ceiling takes no gain from it ..." red, `[(50.47255737357773, 48.582327836193144)]`, and nothing else.
+
+Fix reverted (base production, head tests/features_model.py, a `git worktree` at f6ac703681): the script stops at import, `ImportError: cannot import name '_live_sensor_fields' from 'heatpump_optimizer.coordinator'`.
+
+## Unpinned sites
+
+`tools/pr/ci_predict.py` (prepr's `ci predict` step) at this head: 3 sites the diff adds with no ledger pin, predicted ADDED UNPINNED on `tests / mutation`. Two STALE PIN records named lines this diff rewrote. They are deleted in f2c0f0466c because mutation-autofix never drops one: `_model_corrections` GUARD_OFF 6028069f (the inlet guard, now `_live_sensor_fields`' conditional, which the same tests/features.py inlet checks drive) and `_buffer_charge_ceiling.net` RETURN_DEL c52b53d0.
+
+- custom_components/heatpump_optimizer/optimizer.py:6209 CLAMP_DROP: pinned by mutation-autofix. Killed here by "under 60 °C air the charge ceiling takes no gain from it, closing at the pump's own 50 °C; ..." (`## Mutation proof`, by hand), which replaced the falsified survivor_triage record.
+- custom_components/heatpump_optimizer/optimizer.py:6209 RETURN_DEL: pinned by mutation-autofix. Killed here (`PROOF ... optimizer.py:6209 RETURN_DEL`) by the census drivers; old pin c52b53d0 deleted.
+- custom_components/heatpump_optimizer/thermal_model.py:807 RETURN_DEL: pinned by mutation-autofix (the `buffer_room_temp` property's return; no old pin). Killed here (`PROOF ... thermal_model.py:807 RETURN_DEL`) by the probe census and the matrix.
+
+custom_components/heatpump_optimizer/sysid.py:251 CONST_SWAP (`## Mutation proof`) is not a site the CI lane draws; ci_predict lists none at it. Carry: dismissed: a pre-existing constant the room does not reach, no CI-lane site
+
+## Null control
+
+- No sensor configured: the parameters carry `buffer_room_current = None` and `buffer_room_temp = 20.0` ("null control: with no sensor configured the parameters carry no reading and read the 20 °C reference room"). `_model_corrections` publishes `None`, which equals the dataclass default, so no reader moves.
+- A probe reading the number's own 20 °C is bitwise equal to no probe for every census reader ("a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit"). In the matrix, an absent or unavailable probe is bitwise equal to its twin in all 96 such rows.
+- Goldens: `PYTHONPATH=tests/hastub GOLDEN_MODE=drift python3 tests/env_drift.py --all f6ac703681eb68fc7d03ea01a0b4e97d13dccf40` reads `NO UNCLAIMED DRIFT: 56 scenario(s) checked` and `NO STALE FIXTURE: 56 committed fixture(s)`. Every solve fixture is byte-identical. Only the float-free `config_flow` moves, its 3 leaves "present on one side only". It is claimed in tests/golden/claimed_drift.txt, replacing #4113's claim line, and re-recorded with `golden.py --record --only config_flow`.
+- Stored learner state: no payload key added or read; the buffer cooling rate is stored as before.
+
+## Raise justification
+
+class_excess_loc +1 (the `buffer_room_temp` property on `ThermalParameters`) and module_excess_loc +15: config_flow.py +2 (field, import), const.py +3 (key, age row, window row), coordinator.py +8 (resolver, import, net of the class's -5), thermal_model.py +2 (field, property, net of the alias's -4). Recorded with `python3 tests/structure.py --record --allow-regression=...`, the reason in 4c99f09545's message, under the mandate in force (RULINGS.md, scope all, until 2026-12-15T12:00Z); approval stays the reviewer's at merge.
+Payments tried: the five below, three taken and two refused, measured with `python3 tests/structure.py`.
+- taken: `TANK_ROOM_AMBIENT_TEMP` removed (thermal_model.py -4);
+- taken: the inlet's live-or-seasonal resolution moved out of the coordinator class into the shared resolver (class -5, so max_class_loc fell 7627 → 7622 and is re-recorded);
+- taken: the new field's comment, the property's docstring, the age row's comment and the resolver's docstring compacted (from +31 to +15);
+- refused: moving `_live_sensor_fields` and `_dhw_inlet_c` into inputs.py, under its 2000-line limit. That would move module lines to a module the metric does not reach, and it would pull `dt_util` and the seasonal model into the pure layer: code moved to an unmeasured path, which fixer.md step 17 refuses;
+- refused: inlining `_dhw_inlet_c` into the resolver. tests/finite_boundary.py and dev/audit/rounds/round11/D1/s2/staleness_unread.py drive it by name.
+Architecture score: dS +0.0012 IMPROVES
+
+## Figures
+
+At `f2c0f0466c7371b0153d8010550be2e5fbc831e9`, PYTHONPATH=tests/hastub, this host (x86_64, OPENBLAS_CORETYPE Haswell):
+
+- tests/features_model.py: ALL 73 FEATURE CHECKS (MODEL SEAM) PASSED (66 at the merge base): `PYTHONPATH=tests/hastub python3 tests/features_model.py`
+- tests/features_inputs.py: ALL 18 FEATURE CHECKS (inputs) PASSED (15 at the merge base): `PYTHONPATH=tests/hastub python3 tests/features_inputs.py`
+- under every kernel CI draws: `bash tools/audit/seat/cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/features_model.py` reads `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`
+- D12 matrix rows: 144, `len(_TR_MX_ROWS)` asserted equal to 2·3·2·2·3·2 in the check. Null control: dropping the `combi_tank_active` key made the 8 buffer-absent combi rows red (the first draft of the check).
+- readers driven with the probe: 22, `_tr_readers()` compared as a set to `_TR_DRIVERS`; follow set 11, compared to the AST's `buffer_room_temp` readers. Null control: sysid.py:251 reverted turns that comparison red (`## Mutation proof`).
+- probe read cases: 11 (`_TR_READS`), one per way a configured probe can be usable or not, each against the 12 °C number
+- structure: `python3 tests/structure.py` passes at the recorded budgets (`## Raise justification`)
+- Architecture score: `python3 tools/audit/archscore/score.py --diff f6ac703681eb68fc7d03ea01a0b4e97d13dccf40` reads `Architecture score: dS +0.0012 IMPROVES` (coord_footprint 2473 → 2471)
+- scope: `python3 tests/closure.py select --diff f6ac703681eb68fc7d03ea01a0b4e97d13dccf40` reads `MODE: SCOPED -- 36 script(s) run, 4 scoped out`. Run at 004a78f8f2 as `GATE_SCOPE=auto GOLDEN_MODE=drift GOLDEN_REF=f6ac703681eb68fc7d03ea01a0b4e97d13dccf40 ./tests/run.sh`: `5 TEST SCRIPT(S) FAILED` (env_drift.py --all: config_flow unclaimed; features.py 3 of 6461: the runtime-field and staleness registries; entities.py 6 of 2896: the configuration reference, the falsified triage mark, the features.py line freeze; doc_claims.py: two comment sentences over 40 words; typing_ruler.py: a bare `dict` return). Each was repaired and its script re-run alone: `env_drift.py --all` as above under `## Null control`; `PYTHONPATH=tests/hastub python3 tests/features.py` ALL 6461 FEATURE CHECKS PASSED and `python3 tests/entities.py` ALL 2896 ENTITY CHECKS PASSED on the tree committed as 22a01db98d; `tests/doc_claims.py` ALL 449 checks PASSED, `HPO_TYPING_PYTHON=/opt/hpo/venv-ha/bin/python python3 tests/typing_ruler.py` ALL 9 and ALL 12 PASSED, `tests/features_model.py` and `tests/validate.py` (NO ISSUES) at bfa19a6741; f2c0f0466c deletes two ledger files only. The other 31 scripts the scope ran passed, stress.py and harness_headers.py among them
+- `python3 dev/audit/harnesses/features_freeze.py --check`: FEATURES FREEZE: HOLDS (0 refusal(s)). tests/features.py is at its frozen 106452 lines.
+
+## Red checks
+
+- `budget-raise-gate / budget-raise-gate`, predicted by prepr's pr-body step: class_excess_loc 16992 → 16993 and module_excess_loc 21669 → 21684 against origin/main at this head (21670 → 21685 at the first merge base) in tests/structure_budgets.json, red until an approving review at the head. The red is the approval point the raise requires (`## Raise justification`), not a defect. `python3 tests/structure.py` caught the growth locally before the first push, so no cheaper detector is owed.
+- `tests / closures`, introduced by this branch, not inherited: job 146130663656 (run 47664282717, at 90b2140bda761d4568b533389d18514c644d6e2a) and job 146146357267 (run 47667823290, at 37614645a4e2749b33c3a6366b58be9139f5bb73) each end `UNDER-SCOPED: tests/features_inputs.py really reads 8 file(s) the committed closure does not list` (config_flow.py, device_prefill.py, name_match.py, prefill_offer.py, quick_setup.py and three tests/hastub modules: data_entry_flow.py, helpers/selector.py, helpers/translation.py). Cause: 0a35f720ce added the module-level `from heatpump_optimizer import config_flow as _br_cf` to tests/features_inputs.py without re-recording its closure; `features_inputs.py`'s closure lists config_flow.py at neither origin/main 3f0c3c8393 nor this head. Repaired by closures-autofix's `ci: re-record closures` 4cbea7631d (github-actions[bot], 2026-12-06T16:01Z), which adds exactly those 8 files and is on the pull request's head 0764278663; it is not an ancestor of this handoff ref 1cef92f1f5, whose parallel merge of 37614645a4 predates it, so this ref's tests/closures.json still omits the 8 files and the carry onto #4154 keeps 4cbea7631d. Cheaper detectors, two, both existing: (1) `tools/pr/ci_predict.py`'s under-scoped arm, about 13 to 17 s inside every prepr, ran and printed `CI PREDICT: no closures, fast, governance or instrument red predicted` at this head with both its own copy and origin/main f119b8260f's; process state (c). Its `SEARCH = ("", "tests", "tests/hastub")` omits `custom_components`, so `top_imports` resolves `from heatpump_optimizer import config_flow` (and `const`, `import heatpump_optimizer.config_flow`, `from heatpump_optimizer.config_flow import X`) to no file, while its null controls `from harness import FakeHass` -> tests/harness.py and, from coordinator.py, `from . import config_flow` -> config_flow.py resolve. Adding the package root to the search is one more static path probe per unresolved import, inside the arm's existing seconds, against the 46 min the red job ran (15:11Z to 15:57Z in job 146130663656's log) plus an autofix cycle per miss, for every test diff adding a top-level `heatpump_optimizer.*` import. Carry: R11-PREDICT-RESIDUE. (2) prepr's closures step, a local `derive_closures.sh --single tests/features_inputs.py` (41.7 s recorded at 4cbea7631d), which the owner's scoped-prepr ruling skips (`PREPR_SKIP_CLOSURES=1`) and leaves to closures-autofix by design; no change owed there. Carry: dismissed: owner ruling skips it
+- `tests / mutation`, predicted by `tools/pr/ci_predict.py`: the three ADDED UNPINNED sites under `## Unpinned sites`. mutation-autofix committed their pins in 37614645a4 (`ci-autofix.md`), merged into this head. The cheaper detector exists and ran: `tools/pr/ci_predict.py` inside `prepr.sh`, about 19 s here, which is how the sites are named above. No further detector is owed.
+
+## Forward-carry
+
+- Carry 0, installs table row for the probe (body item b1c9c37d): the supported-installs registry (`tools/audit/enumerate.py d12-installs`) is not on main at this merge base; it is in R11-DOCS-SUPPORTED-INSTALLS's open work. The row's gate is the per-refresh read: true only with `buffer_room_temp_entity` configured, `also_needs` that key. The production predicate is `ThermalParameters.buffer_room_current is not None` (set by `_live_sensor_fields`). A gate true on the number's fallback is refused by the registry's empty-M branch. Carry: R11-DOCS-SCREENSHOTS
+- Carry 1, tank standing loss by surroundings (body item eee44c8d): enters only citing a production predicate, `needs hot-water tank or buffer tank`; no `when=` gate is added by this diff. Carry: R11-DOCS-SCREENSHOTS
+- A forecast-following buffer room: an outdoor buffer could follow the outdoor forecast per plan step, not only the probe's reading held over the horizon. That makes the DHW LP's constant standby gain a per-step series. It is an owner product question; the 2026-12-05 ruling (an entity with the number as fallback) did not cover it. Carry: R11-D12-tank-ambient-entity
+- dev/audit/rounds/round10/D2/s1/m1_thermal.py perturbs `tm.TANK_ROOM_AMBIENT_TEMP`, which this diff removes. It is an earlier round's evidence. Carry: dismissed: earlier rounds' evidence records stay as written
+
+## Friction
+
+none
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
+
