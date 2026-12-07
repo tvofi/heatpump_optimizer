@@ -1349,6 +1349,18 @@ def _group_checks(check) -> None:
             rc = main([*flags, "--publish"])
         check("the printed line round-trips to a payload byte-identical to the flag path's --publish",
               rc == 0 and fetched(line, "PAYLOAD.json") == old.getvalue().rstrip("\n"))
+        refs = git(work, "ls-remote", "--heads", "origin")
+        saved_rate, RATE_RUN = RATE_RUN, rate_stub(10)
+        paced_err = io.StringIO()
+        try:
+            with contextlib.chdir(work), contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(paced_err):
+                paced = main([*flags, "--publish"])
+        finally:
+            RATE_RUN = saved_rate
+        check("the flag path's --publish below the floor refuses in one PACED line and publishes nothing",
+              paced != 0 and paced_err.getvalue().startswith("cloud_dispatch: refused: PACED:")
+              and paced_err.getvalue().count("\n") == 1
+              and git(work, "ls-remote", "--heads", "origin") == refs)
         content = lambda text: json.loads(text)["job_config"]["ccr"]["events"][0]["data"]["message"]["content"]
         msg = fetched(line, "PROMPT.md")
         ptr = content(fetched(line, "PAYLOAD.json"))
@@ -1894,6 +1906,11 @@ def _pace_checks(check) -> None:
             got = held(14000, env)
             check(f"{FIRES_PER_WINDOW} fires in the window hold until the oldest leaves it",
                   got is not None and got[1] == now + 1200 and "3 fires in the last 1800 s, at most 3" in got[0])
+            log.write_text("".join(f"{int(now - age)} x\n" for age in (100, 400, 900, 1700)))
+            got = held(14000, env)
+            check("four fires in the window hold until 900 s after now, when the earliest of the newest three leaves",
+                  got is not None and got[1] == now + 900
+                  and "4 fires in the last 1800 s, at most 3" in got[0])
             log.write_text(f"{int(now - 1800)} old\n{int(now - 60)} a\n{int(now - 120)} b\n")
             check("a fire 1800 s old has left the window", held(14000, env) is None)
             log.write_text(f"{int(now - 1799)} edge\n{int(now - 60)} a\n{int(now - 120)} b\n")
@@ -1912,6 +1929,25 @@ def _pace_checks(check) -> None:
                   rc == 3 and "pace: hold: core remaining 10" in out.getvalue()
                   and "earliest fire 2026-12-06T15:35:39Z" in out.getvalue()
                   and log.read_text() == f"{int(now)} dispatch/fixer-t\n")
+            kept = "1 kept\n"
+            log.write_text(kept)
+            RATE_RUN = rate_stub(14000)
+            bare = io.StringIO()
+            with contextlib.redirect_stdout(bare):
+                rc = pace([], env, now)
+            check("pace with no --record fires and leaves the fire log byte-identical",
+                  rc == 0 and log.read_text() == kept and bare.getvalue().startswith("pace: fire "))
+            labelled = io.StringIO()
+            with contextlib.redirect_stdout(labelled):
+                rc = pace(["--record"], env, now)
+            check("pace --record with no label appends one line whose label is the bytes ' fire'",
+                  rc == 0 and log.read_text() == kept + f"{int(now)} fire\n")
+            log.unlink()
+            missing = io.StringIO()
+            with contextlib.redirect_stderr(missing):
+                got = pace_hold(env, now)
+            check("a missing fire log is an empty window: nothing is said and the fire is not held",
+                  got is None and missing.getvalue() == "")
         err = io.StringIO()
         RATE_RUN = rate_stub(14000)
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
