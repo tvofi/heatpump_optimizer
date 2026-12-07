@@ -14135,6 +14135,7 @@
     "tests/throwaway_git.sh",
     "tools/audit/seat/merge_train.py",
     "tools/audit/seat/pr_args.sh",
+    "tools/audit/seat/toolchain.py",
     "tools/audit/seat/train.sh"
    ],
    "probes": [
