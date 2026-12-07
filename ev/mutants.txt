@@ -1,0 +1,16 @@
+NULL rc=0
+CONST rc=1
+  FAIL the ring keeps the last eight weekly snapshots, taken or loaded  [taken 16, loaded 16]
+1 of 575 FEATURE CHECKS (surface) FAILED
+OB_CMP rc=1
+  FAIL a bias exactly on the band edge never counts toward the drift alarm; one ulp over does  [edge alarmed=True days=7; over alarmed=True]
+1 of 575 FEATURE CHECKS (surface) FAILED
+BR_BOOLOP rc=1
+  FAIL before the alarm raises, restore keeps a snapshot taken inside the streak  [alarmed=False streak='2026-01-16' restore={'older': True}]
+1 of 575 FEATURE CHECKS (surface) FAILED
+BR_CMP rc=1
+  FAIL during an alarm, a snapshot taken on the streak's first day is skipped for an older one  [alarmed=True restore={'streak_day': True}]
+1 of 575 FEATURE CHECKS (surface) FAILED
+BR_GUARD rc=1
+  FAIL restore warns once on a malformed accuracy field and never on an absent one  [malformed warned [], absent warned []]
+1 of 575 FEATURE CHECKS (surface) FAILED

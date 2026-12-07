@@ -1,0 +1,16 @@
+#!/bin/bash
+# usage: mut.sh <head> <outdir>; applies each spec mutant to a git-archive copy and runs tests/features_surface.py
+H=$1; O=$2; F=custom_components/heatpump_optimizer/snapshots.py
+run(){ name=$1; old=$2; new=$3; D=$(mktemp -d); git archive $H | tar -x -C $D
+  if [ -n "$old" ]; then python3 - "$D/$F" "$old" "$new" <<'PY'
+import sys;p,o,n=sys.argv[1:];s=open(p).read();assert s.count(o)==1,(o,s.count(o));open(p,'w').write(s.replace(o,n))
+PY
+  fi
+  (cd $D && PYTHONPATH=tests/hastub timeout 600 python3 tests/features_surface.py > $O/$name.log 2>&1; echo "$name rc=$?") 
+  grep -E 'FAIL|passed|failed' $O/$name.log | grep -v '^ *ok' | tail -4; rm -rf $D; }
+run NULL "" ""
+run CONST "RING_SIZE = 8" "RING_SIZE = 16"
+run OB_CMP "and abs(float(bias)) > BIAS_BAND_C" "and abs(float(bias)) >= BIAS_BAND_C"
+run BR_BOOLOP "if self.alarmed and self._streak_started:" "if self.alarmed or self._streak_started:"
+run BR_CMP "if not taken_day or taken_day >= self._streak_started:" "if not taken_day or taken_day > self._streak_started:"
+run BR_GUARD "                if accuracy is not None:" "                if False:"

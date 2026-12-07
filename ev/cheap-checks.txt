@@ -1,0 +1,14 @@
+VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0 (0 line revert(s), 0 hand-owed)
+FEATURES FREEZE: HOLDS (0 refusal(s))
+NORMALIZED mutation_budgets.json and mutation_ledger/: 7932 disposition(s), 0 retired key(s) naming no site
+BOOLOP 0
+CMP_BOUND 0
+CONST 0
+GUARD_OFF 0
+RETURN_DEL 0
+CLAMP_DROP 0
+RAISE_DEL 0
+STRUCTURE RATCHET PASSED
+  MODE: FULL -- every test script runs, nothing is scoped out.
+?? ".git\n/"
+  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
