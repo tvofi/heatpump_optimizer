@@ -104263,13 +104263,32 @@ def _sv_starts(dhw, share=None):
 _sv_space = _sv_starts(False)
 _sv_space_commits = list(_sv_commits)
 _sv_dhw = _sv_starts(True)
+_sv_dhw_commits = list(_sv_commits)
 R.check(
-    "the first multi-start of each solve path starts one run at the lower "
+    "the space-only solve's first multi-start starts one run at the lower "
     "bound, the all-off plan (D0-s3-02)",
-    bool(_sv_space) and bool(_sv_dhw)
-    and all(any(np.array_equal(s, lb) for s in starts)
-            for starts, lb in (_sv_space[0], _sv_dhw[0])),
-    f"{len(_sv_space)} space-only and {len(_sv_dhw)} DHW multi-starts",
+    bool(_sv_space) and any(np.array_equal(s, _sv_space[0][1]) for s in _sv_space[0][0]),
+    f"{len(_sv_space)} space-only multi-starts",
+)
+R.check(
+    "the DHW path's first multi-start descends from no all-off start, and its "
+    "commit stage ranks the all-off plan beside the descent's on the true "
+    "objective (D0-s3-02 without the descent the nightly owner replay could "
+    "not afford)",
+    bool(_sv_dhw) and bool(_sv_dhw_commits)
+    and not any(np.array_equal(s, _sv_dhw[0][1]) for s in _sv_dhw[0][0])
+    and any(np.array_equal(r, _sv_dhw_commits[0][1]) for r in _sv_dhw_commits[0][0]),
+    f"{len(_sv_dhw)} DHW multi-starts, {len(_sv_dhw_commits)} commit stages",
+)
+_sv_flat = (None, lambda x, *a: float(np.sum(x)), None, None)
+_sv_idle = _sv_mock.Mock(config=_sv_mock.Mock(start_price=0.0, clamp_planned_levels=False))
+_sv_low, _sv_twin = np.zeros(4), np.zeros(4)
+R.check(
+    "an unengaged commit stage ships the relaxed plan its scope scores lowest, "
+    "the first on a tie, so the all-off plan a DHW solve hands it is ranked "
+    "there too (D0-s3-02)",
+    _sv_optmod._commit_runs(_sv_idle, None, _sv_flat, [np.ones(4), _sv_low], None, 1)[0] is _sv_low
+    and _sv_optmod._commit_runs(_sv_idle, None, _sv_flat, [_sv_low, _sv_twin], None, 1)[0] is _sv_low,
 )
 R.check(
     "the space-only solve commits the all-off plan beside the descent's run, "
