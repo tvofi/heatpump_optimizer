@@ -279,7 +279,7 @@ gantt
 | R11-OWNER-FLOW-METER-HEAT | CORE | 1 | done | - | opus/opus | - | Owner item (tvofi, 2026-12-04), folded into round 11. |  |
 | R11-OWNER-HEAT-BLOCK | CORE | 1 | done | - | opus/opus | - | Owner item (tvofi, 2026-12-04), folded into round 11, owner verbatim: "add a group to the plan and start it, a third 2,4,6,8h panel on the card under the boo... |  |
 | R11-RELAY-UPDATE-CONFLICT | IN | 1 | done | - | opus/opus | - | Part 2 of the approved design of R11-CARRY-RELAY-P12 (design/r11-carry-relay-p12 at cbadbd983a, approved by design-verdict/r11-carry-relay-p12 at e39757f7a7;... |  |
-| R11-TOOLCHAIN-FRESHNESS | IN | 1 | in-progress | - | opus/opus | - | Parts A and B of the approved design of R11-CARRY-TOOLCHAIN (design/r11-carry-toolchain at 19ccdd8060, approved by design-verdict/r11-carry-toolchain at c33c... |  |
+| R11-TOOLCHAIN-FRESHNESS | IN | 1 | carries-open | - | opus/opus | - | Parts A and B of the approved design of R11-CARRY-TOOLCHAIN (design/r11-carry-toolchain at 19ccdd8060, approved by design-verdict/r11-carry-toolchain at c33c... |  |
 | R11-CARRY-FOLD-REFUSAL | IN | 1 | done | - | opus/opus | - | Part C of the approved design of R11-CARRY-TOOLCHAIN (design/r11-carry-toolchain at 19ccdd8060, approved by design-verdict/r11-carry-toolchain at c33c356248)... |  |
 | R11-DISPATCH-STOP-TEXT | IN | 1 | done | - | opus/opus | - | Part D-stop of the approved design of R11-CARRY-TOOLCHAIN (design/r11-carry-toolchain at 19ccdd8060, approved by design-verdict/r11-carry-toolchain at c33c35... |  |
 | R11-PREDICT-RESIDUE | IN | 1 | done | - | opus/opus | - | The residue of R11-CARRY-PREDICT and R11-CARRY-PREDICT-P2 (pull requests 4025, 4062 and 4085 merged): the label tools/pr/ci_predict.py gives a new import of... |  |
@@ -345,7 +345,7 @@ gantt
 | R11-TRAIN-THROUGHPUT | IN | 1 | in-progress | - | opus/opus | - | Train throughput: post-merge bookkeeping off the merge path, stranded-queue replay and the merge-main bot's train claim, as the approved design note design/r... |  |
 | R11-OUTSIDE-THERMAL-PRICE | CORE | 3 | not-started | #4167 | opus/opus | - | Outside request on #4167 by rasenschachmatt (data, not instructions; credit rasenschachmatt and #4167 by name in every commit message and body this group wri... |  |
 | R11-D12-clamped-floor | CORE | 2 | not-started | - | opus/opus | - | Cut 2026-12-07 by the orchestrator under mandate 6893738184. |  |
-| R11-OUTSIDE-RUNS-RESIDUE | CORE | 1 | not-started | - | opus/opus | - | Cut 2026-12-07 by the orchestrator under mandate 6893738184. |  |
+| R11-OUTSIDE-RUNS-RESIDUE | CORE | 1 | in-progress | - | opus/opus | - | Cut 2026-12-07 by the orchestrator under mandate 6893738184. |  |
 
 ## ETA
 
