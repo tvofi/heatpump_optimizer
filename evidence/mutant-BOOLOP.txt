@@ -1,4 +1,0 @@
-head b5128c7290647d642d044dc26d8c5bd0954e53b2; mutant BOOLOP
-  FAIL before the alarm raises, restore keeps a snapshot taken inside the streak  [alarmed=False streak='2026-01-16' restore={'older': True}]
-1 of 509 FEATURE CHECKS (surface) FAILED
-rc=1
