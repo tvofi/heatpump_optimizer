@@ -25,7 +25,8 @@ const { makeCardContext, loadCard, buildCard, collect, CARD_PATH, frozenDateClas
 const args = process.argv.slice(2);
 const plants = JSON.parse(fs.readFileSync(args[0], "utf8"));
 const arm = args.includes("--arm") ? args[args.indexOf("--arm") + 1] : "none";
-const only = args.includes("--only") ? new RegExp(args[args.indexOf("--only") + 1]) : null;
+// --only <text>: keep the plants whose name contains <text>, literally (no pattern built from argv).
+const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
 let src = fs.readFileSync(CARD_PATH, "utf8");
 // --arm registry-noscan: registry arm plus the in-memory fix: statEntity never suffix-scans for the tank
 // probe (the rule HistorySource.entityIds already states for its probes); foreign_probe_* must fall to 0.
@@ -113,7 +114,7 @@ function perturb(st, pres) {
 }
 
 for (const [plant, states0] of Object.entries(plants).sort()) {
-  if (!states0 || (only && !only.test(plant))) continue;
+  if (!states0 || (only !== null && !plant.includes(only))) continue;
   const st = JSON.parse(JSON.stringify(states0));
   const pres = presence(plant, st);
   perturb(st, pres);
