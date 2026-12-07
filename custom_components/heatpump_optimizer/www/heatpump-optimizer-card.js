@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.2.1";
+const CARD_VERSION = "10.2.3";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -70,6 +70,7 @@ const STRINGS = {
     "health.p_unknown_value": "Unrecognised state",
     "health.p_not_boolean": "Not a yes/no flag",
     "health.p_unknown_unit": "Unknown unit",
+    "health.p_no_flow": "No flow while running",
     "health.p_not_configured": "Not set up",
     "health.ago": "{age} ago",
     "health.limit": "limit {limit}",
@@ -1006,6 +1007,7 @@ const STRINGS = {
     "health.p_unknown_value": "Okänt tillstånd",
     "health.p_not_boolean": "Ingen ja/nej-flagga",
     "health.p_unknown_unit": "Okänd enhet",
+    "health.p_no_flow": "Inget flöde under drift",
     "health.p_not_configured": "Inte inställd",
     "health.ago": "{age} sedan",
     "health.limit": "gräns {limit}",
@@ -1890,6 +1892,7 @@ const STRINGS = {
     "health.p_unknown_value": "Unbekannter Zustand",
     "health.p_not_boolean": "Kein Ja/Nein-Wert",
     "health.p_unknown_unit": "Unbekannte Einheit",
+    "health.p_no_flow": "Kein Durchfluss im Betrieb",
     "health.p_not_configured": "Nicht eingerichtet",
     "health.ago": "vor {age}",
     "health.limit": "Grenzwert {limit}",

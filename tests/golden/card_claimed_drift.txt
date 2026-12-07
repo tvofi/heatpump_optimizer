@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.2.1
+# claims-for: 10.2.3
 #
-# v10.2.1: COP performance map; combi-tank hot water counted by use. The stamp empties the list; the
+# v10.2.3: Toolchain freshness, mutation pins, review fixes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 

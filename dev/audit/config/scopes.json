@@ -440,7 +440,7 @@
      "files": [
       "tests/{a,b,c,d,fi,fr}*",
       "tests/features_*",
-      "tools/{plan,release}/**"
+      "tools/release/**"
      ],
      "steps": [
       "M1",
@@ -467,6 +467,7 @@
       ".claude/hooks/*.sh",
       ".claude/workflows/*.js",
       "dev/audit/harnesses/**",
+      "tools/plan/**",
       "tools/policy/**",
       "tests/g*"
      ],
