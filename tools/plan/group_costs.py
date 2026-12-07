@@ -372,6 +372,10 @@ def stage_of(g, opened):
     return s, pr
 
 
+#: The seat draw when no closed group of the size has fired: one fixer, one reviewer.
+ONE_SEAT_POOL = [{"fixer": 1, "reviewer": 1, "designer": 0, "design-reviewer": 0}]
+
+
 def simulate(g, stage, fired, dist, rev_corr, classes, scale, rng, sims):
     size = g.get("size") or "M"
     gm = g.get("model") or {}
@@ -379,10 +383,10 @@ def simulate(g, stage, fired, dist, rev_corr, classes, scale, rng, sims):
     if stage == "owner-act":
         return 0.0, 0.0, {}, None
     if stage == "carries-open":
-        pool, fired, size_used = dist.get("S") or dist.get(size), collections.Counter(), "S"
+        pool, fired, size_used = dist.get("S") or dist.get(size) or ONE_SEAT_POOL, collections.Counter(), "S"
     else:
         size_used = size if dist.get(size) else ("L" if size == "XL" and dist.get("L") else "M")
-        pool = dist.get(size_used) or [{"fixer": 1, "reviewer": 1, "designer": 0, "design-reviewer": 0}]
+        pool = dist.get(size_used) or ONE_SEAT_POOL
     minimum = collections.Counter()
     if stage == "pr-open":
         minimum["reviewer"] = 1
@@ -608,6 +612,12 @@ def self_test():
             raise AssertionError("a roster path the ref does not carry was read")
         except SystemExit as exc:
             assert "REFUSED" in str(exc), exc
+    # a group with open carries and no closed group of size S or its own size draws the one-seat
+    # default pool, as every other stage does, never an empty one
+    cls = {"fixer/opus/M": {"obs": [2.0], "blended_hours": 2.0},
+           "reviewer/opus/-": {"obs": [1.0], "blended_hours": 1.0}}
+    got = simulate({"size": "M"}, "carries-open", collections.Counter(), {}, 1.0, cls, 1.0, random.Random(1), 5)
+    assert got == (3.0, 3.0, {"fixer": 1.0, "reviewer": 1.0}, "S"), got
     # main's default state paths take the round from the roster, or --round with a --roster fixture
     with tempfile.TemporaryDirectory() as td:
         def state(n):
