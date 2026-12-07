@@ -23,3 +23,15 @@ Reading: dropping H/2 costs c921 +0.797; any 0.2E/0.35E anchor beside H/2 costs 
 What holds at the tip: flat-fee null control (tests/features.py `# --- #1 null control` block, features_block.py) ok on SkylakeX, Haswell, Sandybridge, Nehalem (`cloud-setup.sh --kernels`: red on none). `env_drift.py --all 7c3931e760` (Haswell): NO UNCLAIMED DRIFT, 56 scenarios, with r2's four claims withdrawn (claimed_drift.txt byte-identical to main). tests/features.py's cold-start block (#224 stage 3) rewritten for m: one-zone set, two-zone set and space-only set pinned by literal starts; `mutant_run.py --probe` PROOF on optimizer.py 2178 LINE_REVERT, 2219 GUARD_OFF, 2220 STMT_DEL/CONST_SWAP, 2235 CONST_SWAP, 2239/2243 STMT_DEL, 2240 CMP_BOUND/CONST_SWAP, 2246 GUARD_OFF/CONST_SWAP, 2247 CALL_DEL/CONST_SWAP; 5674 LINE_REVERT/STMT_DEL and 5934/5942 STMT_DEL killed by the D0-s3-02 block. The four stale `_space_starts` pins are deleted.
 
 Not done at this stop: `tests/structure.py` reads `FAIL class_excess_loc 16967 > 16966 (+1)` and `FAIL module_excess_loc 21669 > 21661 (+8)` against main's budgets (unpaid; the payment depends on the ruled set); the owner replay cost against 589.7; the D0-s1-01 section of tests/optimality.py still holds the wood-coil-unsensed row as a hard check; prepr.sh; body_push.sh.
+
+---
+
+Second stop: `bash tools/audit/seat/body_push.sh r11-reintake-dhw-seeds-r3 BODY.md` refuses the code tip dbfa6e50d5 with REVIEW-PACKET. Its last lines:
+
+    review_packet: REFUSE structure: tests/structure.py refuses the head merged with main: message: main's history keeps it and never a pull-request body.
+    review-packet handoff: no group at dbfa6e50d596, 0 live, 0 dispatched carries, 1 refused
+    body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+    body_push: REFUSED REVIEW-PACKET
+    body_push: refused body kept at handoff-wip/r11-reintake-dhw-seeds-r3-body 2ee6ea8da016c268c02c5727e38cacc9fd566ef0
+
+The refusal is the structure ratchet above (`class_excess_loc` +1, `module_excess_loc` +8 against main's budgets). Its payment is code in `_space_starts`, whose shape the ruling decides, so it was not paid here. The predictor passed this head (no PREDICTOR refusal); fill-red wrote `tests / mutation` for 7 unpinned sites under `## Red checks`.
