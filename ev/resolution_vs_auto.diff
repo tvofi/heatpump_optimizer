@@ -1,0 +1,47 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 9fc43d4433..54ab12eff9 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -5733,12 +5733,8 @@ class HeatPumpOptimizer:
+             buffer_temps,
+             _,
+             wood_temps,
+-<<<<<<< 6bc900bf7c13ab347397f30733f82c74f54a100b
+             _,
+-        ) = _space_traj(optimal_power)
+-=======
+         ) = _space_traj(_shipped_and_received(self, optimal_power, None, None)[2])
+->>>>>>> dc1c8966a79a1a915bdbe41865d5bc21fbf89aae
+         # The achieved objective, for candidate comparison across valve
+         # schedules. One extra evaluation, robust on the failure path too.
+         achieved_objective = float(objective(optimal_power))
+diff --git a/tests/features_model.py b/tests/features_model.py
+index 4377bd4ea6..01cc0ffdb5 100644
+--- a/tests/features_model.py
++++ b/tests/features_model.py
+@@ -398,7 +398,6 @@ R.check("a baseline key reads as its bucket and curve, writes back as itself, an
+         and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
+         f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
+ 
+-<<<<<<< 6bc900bf7c13ab347397f30733f82c74f54a100b
+ from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
+ from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
+ 
+@@ -829,7 +828,8 @@ R.check(
+         for k, i in (("room", 0), ("slab", 1), ("upper", 2), ("lower", 3), ("buffer", 4))),
+     f"upper scalar {np.asarray(_hy_ft[2]).tolist()} batch {_hy_fb['upper'][0].tolist()}",
+ )
+-=======
++
++
+ # ---------------------------------------------------------------------------
+ # R11 D12 P2-G4: each drawn zone's emitter is published, so the card types the
+ # box from the answer the model derives its slab store from rather than from
+@@ -931,7 +931,6 @@ R.check(
+ )
+ 
+ 
+->>>>>>> dc1c8966a79a1a915bdbe41865d5bc21fbf89aae
+ R.section("every tank loses standing heat to the room it stands in (R11-D12-tank-ambient)")
+ 
+ # One option, ``tank_room_temperature``, names the air around every storage
