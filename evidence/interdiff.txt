@@ -1,0 +1,84 @@
+# own diff at H1 vs B1 and at H2 vs B2, changed-line sets compared per file
+83c97a68 83c97a68 blueprints/automation/economy_mode_on_price_peak.yaml
+9b38ac29 9b38ac29 custom_components/heatpump_optimizer/button.py
+9ae11b4b 9ae11b4b custom_components/heatpump_optimizer/config_flow.py
+40c82ad4 40c82ad4 custom_components/heatpump_optimizer/coordinator.py
+37e51d3a 37e51d3a custom_components/heatpump_optimizer/dhw_schedule.py
+383ce190 383ce190 custom_components/heatpump_optimizer/manual_plan.py
+2aa286b5 2aa286b5 custom_components/heatpump_optimizer/quiet_windows.py
+707f80ce 707f80ce custom_components/heatpump_optimizer/services.py
+b8cf21a0 b8cf21a0 custom_components/heatpump_optimizer/strings.json
+f31a085f 4972f543 custom_components/heatpump_optimizer/translations/de.json
+b8cf21a0 b8cf21a0 custom_components/heatpump_optimizer/translations/en.json
+a88512fb 20d0a012 custom_components/heatpump_optimizer/translations/sv.json
+b646ae89 b646ae89 custom_components/heatpump_optimizer/whatif.py
+7159734a 7159734a custom_components/heatpump_optimizer/wood_fuel.py
+994fb748 994fb748 custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+df97db94 df97db94 dev/audit/rounds/round11/D10/s2/exc_translations.py
+befa8652 befa8652 dev/audit/rounds/round11/D6/s6/checks.py
+87973dec 87973dec dev/audit/rounds/round11/D6/s6/facts.py
+6b71c2a2 6b71c2a2 dev/audit/rounds/round11/D6/s6/ledger.py
+9f7c8119 9f7c8119 dev/programme/carries/carry-1645.json
+d41d8cd9 d41d8cd9 dev/programme/delivery/4104.md
+16470bc7 16470bc7 docs/configuration.md
+e836b7e0 e836b7e0 docs/setup.md
+51c9c98b 51c9c98b tests/card.mjs
+a8228549 a8228549 tests/closures.json
+23f901c6 23f901c6 tests/doc_claims.py
+3a4c0770 3a4c0770 tests/entities.py
+d54d2e54 d54d2e54 tests/features.py
+8eec2e3b c565589f tests/features_actuation.py
+a131459c a131459c tests/features_surface.py
+9ef65597 9ef65597 tests/guard_pins.py
+193a50cd 193a50cd tests/manual_plan.py
+c300c7f4 c300c7f4 tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator.async_simulate.RETURN_DEL.54d1fe9f.json
+3727e824 3727e824 tests/mutation_ledger/killed_by/dhw_schedule.py/_format_day_selector.GUARD_OFF.557d90ae.json
+2d218f0f 2d218f0f tests/mutation_ledger/killed_by/dhw_schedule.py/_format_day_selector.GUARD_OFF.709e45f5.json
+ac0401a6 ac0401a6 tests/mutation_ledger/killed_by/dhw_schedule.py/_format_day_selector.GUARD_OFF.7671c457.json
+77b4e4cf 77b4e4cf tests/mutation_ledger/killed_by/dhw_schedule.py/format_day_selector.BOOLOP.b6c11da7.json
+f6bbcfd4 f6bbcfd4 tests/mutation_ledger/killed_by/dhw_schedule.py/format_day_selector.CMP_BOUND.b6c11da7.json
+051a1d9d 051a1d9d tests/mutation_ledger/killed_by/dhw_schedule.py/format_day_selector.GUARD_OFF.557d90ae.json
+985b093c 985b093c tests/mutation_ledger/killed_by/dhw_schedule.py/format_day_selector.GUARD_OFF.709e45f5.json
+68080668 68080668 tests/mutation_ledger/killed_by/dhw_schedule.py/format_day_selector.GUARD_OFF.7671c457.json
+0bebdc6f 0bebdc6f tests/mutation_ledger/killed_by/dhw_schedule.py/format_day_selector.GUARD_OFF.b6c11da7.json
+20babc81 20babc81 tests/mutation_ledger/killed_by/dhw_schedule.py/format_day_selector.RETURN_DEL.b73eba62.json
+376d5e65 376d5e65 tests/mutation_ledger/killed_by/quiet_windows.py/Overlap.__str__.RETURN_DEL.36ac6b71.json
+d96333bc d96333bc tests/mutation_ledger/killed_by/quiet_windows.py/overlap_problem.GUARD_OFF.8a6c7642.json
+0f1fd53e 0f1fd53e tests/mutation_ledger/killed_by/quiet_windows.py/overlap_problem.GUARD_OFF.8a6c7642~2.json
+1dbeb866 1dbeb866 tests/mutation_ledger/killed_by/quiet_windows.py/overlap_problem.GUARD_OFF.b819b109.json
+cc44f458 cc44f458 tests/mutation_ledger/killed_by/services.py/_simulate_refused.GUARD_OFF.643539d8.json
+899f95eb 899f95eb tests/mutation_ledger/killed_by/services.py/_simulate_refused.GUARD_OFF.6b9a3b89.json
+82bd25c8 82bd25c8 tests/mutation_ledger/killed_by/services.py/_simulate_refused.GUARD_OFF.ce8ec191.json
+581e5940 581e5940 tests/mutation_ledger/killed_by/services.py/handle_simulate_plan.GUARD_OFF.a3984df5.json
+e27d7065 e27d7065 tests/mutation_ledger/killed_by/services.py/handle_simulate_plan.GUARD_OFF.c59ef218.json
+74e279d8 74e279d8 tests/mutation_ledger/killed_by/services.py/handle_simulate_plan.GUARD_OFF.d91a14d4.json
+b603c2b0 69a84e44 tests/structure_budgets.json
+d225b598 d225b598 tests/worker_deadlines.py
+
+=== custom_components/heatpump_optimizer/translations/de.json
+30,31c30,31
+< -      "message": "Ungültiger Wert für {field} \"{value}\": ein Boost dauert {min} bis {max} Minuten"
+< +      "message": "Ungültiger Wert für {field} „{value}“: ein Boost dauert {min} bis {max} Minuten"
+---
+> -      "message": "Ungültiger Wert für {field} \"{value}\": ein Boost oder eine Sperre dauert {min} bis {max} Minuten"
+> +      "message": "Ungültiger Wert für {field} „{value}“: ein Boost oder eine Sperre dauert {min} bis {max} Minuten"
+=== custom_components/heatpump_optimizer/translations/sv.json
+75a76,77
+> -              "flow_meter_entity": "En givare för vattenflödet i värmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samma vatten som värmepumpens framlednings- och returgivare, som den behöver, före varje shuntventil och vedtank. Med växelventil: placera den efter ventilen på värmesidan (rekommenderas: den ser aldrig varmvatten), eller före den och slå på ”omfattar varmvatten”. Den ger den uppmätta värmen pumpen levererar, bredvid varje effekt- eller frekvenssignal; en värmemängdsmätare eller värmeeffektmätare går före.",
+> +              "flow_meter_entity": "En givare för vattenflödet i värmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samma vatten som värmepumpens framlednings- och returgivare, som den behöver, före varje shuntventil och vedtank. Med växelventil: placera den efter ventilen på värmesidan (rekommenderas: den ser aldrig varmvatten), eller före den och slå på \"omfattar varmvatten\". Den ger den uppmätta värmen pumpen levererar, bredvid varje effekt- eller frekvenssignal; en värmemängdsmätare eller värmeeffektmätare går före.",
+=== tests/features_actuation.py
+46a47
+> +
+=== tests/structure_budgets.json
+1,6c1,4
+< - "class_excess_loc": 16992,
+< + "class_excess_loc": 16989,
+< - "module_excess_loc": 21670,
+< + "module_excess_loc": 21667,
+< - "recorded_at": "3d17024009b483b193bb7418f2eb9c3c14dcc109",
+< + "recorded_at": "3f27f27d600a4427b574d282377658979ecb700f",
+---
+> - "class_excess_loc": 16985,
+> + "class_excess_loc": 16982,
+> - "module_excess_loc": 21669,
+> + "module_excess_loc": 21666,

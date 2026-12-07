@@ -1,0 +1,6 @@
+NOTE stale tree: 7a0615c593c0398ae16c68a32314ece1196a5b63 lacks origin/main e9e1124e738c9cfeaa8ace1d4dd69c1cc8954c58; roster read at origin/main
+NOTE body item 311a3f2d: R11-CLOSEOUT-CLEANUP: R11-CLOSEOUT-CLEANUP resolved on origin/handoff/audit-r11-roster
+NOTE body item acc2eb62: R11-CLOSEOUT-CLEANUP: R11-CLOSEOUT-CLEANUP resolved on origin/handoff/audit-r11-roster
+NOTE body item 0a8cc03e: R11-OWNER-LANGUAGES
+NOTE body item c983b727: R11-CLOSEOUT-CLEANUP: R11-CLOSEOUT-CLEANUP resolved on origin/handoff/audit-r11-roster
+CARRY-AUDIT: 4 finding item(s): 4 routed, 0 unrouted, 0 bad destination(s)
