@@ -1,0 +1,1 @@
+PROBE r1=w or x, r2=w2 over bundled axis w{w,w2}: ok (accepted)

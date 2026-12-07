@@ -1,0 +1,27 @@
+MUTANT tools/audit/enumerate.py:1180 LINE_REVERT  arm("si the live --installs are E, F, F - each axis, E + each axis and E + each level but none", len(si_installs(root)), 18)
+MUTANT tools/audit/enumerate.py:1180 CALL_DEL  pass
+MUTANT tools/audit/enumerate.py:1180 CONST_SWAP  arm("si the live --installs are E, F, F - each axis, E + each axis and E + each level but none", len(si_installs(root)), 23)
+MUTANT tools/audit/enumerate.py:793 CALL_DEL  pass
+MUTANT tools/audit/enumerate.py:811 GUARD_OFF  if False:
+MUTANT tools/audit/enumerate.py:813 CALL_DEL  pass
+MUTANT tools/audit/enumerate.py:815 GUARD_OFF  if False:
+MUTANT tools/audit/enumerate.py:815 CMP_BOUND  if len(sets) >= 1:
+MUTANT tools/audit/enumerate.py:815 CONST_SWAP  if len(sets) > 2:
+MUTANT tools/audit/enumerate.py:1158 CONST_SWAP  two = lambda *a: {"id": a[1], "needs": a[0].upper(), "keys": list(a), "present": {k: 1 for k in a}}
+MUTANT tools/audit/enumerate.py:1170 CALL_DEL  pass
+MUTANT tools/audit/enumerate.py:1174 CALL_DEL  pass
+MUTANT tools/audit/enumerate.py:1209 RETURN_DEL  pass
+MUTANT tools/audit/enumerate.py:806 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:808 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:812 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:814 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:816 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:1157 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:1158 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:1159 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:1171 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:1173 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:1214 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:1215 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:1216 STMT_DEL  pass
+MUTANT tools/audit/enumerate.py:1217 STMT_DEL  pass

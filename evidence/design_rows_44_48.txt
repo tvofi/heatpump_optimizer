@@ -1,5 +1,0 @@
-| Wood furnace planning, cheaper-window | k1 `wood_furnace_on` | needs wood | R11-D12-wood-hp-tank-probe (#4112), R11-D12-wood-plant |
-| Savings figure counts wood's heat, not firewood's cost | k5 `saving_includes_wood` over `build_wood_fuel_view` (C4); leaves if #4067 removes the projection | needs wood; footnote: firewood cost not deducted | R11-OWNER-WOOD-COST-SAVING (#4067) |
-| Plan starts from measured room | k2 `CONF_INDOOR_TEMP_ENTITY` | needs indoor sensor | R11-D12-no-indoor-house |
-| House heat-loss learner | k1 `learner_room_unread`, `true_when: none`, on a mapping only (C3; thermal_model.py:1607) | needs indoor sensor | R11-D12-no-indoor-learners |
-| Room thermometers, room lift | k2 `CONF_ROOM_TEMPERATURE_ENTITIES` | needs room list | — |

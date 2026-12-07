@@ -1,0 +1,1 @@
+PROBE r1=w or x, r2=w2 over bundled axis w{w,w2}: Refuse: axis w: its keys gate different rows, so it bundles independent choices; split it: r1 by ['w']; r2 by ['w2']

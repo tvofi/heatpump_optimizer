@@ -1,0 +1,7 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 4.2s))
+SURVIVED tools/audit/enumerate.py:1180 CALL_DEL  pass
+SURVIVED tools/audit/enumerate.py:1158 CONST_SWAP  two = lambda *a: {"id": a[1], "needs": a[0].upper(), "keys": list(a), "present": {k: 1 for k in a}}
+SURVIVED tools/audit/enumerate.py:1174 CALL_DEL  pass
+SURVIVED tools/audit/enumerate.py:1157 STMT_DEL  pass
+SURVIVED tools/audit/enumerate.py:1216 STMT_DEL  pass
+SURVIVED tools/audit/enumerate.py:1217 STMT_DEL  pass
