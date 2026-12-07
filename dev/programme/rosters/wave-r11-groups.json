@@ -13804,9 +13804,9 @@
    "carry": [],
    "source": "programme",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
-    "commit": null,
+    "commit": "3deb75ef5484b98c6538d51ecb619c0946935181",
     "last_step": null,
     "next_step": "fixer (cloud, Linux), then reviewer, merge on the train",
     "note": "main defect hotfix, freeze-exempt; created by the wake2000 local seat on the orchestrator's dispatch 2026-12-05T20:05Z",
