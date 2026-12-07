@@ -336,21 +336,28 @@ def wood_slots_to_kw(
     return out
 
 
+#: The what-if's refusals of a wood override: the answer's ``error`` code, and
+#: the service's ``simulate_plan_<code>`` translation key.
+INVALID_WOOD_SLOTS = "invalid_wood_slots"
+WOOD_FUEL_NOT_READY = "wood_fuel_not_ready"
+WOOD_SLOT_ERRORS = (INVALID_WOOD_SLOTS, WOOD_FUEL_NOT_READY)
+
+
 def _wood_slots_error(slots: object, stamps: Sequence[datetime]) -> str | None:
-    """``invalid_wood_slots`` or None. Empty list is allowed (no fires)."""
+    """:data:`INVALID_WOOD_SLOTS` or None. Empty list is allowed (no fires)."""
     if not isinstance(slots, list):
-        return "invalid_wood_slots"
+        return INVALID_WOOD_SLOTS
     for slot in slots:
         if not isinstance(slot, dict):
-            return "invalid_wood_slots"
+            return INVALID_WOOD_SLOTS
         try:
             liters = float(slot.get("liters") or 0.0)
         except (TypeError, ValueError, OverflowError):
-            return "invalid_wood_slots"
+            return INVALID_WOOD_SLOTS
         start = _as_dt(slot.get("start"), stamps)
         end = _as_dt(slot.get("end"), stamps)
         if liters <= 0.0 or start is None or end is None or end <= start:
-            return "invalid_wood_slots"
+            return INVALID_WOOD_SLOTS
     return None
 
 
@@ -402,9 +409,9 @@ def simulate_wood_slots(
         return err, None, 0.0
     fuel = _wood_override_fuel(overrides, config)
     if fuel is None:
-        return "wood_fuel_not_ready", None, 0.0
+        return WOOD_FUEL_NOT_READY, None, 0.0
     if not isinstance(slots, list):
-        return "invalid_wood_slots", None, 0.0
+        return INVALID_WOOD_SLOTS, None, 0.0
     typed_slots = [slot for slot in slots if isinstance(slot, dict)]
     wtype, packing, price, eff = fuel
     kw = wood_slots_to_kw(typed_slots, stamps, dt_hours, wtype, packing, eff)
