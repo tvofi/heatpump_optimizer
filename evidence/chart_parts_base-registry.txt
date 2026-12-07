@@ -1,0 +1,11 @@
+RESULT part=dhw arm=registry absent=5 invented=5 invented_live=5 invented_history=5 present=9 rendered_live=9
+RESULT part=zones arm=registry absent=6 invented=1 invented_live=0 invented_history=1 present=8 rendered_live=8
+RESULT part=wood arm=registry absent=6 invented=0 invented_live=0 invented_history=0 present=8 rendered_live=8
+RESULT part=pv arm=registry absent=0 invented=0 invented_live=0 invented_history=0 present=0 rendered_live=0
+RESULT part=buffer arm=registry absent=0 invented=0 invented_live=0 invented_history=0 present=2 rendered_live=0
+RESULT part=freq arm=registry absent=0 invented=0 invented_live=0 invented_history=0 present=0 rendered_live=0
+RESULT part=cooling arm=registry absent=0 invented=0 invented_live=0 invented_history=0 present=0 rendered_live=0
+RESULT part=rooms arm=registry absent=0 invented=0 invented_live=0 invented_history=0 present=0 rendered_live=0
+RESULT foreign_probe_dhw_absent=5 foreign_probe_dhw_present=2 arm=registry
+RESULT action_hot_water_on_no_dhw=0
+RESULT runs=14 throws=0 arm=registry

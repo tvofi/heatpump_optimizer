@@ -1,0 +1,15 @@
+  FAIL  D12 P3-G4: a no-DHW install's recorded past draws no DHW slot step
+  FAIL  D12 P3-G4: and no past hover on it names DHW heating, as the DHW install's does
+  FAIL  D12 P3-G4: a single-zone plan's recorded past draws no lower-floor trace, a two-zone plan's does
+  FAIL  D12 P3-G4: a solar sensor with no published horizon draws no recorded irradiance
+  FAIL  D12 P3-G5 matrix (DHW present, probe absent, foreign present), live: the tank reading is null, no foreign value drawn
+  FAIL  D12 P3-G5 matrix (DHW absent, probe mapped, foreign absent), history: own tank past only, DHW slots only with DHW
+  FAIL  D12 P3-G5 matrix (DHW absent, probe mapped, foreign present), history: own tank past only, DHW slots only with DHW
+  FAIL  D12 P3-G5 matrix (DHW absent, probe absent, foreign absent), history: own tank past only, DHW slots only with DHW
+  FAIL  D12 P3-G5 matrix (DHW absent, probe absent, foreign present), live: the tank reading is null, no foreign value drawn
+  FAIL  D12 P3-G5 matrix (DHW absent, probe absent, foreign present), history: own tank past only, DHW slots only with DHW
+  FAIL  D12 P3-G5: the dhw advisor is this install's own or none
+  FAIL  D12 P3-G5: the valve advisor is this install's own or none
+  FAIL  carry D4: the window opens at the start of the step containing now
+  FAIL  carry D4: seven minutes into a step, the card still draws that step
+14 CARD CHECK(S) FAILED

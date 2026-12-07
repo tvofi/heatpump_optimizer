@@ -1,0 +1,12 @@
+RESULT cells_run=8 count
+RESULT cells_skipped=0 count
+RESULT runs=14 count
+RESULT runs_reused=0 count
+RESULT fail_cells=0 count
+RESULT fail_runs=0 count
+RESULT shrink=none invent_zone=0 fix_zone_auto=0 fix_plan_zone=0
+RESULT cpu_s=257.5 s (provisional)
+RESULT thread_factor=1.000
+RESULT load1=2.72
+RESULT swapins=0
+6060f4a4d366228d0f5a1ccb58f456c0f37c88c2  /root/dump8/states.json
