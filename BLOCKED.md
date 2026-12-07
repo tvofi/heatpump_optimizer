@@ -21,7 +21,7 @@ Owner-fixture clean `cpu_ratio` per scheduled Nightly `slow` job, from each log'
     ref23 class:  11-20 429.0 | 11-21 508.0 | 11-23 505.1 | 11-24 506.2 | 11-29 538.1 | 12-01 508.7 | 12-02 518.4 | 12-04 513.7 | 12-06 612.3 | 12-07 605.5
     ref30 class:  11-19 404.8 | 11-22 453.0 | 11-25 454.3 | 11-26 494.4 | 11-27 500.3 | 12-03 523.6 | 12-05 543.5
 
-CI `tests / replay` pull-request draws since 2026-12-06T19:00Z (`tools/audit/seat/replay_draws.py fetch --ci-runs 150 --nightly-runs 25` then `parse`; 36 owner clean rows, one doubled-arm row of 1329.6 excluded by eye as an injected arm): ref ~21-25 read 566.8-606.6, ref ~30-32 read 532.5-554.2, ref 37-48 read 553.7-594.0. The ref23 class straddles the budget at the current code: 5 of its 9 draws in that window exceed 589.7. The budget's own recording (`COST_BUDGETS` comment, 2c84a85c8c cut) spanned 361.9-480.5.
+CI `tests / replay` pull-request and Nightly draws created since 2026-12-06T19:00Z (`tools/audit/seat/replay_draws.py fetch --cache DIR --ci-runs 150 --nightly-runs 25`, then `parse`; owner clean rows: 35, each pull-request draw at its branch's code): ref ~21-25 read 566.8-606.6, ref ~30-32 read 532.5-554.2, ref 37-48 read 553.7-594.0, apart from two rows of 1329.6 (jobs 146341097441 and 146397319263, run 47729647167, branch fix/r11-reintake-dhw-seeds at 88ea84178d), a branch's own cost, not main's. Of the ref23 class's 12 rows in that window, 9 exceed 589.7; the two branch rows removed, 7 of 10. The ref23 class straddles the budget at the current code. The budget's own recording (`COST_BUDGETS` comment, 2c84a85c8c cut) spanned 361.9-480.5.
 
 ## Cause: two production steps, measured as solver work
 
