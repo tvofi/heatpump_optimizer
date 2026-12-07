@@ -1,0 +1,200 @@
+[
+ {
+  "name": "151 CMP_BOUND 7e3f92fd :: if ua < 1e-9 or capacity <= 1e-9:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if ua <= 1e-9 or capacity <= 1e-9:",
+  "new": "    if ua < 1e-9 or capacity <= 1e-9:"
+ },
+ {
+  "name": "151 CMP_BOUND 7e3f92fd :: if ua <= 1e-9 or capacity < 1e-9:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if ua <= 1e-9 or capacity <= 1e-9:",
+  "new": "    if ua <= 1e-9 or capacity < 1e-9:"
+ },
+ {
+  "name": "161 CLAMP_DROP f55b7c97 :: peak = (abs(after_step - baseline))",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    peak = max(abs(after_step - baseline), abs(after_relax - baseline))",
+  "new": "    peak = (abs(after_step - baseline))"
+ },
+ {
+  "name": "350 CMP_BOUND ccc76a52 :: while remaining >= 1e-12:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        while remaining > 1e-12:",
+  "new": "        while remaining >= 1e-12:"
+ },
+ {
+  "name": "637 GUARD_OFF 72abb7dd :: if False:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    \"\"\"\n    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):",
+  "new": "    \"\"\"\n    if False:"
+ },
+ {
+  "name": "881 CMP_BOUND 32465940 :: if np.isfinite(next_cost) and next_cost <= cost:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if np.isfinite(next_cost) and next_cost < cost:",
+  "new": "            if np.isfinite(next_cost) and next_cost <= cost:"
+ },
+ {
+  "name": "883 CLAMP_DROP eb89783b :: damping = (damping * 0.3)",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                damping = max(damping * 0.3, 1e-12)",
+  "new": "                damping = (damping * 0.3)"
+ },
+ {
+  "name": "887 CMP_BOUND 5bc864cc :: if not accepted or float(np.max(np.abs(delta))) <=",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if not accepted or float(np.max(np.abs(delta))) < 1e-10:",
+  "new": "        if not accepted or float(np.max(np.abs(delta))) <= 1e-10:"
+ },
+ {
+  "name": "925 CMP_BOUND f262c256 :: if ua < 1e-6 or room_cap <= 1e-6:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if ua <= 1e-6 or room_cap <= 1e-6:",
+  "new": "    if ua < 1e-6 or room_cap <= 1e-6:"
+ },
+ {
+  "name": "925 CMP_BOUND f262c256 :: if ua <= 1e-6 or room_cap < 1e-6:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if ua <= 1e-6 or room_cap <= 1e-6:",
+  "new": "    if ua <= 1e-6 or room_cap < 1e-6:"
+ },
+ {
+  "name": "927 CMP_BOUND ebe7af8b :: if not (-0.5 < gains_kw <= 2.0):",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        return SysIdResult(completed=False, reason=\"fit gave implausible signs\")\n    if not (-0.5 <= gains_kw <= 2.0):",
+  "new": "        return SysIdResult(completed=False, reason=\"fit gave implausible signs\")\n    if not (-0.5 < gains_kw <= 2.0):"
+ },
+ {
+  "name": "927 CMP_BOUND ebe7af8b :: if not (-0.5 <= gains_kw < 2.0):",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        return SysIdResult(completed=False, reason=\"fit gave implausible signs\")\n    if not (-0.5 <= gains_kw <= 2.0):",
+  "new": "        return SysIdResult(completed=False, reason=\"fit gave implausible signs\")\n    if not (-0.5 <= gains_kw < 2.0):"
+ },
+ {
+  "name": "927 GUARD_OFF ebe7af8b :: if False:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        return SysIdResult(completed=False, reason=\"fit gave implausible signs\")\n    if not (-0.5 <= gains_kw <= 2.0):",
+  "new": "        return SysIdResult(completed=False, reason=\"fit gave implausible signs\")\n    if False:"
+ },
+ {
+  "name": "1111 CMP_BOUND 7e1c5191 :: if not np.isfinite(var_ua) or var_ua <= 0.0:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if not np.isfinite(var_ua) or var_ua < 0.0:",
+  "new": "    if not np.isfinite(var_ua) or var_ua <= 0.0:"
+ },
+ {
+  "name": "1256 CMP_BOUND 950dc213 :: hold = (baseline - r0) / (r1 - r0) if abs(r1 - r0)",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    hold = (baseline - r0) / (r1 - r0) if abs(r1 - r0) > 1e-12 else 0.0",
+  "new": "    hold = (baseline - r0) / (r1 - r0) if abs(r1 - r0) >= 1e-12 else 0.0"
+ },
+ {
+  "name": "1925 CLAMP_DROP 1d68a67f :: cop = (cop)",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        cop = max(cop, 0.1)",
+  "new": "        cop = (cop)"
+ },
+ {
+  "name": "1945 CMP_BOUND 3896349a :: return peak < bound and final <= bound",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            return peak <= bound and final <= bound",
+  "new": "            return peak < bound and final <= bound"
+ },
+ {
+  "name": "1945 CMP_BOUND 3896349a :: return peak <= bound and final < bound",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            return peak <= bound and final <= bound",
+  "new": "            return peak <= bound and final < bound"
+ },
+ {
+  "name": "1956 CMP_BOUND 508ee035 :: while hi - lo >= 0.01:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                while hi - lo > 0.01:",
+  "new": "                while hi - lo >= 0.01:"
+ },
+ {
+  "name": "1978 GUARD_OFF d11be060 :: if False:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                break\n        if best is not None:",
+  "new": "                break\n        if False:"
+ },
+ {
+  "name": "1992 CMP_BOUND 99ddf8d0 :: and abs(room_temp - base) >= self.config.max_excur",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            and abs(room_temp - base) > self.config.max_excursion_c",
+  "new": "            and abs(room_temp - base) >= self.config.max_excursion_c"
+ },
+ {
+  "name": "2050 CMP_BOUND d7b0d9bd :: dt = utc_elapsed_seconds(rows[-1].when, rows[-2].w",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        dt = utc_elapsed_seconds(rows[-1].when, rows[-2].when) / 3600.0 if len(rows) > 1 else 0.25",
+  "new": "        dt = utc_elapsed_seconds(rows[-1].when, rows[-2].when) / 3600.0 if len(rows) >= 1 else 0.25"
+ },
+ {
+  "name": "2197 GUARD_OFF 9ba168ba :: if False:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if self.result.completed:",
+  "new": "        if False:"
+ },
+ {
+  "name": "2266 GUARD_OFF d2773033 :: if False:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if dt_h <= 1e-3 or dt_h > 2.0:",
+  "new": "            if False:"
+ },
+ {
+  "name": "2362 CMP_BOUND 8ea824b2 :: if h_prev < 1e-6:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                if h_prev <= 1e-6:",
+  "new": "                if h_prev < 1e-6:"
+ },
+ {
+  "name": "2382 CMP_BOUND f030484a :: if sigma2 >= 0.0 and sigma2 > x1_spread2 / 9.0:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if sigma2 > 0.0 and sigma2 > x1_spread2 / 9.0:",
+  "new": "        if sigma2 >= 0.0 and sigma2 > x1_spread2 / 9.0:"
+ },
+ {
+  "name": "2382 CMP_BOUND f030484a :: if sigma2 > 0.0 and sigma2 >= x1_spread2 / 9.0:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if sigma2 > 0.0 and sigma2 > x1_spread2 / 9.0:",
+  "new": "        if sigma2 > 0.0 and sigma2 >= x1_spread2 / 9.0:"
+ },
+ {
+  "name": "2470 GUARD_OFF 036bc6d8 :: if False:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if one_over_c <= 1e-6 or ua_over_c <= 1e-6:",
+  "new": "        if False:"
+ },
+ {
+  "name": "2531 GUARD_OFF e0931a59 :: if False:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if drift_c_per_h is not None and a.shape[1] >= 4:",
+  "new": "        if False:"
+ },
+ {
+  "name": "2552 CMP_BOUND 9174794d :: if drift_c_per_h is not None and a.shape[1] > 4 an",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if drift_c_per_h is not None and a.shape[1] >= 4 and excursion > 1e-9:",
+  "new": "        if drift_c_per_h is not None and a.shape[1] > 4 and excursion > 1e-9:"
+ },
+ {
+  "name": "2552 CMP_BOUND 9174794d :: if drift_c_per_h is not None and a.shape[1] >= 4 a",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if drift_c_per_h is not None and a.shape[1] >= 4 and excursion > 1e-9:",
+  "new": "        if drift_c_per_h is not None and a.shape[1] >= 4 and excursion >= 1e-9:"
+ },
+ {
+  "name": "2590 CMP_BOUND 0eeb79b8 :: if ua_ss >= 0.0 and abs(ua_ss - ua) / ua > 0.10:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                    if ua_ss > 0.0 and abs(ua_ss - ua) / ua > 0.10:",
+  "new": "                    if ua_ss >= 0.0 and abs(ua_ss - ua) / ua > 0.10:"
+ },
+ {
+  "name": "2590 CMP_BOUND 0eeb79b8 :: if ua_ss > 0.0 and abs(ua_ss - ua) / ua >= 0.10:",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                    if ua_ss > 0.0 and abs(ua_ss - ua) / ua > 0.10:",
+  "new": "                    if ua_ss > 0.0 and abs(ua_ss - ua) / ua >= 0.10:"
+ }
+]
