@@ -654,41 +654,6 @@
     "old": "        return False",
     "run": "47590023953"
   },
-  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._size_step_power CLAMP_DROP 1d68a67f": {
-    "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
-    "old": "        cop = max(cop, 0.1)",
-    "run": "47725304194"
-  },
-  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CLAMP_DROP 79ab3a2f": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "        x1_spread2 = float(np.var(a[:, 0])) * n_rows / max(n_rows - 1.0, 1.0)",
-    "run": "47242562693"
-  },
-  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CMP_BOUND 8ea824b2": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "                if h_prev <= 1e-6:",
-    "run": "47457229117"
-  },
-  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CMP_BOUND b175344d": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "        if solution.shape[0] >= 3:",
-    "run": "47242562693"
-  },
-  "custom_components/heatpump_optimizer/sysid.py:_lm_solve CMP_BOUND 5bc864cc": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "        if not accepted or float(np.max(np.abs(delta))) < 1e-10:",
-    "run": "47454846151"
-  },
-  "custom_components/heatpump_optimizer/sysid.py:_predict_step_excursion CLAMP_DROP f55b7c97": {
-    "head": "3f27f27d600a4427b574d282377658979ecb700f",
-    "old": "    peak = max(abs(after_step - baseline), abs(after_relax - baseline))",
-    "run": "47590023953"
-  },
-  "custom_components/heatpump_optimizer/sysid.py:_slab_refusal CMP_BOUND f262c256": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "    if ua <= 1e-6 or room_cap <= 1e-6:",
-    "run": "47242562693"
-  },
   "custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CLAMP_DROP 8322628c": {
     "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
     "old": "        z = np.clip((x - mid[:, None]) / scale[:, None], -60.0, 60.0)",
