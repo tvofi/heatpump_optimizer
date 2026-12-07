@@ -28411,7 +28411,7 @@ _svc_check(
 # below on a spec that is genuinely malformed.
 _svc_corner_hass = FakeHass()
 _seed_prices(_svc_corner_hass)  # #924
-_svc_corner_entry = FakeEntry(data=_LC_DATA, entry_id="corner_windows")
+_svc_corner_entry = FakeEntry(data={**_LC_DATA, "dhw_enabled": True}, entry_id="corner_windows")
 _asyncio.run(_ha_setup_entry(_integ, _svc_corner_hass, _svc_corner_entry))
 _svc_corner_coord = _svc_corner_entry.runtime_data
 _svc_corner_out = _svc_call(
@@ -28662,7 +28662,7 @@ R.check(
 )
 _svc_valid_hass = FakeHass()
 _seed_prices(_svc_valid_hass)  # #924
-_svc_valid_entry = FakeEntry(data=_LC_DATA, entry_id="valid_windows")
+_svc_valid_entry = FakeEntry(data={**_LC_DATA, "dhw_enabled": True}, entry_id="valid_windows")
 _asyncio.run(_ha_setup_entry(_integ, _svc_valid_hass, _svc_valid_entry))
 _svc_out = _svc_call(
     _svc_valid_hass, "set_thermal_parameters", {"dhw_windows": "06-07"}
@@ -42913,15 +42913,15 @@ try:
     _ger_empty = _asyncio.run(
         _ger_hass.services.async_call(_DOMAIN, "apply_schedule", _ger_id))
     _ger_set = _asyncio.run(_ger_hass.services.async_call(
-        _DOMAIN, "apply_schedule", {**_ger_id, "dhw_windows": "06:00-07:00"}))
+        _DOMAIN, "apply_schedule", {**_ger_id, "day_start_hour": 6}))
 except _ET_HAE as _ger_refused:
     _ger_empty = _ger_set = _ger_refused
 R.check(
     "apply_schedule on a known, loaded entry still answers an empty call and "
     "applies a valid one (the D10-s1-51 census's null control)",
     _ger_empty == {"updated": {}, "reason": "nothing to apply"}
-    and _ger_set == {"updated": {_ger_entry.entry_id: {"dhw_windows": "06:00-07:00"}}}
-    and _ger_entry.options.get("dhw_windows") == "06:00-07:00",
+    and _ger_set == {"updated": {_ger_entry.entry_id: {"day_start_hour": 6}}}
+    and _ger_entry.options.get("day_start_hour") == 6,
     f"empty: {_ger_empty!r}; set: {_ger_set!r}",
 )
 
