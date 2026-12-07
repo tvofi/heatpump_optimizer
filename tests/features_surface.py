@@ -2232,4 +2232,108 @@ R.check(
 )
 
 
+R.section("R11-MUTPIN-name-match: the name matcher's guards and bounds")
+# Each guard and bound of name_match.py read at the input that separates it
+# from its mutant. A call that raises is reported as a value, so a broken
+# guard fails its check rather than crashing the script.
+from heatpump_optimizer import name_match as _nmp  # noqa: E402
+from heatpump_optimizer.const import CONF_OUTDOOR_TEMP_ENTITY as _NMP_OUTDOOR  # noqa: E402
+
+
+def _nmp_call(fn, *args, **kwargs):
+    """``fn``'s value, or the exception it raised, as a comparable value."""
+    try:
+        return fn(*args, **kwargs)
+    except Exception as exc:  # noqa: BLE001 -- the check names what was raised
+        return f"raised {type(exc).__name__}"
+
+
+def _nmp_record(entity_id, name, device_class="temperature"):
+    """A Celsius sensor record shaped like the registry entries the matcher reads."""
+    return _fl_dp.EntityRecord(
+        "some_brand_heatpump", entity_id.split(".", 1)[-1], entity_id, name, None,
+        device_class, "°C", "measurement",
+    )
+
+
+R.check(
+    "a phrase with no words scores nothing against any name, and refuses no name",
+    _nmp_call(_nmp.score_name, "outdoor temperature", "--") == 0.0
+    and _nmp_call(_nmp.score_name, "outdoor temperature", "") == 0.0
+    and _nmp_call(_nmp.score_name, "", "outdoor temperature") == 0.0,
+    f"words={_nmp_call(_nmp.score_name, 'outdoor temperature', '--')!r} "
+    f"empty={_nmp_call(_nmp.score_name, 'outdoor temperature', '')!r}",
+)
+# Two records are enough to read a device prefix from: their shared leading
+# run of words. One record has nothing to share it with.
+_nmp_pair = [
+    _nmp_record("sensor.rotenso_windmi_outlet_water_temperature_t1", "Outlet water temperature (T1)"),
+    _nmp_record("sensor.rotenso_windmi_outdoor_temperature_t4", "Outdoor temperature (T4)"),
+]
+R.check(
+    "two records' shared leading words are the device name; one record has none",
+    _nmp_call(_nmp._device_words, _nmp_pair) == ("rotenso", "windmi")
+    and _nmp_call(_nmp._device_words, _nmp_pair[:1]) == (),
+    f"pair={_nmp_call(_nmp._device_words, _nmp_pair)!r} "
+    f"one={_nmp_call(_nmp._device_words, _nmp_pair[:1])!r}",
+)
+# An entity id that is the whole of another's leading run: the prefix stops
+# at the shorter one's end, wherever in the pool the shorter one sits.
+_nmp_nested = [
+    _nmp_record("sensor.pump_outdoor_temperature", "Outdoor temperature"),
+    _nmp_record("sensor.pump", "Pump"),
+]
+R.check(
+    "an entity id that is another's leading words bounds the device prefix",
+    _nmp_call(_nmp._device_words, _nmp_nested) == ("pump",)
+    and _nmp_call(_nmp._device_words, _nmp_nested[::-1]) == ("pump",),
+    f"long-first={_nmp_call(_nmp._device_words, _nmp_nested)!r} "
+    f"short-first={_nmp_call(_nmp._device_words, _nmp_nested[::-1])!r}",
+)
+R.check(
+    "the device's own words are stripped from a name that starts with them, and "
+    "only from that one",
+    _nmp._names(_nmp_pair[0], ("rotenso", "windmi"))
+    == ("outlet water temperature t 1", "outlet water temperature t 1")
+    and _nmp._names(_nmp_pair[0], ())
+    == ("rotenso windmi outlet water temperature t 1", "outlet water temperature t 1"),
+    f"{_nmp._names(_nmp_pair[0], ('rotenso', 'windmi'))!r}",
+)
+# The role's device class is part of the hard filter: a Celsius sensor named
+# exactly like the outdoor probe, but published with no temperature device
+# class, is not a candidate -- and the same record with the class is one.
+_nmp_classless = [_nmp_record("sensor.cabin_outdoor_temperature", "Outdoor temperature", None)]
+_nmp_classed = [_nmp_classless[0]._replace(device_class="temperature")]
+R.check(
+    "a role's device class refuses a candidate that lacks it, name and unit notwithstanding",
+    _nmp.matches(_nmp_classless) == []
+    and [hit.role for hit in _nmp.matches(_nmp_classed)] == [_NMP_OUTDOOR],
+    f"classless={_nmp.matches(_nmp_classless)} classed={_nmp.matches(_nmp_classed)}",
+)
+# The decision rule's two bounds are inclusive: a best score exactly on the
+# threshold, and a lead exactly the margin, each suggest. The scores are
+# dyadic, so the subtraction is exact and the boundary is the boundary.
+_nmp_on_threshold = _nmp.matches(
+    _nmp_classed, threshold=0.5, margin=0.25, name_score=lambda name, phrase: 0.5)
+_nmp_lead = [
+    _nmp_record("sensor.pump_alpha", "Alpha"),
+    _nmp_record("sensor.pump_beta", "Beta"),
+]
+_nmp_on_margin = _nmp.matches(
+    _nmp_lead, threshold=0.5, margin=0.25,
+    name_score=lambda name, phrase: 0.75 if "alpha" in name else 0.5)
+R.check(
+    "a best score exactly on the threshold suggests",
+    [(hit.entity_id, hit.score, hit.runner_up) for hit in _nmp_on_threshold]
+    == [("sensor.cabin_outdoor_temperature", 0.5, 0.0)],
+    f"{_nmp_on_threshold}",
+)
+R.check(
+    "a lead over the runner-up exactly the margin suggests",
+    [(hit.entity_id, hit.score, hit.runner_up) for hit in _nmp_on_margin]
+    == [("sensor.pump_alpha", 0.75, 0.5)],
+    f"{_nmp_on_margin}",
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))
