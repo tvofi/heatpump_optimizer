@@ -28,7 +28,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D12-apply-schedule-dhw (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-learners (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-tank-ambient-entity (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-DOCS-SUPPORTED-INSTALLS (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-MUTATION-SURVIVOR-ROUTING (stage in-progress, branch `fix/r11-mutation-survivor-routing`): `git fetch origin fix/r11-mutation-survivor-routing && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CHURN-GUARD (stage in-progress, branch `fix/r11-churn-guard`): `git fetch origin fix/r11-churn-guard && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-snapshots (stage in-progress, branch `fix/r11-mutpin-snapshots`): `git fetch origin fix/r11-mutpin-snapshots && git worktree add --detach $SEAT/wt FETCH_HEAD`
