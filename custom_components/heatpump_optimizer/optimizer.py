@@ -708,7 +708,9 @@ def _commit_runs(
     """A solve's relaxed plans as runs the pump can run, and the scope the
     plan that ships was scored in (Bankaifan, pull request 3529).
 
-    Identity on the first relaxed plan unengaged; an engaged solve always
+    Unengaged, the relaxed plan the scope's objective scores lowest ships
+    as it stands, the first on a tie: the all-off plan a DHW solve hands
+    this stage (D0-s3-02) is ranked there too. An engaged solve always
     prices a start (:attr:`OptimizationConfig.start_price`). Each relaxed plan is committed
     on its own (:func:`_best_runs`) and the lowest score ships: a committed
     plan never scores above the first plan's projection, one more relaxed
@@ -716,7 +718,8 @@ def _commit_runs(
     that projection.
     """
     if not _engaged(opt):
-        return relaxed[0], scope
+        args = () if dhw is None else (dhw,)
+        return min(relaxed, key=lambda x: float(scope[1](x, *args))), scope
     _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
     first = _projection(opt, relaxed[0], dhw, hi, cycled)
     try:
@@ -5128,7 +5131,6 @@ class HeatPumpOptimizer:
                     headroom,
                 )
             )
-            starts.append(_lower_bound_start(bounds))
         descent = _descent_pair(self, objective, objective_batch)[0]
         try:
             if first:
@@ -5137,8 +5139,12 @@ class HeatPumpOptimizer:
                 res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm)
                 if first is not None:
                     first.append((res, relaxed))
+            # The all-off plan is ranked by the commit stage on the true
+            # objective, not descended from (D0-s3-02): a descent from it was
+            # one start in five of every first solve, the cost the nightly
+            # owner replay's cycle budget could not hold.
             power, shipped = _commit_runs(
-                self, h, scope, relaxed, dhw_plan, 300,
+                self, h, scope, [*relaxed, _lower_bound_start(bounds)], dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
             )
             # The adopted plan publishes with the vector it was scored with.
