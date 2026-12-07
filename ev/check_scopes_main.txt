@@ -1,0 +1,22 @@
+ref=004cfc929684a08173d725982f3a46b80a9ab750 seats=70
+ok D0 mode=cells seats=3 universe=3 [s1:3f/22973loc, s2:3f/22973loc, s3:3f/22973loc]
+ok D1 mode=cells seats=3 universe=115 [s1:115f/83814loc, s2:115f/83814loc, s3:115f/83814loc]
+ok D2 mode=cells seats=3 universe=115 [s1:115f/83814loc, s2:115f/83814loc, s3:115f/83814loc]
+ok D3 mode=cells seats=3 universe=196 [s1:12f/32015loc, s2:18f/17540loc, s3:166f/51368loc]
+ok D4 mode=cells seats=3 universe=15 [s1:15f/21615loc, s2:15f/21615loc, s3:15f/21615loc]
+ok D5 mode=cells seats=10 universe=1022 [s1:17f/0loc/0u, s2:17f/0loc/79u, s3:59f/42899loc/3413u, s4:57f/58024loc/3719u, s5:81f/0loc/4313u, s6:268f/0loc/4286u, s7:1f/0loc/4444u, s8:31f/0loc/3344u, s9:71f/0loc/4147u, s10:437f/0loc/4373u]
+ok D6 mode=files seats=7 universe=403 [s1:15f/0loc/4138u, s2:113f/0loc/4331u, s3:116f/83814loc/3650u, s4:2f/17109loc/4288u, s5:154f/0loc/3767u, s6:1f/0loc/2517u, s7:2f/0loc/2672u]
+ok D7 mode=cells seats=3 universe=115 [s1:115f/83814loc, s2:115f/83814loc, s3:115f/83814loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4879loc, s2:6f/4879loc, s3:6f/4879loc]
+ok D9 mode=cells seats=3 universe=116 [s1:116f/100923loc, s2:116f/100923loc, s3:116f/100923loc]
+ok D10 mode=cells seats=3 universe=134 [s1:134f/100923loc, s2:134f/100923loc, s3:134f/100923loc]
+ok D11 mode=cells seats=3 universe=1628 [s1:1628f/0loc, s2:1628f/0loc, s3:1628f/0loc]
+ok D12 mode=cells seats=3 universe=115 [s1:115f/83814loc, s2:115f/83814loc, s3:115f/83814loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=115 [s1:115f/83814loc, s2:115f/83814loc, s3:115f/83814loc]
+ok D17 mode=cells seats=3 universe=122 [s1:122f/83814loc, s2:122f/83814loc, s3:122f/83814loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=19848 in_universe=1913 excluded=17935 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite

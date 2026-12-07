@@ -1,0 +1,75 @@
+d9ca51fd8d94af5459365bfadcd0fc6e1ab35be7
+open
+hpo-author[bot]
+HOTFIX for main's red `governance / instrument-self-tests` (job 146459265575 in run 47768259139, job 146463085946 in scheduled run 47769736977, both at 9cd3b1e4).
+
+Cause: D5's ledger seat s6 went over its cap. At 3deb75ef (the last green main head) s6 held 4494 of `ledger.max_units` 4500 `text_ledger.py` D5 units. #4117 (R11-TOOLCHAIN-FRESHNESS, merged as 9cd3b1e4) changed comment lines in five s6 files (`tools/audit/seat/toolchain.py` 14 -> 18, `toolchain_selftest.py` 13 -> 17, `remerge_main_selftest.py` 10 -> 12, `train.sh` 39 -> 40, `pr_args.sh` 279 -> 278). That took s6 to 4504, so `tools/audit/check_scopes.py` now refuses the live scopes (`over ledger.max_units 4500: s6 holds 4504 units`). Two steps of the job run that live check:
+- `owner_only_channel.py`'s `SCOPES null` arm
+- four live-scope arms of `check_scopes.py --self-test`: `null control: the live D5 and D6 pass the cap and the line`, `the verdict's plant in .claude/workflows/ is a D5 unit`, `the default verdict passes the live scopes` and `the default invocation exits 0 on the live scopes`
+
+The `FAIL D1`/`FAIL D2` lines in the log are the self-test's planted fixtures, which are refused as intended. They are not the red.
+
+So #4117 is the culprit, confirmed by measurement: D5 is `ok` at 3deb75ef and `FAIL` at 9cd3b1e4 and 7a0615c5. The red does not depend on the CI environment. A plain detached checkout of 9cd3b1e4 reproduces it here with no extra refs fetched. The brief's report of a passing local run does not match this tree.
+
+Fix: D5's ledger `_rule` says a seat that grows past the cap "is re-cut here, never sampled". `dev/audit/config/scopes.json` moves `tools/audit/{archscore,round4}/**` (444 units) from s6 to s8, the tooling seat with the most headroom. This follows a20ca56b, d65faa19 and 7df39f34. No cap moves. Against origin/main 356e7dca, which already carries 7d28869e's `tools/plan/**` re-cut, s6 goes 4286 -> 3842 and s8 goes 3319 -> 3763. Every other seat is unchanged.
+
+The `precheck runs on with no strace: self-test rc 1 ... FileNotFoundError: 'bash'` line in the same job is not related. It is printed by the `selftest_scope_mutants.sh --self-test` step, where every mutant is expected to exit rc 1, and that step passed. It does not read `scopes.json`.
+
+## Head
+
+`d9ca51fd8d94af5459365bfadcd0fc6e1ab35be7` is one commit on `c24b9f8f`, which merged origin/main e9e1124e. It corrects that merge's resolution of the s6 `files` conflict. Each side had REMOVED a glob from s6. This PR moved `tools/audit/{archscore,round4}/**` to s8. Main's 7d28869e (landed by #4132 as 180f1b4e) moved `tools/plan/**` to s10. `c24b9f8f` kept both lines in s6, so `archscore/round4` was owned by s6 and s8, and `plan` by s6 and s10. s6 also reached 4522 units, over the 4500 cap. That is the PR's own `governance / instrument-self-tests` red in run 47792651914, job 146543095628. `d9ca51fd` applies both removals. `scopes.json` now differs from origin/main only by this PR's move of `archscore/round4` to s8.
+
+Measured on origin/main 356e7dca8c3bd2e7e13e037aab85c3808ec8acc9 (merge base e9e1124e738c9cfeaa8ace1d4dd69c1cc8954c58), 2026-12-07T10:50:21Z.
+
+Main's own D5 red is already repaired on main by 7d28869e (#4132, 180f1b4e). `check_scopes.py --repo .` at origin/main 356e7dca prints `ok D5 ... s6:268f/0loc/4286u`. With main repaired, this PR is only an additional re-cut that gives s6 headroom (4286 -> 3842 units). Whether to keep it or close it is the orchestrator's decision.
+
+## Mutation proof
+
+`mutant_run.py --list` draws no site from a JSON diff, so each mutant was applied by hand to `dev/audit/config/scopes.json` at `d9ca51fd8d94af5459365bfadcd0fc6e1ab35be7`. Each was checked with `python3 -I tools/audit/check_scopes.py --repo <detached worktree>`:
+- M1, the fix reverted (origin/main 356e7dca's file): `ok D5 ... s6:268f/0loc/4286u`, rc=0. **Survives.** Main repaired the cap independently with 7d28869e (#4132), so at this base the re-cut is not what keeps D5 under the cap. See `## Head`.
+- M2, the glob dropped from s8 only, so it falls to `rest`: `FAIL D5 ... s9:224f/0loc/4579u`, `over ledger.max_units 4500: s9 holds 4579 units`, rc=1. Killed.
+- M3, the glob kept in s6 as well (this head's resolution error, without the `plan` half): `FAIL D5 ... s6:268f/0loc/4286u ... s8:184f/0loc/3763u`, 10 `owned twice` lines, rc=1. Killed.
+
+## Null control
+
+At this head:
+- `python3 -I tools/audit/check_scopes.py --repo .` prints `ok D5 ... s6:115f/0loc/3842u`, rc=0
+- `python3 -I dev/audit/harnesses/owner_only_channel.py` prints `RESULT arms=48 failed=0`, `OWNER-ONLY CHANNEL HELD`, rc=0
+- `python3 -I tools/audit/check_scopes.py --self-test --repo .` prints `SELF-TEST passed (every perturbed scope refused)`, rc=0
+
+At `c24b9f8f`, the same check_scopes call refuses with rc=1 (see `## Figures`). CI's job 146543095628 shows `owner_only_channel.py` at `failed=1` there.
+
+## Figures
+
+`python3 -I tools/audit/check_scopes.py --repo <tree>`, D5 line, s6/s8/s10 units, rc:
+- `c24b9f8f` (detached worktree; inverted resolution): `FAIL D5 ... s6:270f/0loc/4522u`, `over ledger.max_units 4500: s6 holds 4522 units`, 10 `owned twice` lines printed (cut off by the check), rc=1. This matches CI job 146543095628's live-scope arms.
+- `d9ca51fd` (this head): `ok D5 ... s6:115f/0loc/3842u ... s8:184f/0loc/3763u ... s10:437f/0loc/4331u`, `ok coverage ... unclassified=0`, rc=0
+- origin/main 356e7dca (control): `ok D5 ... s6:268f/0loc/4286u ... s8:31f/0loc/3319u`, 0 `owned twice` lines, rc=0
+
+## Red checks
+
+- `governance / instrument-self-tests`, PR run 47792651914 job 146543095628 at `c24b9f8f`. Two failing steps:
+  - step 25, `owner_only_channel.py`: `FAIL SCOPES null`, `RESULT arms=48 failed=1`
+  - step 57, `check_scopes.py --self-test`: `SELF-TEST FAILED`. Four live-scope arms were False: `null control: the live D5 and D6 pass the cap and the line`, `the verdict's plant in .claude/workflows/ is a D5 unit`, `the default verdict passes the live scopes` and `the default invocation exits 0 on the live scopes`.
+
+  Cause: this PR's own diff, the inverted merge resolution described under `## Head`. In that log, `FAIL D5 ... owned twice ('tools/audit/archscore/__init__.py', ...) by ['s6', 's8']` is the live red. The `FAIL D1`/`FAIL D2` lines are the self-test's planted fixtures. `d9ca51fd` repairs it: see `## Figures`.
+
+  Main's original red (9cd3b1e4, 7a0615c5) was #4117 taking s6 to 4504 units. Main has since repaired it with 7d28869e (#4132). A cheaper detector existed for both reds: `python3 -I tools/audit/check_scopes.py --repo .`. #4117's PR run did not reach it, because a comment-only change to `tools/audit/seat/*` is outside `check_scopes.py`'s closure (see Forward-carry). The resolution in `c24b9f8f` was pushed without running it.
+
+- `tests / nightly-status` (unrequired), job 146543095446: `NIGHTLY FAILED: slow failed last night`. The cause is main's scheduled nightly run 47725304194 at a470a20, where 1 of 206 replay checks failed: `owner-2026-10-30-away.json: cycle_cost [1 offender(s): cpu_ratio 605.5 over its budget 589.7]`. That is a CPU-time budget in the replay lane. This PR's diff, `dev/audit/config/scopes.json` and its delivery row, cannot reach it. Main's lane owns it, and this PR does not repair it.
+
+## Forward-carry
+
+- Finding: the D5 ledger cap (`dev/audit/config/scopes.json` `D5.ledger`) is read by a check whose gate closure does not include the files it measures. A comment-only PR under any D5 universe glob can redden `governance / instrument-self-tests` on main without running it. Measured: #4117's diff reddens it (above), and a20ca56b's message records the same for s8. The seam that selects which instrument-self-tests steps a diff runs is `tools/ci/selftest_scope.py`. Carry: dismissed: no live roster group owns tools/ci/selftest_scope.py (R11-SELFTEST-SCOPE-P3 is done), so the root-cause seat defect-root-cause.md requires is the orchestrator's to dispatch
+
+## Friction
+
+- seat-output: cost: the step ref `handoff-wip/r11-hotfix-main-isd-9cd3b1e4` was force-pushed twice, to rewrite this seat's own single unreviewed commit message. Carry: dismissed: own unreviewed step ref, no reader affected
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
+
+
+
