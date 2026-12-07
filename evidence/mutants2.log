@@ -1,0 +1,8 @@
+head 2b5e6275251debe0177140d413fe558453eec59e
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 0.6s))
+SURVIVED NULL
+SURVIVED issue_anchor_off
+SURVIVED debt_anchor_off
+SURVIVED triage_nondict_off
+SURVIVED cli_today_invalid_off
+rc=0
