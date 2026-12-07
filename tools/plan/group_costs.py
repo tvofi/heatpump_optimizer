@@ -576,19 +576,39 @@ def self_test():
         assert r4["classes"][k]["blended_hours"] == r1["classes"][k]["blended_hours"]
     finally:
         KNOWN_WASTE = saved
-    # which roster, and so which round's state paths, is roster_lib's answer, never a literal
-    rl, repo = _roster_lib(), str(Path(__file__).resolve().parents[2])
-    ns = argparse.Namespace(roster=None, repo=repo, roster_ref="HEAD", roster_path=None, round=None)
-    got, rnd = load_roster(ns)
-    want = rl.roster_path(repo, "HEAD")
-    assert rnd == rl.roster_round(want) and got == rl.show_roster(repo, "HEAD", want), (rnd, want)
-    try:
-        load_roster(argparse.Namespace(**{**vars(ns), "roster_path": "dev/programme/rosters/wave-r0-absent.json"}))
-        raise AssertionError("a roster path the ref does not carry was read")
-    except SystemExit as exc:
-        assert "REFUSED" in str(exc), exc
-    # main's default state paths take the round from the roster, or --round with a --roster fixture
+    # which roster, and so which round's state paths, is roster_lib's answer, never a literal:
+    # a throwaway repository whose `side` branch alone carries a round-7 roster over main's round 6
+    import subprocess
     import tempfile
+    rl = _roster_lib()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+    from throwaway_git import throwaway_git_environ, throwaway_git_init
+    with throwaway_git_environ(), tempfile.TemporaryDirectory() as td:
+        repo = os.path.join(td, "repo")
+        rdir = Path(repo) / rl.ROSTERS_DIR
+        rdir.mkdir(parents=True)
+        throwaway_git_init(repo, "-q", "-b", "main")
+
+        def commit(name, r):
+            (rdir / name).write_text(json.dumps(r), encoding="utf-8")
+            subprocess.run(["git", "-C", repo, "add", "-A"], check=True)
+            subprocess.run(["git", "-C", repo, "commit", "-q", "-m", name], check=True)
+        r6 = {"groups": roster["groups"][:2]}
+        commit("wave-r6-groups.json", r6)
+        subprocess.run(["git", "-C", repo, "checkout", "-q", "-b", "side"], check=True)
+        commit("wave-r7-groups.json", roster)
+        subprocess.run(["git", "-C", repo, "checkout", "-q", "main"], check=True)
+        ns = argparse.Namespace(roster=None, repo=repo, roster_ref="side", roster_path=None, round=None)
+        assert load_roster(ns) == (roster, 7), "the newest roster at --roster-ref, and its round"
+        assert load_roster(argparse.Namespace(**{**vars(ns), "roster_path": f"{rl.ROSTERS_DIR}/wave-r6-groups.json"})) == (r6, 6)
+        assert load_roster(argparse.Namespace(**{**vars(ns), "roster_ref": "main"})) == (r6, 6), "null control: main's roster"
+        assert load_roster(argparse.Namespace(**{**vars(ns), "round": 9})) == (roster, 9), "--round overrides"
+        try:
+            load_roster(argparse.Namespace(**{**vars(ns), "roster_path": f"{rl.ROSTERS_DIR}/wave-r0-absent.json"}))
+            raise AssertionError("a roster path the ref does not carry was read")
+        except SystemExit as exc:
+            assert "REFUSED" in str(exc), exc
+    # main's default state paths take the round from the roster, or --round with a --roster fixture
     with tempfile.TemporaryDirectory() as td:
         def state(n):
             d = os.path.join(td, f"s{n}")
