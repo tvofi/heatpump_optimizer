@@ -15,7 +15,7 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-SEAM-product-text (stage review, branch `handoff/r11-seam-product-text`): `git fetch origin handoff/r11-seam-product-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-docs (stage in-progress, branch `handoff/r11-seam-docs`): `git fetch origin handoff/r11-seam-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-D3-PINS-solver-p3 (stage in-progress, branch `handoff/r11-d3-pins-solver-p3`): `git fetch origin handoff/r11-d3-pins-solver-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D3-PINS-solver-p3 (stage carries-open, branch `handoff/r11-d3-pins-solver-p3`): `git fetch origin handoff/r11-d3-pins-solver-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-HYBRID-SOURCE (stage review): no branch pushed yet, so nothing to fetch
 - R11-OWNER-WOOD-COST-SAVING (stage review): no branch pushed yet, so nothing to fetch
 - R11-RECUT-dhw-charge-heat (stage in-progress, branch `fix/r11-recut-dhw-charge-heat`): `git fetch origin fix/r11-recut-dhw-charge-heat && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -23,7 +23,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-TOOLCHAIN-FRESHNESS (stage carries-open, branch `fix/r11-toolchain-freshness`): `git fetch origin fix/r11-toolchain-freshness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-store-cells-loaders (stage in-progress, branch `fix/r11-seam-store-cells-loaders`): `git fetch origin fix/r11-seam-store-cells-loaders && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-D12-wood-plant (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-D12-wood-plant (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-house (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-apply-schedule-dhw (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-learners (stage in-progress): no branch pushed yet, so nothing to fetch
