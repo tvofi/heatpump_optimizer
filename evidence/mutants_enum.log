@@ -1,0 +1,5 @@
+head 2b5e6275251debe0177140d413fe558453eec59e
+mutant_run: per-mutant timeout 117s = max(60, 3 x max(no recorded script, this host's baseline 39.1s))
+SURVIVED NULL
+KILLED enum_debt_state_off
+rc=0
