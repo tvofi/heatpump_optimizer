@@ -1,0 +1,18 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 0.0s))
+SURVIVED custom_components/heatpump_optimizer/rooms.py:105 RETURN_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:111 RETURN_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:133 GUARD_OFF  if False:
+SURVIVED custom_components/heatpump_optimizer/rooms.py:134 RETURN_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:135 RETURN_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:148 CONST_SWAP  _WHOLE[owner] = (_WHOLE.get(owner, (now, now))[2], now)
+SURVIVED custom_components/heatpump_optimizer/rooms.py:155 GUARD_OFF  if False:
+SURVIVED custom_components/heatpump_optimizer/rooms.py:156 RETURN_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:157 RETURN_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:157 CONST_SWAP  return whole_c(readings, two_zone) is not None and _WHOLE.get(owner, (True, True))[1]
+SURVIVED custom_components/heatpump_optimizer/rooms.py:104 STMT_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:110 STMT_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:132 STMT_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:140 STMT_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:147 STMT_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:148 STMT_DEL  pass
+SURVIVED custom_components/heatpump_optimizer/rooms.py:154 STMT_DEL  pass

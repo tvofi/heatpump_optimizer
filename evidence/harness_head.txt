@@ -1,0 +1,69 @@
+== part 1: the designer's probe (candidate rules)
+HOUSE_LOSS_MAX_RESIDUAL=1.0 HOUSE_LOSS_MAX_STEP=0.05
+case | rule | residual K | rejected | scale after one fold from 1.0
+-- the house ends +0.0 K off the plan's prediction (the learning signal)
+one room, read | H | +0.000 | False | 1.0000
+one room, read | F | +0.000 | False | 1.0000
+one room, read | P | +0.000 | False | 1.0000
+one room, unread (no quorum) | H | +0.000 | False | 1.0000
+one room, unread (no quorum) | F | none | - | 1.0 (no evidence)
+one room, unread (no quorum) | P | +0.000 | False | 1.0000
+20 rooms, all read | H | +0.000 | False | 1.0000
+20 rooms, all read | F | +0.000 | False | 1.0000
+20 rooms, all read | P | +0.000 | False | 1.0000
+20 rooms, 11 read, same set | H | +0.000 | False | 1.0000
+20 rooms, 11 read, same set | F | none | - | 1.0 (no evidence)
+20 rooms, 11 read, same set | P | +0.000 | False | 1.0000
+20 rooms, all read then 19 (coldest drops) | H | +0.079 | False | 0.9900
+20 rooms, all read then 19 (coldest drops) | F | none | - | 1.0 (no evidence)
+20 rooms, all read then 19 (coldest drops) | P | +0.000 | False | 1.0000
+20 rooms, 9 read (no quorum) | H | +0.000 | False | 1.0000
+20 rooms, 9 read (no quorum) | F | none | - | 1.0 (no evidence)
+20 rooms, 9 read (no quorum) | P | +0.000 | False | 1.0000
+2 rooms, 1 read (quorum, flips) | H | +2.000 | True | -
+2 rooms, 1 read (quorum, flips) | F | none | - | 1.0 (no evidence)
+2 rooms, 1 read (quorum, flips) | P | +0.000 | False | 1.0000
+-- the house ends -0.3 K off the plan's prediction (the learning signal)
+one room, read | H | -0.300 | False | 1.0100
+one room, read | F | -0.300 | False | 1.0100
+one room, read | P | +0.000 | False | 1.0000
+one room, unread (no quorum) | H | +0.000 | False | 1.0000
+one room, unread (no quorum) | F | none | - | 1.0 (no evidence)
+one room, unread (no quorum) | P | +0.000 | False | 1.0000
+20 rooms, all read | H | -0.300 | False | 1.0100
+20 rooms, all read | F | -0.300 | False | 1.0100
+20 rooms, all read | P | +0.000 | False | 1.0000
+20 rooms, 11 read, same set | H | -0.300 | False | 1.0100
+20 rooms, 11 read, same set | F | none | - | 1.0 (no evidence)
+20 rooms, 11 read, same set | P | +0.000 | False | 1.0000
+20 rooms, all read then 19 (coldest drops) | H | -0.221 | False | 1.0100
+20 rooms, all read then 19 (coldest drops) | F | none | - | 1.0 (no evidence)
+20 rooms, all read then 19 (coldest drops) | P | +0.000 | False | 1.0000
+20 rooms, 9 read (no quorum) | H | +0.000 | False | 1.0000
+20 rooms, 9 read (no quorum) | F | none | - | 1.0 (no evidence)
+20 rooms, 9 read (no quorum) | P | +0.000 | False | 1.0000
+2 rooms, 1 read (quorum, flips) | H | +1.700 | True | -
+2 rooms, 1 read (quorum, flips) | F | none | - | 1.0 (no evidence)
+2 rooms, 1 read (quorum, flips) | P | +0.000 | False | 1.0000
+lead | rule | sigma after 48 scores (true |err| 0.6)
+lead | H | 0.600
+lead | F | 0.600
+lead | P | 0.000
+curve | rule | margin K (floor 20.0)
+curve | indoor (null control) | +0.20
+curve | H/F rooms mean | +0.20
+curve | P plan stand-in | +0.50
+drift | rule | bias | alarm day | rollback justified | trust
+drift | today (None) | None | None | False | 0.50
+drift | F rooms mean | 0.6 | 5 | True | 0.80
+drift | P plan stand-in | 0.0 | None | False | 1.00
+== part 2: the tree's rule on the same list cases (no indoor entity, house = house_c)
+case | folds | freeze | curve day | sample actual | lead scored
+indoor (null control) | 1 | None | True | 20.9 | True
+one room, read | 1 | None | True | 20.9 | True
+one room, unread (no quorum) | 0 | rooms_partial | False | None | False
+20 rooms, all read | 1 | None | True | 20.9 | True
+20 rooms, 11 read, same set | 0 | rooms_partial | False | None | False
+20 rooms, all read then 19 (coldest drops) | 0 | rooms_partial | False | None | False
+20 rooms, 9 read (no quorum) | 0 | rooms_partial | False | None | False
+2 rooms, 1 read (quorum, flips) | 0 | rooms_partial | False | None | False
