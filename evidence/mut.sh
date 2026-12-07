@@ -1,18 +1,15 @@
 #!/bin/bash
-# usage: mut.sh <tree-dir> ; applies each mutant to drift.py in place, runs features_model.py, restores
-cd "$1"; F=custom_components/heatpump_optimizer/drift.py; cp $F /tmp/drift.orig.$$
-run(){ name=$1; ln=$2; from=$3; to=$4
-  cp /tmp/drift.orig.$$ $F
-  python3 - "$F" "$ln" "$from" "$to" <<'PY'
-import sys; p,ln,a,b=sys.argv[1],int(sys.argv[2]),sys.argv[3],sys.argv[4]
-L=open(p).read().split('\n'); assert a in L[ln-1], (ln,L[ln-1]); L[ln-1]=L[ln-1].replace(a,b,1); open(p,'w').write('\n'.join(L))
-PY
-  out=$(PYTHONPATH=tests/hastub timeout 120 python3 tests/features_model.py 2>&1); rc=$?
-  echo "== $name rc=$rc"; echo "$out" | grep -iE 'FAIL|PASSED' | head -6
-}
-run NULL 228 "self.stat >= self.threshold" "self.stat >= self.threshold"
-run L228_CMP_BOUND 228 "self.stat >= self.threshold" "self.stat > self.threshold"
-run L236_CMP_BOUND 236 "self.stat <= release_at" "self.stat < release_at"
-run L304_GUARD_OFF 304 "if not self.tripped:" "if False:"
-run L310_RETURN_DEL 310 "return False" "pass"
-cp /tmp/drift.orig.$$ $F; rm /tmp/drift.orig.$$
+# reviewer's driver: apply one sed mutant to drift.py, run one test script, restore
+cd "$1"; F=custom_components/heatpump_optimizer/drift.py
+run(){ name=$1; expr=$2; t=$3; cp $F $HOME/drift.bak; [ -n "$expr" ] && sed -i "$expr" $F
+  out=$(PYTHONPATH=tests/hastub timeout 600 python3 $t 2>&1); rc=$?; cp $HOME/drift.bak $F
+  echo "MUTANT $name test=$t rc=$rc :: $(echo "$out" | grep -E 'ALL [0-9]+|[0-9]+ of [0-9]+' | tail -1)"; echo "$out" | grep -E '^ *(FAIL|✗)' | head -4; }
+run NULL "" tests/features_model.py
+run L228_CMP_BOUND '228s/>= self.threshold/> self.threshold/' tests/features_model.py
+run L236_CMP_BOUND '236s/<= release_at/< release_at/' tests/features_model.py
+run L304_GUARD_OFF '304s/if not self.tripped:/if False:/' tests/features_model.py
+run L310_RETURN_DEL '310s/return False/pass/' tests/features_model.py
+run NULL "" tests/typing_ruler.py
+run L240_RETURN_DEL '240s/return False/pass/' tests/typing_ruler.py
+run NULL "" tests/debug_collect.py
+run L112_GUARD_OFF '112s/elif isinstance(raw, str) and raw.strip():/elif False:/' tests/debug_collect.py
