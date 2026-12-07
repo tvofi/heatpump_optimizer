@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/tmp.7EDp7EY3HD/custom_components/heatpump_optimizer/store.py", line 871, in save_held
+  File "/tmp/tmp.SZdWiAgpDe/custom_components/heatpump_optimizer/store.py", line 871, in save_held
     await save()
-  File "/tmp/tmp.7EDp7EY3HD/tests/features_surface.py", line 498, in async_save
+  File "/tmp/tmp.SZdWiAgpDe/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -35,7 +35,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/tmp.7EDp7EY3HD/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/tmp/tmp.SZdWiAgpDe/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -837,6 +837,37 @@ Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   during an alarm, a snapshot taken on the streak's first day is skipped for an older one
   ok   restore warns once on a malformed accuracy field and never on an absent one
 
+-- apply_schedule on an install with no hot water (R11-D12-apply-schedule-dhw)
+  ok   apply_schedule, hot water absent by presence, the card's save: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by presence, non-default windows: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by presence, a save without windows: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by presence, hot-water keys only: nothing to apply, nothing stored
+  ok   apply_schedule, hot water absent by the switch, the card's save: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by the switch, non-default windows: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by the switch, a save without windows: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by the switch, hot-water keys only: nothing to apply, nothing stored
+  ok   apply_schedule, hot water as a tank, the card's save: every key stored as sent (the null control)
+  ok   apply_schedule, hot water as a tank, a save without windows: every key stored as sent (the null control)
+  ok   apply_schedule, hot water as a combi store, the card's save: every key stored as sent (the null control)
+  ok   apply_schedule, hot water as a combi store, a save without windows: every key stored as sent (the null control)
+  ok   apply_schedule over two entries, one with hot water and one without: each stores its own
+
+-- set_thermal_parameters on an install with no hot water (carry 0)
+  ok   set_thermal_parameters, hot water absent by presence, house_thermal_mass alone: stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows alone: dhw_windows not stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows beside house_thermal_mass: dhw_windows not stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume alone: dhw_tank_volume not stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume beside house_thermal_mass: dhw_tank_volume not stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, house_thermal_mass alone: stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows alone: dhw_windows not stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows beside house_thermal_mass: dhw_windows not stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume alone: dhw_tank_volume not stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume beside house_thermal_mass: dhw_tank_volume not stored, hot water still off
+  ok   set_thermal_parameters, hot water as a tank, dhw_windows: stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: stored as sent (the null control)
+
 -- R11-SEAM-product-text: a refusal carries no English text (#3798)
   ok   every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise passes (#3798)
   ok   the census reads an unkeyed reason and an extra placeholder as unworded
@@ -881,5 +912,4 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
-ALL 548 FEATURE CHECKS (surface) PASSED
-rc=0
+ALL 575 FEATURE CHECKS (surface) PASSED
