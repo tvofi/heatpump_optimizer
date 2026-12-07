@@ -815,3 +815,4 @@
 # carry a may-drift entry whose judged key, baseline_cost, it cannot excuse, so
 # those five are suspended above for this release. Direction per fixture,
 # baseline_cost base -> head:
+start_below_band  # R11 nightly slow lane: the DHW space solve ranks the all-off plan in its commit stage instead of descending from it. Direction, base 7a0615c593 vs head in one environment: objective 6099.8017 -> 6099.8072 (rel +9.0e-07), predicted_cost 107.148797 -> 107.150262, compressor_starts 5 -> 4.
