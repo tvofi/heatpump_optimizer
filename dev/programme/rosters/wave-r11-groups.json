@@ -13441,10 +13441,11 @@
    ],
    "brief": "Cut from the D12 survey pass 2 (probe seat probe-r11-d12-survey-p2, read-only, at main 2d6151ee67), whose report and harnesses travel on handoff-body/r11-d12-survey-p2 at 3a1d949694 (BODY.md, Appendix A); routed by the board-disposal seat on 2026-12-05 under the owner's order of 2026-12-05 that generality has no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P2-G2 (MEASURED, high), direct fix, size S: the card's what-if editor's save as my schedule calls the apply_schedule service (services.py handle_apply_schedule), which writes dhw_windows and dhw_min_temperature onto an entry with no hot water, so the plan then heats a tank that does not exist and the pump arbiter actuates a DHW channel: wrong money. Fix at the service: apply the options flow's presence-pair rule (config_flow._DHW_PRESENCE_PAIR_DEFAULTS, shared, never copied) so an install with no hot water drops or refuses the hot-water keys; and the card hides the what-if hot-water group and lane when setup_topology.dhw is false. Failing tests first: the survey's apply-schedule-dhw harness (Appendix A), arm presence_entry, must read dhw_after=0; a tests/card.mjs check that wi-win-start and slots.lane_dhw are absent under dhw false. Combination matrix: hot water present and absent; a tank and a combi store; schedule saved with and without hot-water windows. Null control: on an install with hot water the saved schedule is byte-identical to today's.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "note": "overlap admitted (R11-OWNER-LANGUAGES): overlap admitted: the card file is shared; this group edits only the what-if panel's hot-water group and lane",
-    "pr": 4118
+    "pr": 4118,
+    "commit": "9b2f6732096109b506c51997c99deeefd8351c91"
    }
   },
   {
