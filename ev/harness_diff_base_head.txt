@@ -1,0 +1,18 @@
+9c9
+< RESULT row=9:outlet-above-top-margin active=True displacement=1.000 free_heat_kw=4.000 wood_energy_kwh=26.68 no_mix=0
+---
+> RESULT row=9:outlet-above-top-margin active=True displacement=0.000 free_heat_kw=0.000 wood_energy_kwh=26.68 no_mix=1
+12,13c12,13
+< RESULT row=14a:booster-dhw-rise active=True displacement=0.000 free_heat_kw=0.000 wood_energy_kwh=None no_mix=0
+< RESULT row=14b:disinfection-dhw-rise active=True displacement=0.000 free_heat_kw=0.000 wood_energy_kwh=None no_mix=0
+---
+> RESULT row=14a:booster-dhw-rise active=False displacement=0.000 free_heat_kw=0.000 wood_energy_kwh=None no_mix=0
+> RESULT row=14b:disinfection-dhw-rise active=False displacement=0.000 free_heat_kw=0.000 wood_energy_kwh=None no_mix=0
+15c15
+< RESULT row=18a:backup-buffer-rise active=True displacement=0.000 free_heat_kw=0.000 wood_energy_kwh=None no_mix=0
+---
+> RESULT row=18a:backup-buffer-rise active=False displacement=0.000 free_heat_kw=0.000 wood_energy_kwh=None no_mix=0
+17c17
+< RESULT row=19a:cooling-buffer-rise active=True displacement=0.000 free_heat_kw=0.000 wood_energy_kwh=None no_mix=0
+---
+> RESULT row=19a:cooling-buffer-rise active=False displacement=0.000 free_heat_kw=0.000 wood_energy_kwh=None no_mix=0
