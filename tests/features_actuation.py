@@ -2080,6 +2080,53 @@ R.check(
 )
 
 
+
+R.section("R11-SEAM-product-text: the diagnose button's refusal carries no worker text (#3798)")
+# The button's twin of the diagnose_interval action's check in
+# tests/features_surface.py. When the worker cannot run the diagnosis, the
+# worker's English goes to the log, never into the refusal: not into a
+# placeholder and not into the English fallback str(err) returns.
+from harness import ha_setup_entry as _dg_setup_entry  # noqa: E402
+from homeassistant.exceptions import HomeAssistantError as _DgHAE  # noqa: E402
+
+import heatpump_optimizer as _dg_integ  # noqa: E402
+from heatpump_optimizer import button as _dg_button  # noqa: E402
+from heatpump_optimizer.coordinator import ProcessWorkerUnavailable as _DgWorkerDown  # noqa: E402
+
+_dg_hass = FakeHass()
+_dg_at = _ca_dt.now().replace(minute=0, second=0, microsecond=0)
+_dg_hass.states.set("sensor.prices", FakeState("0.5", attributes={"raw_today": [
+    {"start": (_dg_at + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]}))
+_dg_entry = FakeEntry(data={"price_source": "entity", "price_entity": "sensor.prices",
+                            "weather_entity": "weather.home"})
+_asyncio.run(_dg_setup_entry(_dg_integ, _dg_hass, _dg_entry))
+
+
+async def _dg_worker_down():
+    raise _DgWorkerDown("process worker cannot start: dg-planted")
+
+
+_dg_coord = _dg_entry.runtime_data
+_dg_coord.async_diagnose_interval = _dg_worker_down
+try:
+    _asyncio.run(_dg_button.DiagnoseIntervalButton(_dg_coord, _dg_entry).async_press())
+    _dg_err = None
+except Exception as _dg_raised:  # noqa: BLE001 - the refusal IS the measurement
+    _dg_err = _dg_raised
+finally:
+    del _dg_coord.async_diagnose_interval
+R.check(
+    "the diagnose button refuses a worker failure as diagnose_interval_failed with no "
+    "worker text in its placeholders or its English fallback (#3798)",
+    isinstance(_dg_err, _DgHAE)
+    and _dg_err.translation_key == "diagnose_interval_failed"
+    and dict(_dg_err.translation_placeholders or {}) == {"entry_ids": _dg_entry.entry_id}
+    and "dg-planted" not in str(_dg_err),
+    f"raised {type(_dg_err).__name__}: key={getattr(_dg_err, 'translation_key', None)!r} "
+    f"placeholders={getattr(_dg_err, 'translation_placeholders', None)!r} str={str(_dg_err)!r}",
+)
+
+
 R.section("R11-MUTPIN-pump-arbiter: the arbiter's boundaries -- the echo window, the set-point tolerance, the lease's warm room")
 
 
