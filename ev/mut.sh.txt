@@ -1,0 +1,10 @@
+# usage: bash mut.sh <name> <old-line-regex-literal> <new> ; runs features_surface.py on a git-archive copy of the head
+set -u
+H=05d9e947c8c46e4a671c883d3cefca6bd50dcf9c; R=/home/user/heatpump_optimizer
+name=$1; old=$2; new=$3; D=$(mktemp -d); git -C $R archive $H | tar -x -C $D
+F=$D/custom_components/heatpump_optimizer/snapshots.py
+if [ "$name" != NULL ]; then python3 - "$F" "$old" "$new" <<'PY'
+import sys; f,o,n=sys.argv[1:]; s=open(f).read(); assert s.count(o)==1,(o,s.count(o)); open(f,'w').write(s.replace(o,n))
+PY
+fi
+cd $D && PYTHONPATH=tests/hastub timeout 600 python3 tests/features_surface.py 2>&1 | grep -E 'FAIL|passed|failed|^[0-9]+ of|Traceback' | tail -8; rm -rf $D

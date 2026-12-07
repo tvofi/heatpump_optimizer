@@ -1,0 +1,26 @@
+## vacuous probe
+VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0 (0 line revert(s), 0 hand-owed)
+## features_freeze
+FEATURES FREEZE: HOLDS (0 refusal(s))
+## normalize
+NORMALIZED mutation_budgets.json and mutation_ledger/: 7909 disposition(s), 0 retired key(s) naming no site
+?? ".git\n/"
+## unpinned snapshots.py
+BOOLOP 0
+CMP_BOUND 0
+CONST 0
+GUARD_OFF 0
+RETURN_DEL 0
+CLAMP_DROP 0
+RAISE_DEL 0
+## structure
+
+STRUCTURE RATCHET PASSED
+## closure
+  MODE: FULL -- every test script runs, nothing is scoped out.
+## entities
+ModuleNotFoundError: No module named 'homeassistant'
+## closure (after removing stray untracked dir)
+  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
+## entities
+(entities.py stopped by the reviewer after ~8 min without output; CI gate green at this head covers it)
