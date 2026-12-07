@@ -1,0 +1,27 @@
+== head self-test
+/tmp/tmp.HTsfNu7nZr/wt/dev/audit/rounds/round6/D11/fix/codeowners_gap.py:931: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+  ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
+  ok   REACH an uncalled callee is not (null): False
+SELF-TEST: 59 probe(s), 20 null(s), 0 wrong
+rc=0
+== head check
+/tmp/tmp.HTsfNu7nZr/wt/dev/audit/rounds/round6/D11/fix/codeowners_gap.py:931: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+  ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
+RESULT enforcement_surface_files=248 count
+RESULT covered_by_an_owner=80 count
+RESULT pinned_by_base_restore=168 count
+RESULT of_which_no_pr_job_runs=146 count
+RESULT uncovered_files=0 count
+== mutant: delete admit
+/tmp/tmp.HTsfNu7nZr/wt/dev/audit/rounds/round6/D11/fix/codeowners_gap.py:930: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+  ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
+  FAIL NULL  setup-node at its v7.2.0 pin: grader not pinned
+SELF-TEST: 59 probe(s), 20 null(s), 1 wrong
+rc=1
+== mutant: one-off
+/tmp/tmp.HTsfNu7nZr/wt/dev/audit/rounds/round6/D11/fix/codeowners_gap.py:931: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+  ("find -exec", _run("find tools -name '*.sh' -exec {} \;")),
+  FAIL PROBE setup-node one character off its v7.2.0 pin: grader PINNED
+  FAIL NULL  setup-node at its v7.2.0 pin: grader not pinned
+SELF-TEST: 59 probe(s), 20 null(s), 2 wrong
+== mutant: prefix admit (weaken) - replace admit with v7.1.0 dup only
