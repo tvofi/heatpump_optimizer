@@ -1,0 +1,65 @@
+== NULL: production coordinator.py at merge base 004cfc929684a08173d725982f3a46b80a9ab750, head tests
+  FAIL an await cancelled with its job in the worker: the next job does not wait it out  [{'pid_before': 2266, 'peer_out': None, 'peer_pid': 2266, 'after_peer': 5.501761572999953, 'since_cancel': 5.501762345999964, 'next_pid': 2266, 'cancelled': True} (job 6.0 s, cancelled at 0.5 s, bound 3.0 s)]
+  ok   a fresh interpreter's first await, cancelled before any job ran, raises CancelledError
+  FAIL a cancelled job queued behind a peer's never runs, and the peer's job is not killed  [{'pid_before': 2266, 'peer_out': None, 'peer_pid': 2266, 'after_peer': 6.0019965579999734, 'since_cancel': 11.401444697999978, 'next_pid': 2266, 'cancelled': True} (job 6.0 s, cancelled at 0.5 s, bound 3.0 s)]
+2 of 33 WORKER DEADLINE CHECKS FAILED
+K rc=1
+== FINDER HARNESS at base coordinator
+reload x3: new entry's 0 s job took 17.00 s behind 3 cancelled refreshes [True, True, True]
+RESULT reload3_first_job_wall_s=17.00 s (provisional)
+RESULT reload3_ratio_to_one_job=2.83 ratio
+stop: 0.00 s with a 6 s job in flight (null 0.00 s); in-flight job ended {'err': 'ProcessWorkerUnavailable', 'wall': 1.0018072949999919}
+reload: new entry's 0 s job took 5.00 s (null 0.02 s); old job {'cancelled': [True]}
+RESULT stop_wall_s=0.00 s (provisional)
+RESULT stop_null_wall_s=0.00 s (provisional)
+RESULT reload_first_job_wall_s=5.00 s (provisional)
+RESULT reload_null_wall_s=0.02 s (provisional)
+RESULT reload_ratio_to_remaining=1.00 ratio
+RESULT thread_factor=1.749
+RESULT load1=0.26
+RESULT swapins=0
+== FINDER HARNESS at head
+reload x3: new entry's 0 s job took 0.02 s behind 3 cancelled refreshes [True, True, True]
+RESULT reload3_first_job_wall_s=0.02 s (provisional)
+RESULT reload3_ratio_to_one_job=0.00 ratio
+stop: 0.00 s with a 6 s job in flight (null 0.00 s); in-flight job ended {'err': 'ProcessWorkerUnavailable', 'wall': 1.0014263360000086}
+reload: new entry's 0 s job took 0.03 s (null 0.02 s); old job {'cancelled': [True]}
+RESULT stop_wall_s=0.00 s (provisional)
+RESULT stop_null_wall_s=0.00 s (provisional)
+RESULT reload_first_job_wall_s=0.03 s (provisional)
+RESULT reload_null_wall_s=0.02 s (provisional)
+RESULT reload_ratio_to_remaining=0.01 ratio
+RESULT thread_factor=2.138
+RESULT load1=0.26
+RESULT swapins=0
+== M7 series STMT_DEL (return ForecastSeries -> return None) K2
++        return None
+  FAIL the scheduled build and the what-if hand their solves the horizon's forecast series  [mismatched fields {'live': ['type'], 'whatif': ['type']}; steps 96]
+1 of 161 FEATURE CHECKS (PLAN SEAM) FAILED
+== K2 at head under kernels
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+
+-- R11 seam actuation writes — the added write rails, each driven at its own branch
+Error commanding compressor frequency: number.set_value failed
+binary_sensor.pump_fault has reported a fault since 2026-12-07T15:50:46.766796+00:00: the optimizer stops actuating the pump until it clears
+
+-- R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store
+
+-- R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump draws (Bankaifan, comment 6944433306 on #3670)
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+
+-- #3795: the seen-sets hold the persisted retention window
+
+-- The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)
+
+-- R11-SEAM-solver-coopt: a first solve publishes at most each descent arm alone
+
+-- D14-s3-02: the solve an unload cancels, and the forecast both solve builds hand the solve
+
+-- R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp
+
+ALL 161 FEATURE CHECKS (PLAN SEAM) PASSED
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+DONE

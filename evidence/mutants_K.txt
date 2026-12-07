@@ -1,0 +1,45 @@
+== M1_2043_LINE_REVERT: 1	1	custom_components/heatpump_optimizer/coordinator.py
+-    global _PROCESS_WORKER, _JOB_IN_WORKER
++    global _PROCESS_WORKER
+  FAIL an await cancelled with its job in the worker: the next job does not wait it out  [{'pid_before': 1248, 'peer_out': None, 'peer_pid': 1261, 'after_peer': 5.522057207000017, 'since_cancel': 5.522057693000022, 'next_pid': 1261, 'cancelled': True} (job 6.0 s, cancelled at 0.5 s, bound 3.0 s)]
+  ok   a fresh interpreter's first await, cancelled before any job ran, raises CancelledError
+1 of 33 WORKER DEADLINE CHECKS FAILED
+K rc=1
+== M2_2115_GUARD_OFF: 1	1	custom_components/heatpump_optimizer/coordinator.py
+-            if _JOB_IN_WORKER is not None and _JOB_IN_WORKER[0] is cancelled:
++            if False:
+  FAIL an await cancelled with its job in the worker: the next job does not wait it out  [{'pid_before': 1427, 'peer_out': None, 'peer_pid': 1431, 'after_peer': 5.528920846000005, 'since_cancel': 5.528921905999994, 'next_pid': 1431, 'cancelled': True} (job 6.0 s, cancelled at 0.5 s, bound 3.0 s)]
+  ok   a fresh interpreter's first await, cancelled before any job ran, raises CancelledError
+1 of 33 WORKER DEADLINE CHECKS FAILED
+K rc=1
+== M3_2117_RAISE_DEL: 1	1	custom_components/heatpump_optimizer/coordinator.py
+-        raise
++        pass
+  FAIL an await cancelled with its job in the worker: the next job does not wait it out  [{'pid_before': 1574, 'peer_out': None, 'peer_pid': 1578, 'after_peer': 0.02919729100000268, 'since_cancel': 0.02921701299999313, 'next_pid': 1578, 'cancelled': False} (job 6.0 s, cancelled at 0.5 s, bound 3.0 s)]
+  FAIL a cancel landing after the job left the worker spares the idle worker  [{'cancelled': False, 'handle_alive': True}]
+  FAIL a fresh interpreter's first await, cancelled before any job ran, raises CancelledError  [rc=0 out='' err='']
+  FAIL a cancel landing after the reply leaves no dead worker installed for the next job  [{'cancelled': False, 'handle_dead': False}]
+  FAIL a cancelled job queued behind a peer's never runs, and the peer's job is not killed  [{'pid_before': 1578, 'peer_out': None, 'peer_pid': 1578, 'after_peer': 0.000680681000005734, 'since_cancel': 5.400465744999963, 'next_pid': 1578, 'cancelled': False} (job 6.0 s, cancelled at 0.5 s, bound 3.0 s)]
+5 of 33 WORKER DEADLINE CHECKS FAILED
+K rc=1
+== M4_2071_GUARD_OFF: 1	1	custom_components/heatpump_optimizer/coordinator.py
+-            if killed:  # the cancel's kill landed after the reply: the transport arm reaps it
++            if False:  # the cancel's kill landed after the reply: the transport arm reaps it
+  ok   a fresh interpreter's first await, cancelled before any job ran, raises CancelledError
+  FAIL a cancel landing after the reply leaves no dead worker installed for the next job  [{'cancelled': True, 'handle_dead': True}]
+1 of 33 WORKER DEADLINE CHECKS FAILED
+K rc=1
+== M5_2056_GUARD_OFF: 1	1	custom_components/heatpump_optimizer/coordinator.py
+-                if cancelled is not None and cancelled.is_set():
++                if False:
+  ok   a fresh interpreter's first await, cancelled before any job ran, raises CancelledError
+  FAIL a cancelled job queued behind a peer's never runs, and the peer's job is not killed  [{'pid_before': 1870, 'peer_out': None, 'peer_pid': 1877, 'after_peer': 6.030602395000017, 'since_cancel': 11.43020009099996, 'next_pid': 1877, 'cancelled': True} (job 6.0 s, cancelled at 0.5 s, bound 3.0 s)]
+1 of 33 WORKER DEADLINE CHECKS FAILED
+K rc=1
+== M6_2116_STMT_DEL: 1	1	custom_components/heatpump_optimizer/coordinator.py
+-                _JOB_IN_WORKER[1].kill()
++                pass
+  FAIL an await cancelled with its job in the worker: the next job does not wait it out  [{'pid_before': 2061, 'peer_out': None, 'peer_pid': 2071, 'after_peer': 5.524989673999983, 'since_cancel': 5.524990306999996, 'next_pid': 2071, 'cancelled': True} (job 6.0 s, cancelled at 0.5 s, bound 3.0 s)]
+  ok   a fresh interpreter's first await, cancelled before any job ran, raises CancelledError
+1 of 33 WORKER DEADLINE CHECKS FAILED
+K rc=1
