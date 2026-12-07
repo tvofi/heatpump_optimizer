@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/drift.py:stored_instant GUARD_OFF 5a78fc0c",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    elif isinstance(raw, str) and raw.strip():",
+  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`elif False:`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=6."
+}
