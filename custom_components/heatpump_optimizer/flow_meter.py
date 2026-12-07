@@ -215,11 +215,12 @@ def cop_evidence(
     plan intended, ``commanded_kw`` at ``modelled_cop``, which is the
     v4.0.5 inference and its float order, kept bit for bit.
     """
-    if heat_kw is None and observed_cop is None:
-        observed = modelled_cop * commanded_kw / electrical_kw
-        return observed, cop_scale * commanded_kw / electrical_kw
-    observed = heat_kw / electrical_kw if observed_cop is None else observed_cop
-    return observed, cop_scale * observed / modelled_cop
+    if observed_cop is None:
+        if heat_kw is None:
+            observed = modelled_cop * commanded_kw / electrical_kw
+            return observed, cop_scale * commanded_kw / electrical_kw
+        observed_cop = heat_kw / electrical_kw
+    return observed_cop, cop_scale * observed_cop / modelled_cop
 
 
 def space_reference_cop(
