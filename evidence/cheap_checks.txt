@@ -1,0 +1,11 @@
+## merge-tree
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+c2ad234728e07872e90861da0dc28278a876a7ab
+rc=0
+## roles
+## version
+## structure
+RESULT module_excess_loc=21794 count
+  ok   module_excess_loc 21794 <= 21794
+STRUCTURE RATCHET PASSED
