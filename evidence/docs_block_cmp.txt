@@ -1,0 +1,1 @@
+block identical to generator (markers included): True; my first compare sliced off the begin/end markers the generator prints

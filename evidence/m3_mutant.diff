@@ -1,0 +1,2 @@
+-        for c in (si_install(spec, ids, spec["full"]), si_install(spec, {a["id"]}, spec["full"])):
++        for c in (si_install(spec, ids, spec["full"]),):
