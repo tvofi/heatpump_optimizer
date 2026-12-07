@@ -15,18 +15,13 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-SEAM-product-text (stage review, branch `handoff/r11-seam-product-text`): `git fetch origin handoff/r11-seam-product-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-docs (stage in-progress, branch `handoff/r11-seam-docs`): `git fetch origin handoff/r11-seam-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-OUTSIDE-START-APPROACH (stage carries-open, branch `handoff/r11-outside-start-approach`): `git fetch origin handoff/r11-outside-start-approach && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-solver-p3 (stage in-progress, branch `handoff/r11-d3-pins-solver-p3`): `git fetch origin handoff/r11-d3-pins-solver-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-HYBRID-SOURCE (stage review): no branch pushed yet, so nothing to fetch
 - R11-OWNER-WOOD-COST-SAVING (stage review): no branch pushed yet, so nothing to fetch
 - R11-CI-MUTATION-BUDGET (stage in-progress, branch `fix/r11-ci-mutation-budget`): `git fetch origin fix/r11-ci-mutation-budget && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-RELAY-UPDATE-CONFLICT (stage carries-open, branch `fix/r11-relay-update-conflict`): `git fetch origin fix/r11-relay-update-conflict && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-TOOLCHAIN-FRESHNESS (stage in-progress, branch `fix/r11-toolchain-freshness`): `git fetch origin fix/r11-toolchain-freshness && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-PREDICT-RESIDUE (stage carries-open, branch `fix/r11-predict-residue`): `git fetch origin fix/r11-predict-residue && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-store-cells-loaders (stage in-progress, branch `fix/r11-seam-store-cells-loaders`): `git fetch origin fix/r11-seam-store-cells-loaders && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-INSTR-head-readiness-P4 (stage carries-open, branch `fix/r11-instr-head-readiness-p4`): `git fetch origin fix/r11-instr-head-readiness-p4 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-wood-plant (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-D12-card-buffer-label (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-house (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-apply-schedule-dhw (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-learners (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -58,7 +53,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-MUTPIN-narrative (stage in-progress, branch `fix/r11-mutpin-narrative`): `git fetch origin fix/r11-mutpin-narrative && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-TRAIN-THROUGHPUT (stage in-progress, branch `fix/r11-train-throughput-p1`): `git fetch origin fix/r11-train-throughput-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CHURN-GUARD, R11-CI-MUTATION-BUDGET, R11-D12-apply-schedule-dhw, R11-D12-card-buffer-label, R11-D12-card-chart-parts, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-no-indoor-house, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-DX0-OWNER-ACTS, R11-HOTFIX-CASE-CLOSURES, R11-INSTR-head-readiness-P4, R11-MUTPIN-battery, R11-MUTPIN-coordinator, R11-MUTPIN-diagnosis, R11-MUTPIN-drift, R11-MUTPIN-ledger, R11-MUTPIN-manual-plan, R11-MUTPIN-name-match, R11-MUTPIN-narrative, R11-MUTPIN-optimizer, R11-MUTPIN-repairs, R11-MUTPIN-sensor, R11-MUTPIN-snapshots, R11-MUTPIN-store, R11-MUTPIN-sysid, R11-MUTPIN-topology, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE, R11-OUTSIDE-START-APPROACH, R11-OWNER-WOOD-COST-SAVING, R11-PREDICT-RESIDUE, R11-REINTAKE-card-slot-floor, R11-REINTAKE-dhw-seeds, R11-REINTAKE-test-barriers, R11-REINTAKE-unload-reap, R11-RELAY-UPDATE-CONFLICT, R11-SEAM-product-text, R11-TOOLCHAIN-FRESHNESS, R11-TRAIN-THROUGHPUT
+Ready next (after-edges satisfied; nothing open constrains them): R11-CHURN-GUARD, R11-CI-MUTATION-BUDGET, R11-D12-apply-schedule-dhw, R11-D12-card-chart-parts, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-idle-floor, R11-D12-no-indoor-house, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-D3-PINS-solver-p3, R11-DX0-OWNER-ACTS, R11-HOTFIX-CASE-CLOSURES, R11-MUTPIN-battery, R11-MUTPIN-coordinator, R11-MUTPIN-diagnosis, R11-MUTPIN-drift, R11-MUTPIN-ledger, R11-MUTPIN-manual-plan, R11-MUTPIN-name-match, R11-MUTPIN-narrative, R11-MUTPIN-optimizer, R11-MUTPIN-repairs, R11-MUTPIN-sensor, R11-MUTPIN-snapshots, R11-MUTPIN-store, R11-MUTPIN-sysid, R11-MUTPIN-topology, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE, R11-OUTSIDE-RUNS-RESIDUE, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-dhw-charge-heat, R11-REINTAKE-card-slot-floor, R11-REINTAKE-dhw-seeds, R11-REINTAKE-test-barriers, R11-REINTAKE-unload-reap, R11-SEAM-product-text, R11-SEAM-store-cells-loaders, R11-TOOLCHAIN-FRESHNESS, R11-TRAIN-THROUGHPUT
 
 ## Resume steps
 
