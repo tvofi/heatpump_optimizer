@@ -587,7 +587,30 @@ def self_test():
         raise AssertionError("a roster path the ref does not carry was read")
     except SystemExit as exc:
         assert "REFUSED" in str(exc), exc
-    print("group_costs self-test: ok (null control, zero-sample stability, spike isolation, clamp, min samples, roster resolution)")
+    # main's default state paths take the round from the roster, or --round with a --roster fixture
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        def state(n):
+            d = os.path.join(td, f"s{n}")
+            os.makedirs(os.path.join(d, f"r{n}", "capacity"))
+            with open(os.path.join(d, "seat-ledger.md"), "w") as fh:
+                fh.write("\n".join(ledger()) + "\n")
+            with open(os.path.join(d, f"r{n}", "capacity", "capacity.json"), "w") as fh:
+                json.dump(cap, fh)
+            return d
+        rf = os.path.join(td, "roster.json")
+        with open(rf, "w") as fh:
+            json.dump(roster, fh)
+        common = ["--now", "2026-12-07T00:00:00Z", "--sims", "50"]
+        d = state(7)
+        assert main(["--state", d, "--roster", rf, "--round", "7", *common]) is None
+        assert sorted(json.load(open(os.path.join(d, "r7", "capacity", "group-costs.json")))["groups"]) == ["G-NEW", "G-OPEN", "G-OWN"]
+        try:  # a fixture roster names no round: refused, never a guessed one
+            main(["--state", state(8), "--roster", rf, *common])
+            raise AssertionError("a --roster fixture with no --round wrote to a guessed round")
+        except SystemExit as exc:
+            assert exc.code == 2, exc
+    print("group_costs self-test: ok (null control, zero-sample stability, spike isolation, clamp, min samples, roster resolution, state paths)")
 
 
 def main(argv=None):
