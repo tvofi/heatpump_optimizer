@@ -17382,6 +17382,10 @@ R.check(
     _svc_entry.options.get(const.CONF_DAY_START_HOUR) == 6
     and _svc_entry.options.get(const.CONF_DAY_END_HOUR) == 21,
 )
+# Hot water on for the setpoint checks: apply_topology just turned it off, and
+# an entry with no hot water stores no hot-water key (R11-D12-apply-schedule-dhw).
+_svc_dhw_was = _svc_entry.options.get(const.CONF_DHW_ENABLED)
+_svc_entry.options[const.CONF_DHW_ENABLED] = True
 _svc_call(
     const.SERVICE_APPLY_SCHEDULE,
     {"dhw_setpoint": 52.0, "target_temperature": 20.5},
@@ -17410,6 +17414,7 @@ R.check(
 # Later checks on this entry treat an absent target as "never written".
 _svc_entry.options.pop(const.CONF_DHW_SETPOINT, None)
 _svc_entry.options.pop(const.CONF_TARGET_TEMP, None)
+_svc_entry.options[const.CONF_DHW_ENABLED] = _svc_dhw_was
 
 # R11-LATE-P1-OPTIONS: the deadband check reads the stored half of its pair the
 # way the entry's parse does. A wrong-typed stored setpoint or minimum (written
@@ -17486,8 +17491,11 @@ R.check(
 # failing at 03:00 about a ceiling it never mentioned.
 _pre_hass = FakeHass()
 _seed_prices(_pre_hass)  # #924
+# A hot-water install, as the automation implies: an entry without hot water
+# stores no hot-water key (R11-D12-apply-schedule-dhw).
 _pre_entry = FakeEntry(
-    data={**_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home"}
+    data={**_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
+          const.CONF_DHW_ENABLED: True}
 )
 _pre_entry.options = {const.CONF_TARGET_TEMP: 24.0}   # max stays at 23.0
 asyncio.run(ha_setup_entry(integration, _pre_hass, _pre_entry))

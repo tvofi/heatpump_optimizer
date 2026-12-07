@@ -696,8 +696,6 @@ def _note_solve_failure(coord: "HeatPumpOptimizerCoordinator", err: Exception) -
         )
 
 
-
-
 async def _valve_write_problem(hass: Any, entity_id: str, target: float) -> str | None:
     """Write the valve target; ``None`` when written, else why it was not.
 
@@ -1614,6 +1612,17 @@ class ForecastArrays(NamedTuple):
             blank,
         )
 
+    def series(self, external_heat_kw: np.ndarray | None, fuel_sek_per_kwh: Mapping[str, float | None] | None = None) -> ForecastSeries:
+        """The solve's forecast; the live plan and the what-if it is differenced
+        against build it alike, the price sigma (#34) and humidity (#21) included."""
+        return ForecastSeries(
+            prices=self.prices, outdoor_temps=self.outdoor_temps, wind_speeds=self.wind_speeds,
+            precipitation=self.precipitation, solar_radiation=self.solar_radiation,
+            price_known=self.price_known, pv_surplus=self.pv_surplus, price_sigma=self.price_sigma,
+            humidity=_humidity_with_data(self.humidity), external_heat_kw=external_heat_kw,
+            fuel_sek_per_kwh=fuel_sek_per_kwh,
+        )
+
 
 # House heat loss learning: the interval gates. The estimator, its step
 # constants and the folds are ``fabric_learning``'s.
@@ -1749,6 +1758,10 @@ COP_LEARNING_MAX_STEP = 0.05
 
 _PROCESS_LOCK = threading.Lock()
 _PROCESS_WORKER: "subprocess.Popen[bytes] | None" = None
+# D14-s3-02: the job in the worker, as its awaiter's cancel event, and that
+# worker; ``_JOB_LOCK`` is held across no I/O, so the loop may take it.
+_JOB_LOCK = threading.Lock()
+_JOB_IN_WORKER: "tuple[threading.Event, subprocess.Popen[bytes]] | None" = None
 _PROCESS_ATEXIT = False
 # #1755: the cause latch is keyed by config-entry id, not one per process —
 # entry B's recovery must not withdraw entry A's notice. ``None`` is the key
@@ -2014,7 +2027,7 @@ def _reap_killed(worker: "subprocess.Popen[bytes]") -> None:
         pass
 
 
-def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...]) -> Any:
+def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...], cancelled: threading.Event | None = None) -> Any:
     """Run ``fn(*args)`` in the process worker. ``fn`` must be picklable.
 
     The translating try opens at the SPAWN, not after it (D1-s2-55): a
@@ -2029,8 +2042,10 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...]) -> Any:
     here with the worker untouched, never as a dropped handle to a child
     parked on half a frame. A fault after that leaves the stream in an
     unknown state, so the child is reaped, never left running unheld.
+    ``cancelled`` is ``_await_process``'s: set, the job is dropped unrun, or
+    its worker killed under it and reaped here, never handed the next job.
     """
-    global _PROCESS_WORKER
+    global _PROCESS_WORKER, _JOB_IN_WORKER
     try:
         job = pickle.dumps((fn, args), protocol=pickle.HIGHEST_PROTOCOL)
     except Exception as err:  # noqa: BLE001 - the job's state, not the worker
@@ -2042,14 +2057,24 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...]) -> Any:
             stdin, stdout = worker.stdin, worker.stdout
             if stdin is None or stdout is None:
                 raise ProcessWorkerUnavailable("process worker pipes missing")
-            stdin.write(job)
-            stdin.flush()
+            with _JOB_LOCK:
+                if cancelled is not None and cancelled.is_set():
+                    raise ProcessWorkerUnavailable("job cancelled before it reached the worker")
+                _JOB_IN_WORKER = None if cancelled is None else (cancelled, worker)
             try:
+                stdin.write(job)
+                stdin.flush()
                 status, payload = _read_reply(stdout)
             except ProcessWorkerTimeout:
                 _PROCESS_WORKER = None
                 _reap_killed(worker)
                 raise
+            finally:
+                with _JOB_LOCK:
+                    _JOB_IN_WORKER = None
+                    killed = cancelled is not None and cancelled.is_set()
+            if killed:  # the cancel's kill landed after the reply: the transport arm reaps it
+                raise ConnectionAbortedError("job cancelled; its worker was killed")
         except ProcessWorkerUnavailable:
             # Already the class the fallback route catches; rewrapping it
             # would bury the pipes/load-err cause under a generic one.
@@ -2081,8 +2106,20 @@ def _run_in_process(fn: Callable[..., Any], args: tuple[Any, ...]) -> Any:
 
 
 async def _await_process(hass: HomeAssistant, fn: Callable[..., Any], *args: Any) -> Any:
-    """Park on HA's executor; the CPU work is in another interpreter."""
-    return await hass.async_add_executor_job(_run_in_process, fn, args)
+    """Park on HA's executor; the CPU work is in another interpreter.
+
+    A cancel (an unload's of its refresh, D14-s3-02) takes the job with it:
+    queued, it never runs; in the worker, the worker is killed, as at stop.
+    """
+    cancelled = threading.Event()
+    try:
+        return await hass.async_add_executor_job(_run_in_process, fn, args, cancelled)
+    except asyncio.CancelledError:
+        with _JOB_LOCK:
+            cancelled.set()
+            if _JOB_IN_WORKER is not None and _JOB_IN_WORKER[0] is cancelled:
+                _JOB_IN_WORKER[1].kill()
+        raise
 
 
 async def _await_off_loop(hass: HomeAssistant, fn: Callable[..., Any], *args: Any) -> Any:
@@ -2178,9 +2215,8 @@ def _note_worker_fallback(
     Silence here is what let a worker that could unpickle nothing ship in
     v6.3.15. The warning repeats every cycle because the log is where the
     cause is read; the notice is raised once per distinct cause so its
-    timestamp still says when the failures started, as ``solve_failures`` does.
-    The cause is latched PER ENTRY (#1755): entry B's recovery must not
-    withdraw entry A's notice.
+    timestamp still says when the failures started, as ``solve_failures`` does,
+    latched per entry (``_WORKER_FALLBACK_CAUSES``).
     """
     cause = f"{type(err).__name__}: {err}"
     _LOGGER.warning(
@@ -2263,12 +2299,8 @@ async def _await_optimize(
     to escape, which is the accepted trade -- a slow plan beats none -- and it
     is never silent, or this class of fault ships again. After
     ``WORKER_FALLBACK_CAP`` consecutive fallbacks for the SAME config entry the
-    in-process solve is skipped and the last plan stays published (#783). The
-    streak and cause are keyed by the entry id read off ``_CURRENT_ENTRY_ID``
-    (#1755), so one entry's success no longer resets another's cap; a caller
-    that does not set it (a direct test call) keys on ``None``, the old per-hass
-    behaviour. Read here rather than threaded as a parameter, so the test
-    doubles that replace this function keep the signature they already mimic.
+    in-process solve is skipped and the last plan stays published (#783),
+    the streak and cause keyed per entry off ``_CURRENT_ENTRY_ID`` (#1755).
     """
     entry_id = _CURRENT_ENTRY_ID.get()
     try:
@@ -3361,7 +3393,6 @@ def _price_entity_state(hass: Any, config: Mapping[str, Any]) -> Any:
     if not entity_id:
         return None
     return hass.states.get(entity_id)
-
 
 
 def _disinfection_switch(hass: HomeAssistant, config: dict[str, Any]) -> DisinfectionSwitch:
@@ -6153,19 +6184,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action),
             start_time=solve_now,
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
-            forecast=ForecastSeries(
-                prices=horizon.prices,
-                outdoor_temps=horizon.outdoor_temps,
-                wind_speeds=horizon.wind_speeds,
-                precipitation=horizon.precipitation,
-                solar_radiation=horizon.solar_radiation,
-                price_known=horizon.price_known,
-                pv_surplus=horizon.pv_surplus,
-                price_sigma=horizon.price_sigma,
-                humidity=_humidity_with_data(horizon.humidity),
-                external_heat_kw=self._external_heat_forecast(n),
-                fuel_sek_per_kwh={WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)},
-            ),
+            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}),
             limits=SolveLimits(
                 space_pins=space_pins,
                 dhw_pins=dhw_pins,
@@ -11042,26 +11061,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             start_time=solve_at,
             held_start=held_start,
             approach=draw_range.solve_approach(self._accuracy.draw, scratch_params, solve_at.timestamp()),
-            forecast=ForecastSeries(
-                prices=horizon.prices,
-                outdoor_temps=horizon.outdoor_temps,
-                wind_speeds=horizon.wind_speeds,
-                precipitation=horizon.precipitation,
-                solar_radiation=horizon.solar_radiation,
-                price_known=horizon.price_known,
-                pv_surplus=horizon.pv_surplus,
-                # The scratch config inherits price_risk_lambda, so the
-                # what-if must price guessed steps the same way the plan
-                # it is compared against did (#34).
-                price_sigma=horizon.price_sigma,
-                # #21: the what-if is compared against a plan that saw
-                # the humidity series, so it must see the same one.
-                humidity=_humidity_with_data(horizon.humidity),
-                external_heat_kw=(
-                    np.asarray(wood_kw, dtype=float)
-                    if wood_kw is not None else None
-                ),
-            ),
+            forecast=horizon.series(None if wood_kw is None else np.asarray(wood_kw, dtype=float)),
             limits=SolveLimits(
                 power_caps_extra=_quiet.caps,
                 # T5: same floors as the live plan, same reasoning —
