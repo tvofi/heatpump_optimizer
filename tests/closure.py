@@ -650,6 +650,10 @@ INERT_EXCEPT = (
     # owed_unactioned's reader (the cap line, the design-review line), so that self-test reads it;
     # ci_predict's self-test-reads arm names it UNDER-SCOPED. Same route as owed_watch.py.
     "tools/audit/seat/owed_unactioned.py",
+    # R11-INSTR-head-readiness part E: the tick imports open_driver.py at load (`odrv`), so that
+    # self-test reads it; ci_predict's self-test-reads arm names it UNDER-SCOPED, at the merge base
+    # too. Same route as owed_watch.py.
+    "tools/audit/seat/open_driver.py",
     # ... and that self-test reads these three (pr_cap.py, budget_raise_gate.py,
     # app_approve.sh), which ci_predict's self-test-reads arm names UNDER-SCOPED.
     "tools/audit/seat/pr_cap.py",
@@ -3575,15 +3579,19 @@ def inert_read_owners(files: list[str], inert_reads: dict[str, list[str]],
               repository lives there. The residual hole is a change in a
               subtree NO recording's own-or-parent directory reaches (a
               whole new ``round20/``): main's full arm stays its detector,
-              exactly as before this rule existed.
+              exactly as before this rule existed. Only an entry INERT admits
+              by a directory widens: an unseen file can join INERT by a
+              named entry (``tests/case_closures.json``) only through a
+              closure.py edit, a gate file, so the named read's directory
+              measures nothing about it.
     """
     allowed_by_script: dict[str, set[str]] = {}
     for s, reads in inert_reads.items():
         allowed = set()
         for e in reads:
             dirs = sorted(_ancestor_dirs(e))
-            if not dirs:
-                continue                      # a root-level entry (LICENSE)
+            if not dirs or e in INERT:
+                continue                      # root-level, or named by INERT
             allowed.add(dirs[-1])              # the entry's own directory
             if len(dirs) >= 2:
                 allowed.add(dirs[-2])          # and that directory's parent
