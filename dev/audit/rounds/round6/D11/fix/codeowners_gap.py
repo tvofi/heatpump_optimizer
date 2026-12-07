@@ -374,6 +374,8 @@ ALLOWED_USES = {
     "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
     "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
     "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+    # setup-node v7.2.0 (#4140): admitted beside v7.1.0 while the workflows move.
+    "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333",
 }
 # `diff` and `commit` because pinned jobs on `main` use them; `show` and `log`
@@ -902,6 +904,8 @@ PROBES = [
         "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e1 # v7.1.0")),
     ("setup-node one character off its bumped pin", "\n      - uses: actions/setup-node@"
      "949feb2413d6458794dcd2491c4babbbce0c15c2 # v7.1.0\n        with:\n          node-version: \"22\"\n"),
+    ("setup-node one character off its v7.2.0 pin", "\n      - uses: actions/setup-node@"
+     "8fccf151e3ba8038c300f83b40c8fd1e94f9c5cf # v7.2.0\n        with:\n          node-version: \"22\"\n"),
     ("download-artifact one character off its bumped pin", "\n      - uses: actions/download-artifact@"
      "9000827ccba6bdab643e8b6fd33ac0654aef8333x # v8.0.2\n        with:\n          name: x\n"),
     ("pip install", _run("pip install -r tests/requirements-ci.txt")),
@@ -995,6 +999,8 @@ NULLS = [
      "a0853c24544627f65ddf259abe73b1d18a591444 # v5\n        with:\n          node-version: \"22\"\n"),
     ("setup-node at its bumped pin", "\n      - uses: actions/setup-node@"
      "949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0\n        with:\n          node-version: \"22\"\n"),
+    ("setup-node at its v7.2.0 pin", "\n      - uses: actions/setup-node@"
+     "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0\n        with:\n          node-version: \"22\"\n"),
     ("a scratch write", _run('echo x > "$RUNNER_TEMP/x.txt"')),
     # The merge queue's base (round-9 process review item 2): a `merge_group`
     # run has no pull request, so the base it restores from is the queue's.
