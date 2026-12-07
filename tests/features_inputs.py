@@ -915,21 +915,21 @@ def _cs_unusable(state):
     return refusal, mc.frozen_refusals, c._learning_frozen(_CS_COP), steps
 
 
-# An unavailable or stale COP sensor is an unusable input: the shared learning freeze
+# An unavailable, stale or missing COP sensor is an unusable input: the shared learning freeze
 # refuses the cycle (CONF_COP_ENTITY among the fold's keys) before any held interval is
 # released or the probe steps. A reading that reads but is out of 0.5..10 (an idle 0)
 # is no freeze: it refuses no_cop_reading in the tail.
 _cs_unus = {k: _cs_unusable(s) for k, s in (
-    ("unavailable", FakeState("unavailable", last_updated=minutes_ago(1, _IN_NOW))),
+    ("unavailable", FakeState("unavailable", last_updated=minutes_ago(1, _IN_NOW))), ("missing", None),
     ("stale", FakeState("3.4", last_updated=minutes_ago(600, _IN_NOW), last_reported=minutes_ago(45, _IN_NOW))),
     ("idle 0", FakeState("0", last_updated=minutes_ago(1, _IN_NOW))),
     ("live", FakeState("3.4", last_updated=minutes_ago(1, _IN_NOW))))}
 R.check(
-    "an unavailable or stale COP sensor read through the input reader freezes the COP fold on its own key "
+    "an unavailable, stale or missing COP sensor read through the input reader freezes the COP fold on its own key "
     "(learners_frozen, the reason naming heat_pump_cop_entity, the frozen tally counted) and runs no held "
     "release nor probe step; an idle 0 refuses no_cop_reading unfrozen, and a live reading folds (null)",
     all(_cs_unus[k][0] == _in_acc.COP_REFUSED_FROZEN and _cs_unus[k][1] == 1 and _cs_unus[k][3] == []
-        and (_cs_unus[k][2] or "").endswith(":" + _CS_COP) for k in ("unavailable", "stale"))
+        and (_cs_unus[k][2] or "").endswith(":" + _CS_COP) for k in ("unavailable", "stale", "missing"))
     and _cs_unus["stale"][2] == "stale:" + _CS_COP
     and _cs_unus["idle 0"][:3] == ("no_cop_reading", 0, None) and _cs_unus["idle 0"][3] == ["release", "probe"]
     and _cs_unus["live"][:3] == (None, 0, None) and _cs_unus["live"][3] == ["release", "probe"],
