@@ -1,3 +1,33 @@
+## v10.2.2
+
+**Patch stamp: 24 merges since v10.2.1 (`git log --first-parent --format=%s v10.2.1..HEAD | grep -c '#'`): heat measured by a flow meter feeds the COP learner; a heat block now holds the supply write through the block; a tank's standing loss is taken against its own room; no space-circuit writer writes while the pump is cooling; the rest is tests and tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4108 Flow-meter heat (R11-OWNER-FLOW-METER-HEAT): heat measured from a mapped flow meter is read as measured heat for the COP learner.
+- #3907 Start approach (R11-OUTSIDE-START-APPROACH): a space run's approach to its floor is learned and priced in the plan.
+- #4097 Heat block: the supply write is held through a block, and the block is reported on its panel.
+- #4113 Tank ambient (R11-D12-tank-ambient): a tank's standing loss is taken against its own room, not a fixed 20 C.
+- #4114 Cooling writers (R11-D12-cooling-writers): no space-circuit writer writes while the pump reads cooling.
+- #4112 Wood/heat-pump tank probe (R11-D12-wood-hp-tank-probe): the external-heat detector reads the tank level only from a probe.
+- #4116 Card buffer label (R11-D12-card-buffer-label): the setup diagram names the buffer by the model's own buffer rule.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4128, #4137, #4135, #4126, #4134, #4124, #4122, #4121 mutation pins for binary_sensor, device prefill, prefill offer, pump arbiter, legionella, frontend, services and climate.
+- #4115, #4107 instrument head readiness, parts 4 and 3.
+- #4111 predictor residue.
+- #4099 relay: a conflicted update goes to the fixer, a disposed refusal is not re-run.
+- #4103 merge train, part 3.
+- #4079 record beat reads the thread.
+- #4109 fixer policy for generalization (D12).
+- #4096 DX0 mirror: a 30-day default window.
+- #4131 record: delivery rows (autofix).
+
 ## v10.2.1
 
 **Patch stamp: 8 merges since v10.2.0 (`git log --first-parent --merges --format=%h v10.2.0..HEAD | wc -l`): you can now give the optimizer your heat pump's own COP performance map in place of the nominal COP curve; on a combi tank the hot-water cost and energy figures now count hot water by use, so space heat drawn from the tank is counted as space heating; the rest is tooling work.**
