@@ -49,6 +49,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 import {
   DEFAULT_SPACE, DEFAULT_DHW, HOUR, planStates, setupSensorStates, qaTopologies, withActuals, layoutCatalogTopo,
+  namesSlotTarget,
 } from "./card_rig.mjs";
 
 
@@ -2341,7 +2342,7 @@ try {
     targets.tile.length === 0,
     targets.tile.slice(0, 4).map((t) => `${t.cls} ${t.w.toFixed(1)}x${t.h.toFixed(1)}`).join(", "));
   const tooSmall = targets.dialog.filter((t) => Math.min(t.w, t.h) < 24 - 0.05);
-  const dialogSlots = targets.dialog.filter((t) => /slot-hit/.test(t.cls || ""));
+  const dialogSlots = targets.dialog.filter((t) => namesSlotTarget(t.cls));
   check("the dialog really offers editable slot targets to measure",
     dialogSlots.length > 0,
     `${targets.dialog.length} target(s), ${dialogSlots.length} of them slots`);
