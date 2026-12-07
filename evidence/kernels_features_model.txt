@@ -403,7 +403,4 @@ cloud-setup kernels: Sandybridge exit 0
 ALL 86 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
-
-real	0m16.176s
-user	0m12.053s
-sys	0m0.451s
+rc=0

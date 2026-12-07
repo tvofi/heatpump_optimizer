@@ -1,21 +1,24 @@
-review_carry: 4905ff6a6 -> 78ac7e60f  main=origin/main
-  branch-only commits: 3
-  why: 3d55076021d93863d18427abf612c9066948ef42 is not the automatic merge of its parents
-  3d5507602  Merge origin/main into fix/r11-outside-hybrid-source
-  3d700e15c  Merge commit '3d55076021d93863d18427abf612c9066948ef42' into fix/r11-outside-hybrid-source
-  78ac7e60f  ci: merge main
-review_carry: FRESH-REVIEW
+commit 3d55076021d93863d18427abf612c9066948ef42
+Merge: 4905ff6a6e 7a0615c593
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Mon Dec 7 08:04:11 2026 +0000
 
-auto-merge tree vs 3d55076021:
+    Merge origin/main into fix/r11-outside-hybrid-source
+    
+    tests/features_model.py: both sides appended a section after the cop_law
+    baseline-key check; kept the branch's hybrid-source block, then main's CUSUM
+    latch-edge block (R11-MUTPIN-drift). No line of either side dropped.
+
 diff --git a/tests/features_model.py b/tests/features_model.py
-index da6111ca1c..7ff5366f26 100644
+remerge CONFLICT (content): Merge conflict in tests/features_model.py
+index 1f6bafb8d5..7ff5366f26 100644
 --- a/tests/features_model.py
 +++ b/tests/features_model.py
 @@ -399,7 +399,6 @@ R.check("a baseline key reads as its bucket and curve, writes back as itself, an
          and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
          f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
  
--<<<<<<< 4905ff6a6e60f36c79b7034c4427e5696926ac3e
+-<<<<<<< 4905ff6a6e (Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source)
  from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
  from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
  
@@ -32,9 +35,7 @@ index da6111ca1c..7ff5366f26 100644
          not _cu_blind.release_if_starved(_CU_T, 0.0)
          and _cu_blind.tripped and _cu_blind.last_fed == _CU_T,
          "the clock starts now; releasing needs an observed gap")
-->>>>>>> 7a0615c593c0398ae16c68a32314ece1196a5b63
+->>>>>>> 7a0615c593 (Merge pull request #4125 from tvofi/fix/r11-mutpin-drift)
  
  
  # ---------------------------------------------------------------------------
-auto-merge tree vs 3d700e15cc (empty):
-auto-merge tree vs 78ac7e60f2 (empty):
