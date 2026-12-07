@@ -1276,7 +1276,7 @@ def self_test() -> int:
             if path == runs_path("cafe"):
                 return {"workflow_runs": runs}
             rid = int(path.split("/actions/runs/")[1].split("/")[0])
-            return {"jobs": jobs.get(rid, [])}
+            return {"jobs": jobs[rid]}  # a run the world does not hold is a read failure, never an empty listing
         return {"gh": get, "rest": get}
 
     ci_run = {"id": 41, "name": "CI", "path": ".github/workflows/ci.yml", "status": "completed",
@@ -1314,9 +1314,11 @@ def self_test() -> int:
           tests_gate("cafe", fetchers=world([ci_run], {41: listing(**{"tests / typing": None})}))
           == (False, "ci.yml push run's PRODUCT for HEAD concluded ['product unread']"))
     check("part B: once HEAD has a ci.yml push run, a green Tests run there does not stand in for a red product",
-          not tests_gate("cafe", fetchers=world([ci_run, tests_ok], {41: listing(**{"tests / typing": "failure"})}))[0])
+          tests_gate("cafe", fetchers=world([ci_run, tests_ok], {41: listing(**{"tests / typing": "failure"})}))
+          == (False, "ci.yml push run's PRODUCT for HEAD concluded ['product red']"))
     check("part B null: an empty listing (no product job read) is not green",
-          not tests_gate("cafe", fetchers=world([ci_run], {41: []}))[0])
+          tests_gate("cafe", fetchers=world([ci_run], {41: []}))
+          == (False, "ci.yml push run's PRODUCT for HEAD concluded ['product unread']"))
     fb = tests_gate("cafe", fetchers=world([tests_ok], {}))
     check("fallback: a pre-umbrella HEAD (no ci.yml push run) is read off its Tests push run",
           fb[0] and "Tests run" in fb[1])
@@ -1336,6 +1338,11 @@ def self_test() -> int:
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
         rc = gate_check("cafe", fetchers=world([tests_ok], {}))
+    seen: list = []
+    rc_main = main(["--gate-check", "abc123"], check=lambda ref: seen.append(ref) or 0)
+    rc_bare = main(["--gate-check"], check=lambda ref: seen.append(ref) or 0)
+    check("part B check flag: main takes --gate-check before the --bump/--title requirement, the ref as given, HEAD bare",
+          rc_main == 0 and rc_bare == 0 and seen == ["abc123", "HEAD"])
     check("part B check flag null: a pre-umbrella HEAD has no pair",
           rc == 0 and out.getvalue() == "stamp: gate-check cafe no ci.yml push run (pre-umbrella: rule 2 reads Tests)\n")
 
@@ -1544,7 +1551,7 @@ def self_test() -> int:
           _pr.count("args.push_key, args.known_hosts") == 2)
     # rindex: main() is the last function, and these literals also occur in
     # this check's own source above it.
-    _pre = _push_src[_push_src.rindex("    args = ap.parse_args()"):]
+    _pre = _push_src[_push_src.rindex("    args = ap.parse_args(argv)"):]
     _pre = _pre[:_pre.index("    # Rule 1: a fetched, clean checkout")]
     check("push: the key is checked before rule 1, and a problem refuses",
           "problem = push_key_problem(args.push_key, args.known_hosts)" in _pre
@@ -1927,7 +1934,7 @@ def self_test() -> int:
 
     # Where main() calls it, and the null control: --dry-run returns before
     # the commit, so it writes nothing and never reaches the self-check.
-    _main_src = _push_src[_push_src.rindex("    args = ap.parse_args()"):]
+    _main_src = _push_src[_push_src.rindex("    args = ap.parse_args(argv)"):]
     check("claims self-check: main publishes only through publish_stamp, after the tag",
           -1 < _main_src.find('sh("git", "tag", f"v{nxt}")')
           < _main_src.find("return publish_stamp(args, nxt, head)")
@@ -3001,7 +3008,12 @@ def stamp_hold(armed: bool, key: str | None = None, known_hosts: str | None = No
                   "old enough, or delete it by hand", file=sys.stderr)
 
 
-def main() -> int:
+def gate_check_ref(ref: str) -> int:
+    """--gate-check's entry: the ref resolved by git, then `gate_check`."""
+    return gate_check(sh("git", "rev-parse", ref).strip())
+
+
+def main(argv: "list[str] | None" = None, check=gate_check_ref) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bump", choices=("patch", "minor", "major"),
                     help="patch or minor; major refuses, pointing at --round-close (decision 0016)")
@@ -3027,11 +3039,11 @@ def main() -> int:
                     help="print PRODUCT and MACHINERY of each ci.yml push run at SHA (default HEAD); "
                          "writes nothing, takes no other flag")
     ap.add_argument("--self-test", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
     if args.gate_check is not None:
-        return gate_check(sh("git", "rev-parse", args.gate_check).strip())
+        return check(args.gate_check)
     if not (args.bump or args.round_close is not None) or not args.title:
         ap.error("--bump or --round-close, and --title, are required (or --self-test)")
     why = title_refusal(args.title)
@@ -3075,7 +3087,7 @@ def stamp_run(args) -> int:
     if not green:
         if not args.allow_red:
             raise Refuse(2, why + " (wait, or --allow-red with the cause understood)")
-        print(f"WARNING: stamping a main whose PRODUCT is not green: {why}")
+        print(f"WARNING: stamping a main whose gate is not green: {why}")
 
     # Rule 3: the next version is new, and above every tag. The bump starts
     # from the highest of VERSION and the tags just fetched (`bump_base`), so

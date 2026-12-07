@@ -147,9 +147,9 @@ def load_gate(path: Path = GATE_PY):
         spec = importlib.util.spec_from_file_location("ci_gate", path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        return mod
     except (OSError, ImportError, SyntaxError, AttributeError):  # AttributeError: no spec for the path
         return None
+    return mod
 
 
 def latest_jobs(doc: dict) -> dict:
