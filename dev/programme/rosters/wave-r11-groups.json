@@ -12759,13 +12759,13 @@
     "From D12 survey pass 3 (BODY.md at 66fcb7282b64, its Carry for D5), checked by the roster-cut seat at origin/main c6e70c0b9c: tests/finite_boundary.py names the supported Home Assistant floor as 2025.2.0 in docstrings, comments and assertion messages around the store hook and the native-alias checks (grep -n \"2025.2.0\" tests/finite_boundary.py), while hacs.json declares 2025.6.0 and the nightly-ha floor arm resolves its image from hacs.json. Fix: restate each as the floor hacs.json declares, or as the declared floor with no number; where a sentence states what that version lacks, re-check the claim at 2025.6.0 before rewording it. Null control: no check's logic changes and the script's results are byte-identical. Carry: R11-SEAM-store-cells-loaders"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-seam-store-cells-loaders",
     "commit": null,
     "last_step": null,
     "next_step": "fixer for the next part in the design's section 7 order (design approved, no designer), after R11-OUTSIDE-START-APPROACH merges",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: R11-SEAM-store-cells is carries-open after parts 0 and 4 merged and takes no carry; its carry 0 is the remaining parts of its approved design; overlap admitted (R11-SEAM-product-text, R11-OUTSIDE-HYBRID-SOURCE, R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-OWNER-HEAT-BLOCK): the loaders of the persisted store, the seam R11-SEAM-store-cells held; the hot-file order is the section 7 of the approved design",
-    "pr": null
+    "pr": 4170
    }
   },
   {
