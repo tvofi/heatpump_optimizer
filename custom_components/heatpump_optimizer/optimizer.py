@@ -658,7 +658,7 @@ def _resolved_runs(
     found = []
     for plan, scope in scoped:
         lo, hi, _, _ = _stage_box(opt, scope[0], dhw)
-        box, memo = _run_bounds(plan, lo, hi, floor), {}
+        box, memo = _run_bounds(plan, lo, hi, floor), dict[bytes, Any]()
         if not any(b[0] < b[1] for b in box):
             continue
         run = _lbfgsb_run(scope[1], scope[2], plan, box, args, maxiter, memo)
