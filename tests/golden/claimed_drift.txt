@@ -62,9 +62,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.2.2
+# claims-for: 10.2.3
 #
-# v10.2.2: Flow-meter heat, heat-block hold, tank ambient, cooling writers. The stamp empties the list; the
+# v10.2.3: Toolchain freshness, mutation pins, review fixes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 away_setback # R11-REINTAKE-dhw-seeds (D0-s1-01): the DHW path's first space multi-start now also starts from the thermostat-anchored seeds (_space_starts), so this DHW solve lands in a different basin; direction LOWER solve objective: 90.746806 -> 90.524008 (OptimizationResult.objective_value, this tree vs the merge base, same machine, OpenBLAS Haswell; the same four move under SkylakeX and nothing else does). Every DHW-off fixture is byte-identical (env_drift.py --all), which is the null.

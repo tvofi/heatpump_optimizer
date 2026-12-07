@@ -52,7 +52,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta, time, timezone
-from typing import Any, Final, TypeGuard
+from typing import Any, Final, NamedTuple, TypeGuard
 
 import numpy as np
 
@@ -76,6 +76,7 @@ from .const import (
 from .dhw_schedule import (
     DHWWindowError,
     Window,
+    format_day_selector,
     hour_in_windows,
     parse_weekly_windows,
     parse_windows,
@@ -626,11 +627,31 @@ def _parse_spec_pair(
     return out[0], out[1]
 
 
+class Overlap(NamedTuple):
+    """An off window that overlaps another on one weekday.
+
+    ``kind`` is the other window's (``hot_water`` or ``silent``); the windows
+    are ``HH:MM-HH:MM`` and ``day`` the spec grammar's day token (``Mo``), so
+    a refusal can be worded in the user's language from values the user
+    writes. ``str()`` is the English log line.
+    """
+
+    kind: str
+    window: str
+    other: str
+    day: str
+    day_name: str
+
+    def __str__(self) -> str:
+        what = "hot-water" if self.kind == "hot_water" else "silent"
+        return f"off window {self.window} overlaps the {what} window {self.other} on {self.day_name}"
+
+
 def overlap_problem(
     silent_spec: str | None,
     off_spec: str | None,
     dhw_spec: str | None,
-) -> str | None:
+) -> Overlap | None:
     """The first cross-spec overlap the save must refuse, or ``None``.
 
     The plan's section 2.1 rules: an off window may not overlap a hot-water
@@ -658,20 +679,15 @@ def overlap_problem(
         off_day = windows_for_day(o_weekly, day, o_win)
         if off_day:
             for window in off_day:
-                for other in windows_for_day(dhw_weekly, day, dhw_win):
-                    if _overlaps(window, other):
-                        return (
-                            f"off window {_fmt(window[0])}-{_fmt(window[1])} overlaps "
-                            f"the hot-water window {_fmt(other[0])}-"
-                            f"{_fmt(other[1])} on {_DAY_NAMES[day]}"
-                        )
-                for other in windows_for_day(s_weekly, day, s_win):
-                    if _overlaps(window, other):
-                        return (
-                            f"off window {_fmt(window[0])}-{_fmt(window[1])} overlaps "
-                            f"the silent window {_fmt(other[0])}-"
-                            f"{_fmt(other[1])} on {_DAY_NAMES[day]}"
-                        )
+                for kind, others in (("hot_water", windows_for_day(dhw_weekly, day, dhw_win)),
+                                     ("silent", windows_for_day(s_weekly, day, s_win))):
+                    for other in others:
+                        if _overlaps(window, other):
+                            return Overlap(
+                                kind, f"{_fmt(window[0])}-{_fmt(window[1])}",
+                                f"{_fmt(other[0])}-{_fmt(other[1])}",
+                                format_day_selector([day]), _DAY_NAMES[day],
+                            )
     return None
 
 
