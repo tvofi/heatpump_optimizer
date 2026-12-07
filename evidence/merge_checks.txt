@@ -1,0 +1,18 @@
+== merge-tree origin/main head
+ae971df734fa9bc4c76a48db20bffa6239818711
+rc=0
+5afd36845f5f25777b6d655107aa7357b184a7d0
+open
+== merge head with #4140 head 6c4cf5f0
+rc=0 tree=dfbeb943a55fee7a77f191f175e2dd49ce635f07
+RESULT enforcement_surface_files=248 count
+RESULT covered_by_an_owner=80 count
+RESULT pinned_by_base_restore=168 count
+RESULT of_which_no_pr_job_runs=146 count
+RESULT uncovered_files=0 count
+rc=0
+SELF-TEST: 59 probe(s), 20 null(s), 0 wrong
+== base merged with #4140 (null)
+RESULT pinned_by_base_restore=147 count
+RESULT uncovered_files=21 count
+rc=1
