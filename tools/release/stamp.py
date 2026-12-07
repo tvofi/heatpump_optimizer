@@ -1337,6 +1337,12 @@ def self_test() -> int:
           rc == 0 and out.getvalue().startswith("stamp: gate-check cafe unread (could not read the gate"))
     out = io.StringIO()
     with contextlib.redirect_stdout(out):
+        rc = gate_check_ref("main", run=lambda *a: "cafe\n" if a == ("git", "rev-parse", "main") else "",
+                            fetchers=world([ci_run], {41: mach_red}))
+    check("part B check flag: the ref is resolved by git rev-parse, then read",
+          rc == 0 and out.getvalue() == "stamp: gate-check cafe run=41 PRODUCT green MACHINERY red\n")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
         rc = gate_check("cafe", fetchers=world([tests_ok], {}))
     seen: list = []
     rc_main = main(["--gate-check", "abc123"], check=lambda ref: seen.append(ref) or 0)
@@ -3008,9 +3014,9 @@ def stamp_hold(armed: bool, key: str | None = None, known_hosts: str | None = No
                   "old enough, or delete it by hand", file=sys.stderr)
 
 
-def gate_check_ref(ref: str) -> int:
-    """--gate-check's entry: the ref resolved by git, then `gate_check`."""
-    return gate_check(sh("git", "rev-parse", ref).strip())
+def gate_check_ref(ref: str, run=None, **read) -> int:
+    """--gate-check's entry: the ref resolved by git (`run`, default `sh`), then `gate_check`."""
+    return gate_check((run or sh)("git", "rev-parse", ref).strip(), **read)
 
 
 def main(argv: "list[str] | None" = None, check=gate_check_ref) -> int:

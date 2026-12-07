@@ -41,30 +41,30 @@ def cases(sc, gate_py: Path) -> dict[str, bool]:
     r: dict[str, bool] = {}
     # A_gate / A_run
     rs = runs([("success", 1)] * 4 + [("failure", 5)])
-    ag, ar = sc.line_a(rs, {5: "success"})  # only a non-gate job failed
+    ag, ar = sc.line_a(sc.concluded(rs), {5: "success"})  # only a non-gate job failed
     r["A_gate null: a run failing only outside the gate job counts green"] = "5/5 read = 100%" in ag
     r["A_run null: the same run counts red"] = ar.startswith("A_run   4/5 = 80%")
-    ag, _ = sc.line_a(rs, {5: "failure"})
+    ag, _ = sc.line_a(sc.concluded(rs), {5: "failure"})
     r["A_gate planted: a run whose gate job failed counts red"] = "4/5 read = 80%" in ag
-    ag, _ = sc.line_a(rs, {})
+    ag, _ = sc.line_a(sc.concluded(rs), {})
     r["A_gate: a failed run with no job listing is unread, not guessed"] = "4/4 read = 100%" in ag and "unread 1 of 5" in ag
-    ag, ar = sc.line_a(runs([("cancelled", 9)] + [("success", 1)] * 2), {})
+    ag, ar = sc.line_a(sc.concluded(runs([("cancelled", 9)] + [("success", 1)] * 2)), {})
     r["A_*: a cancelled run is not a concluded run"] = "2/2" in ag and "2/2" in ar
-    ag, ar = sc.line_a(runs([("failure", 100 + i) for i in range(5)] + [("success", i) for i in range(20)]), {})
+    ag, ar = sc.line_a(sc.concluded(runs([("failure", 100 + i) for i in range(5)] + [("success", i) for i in range(20)])), {})
     r["A_*: only the last 20 concluded runs are read"] = "20/20 read = 100%" in ag and "20/20 = 100%" in ar
     # A_prod / A_mach: gate.py's `status` per cached run (R11-CARRY-TOOLCHAIN part B)
-    pr, ma = sc.line_prod(rs, {5: ("green", "red")})  # a run red only in machinery
+    pr, ma = sc.line_prod(sc.concluded(rs), {5: ("green", "red")})  # a run red only in machinery
     r["A_prod planted: a run red only in machinery counts green in A_prod"] = "5/5 read = 100%" in pr
     r["A_mach planted: the same run counts red in A_mach"] = ma.startswith("A_mach  4/5 read = 80%")
-    pr, ma = sc.line_prod(rs, {5: ("red", "green")})
+    pr, ma = sc.line_prod(sc.concluded(rs), {5: ("red", "green")})
     r["A_prod planted: a run red in a product job counts red, and green in A_mach"] = \
         pr.startswith("A_prod  4/5 read = 80%") and ma.startswith("A_mach  5/5 read = 100%")
-    pr, ma = sc.line_prod(runs([("success", i) for i in range(25)]), {})
+    pr, ma = sc.line_prod(sc.concluded(runs([("success", i) for i in range(25)])), {})
     r["A_prod, A_mach null: a success window prints 100% with no listing"] = \
         pr.startswith("A_prod  20/20 read = 100%") and ma.startswith("A_mach  20/20 read = 100%")
-    pr, ma = sc.line_prod(rs, {})
+    pr, ma = sc.line_prod(sc.concluded(rs), {})
     r["A_prod: a failed run with no job listing is unread, not guessed"] = "4/4 read" in pr and "unread 1 of 5" in pr and "unread 1 of 5" in ma
-    r["A_prod: no gate.py, every pair line unread"] = all("unread (tools/ci/gate.py" in x for x in sc.line_prod(rs, None))
+    r["A_prod: no gate.py, every pair line unread"] = all("unread (tools/ci/gate.py" in x for x in sc.line_prod(sc.concluded(rs), None))
     r["A_prod: no concluded run, every pair line unread"] = all("unread (no concluded main run)" in x for x in sc.line_prod([], {}))
     ci = sc.load_gate(gate_py)
     if ci is None:

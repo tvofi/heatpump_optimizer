@@ -129,8 +129,8 @@ def concluded(runs: list) -> list:
     return [r for r in sorted(runs, key=lambda r: r["t"]) if r["c"] in ("success", "failure")][-WINDOW_RUNS:]
 
 
-def line_a(runs: list, gate: dict) -> list[str]:
-    ok = concluded(runs)
+def line_a(ok: list, gate: dict) -> list[str]:
+    """A_gate and A_run over A's window `ok` (`concluded`)."""
     if not ok:
         return ["A_gate  unread (no concluded main run)", "A_run   unread (no concluded main run)"]
     g = collections.Counter("success" if r["c"] == "success" else gate.get(r["id"], "unread") for r in ok)
@@ -170,8 +170,8 @@ def run_pairs(d: Path, status) -> dict:
     return out
 
 
-def line_prod(runs: list, pairs: dict | None) -> list[str]:
-    ok = concluded(runs)
+def line_prod(ok: list, pairs: dict | None) -> list[str]:
+    """A_prod and A_mach over A's window `ok` (`concluded`), from `run_pairs`' pairs (None: no gate.py)."""
     if pairs is None or not ok:
         why = "tools/ci/gate.py does not load" if pairs is None else "no concluded main run"
         return [f"A_prod  unread ({why})", f"A_mach  unread ({why})"]
@@ -322,9 +322,10 @@ def report(d: Path, train_log: Path, repo: Path | None, record: Path | None, run
 
     runs = load("runs.json")
     gate = round_metrics.gate_conclusions(d)
-    out += line_a(runs, gate) if runs else ["A_gate  unread (runs.json)", "A_run   unread (runs.json)"]
+    ok = concluded(runs) if runs else None
+    out += line_a(ok, gate) if runs else ["A_gate  unread (runs.json)", "A_run   unread (runs.json)"]
     ci = load_gate(gate_py)
-    out += (line_prod(runs, run_pairs(d, ci.status) if ci else None) if runs
+    out += (line_prod(ok, run_pairs(d, ci.status) if ci else None) if runs
             else ["A_prod  unread (runs.json)", "A_mach  unread (runs.json)"])
     v = load("verdicts.json")
     ytxt = rd(d.parent / "study" / "work" / "yield.py")
