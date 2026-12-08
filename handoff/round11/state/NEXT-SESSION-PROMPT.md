@@ -16,7 +16,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-SEAM-product-text (stage carries-open, branch `handoff/r11-seam-product-text`): `git fetch origin handoff/r11-seam-product-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-docs (stage in-progress, branch `handoff/r11-seam-docs`): `git fetch origin handoff/r11-seam-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D3-PINS-solver-p3 (stage carries-open, branch `handoff/r11-d3-pins-solver-p3`): `git fetch origin handoff/r11-d3-pins-solver-p3 && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-OUTSIDE-HYBRID-SOURCE (stage review): no branch pushed yet, so nothing to fetch
+- R11-OUTSIDE-HYBRID-SOURCE (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-OWNER-WOOD-COST-SAVING (stage review): no branch pushed yet, so nothing to fetch
 - R11-RECUT-dhw-charge-heat (stage in-progress, branch `fix/r11-recut-dhw-charge-heat`): `git fetch origin fix/r11-recut-dhw-charge-heat && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CI-MUTATION-BUDGET (stage in-progress, branch `fix/r11-ci-mutation-budget`): `git fetch origin fix/r11-ci-mutation-budget && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -30,7 +30,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D12-tank-ambient-entity (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-MUTATION-SURVIVOR-ROUTING (stage in-progress, branch `fix/r11-mutation-survivor-routing`): `git fetch origin fix/r11-mutation-survivor-routing && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CHURN-GUARD (stage in-progress, branch `fix/r11-churn-guard`): `git fetch origin fix/r11-churn-guard && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-MUTPIN-snapshots (stage in-progress, branch `fix/r11-mutpin-snapshots`): `git fetch origin fix/r11-mutpin-snapshots && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-sensor (stage in-review, branch `fix/r11-mutpin-sensor`): `git fetch origin fix/r11-mutpin-sensor && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-coordinator (stage in-progress, branch `fix/r11-mutpin-coordinator`): `git fetch origin fix/r11-mutpin-coordinator && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-sysid (stage in-progress, branch `fix/r11-mutpin-sysid`): `git fetch origin fix/r11-mutpin-sysid && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -51,7 +50,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-TRAIN-THROUGHPUT (stage in-progress, branch `fix/r11-train-throughput-p1`): `git fetch origin fix/r11-train-throughput-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-RUNS-RESIDUE (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CHURN-GUARD, R11-CI-MUTATION-BUDGET, R11-D12-apply-schedule-dhw, R11-D12-card-chart-parts, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-idle-floor, R11-D12-no-indoor-house, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-D3-PINS-solver-p3, R11-DX0-OWNER-ACTS, R11-MUTPIN-coordinator, R11-MUTPIN-manual-plan, R11-MUTPIN-narrative, R11-MUTPIN-optimizer, R11-MUTPIN-repairs, R11-MUTPIN-sensor, R11-MUTPIN-snapshots, R11-MUTPIN-sysid, R11-MUTPIN-topology, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE, R11-OUTSIDE-RUNS-RESIDUE, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-dhw-charge-heat, R11-REINTAKE-card-slot-floor, R11-REINTAKE-dhw-seeds, R11-REINTAKE-test-barriers, R11-REINTAKE-unload-reap, R11-SEAM-product-text, R11-SEAM-store-cells-loaders, R11-TOOLCHAIN-FRESHNESS, R11-TRAIN-THROUGHPUT
+Ready next (after-edges satisfied; nothing open constrains them): R11-CHURN-GUARD, R11-CI-MUTATION-BUDGET, R11-D12-apply-schedule-dhw, R11-D12-card-chart-parts, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-idle-floor, R11-D12-no-indoor-house, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-D3-PINS-solver-p3, R11-DX0-OWNER-ACTS, R11-MUTPIN-coordinator, R11-MUTPIN-manual-plan, R11-MUTPIN-narrative, R11-MUTPIN-optimizer, R11-MUTPIN-repairs, R11-MUTPIN-sensor, R11-MUTPIN-sysid, R11-MUTPIN-topology, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE, R11-OUTSIDE-RUNS-RESIDUE, R11-OWNER-WOOD-COST-SAVING, R11-RECUT-dhw-charge-heat, R11-REINTAKE-card-slot-floor, R11-REINTAKE-dhw-seeds, R11-REINTAKE-test-barriers, R11-REINTAKE-unload-reap, R11-SEAM-product-text, R11-SEAM-store-cells-loaders, R11-TOOLCHAIN-FRESHNESS, R11-TRAIN-THROUGHPUT
 
 ## Resume steps
 
