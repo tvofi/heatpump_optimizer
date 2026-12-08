@@ -1,0 +1,109 @@
+tools/ci/ghapi.py:4:    from ghapi import get, post, paginate, RateLimited, ApiError
+tools/ci/ghapi.py:22:exceeded raises `RateLimited`, carrying `reset_epoch` from `X-RateLimit-Reset`
+tools/ci/ghapi.py:57:class RateLimited(Exception):
+tools/ci/ghapi.py:74:def _rate_limited(path: str, status: int, headers: dict, raw: bytes) -> None:
+tools/ci/ghapi.py:82:        raise RateLimited(path, int(reset), text[:120])
+tools/ci/ghapi.py:104:    _rate_limited(path, status, headers, raw)
+tools/ci/ghapi.py:247:        _open = serve(403, b'{"message": "API rate limit exceeded for installation ID 1"}', {"X-RateLimit-Reset": "1700000000"})
+tools/ci/ghapi.py:251:        except RateLimited as e:
+tools/ci/ghapi.py:257:        except RateLimited as e:
+tools/ci/prelude.py:770:        except ghapi.RateLimited as e:
+tools/ci/prelude.py:1152:        raise ghapi.RateLimited(path, 99)
+tools/ci/codescan_wait.py:176:    except (ghapi.RateLimited, ghapi.ApiError, KeyError) as e:
+tools/ci/codescan_wait.py:263:        raise ghapi.RateLimited(path, 1, "limit")
+tools/ci/sweep_selftest.py:26:            raise sweep.RateLimited(self.limit)
+tools/ci/sweep_selftest.py:51:            raise sweep.RateLimited(self.post_limit)
+tools/ci/gate.py:458:    except ghapi.RateLimited as e:
+tools/ci/gate.py:1113:        raise ghapi.RateLimited(path, 1700000000, "api rate limit exceeded")
+tools/ci/alert_list.py:9:`RateLimited` raised by `get` propagates unchanged: it is never an empty list.
+tools/ci/alert_list.py:154:class FakeRateLimited(Exception):
+tools/ci/alert_list.py:183:            raise FakeRateLimited(path)
+tools/ci/alert_list.py:272:    # RateLimited is not a FAIL string and not an empty list: it propagates.
+tools/ci/alert_list.py:276:            check(f"R  RateLimited at {tag} propagates", False)
+tools/ci/alert_list.py:277:        except FakeRateLimited:
+tools/ci/alert_list.py:278:            check(f"R  RateLimited at {tag} propagates", True)
+tools/ci/sweep.py:100:injected and return (status, headers, json) as ghapi's do. RateLimited is ghapi's, matched
+tools/ci/sweep.py:124:class RateLimited(Exception):
+tools/ci/sweep.py:125:    """Shim with ghapi.RateLimited's name and field; the real one propagates the same way."""
+tools/ci/sweep.py:132:def _is_rate_limited(exc):
+tools/ci/sweep.py:133:    return type(exc).__name__ == "RateLimited"
+tools/ci/sweep.py:534:        if not _is_rate_limited(exc):
+tools/ci/alert_list_mutants.sh:25:mutant "RateLimited swallowed as a failed read" 'except ReadFailed as e:
+tools/ci/selftest_closures.json:858:    "dev/audit/harnesses/r10_dead_rate_limit.py",
+tools/audit/seat/sweep_driver_selftest.py:30:        if path == "rate_limit":
+tools/audit/seat/gh_read.py:41:  budget/below_floor  `gh api rate_limit` (free) and the buckets under a
+tools/audit/seat/gh_read.py:50:  rate_wait         the wait a failed read names when it is a rate-limit
+tools/audit/seat/gh_read.py:55:                    plain status line with the core reset `rate_limit` names: the
+tools/audit/seat/gh_read.py:175:def rate_limited(code: int, line: str) -> bool:
+tools/audit/seat/gh_read.py:211:        spent = rate_limited(failure.code, line) and headers.get("x-ratelimit-remaining") == "0"
+tools/audit/seat/gh_read.py:460:    spent = rate_limited(status, body) and h.get("x-ratelimit-remaining") == "0"
+tools/audit/seat/gh_read.py:478:def rate_wait(out: str, now: Callable[[], float] = time.time) -> float | None:
+tools/audit/seat/gh_read.py:482:    if status is None or not (rate_limited(status, body) or (status == 403 and SECONDARY in body.lower())):
+tools/audit/seat/gh_read.py:495:    failure. The response's own headers first (`rate_wait`, `gh api -i` output); else,
+tools/audit/seat/gh_read.py:496:    off gh's plain status line, the core bucket's reset read from `rate_limit` (free);
+tools/audit/seat/gh_read.py:498:    wait = rate_wait(out, now)
+tools/audit/seat/gh_read.py:506:    if status is None or not rate_limited(*status):
+tools/audit/seat/gh_read.py:518:    `failed` with the last output in `raw`, for `rate_wait` and the caller's report."""
+tools/audit/seat/gh_read.py:537:    """{bucket: (limit, remaining, reset)} from `gh api rate_limit`, which costs nothing;
+tools/audit/seat/gh_read.py:539:    code, out = run(["gh", "api", "rate_limit"])
+tools/audit/seat/gh_read.py:550:def below_floor(buckets, floor: float, names=GATED) -> list[str]:
+tools/audit/seat/gh_read.py:955:          got[0] == "failed" and len(calls) == 1 and sleeps == [] and rate_wait(got[3], lambda: 1000.0) == 600.0)
+tools/audit/seat/gh_read.py:959:          got[0] == "failed" and len(calls) == 1 and sleeps == [] and rate_wait(got[3], lambda: 1000.0) == 3600.0)
+tools/audit/seat/gh_read.py:965:          rate_wait(perm, lambda: 1000.0) is None and rate_wait(inc(404, [], "{}"), lambda: 1000.0) is None
+tools/audit/seat/gh_read.py:966:          and rate_wait("gh: Not Found (HTTP 404)", lambda: 1000.0) is None and cond([(1, perm)])[0][0] == "failed")
+tools/audit/seat/gh_read.py:968:    rl_run = lambda argv: (0, rl0) if argv == ["gh", "api", "rate_limit"] else (1, "")  # noqa: E731
+tools/audit/seat/gh_read.py:970:    check("refusal_wait: a plain gh primary-limit 403 waits until the core reset that rate_limit names",
+tools/audit/seat/gh_read.py:979:    check("refusal_wait: a secondary limit, a bucket not spent and an unread rate_limit wait SECONDARY_WAIT_S, 60 s",
+tools/audit/seat/gh_read.py:983:    check("refusal_wait: an -i answer's own reset is read before rate_limit",
+tools/audit/seat/gh_read.py:995:    b = budget(lambda argv: (0, rl) if argv == ["gh", "api", "rate_limit"] else (1, ""))
+tools/audit/seat/gh_read.py:996:    check("the budget is read from rate_limit alone, per bucket", b == {"core": (5000, 3000, 9), "graphql": (5000, 2999, 9), "search": (30, 0, 9)})
+tools/audit/seat/gh_read.py:998:          below_floor(b, FLOOR_SHARED) == ["graphql"] and below_floor({**b, "graphql": (5000, 3000, 9)}, FLOOR_SHARED) == []
+tools/audit/seat/gh_read.py:999:          and below_floor(b, FLOOR_OWN) == [])
+tools/audit/seat/gh_read.py:1002:          and budget(lambda argv: (0, "{}")) is None and below_floor(None, FLOOR_OWN) == ["unread"]
+tools/audit/seat/gh_read.py:1003:          and below_floor({"core": (5000, 5000, 9)}, FLOOR_OWN) == ["graphql"])
+tools/audit/seat/sweep_driver.py:12:Before each poll it reads /rate_limit and backs off below 20 % remaining, and on any 403
+tools/audit/seat/sweep_driver.py:89:        status, _, body = self.gh("rate_limit")
+tools/audit/seat/sweep_driver.py:91:            raise Backoff(self.poll, f"{status} on /rate_limit")
+tools/audit/seat/corpus_mirror.py:67:BATCH calls it reads `rate_limit` (free) and goes on only while core and
+tools/audit/seat/corpus_mirror.py:425:            low = gh_read.below_floor(gh_read.budget(self.run), self.floor)
+tools/audit/seat/corpus_mirror.py:474:        wait = gh_read.rate_wait(raw, self.now)
+tools/audit/seat/corpus_mirror.py:981:            elif x != ["gh", "api", "rate_limit"]:
+tools/audit/seat/corpus_mirror.py:1008:        if argv == ["gh", "api", "rate_limit"]:
+tools/audit/seat/corpus_mirror.py:1010:        k = sum(1 for c in self.calls if c != ["gh", "api", "rate_limit"])
+tools/audit/seat/corpus_mirror.py:1177:        r["budget: rate_limit is read before the first call, and the gap is kept between calls"] = \
+tools/audit/seat/corpus_mirror.py:1178:            a.calls[0] == ["gh", "api", "rate_limit"] and a.events[1][0] == "call" and len(a.sleeps) >= len(a.fresh) - 1 and set(a.sleeps) == {m.gh_read.MIN_GAP_S}
+tools/audit/seat/corpus_mirror.py:1712:    "budget first": ("        self.since_budget = gh_read.BATCH  # the first call is preceded by a budget read", "        self.since_budget = 0", "rate_limit is read before the first call"),
+tools/audit/seat/cloud_dispatch.py:94:gh_read = _sibling("gh_read")  # the rate rule's one owner: `budget`, `below_floor`
+tools/audit/seat/cloud_dispatch.py:859:#: The `gh` runner the pacer reads rate_limit through; the self-test stubs it.
+tools/audit/seat/cloud_dispatch.py:893:    floor (gh_read.below_floor). Then at most FIRES_PER_WINDOW in PACE_WINDOW_S."""
+tools/audit/seat/cloud_dispatch.py:897:        return "rate_limit was not read, which is below every floor", now + 60
+tools/audit/seat/cloud_dispatch.py:899:    if gh_read.below_floor(buckets, floor / limit, ("core",)):
+tools/audit/seat/cloud_dispatch.py:1862:    """A `gh api rate_limit` runner answering one core bucket, offline."""
+tools/audit/seat/cloud_dispatch.py:1864:    return lambda argv: (code, body if argv == ["gh", "api", "rate_limit"] else "")
+tools/audit/seat/cloud_dispatch.py:1868:    """The fire pacer (R11-CI-RATE-BUDGET), offline: rate_limit is a stub, the fire log a temp dir."""
+tools/audit/seat/cloud_dispatch.py:1890:        check("an unreadable rate_limit holds, whatever it says, naming the read and re-reading 60 s on",
+tools/audit/seat/cloud_dispatch.py:1891:              held(14000, code=1) == ("rate_limit was not read, which is below every floor", now + 60))
+tools/audit/seat/cloud_dispatch.py:1894:            check("a rate_limit answer that does not parse holds as unread",
+tools/audit/seat/cloud_dispatch.py:1895:                  pace_hold({}, now) == ("rate_limit was not read, which is below every floor", now + 60))
+tools/audit/seat/cloud_dispatch.py:1898:            check("an answer with no core bucket holds as unread", pace_hold({}, now)[0].startswith("rate_limit was not read"))
+tools/audit/seat/orchestrator_tick.py:1955:        code, o = self.gh(["api", "rate_limit", "--jq", ".resources.core"])
+tools/audit/seat/orchestrator_tick.py:3061:        gh.on("rate_limit", out=json.dumps({"remaining": rate[0],
+tools/audit/seat/orchestrator_tick.py:4018:            gh.on("rate_limit", out=json.dumps({"remaining": 4000, "limit": 5000}))
+tools/audit/seat/orchestrator_tick.py:4941:        gh.on("rate_limit", out=json.dumps({"remaining": 4000, "limit": 5000}))
+tools/audit/seat/orchestrator_tick.py:4990:            g.on("rate_limit", out=json.dumps({"remaining": 4000, "limit": 5000}))
+tools/audit/seat/instruments/sweep_driver.py.md:9:  `superseded=1` for an attempt first seen already replaced, reads `/rate_limit`
+tools/audit/seat/gh_calls.py:12:`search`; `api rate_limit` is `free`; any other readable `api` path, and
+tools/audit/seat/gh_calls.py:106:        if path == "rate_limit":
+tools/audit/seat/gh_calls.py:873:         "api rate_limit", "api ?", "api -", "frobnicate -", "run view", "release list"))]
+tools/audit/seat/gh_calls.py:875:    check("calls are counted per bucket: REST paths core, graphql and the GraphQL-served commands graphql, search search, rate_limit free",
+tools/audit/seat/ci_probe.py:33:  - reads /rate_limit and refuses below 20 % of the core limit remaining;
+tools/audit/seat/ci_probe.py:143:        """/rate_limit first; below 20 % remaining is a refusal, and so is a read that fails."""
+tools/audit/seat/ci_probe.py:144:        rc, out = self.api("GET", "/rate_limit")
+tools/audit/seat/ci_probe.py:149:            raise Refuse(f"could not read /rate_limit (rc {rc}); an unknown budget is not a full one")
+tools/audit/seat/ci_probe.py:383:    """An injected `gh api`: records every call, answers /rate_limit and /user."""
+tools/audit/seat/ci_probe.py:389:        if path == "/rate_limit":
+tools/audit/seat/instruments/ci_probe.py.md:8:  `--repo`, `/rate_limit` below 20 % remaining (or unreadable), a token that is
+tools/audit/seat/instruments/cloud_dispatch.py.md:110:`--publish`, reads `gh api rate_limit` once (free; `gh_read.budget`) and refuses
+tools/audit/seat/instruments/cloud_dispatch.py.md:116:(`gh_read.below_floor`). It also refuses while `$HPO_STATE_DIR/cloud_fires.log`
+tools/audit/seat/instruments/cloud_dispatch.py.md:128:exits against a stubbed `rate_limit`, offline.
+tools/audit/seat/instruments/corpus_mirror.py.md:14:    `FLOOR_SHARED` and `FLOOR_OWN`: one serial stream, a `rate_limit` read

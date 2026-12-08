@@ -1,8 +1,38 @@
 [
- {"name":"mint_flag","file":"tools/audit/seat/cloud_dispatch.py","old":"            ref = dispatch_ref(args.role, args.topic, args.pr)\n            pace_refusal(os.environ)\n","new":"            ref = dispatch_ref(args.role, args.topic, args.pr)\n            pass\n"},
- {"name":"record_ignored","file":"tools/audit/seat/cloud_dispatch.py","old":"    if record and environ.get(\"HPO_STATE_DIR\"):","new":"    if environ.get(\"HPO_STATE_DIR\"):"},
- {"name":"go_oldest","file":"tools/audit/seat/cloud_dispatch.py","old":"go = fires[-FIRES_PER_WINDOW] + PACE_WINDOW_S","new":"go = fires[0] + PACE_WINDOW_S"},
- {"name":"fnf_none","file":"tools/audit/seat/cloud_dispatch.py","old":"    except FileNotFoundError:\n        text = \"\"\n","new":"    except FileNotFoundError:\n        text = None\n"},
- {"name":"label_default","file":"tools/audit/seat/cloud_dispatch.py","old":"a != \"--record\") or \"fire\"","new":"a != \"--record\") or \"\""},
- {"name":"rw_last_status","file":"tools/audit/seat/gh_read.py","old":"        m = GH_STATUS.search(line) or GO_STATUS.search(line)\n        if m:\n            status = (int(m.group(\"code\")), line)\n    if status is None or not rate_limited","new":"        m = GH_STATUS.search(line) or GO_STATUS.search(line)\n        if m and status is None:\n            status = (int(m.group(\"code\")), line)\n    if status is None or not rate_limited"}
+ {
+  "name": "mint_flag",
+  "file": "tools/audit/seat/cloud_dispatch.py",
+  "old": "            ref = dispatch_ref(args.role, args.topic, args.pr)\n            pace_refusal(os.environ)\n",
+  "new": "            ref = dispatch_ref(args.role, args.topic, args.pr)\n            pass\n"
+ },
+ {
+  "name": "record_ignored",
+  "file": "tools/audit/seat/cloud_dispatch.py",
+  "old": "    if record and environ.get(\"HPO_STATE_DIR\"):",
+  "new": "    if environ.get(\"HPO_STATE_DIR\"):"
+ },
+ {
+  "name": "go_oldest",
+  "file": "tools/audit/seat/cloud_dispatch.py",
+  "old": "go = fires[-FIRES_PER_WINDOW] + PACE_WINDOW_S",
+  "new": "go = fires[0] + PACE_WINDOW_S"
+ },
+ {
+  "name": "fnf_none",
+  "file": "tools/audit/seat/cloud_dispatch.py",
+  "old": "    except FileNotFoundError:\n        text = \"\"\n",
+  "new": "    except FileNotFoundError:\n        text = None\n"
+ },
+ {
+  "name": "label_default",
+  "file": "tools/audit/seat/cloud_dispatch.py",
+  "old": "a != \"--record\") or \"fire\"",
+  "new": "a != \"--record\") or \"\""
+ },
+ {
+  "name": "rw_last_status",
+  "file": "tools/audit/seat/gh_read.py",
+  "old": "        m = GH_STATUS.search(line) or GO_STATUS.search(line)\n        if m:\n            status = (int(m.group(\"code\")), line)\n    if status is None or not rate_limited",
+  "new": "        m = GH_STATUS.search(line) or GO_STATUS.search(line)\n        if m and status is None:\n            status = (int(m.group(\"code\")), line)\n    if status is None or not rate_limited"
+ }
 ]
