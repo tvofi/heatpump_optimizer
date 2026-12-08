@@ -1,0 +1,13 @@
+success completed budget-raise-gate / budget-raise-gate 2026-12-08T08:36:50Z
+success completed gate 2026-12-08T08:43:08Z
+success completed governance / instrument-self-tests 2026-12-07T21:41:04Z
+success completed governance / policy-docs 2026-12-07T21:37:59Z
+skipped completed pr-contract 2026-12-08T08:43:05Z
+success completed pr-contract / pr-contract 2026-12-08T08:39:15Z
+success completed tests / briefs 2026-12-07T21:17:53Z
+success completed tests / closures 2026-12-07T21:53:31Z
+success completed tests / fast (3.14, 1/3) 2026-12-07T21:48:45Z
+success completed tests / fast (3.14, 2/3) 2026-12-07T21:53:11Z
+success completed tests / fast (3.14, 3/3) 2026-12-07T21:48:37Z
+success completed tests / mutation 2026-12-07T21:11:24Z
+success completed tests / nightly-status 2026-12-07T21:38:28Z

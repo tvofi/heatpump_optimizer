@@ -1,0 +1,26 @@
+PASS
+cloud_dispatch self-test: 252 checks, 0 failed
+gh_read self-test: 181 checks, 0 failed
+cd FAIL rc=1
+  ok   a re-dispatch from a second clone fast-forwards the existing ref
+  ok   every GitHub read the group path's bus dispatches made went to the stand-in, none to gh
+cloud_dispatch self-test: 252 checks, 1 failed
+cd FAIL rc=1
+  ok   a re-dispatch from a second clone fast-forwards the existing ref
+  ok   every GitHub read the group path's bus dispatches made went to the stand-in, none to gh
+cloud_dispatch self-test: 252 checks, 2 failed
+cd FAIL rc=1
+  ok   a re-dispatch from a second clone fast-forwards the existing ref
+  ok   every GitHub read the group path's bus dispatches made went to the stand-in, none to gh
+cloud_dispatch self-test: 252 checks, 1 failed
+cd FAIL rc=1
+  ok   a re-dispatch from a second clone fast-forwards the existing ref
+  ok   every GitHub read the group path's bus dispatches made went to the stand-in, none to gh
+cloud_dispatch self-test: 252 checks, 1 failed
+cd FAIL rc=1
+  ok   a re-dispatch from a second clone fast-forwards the existing ref
+  ok   every GitHub read the group path's bus dispatches made went to the stand-in, none to gh
+cloud_dispatch self-test: 252 checks, 1 failed
+gh FAIL rc=1
+FAIL refusal_wait: of two status lines the last decides; a trailing primary limit waits 900 s and a trailing 404 does not
+gh_read self-test: 181 checks, 1 failed
