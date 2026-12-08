@@ -13765,9 +13765,9 @@
     "From #4127 (r11-churn-guard-4127-repair2), body item 8a2f4b07: The PR's instrument-self-tests read sets miss its own files (six `UNDER-SCOPED` precheck lines at 6235dda2 and at 64dea10559, Figures); `selftest_scope.py record` for beat-job-rows, merge-train, ci-shards and gantt-and-verdict-audit is owed on this pull request by the seat that may write `tools/ci/selftest_closures.json`, or by the selftest-scope autofix. Carry: R11-CHURN-GUARD (items 8a2f4b07)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-churn-guard",
-    "commit": null,
+    "commit": "ed907cfb5e9058d9e7ec1d244d82039c6d85b0d9",
     "last_step": null,
     "next_step": "designer (L, opus) on design/r11-churn-guard; design review; fixer on Design review: approve",
     "note": "exempted from the instrument freeze by the owner (tvofi, 2026-12-05: \"if the local overlay works well, i want it built and exempt from the instrument freeze\"); build this round. Cut 2026-12-05 by the orchestrator's churn-build seat from the RCA of the #3907 cycle; mandate 6893738184 | set-files files ['tools/audit/seat/beat_jobs.py', 'tools/audit/seat/beatd.jobs.json', 'tools/audit/seat/INSTRUMENTS.md', 'tools/audit/seat/cloud_relay.sh', 'tests/closure.py'] -> ['tools/audit/seat/beat_jobs.py', 'tools/audit/seat/beatd.jobs.json', 'tools/audit/seat/INSTRUMENTS.md', 'tools/audit/seat/owed_unactioned.py', '.github/workflows/governance.yml', 'tools/ci/selftest_closures.json'] (cite origin/design/r11-churn-guard@f47e3a54ccb5fc057f1b608120266bb782dccf23)",
