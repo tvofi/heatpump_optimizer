@@ -1,0 +1,7 @@
+a: merge: 
+b: merge: set
+c: merge: unset
+d: merge: text
+e: merge: binary
+f: merge: union
+g: merge: unspecified

@@ -1,0 +1,22 @@
+b'a: merge: \nb: merge: set\nc: merge: unset\nd: merge: text\ne: merge: binary\nf: merge: union\ng: merge: unspecified\n'
+line 'a: merge: \n'
+  strip  'merge:' hold False
+  rstrip '' hold True
+line 'b: merge: set\n'
+  strip  'set' hold True
+  rstrip 'set' hold True
+line 'c: merge: unset\n'
+  strip  'unset' hold True
+  rstrip 'unset' hold True
+line 'd: merge: text\n'
+  strip  'text' hold True
+  rstrip 'text' hold True
+line 'e: merge: binary\n'
+  strip  'binary' hold True
+  rstrip 'binary' hold True
+line 'f: merge: union\n'
+  strip  'union' hold False
+  rstrip 'union' hold False
+line 'g: merge: unspecified\n'
+  strip  'unspecified' hold True
+  rstrip 'unspecified' hold True
