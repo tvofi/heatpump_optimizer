@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.2.1";
+const CARD_VERSION = "10.2.3";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -70,6 +70,7 @@ const STRINGS = {
     "health.p_unknown_value": "Unrecognised state",
     "health.p_not_boolean": "Not a yes/no flag",
     "health.p_unknown_unit": "Unknown unit",
+    "health.p_no_flow": "No flow while running",
     "health.p_not_configured": "Not set up",
     "health.ago": "{age} ago",
     "health.limit": "limit {limit}",
@@ -448,9 +449,9 @@ const STRINGS = {
     "reasons.scheduled": "Keeping the house at target",
     "reasons.terminal_value": "Leaving the house warm past the horizon",
     "reasons.solar_surplus": "Using solar surplus",
-    "reasons.dhw_window": "Hot water needed now",
+    "reasons.dhw_window": "Charging the tank inside a hot water window",
     "reasons.dhw_ready": "Getting the tank ready for a demand window",
-    "reasons.dhw_preheat": "Charging the tank while electricity is cheap",
+    "reasons.dhw_preheat": "Charging the tank outside the hot water windows",
     "reasons.legionella": "Anti-legionella cycle",
     "reasons.manual_plan": "You scheduled this",
     // The generic fallback; the channel-aware variants below are what a
@@ -766,11 +767,11 @@ const STRINGS = {
     "setup.picker_filter_placeholder": "Type to narrow the list…",
     "setup.picker_filter_aria": "Filter entities for {slot}",
     "setup.picker_showing": "Showing {n} of {total} — type to narrow.",
-    "setup.picker_no_match": "Nothing matches “{q}”.",
+    "setup.picker_no_match": "Nothing matches \"{q}\".",
     "setup.picker_missing": "not available right now",
     "setup.confirm_clear": "Confirm: clear this sensor",
     "setup.confirm_clear_hint":
-      "This removes {entity} from “{label}” and reloads the integration. " +
+      "This removes {entity} from \"{label}\" and reloads the integration. " +
       "Press Assign again to confirm.",
     "setup.assigned_reloading": "Assigned {entity}. Reloading…",
     "setup.cleared_reloading": "Cleared. Reloading…",
@@ -782,7 +783,7 @@ const STRINGS = {
 
     // errors and diagnostics
     "errors.not_connected": "Not connected to Home Assistant.",
-    "errors.invalid_window_time": "The window “{window}” is not a valid time.",
+    "errors.invalid_window_time": "The window \"{window}\" is not a valid time.",
     "errors.day_start_equals_end":
       "The heating day starts and ends at the same hour, which would " +
       "leave no comfort period at all.",
@@ -1006,6 +1007,7 @@ const STRINGS = {
     "health.p_unknown_value": "Okänt tillstånd",
     "health.p_not_boolean": "Ingen ja/nej-flagga",
     "health.p_unknown_unit": "Okänd enhet",
+    "health.p_no_flow": "Inget flöde under drift",
     "health.p_not_configured": "Inte inställd",
     "health.ago": "{age} sedan",
     "health.limit": "gräns {limit}",
@@ -1358,9 +1360,9 @@ const STRINGS = {
     "reasons.scheduled": "Håller huset på önskad temperatur",
     "reasons.terminal_value": "Lämnar huset varmt bortom horisonten",
     "reasons.solar_surplus": "Använder solöverskott",
-    "reasons.dhw_window": "Varmvatten behövs nu",
+    "reasons.dhw_window": "Laddar tanken inom ett varmvattenfönster",
     "reasons.dhw_ready": "Gör tanken redo inför ett behovsfönster",
-    "reasons.dhw_preheat": "Laddar tanken medan elen är billig",
+    "reasons.dhw_preheat": "Laddar tanken utanför varmvattenfönstren",
     "reasons.legionella": "Legionellaskyddscykel",
     "reasons.manual_plan": "Du har schemalagt detta",
     "reasons.pump_mode":
@@ -1664,11 +1666,11 @@ const STRINGS = {
     "setup.picker_filter_placeholder": "Skriv för att filtrera listan…",
     "setup.picker_filter_aria": "Filtrera entiteter för {slot}",
     "setup.picker_showing": "Visar {n} av {total} — skriv för att filtrera.",
-    "setup.picker_no_match": "Inget matchar ”{q}”.",
+    "setup.picker_no_match": "Inget matchar \"{q}\".",
     "setup.picker_missing": "inte tillgänglig just nu",
     "setup.confirm_clear": "Bekräfta: rensa sensorn",
     "setup.confirm_clear_hint":
-      "Detta tar bort {entity} från ”{label}” och laddar om integrationen. " +
+      "Detta tar bort {entity} från \"{label}\" och laddar om integrationen. " +
       "Tryck Tilldela igen för att bekräfta.",
     "setup.assigned_reloading": "Tilldelade {entity}. Laddar om…",
     "setup.cleared_reloading": "Rensat. Laddar om…",
@@ -1679,7 +1681,7 @@ const STRINGS = {
     "setup.setpoint_reloading": "Börvärde {n} °C. Laddar om…",
 
     "errors.not_connected": "Inte ansluten till Home Assistant.",
-    "errors.invalid_window_time": "Fönstret ”{window}” är inte en giltig tid.",
+    "errors.invalid_window_time": "Fönstret \"{window}\" är inte en giltig tid.",
     "errors.day_start_equals_end":
       "Värmedagen börjar och slutar vid samma timme, vilket inte skulle " +
       "lämna någon komfortperiod alls.",
@@ -1890,6 +1892,7 @@ const STRINGS = {
     "health.p_unknown_value": "Unbekannter Zustand",
     "health.p_not_boolean": "Kein Ja/Nein-Wert",
     "health.p_unknown_unit": "Unbekannte Einheit",
+    "health.p_no_flow": "Kein Durchfluss im Betrieb",
     "health.p_not_configured": "Nicht eingerichtet",
     "health.ago": "vor {age}",
     "health.limit": "Grenzwert {limit}",
@@ -2209,9 +2212,9 @@ const STRINGS = {
     "reasons.scheduled": "Haus auf Zieltemperatur halten",
     "reasons.terminal_value": "Haus über den Planungshorizont hinaus warm halten",
     "reasons.solar_surplus": "Solarüberschuss nutzen",
-    "reasons.dhw_window": "Warmwasser wird jetzt benötigt",
+    "reasons.dhw_window": "Speicher laden in einem Warmwasser-Zeitfenster",
     "reasons.dhw_ready": "Speicher für ein Bedarfsfenster vorbereiten",
-    "reasons.dhw_preheat": "Speicher laden, solange Strom günstig ist",
+    "reasons.dhw_preheat": "Speicher laden außerhalb der Warmwasser-Zeitfenster",
     "reasons.legionella": "Legionellenschaltung",
     "reasons.manual_plan": "Von dir eingeplant",
     "reasons.pump_mode": "Durch den Betriebsmodus der Wärmepumpe pausiert (am Gerät selbst eingestellt)",
@@ -3140,6 +3143,19 @@ const LEGACY_STAT_SUFFIXES = {
   "_plan_monthly_savings": "_monthly_savings",
   "_cost_current_electricity_price": "_current_electricity_price",
 };
+// The `statEntity` suffixes whose sensor this install creates only with an
+// optional part: the tank probe (entity.py's DHWEntityMixin, #1542) and the
+// hot-water and mixing-valve advisors. Without the part the derivation from
+// this card's own plan sensor finds nothing, and a suffix scan would read
+// another entry's or another integration's sensor of that name as this
+// install's own, which no shape tells apart. So `statEntity` reads them
+// through the derivation only, the rule `HistorySource.entityIds` keeps for
+// both optional probes (D12 pass 3, P3-G5).
+const DERIVE_ONLY_SUFFIXES = new Set([
+  "_dhw_temperature",
+  "_dhw_setpoint_advisor",
+  "_valve_target_recommendation",
+]);
 // #1333 renamed the two plan sensors' suggested object ids for new installs
 // only (`space_heating_plan` -> `plan_space_heating`, `dhw_heating_plan` ->
 // `plan_dhw_heating`); an existing install keeps its pre-#1333 registry id.
@@ -6519,6 +6535,13 @@ function defaultWindow(spFc, dhwFc, hours, now) {
     const t = parse(p);
     if (t !== null) allTimes.push(t);
   }
+  // The step in progress stays on the chart: the window opens at the start
+  // of the published step that contains now, since buildSeries drops every
+  // point before the window's start (D12 pass-3 carry D4). A clock on a step
+  // boundary opens at now, as before.
+  for (const t of allTimes) {
+    if (t < windowStart && now < t + PLAN_STEP_MS) windowStart = t;
+  }
   const inWindow = allTimes.some((t) => t >= windowStart && t <= windowEnd);
   if (!inWindow && allTimes.length) {
     windowStart = Math.min(...allTimes);
@@ -7139,6 +7162,17 @@ class PlanSource {
     return !!slot && !slot.entity;
   }
 
+  /** True when the published topology says the install has no hot water.
+   *
+   * `setup_topology.dhw` is the backend's `dhw_enabled`. Unpublished topology
+   * claims nothing, so the hot-water controls stay as they were
+   * (R11-D12-apply-schedule-dhw).
+   */
+  hotWaterAbsent() {
+    const topo = this.attrRaw("setup_topology", null);
+    return !!topo && topo.dhw === false;
+  }
+
   /** Timestamp from which the plan's prices are the learned prior, or null. */
   estimatedPricesFrom() {
     const spFc = this.forecast(this.resolveEntity("space")) || [];
@@ -7206,10 +7240,10 @@ class PlanSource {
    * that) is both cheap and scoped to this card's config entry; a global
    * scan could bind the headline to another entry's — or a foreign
    * integration's — sensors. The scan survives only as a fallback for
-   * hand-renamed stat entities, and its result is cached even when it is a
-   * miss: the negative cache is keyed to the number of `sensor.` ids, so a
-   * late-arriving backend is still found without rescanning every state
-   * batch.
+   * hand-renamed stat entities, never for a DERIVE_ONLY_SUFFIXES one, and
+   * its result is cached even when it is a miss: the negative cache is
+   * keyed to the number of `sensor.` ids, so a late-arriving backend is
+   * still found without rescanning every state batch.
    */
   statEntity(suffix) {
     const states = this.hass && this.hass.states;
@@ -7243,6 +7277,7 @@ class PlanSource {
       }
     }
 
+    if (DERIVE_ONLY_SUFFIXES.has(suffix)) return null;
     const count = this.sensorCount(states);
     if (this.statMissAt[suffix] === count) return null;
     // Sorted iteration makes a tie deterministic, the same choice
@@ -7748,6 +7783,22 @@ const HISTORY_FIELDS = [
   ["dhw_power", "dhw", null, true],
   ["ghi", "solar", "solar", true],
 ];
+
+/** The recorded past a plan's series may carry: each overlay point cut to
+ * the HISTORY_FIELDS the install's own published plan carries a value for.
+ * A sensor the plan does not model is
+ * not drawn as a channel the live chart never has (D12 pass 3, P3-G4). Two
+ * such: the action rows' power_kw where no DHW plan is published, and a
+ * lower-floor probe beside a single-zone plan. */
+function pastOfPlan(past, planFc) {
+  const fields = HISTORY_FIELDS.map(([field]) => field).filter((field) =>
+    planFc.some((p) => p[field] != null));
+  return past.map((p) => {
+    const q = { t: p.t, partial: p.partial, price_known: p.price_known };
+    for (const field of fields) if (field in p) q[field] = p[field];
+    return q;
+  });
+}
 
 /** One plan step [t, end) of a time-sorted {t, v} log. `undefined` when no
  * sample speaks for the step (before the sensor's first row); null -- a
@@ -12016,7 +12067,8 @@ class ManualPlan {
     this.dirty = false;
   }
 
-  /** The two editable channels, in the order they are drawn. */
+  /** The editable channels, in the order they are drawn: no hot-water lane
+   * on an install without hot water. */
   laneSpecs() {
     return [
       {
@@ -12031,7 +12083,7 @@ class ManualPlan {
         field: "space_power",
         color: "#4a90e2",
       },
-    ];
+    ].filter((spec) => spec.channel !== "dhw" || !this.host.plan.hotWaterAbsent());
   }
 
   /** Whether the on-chart schedule editor is available. */
@@ -13285,6 +13337,7 @@ class WhatIfPanel {
     if (!this.host.config.what_if) return "";
     const draft = this.draft();
     const windows = draft.dhwWindows;
+    const noDhw = this.host.plan.hotWaterAbsent();
     const setpoint = this.host.plan.attr("dhw_setpoint", null);
     const ceiling = this.dhwMinCeiling();
     // Re-clamp on every render rather than only when the draft is seeded: the
@@ -13331,7 +13384,7 @@ class WhatIfPanel {
             <div class="wi-hint">${L("whatif.setback_hint")}</div>
           </div>
 
-          <div class="wi-group">
+          ${noDhw ? "" : `<div class="wi-group">
             <div class="wi-group-title">${esc(L("whatif.dhw_windows"))}</div>
             <div class="wi-windows">
               ${windows.length
@@ -13363,7 +13416,7 @@ class WhatIfPanel {
             <button type="button" class="wi-add">${esc(
               L("whatif.add_window")
             )}</button>
-          </div>
+          </div>`}
           ${this.quietGroupHtml(draft)}
         </div>
 
@@ -13399,7 +13452,7 @@ class WhatIfPanel {
               <span class="wi-value wi-comfort-value">${draft.comfort.toFixed(1)}&nbsp;°C</span>
             </label>
           </div>
-          <div class="wi-row">
+          ${noDhw ? "" : `<div class="wi-row">
             <label class="wi-field">
               <span>${esc(L("whatif.dhw_min"))}</span>
               <input type="range" class="wi-dhw-min" min="${DHW_MIN_FLOOR}"
@@ -13426,7 +13479,7 @@ class WhatIfPanel {
                   b: fmtTemp(draft.dhwMin),
                 })}</div>`
               : ""
-          }
+          }`}
         </div>
       </div>
     `;
@@ -13444,7 +13497,9 @@ class WhatIfPanel {
         dhwMin: this.currentDhwMin(),
         dayStart: this.host.plan.attr("day_start_hour", 7),
         dayEnd: this.host.plan.attr("day_end_hour", 22),
-        dhwWindows: this.currentDhwWindows(),
+        // None on an install without hot water, so the save's and the
+        // simulation's window checks judge no window the panel does not show.
+        dhwWindows: this.host.plan.hotWaterAbsent() ? [] : this.currentDhwWindows(),
         quietWindows: this.currentQuietWindows(),
         silentFraction: this.currentSilentFraction(),
         woodSlots: [],
@@ -13949,11 +14004,10 @@ class WhatIfPanel {
       await this.host.hass.callService("heatpump_optimizer", "apply_schedule", {
         day_start_hour: draft.dayStart,
         day_end_hour: draft.dayEnd,
-        dhw_windows: formatWindows(draft.dhwWindows),
+        ...this.hotWaterFields(draft),
         ...quietServiceFields(draft),
         comfort_temp_day: draft.comfort,
         target_temperature: draft.comfort,
-        dhw_min_temperature: draft.dhwMin,
       });
       out.className = "wi-result cheaper";
       out.textContent = L("whatif.saved_result");
@@ -13982,22 +14036,33 @@ class WhatIfPanel {
     }
   }
 
+  /** The hot-water half of a simulate or save call, none on an install
+   * without hot water: a `dhw_windows` the save stores is a presence key,
+   * and it configured a tank the install never had
+   * (R11-D12-apply-schedule-dhw). */
+  hotWaterFields(draft) {
+    if (this.host.plan.hotWaterAbsent()) return {};
+    return {
+      // Accepted by SERVICE_SCHEMA_SIMULATE_PLAN, which applies it to the
+      // coordinator's scratch parameters, and by
+      // SERVICE_SCHEMA_APPLY_SCHEDULE, which stores it as an option.
+      dhw_min_temperature: draft.dhwMin,
+      // Deliberately sent even when empty: an empty schedule is a legitimate
+      // thing to price, and it is how a user asks "what if I stopped
+      // guaranteeing hot water at fixed times?"
+      dhw_windows: formatWindows(draft.dhwWindows),
+    };
+  }
+
   /** Everything the draft changes, as service call arguments. */
   overrides() {
     const draft = this.draft();
     const out = {
       target_temp: draft.comfort,
       comfort_temp_day: draft.comfort,
-      // Already accepted by SERVICE_SCHEMA_SIMULATE_PLAN and applied to the
-      // scratch parameters by the coordinator, so pricing this needs no
-      // backend change; only the save path below did.
-      dhw_min_temperature: draft.dhwMin,
       day_start_hour: draft.dayStart,
       day_end_hour: draft.dayEnd,
-      // Deliberately sent even when empty: an empty schedule is a legitimate
-      // thing to price, and it is how a user asks "what if I stopped
-      // guaranteeing hot water at fixed times?"
-      dhw_windows: formatWindows(draft.dhwWindows),
+      ...this.hotWaterFields(draft),
       ...quietServiceFields(draft),
     };
     const slots = (draft.woodSlots || []).filter(
@@ -16841,9 +16906,9 @@ class HeatpumpOptimizerCard extends HTMLElement {
       });
     };
     const built = buildSeries({
-      spFc: hist ? [...hist.space, ...cut(spFc)] : spFc,
-      dhwFc: hist ? [...hist.dhw, ...cut(dhwFc)] : dhwFc,
-      solarFc: hist ? [...hist.solar, ...cut(solarFc)] : solarFc,
+      spFc: hist ? [...pastOfPlan(hist.space, spFc), ...cut(spFc)] : spFc,
+      dhwFc: hist ? [...pastOfPlan(hist.dhw, rawDhw), ...cut(dhwFc)] : dhwFc,
+      solarFc: hist ? [...pastOfPlan(hist.solar, solarFc), ...cut(solarFc)] : solarFc,
       windowStart: view.start,
       windowEnd: view.end,
       hidden: this.legend.hidden,

@@ -323,8 +323,9 @@ def run():
     # STALE CHECKOUT is the environment's refusal (P627): it records the tools checkout HEAD it was refused
     # at, sets no backoff, counts toward no stuck, and is retried on the first pass after that HEAD changes.
     def stale_line(w, name="open_pr"):
-        return (f"{name}: REFUSE: STALE CHECKOUT {w.head[:12]} behind origin/main {sha('9')[:12]} by 1 commit(s) "
-                "touching tools/audit/seat tools/pr: update the checkout holding /x, or set HPO_ALLOW_STALE_TOOLS=1\n")
+        return (f"{name}: REFUSE: STALE CHECKOUT {w.head[:12]} behind toolchain/stable {sha('9')[:12]} by 1 commit(s) "
+                "touching tools/audit/seat tools/pr tools/audit/carry_audit.py: update the checkout holding /x, or set "
+                "HPO_ALLOW_STALE_TOOLS=1\n")
 
     def refuse(sd, text, topic="r10-cp"):
         (d(sd) / f"t-{topic}.log").write_text(text)
@@ -543,6 +544,16 @@ def run():
             check(f"launch {topic!r}: topic arrives as one argument", argsf.exists() and argsf.read_text() == f"{topic}|{sha('1')}|T x|G|")
             check(f"launch {topic!r}: log written", rd(sd / "open-driver" / f"t-{od.stem(topic)}.log") == "ran\n")
         check("launch: no topic executed as shell code", not marker.exists() and not list(Path(tmp).rglob("INJECTED")))
+        # a failing opener: its status reaches the rc file under the launcher's errexit, not a missing file (-1)
+        opener.write_text("echo refused; exit 3\n")
+        rcf = sd / "open-driver" / f"t-{od.stem('r10-fails')}.rc"
+        wl.launch("r10-fails", sha("1"), "T", "G")
+        for _ in range(100):
+            if rcf.exists() and rcf.read_text().strip():
+                break
+            time.sleep(0.1)
+        check("launch: a failing opener's rc file reads its status 3", rcf.exists() and rcf.read_text().strip() == "3")
+        check("launch: a failing opener's log written", rd(sd / "open-driver" / "t-r10-fails.log") == "refused\n")
 
     # a slash topic end to end: run_pass launches it through the real World.launch, a later pass reaps its result
     class Slash(Fake):

@@ -717,6 +717,14 @@ def entry(table: dict, script: str) -> dict | None:
                       for k, v in e["spans"].items()}}
 
 
+def index_refusals(table: dict) -> list[str]:
+    """Each script whose `header` or span `files` index falls outside `files`: `entry` raises on one."""
+    n = len(table.get("files", ()))
+    return [f"{script} {where}: {i}" for script, e in sorted(table.get("scripts", {}).items())
+            for where, ixs in [("header", e["header"])] + [(sid, v["files"]) for sid, v in e["spans"].items()]
+            for i in ixs if not 0 <= i < n]
+
+
 def build_entry(script: str, spans: list[Span], header_hash: str, units: dict, needs: dict) -> dict:
     return {"blob": _git_blob(script), "header_hash": header_hash, "at": _head(),
             "header": sorted(units.get("header", {}).get("files", ())),
@@ -1737,6 +1745,16 @@ def _self_test() -> int:
         shutil.rmtree(drv, ignore_errors=True)
     check("the ledgermerge driver routes tests/case_closures.json to merge_tables",
           rc == 0 and got == merge_tables(base_t, ours_t, theirs_t), (rc, got[:300]))
+    live = load()
+    bad = index_refusals(live) if live else ["unreadable"]
+    fx = json.loads(base_t)
+    hdr = dict(fx, scripts={"tests/x.py": dict(fx["scripts"]["tests/x.py"], header=[len(fx["files"])])})
+    neg = dict(fx, scripts={"tests/x.py": dict(fx["scripts"]["tests/x.py"], header=[-1])})
+    plants = [index_refusals(dict(fx, files=fx["files"][:-1])), index_refusals(hdr), index_refusals(neg)]
+    check("the committed table indexes only inside its own `files` (a hand prune shifts and overruns them); "
+          "null control: a span past the end, a header past the end and a negative header are each refused",
+          bad == [] and plants == [["tests/x.py t: 1"], ["tests/x.py header: 2"], ["tests/x.py header: -1"]]
+          and index_refusals(fx) == [], (bad[:5], plants))
     failed = results.count(False)
     print(f"CASE-SELECT SELF-TEST: {'PASSED' if not failed else f'{failed} FAILED'} ({len(results)} checks)")
     return 1 if failed else 0
