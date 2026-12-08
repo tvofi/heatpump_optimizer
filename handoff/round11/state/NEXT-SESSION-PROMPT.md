@@ -29,7 +29,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D12-no-indoor-learners (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-tank-ambient-entity (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-MUTATION-SURVIVOR-ROUTING (stage in-progress, branch `fix/r11-mutation-survivor-routing`): `git fetch origin fix/r11-mutation-survivor-routing && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CHURN-GUARD (stage in-progress, branch `fix/r11-churn-guard`): `git fetch origin fix/r11-churn-guard && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-CHURN-GUARD (stage carries-open, branch `fix/r11-churn-guard`): `git fetch origin fix/r11-churn-guard && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-sensor (stage in-review, branch `fix/r11-mutpin-sensor`): `git fetch origin fix/r11-mutpin-sensor && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-coordinator (stage in-progress, branch `fix/r11-mutpin-coordinator`): `git fetch origin fix/r11-mutpin-coordinator && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-topology (stage in-progress, branch `fix/r11-mutpin-topology`): `git fetch origin fix/r11-mutpin-topology && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -39,7 +39,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D12-card-chart-parts (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-D12-curve-learner-surface (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D17-lower-setpoint-max (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-CI-RATE-BUDGET (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-CI-RATE-BUDGET (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-MUTPIN-manual-plan (stage in-progress, branch `fix/r11-mutpin-manual-plan`): `git fetch origin fix/r11-mutpin-manual-plan && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-REINTAKE-dhw-seeds (stage in-progress, branch `handoff/r11-reintake-dhw-seeds`): `git fetch origin handoff/r11-reintake-dhw-seeds && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-REINTAKE-card-slot-floor (stage in-progress, branch `handoff/r11-reintake-card-slot-floor`): `git fetch origin handoff/r11-reintake-card-slot-floor && git worktree add --detach $SEAT/wt FETCH_HEAD`
