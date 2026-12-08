@@ -1,0 +1,133 @@
+  ok   B72: three blocked verdicts in 72 h fire
+  ok   B72 null: two do not
+  ok   B24: two blocked verdicts of one class in 24 h fire
+  ok   B24 null: three blocks of three classes in 24 h are no B24
+  ok   B24 null: two of one class 25 h ago are no B24
+  ok   H72: fifteen pushes fire
+  ok   H72 null: fourteen pushes do not
+  ok   H72 null: thirty commits 599 s apart are a few pushes
+  ok   RR: three main merges red on an owed tests job fire
+  ok   RR null: two remerge-reds do not
+  ok   RR perturbation: the same merges with a green gate flag nothing
+  ok   RR null: mutation, the gate, an unprefixed and an unowed red count nothing
+  ok   RR: a main merge a blocked verdict names counts
+  ok   red_hit: a matrix leg of an owed red counts, a longer name does not
+  ok   LV: a merge verdict off the live head, 6 h old, fires
+  ok   LV null: the same verdict 5 h old does not
+  ok   LV null: a merge verdict at the live head does not
+  ok   window: blocked verdicts older than the pull request count nothing
+  ok   window: blocked verdicts older than 72 h count nothing
+  ok   replay: a verdict after now counts nothing
+  ok   null set: a non-looping pull request (two classes, 14 pushes, 2 reds, a 3 h verdict) is silent
+  ok   B24: two classes tied in 24 h name the first in sorted order, whatever the list order
+  ok   RR window: three red main merges older than 72 h count nothing
+  ok   boundary: a commit stamped exactly now is the live head
+  ok   boundary: a main merge exactly at the window floor counts
+  ok   boundary: a push exactly at the window floor counts toward H72
+  ok   boundary: a merge verdict stamped exactly now is the newest verdict at the head
+  ok   LV null: the newest of two merge verdicts is at the head, whatever the list order
+  ok   cause null: a bot commit stamped at the verdict itself is no move after it (HEAD-CHURN)
+  ok   cause: LV alone is HEAD-CHURN
+  ok   cause: LV whose first move after the verdict is the bot is AUTOFIX-RACE
+  ok   cause: the FIRST move after the verdict decides: bot then dev is AUTOFIX-RACE, dev then bot is not
+  ok   cause: RR outranks everything (MAIN-ABSORB), blocks are REVIEW-BLOCK
+  ok   score: 30 cp + 10 cp dependents + 3 others + 2 held
+  ok   emission: a first flag prints one line at ep=1, the level holds it
+  ok   emission: an unchanged key prints nothing and keeps its level
+  ok   emission: a new head re-emits
+  ok   emission: the reminder bucket re-emits with remind=1
+  ok   emission: a reminder already printed is not printed again in its bucket
+  ok   emission: a drop prints one CHURN-CLEAR, then nothing
+  ok   emission: a re-flag at an earlier key prints at ep=2, its CLEAR differs by ep
+  ok   emission: a flagged pull request that closed is cleared
+  ok   emission: lines are highest score first, CHURN-CP for cp 1
+  ok   emission: both episodes and both CLEARs at one head reach events.txt through beat_jobs.event
+  ok   action: all four preconditions run exactly one train.sh add --front --only into the live train
+  ok   action: a second pass at the same (n, head40) adds nothing
+  ok   action: an open train-stop adds nothing, the line owes front-owed train-stop
+  ok   action: an unreadable ledger adds nothing, front-owed ledger-unreadable
+  ok   action: a stop read failing with anything but Unreadable propagates
+  ok   action: no live train adds nothing and starts nothing, front-owed no-live-train
+  ok   action: a newest verdict off the live head adds nothing and owes nothing
+  ok   action: a newer blocked verdict at the head adds nothing
+  ok   action: an add that fails owes front-owed add-rc<k> and is tried again next pass (n8)
+  ok   action: CHURN-ACT quotes the add's first line past the mandate banner and blank lines
+  ok   action: ADD REFUSED owes front-owed add-rc1
+  ok   action null: a CHURN line (cp 0) adds nothing
+  ok   hold: a CHURN-CP MAIN-ABSORB line carries hold-owed, a CHURN one does not
+  ok   import: merge_train under python3 -I gives both reads, no signal handler, no state dir (n10)
+  ok   sh: a command that cannot start is rc 127 and its exception, never a crash
+  ok   pages: 203 rows read as pages 1, 2, 3 of 100 and stop at the short one
+  ok   pages null: a short first page is the last
+  ok   pages: a page that is no list is Unreadable quoting the output's last TAIL characters
+  ok   pages: a nonzero gh exit is Unreadable
+  ok   pages: check-runs whose body lacks the list is Unreadable
+  ok   git_read: a nonzero git exit is Unreadable naming the read
+  ok   git_read null: rc 0 returns the output
+  ok   check-runs: timed_out is red, success is not, and a sha with a run in progress is not cached
+  ok   check-runs null: once every run completed the sha is cached
+  ok   hot files: 9 merge values plus a failed read, held unless a named driver resolves
+  ok   standing: cp, one cp dependent and one other (a done one neither), held by the other group only
+  ok   standing null: a pull request with no group is cp 0, no dependents, holds nobody
+  ok   replay: rc 0, the level lines and the first-flag events both printed
+  ok   cli: replay --fixture --now prints replay's lines, rc 0
+  ok   cli: replay without --now or --fixture, scan without --repo or --memory, an unknown command exit 2
+  ok   cli: --help exits 0 with the module's first line
+  ok   cli: scan passes repo, the absolute checkout, memory, roster ref and --now, and returns scan's rc
+  ok   cli: scan with no --now or --checkout reads now from the clock and the checkout as .
+  ok   cli: the script under python3 -I prints replay's lines and exits 0
+  ok   cli null: the script exits 2 on a refused argument
+  ok   cli: the script's exit status is scan's: an unreadable memory exits 2 with its one line
+  ok   reader: first-parent commits off main, the main merge marked by its second parent
+  ok   reader: verdict subjects parsed, a note with none skipped
+  ok   reader: a main merge's failed check-runs read and cached once all completed
+  ok   reader: a two-parent commit whose second parent is off main is no main merge
+  ok   reader: check-runs read for a main merge exactly at the window floor, none for one before it
+  ok   reader: cp from the critical path, a dependent counted, a done one not
+  ok   reader: a shared hot file holds its sharer, one under a merge= driver holds nobody
+  ok   reader: the red set is owed-reds' output
+  ok   reader: a cached sha reads no check-runs again
+  ok   UNREADABLE: a pull request with no head ref (the fetch refspec missing) is exactly one line, rc 2, no memory
+  ok   UNREADABLE: gh rc 1 is exactly one line, rc 2, no memory
+  ok   UNREADABLE: owed-reds rc 2 is exactly one line, rc 2, no memory
+  ok   UNREADABLE: a failed roster at origin/bare read is exactly one line naming it, rc 2, no memory
+  ok   UNREADABLE: a failed critical path read is exactly one line naming it, rc 2, no memory
+  ok   UNREADABLE: a failed ls-remote verdict read is exactly one line naming it, rc 2, no memory
+  ok   UNREADABLE: a failed fetch read is exactly one line naming it, rc 2, no memory
+  ok   UNREADABLE: a failed #11 commits read is exactly one line naming it, rc 2, no memory
+  ok   UNREADABLE: a failed verdict/11 read is exactly one line naming it, rc 2, no memory
+  ok   UNREADABLE: a memory file that does not parse is one line, rc 2, the file untouched
+  ok   scan: a readable pass levels and emits #11's stale merge verdict (LV), #12 and #13 silent, memory written
+  ok   scan: the memory, under a directory it creates, holds #11 flagged at ep 1 and the check cache, keys sorted
+  ok   ci_priority: cp-hotfix is the guard's cp floor on every rostered group
+  ok   ci_priority: the one pinned difference, a critical id the roster does not hold (RANK_TOP, not cp-hotfix)
+  ok   replay: #3907 frozen at 2026-12-04T21:00Z fires CHURN-CP MAIN-ABSORB with LV 909299b6 and RR 3
+  ok   replay perturbation: #3907's merges with a green gate and no blocks lose RR
+  ok   replay null: the clean control #4106 at 2026-12-05T19:55Z is silent
+  ok   mutant b72_threshold killed by: B72: three blocked verdicts in 72 h fire
+  ok   mutant b24_threshold killed by: B24: two blocked verdicts of one class in 24 h fire
+  ok   mutant b24_one_class killed by: B24 null: three blocks of three classes in 24 h are no B24
+  ok   mutant b24_day killed by: B24 null: two of one class 25 h ago are no B24
+  ok   mutant h72_threshold killed by: H72: fifteen pushes fire
+  ok   mutant h72_gap killed by: H72 null: thirty commits 599 s apart are a few pushes
+  ok   mutant rr_threshold killed by: RR: three main merges red on an owed tests job fire
+  ok   mutant rr_red_filter killed by: RR null: mutation, the gate, an unprefixed and an unowed red count nothing
+  ok   mutant rr_red_dropped killed by: RR: three main merges red on an owed tests job fire
+  ok   mutant rr_leg_boundary killed by: red_hit: a matrix leg of an owed red counts, a longer name does not
+  ok   mutant lo_floor killed by: window: blocked verdicts older than the pull request count nothing
+  ok   mutant future_ignored killed by: replay: a verdict after now counts nothing
+  ok   mutant lv_age killed by: LV null: the same verdict 5 h old does not
+  ok   mutant lv_head killed by: LV null: a merge verdict at the live head does not
+  ok   mutant emission_key killed by: emission: a new head re-emits
+  ok   mutant ep_increment killed by: emission: a re-flag at an earlier key prints at ep=2, its CLEAR differs by ep
+  ok   mutant reminder killed by: emission: the reminder bucket re-emits with remind=1
+  ok   mutant unreadable_partial killed by: UNREADABLE: gh rc 1 is exactly one line, rc 2, no memory
+  ok   mutant owed_reds_rc killed by: UNREADABLE: owed-reds rc 2 is exactly one line, rc 2, no memory
+  ok   mutant merge_driver killed by: reader: a shared hot file holds its sharer, one under a merge= driver holds nobody
+  ok   mutant pre_b killed by: action: a newest verdict off the live head adds nothing and owes nothing
+  ok   mutant pre_c killed by: action: an open train-stop adds nothing, the line owes front-owed train-stop
+  ok   mutant pre_d killed by: action: no live train adds nothing and starts nothing, front-owed no-live-train
+  ok   mutant only_flag killed by: action: all four preconditions run exactly one train.sh add --front --only into the live train
+  ok   mutant add_rc killed by: action: an add that fails owes front-owed add-rc<k> and is tried again next pass (n8)
+  ok   mutant tried_pair killed by: action: a second pass at the same (n, head40) adds nothing
+churn_guard self-test: 132 checks, 0 failed

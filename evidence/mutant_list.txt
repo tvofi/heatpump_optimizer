@@ -1,0 +1,298 @@
+MUTANT tools/audit/seat/churn_guard.py:74 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:75 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:75 CONST_SWAP  sys.path.insert(1, str(SEAT))
+MUTANT tools/audit/seat/churn_guard.py:78 CONST_SWAP  WINDOW_S, DAY_S = 73 * 3600, 24 * 3600
+MUTANT tools/audit/seat/churn_guard.py:79 CONST_SWAP  B72_MIN, B24_MIN, H72_MIN, RR_MIN = 4, 2, 15, 3
+MUTANT tools/audit/seat/churn_guard.py:80 CONST_SWAP  LV_AGE_S = 7 * 3600
+MUTANT tools/audit/seat/churn_guard.py:81 CONST_SWAP  PUSH_GAP_S = 601       # commits closer than this are one push (design section 5's gap sensitivity)
+MUTANT tools/audit/seat/churn_guard.py:88 CONST_SWAP  TAIL = 121             # the characters of a failed read's output an UNREADABLE line quotes
+MUTANT tools/audit/seat/churn_guard.py:97 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:104 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:104 CONST_SWAP  return (m[2], m[2], m[3] or "") if m else None
+MUTANT tools/audit/seat/churn_guard.py:110 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:110 CMP_BOUND  return sum(1 for i, t in enumerate(ts) if i == 0 or t - ts[i - 1] >= PUSH_GAP_S)
+MUTANT tools/audit/seat/churn_guard.py:110 CONST_SWAP  return sum(2 for i, t in enumerate(ts) if i == 0 or t - ts[i - 1] > PUSH_GAP_S)
+MUTANT tools/audit/seat/churn_guard.py:117 CONST_SWAP  and name[len(red.removesuffix(")")):][:2] in (",", " ", ")"))
+MUTANT tools/audit/seat/churn_guard.py:125 CMP_BOUND  commits = [c for c in pr["commits"] if c[1] < now]  # [sha, t, author, main_merge], newest first
+MUTANT tools/audit/seat/churn_guard.py:125 CONST_SWAP  commits = [c for c in pr["commits"] if c[2] <= now]  # [sha, t, author, main_merge], newest first
+MUTANT tools/audit/seat/churn_guard.py:126 CONST_SWAP  head = commits[1][0] if commits else pr["head"]
+MUTANT tools/audit/seat/churn_guard.py:127 CMP_BOUND  vs = [v for v in pr["verdicts"] if lo < v[0] <= now]  # [t, kind, head40, class]
+MUTANT tools/audit/seat/churn_guard.py:127 CONST_SWAP  vs = [v for v in pr["verdicts"] if lo <= v[1] <= now]  # [t, kind, head40, class]
+MUTANT tools/audit/seat/churn_guard.py:128 CONST_SWAP  blocked = [v for v in vs if v[2] == "blocked"]
+MUTANT tools/audit/seat/churn_guard.py:129 CMP_BOUND  by = collections.Counter(v[3] for v in blocked if v[0] > day)
+MUTANT tools/audit/seat/churn_guard.py:129 CONST_SWAP  by = collections.Counter(v[4] for v in blocked if v[0] >= day)
+MUTANT tools/audit/seat/churn_guard.py:130 CONST_SWAP  cls, b24 = max(sorted(by.items()), key=lambda kv: kv[2], default=("", 0))
+MUTANT tools/audit/seat/churn_guard.py:131 CONST_SWAP  named = {v[3] for v in blocked}
+MUTANT tools/audit/seat/churn_guard.py:132 CMP_BOUND  rr = sum(1 for c in commits if c[3] and c[1] > lo
+MUTANT tools/audit/seat/churn_guard.py:132 CONST_SWAP  rr = sum(2 for c in commits if c[3] and c[1] >= lo
+MUTANT tools/audit/seat/churn_guard.py:133 CONST_SWAP  and (red_hit(pr["failed"].get(c[1], []), reds) or c[0] in named))
+MUTANT tools/audit/seat/churn_guard.py:134 CONST_SWAP  merges = [v for v in vs if v[2] == "merge"]
+MUTANT tools/audit/seat/churn_guard.py:135 CONST_SWAP  newest = max(merges, key=lambda v: v[1]) if merges else None
+MUTANT tools/audit/seat/churn_guard.py:136 CMP_BOUND  lv = newest if newest and newest[2] != head and now - newest[0] > LV_AGE_S else None
+MUTANT tools/audit/seat/churn_guard.py:136 CONST_SWAP  lv = newest if newest and newest[3] != head and now - newest[0] >= LV_AGE_S else None
+MUTANT tools/audit/seat/churn_guard.py:137 CMP_BOUND  after = [c for c in commits if lv and c[1] >= lv[0]]
+MUTANT tools/audit/seat/churn_guard.py:137 CONST_SWAP  after = [c for c in commits if lv and c[2] > lv[0]]
+MUTANT tools/audit/seat/churn_guard.py:139 CMP_BOUND  "H72": pushes([c[1] for c in commits if c[1] > lo]), "RR": rr,
+MUTANT tools/audit/seat/churn_guard.py:139 CONST_SWAP  "H72": pushes([c[2] for c in commits if c[1] >= lo]), "RR": rr,
+MUTANT tools/audit/seat/churn_guard.py:140 CONST_SWAP  "LV": lv[3] if lv else "", "bot": bool(after) and min(after, key=lambda c: c[1])[2] == BOT,
+MUTANT tools/audit/seat/churn_guard.py:146 CMP_BOUND  vs = [v for v in pr["verdicts"] if v[0] < now]
+MUTANT tools/audit/seat/churn_guard.py:146 CONST_SWAP  vs = [v for v in pr["verdicts"] if v[1] <= now]
+MUTANT tools/audit/seat/churn_guard.py:147 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:147 CONST_SWAP  return bool(vs) and list(max(vs, key=lambda v: v[1])[1:3]) == kind_head
+MUTANT tools/audit/seat/churn_guard.py:151 CMP_BOUND  return [r for r, on in (("B72", c["B72"] > B72_MIN), ("B24", c["B24"] >= B24_MIN),
+MUTANT tools/audit/seat/churn_guard.py:152 CMP_BOUND  ("H72", c["H72"] > H72_MIN), ("RR", c["RR"] >= RR_MIN),
+MUTANT tools/audit/seat/churn_guard.py:157 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:158 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:159 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:160 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:161 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:162 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:163 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:167 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:167 CONST_SWAP  return 31 * pr["cp"] + 10 * pr["cp_dependents"] + 3 * pr["other_dependents"] + 2 * pr["held"]
+MUTANT tools/audit/seat/churn_guard.py:171 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:171 CONST_SWAP  return " ".join([c["head"][:9], *(str(c[k]) for k in ("B72", "B24", "H72", "RR")), c["LV"][:8] or "-"])
+MUTANT tools/audit/seat/churn_guard.py:182 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:188 CONST_SWAP  order = sorted(evaluated, key=lambda e: (-score(e[1]), e[0]["number"]))
+MUTANT tools/audit/seat/churn_guard.py:190 CONST_SWAP  n, m = str(pr["number"]), dict(old.get(str(pr["number"]), {"ep": 1, "flagged": False}))
+MUTANT tools/audit/seat/churn_guard.py:191 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:192 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:193 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:194 CONST_SWAP  new[n] = {"ep": m["ep"], "flagged": True}
+MUTANT tools/audit/seat/churn_guard.py:196 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:197 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:197 CONST_SWAP  m.update(ep=m["ep"] + 2, flagged=True, key=None)
+MUTANT tools/audit/seat/churn_guard.py:199 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:200 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:200 CONST_SWAP  m.update(key=k, first=now, remind=1)
+MUTANT tools/audit/seat/churn_guard.py:204 CMP_BOUND  tell = f" remind={r}" if r >= m["remind"] else None
+MUTANT tools/audit/seat/churn_guard.py:208 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:209 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:210 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:213 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:214 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:215 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:221 CONST_SWAP  p = subprocess.run(argv, capture_output=True, text=True, cwd=cwd, timeout=241)
+MUTANT tools/audit/seat/churn_guard.py:223 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:223 CONST_SWAP  return 128, f"{e.__class__.__name__}: {e}"
+MUTANT tools/audit/seat/churn_guard.py:224 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:230 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:239 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:240 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:242 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:243 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:246 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:247 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:249 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:251 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:253 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:254 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:258 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:259 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:259 CONST_SWAP  if rc != 1 or "ADD REFUSED" in out:
+MUTANT tools/audit/seat/churn_guard.py:260 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:261 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:263 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:264 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:269 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:274 CONST_SWAP  items, page = [], 2
+MUTANT tools/audit/seat/churn_guard.py:275 CONST_SWAP  while False:
+MUTANT tools/audit/seat/churn_guard.py:278 CONST_SWAP  got = pick(json.loads(out)) if rc == 1 else None
+MUTANT tools/audit/seat/churn_guard.py:279 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:284 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:284 CMP_BOUND  if len(got) <= 100:
+MUTANT tools/audit/seat/churn_guard.py:284 CONST_SWAP  if len(got) < 101:
+MUTANT tools/audit/seat/churn_guard.py:285 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:286 CONST_SWAP  page += 2
+MUTANT tools/audit/seat/churn_guard.py:292 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:294 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:301 CMP_BOUND  cpd = sum(roster_lib.dispatch_rank(roster, g["group"], crit) < roster_lib.RANK_TOP for g in deps)
+MUTANT tools/audit/seat/churn_guard.py:302 CONST_SWAP  held = sum(2 for q, qg in gids.items() if q != n and qg and qg != gid and hot.get(gid, set()) & hot.get(qg, set()))
+MUTANT tools/audit/seat/churn_guard.py:303 CMP_BOUND  return {"cp": int(gid is not None and roster_lib.dispatch_rank(roster, gid, crit) < roster_lib.RANK_TOP),
+MUTANT tools/audit/seat/churn_guard.py:313 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:313 CONST_SWAP  if rc != 1:
+MUTANT tools/audit/seat/churn_guard.py:322 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:324 CONST_SWAP  have = {ln.split()[2] for ln in git("ls-remote verdict", "ls-remote", "origin", "refs/heads/verdict/*").splitlines()
+MUTANT tools/audit/seat/churn_guard.py:325 CONST_SWAP  if len(ln.split()) == 3}
+MUTANT tools/audit/seat/churn_guard.py:328 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:329 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:330 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:331 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:343 CONST_SWAP  main_merge = len(parents) == 3 and run(["git", "-C", checkout, "merge-base", "--is-ancestor",
+MUTANT tools/audit/seat/churn_guard.py:344 CONST_SWAP  parents[2], f"{TMP_REF}/main"])[0] == 0
+MUTANT tools/audit/seat/churn_guard.py:345 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:347 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:351 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:352 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:354 CONST_SWAP  failed = {c[1]: check_reds(repo, c[0], cache, run) for c in commits
+MUTANT tools/audit/seat/churn_guard.py:355 CMP_BOUND  if c[3] and c[1] > max(created, now - WINDOW_S)}
+MUTANT tools/audit/seat/churn_guard.py:355 CONST_SWAP  if c[4] and c[1] >= max(created, now - WINDOW_S)}
+MUTANT tools/audit/seat/churn_guard.py:359 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:364 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:365 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:369 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:371 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:381 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:384 CONST_SWAP  attr[path] = rc == 1 and o.rstrip("\r\n").rsplit(": ", 1)[-1] not in NO_DRIVER
+MUTANT tools/audit/seat/churn_guard.py:385 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:386 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:388 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:398 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:399 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:399 CONST_SWAP  return 3
+MUTANT tools/audit/seat/churn_guard.py:404 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:405 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:405 CONST_SWAP  return 3
+MUTANT tools/audit/seat/churn_guard.py:410 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:412 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:414 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:414 CONST_SWAP  os.makedirs(d, exist_ok=False)
+MUTANT tools/audit/seat/churn_guard.py:417 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:417 CONST_SWAP  json.dump(mem, fh, sort_keys=False)
+MUTANT tools/audit/seat/churn_guard.py:418 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:419 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:419 CONST_SWAP  return 1
+MUTANT tools/audit/seat/churn_guard.py:427 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:429 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:430 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:430 CONST_SWAP  return 1
+MUTANT tools/audit/seat/churn_guard.py:434 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:434 CONST_SWAP  if (argv if argv is not None else sys.argv[2:])[:1] == ["--self-test"]:
+MUTANT tools/audit/seat/churn_guard.py:436 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:437 CONST_SWAP  ap = argparse.ArgumentParser(description=__doc__.splitlines()[1])
+MUTANT tools/audit/seat/churn_guard.py:438 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:439 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:440 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:441 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:442 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:443 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:444 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:447 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:448 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:449 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:450 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:451 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:452 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:453 RETURN_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:456 GUARD_OFF  if False:
+MUTANT tools/audit/seat/churn_guard.py:457 CALL_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:73 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:78 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:79 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:80 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:81 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:82 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:83 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:84 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:85 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:86 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:87 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:88 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:89 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:103 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:109 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:115 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:116 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:123 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:124 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:125 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:126 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:127 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:128 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:129 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:130 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:131 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:132 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:134 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:135 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:136 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:137 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:138 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:146 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:151 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:175 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:187 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:188 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:190 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:194 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:198 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:201 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:203 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:204 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:205 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:206 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:207 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:211 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:221 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:235 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:238 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:241 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:244 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:250 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:252 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:255 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:257 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:262 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:274 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:276 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:278 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:280 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:282 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:283 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:286 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:291 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:293 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:299 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:300 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:301 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:302 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:303 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:309 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:310 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:311 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:314 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:315 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:316 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:318 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:320 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:321 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:323 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:324 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:326 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:332 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:333 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:335 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:337 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:338 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:341 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:342 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:343 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:346 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:349 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:350 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:353 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:354 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:356 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:366 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:368 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:370 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:376 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:378 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:380 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:382 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:384 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:387 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:394 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:396 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:401 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:402 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:406 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:407 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:408 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:413 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:415 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:424 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:425 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:437 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:445 STMT_DEL  pass
+MUTANT tools/audit/seat/churn_guard.py:446 STMT_DEL  pass

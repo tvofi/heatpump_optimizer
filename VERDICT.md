@@ -1,31 +1,33 @@
-Fix review: blocked 6235dda2dd503f704aa93c279f4c763ba97bd4d4 mutation-vacuous: NO_DRIVER's text, binary and unset members are pinned only by a case that reads its expectation from cg.NO_DRIVER, so removing any of them passes; gh_pages' per_page=100 is unpinned against its own < 100 stop; the full arm's 5 survivors are dispositioned
+Fix review: merge 235d667b493eca8fe57fe2e7d82a5ee7abebc540
 
-bus-nonce: 8002e2938f8e0235fbf2d4298c0cb5b9
+bus-nonce: 72cc8ac6738382fe1cb4def34b4a5b1c
 
-## Block
-
-Round 2 (delta over e2fe0e4b60b8295d2ca851c6759897da22eba828). The previous block is repaired: the full diff arm at this head (298 drawn, matching the body) leaves exactly the five survivors the body names (ev/driver_churn_guard_full.txt). The three CONST_SWAPs are dispositioned under Unpinned sites. The two `__main__` mutants are PROOF-killed by `churn_guard_selftest.py` (ev/probes_main_dunder.txt). Every survivor the driver reports, for survivor_list: tools/audit/seat/churn_guard.py:75 tools/audit/seat/churn_guard.py:171 tools/audit/seat/churn_guard.py:221 tools/audit/seat/churn_guard.py:455 tools/audit/seat/churn_guard.py:456 (all dispositioned or proven in the body; none blocks on its own).
-
-The block is on the delta's own new behaviour. fix-review.md step 1 says a pin that does not fail when the mutant is applied is vacuous, and defect-root-cause.md says "a key-set check that supplied the value it asserted" is the shape to refuse. My hand mutants (ev/hand.py, ev/hand.txt) were applied to `churn_guard.py` at this head and judged by `churn_guard.py --self-test`'s exit code:
-
-- `nodriver_text`, `nodriver_binary`, `nodriver_unset` SURVIVED. Each drops one member from `NO_DRIVER = ("unspecified", "unset", "set", "text", "binary", "")` (churn_guard.py:89). The body makes two claims about these values. Its description says "a bare `merge`, `-merge`, `merge=text` and `merge=binary` (`NO_DRIVER`) resolve nothing and hold". Its null control says "`hot files: 8 merge values plus a failed read, held unless a named driver resolves` enumerates `unspecified`, `unset`, `set`, `text`, `binary` (held)". But the case builds its held set as `{v: True for v in cg.NO_DRIVER if v}` (churn_guard_selftest.py:351; ev/selftest_hot_files_case.txt). Its expectation therefore follows the production constant, and dropping a value removes it from both sides. Only `set` is pinned independently, by the reader fixture's bare `merge` line (`nodriver_set` KILLED). `merge=text`, `merge=binary` and `-merge` (check-attr `unset`) are unpinned: a file under any of them could silently stop holding its sharer.
-- `pages_per_page` SURVIVED: `f"{path}per_page=100&page={page}"` with `per_page=50`. The fake pager ignores the requested page size. Against the live API, a 50-row page then ends the loop at `len(got) < 100` on page 1, so every open pull request after the first 50, and every check-run after the first 50, is silently dropped. That is the pagination behaviour the body claims as pinned ("pages: 100, 100, 3 read pages 1, 2, 3 ..."), and it is a mutant at a line this delta rewrote.
-
-Repair: list the held values literally in the domain case (`unspecified`, `unset`, `set`, `text`, `binary`, the empty value), with no read of `cg.NO_DRIVER`. Make the pager fake honour (or assert) the requested `per_page` against the stop bound. Then re-run the hand mutants above (ev/hand.py, path argument a git-archive copy of the head).
-
-## Findings
-
-- Residual: three survivors that change only messages or reads, never a printed level or event: `ownreds_tail` (`[-1][:TAIL]` to `[:5]` in the owed-reds UNREADABLE line, churn_guard.py:314), `checkruns_name` (the check-runs Unreadable `what` loses its sha) and `failed_created` (dropping `created` from the check-runs read window at the `failed` comprehension). `counts()` re-applies `lo = max(created, ...)`, so the last one costs only extra check-runs reads and cache entries. Each is owed a killing check or an `## Unpinned sites` disposition in the repair round. Carry: R11-CHURN-GUARD
+Round: 3
 
 ## Evidence
 
-- RESULT head: measured 6235dda2dd503f704aa93c279f4c763ba97bd4d4 (= live `pulls/4127` head.sha; ev/HEAD.txt). Round 2: the delta e2fe0e4b..6235dda2 touches only churn_guard.py, churn_guard_selftest.py and instruments/churn_guard.py.md. No custom_components/ delta, so the scope does not widen.
-- RESULT CI: `merge_train.py classify 6235dda2dd503f704aa93c279f4c763ba97bd4d4 --pr 4127` printed `GREEN 6235dda2dd503f704aa93c279f4c763ba97bd4d4 pending: none red: none` (ev/classify.txt). The packet's `tests / nightly-status` failure is not in `merge_train.py owed-reds`, so no Red checks answer is owed. The packet's `head-ready` refusal was a GraphQL 403 inside its own classify read.
-- RESULT merge: `git merge-tree --write-tree origin/main <head>` rc 0 against origin/main 0dca3ae40a, `LEDGER-MERGE: resolved tests/closures.json` (ev/merge_tree.txt).
-- RESULT full diff arm: every one of the 298 mutants drawn by `mutant_run.diff_mutants` over `--diff 3f27f27d60...HEAD --path tools/audit/seat/churn_guard.py`, killing command `python3 -I tools/audit/seat/churn_guard.py --self-test`. It ran through my own 3-worker wrapper over the driver's mutant list (ev/par_arm.py, disclosed as the reviewer's instrument; the driver itself has no parallel mode, and a serial run takes about 2 h). Result: NULL rc 0, 293 KILLED, 5 SURVIVED, the body's five exactly. The three timeout kills (284/285/286) are infinite pagination loops.
-- RESULT `__main__` proofs: `mutant_run.py --probe` with `--cmd 'python3 -I tools/audit/seat/churn_guard_selftest.py'` prints PROOF for both `churn_guard.py:455 GUARD_OFF` and `churn_guard.py:456 CALL_DEL` (ev/probes_main_dunder.txt), as the body states.
-- RESULT the previous verdict's findings: the 65 diff-arm survivors are killed or dispositioned (above). The bare-`merge` note is fixed in code and pinned for `set` (`nodriver_set` KILLED by `reader: a shared hot file holds its sharer ...`). Its sibling values are the block.
-- RESULT hand mutants on the delta's helpers (ev/hand.txt): 22 tried. KILLED: `nodriver_set`, `attr_rc`, `tail_head`, `tail_tail_short`, `pages_catch_narrow`, `pages_rc_ignored`, `pages_le`, `pages_noacc`, `git_read_noraise`, `main_merge_true`, `failed_window`. SURVIVED and equivalent: `standing_held_selfn` and `standing_held_nogroup` (the `qg != gid` and empty `hot.get(None)` terms already exclude them), `standing_cp_none` (`roster_lib.dispatch_rank(roster, None, crit)` is 2 > `RANK_TOP` 1) and `standing_dep_gid` (`None` is never in an `after` list). SURVIVED and owed: the Block and Findings items above.
-- RESULT figures re-derived at the head: `churn_guard self-test: 132 checks, 0 failed`, and the same line from `churn_guard_selftest.py` run on its own. `--list | grep -c .` gives 298. The replay of churn_3907 at 2026-12-04T21:00:00Z prints the body's LEVEL line exactly, rc 0 (ev/replay_3907.txt). `shards self-test: 28 checks, 0 failed`; `selftest_wiring: 161 self-testing, 161 wired, 0 unwired`; `tmp_paths: 0 refused`; `STRUCTURE RATCHET PASSED` (ev/figures.txt). Not re-derived: the live `scan` over open pull requests (it needs the beat's token).
-- RESULT vacuous_probe (round note): `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (ev/vacuous_probe.txt). It reads production files only, so the block rests on fix-review.md step 1 and the mutants above.
-- RESULT VERSION, manifest version and RELEASE_NOTES.md: untouched. D12: no custom_components/ or www/ in the diff, so no axis is reached.
+- RESULT round: 3, the delta over 6235dda2dd503f704aa93c279f4c763ba97bd4d4 (verdict/4127 12e580d1, blocked mutation-vacuous). git diff --stat between those commits names tools/audit/seat/churn_guard.py, tools/audit/seat/churn_guard_selftest.py and tools/audit/seat/instruments/churn_guard.py.md. The three-dot diff and that delta name no custom_components/ path, so the review does not widen. Head re-read before publish: pulls/4127 head.sha is this line (ev/HEAD.txt).
+
+- RESULT block: the round-2 vacuous pins fail. Each edit was applied to a copy of churn_guard.py and judged by churn_guard_selftest.self_test_reads, the cases run() counts: a false case is the FAIL line, and run() raises SystemExit(1) before its MUTANTS loop. The clean `python3 -I tools/audit/seat/churn_guard.py --self-test` at this head is 132 checks, 0 failed (ev/selftest.txt).
+  - nodriver_text, nodriver_binary, nodriver_unset, nodriver_unspecified, nodriver_empty and nodriver_set: KILLED by `hot files: 9 merge values plus a failed read, held unless a named driver resolves`. The case lists the six NO_DRIVER members plus ledgermerge, union and claimnotes as literals. It does not read cg.NO_DRIVER.
+  - attr_strip_revert (rstrip of CR/LF reverted to strip) and attr_rstrip_all (rstrip with no argument): KILLED by that case.
+  - attr_rc (the `rc == 0 and` guard dropped) and the CONST_SWAP the diff draws on line 384 (`rc == 0` to `rc == 1`): KILLED by that case.
+  - pages_per_page (the requested page size 100 changed to 50, and to 101): KILLED by `pages: 203 rows read as pages 1, 2, 3 of 100 and stop at the short one` and by `pages null: a short first page is the last`.
+  - pages_le (`<` changed to `<=`), a stop of `< 101` and a stop of `< 99`: KILLED. The 99-row null is what kills `< 99`, so the stop is pinned at 100 together with the requested size.
+  ev/hand_r3.txt, ev/swap_rc.txt.
+
+- RESULT check-attr: in a scratch repository, git check-attr merge prints `a: merge: ` with a trailing space for `merge=`, and set, unset, text, binary, unspecified and union for the other lines. strip() parses the empty value as `merge:`, which is not in NO_DRIVER, so the sharer would be dropped. rstrip of CR/LF parses it as the empty string, which is in NO_DRIVER, so it is held. union is dropped. ev/attr_parse.txt, ev/attr_raw.txt.
+
+- RESULT __main__: `python3 tools/audit/seat/mutant_run.py --probe --diff 3f27f27d60...HEAD` with `--cmd 'python3 -I tools/audit/seat/churn_guard_selftest.py'` exits 0. PROOF tools/audit/seat/churn_guard.py:456 GUARD_OFF and PROOF tools/audit/seat/churn_guard.py:457 CALL_DEL, each killed by churn_guard_selftest.py, which the diff changed, and green on the head and on an inert edit. ev/probes_main_dunder.txt.
+
+- RESULT list: `mutant_run.py --list --diff 3f27f27d60...HEAD --path tools/audit/seat/churn_guard.py` prints 298 MUTANT lines, the count the body states. The full arm was not re-run. At 6235dda2 it left five survivors; lines 75, 171 and 221 are unchanged in this delta and remain the body's Unpinned sites, and 456 and 457 are the PROOF lines above. The changed assignment's drawn CONST_SWAP was executed and killed. ev/mutant_list.txt.
+
+- RESULT replay: `churn_guard.py replay --fixture tools/audit/seat/fixtures/churn_3907 --now 2026-12-04T21:00:00Z` exits 0 and prints `LEVEL CHURN-CP #3907 9a1622a9 ep=1 score=45 MAIN-ABSORB RR,LV B72=1 B24=0 H72=13 RR=3 LV=909299b6`. ev/replay_3907.txt.
+
+- RESULT CI: check-runs on this head are 105 success, 73 skipped, 10 cancelled and 1 failure. The failure is tests / nightly-status. merge_train.NOT_GATING names nightly-status, so it is not an owed red, and the body answers it. A cancelled conclusion is not a failure. ev/check_runs.tsv.
+
+- RESULT merge: `git merge-tree --write-tree origin/main HEAD` exits 0 and its stderr is `LEDGER-MERGE: resolved tests/closures.json`. ev/merge_tree_stderr.txt. The three-dot diff does not touch VERSION, the integration manifest version, the RELEASE_NOTES heading, or either claim file.
+
+- RESULT D12: the three-dot diff names no custom_components/ or www/ path, so no axis is reached.
+
+- RESULT prior residuals: ownreds_tail, checkruns_name and failed_created stay the body's Unpinned sites. Those lines are not in this delta. The packet's carry_audit line at this head is `CARRY-AUDIT: 1 finding item(s): 1 routed, 0 unrouted, 0 bad destination(s)`.
