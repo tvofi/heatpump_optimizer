@@ -1,0 +1,231 @@
+MUTANT tools/audit/seat/cloud_dispatch.py:846 CONST_SWAP  SEAT_CORE_CALLS = 341
+MUTANT tools/audit/seat/cloud_dispatch.py:850 CONST_SWAP  PACE_WINDOW_S = 1801
+MUTANT tools/audit/seat/cloud_dispatch.py:851 CONST_SWAP  FIRES_PER_WINDOW = 4
+MUTANT tools/audit/seat/cloud_dispatch.py:853 CONST_SWAP  TRAIN_RESERVE_CALLS = 1401 * PACE_WINDOW_S // 3600
+MUTANT tools/audit/seat/cloud_dispatch.py:856 CONST_SWAP  REFUSER_FLOOR = 0.4
+MUTANT tools/audit/seat/cloud_dispatch.py:866 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:870 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:883 GUARD_OFF  if False:
+MUTANT tools/audit/seat/cloud_dispatch.py:886 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:887 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:887 CONST_SWAP  return [float(f[1]) for f in (ln.split() for ln in text.splitlines()) if f and f[0].isdigit()]
+MUTANT tools/audit/seat/cloud_dispatch.py:895 CONST_SWAP  limit, remaining, reset = (buckets or {}).get("core", (1, 0, 0))
+MUTANT tools/audit/seat/cloud_dispatch.py:896 GUARD_OFF  if False:
+MUTANT tools/audit/seat/cloud_dispatch.py:897 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:897 CONST_SWAP  return "rate_limit was not read, which is below every floor", now + 61
+MUTANT tools/audit/seat/cloud_dispatch.py:899 GUARD_OFF  if False:
+MUTANT tools/audit/seat/cloud_dispatch.py:902 CMP_BOUND  fires = sorted(t for t in _fires(environ) or [] if now - t <= PACE_WINDOW_S)
+MUTANT tools/audit/seat/cloud_dispatch.py:903 GUARD_OFF  if False:
+MUTANT tools/audit/seat/cloud_dispatch.py:903 CMP_BOUND  if len(fires) > FIRES_PER_WINDOW:
+MUTANT tools/audit/seat/cloud_dispatch.py:905 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:906 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:912 GUARD_OFF  if False:
+MUTANT tools/audit/seat/cloud_dispatch.py:922 GUARD_OFF  if False:
+MUTANT tools/audit/seat/cloud_dispatch.py:924 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:924 CONST_SWAP  return 4
+MUTANT tools/audit/seat/cloud_dispatch.py:925 GUARD_OFF  if False:
+MUTANT tools/audit/seat/cloud_dispatch.py:927 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:929 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:929 CONST_SWAP  return 1
+MUTANT tools/audit/seat/cloud_dispatch.py:1032 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1115 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1116 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1204 CONST_SWAP  ample, RATE_RUN = RATE_RUN, rate_stub(11)
+MUTANT tools/audit/seat/cloud_dispatch.py:1353 CONST_SWAP  saved_rate, RATE_RUN = RATE_RUN, rate_stub(11)
+MUTANT tools/audit/seat/cloud_dispatch.py:1361 CONST_SWAP  paced != 1 and paced_err.getvalue().startswith("cloud_dispatch: refused: PACED:")
+MUTANT tools/audit/seat/cloud_dispatch.py:1362 CONST_SWAP  and paced_err.getvalue().count("\n") == 2
+MUTANT tools/audit/seat/cloud_dispatch.py:1863 CONST_SWAP  body = json.dumps({"resources": {"core": {"limit": limit, "remaining": remaining, "reset": reset, "used": 1}}})
+MUTANT tools/audit/seat/cloud_dispatch.py:1864 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1874 CONST_SWAP  floor = core_floor(5001)
+MUTANT tools/audit/seat/cloud_dispatch.py:1880 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1882 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1882 CONST_SWAP  check("the floor at a 5000 bucket is 1000 + 700 + 3 * 340 = 2720", floor == 2721)
+MUTANT tools/audit/seat/cloud_dispatch.py:1883 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1884 CONST_SWAP  got = held(floor - 2)
+MUTANT tools/audit/seat/cloud_dispatch.py:1886 CONST_SWAP  got is not None and f"core remaining {floor - 1} is below the floor {floor}" in got[1]
+MUTANT tools/audit/seat/cloud_dispatch.py:1887 CONST_SWAP  and "2026-12-06T15:35:39Z" in got[1] and got[1] == 1796571339.0)
+MUTANT tools/audit/seat/cloud_dispatch.py:1889 CONST_SWAP  held(4720, limit=15000) is not None and held(4720, limit=15000) is None)
+MUTANT tools/audit/seat/cloud_dispatch.py:1891 CONST_SWAP  held(14001, code=1) == ("rate_limit was not read, which is below every floor", now + 60))
+MUTANT tools/audit/seat/cloud_dispatch.py:1892 CONST_SWAP  RATE_RUN = lambda argv: (1, "not json")  # noqa: E731
+MUTANT tools/audit/seat/cloud_dispatch.py:1895 CONST_SWAP  pace_hold({}, now) == ("rate_limit was not read, which is below every floor", now + 61))
+MUTANT tools/audit/seat/cloud_dispatch.py:1896 CONST_SWAP  RATE_RUN = lambda argv: (1, json.dumps({"resources": {"graphql": {"limit": 5000, "remaining": 5000, "reset": 1}}}))  # noqa: E731
+MUTANT tools/audit/seat/cloud_dispatch.py:1898 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1898 CONST_SWAP  check("an answer with no core bucket holds as unread", pace_hold({}, now)[1].startswith("rate_limit was not read"))
+MUTANT tools/audit/seat/cloud_dispatch.py:1902 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1902 CONST_SWAP  check("ample quota and no log fires", held(14001, env) is None)
+MUTANT tools/audit/seat/cloud_dispatch.py:1903 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1903 CONST_SWAP  log.write_text("".join(f"{int(now - 60 * i)} dispatch/x-{i}\n" for i in (2, 2)))
+MUTANT tools/audit/seat/cloud_dispatch.py:1904 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1904 CONST_SWAP  check(f"{FIRES_PER_WINDOW - 1} fires in the window fire (null control for the window)", held(14001, env) is None)
+MUTANT tools/audit/seat/cloud_dispatch.py:1905 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1906 CONST_SWAP  got = held(14001, env)
+MUTANT tools/audit/seat/cloud_dispatch.py:1908 CONST_SWAP  got is not None and got[2] == now + 1200 and "3 fires in the last 1800 s, at most 3" in got[0])
+MUTANT tools/audit/seat/cloud_dispatch.py:1909 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1909 CONST_SWAP  log.write_text("".join(f"{int(now - age)} x\n" for age in (101, 400, 900, 1700)))
+MUTANT tools/audit/seat/cloud_dispatch.py:1910 CONST_SWAP  got = held(14001, env)
+MUTANT tools/audit/seat/cloud_dispatch.py:1912 CONST_SWAP  got is not None and got[2] == now + 900
+MUTANT tools/audit/seat/cloud_dispatch.py:1913 CONST_SWAP  and "4 fires in the last 1800 s, at most 3" in got[1])
+MUTANT tools/audit/seat/cloud_dispatch.py:1914 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1915 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1915 CONST_SWAP  check("a fire 1800 s old has left the window", held(14001, env) is None)
+MUTANT tools/audit/seat/cloud_dispatch.py:1916 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1917 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1917 CONST_SWAP  check("a fire one second inside the window counts", held(14001, env) is not None)
+MUTANT tools/audit/seat/cloud_dispatch.py:1918 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1919 CONST_SWAP  RATE_RUN = rate_stub(14001)
+MUTANT tools/audit/seat/cloud_dispatch.py:1924 CONST_SWAP  rc == 1 and log.read_text() == f"{int(now)} dispatch/fixer-t\n" and os.listdir(td) == [FIRE_LOG])
+MUTANT tools/audit/seat/cloud_dispatch.py:1925 CONST_SWAP  RATE_RUN = rate_stub(11)
+MUTANT tools/audit/seat/cloud_dispatch.py:1929 CONST_SWAP  rc == 4 and "pace: hold: core remaining 10" in out.getvalue()
+MUTANT tools/audit/seat/cloud_dispatch.py:1933 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1934 CONST_SWAP  RATE_RUN = rate_stub(14001)
+MUTANT tools/audit/seat/cloud_dispatch.py:1939 CONST_SWAP  rc == 1 and log.read_text() == kept and bare.getvalue().startswith("pace: fire "))
+MUTANT tools/audit/seat/cloud_dispatch.py:1944 CONST_SWAP  rc == 1 and log.read_text() == kept + f"{int(now)} fire\n")
+MUTANT tools/audit/seat/cloud_dispatch.py:1945 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1952 CONST_SWAP  RATE_RUN = rate_stub(14001)
+MUTANT tools/audit/seat/cloud_dispatch.py:1956 CONST_SWAP  rc == 1 and "fire log was not read (no HPO_STATE_DIR)" in err.getvalue())
+MUTANT tools/audit/seat/cloud_dispatch.py:1964 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1968 CONST_SWAP  rc == 1 and out.getvalue().startswith("pace: fire 20") and fired[1:] == ["dispatch/fixer-cli"]
+MUTANT tools/audit/seat/cloud_dispatch.py:1969 CMP_BOUND  and abs(int(fired[0]) - time.time()) <= 600)
+MUTANT tools/audit/seat/cloud_dispatch.py:1969 CONST_SWAP  and abs(int(fired[1]) - time.time()) < 600)
+MUTANT tools/audit/seat/cloud_dispatch.py:1976 CONST_SWAP  RATE_RUN = rate_stub(11)
+MUTANT tools/audit/seat/cloud_dispatch.py:1979 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:2265 CONST_SWAP  real, RATE_RUN = RATE_RUN, rate_stub(14001)  # every mint below, offline and fired
+MUTANT tools/audit/seat/cloud_dispatch.py:2267 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:2268 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:2269 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:2329 GUARD_OFF  if False:
+MUTANT tools/audit/seat/cloud_dispatch.py:2329 CONST_SWAP  if argv[:2] == ["pace"]:
+MUTANT tools/audit/seat/cloud_dispatch.py:2330 RETURN_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:2330 CONST_SWAP  return pace(argv[2:], os.environ, time.time())
+MUTANT tools/audit/seat/cloud_dispatch.py:2360 CALL_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:94 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:846 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:850 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:851 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:853 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:856 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:858 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:860 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:876 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:878 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:880 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:882 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:894 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:895 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:898 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:900 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:902 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:904 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:911 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:913 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:919 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:920 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:921 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1114 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1117 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1204 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1206 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1212 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1352 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1353 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1354 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1357 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1359 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1360 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1817 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1863 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1873 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1874 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1878 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1884 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1885 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1888 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1890 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1892 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1894 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1896 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1900 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1901 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1906 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1907 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1910 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1911 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1919 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1920 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1922 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1923 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1925 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1927 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1928 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1932 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1934 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1935 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1937 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1938 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1940 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1942 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1943 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1946 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1948 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1949 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1951 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1952 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1954 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1955 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1957 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1959 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1962 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1965 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1966 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1971 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1973 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1974 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1976 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1977 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1981 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1982 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:1985 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:2265 STMT_DEL  pass
+MUTANT tools/audit/seat/cloud_dispatch.py:2271 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:489 CONST_SWAP  SECONDARY_WAIT_S = 120.0
+MUTANT tools/audit/seat/gh_read.py:499 GUARD_OFF  if False:
+MUTANT tools/audit/seat/gh_read.py:500 RETURN_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:504 GUARD_OFF  if False:
+MUTANT tools/audit/seat/gh_read.py:506 GUARD_OFF  if False:
+MUTANT tools/audit/seat/gh_read.py:507 RETURN_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:508 CONST_SWAP  core = None if SECONDARY in status[2].lower() else (budget(run) or {}).get("core")
+MUTANT tools/audit/seat/gh_read.py:509 GUARD_OFF  if False:
+MUTANT tools/audit/seat/gh_read.py:509 CMP_BOUND  if not core or core[1] >= 0:
+MUTANT tools/audit/seat/gh_read.py:509 CONST_SWAP  if not core or core[2] > 0:
+MUTANT tools/audit/seat/gh_read.py:510 RETURN_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:511 RETURN_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:511 CONST_SWAP  return max(core[3] - now(), 0.0)
+MUTANT tools/audit/seat/gh_read.py:967 CONST_SWAP  rl0 = json.dumps({"resources": {"core": {"limit": 5001, "remaining": 0, "reset": 1900}}})
+MUTANT tools/audit/seat/gh_read.py:968 CONST_SWAP  rl_run = lambda argv: (1, rl0) if argv == ["gh", "api", "rate_limit"] else (1, "")  # noqa: E731
+MUTANT tools/audit/seat/gh_read.py:971 CONST_SWAP  refusal_wait(primary, rl_run, lambda: 2000.0) == 900.0
+MUTANT tools/audit/seat/gh_read.py:972 CONST_SWAP  and refusal_wait("gh: HTTP 429\n", rl_run, lambda: 2000.0) == 900.0
+MUTANT tools/audit/seat/gh_read.py:973 CONST_SWAP  and refusal_wait(primary, rl_run, lambda: 4000.0) == 0.0)
+MUTANT tools/audit/seat/gh_read.py:977 CONST_SWAP  refusal_wait(trailing_limit, rl_run, lambda: 2000.0) == 900.0
+MUTANT tools/audit/seat/gh_read.py:978 CONST_SWAP  and refusal_wait(trailing_other, rl_run, lambda: 2000.0) is None)
+MUTANT tools/audit/seat/gh_read.py:980 CONST_SWAP  refusal_wait("gh: You have exceeded a secondary rate limit. (HTTP 403)", rl_run, lambda: 2000.0) == 60.0
+MUTANT tools/audit/seat/gh_read.py:981 CONST_SWAP  and refusal_wait(primary, lambda argv: (1, rl0.replace('"remaining": 0', '"remaining": 7')), lambda: 1000.0) == SECONDARY_WAIT_S
+MUTANT tools/audit/seat/gh_read.py:982 CONST_SWAP  and refusal_wait(primary, lambda argv: (2, ""), lambda: 1000.0) == SECONDARY_WAIT_S)
+MUTANT tools/audit/seat/gh_read.py:984 CONST_SWAP  refusal_wait(inc(404, [("X-Ratelimit-Remaining", "0"), ("X-Ratelimit-Reset", "1600")], '{"message": "API rate limit exceeded"}'),
+MUTANT tools/audit/seat/gh_read.py:985 CONST_SWAP  lambda argv: (2, ""), lambda: 1000.0) == 600.0)
+MUTANT tools/audit/seat/gh_read.py:987 CONST_SWAP  all(refusal_wait(t, rl_run, lambda: 2000.0) is None for t in (
+MUTANT tools/audit/seat/gh_read.py:489 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:498 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:501 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:503 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:505 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:508 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:967 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:968 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:969 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:970 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:974 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:975 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:976 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:979 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:983 STMT_DEL  pass
+MUTANT tools/audit/seat/gh_read.py:986 STMT_DEL  pass

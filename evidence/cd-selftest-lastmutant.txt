@@ -1,7 +1,3 @@
-cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
-cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
-roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
-cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
   ok   a reviewer renders (null control for every refusal)
   ok   the ccr carries environment_id, session_context and one user event
   ok   the prompt names the head, the nonce and the probe return ref
@@ -104,7 +100,9 @@ cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
   ok   --group forwards --head to dispatch_group
   ok   --group forwards --model to dispatch_group
   ok   --group forwards --nonce to dispatch_group
-  ok   --group refuses --out (exit 2, nothing dispatched)
+  ok   --group refuses --out (exit 2, nothing dispatched)cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
+cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
+
   ok   --group forwards --overlay to dispatch_group
   ok   --group forwards --part to dispatch_group
   ok   --group forwards --pr to dispatch_group
@@ -125,10 +123,14 @@ cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
   ok   ample quota and no log fires
   ok   2 fires in the window fire (null control for the window)
   ok   3 fires in the window hold until the oldest leaves it
+  ok   four fires in the window hold until 900 s after now, when the earliest of the newest three leaves
   ok   a fire 1800 s old has left the window
   ok   a fire one second inside the window counts
   ok   pace --record with ample quota fires (0) and writes exactly its one log line
   ok   pace holds (3) below the floor, prints the earliest fire, and writes nothing
+  ok   pace with no --record fires and leaves the fire log byte-identical
+  ok   pace --record with no label appends one line whose label is the bytes ' fire'
+  ok   a missing fire log is an empty window: nothing is said and the fire is not held
   ok   with no HPO_STATE_DIR (a cloud seat) the window is said, not refused on, and nothing written
   ok   `cloud_dispatch.py pace --record <label>` from the command line fires on ample quota (0), logging the label at the process clock
   ok   a fire log that cannot be read is said with its error, and not refused on
@@ -174,6 +176,7 @@ cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
   ok   a fixer dispatched design-exempt, and one of a group that takes no design, is given no such line (null control)
   ok   an unsplit designed group's line carries no word of parts (null control)
   ok   the printed line round-trips to a payload byte-identical to the flag path's --publish
+  ok   the flag path's --publish below the floor refuses in one PACED line and publishes nothing
   ok   the published event is a stub pinning the commit holding PROMPT.md by SHA, never the ref's tip
   ok   the stub keeps the seat line and the footer ban inline; PROMPT.md is the whole prompt
   ok   the stub payload is far smaller than the prompt: under 1 KB whole less its seat key, the brief absent, the SHA present
@@ -190,7 +193,9 @@ cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
   ok   --part 1 keeps the group's own topic and names carries 0-4
   ok   a design with no verdict ref is not approved by another group's verdict of the same commit, fetched just before
   ok   a part of a designed group names both cuts: the design line says its parts are not the part line's, and the part line follows it, the payload's last
-  ok   an approved design's parts block cuts the part: --part 2 renders its row, the dismissed and owner sets, and the design line names the block (the index cut would name 5-7)
+  ok   an approved design's parts block cuts the part: --part 2 renders its row, the dismissed and owner sets, and the design line names the block (the index cut would name 5-7)roster_lib: origin/handoff/audit-r10-roster is absent in this clone (fetch it); reading origin/main, which lags the round's roster edits
+cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
+
   ok   a pending carry the block places nowhere refuses naming it, and publishes nothing new
   ok   a part past the block's rows refuses naming the block's parts
   ok   null control: an approved tip holding no design.md keeps the index cut
@@ -249,8 +254,4 @@ cloud_dispatch: the fire log was not read (no HPO_STATE_DIR); no window check
   ok   a nonce the relay minted is re-recorded by the seat fired with it, with its model, minting none
   ok   a re-dispatch from a second clone fast-forwards the existing ref
   ok   every GitHub read the group path's bus dispatches made went to the stand-in, none to gh
-cloud_dispatch self-test: 247 checks, 0 failed
-
-real	0m11.139s
-user	0m8.951s
-sys	0m1.980s
+cloud_dispatch self-test: 252 checks, 0 failed
