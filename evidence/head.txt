@@ -1,0 +1,29 @@
+head 0337e06885d4de77db4e653e23d768c7ef30e996
+
+python3 tools/ci/sweep.py --self-test
+sweep self-test: 165 checks, 0 failed
+
+sentinel revert (missing start sorts as ""):
+sweep self-test: 165 checks, 10 failed
+FAIL a code unit queued|waiting|pending|requested|in_progress with no start time beats an older success
+FAIL the same five statuses against an older cancelled
+
+predicate revert (if c == "failure" only):
+sweep self-test: 165 checks, 14 failed
+FAIL a code unit red beside a newer attempt still running is left
+FAIL a code unit in_progress at the head with no red is left
+FAIL a code unit queued at the head with no red is left
+FAIL a running code unit is named, a running body unit is not
+FAIL the ten no-start-time rows
+
+probe, sweep_selftest.World, unit tests / fast (3.14):
+newer queued started_at null vs older success 2026-12-01T00:00:00Z: posts empty, left still running
+older queued started_at null vs newer success 2026-12-08T12:00:00Z: posts empty, left still running
+early in_progress started_at 2026-12-01T00:00:00Z vs newer success 2026-12-08T12:00:00Z: one dispatch
+older queued null vs newer failure: posts empty, left still running
+blank completed success vs older failure: posts empty, left failed
+
+git merge-tree --write-tree origin/main HEAD: rc 0
+three-dot VERSION, manifest, RELEASE_NOTES heading, claim files, budget files: empty
+role contract diff against origin/main: empty
+live gh pr checks: no failing conclusion
