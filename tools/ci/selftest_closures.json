@@ -12243,6 +12243,7 @@
     "custom_components/heatpump_optimizer/tariff.py",
     "custom_components/heatpump_optimizer/thermal_model.py",
     "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/valve_store.py",
     "custom_components/heatpump_optimizer/wear.py",
     "custom_components/heatpump_optimizer/whatif.py",
     "custom_components/heatpump_optimizer/wood_fuel.py",
