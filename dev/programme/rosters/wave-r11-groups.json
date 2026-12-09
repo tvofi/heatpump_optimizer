@@ -15890,6 +15890,90 @@
     "pr": 4180
    },
    "brief": "Cut 2026-12-07 by the orchestrator under mandate 6893738184. It owns three residuals of the outside contributor's start and run work that R11-OUTSIDE-START-APPROACH (#3907, merged) carried without building, after they passed through R11-OUTSIDE-HONEST-DHW-RUNS and R11-INTAKE-R10-RESIDUE: a cheaper commit stage for the re-solves in `optimizer._resolved_runs` on engaged installs; the `median_off_s` headroom cut after a duty change in `duty_switch.py`; and the minute-resolution supply, tank and power series that design notes d3 and d6 of the hot-water short-charge group need. The items are this group's carries. For each: re-measure at the merge base, then build it with a failing test first, or disposition it with the measurement that shows it is not owed; the series item needs field data the repository does not hold, so name what would supply it rather than invent it. D12 combination matrix over clamped and modulating compressors, with and without hot water; null control: an install the change does not reach plans identically."
+  },
+  {
+   "lane": "C",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "carry": [],
+   "source": "user",
+   "after": [],
+   "group": "R11-DX0-MIRROR-CURRENT",
+   "size": "M",
+   "files": [
+    "tools/audit/seat/corpus_mirror.py",
+    "tools/audit/seat/owner_only.py",
+    "tools/audit/seat/instruments/corpus_mirror.py.md",
+    "tools/audit/seat/instruments/owner_only.py.md",
+    "dev/governance/dimensions/DX0.md"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-09 by the orchestrator on the owner's order of 2026-12-09 ~00:10Z (freeze-exempt: owner order); overlap admitted (R11-DX0-OWNER-ACTS): owner order 2026-12-09; files not owned by any live group"
+   },
+   "brief": "Owner order, tvofi 2026-12-09: the DX0 first launch (the owner guide's step 10: `owner_only.py launch`, which runs `corpus_mirror.py`) still takes unreasonably long even with the 30-day window; change it so only the current state of everything is in scope and no GitHub history is. Build the corpus mirror's scope as the repository's present published state, read once: S2 the tree at the tip of every live ref and tag (a depth-1 fetch per tip, no commit history, no force-push activity list); S3 open issues and open pull requests only, each with its present title, body, comments and review comments as they read now (no closed items, no issue events, no timelines, no edit history); S4 the present releases and their assets, the Pages site and plan page, the open alert lists, labels and milestones as now; S5 none: workflow runs, logs, check runs and artifacts are history and leave scope. Make this the only scope: remove the window (`WINDOW_DAYS`, the --since and --full flags of both `corpus_mirror.py` and `owner_only.py launch`) rather than adding a mode, and make a cursor written under an old window start a new pass with one line saying so. Each source writes one not_reached line naming what the current-state scope leaves out and its enumerator. Update `corpus_mirror.py.md`, `owner_only.py.md` and the scope sentences of `DX0.md` (S2 reads the whole history today) to say the same; the DX0.md edit is policy and merges on the owner's approval (mandate 6893738184 covers it). Measure: the API calls and wall-clock of one `corpus_mirror.py run` against the live repository before and after, on the same token budget, in the body; null control: a source the change does not touch (the Pages crawl) reads the same pages before and after. Keep every existing refusal (budget floor, pause and resume, safe_extract, the host-path guard) and its self-test; extend the self-test with the planted case that a closed issue and a past run are not read."
+  },
+  {
+   "lane": "C",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "carry": [],
+   "source": "user",
+   "after": [],
+   "group": "R11-PROMPT-CACHE",
+   "size": "M",
+   "files": [
+    "tools/audit/seat/cloud_dispatch.py",
+    "tools/audit/seat/instruments/cloud_dispatch.py.md",
+    "tools/policy/role_pack.py"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-09 by the orchestrator on the owner's order of 2026-12-09 ~00:10Z (freeze-exempt: owner order)"
+   },
+   "brief": "Owner order, tvofi 2026-12-09: adjust the programme so that prompt caching is used as much as possible. A cached prefix is shared only where the request text is byte-identical from the start, so a seat's opening is cacheable across seats only up to the first byte that differs. Today `cloud_dispatch.py`'s event text opens with the seat line naming the pull request and head (the first line `render` builds), so no two seats share a prefix. Reorder every role's rendered text so a role-constant block comes first and byte-identical across seats of that role: the footer ban, identity, setup line, the rules each role reads and the order it reads them in (one `role_pack.py` pack per role at a main sha, read first), and only then the per-seat tail (PR, head, nonce, topic, brief pointer). Keep every refusal and the self-test, add a check that two seats of one role at one main sha render an identical prefix up to a marker line and differ only after it, and a null control that a role-constant edit changes the prefix of every seat of that role. Measure: the shared-prefix length in bytes between two rendered reviewers and two rendered fixers before and after, in the body. State in `cloud_dispatch.py.md` that a fire batch goes out within the cache lifetime of its first fire."
   }
  ]
 }
