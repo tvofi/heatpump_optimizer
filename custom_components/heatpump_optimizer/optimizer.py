@@ -711,13 +711,15 @@ def _commit_runs(
     plan that ships was scored in (Bankaifan, pull request 3529).
 
     Unengaged, the relaxed plan scored lowest ships as it stands (first on a
-    tie); an engaged solve always prices a start (:attr:`OptimizationConfig.start_price`). Each relaxed plan is committed
+    tie; a lone plan ships unscored); an engaged solve always prices a start (:attr:`OptimizationConfig.start_price`). Each relaxed plan is committed
     on its own (:func:`_best_runs`) and the lowest score ships: a committed
     plan never scores above the first plan's projection, one more relaxed
     plan never raises the score, and a failure anywhere in this stage ships
     that projection.
     """
     if not _engaged(opt):
+        if len(relaxed) == 1:
+            return relaxed[0], scope
         return min(relaxed, key=lambda x: float(scope[1](x, *(() if dhw is None else (dhw,))))), scope
     _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
     first = _projection(opt, relaxed[0], dhw, hi, cycled)
