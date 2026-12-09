@@ -1,0 +1,30 @@
+24 229|24 213 duty-cycle         water pair    price 0.3 phase 30
+24 59|24 51 duty-cycle         water pair    price 0.3 phase 60
+0 0|0 0 duty-cycle         water pair    price 0.0 phase 30
+0 0|0 0 duty-cycle         water pair    price 0.0 phase 60
+6 4|6 0 duty-cycle         water no pair price 0.3 phase 30
+6 2|6 0 duty-cycle         water no pair price 0.3 phase 60
+0 0|0 0 duty-cycle         water no pair price 0.0 phase 30
+0 0|0 0 duty-cycle         water no pair price 0.0 phase 60
+5 4|3 0 duty-cycle         water off     price 0.3 phase 30
+0 0|0 0 duty-cycle         water off     price 0.0 phase 30
+15 217|15 157 modulating clamped water pair    price 0.3 phase 30
+24 69|24 57 modulating clamped water pair    price 0.3 phase 60
+24 395|24 366 modulating clamped water pair    price 0.0 phase 30
+24 65|24 53 modulating clamped water pair    price 0.0 phase 60
+3 3|3 0 modulating clamped water no pair price 0.3 phase 30
+6 2|6 0 modulating clamped water no pair price 0.3 phase 60
+3 3|3 0 modulating clamped water no pair price 0.0 phase 30
+6 2|6 0 modulating clamped water no pair price 0.0 phase 60
+5 4|3 0 modulating clamped water off     price 0.3 phase 30
+5 5|3 0 modulating clamped water off     price 0.0 phase 30
+24 18|0 0 fixed-speed        water pair    price 0.3 phase 30
+24 19|0 0 fixed-speed        water pair    price 0.3 phase 60
+24 18|0 0 fixed-speed        water pair    price 0.0 phase 30
+24 19|0 0 fixed-speed        water pair    price 0.0 phase 60
+3 1|0 0 fixed-speed        water no pair price 0.3 phase 30
+3 1|0 0 fixed-speed        water no pair price 0.3 phase 60
+3 1|0 0 fixed-speed        water no pair price 0.0 phase 30
+3 1|0 0 fixed-speed        water no pair price 0.0 phase 60
+5 2|0 0 fixed-speed        water off     price 0.3 phase 30
+5 2|0 0 fixed-speed        water off     price 0.0 phase 30

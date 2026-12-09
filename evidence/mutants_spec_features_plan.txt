@@ -1,0 +1,7 @@
+mutant_run: per-mutant timeout 488s = max(60, 3 x max(tests/features_plan.py recorded 163s, this host's baseline 143.1s))
+SURVIVED NULL
+KILLED POLISH_NO_MEMO
+KILLED RUN_NO_MEMO
+KILLED BEST_REVERT
+KILLED SKIP_OFF
+SURVIVED BEST_DROP_RESOLVED
