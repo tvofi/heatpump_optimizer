@@ -330,6 +330,19 @@ def unplanned_charge(a: Attribution, tank_rise_k: float | None) -> bool:
     )
 
 
+class HeatStep(NamedTuple):
+    """One cycle's hot-water heat (:meth:`HeatEnergyMeter.dhw_heat_step`), in kWh."""
+
+    #: The step at :meth:`HeatEnergyMeter.booked_dhw_share`: positive is a charge's evidence.
+    dhw_kwh: float
+    #: The most of the step hot water can have taken: the dwell's share where
+    #: observed, else the whole step, so a space heat it holds over-counts.
+    dhw_max_kwh: float
+    hours: float
+    #: The heat counter's resolution (:attr:`CounterDelta.quantum`), ``None`` before its first step.
+    quantum: float | None
+
+
 class SpanEvidence(NamedTuple):
     """What a span hands its learners at its close: its energy, or why it was refused."""
 
@@ -448,6 +461,9 @@ class HeatEnergyMeter:
     #: :func:`unplanned_charge`.
     tank_c: tuple[float | None, float | None] = (None, None)
     _span_tank_c: float | None = None
+    #: This cycle's counter step, kWh, and its hours, when the counter read at
+    #: both cycles and is declared to see the hot water with no heater on.
+    _step: tuple[float, float] | None = None
 
     def observe_mode(
         self, at: datetime, mode_key: str | None, live: bool, changed_at: datetime | None
@@ -457,7 +473,7 @@ class HeatEnergyMeter:
 
     def observe_cycle(
         self, at: datetime, signals: Any, heat: Any, elec_kwh: float | None, cadence_min: float,
-        bounds_h: tuple[float, float], params: Any, tank_c: float | None = None,
+        bounds_h: tuple[float, float], params: Any, tank_c: float | None = None, sees_dhw: bool = False,
     ) -> None:
         """This cycle's mode and counter reads (#2261), as the coordinator holds them.
 
@@ -467,15 +483,36 @@ class HeatEnergyMeter:
         ``cadence_min`` the optimization interval in minutes, ``bounds_h`` the
         interval learners' sample bounds and ``params`` the thermal parameters
         whose nameplate heat bounds a rollover; ``tank_c`` the tank
-        thermometer's usable reading, or ``None``.
+        thermometer's usable reading, or ``None``; ``sees_dhw`` whether the
+        counter is declared to see the hot-water circuit with no immersion
+        element or pump heater on, the heat :meth:`dhw_heat_step` reads.
         """
         self.tank_c = (self.tank_c[1], tank_c)
         self.observe_mode(at, signals.mode.key, signals.mode_live, signals.mode_changed_at)
+        last, last_at, heat_kwh = self.heat.last, self.heat.last_at, heat.value if heat.ok else None
         self.observe_counters(
-            at, heat.value if heat.ok else None, elec_kwh, configured=bool(heat.entity_id),
+            at, heat_kwh, elec_kwh, configured=bool(heat.entity_id),
             cadence_h=cadence_min / 60.0, bounds_h=bounds_h,
             max_heat_kw=params.max_electrical_power * params.cop_nominal_floored,
         )
+        self._step = None
+        if sees_dhw and heat_kwh is not None and last is not None and last_at is not None:
+            if last_at == self.cycle[0] and heat_kwh >= last:
+                self._step = (heat_kwh - last, _hours(at, last_at))
+
+    def dhw_heat_step(self, plan_split: tuple[float, float]) -> HeatStep | None:
+        """This cycle's hot-water heat: the counter's step split on ``plan_split``.
+
+        ``None`` without a step read at both of the cycle's instants, for a
+        counter that went back, and where :meth:`observe_cycle` was told the
+        counter does not see the hot water or a heater ran. The tank's draw
+        learner (#3769) then books as it did without the counter.
+        """
+        if self._step is None:
+            return None
+        (kwh, hours), a = self._step, self.attribution(plan_split)
+        return HeatStep(kwh * self.booked_dhw_share(plan_split), kwh * dhw_share(a) if a.observed else kwh,
+                        hours, self.heat.quantum)
 
     def unplanned_charge(self, plan_split: tuple[float, float]) -> bool:
         """This cycle's interval, on ``plan_split``, was a charge the plan never asked for."""
