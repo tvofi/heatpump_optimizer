@@ -106836,4 +106836,18 @@ R.check(
     and not _hm_warned({_HF: "sensor.f", _HS: "sensor.vout", _HR: "sensor.x"}, _HM_V),
 )
 
+# Boundaries: a flow exactly at the run floor is water moving; a modelled zero
+# with nothing metered is not "unforced" (no heat was fabricated or refused);
+# the rollout's series carries each sample's flag as its fifth column.
+R.check("a house flow exactly at MIN_RUN_FLOW_KG_S reads heat, not the circuit-off 0 kW",
+        (_hm_fm.read_house_heat_kw(*_hm_reader(flow=repr(_hm_fm.MIN_RUN_FLOW_KG_S), unit="kg/s")) or 0.0) > 0.0)
+_hm_m, _hm_s = _hm_model(300.0)
+_hm_m.simulate_step(_hm_cold, 0.0, 0.0, house_heat_kw=0.0)
+R.check("a modelled zero with 0 kW metered leaves nothing unforced", _hm_m._step_house == _hm_vs.MeteredStep(0.0, False),
+        str(_hm_m._step_house))
+_hm_ser = _hm_sysid._slab_series([_hm_sysid.SysIdSample(_HM_NOW + timedelta(minutes=10 * i), 20.0, 0.0, 1.0,
+                                                         _hm_sysid.PHASE_STEP, i % 2 == 0) for i in range(7)])
+R.check("the rollout's series carries each sample's measured flag",
+        _hm_ser is not None and list(_hm_ser[4]) == [True, False, True, False, True, False, True])
+
 sys.exit(R.close("FEATURE CHECKS"))
