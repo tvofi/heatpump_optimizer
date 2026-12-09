@@ -509,6 +509,8 @@ const STRINGS = {
     "menu.remove_slot_space": "Remove this heating slot",
     "menu.add_slot_dhw": "Add a hot water slot here",
     "menu.add_slot_space": "Add a heating slot here",
+    "menu.remove_slot_at_dhw": "Remove the hot water slot {start}–{end}",
+    "menu.remove_slot_at_space": "Remove the heating slot {start}–{end}",
     "slots.no_plan_to_pin": "No plan to pin yet.",
     "slots.applying": "Applying…",
     "slots.until_suffix": " until {expiry}",
@@ -974,6 +976,8 @@ const STRINGS = {
     "slots.slot_aria":
       "{lane} {start}–{end}. Press Enter for actions, Delete to remove.",
     "slots.lane_aria": "{lane} lane. Press Enter to add a slot.",
+    "slots.group_aria":
+      "{lane} {times}. Press Enter or Delete to choose a slot.",
 
     // visual config editor
     "editor.title": "Title",
@@ -1416,6 +1420,8 @@ const STRINGS = {
     "menu.remove_slot_space": "Ta bort det här värmepasset",
     "menu.add_slot_dhw": "Lägg till ett varmvattenpass här",
     "menu.add_slot_space": "Lägg till ett värmepass här",
+    "menu.remove_slot_at_dhw": "Ta bort varmvattenpasset {start}–{end}",
+    "menu.remove_slot_at_space": "Ta bort värmepasset {start}–{end}",
     "slots.no_plan_to_pin": "Ingen plan att låsa ännu.",
     "slots.applying": "Tillämpar…",
     "slots.until_suffix": " till {expiry}",
@@ -1863,6 +1869,8 @@ const STRINGS = {
       "{lane} {start}–{end}. Tryck Enter för åtgärder, Delete för att " +
       "ta bort.",
     "slots.lane_aria": "Raden {lane}. Tryck Enter för att lägga till ett pass.",
+    "slots.group_aria":
+      "{lane} {times}. Tryck Enter eller Delete för att välja ett pass.",
 
     "editor.title": "Rubrik",
     "editor.space_entity": "Sensor för uppvärmningsplan",
@@ -2259,6 +2267,8 @@ const STRINGS = {
     "menu.remove_slot_space": "Diesen Heiz-Slot entfernen",
     "menu.add_slot_dhw": "Hier einen Warmwasser-Slot hinzufügen",
     "menu.add_slot_space": "Hier einen Heiz-Slot hinzufügen",
+    "menu.remove_slot_at_dhw": "Warmwasser-Slot {start}–{end} entfernen",
+    "menu.remove_slot_at_space": "Heiz-Slot {start}–{end} entfernen",
     "slots.no_plan_to_pin": "Noch kein Plan zum Fixieren.",
     "slots.applying": "Wird angewendet …",
     "slots.until_suffix": " bis {expiry}",
@@ -2567,6 +2577,7 @@ const STRINGS = {
     "status.manual_open": "Manueller Plan",
     "slots.slot_aria": "{lane} {start}–{end}. Eingabe für Aktionen, Entf zum Entfernen.",
     "slots.lane_aria": "Spur {lane}. Eingabe drücken, um einen Slot hinzuzufügen.",
+    "slots.group_aria": "{lane} {times}. Eingabe oder Entf, um einen Slot zu wählen.",
     "editor.title": "Titel",
     "editor.space_entity": "Plan-Sensor Raumheizung",
     "editor.dhw_entity": "Plan-Sensor Warmwasser",
@@ -3047,8 +3058,7 @@ const LANE_EDGE_GRAB_COARSE = 16;
  * index. */
 function slotHitExtents(drawn, plotL, plotR, minTarget, grows) {
   const out = drawn.map((d) => ({ left: d.x1, right: d.x2 }));
-  const order = drawn.map((d, i) => i).filter((i) => drawn[i].shown)
-    .sort((a, b) => drawn[a].x1 - drawn[b].x1);
+  const order = shownByX(drawn);
   const free = order.map((i) => grows(drawn[i]));
   const t = order.map((i, p) => {
     const d = drawn[i];
@@ -3092,6 +3102,57 @@ function slotHitExtents(drawn, plotL, plotR, minTarget, grows) {
   }
   order.forEach((i, p) => { out[i] = { left: t[p].l, right: t[p].r }; });
   return out;
+}
+
+/** The indexes of a lane's shown runs, left to right. */
+function shownByX(drawn) {
+  return drawn.map((d, i) => i).filter((i) => drawn[i].shown)
+    .sort((a, b) => drawn[a].x1 - drawn[b].x1);
+}
+
+/** The lane's targets, where a slot boxed in under the floor shares one.
+ *
+ * `slotHitExtents` keeps every target off every other slot's ink, so a run
+ * whose space between its neighbours' inks is under `minTarget` cannot reach
+ * it alone (41 px at 375 px, shared_steps). Rather than let a target cover a
+ * foreign ink -- a press on that ink would then act on the wrong slot -- the
+ * run shares one target with a free neighbour, and a press on it asks which.
+ *
+ * One merge per layout: the free target furthest under the floor that has a
+ * free neighbour joins it across the smaller ink gap (ties left), then all
+ * are laid out again, since the merge frees room the others may need. A
+ * locked run never joins. Returns `{left, right, members}` per target, in x
+ * order, `members` the runs' indexes in `drawn`. */
+function slotHitGroups(drawn, plotL, plotR, minTarget, grows) {
+  const items = shownByX(drawn).map((i) =>
+    ({ x1: drawn[i].x1, x2: drawn[i].x2, shown: true, free: !!grows(drawn[i]), members: [i] }));
+  for (;;) {
+    const hits = slotHitExtents(items, plotL, plotR, minTarget, (it) => it.free);
+    const width = (p) => hits[p].right - hits[p].left;
+    const joins = (p) => p >= 0 && p < items.length && items[p].free;
+    let worst = -1;
+    items.forEach((it, p) => {
+      if (!it.free || width(p) >= minTarget - 1e-6) return;
+      if (!joins(p - 1) && !joins(p + 1)) return;
+      if (worst < 0 || width(p) < width(worst)) worst = p;
+    });
+    if (worst < 0) {
+      return items.map((it, p) => ({ left: hits[p].left, right: hits[p].right, members: it.members }));
+    }
+    const gapL = joins(worst - 1) ? items[worst].x1 - items[worst - 1].x2 : Infinity;
+    const gapR = joins(worst + 1) ? items[worst + 1].x1 - items[worst].x2 : Infinity;
+    const q = gapL <= gapR ? worst - 1 : worst;
+    const a = items[q], b = items[q + 1];
+    items.splice(q, 2, { x1: a.x1, x2: b.x2, shown: true, free: true, members: a.members.concat(b.members) });
+  }
+}
+
+/** The runs a pressed lane element routes to: a shared target's members, a
+ * slot's (or its handle's) own index, else `null` -- a press on the lane. */
+function targetMembers(data) {
+  if (data && data.members) return String(data.members).split(" ").map(Number);
+  if (data && data.index !== undefined) return [Number(data.index)];
+  return null;
 }
 const _coarsePointer = () => {
   try {
@@ -12642,8 +12703,9 @@ class LaneEditor {
         shown: !(run.end <= windowStart || run.start >= windowEnd),
       }));
 
-      const hits = slotHitExtents(drawn, plotL, plotR, minTargetX, (d) =>
+      const targets = slotHitGroups(drawn, plotL, plotR, minTargetX, (d) =>
         interactive && !(d.run.end <= lo || d.run.start >= hi));
+      const targetOf = new Map(targets.map((t) => [t.members[0], t]));
 
       drawn.forEach((d, index) => {
         // Zooming can put a run wholly outside the window. Clamping alone would
@@ -12666,23 +12728,33 @@ class LaneEditor {
         // D4-02 (#257): a 15-minute slot on a 24-hour axis is 2.7 px of ink
         // and was its own hit target -- below every target-size minimum
         // there is. The target is therefore grown to `minTargetX` around the
-        // ink, within the lane's partition of empty space (`slotHitExtents`).
-        const { left, right } = hits[index];
-        const hitW = Math.max(1, right - left);
-        const fmtT = (t) =>
-          new Date(t).toLocaleTimeString(ACTIVE_LANG, {
-            hour: "2-digit",
-            minute: "2-digit",
-          });
-        out.push(
-          `<rect class="slot-hit" data-channel="${spec.channel}" data-index="${index}" tabindex="0" role="button" aria-label="${esc(
-            L("slots.slot_aria", {
-              lane: spec.label,
-              start: fmtT(run.start),
-              end: fmtT(run.end),
-            })
-          )}" x="${left}" y="${y}" width="${hitW}" height="${laneH}" rx="2" fill="#fff" fill-opacity="0.001"/>`
-        );
+        // ink, within the lane's partition of empty space, and shared where
+        // that space is under the floor (`slotHitGroups`). A shared target is
+        // emitted at its first member, so every member's handles lie above it.
+        const target = targetOf.get(index);
+        if (target) {
+          const { left, right, members } = target;
+          const hitW = Math.max(1, right - left);
+          const label = members.length > 1
+            ? L("slots.group_aria", {
+                lane: spec.label,
+                times: members.map((m) => {
+                  const r = drawn[m].run;
+                  return `${whyClock(r.start)}–${whyClock(r.end)}`;
+                }).join(", "),
+              })
+            : L("slots.slot_aria", {
+                lane: spec.label,
+                start: whyClock(run.start),
+                end: whyClock(run.end),
+              });
+          const shared = members.length > 1 ? ` data-members="${members.join(" ")}"` : "";
+          out.push(
+            `<rect class="slot-hit" data-channel="${spec.channel}" data-index="${index}"${shared} tabindex="0" role="button" aria-label="${esc(
+              label
+            )}" x="${left}" y="${y}" width="${hitW}" height="${laneH}" rx="2" fill="#fff" fill-opacity="0.001"/>`
+          );
+        }
         // Explicit edge handles: without them a narrow slot is impossible to
         // resize, because the whole rect reads as "move". They stay on the
         // INK's edges, so the margin a widened target adds around a narrow
@@ -12817,15 +12889,20 @@ class LaneEditor {
    *
    * Rendered as plain HTML positioned over the card rather than as SVG, so it
    * is not clipped by the chart and inherits the dialog's font.
+   *
+   * `members` are the runs the pressed target routes to (`targetMembers`):
+   * a press in a grown target's margin is off its ink, so the time alone
+   * would offer Add. A shared target lists one remove row per member;
+   * `null` (the lane) asks what is at `at`.
    */
-  openMenu(channel, at, clientX, clientY, svg, focusMenu) {
+  openMenu(channel, at, clientX, clientY, svg, focusMenu, members = null) {
     const root = this.host.shadowRoot;
     if (!root) return;
     this.closeMenu();
     const runs = this.host.manual.draft()[channel] || [];
-    const index = SlotModel.indexAt(runs, at);
+    const index = members ? members[0] : SlotModel.indexAt(runs, at);
     const [lo] = this.host.manual.bounds();
-    const editable = index >= 0 && runs[index].end > lo;
+    const editable = index >= 0 && !!runs[index] && runs[index].end > lo;
 
     // Anchored to the chart it was opened from: when the card is expanded
     // there are two, and the menu must not land on the wrong one.
@@ -12839,7 +12916,17 @@ class LaneEditor {
     // Whole sentences per channel rather than an interpolated noun: gendered
     // articles and compound nouns make "Remove this {channel} slot" untranslatable.
     const dhw = channel === "dhw";
-    menu.innerHTML = editable
+    const rows = members && members.length > 1
+      ? members.filter((m) => runs[m] && runs[m].end > lo)
+      : [];
+    menu.innerHTML = rows.length
+      ? rows.map((m) => `<button type="button" data-act="remove" data-index="${m}">${esc(
+          L(dhw ? "menu.remove_slot_at_dhw" : "menu.remove_slot_at_space", {
+            start: whyClock(runs[m].start),
+            end: whyClock(runs[m].end),
+          })
+        )}</button>`).join("")
+      : editable
       ? `<button type="button" data-act="remove">${esc(
           L(dhw ? "menu.remove_slot_dhw" : "menu.remove_slot_space")
         )}</button>`
@@ -12849,7 +12936,8 @@ class LaneEditor {
 
     const svgIndex = chartSvgs(this.host.shadowRoot).indexOf(svg);
     menu.addEventListener("click", (ev) => {
-      const act = ((ev.target || {}).dataset || {}).act;
+      const picked = (ev.target || {}).dataset || {};
+      const act = picked.act;
       stop(ev);
       if (act === "add") {
         this.commitRuns(
@@ -12857,7 +12945,8 @@ class LaneEditor {
           SlotModel.add(runs, at, PLAN_STEP_MS, this.host.manual.bounds())
         );
       } else if (act === "remove") {
-        this.commitRuns(channel, SlotModel.remove(runs, index));
+        const which = picked.index === undefined ? index : Number(picked.index);
+        this.commitRuns(channel, SlotModel.remove(runs, which));
       }
       this.closeMenu();
       this.host.render();
@@ -12956,7 +13045,7 @@ class LaneEditor {
       // takes focus is the one sized to be operable (D4-02).
       for (const slot of svg.querySelectorAll(".slot-hit")) {
         const d = slot.dataset || {};
-        if (d.channel === channel && Number(d.index) === Number(index)) {
+        if (d.channel === channel && targetMembers(d).includes(Number(index))) {
           if (focus(slot)) return;
         }
       }
@@ -12987,7 +13076,10 @@ class LaneEditor {
       if (at === null) return;
       const channel = data.channel;
       const runs = this.host.manual.draft()[channel] || [];
-      let index = data.index === undefined ? -1 : Number(data.index);
+      const members = targetMembers(data);
+      // A drag on a shared target takes the member whose ink is nearest.
+      const off = (m) => (runs[m] ? Math.max(0, runs[m].start - at, at - runs[m].end) : Infinity);
+      let index = members ? members.reduce((a, m) => (off(m) < off(a) ? m : a)) : -1;
       if (index < 0) index = SlotModel.indexAt(runs, at);
       // No slot under the press: not draggable, but a press RELEASED here
       // without movement must still open the add-slot menu — on touch it
@@ -13004,6 +13096,7 @@ class LaneEditor {
       this.drag = {
         channel,
         index,
+        members,
         menuOnly,
         edge: data.edge || null,
         from: at,
@@ -13162,7 +13255,8 @@ class LaneEditor {
           const at = timeAtClientX(fresh, drag.lastClientX, geomOfChart(this.host, fresh));
           if (at !== null) {
             this.openMenu(
-              drag.channel, at, drag.lastClientX, drag.lastClientY, fresh
+              drag.channel, at, drag.lastClientX, drag.lastClientY, fresh,
+              false, drag.members
             );
           }
         }
@@ -13176,15 +13270,18 @@ class LaneEditor {
       if (at === null) return;
       if (ev.preventDefault) ev.preventDefault();
       stop(ev);
-      this.openMenu(data.channel, at, ev.clientX, ev.clientY, svg);
+      this.openMenu(
+        data.channel, at, ev.clientX, ev.clientY, svg, false, targetMembers(data)
+      );
     };
 
     // The keyboard equivalent of the pointer gestures, delegated on the svg
     // like everything else here (the rects are rebuilt on every refresh).
     // Enter/Space on a focused slot or lane opens the same menu a
-    // right-click does; Delete removes the focused slot outright. Dragging
-    // has no keyboard form — the menu's add/remove covers the same edits,
-    // just in more steps.
+    // right-click does; Delete removes the focused slot outright, or on a
+    // shared target, where which slot is meant is not known, opens that
+    // menu. Dragging has no keyboard form — the menu's add/remove covers the
+    // same edits, just in more steps.
     const onKeydown = (svg, ev) => {
       const data = (ev.target || {}).dataset || {};
       if (!data.channel) return;
@@ -13203,8 +13300,9 @@ class LaneEditor {
       const index = data.index === undefined ? -1 : Number(data.index);
       const run = index >= 0 ? runs[index] : null;
       const [lo, hi] = this.host.manual.bounds();
+      const members = targetMembers(data);
 
-      if (wantsRemove) {
+      if (wantsRemove && !(members && members.length > 1)) {
         if (run && run.end > lo && run.start < hi) {
           this.commitRuns(channel, SlotModel.remove(runs, index));
           this.host.render();
@@ -13253,7 +13351,7 @@ class LaneEditor {
         clientY =
           rect.top + (laneY / (geom.viewH || VIEW_H)) * (rect.height || 0);
       }
-      this.openMenu(channel, at, clientX, clientY, svg, true);
+      this.openMenu(channel, at, clientX, clientY, svg, true, members);
     };
 
     for (const svg of svgs) {

@@ -860,7 +860,7 @@ def _native_alias_check() -> None:
 
     Home Assistant 2026.11 moved the climate temperature API to the native
     names and made the old ones deprecated wrappers, which log for every
-    class still defining them; the supported floor (2025.2.0) has no native
+    class still defining them; the floor hacs.json declares has no native
     names and reads only the old ones. One stub entity, defining only the
     native members, is built against a base class of each shape: without
     the native names the three old names must be the scrubbed native
@@ -1309,7 +1309,12 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     coord._away_state.override_return_iso = (_A4_NOW + _dt.timedelta(hours=20)).isoformat()
     run(away.persist_override(coord, coord._away_state))
     arbiter = importlib.import_module("heatpump_optimizer.pump_arbiter")
-    arbiter.state_for(coord).written["dhw_setpoint"] = (55.0, t0)
+    # Every slot the record holds, so each (value, at) declaration is swept.
+    record = importlib.import_module("heatpump_optimizer.arbiter_record")
+    arbiter.state_for(coord).written.update({
+        "mode": (sorted(record.OWN_MODES)[0], t0), "dhw_setpoint": (55.0, t0),
+        "space_setpoint": (21.0, t0), "silent": (True, t0),
+        **{key: (1, t0) for key in sorted(record.NIGHT_KEYS)}})
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
@@ -2162,7 +2167,6 @@ _A6_CELL_SPENT = {
     "debug:snapshots/#/t": 2,
     "dhw_draws:reservoirs/evening/#": 2,
     "dhw_draws:reservoirs/morning/#": 1,
-    "dhw_legionella:last_attempt": 1,
     "ledger:fuse_advisor/candidate_fuse_a": 8,
     "ledger:fuse_advisor/candidate_kw": 8,
     "ledger:fuse_advisor/comfort_shortfall_c": 8,
@@ -2200,7 +2204,6 @@ _A6_CELL_SPENT = {
     "ledger:score_day/spot_h": 5,
     "ledger:score_day/spot_sum": 5,
     "price_model:days_seen/#": 1,
-    "pump_duty:written/dhw_setpoint/#": 1,
     "thermal_learning:capacity_envelope/-1/#": 1,
     "thermal_learning:capacity_envelope/3/#": 1,
     "thermal_learning:cop_baseline_measured/4/#": 1,
@@ -2393,6 +2396,71 @@ def _a6_store(store, seed, savers, out):
                 lost_sign = all(isinstance(x, (int, float)) for x in (held, sub)) and (held < 0) != (sub < 0)
                 if held != sub and (held == value or lost_sign):
                     out["unreached"].add(f"{label} in-domain {sub!r} came back {held!r}")
+
+
+def _duty_night_bounds_check() -> None:
+    """The duty record's loader admits a night register exactly where its
+    declaration does, at each edge of the clock field and one past it: the
+    domain sweep's probes land far outside (R11-SEAM-store-cells part 5)."""
+    from heatpump_optimizer import arbiter_record
+    rows = []
+    for slot in sorted(arbiter_record.NIGHT_KEYS):
+        for key in (f"written/{slot}/0", f"night_before/{slot}"):
+            domain = _store.DOMAINS["pump_duty"][key]
+            for value in (int(domain.lo) - 1, int(domain.lo), int(domain.hi), int(domain.hi) + 1):
+                rows.append((key, value, arbiter_record.writable(slot, value), _store.in_domain(domain, value)))
+    split = [r for r in rows if r[2] != r[3]]
+    R.check(
+        "the duty record's loader admits a night register exactly where store.py declares it, "
+        "at each clock edge and one past it",
+        not split and {r[2] for r in rows} == {True, False} and len(rows) == 8 * len(arbiter_record.NIGHT_KEYS),
+        f"rows={len(rows)} split={split[:4]}",
+    )
+
+
+#: The pair reason and the clock edges, as literals. Reading either off the
+#: declaration stays green when that declaration is reverted to its base line.
+_DUTY_PAIR = "an unreadable value or time drops the slot's (value, at) pair"
+_DUTY_EDGES = {
+    "night_start_hour": (0, 23), "night_end_hour": (0, 23),
+    "night_start_minute": (0, 59), "night_end_minute": (0, 59),
+}
+
+
+def _duty_written_pair_check() -> None:
+    """Each value field the three line-reverts touch is declared to drop its
+    pair, and the loader does drop it, against literals rather than the table."""
+    from heatpump_optimizer import arbiter_record
+    table = _store.DOMAINS["pump_duty"]
+    keys = ("written/silent/0", *(f"written/{slot}/0" for slot in _DUTY_EDGES))
+    bare = [k for k in keys if table[k].whole != _DUTY_PAIR]
+    split = []
+    for slot, (lo, hi) in _DUTY_EDGES.items():
+        domain = table[f"written/{slot}/0"]
+        for value in (lo - 1, lo, hi, hi + 1):
+            inside = lo <= value <= hi
+            if arbiter_record.writable(slot, value) is not inside or _store.in_domain(domain, value) is not inside:
+                split.append((slot, value))
+    at = "2026-01-10T06:00:00+00:00"
+    doc = {"written": {
+        "mode": ["heat", at], "silent": ["on", at],
+        "night_start_hour": [24, at], "night_start_minute": [0, at],
+        "night_end_hour": [6, at], "night_end_minute": [60, at],
+    }}
+    _storage._DISK.clear()
+    _storage._VERSIONS.clear()
+    saved = arbiter_record.store_of(FakeHass({}), "pair")
+    asyncio.run(saved.async_save(doc))
+    held = arbiter_record.ArbiterState()
+    asyncio.run(arbiter_record.load_record(
+        held, lambda: arbiter_record.store_of(FakeHass({}), "pair"), FakeHass({})))
+    loaded = {slot: value for slot, (value, _at) in held.written.items()}
+    R.check(
+        "a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, "
+        "and those value fields are declared whole for that reason",
+        not bare and not split and loaded == {"mode": "heat", "night_start_minute": 0, "night_end_hour": 6},
+        f"bare={bare} split={split[:4]} loaded={loaded}",
+    )
 
 
 #: The peak list's planted marker: the loader pairs it with its labels by index.
@@ -3071,7 +3139,7 @@ def _version_arm(by_name) -> None:
     # The default hook's branches, directly: a major mismatch surfaces, older
     # or newer, and a minor-only one (same major) does not -- Home Assistant
     # then reads the document as stored on the NotImplementedError the hook
-    # raises either way. Newer matters at the 2025.2.0 floor, which has no
+    # raises either way. Newer matters at the floor hacs.json declares, which has no
     # UnsupportedStorageVersionError and hands a downgrade to this hook; the
     # stub models only the later releases' refusal, so this drives it here.
     verdicts = []
@@ -3117,14 +3185,14 @@ def _version_arm(by_name) -> None:
     _storage._DISK.pop(fkey, None)
     _storage._VERSIONS.pop(fkey, None)
     R.check(
-        "a store whose hook was handed a newer document (the 2025.2.0 floor's "
+        "a store whose hook was handed a newer document (the declared floor's "
         "downgrade) does not save over it (#1869)",
         floor_saves == 0 and minor_saves == 1,
         f"saves after the hook saw a newer major={floor_saves}; after a "
         f"minor-only mismatch={minor_saves} (want 1)",
     )
     # The ledger's own hook migrates a v1 document alone: any other major --
-    # a newer one the 2025.2.0 floor hands it on a downgrade -- or a v1
+    # a newer one the declared floor hands it on a downgrade -- or a v1
     # document that is not a mapping falls through to the default's refusal,
     # never into migrate_ledger_v1 and never to a silent None.
     ledger_verdicts = []
@@ -3235,14 +3303,14 @@ def _version_arm(by_name) -> None:
 
 
 def _version_floor_import() -> None:
-    """``store.py`` imports at the 2025.2.0 floor, where Home Assistant has no
+    """``store.py`` imports at the floor hacs.json declares, where Home Assistant has no
     ``UnsupportedStorageVersionError`` (it arrives in 2026.3).
 
     The stub defines the class, so every other check here imports a tree the
     floor cannot: the module is executed afresh, beside the live one, with
     the class taken out of the stub -- the floor's shape. An import that
     fails fails every module that persists anything, and the integration
-    with them (#1869's nightly-ha 2025.2.0 arm).
+    with them (#1869's nightly-ha floor arm).
     """
     import importlib.util
 
@@ -3259,7 +3327,7 @@ def _version_floor_import() -> None:
         _storage.UnsupportedStorageVersionError = held
         sys.modules.pop(name, None)
     R.check(
-        "store.py imports at the 2025.2.0 floor, which has no "
+        "store.py imports at the declared floor, which has no "
         "UnsupportedStorageVersionError (#1869)",
         got == "ok:QuarantiningStore",
         f"got={got}",
@@ -3270,7 +3338,7 @@ def _version_concurrent_reads() -> None:
     """Two reads in flight, and a reader whose read has landed.
 
     Home Assistant's ``Store.async_load`` parks a second concurrent load on
-    the first's future (``_load_future``, 2025.2.0 and since); the stub has no
+    the first's future (``_load_future``, at the declared floor and since); the stub has no
     such dedupe, so it is wrapped in one here. A migration's write-back from
     the first read must not wait on the second, which waits on the first. And
     once a task's read has landed, that task is a writer like any other: its
@@ -3548,6 +3616,8 @@ def _main() -> int:
     _store_rules_arm(by_name)
     _class_arm()
     _domain_arm()
+    _duty_night_bounds_check()
+    _duty_written_pair_check()
     _kinds_arm()
     _publish_arm()
     _no_rewrap_check()
