@@ -2,3 +2,4 @@
 1796776367 HB alive
 1796776866 DONE handoff 442433e46f: ci-ratchet jobs-pages read + startup_failure out of window; scoped prepr rc 0
 1796776878 DONE handoff 442433e46f; body e056f696ec; wip-ref delete refused 403 by proxy
+1796776966 CKPT fix committed, wip pushed, scope run snapshot 7552c203c3bb
