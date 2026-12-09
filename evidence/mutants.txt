@@ -1,0 +1,57 @@
+=== L589_revert (custom_components/heatpump_optimizer/store.py:589) diff:
+-        "written/silent/0": _FLAG._replace(whole=_WRITTEN),
++        "written/silent/0": _FLAG,
+rc=1
+  FAIL no cell-only declaration costs another leaf beyond its recorded entry: a bad value the declaration says costs only its cell keeps every other leaf (#3714 review)  [cell=203 refused=['pump_duty:written/silent/# costs 1 other leaves, declared cell-only (recorded 0)']]
+  FAIL a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason  [bare=['written/silent/0'] split=[] loaded={'mode': 'heat', 'night_start_minute': 0, 'night_end_hour': 6}]
+2 of 129 FINITE BOUNDARY CHECKS FAILED
+=== L592_revert (custom_components/heatpump_optimizer/store.py:592) diff:
+-        **{f"written/night_{e}_hour/0": Domain("int", 0, 23, whole=_WRITTEN) for e in ("start", "end")},
++        **{f"written/night_{e}_hour/0": Domain("int", 0, 23) for e in ("start", "end")},
+rc=1
+  FAIL no cell-only declaration costs another leaf beyond its recorded entry: a bad value the declaration says costs only its cell keeps every other leaf (#3714 review)  [cell=204 refused=['pump_duty:written/night_end_hour/# costs 1 other leaves, declared cell-only (recorded 0)', 'pump_duty:written/night_start_hour/# costs 1 other leaves, declared cell-only (recorded 0)']]
+  FAIL a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason  [bare=['written/night_start_hour/0', 'written/night_end_hour/0'] split=[] loaded={'mode': 'heat', 'night_start_minute': 0, 'night_end_hour': 6}]
+2 of 129 FINITE BOUNDARY CHECKS FAILED
+=== L593_revert (custom_components/heatpump_optimizer/store.py:593) diff:
+-        **{f"written/night_{e}_minute/0": Domain("int", 0, 59, whole=_WRITTEN) for e in ("start", "end")},
++        **{f"written/night_{e}_minute/0": Domain("int", 0, 59) for e in ("start", "end")},
+rc=1
+  FAIL no cell-only declaration costs another leaf beyond its recorded entry: a bad value the declaration says costs only its cell keeps every other leaf (#3714 review)  [cell=204 refused=['pump_duty:written/night_end_minute/# costs 1 other leaves, declared cell-only (recorded 0)', 'pump_duty:written/night_start_minute/# costs 1 other leaves, declared cell-only (recorded 0)']]
+  FAIL a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason  [bare=['written/night_start_minute/0', 'written/night_end_minute/0'] split=[] loaded={'mode': 'heat', 'night_start_minute': 0, 'night_end_hour': 6}]
+2 of 129 FINITE BOUNDARY CHECKS FAILED
+=== L592_hi24 (custom_components/heatpump_optimizer/store.py:592) diff:
+-        **{f"written/night_{e}_hour/0": Domain("int", 0, 23, whole=_WRITTEN) for e in ("start", "end")},
++        **{f"written/night_{e}_hour/0": Domain("int", 0, 24, whole=_WRITTEN) for e in ("start", "end")},
+rc=1
+  FAIL the duty record's loader admits a night register exactly where store.py declares it, at each clock edge and one past it  [rows=32 split=[('written/night_end_hour/0', 24, False, True), ('written/night_start_hour/0', 24, False, True)]]
+  FAIL a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason  [bare=[] split=[('night_start_hour', 24), ('night_end_hour', 24)] loaded={'mode': 'heat', 'night_start_minute': 0, 'night_end_hour': 6}]
+2 of 129 FINITE BOUNDARY CHECKS FAILED
+=== L593_hi60 (custom_components/heatpump_optimizer/store.py:593) diff:
+-        **{f"written/night_{e}_minute/0": Domain("int", 0, 59, whole=_WRITTEN) for e in ("start", "end")},
++        **{f"written/night_{e}_minute/0": Domain("int", 0, 60, whole=_WRITTEN) for e in ("start", "end")},
+rc=1
+  FAIL the duty record's loader admits a night register exactly where store.py declares it, at each clock edge and one past it  [rows=32 split=[('written/night_end_minute/0', 60, False, True), ('written/night_start_minute/0', 60, False, True)]]
+  FAIL a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason  [bare=[] split=[('night_start_minute', 60), ('night_end_minute', 60)] loaded={'mode': 'heat', 'night_start_minute': 0, 'night_end_hour': 6}]
+2 of 129 FINITE BOUNDARY CHECKS FAILED
+=== writable_revert (custom_components/heatpump_optimizer/arbiter_record.py:231) diff:
+-        return isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= top
++        return isinstance(value, int) and not isinstance(value, bool)
+rc=1
+  FAIL no stored field substituted just outside its declared domain is held live, and no one bad grid cell costs its neighbours (class P1, card C1)  [refused=8]
+  FAIL the duty record's loader admits a night register exactly where store.py declares it, at each clock edge and one past it  [rows=32 split=[('written/night_end_hour/0', -1, True, False), ('written/night_end_hour/0', 24, True, False), ('night_before/night_end_hour', -1, True, False), ('night_before/night_end_hour', 24, True, False)]]
+  FAIL a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason  [bare=[] split=[('night_start_hour', -1), ('night_start_hour', 24), ('night_end_hour', -1), ('night_end_hour', 24)] loaded={'mode': 'heat', 'night_start_hour': 24, 'night_start_minute': 0, 'night_end_hour': 6, 'night_end_minute': 60}]
+3 of 129 FINITE BOUNDARY CHECKS FAILED
+=== writable_top24 (custom_components/heatpump_optimizer/arbiter_record.py:230) diff:
+-        top = 23 if slot.endswith("_hour") else 59
++        top = 24 if slot.endswith("_hour") else 59
+rc=1
+  FAIL the duty record's loader admits a night register exactly where store.py declares it, at each clock edge and one past it  [rows=32 split=[('written/night_end_hour/0', 24, True, False), ('night_before/night_end_hour', 24, True, False), ('written/night_start_hour/0', 24, True, False), ('night_before/night_start_hour', 24, True, False)]]
+  FAIL a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason  [bare=[] split=[('night_start_hour', 24), ('night_end_hour', 24)] loaded={'mode': 'heat', 'night_start_hour': 24, 'night_start_minute': 0, 'night_end_hour': 6}]
+2 of 129 FINITE BOUNDARY CHECKS FAILED
+=== writable_top60 (custom_components/heatpump_optimizer/arbiter_record.py:230) diff:
+-        top = 23 if slot.endswith("_hour") else 59
++        top = 23 if slot.endswith("_hour") else 60
+rc=1
+  FAIL the duty record's loader admits a night register exactly where store.py declares it, at each clock edge and one past it  [rows=32 split=[('written/night_end_minute/0', 60, True, False), ('night_before/night_end_minute', 60, True, False), ('written/night_start_minute/0', 60, True, False), ('night_before/night_start_minute', 60, True, False)]]
+  FAIL a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason  [bare=[] split=[('night_start_minute', 60), ('night_end_minute', 60)] loaded={'mode': 'heat', 'night_start_minute': 0, 'night_end_hour': 6, 'night_end_minute': 60}]
+2 of 129 FINITE BOUNDARY CHECKS FAILED

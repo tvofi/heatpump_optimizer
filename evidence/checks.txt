@@ -1,42 +1,68 @@
-CodeQL completed success
+sweep-self completed skipped
+sweep-self completed skipped
+tests completed skipped
+kernel-points completed skipped
+codeql completed skipped
 arch-score / arch-score completed success
+hassfest completed skipped
+governance completed skipped
+prelude completed success
+tests completed skipped
+validate completed skipped
+hassfest completed skipped
+pr-contract completed skipped
+arch-score / arch-score completed success
+governance completed skipped
+budget-raise-gate / budget-raise-gate completed success
+validate completed skipped
+codeql completed skipped
+cancel-superseded completed success
+prelude completed success
+gate completed success
+pr-contract completed skipped
+kernel-points completed skipped
 budget-raise-gate / budget-raise-gate completed success
 cancel-superseded completed success
-codeql / Analyze (actions) completed success
-codeql / Analyze (javascript-typescript) completed success
-codeql / Analyze (python) completed success
 gate completed success
-governance / env-matrix completed success
-governance / instrument-self-tests completed success
-governance / policy-docs completed success
-governance / record completed skipped
-governance / wave-script completed success
-hassfest / hassfest completed success
-kernel-points completed skipped
-pr-contract / pr-contract completed success
-prelude completed success
-sweep-self completed success
-tests / arch-instrument completed success
-tests / briefs completed success
-tests / browser completed success
-tests / ci-ratchet completed skipped
-tests / claims-autofix completed skipped
-tests / closure-scope completed success
-tests / closures completed success
+sweep-self completed skipped
+gate completed success
 tests / closures-autofix completed skipped
-tests / coverage completed skipped
-tests / coverage-ratchet completed skipped
-tests / fast (3.14, 1/4) completed success
-tests / fast (3.14, 2/4) completed success
-tests / fast (3.14, 3/4) completed success
-tests / fast (3.14, 4/4) completed success
-tests / graders-head-copy completed success
+tests / ci-ratchet completed skipped
+pr-contract / pr-contract completed success
 tests / lane-proofs completed success
-tests / mutation completed success
+tests / graders-head-copy completed success
+tests / coverage-ratchet completed success
+tests / claims-autofix completed skipped
 tests / mutation-autofix completed skipped
 tests / mutation-pins completed skipped
+CodeQL completed success
 tests / nightly-ha completed skipped
-tests / nightly-status completed failure
 tests / replay completed skipped
+tests / closures completed success
+tests / fast (3.14, 3/4) completed success
+tests / fast (3.14, 2/4) completed success
+tests / fast (3.14, 1/4) completed success
+tests / fast (3.14, 4/4) completed success
+tests / browser completed success
 tests / typing completed success
+tests / arch-instrument completed success
+tests / coverage completed success
+governance / record completed skipped
+kernel-points completed skipped
+governance / wave-script completed success
+governance / env-matrix completed success
 validate / validate-hacs completed success
+governance / instrument-self-tests completed success
+codeql / Analyze (javascript-typescript) completed success
+governance / policy-docs completed success
+codeql / Analyze (actions) completed success
+tests / nightly-status completed success
+tests / closure-scope completed success
+codeql / Analyze (python) completed success
+tests / briefs completed success
+hassfest / hassfest completed success
+arch-score / arch-score completed success
+tests / mutation completed success
+budget-raise-gate / budget-raise-gate completed success
+cancel-superseded completed success
+prelude completed success
