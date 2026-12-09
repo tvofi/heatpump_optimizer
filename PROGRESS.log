@@ -13,3 +13,4 @@
 1796826807 HB alive
 1796826891 CKPT packet+role read snapshot b6bb09b6202f
 1796827021 CKPT mutants+kernels done snapshot 9b3095206c77
+1796827062 DONE verdict merge 2486e7c406 pushed probe/rev-4195-1a95f23e 95a24ded17
