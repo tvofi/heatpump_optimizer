@@ -1,3 +1,4 @@
 1796833738 INIT r11-outside-hybrid-source-p2-red
 1796833746 HB alive
 1796834039 CKPT red1 cause: fixture cost 0.3 never reaches the source (fuel 2.3e-6 local, 0.0 CI); mid at 0.1 mixes snapshot 2f313e905a67
+1796834351 HB alive
