@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._finish GUARD_OFF 9ba168ba",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if self.result.completed:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): GUARD_OFF (`if False:`) fails the `R11-MUTPIN-sysid 9ba168ba` check of tests/guard_pins.py, which requires a completed seed-1000 A1 fit to log \"System identification complete\" at INFO; NULL mutant survived."
+}
