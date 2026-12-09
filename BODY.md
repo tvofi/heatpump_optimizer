@@ -8,11 +8,12 @@ What moved:
 - A build's credited draws are its single `_dhw_planner_draws` call between the build's start and its return. A build with none, or several, has none.
 - The solved-space filter is dropped. Only "P's wood is not None" remains: a schedule with no wood forecast reaches check 1 as `m = 0` and fails.
 - Hand-built records R1, R2, R2b, R3 and R4 run through the same function, one check each.
+- `tests/features_frozen_budgets.json`'s `lines` cap is re-recorded down, from 106383 to 106256, the count `wc -l < tests/features.py` prints at the head. That is the routine direction. tests/entities.py's freeze null control ("null control (laundering)") builds its appended-span case from the live script, and it needs the cap at the live count: with the cap left at 106383 it went red, because an appended span no longer reads as a `lines` raise. `spans` and `seam_pins` are byte-identical.
 - `dev/audit/harnesses/coil_wood_pairing.py` is the driver (`live`, `forced`, `mutants`). It runs the span as landed, cut by its section title, behind the script's own import header. tests/harness_headers.py reads it as INERT, written by `ci_predict.py --apply-inert`.
 
 ## Head
 
-42285b9c68 (the code head this body measured). The base is origin/main `53a7d0b2c4377239a35341e4a17fb4f36a944d29`, which was origin/main's tip at 2026-12-09 (`date -u`). Every kernel figure was taken under `tools/audit/seat/cloud-setup.sh --kernels` (SkylakeX, Haswell, Sandybridge, Nehalem).
+6d9089c8fd (the code head this body measured). The base is origin/main `53a7d0b2c4377239a35341e4a17fb4f36a944d29`, which was origin/main's tip at 2026-12-09 (`date -u`). Every kernel figure was taken under `tools/audit/seat/cloud-setup.sh --kernels` (SkylakeX, Haswell, Sandybridge, Nehalem).
 
 ## Mutation proof
 
@@ -45,6 +46,7 @@ R3 is the detector shown failing on the defect: a published entry priced 3.5 K o
 - `tests/features_model.py` passed all 99 checks on all four kernels: `bash tools/audit/seat/cloud-setup.sh --kernels python3 tests/features_model.py`. Main's script has 92, and this span adds 7.
 - The freeze: `python3 dev/audit/harnesses/features_freeze.py --check` printed `FEATURES FREEZE: HOLDS (0 refusal(s))`. As the control, the same span placed in `tests/features_plan.py` printed `REFUSED (1 refusal(s))`, `whose home is tests/features_model.py`.
 - The scoped gate: `python3 tests/closure.py select --diff $(git merge-base origin/main HEAD)` printed `MODE: SCOPED -- 4 script(s) run`, naming doc_claims, entities, features and features_model. The results are listed under `## Red checks`.
+- The freeze's laundering null control: `python3 tests/entities.py` was run at 42285b9c, before the re-record, and printed `1 of 2926 ENTITY CHECKS FAILED`, naming that check. Its result at the head is given in the scoped-gate line.
 - The structure ratchet: `python3 tests/structure.py` printed `STRUCTURE RATCHET PASSED`.
 - The CI predictor: `python3 tools/pr/ci_predict.py --apply-inert` printed `no closures, fast, governance or instrument red predicted`.
 
@@ -60,7 +62,7 @@ none
 
 ## Friction
 
-none
+- features_freeze.py: stale: `python3 dev/audit/harnesses/features_freeze.py --record` at the head also drops the span id "R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on". That id is in the manifest but no span of `tests/features.py` carries it at origin/main 53a7d0b2 (`git show 53a7d0b2:tests/features.py | grep -c` prints 0). budget-raise-gate reads a dropped `spans` id as a raise, so this diff edits `lines` alone, by hand, and leaves the id in place. Carry: dismissed: a manifest residue that blocks no check today; dropping it is a frozen-list change for the manifest's owner, not this group's
 
 ## Contribution licence
 
