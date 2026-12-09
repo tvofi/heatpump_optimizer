@@ -62,12 +62,11 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.2.1
+# claims-for: 10.2.4
 #
-# v10.2.1: COP performance map; combi-tank hot water counted by use. The stamp empties the list; the
+# v10.2.4: hybrid heat source, hot-water and card-chart fixes for installs without those parts, user-facing text fixes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-config_flow # R11-D12-tank-ambient: the heat-storage page gains a collapsed plant_room section holding tank_room_temperature (a NumberSelector, -10..35 °C, default 20.0), so the seed and the seeded and plain renders each gain the section; every moved leaf is "present on one side only", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture stores the option, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the

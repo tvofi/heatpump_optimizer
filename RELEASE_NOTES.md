@@ -1,3 +1,85 @@
+## v10.2.4
+
+**Patch stamp: 15 merges since v10.2.3 (`git log --first-parent --format=%s v10.2.3..HEAD | grep -c '#'`): a hybrid heat-source feature, hot-water and card-chart fixes for installs without those parts, and corrected user-facing text; the rest is CI and tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4106 Hybrid heat source (R11-OUTSIDE-HYBRID-SOURCE).
+- #4118 "Save as my schedule" and `set_thermal_parameters` store no hot-water key on an install without hot water (R11-D12-apply-schedule-dhw).
+- #4157 The card chart's recorded-past rule is applied by part (R11-D12-card-chart-parts).
+- #4104 User-facing text fixes across the catalogues (R11-SEAM-product-text).
+- #4166 The unload reap (R11-REINTAKE-unload-reap).
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4156, #4143 mutation pins for sysid and snapshots.
+- #4127 churn guard: main absorbs are held for churning PRs.
+- #4177 cloud fires paced against the shared token's rate bucket.
+- #4181 CI queue: a stale pin keeps its red while a code unit at the head is running (#3885).
+- #4176 habluetooth held at 7.1.3 in the pip group bump.
+- #4182 D5 seat s6 re-cut so main's instrument self-tests pass.
+- #4184, #4185, #4186 absorb main's measured self-test reads.
+
+## v10.2.3
+
+**Patch stamp: 14 merges since v10.2.2 (`git log --first-parent --format=%s v10.2.2..HEAD | grep -c '#'`): the external-heat detector reads the wood plant as built; the rest is the supported-installs matrix, mutation pins and toolchain tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4147 Wood plant, part A (R11-D12-wood-plant): the external-heat detector reads the plant as built.
+
+### Documentation
+
+- #4132 Supported installs (R11-DOCS-SUPPORTED-INSTALLS): the supported-installs matrix in the README is derived from the code.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4168 solver seam mutation pins, the last 28 judged survivors (D3, part 3).
+- #4125, #4151, #4150, #4145, #4133, #4129 mutation pins for drift, store, ledger, diagnosis, battery and name_match.
+- #4117 toolchain freshness: a train, launcher or relay started on a checkout behind toolchain/stable is refused.
+- #4119 hotfix case closures.
+- #4158 admit actions/setup-node (part 1 of the #4140 split).
+- #4165 absorb main's measured self-test reads.
+- #4160 record: delivery rows (autofix).
+
+## v10.2.2
+
+**Patch stamp: 24 merges since v10.2.1 (`git log --first-parent --format=%s v10.2.1..HEAD | grep -c '#'`): heat measured by a flow meter feeds the COP learner; a heat block now holds the supply write through the block; a tank's standing loss is taken against its own room; no space-circuit writer writes while the pump is cooling; the rest is tests and tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4108 Flow-meter heat (R11-OWNER-FLOW-METER-HEAT): heat measured from a mapped flow meter is read as measured heat for the COP learner.
+- #3907 Start approach (R11-OUTSIDE-START-APPROACH): a space run's approach to its floor is learned and priced in the plan.
+- #4097 Heat block: the supply write is held through a block, and the block is reported on its panel.
+- #4113 Tank ambient (R11-D12-tank-ambient): a tank's standing loss is taken against its own room, not a fixed 20 C.
+- #4114 Cooling writers (R11-D12-cooling-writers): no space-circuit writer writes while the pump reads cooling.
+- #4112 Wood/heat-pump tank probe (R11-D12-wood-hp-tank-probe): the external-heat detector reads the tank level only from a probe.
+- #4116 Card buffer label (R11-D12-card-buffer-label): the setup diagram names the buffer by the model's own buffer rule.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4128, #4137, #4135, #4126, #4134, #4124, #4122, #4121 mutation pins for binary_sensor, device prefill, prefill offer, pump arbiter, legionella, frontend, services and climate.
+- #4115, #4107 instrument head readiness, parts 4 and 3.
+- #4111 predictor residue.
+- #4099 relay: a conflicted update goes to the fixer, a disposed refusal is not re-run.
+- #4103 merge train, part 3.
+- #4079 record beat reads the thread.
+- #4109 fixer policy for generalization (D12).
+- #4096 DX0 mirror: a 30-day default window.
+- #4131 record: delivery rows (autofix).
+
 ## v10.2.1
 
 **Patch stamp: 8 merges since v10.2.0 (`git log --first-parent --merges --format=%h v10.2.0..HEAD | wc -l`): you can now give the optimizer your heat pump's own COP performance map in place of the nominal COP curve; on a combi tank the hot-water cost and energy figures now count hot water by use, so space heat drawn from the tank is counted as space heating; the rest is tooling work.**

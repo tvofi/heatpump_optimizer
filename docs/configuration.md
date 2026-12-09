@@ -63,7 +63,7 @@ install with no entry yet has it off, so this never fires on first setup.)
 Every route ends on the same read-only review screen, and confirming there is
 what actually creates the entry.
 
-### 1 · Basics — Heat Pump Optimizer Setup
+### 1 · Basics — Heat Pump Optimizer setup
 
 Where the prices, the forecast and your own measurements come from. The token
 is checked against Tibber before the flow continues, and a network failure is
@@ -164,7 +164,7 @@ empty skips the screen. Where each suggestion comes from is listed under
 | Fault text | read from the device | Suggested only while the slot is empty, as a one-entity list: the Tuya integration's *Fault Description*. A GCHV package's four alarm sensors are not suggested; pick them on **Heat pump telemetry**. |
 | After saving | Menu | The options page's own navigation control, shown on this form too; setup continues to the finish menu whatever it says. |
 
-### 4 · Temperature Settings
+### 4 · Temperature settings
 
 The gap between your target and your minimum is what makes savings possible:
 the wider it is, the further the house may coast through an expensive hour.
@@ -225,7 +225,7 @@ on, and a fresh install should not be given a two-zone model it did not ask
 for. If your house does have two independently modelled floors, turn it on
 afterwards on **Advanced settings → Thermal model (expert)**.
 
-#### Thermal Model & Optimization
+#### Thermal model & optimization
 
 **Enter thermal values directly** opens this screen. It is for someone holding a real energy
 declaration, and asks the model's own numbers:
@@ -244,7 +244,7 @@ declaration, and asks the model's own numbers:
 | How hard to chase low prices | 1.0 | 0.1–10, 0.1 steps | Higher moves more heating into cheap hours, at the cost of more temperature swing. |
 | How strictly to hold the temperature | 5.0 | 0.1–20, 0.1 steps | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 or more behaves like an ordinary thermostat. |
 
-#### Two-Zone & Solar Configuration
+#### Two-zone & solar configuration
 
 The direct path continues on the two-zone and solar screen:
 
@@ -267,7 +267,7 @@ The tick box at the top decides the two-zone model; the zone fields only apply
 while it is on. The questionnaire path skips this screen, so a fresh install
 is single-zone until you turn two-zone on.
 
-### 6 · Hot water — Domestic Hot Water (DHW) Configuration
+### 6 · Hot water — Domestic hot water (DHW) configuration
 
 Tell the optimizer when you actually need hot water. It then aims to have
 a usable tank temperature ready during those periods and heats in the cheapest hours
@@ -294,7 +294,7 @@ Per-weekday windows are an options-page feature (see
 single field takes the same grammar, including day selectors such as
 `weekdays 06:00-08:30, weekend 08:00-09:30`.
 
-### 7 · Weather Sensitivity Parameters
+### 7 · Weather sensitivity parameters
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
@@ -377,7 +377,7 @@ slots are shown as empty on purpose — the point is to reveal what is missing.
 ### Comfort and temperatures
 
 The seven weekday fields are those of the
-[Temperature Settings](#4--temperature-settings) screen, with the same
+[Temperature settings](#4--temperature-settings) screen, with the same
 defaults, ranges and cross-checks. The weekend and holiday schedules live here
 too, and each of their fields starts as a copy of the weekday value it mirrors;
 leave every one at that default and weekends and holidays simply follow the
@@ -653,11 +653,11 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 | Heat pump thermal power meter: meter or estimate (`heat_pump_thermal_power_source`) | auto | auto, meter or estimate | The same answer for the thermal power meter (an "Estimated Heating Output" sensor is an estimate). |
 | Heat pump energy meter | none | an `energy` sensor | A cumulative kWh meter of the pump's electricity: the electricity side of the efficiency measured with the heat energy meter, and the `energy_meter` attribute of the Measured Power sensor. On its own it changes no plan. |
 | Heat pump heat energy meter | none | an `energy` sensor in Wh, kWh or MWh | A cumulative kWh meter of the heat the pump delivers. It is read over each span of about an hour, so short compressor runs count, and when set it is used instead of the thermal power meter and the water flow sensor. With the energy meter on the same read instants, efficiency is measured as heat over electricity for the span; the house heat-loss learner replays the heat that was delivered. A span whose counter went backwards (a meter reset), jumped past the pump's nameplate, or whose counter resolution is too coarse for the heat expected in it is not learned from. A meter that also counts hot water is split by the operating mode entity, by the time the pump spent in each mode; without that entity, or in a combined mode, the split falls back to the plan's, and an hour that heated the tank is not read as space heating. |
-| Heat reading covers hot water (`heat_meter_sees_dhw`) | off | on or off | Turn on only if the heat energy meter, or else the thermal power meter, also measures the heat sent to the hot-water tank (a meter ahead of the diverter valve). Off, a hot-water interval records no measured COP. A measured COP, and the heat pump grade, need metered heat over metered power; without a heat reading at all the Health tab says COP cannot be measured on this install. |
+| Heat reading (meter or flow sensor) covers hot water (`heat_meter_sees_dhw`) | off | on or off | Turn on only if the heat reading also measures the heat sent to the hot-water tank: the heat energy meter, else the thermal power meter, else the water flow sensor, placed ahead of the diverter valve. Off, a hot-water interval records no measured COP. A measured COP, and the heat pump grade, need metered heat over metered power; without a heat reading at all the Health tab says COP cannot be measured on this install. |
 | Whole-house power meter | none | a `power` sensor | A capacity tariff is billed on the whole house, so without this the peak being avoided is only part of the real one. |
 | Compressor frequency entity | none | a `number` entity | Typically from Modbus or ESPHome. With it the optimizer learns a kW-per-Hz map and recommends a frequency. |
 | Actual frequency sensor | none | a `frequency` sensor | Many number entities are setpoint registers that echo the last written value. Read from an echo, the watchdog can never see divergence. Leave empty only if the number entity genuinely tracks the machine. Without a number entity, this sensor alone is enough to observe. |
-| Water flow sensor | none | a `sensor` in L/min, L/s, m³/h or kg/s | The heating circuit's water flow. With the supply and return temperatures it gives the heat the pump delivers (flow × 4.186 kJ/kg/K × the drop), published as `measured_heat_output_kw` on the Recommended Power sensor. Used only while there is no power or frequency signal (an energy sensor does not switch it off) and no thermal power meter; an unavailable, negative or unknown-unit reading is ignored. It is published on that sensor, and it is the heat the two interval learners replay the elapsed period with — the house heat-loss scale and the lower-floor ratio — for an interval the plan gave to space heating alone; a hot-water interval carries no usable space figure, so that replay falls back to the commanded draw. |
+| Water flow sensor | none | a `sensor` in L/min, L/s, m³/h or kg/s | The water flow in the heat pump's own loop: the same water as the heat pump's supply and return temperature sensors, upstream of any mixing valve, buffer-to-house circuit or wood tank. Both of those sensors are required; saving the flow sensor without them is refused. With a hot-water diverter valve there are two valid places: after the valve on the space-heating side (recommended; it never sees hot water, and *Heat reading (meter or flow sensor) covers hot water* stays off), or on the common leg before the valve, with *Heat reading (meter or flow sensor) covers hot water* on. It gives the measured heat the pump delivers (flow × the water's heat capacity × the drop), published as `measured_heat_output_kw` on the Recommended Power sensor, beside any power or frequency signal; a heat energy meter or a thermal power meter outranks it. While the compressor is stopped the reading is 0 kW at any circulation; while it runs on a duty the sensor sees, a flow under 1.2 L/min (0.02 kg/s) is reported on the Health tab as *no flow while the compressor runs* (pump off, air lock or a dead sensor) and the reading is skipped; a hot-water run past a space-side sensor is skipped without a report. An unavailable, negative or unknown-unit reading is ignored. It is the heat the two interval learners replay the elapsed period with — the house heat-loss scale and the lower-floor ratio — for an interval the plan gave to space heating alone; a hot-water interval carries no usable space figure, so that replay falls back to the commanded draw. |
 | Frequency mode | Observe | Observe / Control | Observe learns and recommends but never writes. Switch to Control only after validating the entity against your hardware: writes go through `number.set_value`, at most one per five minutes, clamped to the entity's own range, and three ticks of divergence stand the controller back down to Observe. Control needs the number entity; with only the sensor the page refuses it. |
 | Lowest compressor frequency | 20 Hz | 1–250, 1 steps | The bottom of the compressor's frequency range, used when only the sensor is configured or when the number entity does not publish its own minimum. The learned map is divided across this range. |
 | Highest compressor frequency | 120 Hz | 1–250, 1 steps | The top of that range. A number entity's own maximum always wins over this. |
@@ -1013,8 +1013,8 @@ writes, at every 15-minute plan step:
   this, so the plan places no charge on a warmer tank and buys what the hot
   water minimum still needs at a step the pump will start; the step's target is
   the disinfection temperature on a disinfection step and the hot water
-  set-point on any other. A charge planned for the current step is kept, as it
-  may already be running. A hot water minimum above the start temperature
+  set-point on any other. A charge already under way at the current step is
+  kept. A hot water minimum above the start temperature
   cannot be held by such a pump: the plan shows the tank under it and a repair
   notice says so. *Heating start hysteresis* (K): on a flow or return set-point
   the lift over the measured water at the lowest planned level is never below
@@ -1561,7 +1561,9 @@ block takes no length and is its switch's two hours.
 **`set_thermal_parameters`** writes model parameters at runtime. All 31 fields
 are optional and anything omitted is left alone. Unparseable `dhw_windows`
 frames are rejected — the call refuses rather than silently keeping the old
-windows. The three quiet-window fields (`quiet_silent_windows`,
+windows. On an entry with no hot water, `dhw_windows` and `dhw_tank_volume`
+are validated but not stored, so the call never switches hot water on; that is
+`apply_topology`'s `dhw` field. The three quiet-window fields (`quiet_silent_windows`,
 `quiet_off_windows`, `silent_mode_power_fraction`) are configuration rather
 than physics: they are stored and take effect on the next solve, with the
 same overlap refusals `apply_schedule` applies. The ranges below are the
@@ -1613,6 +1615,9 @@ windows are parsed and canonicalised before storing, and a day window that
 would never open is rejected — checked against the values that *would* be
 stored, not only against the ones in the call. A `silent_mode_power_fraction`
 of 1.0 replaces a stored lower fraction; leave the field out to keep it.
+On an entry with no hot water, `dhw_windows`, `dhw_min_temperature` and
+`dhw_setpoint` are validated but not stored, so a schedule never switches hot
+water on; that is `apply_topology`'s `dhw` field.
 
 **`assign_entity`** assigns or clears one optional sensor slot: `key` is one of
 the 21 assignable configuration keys (`outdoor_temp_entity`,

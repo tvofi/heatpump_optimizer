@@ -13,6 +13,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import re
 import subprocess
 import sys
@@ -27,6 +28,20 @@ import toolchain as tc  # noqa: E402
 REPO = "o/r"
 T0 = 1794700800.0  # 2026-11-15T00:00:00Z
 LINE = re.compile(r"PROMOTE 2026-11-15T00:00:00Z (absent|[0-9a-f]{12}) -> [0-9a-f]{12} run=\d+")
+
+
+@contextlib.contextmanager
+def allow_stale(value: str):
+    """HPO_ALLOW_STALE_TOOLS set to <value> (unset when empty) for one call, restored after."""
+    old = os.environ.pop("HPO_ALLOW_STALE_TOOLS", None)
+    if value:
+        os.environ["HPO_ALLOW_STALE_TOOLS"] = value
+    try:
+        yield
+    finally:
+        os.environ.pop("HPO_ALLOW_STALE_TOOLS", None)
+        if old is not None:
+            os.environ["HPO_ALLOW_STALE_TOOLS"] = old
 
 
 class World:
@@ -162,6 +177,38 @@ def run() -> int:
             rcs += (tc.main(["behind", w.work]),)
         check("the verb prints the count and exits 0; an absent ref exits 1 and prints no count",
               (rcs, out.getvalue().split()), ((0, 0, 1), ["3", "1"]))
+
+        # ---- behind --bound: the one freshness rule the acting launchers call (carry 0)
+        def bound(n: int, *more: str, allow: str = "") -> tuple:
+            o, e = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(o), contextlib.redirect_stderr(e), allow_stale(allow):
+                rc = tc.main(["behind", w.work, "--bound", str(n), *more])
+            return rc, o.getvalue().strip(), e.getvalue().strip()
+        w.set_ref(c[4])                                          # HEAD c0: c1, c3 touch a seat path
+        stale = (f"STALE CHECKOUT {c[0][:12]} behind {tc.REF} {c[4][:12]} by 2 commit(s) touching "
+                 + " ".join(tc.SEAT_PATHS))
+        check("behind --bound 0: a checkout under a seat-path promotion exits 1 with the STALE CHECKOUT line",
+              bound(0), (1, stale, ""))
+        check("behind --bound N: n = N passes silently, n = N + 1 refuses (the bound is a ceiling, not a floor)",
+              (bound(2), bound(1)[0]), ((0, "", ""), 1))
+        sub = tc.git_in(f"{w.work}/docs")  # c0 holds docs/ alone
+        check("behind from a subdirectory of the checkout counts the seat paths from the top, as from the root",
+              (tc.behind(sub), tc.behind(w.git)), (2, 2))
+        check("HPO_ALLOW_STALE_TOOLS: the same staleness is a NOTICE and exit 0",
+              bound(0, allow="1"), (0, f"NOTICE: {stale}; HPO_ALLOW_STALE_TOOLS is set, so this run goes on", ""))
+        w.sh(w.work, "checkout", "-q", "--detach", c[4])
+        check("null: a checkout at the ref passes --bound 0", bound(0), (0, "", ""))
+        w.sh(w.work, "checkout", "-q", "--detach", c[5])
+        check("null: a checkout at main, ahead of the ref, passes --bound 0: main moving stales no seat",
+              bound(0), (0, "", ""))
+        w.sh(w.work, "checkout", "-q", "--detach", c[4])
+        w.sh(w.origin, "update-ref", f"refs/heads/{tc.REF}", c[5])
+        check("behind --bound --fetch reads a promotion from origin before judging; without --fetch it is unseen",
+              (bound(0)[0], bound(0, "--fetch")[0]), (0, 1))
+        w.set_ref("")
+        check("behind --bound: an absent ref refuses with the init command, never a pass",
+              (lambda r: (r[0], tc.INIT in r[2], r[1]))(bound(0)), (1, True, ""))
+        w.sh(w.work, "checkout", "-q", "--detach", c[0])
 
         # ---- promote: the absent ref and --init
         w.run(c[1])
