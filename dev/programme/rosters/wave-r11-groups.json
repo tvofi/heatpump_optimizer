@@ -16512,7 +16512,9 @@
    },
    "findings": [],
    "architect_note": "D0-s3-02 (#3736) ranks the cold all-off plan against the committed plan rather than descending from it; on one CI runner class this leaves the DHW planner's priced coil temperature and credited power off the published plan (tests/features.py 'the wood temps the DHW planner prices the coil at are the published plan's'), reproduced by the #4183 reviewer on all four BLAS kernels. A repair departs from D0-s3-02, so it is a design re-cut (fixer.md step 17), not a fix.",
-   "carry": [],
+   "carry": [
+    "From the r11-nightly-slow-lane-4183-mut stop (759e2721), orchestrator answer, for the design and its fixer: the confidence_margins golden DRIFT is measured first. If it is BLAS float noise (tiny magnitude, direction differing across kernels), it is claimed per CLAUDE.md rule 3 and claim-files.md in tests/golden/claimed_drift.txt (a shape: line if the set is host-dependent) with its direction and claims-for equal to VERSION, never re-recorded and never both claimed and may-drift. If its direction is consistent across kernels, it is not noise: the redesign owns it and its fixer builds it. Source: seats/standing-dispatch-20261209d/tasks/4183-postdesign-addendum.md."
+   ],
    "source": "programme",
    "after": [],
    "group": "R11-NIGHTLY-COLD-RANK",
