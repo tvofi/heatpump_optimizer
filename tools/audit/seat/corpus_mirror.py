@@ -29,8 +29,8 @@ no history -- no window, no other ref, no closed item, no edit, no event.
       state is what the last pass read. No closed item, no issue event, no
       timeline, no edit history, no commit comment.
   S4 published          the present releases and each asset under the size
-      cap (a zip asset extracted, as ARCHIVES says; one no longer listed is
-      dropped, its kept answer and its files); the Pages site crawled
+      cap (a zip asset extracted, as ARCHIVES says; one no longer listed by a
+      releases list read whole is dropped, its kept answer and its files); the Pages site crawled
       over plain HTTPS from tools/audit/seat/plan_public.py's root; the open
       code-scanning, secret-scanning and Dependabot alert lists; labels and
       milestones as they are now; the wiki's tip, depth 1, when the
