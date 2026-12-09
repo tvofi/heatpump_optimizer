@@ -4145,7 +4145,7 @@ _hs_bl_on = _hs_tc_opt._compute_baseline_power(_hs_ws_on, _hs_state(), 0.25)
 _hs_bl_off = _hs_tc_opt._compute_baseline_power(_hs_ws_off, _hs_state(), 0.25)
 R.check(
     "part 2: the plan's end state is replayed with the source's heat, and the savings reference "
-    "is the pump alone, the source cleared on entry (#4001)",
+    "is the pump alone: no reference path reads the source (#4001)",
     _hs_rp[1].room_temperature > _hs_rp[0].room_temperature
     and _hs_ws_on.second_source is _hs_hz.second_source
     and np.array_equal(_hs_bl_on[0], _hs_bl_off[0])
