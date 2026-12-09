@@ -1,0 +1,20 @@
+== head whatif
+4e1f2701e2e08a03a692852f897fa9741501007c
+/root/w/whatif.sh: line 5: /usr/bin/time: No such file or directory
+rc=127
+== mutant: reference_days on loop
+FAIL P10: the fuse advisor's what-if prices its reference days in the process worker, never on the loop (D14-s3-03)  [{'worker': 7216, 'worker:simulate_trajectory_with_dhw': 12, 'worker:simulate_dhw_only': 64, 'worker:simulate_dhw_step': 2632, 'worker:simulate_trajectory': 128, 'worker:simulate_trajectory_batch': 3996, 'worker:simulate_step': 384, 'loop': 384, 'loop:simulate_step': 384} {'loop optimizer.py:_compute_baseline_power simulate_step': 384}]
+rc=1
+== arm null: whatif arm on the synthetic fixture (seam unreached)
+ tests/replay.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+FAIL P10: the fuse advisor's what-if prices its reference days in the process worker, never on the loop (D14-s3-03)  [{'worker': 1078, 'worker:simulate_dhw_only': 9, 'worker:simulate_dhw_step': 776, 'worker:simulate_trajectory': 3, 'worker:simulate_trajectory_batch': 1, 'worker:simulate_trajectory_with_dhw': 1, 'worker:simulate_step': 288} {}]
+rc=1
+== old five arms still pass
+ok   P10: on a replayed day no model kernel runs on the event loop or an executor thread; every one runs in the process worker  [{'worker': 6877, 'worker:simulate_dhw_only': 54, 'worker:simulate_dhw_step': 5060, 'worker:simulate_trajectory': 18, 'worker:simulate_trajectory_batch': 6, 'worker:simulate_trajectory_with_dhw': 6, 'worker:simulate_step': 1733} {}]
+ok   P10: with the process route unusable the kernels land on the executor (the #511 trade, counted), never on the loop  [{'executor': 3886, 'executor:simulate_dhw_only': 27, 'executor:simulate_dhw_step': 2399, 'executor:simulate_trajectory': 9, 'executor:simulate_trajectory_batch': 3, 'executor:simulate_trajectory_with_dhw': 3, 'executor:simulate_step': 1445} {'executor topology.py:_advisor_replay simulate_step': 1152, 'executor dhw_planner.py:_clamp_dhw_to_capacity simulate_dhw_step': 864, 'executor dhw_planner.py:_apply_dhw_min_run simulate_dhw_step': 615, 'executor dhw_planner.py:_dhw_raise_fits simulate_dhw_step': 554, 'executor dhw_planner.py:_plan_dhw_cheapest_first simulate_dhw_step': 366, 'executor optimizer.py:_compute_baseline_power simulate_step': 288, 'executor dhw_planner.py:_dhw_plan_temps simulate_dhw_only': 27, 'executor optimizer.py:_space_traj simulate_trajectory': 9}]
+ok   P10: an armed system identification sizes, gates and fits its night in the process worker, never on the loop  [{'worker': 15897, 'worker:simulate_dhw_only': 116, 'worker:simulate_dhw_step': 12251, 'worker:simulate_trajectory': 36, 'worker:simulate_trajectory_batch': 12, 'worker:simulate_trajectory_with_dhw': 12, 'worker:simulate_step': 3467, 'phase:settling': 1, 'worker:_size_step_power': 1, 'worker:_unadoptable': 1, 'phase:step': 1, 'phase:relax': 1, 'worker:identify_slab': 1, 'phase:done': 1} {}]
+ok   P10: an away override's recovery estimate simulates the ramp in the process worker, never on the loop (D14-s1-01)  [{'worker': 2560, 'worker:simulate_step': 1916, 'worker:simulate_dhw_only': 38, 'worker:simulate_dhw_step': 576, 'worker:simulate_trajectory': 18, 'worker:simulate_trajectory_batch': 6, 'worker:simulate_trajectory_with_dhw': 6} {}]
+ok   P10: the space-heating learners replay the elapsed interval in the process worker, never on the loop  [{'worker': 6882, 'worker:simulate_dhw_only': 54, 'worker:simulate_dhw_step': 5060, 'worker:simulate_trajectory': 18, 'worker:simulate_trajectory_batch': 6, 'worker:simulate_trajectory_with_dhw': 6, 'worker:simulate_step': 1738} {}]
+rc=0
+WHATIF-DONE

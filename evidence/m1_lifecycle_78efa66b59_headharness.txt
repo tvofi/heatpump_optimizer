@@ -1,0 +1,16 @@
+== 78efa66b59 + head harness.py --unload harness
+RESULT first_cycle_ok=3 of 3
+RESULT shutdown_runs_per_unload=2 count (harness; per unload [2, 2, 2])
+RESULT dropped_coroutines=0 count
+RESULT unload_writes=0 calls
+RESULT unload_saves=13 saves
+RESULT thread_factor=1.021
+rc=0
+== 78efa66b59 + head harness.py --unload faithful
+RESULT first_cycle_ok=3 of 3
+RESULT shutdown_runs_per_unload=2 count (faithful; per unload [2, 2, 2])
+RESULT dropped_coroutines=0 count
+RESULT unload_writes=0 calls
+RESULT unload_saves=13 saves
+RESULT thread_factor=1.017
+rc=0

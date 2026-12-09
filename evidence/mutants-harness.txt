@@ -1,0 +1,19 @@
+unmutated: ALL 3 FEATURE CHECKS (CYCLE SEAM) PASSED rc=0
+fifo-pop: rc=1 :: 3 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+no-await-tasks: rc=1 :: 3 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+count 4
+not-eager: APPLY-FAIL
+setup-skips: rc=1 :: 2 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+authfailed-not-caught: rc=1 :: 1 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+state-swap: rc=1 :: 1 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+unload-skips: rc=1 :: 1 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+no-raise: rc=1 :: 2 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+drop-awaitable: rc=1 :: 3 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+ensure-future-branch: rc=0 :: ALL 3 FEATURE CHECKS (CYCLE SEAM) PASSED
+state-unconditional-retry: rc=1 :: 1 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+not-eager: rc=1 :: 3 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+not-eager-ensure: rc=1 :: 3 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED
+fix-reverted:   FAIL the harness's unload runs on_unload callbacks last-registered first and awaits a returned coroutine, as Home Assistant does (D1-s1-02)  [ran ['first', 'second', 'third'], left 0]
+  FAIL a setup raising ConfigEntryNotReady through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_RETRY, as Home Assistant does (D1-s1-02)  [raised ConfigEntryNotReady('not yet'), ran [], left 4, state ConfigEntryState.SETUP_IN_PROGRESS]
+  FAIL a setup raising ConfigEntryAuthFailed through the harness runs the attempt's on_unload callbacks, re-raises and leaves the entry SETUP_ERROR, as Home Assistant does (D1-s1-02)  [raised ConfigEntryAuthFailed('token'), ran [], left 4, state ConfigEntryState.SETUP_IN_PROGRESS]
+3 of 3 FEATURE CHECKS (CYCLE SEAM) FAILED

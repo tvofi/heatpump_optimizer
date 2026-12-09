@@ -1,0 +1,12 @@
+== 78efa66b59 unmodified --unload harness
+RESULT shutdown_runs_per_unload=1 count (harness; per unload [1, 1, 1])
+RESULT dropped_coroutines=3 count
+RESULT unload_saves=10 saves
+RESULT thread_factor=1.018
+rc=0
+== 78efa66b59 unmodified --unload faithful
+RESULT shutdown_runs_per_unload=2 count (faithful; per unload [2, 2, 2])
+RESULT dropped_coroutines=0 count
+RESULT unload_saves=13 saves
+RESULT thread_factor=1.018
+rc=0
