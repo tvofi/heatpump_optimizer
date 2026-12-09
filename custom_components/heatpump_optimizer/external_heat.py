@@ -31,7 +31,6 @@ from typing import Any
 from .drift import utc_elapsed_seconds
 from .const import (
     EXTERNAL_HEAT_FORECAST_MAX_HOURS,
-    POWER_UNIT_TO_KW,
     TEMPERATURE_UNIT_TO_C,
     WATER_SPECIFIC_HEAT,
     WOOD_TANK_MIN_MARGIN,
@@ -72,10 +71,9 @@ def reading_of(value: float, unit: Any) -> bool | None:
         return value == 1.0 or value > EXTERNAL_HEAT_FLUE_ON_C
     if (unit := str(unit).strip()) in TEMPERATURE_UNIT_TO_C:
         return value > EXTERNAL_HEAT_FLUE_ON_C
-    if unit in POWER_UNIT_TO_KW:
-        kw = normalize_power_kw(value, unit)
-        return None if kw is None else kw > EXTERNAL_HEAT_POWER_ON_KW
-    return None  # an energy or other unit: nothing this slot can read
+    # A power unit in kW, or None for an energy or other unit.
+    kw = normalize_power_kw(value, unit)
+    return None if kw is None else kw > EXTERNAL_HEAT_POWER_ON_KW
 
 
 def wood_mean_temperature(
