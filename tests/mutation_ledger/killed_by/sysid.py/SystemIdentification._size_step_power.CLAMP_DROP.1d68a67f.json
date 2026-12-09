@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._size_step_power CLAMP_DROP 1d68a67f",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        cop = max(cop, 0.1)",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CLAMP_DROP (`cop = (cop)`) fails the `R11-MUTPIN-sysid 1d68a67f` check of tests/guard_pins.py, which requires a reported COP of 0.05 to size as 0.1 does (200 kW, the A1 cell); NULL mutant survived."
+}

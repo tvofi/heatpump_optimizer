@@ -3692,4 +3692,216 @@ R.check(
     f"{_sco_box}",
 )
 
+R.section("D14-s3-02: the solve an unload cancels, and the forecast both solve builds hand the solve")
+# The fixture is this script's own: a coordinator whose refresh reaches the
+# solve, with prices and weather for 48 h from the last whole hour.
+import worker_deadlines as _uf_wd  # noqa: E402
+from heatpump_optimizer.optimizer import ForecastSeries as _UfSeries  # noqa: E402
+
+
+class _UfHass(FakeHass):
+    """Real tasks once a loop runs; the constructor's store loads are closed."""
+
+    def async_create_task(self, coro, name=None, eager_start=None):
+        try:
+            return _asyncio.get_running_loop().create_task(coro)
+        except RuntimeError:
+            coro.close()
+            return None
+
+
+def _uf_coord():
+    states = {"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("-5.0", unit="°C")}
+    coord = Coord(_UfHass(states), _DsFakeEntry(data={
+        "tibber_token": "x", "weather_entity": "weather.home", "heat_pump_switch_entity": "switch.heat_pump",
+        "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"}))
+    coord._skip_solve_once = False
+    t0 = _sa_dt.now().replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
+    coord._prices = [{"total": round(0.6 + 0.5 * (h % 12) / 12.0, 4), "starts_at": (t0 + timedelta(hours=h)).isoformat(),
+                      "level": "NORMAL"} for h in range(48)]
+    coord._weather_forecast = [{"datetime": (t0 + timedelta(hours=h)).isoformat(), "temperature": -5.0, "wind_speed": 3.0,
+                                "precipitation": 0.0, "humidity": 85.0} for h in range(48)]
+    coord._solar_radiation_forecast = [0.0] * 48
+
+    async def _none():
+        return None
+
+    for name in ("_update_current_state", "_fetch_tibber_prices", "_fetch_weather_forecast",
+                 "_fetch_solar_forecast", "_async_learn_price_shape"):
+        setattr(coord, name, _none)
+    return coord
+
+
+_uf_wd.unload_mid_solve(R, _uf_coord)
+
+# ForecastArrays.series() folded the two field-by-field ForecastSeries builds:
+# the scheduled build and the what-if hand their solves the horizon's own series.
+_uf_c = _uf_coord()
+_uf_mod = sys.modules[type(_uf_c).__module__]
+_uf_now = _sa_dt.now()
+_uf_h = _uf_c._forecast_arrays(_uf_now)
+_uf_cfg, _uf_par, _uf_st = _uf_c._solve_hubs(len(_uf_h.prices), banded=False)
+_uf_builds = {
+    "live": _uf_c._solve_record(_uf_mod.plan_step_start(_uf_now), _uf_h).inputs.forecast,
+    "whatif": _uf_c._whatif_solve({}, _uf_cfg, _uf_par, _uf_st, _uf_h, _uf_now, False)[1].forecast,
+}
+_uf_names = ("prices", "outdoor_temps", "wind_speeds", "precipitation", "solar_radiation",
+             "price_known", "pv_surplus", "price_sigma")
+_uf_bad = {k: ["type"] if not isinstance(fc, _UfSeries) else
+           [n for n in _uf_names if not np.array_equal(getattr(fc, n), getattr(_uf_h, n))]
+           + ([] if (fc.humidity is None) == (_uf_mod._humidity_with_data(_uf_h.humidity) is None) else ["humidity"])
+           for k, fc in _uf_builds.items()}
+R.check(
+    "the scheduled build and the what-if hand their solves the horizon's forecast series",
+    _uf_bad == {"live": [], "whatif": []} and len(_uf_h.prices) > 0,
+    f"mismatched fields {_uf_bad}; steps {len(_uf_h.prices)}",
+)
+
+R.section("R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp")
+
+# The battery view divides by a store's usable span, its stored energy and its
+# standing loss. Each division sits behind a tolerance. At or under it, the
+# figure reads empty (SOC 0, round trip 0) or unknowable (autonomy None). The
+# bound is inclusive: a figure AT it is the empty case.
+from heatpump_optimizer import battery as _mb_bat  # noqa: E402
+from heatpump_optimizer import optimizer as _mb_om  # noqa: E402
+
+
+def _mb_read(fn):
+    """What a view property returns, or the division it raised, by name."""
+    try:
+        return fn()
+    except ZeroDivisionError as exc:
+        return f"raised {type(exc).__name__}"
+
+
+def _mb_build(state, *, comfort=(19.0, 23.0), slab_max=None, **fields):
+    return _mb_bat.build(
+        _mb_om.ThermalParameters(**fields), state,
+        comfort_min=comfort[0], comfort_max=comfort[1],
+        dhw_min=45.0, dhw_max=60.0, cop=3.0, slab_max=slab_max,
+    )
+
+
+# A summer day: outdoors warmer than every zone, so no zone loses heat, and
+# the slab is modelled lossless. With no tank store the battery has no
+# discharge at all; a DHW tank or a buffer store, losing to a fixed 20 °C,
+# still discharges, and its autonomy is a finite figure (the null rows).
+_mb_summer = _mb_om.ThermalState(
+    room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=25.0,
+    upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+    dhw_temperature=52.0, buffer_tank_temperature=40.0,
+)
+_mb_rows = {
+    "single zone": {},
+    "two zones": {"two_zone_enabled": True},
+    "DHW tank": {"dhw_enabled": True},
+    "buffer store": {"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"},
+}
+_mb_aut = {}
+for _mb_name, _mb_fields in _mb_rows.items():
+    _mb_v = _mb_build(_mb_summer, **_mb_fields)
+    _mb_aut[_mb_name] = (
+        _mb_read(lambda: _mb_v.discharge_rate_kw),
+        _mb_read(lambda: _mb_v.hours_of_autonomy),
+        _mb_read(lambda: _mb_v.as_dict()["hours_of_autonomy"]),
+    )
+R.check(
+    "a battery with no standing loss reports no autonomy rather than dividing by zero, "
+    "single- or two-zone (hours_of_autonomy's rate guard)",
+    all(_mb_aut[k] == (0.0, None, None) for k in ("single zone", "two zones")),
+    f"{_mb_aut}",
+)
+R.check(
+    "and a tank store losing heat in summer still reports a finite autonomy",
+    all(
+        isinstance(_mb_aut[k][1], float) and _mb_aut[k][0] > 0.0 and _mb_aut[k][1] > 0.0
+        for k in ("DHW tank", "buffer store")
+    ),
+    f"{_mb_aut}",
+)
+
+# A comfort band of zero width with the slab's cap at its floor: nothing is
+# usable, though the slab still holds heat above it. The state of charge is
+# then 0, not a division by an empty span; widening the band is the null row.
+_mb_cold = _mb_om.ThermalState(
+    room_temperature=21.0, slab_temperature=23.0, outdoor_temperature=0.0,
+    upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+)
+_mb_soc = {}
+for _mb_name, _mb_fields in (("single zone", {}), ("two zones", {"two_zone_enabled": True})):
+    _mb_flat = _mb_build(_mb_cold, comfort=(21.0, 21.0), slab_max=21.0, **_mb_fields)
+    _mb_wide = _mb_build(_mb_cold, comfort=(19.0, 23.0), slab_max=27.0, **_mb_fields)
+    _mb_soc[_mb_name] = (
+        _mb_read(lambda: _mb_flat.usable_capacity_kwh),
+        _mb_read(lambda: _mb_flat.stored_kwh) > 0.0,
+        _mb_read(lambda: _mb_flat.soc),
+        _mb_read(lambda: _mb_flat.as_dict()["state_of_charge_percent"]),
+        _mb_read(lambda: _mb_wide.soc),
+    )
+R.check(
+    "a battery with no usable span reports a state of charge of 0 though it holds heat, "
+    "single- or two-zone (VirtualBattery.soc's span guard)",
+    all(v[:4] == (0.0, True, 0.0, 0.0) for v in _mb_soc.values()),
+    f"{_mb_soc}",
+)
+R.check(
+    "and the same house with a comfort band reports a charge between 0 and 1",
+    all(isinstance(v[4], float) and 0.0 < v[4] < 1.0 for v in _mb_soc.values()),
+    f"{_mb_soc}",
+)
+
+# The tolerances themselves: a store whose usable span, stored energy and
+# standing loss sit exactly on them, beside one at twice each.
+_mb_edge = {}
+for _mb_k in (1.0, 2.0):
+    _mb_store = _mb_bat.StorageComponent(
+        name="edge", capacity_kwh_per_c=_mb_k * 1e-9, temperature=22.0,
+        min_temperature=21.0, max_temperature=22.0,
+    )
+    _mb_leak = _mb_bat.StorageComponent(
+        name="leak", capacity_kwh_per_c=1.0, temperature=22.0,
+        min_temperature=21.0, max_temperature=23.0,
+        loss_kw_per_c=_mb_k * 1e-6, ambient_temperature=21.0,
+    )
+    _mb_vb = _mb_bat.VirtualBattery(components=[_mb_store])
+    _mb_edge[_mb_k] = {
+        "component soc": _mb_store.soc,
+        "battery soc": _mb_vb.soc,
+        "round trip": _mb_vb.round_trip_efficiency(),
+        "autonomy": _mb_bat.VirtualBattery(components=[_mb_leak]).hours_of_autonomy,
+    }
+R.check(
+    "a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and "
+    "the battery, stored 1e-9 kWh is a round trip of 0, and a 1e-6 kW loss is no autonomy",
+    _mb_edge[1.0] == {"component soc": 0.0, "battery soc": 0.0, "round trip": 0.0, "autonomy": None},
+    f"{_mb_edge[1.0]}",
+)
+R.check(
+    "and one at twice each is not: a full store, a whole round trip, an autonomy",
+    _mb_edge[2.0]["component soc"] == 1.0 and _mb_edge[2.0]["battery soc"] == 1.0
+    and _mb_edge[2.0]["round trip"] == 1.0
+    and abs(_mb_edge[2.0]["autonomy"] - 5e5) < 1e-3,
+    f"{_mb_edge[2.0]}",
+)
+
+# The slab's reported ceiling is bounded by the plant's own, whatever cap the
+# caller passes: 531 °C is the unclamped settlement cap at the schema's
+# minimum transfer, and a 45 °C rating is a low-temperature store. A cap under
+# the rating passes through untouched (the null row).
+_mb_ceil = {}
+for _mb_name, _mb_fields in (("single zone", {}), ("two zones", {"two_zone_enabled": True})):
+    for _mb_cap, _mb_rating in ((531.0, 70.0), (531.0, 45.0), (27.0, 70.0)):
+        _mb_v = _mb_build(_mb_cold, slab_max=_mb_cap, buffer_max_temp=_mb_rating, **_mb_fields)
+        _mb_ceil[(_mb_name, _mb_cap, _mb_rating)] = next(
+            c.max_temperature for c in _mb_v.components if c.name == "slab"
+        )
+R.check(
+    "the slab's reported ceiling is clamped to the plant's rating, single- or two-zone "
+    "(battery.build's slab clamp)",
+    all(v == min(k[1], k[2]) for k, v in _mb_ceil.items())
+    and {v for k, v in _mb_ceil.items() if k[1] == 531.0} == {70.0, 45.0},
+    f"{_mb_ceil}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

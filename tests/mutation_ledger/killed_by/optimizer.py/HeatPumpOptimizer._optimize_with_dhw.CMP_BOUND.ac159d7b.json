@@ -2,5 +2,5 @@
   "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw CMP_BOUND ac159d7b",
   "killed_by": "tests/guard_pins.py",
   "old": "                    for idx in np.where(optimal_dhw > 0.1)[0][:48].tolist()",
-  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CMP_BOUND (`for idx in np.where(optimal_dhw >= 0.1)[0][:48].tolist()`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer ac159d7b 0.1 kW floor blocks are not planned hours'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`for idx in np.where(optimal_dhw >= 0.1)[0][:48].tolist()`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
 }
