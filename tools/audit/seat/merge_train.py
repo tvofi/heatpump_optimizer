@@ -5676,6 +5676,16 @@ def auto_train_argv(repo: str, state: "str | Path", mandate: "str | None") -> "l
             *(["--mandate", mandate] if mandate else [])]
 
 
+def open_train_stops(ledger_log: "str | None" = None) -> list:
+    """The obligations ledger's open `train-stop` rows (ledger.fold's (kind, subject, sha, when,
+    line) tuples), oldest first; raises ledger.Unreadable. The one read of the rule "an open
+    train-stop holds every autonomous add": the sweep and churn_guard.py's front add call it."""
+    sys.modules.setdefault("merge_train", sys.modules[__name__])  # ledger imports the train
+    import ledger
+    log = ledger_log or ledger.default_log()
+    return [ob for ob in ledger.fold(ledger.events(Path(log).parent, log))[0] if ob[0] == "train-stop"]
+
+
 def sweep(t: Train, train_argv: "list[str]", add=train_add, ledger_log: "str | None" = None) -> int:
     """One backstop sweep; its last line is `SWEEP HELD|REFUSED|DONE ...`. HELD:
     the obligations ledger holds an open `train-stop` (a stopped train is read
@@ -5683,11 +5693,9 @@ def sweep(t: Train, train_argv: "list[str]", add=train_add, ledger_log: "str | N
     `build_queue` admits is handed to `add`, unless an earlier sweep handed it
     over at the same head. rc 2 on REFUSED: an unreadable ledger or pull request
     list, or an `add` that could not start a train."""
-    sys.modules.setdefault("merge_train", sys.modules[__name__])  # ledger imports the train
     import ledger
-    log = ledger_log or ledger.default_log()
     try:
-        stops = [ob for ob in ledger.fold(ledger.events(Path(log).parent, log))[0] if ob[0] == "train-stop"]
+        stops = open_train_stops(ledger_log)
     except ledger.Unreadable as e:
         t.log(f"SWEEP REFUSED ledger: {e}")
         return 2
@@ -8518,6 +8526,17 @@ def _queue_self_test(check) -> None:
     rc, lines, calls, added = swept(world(), sl, events=[["open", "t", "train-stop", "12"]])
     check("sweep: an unreadable ledger refuses (rc 2), never reads as no obligation",
           rc == 2 and lines[-1].startswith("SWEEP REFUSED ledger") and not added)
+    lg = Path(tempfile.mkdtemp(dir=tmp.name))
+    (lg / "events.tsv").write_text("\t".join(stop) + "\n")
+    got = open_train_stops(str(lg / "cloud-relay.log"))
+    (lg / "events.tsv").write_text("\t".join(["open", "t", "train-stop", "12"]) + "\n")
+    try:
+        open_train_stops(str(lg / "cloud-relay.log"))
+        raised = False
+    except Exception as e:  # ledger.Unreadable
+        raised = type(e).__name__ == "Unreadable"
+    check("open_train_stops: the shared stop read returns the open train-stop and raises on a malformed row",
+          [ob[1] for ob in got] == ["12"] and raised)
     rc, lines, _, added = swept(world(list=(1, "HTTP 502")), st)
     check("sweep: an unreadable pull request list refuses (rc 2), nothing added",
           rc == 2 and "SWEEP REFUSED queue" in lines[-1] and not added)

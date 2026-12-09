@@ -44,7 +44,8 @@ ROWS (the job table's `interval_s` in brackets):
                      counts only once a second board in a row carries it (a
                      read between open_pr's two pushes is transient). One pass
                      per board: an unchanged provenance line is no pass.
-  owed-check [1800]  owed_unactioned.py once per sweep, never per tick pass:
+  owed-check [1800]  owed_unactioned.py once per sweep, never per tick pass (the board, and
+                     the churn row's level through `--churn`):
                      `UNACTIONED <key> sweeps=<n>` on rc 1, `UNREADABLE` on 2.
   roster-drain [120] one `roster_queue.py pass` over `S/roster-drain.queue`:
                      that module owns the keys, the two op classes (gating
@@ -134,6 +135,13 @@ ROWS (the job table's `interval_s` in brackets):
                      grace (owner directive tvofi 2026-11-09, "never let the critical path or
                      outside PRs slip, ever"); `cp-owed: UNREADABLE` on a non-zero rc, never
                      its partial lines.
+  churn [900]        churn_guard.py `scan --repo R --checkout <repo> --memory state/churn.json`: its
+                     `LEVEL` lines (every flagged open pull request's CHURN or CHURN-CP line,
+                     owed by owed-check through `--churn`) are the row's level, and each
+                     CHURN, CHURN-CP, CHURN-CLEAR and CHURN-ACT transition goes to events.txt
+                     (each unique by its episode, counts and reminder bucket, so the dedupe
+                     never drops one); `churn: UNREADABLE` on a non-zero rc, never its partial
+                     lines and no event (R11-CHURN-GUARD, which replaced the overlay's 15-minute loop).
   bottleneck [1800]  bottleneck_check.py `--checkout <repo> --train-log
                      <train_log> --wip-cap <plan_slots> --memory
                      state/bottleneck.json`: its `BOTTLENECK:` and
@@ -200,7 +208,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 ROWS = ("tick-digest", "owed-check", "roster-drain", "postmerge-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
-        "cancel-sweep", "disk", "opener", "loop-cwd", "head-watch", "audit-dispatch", "outside-intake", "cp-owed", "bottleneck",
+        "cancel-sweep", "disk", "opener", "loop-cwd", "head-watch", "audit-dispatch", "outside-intake", "cp-owed", "churn", "bottleneck",
         "scorecard", "ci-attempt", "toolchain-promote", "darwin-selftest", "selftest-absorb")
 #: roster-drain starts no op past this many seconds into a pass; the rest wait for the next pass. At
 #: most half the row's timeout_s in beatd.jobs.json (the self-test pins it), so an op started just
@@ -392,7 +400,8 @@ def owed_check(ctx: Ctx) -> None:
     if got is None:
         return
     rc, out, err = ctx.py("tools/audit/seat/owed_unactioned.py", "--tick", str(ctx.board),
-                          "--state", str(ctx.digest / "state" / "owed-unactioned.json"), "--acks", got[0])
+                          "--state", str(ctx.digest / "state" / "owed-unactioned.json"), "--acks", got[0],
+                          "--churn", str(ctx.digest / "jobs" / "churn"))
     if rc == 0:
         return write_job(ctx, "owed-check", [])
     if rc == 1:
@@ -695,6 +704,22 @@ def cp_owed(ctx: Ctx) -> None:
     write_job(ctx, "cp-owed", [ln for ln in out.splitlines() if ln.startswith("CP-OWED ")])
 
 
+def churn(ctx: Ctx) -> None:
+    """churn_guard.py scan: the flagged set is the level, each transition line an event."""
+    got = ctx.need("churn", "repo")
+    if got is None:
+        return
+    rc, out, err = ctx.py("tools/audit/seat/churn_guard.py", "scan", "--repo", got[0], "--checkout", str(ctx.repo),
+                          "--memory", str(ctx.digest / "state" / "churn.json"))
+    if rc != 0:
+        why = next((ln for ln in out.splitlines() if ln.startswith("churn: UNREADABLE")), None)
+        return write_job(ctx, "churn", [why or f"churn: UNREADABLE rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
+    for ln in out.splitlines():
+        if ln.startswith("CHURN"):
+            event(ctx, ln)
+    write_job(ctx, "churn", [ln[len("LEVEL "):] for ln in out.splitlines() if ln.startswith("LEVEL CHURN")])
+
+
 def bottleneck(ctx: Ctx) -> None:
     """bottleneck_check.py: one line per flow metric past its threshold, held once per trip by its memory."""
     got = ctx.need("bottleneck", "train_log", "plan_slots")
@@ -883,7 +908,7 @@ RUN = {"tick-digest": tick_digest, "owed-check": owed_check, "roster-drain": ros
        "postmerge-drain": postmerge_drain,
        "plan-beat": plan_beat, "gantt": gantt, "verdict-audit": verdict_audit, "pulse": pulse, "cancel-sweep": cancel_sweep, "disk": disk,
        "opener": opener, "loop-cwd": loop_cwd, "head-watch": head_watch, "audit-dispatch": audit_dispatch,
-       "outside-intake": outside_intake, "cp-owed": cp_owed, "bottleneck": bottleneck, "scorecard": scorecard,
+       "outside-intake": outside_intake, "cp-owed": cp_owed, "churn": churn, "bottleneck": bottleneck, "scorecard": scorecard,
        "ci-attempt": ci_attempt, "toolchain-promote": toolchain_promote,
        "darwin-selftest": darwin_selftest, "selftest-absorb": selftest_absorb}
 

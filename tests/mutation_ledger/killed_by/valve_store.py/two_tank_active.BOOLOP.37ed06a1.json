@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:two_tank_active BOOLOP 37ed06a1",
+  "killed_by": "tests/features.py",
+  "old": "    return p.two_tank_modelled and state.wood_tank_temperature is not None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return p.two_tank_modelled or state.wood_tank_temperature is not None`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}
