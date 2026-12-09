@@ -1,3 +1,4 @@
 1796779369 INIT r11-toolchain-freshness-p2
 1796779380 HB alive
 1796779442 CKPT merged main at 69c9439a; part self-tests green; scoped prepr running snapshot 7ce0732561ee
+1796779760 DONE returned: handoff 69c9439a, body e5bae4be; wip and stray -new refs not deleted (deletion refused)
