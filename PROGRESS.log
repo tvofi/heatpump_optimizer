@@ -2,3 +2,4 @@
 1796857110 HB alive
 1796857116 INBOX acked through 1
 1796857160 CKPT BLOCKED.md pushed: carry closed at base by #4199 snapshot c30f54ab21a9
+1796857166 DONE blocked: carry already closed at merge base by #4199; Question in BLOCKED.md 6485002391
