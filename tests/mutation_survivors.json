@@ -924,11 +924,6 @@
     "old": "        return False",
     "run": "47590023953"
   },
-  "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._size_step_power CLAMP_DROP 1d68a67f": {
-    "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
-    "old": "        cop = max(cop, 0.1)",
-    "run": "47725304194"
-  },
   "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._size_step_power.fits CMP_BOUND 3896349a": {
     "head": "bd8cfa6d12f76b68a77977f7e846d4b2bd8834d5",
     "old": "            return peak <= bound and final <= bound",
