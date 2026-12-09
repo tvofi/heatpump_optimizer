@@ -5,3 +5,4 @@
 1796826736 INIT r11-rev-4155
 1796826862 HB alive
 1796826997 CKPT classify GREEN, merge-tree clean; running tests+mutants snapshot 1c0936c060ac
+1796827199 CKPT mutants all killed; body figures checked; kernels running snapshot 7fb6387cda01
