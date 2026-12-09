@@ -1,3 +1,4 @@
 1796789890 INIT r11-toolchain-freshness-p2-4190-red
 1796789908 HB alive
 1796789927 CKPT fix committed, shards self-test green, null control red snapshot e15b33a05d38
+1796790099 CKPT handoff ea486cce31 + body 9ed0fdd13a pushed snapshot e9932cd801cd
