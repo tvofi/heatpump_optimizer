@@ -1042,10 +1042,10 @@ R.check("layout catalog: agreeing or absent answers keep the catalog byte-identi
 
 
 # The buffer: a buffer the model does not run as a store is the system's
-# water (the card's box, R11 D12 G6), so its probe's slot and the config
-# flow's summary heading say so; a store keeps "Buffer tank", or "Heat pump
-# tank" beside a modelled wood store. The matrix: store or not x valve or not
-# x one or two modelled tanks x language.
+# water (the card's box, R11 D12 G6). Its probe's slot and the config flow's
+# summary heading say so. A store keeps "Buffer tank", or "Heat pump tank"
+# beside a modelled wood store. The matrix: store or not x valve or not x one
+# or two modelled tanks x language.
 _pt_buf_want = {
     "en": ("System water temperature", "Buffer tank temperature", "System water",
            "Buffer tank", "Heat pump tank"),

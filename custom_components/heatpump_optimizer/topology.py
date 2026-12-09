@@ -894,9 +894,9 @@ def render_text_summary(setup: dict[str, Any]) -> str:
     buf = setup["buffer"]
     tank = [
         # With a second modelled store the bare word "buffer" stops
-        # identifying which tank is meant, so name it by what fills it; a
-        # buffer the model does not run as a store is the system's water,
-        # as the card titles it (R11 D12 G6).
+        # identifying which tank is meant, so name it by what fills it. A
+        # buffer the model does not run as a store is the system's water, as
+        # the card titles it (R11 D12 G6).
         t(("Heat pump tank" if two_tank else "Buffer tank") if buf["is_store"]
           else "System water")
         + f": {buf['volume_l']:.0f} L"
