@@ -102,11 +102,12 @@ def _tank_bounded_draw(
 def single_valve_rates(
     p: ThermalParameters, T_buf: Any, T_slab: Any, thermal_power: Any,
     outdoor_temp: float, u_eff: float, valve_target: float | None,
-    dt_hours: float, source: SourceStep | None = None,
+    dt_hours: float, source: SourceStep | None = None, *, emitter_factor: float = 1.0,
 ) -> tuple[Any, Any, Any, Any]:
     """The single-zone tank behind a valve: (slab delivery kW, dT_buf K/h,
     refused kW, second-source kW), floats or batch arrays through one
-    expression.
+    expression. ``emitter_factor`` scales the circuit's kW at the curve
+    before the store/source split and the tank bound (:func:`metered_step`).
 
     The two-zone throttled law with every emitter on the slab: the pump
     charges the tank, the valve feeds the slab at the curve (or the tank
@@ -125,13 +126,13 @@ def single_valve_rates(
         # A priced source in series on the flow (R11-OUTSIDE-HYBRID-SOURCE):
         # the tank gives its share, the source the rest, the slab both.
         (q_slab,), (source_kw,) = series_lift(
-            [(np.maximum(0.0, ua * (flow_set - T_slab)), T_slab)], flow_set, T_buf,
+            [(np.maximum(0.0, ua * (flow_set - T_slab)) * emitter_factor, T_slab)], flow_set, T_buf,
             lambda drawn: _tank_bounded_draw(
                 drawn, thermal_power, q_buf_loss, c_buf, T_buf, T_slab, dt_hours),
             cast(SourceStep, source), p.emitter_design_delta_t_floored,
         )
     else:
-        drawn = np.maximum(0.0, ua * (np.minimum(T_buf, flow_set) - T_slab))
+        drawn = np.maximum(0.0, ua * (np.minimum(T_buf, flow_set) - T_slab)) * emitter_factor
         q_slab = _tank_bounded_draw(
             drawn, thermal_power, q_buf_loss, c_buf, T_buf, T_slab, dt_hours
         )
@@ -423,6 +424,7 @@ def two_zone_uas(p: ThermalParameters) -> tuple[float, float]:
 def two_zone_lift(
     p: ThermalParameters, temps: tuple[Any, Any, Any], flow_set: Any,
     thermal_power: Any, q_buf_loss: Any, dt_hours: float, source: SourceStep,
+    *, emitter_factor: float = 1.0,
 ) -> tuple[Any, Any, Any, Any]:
     """The two-zone valve's circuits under a priced second source, kW.
 
@@ -434,8 +436,8 @@ def two_zone_lift(
     ua_rad, ua_floor = two_zone_uas(p)
     floor_temp = np.minimum(T_upper, T_slab)
     (st_rad, st_floor), (src_rad, src_floor) = series_lift(
-        [(np.maximum(0.0, ua_rad * (flow_set - T_upper)), T_upper),
-         (np.maximum(0.0, ua_floor * (flow_set - T_slab)), T_slab)],
+        [(np.maximum(0.0, ua_rad * (flow_set - T_upper)) * emitter_factor, T_upper),
+         (np.maximum(0.0, ua_floor * (flow_set - T_slab)) * emitter_factor, T_slab)],
         flow_set, T_buf,
         lambda drawn: _tank_bounded_draw(
             drawn, thermal_power, q_buf_loss, buffer_capacity(p), T_buf,
@@ -457,12 +459,13 @@ def lift_delivery(
     p: ThermalParameters, state: ThermalState, delivery: tuple[float, float],
     thermal_power: float, q_buf_loss: float, valve_target: float | None,
     outdoor_temp: float, zone_loss: tuple[float, float], dt_hours: float,
-    source: SourceStep | None,
+    source: SourceStep | None, *, emitter_factor: float = 1.0,
 ) -> tuple[float, float, float, float]:
     """The scalar two-zone valve step's ``(q_rad, q_floor)`` from the store
-    and the source's kW on each circuit: ``delivery`` (the store law's) and
-    no source heat where no source lifts this step, else ``two_zone_lift``
-    at the curve the valve holds."""
+    and the source's kW on each circuit: ``delivery`` (the store law's,
+    already scaled) and no source heat where no source lifts this step, else
+    ``two_zone_lift`` at the curve the valve holds, ``emitter_factor`` applied
+    there once."""
     if not (source_active(source) and source_lifts(p, True, two_tank_active(p, state))):
         return delivery[0], delivery[1], 0.0, 0.0
     ua_rad, ua_floor = two_zone_uas(p)
@@ -471,5 +474,37 @@ def lift_delivery(
     lift = two_zone_lift(
         p, (state.upper_floor_temperature, state.slab_temperature,
             state.buffer_tank_temperature),
-        flow_set, thermal_power, q_buf_loss, dt_hours, cast(SourceStep, source))
+        flow_set, thermal_power, q_buf_loss, dt_hours, cast(SourceStep, source),
+        emitter_factor=emitter_factor)
     return float(lift[0]), float(lift[1]), float(lift[2]), float(lift[3])
+
+
+def metered_step(model: "ThermalModel", house_kw: float, dt_hours: float, step: Callable[[], Any]) -> Any:
+    """One valved step whose emitters deliver the metered ``house_kw``.
+
+    ``step`` runs the model's step from the same opening state each call. The
+    first run, unforced, books the emitters' modelled mean; the second runs
+    the valve laws with the factor metered over modelled, so the mean
+    equals ``house_kw`` unless the tank bound binds (its shortfall is
+    ``_step_house_shortfall_kw``). A modelled mean of zero or less is left
+    unforced (``_step_house_unforced`` when heat was metered): nothing is
+    fabricated. An unvalved or direct-slab layout is the step itself: there
+    the pump's heat is the emitters'.
+    """
+    p = model.params
+    model._step_house_shortfall_kw, model._step_house_unforced = 0.0, False
+    if not mixing_valve.is_throttling(p.mixing_valve_mode) or (p.two_zone_enabled and p.slab_fed_direct):
+        return step()
+    first = step()
+    modelled_kw = model._step_emitter_kwh / dt_hours
+    if modelled_kw <= 0.0:
+        model._step_house_unforced = house_kw > 0.0
+        model._step_house_shortfall_kw = house_kw
+        return first
+    model._emitter_factor = house_kw / modelled_kw
+    try:
+        second = step()
+    finally:
+        model._emitter_factor = 1.0
+    model._step_house_shortfall_kw = house_kw - model._step_emitter_kwh / dt_hours
+    return second
