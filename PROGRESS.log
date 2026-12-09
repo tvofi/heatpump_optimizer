@@ -3,3 +3,4 @@
 1796857745 CKPT merged main (claim conflict), recorded class_excess_loc snapshot 9f09a4818783
 1796858149 HB alive
 1796858162 INBOX acked through 1
+1796858590 DONE handed off fad035b061 (merge main + class_excess_loc record)
