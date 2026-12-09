@@ -12,3 +12,4 @@
 1796798835 CKPT BLOCKED.md pushed to handoff-wip at 6145d69b79: open owner decision (stored does_not_follow latch) not quoted on approving verdict d09d3c57b6 snapshot 4ddef1d7c6f6
 1796798839 DONE blocked: owner ruling on the stored does_not_follow latch not quoted on design-verdict d09d3c57b6; BLOCKED.md at handoff-wip 6145d69b79
 1796805894 HB alive
+1796806253 CKPT stopped: BLOCKED.md (dr-nsub question) pushed to handoff-wip at 9ef39e8f35 snapshot 12c6d45cbf2e
