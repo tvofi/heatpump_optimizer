@@ -2908,9 +2908,9 @@ _d12_full = {
 # The summary's English headings; none may survive on a translated install.
 _d12_en_headings = ("not configured", "House:", "Heat pump", "Buffer tank", "Mixing valve",
                     "Hot water tank", "Outside", "Wood furnace tank")
-# R11-OWNER-LANGUAGES, the D12 combination matrix: each axis the setup text
+# R11-OWNER-LANGUAGES, the D12 combination matrix. Each axis the setup text
 # reaches (buffer, DHW, wood, mixing valve, zones, the optional outdoor probe)
-# is dropped one at a time from the full install, and the minimal install
+# is dropped one at a time from the full install. The minimal install
 # stands for all of them absent. The external-heat flag is unreached: the
 # setup description reads no such key, so dropping it moves nothing. Per row and per language the
 # translation changes only words: the same slots, places, entities and
