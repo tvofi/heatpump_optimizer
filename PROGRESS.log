@@ -1,3 +1,4 @@
 1796813778 INIT r11-d12-peak-guard-lever-4155-arch
 1796813795 HB alive
 1796814062 CKPT payment committed, archscore NULL vs merge base snapshot a1405deb4b10
+1796814347 CKPT ledger re-pinned, WIP pushed snapshot 1af765a7879b
