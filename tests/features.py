@@ -3510,6 +3510,65 @@ R.check(
     override_for(FakeState("unavailable")) is None and override_for(None) is None,
 )
 
+# R11-OUTSIDE-HYBRID-SOURCE-P2 part E (#4001, Markus8510): the slot's number
+# is read by its unit. A boiler power sensor is a reading, not a flue code.
+def _pe_at(value, unit):
+    return override_at("sensor.boiler", FakeState(value, last_updated=NOW, unit=unit))
+
+
+def _pe_read(value, unit):
+    return InputReader(
+        FakeHass({"sensor.boiler": FakeState(value, last_updated=NOW, unit=unit)}),
+        {"external_heat_entity": "sensor.boiler"}, now=lambda: NOW,
+    ).read("external_heat_entity")
+
+
+_pe_w = _pe_read("12000", "W")
+_pe_kw = _pe_read("12", "kW")
+R.check(
+    "part E: a W or kW power reading in the external-heat slot is accepted, "
+    "unit carried, not range-gated as a flue temperature (#4001)",
+    _pe_w.ok and _pe_w.value == 12000.0 and _pe_w.unit == "W"
+    and _pe_kw.ok and _pe_kw.unit == "kW",
+    f"W {_pe_w} kW {_pe_kw}",
+)
+R.check(
+    "part E: a temperature reading is still gated at FLUE_RANGE_C, in degC "
+    "and in degF converted (#4001)",
+    _pe_read("1500", "°C").problem == "implausible"
+    and _pe_read("-200", "°F").problem == "implausible"
+    and _pe_read("900", "°C").ok,
+)
+R.check(
+    "part E null control: a unitless reading is gated at FLUE_RANGE_C as "
+    "before (#4001)",
+    _pe_read("1500", None).problem == "implausible"
+    and _pe_read("-127", None).problem == "implausible"
+    and _pe_read("900", None).ok
+    and _pe_at("1500", None) is None,
+)
+R.check(
+    "part E: a power sensor reads on above 100 W: 12 kW and 12000 W on, "
+    "31 W and 0.031 kW of standby off (#4001)",
+    _pe_at("12", "kW") is True and _pe_at("12000", "W") is True
+    and _pe_at("31", "W") is False and _pe_at("0.031", "kW") is False
+    and _pe_at("0.2", "kW") is True,
+)
+R.check(
+    "part E: a unitless 0/1 reads off/on; any other unitless number is a "
+    "flue probe exactly as before (12 off, 45 and 900 on) (#4001)",
+    _pe_at("0", None) is False and _pe_at("1", None) is True
+    and _pe_at("12", None) is False and _pe_at("45", None) is True
+    and _pe_at("900", None) is True,
+)
+R.check(
+    "part E: a degC flue probe reads as before, a degF one converted once, "
+    "and an energy unit reads nothing (#4001)",
+    _pe_at("45", "°C") is True and _pe_at("20", "°C") is False
+    and _pe_at("113", "°F") is True and _pe_at("68", "°F") is False
+    and _pe_at("5", "kWh") is None,
+)
+
 
 # ===========================================================================
 # Item 5: external heat source detection

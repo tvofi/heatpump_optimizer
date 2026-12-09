@@ -26,13 +26,18 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 from .drift import utc_elapsed_seconds
 from .const import (
     EXTERNAL_HEAT_FORECAST_MAX_HOURS,
+    EXTERNAL_HEAT_POWER_ON_KW,
+    POWER_UNIT_TO_KW,
+    TEMPERATURE_UNIT_TO_C,
     WATER_SPECIFIC_HEAT,
     WOOD_TANK_MIN_MARGIN,
 )
+from .inputs import normalize_power_kw
 from .payload import ExternalHeat, ExternalHeatView
 from .pump_signals import PumpSignals
 
@@ -42,6 +47,34 @@ _LOGGER = logging.getLogger(__name__)
 #: by more than ``WOOD_TANK_MIN_MARGIN``: the clamped law would read that as
 #: a full share (R11-D12-wood-plant W1a).
 _NO_MIX = "valve outlet hotter than the wood tank top"
+
+
+#: A flue probe above this reads a fire burning, degC.
+EXTERNAL_HEAT_FLUE_ON_C = 30.0
+
+
+def reading_of(value: float, unit: Any) -> bool | None:
+    """The external-heat slot's number read as on/off by its unit (#4001,
+    Markus8510), ``None`` where the unit names nothing this slot can read.
+
+    ``value`` is ``InputReader.read``'s, already in model units, so a
+    temperature is degC whatever the sensor's unit and is the flue test; a
+    power unit is converted to kW and reads on above
+    ``EXTERNAL_HEAT_POWER_ON_KW``; no unit reads 0 and 1 as off and on, and
+    any other number as a flue probe, because a unitless wattage cannot be
+    told from a unitless probe; an energy or other unit is ``None``.
+    """
+    if unit is None:
+        if value in (0.0, 1.0):
+            return value == 1.0
+        return value > EXTERNAL_HEAT_FLUE_ON_C
+    unit = str(unit).strip()
+    if unit in TEMPERATURE_UNIT_TO_C:
+        return value > EXTERNAL_HEAT_FLUE_ON_C
+    if unit in POWER_UNIT_TO_KW:
+        kw = normalize_power_kw(value, unit)
+        return None if kw is None else kw > EXTERNAL_HEAT_POWER_ON_KW
+    return None
 
 
 def wood_mean_temperature(

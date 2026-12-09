@@ -1973,6 +1973,15 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
     CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: WATER_RANGE_C,
     CONF_EXTERNAL_HEAT_ENTITY: FLUE_RANGE_C,
 }
+#: Slots offered for a quantity other than a temperature: their window gates
+#: a temperature or a unitless reading only, so a boiler power sensor at
+#: 12000 W in the external-heat slot is a reading, not a fault code
+#: (R11-OUTSIDE-HYBRID-SOURCE-P2 part E, #4001, Markus8510).
+INPUT_RANGE_TEMPERATURE_ONLY: Final = frozenset({CONF_EXTERNAL_HEAT_ENTITY})
+# An external-heat power sensor reads "on" above this: over a boiler's
+# reported standby draw (31 W, #4001), under any firing boiler's minimum
+# modulation.
+EXTERNAL_HEAT_POWER_ON_KW: Final = 0.1
 
 
 # --- Entity families (N-name-sort barrier, #1760) ---------------------------
