@@ -106628,4 +106628,71 @@ R.check(
     _d_meas == _d_ref and _d_est == _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25),
 )
 
+# Carry 3: the house meter does not widen measured_heat, so the COP learner's
+# readers stay where P1 left them. MeasuredCop._admits at this head: the house
+# meter's install is admitted (True, as at the base), P1's flow-heat install
+# is not (False at both ends), the one-probe twin is (True at both ends).
+from heatpump_optimizer import accuracy as _hm_acc  # noqa: E402
+_HM_PW = {_hm_c.CONF_POWER_ENTITY: "sensor.p"}
+_hm_house_cfg = {**_HM_PW, _HF: "sensor.hf", _HS: "sensor.hs", _HR: "sensor.hr"}
+_hm_flow_cfg = {**_HM_PW, _hm_c.CONF_FLOW_METER_ENTITY: "sensor.f", _hm_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.s",
+                _hm_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.r"}
+_hm_one = {k: v for k, v in _hm_flow_cfg.items() if k != _hm_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY}
+_hm_admits = [_hm_acc.MeasuredCop._admits(_hm_acc.ASK_UNOBTAINABLE, object(), _hm_tm.probe_install(c).measured_heat)
+              for c in (_hm_house_cfg, _hm_flow_cfg, _hm_one)]
+R.check("carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True",
+        _hm_admits == [True, False, True], str(_hm_admits))
+# The stored latch (check B, ruling 38f909719a: keep today's ScaleProbe.reset):
+# a stored does_not_follow loads with the restore due; on a measured-heat
+# install the cycle's reset(True) drops it, so no scale is owed and the
+# stored COP scale stays until heat folds walk it. The estimate twin keeps it.
+_hm_latch = _hm_acc.ScaleProbe.from_dict({"scale_response": "does_not_follow"})
+_hm_due = _hm_latch.restore_due
+_hm_latch.reset(_hm_tm.probe_install(_hm_flow_cfg).measured_heat)
+_hm_twin = _hm_acc.ScaleProbe.from_dict({"scale_response": "does_not_follow"})
+_hm_twin.reset(_hm_tm.probe_install(_hm_one).measured_heat)
+R.check(
+    "carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale "
+    "stands); on the estimate twin the configured scale is restored",
+    _hm_due and _hm_latch.owed_scale(lambda: 1.0, _HM_NOW) is None and _hm_latch.owed is None
+    and _hm_twin.owed_scale(lambda: 1.0, _HM_NOW) == 1.0,
+)
+
+# D12 rows on the reached axes the grid above leaves: a hybrid source in series
+# (store share plus source sum to the metered mean, the source booked and
+# moving down with it; below the return it also warms the store), the
+# R3 two-tank 4-way plant with a wood tank, and the DHW wood coil (applied in
+# the trajectory loop, never in simulate_step: the metered step is identical
+# with the coil on and off).
+_hm_src = _hm_vs.SourceStep(capacity_kw=float("inf"), hold_temp_c=None, design_spread_k=5.0)
+for _label, _kw in (("one zone", {}), ("two zones", {"two_zone_enabled": True})):
+    _hm_m, _hm_s = _hm_model(300.0, **_kw)
+    _hm_cool = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                                   buffer_tank_temperature=26.0, upper_floor_temperature=20.0)
+    _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src)
+    _m0, _src0 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
+    _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src, house_heat_kw=0.6 * _m0)
+    _m1, _src1 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
+    R.check(f"hybrid source on, {_label}: the store's and the source's heat sum to the metered mean, the source booked",
+            _src0 > 0.0 and abs(_m1 / (0.6 * _m0) - 1.0) <= 1e-4 and 0.0 < _src1 < _src0,
+            f"m0={_m0:.4f} src0={_src0:.4f} m1={_m1:.4f} src1={_src1:.4f} {_hm_m._step_house}")
+_hm_r3 = dict(two_zone_enabled=True, wood_tank_configured=True, topology_layout_override="two_tank_4way",
+              wood_tank_volume=500.0)
+_hm_m, _ = _hm_model(200.0, **_hm_r3)
+_hm_s3w = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                              buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+_hm_m.simulate_step(_hm_s3w, 1.0, 0.0)
+_m0 = _hm_m._step_emitter_kwh / _HM_DT
+_hm_out3 = _hm_m.simulate_step(_hm_s3w, 1.0, 0.0, house_heat_kw=0.8 * _m0)
+R.check("R3, two tanks behind a 4-way valve: the emitters' mean equals the metered kW, each tank above its zone",
+        _hm_m.params.two_tank_modelled and abs(_hm_m._step_emitter_kwh / _HM_DT / (0.8 * _m0) - 1.0) <= 1e-4
+        and _hm_out3.buffer_tank_temperature >= _hm_out3.slab_temperature,
+        f"{_hm_m._step_house} two_tank={_hm_m.params.two_tank_modelled}")
+_hm_coil = []
+for _on in (False, True):
+    _hm_m, _ = _hm_model(200.0, dhw_wood_coil_enabled=_on, **_hm_r3)
+    _hm_coil.append((_hm_m.simulate_step(_hm_s3w, 1.0, 0.0, house_heat_kw=2.0), _hm_m._step_house))
+R.check("the DHW wood coil is unreached by the replay: the metered R3 step is identical with it on and off",
+        _hm_coil[0] == _hm_coil[1])
+
 sys.exit(R.close("FEATURE CHECKS"))
