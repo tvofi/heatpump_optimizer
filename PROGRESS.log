@@ -1,3 +1,4 @@
 1796776772 INIT r11-d12-no-indoor-learners-4136-d09
 1796776781 HB alive
 1796776881 CKPT merge committed a6adeec, conflict resolved as union; touched scripts green snapshot 710df1c6e99f
+1796777188 DONE handed off a6adeec036: features_model.py conflict resolved as union; scoped prepr rc=0
