@@ -106668,6 +106668,7 @@ R.check(
     and _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _hm_slab)
     == {"base": "house_flow_meter_direct_slab"}
     and _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _HM_V) == {}
+    and _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _hm_two) == {}
     and _hm_fm.house_meter_refusal({"x": 1}, {_HF: "sensor.f"}) == {},
     str(_hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _hm_slab)),
 )
