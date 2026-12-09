@@ -1,0 +1,8 @@
+optimizer.py/winter_typical/twozone-dhw-24h             n 5->5 gap0 +1.0430->+1.0430 obj 88.5345->88.5345 d=+0.0000
+RESULT cells=1 count
+RESULT obj_down=0 count
+RESULT obj_up=0 count
+RESULT obj_same=1 count
+RESULT sum_dobj=+0.0000 objective
+RESULT cpu_base=2.3 s provisional
+RESULT cpu_head=2.3 s provisional
