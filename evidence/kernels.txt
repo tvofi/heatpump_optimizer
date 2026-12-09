@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/tmp.2GkqtcaDS1/wt/custom_components/heatpump_optimizer/store.py", line 871, in save_held
+  File "/tmp/claude-0/wt4067/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/tmp/tmp.2GkqtcaDS1/wt/tests/features_surface.py", line 498, in async_save
+  File "/tmp/claude-0/wt4067/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -35,7 +35,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/tmp.2GkqtcaDS1/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/tmp/claude-0/wt4067/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -854,6 +854,17 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a house without wood publishes no firewood price key, and a wood house publishes it
   ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
 
+-- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
+  ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
+  ok   a step past the end of the price list counts its energy and hours at a zero price
+
+-- The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)
+  ok   the ring keeps the last eight weekly snapshots, taken or loaded
+  ok   a bias exactly on the band edge never counts toward the drift alarm; one ulp over does
+  ok   before the alarm raises, restore keeps a snapshot taken inside the streak
+  ok   during an alarm, a snapshot taken on the streak's first day is skipped for an older one
+  ok   restore warns once on a malformed accuracy field and never on an absent one
+
 -- apply_schedule on an install with no hot water (R11-D12-apply-schedule-dhw)
   ok   apply_schedule, hot water absent by presence, the card's save: no hot-water key stored, the day schedule stored, hot water still off
   ok   apply_schedule, hot water absent by presence, non-default windows: no hot-water key stored, the day schedule stored, hot water still off
@@ -929,7 +940,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
-ALL 590 FEATURE CHECKS (surface) PASSED
+ALL 597 FEATURE CHECKS (surface) PASSED
 
 === Feature modules: the plan seam ===
 
@@ -993,7 +1004,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T02:25:24.602196+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-09T15:27:43.400417+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -1132,7 +1143,12 @@ No electricity price data available; skipping optimization until prices can be f
   ok   and one at twice each is not: a full store, a whole round trip, an autonomy
   ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery.build's slab clamp)
 
-ALL 168 FEATURE CHECKS (PLAN SEAM) PASSED
+-- R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing
+  ok   a candidate whose runs box fixes every level is not re-solved: on a fixed-speed install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)
+  ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
+  ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
+
+ALL 171 FEATURE CHECKS (PLAN SEAM) PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Feature modules: the surface seam ===
@@ -1160,9 +1176,9 @@ cloud-setup kernels: SkylakeX exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/tmp.2GkqtcaDS1/wt/custom_components/heatpump_optimizer/store.py", line 871, in save_held
+  File "/tmp/claude-0/wt4067/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/tmp/tmp.2GkqtcaDS1/wt/tests/features_surface.py", line 498, in async_save
+  File "/tmp/claude-0/wt4067/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -1171,7 +1187,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/tmp.2GkqtcaDS1/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/tmp/claude-0/wt4067/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -1990,6 +2006,17 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a house without wood publishes no firewood price key, and a wood house publishes it
   ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
 
+-- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
+  ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
+  ok   a step past the end of the price list counts its energy and hours at a zero price
+
+-- The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)
+  ok   the ring keeps the last eight weekly snapshots, taken or loaded
+  ok   a bias exactly on the band edge never counts toward the drift alarm; one ulp over does
+  ok   before the alarm raises, restore keeps a snapshot taken inside the streak
+  ok   during an alarm, a snapshot taken on the streak's first day is skipped for an older one
+  ok   restore warns once on a malformed accuracy field and never on an absent one
+
 -- apply_schedule on an install with no hot water (R11-D12-apply-schedule-dhw)
   ok   apply_schedule, hot water absent by presence, the card's save: no hot-water key stored, the day schedule stored, hot water still off
   ok   apply_schedule, hot water absent by presence, non-default windows: no hot-water key stored, the day schedule stored, hot water still off
@@ -2065,7 +2092,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
-ALL 590 FEATURE CHECKS (surface) PASSED
+ALL 597 FEATURE CHECKS (surface) PASSED
 
 === Feature modules: the plan seam ===
 
@@ -2129,7 +2156,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T02:27:31.012105+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-09T15:30:23.199762+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -2268,7 +2295,12 @@ No electricity price data available; skipping optimization until prices can be f
   ok   and one at twice each is not: a full store, a whole round trip, an autonomy
   ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery.build's slab clamp)
 
-ALL 168 FEATURE CHECKS (PLAN SEAM) PASSED
+-- R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing
+  ok   a candidate whose runs box fixes every level is not re-solved: on a fixed-speed install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)
+  ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
+  ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
+
+ALL 171 FEATURE CHECKS (PLAN SEAM) PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Feature modules: the surface seam ===
@@ -2296,9 +2328,9 @@ cloud-setup kernels: Haswell exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/tmp.2GkqtcaDS1/wt/custom_components/heatpump_optimizer/store.py", line 871, in save_held
+  File "/tmp/claude-0/wt4067/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/tmp/tmp.2GkqtcaDS1/wt/tests/features_surface.py", line 498, in async_save
+  File "/tmp/claude-0/wt4067/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -2307,7 +2339,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/tmp.2GkqtcaDS1/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/tmp/claude-0/wt4067/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -3126,6 +3158,17 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a house without wood publishes no firewood price key, and a wood house publishes it
   ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
 
+-- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
+  ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
+  ok   a step past the end of the price list counts its energy and hours at a zero price
+
+-- The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)
+  ok   the ring keeps the last eight weekly snapshots, taken or loaded
+  ok   a bias exactly on the band edge never counts toward the drift alarm; one ulp over does
+  ok   before the alarm raises, restore keeps a snapshot taken inside the streak
+  ok   during an alarm, a snapshot taken on the streak's first day is skipped for an older one
+  ok   restore warns once on a malformed accuracy field and never on an absent one
+
 -- apply_schedule on an install with no hot water (R11-D12-apply-schedule-dhw)
   ok   apply_schedule, hot water absent by presence, the card's save: no hot-water key stored, the day schedule stored, hot water still off
   ok   apply_schedule, hot water absent by presence, non-default windows: no hot-water key stored, the day schedule stored, hot water still off
@@ -3201,7 +3244,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
-ALL 590 FEATURE CHECKS (surface) PASSED
+ALL 597 FEATURE CHECKS (surface) PASSED
 
 === Feature modules: the plan seam ===
 
@@ -3265,7 +3308,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T02:29:38.535163+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-09T15:33:05.102118+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -3404,7 +3447,12 @@ No electricity price data available; skipping optimization until prices can be f
   ok   and one at twice each is not: a full store, a whole round trip, an autonomy
   ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery.build's slab clamp)
 
-ALL 168 FEATURE CHECKS (PLAN SEAM) PASSED
+-- R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing
+  ok   a candidate whose runs box fixes every level is not re-solved: on a fixed-speed install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)
+  ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
+  ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
+
+ALL 171 FEATURE CHECKS (PLAN SEAM) PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Feature modules: the surface seam ===
@@ -3432,9 +3480,9 @@ cloud-setup kernels: Sandybridge exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/tmp.2GkqtcaDS1/wt/custom_components/heatpump_optimizer/store.py", line 871, in save_held
+  File "/tmp/claude-0/wt4067/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/tmp/tmp.2GkqtcaDS1/wt/tests/features_surface.py", line 498, in async_save
+  File "/tmp/claude-0/wt4067/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -3443,7 +3491,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/tmp.2GkqtcaDS1/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/tmp/claude-0/wt4067/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -4262,6 +4310,17 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a house without wood publishes no firewood price key, and a wood house publishes it
   ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
 
+-- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
+  ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
+  ok   a step past the end of the price list counts its energy and hours at a zero price
+
+-- The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)
+  ok   the ring keeps the last eight weekly snapshots, taken or loaded
+  ok   a bias exactly on the band edge never counts toward the drift alarm; one ulp over does
+  ok   before the alarm raises, restore keeps a snapshot taken inside the streak
+  ok   during an alarm, a snapshot taken on the streak's first day is skipped for an older one
+  ok   restore warns once on a malformed accuracy field and never on an absent one
+
 -- apply_schedule on an install with no hot water (R11-D12-apply-schedule-dhw)
   ok   apply_schedule, hot water absent by presence, the card's save: no hot-water key stored, the day schedule stored, hot water still off
   ok   apply_schedule, hot water absent by presence, non-default windows: no hot-water key stored, the day schedule stored, hot water still off
@@ -4337,7 +4396,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
-ALL 590 FEATURE CHECKS (surface) PASSED
+ALL 597 FEATURE CHECKS (surface) PASSED
 
 === Feature modules: the plan seam ===
 
@@ -4401,7 +4460,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T02:31:45.318419+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-09T15:35:53.272912+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -4540,7 +4599,12 @@ No electricity price data available; skipping optimization until prices can be f
   ok   and one at twice each is not: a full store, a whole round trip, an autonomy
   ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery.build's slab clamp)
 
-ALL 168 FEATURE CHECKS (PLAN SEAM) PASSED
+-- R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing
+  ok   a candidate whose runs box fixes every level is not re-solved: on a fixed-speed install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)
+  ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
+  ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
+
+ALL 171 FEATURE CHECKS (PLAN SEAM) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
 rc=0

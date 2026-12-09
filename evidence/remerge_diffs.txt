@@ -1,0 +1,50 @@
+=== remerge-diff f1c73a52f
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21483 + both deltas = 21519
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1691 entries)
+  re-run the gate that owns this file before pushing
+f1c73a52f19a05016e8bafe8efdede3d0eba4569 39b8026443271b569dc1e2ae2bd12d6cf793aad4 436c55a4913155fc251a3926521774a4dda3fc29 ci: merge main
+=== remerge-diff a420f1ef8
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1692 entries)
+  re-run the gate that owns this file before pushing
+a420f1ef83c69569ef6bb46c833e32bf0a9052b7 f1c73a52f19a05016e8bafe8efdede3d0eba4569 14c9247afee4d13e9444d694b70cf3480c39948b Merge origin/main into fix/r11-owner-wood-cost-saving
+
+diff --git a/tests/features_surface.py b/tests/features_surface.py
+remerge CONFLICT (content): Merge conflict in tests/features_surface.py
+index da7f869182..8e1c9f97a4 100644
+--- a/tests/features_surface.py
++++ b/tests/features_surface.py
+@@ -2176,7 +2176,6 @@ for _ad_label, _ad_shape in _ad_shapes.items():
+             f"{_ad_label}, {'with' if _ad_with_sensors else 'without'} optional sensors", _ad_data))
+ 
+ 
+-<<<<<<< f1c73a52f1 (ci: merge main)
+ R.section("firewood's estimated cost against the metered saving (R11-OWNER-WOOD-COST-SAVING)")
+ # Owner ruling 2026-12-02: the settlement books each heated interval's wood
+ # fuel as a per-source fuel line (``wood_fuel.wood_settlement``: the
+@@ -2535,7 +2534,8 @@ R.check(
+     _wc_ledger.savings_pct(0.01, 1.0) is None and _wc_ledger.savings_pct(0.0101, 1.0) is not None,
+     repr((_wc_ledger.savings_pct(0.01, 1.0), _wc_ledger.savings_pct(0.0101, 1.0))),
+ )
+-=======
++
++
+ # ---------------------------------------------------------------------------
+ # R11-MUTPIN-narrative: the narrative's two bounds, the noise floor of a
+ # zero-energy line and a price list shorter than the schedule
+@@ -2591,7 +2591,6 @@ R.check(
+     f"{_nr_price_got}",
+ )
+ 
+->>>>>>> 14c9247afe (Merge pull request #4169 from tvofi/fix/r11-reintake-card-slot-floor)
+ 
+ # ---------------------------------------------------------------------------
+ # R11-MUTPIN-snapshots: the snapshot ring's edges
+=== remerge-diff 586073630
+586073630477b2fa1c977366899d80245d355dd2 f1c73a52f19a05016e8bafe8efdede3d0eba4569 a420f1ef83c69569ef6bb46c833e32bf0a9052b7 Merge commit 'a420f1ef83c69569ef6bb46c833e32bf0a9052b7' into fix/r11-owner-wood-cost-saving
+=== remerge-diff da591ca2f
+da591ca2f02f9cb542bafc4e0ecd398703327813 586073630477b2fa1c977366899d80245d355dd2 d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
