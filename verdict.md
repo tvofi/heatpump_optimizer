@@ -1,43 +1,33 @@
-Design review: revise da1848617ad7cf6f71dcde68a0d35474c0c5aff7 class-open
+Design review: approve eba2f64b5f0a36f0f298794d39e7a6fe816a2d54
 
-Round 3, the last round (`design-review.md`: the designer now re-cuts to the minimal shape a fixer can start from, and the points below become carries). I reviewed design.md at da18486175 from a detached worktree. I read the code at da79d963bd, the base the brief names. Nothing in optimizer.py, dhw_planner.py, tests/features.py, tests/features_plan.py or tests/entities.py changed between the note's base d6da72aa8c and da79d963bd, so the note's line numbers hold.
+Round 4, a fresh re-cut after the third revise (1ea63b2694, of da1848617a). I reviewed design.md at eba2f64b5f from a detached worktree. I read the code at 53a7d0b2c4, the base the note names and origin/main's tip. optimizer.py, dhw_planner.py and tests/features.py are byte-identical to da79d963bd there.
 
-Status of each round-2 item (451c9557a2, point 1, (a)-(d)):
-- (a) Both checks paired by one rule: closed (design.md:21, P1 step 4).
-- (b) An unambiguous match key: closed **across arms** only. Arms are matched by object identity (`_better_objective` returns one of its arguments, optimizer.py:2157-2163), and so is the walk (`shipped.walk`, optimizer.py:5967). **Within the shipped arm and `entry`, builds are still matched by schedule value** (design.md:21). Points 1 and 2 below cover what is still open.
-- (c) Check 2 under a perturbation, with its `[-1]` pairing as control: closed by the hand-built fixture (design.md:27).
-- (d) A mutation target on the pairing line: closed (design.md:28).
+Ruling quoted for P2, as the routed decision requires (design.md:5; Carry 2 of the brief): "split it. P1 is the minimal shape that unblocks #4183 (critical path). P2 runs after P1 merges, on the same seam, one after the other. An open point the minimal shape cannot close becomes a named carry (design-review.md)." With that, a P2 fixer may be dispatched once P1 merges. No decision is still open.
 
-1. class-open, design.md:19 and :21 (P1 steps 2 and 4). The candidate set ("the shipped arm or `entry`, schedule equal") contains builds priced at the zero-space-power forecast `planner._dhw_coil_wood_forecast(h)`. There are two such sites:
-   - the entry build at optimizer.py:5888-5889;
-   - `_avoid_priced_switches`'s switch candidate at optimizer.py:491-493, which is published at :516-518.
-   The entry build's schedule is also published by `_co_optimize` on each path that returns `dhw_power` (optimizer.py:4171, :4180, :4189-4192). These are the paths design.md:9 names itself. Main's check 1 compares only solved-space forecasts. It filters them at tests/features.py:17716 (`_wf_priced = [... if s and f is not None]`). P1 swaps in each build's own wood without naming that change in filter and without enumerating these sites.
-   On every such path, P1's check 1 compares a forecast made with zero space power against the walk's coil read. The note gives no prediction for that comparison. The null control at design.md:25 ("Unequal is a stop") leaves the outcome to the fixer instead of answering it.
-   Fix wanted:
-   - Enumerate every `_dhw_build` site whose schedule can be published: 5889, 492 and 4174.
-   - For each, state what (a) requires and the gap predicted at main.
-   - If a published schedule priced at zero power is a real gap at main, that is a production defect a tests-only P1 cannot land over. Name its owner: P2's shape, or a carry to the seam's owner.
-   - Otherwise, state the filter the re-paired check keeps, and why.
-   - Make the null control a stated prediction per path, not a stop.
+Status of 1ea63b2694's revise points:
+- Point 1 (zero-power builds): closed. The site table (design.md:28-35) lists every `_dhw_build(` call at the base: optimizer.py:490/492, 2077, 4174 and 5888. `git grep` finds no others, and no other `_dhw_coil_wood_forecast(h)` caller besides :492 and :5889. Each row says what (a) requires and gives a prediction at main. Its paths match the code:
+  - :4171 returns with the entry requirement still set.
+  - :4180 returns the entry schedule with the replan's requirement kept.
+  - :4189-4192 returns the entry schedule with the replan's requirement left in place.
+  - :522 sets the switch build's requirement.
+  The note names the red rows as a production gap with an owner (design.md:37, item zero-power-builds). It drops the solved-space filter instead of keeping it. The filter is at tests/features.py:17729; the note is right, and 1ea63b2694's ":17716" was wrong.
+- Point 2 (within-arm match): closed. B is matched by identity through `_realize_joint`, which is a module global at optimizer.py:481 and :5962. Q is matched by identity on `shipped.kept[1]`. `_build_dhw_requirements` builds a new `np.maximum` array for each call, and `_arm_state` (optimizer.py:2136-2153) restores the entry tuple between arms. Step 4's allclose(Q, B, 1e-4) is production's own adoption test at :4180, and it compares one fixed pair. R2 is the entry-and-same-arm fixture that was asked for, with a B-only control that moves under it.
+- Closed findings of 611e5b47 and 451c9557 stay closed: both checks pair through one function (design.md:19-24), and the hand-built records and mutation rows are kept (:44-54).
 
-2. class-open, design.md:21 (the within-arm residual of round-2 (b)). The entry build and a later build in the shipped arm can carry equal schedules: `_co_optimize`'s replan at optimizer.py:4174, or the switch build at :492. The replan case is the allclose path at :4180, which returns the entry's schedule. When the replan is exactly equal, both builds match. Equal schedules are the same whole-charge coincidence (dhw_planner.py:1242-1249) that round 2 named across arms.
-   Their woods differ: one is the zero-power forecast, the other the space-aware one. "Every candidate within cap" then fails check 1 on a plan whose schedule the correctly priced build reproduces. The hand-built fixture (design.md:27) covers only the cross-arm pair.
-   Fix wanted, either of:
-   - Pick the published build by identity inside the arm as well. The designer should verify which object survives `_avoid_priced_switches` and `_realize_joint` (optimizer.py:5956-5957) before keying on it.
-   - Keep value matching, state the required outcome for an entry-and-same-arm equal-schedule pair, and add that pair to the hand-built fixture with a control that would move under it.
-
-Routed, not revise points:
-- decision: orchestrator. The P1/P2 split and P2's `after: P1` (design.md:44) are still open. No P2 fixer is dispatched before that ruling is quoted on an approving verdict.
-
-Checked, and not revise points:
-- Seam (step 1): P1 is tests-only. The `_lowest_arm` wrapper works because optimizer.py:5983 calls it as a module global. P2's items stay in optimizer.py's `_lowest_arm`/`_solve_space`.
-- Freeze: the move to a seam script is the route the freeze rule names (tests/entities.py:46588-46592). The `home()` the note cites is at dev/audit/harnesses/features_freeze.py:153 (the note leaves its path unqualified).
-- Siblings in flight (step 5): design/R11-DHW-CANDIDATE-STAGE (e71dd640e2) routes its Carry 22 to `_co_optimize` as a decision for the orchestrator and edits nothing in the coil-wood block or `_lowest_arm`. No seam is claimed twice.
-- Cost (step 6): P1 moves one block and adds no net lines to tests/features.py. P2 is unchanged from revision 2. This fits the group.
-- D12: P1 touches no custom_components/** line. P2 keeps revision 1's matrix.
+Steps 1-6:
+- Seam: P1 is tests-only. It wraps `_lowest_arm` as the module global that optimizer.py:5983 calls. Check 2's during-build window works because each build makes exactly one `_dhw_planner_draws` call (dhw_planner.py:907, via `_dhw_window_floors`).
+- Freeze: the move follows tests/entities.py:46586 "tests/features.py is frozen in place".
+- P2 stays in optimizer.py `_lowest_arm`/`_solve_space`.
+- Shape: every behaviour P2 changes is D0-s3-02/#4183's.
+- Siblings: design/R11-SEAM-solver-coopt is landed (`_lowest_arm` is at the base). R11-DHW-CANDIDATE-STAGE (e71dd640e2) and r11-hotfix-solve-cost (344738bb57) claim neither `_lowest_arm` nor the coil-wood block. r11-owner-features-split, R11-SEAM-tests, R11-SEAM-cycle-solve and r11-d12-wood-plant name none of these symbols.
+- Evidence: the null control is stated per path. R3 and R4 show the detector failing on the defect, and R1 and R2 carry the controls. P2's forced run fails at #4183's head (design.md:71). Carry 0's drift handling is in P2 step 0.
+- D12: P1 touches no custom_components/** line. P2's matrix is present (design.md:75-85).
+- Cost fits the group.
 - vacuous_probe.py: not run. There is no code at this SHA (role: rerun nothing).
 
 Notes for the fixer:
-- P2 step 7 depends on point 1's answer. The all-off arm also runs `_avoid_priced_switches`, so it can publish the build priced at zero power from optimizer.py:492. Carry: R11-NIGHTLY-COLD-RANK (item zero-power-builds)
+- P2 step 6 names only the :492 build as a stop. The all-off arm also runs `_co_optimize`, so it can publish through :4171 or :4189-4192, and design.md:32-33 predicts both of those red. The step-6 stop covers all three red rows, with the per-kernel gap and the published site printed. Carry: R11-NIGHTLY-COLD-RANK (item zero-power-builds)
+- The :4171 row predicts check 1 red on wood. Separate a pricing defect from a wood-only gap: if the entry build credits raw draws at its zero-power wood (check 2 within cap), say so in the body rather than treating it as a credited-draw defect. Carry: R11-NIGHTLY-COLD-RANK (item zero-power-builds)
+- P1's receiving script is "expected tests/features_plan.py" (design.md:17). Run features_freeze.py's `home()` on the block and use the file it names, not the expectation. Carry: R11-NIGHTLY-COLD-RANK (item p1-home)
 
 Seat token count: not reported by this harness.
