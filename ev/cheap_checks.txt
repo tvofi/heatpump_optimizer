@@ -1,0 +1,9 @@
+
+STRUCTURE RATCHET PASSED
+
+NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main
+NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
+prod/version diff end
+  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  gate. Set GATE_SCOPE=full to run everything here and now.

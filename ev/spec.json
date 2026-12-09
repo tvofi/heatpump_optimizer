@@ -1,0 +1,68 @@
+[
+ {
+  "name": "L99_parse_dt_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": "    if isinstance(value, datetime):",
+  "new": "    if False:"
+ },
+ {
+  "name": "L128_parse_channel_GUARD_OFF_1375fd1e",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": "    if not isinstance(raw, (list, tuple)):",
+  "new": "    if False:"
+ },
+ {
+  "name": "L136_parse_channel_GUARD_OFF_6aa15d4b",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": "        if not isinstance(item, dict) or \"start\" not in item or \"end\" not in item:",
+  "new": "        if False:"
+ },
+ {
+  "name": "L152_parse_channel_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": "        if next_start < prev_end:",
+  "new": "        if next_start <= prev_end:"
+ },
+ {
+  "name": "L194_is_expired_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": ">= _instant(self.expires_at)",
+  "new": "> _instant(self.expires_at)"
+ },
+ {
+  "name": "L220_channel_pins_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": "                if len(step_starts) > 1",
+  "new": "                if len(step_starts) >= 1"
+ },
+ {
+  "name": "L236_CMP_BOUND_a",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": "any(start < step_end and",
+  "new": "any(start <= step_end and"
+ },
+ {
+  "name": "L236_CMP_BOUND_b",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": "and end > ref_at for",
+  "new": "and end >= ref_at for"
+ },
+ {
+  "name": "L238_RETURN_DEL",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": "        return pins\n",
+  "new": "        pass\n"
+ },
+ {
+  "name": "L318_build_override_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": "    if _instant(expires_ref) <= _instant(now):",
+  "new": "    if _instant(expires_ref) < _instant(now):"
+ },
+ {
+  "name": "L329_build_override_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/manual_plan.py",
+  "old": "    if _instant(expires_ref) > _instant(cap):",
+  "new": "    if _instant(expires_ref) >= _instant(cap):"
+ }
+]
