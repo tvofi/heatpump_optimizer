@@ -9749,7 +9749,6 @@ class Legend {
 
   load(cfg) {
     const hidden = {};
-    for (const s of SERIES_DEFS) if (s.hiddenByDefault) hidden[s.key] = true;
     // Config-provided initial visibility: `false` hides, `true` shows a
     // series that starts hidden.
     if (cfg.series) {
