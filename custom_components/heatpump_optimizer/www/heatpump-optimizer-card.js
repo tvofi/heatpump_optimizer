@@ -96,6 +96,7 @@ const STRINGS = {
     "health.input_grid_fee_entity": "Live fee sensor",
     "health.input_heat_pump_backup_heater_entity": "Space backup heater",
     "health.input_heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
+    "health.input_heat_pump_cop_entity": "Heat pump COP sensor",
     "health.input_heat_pump_defrost_entity": "Defrosting",
     "health.input_heat_pump_dhw_booster_entity": "Hot water tank booster",
     "health.input_heat_pump_energy_entity": "Heat pump energy meter",
@@ -196,6 +197,10 @@ const STRINGS = {
     "health.cop_reason_not_measurable": "COP cannot be measured on this install: it has no heat reading, and without one the efficiency shown is the model's own. A heat energy meter or a thermal power meter covering the heating circuit, hot water included, would measure it.",
     "health.cop_reason_estimated_inputs": "COP cannot be measured on this install: its power or heat reading is the pump's own estimate, so heat over power is the vendor model's COP. A real heat meter and power meter, the hot-water circuit included, would measure it.",
     "health.cop_reason_no_heat_reading": "The heat meter gave no usable reading in the interval.",
+    "health.cop_reason_sensor": "Measured by the COP sensor.",
+    "health.cop_reason_sensor_estimate": "COP cannot be measured on this install: the COP sensor is marked as the pump's own estimate. It still trains the efficiency correction. A COP computed from a real heat meter and power meter would measure it.",
+    "health.cop_reason_no_cop_reading": "The COP sensor gave no usable reading in the interval.",
+    "health.cop_reason_cop_learning_off": "Learning the COP correction is turned off in the options.",
     "health.cop_reason_awaiting_draw_evidence": "Waiting to see whether the power draw follows the plan.",
     "health.cop_reason_no_electric_meter": "Needs a power or energy meter on the heat pump.",
     "health.cop_reason_no_measured_power": "Waiting for a power reading from the heat pump.",
@@ -1037,6 +1042,7 @@ const STRINGS = {
     "health.input_grid_fee_entity": "Sensor för aktuell avgift",
     "health.input_heat_pump_backup_heater_entity": "Elpatron för värme",
     "health.input_heat_pump_capacity_limited_entity": "Begränsad effekt (nattläge)",
+    "health.input_heat_pump_cop_entity": "Värmepumpens COP-givare",
     "health.input_heat_pump_defrost_entity": "Avfrostning",
     "health.input_heat_pump_dhw_booster_entity": "Elpatron i varmvattenberedaren",
     "health.input_heat_pump_energy_entity": "Energimätare för värmepumpen",
@@ -1137,6 +1143,10 @@ const STRINGS = {
     "health.cop_reason_not_measurable": "COP går inte att mäta i den här installationen: den saknar värmeavläsning, och utan en sådan är verkningsgraden modellens egen. En värmemängdsmätare eller värmeeffektmätare som omfattar värmekretsen, varmvattnet inräknat, skulle mäta den.",
     "health.cop_reason_estimated_inputs": "COP går inte att mäta i den här installationen: dess effekt- eller värmeavläsning är pumpens egen uppskattning, så värme genom effekt är tillverkarmodellens COP. En verklig värmemätare och effektmätare, varmvattenkretsen inräknad, skulle mäta den.",
     "health.cop_reason_no_heat_reading": "Värmemätaren gav ingen användbar avläsning under intervallet.",
+    "health.cop_reason_sensor": "Mätt med COP-givaren.",
+    "health.cop_reason_sensor_estimate": "COP går inte att mäta i den här installationen: COP-givaren är markerad som pumpens egen uppskattning. Den tränar ändå verkningsgradskorrigeringen. En COP beräknad från en verklig värmemätare och effektmätare skulle mäta den.",
+    "health.cop_reason_no_cop_reading": "COP-givaren gav ingen användbar avläsning under intervallet.",
+    "health.cop_reason_cop_learning_off": "Inlärningen av COP-korrigeringen är avstängd i inställningarna.",
     "health.cop_reason_awaiting_draw_evidence": "Väntar på att se om effektuttaget följer planen.",
     "health.cop_reason_no_electric_meter": "Behöver en effekt- eller energimätare på värmepumpen.",
     "health.cop_reason_no_measured_power": "Väntar på en effektavläsning från värmepumpen.",
@@ -1926,6 +1936,7 @@ const STRINGS = {
     "health.input_grid_fee_entity": "Live-Entgelt-Sensor",
     "health.input_heat_pump_backup_heater_entity": "Zuheizer für Raumheizung",
     "health.input_heat_pump_capacity_limited_entity": "Leistung begrenzt (Nachtmodus)",
+    "health.input_heat_pump_cop_entity": "COP-Sensor der Wärmepumpe",
     "health.input_heat_pump_defrost_entity": "Abtauen",
     "health.input_heat_pump_dhw_booster_entity": "Heizstab im Warmwasserspeicher",
     "health.input_heat_pump_energy_entity": "Energiezähler der Wärmepumpe",
@@ -2023,6 +2034,10 @@ const STRINGS = {
     "health.cop_reason_not_measurable": "Die Leistungszahl (COP) lässt sich in dieser Installation nicht messen: Es gibt keinen Wärmewert, und ohne ihn ist die angezeigte Effizienz die des Modells. Ein Wärmemengenzähler oder ein Wärmeleistungszähler am Heizkreis, Warmwasser eingeschlossen, würde sie messen.",
     "health.cop_reason_estimated_inputs": "Die Leistungszahl (COP) lässt sich in dieser Installation nicht messen: Der Leistungs- oder Wärmewert ist die eigene Schätzung der Wärmepumpe, Wärme geteilt durch Leistung ist also die COP des Herstellermodells. Ein echter Wärmemengenzähler und Leistungszähler, Warmwasserkreis eingeschlossen, würde sie messen.",
     "health.cop_reason_no_heat_reading": "Der Wärmemengenzähler lieferte im Intervall keinen brauchbaren Wert.",
+    "health.cop_reason_sensor": "Vom COP-Sensor gemessen.",
+    "health.cop_reason_sensor_estimate": "Die Leistungszahl (COP) lässt sich in dieser Installation nicht messen: Der COP-Sensor ist als eigene Schätzung der Wärmepumpe markiert. Er trainiert die Effizienzkorrektur trotzdem. Eine COP aus einem echten Wärmemengenzähler und Leistungszähler würde sie messen.",
+    "health.cop_reason_no_cop_reading": "Der COP-Sensor lieferte im Intervall keinen brauchbaren Wert.",
+    "health.cop_reason_cop_learning_off": "Das Lernen der COP-Korrektur ist in den Optionen ausgeschaltet.",
     "health.cop_reason_awaiting_draw_evidence": "Wartet darauf, ob die Leistungsaufnahme dem Plan folgt.",
     "health.cop_reason_no_electric_meter": "Benötigt einen Leistungs- oder Energiezähler an der Wärmepumpe.",
     "health.cop_reason_no_measured_power": "Wartet auf einen Leistungswert der Wärmepumpe.",
@@ -11330,11 +11345,11 @@ function copState(cop) {
   const words = (code) => (STRINGS.en[`health.cop_reason_${code}`] !== undefined ? L(`health.cop_reason_${code}`) : null);
   const scale = readNumber(c.scale);
   if (c.alarm) return { value: L("health.model_cop_low"), reason: L("health.model_cop_alarm"), tone: "warn", watched: true };
-  if (obs === "not_measurable" || obs === "no_electric_meter" || obs === "estimated_inputs") {
+  if (obs === "not_measurable" || obs === "no_electric_meter" || obs === "estimated_inputs" || obs === "sensor_estimate") {
     return { value: "—", reason: words(obs), tone: "ok", watched: false };
   }
   if (readNumber(c.watched_buckets) > 0 && scale !== null) {
-    const source = obs === "heat_metered" ? words(obs) : "";
+    const source = obs === "heat_metered" || obs === "sensor" ? words(obs) : "";
     return { value: L("health.model_cop_normal", { v: scale.toFixed(2) }),
       reason: [L("health.model_cop_fine"), source].filter(Boolean).join(" "), tone: "ok", watched: true };
   }

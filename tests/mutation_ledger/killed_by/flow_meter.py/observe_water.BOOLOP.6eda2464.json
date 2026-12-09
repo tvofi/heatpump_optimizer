@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:observe_water BOOLOP 6eda2464",
+  "killed_by": "tests/features_inputs.py",
+  "old": "    counter = meter is not None and meter.counter",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`counter = meter is not None or meter.counter`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

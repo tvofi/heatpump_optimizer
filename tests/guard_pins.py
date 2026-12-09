@@ -3277,7 +3277,7 @@ def _lrn_cop_scale(electrical_kw):
     c._apply_cop_scale(1.0)
     # An inferred sample (the default config has no heat meter, which would refuse it first).
     with mock.patch.object(coordinator_mod, "probe_install",
-                           lambda cfg: SimpleNamespace(cop_sample=lambda h, d: False)):
+                           lambda cfg: SimpleNamespace(cop_sample=lambda h, d: False, cop_sensor=False)):
         c._fold_cop_evidence(3.0, electrical_kw, None, (3.0, False, None))
     return round(float(c._cop_scale), 6)
 

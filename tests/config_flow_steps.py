@@ -4336,6 +4336,30 @@ async def residual_statement_branches():
         f"errors={refused.get('errors')} refused={refused_options!r} saved={str(saved)[:200]}",
     )
     await recover(refused_flow, "entities_metering", dict(SAVE_CLOSE))
+    # R11-OUTSIDE-COP-SOURCE part 2 (#4002, Markus8510): a COP sensor with
+    # neither a power meter nor a heat counter is refused
+    # (``flow_meter.cop_entity_needs_power``); saved beside a power meter it saves.
+    _cop_save = {const.CONF_COP_ENTITY: "sensor.cop", **SAVE_CLOSE}
+    refused_flow, refused_entry, _ = fresh_options()
+    await refused_flow.async_step_entities_metering(None)
+    refused = await submit(refused_flow, "entities_metering", _cop_save)
+    refused_options = dict(refused_entry.options)
+    flow, _, _ = fresh_options()
+    await flow.async_step_entities_metering(None)
+    saved = await submit(flow, "entities_metering", {const.CONF_POWER_ENTITY: "sensor.hp_power", **_cop_save})
+    check(
+        "opt_entities_metering",
+        "error",
+        "a COP sensor without a power meter or a heat counter is refused and saves nothing; "
+        "saved beside a power meter it saves (null control)",
+        shows(refused, "entities_metering")
+        and (refused.get("errors") or {}).get("base") == "cop_entity_needs_power"
+        and const.CONF_COP_ENTITY not in refused_options
+        and saved.get("type") == "create_entry"
+        and (saved.get("data") or {}).get(const.CONF_COP_ENTITY) == "sensor.cop",
+        f"errors={refused.get('errors')} refused={refused_options!r} saved={str(saved)[:200]}",
+    )
+    await recover(refused_flow, "entities_metering", dict(SAVE_CLOSE))
     flow, entry, _ = fresh_options()
     await flow.async_step_entities_metering(None)
     result = await submit(
@@ -4649,12 +4673,14 @@ REGISTRY_SEED = {
     const.CONF_SPACE_SETPOINT_UNIT: "flow",
 }
 #: The render check's seed: a power switch also reveals the frost hold's two
-#: rows, and a mode select the no-cooling-circuit row. Kept apart, as the
-#: clearable roster needs both pickers offered undefaulted.
+#: rows, a mode select the no-cooling-circuit row, and a COP sensor its source
+#: and hot-water rows. Kept apart, as the clearable roster needs the pickers
+#: offered undefaulted.
 REGISTRY_RENDER_SEED = {
     **REGISTRY_SEED,
     const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp",
     const.CONF_HEAT_PUMP_MODE_ENTITY: "select.hp_mode",
+    const.CONF_COP_ENTITY: "sensor.cop",
 }
 
 
