@@ -1,0 +1,3 @@
+  FAIL a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow  [no value: [([], "TypeError: float() argument must be a string or a real number, not 'NoneType'"), ([], "TypeError: float() argument must be a string or a real number, not 'NoneType'")]; with a value: ([('number', 'set_value', {'entity_id': 'number.dhw_sp', 'value': 55})], {'type': 'create_entry', '
+
+1 of 576 FEATURE CHECKS (surface) FAILED
