@@ -1,0 +1,3 @@
+control (no carries-open group) -> OK, 1 groups
+carries-open group -> RAISED TypeError: object of type 'NoneType' has no len()
+ONE_SEAT_POOL in source: False | REFUSED in source: False | hard-coded r11 state path: True
