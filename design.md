@@ -37,7 +37,26 @@ So the store gives f times the metered q, and the source gives the rest (composi
 
 The interval mean then equals the metered kW unless the tank bound binds. When it binds, the shortfall (metered less the delivered mean) stays in the ledger and no store goes below its floor. Two cases leave the step unforced: modelled mean ≤ 0 with metered > 0 (factor 1.0, ledger flag set, nothing fabricated), and an unvalved layout (the keyword is accepted and not read).
 
-**Subdivided steps (note dr-nsub).** k is constant over the second pass. At `n_sub == 1` the second pass reads the same temperatures as the first, so the mean equals metered exactly unless bounded; that equality is pinned with `==`. At `n_sub > 1` later sub-steps see zone temperatures already moved by the extra (k − 1) heat, so each circuit's drive shifts. The deviation is second order: relative error at most |k − 1| × ua × dt_hours ÷ (2 × C_zone), the zone store's first-order response over the step. The test computes that bound from its own parameters, asserts the deviation under it, and states the reason in its docstring. No iteration is added (see the alternatives).
+**Subdivided steps (note dr-nsub; amendment 1).** Amendment 1 answers the fixer's stop at `handoff-wip/r11-owner-flow-meter-heat-p2` 9ef39e8f35 (BLOCKED.md) under the orchestrator's option (a), mandate 6893738184. Base 8ce7daeccd; production there equals fadeb8cda1 (`git diff --stat fadeb8cda1 8ce7daeccd -- custom_components` is empty), so every other section carries unchanged. The probe below was re-run on the fixer's WIP 1fa1ae77f9 (base 11409a606b, an ancestor of 8ce7daeccd) and reproduces BLOCKED.md's table to the printed digit.
+
+*Why one corrective pass is not enough.* The approved bound (|k − 1| × ua × dt_hours ÷ (2 × C_zone)) counted only the zone store. A valved step on a small tank is subdivided by the tank's own stability ratio (n_sub 26 at 10 L, 8 at 35 L, 3 at 100 L, 1 at 300 L), and the tank's sub-step feedback is first order: with k < 1 the tank keeps the heat not drawn, warms, and later sub-steps draw more through min(T_buf, flow_set). Measured single-pass error: +75.6 % at 10 L and +12.2 % at 35 L (k = 0.5), against a stated 0.6-1.5 %.
+
+*What iterates.* Only the scalar k of the one metered step. Pass 0 runs the sub-step loop unforced from the opening state and books the modelled emitter mean m₀; k₁ = metered ÷ m₀ (today's second pass). Each forced pass i restores the opening state, runs the whole sub-step loop with k_i constant across its sub-steps, and books its delivered mean d_i; the next factor is k_{i+1} = k_i × metered ÷ d_i. The map converges where the delivered mean is monotone in k and the tank bound does not bind: every k < 1 row and every 100 L and 300 L row in the table.
+
+*Stop rule.* Stop at the first forced pass with |d_i ÷ metered − 1| ≤ 1e-4, or after the third corrective pass (forced passes k₁ … k₄), whichever is first; also stop if d_i ≤ 0 (no division). The cap is the probe's: by the third correction every row that converges sits within 0.0019 (10 L, k 0.8, the slowest: +0.2403, +0.2286, +0.1518, +0.0019); the rows still outside are the k > 1 small-tank rows, which wander without trend across passes (10 L k 1.5: −0.3264, −0.3325, −0.3128, −0.3325), so a fourth correction buys nothing measured. Passes used under this rule: 300 L 2 (n_sub 1 converges on k₁, as approved); 100 L 3-4; 35 L k < 1 4; 10 L k 0.5 4; the rest 5.
+
+*What the step publishes.* Always the last pass run: its end state, its delivered mean, k_last. The ledger's shortfall is metered less that pass's delivered mean, so the ledger and the published state describe the same pass. A new ledger flag beside the unforced flag, "not converged", is set when the cap is hit with the error above tolerance; on the k > 1 small-tank rows that is the tank-bound case the buffer-small row expects (shortfall > 0, no store below its floor, because `_tank_bounded_draw` caps every pass). k is not clamped: a large k on a tank-bound step only asks for heat the bound refuses. At n_sub == 1 pass k₁ reads the same temperatures as pass 0, so the mean equals metered exactly unless bounded; that equality stays pinned with `==`, and the iteration never runs there.
+
+*Measured (iter column, ≤ 3 corrections; probe at the end of BLOCKED.md, command `PYTHONPATH=tests/hastub:custom_components python3 nsub_probe.py`):*
+
+| buffer | n_sub | k 0.5 | k 0.8 | k 1.2 | k 1.5 |
+|---|---|---|---|---|---|
+| 10 L | 26 | +0.0000 | +0.0019 | −0.1581 tank-bound | −0.3325 tank-bound |
+| 35 L | 8 | +0.0000 | +0.0000 | −0.1455 tank-bound | −0.3279 tank-bound |
+| 100 L | 3 | +0.0000 | +0.0000 | −0.0000 | −0.0000 |
+| 300 L (null) | 1 | +0.0000 | +0.0000 | +0.0000 | +0.0000 |
+
+*Cost.* Sub-step loops per metered valved step: 1 on main, 2 in the approved note, at most 5 now (pass 0 plus four forced); the worst-case multiplier is 5× main's step and 2.5× the approved note's. Measured on the 10 L, k 0.8 cell (5 passes, n_sub 26, the table's worst) with the probe extended by a `perf_counter` loop over 2000 unforced steps: 345 µs a pass on this container, so about 1.7 ms per metered interval. The passes run only where the house keyword is set: `_replay_step` via `_replay_interval` (one step per closed interval, in the process worker) and `_propagated_slab`, the two interval learners' replays. The planning solve never passes the keyword (`optimizer.py`, `away.py`, `diagnosis.py`, `topology.py` and the trajectory loops are out of scope, as listed under sibling sites), so it runs one pass exactly as today. The fixer commits the extended probe under `dev/audit/harnesses/` as the cost and error harness, and states the per-pass time at both ends.
 
 **House reader (point 3).** `flow_meter.py` gains a reader beside `read_heat_output_kw`: flow × cp × (house supply − house return). The flow goes through the reader call P1 uses, `read_flow_kg_s` (`inputs.py:1336`), which normalises the entity's unit through `normalize_flow_kg_s` and `const.FLOW_UNIT_TO_KG_S` (`const.py:232`); an unlisted unit is no reading (`unknown_unit`), never a guess. Its outputs:
 - `None` when any of the three keys is unset or stale (`const.INPUT_MAX_AGE_MINUTES` entries for the three new keys), or the flow unit is unlisted;
@@ -148,14 +167,14 @@ The finding reproduces: UA bias tracks the COP error almost one for one. `comput
 
 - **Null first**: `tests/env_drift.py --all` byte-identical on every value-bearing fixture. Only `tests/golden/config_flow.json` moves (new keys and error keys), claimed in `tests/golden/claimed_drift.txt`.
 - **Failing tests**, in `tests/features.py` beside the P1 `read_heat_output_kw` checks: one per matrix row above, and
-  - (d) at n_sub 1 the mean `==` metered; at n_sub > 1 within the stated bound; source on, the store share equals f times the mean; source off with factor k equals k times the factor-1 law, not k²; the house fold on R3's emitter ΔT row converges within 1 %;
+  - (d) at n_sub 1 the mean `==` metered; at n_sub > 1, the dr-nsub grid: buffer 10 / 35 / 100 / 300 L × k {0.5, 0.8, 1.2, 1.5} on the probe's state, each row's relative error within 5e-4 of the measured table (5e-4 spans the tolerance stop at 100 L, where the rule stops at ±0.0001 to −0.0003 before the probe's fixed third pass); the converged rows also assert the not-converged flag false and, except 10 L k 0.8 (cap hit at +0.0019, flag true), error ≤ 1e-4; the four k > 1 rows at 10 and 35 L are pinned as tank-bound, not converged: flag true, error below −0.10, shortfall == metered less the published pass's mean, every store at or above its floor; the 300 L row is the null control, 2 passes and `==`; a pass-count assertion per row (cap: at most 5); and the single-pass arm (cap 0) reproduces the table's first column (+0.7563 at 10 L k 0.5), so a mutant that drops the iteration fails; source on, the store share equals f times the mean; source off with factor k equals k times the factor-1 law, not k²; the house fold on R3's emitter ΔT row converges within 1 %;
   - (d) the unvalved layout reads exactly as without the keyword; the modelled-zero step sets the flag and is unforced;
   - the reader's outputs, all eight units and an unlisted one on the house key;
   - (f) the three save rules, each pre-fill row, and suggestion-not-stored;
   - (g) the overwrite lands on the sample the fit pairs with that interval; `None` keeps the estimate and the flag false; a mixed series books per sample; the throttled `_valve_drive` passes `measured_heat_kw` for flagged samples only;
   - carry 3: the `_admits` triple and the latch reading.
 - **Harnesses**: the ported acd3d9156f harness and the G4 harness, each run at both ends.
-- **Mutation targets**: the factor's default and its multiplication at each of the three law sites and in `two_zone_lift`; k's division and the restore before the second pass; the modelled-zero branch; the unvalved not-read branch; the reader's bound, drop rule and unit path; each save rule; the suggestion-only write; (g)'s overwrite, its pairing match, the flag and its `None` branch; the `_valve_drive` flag test.
+- **Mutation targets**: the factor's default and its multiplication at each of the three law sites and in `two_zone_lift`; k's division and the restore before every forced pass; the update k × metered ÷ delivered; the tolerance comparison; the cap's bound (3 corrections); the d ≤ 0 stop; the not-converged flag; the shortfall read from the last pass; the modelled-zero branch; the unvalved not-read branch; the reader's bound, drop rule and unit path; each save rule; the suggestion-only write; (g)'s overwrite, its pairing match, the flag and its `None` branch; the `_valve_drive` flag test.
 
 ## Hot files, serial position, carries
 
@@ -176,13 +195,16 @@ Owed carries:
 3. Flow unit: the house reader goes through `read_flow_kg_s`; all eight units and one unlisted are pinned on the house key.
 4. Buffer small: its row, with the bound-binding expectation, the shortfall in the ledger and no store below its floor.
 
-Notes: dr-nsub (exact at n_sub 1, a stated bound otherwise), dr-provenance (a per-sample flag), dr-double (one application per path, pinned against k²), dr-lagcite (re-cited to `sysid.py:456-457` and the fit pairing, pinned by a test).
+Notes: dr-nsub (exact at n_sub 1; at n_sub > 1 a bounded fixed-point iteration of k, amendment 1), dr-provenance (a per-sample flag), dr-double (one application per path, pinned against k²), dr-lagcite (re-cited to `sysid.py:456-457` and the fit pairing, pinned by a test).
 
 ## Alternatives that lost
 
 - **Scale at the caller after the law returns.** The step would have to re-derive `dT_buf`, the clamp and the tank bound, creating a second owner of the store law beside `valve_store.py`.
 - **The harness's wrapper shape** (replace q, rebuild `dT_buf`). It bypasses `_tank_bounded_draw` and the hybrid split.
-- **Iterate k to a fixed point at n_sub > 1.** Exact equality on subdivided steps costs a further pass of the sub-step loop per metered interval, for an error the stated bound already caps.
+- **One corrective pass, no iteration** (the approved note's choice, reversed by amendment 1). Its rejection of iteration rested on a bound that counted only the zone store; the tank's first-order sub-step feedback on a small buffer leaves +75.6 % at 10 L and +12.2 % at 35 L (k 0.5). Iteration is now the shape (dr-nsub).
+- **Single pass with the pin restated as the measured error** (BLOCKED.md option b). Emitters over-deliver up to +75.6 % on small tanks, contrary to "the mean equals metered unless the tank bound binds".
+- **Leave n_sub > 1 steps unforced** (option c). Exact where applied, but 10-100 L tanks get no metered evidence, and 100 L already converges.
+- **Publish the best pass instead of the last.** It differs only on the four tank-bound rows (by up to 0.041, 35 L k 1.5), where the shortfall is booked either way, and needs a second saved end state per pass.
 - **One provenance bit per experiment, not per sample.** A source reading `None` for part of an experiment would book estimates as measured heat, or drop measured samples.
 - **The house meter as a sysid input.** On unvalved layouts it equals the pump's heat already read. On valved layouts it would need the emitter keyword in `_valve_drive`, and G4's finding names pump heat only.
 - **Widening `measured_heat` with the house meter.** The COP learner would read emitter heat as the pump's output, and carry 3's readers would move with no measured reason.
