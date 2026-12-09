@@ -384,6 +384,33 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-D3-PINS-solver 1e3d6835 GIL yield between starts
   ok   R11-D3-PINS-solver b53efc64 first-ranked start wins a tie
   ok   R11-D3-PINS-solver 92e6a72a all solves failed raises
+  ok   R11-D3-PINS-solver b25e80c5 off-pinned DHW energy re-bought
+  ok   R11-D3-PINS-solver cd7bc939 off-pin block reaches the planners
+  ok   R11-D3-PINS-solver 6999e2da DHW pin 0.5 plans as a force-on
+  ok   R11-D3-PINS-solver 7f026b4d pre-heat lead capped at the hold time
+  ok   R11-D3-PINS-solver 8fa714bb external heat suppresses 2 h of DHW
+  ok   R11-D3-PINS-solver a1576c72 external-heat coverage tie at requirement-0.5
+  ok   R11-D3-PINS-solver b1074e70 refill window is local
+  ok   R11-D3-PINS-solver a1bf87cc refill window spans 6 h
+  ok   R11-D3-PINS-solver ddf46025 demand 1e-6 under the ceiling is not spare
+  ok   R11-D3-PINS-solver b1a8d305 negative space demand prices as zero
+  ok   R11-D3-PINS-solver 24737298 zero step length returns no plan
+  ok   R11-D3-PINS-solver b7a6f145 LP raising returns no plan
+  ok   R11-D3-PINS-solver 2074f3ee unsuccessful LP returns no plan
+  ok   R11-D3-PINS-solver 64576dd5 COP-consistent first pass is final
+  ok   R11-D3-PINS-solver c1d6f40c zero tank decay plans without a warning
+  ok   R11-D3-PINS-solver be95c184 empty forecast is the neutral summary
+  ok   R11-D3-PINS-solver e53563e7 solar peak threshold is strict
+  ok   R11-D3-PINS-solver 7f048d78 solar fraction divisor floor
+  ok   R11-D3-PINS-solver 4c7e2963 rain threshold is strict
+  ok   R11-D3-PINS-solver 9644a454 rain intensity saturates
+  ok   R11-D3-PINS-solver deb28126 0.1 kW steps not logged active
+  ok   R11-D3-PINS-solver 4e5a67b9 0.1 kW steps not planned heating hours
+  ok   R11-D3-PINS-solver ed5e3ec5 0.1 kW steps count no pre-heat
+  ok   R11-D3-PINS-solver a66e1077 required now is the ready level in a window
+  ok   R11-D3-PINS-solver f56e3474 released space step reported
+  ok   R11-D3-PINS-solver 1721e50b released hot-water step reported
+  ok   R11-D3-PINS-solver 2693e4fc abandon frees forced-off slots only
   ok   R11-D3-PINS-inputs 37e0face short entity solar pads with zero
   ok   R11-D3-PINS-inputs 68c8ce17 partial Open-Meteo coverage logged
   ok   R11-D3-PINS-inputs 640a1a68 unset entity makes no lookup
@@ -450,6 +477,27 @@ Comfort miss (margin 0.00 °C) with curve bias -1.0 K applied; bias reset to 0
   ok   R11-RECUT-sysid b3c0e51c settle COP floored at 0.1 (D3-wave-b3c0e51c511b2618)
   ok   R11-RECUT-sysid 9dd05474 settle plan power floored at 0 (D3-wave-9dd0547496b091b0)
   ok   R11-RECUT-sysid 8840eb67 a settle abort ends the cycle (D3-wave-8840eb67a646cd97)
+  ok   R11-MUTPIN-sysid 7e3f92fd degenerate one-state plant predicts inf
+  ok   R11-MUTPIN-sysid f55b7c97 one-state peak covers the relax end
+  ok   R11-MUTPIN-sysid ccc76a52 a 1e-12 h remainder is not integrated
+  ok   R11-MUTPIN-sysid 32465940 LM takes no step that ties the cost
+  ok   R11-MUTPIN-sysid eb89783b LM damping floor
+  ok   R11-MUTPIN-sysid 5bc864cc LM step of exactly 1e-10 continues
+  ok   R11-MUTPIN-sysid f262c256 slab refusal UA and room-mass floors
+  ok   R11-MUTPIN-sysid ebe7af8b slab gains band is inclusive
+  ok   R11-MUTPIN-sysid 7e1c5191 zero UA variance is a zero half-width
+  ok   R11-MUTPIN-sysid 950dc213 a 1e-12 K night response holds at 0 kW
+  ok   R11-MUTPIN-sysid 1d68a67f sizer COP floor
+  ok   R11-MUTPIN-sysid 3896349a sizer bound is inclusive
+  ok   R11-MUTPIN-sysid 508ee035 sizer bisection stops at 0.01 kW
+  ok   R11-MUTPIN-sysid d11be060 sizer logs the one-state prediction
+  ok   R11-MUTPIN-sysid 99ddf8d0 excursion bound is inclusive
+  ok   R11-MUTPIN-sysid d7b0d9bd one settle row is adoptable-unknown
+  ok   R11-MUTPIN-sysid 9ba168ba a completed fit is logged
+  ok   R11-MUTPIN-sysid 8ea824b2 a 1e-6 h gap is no second difference
+  ok   R11-MUTPIN-sysid f030484a noise exactly a ninth of the spread is admitted
+  ok   R11-MUTPIN-sysid 9174794d drift span tempers the confidence
+  ok   R11-MUTPIN-sysid 0eeb79b8 heat-sink settle UA of 0 is skipped
 DHW anti-legionella cycle reached 59.0 °C but the completion could not be confirmed; it will be retried within a day
 DHW anti-legionella cycle reached 59.0 °C but the completion could not be confirmed; it will be retried within a day
 DHW anti-legionella cycle reached only 59.0 °C against a 60 °C target; the tank is not being disinfected
@@ -477,5 +525,67 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-topology a priced sensor gap adds the gap panel; an unpriced one does not
   ok   R11-MUTPIN-topology a zero or negative COP prices no miss instead of dividing by it
   ok   R11-MUTPIN-topology a Pulse-shaped candidate with no entity id is skipped, not proposed
+  ok   R11-MUTPIN-optimizer dacd4cc6 no holiday calendar gives no flags
+  ok   R11-MUTPIN-optimizer 78426205 fallback finite-difference step moves a large x0
+  ok   R11-MUTPIN-optimizer 5b2af4e0 a step landing on a bound is kept
+  ok   R11-MUTPIN-optimizer 26cd5e23 a plan 1e-9 lower does not win
+  ok   R11-MUTPIN-optimizer 6db9f7d9 empty horizon has no space reasons
+  ok   R11-MUTPIN-optimizer 43242c56 space step at the threshold is idle
+  ok   R11-MUTPIN-optimizer ac6d90d7 short room series read at its end
+  ok   R11-MUTPIN-optimizer 43242c56 hot-water step at the threshold is idle
+  ok   R11-MUTPIN-optimizer c87a208a short pins leave the bounds' tail free
+  ok   R11-MUTPIN-optimizer b5267853 bound pin 0.5 forces on
+  ok   R11-MUTPIN-optimizer c87a208a short pins leave the reasons' tail
+  ok   R11-MUTPIN-optimizer 69bbbda7 reason pin 0.5 reads manual
+  ok   R11-MUTPIN-optimizer 43e0c376 empty baseline is no load
+  ok   R11-MUTPIN-optimizer 19e7fefe long baseline truncated
+  ok   R11-MUTPIN-optimizer 54840de4 SciPy success is optimal
+  ok   R11-MUTPIN-optimizer ddd90b1f tank at ambient without demand survives
+  ok   R11-MUTPIN-optimizer ddd90b1f tank below ambient never over 1
+  ok   R11-MUTPIN-optimizer 1a5e5be6 zero house COP priced finitely
+  ok   R11-MUTPIN-optimizer a8295e2d zero buffer COP priced finitely
+  ok   R11-MUTPIN-optimizer 9bb715a6 zero single-sum COP priced finitely
+  ok   R11-MUTPIN-optimizer 055feb1c long step averages no empty slice
+  ok   R11-MUTPIN-optimizer 2295f470 boundary start is aligned
+  ok   R11-MUTPIN-optimizer 490abb71 steps to the window boundary
+  ok   R11-MUTPIN-optimizer 2641a2a6 empty forecast summary
+  ok   R11-MUTPIN-optimizer ed2d6ba6 200 W/m2 is not a peak
+  ok   R11-MUTPIN-optimizer 22184b9a solar fraction bounded both ways
+  ok   R11-MUTPIN-optimizer 253672a0 0.1 mm/h is not rain
+  ok   R11-MUTPIN-optimizer 86078a63 downpour capped at the multiplier
+  ok   R11-MUTPIN-optimizer 9d25ee00 no release, one solve and one check
+  ok   R11-MUTPIN-optimizer 7add1271 released space step reported
+  ok   R11-MUTPIN-optimizer 5fc3725f released hot-water step reported
+  ok   R11-MUTPIN-optimizer de6d4fb9 wholesale release spares free and forced-on pins
+  ok   R11-MUTPIN-optimizer d9b2b8a5 hold candidate 1e-9 better is not adopted
+  ok   R11-MUTPIN-optimizer d7face80 n-entry trajectory judged from its first
+  ok   R11-MUTPIN-optimizer 02bb0a69 no requirement, no tank shortfall
+  ok   R11-MUTPIN-optimizer b373b301 equal-length tank trajectory from its first
+  ok   R11-MUTPIN-optimizer 499eb4d6 long tank trajectory on the overlap
+  ok   R11-MUTPIN-optimizer 979263b5 empty requirement, no shortfall
+  ok   R11-MUTPIN-optimizer cf033f9b empty or mismatched plan proposes no hold
+  ok   R11-MUTPIN-optimizer d4fe0ab5 5 % spread is flat
+  ok   R11-MUTPIN-optimizer b467baf0 no refusal, no cap change
+  ok   R11-MUTPIN-optimizer 92c9617c breach past the pins walks back
+  ok   R11-MUTPIN-optimizer 796b2800 0.5 pin walked past
+  ok   R11-MUTPIN-optimizer 1a159a14 short room series read at its end
+  ok   R11-MUTPIN-optimizer 60d71c27 short floors hold their last
+  ok   R11-MUTPIN-optimizer 100f498e step past the pins is free
+  ok   R11-MUTPIN-optimizer 9384ba6e floor under a 0.5 pin is no breach
+  ok   R11-MUTPIN-optimizer 17730fd3 short tank requirement read on the overlap
+  ok   R11-MUTPIN-optimizer 32915bf0 off-block from step 0 released whole
+  ok   R11-MUTPIN-optimizer 37394cac short bounds leave the guess's tail
+  ok   R11-MUTPIN-optimizer e50408a5 price-shaped start inside the pump band
+  ok   R11-MUTPIN-optimizer 45535842 1e-6 kW surplus publishes no series
+  ok   R11-MUTPIN-optimizer df43b236 1e-6 kW surplus consumes nothing
+  ok   R11-MUTPIN-optimizer cb686f74 long plan read on the surplus overlap
+  ok   R11-MUTPIN-optimizer 8d062eb9 demand window requires the ready target
+  ok   R11-MUTPIN-optimizer ac159d7b 0.1 kW floor blocks are not planned hours
+  ok   R11-MUTPIN-optimizer 24899d07 0.1 kW floor blocks are not pre-heat hours
+  ok   R11-MUTPIN-optimizer 495d6b24 wood tank settles at its maximum
+  ok   R11-MUTPIN-optimizer 384d6fb8 tank rated under the flow reference keeps its rating
+  ok   R11-MUTPIN-optimizer 36d40b7b short outdoor series holds its last
+  ok   R11-MUTPIN-optimizer 40f9510e smoothed displace stays in its band
+  ok   R11-MUTPIN-optimizer 3b62d281 empty plan is the idle action
 
-ALL 465 GUARD PIN CHECKS PASSED
+ALL 575 GUARD PIN CHECKS PASSED
