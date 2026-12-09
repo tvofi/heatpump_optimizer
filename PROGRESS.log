@@ -10,3 +10,4 @@
 1796805126 CKPT packet rendered; delta is mutants.py M5 anchor snapshot ae5eeb367cfc
 1796805206 DONE returned: Fix review: merge e16d1d6c0b on probe/rev-4164-fc7cbaa7 (4c555332)
 1796857991 HB alive
+1796858308 CKPT review done; waiting CI classify snapshot d92747cf0361
