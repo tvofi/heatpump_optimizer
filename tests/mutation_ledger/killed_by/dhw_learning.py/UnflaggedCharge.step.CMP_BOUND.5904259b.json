@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge.step CMP_BOUND 5904259b",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        self.held, self.charged, self.heat_kwh = [obs], heat.dhw_kwh > 0.0, heat.dhw_max_kwh",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`self.held, self.charged, self.heat_kwh = [obs], heat.dhw_kwh >= 0.0, heat.dhw_max_kwh`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=4."
+}

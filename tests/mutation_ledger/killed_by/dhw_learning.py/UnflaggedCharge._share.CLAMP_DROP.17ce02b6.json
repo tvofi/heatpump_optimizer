@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge._share CLAMP_DROP 17ce02b6",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        booked_kwh = cap * sum(max(0.0, h.temp_drop - h.standby_k) for h in self.held)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`booked_kwh = cap * sum((0.0) for h in self.held)`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
