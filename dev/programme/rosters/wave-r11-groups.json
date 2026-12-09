@@ -15924,7 +15924,9 @@
    },
    "findings": [],
    "architect_note": "",
-   "carry": [],
+   "carry": [
+    "From r11-dx0-mirror-current-4193-mutvac2, body item 9d76c7f8: fixer-own-seam: contradiction: fixer.md builds a finding in the group's own seam in its PR, and this repair's brief limits it to the verdict's `## Block`. verdict/4193's finding at `50bba18b`: a failed `/releases` list is treated as an empty one, so the stale-asset drop deletes every kept asset (reproduced in verdict/4193 at `d7ed6e0a`, its release-list-failure evidence) is therefore not built here. Carry: R11-DX0-MIRROR-CURRENT (items 9d76c7f8)"
+   ],
    "source": "user",
    "after": [],
    "group": "R11-DX0-MIRROR-CURRENT",
