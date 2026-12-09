@@ -1,0 +1,24 @@
+    run = np.take_along_axis(cum, e_idx + 1, axis=-1) - np.take_along_axis(cum, s_idx, axis=-1)
+    run = np.where((s_idx == 0) & (codes == before), math.inf, run)
+    # Slot 0 cuts nothing (``cut`` is 0 there either way): step 0's stop is the join test below.
+    entry = np.zeros(codes.shape, dtype=bool)
+    entry[..., ::2] = (first != IDLE) & np.roll(first == IDLE, 1, axis=-1)
+    cut = np.maximum(s_idx, np.maximum.accumulate(np.where(entry, idx, 0), axis=-1))
+    stop = np.repeat(first == IDLE, 2, axis=-1)
+    next_stop = np.flip(np.minimum.accumulate(np.flip(np.where(stop, idx, idx[-1] + 1), -1), axis=-1), -1)
+    cut_end = np.minimum(e_idx, next_stop - 1)
+    cut_run = np.take_along_axis(cum, cut_end + 1, axis=-1) - np.take_along_axis(cum, cut, axis=-1)
+    cut_run = np.where((cut == 0) & (codes == before) & (not stopped), math.inf, cut_run)
+    left = np.where(s_idx > 0, np.take_along_axis(codes, np.maximum(s_idx - 1, 0), axis=-1), before)
+    right = np.where(e_idx < idx[-1], np.take_along_axis(codes, np.minimum(e_idx + 1, idx[-1]), axis=-1), IDLE)
+    return run, cut_run, left, right
+
+
+
+ALL 165 FEATURE CHECKS (PLAN SEAM) PASSED
+
+real	2m6.913s
+user	1m57.638s
+sys	0m0.433s
+
+[exited with code 0]

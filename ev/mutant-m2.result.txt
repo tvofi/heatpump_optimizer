@@ -1,0 +1,3 @@
+  FAIL carry 0af54cf3 (Bankaifan's recording): a hot-water share after heating in its own step, an idle step right of it, is served dhw_min (10), not the 5 min the idle step's mode time made of it, also with hot water again after the stop and at step 0 from running heating; controls, heating after it, or the plan's end with nothing known right of it, lengthen it by the 5 min it lacks either way; n
+1 of 165 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1

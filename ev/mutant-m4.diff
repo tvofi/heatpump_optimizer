@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/duty_legs.py b/custom_components/heatpump_optimizer/duty_legs.py
+index ea6384cf0c..da291b5d15 100644
+--- a/custom_components/heatpump_optimizer/duty_legs.py
++++ b/custom_components/heatpump_optimizer/duty_legs.py
+@@ -183,7 +183,7 @@ def _mode_runs(
+     entry = np.zeros(codes.shape, dtype=bool)
+     entry[..., ::2] = (first != IDLE) & np.roll(first == IDLE, 1, axis=-1)
+     cut = np.maximum(s_idx, np.maximum.accumulate(np.where(entry, idx, 0), axis=-1))
+-    stop = np.repeat(first == IDLE, 2, axis=-1)
++    stop = np.repeat(first != IDLE, 2, axis=-1)
+     next_stop = np.flip(np.minimum.accumulate(np.flip(np.where(stop, idx, idx[-1] + 1), -1), axis=-1), -1)
+     cut_end = np.minimum(e_idx, next_stop - 1)
+     cut_run = np.take_along_axis(cum, cut_end + 1, axis=-1) - np.take_along_axis(cum, cut, axis=-1)

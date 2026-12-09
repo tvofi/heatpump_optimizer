@@ -1,0 +1,27 @@
+plans per arm: 104976, arms: 24
+rule=dhw before=0 stopped=0 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=0 stopped=0 dhw_min=10: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=0 stopped=1 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=0 stopped=1 dhw_min=10: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=1 stopped=0 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=1 stopped=0 dhw_min=10: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=1 stopped=1 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=1 stopped=1 dhw_min=10: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=2 stopped=0 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=2 stopped=0 dhw_min=10: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=2 stopped=1 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=dhw before=2 stopped=1 dhw_min=10: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=space before=0 stopped=0 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=space before=0 stopped=0 dhw_min=10: exit_short head=0 base=11664 moved=11664 moved_elsewhere=0
+rule=space before=0 stopped=1 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=space before=0 stopped=1 dhw_min=10: exit_short head=0 base=11664 moved=11664 moved_elsewhere=0
+rule=space before=1 stopped=0 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=space before=1 stopped=0 dhw_min=10: exit_short head=0 base=11664 moved=11664 moved_elsewhere=0
+rule=space before=1 stopped=1 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=space before=1 stopped=1 dhw_min=10: exit_short head=0 base=11664 moved=11664 moved_elsewhere=0
+rule=space before=2 stopped=0 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=space before=2 stopped=0 dhw_min=10: exit_short head=0 base=11664 moved=11664 moved_elsewhere=0
+rule=space before=2 stopped=1 dhw_min=0: exit_short head=0 base=0 moved=0 moved_elsewhere=0
+rule=space before=2 stopped=1 dhw_min=10: exit_short head=0 base=11664 moved=11664 moved_elsewhere=0
+TOTAL moved_elsewhere=0 moved_dhw_first_or_off=0
+rc=0
