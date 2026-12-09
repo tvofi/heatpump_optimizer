@@ -9,3 +9,4 @@
 1796849570 HB alive
 1796849653 CKPT P1 prepr-clean at 6d9089c8fdd54c43c0ab528500217ff11ae791a6; BLOCKED pushed (topic collides with #4183) snapshot d9a27daf0094
 1796850174 HB alive
+1796850500 DONE P1 built at 6d9089c8fdd54c43c0ab528500217ff11ae791a6, prepr-clean; BLOCKED: topic r11-nightly-slow-lane maps to #4183, handoff push refused non-ff
