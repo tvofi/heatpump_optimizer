@@ -1,6 +1,0 @@
-== wtbase
-ARM nolever	registered=True	tracker(samples, window_mean_kw) before=(1, 1.5) after_3_meter_events=(4, 5.697)	event_samples_fed=3
-ARM ecl	registered=True	tracker(samples, window_mean_kw) before=(1, 1.5) after_3_meter_events=(4, 5.568)	event_samples_fed=3
-== wt
-ARM nolever	registered=False	tracker(samples, window_mean_kw) before=(1, 1.5) after_3_meter_events=(1, 1.5)	event_samples_fed=0
-ARM ecl	registered=True	tracker(samples, window_mean_kw) before=(1, 1.5) after_3_meter_events=(4, 5.64)	event_samples_fed=3
