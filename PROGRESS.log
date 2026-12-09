@@ -5,3 +5,4 @@
 1796856852 CKPT read d3 at design/R11-OUTSIDE-DHW-SHORT-CHARGE 8cb0174e; awaiting scout snapshot 577cc5501e9f
 1796856917 CKPT evidence: dhw_short_charge.py series on #4205 fixture, 6 charges; scout 2 mapping inputs snapshot 358a7c1a1acb
 1796857114 CKPT inputs mapped; writing design.md snapshot 2006254e7205
+1796857193 CKPT design pushed d72de356 snapshot af80b9333cef
