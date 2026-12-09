@@ -10,3 +10,4 @@
 1796859166 HB alive
 1796859174 CKPT read verdict d72de356 revise; base 2c2d7a2d snapshot d540b819e568
 1796859241 CKPT scouts dispatched for combi/layout/unit and duty_switch/reader facts snapshot 40401082f535
+1796859252 CKPT duty_switch/reader facts in; awaiting combi scout snapshot 0d6d195df8cf
