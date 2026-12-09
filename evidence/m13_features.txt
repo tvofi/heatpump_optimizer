@@ -1,8 +1,0 @@
-M13b_freeze_without_cop_key_features features rc=1 fail_lines=5
-  ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)
-  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
-  ok   the ratchet FAILS on an improvement instead of printing a note (#350)
-NULL features rc=1 fail_lines=5
-  ok   an unresolvable recorded_at FAILS the ratchet, it is not merely noted (#361)
-  FAIL and the path that proceeds still stamps a resolvable recorded_at (#363)  [recorded_at = 'unknown']
-  ok   the ratchet FAILS on an improvement instead of printing a note (#350)
