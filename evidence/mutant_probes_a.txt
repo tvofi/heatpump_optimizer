@@ -1,0 +1,29 @@
+=== tools/audit/seat/corpus_mirror.py:537 CONST_SWAP
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:537 CONST_SWAP: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:538 CALL_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:538 CALL_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:537 GUARD_OFF
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:537 GUARD_OFF: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:463 LINE_REVERT
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:463 LINE_REVERT: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:463 CONST_SWAP
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:463 CONST_SWAP: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:463 STMT_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:463 STMT_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:479 RETURN_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:479 RETURN_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:478 STMT_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:478 STMT_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:668 LINE_REVERT
+mutant_run: refusing: --mutant 'tools/audit/seat/corpus_mirror.py:668 LINE_REVERT' is not a mutant this diff draws (see --list)
+=== tools/audit/seat/corpus_mirror.py:668 CONST_SWAP
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:668 CONST_SWAP: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit

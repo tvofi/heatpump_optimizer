@@ -1,4 +1,0 @@
-pass1 rc 0 assets ['900', '901', '902'] kept ['900', '901', '902']
-pass2 (releases list 502) rc 0 assets [] kept []
-S4 not_reached: ['releases page 1: error: HTTP 502']
-S4 release assets unit: {'enumerator': "each release row's asset list", 'examined': 0, 'universe': 0}

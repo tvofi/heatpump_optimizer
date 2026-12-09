@@ -1,0 +1,33 @@
+=== tools/audit/seat/corpus_mirror.py:549 GUARD_OFF
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:549 GUARD_OFF: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:553 GUARD_OFF
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:553 GUARD_OFF: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:554 CALL_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:554 CALL_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:556 CALL_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:556 CALL_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:551 STMT_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:551 STMT_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:577 GUARD_OFF
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:577 GUARD_OFF: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:581 GUARD_OFF
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:581 GUARD_OFF: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:582 CALL_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:582 CALL_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:584 CALL_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:584 CALL_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:579 STMT_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:579 STMT_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
+=== tools/audit/seat/corpus_mirror.py:668 STMT_DEL
+mutant_run: per-mutant timeout 600s (given)
+PROOF tools/audit/seat/corpus_mirror.py:668 STMT_DEL: killed by tools/audit/seat/corpus_mirror.py, which the diff changed; green on the head and on an inert edit
