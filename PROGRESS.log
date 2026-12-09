@@ -17,3 +17,4 @@
 1796782089 HB alive
 1796782693 HB alive
 1796783298 HB alive
+1796783742 CKPT returned: handoff/r11-dx0-mirror-current 745a949214, handoff-body 512e503092; prepr clean. Step ref handoff-wip/r11-dx0-mirror-current NOT deleted: git push --delete hangs up at the proxy and REST ref delete is refused (HTTP 403); it equals the code tip snapshot d85d6f0132c6
