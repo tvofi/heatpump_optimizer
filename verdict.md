@@ -1,0 +1,16 @@
+Design review: revise 3728067c71ec7095773956c5967f281b0c409c2a architecture-unsound
+
+Reviewed design.md at 3728067c71 from a detached worktree; code read at base d6da72aa8c and at #4183's head 7544061ff4.
+
+1. architecture-unsound — design.md:60 (Evidence plan, measurement (a)) relies on a grader changed inside the same pull request. tests/features.py:17742-17745 at 7544061ff4 pairs the LAST `_dhw_coil_wood_forecast` call (`_wf_priced[-1]`) with the last published-trajectory run. Under design.md:19 the all-off arm runs first and the descended arm second, so whenever the all-off arm wins the last recorded forecast is the descended arm's and today's check fails by construction; the design therefore passes (a) only under the re-paired check 1 it edits in the same PR. The null control at design.md:60 compares the two pairings only at main and #4183's head, where at most one arm prices the coil, so it cannot show the re-pairing is neutral in the multi-arm case the fix creates. `optimizer.py` `_lowest_arm` (7544061ff4 L2146-2156) already has the same exposure when `branch_descents` ships a non-last arm. Fix wanted: land the check-1 re-pairing (forecast fed to the build whose schedule is the published DHW, as check 2 already pairs draws) as its own predecessor change with its null control, including a `branch_descents=True` coil-wood case where a non-last arm wins, merged before this fix, and name it as `After:`; this design's (a) then measures under a grader already on main.
+
+Checked and not revise points:
+- Seam (step 1): `_solve_space`, `_lowest_arm`, `_arm_state`, the nested `arm_through` (7544061ff4 L5954-5985) and `_better_objective` are all in optimizer.py; the all-off arm adds no write path outside it. `_arm_state` saves `_space_avail`, `_dhw_requirement`, `_combi_dhw_fraction` only; the coil forecast is not stored on self (dhw_planner.py:793-838), so no restore is needed for it. The design's step 5 trace covers the rest.
+- Shape (step 2): every behaviour moved is D0-s3-02's ranking or the coil-agreement invariant the CI red names.
+- Siblings (step 3): `_space_only_starts` excluded with reason; D12 matrix present with rows and a null control.
+- Siblings in flight (step 5): design/r11-hotfix-solve-cost changes the descent's capacity operand in `_relaxed_plans`, not `_lowest_arm` or the commit stage; design/r11-outside-dhw-short-charge-r2 names none of these symbols. No seam claimed twice.
+- Cost (step 6): one module plus tests and one docs paragraph; fits.
+
+Notes for the fixer:
+- The all-off arm runs the whole `arm_through` pipeline (`_co_optimize`, `_avoid_priced_switches`, `_realize_joint`, `simulate_trajectory_with_dhw`, objective) on every hot-water solve, since `_lowest_arm` is called unconditionally at 7544061ff4 L5985; the design states the measurement and the stop rule for (b) but no projection. Report the per-cycle `_dhw_build` / `simulate_trajectory_with_dhw` call counts at both ends before the kernel sweep, so an over-budget result stops early. Carry: R11-NIGHTLY-COLD-RANK (item cost-projection)
+- On the all-off arm with `branch_descents`, `first` must stay unappended (design skips `_relaxed_plans`), or the descended arms' `first[0]` cache (7544061ff4 L5133-5138) reads the all-off entry; pin that with the `branch_descents=True` row. Carry: R11-NIGHTLY-COLD-RANK (item first-cache)
