@@ -11119,6 +11119,9 @@ _LEGAL_NOTICE_MARKERS = {
     "en": ("experimental", "hobby project", "no warranty", "own risk"),
     "de": ("experimentelle", "Hobbyprojekt", "Gewährleistung", "eigenes Risiko"),
     "sv": ("experimentell", "hobbyprojekt", "garanti", "egen risk"),
+    "fi": ("kokeellinen", "harrastusprojekti", "takuu", "omalla vastuulla"),
+    "nb": ("eksperimentell", "hobbyprosjekt", "garanti", "eget ansvar"),
+    "da": ("eksperimentel", "hobbyprojekt", "garanti", "eget ansvar"),
 }
 _PROMISE_MARKERS = {
     "en": re.compile(r"\bguarant", re.I),
@@ -11134,9 +11137,10 @@ _LEGIONELLA_HEALTH_MARKERS = {
     "en": re.compile(r"kill|bacteri|recommend|\brules?\b|regulat|\d\s*°\s*C", re.I),
     "de": re.compile(r"abget|bakteri|empfehl|empfohlen|regel(?!mäßig)|vorschrift|verordnung|\d\s*°\s*C", re.I),
     "sv": re.compile(r"döda|bakteri|rekommend|regel(?!bund)|regler|föreskrift|\d\s*°\s*C", re.I),
-    "fi": re.compile(r"tappa|tuhoa|bakteer|suosit|sääntö|määräy|\d\s*°\s*C", re.I),
-    "nb": re.compile(r"drep|bakteri|anbefal|regel(?!m)|regler|forskrift|\d\s*°\s*C", re.I),
-    "da": re.compile(r"dræb|bakteri|anbefal|regel(?!m)|regler|forskrift|bekendtgørelse|\d\s*°\s*C", re.I),
+    # fi "säännöllinen" (regular) shares the stem of "säännöt" (rules).
+    "fi": re.compile(r"tappa|tuhoa|bakteer|suosit|sääntö|säännö(?!lli)|määräy|\d\s*°\s*C", re.I),
+    "nb": re.compile(r"drep|bakteri|anbefal|regel(?!m)|regl|forskrift|\d\s*°\s*C", re.I),
+    "da": re.compile(r"dræb|bakteri|anbefal|regel(?!m)|regl|forskrift|bekendtgørelse|\d\s*°\s*C", re.I),
 }
 _LEGIONELLA_DEFER_MARKERS = {
     "en": ("local guidance", "installer"),

@@ -13271,7 +13271,10 @@ check("without an indoor reading the corner now label is absent",
     // owning page's (never the quick_setup / modbus_prefill shortcuts), and
     // the card's label is it less the language's optional marker.
     const SHORTCUT = new Set(["quick_setup", "modbus_prefill"]);
-    const STRIP = { en: [" (optional)"], sv: [" (valfri)", " (valfritt)"], de: [" (optional)"] };
+    const STRIP = {
+      en: [" (optional)"], sv: [" (valfri)", " (valfritt)"], de: [" (optional)"],
+      fi: [" (valinnainen)"], nb: [" (valgfri)", " (valgfritt)"], da: [" (valgfri)", " (valgfrit)"],
+    };
     const FILES = { en: "custom_components/heatpump_optimizer/strings.json" };
     const tbl = fn("STRINGS");
     for (const lang of Object.keys(tbl)) if (lang !== "en") FILES[lang] = `custom_components/heatpump_optimizer/translations/${lang}.json`;
@@ -13365,7 +13368,10 @@ check("without an indoor reading the corner now label is absent",
         },
       });
       const esc = fn("esc");
-      const NO_DATA = { en: /with no samples|dash means/, sv: /utan mätningar|streck betyder/, de: /ohne Messwerte|Strich bedeutet/ };
+      const NO_DATA = {
+      en: /with no samples|dash means/, sv: /utan mätningar|streck betyder/, de: /ohne Messwerte|Strich bedeutet/,
+      fi: /ilman näytteitä|viiva tarkoittaa/i, nb: /uten målinger|strek betyr/, da: /uden målinger|streg betyder/,
+    };
       check("hover spec: every card language names its no-data wording",
         Object.keys(fn("STRINGS")).every((lang) => NO_DATA[lang]), Object.keys(NO_DATA).join(","));
       for (const [lang, noData] of Object.entries(NO_DATA)) {
@@ -14664,7 +14670,10 @@ check("without an indoor reading the corner now label is absent",
   // driven with a valid hot-water window and an invalid quiet one: each must
   // print the error and call no service. A handler that checked hot-water
   // windows only would let the quiet one through.
-  const hotWord = { en: /hot water/i, sv: /varmvatten/i, de: /warmwasser/i };
+  const hotWord = {
+  en: /hot water/i, sv: /varmvatten/i, de: /warmwasser/i,
+  fi: /lämmin vesi|lämpimän veden|käyttöve/i, nb: /varmtvann/i, da: /varmt vand|varmtvand/i,
+};
   check("user text: the invalid-window error names no channel, in every card language",
     langs.every((l) => hotWord[l]) && langs.every((l) => !hotWord[l].test(tbl[l]["errors.invalid_window_time"])),
     langs.map((l) => `${l}: ${tbl[l]["errors.invalid_window_time"]}`).join(" | "));
