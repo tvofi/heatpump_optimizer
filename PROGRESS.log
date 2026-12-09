@@ -1,3 +1,4 @@
 1796808597 INIT r11-seam-product-text-4196-red
 1796808606 HB alive
 1796808800 CKPT diagnosed reds: gate<-pr-contract<-codescan_wait carried-over steps:[]; mutation green (autofix 7dcfee6a); closures red at 7dcfee6a repaired by 025f949d snapshot 46888079b610
+1796808883 CKPT body rewritten; vacuous probe PASS; scoped prepr running snapshot 97c47a5fd8e5
