@@ -59,12 +59,12 @@ def reading_of(value: float, unit: Any) -> bool | None:
     """The external-heat slot's number read as on/off by its unit (#4001,
     Markus8510), ``None`` where the unit names nothing this slot can read.
 
-    ``value`` is ``InputReader.read``'s, already in model units, so a
-    temperature is degC whatever the sensor's unit and is the flue test; a
+    ``value`` is ``InputReader.read``'s, already in model units. A
+    temperature is degC whatever the sensor's unit, and is the flue test. A
     power unit is converted to kW and reads on above
-    ``EXTERNAL_HEAT_POWER_ON_KW``; no unit reads 0 and 1 as off and on, and
-    any other number as a flue probe, because a unitless wattage cannot be
-    told from a unitless probe; an energy or other unit is ``None``.
+    ``EXTERNAL_HEAT_POWER_ON_KW``. No unit reads 1 as on and any other number
+    as a flue probe: a unitless wattage cannot be told from a unitless probe.
+    An energy or other unit is ``None``.
     """
     if unit is None:
         # A 0/1 flag: 0 is off by the flue test too, so only 1 needs a branch.
