@@ -13171,7 +13171,7 @@
    "architect_note": "",
    "brief": "Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-generalization), on the owner's order of 2026-12-04 that implemented features be checked against every setup, and his rule of the same day that every feature brief carries a combination matrix and a null control. Seam: external heat; custom_components/heatpump_optimizer/external_heat.py owns the detector and wood_mean_temperature; its callers are the coordinator's observation wiring, the two-tank seed and wood_share in thermal_model.py, and the wood layouts in topology.py. It covers: survey gap G3 (READ): with only the wood tank's top probe mapped, wood_mean_temperature returns the top reading less a fixed 5 K whatever the tank size, stratification or fire phase, so the published energy left and the two-tank seed are off by the true offset less 5 K times volume times c_w (a 2 K error on 1000 L is about 2.3 kWh; exact with both probes). Survey lead L1: the displacement law in the detector is a two-tank mix through one 4-way valve; whether the topology admits wood into the heat pump's own buffer as a single store, or a 3-way valve, and what the law returns there, is unchecked. Survey gap G1's general rule (a level the detector reads as measured is passed only from a probe that reads ok or from the model that owns it; else none, the detector's own contract) where R11-D12-wood-hp-tank-probe's direct fix does not already answer it. And, routed here because R11-OUTSIDE-HYBRID-SOURCE's head is frozen (pull request 4106 open): external heat that is not wood. wood_furnace_inferred in custom_components/heatpump_optimizer/wood_fuel.py reads the generic external-heat keys as wood, the ledger's saving-includes-wood rule then applies to a non-wood source, and the options flow offers the external-heat rows only inside the wood block. The design states, against the hybrid design (design/r11-outside-hybrid-source), how a non-wood second source is told apart from wood. L, DESIGN FIRST (decision 0014): designer.md, design-review.md, fixer only on Design review: approve; no precise failing test exists for a layout until the design states which layouts the topology admits and what the detector returns in each. Starts after R11-OUTSIDE-HYBRID-SOURCE's design names how a priced second source shares external_heat.py. Combination matrix: wood layout (separate tank and 4-way valve; wood into the heat pump's buffer as a single store; separate tank and 3-way valve; wood coil into DHW only); buffer probe mapped or absent; valve-outlet probe mapped or absent; wood probes top and bottom, top only, none; two-tank model on or off; DHW present or absent; external heat wood or not wood; every cell against no wood furnace, where the detector must stay inert. Null control: an install with both wood probes, a buffer probe and the 4-way layout reads exactly today's free heat and wood energy; with no wood furnace nothing changes. Every figure in the survey is a snapshot at origin/main 9425e7af4f: re-measure at your own merge base, and dismiss with the number what main already answers.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "note": "cut 2026-12-05 from the D12 survey (645103d828): G3, L1, G1's general rule, and the hybrid matrix row (external heat that is not wood), whose owner R11-OUTSIDE-HYBRID-SOURCE has pull request 4106 open; overlap admitted (R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-hp-tank-probe, R11-D12-tank-ambient): overlap admitted: a D12 survey group (645103d828) on its own seam; shared files are ordered by hot-file merge",
     "pr": 4147,
@@ -13179,13 +13179,13 @@
     "next_step": "Part B (carries 4-6 and the docs-supported-installs design carry) after #4067 merges; Part A merged as #4147"
    },
    "carry": [
-    "D12 survey pass 2 propagations into the external-heat-that-is-not-wood matrix row (from handoff-body/r11-d12-survey-p2 at 3a1d949694, READ): (1) a numeric external-heat entity is tested above 30.0 as a flue temperature in the coordinator although the slot offers any sensor, so a boiler's kW or W power sensor or a 0/1 numeric is misread (12 kW reads off, 31 W standby reads on), and a False override is authoritative in external_heat.py; (2) the detector's compressor-off inference in external_heat.py sees no backup heater, booster or disinfection signal, so with no power sensor a booster heating the tank reads as a fire; (3) the wood-only sites a generic source inherits: the coordinator's wood_heated tagging into ledger.py, topology.py drawing a wood tank, sensor.py's saving_includes_wood, and the detector sized by wood_tank_volume_l. Each is a matrix row of this group's design, with a null control on a wood install.",
+    "D12 survey pass 2 propagations into the external-heat-that-is-not-wood matrix row (from handoff-body/r11-d12-survey-p2 at 3a1d949694, READ): (1) a numeric external-heat entity is tested above 30.0 as a flue temperature in the coordinator although the slot offers any sensor, so a boiler's kW or W power sensor or a 0/1 numeric is misread (12 kW reads off, 31 W standby reads on), and a False override is authoritative in external_heat.py; (2) the detector's compressor-off inference in external_heat.py sees no backup heater, booster or disinfection signal, so with no power sensor a booster heating the tank reads as a fire; (3) the wood-only sites a generic source inherits: the coordinator's wood_heated tagging into ledger.py, topology.py drawing a wood tank, sensor.py's saving_includes_wood, and the detector sized by wood_tank_volume_l. Each is a matrix row of this group's design, with a null control on a wood install. [moved: R11-OUTSIDE-HYBRID-SOURCE-P2]",
     "From r11-d12-wood-hp-tank-probe, body item 889297f5: D12 gap outside this diff: on a single-tank layout, a wood install now gets no mix credit (free heat 0, wood energy None) unless a buffer probe is mapped, and no surface says so. The `valve_outlet_temp_entity` description in `translations/en.json` says \"With the tank sensors it tells the plan how much of the heating a fire is covering\". The `buffer_tank_temp_entity` description names only standing-loss learning (`grep -n \"buffer_tank_temp_entity\\|valve_outlet_temp_entity\" custom_components/heatpump_optimizer/translations/en.json`). The wood plant's setup surface should name the buffer probe as the mix's cold side outside the two-tank layout. Carry: R11-D12-wood-plant (items 889297f5)",
     "From r11-docs-supported-installs, body item 3ee8a4f0: Design Carry 3: a group that merges after this one and moves a gate the table renders reddens `check_supported_installs` on docs/setup.md; the repair is `python3 -I tools/audit/enumerate.py d12-installs --markdown` into the block, never a hand edit, and a removed predicate (R11-OWNER-WOOD-COST-SAVING's `saving_includes_wood`, if #4067 removes it) is a registry row removed or re-pointed. Carry: R11-OWNER-WOOD-COST-SAVING (items 3ee8a4f0) [moved: R11-OWNER-WOOD-COST-SAVING]",
     "From r11-docs-supported-installs, body item 820e3ccc: Design Carry 3: a group that merges after this one and moves a gate the table renders reddens `check_supported_installs` on docs/setup.md; the repair is `python3 -I tools/audit/enumerate.py d12-installs --markdown` into the block, never a hand edit, and a removed predicate (R11-OWNER-WOOD-COST-SAVING's `saving_includes_wood`, if #4067 removes it) is a registry row removed or re-pointed. Carry: R11-D12-wood-plant",
-    "From r11-d12-wood-plant-4147-red, body item 13a438b3: (pass-2 rows): override units (row 15) and the generic keys read as wood (row 12) are Part B. The booster with no power sensor (row 14) is built here. Carry: R11-D12-wood-plant (Part B, after #4067)",
+    "From r11-d12-wood-plant-4147-red, body item 13a438b3: (pass-2 rows): override units (row 15) and the generic keys read as wood (row 12) are Part B. The booster with no power sensor (row 14) is built here. Carry: R11-D12-wood-plant (Part B, after #4067) [moved: R11-OUTSIDE-HYBRID-SOURCE-P2]",
     "From r11-d12-wood-plant-4147-red, body item 08f6bf71: (items 889297f5): the buffer probe as the mix's cold side in the outlet and buffer descriptions is design W5, a strings change in Part B. Carry: R11-D12-wood-plant (Part B, after #4067)",
-    "From r11-d12-wood-plant-4147-red, body item 21c7c415: (items 3ee8a4f0): this part moves no gate that `docs/setup.md`'s supported-installs table renders, because it adds no option and no predicate. Part B adds both, the source kind and the external-heat predicate. It repairs the block with `python3 -I tools/audit/enumerate.py d12-installs --markdown` when it moves a rendered gate. Carry: R11-D12-wood-plant (Part B, after #4067)"
+    "From r11-d12-wood-plant-4147-red, body item 21c7c415: (items 3ee8a4f0): this part moves no gate that `docs/setup.md`'s supported-installs table renders, because it adds no option and no predicate. Part B adds both, the source kind and the external-heat predicate. It repairs the block with `python3 -I tools/audit/enumerate.py d12-installs --markdown` when it moves a rendered gate. Carry: R11-D12-wood-plant (Part B, after #4067) [moved: R11-OUTSIDE-HYBRID-SOURCE-P2]"
    ],
    "source": "user",
    "files": [
@@ -16002,7 +16002,11 @@
    },
    "fixerModel": "opus",
    "reviewerModel": "opus",
-   "carry": [],
+   "carry": [
+    "From r11-d12-wood-plant (#4147), D12 survey pass 2 propagations into the external-heat-that-is-not-wood matrix row (handoff-body/r11-d12-survey-p2 at 3a1d949694): (1) a numeric external-heat entity is tested above 30.0 as a flue temperature in the coordinator although the slot offers any sensor, so a boiler kW or W power sensor or a 0/1 numeric is misread (12 kW reads off, 31 W standby reads on), and a False override is authoritative in external_heat.py; (2) the booster with no power sensor (row 14) was built in #4147; (3) the wood-only sites a generic source inherits: the coordinator wood_heated tagging into ledger.py, topology.py drawing a wood tank, sensor.py saving_includes_wood, and the detector sized by wood_tank_volume_l. Each is a matrix row of the generic-source design, with a null control on a wood install. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2",
+    "From r11-d12-wood-plant (#4147), carry item 13a438b3 (pass-2 rows of the wood-plant D12 matrix): override units (row 15) and the generic keys read as wood (row 12) remain; the booster with no power sensor (row 14) was built in #4147. Both rows read the generic external-heat source after #4067 merges. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 13a438b3)",
+    "From r11-d12-wood-plant (#4147), carry item 21c7c415: #4147 moved no gate the docs/setup.md supported-installs table renders. The generic source kind and the external-heat predicate move one; the group that adds them repairs the block with python3 -I tools/audit/enumerate.py d12-installs --markdown in the same pull request. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 21c7c415)"
+   ],
    "group": "R11-OUTSIDE-HYBRID-SOURCE-P2",
    "size": "L",
    "issues": [
@@ -16278,6 +16282,94 @@
     "custom_components/heatpump_optimizer/running_signal.py",
     "custom_components/heatpump_optimizer/wear.py",
     "custom_components/heatpump_optimizer/draw_range.py"
+   ]
+  },
+  {
+   "group": "R11-D12-WOOD-MIX-PROBE-TEXT",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "S",
+   "wave": null,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "strings.json",
+    "en.json"
+   ],
+   "fixture": false,
+   "owner_gate": "",
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Owns carries 889297f5 and 08f6bf71 of R11-D12-wood-plant (#4147, design item W5). On a single-tank layout a wood install gets no mix credit (free heat 0, wood energy None) unless a buffer probe is mapped, and no setup surface says so. The valve_outlet_temp_entity description says that with the tank sensors it tells the plan how much of the heating a fire is covering; the buffer_tank_temp_entity description names only standing-loss learning. Fix: both descriptions name the buffer probe as the mix cold side outside the two-tank layout, in every shipped language, with the wording rule R11-SEAM-product-text settled. Direct fix, no designer. Failing test first: a strings check that the two descriptions name the buffer probe role. Carry a D12 combination matrix (single-tank and two-tank layouts, buffer probe mapped or not, wood or no wood) and a null control (a two-tank install, whose mix credit does not depend on the buffer probe, keeps its current reading).",
+   "enumeration": "grep -n \"buffer_tank_temp_entity\\|valve_outlet_temp_entity\" custom_components/heatpump_optimizer/translations/en.json custom_components/heatpump_optimizer/strings.json",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's instruction (owner ruling 12-04: carries route to live groups, no part-N re-fires) from R11-D12-wood-plant carries 889297f5 and 08f6bf71; no live group owns the wood setup descriptions (R11-SEAM-product-text is carries-open); overlap admitted (R11-OWNER-LANGUAGES, R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): owner of R11-D12-wood-plant carries 889297f5 and 08f6bf71; carries route to live groups, owner ruling 2026-12-04"
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/translations/de.json"
+   ]
+  },
+  {
+   "group": "R11-D3-PINS-ok-value",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "size": "S",
+   "wave": null,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "features_inputs.py"
+   ],
+   "fixture": false,
+   "owner_gate": "",
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Owns review item bb5e098c of R11-D12-wood-plant (#4147 verdict comment 7471249538). Dropping the ok guard in InputReading.ok_value (inputs.py: return self.value instead of self.value if self.ok else None) survives every closure script the reviewer ran (features_inputs.py, guard_pins.py, features.py, features_model.py, features_plan.py, features_actuation.py, features_surface.py, edge.py, debug_collect.py, wood_advisor.py, stress.py). The mutant is not equivalent: _age_gate keeps value populated on a stale reading, so a stale outlet, wood, power, house power or energy reading would reach the detector and the ledger as current. Tests only: one check that a stale reading's ok_value is None while value is kept, killing the mutant at every coordinator site. Mutation proof: the guard-dropped mutant fails the check, the head passes it. Null control: a fresh reading's ok_value equals its value.",
+   "enumeration": "grep -n \"ok_value\" custom_components/heatpump_optimizer/inputs.py custom_components/heatpump_optimizer/coordinator.py",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's instruction (owner ruling 12-04: carries route to live groups) from R11-D12-wood-plant review item bb5e098c; every input-seam and inputs pin group is done; overlap admitted (R11-D12-no-indoor-lower-floor): owner of R11-D12-wood-plant review item bb5e098c; carries route to live groups, owner ruling 2026-12-04"
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    "tests/features_inputs.py"
    ]
   }
  ]
