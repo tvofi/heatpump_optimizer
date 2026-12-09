@@ -1,5 +1,0 @@
-class_excess_loc base=16930 head=16931 2d1d=16930
-module_excess_loc base=21483 head=21498 2d1d=21483
-max_class_loc base=7589 head=7584 2d1d=7589
-tank_room_temp thermal_model head: 7 b440: 7
-buffer_room_temp tm+vs head: 8 tm b440: 8
