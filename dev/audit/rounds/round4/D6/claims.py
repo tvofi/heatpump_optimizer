@@ -469,8 +469,9 @@ eq("C17", "README.md:## Services", "the Services table names exactly services.ya
    sorted(m.group(1) for m in re.finditer(r"^\| `([a-z_]+)` \|",
           re.search(r"^## Services\n(.*?)(?=^## )", README, re.M | re.S).group(1), re.M)),
    sorted(SERVICES_YAML))
-eq("C18", "README.md + docs/configuration.md", "set_thermal_parameters takes 31 fields",
-   CMD, 31, len(schema_keys(SCHEMAS["set_thermal_parameters"])))
+eq("C18", "README.md + docs/configuration.md",
+   "set_thermal_parameters takes 31 model fields plus entry_id",
+   CMD, 31, len(schema_keys(SCHEMAS["set_thermal_parameters"]) - {"entry_id"}))
 eq("C19", "docs/configuration.md", "simulate_plan takes 19 optional fields", CMD,
    19, len(schema_keys(SCHEMAS["simulate_plan"])))
 # Same shape as C28: the documented side is the sentence, not a literal 7
