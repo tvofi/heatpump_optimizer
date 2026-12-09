@@ -23,7 +23,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-TOOLCHAIN-FRESHNESS (stage carries-open, branch `fix/r11-toolchain-freshness`): `git fetch origin fix/r11-toolchain-freshness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-store-cells-loaders (stage in-progress, branch `fix/r11-seam-store-cells-loaders`): `git fetch origin fix/r11-seam-store-cells-loaders && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-D12-wood-plant (stage carries-open): no branch pushed yet, so nothing to fetch
+- R11-D12-wood-plant (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-house (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-apply-schedule-dhw (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-learners (stage in-progress): no branch pushed yet, so nothing to fetch
