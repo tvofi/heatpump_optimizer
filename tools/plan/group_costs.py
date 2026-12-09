@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Token cost per open roster group, in percent of account A's weekly limit.
 
-    python3 tools/plan/group_costs.py --state DIR [--roster FILE | --roster-ref REF:PATH]
+    python3 tools/plan/group_costs.py --state DIR [--roster FILE | [--repo DIR]
+        [--roster-ref REF] [--roster-path PATH]]
         [--tokens FILE] [--capacity FILE] [--out FILE] [--prev FILE] [--now ISO] [--sims N]
     python3 tools/plan/group_costs.py --self-test
 
@@ -57,12 +58,8 @@ import os
 import random
 import re
 import sys
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
-
-sys.path.insert(0, os.environ.get("REPLAN_SEAT_DIR")
-                or str(Path(__file__).resolve().parent.parent / "audit" / "seat"))
-import roster_lib  # noqa: E402 -- the one owner of which roster a tool reads
+from datetime import datetime, timedelta, timezone
 
 PRICE = {"opus": (5.0, 25.0), "fable": (10.0, 50.0), "sonnet": (3.0, 15.0), "haiku": (1.0, 5.0)}
 # Measured 2026-12-07 over local transcripts since 2026-12-01: API-equivalent
@@ -198,14 +195,32 @@ def usage_samples(cap):
     return sorted(set(s))
 
 
+def _roster_lib():
+    """tools/audit/seat/roster_lib.py, the one owner of which roster a tool reads."""
+    seat = str(Path(__file__).resolve().parent.parent / "audit" / "seat")
+    if seat not in sys.path:
+        sys.path.insert(0, seat)
+    import roster_lib
+    return roster_lib
+
+
 def load_roster(args):
+    """(roster, round) -- `--roster FILE` wins, and names no round unless
+    `--round` does; otherwise the roster is `roster_lib`'s answer: read at
+    `--roster-ref` (default `roster_lib.reader_ref`'s, the newest round's
+    roster branch) from `--roster-path` (default the newest roster in that
+    ref's tree). No round is named here (owner ruling 2026-11-22); a roster
+    that cannot be found refuses, never falls back."""
     if args.roster:
-        return json.load(open(args.roster))
-    # No round is named here: roster_lib answers which roster a tool reads
-    # (the newest round's roster branch), as replan.py's own default does.
-    repo = str(Path(__file__).resolve().parents[2])
-    ref, _, path = (args.roster_ref or "").partition(":")
-    return roster_lib.show_roster(repo, roster_lib.reader_ref(repo, ref or None), path or None)
+        return json.load(open(args.roster)), args.round
+    rl = _roster_lib()
+    ref = rl.reader_ref(args.repo, args.roster_ref)
+    try:
+        path = rl.roster_path(args.repo, ref, args.roster_path)
+        roster = rl.show_roster(args.repo, ref, path)
+    except rl.RosterNotFound as exc:
+        raise SystemExit(f"group_costs: REFUSED: {exc}") from exc
+    return roster, args.round if args.round is not None else rl.roster_round(path)
 
 
 # ---------------------------------------------------------------- model
@@ -357,6 +372,10 @@ def stage_of(g, opened):
     return s, pr
 
 
+#: The seat draw when no closed group of the size has fired: one fixer, one reviewer.
+ONE_SEAT_POOL = [{"fixer": 1, "reviewer": 1, "designer": 0, "design-reviewer": 0}]
+
+
 def simulate(g, stage, fired, dist, rev_corr, classes, scale, rng, sims):
     size = g.get("size") or "M"
     gm = g.get("model") or {}
@@ -364,10 +383,10 @@ def simulate(g, stage, fired, dist, rev_corr, classes, scale, rng, sims):
     if stage == "owner-act":
         return 0.0, 0.0, {}, None
     if stage == "carries-open":
-        pool, fired, size_used = dist.get("S") or dist.get(size), collections.Counter(), "S"
+        pool, fired, size_used = dist.get("S") or dist.get(size) or ONE_SEAT_POOL, collections.Counter(), "S"
     else:
         size_used = size if dist.get(size) else ("L" if size == "XL" and dist.get("L") else "M")
-        pool = dist.get(size_used) or [{"fixer": 1, "reviewer": 1, "designer": 0, "design-reviewer": 0}]
+        pool = dist.get(size_used) or ONE_SEAT_POOL
     minimum = collections.Counter()
     if stage == "pr-open":
         minimum["reviewer"] = 1
@@ -561,16 +580,78 @@ def self_test():
         assert r4["classes"][k]["blended_hours"] == r1["classes"][k]["blended_hours"]
     finally:
         KNOWN_WASTE = saved
-    print("group_costs self-test: ok (null control, zero-sample stability, spike isolation, clamp, min samples)")
+    # which roster, and so which round's state paths, is roster_lib's answer, never a literal:
+    # a throwaway repository whose `side` branch alone carries a round-7 roster over main's round 6
+    import subprocess
+    import tempfile
+    rl = _roster_lib()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tests"))
+    from throwaway_git import throwaway_git_environ, throwaway_git_init
+    with throwaway_git_environ(), tempfile.TemporaryDirectory() as td:
+        repo = os.path.join(td, "repo")
+        rdir = Path(repo) / rl.ROSTERS_DIR
+        rdir.mkdir(parents=True)
+        throwaway_git_init(repo, "-q", "-b", "main")
+
+        def commit(name, r):
+            (rdir / name).write_text(json.dumps(r), encoding="utf-8")
+            subprocess.run(["git", "-C", repo, "add", "-A"], check=True)
+            subprocess.run(["git", "-C", repo, "commit", "-q", "-m", name], check=True)
+        r6 = {"groups": roster["groups"][:2]}
+        commit("wave-r6-groups.json", r6)
+        subprocess.run(["git", "-C", repo, "checkout", "-q", "-b", "side"], check=True)
+        commit("wave-r7-groups.json", roster)
+        subprocess.run(["git", "-C", repo, "checkout", "-q", "main"], check=True)
+        ns = argparse.Namespace(roster=None, repo=repo, roster_ref="side", roster_path=None, round=None)
+        assert load_roster(ns) == (roster, 7), "the newest roster at --roster-ref, and its round"
+        assert load_roster(argparse.Namespace(**{**vars(ns), "roster_path": f"{rl.ROSTERS_DIR}/wave-r6-groups.json"})) == (r6, 6)
+        assert load_roster(argparse.Namespace(**{**vars(ns), "roster_ref": "main"})) == (r6, 6), "null control: main's roster"
+        assert load_roster(argparse.Namespace(**{**vars(ns), "round": 9})) == (roster, 9), "--round overrides"
+        try:
+            load_roster(argparse.Namespace(**{**vars(ns), "roster_path": f"{rl.ROSTERS_DIR}/wave-r0-absent.json"}))
+            raise AssertionError("a roster path the ref does not carry was read")
+        except SystemExit as exc:
+            assert "REFUSED" in str(exc), exc
+    # a group with open carries and no closed group of size S or its own size draws the one-seat
+    # default pool, as every other stage does, never an empty one
+    cls = {"fixer/opus/M": {"obs": [2.0], "blended_hours": 2.0},
+           "reviewer/opus/-": {"obs": [1.0], "blended_hours": 1.0}}
+    got = simulate({"size": "M"}, "carries-open", collections.Counter(), {}, 1.0, cls, 1.0, random.Random(1), 5)
+    assert got == (3.0, 3.0, {"fixer": 1.0, "reviewer": 1.0}, "S"), got
+    # main's default state paths take the round from the roster, or --round with a --roster fixture
+    with tempfile.TemporaryDirectory() as td:
+        def state(n):
+            d = os.path.join(td, f"s{n}")
+            os.makedirs(os.path.join(d, f"r{n}", "capacity"))
+            with open(os.path.join(d, "seat-ledger.md"), "w") as fh:
+                fh.write("\n".join(ledger()) + "\n")
+            with open(os.path.join(d, f"r{n}", "capacity", "capacity.json"), "w") as fh:
+                json.dump(cap, fh)
+            return d
+        rf = os.path.join(td, "roster.json")
+        with open(rf, "w") as fh:
+            json.dump(roster, fh)
+        common = ["--now", "2026-12-07T00:00:00Z", "--sims", "50"]
+        d = state(7)
+        assert main(["--state", d, "--roster", rf, "--round", "7", *common]) is None
+        assert sorted(json.load(open(os.path.join(d, "r7", "capacity", "group-costs.json")))["groups"]) == ["G-NEW", "G-OPEN", "G-OWN"]
+        try:  # a fixture roster names no round: refused, never a guessed one
+            main(["--state", state(8), "--roster", rf, *common])
+            raise AssertionError("a --roster fixture with no --round wrote to a guessed round")
+        except SystemExit as exc:
+            assert exc.code == 2, exc
+    print("group_costs self-test: ok (null control, zero-sample stability, spike isolation, clamp, min samples, roster resolution, state paths)")
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--state", default=os.environ.get("HPO_STATE"),
                     help="the orchestrator's state directory (default: $HPO_STATE)")
-    ap.add_argument("--roster")
-    ap.add_argument("--roster-ref", help="REF or REF:PATH (default: roster_lib.default_roster_ref's "
-                    "answer, the newest roster in its tree)")
+    ap.add_argument("--roster", help="a roster JSON file (a fixture); pass --round with it for the default paths")
+    ap.add_argument("--repo", default=".", help="the checkout the roster is read from (default: .)")
+    ap.add_argument("--roster-ref", help="the ref the roster is read at (default: roster_lib.reader_ref's)")
+    ap.add_argument("--roster-path", help="the roster's path at that ref (default: the newest roster there)")
+    ap.add_argument("--round", type=int, help="the round whose state paths are the defaults (default: the roster's)")
     ap.add_argument("--ledger")
     ap.add_argument("--tokens")
     ap.add_argument("--capacity")
@@ -586,13 +667,17 @@ def main(argv=None):
     if not a.state:
         ap.error("--state (or HPO_STATE) is required: the state directory holding the seat ledger")
     S = a.state
+    roster, round_n = load_roster(a)
+    if round_n is None and not (a.capacity and a.out):
+        ap.error("--roster FILE names no round: pass --round, or --capacity and --out")
+    rdir = os.path.join(S, f"r{round_n}", "capacity")
     ledger = a.ledger or os.path.join(S, "seat-ledger.md")
-    capf = a.capacity or os.path.join(S, "r11/capacity/capacity.json")
-    out = a.out or os.path.join(S, "r11/capacity/group-costs.json")
+    capf = a.capacity or os.path.join(rdir, "capacity.json")
+    out = a.out or os.path.join(rdir, "group-costs.json")
     prevf = a.prev or out
     prev = json.load(open(prevf)) if os.path.exists(prevf) else None
     now = iso(a.now) if a.now else datetime.now(timezone.utc).replace(microsecond=0)
-    res = build(a, open(ledger, errors="replace").read().splitlines(), load_roster(a),
+    res = build(a, open(ledger, errors="replace").read().splitlines(), roster,
                 load_tokens(a.tokens or os.path.join(S, "scorecard/tokens.tsv")),
                 json.load(open(capf)), prev, now)
     for c in res["classes"].values():
