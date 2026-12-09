@@ -198,9 +198,9 @@ def _with_minimums(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """The legs after the minimum-leg rule, to a fixed point.
 
-    R1: a hot-water run, cut at its entry from a stop and its exit into
-    one, shorter than ``dhw_min`` in a split step is lengthened to it, the heating leg
-    shrinking; a heating leg left under
+    R1: a hot-water run shorter than ``dhw_min`` in a split step is
+    lengthened to it, the heating leg shrinking; the run is cut at its entry
+    from a stop and at its exit into one. A heating leg left under
     :data:`SPLIT_MIN_MINUTES` serves the step whole hot water. R2: a heating
     run with hot water on both sides and shorter than ``heat_min`` serves its
     step whole hot water. Both only turn legs into hot water or lengthen it,
