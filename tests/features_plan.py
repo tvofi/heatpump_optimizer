@@ -4024,6 +4024,10 @@ _hs_WS, _hs_Src = _dsp_om.WeatherSeries, _dsp_om.SecondSource
 _hs_vs = SimpleNamespace(priced_source=_dsp_om.priced_source, end_price=_dsp_om.end_price)
 
 _HS_N = 48
+# A fuel price inside the pump's own heat-price range on this forecast, so the
+# plan mixes the two: at 0.3 the plan leaves the source idle and its fuel is
+# solver residue, 2e-6 on one BLAS kernel and 0.0 on another (#4202).
+_HS_MID_COST = 0.1
 _hs_steps = np.arange(_HS_N)
 _hs_out = -5.0 + 3.0 * np.sin(2 * np.pi * _hs_steps / 96.0)
 _hs_prices = 1.0 + 0.8 * np.sin(2 * np.pi * (_hs_steps - 30) / 96.0)
@@ -4076,13 +4080,6 @@ R.check(
     and _hs_nocost.source_fuel_cost is None
     and _hs_vs.priced_source(_hs_Src(capacity_kw=np.zeros(_HS_N), design_spread_k=5.0), np.ones(_HS_N), _HS_N) == (None, None),
 )
-_hs_mid = _hs_solve(0.3)
-R.check(
-    "part 2: the fuel is never in predicted_cost, which stays the electricity the plan buys (#4001)",
-    _hs_mid.source_fuel_cost > 0.0 and _hs_free.predicted_cost == 0.0
-    and abs(_hs_mid.source_fuel_cost - 0.3 * 0.25 * sum(_hs_mid.source_kw_schedule)) < 1e-9,
-    f"fuel {_hs_mid.source_fuel_cost} predicted {_hs_mid.predicted_cost}",
-)
 
 # The scalar objective and its batch twin, captured on the solve's own horizon.
 _hs_h = []
@@ -4097,12 +4094,20 @@ def _hs_capture(self, h):
 _dsp_om.HeatPumpOptimizer._optimize_space_only = _hs_capture
 try:
     _hs_cap_opt = _hs_opt()
-    _hs_cap_opt.optimize(inputs=_dsp_om.SolveInputs(
-        state=_hs_state(), forecast=_hs_series(0.3), start_time=datetime(2026, 1, 10, tzinfo=UTC)))
+    _hs_mid = _hs_cap_opt.optimize(inputs=_dsp_om.SolveInputs(
+        state=_hs_state(), forecast=_hs_series(_HS_MID_COST), start_time=datetime(2026, 1, 10, tzinfo=UTC)))
 finally:
     _dsp_om.HeatPumpOptimizer._optimize_space_only = _hs_real_space_only
 _hs_hz = _hs_h[0]
-_, _hs_obj, _hs_objb, _ = _hs_cap_opt._solve_objectives(_hs_hz)
+_, _hs_obj, _hs_objb, _hs_paid = _hs_cap_opt._solve_objectives(_hs_hz)
+R.check(
+    "part 2: the fuel is never in predicted_cost, which stays the electricity the plan buys (#4001)",
+    sum(_hs_mid.power_schedule) > 0.0 and _hs_mid.source_fuel_cost > 0.1
+    and _hs_mid.predicted_cost == float(_hs_paid(np.asarray(_hs_mid.power_schedule)))
+    and _hs_free.predicted_cost == 0.0
+    and abs(_hs_mid.source_fuel_cost - _HS_MID_COST * 0.25 * _hs_math.fsum(_hs_mid.source_kw_schedule)) < 1e-9,
+    f"pump {sum(_hs_mid.power_schedule)} fuel {_hs_mid.source_fuel_cost} predicted {_hs_mid.predicted_cost}",
+)
 _hs_rng = np.random.default_rng(4001)
 _hs_mat = _hs_rng.uniform(0.0, 3.0, size=(6, _HS_N))
 _hs_mat[0] = 0.0
@@ -4130,7 +4135,7 @@ R.check(
     "and unchanged where it is dearer (#4001)",
     0.0 < _hs_tc_cheap(*_hs_cold) < _hs_tc_plain(*_hs_cold)
     and _hs_tc_dear(*_hs_cold) == _hs_tc_plain(*_hs_cold)
-    and _hs_vs.end_price(_hs_hz.second_source, _hs_hz.source_cost) == 0.3
+    and _hs_vs.end_price(_hs_hz.second_source, _hs_hz.source_cost) == _HS_MID_COST
     and _hs_vs.end_price(None, None) is None,
     f"cheap {_hs_tc_cheap(*_hs_cold)} plain {_hs_tc_plain(*_hs_cold)}",
 )
@@ -4160,10 +4165,27 @@ _hs_ps, _hs_pc = _hs_vs.priced_source(
     _hs_Src(capacity_kw=np.full(_HS_N - 2, 0.5), design_spread_k=5.0), _hs_ps_cost[:-3], _HS_N)
 _hs_end_cap = np.full(_HS_N, 2.0)
 _hs_end_cap[-1] = 0.0
+# A capacity reading below zero is a source that is off on that step, published as 0 kW.
+_hs_neg_cap = np.full(_HS_N, 1.5)
+_hs_neg_cap[2] = -3.0
+_hs_neg = _hs_vs.priced_source(_hs_Src(capacity_kw=_hs_neg_cap, design_spread_k=5.0), np.full(_HS_N, 0.4), _HS_N)[0]
+# A cost below zero is no price: that step carries no capacity and no fuel, and
+# a source priced below zero on every step is no source.
+_hs_negc_cost = np.full(_HS_N, 0.4)
+_hs_negc_cost[4] = -1.0
+_hs_negc, _hs_negc_c = _hs_vs.priced_source(
+    _hs_Src(capacity_kw=np.full(_HS_N, 1.5), design_spread_k=5.0), _hs_negc_cost, _HS_N)
+_hs_negc_all = _hs_vs.priced_source(
+    _hs_Src(capacity_kw=np.full(_HS_N, 1.5), design_spread_k=5.0), np.full(_HS_N, -1.0), _HS_N)
 R.check(
     "part 2: a step with no cost, or past the forecast, carries no source capacity and no cost; "
+    "a capacity below zero is published as none, a cost below zero carries no capacity and no fuel; "
     "the terminal cap reads the last step's cost, and only where the source is on there (#4001)",
     _hs_ps is not None and _hs_ps.capacity_kw[0] == 0.0 and _hs_pc[0] == 0.0
+    and _hs_neg.capacity_kw[2] == 0.0 and _hs_neg.capacity_kw[3] == 1.5
+    and _hs_negc.capacity_kw[4] == 0.0 and _hs_negc_c[4] == 0.0
+    and _hs_negc.capacity_kw[5] == 1.5 and _hs_negc_c[5] == 0.4
+    and _hs_negc_all == (None, None)
     and _hs_ps.capacity_kw[1] == 0.5 and _hs_pc[1] == 0.4
     and not _hs_ps.capacity_kw[_HS_N - 3:].any() and not _hs_pc[_HS_N - 3:].any()
     and _hs_vs.end_price(_hs_Src(capacity_kw=np.full(_HS_N, 2.0), design_spread_k=5.0), _hs_ps_cost) == 0.7
