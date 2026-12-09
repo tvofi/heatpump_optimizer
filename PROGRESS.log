@@ -1,3 +1,4 @@
 1796855984 INIT r11-rev-4208
 1796855991 HB alive
 1796856044 CKPT worktree at head, packet read snapshot 9fa177daf134
+1796856144 CKPT mutants 5/5 killed; live figures match; freeze REFUSED at merged head 106257>106256 snapshot eb62ae79361c
