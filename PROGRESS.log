@@ -9,3 +9,4 @@
 1796805929 DONE handed off 4e63e3b677: INTRODUCED features.py freeze +1 line, comment line netted out
 1796823821 CKPT fix commit pushed to wip snapshot ff712027a48f
 1796824704 CKPT checks and prepr running snapshot 0d7ae198076c
+1796824899 CKPT waiting on mutant run and scoped checks snapshot 1a14dc451157
