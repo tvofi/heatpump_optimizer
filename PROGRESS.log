@@ -5,3 +5,4 @@
 1796821106 CKPT 19 mutants re-run: all killed by own mutpin check, features_surface ones survive at base snapshot 5af6cdbc1dca
 1796821206 HB alive
 1796821212 CKPT verdict pushed: probe/rev-4149-f86cce7f 23b3f17f snapshot cd53c380b8ae
+1796821216 DONE Fix review: merge c6f87498 returned on probe/rev-4149-f86cce7f (23b3f17f)
