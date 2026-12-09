@@ -36,10 +36,10 @@ At the base the shared prefix is the role word and the start of the subject (22 
 ## Unpinned sites
 
 prepr.sh's mutants step drew four survivors. All four sit in the self-test's own measuring lines, not in production code, and each is equivalent on every input the self-test builds:
-- \`cloud_dispatch.py:1425 CONST_SWAP\` \`.group(0)\`→\`.group(1)\`: the subtracted key length shrinks by the 10 bytes of \`Seat key: \`. The stub's seat text stays far under the 1024 B bound (harness: under 0.5 KB), so the bound reads the same. Disposition: equivalent; the 1 KB bound is the check. Carry: dismissed: equivalent mutant of a test-side size bound
-- \`cloud_dispatch.py:2136 CMP_BOUND\` \`at >= 0\`→\`at > 0\`: \`find("\n" + SEAT_MARKER + "\n")\` can never return 0, because the block's own lines precede the marker. Carry: dismissed: equivalent mutant, index 0 unreachable
-- \`cloud_dispatch.py:2141 CMP_BOUND\` \`block_end(x) <= shared\`→\`<\`: two seats of one role always share the role word and \`seat for \` after the marker, so the shared length is strictly past the marker end. Carry: dismissed: equivalent mutant on rendered inputs
-- \`cloud_dispatch.py:2151 CMP_BOUND\` \`<\`→\`<=\`: an edited \`ROLE_READ\` line differs inside the block, so the first difference is strictly before the marker end. Carry: dismissed: equivalent mutant on rendered inputs
+- `cloud_dispatch.py:1425 CONST_SWAP` `.group(0)`→`.group(1)`: the subtracted key length shrinks by the 10 bytes of `Seat key: `. The stub's seat text stays far under the 1024 B bound (harness: under 0.5 KB), so the bound reads the same. Disposition: equivalent; the 1 KB bound is the check. Carry: dismissed: equivalent mutant of a test-side size bound
+- `cloud_dispatch.py:2136 CMP_BOUND` `at >= 0`→`at > 0`: `find("\n" + SEAT_MARKER + "\n")` can never return 0, because the block's own lines precede the marker. Carry: dismissed: equivalent mutant, index 0 unreachable
+- `cloud_dispatch.py:2141 CMP_BOUND` `block_end(x) <= shared`→`<`: two seats of one role always share the role word and `seat for ` after the marker, so the shared length is strictly past the marker end. Carry: dismissed: equivalent mutant on rendered inputs
+- `cloud_dispatch.py:2151 CMP_BOUND` `<`→`<=`: an edited `ROLE_READ` line differs inside the block, so the first difference is strictly before the marker end. Carry: dismissed: equivalent mutant on rendered inputs
 
 ## Red checks
 
