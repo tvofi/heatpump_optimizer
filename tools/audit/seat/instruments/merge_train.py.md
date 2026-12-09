@@ -215,3 +215,12 @@
   `INFRA-RERUN <context> run <id> attempt 1`, never before the printed
   `reset_epoch` (else an hour after the last such job), and until then
   `INFRA-RED ... re-run due at <time>` with the red standing (V142).
+- After a merge the train spools the bookkeeping (`postmerge.py --defer --queue-state Q`,
+  Q = `$HPO_STATE_DIR`, never `--state-dir`), logs `#<pr> postmerge SPOOLED` and starts a
+  detached `postmerge.py drain` (stdin closed, output to `Q/postmerge.drain.log`, its own
+  session), so the next entry never waits on the roster write; a spool refusal runs the
+  synchronous form as before. A batch's serial pre-approvals (P628) run right after the
+  first proof push, beside the proof's jobs, once per batch (with no proof, before the
+  return to the merges). A proof wait's one-job pulse takes its p50/max from the check runs
+  of the last six completed proof runs, read once per wait; `TRAIN HOLD` is logged when the
+  hold is created or taken over, and a failed write is logged, never a silent refresh.
