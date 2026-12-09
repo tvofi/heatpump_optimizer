@@ -1442,12 +1442,16 @@ def cases(m) -> dict[str, bool]:
         r["current state S2: a fetch of main that fails is a not_reached line and a non-zero exit"] = \
             rc == 1 and mnf.man["state"] == "incomplete" and "the depth-1 fetch of main failed" in mnf.man["sources"]["S2"]["not_reached"] \
             and mnf.man["sources"]["S2"]["units"]["main"]["examined"] == 0
+        n0 = len(cs.calls)
+        mirror(Path(td) / "cur", cs, only=("S3",))  # nothing changed: the same open items, the same batch key
+        q1 = [a_ for c_ in cs.calls[n0:] for a_ in c_ if str(a_).startswith("query=")]
         cs.issues[1]["state"] = "closed"  # issue 2 closes after the pass
         n0 = len(cs.calls)
         mcs2, rc = mirror(Path(td) / "cur", cs, only=("S3",))
         q2 = [a_ for c_ in cs.calls[n0:] for a_ in c_ if str(a_).startswith("query=")]
         r["current state re-read: a new pass asks every open item's present state again, and an item closed since is read no more"] = \
-            rc == 0 and mcs2.cur["pass"] == 2 and sorted(mcs2.cur["items"]["item batches"]) == ["3-3"] and len(q2) == 1 \
+            len(q1) == 1 and "(number:2)" in q1[0] and "(number:3)" in q1[0] \
+            and rc == 0 and mcs2.cur["pass"] == 3 and sorted(mcs2.cur["items"]["item batches"]) == ["3-3"] and len(q2) == 1 \
             and "issueOrPullRequest(number:3)" in q2[0] and "(number:2)" not in q2[0] \
             and sorted(f_.stem for f_ in (Path(td) / "cur" / "corpus" / "graphql" / "items").glob("*.json")) == ["3-3"]
         old_cursor = {"lists": {"issues": {"next": 2, "etags": {}, "done": False, "pages": 1}}, "calls": {}, "pass": 4, "state": "paused",
@@ -1485,7 +1489,7 @@ def cases(m) -> dict[str, bool]:
 
 #: (needle, replacement, the case that must fail). One per predicate.
 MUTANTS = {
-    "cursor write at a pause": ('            self.save()\n            self.say(f"corpus_mirror: paused', '            self.say(f"corpus_mirror: paused', "downloads every run's logs once"),
+    "cursor write at a pause": ('            self.save()\n            self.say(f"corpus_mirror: paused', '            self.say(f"corpus_mirror: paused', "downloads every asset once"),
     "cursor write per page": ("            self.save()  # the cursor write: a resume starts at the page after the last one stored\n", "", "killed mid-list resumes"),
     "pause on a limit": ('        if wait is not None:\n            raise Paused(f"rate limit: the answer names a {wait:.0f} s wait")\n', "", "pauses the scan at its cursor"),
     "floor": ("            if low:\n                raise Paused(", "            if False:\n                raise Paused(", "under 60 % pauses"),
@@ -1540,7 +1544,7 @@ MUTANTS = {
     "host write not a rule": ("                except OSError:\n                    raise\n", '                except OSError as e:\n                    return f"a member cannot be written ({type(e).__name__})"\n', "its file system is full"),
     "partial removed": ("            if not whole:\n                shutil.rmtree(dest, ignore_errors=True)\n", "            pass\n", "what was written before it is removed"),
     "partial of a refused removed": ("            if not whole:\n", "            if False:\n", "a member that cannot be read"),
-    "read once": ('                        self.missed(s, f"{name} {i}: {done[i]}")\n                    continue\n', '                        self.missed(s, f"{name} {i}: {done[i]}")\n', "a later pass reads none of them again"),
+    "read once": ('                        self.missed(s, f"{name} {i}: {done[i]}")\n                    continue\n', '                        self.missed(s, f"{name} {i}: {done[i]}")\n', "a later pass downloads none of them again"),
     "host failure caught": ("                except (OSError, MemoryError) as e:\n", "                except MemoryError as e:\n", "its file system is full"),
     "memory failure caught": ("                except (OSError, MemoryError) as e:\n", "                except OSError as e:\n", "memory running out"),
     "host failure is no answer": ('HOST_FAILED = "error: this host failed"', 'HOST_FAILED = "refused: this host failed"', "its file system is full"),
