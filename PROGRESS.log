@@ -4,3 +4,4 @@
 1796789857 CKPT ledger dup removed, pushed wip snapshot 0d9c9b1b3720
 1796790139 CKPT handed off 8e61dd7850 snapshot fba5f0ce3ff0
 1796790143 DONE returned: handoff 8e61dd7850, body pushed
+1796790156 DONE returned: handoff 8e61dd7850, body b7b7422e24; wip ref delete refused 403
