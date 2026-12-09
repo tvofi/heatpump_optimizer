@@ -18,8 +18,10 @@ is the driver's export and costs nothing). THE SCOPE is the present state only
 (owner order, 2026-12-09): what GitHub publishes now, read once per pass, and
 no history -- no window, no other ref, no closed item, no edit, no event.
   S2 main's tip         one depth-1 fetch of main into a bare mirror
-      (`corpus/git`, ref refs/d18/heads/main). No other branch, tag or pull
-      ref, no commit before the tip, no force-push activity.
+      (`corpus/git`, ref refs/d18/heads/main), then a prune (`git gc
+      --prune=now`), so an earlier pass's tip keeps no object. No other
+      branch, tag or pull ref, no commit before the tip, no force-push
+      activity.
   S3 GitHub text        the open issue list (open issues and open pull
       requests: title and body as they read now); then one GraphQL query per
       GRAPHQL_BATCH open items for their comments, reviews and review
@@ -27,11 +29,12 @@ no history -- no window, no other ref, no closed item, no edit, no event.
       state is what the last pass read. No closed item, no issue event, no
       timeline, no edit history, no commit comment.
   S4 published          the present releases and each asset under the size
-      cap (a zip asset extracted, as ARCHIVES says); the Pages site crawled
+      cap (a zip asset extracted, as ARCHIVES says; one no longer listed is
+      dropped, its kept answer and its files); the Pages site crawled
       over plain HTTPS from tools/audit/seat/plan_public.py's root; the open
       code-scanning, secret-scanning and Dependabot alert lists; labels and
       milestones as they are now; the wiki's tip, depth 1, when the
-      repository row reports one.
+      repository row reports one, pruned as S2 is.
   S5 CI                 none: workflow runs, logs, check runs and artifacts
       are history and are not read.
 Each source writes one `current state:` not_reached line naming what the
@@ -519,7 +522,14 @@ class Mirror:
             self.missed("S2", "the depth-1 fetch of main failed")
             return 1
         u["examined"] = 1
+        self.prune("S2", mirror)
         return 0
+
+    def prune(self, s: str, repo: str):
+        """After a depth-1 fetch into a kept bare repository: an earlier pass's tip, no longer reachable from a ref,
+        is dropped with its objects, so the store holds the present tip and nothing before it."""
+        if self.git(["git", "-C", repo, "gc", "-q", "--prune=now"], {})[0] != 0:
+            self.missed(s, f"the prune of {Path(repo).name} failed: an earlier pass's tip may keep its objects")
 
     def s3(self):
         self.scope_line("S3", "closed issues and closed pull requests, issue events, timelines, edit histories and commit comments are "
@@ -554,6 +564,12 @@ class Mirror:
         row = json.loads(body) if state == "fresh" else {}
         releases = self.pages("S4", "releases", "releases")
         assets = {str(a["id"]): a for r in releases if isinstance(r, dict) for a in r.get("assets", []) if isinstance(a, dict) and "id" in a}
+        kept = self.cur["items"].setdefault("release assets", {})
+        for i in [i for i in kept if i not in assets]:
+            del kept[i]  # an asset no longer listed (its release deleted) is no part of the present state
+        for stale in (self.dir / "assets").glob("*"):
+            if stale.name not in assets:
+                shutil.rmtree(stale) if stale.is_dir() else stale.unlink()  # nor are its files
 
         def asset(i):
             if int(assets[i].get("size") or 0) > MAX_DOWNLOAD:
@@ -576,6 +592,8 @@ class Mirror:
                 self.new_bare(wiki)
             if self.git(["git", "-C", wiki, "fetch", "-q", "--depth=1", base + ".wiki.git", "+HEAD:refs/d18/wiki"], auth_env)[0] != 0:
                 self.missed("S4", "the wiki: the repository row reports one and it has no git repository")
+            else:
+                self.prune("S4", wiki)
         if row.get("has_discussions"):
             self.missed("S4", "discussions: enabled, and this scan reads none (no list is read yet)")
         if self.site:
@@ -772,6 +790,7 @@ class Stub:
         self.releases = [{"assets": [{"id": n, "name": f"r{n}.zip", "size": 4} for n in (900, 901, 902)]}]  # zip assets
         self.gone: set[str] = set()  # a download whose path holds one of these answers 404, every time
         self.git_fail = False
+        self.has_wiki = False  # the repository row's has_wiki
         self.gql_fail: list = []  # the next GraphQL calls answer these outputs (exit 1), or these (exit code, output), in order
         self.gql_clocks: list[float] = []  # the clock at each GraphQL call
 
@@ -845,7 +864,7 @@ class Stub:
         if "/check-suites/" in path:
             body = {"check_runs": [{"id": 1, "output": {"annotations_count": 0}}]}
         elif path.count("/") == 2 and "?" not in path:
-            body = {"has_wiki": False}
+            body = {"has_wiki": self.has_wiki}
         else:
             rows = self.rows(path)
             n = int(page[0]) if page else 1
@@ -959,6 +978,35 @@ class LocalFailure:
 
     def __exit__(self, *exc):
         Path.write_bytes = self.real
+
+
+def node_fields(doc: str) -> list[tuple[str, set]]:
+    """Each `nodes{...}` selection of a query document, in order: the connection it lists and the fields it asks at its
+    own level (a nested selection is cut, its field name kept)."""
+    out = []
+    for mt in re.finditer(r"(\w+)\(first:\d+\)\{pageInfo\{hasNextPage\} nodes\{", doc):
+        k, depth, top = mt.end(), 1, []
+        while depth:
+            ch = doc[k]
+            depth += (ch == "{") - (ch == "}")
+            top.append(ch if depth == 1 and ch != "}" else "")
+            k += 1
+        out.append((mt.group(1), set(re.sub(r"\([^)]*\)", "", "".join(top)).split())))
+    return out
+
+
+def git_source(where: Path, env: dict) -> str:
+    """A real repository with one commit on main; -> its file:// URL (depth needs a transport, not a path)."""
+    subprocess.run(["git", "init", "-q", "-b", "main", str(where)], env=env, check=True)
+    tip(where, env)
+    return where.as_uri()
+
+
+def tip(where: Path, env: dict) -> str:
+    """One more commit on the source's main; -> its id."""
+    subprocess.run(["git", "-C", str(where), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "c"],
+                   env=env, check=True)
+    return subprocess.run(["git", "-C", str(where), "rev-parse", "HEAD"], env=env, capture_output=True, text=True).stdout.strip()
 
 
 def _raises(f, args) -> bool:
@@ -1428,14 +1476,62 @@ def cases(m) -> dict[str, bool]:
         r["current state history: no events, comment or force-push list is asked, and no query asks edits, a timeline or a status"] = \
             not any(x_ in p_ for p_ in rest for x_ in ("/events", "comments", "/activity")) and docs != [] \
             and not any(x_ in d_ for d_ in docs for x_ in ("userContentEdits", "timelineItems", "statusCheckRollup")) and all("body" in d_ for d_ in docs)
+        per_item = [node_fields(d_[len("query="):].split("issueOrPullRequest(")[k_]) for d_ in docs
+                    for k_ in range(1, d_.count("issueOrPullRequest(") + 1)]
+        r["current state S3 nodes: each comment, review and review-thread comment node asks body, and a thread asks its comments"] = \
+            len(per_item) == 2 and all([(c_, "body" in f_) for c_, f_ in n_ if "databaseId" in f_]
+                                       == [("comments", True), ("comments", True), ("reviews", True), ("comments", True)]
+                                       and [("comments" in f_) for c_, f_ in n_ if c_ == "reviewThreads"] == [True] for n_ in per_item)
         r["current state S4: the alert lists ask open alerts only"] = \
             all(any(f"/{k_}/alerts?state=open&" in p_ for p_ in cs.fresh) for k_ in ("code-scanning", "secret-scanning", "dependabot"))
         r["current state not_reached: each source carries exactly one current state line naming an enumerator, and the manifest names the scope"] = \
             all(len([x for x in nr_c[k_] if x.startswith("current state: ") and "enumerator: " in x]) == 1 for k_ in every) and mcs.man.get("scope") == m.SCOPE
-        gits = [c_ for c_ in cs.calls if c_[:1] == ["git"]]
+        gits = [c_ for c_ in cs.calls if c_[:1] == ["git"] and "fetch" in c_]
         r["current state S2: one depth-1 fetch of main and no other ref, no ls-remote, no fetch by SHA"] = \
             [c_[-1] for c_ in gits] == ["+refs/heads/main:refs/d18/heads/main"] and all("--depth=1" in c_ for c_ in gits) \
             and mcs.man["sources"]["S2"]["units"]["main"] == {"enumerator": mcs.man["sources"]["S2"]["units"]["main"]["enumerator"], "universe": 1, "examined": 1}
+        r["current state prune: each depth-1 fetch is followed by a gc --prune=now of the same repository, and no wiki is asked when the row reports none"] = \
+            [c_[2:] for c_ in cs.calls if c_[:1] == ["git"]] == [gits[0][2:], [gits[0][2], "gc", "-q", "--prune=now"]] \
+            and not any("wiki" in str(c_) for c_ in cs.calls if c_[:1] in (["git"], ["new-bare"]))
+        wk = Stub(n_issues=0)
+        wk.has_wiki = True
+        mirror(Path(td) / "wiki", wk, only=("S4",))
+        wg = [c_ for c_ in wk.calls if c_[:1] == ["git"]]
+        r["current state S4 wiki: a repository row with has_wiki is one depth-1 fetch of the wiki's HEAD and no other ref, then its prune"] = \
+            len(wg) == 2 and wg[0][3:] == ["fetch", "-q", "--depth=1", "https://example.invalid/o/r.wiki.git", "+HEAD:refs/d18/wiki"] \
+            and wg[0][2].endswith("wiki.git") and wg[1][2:] == [wg[0][2], "gc", "-q", "--prune=now"]
+        ra = Stub(n_issues=0)
+        mirror(Path(td) / "rel", ra, only=("S4",))
+        before = sorted(p_.name for p_ in (Path(td) / "rel" / "corpus" / "assets").iterdir())
+        ra.releases = [{"assets": [{"id": n, "name": f"r{n}.zip", "size": 4} for n in (900, 901)]}]  # 902's release deleted since
+        mra, rc = mirror(Path(td) / "rel", ra, only=("S4",))
+        r["current state S4 assets: an asset no longer listed is dropped from the kept answers and its files removed, the denominator the listed ones"] = \
+            before == ["900", "901", "902"] and rc == 0 and sorted(mra.cur["items"]["release assets"]) == ["900", "901"] \
+            and sorted(p_.name for p_ in (Path(td) / "rel" / "corpus" / "assets").iterdir()) == ["900", "901"] \
+            and mra.man["sources"]["S4"]["units"]["release assets"]["universe"] == 2
+        genv = {**{k_: v_ for k_, v_ in os.environ.items() if not k_.startswith("GIT_")}, "GIT_CONFIG_GLOBAL": os.devnull,
+                "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"}
+
+        def real_git(argv, extra):
+            p_ = subprocess.run(argv, capture_output=True, text=True, env={**genv, **extra})
+            return p_.returncode, p_.stdout
+
+        def real_bare(path):
+            subprocess.run(["git", "init", "-q", "--bare", path], env=genv, check=True)
+        url = git_source(Path(td) / "src", genv)
+        first = subprocess.run(["git", "-C", str(Path(td) / "src"), "rev-parse", "HEAD"], env=genv, capture_output=True, text=True).stdout.strip()
+        for k_ in range(2):
+            rg = Stub(n_issues=0)
+            mg = m.Mirror(Path(td) / "realgit", run=rg.run, run_bytes=rg.run_bytes, git=real_git, http=rg.http, new_bare=real_bare,
+                          sleep=rg.sleep, now=lambda: rg.clock, repo="o/r", say=[].append)
+            rc_g = mg.s2(url, {})
+            if k_ == 0:
+                tip(Path(td) / "src", genv)
+        gm = str(Path(td) / "realgit" / "corpus" / "git")
+        held = subprocess.run(["git", "-C", gm, "cat-file", "-e", first], env=genv, capture_output=True).returncode
+        count = subprocess.run(["git", "-C", gm, "rev-list", "--count", "refs/d18/heads/main"], env=genv, capture_output=True, text=True).stdout.strip()
+        r["current state S2 real git: a second pass over a source one commit on holds its tip and not the first pass's tip"] = \
+            rc_g == 0 and held != 0 and count == "1"
         nf = Stub()
         nf.git_fail = True
         mnf, rc = mirror(Path(td) / "curfail", nf, only=("S2",))
@@ -1456,12 +1552,18 @@ def cases(m) -> dict[str, bool]:
             and sorted(f_.stem for f_ in (Path(td) / "cur" / "corpus" / "graphql" / "items").glob("*.json")) == ["3-3"]
         old_cursor = {"lists": {"issues": {"next": 2, "etags": {}, "done": False, "pages": 1}}, "calls": {}, "pass": 4, "state": "paused",
                       "items": {"item batches": {"1-3": "ok"}, "run logs": {"900": "ok"}}}
+        old_unit = {"enumerator": "a windowed list", "universe": 7, "examined": 7}
+        old_manifest = {"window": {"spec": "days:30"}, "sources": {
+            "S5": {"units": {"run logs": old_unit, "artifacts": old_unit}, "not_reached": ["run logs 900: error"]},
+            "S2": {"units": {"refs": old_unit, "force-pushed commits": old_unit}, "not_reached": []}}}
+        era = ("run logs", "artifacts", "refs", "force-pushed commits")
         for label, extra in (("a cursor paused under the 30-day window", {"window": {"spec": "days:30", "since": "2026-11-04T00:00:00Z"}}),
                              ("a cursor paused before the window", {})):
             ow, said_o = Stub(n_issues=3), []
             cp_ = Path(td) / ("old" + str(len(extra))) / "corpus"
             os.makedirs(cp_, mode=0o700)
             (cp_ / "cursor.json").write_text(json.dumps({**old_cursor, **extra}))
+            (cp_ / "MANIFEST.json").write_text(json.dumps(old_manifest))
             os.makedirs(cp_ / "logs" / "900", mode=0o700)
             (cp_ / "logs" / "900" / "x.txt").write_text("a past run's log")
             mo_, rc = mirror(cp_.parent, ow, said=said_o)
@@ -1469,6 +1571,10 @@ def cases(m) -> dict[str, bool]:
                 rc == 0 and not (cp_ / "logs").exists() and mo_.cur["pass"] == 5 and mo_.cur["scope"] == m.SCOPE and "window" not in mo_.cur and "run logs" not in mo_.cur["items"] \
                 and sorted(mo_.cur["items"]["item batches"]) == ["1-3"] and sum(1 for c_ in ow.calls if "graphql" in c_[2:4]) == 1 \
                 and sum(1 for x in said_o if "a new pass starts" in x) == 1 and any("&page=1" in p_ for p_ in ow.fresh if "/issues?" in p_)
+            on_disk = json.loads((cp_ / "MANIFEST.json").read_text())
+            r[f"scope manifest: {label} with a MANIFEST.json of window-era units leaves a manifest holding none of them"] = \
+                rc == 0 and all(not any(u_ in s_.get("units", {}) for u_ in era) and "run logs 900: error" not in s_.get("not_reached", [])
+                                for man_ in (mo_.man, on_disk) for s_ in man_["sources"].values()) and "window" not in on_disk
         np_, said_n = Stub(), []
         np_.limit_at = {2: Stub.inc(403, [("Retry-After", "600")], '{"message": "You have exceeded a secondary rate limit."}', "gh: (HTTP 403)\n")}
         mirror(Path(td) / "curpause", np_, said=said_n)
@@ -1574,6 +1680,15 @@ MUTANTS = {
     "scope line": ('        self.missed(s, "current state: " + text)\n', "        pass\n", "exactly one current state line"),
     "scope cursor": ('        if self.cur.get("scope") != SCOPE and self.cur["state"] != "new":', "        if False:", "resumes nothing"),
     "scope corpus cleared": ("            shutil.rmtree(self.dir)  #", "            pass  #", "resumes nothing"),
+    "scope manifest reset": ('            self.man = {"sources": {}}\n', "", "leaves a manifest holding none of them"),
+    "wiki depth one": ('"fetch", "-q", "--depth=1", base + ".wiki.git", "+HEAD:refs/d18/wiki"]', '"fetch", "-q", "--prune", base + ".wiki.git", "+refs/*:refs/*"]',
+                       "one depth-1 fetch of the wiki's HEAD"),
+    "review-thread body": ("nodes{databaseId author{login} path body}", "nodes{databaseId author{login} path}", "review-thread comment node asks body"),
+    "prune after S2": ('        self.prune("S2", mirror)\n', "", "not the first pass's tip"),
+    "prune run": ('        if self.git(["git", "-C", repo, "gc", "-q", "--prune=now"], {})[0] != 0:', "        if False:", "followed by a gc --prune=now"),
+    "wiki pruned": ('            else:\n                self.prune("S4", wiki)\n', "", "then its prune"),
+    "assets kept dropped": ("            del kept[i]  # an asset no longer listed", "            pass  # an asset no longer listed", "dropped from the kept answers"),
+    "asset files dropped": ("                shutil.rmtree(stale) if stale.is_dir() else stale.unlink()  #", "                pass  #", "dropped from the kept answers"),
     "scope cursor reset": ('            self.cur = {"lists": {}, "items": {}, "calls": {}, "pass": self.cur.get("pass", 0), "state": "complete"}',
                            '            self.cur["state"] = "complete"', "resumes nothing"),
 }
