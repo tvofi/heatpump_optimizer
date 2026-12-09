@@ -110,13 +110,15 @@ from .thermal_model import (
     delivered_heat_kw,
     project_planned_levels,
     project_space_against,
+    weather_or_calm,
+    power_for_heat_per_cop_kw,
+    added_power_for_heat_per_cop_kw,
+)
+from .valve_store import (
     valve_charge_demand,
     valve_hold_temperature,
     valve_top_draw,
     valve_top_equilibrium,
-    weather_or_calm,
-    power_for_heat_per_cop_kw,
-    added_power_for_heat_per_cop_kw,
 )
 from .tariff import (
     CapacityTariff,
@@ -709,14 +711,14 @@ def _commit_runs(
     plan that ships was scored in (Bankaifan, pull request 3529).
 
     Unengaged, the relaxed plan scored lowest ships as it stands (first on a
-    tie); an engaged solve always prices a start (:attr:`OptimizationConfig.start_price`). Each relaxed plan is committed
+    tie; a lone plan ships unscored); an engaged solve always prices a start (:attr:`OptimizationConfig.start_price`). Each relaxed plan is committed
     on its own (:func:`_best_runs`) and the lowest score ships: a committed
     plan never scores above the first plan's projection, one more relaxed
     plan never raises the score, and a failure anywhere in this stage ships
     that projection.
     """
     if not _engaged(opt):
-        return min(relaxed, key=lambda x: float(scope[1](x, *(() if dhw is None else (dhw,))))), scope
+        return relaxed[0] if len(relaxed) == 1 else min(relaxed, key=lambda x: float(scope[1](x, *(() if dhw is None else (dhw,))))), scope
     _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
     first = _projection(opt, relaxed[0], dhw, hi, cycled)
     try:
@@ -5270,7 +5272,7 @@ class HeatPumpOptimizer:
         outdoor_temps = weather.outdoor_temps
         humidity = weather.humidity
         schedule = np.asarray(result.power_schedule, dtype=float)
-        _, _, _, _, _, refused, _ = self.model.simulate_trajectory(
+        _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
             initial_state=initial_state,
             power_schedule=schedule,
             weather=weather,
@@ -5510,7 +5512,7 @@ class HeatPumpOptimizer:
             """Compute the total cost with predictive weather anticipation."""
             space_power, dhw_plan_power, heat_power = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
-            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _ = (
+            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, _ = (
                 _space_traj(heat_power, buffer_exo_kw)
             )
 
@@ -5731,6 +5733,7 @@ class HeatPumpOptimizer:
             buffer_temps,
             _,
             wood_temps,
+            _,
         ) = _space_traj(_shipped_and_received(self, optimal_power, None, None)[2])
         # The achieved objective, for candidate comparison across valve
         # schedules. One extra evaluation, robust on the failure path too.
@@ -5982,7 +5985,7 @@ class HeatPumpOptimizer:
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
-        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps = shipped.walk
+        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, _ = shipped.walk
 
         # Baseline cost. The reference holds the comfort schedule, not the comfort the plan
         # delivered (#2255): the baseline must not move with the plan's start.
