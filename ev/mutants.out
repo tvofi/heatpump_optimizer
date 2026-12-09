@@ -1,0 +1,22 @@
+M1_plant_end_del: rc=1 KILLED
+    FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books what the unmetered learn
+M2_gap_end_del: rc=1 KILLED
+    FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books what the unmetered learn
+M3_away_release_del: rc=1 KILLED
+    FAIL the episode books as without the counter when the counter step is coarser than the booking (5 kWh), no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS 
+    FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books what the unmetered learn
+M4_cleared_off: rc=1 KILLED
+    FAIL the episode books as without the counter when the counter step is coarser than the booking (5 kWh), no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS 
+    FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books what the unmetered learn
+M5_learn_released_uncleared: rc=1 KILLED
+    FAIL the episode books as without the counter when the counter step is coarser than the booking (5 kWh), no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS 
+    FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books what the unmetered learn
+M6_end_empty: rc=1 KILLED
+    FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books what the unmetered learn
+M7_end_share0: rc=1 KILLED
+    FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books what the unmetered learn
+M8_gap_end_keep_episode: rc=1 KILLED
+    FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books what the unmetered learn
+REVERT_ALL: rc=1 KILLED
+    FAIL the episode books as without the counter when the counter step is coarser than the booking (5 kWh), no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS 
+    FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books what the unmetered learn
