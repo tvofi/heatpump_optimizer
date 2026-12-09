@@ -408,8 +408,8 @@ def self_test() -> int:
     got = (own(ran[0], rows(ran[1]), 2), own(ran[0], rows(ran[1], steps(True)), 2))
     check("26 null: the legs' own attempt, step rows emptied (mid-write), FAILs at the bound; with its rows, passes",
           str(got[0]).startswith("FAIL this run's codeql") and got[1] == one, f" ({got!r})")
-    k = (48272629671, 4)
-    got = [own(rs, rows(real[k][1]), 4) for rs in (None, "", "11:36", "2026-12-09T11:36:18", min(r[3] for r in real[k][1]))]
+    k = (48023103397, 4)                           # all three legs started 08:50:05Z: the equal case is exact
+    got = [own(rs, rows(real[k][1]), 4) for rs in (None, "", "02:37", "2026-12-09T02:37:46", min(r[3] for r in real[k][1]))]
     check("27 null: a run_started_at absent, unreadable, zoneless or equal to the legs' start carries nothing over: FAILs",
           all(str(g).startswith("FAIL this run's codeql") for g in got), f" ({got!r})")
     print(f"codescan_wait self-test: {n} checks, {bad} failed")
