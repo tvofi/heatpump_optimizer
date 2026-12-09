@@ -1997,7 +1997,8 @@ _hm_cheap = np.full(96, 0.5)
 for _i, (_t, _meas) in enumerate(zip(_hm_t, (None, 4.0, None, 2.5))):
     vars(_hm_si).update(_hm_sysid.step_detached(_hm_si, dict(
         now=_t, room_temp=20.0, outdoor_temp=0.0, price=0.5, price_horizon=_hm_cheap, learner_samples=0,
-        max_power_kw=6.0, cop=3.0, plan_power_kw=1.0, measured_heat_kw=_meas))[0])
+        max_power_kw=6.0, cop=3.0, plan_power_kw=1.0, measured_heat_kw=_meas,
+        interval_start=_hm_t[_i - 1] if _i else None))[0])
 _hm_s3 = _hm_si.samples
 R.check(
     "sysid books the interval's measured heat on the sample it began at, flagged, and keeps the estimate on None",
@@ -2006,13 +2007,35 @@ R.check(
 )
 _hm_relax = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
 _hm_relax.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 0.0, _hm_sysid.PHASE_RELAX)]
-_hm_relax.book_measured(1.5)
+_hm_relax.book_measured(1.5, _HM_NOW)
 R.check("a relax sample keeps its estimate: only settle and step samples are booked",
         (_hm_relax.samples[0].power_kw, _hm_relax.samples[0].measured) == (0.0, False))
 R.check(
     "the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)",
     _hm_s3[0].when == _hm_t[0] and _hm_s3[1].when == _hm_t[1],
 )
+# The pairing guard (orchestrator ruling on the (g) pairing): the last sample
+# is booked only within half a cycle (sysid.CYCLE_HOURS) of the interval's
+# start. A skipped step leaves it a cycle off, so nothing is written; so does
+# an interval with no start. The half-cycle edge itself is booked.
+_hm_half = timedelta(hours=_hm_sysid.CYCLE_HOURS / 2.0)
+
+
+def _hm_guard(start):
+    si = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+    si.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 3.0, _hm_sysid.PHASE_STEP)]
+    si.book_measured(4.0, start)
+    return si.samples[0].power_kw, si.samples[0].measured
+
+
+_hm_gd = {k: _hm_guard(v) for k, v in (
+    ("same", _HM_NOW), ("edge", _HM_NOW - _hm_half), ("edge+", _HM_NOW + _hm_half),
+    ("skipped", _HM_NOW - 2 * _hm_half), ("past edge", _HM_NOW + _hm_half + timedelta(seconds=1)),
+    ("no start", None))}
+R.check("sysid books the measured heat only onto a last sample within half a cycle of the interval's start; "
+        "a skipped step's sample, one past the edge and no start keep the estimate",
+        _hm_gd == {"same": (4.0, True), "edge": (4.0, True), "edge+": (4.0, True), "skipped": (3.0, False),
+                   "past edge": (3.0, False), "no start": (3.0, False)}, str(_hm_gd))
 _hm_vm = _hm_sysid._candidate_model(0.2, 3.0, 0.3, 8.0, 1.0, _hm_tm.ThermalParameters(mixing_valve_mode="manual"))
 _hm_vs0 = _hm_sysid._held_state(_hm_vm, 20.0, 0.0)
 # A COP that pays the lift: 3.0 at the outdoor reading, 2.0 at the tank's flow.
@@ -2275,6 +2298,9 @@ _hw_saved = (_hw_cm._await_process, _hw_cm._interval_measured_heat_kw, _tr_sysid
 _hw_cm._await_process, _hw_cm._interval_measured_heat_kw = _hw_no_process, lambda c: 4.2
 _tr_sysid.hold_reason = _tr_sysid.sweep_hold_reason = lambda *a, **k: None
 try:
+    # The heat-energy meter's cycle is the interval the measured heat is
+    # attributed over; its start is the time sysid's last sample began.
+    _hw_cm.heat_energy.meter_of(_hw_host).cycle = (_hw_t0, _hw_t0 + timedelta(minutes=30))
     asyncio.run(_hw_host._run_system_identification(np.array([1.0])))
 finally:
     (_hw_cm._await_process, _hw_cm._interval_measured_heat_kw, _tr_sysid.hold_reason,
