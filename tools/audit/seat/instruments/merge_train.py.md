@@ -52,7 +52,8 @@
   bus.sh's post loads the train the moment it posts a merge verdict
   (`merge_train.py add --auto`, with `HPO_BUS_TRAIN_STATE` set);
   `sweep` is the slow backstop (`tick_loop.sh --sweep`, every 1800 s by
-  default): unless the ledger holds an open train-stop, it `add`s each head
+  default): unless the ledger holds an open train-stop (`open_train_stops`, the
+  one read of that rule, which `churn_guard.py`'s front add also calls), it `add`s each head
   `queue` admits that no sweep added at that head, into the live train's
   next batch or a bare `train.sh` launch it starts when none is live, never
   a second.

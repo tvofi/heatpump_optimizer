@@ -83,8 +83,237 @@ def _solve(optimizer):
     return raised, returned, hass, [r for r in sink.records if r.levelno >= 30]
 
 
+def _wt_null_lock():
+    """A no-op context for a tree with no ``_JOB_LOCK`` (the merge base)."""
+    import contextlib
+
+    return contextlib.nullcontext()
+
+
+def _cancelled_awaits(R, _parent: int) -> None:
+    """D14-s3-02: an await cancelled under its job takes the job with it.
+
+    An entry unload cancels its refresh (``async_shutdown``), but the executor
+    thread ran on, holding ``_PROCESS_LOCK`` while the worker finished a solve
+    nobody would read, and the reloaded entry's first solve waited it out. Real
+    worker, real loop, a real thread pool, as Home Assistant runs the executor.
+    """
+    import concurrent.futures as _cf
+    import time as _ct
+
+    job_s, cancel_after_s, bound_s = 6.0, 0.5, 3.0
+
+    class _PoolHass:
+        def __init__(self, loop, pool):
+            self.loop, self.pool = loop, pool
+
+        async def async_add_executor_job(self, fn, *args):
+            return await self.loop.run_in_executor(self.pool, fn, *args)
+
+    async def _arm(peer_first: bool):
+        pool = _cf.ThreadPoolExecutor(4)
+        hass = _PoolHass(_asyncio.get_running_loop(), pool)
+        try:
+            pid_before = await _coord._await_process(hass, _os.getpid)
+            peer = (_asyncio.ensure_future(_coord._await_process(hass, _ct.sleep, job_s))
+                    if peer_first else None)
+            await _asyncio.sleep(0.1)
+            doomed = _asyncio.ensure_future(_coord._await_process(hass, _ct.sleep, job_s))
+            await _asyncio.sleep(cancel_after_s)
+            doomed.cancel()
+            began = _ct.monotonic()
+            peer_out = await peer if peer is not None else None
+            peer_done = _ct.monotonic()
+            peer_pid = await _coord._await_process(hass, _os.getpid)
+            nxt_pid = await _coord._await_process(hass, _os.getpid)
+            done = _ct.monotonic()
+            return {
+                "pid_before": pid_before, "peer_out": peer_out, "peer_pid": peer_pid,
+                "after_peer": done - peer_done, "since_cancel": done - began,
+                "next_pid": nxt_pid, "cancelled": doomed.cancelled(),
+            }
+        finally:
+            pool.shutdown(wait=True)
+
+    alone = _asyncio.run(_arm(False))
+    R.check(
+        "an await cancelled with its job in the worker: the next job does not wait it out",
+        alone["cancelled"] and alone["since_cancel"] < bound_s
+        and alone["next_pid"] not in (alone["pid_before"], _parent),
+        f"{alone!r} (job {job_s} s, cancelled at {cancel_after_s} s, bound {bound_s} s)",
+    )
+    queued = _asyncio.run(_arm(True))
+
+    async def _late_cancel():
+        # The cancel lands after the reply was read, before the job left the
+        # worker: the kill hits a worker whose handle is still installed.
+        pool = _cf.ThreadPoolExecutor(2)
+        loop = _asyncio.get_running_loop()
+        hass = _PoolHass(loop, pool)
+        await _coord._await_process(hass, _os.getpid)
+        real_read = _coord._read_reply
+        task = None
+
+        def _read_then_cancel(stdout):
+            reply = real_read(stdout)
+            loop.call_soon_threadsafe(task.cancel)
+            job = getattr(_coord, "_JOB_IN_WORKER", None)
+            began = _ct.monotonic()
+            while job is not None and not job[0].is_set() and _ct.monotonic() - began < 5:
+                _ct.sleep(0.01)
+            with getattr(_coord, "_JOB_LOCK", _wt_null_lock()):
+                pass  # the cancel's kill has been sent once it lets go
+            return reply
+
+        _coord._read_reply = _read_then_cancel
+        try:
+            task = _asyncio.ensure_future(_coord._await_process(hass, _os.getpid))
+            try:
+                await task
+            except _asyncio.CancelledError:
+                pass
+            pool.shutdown(wait=True)
+        finally:
+            _coord._read_reply = real_read
+        handle = _coord._PROCESS_WORKER
+        return {"cancelled": task.cancelled(), "handle_dead": handle is not None and handle.poll() is not None}
+
+    late = _asyncio.run(_late_cancel())
+
+    async def _cancel_after_leave():
+        # The cancel lands once the job has left the worker, before its await
+        # resumes: the worker is idle and serves the next job, so it is spared.
+        pool = _cf.ThreadPoolExecutor(2)
+        loop = _asyncio.get_running_loop()
+        hass = _PoolHass(loop, pool)
+        await _coord._await_process(hass, _os.getpid)
+        real_run = _coord._run_in_process
+        task = None
+
+        def _run_then_cancel(*a):
+            out = real_run(*a)
+            loop.call_soon_threadsafe(task.cancel)
+            began = _ct.monotonic()
+            while len(a) > 2 and not a[2].is_set() and _ct.monotonic() - began < 5:
+                _ct.sleep(0.01)
+            with getattr(_coord, "_JOB_LOCK", _wt_null_lock()):
+                pass
+            return out
+
+        _coord._run_in_process = _run_then_cancel
+        try:
+            task = _asyncio.ensure_future(_coord._await_process(hass, _os.getpid))
+            try:
+                await task
+            except _asyncio.CancelledError:
+                pass
+            pool.shutdown(wait=True)
+        finally:
+            _coord._run_in_process = real_run
+        handle = _coord._PROCESS_WORKER
+        return {"cancelled": task.cancelled(), "handle_alive": handle is not None and handle.poll() is None}
+
+    left = _asyncio.run(_cancel_after_leave())
+    R.check(
+        "a cancel landing after the job left the worker spares the idle worker",
+        left["cancelled"] and left["handle_alive"],
+        f"{left!r}",
+    )
+    import subprocess as _wt_sp
+
+    first = _wt_sp.run(
+        [sys.executable, "-c", (
+            "import asyncio\n"
+            "import custom_components.heatpump_optimizer.coordinator as c\n"
+            "class H:\n"
+            "    async def async_add_executor_job(self, fn, *a):\n"
+            "        await asyncio.Event().wait()\n"
+            "async def main():\n"
+            "    t = asyncio.ensure_future(c._await_process(H(), len))\n"
+            "    await asyncio.sleep(0.05)\n"
+            "    t.cancel()\n"
+            "    try:\n"
+            "        await t\n"
+            "    except asyncio.CancelledError:\n"
+            "        print('CANCELLED')\n"
+            "asyncio.run(main())\n")],
+        cwd=_root, capture_output=True, text=True, timeout=120,
+        env={**_os.environ, "PYTHONPATH": _os.pathsep.join([str(_Path(_root) / "tests" / "hastub"), _root])},
+    )
+    R.check(
+        "a fresh interpreter's first await, cancelled before any job ran, raises CancelledError",
+        first.stdout.strip() == "CANCELLED",
+        f"rc={first.returncode} out={first.stdout.strip()!r} err={first.stderr.strip()[-300:]!r}",
+    )
+    R.check(
+        "a cancel landing after the reply leaves no dead worker installed for the next job",
+        late["cancelled"] and not late["handle_dead"],
+        f"{late!r}",
+    )
+    R.check(
+        "a cancelled job queued behind a peer's never runs, and the peer's job is not killed",
+        queued["cancelled"] and queued["peer_out"] is None
+        and queued["peer_pid"] == queued["pid_before"] == queued["next_pid"]
+        and queued["after_peer"] < bound_s,
+        f"{queued!r} (job {job_s} s, cancelled at {cancel_after_s} s, bound {bound_s} s)",
+    )
+
+
+def unload_mid_solve(R, make_coord) -> None:
+    """D14-s3-02 on the unload's own route: ``async_shutdown`` mid-solve.
+
+    ``make_coord`` builds a coordinator whose refresh reaches the worker
+    (``tests/features_plan.py``'s ``_uf_coord``). Its solve is a ``SleepyOptimizer`` so the job is
+    in the worker when the shutdown lands; the executor is a real thread pool.
+    """
+    import concurrent.futures as _cf
+    import time as _ut
+
+    job_s, bound_s = 6.0, 3.0
+    coord = make_coord()
+    mod = sys.modules[type(coord).__module__]
+
+    async def _drive():
+        loop, pool = _asyncio.get_running_loop(), _cf.ThreadPoolExecutor(4)
+
+        async def _executor(fn, *args):
+            return await loop.run_in_executor(pool, fn, *args)
+
+        coord.hass.async_add_executor_job = _executor
+        saved_seed = mod._warm_seeded
+        mod._warm_seeded = lambda _c, _o: _harness.SleepyOptimizer(job_s)
+        try:
+            refresh = coord.hass.async_create_task(coord._async_update_data())
+            began = _ut.monotonic()
+            while not mod._PROCESS_LOCK.locked() and _ut.monotonic() - began < 30:
+                await _asyncio.sleep(0.02)
+            in_worker = mod._PROCESS_LOCK.locked()
+            await _asyncio.sleep(0.3)
+            await coord.async_shutdown()
+            shut = _ut.monotonic()
+            pid = await mod._await_process(coord.hass, _os.getpid)
+            wall = _ut.monotonic() - shut
+            try:
+                await _asyncio.wait_for(refresh, timeout=job_s * 2)
+            except (_asyncio.CancelledError, Exception):  # noqa: BLE001
+                pass
+            return {"in_worker": in_worker, "next_job_wall": round(wall, 2),
+                    "next_pid": pid, "refresh_cancelled": refresh.cancelled()}
+        finally:
+            mod._warm_seeded = saved_seed
+            pool.shutdown(wait=True)
+
+    out = _asyncio.run(_drive())
+    R.check(
+        "an entry unload mid-solve reaps its job: the next job does not wait out the orphan",
+        out["in_worker"] and out["refresh_cancelled"] and out["next_job_wall"] < bound_s,
+        f"{out!r} (job {job_s} s, bound {bound_s} s)",
+    )
+
+
 def run(R, _parent: int) -> None:
     """Record every check on ``R``; ``_parent`` is the test process's pid."""
+    _cancelled_awaits(R, _parent)
     R.section("worker read timeout — a silent worker is reaped, not waited on")
 
     # ``_run_in_process`` blocked in ``pickle.load`` with no deadline while it held
@@ -563,7 +792,6 @@ def run(R, _parent: int) -> None:
             isinstance(_wt_dg_err, _wt_HAE)
             and not isinstance(_wt_dg_err, _wt_svc_coord_mod.ProcessWorkerUnavailable)
             and getattr(_wt_dg_err, "translation_key", None) == "diagnose_interval_failed"
-            and getattr(_wt_dg_err, "translation_placeholders", None)
-            == {"entry_ids": "e1", "error": str(_wt_dg_exc)},
+            and getattr(_wt_dg_err, "translation_placeholders", None) == {"entry_ids": "e1"},
             f"raised {_wt_dg_err!r}",
         )
