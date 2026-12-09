@@ -4,3 +4,4 @@
 1796822575 DONE blocked 64e89342 harness: fix premise contradicted by cited runs; verdict at probe/rev-4199-480eb3c5 a2ac52ee
 1796827605 HB alive
 1796827674 CKPT packet rendered snapshot 494da777c8e1
+1796827833 CKPT mutants+replay done; ci wait snapshot ddcb60600658
