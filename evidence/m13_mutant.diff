@@ -1,8 +1,6 @@
-diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
-index 0c55cbe470..b48a5b48a8 100644
---- a/custom_components/heatpump_optimizer/coordinator.py
-+++ b/custom_components/heatpump_optimizer/coordinator.py
-@@ -5265,7 +5265,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+--- /tmp/tmp.BA23oqB0S1/head/custom_components/heatpump_optimizer/coordinator.py	2026-12-09 06:41:09.000000000 +0000
++++ custom_components/heatpump_optimizer/coordinator.py	2026-12-09 09:00:53.478628646 +0000
+@@ -5296,7 +5296,7 @@
              return COP_REFUSED_NO_POWER
          bias = self._flow_bias  # read first: an open window moves no measured heat
          heat_kw, cop, observed = bias.heat_output_kw, bias.cop_reading, bias.observed
