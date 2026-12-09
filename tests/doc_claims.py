@@ -5066,7 +5066,9 @@ def menu_title_mismatches(strings: dict) -> tuple[int, list[str]]:
 
 #: R11-D12-WOOD-MIX-PROBE-TEXT (design W5): per language, its two-tank-model term, wood term and buffer-tank term.
 _WOOD_MIX_TERMS = {"en": ("two-tank model", "wood", "buffer tank"), "sv": ("tvåtanksmodellen", "ved", "buffertank"),
-                   "de": ("Zwei-Speicher-Modell", "Holz", "Pufferspeicher")}
+                   "de": ("Zwei-Speicher-Modell", "Holz", "Pufferspeicher"),
+                   "fi": ("kahden varaajan mallia", "puu", "puskurivaraaja"),
+                   "nb": ("totankmodellen", "ved", "buffertank"), "da": ("totankmodellen", "brænde", "buffertank")}
 
 
 def _json_dicts(node):
