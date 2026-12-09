@@ -2,7 +2,7 @@
 """The launcher of an owner-only audit dimension, and the probe that refuses a session able to publish.
 
     python3 -I owner_only.py launch --private-root DIR --owner-identity DIR [--deploy-key FILE]...
-                                    --model-env NAME [--token-fd N [--since ISO-UTC | --full] | --skip-mirror] -- <session command>
+                                    --model-env NAME [--token-fd N | --skip-mirror] -- <session command>
     python3 -I owner_only.py probe --private-root DIR
     python3 -I owner_only.py --self-test [--no-mutants]
 
@@ -25,9 +25,9 @@ this file is the only way a session of that account starts.
   3. runs the probe in that environment and stops on any line;
   4. runs tools/audit/seat/corpus_mirror.py, the one process that reads
      GitHub, handing it the read credential on --token-fd; the session never
-     sees that descriptor (--skip-mirror reuses a corpus already there), and
-     the window: by default the mirror's last 30 days, `--since` another
-     cutoff, `--full` every row (owner order, 2026-12-04);
+     sees that descriptor (--skip-mirror reuses a corpus already there). The
+     mirror reads the repository's present state only and takes no window
+     (owner order, 2026-12-09): its own docstring states the scope;
   5. runs the probe again and replaces itself with the session command.
 
 `probe` exits 0 only when every line below is quiet. A line names a path or a
@@ -322,10 +322,6 @@ def launch(a, parent_env, view_of=Host, run_mirror=None, exec_=os.execvpe, say=p
     if (a.token_fd is None) == (not a.skip_mirror):
         say("owner_only: REFUSED give exactly one of --token-fd (the mirror reads GitHub first) and --skip-mirror")
         return 2
-    if a.since is not None and a.full:
-        say("owner_only: REFUSED --since and --full are exclusive")
-        return 2
-    window = ["--full"] if a.full else ["--since", a.since] if a.since is not None else []  # none: the mirror's default, 30 days
     try:
         env = session_env(root, a.model_env, parent_env)
     except ValueError as e:
@@ -346,7 +342,7 @@ def launch(a, parent_env, view_of=Host, run_mirror=None, exec_=os.execvpe, say=p
             say(f"owner_only: REFUSED --skip-mirror and no {os.path.join(root, MANIFEST)}")
             return 1
     else:
-        rc = (run_mirror or _run_mirror)(root, a.token_fd, env, window)
+        rc = (run_mirror or _run_mirror)(root, a.token_fd, env)
         if rc != 0:
             say(f"owner_only: REFUSED the corpus mirror exited {rc}; no session started")
             return 1
@@ -357,10 +353,10 @@ def launch(a, parent_env, view_of=Host, run_mirror=None, exec_=os.execvpe, say=p
     return 0
 
 
-def _run_mirror(root: str, token_fd: int, env: dict, window: list) -> int:
+def _run_mirror(root: str, token_fd: int, env: dict) -> int:
     """The mirror holds the read credential on a descriptor; the descriptor is closed before the session starts."""
     try:
-        return subprocess.run([sys.executable, "-I", str(MIRROR), "run", "--private-root", root, "--token-fd", str(token_fd)] + window,
+        return subprocess.run([sys.executable, "-I", str(MIRROR), "run", "--private-root", root, "--token-fd", str(token_fd)],
                               env=env, pass_fds=(token_fd,)).returncode
     finally:
         try:
@@ -384,8 +380,6 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--model-env", default="")
     ap.add_argument("--token-fd", type=int)
     ap.add_argument("--skip-mirror", action="store_true")
-    ap.add_argument("--since", help="the mirror reads S3, S4 releases and S5 from this ISO UTC stamp on (default: the last 30 days)")
-    ap.add_argument("--full", action="store_true", help="the mirror reads every row: a full scan")
     a = ap.parse_args(argv)
     a.session = session
     if a.cmd == "probe":
@@ -731,7 +725,7 @@ def cases(m) -> dict[str, bool]:
         def run_launch(view_change=None, mirror_rc=0, **over):
             trace, said = [], []
             a = argparse.Namespace(private_root=root, owner_identity=[owner_id], deploy_key=[deploy], model_env="MODEL_KEY",
-                                   token_fd=7, skip_mirror=False, session=["session", "--flag"], since=None, full=False)
+                                   token_fd=7, skip_mirror=False, session=["session", "--flag"])
             for k, val in over.items():
                 setattr(a, k, val)
 
@@ -742,8 +736,8 @@ def cases(m) -> dict[str, bool]:
                     setattr(v, k, val)
                 return v
 
-            def mirror(rt, fd, e, window):
-                trace.append(("mirror", fd, sorted(e), window))
+            def mirror(rt, fd, e):
+                trace.append(("mirror", fd, sorted(e)))
                 return mirror_rc
 
             def exec_(prog, argv_, e):
@@ -756,9 +750,17 @@ def cases(m) -> dict[str, bool]:
             rc == 0 and [t if isinstance(t, str) else t[0] for t in trace] == ["probe", "mirror", "probe", "exec"] \
             and trace[1][1] == 7 and trace[3][1:3] == ("session", ["session", "--flag"]) and trace[3][3] == env \
             and "GH_TOKEN" not in trace[3][3] and secret not in said
-        windows = [[t[3] for t in run_launch(**o)[1] if t[0] == "mirror"] for o in ({}, {"since": "2026-11-01T00:00:00Z"}, {"full": True})]
-        r["launch window: the mirror gets no window (its 30-day default), --since its stamp, --full a full scan; both are refused before any probe"] = \
-            windows == [[[]], [["--since", "2026-11-01T00:00:00Z"]], [["--full"]]] and run_launch(since="2026-11-01T00:00:00Z", full=True)[:2] == (2, [])
+        def parse_exit(*flags):
+            import contextlib
+            import io
+            try:
+                with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                    m.main(["launch", "--private-root", os.path.join(td, "no-such-root"), "--token-fd", "7", *flags, "--", "session"])
+            except SystemExit as e:
+                return e.code
+            return None
+        r["launch takes no window: --since and --full are no flags (owner order 2026-12-09); the mirror reads current state only"] = \
+            parse_exit("--since", "2026-11-01T00:00:00Z") == 2 and parse_exit("--full") == 2 and parse_exit() is None
         rc, trace, said = run_launch(view_change={"files": {deploy}})
         r["launch: a red probe starts neither the mirror nor the session"] = rc == 1 and trace == ["probe"] and "REFUSED" in said
         rc, trace, said = run_launch(mirror_rc=3)
@@ -847,9 +849,6 @@ MUTANTS = {
     "second probe": ('    if refused("before the session"):\n        return 1\n', "", "probe, mirror with the descriptor, probe again"),
     "mirror rc": ("        if rc != 0:\n", "        if False:\n", "mirror that fails"),
     "manifest": ("        if not os.path.isfile(os.path.join(root, MANIFEST)):\n", "        if False:\n", "no corpus manifest"),
-    "window: since passed": ('else ["--since", a.since] if a.since is not None else []', "else []", "launch window"),
-    "window: full passed": ('    window = ["--full"] if a.full else', "    window = [] if a.full else", "launch window"),
-    "window: exclusive": ("    if a.since is not None and a.full:\n", "    if False:\n", "launch window"),
     "one of": ("    if (a.token_fd is None) == (not a.skip_mirror):\n", "    if False:\n", "both or neither"),
     "umask": ("    old = os.umask(0o077)\n", "    old = os.umask(0o022)\n", "owner-only, the shim is installed"),
 }
