@@ -1912,44 +1912,79 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
             subprocess.run(["git", "add", "-A"], cwd=other, env=oenv, check=True)
             odir = other.parent / f"{other.name}-traces"
             odir.mkdir()
-            (odir / "step-a.trace").write_text(whole(
-                f'5 openat(AT_FDCWD<{other}>, "tools/y/b.py", O_RDONLY) = 3<{other}/tools/y/b.py>'))
+            for name, rel in (("step-a", "tools/y/b.py"), ("step-slow", "tools/y/slow.sh"),
+                              ("bg-slow", "tools/y/drv.py")):
+                (odir / f"{name}.trace").write_text(whole(
+                    f'5 openat(AT_FDCWD<{other}>, "{rel}", O_RDONLY) = 3<{other}/{rel}>'))
             alone = (fold(hdir, st3, root, jobs=1), fold(odir, st3, other, jobs=1))
-            real_end = trace_end
-            held, ended = threading.Event(), threading.Event()
+            # null control: two forked folds one after another each fold their
+            # own root, so a fork arm that differs measures the concurrency
+            serial2 = (fold(hdir, st3, root, jobs=2), fold(odir, st3, other, jobs=2))
+            real_end, real_mp = trace_end, multiprocessing
+            raced: dict[int, tuple] = {}
+            for jobs in (1, 2):
+                held, ended = threading.Event(), threading.Event()
 
-            def held_end(fh, seen):
-                if threading.current_thread().name == "fold-head" and not held.is_set():
-                    held.set()
-                    ended.wait(30)
-                return real_end(fh, seen)
-            both: dict[str, object] = {}
+                def hold() -> None:
+                    if threading.current_thread().name == "fold-head" and not held.is_set():
+                        held.set()
+                        ended.wait(30)
 
-            def fold_into(key: str, *args) -> None:
+                def held_end(fh, seen):
+                    hold()
+                    return real_end(fh, seen)
+
+                class HeldPool:
+                    """the fork path's hold: between building ctx and forking
+                    the pool, where a worker would inherit the parent's state"""
+                    def __getattr__(self, name):
+                        return getattr(real_mp, name)
+
+                    def get_context(self, method):
+                        ctx_mp = real_mp.get_context(method)
+
+                        class Ctx:
+                            def Pool(self, *a, **kw):
+                                hold()
+                                return ctx_mp.Pool(*a, **kw)
+                        return Ctx()
+                both: dict[str, object] = {}
+
+                def fold_into(key: str, *args) -> None:
+                    try:
+                        both[key] = fold(*args, jobs=jobs)
+                    except Exception as e:   # the race's TypeError is the finding, not a crash
+                        both[key] = repr(e)
+                if jobs == 1:
+                    globals()["trace_end"] = held_end
+                else:
+                    globals()["multiprocessing"] = HeldPool()
                 try:
-                    both[key] = fold(*args, jobs=1)
-                except Exception as e:   # the race's TypeError is the finding, not a crash
-                    both[key] = repr(e)
-            globals()["trace_end"] = held_end
-            try:
-                head = threading.Thread(target=fold_into, args=("head", hdir, st3, root), name="fold-head")
-                head.start()
-                held.wait(30)
-                fold_into("base", odir, st3, other)
-                ended.set()
-                head.join(60)
-            finally:
-                globals()["trace_end"] = real_end
-                ended.set()
+                    head = threading.Thread(target=fold_into, args=("head", hdir, st3, root), name="fold-head")
+                    head.start()
+                    held.wait(30)
+                    fold_into("base", odir, st3, other)
+                    ended.set()
+                    head.join(60)
+                finally:
+                    globals()["trace_end"], globals()["multiprocessing"] = real_end, real_mp
+                    ended.set()
+                raced[jobs] = (held.is_set(), (both.get("head"), both.get("base")))
         finally:
             shutil.rmtree(other, ignore_errors=True)
             shutil.rmtree(other.parent / f"{other.name}-traces", ignore_errors=True)
             shutil.rmtree(hdir, ignore_errors=True)
+        own = (alone[1][0]["a"]["files"] == ["tools/y/b.py"] and alone[0][0]["a"]["files"] == ["tools/x/a.py"]
+               and alone[0][0]["slow"]["files"] == ["tools/x/drv.py", "tools/x/slow.sh"])
         ck("fold: two folds at once over two roots each fold their own root, as each does alone "
            "(R11-CI-SELFTEST-TIMEOUT race)",
-           held.is_set() and (both.get("head"), both.get("base")) == alone
-           and alone[1][0]["a"]["files"] == ["tools/y/b.py"] and alone[0][0]["a"]["files"] == ["tools/x/a.py"]
-           and alone[0][0]["slow"]["files"] == ["tools/x/drv.py", "tools/x/slow.sh"])
+           raced[1] == (True, alone) and own)
+        ck("fold: two forked folds (jobs=2) at once, the first held before its pool forks, each "
+           "fold their own root, as each does alone (R11-CI-SELFTEST-TIMEOUT race, fork path)",
+           raced[2] == (True, alone) and own)
+        ck("fold: two forked folds (jobs=2) one after another each fold their own root "
+           "(null control for the fork-path race arm)",
+           serial2 == alone and own)
         # A trace strace left EMPTY or PARTIAL, or a waited-on bg trace that is
         # MISSING, measured less than the step read: refused by name, never
         # folded as a whole measurement (R10-HOTFIX-SELFTEST-SCOPE-HANG).
