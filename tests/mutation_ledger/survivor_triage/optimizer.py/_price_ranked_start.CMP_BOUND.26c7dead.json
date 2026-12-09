@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_price_ranked_start CMP_BOUND 26c7dead",
+  "old": "        if remaining <= 0:",
+  "reason": "`remaining < 0` differs from `<= 0` only at remaining == 0: the mutant then runs the rest of the argsort loop with `take = min(p_max, 0 / dt) = 0.0`, writing 0.0 over steps that `np.zeros_like` already set to 0.0 (each index is visited once), and `remaining -= 0`. The returned schedule is identical; only the loop's iteration count differs. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}
