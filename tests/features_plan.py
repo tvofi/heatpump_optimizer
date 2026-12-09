@@ -4165,10 +4165,16 @@ _hs_ps, _hs_pc = _hs_vs.priced_source(
     _hs_Src(capacity_kw=np.full(_HS_N - 2, 0.5), design_spread_k=5.0), _hs_ps_cost[:-3], _HS_N)
 _hs_end_cap = np.full(_HS_N, 2.0)
 _hs_end_cap[-1] = 0.0
+# A capacity reading below zero is a source that is off on that step, published as 0 kW.
+_hs_neg_cap = np.full(_HS_N, 1.5)
+_hs_neg_cap[2] = -3.0
+_hs_neg = _hs_vs.priced_source(_hs_Src(capacity_kw=_hs_neg_cap, design_spread_k=5.0), np.full(_HS_N, 0.4), _HS_N)[0]
 R.check(
     "part 2: a step with no cost, or past the forecast, carries no source capacity and no cost; "
+    "a capacity below zero is published as none; "
     "the terminal cap reads the last step's cost, and only where the source is on there (#4001)",
     _hs_ps is not None and _hs_ps.capacity_kw[0] == 0.0 and _hs_pc[0] == 0.0
+    and _hs_neg.capacity_kw[2] == 0.0 and _hs_neg.capacity_kw[3] == 1.5
     and _hs_ps.capacity_kw[1] == 0.5 and _hs_pc[1] == 0.4
     and not _hs_ps.capacity_kw[_HS_N - 3:].any() and not _hs_pc[_HS_N - 3:].any()
     and _hs_vs.end_price(_hs_Src(capacity_kw=np.full(_HS_N, 2.0), design_spread_k=5.0), _hs_ps_cost) == 0.7
