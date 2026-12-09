@@ -1,29 +1,22 @@
-== head
-ALL 576 FEATURE CHECKS (surface) PASSED
-ALL 72 BOOST DURATION CHECKS PASSED
-== M1 if not tankless -> if True
-9 of 576 FEATURE CHECKS (surface) FAILED
-2 of 72 BOOST DURATION CHECKS FAILED
-== M2 if presence -> if False
-9 of 576 FEATURE CHECKS (surface) FAILED
-ALL 72 BOOST DURATION CHECKS PASSED
-== M3 call deleted
-9 of 576 FEATURE CHECKS (surface) FAILED
-ALL 72 BOOST DURATION CHECKS PASSED
-== M4 is not None -> is None
-Traceback (most recent call last):
-  File "<stdin>", line 1, in <module>
-AssertionError: ('if params.get(k) is not None)', 2)
-ALL 576 FEATURE CHECKS (surface) PASSED
-ALL 72 BOOST DURATION CHECKS PASSED
-== M5 boost guard off
-ALL 576 FEATURE CHECKS (surface) PASSED
-2 of 72 BOOST DURATION CHECKS FAILED
-== M6 boost and->or
-ALL 576 FEATURE CHECKS (surface) PASSED
-2 of 52 BOOST DURATION CHECKS FAILED
-== M7 not has_hot_water -> has_hot_water
-13 of 576 FEATURE CHECKS (surface) FAILED
-4 of 69 BOOST DURATION CHECKS FAILED
-== M4 presence is not None -> is None
-12 of 576 FEATURE CHECKS (surface) FAILED
+== M0 head
+ALL 600 FEATURE CHECKS (surface) PASSED
+== Mx1 ignore entry_id (targets = all loaded)
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+6 of 600 FEATURE CHECKS (surface) FAILED
+== Mx2 house refusal judges all loaded
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+1 of 600 FEATURE CHECKS (surface) FAILED
+== Mx3 zone refusal judges all loaded
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+1 of 600 FEATURE CHECKS (surface) FAILED
+== Mx4 entry_id kept in params (get not pop)
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+8 of 600 FEATURE CHECKS (surface) FAILED
+== Mx5 presence refusal judges all loaded
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+2 of 600 FEATURE CHECKS (surface) FAILED
