@@ -16485,6 +16485,49 @@
     "rule": "fixing-phase-critical",
     "evidence": "pr-contract 'FAIL closed: this run's codeql jobs were not listed finished after 600 s' on 11-20, 11-23, #4196 (handoff-wip 2ca0225d), #4154 run 48272629671 job 148249533702, #4120 job 147957456207; orchestrator order under mandate 6893738184"
    }
+  },
+  {
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [
+    "optimizer.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "D0-s3-02 (#3736) ranks the cold all-off plan against the committed plan rather than descending from it; on one CI runner class this leaves the DHW planner's priced coil temperature and credited power off the published plan (tests/features.py 'the wood temps the DHW planner prices the coil at are the published plan's'), reproduced by the #4183 reviewer on all four BLAS kernels. A repair departs from D0-s3-02, so it is a design re-cut (fixer.md step 17), not a fix.",
+   "carry": [],
+   "source": "programme",
+   "after": [],
+   "group": "R11-NIGHTLY-COLD-RANK",
+   "size": "L",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "tests/features.py"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "pr": 4183,
+    "branch": "fix/r11-nightly-slow-lane",
+    "note": "cut 2026-12-09 by standing-dispatch-20261209d on the orchestrator order (critical path): designer re-cut of D0-s3-02 for #4183; inputs handoff-wip/r11-nightly-slow-lane-4183-red4 BLOCKED.md b03c1009, verdict/4183 0abf9a25 (blocked 7544061f), the fixer's candidate repair (descend from [off] only when it wins: Haswell 0.144 K over the 0.05 K cap); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P4): overlap admitted: the cold all-off ranking in the _solve_space commit stage only, a design re-cut of D0-s3-02 for #4183 (critical path); the other optimizer.py groups own other stages"
+   },
+   "brief": "Design re-cut of D0-s3-02 (#3736's cold all-off ranking in HeatPumpOptimizer._solve_space's commit stage) for PR #4183 (fix/r11-nightly-slow-lane), which must keep the nightly slow lane's replay cycle_cost under budget. Inputs, read by ref: BLOCKED.md at handoff-wip/r11-nightly-slow-lane-4183-red4 (b03c1009: the fixer's measured repair candidates and why each departs from D0-s3-02); verdict/4183 at 0abf9a25 (blocked 7544061f: the reviewer's four-kernel reproduction of the coil-wood gap); #4183's body ## Red checks (the forced-predicate perturbation and the candidates' per-kernel gaps). The design must state how a cold first space solve beside a hot-water plan picks its committed plan so that (a) the DHW planner's priced coil temperatures and credited power equal the published plan's within the features cap (0.05 K) on every kernel, and (b) the replay cycle_cost of owner-2026-10-30-away.json stays under its COST_BUDGETS budget; name the measurement for each, and the parts a fixer builds in order."
   }
  ]
 }
