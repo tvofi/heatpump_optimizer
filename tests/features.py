@@ -42765,7 +42765,6 @@ _ET_KEYS = {
     "manual_plan_slots_overlap": {"start", "end", "next_start"}, "manual_plan_expiry_not_future": {"expires_at"},
     "manual_plan_slot_beyond_window": {"start", "hours"},
     "away_invalid_return_time": {"return_time"}, "boost_no_hot_water": {"entry_ids"},
-    # Carry 0 of R11-D12-apply-schedule-dhw: a presence key on an entry with no hot water.
     "set_thermal_params_no_hot_water": {"entry_ids", "keys"},
     "boost_invalid_duration": {"field", "value", "min", "max"},
     "run_optimization_no_prices": {"entry_ids"},
