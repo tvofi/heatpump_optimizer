@@ -2461,12 +2461,11 @@ for _stp_name, _stp_data in _AS_ABSENT.items():
 # The D12 routing matrix (fix-review block on aa303136): install (one tank entry,
 # one tank-less entry, both) x the call's entry_id (none, each entry) x the key
 # (each presence key, a key that is not hot water). Without entry_id the call
-# reaches every loaded entry and is refused whole when any reached entry has no
-# hot water; with entry_id it reaches that entry alone, so a mixed install sets
-# its tank entry's keys (the route the merge base had by dropping them on the
-# other). Each row: (install, its entries, entry_id, the ids reached, the
-# reached ids without hot water). The single-entry rows without entry_id are
-# the null control: a one-entry install behaves as before the field existed.
+# reaches every loaded entry. It is refused whole when a reached entry has no
+# hot water. With entry_id it reaches that entry alone, so a mixed install can
+# set its tank entry's keys. Each row: (install, its entries, entry_id, the ids
+# reached, the reached ids without hot water). The single-entry rows without
+# entry_id are the null control.
 _STP_TANK, _STP_BARE = _AS_PRESENT["tank"], {}
 _STP_ROUTES = (
     ("one tank entry", [_STP_TANK], None, ("e0",), ""),
@@ -2505,9 +2504,9 @@ for _stp_name, _stp_entries, _stp_target, _stp_reached, _stp_bare_ids in _STP_RO
         )
 
 # The zone refusals judge the entries the call reaches, as the hot-water one
-# does: a one-zone entry beside a two-zone one takes house_thermal_mass when the
-# call names it, and the two-zone one takes a floor's mass when named, while a
-# call reaching both is still refused (as before entry_id existed).
+# does. A one-zone entry beside a two-zone one takes house_thermal_mass when the
+# call names it. The two-zone one takes a floor's mass when named. A call
+# reaching both is still refused, as before entry_id existed.
 _STP_ONE, _STP_TWO = {"two_zone_mode": "off"}, {"upper_floor_thermal_mass": 3.0,
                                                  "lower_floor_thermal_mass": 4.5}
 for _stp_key, _stp_target, _stp_reached, _stp_why in (
