@@ -1,0 +1,2 @@
+cap=106257: FEATURES FREEZE: HOLDS (0 refusal(s))
+cap=106256 (head): FEATURES FREEZE: REFUSED (1 refusal(s))

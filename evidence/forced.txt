@@ -1,0 +1,17 @@
+
+=== coil-wood pairing ===
+
+-- The DHW planner prices the coil at the published plan's wood (R11-NIGHTLY-COLD-RANK P1)
+  ok   the wood temps the DHW planner prices the coil at are the published plan's
+  ok   and the draws it credits are the draws the published plan's coil applies, step by step
+  ok   the coil-wood pairing, R1: among equal schedules from two arms, the shipped arm's build is priced
+  ok   the coil-wood pairing, R2: the kept replan within the adoption tolerance prices a published entry schedule
+  ok   the coil-wood pairing, R2b: a replan with no draws call of its own has no credited draws
+  ok   the coil-wood pairing, R3: a published entry priced off the walk, its replan outside the tolerance, is refused
+  ok   the coil-wood pairing, R4: a published priced-switch build priced off the walk is refused
+LIVE max |priced - published coil read| 0.0164 K over 96 steps; max |credited - applied| 0.000084 kW over 96 steps (96 coil calls); P=_co_optimize B=_co_optimize Q=_co_optimize ['_optimize_with_dhw', '_co_optimize', '_co_optimize', '_co_optimize'] walks 7
+OLD-PAIRING _co_optimize matches 3 wood gap 0.0164 K is P: False
+
+ALL 7 COIL-WOOD PASSED
+
+rc=0
