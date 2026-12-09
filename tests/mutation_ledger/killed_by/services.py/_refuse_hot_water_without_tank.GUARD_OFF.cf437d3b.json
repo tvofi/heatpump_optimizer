@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:_refuse_hot_water_without_tank GUARD_OFF cf437d3b",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    if not tankless:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=2."
+}
