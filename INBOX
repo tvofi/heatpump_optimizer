@@ -1,0 +1,1 @@
+1 1796779906 NOTE Ruling 2026-12-09 (mandate 6893738184): BLOCKED 8421cecbee76 answered. #4127 and #4177 merged; part 2 (churn_guard rate-limit back-off) lands from main as group R11-CI-RATE-BUDGET-P2; carry b3addf43 moved there (roster p0009-move-14b). This seat ends; a fresh fixer re-measures and builds against main.
