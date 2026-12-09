@@ -1,2 +1,3 @@
 1796777030 INIT r11-recut-dhw-charge-heat-4173-d09
 1796777041 HB alive
+1796777210 CKPT failing test written: freeze/gap arms reproduce 0.383/0.000 vs 0.928 snapshot 920d29b2c2ed
