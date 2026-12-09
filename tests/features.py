@@ -106796,4 +106796,44 @@ finally:
 R.check("the fit's throttled rollout charges a flagged sample's metered heat: its path differs from the estimate's",
         not np.array_equal(_hm_err[0], _hm_err[1]), f"{_hm_err[0][-1]} {_hm_err[1][-1]}")
 
+# The direct-slab layout: only the radiators' water passes a house meter, so the
+# keyword is not read there (and the options flow refuses the key).
+_hm_m, _hm_s = _hm_model(300.0, two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab")
+_a = _hm_m.simulate_step(_hm_s, 1.0, 0.0)
+_b = _hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=7.0)
+R.check("valve upper, direct slab: the house meter is not read",
+        _hm_m.params.slab_fed_direct and _a == _b and _hm_m._step_house == _hm_vs.MeteredStep(), str(_hm_m._step_house))
+# The pump-loop probe warning: logged where a valve or a probed buffer separates
+# the loops, silent on a direct plant and for probes of the house's own water.
+import logging as _hm_logging  # noqa: E402
+
+
+class _HmLog(_hm_logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.seen = []
+
+    def emit(self, record):
+        self.seen.append(record.getMessage())
+
+
+def _hm_warned(page, current):
+    h = _HmLog()
+    log = _hm_logging.getLogger(_hm_fm.__name__)
+    log.addHandler(h)
+    try:
+        _hm_fm.house_meter_page(page, current)
+    finally:
+        log.removeHandler(h)
+    return any("heat pump loop probe" in m for m in h.seen)
+
+
+_hm_pump_in = {_HF: "sensor.f", _HS: "sensor.hps", _HR: "sensor.x"}
+R.check(
+    "a pump-loop probe in a house slot is warned about behind a valve or probed buffer, never on a direct plant or for "
+    "the house's own probes",
+    _hm_warned(_hm_pump_in, _HM_V) and _hm_warned(_hm_pump_in, _hm_nov) and not _hm_warned(_hm_pump_in, _hm_dir)
+    and not _hm_warned({_HF: "sensor.f", _HS: "sensor.vout", _HR: "sensor.x"}, _HM_V),
+)
+
 sys.exit(R.close("FEATURE CHECKS"))
