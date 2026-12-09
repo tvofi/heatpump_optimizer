@@ -626,7 +626,9 @@ along the top of the panel, from the plan sensor's `quiet_actions`.
 Editing only builds a draft inside the card. Two buttons act on it: **Simulate
 these slots** prices the draft against the plan currently in force, and **Save
 as my schedule** writes it into the configuration through `apply_schedule`,
-after a confirming second press.
+after a confirming second press. On an install whose setup says it has no hot
+water, the hot-water lane, the hot-water windows and the hot-water minimum are
+not shown, and neither button sends them.
 
 Setpoints are otherwise chosen blind: the optimizer can price a plan, but you
 never see the price of your own comfort choices. This turns "I set 21 because it
