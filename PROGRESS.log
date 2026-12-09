@@ -1,3 +1,4 @@
 1796776787 INIT r11-mutpin-coordinator-4153-d09
 1796776798 HB alive
 1796776962 CKPT merge committed and step-pushed snapshot f0d9e48db759
+1796777078 CKPT body written, prepr scoped started snapshot 957a72d8b481
