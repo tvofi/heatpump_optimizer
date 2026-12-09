@@ -1,2 +1,3 @@
 1796830903 INIT r11-dx0-mirror-current-4193-releases
 1796830914 HB alive
+1796831014 CKPT fix + failing-first cases committed, red at cabaf17 green at head snapshot 825fbdb303c8
