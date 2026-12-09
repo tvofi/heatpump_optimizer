@@ -4,3 +4,4 @@
 1796777631 HB alive
 1796777737 CKPT prepr scoped rc=0; entities.py running snapshot de3bb933f354
 1796778235 HB alive
+1796778681 DONE handoff 2dbbce10a0: merged main 2d1d24a48c, resolved guard_pins.py + mutation_survivors.json as unions; scoped prepr rc=0
