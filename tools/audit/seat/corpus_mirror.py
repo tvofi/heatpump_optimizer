@@ -1557,6 +1557,19 @@ def cases(m) -> dict[str, bool]:
             and rc3 == 0 and sorted(mrf3.cur["items"]["release assets"]) == ["900", "901"] \
             and sorted(p_.name for p_ in (Path(td) / "relfail" / "corpus" / "assets").iterdir()) == ["900", "901"] \
             and not [x for x in mrf3.man["sources"]["S4"]["not_reached"] if x.startswith("release")]
+        rp = Stub(n_issues=0)
+        mirror(Path(td) / "relpause", rp, only=("S4",))
+        k0 = sum(1 for c_ in rp.calls if c_ != ["gh", "api", "rate_limit"])
+        rp.down = {"/releases?"}
+        rp.limit_at = {k0 + 6: Stub.inc(403, [("Retry-After", "600")], '{"message": "You have exceeded a secondary rate limit."}', "gh: (HTTP 403)\n")}
+        mpp, _ = mirror(Path(td) / "relpause", rp, only=("S4",))  # the repository row, four reads of the failing page, then the next list pauses
+        n1, paused = len(rp.calls), mpp.cur["state"]
+        mrp, rc = mirror(Path(td) / "relpause", rp, only=("S4",))  # the resume
+        r["current state S4 a failed releases list stays failed on a resume: its page is not asked again in the pass, and no kept asset is dropped"] = \
+            paused == "paused" and "/releases?" in rp.calls[n1 - 2][3] and rc == 0 and mrp.cur["state"] == "complete" and mrp.cur["pass"] == 2 \
+            and not [c_ for c_ in rp.calls[n1:] if len(c_) > 3 and "/releases?" in c_[3]] \
+            and sorted(mrp.cur["items"]["release assets"]) == ["900", "901", "902"] \
+            and sorted(p_.name for p_ in (Path(td) / "relpause" / "corpus" / "assets").iterdir()) == ["900", "901", "902"]
         isf = Stub(n_issues=50)
         mirror(Path(td) / "issfail", isf)
         isf.down = {"/issues?"}
@@ -1724,8 +1737,8 @@ MUTANTS = {
     "judged whole": ("        why = archive_refusal(zf, dest)\n        if why:\n            return why\n", "", "nothing of them is extracted"),
     "site prefix": ("                    if nxt.startswith(self.site) and nxt not in seen:\n", "                    if nxt not in seen:\n", "stays on the site's own prefix"),
     "owner-only files": ("        os.chmod(tmp, 0o600)\n", "        os.chmod(tmp, 0o644)\n", "the files are owner-only"),
-    "new pass": ('st["next"], st["done"], st["pages"] = 1, False, 0', "pass", "re-reads every list"),
-    "pages of a shorter list": ('st["next"], st["done"], st["pages"] = 1, False, 0', 'st["next"], st["done"] = 1, False', "counts only the pages this pass"),
+    "new pass": ('st["next"], st["done"], st["failed"], st["pages"] = 1, False, False, 0', "pass", "re-reads every list"),
+    "pages of a shorter list": ('st["next"], st["done"], st["failed"], st["pages"] = 1, False, False, 0', 'st["next"], st["done"], st["failed"] = 1, False, False', "counts only the pages this pass"),
     "S2 depth one": ('"fetch", "-q", "--no-tags", "--depth=1", origin', '"fetch", "-q", "--no-tags", origin', "one depth-1 fetch of main"),
     "S2 main only": ('"+refs/heads/main:refs/d18/heads/main"]', '"+refs/heads/*:refs/d18/heads/*"]', "one depth-1 fetch of main"),
     "S2 fetch failure": ('            self.missed("S2", "the depth-1 fetch of main failed")\n            return 1\n', "            pass\n", "a fetch of main that fails"),
@@ -1754,6 +1767,7 @@ MUTANTS = {
     "releases kept said": ('            self.missed("S4", "release assets: the releases', '            ("S4", "release assets: the releases', "a failed releases list"),
     "issues kept said": ('            self.missed("S3", "item batches: the open', '            ("S3", "item batches: the open', "a failed issue list"),
     "list failure recorded": ('                st["done"] = st["failed"] = True\n', '                st["done"] = True\n', "a failed releases list"),
+    "list failure ends the walk": ('                st["done"] = st["failed"] = True\n', '                st["failed"] = True\n', "stays failed on a resume"),
     "list failure read": ('        return bool(st.get("done")) and not st.get("failed")', '        return bool(st.get("done"))', "a failed releases list"),
     "list failure reset": ('st["next"], st["done"], st["failed"], st["pages"] = 1, False, False, 0', 'st["next"], st["done"], st["pages"] = 1, False, 0',
                            "the next whole list drops again"),
