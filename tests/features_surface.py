@@ -3216,9 +3216,9 @@ R.check(
 # buffer size x valve x zones x lower emitter answer x language. A slot the
 # diagram does not draw (one zone's floor-loop return) keeps its _SLOTS title.
 # Preconditions: every row reached both role-named probes in both answers, so
-# a publisher that stops offering one refuses here rather than passing; and
-# the functions reading a title out of _SLOTS are the ones this census drives
-# (rank_sensor_advisor through _slot_labels), so a new reader refuses here.
+# a publisher that stops offering one refuses here. The functions reading a
+# title out of _SLOTS are the ones this census drives (rank_sensor_advisor
+# through _slot_labels), so a new reader refuses here too.
 import ast as _pt_ast  # noqa: E402
 _pt_title_readers = sorted(
     _f.name for _f in _pt_ast.walk(_pt_ast.parse(open(_pt_topo.__file__, encoding="utf-8").read()))
