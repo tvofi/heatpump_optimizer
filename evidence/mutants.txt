@@ -1,6 +1,3 @@
-MUTANT [        if jobs == 1: ->         if jobs == 2:]: selftest_scope self-test: 182 checks, 1 failed
-MUTANT [        if jobs == 1: ->         if True:]: selftest_scope self-test: 182 checks, 1 failed
-MUTANT [    jobs = min(jobs or fold_jobs(), len(files)) or 1 ->     jobs = jobs or fold_jobs()]: selftest_scope self-test: 182 checks, 1 failed
-MUTANT [int(env) > 0 -> int(env) >= 0]: selftest_scope self-test: 182 checks, 1 failed
-MUTANT [return getattr(os, "process_cpu_count", os.cpu_count)() or 1 -> return getattr(os, "process_cpu_count", os.cpu_count)() or 2]: selftest_scope self-test: 182 checks, 1 failed
-MUTANT [    return got, trace_state(seen) ->     return got, '']: selftest_scope self-test: 182 checks, 9 failed
+M1-global-ctx-inproc rc 1 ['selftest_scope self-test: 183 checks, 1 failed'] ['FAIL fold: two folds at once over two roots each fold their own root, as each does alone (R11-CI-SELFTEST-TIMEOUT race)']
+M2-fork-parent-global rc 0 ['selftest_scope self-test: 183 checks, 0 failed'] []
+M4-initializer-deleted rc 1 ['    measured, broken, failed = trace_steps(root, steps, want)']
