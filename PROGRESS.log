@@ -5,3 +5,4 @@
 1796858281 INBOX acked through 1
 1796858287 CKPT NOTE 1 applied: guard_pins red named as main's snapshot fa8514d02a6d
 1796858885 HB alive
+1796859477 DONE handed off 1544200448fa: freeze line netted (dup import), scoped prepr clean
