@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_fd_steps CLAMP_DROP 78426205",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        np.finfo(np.float64).eps ** 0.5 * sign_x0 * np.maximum(1.0, np.abs(x0)),",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CLAMP_DROP (`np.finfo(np.float64).eps ** 0.5 * sign_x0 * (1.0),`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 78426205 fallback finite-difference step moves a large x0'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}
