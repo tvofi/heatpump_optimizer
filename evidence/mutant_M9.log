@@ -1,2 +1,0 @@
-M9 replay ignores source: rc=1 KILLED 695s ["  FAIL part 2: the plan's end state is replayed with the source's heat, and the savings reference is the pump alone: no reference path reads the source (#4001)  [replay 18.530370086160932 -> 18.530370086160932]", '1 of 174 FEATURE CHECKS (PLAN SEAM) FAILED']
-MUT-DONE
