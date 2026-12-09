@@ -4791,8 +4791,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hi.append(round(float(value) + sigma, 2))
         return lo, hi
 
-    def _build_plan_views(self, result: OptimizationResult, action: CurrentAction | None = None) -> PlanViews:
-        """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``action``'s.
+    def _build_plan_views(
+        self, result: OptimizationResult, action: CurrentAction | None = None, cooling: bool = False,
+    ) -> PlanViews:
+        """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``action``'s,
+        and no row carries a heat price while ``cooling`` (the pump's mode reads cooling).
 
         Same horizon as ``schedule`` / ``dhw_schedule`` (those keys used to
         stop at 24 steps / 6 h). Charting the plan needs slots and a
@@ -4859,7 +4862,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         def at(values: Any, index: int, fill: Any = None) -> Any:
             return values[index] if values and index < len(values) else fill
 
-        cooling = pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
         space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (result.space_cop, result.dhw_cop))
         space_forecast: list[SpaceForecastStep] = [
             {
@@ -8049,7 +8051,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         if result:
             _apply_result_payload(
-                data, result, self._current_action, self._build_plan_views(result, self._current_action)
+                data, result, self._current_action, self._build_plan_views(result, self._current_action, cooling=(
+                    pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None))
             )
         else:
             _apply_unsolved_payload(data)

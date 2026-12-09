@@ -4065,12 +4065,16 @@ R.check(
     and all(r["heat_price"] is not None for r in _hp_nodhw["space_plan"]["forecast"]),
     "",
 )
+# Through the published payload, so the caller's cooling read is what is pinned.
+_hp_c._optimization_result = _hp_dr
+_hp_heat = _hp_c._build_data_dict()
 _hp_c._pump_signals = _hp_replace(_hp_c._pump_signals, mode=_hp_mode.capability("cooling"))
-_hp_cool = _hp_c._build_plan_views(_hp_dr)
+_hp_cool = _hp_c._build_data_dict()
 R.check(
-    "while the pump's mode reads cooling, no row carries a heat price (#4167)",
+    "while the pump's mode reads cooling, no published row carries a heat price; heating mode does (#4167)",
     _hp_mode.capability("cooling").cooling
-    and all(r["heat_price"] is None for k in ("space_plan", "dhw_plan") for r in _hp_cool[k]["forecast"]),
+    and all(r["heat_price"] is None for k in ("space_plan", "dhw_plan") for r in _hp_cool[k]["forecast"])
+    and all(r["heat_price"] is not None for k in ("space_plan", "dhw_plan") for r in _hp_heat[k]["forecast"]),
     str([r["heat_price"] for r in _hp_cool["space_plan"]["forecast"][:3]]),
 )
 
