@@ -2,3 +2,4 @@
 1796856801 HB alive
 1796856806 INBOX acked through 1
 1796856831 CKPT setup done; reading finding snapshot 3433ea1ddded
+1796856852 CKPT read d3 at design/R11-OUTSIDE-DHW-SHORT-CHARGE 8cb0174e; awaiting scout snapshot 577cc5501e9f
