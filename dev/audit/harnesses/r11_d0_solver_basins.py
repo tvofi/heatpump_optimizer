@@ -38,13 +38,24 @@ input attribute. Values are BLAS-dependent floats: run under
 runs from one kernel class. cpu figures are process seconds on a shared box.
 Writes nothing.
 """
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
+
 import os
 import sys
 import time
-from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = repo_root(__file__)
 sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "custom_components")]
 
 import numpy as np  # noqa: E402
