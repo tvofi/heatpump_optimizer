@@ -131,7 +131,6 @@ READERS = {
     "tools/pr/ci_predict.py": "label",
     "tools/pr/merge_main_bot.py": "fixture",
     "tools/pr/prepr.sh": "fixture",
-    "tools/release/stamp.py": "fixture",
 }
 
 
