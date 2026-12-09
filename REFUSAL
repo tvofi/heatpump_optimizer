@@ -1,8 +1,2 @@
-review_packet: REFUSE brief-carries: carry 0 is not named in the body (`Carry N`)
-review_packet: REFUSE brief-carries: carry 1 is not named in the body (`Carry N`)
-review_packet: REFUSE brief-carries: carry 2 is not named in the body (`Carry N`)
-review_packet: REFUSE brief-carries: carry 3 is not named in the body (`Carry N`)
-review-packet handoff: R11-D12-clamped-caps at cd13f5d3680b, 4 live, 4 dispatched carries, 4 refused
-body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
-body_push: REFUSED REVIEW-PACKET
+body_push: REFUSE head-stale: ## Head does not name the handoff's code sha edeb9a015f6130ebd71158d6812df2c15eb823c5; it names cd13f5d3680bbe985d3e9d016b02aad876534416
 exit 1
