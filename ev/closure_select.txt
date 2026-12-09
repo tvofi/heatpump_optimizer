@@ -1,0 +1,8 @@
+  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
+  changed files (4), measured against the recorded closures in tests/closures.json:
+      dev/programme/delivery/4152.md
+      tests/closures.json
+      tests/features_surface.py
+      tests/mutation_ledger/killed_by/repairs.py/DhwSetpointRepairFlow.async_step_confirm.BOOLOP.e2b4d39d.json
+      RUN   tests/doc_claims.py
+      RUN   tests/entities.py
