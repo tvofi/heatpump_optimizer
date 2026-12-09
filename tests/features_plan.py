@@ -4025,7 +4025,7 @@ _hs_vs = SimpleNamespace(priced_source=_dsp_om.priced_source, end_price=_dsp_om.
 
 _HS_N = 48
 # A fuel price inside the pump's own heat-price range on this forecast, so the
-# plan mixes the two: at 0.3 the plan leaves the source idle and its fuel is
+# plan mixes the two. At 0.3 the plan leaves the source idle and its fuel is
 # solver residue, 2e-6 on one BLAS kernel and 0.0 on another (#4202).
 _HS_MID_COST = 0.1
 _hs_steps = np.arange(_HS_N)
