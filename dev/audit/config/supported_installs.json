@@ -63,6 +63,8 @@
     {"id": "frost-hold", "label": "Frost hold", "gate": {"kind": "k1", "call": "config_flow._power_switch"}, "owner": "config_flow.py"},
     {"id": "curve", "label": "Heat-curve shift (offset or stored curve entity)", "gate": {"kind": "k2", "key": "CONF_HEAT_CURVE_DISPLACE_ENTITY"},
      "owner": "sensor.py", "note": "The MQTT topic path (for example a Danfoss ECL110) is set by its topics on the heat-curve page and is not a column here; see [heat-curve.md](heat-curve.md)."},
+    {"id": "curve-learning", "label": "Learned heat-curve correction (opt-in)", "gate": {"kind": "k1", "call": "heat_curve.commanded"},
+     "owner": "coordinator.py", "note": "Offered, and run, only where a learned bias can reach the pump: the curve entity, or an ECL110 offset or legacy command topic on the heat-curve page; the state topic alone only reads. See [heat-curve.md](heat-curve.md)."},
     {"id": "water-setpoint", "label": "Flow lift and heating ceiling", "gate": {"kind": "k1", "call": "config_flow._water_space_setpoint"},
      "owner": "config_flow.py", "note": "Only for a set-point declared as a water temperature (flow or return); a room-temperature set-point has neither."},
     {"id": "frequency", "label": "Compressor frequency control", "gate": {"kind": "k2", "key": "CONF_COMPRESSOR_FREQ_ENTITY"},
