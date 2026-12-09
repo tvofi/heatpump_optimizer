@@ -95043,13 +95043,15 @@ _rts_cat = {lang: _et_json.loads(_FrPath(f"custom_components/heatpump_optimizer/
 
 
 def _rts_render(lang, cause):
-    return _rts_cat[lang][f"system_identification_not_armed_{cause.key}"]["message"].format(
-        entry_ids="E", **cause.values)
+    """The press's message for ``cause`` in ``lang``, or ``None`` where the catalogue has no key for it."""
+    msg = _rts_cat[lang].get(f"system_identification_not_armed_{getattr(cause, 'key', None)}")
+    return None if msg is None else msg["message"].format(entry_ids="E", **cause.values)
 
 
 def _rts_english_words(lang, cause):
-    return sorted(w for w in set(_et_re.findall(r"[a-z]{4,}", str(cause)))
-                  if _et_re.search(rf"\b{w}\b", _rts_render(lang, cause)))
+    text = _rts_render(lang, cause)
+    return ["<no key>"] if text is None else sorted(
+        w for w in set(_et_re.findall(r"[a-z]{4,}", str(cause))) if _et_re.search(rf"\b{w}\b", text))
 
 
 R.check(
