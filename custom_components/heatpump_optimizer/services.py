@@ -442,15 +442,16 @@ def _refuse_quiet_conflicts(
         )
 
 
-def _windows_refused(message: str, reason: str, token: str) -> ServiceValidationError:
+def _windows_refused(reason: str, token: str) -> ServiceValidationError:
     """The refusal of a window spec, in the user's language (#3798).
 
     One translation key per rule the text broke (``DHWWindowError.reason``),
-    filled with the part of the user's own text that broke it: no
-    exception's English reaches the message.
+    filled with the part of the user's own text that broke it. The untranslated
+    fallback is built from the same two fields, so no exception's English
+    reaches the message either way.
     """
     return ServiceValidationError(
-        message,
+        f"Invalid time window {token!r} ({reason})",
         translation_domain=DOMAIN,
         translation_key=f"windows_{reason}",
         translation_placeholders={"token": token},
@@ -467,10 +468,7 @@ def _simulate_refused(entry_ids: str, answer: dict[str, Any]) -> HomeAssistantEr
     """
     error = answer["error"]
     if error.startswith("invalid_windows:"):
-        return _windows_refused(
-            f"Invalid time window: {error[len('invalid_windows: '):]}",
-            answer["error_reason"], answer["error_token"],
-        )
+        return _windows_refused(answer["error_reason"], answer["error_token"])
     if error == "no_plan":
         return HomeAssistantError(
             f"The what-if simulation could not run for {entry_ids}: "
@@ -515,7 +513,7 @@ def _refuse_quiet(
     try:
         updates = _canonical_quiet_updates(data)
     except DHWWindowError as err:
-        raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
+        raise _windows_refused(err.reason, err.token) from err
     effective = {
         CONF_QUIET_SILENT_WINDOWS: str(
             updates.get(CONF_QUIET_SILENT_WINDOWS, stored_silent) or ""
@@ -878,7 +876,7 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
             parse_windows(raw_windows)
             parse_weekly_windows(raw_windows)
         except DHWWindowError as err:
-            raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
+            raise _windows_refused(err.reason, err.token) from err
 
     # #1910: the quiet specs get the same pre-write refusal, canonicalised
     # so what is stored is what the optimizer will read back, plus the
@@ -1171,7 +1169,7 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
                 else format_windows(parse_windows(raw))
             )
         except DHWWindowError as err:
-            raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
+            raise _windows_refused(err.reason, err.token) from err
 
     updates.update(_quiet_schedule_fields(data))  # #1910: quiet rows + fraction
 
@@ -1343,7 +1341,7 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
         )
     except ManualPlanError as err:
         raise ServiceValidationError(
-            str(err),
+            f"Invalid manual plan ({err.reason})",
             translation_domain=DOMAIN,
             translation_key=f"manual_plan_{err.reason}",
             translation_placeholders=err.placeholders,
