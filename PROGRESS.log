@@ -2,3 +2,4 @@
 1796776798 HB alive
 1796776962 CKPT merge committed and step-pushed snapshot f0d9e48db759
 1796777078 CKPT body written, prepr scoped started snapshot 957a72d8b481
+1796777251 DONE handoff d7aa2878: merge of origin/main 2d1d24a48c, conflicts guard_pins.py + mutation_survivors.json resolved, scoped prepr clean
