@@ -14123,13 +14123,11 @@
     "R11-DOCS-SUPPORTED-INSTALLS"
    ],
    "files": [
-    "docs/img/card/**",
     "docs/img/setup/**",
     "docs/img/model/**",
     "docs/img/readme/**",
     "README.md",
     "docs/setup.md",
-    "docs/dashboard-card.md",
     "docs/configuration.md",
     "docs/architecture.md",
     "docs/CONTRIBUTING.md",
@@ -14149,7 +14147,7 @@
     "commit": null,
     "last_step": null,
     "next_step": "dispatch the fixer once the after-edged groups have merged, in the round-end docs pass",
-    "note": "owner item, tvofi 2026-12-05 22:45Z, via the orchestrator; created by the roster seat; overlap admitted: README.md and the docs pages are shared with R11-SEAM-docs, R11-DOCS-SUPPORTED-INSTALLS and R11-DOCS-SUPPORTED-INSTALLS-LEVELS, this group changes images and their references only; overlap admitted (R11-SEAM-docs, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-tank-ambient-entity, R11-DOCS-SUPPORTED-INSTALLS, R11-DOCS-SUPPORTED-INSTALLS-LEVELS): owner item 2026-12-05: shares README.md and docs pages with the supported-installs groups; images and references only | set-files files ['docs/img/card/**', 'docs/img/setup/**', 'docs/img/model/**', 'docs/img/readme/**', 'README.md', 'docs/setup.md', 'docs/dashboard-card.md', 'docs/configuration.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md'] -> ['docs/img/card/**', 'docs/img/setup/**', 'docs/img/model/**', 'docs/img/readme/**', 'README.md', 'docs/setup.md', 'docs/dashboard-card.md', 'docs/configuration.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md', 'tools/audit/enumerate.py']",
+    "note": "owner item, tvofi 2026-12-05 22:45Z, via the orchestrator; created by the roster seat; overlap admitted: README.md and the docs pages are shared with R11-SEAM-docs, R11-DOCS-SUPPORTED-INSTALLS and R11-DOCS-SUPPORTED-INSTALLS-LEVELS, this group changes images and their references only; overlap admitted (R11-SEAM-docs, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-tank-ambient-entity, R11-DOCS-SUPPORTED-INSTALLS, R11-DOCS-SUPPORTED-INSTALLS-LEVELS): owner item 2026-12-05: shares README.md and docs pages with the supported-installs groups; images and references only | set-files files ['docs/img/card/**', 'docs/img/setup/**', 'docs/img/model/**', 'docs/img/readme/**', 'README.md', 'docs/setup.md', 'docs/dashboard-card.md', 'docs/configuration.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md'] -> ['docs/img/card/**', 'docs/img/setup/**', 'docs/img/model/**', 'docs/img/readme/**', 'README.md', 'docs/setup.md', 'docs/dashboard-card.md', 'docs/configuration.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md', 'tools/audit/enumerate.py'] | set-files files ['docs/img/card/**', 'docs/img/setup/**', 'docs/img/model/**', 'docs/img/readme/**', 'README.md', 'docs/setup.md', 'docs/dashboard-card.md', 'docs/configuration.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md', 'tools/audit/enumerate.py'] -> ['docs/img/setup/**', 'docs/img/model/**', 'docs/img/readme/**', 'README.md', 'docs/setup.md', 'docs/configuration.md', 'docs/architecture.md', 'docs/CONTRIBUTING.md', 'tools/audit/enumerate.py']",
     "pr": null
    }
   },
