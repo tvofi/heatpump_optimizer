@@ -8503,14 +8503,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._defrost_window.observe(dt_util.now(), flag)
 
     async def _async_setup_peak_guard(self) -> None:
-        """Register the meter listener only when the guard is switched on and has a meter.
-
-        The flag gates *registration*, so an opt-out install carries no listener and the event
-        path cannot run. It follows the whole-house meter when one exists (the billed quantity),
-        else the heat pump's own meter. A lever-less install (``GuardState.dormant_reason``)
-        still registers: the listener is also the capacity-tariff tracker's time-weighted fold,
-        and ``GuardState.update`` is what keeps a guard with nothing to hold back from engaging.
-        """
+        """Register the meter listener when the guard is on and a meter exists (the whole house's, the
+        billed quantity, else the pump's); an opt-out install has none. A lever-less one registers too
+        (``dormant_reason``): it is the tariff tracker's weighted fold, and ``GuardState.update`` holds."""
         ctx = getattr(self, "_ctx", self)
         # #236's latch as well -- see ``_release_registrations``.
         if self._entry_released or not ctx._config.peak_guard_enabled:
