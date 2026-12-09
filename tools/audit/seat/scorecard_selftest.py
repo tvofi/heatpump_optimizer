@@ -37,21 +37,54 @@ FAM = [("carry-bookkeeping", r"carry"), ("code", r"code")]
 TRAIN_CLEAN = "BATCH #1001 #1002\nMERGED #1001\nMERGED #1002\n"
 
 
-def cases(sc) -> dict[str, bool]:
+def cases(sc, gate_py: Path) -> dict[str, bool]:
     r: dict[str, bool] = {}
     # A_gate / A_run
     rs = runs([("success", 1)] * 4 + [("failure", 5)])
-    ag, ar = sc.line_a(rs, {5: "success"})  # only a non-gate job failed
+    ag, ar = sc.line_a(sc.concluded(rs), {5: "success"})  # only a non-gate job failed
     r["A_gate null: a run failing only outside the gate job counts green"] = "5/5 read = 100%" in ag
     r["A_run null: the same run counts red"] = ar.startswith("A_run   4/5 = 80%")
-    ag, _ = sc.line_a(rs, {5: "failure"})
+    ag, _ = sc.line_a(sc.concluded(rs), {5: "failure"})
     r["A_gate planted: a run whose gate job failed counts red"] = "4/5 read = 80%" in ag
-    ag, _ = sc.line_a(rs, {})
+    ag, _ = sc.line_a(sc.concluded(rs), {})
     r["A_gate: a failed run with no job listing is unread, not guessed"] = "4/4 read = 100%" in ag and "unread 1 of 5" in ag
-    ag, ar = sc.line_a(runs([("cancelled", 9)] + [("success", 1)] * 2), {})
+    ag, ar = sc.line_a(sc.concluded(runs([("cancelled", 9)] + [("success", 1)] * 2)), {})
     r["A_*: a cancelled run is not a concluded run"] = "2/2" in ag and "2/2" in ar
-    ag, ar = sc.line_a(runs([("failure", 100 + i) for i in range(5)] + [("success", i) for i in range(20)]), {})
+    ag, ar = sc.line_a(sc.concluded(runs([("failure", 100 + i) for i in range(5)] + [("success", i) for i in range(20)])), {})
     r["A_*: only the last 20 concluded runs are read"] = "20/20 read = 100%" in ag and "20/20 = 100%" in ar
+    # A_prod / A_mach: gate.py's `status` per cached run (R11-CARRY-TOOLCHAIN part B)
+    pr, ma = sc.line_prod(sc.concluded(rs), {5: ("green", "red")})  # a run red only in machinery
+    r["A_prod planted: a run red only in machinery counts green in A_prod"] = "5/5 read = 100%" in pr
+    r["A_mach planted: the same run counts red in A_mach"] = ma.startswith("A_mach  4/5 read = 80%")
+    pr, ma = sc.line_prod(sc.concluded(rs), {5: ("red", "green")})
+    r["A_prod planted: a run red in a product job counts red, and green in A_mach"] = \
+        pr.startswith("A_prod  4/5 read = 80%") and ma.startswith("A_mach  5/5 read = 100%")
+    pr, ma = sc.line_prod(sc.concluded(runs([("success", i) for i in range(25)])), {})
+    r["A_prod, A_mach null: a success window prints 100% with no listing"] = \
+        pr.startswith("A_prod  20/20 read = 100%") and ma.startswith("A_mach  20/20 read = 100%")
+    pr, ma = sc.line_prod(sc.concluded(rs), {})
+    r["A_prod: a failed run with no job listing is unread, not guessed"] = "4/4 read" in pr and "unread 1 of 5" in pr and "unread 1 of 5" in ma
+    r["A_prod: no gate.py, every pair line unread"] = all("unread (tools/ci/gate.py" in x for x in sc.line_prod(sc.concluded(rs), None))
+    r["A_prod: no concluded run, every pair line unread"] = all("unread (no concluded main run)" in x for x in sc.line_prod([], {}))
+    ci = sc.load_gate(gate_py)
+    if ci is None:
+        r["A_prod: tools/ci/gate.py loads by path"] = False
+    else:
+        full = [{"name": n, "conclusion": "success", "run_attempt": 1} for n in (*ci.REQUIRED["push"], *ci.MACHINERY_JOBS)]
+        skip = [dict(j, conclusion="skipped") if j["name"] == "governance / instrument-self-tests" else j for j in full]
+        r["[dr11] a success run with a skipped instrument-self-tests: the shortcut equals the function"] = \
+            ci.status(sc.latest_jobs({"jobs": skip}), "push") == ("green", "green")
+        r["[dr11] null: a skipped required product job reads red, never not-applicable"] = \
+            ci.status(sc.latest_jobs({"jobs": [dict(j, conclusion="skipped") if j["name"] == "tests / typing" else j
+                                               for j in full]}), "push")[0] == "red"
+        rerun = full + [{"name": "tests / typing", "conclusion": "failure", "run_attempt": 0}]
+        r["A_prod: a job is read at its latest attempt"] = ci.status(sc.latest_jobs({"jobs": rerun}), "push") == ("green", "green")
+        r["A_prod null: the same job red at its latest attempt reads red"] = \
+            ci.status(sc.latest_jobs({"jobs": [dict(j, run_attempt=2) for j in rerun if j["conclusion"] == "failure"] + full}),
+                      "push")[0] == "red"
+        r["A_prod: a cached job with no conclusion is unfinished, so unread"] = \
+            ci.status(sc.latest_jobs({"jobs": [dict(j, conclusion=None) if j["name"] == "tests / typing" else j
+                                               for j in full]}), "push")[0] == "unread"
     # Y_rev / M_first
     bus = verdicts([(i, "merge", "none") for i in range(60)])
     y, m = sc.line_review(bus, FAM)
@@ -145,10 +178,14 @@ def cases(sc) -> dict[str, bool]:
         (Path(td) / "study" / "work" / "yield.py").write_text(f"FAMILY = {FAM!r}\ndef fam(c):\n    pass\n")
         (Path(td) / "train.log").write_text(TRAIN_CLEAN)
         (Path(td) / "sweep.txt").write_text("dispatch recycle\n")
-        out = sc.report(d, Path(td) / "train.log", None, Path(td) / "sweep.txt")
-        r["report: ten lines' worth over a planted state dir (S unread without a checkout)"] = \
-            len(out) == 10 and not any("unread (" in x for x in out if x[:2] not in ("S ", "R ")) and out[0].startswith("A_gate  5/5")
+        out = sc.report(d, Path(td) / "train.log", None, Path(td) / "sweep.txt", gate_py=gate_py)
+        r["report: twelve lines' worth over a planted state dir (S unread without a checkout)"] = \
+            len(out) == 12 and not any("unread (" in x for x in out if x[:2] not in ("S ", "R ")) and out[0].startswith("A_gate  5/5")
         r["report: A_gate reads the job named gate, not the last job listed"] = out[0].startswith("A_gate  5/5 read = 100%") and out[1].startswith("A_run   4/5")
+        r["report: A_prod and A_mach read the cached listing through gate.py's status"] = \
+            out[2].startswith("A_prod  4/4 read = 100%  (unread 1 of 5") and out[3].startswith("A_mach  4/5 read = 80%")
+        r["report null: a gate.py that does not load prints the pair lines unread"] = \
+            all("unread (tools/ci/gate.py" in x for x in sc.report(d, Path(td) / "train.log", None, None, gate_py=Path(td) / "no.py")[2:4])
         r["report: K reads the sweep record it is given"] = "K 1 " in out[-2] and "K unread" not in out[-2]
         r["report: without a checkout the round lines are one unread R line"] = out[-1].startswith("R       unread (")
         empty = sc.report(Path(td) / "none", Path(td) / "none.log", None, None)
@@ -161,6 +198,12 @@ def cases(sc) -> dict[str, bool]:
 MUTANTS = {
     "A_gate reads the run conclusion": ('"success" if r["c"] == "success" else gate.get(r["id"], "unread")', 'r["c"]', "A_gate null"),
     "A_gate window": ("WINDOW_RUNS = 20", "WINDOW_RUNS = 21", "only the last 20"),
+    "A_prod reads MACHINERY": ("enumerate((\"A_prod\", \"A_mach\"))", "zip((1, 0), (\"A_prod\", \"A_mach\"))",
+                               "A_prod planted: a run red only"),
+    "A_prod shortcut off": ('GREEN if r["c"] == "success" else', 'GREEN if False else', "A_prod, A_mach null"),
+    "A_prod unread guessed": ('pairs.get(r["id"], (UNREAD, UNREAD))[i]', 'pairs.get(r["id"], (GREEN, GREEN))[i]', "A_prod: a failed run with no job"),
+    "latest attempt": ('key=lambda j: j.get("run_attempt") or 0)', 'key=lambda j: -(j.get("run_attempt") or 0))', "A_prod: a job is read at its latest"),
+    "no conclusion unfinished": ('"completed" if j.get("conclusion") else "in_progress"', '"completed"', "A_prod: a cached job with no conclusion"),
     "A_run counts cancelled green": ('sum(r["c"] == "success" for r in ok)', 'sum(r["c"] != "cancelled" for r in ok)', "A_run null"),
     "Y_rev not merge": ('first_merge = sum(v["kind"] == "merge"', 'first_merge = sum(v["kind"] != "merge"', "Y_rev null"),
     "Y_rev window": ("WINDOW_PRS = 50", "WINDOW_PRS = 51", "Y_rev null"),
@@ -188,7 +231,7 @@ MUTANTS = {
 }
 
 
-def run(path: Path, mutants: bool = True) -> int:
+def run(path: Path, gate_py: Path, mutants: bool = True) -> int:
     bad: list[str] = []
 
     def show(res: dict[str, bool]) -> None:
@@ -197,7 +240,7 @@ def run(path: Path, mutants: bool = True) -> int:
             if not ok:
                 bad.append(name)
 
-    show(cases(load(path)))
+    show(cases(load(path), gate_py))
     if mutants:
         src = path.read_text()
         here = Path(__file__).resolve()
@@ -210,7 +253,8 @@ def run(path: Path, mutants: bool = True) -> int:
                 (Path(td) / path.name).write_text(src.replace(old, new))
                 (Path(td) / here.name).write_text(here.read_text())
                 (Path(td) / "round_metrics.py").write_text(path.with_name("round_metrics.py").read_text())
-                p = subprocess.run([sys.executable, "-I", str(Path(td) / here.name)], capture_output=True, text=True, timeout=120)
+                p = subprocess.run([sys.executable, "-I", str(Path(td) / here.name), str(gate_py)],
+                                   capture_output=True, text=True, timeout=120)
             killed = p.returncode != 0 and any(ln.startswith("FAIL") and case in ln for ln in p.stdout.splitlines())
             print(("ok   " if killed else "FAIL ") + f"mutant killed: {name} (by '{case}')")
             if not killed:
@@ -219,5 +263,5 @@ def run(path: Path, mutants: bool = True) -> int:
     return 1 if bad else 0
 
 
-if __name__ == "__main__":  # a mutant copy runs its cases only
-    sys.exit(run(Path(__file__).with_name("scorecard.py"), mutants=False))
+if __name__ == "__main__":  # a mutant copy runs its cases only, given the real gate.py's path
+    sys.exit(run(Path(__file__).with_name("scorecard.py"), Path(sys.argv[1]), mutants=False))

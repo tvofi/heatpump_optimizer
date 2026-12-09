@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:_slot_labels GUARD_OFF fc3b397d",
+  "killed_by": "tests/env_drift.py",
+  "old": "    if not p.buffer_is_store:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/env_drift.py from rc=0 failed=0 to rc=1 failed=5."
+}
