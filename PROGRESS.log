@@ -6,3 +6,4 @@
 1796827459 CKPT item 2: wf block passes at head and merge tree in isolation, all kernels; running merge-tree prefix snapshot 855f20057eb9
 1796827927 HB alive
 1796828259 CKPT item 3 replay head vs main measured (indistinguishable); scanning CI history for item 2 snapshot 64c39d9c42a1
+1796828531 HB alive
