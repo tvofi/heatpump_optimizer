@@ -5,3 +5,4 @@
 1796777389 HB alive
 1796777906 CKPT prepr clean at f1d0971f; entities.py running snapshot d411d6e6b022
 1796777993 HB alive
+1796778324 DONE handed off f1d0971f: merged main 2d1d24a4, resolved features_surface.py (union) and mutation_survivors.json (PR side, 16 sensor rows killed)
