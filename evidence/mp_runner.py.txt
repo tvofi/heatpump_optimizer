@@ -1,0 +1,664 @@
+"""Entity and platform tests for the new features.
+
+    PYTHONPATH=tests/hastub python tests/entities.py
+
+The entities are thin readers over ``coordinator.data``, so they are exercised
+against a data dict rather than a live coordinator. That is deliberate: the
+existing ``solar_alignment.py`` fixture has to know exactly which private
+attributes a coordinator method touches, and it broke on every new attribute.
+Testing the entities against their actual input — the published data — does not
+have that problem.
+
+What this catches that nothing else does:
+
+* a platform added to ``PLATFORMS`` but not to ``PLATFORM_LIST``, or vice
+  versa, which loads nothing and reports no error;
+* an options menu entry with no handler behind it, which renders a menu row
+  that does nothing;
+* ``strings.json`` drifting from the translations, which had already happened
+  twice by v2.7.0;
+* an accumulating sensor declared ``MEASUREMENT``, which silently keeps it out
+  of the Energy dashboard — the one place the integration's central claim
+  should be visible.
+"""
+from __future__ import annotations
+
+import subprocess
+import ast
+import asyncio
+import json
+import pathlib
+import re
+import os
+import string
+import sys
+import tempfile
+import threading
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+from layout import canon as _layout_canon, locate as _layout_locate, repo_path as _layout_repo_path
+from throwaway_git import throwaway_git_clone, throwaway_git_env, throwaway_git_environ, throwaway_git_init
+
+# Dynamic import of a moved instrument. The string is the path while the file
+# is still there, otherwise the path the move map records, so a module import
+# follows the same file the `node <locate>` invocations already run.
+_PL_IMPORT = "import('./" + _layout_locate(".claude/workflows/policy_lint.mjs") + "')"
+_COUNTS_IMPORT = "import('./" + _layout_locate(".claude/workflows/counts.mjs") + "')"
+from harness import (
+    SHIPPED_LANGS,
+    TRANSLATED_LANGS,
+    EagerHass,
+    FakeCoordinator,
+    FakeEntry,
+    FakeHass,
+    FakeState,
+    Results,
+    ha_setup_component,
+    ha_setup_entry,
+    ha_unload_entry,
+)
+
+# #1495: the Mold Floor Breach sensor reads its floor from the coordinator's
+# own _mold_floor_series. A FakeCoordinator stands for an install at the
+# default (mold guard off), where that series is None; the arms that need a
+# floor use a real coordinator after one input-read cycle. Set here rather
+# than in harness.py for the reason the next comment gives.
+FakeCoordinator._mold_floor_series = lambda self, outdoor, target_cap=None: None
+
+# #924: the fixed first refresh fetches through the base class, and a token
+# config has no HTTP under the stub. The entity feed is a real production
+# source that works offline. Local rather than shared through harness.py:
+# harness.py is a capture source, and a diff touching it makes every
+# inherited claim list this branch's to rewrite -- the corner card_drift
+# reports and the claims bot refuses to repair (#743/#747).
+# The light first refresh CONSUMES ``_skip_solve_once`` at setup -- arm it
+# after setup if a test wants it.
+_OFFLINE_PRICES = {
+    "price_source": "entity",
+    "price_entity": "sensor.prices",
+}
+
+
+def _seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
+    """A Nord-Pool-style sensor with ``hours`` fresh hourly rows."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    now = dt_util.now().replace(minute=0, second=0, microsecond=0)
+    hass.states.set(
+        entity_id,
+        FakeState(
+            str(base),
+            attributes={
+                "raw_today": [
+                    {
+                        "start": (now + timedelta(hours=h)).isoformat(),
+                        "value": round(base + 0.1 * (h % 4), 3),
+                    }
+                    for h in range(hours)
+                ]
+            },
+        ),
+    )
+
+
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+
+import heatpump_optimizer as integration
+from homeassistant import const as ha_const
+from heatpump_optimizer import (
+    binary_sensor,
+    button,
+    config_flow,
+    const,
+    sensor,
+    topology,
+)
+from golden import (  # noqa: E402
+    _nested_schema,
+    _presented_fields,
+    empty_section_payload,
+    nest_flat,
+)
+
+R = Results("Entities and platforms")
+
+ROOT = Path("custom_components/heatpump_optimizer")
+ENTRY = FakeEntry()
+
+# v5.0.0: display names live in the translation files, not in ``_attr_name``.
+# The tests keep addressing entities by their English display name — resolved
+# through strings.json exactly the way Home Assistant's frontend would — so a
+# missing translation entry fails loudly here rather than rendering as a raw
+# key in the UI.
+_ENTITY_STRINGS = json.loads((ROOT / "strings.json").read_text())["entity"]
+
+
+def display_name(platform: str, entity) -> str:
+    key = getattr(entity, "_attr_translation_key", None)
+    return _ENTITY_STRINGS.get(platform, {}).get(key, {}).get(
+        "name", f"<untranslated {platform}:{key}>"
+    )
+
+
+# ===========================================================================
+# Platform registration
+# ===========================================================================
+R.section("Platform registration")
+
+platform_list = [str(p) for p in integration.PLATFORM_LIST]
+R.check(
+    "PLATFORMS and PLATFORM_LIST agree",
+    sorted(const.PLATFORMS) == sorted(platform_list),
+    f"{sorted(const.PLATFORMS)} vs {sorted(platform_list)}",
+)
+# Home Assistant's real ``Platform`` enum, transcribed from
+# homeassistant/const.py. The stub in tests/hastub carries only the members
+# this integration uses, and nothing stops it carrying one Home Assistant
+# does not have -- which is exactly what happened: v6.3.1 added
+# ``DIAGNOSTICS`` to the stub AND to PLATFORM_LIST, every gate stayed green,
+# and the integration failed to import in Home Assistant with
+# ``AttributeError: type object 'Platform' has no attribute 'DIAGNOSTICS'``.
+# A stub may be SMALLER than the real thing; it may never be different.
+_REAL_HA_PLATFORMS = frozenset(
+    {
+        "air_quality", "alarm_control_panel", "assist_satellite",
+        "binary_sensor", "button", "calendar", "camera", "climate",
+        "conversation", "cover", "date", "datetime", "device_tracker",
+        "event", "fan", "geo_location", "humidifier", "image",
+        "image_processing", "lawn_mower", "light", "lock", "media_player",
+        "notify", "number", "remote", "scene", "select", "sensor", "siren",
+        "stt", "switch", "text", "time", "todo", "tts", "update", "vacuum",
+        "valve", "wake_word", "water_heater", "weather",
+    }
+)
+
+_stub_platform_members = {
+    name: value
+    for name, value in vars(ha_const.Platform).items()
+    if not name.startswith("_") and isinstance(value, str)
+}
+_invented = sorted(
+    v for v in _stub_platform_members.values() if v not in _REAL_HA_PLATFORMS
+)
+R.check(
+    "every member of the test stub's Platform exists in Home Assistant's own",
+    not _invented,
+    f"invented by the stub: {_invented}",
+)
+_unreal = sorted(p for p in const.PLATFORMS if p not in _REAL_HA_PLATFORMS)
+R.check(
+    "every entry of PLATFORMS is a real Home Assistant platform",
+    not _unreal,
+    f"not platforms Home Assistant knows: {_unreal}",
+)
+_unreal_list = sorted(p for p in platform_list if p not in _REAL_HA_PLATFORMS)
+R.check(
+    "every entry of PLATFORM_LIST is a real Home Assistant platform",
+    not _unreal_list,
+    f"not platforms Home Assistant knows: {_unreal_list}",
+)
+# Diagnostics is a module Home Assistant discovers by name, never a platform
+# to forward. Forwarding it is what broke setup in v6.3.1.
+R.check(
+    "diagnostics.py exists",
+    (
+        pathlib.Path(__file__).resolve().parents[1]
+        / "custom_components"
+        / "heatpump_optimizer"
+        / "diagnostics.py"
+    ).is_file(),
+)
+R.check(
+    "diagnostics is NOT forwarded as a platform",
+    "diagnostics" not in const.PLATFORMS and "diagnostics" not in platform_list,
+    f"PLATFORMS={const.PLATFORMS} PLATFORM_LIST={platform_list}",
+)
+
+for name in ("binary_sensor", "button"):
+    R.check(f"the {name} platform is registered", name in const.PLATFORMS)
+    R.check(
+        f"the {name} module exists and sets up entries",
+        hasattr(
+            {"binary_sensor": binary_sensor, "button": button}[name],
+            "async_setup_entry",
+        ),
+    )
+
+# parallel-updates (Silver, #184): every platform states how many of its
+# entities may update or act at once, read from the module so a platform
+# that drops the line fails here rather than silently taking Home
+# Assistant's default. The two coordinator-fed read-only platforms declare
+# 0 -- the coordinator already serialises the inbound refresh and nothing
+# outbound exists to throttle. The buttons declare 0 too (#1644,
+# D10-s1-02): the optimize-now press awaits its solve to answer the tap,
+# and under a held slot that wait queues the other presses behind it -- the
+# v6.6.12 bug-5 shape. The coordinator's own _optimization_running guard
+# is what serialises two racing taps, not the semaphore. The two that act
+# (the mode switch, the thermostat's setpoint and mode) declare 1: every
+# action lands on the coordinator, which commands one heat pump, and two
+# of them racing is two commands to one machine.
+from heatpump_optimizer import climate as _climate_platform
+from heatpump_optimizer import entity as _entity_base
+from heatpump_optimizer import datetime as datetime_mod
+from heatpump_optimizer import switch as _switch_platform
+
+for _module, _expected in (
+    (sensor, 0),
+    (binary_sensor, 0),
+    (button, 0),
+    (_climate_platform, 1),
+    (_switch_platform, 1),
+    (datetime_mod, 1),
+):
+    _platform_name = _module.__name__.rsplit(".", 1)[-1]
+    R.check(
+        f"the {_platform_name} platform declares PARALLEL_UPDATES = {_expected}",
+        getattr(_module, "PARALLEL_UPDATES", None) == _expected,
+        f"PARALLEL_UPDATES is {getattr(_module, 'PARALLEL_UPDATES', '<undeclared>')!r}",
+    )
+
+
+def collect(module, data=None, coordinator=None):
+    """Instantiate every entity a platform would add, for a given data dict.
+
+    Driven through the real ``async_setup_entry`` rather than by listing the
+    classes here, so a new entity that is written but never registered still
+    shows up as missing — and so a whole-platform sweep cannot quietly miss
+    the one entity nobody thought to name.
+    """
+    added = []
+    hass = FakeHass()
+
+    def add_entities(entities):
+        # HA hands every added entity its hass; _gaps reads hass.config.language
+        for entity in entities:
+            entity.hass = hass
+        added.extend(entities)
+
+    if coordinator is None:
+        coordinator = FakeCoordinator(DATA if data is None else data)
+        # The month figures and the counting-since date the accumulators
+        # publish (#4): set here so every entity test sees a coordinator
+        # that has been running, not one booted this minute.
+        coordinator._month_totals = {"dhw": (41.5, 62.25), "space": (120.0, 180.0)}
+    # Where a platform finds its coordinator: on the entry, as runtime_data
+    # (runtime-data, Bronze). Nothing is put in hass.data -- a platform that
+    # still looked there would find nothing and fail here.
+    ENTRY.runtime_data = coordinator
+    asyncio.run(module.async_setup_entry(hass, ENTRY, add_entities))
+    return added
+
+
+def registry_default(entity) -> bool:
+    """What the registry reads at first registration, static or dynamic.
+
+    Upstream ``Entity.entity_registry_enabled_default`` returns the
+    ``_attr_`` value and a class may override it with a property (the
+    hot-water gate does); the stub has no such property, so read the
+    override where there is one. A census reading only ``_attr_`` misses
+    every dynamic default -- the reader deciding the fact on a second path.
+    """
+    return bool(
+        getattr(
+            entity,
+            "entity_registry_enabled_default",
+            getattr(entity, "_attr_entity_registry_enabled_default", True),
+        )
+    )
+
+
+# A representative published payload, covering every key the new entities read.
+DATA = {
+    "energy_totals_counting_since": "2026-08-15",
+    "mode": "auto",
+    "indoor_temperature": 21.3,
+    "current_action": {"power": 2.5, "setpoint": 21.0},
+    "measured_power": 2.4,
+    "measured_house_power": 3.9,
+    "measured_energy": 1234.5,
+    "measured_power_available": True,
+    "measured_cop": 3.1,
+    "cop_scale": 0.95,
+    "cop_samples": 12,
+    "defrost_derate": 0.92,
+    "defrost_samples": 40,
+    "defrost_buckets": [{"derate": 0.92, "samples": 40}],
+    "stale_inputs": ["indoor_temp_entity"],
+    "input_problems": [
+        {
+            "input": "indoor_temp_entity",
+            "entity_id": "sensor.indoor",
+            "problem": "stale",
+            "age_minutes": 600.0,
+            "max_age_minutes": 60.0,
+        }
+    ],
+    "problem_inputs": ["sensor.indoor"],
+    "problem_messages": ["sensor.indoor: stale (last report 600 min)"],
+    "input_health": "1 stale",
+    "input_ages_minutes": {"indoor_temp_entity": 600.0},
+    "learners_frozen": True,
+    "learner_freeze_reason": "stale:indoor_temp_entity",
+    "external_heat_active": True,
+    "external_heat_suppressing": True,
+    "external_heat": {
+        "confidence": 1.0,
+        "fading": False,
+        "source": "inferred",
+        "evidence": ["DHW tank rising 3.0 °C/h with the compressor off"],
+        "since": "2026-01-10T18:00:00",
+    },
+    "away_active": True,
+    "away_source": "input_boolean.holiday",
+    "away_return_time": "2026-02-14T18:00:00",
+    "away_hours_until_return": 30.0,
+    "away_recovery_active": False,
+    "away_target_temperature": 16.0,
+    "away_dhw_min_temperature": 20.0,
+    "away_override_active": False,
+    "away_override_return_time": None,
+    "ventilation_active": True,
+    "ventilation_evidence": [
+        "2026-02-01T10:05:00: room 1.4 °C under prediction while heating"
+    ],
+    "immersion_active": False,
+    "immersion_evidence": [],
+    "cop_health": {"watched_buckets": 2, "alarm": False, "evidence": []},
+    "snapshots": {"count": 3, "alarm": False, "last_taken": "2026-02-01T03:00:00"},
+    "capacity_envelope": {"buckets": {"-9": [4.8, 12]}},
+    "solar_aperture": {"scale": 1.15, "samples": 40},
+    "internal_gains_profile": None,
+    # The rest of the learning view the model-status sensor reads (R9-UX-7).
+    "house_heat_loss_effective": 0.142,
+    "house_heat_loss_scale": 1.08,
+    "house_heat_loss_samples": 21,
+    "house_heat_loss_learned": True,
+    "lower_floor_loss_ratio": 0.38,
+    "lower_floor_loss_samples": 14,
+    "lower_floor_loss_learned": True,
+    "dhw_cooling_rate": 0.9,
+    "dhw_cooling_samples": 30,
+    "dhw_cooling_rate_learned": True,
+    "heat_curve": {"bias_k": -0.4, "comfortable_days": 1, "resets": 0},
+    "insight": {
+        "narrative": {
+            "items": [
+                {"reason": "cheap_price", "kwh": 6.2, "sek": 8.4, "hours": 3.0},
+                {"reason": "idle", "kwh": 0.0, "sek": 0.0, "hours": 21.0},
+            ],
+            "lines": ["6.2 kWh in the cheapest hours for 8.40 SEK"],
+            "language": "en",
+        },
+        "scores": {
+            "envelope": 75.0,
+            "machine": 100.0,
+            "operation": None,
+            "overall": 100.0,
+            "reasons": {"operation": "no_scored_day"},
+        },
+        "compressor_starts": {
+            "lifetime": 412,
+            "month": 31,
+            "wear_price_per_start": 0.4,
+        },
+        "monthly_report": {
+            "month": "2026-01",
+            "reasons_reconcile": True,
+            "total_kwh": 812.4,
+        },
+        "price_tiles": {
+            "target_minus_1": {"monthly_cost_delta": -84.0}
+        },
+        "last_diagnosis": {"residual": -0.3, "unexplained": -0.1},
+    },
+    "freq_control": {
+        "mode": "observe",
+        "fallback_active": False,
+        "reported_hz": 47.0,
+        "recommended_hz": 45.0,
+        "commanded_hz": None,
+        "range_hz": [20.0, 120.0],
+        "map": {"2": {"mid_hz": 45.0, "kw_per_hz": 0.044, "samples": 12}},
+    },
+    "space_energy_kwh": 120.5,
+    "dhw_energy_kwh": 40.25,
+    "total_energy_kwh": 160.75,
+    "space_cost": 210.0,
+    "dhw_cost": 70.0,
+    "total_cost": 280.0,
+    "accuracy": {"temperature_mae": 0.3, "temperature_bias": -0.1, "trust": 0.97},
+    # Every gate the entities read is satisfied here, so an entity that is
+    # unavailable against this payload is unavailable for a reason of its own
+    # -- which is what makes the coordinator-failure sweep below meaningful.
+    "dhw_enabled": True,
+    "reading_ok": {
+        "upper_floor_temperature": True,
+        "lower_floor_temperature": True,
+        "floor_return_temperature": True,
+        "slab_temperature": True,
+        "buffer_tank_temperature": True,
+        "dhw_temperature": True,
+    },
+    "contract_comparison": {
+        "load_profile_value_per_kwh": -0.031,
+        "month": "2026-02",
+    },
+    "peak_tariff_enabled": True,
+    "billed_peak_kw": 7.2,
+    "peak_threshold_kw": 6.5,
+    "peak_month": "2026-02",
+    "projected_peak_kw": 6.9,
+    "projected_peak_cost": 0.0,
+    "power_headroom": {
+        "available": True,
+        "limit_kw": 13.8,
+        "headroom_kw": 7.3,
+        "baseline_source": "house meter",
+        "horizon_headroom_kw": [7.3, 7.1],
+    },
+    "fuse_advisor": {
+        "month": "2026-02",
+        "current_fuse_a": 20,
+        "candidate_fuse_a": 16,
+        "feasible": True,
+        "cost_delta_sek_month": -35.0,
+    },
+    "peak_guard_suppressing": False,
+    "peak_guard_evidence": [],
+    "outage_recovery_active": True,
+    "pv_enabled": True,
+    "pv": {"forecast_surplus_kwh": 5.4, "forecast_production_kwh": 12.0},
+    "pv_self_consumed_kwh": 3.2,
+    "battery": {
+        "state_of_charge_percent": 62.0,
+        "stored_energy_kwh": 8.1,
+        "usable_capacity_kwh": 13.0,
+        "charge_rate_kw": 16.0,
+        "discharge_rate_kw": 1.2,
+        "hours_of_autonomy": 6.75,
+        "round_trip_efficiency_6h": 11.0,
+        # Which stores are sensed and which are the model's own estimate.
+        # The two battery entities are available while at least one store is
+        # sensed, so this payload -- the one whose job is to satisfy every
+        # gate -- names a measured store, with the buffer tank standing as
+        # the modelled one.
+        "components": [
+            {"name": "house", "temperature": 21.3, "measured": True},
+            {"name": "buffer_tank", "temperature": 40.0, "measured": False},
+        ],
+        "measured_components": ["house"],
+        "modelled_components": ["buffer_tank"],
+    },
+    "dhw_inlet_temperature": 8.5,
+    "dhw_mixed": {
+        "litres_40c": 450.0,
+        "tank_temperature": 55.0,
+        "shower_minutes": 56.3,
+    },
+    "dhw_advisor": {
+        "current_setpoint": 55.0,
+        "recommended_setpoint": 52,
+        "heaviest_window_kwh": 3.4,
+        "candidates": [
+            {"setpoint": 52, "cost_per_day": 6.1, "meets_heaviest_window": True}
+        ],
+    },
+    "dhw_draw_stats": {
+        "06:00-08:30": {"events": 12, "p90_kwh": 3.4},
+        "17:00-22:00": {"events": 9, "p90_kwh": 2.1},
+    },
+    "comfort_weight": 6.4,
+    "comfort_learning": {"configured": 5.0, "learned": 6.4, "overrides": 7},
+    "system_identification": {"phase": "idle", "active": False},
+    "solar_radiation": 210.0,
+    "solar_source": "open_meteo",
+    "solar_forecast": [{"t": "2026-02-01T10:00:00", "ghi": 210.0}],
+    "space_plan": {},
+    "dhw_plan": {},
+    # The horizon the plan sensors publish (#4): the projection attribute
+    # reads it off the optimizer's own configuration.
+    "horizon_hours": 24.0,
+    "savings_months": [],
+    "wood_fuel": {
+        "ready": True,
+        "cheaper": True,
+        "show_whatif": True,
+        "sek_per_kwh": 0.6,
+        "type": "mixed",
+        "packing": "packed",
+        "efficiency": 75.0,
+        "price_sek_m3": 800.0,
+        "cheaper_hour_count": 1,
+        "slots": [],
+    },
+}
+_wfe_classes = {
+    _c for _c in vars(sensor).values()
+    if isinstance(_c, type) and issubclass(_c, sensor._WaitsForEvidenceMixin)
+    and _c is not sensor._WaitsForEvidenceMixin
+}
+# R11-MUTPIN-sensor: the entity-state behaviours sensor.py's unpinned GUARD_OFF,
+# CMP_BOUND and RAISE_DEL sites carry, each driven on the input that separates
+# the branch from its fall-through (tests/mutation_ledger/killed_by/sensor.py/).
+_mp_when = datetime(2026, 1, 2, 3, 4, tzinfo=UTC)
+_mp_status = sensor.OptimizationStatusSensor(FakeCoordinator({"optimization_status": "optimal"}), ENTRY)
+_mp_next = sensor.NextOptimizationSensor(FakeCoordinator({"next_optimization": _mp_when}), ENTRY)
+_mp_last = sensor.LastOptimizationSensor(FakeCoordinator({"last_optimization": _mp_when}), ENTRY)
+R.check(
+    "mutpin: the solver status, next and last optimisation sensors publish the payload's own value",
+    _mp_status.native_value == "optimal"
+    and _mp_next.native_value == _mp_when and _mp_last.native_value == _mp_when,
+    f"{_mp_status.native_value!r} {_mp_next.native_value!r} {_mp_last.native_value!r}",
+)
+
+
+def _mp_solar(diagnostics):
+    return sensor.SolarIrradianceSensor(
+        FakeCoordinator({**DATA, "solar_diagnostics": diagnostics}), ENTRY
+    ).extra_state_attributes
+
+
+_mp_solar_attrs, _mp_solar_bare = _mp_solar({"mp_probe": 1}), _mp_solar({})
+R.check(
+    "mutpin: the solar irradiance sensor merges the published solar diagnostics into its attributes, "
+    "and an empty block adds nothing",
+    _mp_solar_attrs.get("mp_probe") == 1 and "mp_probe" not in _mp_solar_bare,
+    f"{_mp_solar_attrs.get('mp_probe')!r}",
+)
+
+
+def _mp_insight(urgency, solar):
+    return sensor.PredictiveInsightSensor(FakeCoordinator({**DATA, "predictive_info": {
+        "pre_heat_urgency": urgency, "solar_reduction_factor": solar,
+    }}), ENTRY).native_value
+
+
+# The two thresholds are strict: 0.8 solar reduction and 0.5 urgency are the
+# last values that read normal; just past each, the other state.
+_mp_insights = (
+    _mp_insight(0, 0.8), _mp_insight(0, 0.79), _mp_insight(0.5, 1.0), _mp_insight(0.9, 1.0),
+)
+R.check(
+    "mutpin: predictive insight reads normal on exactly 0.8 solar reduction and exactly 0.5 urgency, "
+    "solar_anticipation below 0.8 and pre_heating above 0.5",
+    _mp_insights == ("normal", "solar_anticipation", "normal", "pre_heating"),
+    repr(_mp_insights),
+)
+_mp_plan_states = {}
+for _mp_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
+    _mp_key = _mp_cls._plan_key
+    try:
+        _mp_none = _mp_cls(FakeCoordinator(None), ENTRY).native_value
+    except AttributeError as _mp_err:
+        _mp_none = f"raised {_mp_err}"
+    _mp_slot = {"start": "2026-01-01T00:00:00+00:00"}
+    _mp_plan_states[_mp_cls.__name__] = (
+        _mp_none,
+        _mp_cls(FakeCoordinator({_mp_key: {"slots": [_mp_slot], "active_now": True}}), ENTRY).native_value,
+        _mp_cls(FakeCoordinator({_mp_key: {"slots": [_mp_slot, _mp_slot], "active_now": False}}), ENTRY).native_value,
+    )
+R.check(
+    "mutpin: both plan sensors read 'no plan' before the first refresh (data None), 'heating now' on an "
+    "active plan, and the slot count on an inactive one",
+    all(v == ("no plan", "heating now", "2 slots planned") for v in _mp_plan_states.values()),
+    repr(_mp_plan_states),
+)
+_mp_contract = sensor.ContractComparisonSensor(
+    FakeCoordinator({k: v for k, v in DATA.items() if k != "contract_comparison"}), ENTRY
+)
+R.check(
+    "mutpin: the contract comparison sensor without a configured comparison waits for its configuration, "
+    "not for a settled month",
+    _mp_contract._waiting_for == "contract_comparison_configuration",
+    repr(_mp_contract._waiting_for),
+)
+
+
+def _mp_narrative(items):
+    try:
+        return sensor.PlanNarrativeSensor(
+            FakeCoordinator({**DATA, "insight": {"narrative": {"items": items}}}), ENTRY
+        ).native_value
+    except AttributeError as err:
+        return f"raised {err}"
+
+
+_mp_narratives = (
+    _mp_narrative({"reason": "preheat"}), _mp_narrative("preheat"),
+    _mp_narrative(["junk", {"reason": "preheat"}]), _mp_narrative([{"reason": "idle"}]),
+)
+R.check(
+    "mutpin: the plan narrative reads no state from items that are not a list, skips an item that is not "
+    "a mapping, and reads idle on an all-idle list",
+    _mp_narratives == (None, None, "preheat", "idle"),
+    repr(_mp_narratives),
+)
+
+
+# The mixin's contract for a subclass that names no precondition: it fails
+# loud on `available` rather than reading as available with no evidence. A
+# subclass is a reachable input (the mixin is a base every waits-for-evidence
+# sensor builds on); every in-tree one overrides `_waiting_for`.
+class _MpNoWaitingFor(sensor._WaitsForEvidenceMixin, sensor.HeatPumpOptimizerSensorBase):
+    _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
+
+
+try:
+    _mp_bare_available = _MpNoWaitingFor(FakeCoordinator(DATA), ENTRY).available
+except NotImplementedError:
+    _mp_bare_available = "NotImplementedError"
+_mp_wfe_inherit = sorted(
+    c.__name__ for c in _wfe_classes
+    if c._waiting_for is sensor._WaitsForEvidenceMixin._waiting_for
+)
+R.check(
+    "mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, "
+    "and every in-tree subclass overrides it",
+    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 7 and not _mp_wfe_inherit,
+    f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
+)
+
+sys.exit(R.close("ENTITY CHECKS"))
