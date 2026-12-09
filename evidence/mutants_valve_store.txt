@@ -1,8 +1,0 @@
-== valve_store.py:120 ->         T_buf - p.tank_room_temp
-  FAIL a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit  [{('valve_store', 'single_valve_rates'): (np.float64(-14.54007784633122), np.float64(-14.54007784633122), np.float64(-14.54007784633122))} set()]
-  FAIL the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer  [[('thermal_model', 'combi_space_net_kw'), ('valve_store', 'single_valve_rates')]]
-2 of 93 FEATURE CHECKS (MODEL SEAM) FAILED
-== valve_store.py:281 ->     loss = p.buffer_tank_heat_loss_coefficient * (tank - p.tank_room_temp)
-  FAIL a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit  [{('valve_store', 'valve_charge_demand'): (-29.737945567071982, -29.737945567071982, -29.737945567071982)} set()]
-  FAIL the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer  [[('thermal_model', 'combi_space_net_kw'), ('valve_store', 'valve_charge_demand')]]
-2 of 93 FEATURE CHECKS (MODEL SEAM) FAILED
