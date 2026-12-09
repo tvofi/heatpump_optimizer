@@ -1,0 +1,31 @@
+FAIL closed: RateLimited: repos/o/r/actions/runs/100: rate limited until 1 (limit)
+ok  1 the plant: a code run lists the python-only alert
+ok  2 null: the same run without the plant lists nothing
+ok  3 carried: an edit run takes S from the code run and lists the same alert
+ok  4 a leg that stood down uploaded nothing: not waited for, not read
+ok  5 case 7: an analysis id answering 404 FAILs closed
+ok  6 no finished codeql unit at this head for an edit run FAILs
+ok  7 a code run of another base is no source
+ok  8 an uploaded leg with no analysis at the bound FAILs
+ok  9 a leg whose analysis lands late is waited for at the 60 s poll, then listed
+ok  10 the poll is the 60 s floor
+ok  11 a dispatch source is read at refs/heads/<its branch>, and not found at the merge ref (null)
+ok  12 main: a rate limit FAILs closed, rc 1
+code-scanning alert 7 (py/code-injection)
+ok  13 null: main on the plant exits 0
+ok  14 an edit run whose code run's codeql unit is still running waits at the 60 s poll, then lists (#2675) (got ['code-scanning alert 7 (py/code-injection)'], slept [60, 60])
+ok  15 the FAIL line is on stderr, where the job log shows it, and stdout (the alert file) is empty (stdout '')
+ok  16 a refusal of the wait itself is on stderr too, stdout empty (stdout '')
+ok  17 WAIT_MAX_S bounds steps 1 and 4 together, not each (waited 600 s: 'FAIL no analysis at refs/pull/77/merge with commit_sha m1 for leg(s) python after 600 s')
+ok  18 own run: a lagging step row is polled at the 60 s poll, then the leg is read, not dropped (got ['code-scanning alert 7 (py/code-injection)'], slept [60, 60])
+ok  19 own run: a step row still lagging at the bound FAILs, never passes ("FAIL this run's codeql jobs were not listed finished after 600 s")
+ok  20 null: a settled stand-down (step skipped) is not waited for
+ok  21 carried-over step-less success jobs are settled and all legs uploaded
+ok  22 null: a step-less job that did not succeed is neither settled nor an uploaded leg
+ok  23 null: a lagging step row (steps present, no conclusion) is still unsettled
+ok  23b null: a completed success job with a lagging or empty `steps` list is not carried over: unsettled, not uploaded
+ok  24 null: a step-less job still in progress is unsettled
+ok  25 the real re-run listings: legs started before the attempt are carried over, settled, all read, pass ({(48272629671, 3): (True, ['actions', 'javascript-typescript', 'python'], ['code-scanning alert 7 (py/code-injection)']), (48272629671, 4): (True, ['actions', 'javascript-typescript', 'python'], ['code-scanning alert 7 (py/code-injection)']), (48023103397, 3): (True, ['actions', 'javascript-typescript', 'python'], ['code-scanning alert 7 (py/code-injection)']), (48023103397, 4): (True, ['actions', 'javascript-typescript', 'python'], ['code-scanning alert 7 (py/code-injection)'])})
+ok  26 null: the legs' own attempt, step rows emptied (mid-write), FAILs at the bound; with its rows, passes (("FAIL this run's codeql jobs were not listed finished after 600 s", ['code-scanning alert 7 (py/code-injection)']))
+ok  27 null: a run_started_at absent, unreadable, zoneless or equal to the legs' start carries nothing over: FAILs (["FAIL this run's codeql jobs were not listed finished after 600 s", "FAIL this run's codeql jobs were not listed finished after 600 s", "FAIL this run's codeql jobs were not listed finished after 600 s", "FAIL this run's codeql jobs were not listed finished after 600 s", "FAIL this run's codeql jobs were not listed finished after 600 s"])
+codescan_wait self-test: 28 checks, 0 failed

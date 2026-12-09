@@ -1,0 +1,12 @@
+MUTANT lt-to-le rc=1 :: FAIL closed: RateLimited: repos/o/r/actions/runs/100: rate limited until 1 (limit) codescan_wait self-test: 28 checks, 1 failed 
+MUTANT cmp-true rc=1 :: FAIL closed: RateLimited: repos/o/r/actions/runs/100: rate limited until 1 (limit) codescan_wait self-test: 28 checks, 3 failed 
+MUTANT cmp-false rc=1 :: FAIL closed: RateLimited: repos/o/r/actions/runs/100: rate limited until 1 (limit) codescan_wait self-test: 28 checks, 1 failed 
+MUTANT nostamp-guard rc=0 :: FAIL closed: RateLimited: repos/o/r/actions/runs/100: rate limited until 1 (limit) codescan_wait self-test: 28 checks, 0 failed 
+MUTANT tz-guard rc=1 :: FAIL closed: RateLimited: repos/o/r/actions/runs/100: rate limited until 1 (limit) Traceback (most recent call last): TypeError: can't compare offset-naive and offset-aware datetimes 
+MUTANT nosteps-false rc=1 :: FAIL closed: RateLimited: repos/o/r/actions/runs/100: rate limited until 1 (limit) codescan_wait self-test: 28 checks, 1 failed 
+MUTANT source-arg rc=1 :: FAIL closed: RateLimited: repos/o/r/actions/runs/100: rate limited until 1 (limit) codescan_wait self-test: 28 checks, 1 failed 
+MUTANT run-arg rc=1 :: FAIL closed: RateLimited: repos/o/r/actions/runs/100: rate limited until 1 (limit) codescan_wait self-test: 28 checks, 1 failed 
+MUTANT success-gate rc=1 :: FAIL closed: RateLimited: repos/o/r/actions/runs/100: rate limited until 1 (limit) codescan_wait self-test: 28 checks, 1 failed 
+MUTANT drop-began-guard rc=0 :: codescan_wait self-test: 28 checks, 0 failed 
+MUTANT drop-attempt-guard rc=1 :: Traceback (most recent call last): TypeError: '<' not supported between instances of 'datetime.datetime' and 'NoneType' 
+MUTANT drop-valueerror rc=1 :: Traceback (most recent call last): ValueError: Invalid isoformat string: '' 
