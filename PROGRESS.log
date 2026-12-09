@@ -7,3 +7,4 @@
 1796858128 CKPT comments split; scope green; finder harness before running at 85c3aba161 snapshot e03a67faaae6
 1796858554 HB alive
 1796859158 HB alive
+1796859628 DONE BLOCKED CARRY-LANDED: code at handoff/r11-mutation-table-baseline 7dcc81caa9, prepr clean; carry to R11-MUTATION-SURVIVOR-ROUTING awaits relay fold
