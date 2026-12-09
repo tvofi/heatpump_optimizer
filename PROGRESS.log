@@ -2,3 +2,4 @@
 1796823684 HB alive
 1796823832 CKPT re-cut on started_at<run_started_at, self-test 28/0, wip pushed snapshot 9bb8b2be8ec7
 1796824065 CKPT body written; prepr scoped running snapshot 475662780a3a
+1796824187 DONE handoff 50b5bdc2 pushed, body 685dedfe
