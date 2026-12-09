@@ -19,3 +19,19 @@ the roster-drain queue (`roster_queue.py`), landing on `handoff/audit-r11-roster
 | group | none | `R11-D12-METER-STANDBY-RESIDUAL` (M, CORE, production, opus fixer and reviewer), files `thermal_model.py`, `running_signal.py`, `wear.py`, `draw_range.py` (`dec3d1ac4`) | Carry 0 of `R11-D12-idle-floor` (body item cef61ff5): `thermal_model.on_threshold_kw` = max(0.1, half the configured minimum), read through `running_signal.source` and `wear.compressor_running`, classes a 0.40 kW standby as running on a meter-sourced install whose minimum is at most 0.8 kW. No live group owns those readers, and the owner ruling of 2026-12-04 routes carries to live groups with no part-N re-fires, so the carry gets its own group instead of an idle-floor part 2. |
 | carries | carry 0 on `R11-D12-idle-floor` | marked moved to the new group and appended there | Same ruling. |
 | edges | none | `after: R11-D12-idle-floor` (the learned idle that group extends is the evidence a fix reads). Not on the critical chain. | |
+
+## Deviation (x): `R11-D12-WOOD-MIX-PROBE-TEXT` and `R11-D3-PINS-ok-value` added; `R11-D12-wood-plant` done (2026-12-09T04:06Z)
+
+| | Plan | Now | Reason |
+|---|---|---|---|
+| groups | none | `R11-D12-WOOD-MIX-PROBE-TEXT` (S, CORE, production; strings.json and the en, sv and de translations) and `R11-D3-PINS-ok-value` (S, CORE, tests only; tests/features_inputs.py) | #4147 (`R11-D12-wood-plant` Part A) merged 12-07 with its Part B carries routed to itself. The owner ruling of 2026-12-04 routes carries to live groups with no part-N re-fires. The buffer-probe descriptions (items 889297f5 and 08f6bf71, design W5) have no live owner (`R11-SEAM-product-text` is carries-open), and the `InputReading.ok_value` guard pin (review item bb5e098c) has none either (every input-seam and inputs-pin group is done). |
+| carries | Part B on `R11-D12-wood-plant` | the survey pass-2 propagations, 13a438b3 and 21c7c415 go to `R11-OUTSIDE-HYBRID-SOURCE-P2` (the generic external-heat source seam); 820e3ccc goes to `R11-DOCS-SCREENSHOTS` (it absorbed `R11-DOCS-SUPPORTED-INSTALLS-LEVELS`); 889297f5 and 08f6bf71 go to `R11-D12-WOOD-MIX-PROBE-TEXT`; bb5e098c goes to `R11-D3-PINS-ok-value` | Same ruling. Each source carry is marked moved. |
+| stage | `R11-D12-wood-plant` in-progress | done at e9e1124e (#4147) | No carry is left pending. |
+| edges | none | no `after` edge on either new group. Neither is on the critical chain. | |
+
+## Deviation (y): `R11-DOCS-SCREENSHOTS` split; `R11-DOCS-SCREENSHOTS-CARD` added (2026-12-09T04:25Z)
+
+| | Plan | Now | Reason |
+|---|---|---|---|
+| group | one group after 19 predecessors, `R11-OUTSIDE-THERMAL-PRICE` included | `R11-DOCS-SCREENSHOTS` keeps Part 1: every image not rendered from the card bundle, the absorbed supported-installs levels pass and every carry. Its `after` list is the same without `R11-OUTSIDE-THERMAL-PRICE`. `R11-DOCS-SCREENSHOTS-CARD` (S, docs) takes Part 2: every card-bundle image (docs/img/card/**, docs/img/model/card-dhw-band-weekly.png, any readme image the card renders), `after: R11-OUTSIDE-THERMAL-PRICE, R11-DOCS-SCREENSHOTS` | The closure-slip analysis (r11/local-reports/closure-slip-20261209T0407Z.md) puts the chain at SEAM-product-text, OWNER-LANGUAGES, OUTSIDE-THERMAL-PRICE, DOCS-SCREENSHOTS, with DOCS-SCREENSHOTS a 34.5 h serial tail. Only the card-bundle images can move with THERMAL-PRICE (it edits the card and docs/dashboard-card.md), so the rest no longer wait for it. The tail after THERMAL-PRICE becomes an S group. |
+| scope | the owner item of 2026-12-05 22:45Z | unchanged across the two parts; neither part drops an image, and both carry the three verdicts, the before and after pairs and the null control | Owner ruling: no gated group is descoped. |
