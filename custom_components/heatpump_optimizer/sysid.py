@@ -1354,29 +1354,19 @@ _ARM_CAUSE_TEXT = {
     "cannot_arm": "the experiment cannot be armed now",
     "disabled": "disabled",
 }
-#: A refused fit joined to why the probe cannot run instead: ``armable``'s
-#: two composite refusals, one key per pair.
-_ARM_CAUSE_TEXT.update({
-    f"{fit}_{probe}": _ARM_CAUSE_TEXT[fit] + sep + probe_text
-    for fit in ("converged", "fit_recent")
-    for probe, sep, probe_text in (
-        ("no_flow", ", and ", "no metered flow set-point to probe the ceiling on"),
-        ("probe_recent", "; ", _ARM_CAUSE_TEXT["probe_recent"]),
-    )
-})
-#: The causes ``arm_refusal`` answers a press with, each one translation key
-#: ``system_identification_not_armed_<key>`` (``disabled`` has its own).
-ARM_REFUSAL_KEYS = (
-    "running", "sweep_no_flow", "sweep_narrow", "slab_unconfigured", "cannot_arm",
-    "converged_no_flow", "fit_recent_no_flow", "converged_probe_recent", "fit_recent_probe_recent",
-)
+#: ``armable``'s composite refusals: a refused fit, and why the probe cannot run instead.
+_NO_FLOW = "no metered flow set-point to probe the ceiling on"
+_ARM_CAUSE_TEXT.update({f"{fit}_{probe}": _ARM_CAUSE_TEXT[fit] + sep + text for fit in ("converged", "fit_recent")
+                        for probe, sep, text in (("no_flow", ", and ", _NO_FLOW),
+                                                 ("probe_recent", "; ", _ARM_CAUSE_TEXT["probe_recent"]))})
+#: ``arm_refusal``'s causes, each translated as ``system_identification_not_armed_<key>``.
+ARM_REFUSAL_KEYS = ("running", "sweep_no_flow", "sweep_narrow", "slab_unconfigured", "cannot_arm", "converged_no_flow",
+                    "fit_recent_no_flow", "converged_probe_recent", "fit_recent_probe_recent")
 
 
 class ArmCause(str):
-    """Why an arm waits or was refused: the English text, which the published
-    result and the log carry, keyed so a press can raise it in the user's
-    language (``key``, and ``values`` its placeholders), as
-    ``DHWWindowError.reason`` keys a window refusal."""
+    """Why an arm waits or was refused, in the English the result and log carry, keyed (``key``,
+    ``values``) so a press raises it in the user's language, as ``DHWWindowError.reason`` does."""
 
     key: str
     values: dict[str, str]
@@ -1386,8 +1376,7 @@ class ArmCause(str):
         cause.key, cause.values = key, values
         return cause
 
-    def __getnewargs_ex__(self) -> tuple[tuple[str], dict[str, str]]:
-        """A copy (``dataclasses.asdict``, ``deepcopy``) is built from the key."""
+    def __getnewargs_ex__(self) -> tuple[tuple[str], dict[str, str]]:  # a copy or pickle rebuilds from the key
         return (self.key,), dict(self.values)
 
 
