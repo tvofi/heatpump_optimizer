@@ -12540,7 +12540,7 @@
    "resume": {
     "stage": "done",
     "branch": "fix/r11-toolchain-freshness",
-    "commit": "9cd3b1e48e8e7bab0e92ef4e9effea71e89437c9",
+    "commit": "584a1f9aabf59a3c1dfdf6ef713a68c46e4186c9",
     "last_step": null,
     "next_step": "fixer running (trig_01UpeBWU, fired 2026-12-05T16:34Z); reviewer on handoff",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: its source group is carries-open and takes no carry, and no live group without an open or merged pull request owns this seam; carries 0 and 1 of R11-CARRY-TOOLCHAIN (its design's parts A and B); overlap admitted (R11-CARRY-MERGE-TRAIN-P3, R11-INSTR-head-readiness-P3, R11-RELAY-UPDATE-CONFLICT): merge_train.py, merge_pr.sh and cloud_relay.sh are hot files; distinct seams (toolchain freshness and the main mirror against the train residue and head readiness); after-edge on R11-CARRY-MERGE-TRAIN-P3",
