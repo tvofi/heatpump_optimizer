@@ -107,16 +107,17 @@ more expensive hours in the validation scenarios.
 
 **Several starting points, not one.** A single gradient run can stop at a
 locally optimal schedule that a different starting guess beats — that is what
-the two-zone model showed. So each space solve beside a hot-water plan scores
-four candidate profiles cheaply (a warm start or the naive guess, two
-price-ranked profiles at different total energy, and a flat half-headroom
-guess), refines every one of them with L-BFGS-B, and keeps whichever
-refinement scores best. Each candidate costs one full solve on the hardware
-Home Assistant runs on, so the set stays this small. The all-off plan, every
-step at its lower bound, is ranked beside that result on the true objective
-rather than refined: every candidate buys energy, so on a day whose cheapest
-plan buys none, such as negative prices on a storage plant, a descent from them
-can stop short of it.
+the two-zone model showed. So each space solve scores five candidate
+profiles cheaply (a warm start or the naive guess, two price-ranked profiles at
+different total energy, a flat half-headroom guess, and the all-off plan with
+every step at its lower bound), refines each with L-BFGS-B, and keeps
+whichever result scores best. Beside a hot-water plan the all-off candidate is
+the exception: it is ranked on the true objective as it stands, not refined,
+which saves that path one full solve. The all-off candidate is
+there because every other one buys energy: on a day whose cheapest plan buys
+none, such as negative prices on a storage plant, a descent from the others
+can stop short of it. Each refined candidate costs one full solve on the
+hardware Home Assistant runs on, so the set stays this small.
 
 ---
 
