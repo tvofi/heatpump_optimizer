@@ -1224,11 +1224,6 @@
     "old": "        span = max(flow_set - floor_temp, 1e-6)",
     "run": "47725304194"
   },
-  "custom_components/heatpump_optimizer/topology.py:render_text_summary GUARD_OFF a97a8002": {
-    "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
-    "old": "    if setup[\"two_zone\"]:",
-    "run": "47725304194"
-  },
   "custom_components/heatpump_optimizer/wear.py:wear_price_per_start CMP_BOUND cbef328b": {
     "head": "86974a4c673bfc89c69f19b8ea3255309448ddfa",
     "old": "    if not np.isfinite(replacement_cost) or replacement_cost <= 0:",
