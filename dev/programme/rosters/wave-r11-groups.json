@@ -16036,6 +16036,54 @@
     "note": "cut 2026-12-09 by the board-disposition seat from R11-OUTSIDE-HYBRID-SOURCE parts 2 and 3; outside #4001; part 4 is R11-OUTSIDE-HYBRID-SOURCE-P4; overlap admitted (R11-OWNER-LANGUAGES, R11-OWNER-FLOW-METER-HEAT-P2, R11-DOCS-SCREENSHOTS, R11-D12-no-indoor-lower-floor, R11-OUTSIDE-THERMAL-PRICE, R11-D12-clamped-floor): 11 pending carries of merged R11-OUTSIDE-HYBRID-SOURCE (#4106) with no live owner; outside #4001; designer first (decision 0014)"
    },
    "source": "outside"
+  },
+  {
+   "lane": "C",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "wave": 1,
+   "issues": [
+    4001
+   ],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "carry": [
+    "From r11-owner-wood-cost-saving, body item 1199c51d: R11-OUTSIDE-HYBRID-SOURCE part 4 plugs into this interface: - Its planned heat enters `_planned_fuel_sek`'s `heat_kw` dictionary. - Its settled heat and cost enter the snapshot's `fuel` as `{source: [kW, cost]}`. - Its unpriced hours book as `<source>_unpriced_hours`. - Its refill cap is the refill face's first supplier, since wood declares none. `FUEL_BASIS_META` is stamped only for a wood house's snapshot, so a hybrid month that predates the hybrid line needs its own basis. Hybrid D7's refusal of the hybrid mode together with the wood furnace group (design note w6a) cannot be pinned here: the hybrid mode does not exist at 69c36b44489d. Part 4 pins it in `tests/config_flow_steps.py` when it lands the mode. Carry: R11-OUTSIDE-HYBRID-SOURCE (items 1199c51d)"
+   ],
+   "source": "outside",
+   "after": [
+    "R11-OUTSIDE-HYBRID-SOURCE",
+    "R11-OWNER-WOOD-COST-SAVING"
+   ],
+   "group": "R11-OUTSIDE-HYBRID-SOURCE-P4",
+   "size": "M",
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "tests/config_flow_steps.py"
+   ],
+   "brief": "Part 4 of the approved design design/r11-outside-hybrid-source (design-verdict b1dd93f5df): plug the hybrid source into the per-source fuel interface R11-OWNER-WOOD-COST-SAVING (#4067) builds with wood as its first supplier. Its planned heat enters planned-fuel-sek (the planned-fuel function #4067 adds) heat_kw dictionary; its settled heat and cost enter the snapshot fuel as {source: [kW, cost]}; its unpriced hours book as <source> unpriced-hours (the key #4067 adds); its refill cap is the refill face first supplier. Stamp a fuel basis for a hybrid month, and pin hybrid D7 refusal of the hybrid mode together with the wood furnace group (design note w6a) in tests/config_flow_steps.py once the hybrid mode exists. Starts after #4067 merges. Source: outside #4001.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-09 by standing-dispatch-20261209 on the orchestrator ruling 3 (route #4067 carry 1199c51d by finding-propagation): R11-OUTSIDE-HYBRID-SOURCE is carries-open with no live seat; this group is the live owner of its part 4; overlap admitted (R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-no-indoor-lower-floor, R11-OUTSIDE-THERMAL-PRICE, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): carry 1199c51d from #4067 re-routed: R11-OUTSIDE-HYBRID-SOURCE carries-open with PR #4106 merged and no live owner (finding-propagation.md)"
+   }
   }
  ]
 }
