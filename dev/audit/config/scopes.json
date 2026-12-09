@@ -362,6 +362,17 @@
       "M3",
       "M4"
      ]
+    },
+    {
+     "files": [
+      "tests/g*"
+     ],
+     "steps": [
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+     ]
     }
    ],
    "s3": [
@@ -467,8 +478,7 @@
       ".claude/workflows/*.js",
       "dev/audit/harnesses/**",
       "tools/plan/**",
-      "tools/policy/**",
-      "tests/g*"
+      "tools/policy/**"
      ],
      "steps": [
       "M1",
