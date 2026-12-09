@@ -10,3 +10,4 @@
 1796836338 HB alive
 1796836441 CKPT verdict 451c9557 read; code read at d6da72aa8c; drafting rev 3 snapshot 88784f053691
 1796836499 CKPT design rev 3 pushed da1848617a snapshot 8fbaa6eccfdf
+1796836504 DONE design/r11-nightly-cold-rank at da1848617ad7cf6f71dcde68a0d35474c0c5aff7 (rev 3, answers verdict 451c9557)
