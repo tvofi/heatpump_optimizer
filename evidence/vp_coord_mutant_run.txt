@@ -1,4 +1,5 @@
-mutant_run: per-mutant timeout 73s = max(60, 3 x max(no recorded script, this host's baseline 24.3s))
+mutant_run: per-mutant timeout 74s = max(60, 3 x max(no recorded script, this host's baseline 24.8s))
 SURVIVED NULL
-KILLED coordinator.py:9884:LINE_REVERT
+KILLED coordinator.py:6187:LINE_REVERT
+KILLED coordinator.py:9895:LINE_REVERT
 rc=0

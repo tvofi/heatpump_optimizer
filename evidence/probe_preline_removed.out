@@ -1,8 +1,0 @@
-preline_mixed_fire wood {'savings_sek': None, 'saving_wood_cost': 'not_counted', 'calibration_basis': 'wood_free', 'meter_calibration': 1.0, 'fuel_sek': 'ABSENT'}
-preline_mixed_fire removed {'savings_sek': None, 'saving_wood_cost': 'not_counted', 'calibration_basis': 'wood_free', 'meter_calibration': 1.0, 'fuel_sek': 'ABSENT'}
-preline_all_fire wood {'savings_sek': None, 'saving_wood_cost': 'not_counted', 'calibration_basis': 'wood_floor', 'meter_calibration': 1.0, 'fuel_sek': 'ABSENT'}
-preline_all_fire removed {'savings_sek': 40.0, 'saving_wood_cost': 'ABSENT', 'calibration_basis': 'meter', 'meter_calibration': 1.0, 'fuel_sek': 'ABSENT'}
-preline_all_fireless wood {'savings_sek': None, 'saving_wood_cost': 'not_counted', 'calibration_basis': 'wood_free', 'meter_calibration': 1.0, 'fuel_sek': 'ABSENT'}
-preline_all_fireless removed {'savings_sek': None, 'saving_wood_cost': 'not_counted', 'calibration_basis': 'wood_free', 'meter_calibration': 1.0, 'fuel_sek': 'ABSENT'}
-preline_mixed_noplan wood {'savings_sek': None, 'saving_wood_cost': 'not_counted', 'calibration_basis': None, 'meter_calibration': None, 'fuel_sek': 'ABSENT'}
-preline_mixed_noplan removed {'savings_sek': 40.0, 'saving_wood_cost': 'ABSENT', 'calibration_basis': None, 'meter_calibration': None, 'fuel_sek': 'ABSENT'}
