@@ -218,9 +218,9 @@ RUNNER_CONDITIONAL_1207 = (
 #: files stay byte-identical and no stamp can suspend or expire it. Its
 #: drift is plan leaves at the 1e-6 print scale (lower_temp_trajectory,
 #: power_schedule, predicted_cost) under the SkylakeX OpenBLAS kernel
-#: only, byte-identical under Haswell, Sandybridge and Nehalem, so which
-#: runner sees it move is a property of the runner's BLAS and not of the
-#: diff. MAY_DRIFT_JUDGED_KEYS still fail on it, and `may_drift_error`
+#: only. Under Haswell, Sandybridge and Nehalem it is byte-identical, so
+#: the runner's BLAS, not the diff, decides which runner sees it move.
+#: MAY_DRIFT_JUDGED_KEYS still fail on it, and `may_drift_error`
 #: refuses a claim naming it. Remove when drift lanes are pinned to one
 #: BLAS kernel, or if the owner does not confirm the ruling.
 RUNNER_CONDITIONAL_4183 = {
