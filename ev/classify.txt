@@ -1,0 +1,3 @@
+RED db756d99bb68c55724f557cbf85311c7f995b816 pending: gate red: none introduced: 2
+INTRODUCED Show a planted owner-only canary reaching no public path of the audit pipeline
+INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures

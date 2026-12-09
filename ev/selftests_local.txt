@@ -1,0 +1,6 @@
+== /root/wt db756d99bb
+RESULT arms=48 failed=1
+OWNER-ONLY CHANNEL BROKEN: SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes
+== /root/wtm 84b68dc994
+RESULT arms=48 failed=1
+OWNER-ONLY CHANNEL BROKEN: SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes
