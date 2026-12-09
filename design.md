@@ -1,72 +1,43 @@
-# Design: R11-NIGHTLY-COLD-RANK — the all-off plan as a no-descent arm (re-cut of D0-s3-02 for #4183)
+# Design: R11-NIGHTLY-COLD-RANK — the all-off plan as a no-descent arm (re-cut of D0-s3-02 for #4183), revision 2
 
-Base: origin/main `d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4`. Code read there and at #4183's head `7544061ff488bdf568a1498ed7c3c1116c703e47` (code head `59f1136e7bf22798a8f8a3895545085310607911`). No predecessor. Inputs: BLOCKED.md `b03c100996` on handoff-wip/r11-nightly-slow-lane-4183-red4; verdict/4183 `0abf9a25` (blocked `7544061f`); #4183 body `## Red checks`.
+Base: origin/main `d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4`. Code read there and at #4183's head `7544061ff488bdf568a1498ed7c3c1116c703e47`. No predecessor in the roster; this revision adds one (part P1 below). Inputs: BLOCKED.md `b03c100996` on handoff-wip/r11-nightly-slow-lane-4183-red4; verdict/4183 `0abf9a25` (blocked `7544061f`); #4183 body `## Red checks`; design verdict `611e5b4786` (revise `3728067c71` architecture-unsound). Revision 1 at `3728067c71` stays the base text: Cause, Shape, Alternatives and the D12 matrix hold unchanged except where this note replaces them.
 
-## Cause, restated as the invariant that broke
+## Answer to the verdict
 
-`_co_optimize` prices the wood-tank coil (`_dhw_coil_wood_forecast`, `_dhw_planner_draws`) from the cold space plan, then re-solves space warm from that plan and publishes the re-solve. The coil agreement (tests/features.py, check `the wood temps the DHW planner prices the coil at are the published plan's`, cap 0.05 K; its draws twin, cap 2e-4 kW) therefore holds only while the warm descent stays near its start. A descended start is near a stationary point; the undescended all-off plan the cold rank ships (`optimizer.py` at #4183's head, the `warm_start is None` line after `_commit_runs`) is not, so the warm descent leaves it: CI job 148304641227 reads 1.1728 K / 0.009930 kW, and the forced predicate reads 3.51-4.24 K on all four kernels. Descending from the all-off plan when it wins (BLOCKED.md's candidate) still reads 0.144 K on Haswell: a second descent from a 300-iteration-truncated plan moves it again.
+**Point 1 (architecture-unsound), accepted.** Measurement (a) no longer rests on a grader the fix edits. The check-1 re-pairing is split out as **part P1**, its own pull request from main, merged before the fix (**part P2**, on #4183's branch), which names `After: P1`. P1 is landable alone: check 1, `_lowest_arm` and `branch_descents` are all on main (tests/features.py:17742 "the wood temps the DHW planner prices the coil at", optimizer.py `_lowest_arm` at main L2144, `_lowest_arm(self, arm_through, h.branch_descents)` at main L5983), and main already has the exposure the verdict names: a branched solve that ships a non-last arm pairs the last arm's forecast. P1 changes no production line. Carry: R11-NIGHTLY-COLD-RANK (p1/p2 split: the orchestrator cuts P1 as its own group or part and sets P2's after-edge; this seat writes no roster)
 
-**Invariant this design keeps by construction:** a published space plan that is the all-off plan was never descended from, at any stage, so the plan every coil forecast of its pipeline was priced from *is* the published plan.
+**Note cost-projection, accepted** (section P2 step 1). **Note first-cache, accepted** (section P2, shape item 3).
 
-## Shape
+## P1 — check 1 paired by identity, not recency (tests only)
 
-The all-off plan stops being a candidate inside one space solve's commit stage and becomes a **whole arm** of the hot-water path: the arm whose every space solve returns the all-off plan as it stands. It runs through the unchanged `arm_through` pipeline — `_co_optimize` (coil and contention re-plan, combi `_combi_flux_exchange`), `_avoid_priced_switches`, the published walk — and is ranked against the descended arm(s) by `_lowest_arm` on the same achieved objective (`objective_value` of the published walk) every arm is already ranked on, through `_better_objective`, ties to the descended arm.
+Shape. In tests/features.py's coil-wood block (main L17670-17765) the draws spy (`_wf_pd_spy`) also keeps a copy of the `wood` argument it receives; `_wf_build_spy` stores it beside the schedule and credited draws it already stores. Check 1 then compares the wood of the build whose schedule equals the published `dhw_power_schedule` (the build check 2 already selects, `_wf_cred`) with the published coil read, instead of `_wf_priced[-1]`. Every matching entry, on either side, must be equal arrays; two matches that disagree fail the check (ambiguity is a fail, never a pick by recency). Check name, cap (0.05 K) and the "none means the check ran on nothing" guard are unchanged. Inside tests/features_frozen_budgets.json's `lines`: replace lines, add none; a net-positive diff there is a stop, not a raise.
 
-Interfaces (one module, custom_components/heatpump_optimizer/optimizer.py; no payload key, entity attribute or public signature changes):
+Why the build's wood: `_dhw_planner_draws(raw, wood)` is the one call through which a forecast prices the coil inside a build (dhw_planner.py:907); the published DHW schedule is a build's output; so the forecast that priced the published plan is that build's `wood`, whichever arm, stage or order produced it.
 
-1. `_solve_space`'s `arm` gains one value, the all-off arm (a new module constant beside `_BOTH`, `_OPERAND`, `_UNPRICED`). On it `_solve_space` rescopes for its `dhw_plan` as today, then skips the start set, `_relaxed_plans` and `_commit_runs`: power is `_lower_bound_start(bounds)` of that scope (zero where free, a forced-on pin's floor where one holds), `self._space_avail` is that scope's, the score is that scope's true objective of that plan, and the status is the string `_solver_status` gives a converged solve (the fixer confirms by reading `_solver_status`'s tail which strings the coordinator latches as failures, and uses none of them). `warm_start` is ignored on this arm, so `_co_optimize`'s warm re-solve and `_avoid_priced_switches`'s re-solve both return the all-off plan again: no descent anywhere on the arm.
-2. #4183's cold rank after `_commit_runs` (head lines 5144-5145) is deleted. #4183's removal of the fifth start (`starts.append(_lower_bound_start(bounds))` on main) stays: the mandate's no-descent cut is kept, and no `COST_CUTS` entry or budget raise is taken.
-3. `_lowest_arm` runs the all-off arm once, from the same entry `_arm_state`, **before** the descended arm(s), and returns `_better_objective(descended, all_off)` — descended on the left, so a tie keeps today's plan. Running it first keeps the descended arm's coil forecast the last one recorded when the descended arm wins (the common case).
+Evidence (P1's fixer, fixer.md steps 2-4):
+- **Null control, unbranched:** at main, under `bash tools/audit/seat/cloud-setup.sh --kernels` (all four kernels), the re-paired gap prints equal to the old pairing's gap to the printed precision. Unequal on any kernel is a stop with both numbers: the old pairing was then reading a forecast other than the published one already.
+- **The multi-arm case (finder's harness for P1):** a new block in tests/features_plan.py: the wood-coil scenario (golden SCENARIOS `wood_coil`, the same external-heat ramp) with the priced-stop config of the `_SA_ROWS` row "each descent arm under a priced stop, branch_descents=True" (`_sa_dsc`) and `branch_descents=True` forced as that row forces it (`_hdr_with`). It first prints each arm's objective and its build-wood, and requires that the arms' build-woods differ by more than 0.05 K somewhere (else the case discriminates nothing: a stop with the configs tried). Perturbation: `_better_objective` patched to return its left argument, so the both arm (run first) ships while the unpriced arm runs last. Required: the re-paired check passes on the shipped arm, and the old last-forecast pairing, computed alongside as a control, fails there; unperturbed, both pass or the old one fails only when a non-last arm wins naturally.
+- **Mutation targets:** the identity match line (replace with `[-1]` recency: must fail the multi-arm case) and the disagreement guard (STMT_DEL: a hand-built two-match fixture must fail).
 
-Flow before: cold `_solve_space` (4 starts, descents, commit, rank all-off) → `_co_optimize` prices coil from it → warm re-solve **descends away** → publish. After:
+## P2 — the fix, after P1 merges
 
-```
-_lowest_arm
-  ├─ restore entry ─ arm_through(all-off): _solve_space→off ; _co_optimize(prices coil from off; re-solve→off) ; _avoid_priced_switches(re-solve→off) ; walk → objective_value
-  ├─ restore entry ─ arm_through(both[, operand, unpriced]): unchanged from main minus the fifth start
-  └─ _better_objective(descended, all-off) ; restore winner's _arm_state
-```
+Shape: revision 1's three interface items, with these two changes.
+- Item 3 (first-cache): `_lowest_arm` calls the all-off arm with `first=None`, always, so it can neither read nor append the descended arms' `first[0]` cache (head L5133-5138). The arm order (all-off first) is kept for the unbranched loop's simplicity; under P1's grader it is no longer load-bearing for (a). Pin: in the `branch_descents=True` row, after the solve, the cache held exactly one entry and it came from `_relaxed_plans` on the both arm (spy on `_relaxed_plans` records its `arm`).
+- The evidence plan's check-1 edit is deleted from P2: P2 touches no grader in tests/features.py.
 
-Invariants kept: the hot-water-absent path is untouched; every published plan is ranked on the one achieved objective; ties ship the descended plan; the all-off arm costs no L-BFGS-B descent.
+Order a P2 fixer builds in:
+1. **Cost projection before anything else** (note cost-projection). With an uncommitted counting spy, on `tests/replay/owner-2026-10-30-away.json` (`HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/replay.py --one ...`), report per cycle at merge base and at a minimal arm prototype: calls to `_dhw_build`, `simulate_trajectory_with_dhw`, `_dhw_coil_wood_forecast`, `_multi_start_minimize`, and the mean CPU per call of each. Projected added cost = Σ(added calls × mean CPU per call) − the fifth start's removed descent; projected cycle_cost = merge base's Nightly reading + that. Projection over tests/replay.py's `COST_BUDGETS` entry is a stop before the kernel sweep, reported with the counts. Expected shape, to be confirmed by the counts: the all-off arm adds zero `_multi_start_minimize` calls and per cycle one published walk, at most one `_co_optimize` re-plan build and its forecast.
+2. Failing natural test at `7544061f` (revision 1).
+3. Delete the cold rank; add the all-off arm to `_solve_space`.
+4. `_lowest_arm` runs it with `first=None`, ranks `_better_objective(descended, all_off)`.
+5. `_arm_state` trace and any restore it needs (revision 1).
+6. D12 rows (revision 1's matrix) plus the first-cache pin.
+7. Kernel sweep, forced (`_better_objective` returns the all-off arm) and unforced, on P1's grader as merged: (a) is check 1 and check 2 at ≤ 0.05 K and ≤ 2e-4 kW on every kernel. At #4183's head under P1's grader the forced run fails every kernel (the harness at both ends).
+8. (b): owner replay as in step 1, measured end to end at merge base and fix on one box; CI's `tests / replay` and the Nightly slow lane are the authority; over budget is a stop, never a raise.
+9. Goldens (`GOLDEN_MODE=drift`, claimed per dev/governance/rules/claim-files.md), mutation (revision 1's targets plus the `first=None` argument: replacing it with `first` must fail the first-cache pin), `tests/structure.py` paid by code, scoped prepr, `vacuous_probe.py` lines answered.
 
-## Alternatives, each with why it lost
+## Hot files and serial position
 
-- **#4183's head, rank inside the cold commit stage**: breaks the invariant (CI red above; forced 3.51-4.24 K).
-- **Descend from the all-off plan when it wins** (BLOCKED.md): Haswell 0.144 K over the cap under the forced predicate, and it re-adds the descent the mandate removed.
-- **Rank after `_co_optimize` inside it**: duplicates the coil, contention and combi re-plans `arm_through` already sequences, misses `_avoid_priced_switches`, and ranks on the space objective rather than the published walk's.
-- **Warm re-solve also ranks its warm start as it stands**: no guarantee — where it loses, the re-solve still descends away from the plan the coil was priced on; and it moves every warm solve's goldens.
-- **Skip the warm re-solve when the cold solve shipped all-off**: ranks the all-off plan against the descended plan's pre-exchange score, so it can ship a pair that scores above the co-optimised one.
-
-## Sibling sites (by command)
-
-`grep -n "_lower_bound_start\|_lowest_arm(\|_better_objective(\|_arm_state(\|solve_space(" custom_components/heatpump_optimizer/optimizer.py` at the fix's base. The space-only path's own lower-bound start (`_space_only_starts`) descends and is out of scope: no coil there. `_arm_state` is traced to its tail: every attribute the all-off arm's pipeline writes (`_space_avail`, `_dhw_requirement`, `_combi_dhw_fraction`, and any other the trace finds in `_co_optimize`, `_avoid_priced_switches`, `_combi_flux_exchange`) must be in its save/restore set, or the arm leaks state into the descended arm; a missing one is fixed in `_arm_state`, pinned. dev/audit/config/bugclasses.json's class checks over the solver seam run on the new `_lowest_arm` call.
-
-D12 matrix (`python3 tools/audit/enumerate.py d12-cells`; the axes this reaches are DHW, coil, combi store, priced stops, pins; a row each):
-
-| setup | all-off arm | tested by |
-|---|---|---|
-| DHW absent | never runs (space-only path) | space-only goldens byte-identical |
-| DHW, no coil, no combi | runs; DHW re-plans only on contention (none at all-off) | `start_below_band` golden; new row in tests/features_plan.py |
-| DHW + wood coil | runs; coil priced from off, published off | coil-wood block (all kernels) + the natural failing test below |
-| DHW + combi store | runs; flux exchange against off, no re-solve | `R11-OUTSIDE-START-APPROACH` combi row extended to assert the arm's plan is the lower bound |
-| priced stops, `branch_descents` | ranked after both/operand/unpriced, ties to descended | the `branch_descents=True` row in tests/features_plan.py |
-| forced-on pins | off = pin floor, not zero | new row: pinned step stays at its floor on the all-off arm |
-| buffer, two zones, mixing valve, cooling | reach only through the objective and bounds | one row each that the arm runs and ships a finite objective |
-
-Null control: unconfigured DHW keys behave exactly as main; with the all-off arm's call removed from `_lowest_arm`, the published plan of every golden is byte-identical to #4183's head minus its cold rank.
-
-## Evidence plan, by file
-
-- **(a) measurement:** the tests/features.py coil-wood block under `bash tools/audit/seat/cloud-setup.sh --kernels` (SkylakeX, Haswell, Sandybridge, Nehalem): both checks pass unforced, and pass with the all-off arm forced to win (perturbation: `_better_objective` returns the all-off arm), gap ≤ 0.05 K and ≤ 2e-4 kW on every kernel. That forced run is the finder's harness at both ends: at #4183's head the forced rank fails every kernel. Check 1 currently pairs the *last* forecast with the published run; it is changed to pair the forecast fed to the build whose schedule is the published DHW (as check 2 already pairs draws), inside tests/features_frozen_budgets.json's freeze (one line of headroom: replace, never add). Null control for that edit: at main and at #4183's head the re-paired check prints the same gap as the old pairing, every kernel; if it does not, stop and report.
-- **Failing test first** (tests/features_plan.py, not tests/features.py): a wood-coil house the tank already carries (D0-s3-02's own case: the coil scenario with the external heat held high) where the cold rank fires naturally at `7544061f` — print both scores to prove it fires — and the coil gap exceeds 0.05 K there; it passes at the fix. No scenario found within the time box is a stop with the scores tried.
-- **(b) measurement:** `HASTUB_TZ=Europe/Stockholm PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/replay.py --one tests/replay/owner-2026-10-30-away.json`, merge base and fix in parallel on one box, reported as cycle CPU on a common reference (`cpu_ratio` × `ref_ms`) and projected onto the scheduled Nightly's main readings against tests/replay.py's `COST_BUDGETS` entry; plus, uncommitted, a count of `_dhw_build` and `simulate_trajectory_with_dhw` calls per cycle at both ends (the all-off arm's whole added cost). CI's `tests / replay` and the Nightly slow lane are the authority. Over budget is a stop, not a raise.
-- **Goldens:** `GOLDEN_MODE=drift GOLDEN_REF=<merge-base> python3 tests/env_drift.py --all <merge-base>`; a moved value-bearing fixture is claimed in tests/golden/claimed_drift.txt per dev/governance/rules/claim-files.md, its direction stated.
-- **Mutation proof targets:** the all-off arm's branch in `_solve_space` (STMT_DEL of its `_space_avail` line; the lower-bound return), its call in `_lowest_arm` (STMT_DEL, BOOLOP), the argument order of that `_better_objective` (ties: a features_plan row with equal objectives requires the descended plan). #4183's three `killed_by` rows for the deleted rank line are removed with it.
-
-## Order a fixer builds in
-
-1. Failing natural test at `7544061f`. 2. Re-paired check 1 with its null control. 3. Delete the cold rank; add the all-off arm to `_solve_space`. 4. `_lowest_arm` runs it first, ranks it second. 5. `_arm_state` trace and any restore it needs. 6. D12 rows. 7. Kernels sweep, forced and unforced. 8. Owner replay. 9. Goldens, mutation, `tests/structure.py` (pay `class_excess_loc`/`module_excess_loc` by code, no raise), scoped prepr.
-
-Hot files, serial position: optimizer.py, tests/features_plan.py, tests/features.py, docs/how-it-works.md (its #4183 paragraph describes the commit-stage rank and is rewritten); this re-cut lands on #4183's own branch, after: none.
+P1: tests/features.py, tests/features_plan.py; from main; after: none. P2: optimizer.py, tests/features_plan.py, docs/how-it-works.md (its #4183 paragraph is rewritten); on #4183's branch, rebased onto main after P1 merges; after: P1. Shared hot file tests/features_plan.py: P2 rebases over P1's block, which it reuses for its forced multi-arm run.
 
 Carry: dismissed: the kernel-sweep non-reproduction (process state (d) of `cloud-setup.sh --kernels`) is recorded in #4183's `## Red checks` and is the root-cause seat's, not this design's.
