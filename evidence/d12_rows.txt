@@ -1,0 +1,23 @@
+clamped caps C0                               1
+C0 without DHW                                1
+silent-sourced                                1
+fuse-sourced                                  1
+envelope-sourced                              1
+modulating pump keeps running at the capped   1
+floor is under the cap keeps running          1
+V1 (mixing valve                              1
+"V2                                           1
+"B1                                           1
+V3: a repaired buffer cap                     1
+V3: the row reaches                           1
+V4:                                           1
+"Z1                                           1
+"X1                                           1
+"S1                                           1
+"E1                                           1
+"K1                                           1
+L1: no anti-legionella                        1
+F1: a DHW force-on                            1
+P1:                                           1
+"P2                                           0
+publishes idle_fuse on both channels          1
