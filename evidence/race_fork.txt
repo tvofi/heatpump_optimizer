@@ -1,3 +1,0 @@
-/tmp/tmp.LVpsZEOcf8/head_ss.py jobs=2: 0/40 concurrent fold pairs differ from serial
-first diff: {'a': "({'s0': {'run_sha': '73cb3858a687a8494ca3323053016282f3dad39d42cf62ca4e79dda2aac7d9ac', 'files': [], 'probes': [], 'dirs': [], 'index': False, 'objects': False, 'git': []}, 's1': {'run_sha': '73cb3858"}
-/tmp/tmp.LVpsZEOcf8/m2_ss.py jobs=2: 5/40 concurrent fold pairs differ from serial

@@ -1,0 +1,5 @@
+   unowned ('custom_components/heatpump_optimizer/__init__.py', 'M3', None)
+   unowned ('custom_components/heatpump_optimizer/__init__.py', 'M4', None)
+   unowned ('custom_components/heatpump_optimizer/__init__.py', 'M5', None)
+   unowned ('custom_components/heatpump_optimizer/accuracy.py', 'M3', None)
+rc=1
