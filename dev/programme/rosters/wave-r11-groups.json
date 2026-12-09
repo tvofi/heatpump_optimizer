@@ -12761,9 +12761,9 @@
     "From D12 survey pass 3 (BODY.md at 66fcb7282b64, its Carry for D5), checked by the roster-cut seat at origin/main c6e70c0b9c: tests/finite_boundary.py names the supported Home Assistant floor as 2025.2.0 in docstrings, comments and assertion messages around the store hook and the native-alias checks (grep -n \"2025.2.0\" tests/finite_boundary.py), while hacs.json declares 2025.6.0 and the nightly-ha floor arm resolves its image from hacs.json. Fix: restate each as the floor hacs.json declares, or as the declared floor with no number; where a sentence states what that version lacks, re-check the claim at 2025.6.0 before rewording it. Null control: no check's logic changes and the script's results are byte-identical. Carry: R11-SEAM-store-cells-loaders"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-seam-store-cells-loaders",
-    "commit": null,
+    "commit": "f2a3169d89d66f764ceba209680bf5c5fc6ef2ad",
     "last_step": null,
     "next_step": "fixer for the next part in the design's section 7 order (design approved, no designer), after R11-OUTSIDE-START-APPROACH merges",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: R11-SEAM-store-cells is carries-open after parts 0 and 4 merged and takes no carry; its carry 0 is the remaining parts of its approved design; overlap admitted (R11-SEAM-product-text, R11-OUTSIDE-HYBRID-SOURCE, R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-OWNER-HEAT-BLOCK): the loaders of the persisted store, the seam R11-SEAM-store-cells held; the hot-file order is the section 7 of the approved design",
@@ -16325,9 +16325,10 @@
    "brief": "Owns carries 889297f5 and 08f6bf71 of R11-D12-wood-plant (#4147, design item W5). On a single-tank layout a wood install gets no mix credit (free heat 0, wood energy None) unless a buffer probe is mapped, and no setup surface says so. The valve_outlet_temp_entity description says that with the tank sensors it tells the plan how much of the heating a fire is covering; the buffer_tank_temp_entity description names only standing-loss learning. Fix: both descriptions name the buffer probe as the mix cold side outside the two-tank layout, in every shipped language, with the wording rule R11-SEAM-product-text settled. Direct fix, no designer. Failing test first: a strings check that the two descriptions name the buffer probe role. Carry a D12 combination matrix (single-tank and two-tank layouts, buffer probe mapped or not, wood or no wood) and a null control (a two-tank install, whose mix credit does not depend on the buffer probe, keeps its current reading).",
    "enumeration": "grep -n \"buffer_tank_temp_entity\\|valve_outlet_temp_entity\" custom_components/heatpump_optimizer/translations/en.json custom_components/heatpump_optimizer/strings.json",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's instruction (owner ruling 12-04: carries route to live groups, no part-N re-fires) from R11-D12-wood-plant carries 889297f5 and 08f6bf71; no live group owns the wood setup descriptions (R11-SEAM-product-text is carries-open); overlap admitted (R11-OWNER-LANGUAGES, R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): owner of R11-D12-wood-plant carries 889297f5 and 08f6bf71; carries route to live groups, owner ruling 2026-12-04"
+    "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's instruction (owner ruling 12-04: carries route to live groups, no part-N re-fires) from R11-D12-wood-plant carries 889297f5 and 08f6bf71; no live group owns the wood setup descriptions (R11-SEAM-product-text is carries-open); overlap admitted (R11-OWNER-LANGUAGES, R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): owner of R11-D12-wood-plant carries 889297f5 and 08f6bf71; carries route to live groups, owner ruling 2026-12-04",
+    "pr": 4198
    },
    "carry": [
     "From r11-d12-wood-plant (#4147), carry items 889297f5 and 08f6bf71 (design W5): on a single-tank layout a wood install gets no mix credit (free heat 0, wood energy None) unless a buffer probe is mapped, and no surface says so; the valve_outlet_temp_entity and buffer_tank_temp_entity descriptions in translations/en.json should name the buffer probe as the mix cold side outside the two-tank layout. Carry: R11-D12-WOOD-MIX-PROBE-TEXT (items 889297f5, 08f6bf71)"
