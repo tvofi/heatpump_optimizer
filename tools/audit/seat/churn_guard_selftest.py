@@ -335,7 +335,7 @@ def self_test_backoff(cg) -> "dict[str, bool]":
                 rc == 2 and len(lines) == 1
                 and lines[0] == f"churn: UNREADABLE open pull requests: rate limited, no read before {utc(until)}")
             res[f"backoff: {name} reads rate_limit at most once and nothing after it"] = (
-                calls[0][:2] == ["gh", "api"] and "/pulls?" in calls[0][2]
+                calls[:1] != [] and calls[0][:2] == ["gh", "api"] and "/pulls?" in calls[0][2]
                 and calls[1:] in ([], [["gh", "api", "rate_limit"]]))
             res[f"backoff: {name} persists not-before = now + {wait} s, the memory otherwise kept"] = (
                 wait - 2 <= until - NOW <= wait + 1 and {k: v for k, v in kept.items() if k != NOT_BEFORE}
@@ -775,7 +775,7 @@ MUTANTS = {
                   "backoff: after a 429, a pass before the reset is one held line and zero calls"),
     "rate_held_boundary": ("    if now < held:", "    if now <= held:",
                            "backoff: a pass exactly at the reset reads, levels and clears not-before"),
-    "rate_cleared": ("held = mem.pop(NOT_BEFORE, 0)", "held = mem.get(NOT_BEFORE, 0)",
+    "rate_cleared": ("held = mem.pop(NOT_BEFORE, now)", "held = mem.get(NOT_BEFORE, now)",
                      "backoff: a pass past the reset reads, levels and clears not-before"),
     "rate_persisted": ("        save(memory, dict(mem, **{NOT_BEFORE: until}))\n", "",
                        "backoff: after a secondary-limit 403, a pass before the reset is one held line and zero calls"),

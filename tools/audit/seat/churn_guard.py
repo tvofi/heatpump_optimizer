@@ -423,7 +423,7 @@ def scan(repo: str, checkout: str, memory: str, roster_ref, now: float, run=sh, 
     except (OSError, ValueError) as e:
         out(f"churn: UNREADABLE memory {memory}: {e}")
         return 2
-    held = mem.pop(NOT_BEFORE, 0)
+    held = mem.pop(NOT_BEFORE, now)
     if now < held:  # a rate-limit refusal's reset not yet passed: no read at all
         out(f"churn: UNREADABLE held: rate limited, no read before {_utc(held)}")
         return 2
