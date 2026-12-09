@@ -7,3 +7,4 @@
 1796806696 CKPT body drafted; prepr scoped running snapshot 9fb9a677765d
 1796806781 HB alive
 1796806913 DONE returned: handoff f780666f, body f4d2adcc, prepr scoped rc 0
+1796806989 DONE returned: handoff f780666f, body f4d2adcc, prepr scoped rc 0; step ref delete refused by proxy
