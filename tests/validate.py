@@ -216,7 +216,7 @@ def run(scen, price_p, weather_p, two_zone=False, dhw=True, start=START, **over)
     # that pays the objective to run the pump while the house is already
     # comfortable reproduces the same user-visible bug and would otherwise
     # ship green.
-    coast_room, _, coast_up, coast_lo, _, _, _ = m.simulate_trajectory(
+    coast_room, _, coast_up, coast_lo, _, _, _, _ = m.simulate_trajectory(
         st, np.zeros(N),
         WeatherSeries(outdoor_temps=ot, wind_speeds=wind,
                       precipitation=rain, solar_radiation=sol),

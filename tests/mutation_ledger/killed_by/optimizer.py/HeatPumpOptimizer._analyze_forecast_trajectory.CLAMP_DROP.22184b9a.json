@@ -2,5 +2,5 @@
   "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CLAMP_DROP 22184b9a",
   "killed_by": "tests/guard_pins.py",
   "old": "            solar_fraction = min(future_solar_6_12h / max(typical_heat_loss * 6, 0.1), 1.0)",
-  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CLAMP_DROP (`solar_fraction = (future_solar_6_12h / max(typical_heat_loss * 6, 0.1))` and `solar_fraction = min(future_solar_6_12h / (typical_heat_loss * 6), 1.0)`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 22184b9a solar fraction bounded both ways'; against the merge base 578ebe43c3's tests/guard_pins.py 2 of 2 were alive. Each of the 2 sites under this anchor was killed."
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`solar_fraction = min(future_solar_6_12h / (typical_heat_loss * 6), 1.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
 }
