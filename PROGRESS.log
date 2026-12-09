@@ -2,3 +2,4 @@
 1796854222 HB alive
 1796854379 CKPT fork-path race arm written; mutant killed 3/3, head green 3/3 snapshot 5f0bc0858c45
 1796854602 CKPT body updated, vacuous probe PASS, scoped prepr running snapshot 58f255606e7e
+1796854785 DONE handed off 8cd3ea21 at handoff/r11-main-selftest-timeout-race-vac; body pushed
