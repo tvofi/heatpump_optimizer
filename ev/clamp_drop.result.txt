@@ -1,0 +1,6 @@
+unmutated rc=0
+CLAMP_DROP rc=1
+  FAIL carry 0af54cf3 (Bankaifan's recording): a hot-water share after heating in its own step, an idle step right of it, is served dhw_min (10), not the 5 min the idle step's mode time made of it, also with hot water again after the stop and at step 0 from running heating; controls, heating after it, or the plan's end with nothing known right of it, lengthen it by the 5 min it lacks either way; null control, a charge continuing into the next step keeps 5; hot water first after heating (its exit is the step's own heating leg) keeps today's 10 at both  [{'space first, idle after': 'space:10 dhw:5', 'space first, idle then hot water': 'space:10 dhw:5', 'step 0 from running heating, idle after': 'space:10 dhw:5', 'control, heating after': 'space:5 dhw:10', "control, the plan's end": 'space:5 dhw:10', 'null, a continuing charge': 'space:10 dhw:5', 'unchanged, hot water first': 'dhw:10 space:5'}]
+  ok   a fetched forecast's failure reason tells an empty reply from one that ended before now, and a reply reaching now has none (D1-s2-03, D8-02)
+Error commanding compressor frequency: number.set_value failed
+1 of 165 FEATURE CHECKS (PLAN SEAM) FAILED
