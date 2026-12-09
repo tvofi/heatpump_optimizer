@@ -9,13 +9,13 @@
 
         python3 -I tools/audit/seat/owner_only.py launch --private-root <abs dir, mode 700> \
           --owner-identity <the directory the App keys live in> [--deploy-key <file>]... \
-          --model-env <the model credential's variable> --token-fd 3 [--since <ISO UTC> | --full] -- <session command> 3< <read token file>
+          --model-env <the model credential's variable> --token-fd 3 -- <session command> 3< <read token file>
 
   It builds the session's environment from an allow-list under the private
   root, runs `corpus_mirror.py` first with the read credential on the
   descriptor, and starts the session only between two green probes.
-  `--skip-mirror` reuses a corpus already there. The mirror's window passes
-  through: none is its 30-day default, `--since` a cutoff, `--full` a full scan.
+  `--skip-mirror` reuses a corpus already there. The mirror takes no window:
+  its one scope is the repository's present published state.
   - **`probe --private-root <dir>`** exits 0 only when the running account can
     read no owner identity directory or deploy key, gets no password from
     `git credential fill`, holds no agent socket, private key or
@@ -40,6 +40,6 @@
     it, an owner path mistyped below a directory the account cannot enter,
     and, on a host with one account, the two-account property itself.
   `--self-test`: the probe over a fixture view of an account and over the
-  real `Host` with the real git, the allow-list, the launch order, the window
-  passed to the mirror, and one
+  real `Host` with the real git, the allow-list, the launch order, the mirror
+  started with no window flag, and one
   mutant per predicate.
