@@ -5,3 +5,4 @@
 1796776962 HB alive
 1796776973 CKPT scope change committed, self-test green without mutants snapshot 53f0f87ad6ec
 1796777205 CKPT merged predecessor tip, docs aligned, live after-run measured snapshot 144780b22f6f
+1796777228 CKPT WARNING: a second fixer seat (the predecessor) is still pushing handoff-wip/r11-dx0-mirror-current (a0273fa7d0 00:35Z, c44a1f2ea9 00:43Z); merged both without force, this seat's main-only scope kept. Orchestrator: stop one seat. snapshot 57bb4b746f62
