@@ -1863,12 +1863,21 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
         for v in ("1", "2", "0", "-3", "x", ""):
             os.environ["SELFTEST_FOLD_JOBS"] = v
             got_jobs.append(fold_jobs())
+        os.environ["SELFTEST_FOLD_JOBS"] = ""
+        count_name = "process_cpu_count" if hasattr(os, "process_cpu_count") else "cpu_count"
+        real_count = getattr(os, count_name)
+        setattr(os, count_name, lambda: None)
+        try:
+            got_jobs.append(fold_jobs())
+        finally:
+            setattr(os, count_name, real_count)
         if was_env is None:
             os.environ.pop("SELFTEST_FOLD_JOBS")
         else:
             os.environ["SELFTEST_FOLD_JOBS"] = was_env
-        ck("fold_jobs: a positive SELFTEST_FOLD_JOBS is the count; 0, a sign, a word or none is every CPU",
-           got_jobs == [1, 2, cpus, cpus, cpus, cpus])
+        ck("fold_jobs: a positive SELFTEST_FOLD_JOBS is the count; 0, a sign, a word or none is every CPU, "
+           "and one where the CPUs cannot be counted",
+           got_jobs == [1, 2, cpus, cpus, cpus, cpus, 1])
         ck("fold: a refusal a forked worker finds is the one-process refusal (null control: EMPTY)",
            fold(tdir, st3, root, jobs=3)[1] == fold(tdir, st3, root, jobs=1)[1]
            == ["EMPTY trace bg-slow.trace (step slow): no traced call"])
