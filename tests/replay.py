@@ -518,13 +518,16 @@ COST_DETECTION = 2.0
 #: cut ``COST_CUTS`` declares: its engaged solve adds the commit stage to every
 #: space solve of the clamped owner install, and CI's clean owner draws moved
 #: from 204.2-271.2 to 383.1-453.8. Every draw before the cut projected by its
-#: factor, the owner draws span 361.9-480.5, one budget holds them, and sqrt(2)
-#: x their geometric midpoint is 589.7 (floor 294.8). ``loop_cpu_ratio`` the
-#: rule leaves at 0.2154.
+#: factor, the owner draws spanned 361.9-480.5 and the rule gave 589.7.
+#: Job 146685971237 (run 47819551238, ref_ms 24.22) read cpu_ratio 601.6347
+#: on the clamped-caps head: a cap under the floor is an Off step, and that
+#: solve is what this fixture times. ``derive_cost_classes`` over COST_DRAWS
+#: including it returns cpu_ratio 659.8715 and loop_cpu_ratio 0.2267; one
+#: budget still holds each.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
-    "owner-2026-10-30-away.json": {"cpu_ratio": 589.6842, "peak_kib": 3740.0,
-                                   "loop_cpu_ratio": 0.2154},
+    "owner-2026-10-30-away.json": {"cpu_ratio": 659.8715, "peak_kib": 3740.0,
+                                   "loop_cpu_ratio": 0.2267},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
 #: fixture's runs in one job, its clean run and its three doubled arms
