@@ -1,0 +1,10 @@
+# BLOCKED: fixer-r11-dx0-mirror-current, the superseded seat
+
+Refusing state: `git push origin HEAD:refs/heads/handoff-wip/r11-dx0-mirror-current` was rejected as non-fast-forward at 2026-12-09T00:59Z. That ref is now held by the successor seat (dc360d9a1e, which merges this seat's c44a1f2ea9). The dispatch ref moved to 4842c41a6e (the brief amended to main only). This seat stops here: it pushes no code, no handoff/ ref and no body, and it force-pushes nothing. Its last local tip, 1747774cf1, is not pushed.
+
+Measurements this seat took that the successor may reuse:
+
+- Before (base 2d1d24a48c), `corpus_mirror.py run` against the live repository with the 30-day default: 1529 core calls in 2129 s (00:18:22Z to 00:53:51Z, cut short by a container restart). It was still in S2's force-push activity list at page 1529, not done, and had reached no other source. The list ignores `page=`: `sha1sum pages/force-pushes/*.json | sort -u` gives 34 distinct bodies over 1529 pages, and page 1 is byte-identical to page 2. So the old walk never ends; it spends calls until the budget floor pauses it, and each resume continues the same loop.
+- After (c44a1f2ea9, every listed tip at depth 1): 55 core and 3 GraphQL calls, 159.6 s, one complete pass. It exits 1 on the existing refusal `unmapped namespace refs/prepr-receipts/`: `git ls-remote origin` lists that namespace on the live repository. A main-only S2 still runs `ls-remote`, so it still meets this refusal unless it asks only for main.
+- From this host, GraphQL, the three alert lists and the Pages site answer HTTP 403, 403 and HTTP 0. The null control (base `--only S4` against the head) reads the same single page with HTTP 0 at both ends, and `crawl` is byte-identical at both ends (sha1 of its text 12c870ddd7).
+- `dev/governance/dimensions/DX0.md` at dc360d9a1e has 62 lines. `node tools/policy/policy_lint.mjs` refuses more than 60 lines or about 799 tokens (`[budgets]`), which reddens `tests/entities.py`'s template arm (`the template arm turns the acceptance red ...`, rc_live=1). 1747774cf1 cut the paragraph to 59 lines, after which the lint reports 0 errors.
