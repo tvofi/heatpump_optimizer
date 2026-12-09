@@ -5,3 +5,4 @@
 1796817197 CKPT cc30f787 committed: RUNNER_CONDITIONAL_4183 + entities pins; kernel run and entities.py running snapshot c292eb3f66e5
 1796817653 HB alive
 1796818257 HB alive
+1796818274 CKPT entities ALL 2927 PASSED; vacuous probe PASS; SkylakeX/Haswell/Sandybridge exit 0 snapshot c43eee914205
