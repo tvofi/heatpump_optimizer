@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._power_to_displace_schedule CMP_BOUND 391508c8",
+  "old": "            if out_t < 0:",
+  "reason": "`out_t <= 0` differs from `< 0` only at out_t == 0, where the mutant adds `min(2.0, abs(0) * 0.08) = 0.0` (or -0.0 from a -0.0 reading; x + 0.0 == x for every float displace, and the result is clipped and rounded). The displace value is identical. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}
