@@ -1,0 +1,10 @@
+== wt cbc65ea7d5
+FAIL D1 mode=cells seats=3 universe=116 [s1:116f/84154loc, s2:116f/84154loc, s3:116f/84154loc]
+FAIL D2 mode=cells seats=3 universe=116 [s1:116f/84154loc, s2:116f/84154loc, s3:116f/84154loc]
+SELF-TEST passed (every perturbed scope refused)
+rc=0
+== base d6da72aa8c
+FAIL D1 mode=cells seats=3 universe=116 [s1:116f/84154loc, s2:116f/84154loc, s3:116f/84154loc]
+FAIL D2 mode=cells seats=3 universe=116 [s1:116f/84154loc, s2:116f/84154loc, s3:116f/84154loc]
+SELF-TEST passed (every perturbed scope refused)
+rc=0

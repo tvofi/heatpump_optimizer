@@ -94,6 +94,8 @@
   ok   fold_jobs: a positive SELFTEST_FOLD_JOBS is the count; 0, a sign, a word or none is every CPU, and one where the CPUs cannot be counted
   ok   fold: a refusal a forked worker finds is the one-process refusal (null control: EMPTY)
   ok   fold: two folds at once over two roots each fold their own root, as each does alone (R11-CI-SELFTEST-TIMEOUT race)
+  ok   fold: two forked folds (jobs=2) at once, the first held before its pool forks, each fold their own root, as each does alone (R11-CI-SELFTEST-TIMEOUT race, fork path)
+  ok   fold: two forked folds (jobs=2) one after another each fold their own root (null control for the fork-path race arm)
   ok   check: missing trace bg-slow.trace is refused, naming it (None)
   ok   check: empty trace bg-slow.trace is refused, naming it ('')
   ok   check: empty trace bg-slow.trace is refused, naming it ('--- SIGCHLD {si_sig)
@@ -163,7 +165,7 @@
   ok   precheck: a trace strace left empty measured less than the step read: refused, naming it (the merge base's empty trace excuses nothing)
   ok   precheck: after `record --step a` the same diff passes
   ok   precheck: a touched step that exits non-zero under the tracer with no read refused is unmeasured, a skip (rc 3) naming it, never a pass (the working tree's uncommitted script ran)
-  ok   precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met ['rendezvous.met.a981dfa7320b2e3296de769ae83974650624769c', 'rendezvous.met.f5ab9b089e9ec8bc7f693cf9aa4cd800b94dba27']; null control: the head's step traced alone meets nobody, [])
+  ok   precheck: the merge base's trace runs beside the head's, both trees' steps meeting at a rendezvous (met ['rendezvous.met.ce2d37d3d63109b0fd07b08d2d87b95957010817', 'rendezvous.met.ceccbcbb62c6babc404ba06aae2ed2631a75f04e']; null control: the head's step traced alone meets nobody, [])
   ok   precheck: a head trace that raises ("the head's trace stops") leaves the merge base's trace ended, never running on past precheck (ended: True)
   ok   precheck: under the real tracer the step's new read is refused the same
   ok   the bot: main's drift step is red on an unrecorded read, `absorb` of that run's artifact adds exactly it, and the drift step is green after
@@ -181,5 +183,8 @@
   ok   the committed table names no landed retired path (160 retired; named: [])
   ok   the live job parses (143 steps) and its gating is consistent
   ok   the live job settles the index in an untraced step before its first traced one
-selftest_scope self-test: 183 checks, 0 failed
-rc=0
+selftest_scope self-test: 185 checks, 0 failed
+
+real	0m15.214s
+user	0m3.470s
+sys	0m1.344s
