@@ -15974,6 +15974,67 @@
     "note": "cut 2026-12-09 by the orchestrator on the owner's order of 2026-12-09 ~00:10Z (freeze-exempt: owner order)"
    },
    "brief": "Owner order, tvofi 2026-12-09: adjust the programme so that prompt caching is used as much as possible. A cached prefix is shared only where the request text is byte-identical from the start, so a seat's opening is cacheable across seats only up to the first byte that differs. Today `cloud_dispatch.py`'s event text opens with the seat line naming the pull request and head (the first line `render` builds), so no two seats share a prefix. Reorder every role's rendered text so a role-constant block comes first and byte-identical across seats of that role: the footer ban, identity, setup line, the rules each role reads and the order it reads them in (one `role_pack.py` pack per role at a main sha, read first), and only then the per-seat tail (PR, head, nonce, topic, brief pointer). Keep every refusal and the self-test, add a check that two seats of one role at one main sha render an identical prefix up to a marker line and differ only after it, and a null control that a role-constant edit changes the prefix of every seat of that role. Measure: the shared-prefix length in bytes between two rendered reviewers and two rendered fixers before and after, in the body. State in `cloud_dispatch.py.md` that a fire batch goes out within the cache lifetime of its first fire."
+  },
+  {
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "wave": 1,
+   "fixes": [],
+   "findings": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "",
+   "effort": "high",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "carry": [],
+   "group": "R11-OUTSIDE-HYBRID-SOURCE-P2",
+   "size": "L",
+   "issues": [
+    4001
+   ],
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/wood_fuel.py",
+    "custom_components/heatpump_optimizer/external_heat.py",
+    "custom_components/heatpump_optimizer/topology.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/payload.py",
+    "custom_components/heatpump_optimizer/sensor.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/entry_config.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "docs/configuration.md",
+    "tests/golden/claimed_drift.txt"
+   ],
+   "hot_files": [
+    "optimizer.py",
+    "coordinator.py",
+    "config_flow.py",
+    "thermal_model.py"
+   ],
+   "brief": "Parts 2 and 3 of outside #4001 (R11-OUTSIDE-HYBRID-SOURCE part 1 merged as #4106). Cut 2026-12-09 by the board-disposition seat on the orchestrator's ruling that carries of a merged group go to a live owner, else a new group. Part 2: price the source's fuel inside `objective` (never after `_lowest_arm`), re-run the solver-work bench at your merge base, and price heat-pump heat through the COP-SOURCE map (`marginal_cop`, `compute_cop`, `lift_factor`). Part 3: the boiler on/off setting and the manual-control switch the reporter asked for on #4001 (comment 2026-12-02 20:29Z), re-measured at the part's base, plus the D12 rows of the control-surface and optional-sensor axes. Part 4 is its own group, R11-OUTSIDE-HYBRID-SOURCE-P4 (cut by standing-dispatch-20261209, carrying item 1199c51d). The carries of R11-OUTSIDE-HYBRID-SOURCE for parts 2 and 3 (items 2ac4c7cc, 1dbaf4b7, the issue-4001 requirement, 1f71bcea, 39b32c0d, 98dbea8f, 9a8aed07, 0bb0282c) move here; the part-4 carries (decision of 2026-12-03T10:24Z, 5bfc492a) move to P4. Design first per new-feature-design-first, and a D12 combination matrix with a null control.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-09 by the board-disposition seat from R11-OUTSIDE-HYBRID-SOURCE parts 2 and 3; outside #4001; part 4 is R11-OUTSIDE-HYBRID-SOURCE-P4; overlap admitted (R11-OWNER-LANGUAGES, R11-OWNER-FLOW-METER-HEAT-P2, R11-DOCS-SCREENSHOTS, R11-D12-no-indoor-lower-floor, R11-OUTSIDE-THERMAL-PRICE, R11-D12-clamped-floor): 11 pending carries of merged R11-OUTSIDE-HYBRID-SOURCE (#4106) with no live owner; outside #4001; designer first (decision 0014)"
+   },
+   "source": "outside"
   }
  ]
 }
