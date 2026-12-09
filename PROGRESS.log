@@ -2,3 +2,4 @@
 1796856235 HB alive
 1796856241 INBOX acked through 1
 1796856470 CKPT main reproduces owner_only_channel red; NOTE 1 received: instrument-self-tests not owed snapshot cd4089f5d86a
+1796856571 CKPT body red-checks written; prepr scoped started snapshot 21598a112f96
