@@ -718,9 +718,7 @@ def _commit_runs(
     that projection.
     """
     if not _engaged(opt):
-        if len(relaxed) == 1:
-            return relaxed[0], scope
-        return min(relaxed, key=lambda x: float(scope[1](x, *(() if dhw is None else (dhw,))))), scope
+        return relaxed[0] if len(relaxed) == 1 else min(relaxed, key=lambda x: float(scope[1](x, *(() if dhw is None else (dhw,))))), scope
     _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
     first = _projection(opt, relaxed[0], dhw, hi, cycled)
     try:
