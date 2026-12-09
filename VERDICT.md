@@ -1,0 +1,23 @@
+Fix review: merge e9128ab0f54144eb885c043f127c4cbab397cef6
+
+bus-nonce: 462c4b2efffcb211924ece80de0a1b97
+
+Round 1 (first review of #4148; full scope).
+
+## Evidence
+
+- RESULT head: the PR's live head (REST `pulls/4148`) is e9128ab0f54144eb885c043f127c4cbab397cef6, the head measured here, in a detached worktree at that SHA (ev/HEAD.txt).
+- RESULT ci: `merge_train.py classify e9128ab0f54144eb885c043f127c4cbab397cef6 --pr 4148` printed `GREEN e9128ab0f54144eb885c043f127c4cbab397cef6 pending: none red: none`, rc 0 (ev/classify.txt). The packet's one red, `tests / nightly-status`, is outside the set `merge_train.py owed-reds` prints, so it is owed no answer and blocks nothing.
+- RESULT merge: `git merge-tree --write-tree origin/main e9128ab0f541` exit 0; merge base 0f62c9d2cc74 is origin/main's tip.
+- RESULT version: `git diff 0f62c9d2cc74...e9128ab0f541 -- VERSION custom_components/heatpump_optimizer/manifest.json RELEASE_NOTES.md` is empty.
+- RESULT mutation (ev/mutants.txt, ev/mut_*.log), each on the head's `optimizer.py` line `lower.append(upper[-1])`, then `PYTHONPATH=tests/hastub python3 tests/features_plan.py`: head `ALL 162 FEATURE CHECKS (PLAN SEAM) PASSED`; the fix's revert to `min_temp + p_norm * (span + 1.0)` `1 of 162 ... FAILED` (the R11-D17 span, lower max = max_temp + 1.0, the reason the fix states); line deleted: rc 1, `max() iterable argument is empty` in that span; `upper[-1] + 0.1`: 1 of 162 FAILED; `min(max_temp, upper[-1] + 0.1)`: 1 of 162 FAILED; `min(max_temp, <old formula>)`: survives (see Findings).
+- RESULT vacuous-probe: `vacuous_probe.py --head e9128ab0f541 --base 0f62c9d2cc74 --body <PR body>` printed `VACUOUS-PROBE: PASS -- 1 changed production file(s); rule A 0, B 0, C 0 (0 line revert(s), 0 hand-owed)` (ev/vacuous_probe.txt).
+- RESULT kernels: `cloud-setup.sh --kernels python3 tests/features_plan.py` at the head printed `cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`, rc 0 (ev/kernels.log).
+- Display-only confirmed: at the head, `lower_setpoint`/`_zone_setpoints`/`lower_floor_setpoint` under `custom_components/` occur only in optimizer.py (the producer, the `OptimizationResult` field, `get_current_action`'s copy), entity.py's attribute renaming and payload.py's type; no actuator path reads them, and `www/`, `docs/` and `README.md` name none.
+- The 3e5aba6a1d question the body hands the reviewer: that commit's comment `# Lower floor (slab): pre-heat more aggressively` is an implementation remark, not a user contract, while the en.json description of `max_temperature` reads "A limit, never a target". The published lower value is a rescaling of the same power schedule, not a model output, so publishing it above the documented limit had no documented basis; the call stands.
+- D12 matrix: the body enumerates zones {one, two} x lower emitter {floor, radiators} x max_temperature {default, raised} x room list {absent, mapped}; the suite grid in tests/features_plan.py drives zones x radiator_power_fraction {0, 1} x max_temperature with power swept 0-7 kW across a 1-6 kW band, and the one-zone null arm asserts `([], [])`. The changed line reads only `two_zone_enabled`, min/max_temp and the power band; buffer, secondary heat, valve, DHW, control surface and cooling reach it only through the power schedule. Not re-derived here: the body's harness-run figures (taken at earlier heads, 2026-12-06) and the env_drift leaf counts (597 leaves, 14 fixtures); CI's gate is green at this head on the claim set, and production code is unchanged since those heads per the body's SAME-PROD-DELTA check.
+- Golden claims: the three `valve_storage_*` claims declare DOWN moves on `lower_setpoints` only, matching a change that can only lower that series (old lower >= upper at every step, new lower = upper); not re-run locally (cite CI's gate, tvofi 2026-09-30).
+
+## Findings
+
+- Residual: the R11-D17 span pins the finding's property (lower never above max_temperature, reaches it at full power, min at zero power) but not the fix's shape (lower == upper): the mutant `lower.append(min(self.config.max_temp, round(float(self.config.min_temp + p_norm * (span + 1.0)), 1)))`, the clamp the body names and rejects, passes `tests/features_plan.py` (ALL 162 PASSED, ev/mut_clamp.log). The defect class the finding names stays killed by every other mutant run; an added `_zs_lo == _zs_up` assertion would pin the shape. Carry: dismissed: the survivor is the body's own rejected alternative and still satisfies the documented max_temperature limit the finding is about, so no user-visible defect survives it
