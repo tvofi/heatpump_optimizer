@@ -8,3 +8,4 @@
 1796778520 DONE blocked 68ba01ad harness: mutants.py M5 anchor stale; verdict at probe/rev-4164-44d5ff22 5b8efbe0
 1796805041 HB alive
 1796805126 CKPT packet rendered; delta is mutants.py M5 anchor snapshot ae5eeb367cfc
+1796805206 DONE returned: Fix review: merge e16d1d6c0b on probe/rev-4164-fc7cbaa7 (4c555332)
