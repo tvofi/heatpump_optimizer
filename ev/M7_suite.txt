@@ -1,0 +1,17 @@
+boost_duration rc? =>  ALL 72 BOOST DURATION CHECKS PASSED 
+debug_collect rc? =>  ALL 194 DEBUG COLLECT CHECKS PASSED 
+features_model rc? =>  ALL 86 FEATURE CHECKS (MODEL SEAM) PASSED 
+deployment_shape rc? =>  ALL DEPLOYMENT SHAPE CHECKS PASSED 
+manual_plan rc? =>  ALL 132 manual plan checks PASSED 
+block_duty rc? =>  ALL 249 BLOCK DUTY CHECKS PASSED 
+features_inputs rc? =>  ALL 43 FEATURE CHECKS (inputs) PASSED 
+config_flow_steps rc? =>  ALL 767 checks PASSED 
+features_surface rc? =>  ALL 575 FEATURE CHECKS (surface) PASSED 
+edge rc? =>  ALL EDGE CASES PASS 
+cycle_lane rc? => RESULT winter/cycle loop_calls=2520 record=2448 limit=3672 ok ALL 25 checks PASSED 
+finite_boundary rc? =>  ALL 129 FINITE BOUNDARY CHECKS PASSED 
+features_plan rc? =>         ~~~~~~~~~~~~^~~~~~~~~~ TypeError: unsupported operand type(s) for *: 'float' and 'NoneType' 
+features rc? =>         ~~~~~~~~~~~~^~~~~~~~~~ TypeError: unsupported operand type(s) for *: 'float' and 'NoneType' 
+golden rc? => NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes 
+stress rc? => -- Memory (D9-04)   empty-probe baseline (same imports, no scenario): 108.7 MiB of RSS, subtracted from every probe below 
+M7RUN-DONE

@@ -1,0 +1,12 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+C coordinator.py:372 LINE_REVERT => 1 of 117 FEATURE CHECKS (ACTUATION SEAM) FAILED
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+C coordinator.py:9772 LINE_REVERT => 1 of 117 FEATURE CHECKS (ACTUATION SEAM) FAILED
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+C draw_range.py:1106 LINE_REVERT => TypeError: _fold_window() got an unexpected keyword argument 'blocked'
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+C draw_range.py:1116 LINE_REVERT => TypeError: _fold_window() got an unexpected keyword argument 'idle'
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+C draw_range.py:1129 LINE_REVERT => ALL 117 FEATURE CHECKS (ACTUATION SEAM) PASSED
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+C draw_range.py:1132 LINE_REVERT => NameError: name 'dhw' is not defined

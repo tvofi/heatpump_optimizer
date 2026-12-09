@@ -1,0 +1,3 @@
+  ok   a room exactly at the plan's temperature keeps the DHW-only lease past it; one 0.1 K below is handed Heating + DHW
+
+ALL 117 FEATURE CHECKS (ACTUATION SEAM) PASSED
