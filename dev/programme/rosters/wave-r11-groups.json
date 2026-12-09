@@ -16176,10 +16176,11 @@
     "tests/ci_ratchet.py"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "handoff/r11-hotfix-ci-ratchet-d09",
     "note": "cut 2026-12-09 by standing-dispatch-20261209 on the orchestrator order: the ci-ratchet hotfix fixer (trig_01CrwB16) handed off at 442433e4 and needs a roster group for the opener",
-    "pr": 4188
+    "pr": 4188,
+    "commit": "8ce7daeccd8a3be96775732c83effaf88c0676f4"
    },
    "brief": "Main-red hotfix: tests / ci-ratchet is red on main at 2d1d24a48c and 924ae2c5. A startup_failure run with zero jobs made gather_runs refuse fail-closed. Fix in tests/ci_ratchet.py only, with a self-test arm and its null control. CI tooling, not frozen (ruling 2026-12-06).",
    "hotfix": true,
