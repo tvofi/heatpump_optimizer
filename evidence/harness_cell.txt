@@ -1,0 +1,1 @@
+ROW optimizer.py/winter_typical/twozone-dhw-24h ncand0=5 f0=88.534453 gap0=1.042970 obj=88.534453 cpu=2.3

@@ -1,0 +1,185 @@
+
+=== features block ===
+  ok   a flat fee moves no energy INTO either half of the day — the null control
+  ok   …and the hot-water schedule it produces is untouched by one
+  ok   a höglast fee moves energy out of the hours it prices up and into the ones it does not
+
+-- T2 — peak & power (#7 #5 #3 #22)
+  ok   mid-window projection is the bill formula, by hand
+  ok   an empty window projects the current draw itself
+  ok   at the window's end the projection is the realised mean
+  ok   elapsed time is clamped into the window
+  ok   two crossing projections engage suppression
+  ok   a single crossing does nothing — one noisy sample is not a peak
+  ok   sub-margin projections never engage
+  ok   the margin engages early — the guard acts before the money is spent
+  ok   two clear projections release
+  ok   a single clear sample does not release
+  ok   a floor hold refuses engagement outright
+  ok   a floor hold releases an active suppression immediately
+  ok   the window closing releases unconditionally
+  ok   the event throttle holds for the spacing window and then opens
+  ok   uniform spacing: weighted and unweighted folds close the same peak
+  ok   the running window mean is time-weighted, by hand
+  ok   the snapshot reports the true elapsed minutes
+  ok   a snapshot of a window that has no samples reports no mean
+  ok   the closed window's peak is the weighted average
+  ok   space + hot water never exceed the external cap, any step
+  ok   a DHW block genuinely runs under the cap (the check is not vacuous)
+  ok   a feasible cap reports no comfort breach
+  ok   an infeasible cap says so in degrees, not silently
+  ok   without a cap the breach report does not exist at all
+  ok   peak_guard_active suppresses discretionary DHW exactly as external heat
+  ok   and the gate actually bites on this day (the pair is not vacuous)
+Traceback (most recent call last):
+  File "/root/wt/tools/audit/seat/features_block.py", line 218, in <module>
+    sys.exit(_main(sys.argv[1:]))
+             ~~~~~^^^^^^^^^^^^^^
+  File "/root/wt/tools/audit/seat/features_block.py", line 212, in _main
+    return run(path, pos[0] if pos else None, *pos[1:2], prelude=tuple(prelude), upto=upto)
+  File "/root/wt/tools/audit/seat/features_block.py", line 69, in run
+    exec(compile(block(source, start, end), f"{path}[block]", "exec"), ns)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/features.py[block]", line 357, in <module>
+  File "tests/features.py[block]", line 347, in _t2_coord
+NameError: name '_Coord' is not defined. Did you mean: 'Coord'?
+cloud-setup kernels: SkylakeX exit 1
+
+=== features block ===
+  ok   a flat fee moves no energy INTO either half of the day — the null control
+  ok   …and the hot-water schedule it produces is untouched by one
+  ok   a höglast fee moves energy out of the hours it prices up and into the ones it does not
+
+-- T2 — peak & power (#7 #5 #3 #22)
+  ok   mid-window projection is the bill formula, by hand
+  ok   an empty window projects the current draw itself
+  ok   at the window's end the projection is the realised mean
+  ok   elapsed time is clamped into the window
+  ok   two crossing projections engage suppression
+  ok   a single crossing does nothing — one noisy sample is not a peak
+  ok   sub-margin projections never engage
+  ok   the margin engages early — the guard acts before the money is spent
+  ok   two clear projections release
+  ok   a single clear sample does not release
+  ok   a floor hold refuses engagement outright
+  ok   a floor hold releases an active suppression immediately
+  ok   the window closing releases unconditionally
+  ok   the event throttle holds for the spacing window and then opens
+  ok   uniform spacing: weighted and unweighted folds close the same peak
+  ok   the running window mean is time-weighted, by hand
+  ok   the snapshot reports the true elapsed minutes
+  ok   a snapshot of a window that has no samples reports no mean
+  ok   the closed window's peak is the weighted average
+  ok   space + hot water never exceed the external cap, any step
+  ok   a DHW block genuinely runs under the cap (the check is not vacuous)
+  ok   a feasible cap reports no comfort breach
+  ok   an infeasible cap says so in degrees, not silently
+  ok   without a cap the breach report does not exist at all
+  ok   peak_guard_active suppresses discretionary DHW exactly as external heat
+  ok   and the gate actually bites on this day (the pair is not vacuous)
+Traceback (most recent call last):
+  File "/root/wt/tools/audit/seat/features_block.py", line 218, in <module>
+    sys.exit(_main(sys.argv[1:]))
+             ~~~~~^^^^^^^^^^^^^^
+  File "/root/wt/tools/audit/seat/features_block.py", line 212, in _main
+    return run(path, pos[0] if pos else None, *pos[1:2], prelude=tuple(prelude), upto=upto)
+  File "/root/wt/tools/audit/seat/features_block.py", line 69, in run
+    exec(compile(block(source, start, end), f"{path}[block]", "exec"), ns)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/features.py[block]", line 357, in <module>
+  File "tests/features.py[block]", line 347, in _t2_coord
+NameError: name '_Coord' is not defined. Did you mean: 'Coord'?
+cloud-setup kernels: Haswell exit 1
+
+=== features block ===
+  ok   a flat fee moves no energy INTO either half of the day — the null control
+  ok   …and the hot-water schedule it produces is untouched by one
+  ok   a höglast fee moves energy out of the hours it prices up and into the ones it does not
+
+-- T2 — peak & power (#7 #5 #3 #22)
+  ok   mid-window projection is the bill formula, by hand
+  ok   an empty window projects the current draw itself
+  ok   at the window's end the projection is the realised mean
+  ok   elapsed time is clamped into the window
+  ok   two crossing projections engage suppression
+  ok   a single crossing does nothing — one noisy sample is not a peak
+  ok   sub-margin projections never engage
+  ok   the margin engages early — the guard acts before the money is spent
+  ok   two clear projections release
+  ok   a single clear sample does not release
+  ok   a floor hold refuses engagement outright
+  ok   a floor hold releases an active suppression immediately
+  ok   the window closing releases unconditionally
+  ok   the event throttle holds for the spacing window and then opens
+  ok   uniform spacing: weighted and unweighted folds close the same peak
+  ok   the running window mean is time-weighted, by hand
+  ok   the snapshot reports the true elapsed minutes
+  ok   a snapshot of a window that has no samples reports no mean
+  ok   the closed window's peak is the weighted average
+  ok   space + hot water never exceed the external cap, any step
+  ok   a DHW block genuinely runs under the cap (the check is not vacuous)
+  ok   a feasible cap reports no comfort breach
+  ok   an infeasible cap says so in degrees, not silently
+  ok   without a cap the breach report does not exist at all
+  ok   peak_guard_active suppresses discretionary DHW exactly as external heat
+  ok   and the gate actually bites on this day (the pair is not vacuous)
+Traceback (most recent call last):
+  File "/root/wt/tools/audit/seat/features_block.py", line 218, in <module>
+    sys.exit(_main(sys.argv[1:]))
+             ~~~~~^^^^^^^^^^^^^^
+  File "/root/wt/tools/audit/seat/features_block.py", line 212, in _main
+    return run(path, pos[0] if pos else None, *pos[1:2], prelude=tuple(prelude), upto=upto)
+  File "/root/wt/tools/audit/seat/features_block.py", line 69, in run
+    exec(compile(block(source, start, end), f"{path}[block]", "exec"), ns)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/features.py[block]", line 357, in <module>
+  File "tests/features.py[block]", line 347, in _t2_coord
+NameError: name '_Coord' is not defined. Did you mean: 'Coord'?
+cloud-setup kernels: Sandybridge exit 1
+
+=== features block ===
+  ok   a flat fee moves no energy INTO either half of the day — the null control
+  ok   …and the hot-water schedule it produces is untouched by one
+  ok   a höglast fee moves energy out of the hours it prices up and into the ones it does not
+
+-- T2 — peak & power (#7 #5 #3 #22)
+  ok   mid-window projection is the bill formula, by hand
+  ok   an empty window projects the current draw itself
+  ok   at the window's end the projection is the realised mean
+  ok   elapsed time is clamped into the window
+  ok   two crossing projections engage suppression
+  ok   a single crossing does nothing — one noisy sample is not a peak
+  ok   sub-margin projections never engage
+  ok   the margin engages early — the guard acts before the money is spent
+  ok   two clear projections release
+  ok   a single clear sample does not release
+  ok   a floor hold refuses engagement outright
+  ok   a floor hold releases an active suppression immediately
+  ok   the window closing releases unconditionally
+  ok   the event throttle holds for the spacing window and then opens
+  ok   uniform spacing: weighted and unweighted folds close the same peak
+  ok   the running window mean is time-weighted, by hand
+  ok   the snapshot reports the true elapsed minutes
+  ok   a snapshot of a window that has no samples reports no mean
+  ok   the closed window's peak is the weighted average
+  ok   space + hot water never exceed the external cap, any step
+  ok   a DHW block genuinely runs under the cap (the check is not vacuous)
+  ok   a feasible cap reports no comfort breach
+  ok   an infeasible cap says so in degrees, not silently
+  ok   without a cap the breach report does not exist at all
+  ok   peak_guard_active suppresses discretionary DHW exactly as external heat
+  ok   and the gate actually bites on this day (the pair is not vacuous)
+Traceback (most recent call last):
+  File "/root/wt/tools/audit/seat/features_block.py", line 218, in <module>
+    sys.exit(_main(sys.argv[1:]))
+             ~~~~~^^^^^^^^^^^^^^
+  File "/root/wt/tools/audit/seat/features_block.py", line 212, in _main
+    return run(path, pos[0] if pos else None, *pos[1:2], prelude=tuple(prelude), upto=upto)
+  File "/root/wt/tools/audit/seat/features_block.py", line 69, in run
+    exec(compile(block(source, start, end), f"{path}[block]", "exec"), ns)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "tests/features.py[block]", line 357, in <module>
+  File "tests/features.py[block]", line 347, in _t2_coord
+NameError: name '_Coord' is not defined. Did you mean: 'Coord'?
+cloud-setup kernels: Nehalem exit 1
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on SkylakeX Haswell Sandybridge Nehalem; not run none
