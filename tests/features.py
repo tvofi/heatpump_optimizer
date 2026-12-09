@@ -54053,16 +54053,25 @@ _t2_lo_no_indoor_rooms = _t2_house(
 )
 _t2_drive(_t2_lo_no_indoor_rooms, "_async_learn_lower_floor_loss")
 _t2_lo_indoor = _t2_house(two_zone=True, lower=19.9)
-_t2_drive(_t2_lo_indoor, "_async_learn_lower_floor_loss")
+_t2_lo_indoor_rooms = _t2_house(
+    two_zone=True, lower=19.9, room_temperature_entities=["sensor.room_a"],
+)
+# One zone: the learner never runs, indoor entity or not (lower sensor mapped).
+_t2_lo_one_zone = [
+    _t2_house(lower=19.9, lower_floor_temp_entity="sensor.lower", **kw)
+    for kw in ({}, {"indoor_temp_entity": None})
+]
+_t2_lo_rows = [_t2_lo_no_indoor, _t2_lo_no_indoor_rooms, _t2_lo_indoor, _t2_lo_indoor_rooms, *_t2_lo_one_zone]
+for _c in _t2_lo_rows[2:]:
+    _t2_drive(_c, "_async_learn_lower_floor_loss")
 R.check(
     "R11-D12-no-indoor-lower-floor: with no indoor entity the lower-floor "
     "learner freezes not_configured, a room list or not (its replay starts the "
-    "upper zone at the 21.0 stand-in); with one it learns",
-    [(c._lower_floor_loss_samples, c._learner_freezes.last)
-     for c in (_t2_lo_no_indoor, _t2_lo_no_indoor_rooms, _t2_lo_indoor)]
-    == [(0, "not_configured:indoor_temp_entity")] * 2 + [(1, None)],
-    repr([(c._lower_floor_loss_samples, c._learner_freezes.last)
-          for c in (_t2_lo_no_indoor, _t2_lo_no_indoor_rooms, _t2_lo_indoor)]),
+    "upper zone at the 21.0 stand-in); with one it learns, a list or not; "
+    "one zone never runs it",
+    [(c._lower_floor_loss_samples, c._learner_freezes.last) for c in _t2_lo_rows]
+    == [(0, "not_configured:indoor_temp_entity")] * 2 + [(1, None)] * 2 + [(0, None)] * 2,
+    repr([(c._lower_floor_loss_samples, c._learner_freezes.last) for c in _t2_lo_rows]),
 )
 
 # #2508's other room readers: #16's lead-time accuracy and #2's curve-comfort
