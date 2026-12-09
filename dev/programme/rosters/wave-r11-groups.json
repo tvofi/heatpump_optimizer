@@ -16224,9 +16224,10 @@
    "brief": "Owns the multi-start solve residuals #4174 (R11-REINTAKE-dhw-seeds) carried out when that group closed at main's five-start set (orchestrator decision 2026-12-09T00:40Z under mandate 6893738184): D0-s1-01 stays open (winter_typical +0.758088, winter_moderate +0.230915 at main); the flat-fee null control's fee solve finds a lower-objective basin than the no-fee solve, latent at main's set; and the `warm` winter_moderate residual plus the coordinator summer_negative/coord_all_features non-monotone stage, measured on the B seed set, to re-measure at main's set or drop. Precondition: a sixth start costs about 2x per replay solve (cpu_ratio 1178 against the 589.7 budget), so a fix needs a cheaper descent per added seed or a ruled raise first. Census: the dhw-seeds sweep harness that #4174 lands (its `cells` subcommand) at the candidate and at its merge base, then cmp. Carry a D12 combination matrix and a null control.",
    "enumeration": "grep -n -E \"_starts|seed|multi_start|basin\" custom_components/heatpump_optimizer/optimizer.py",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "note": "cut 2026-12-09 by standing-dispatch from #4174's three solver carries (R11-REINTAKE-dhw-seeds closes at five starts); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P4): owner of #4174 solver carries (five-start close, decision 2026-12-09T00:40Z)"
+    "note": "cut 2026-12-09 by standing-dispatch from #4174's three solver carries (R11-REINTAKE-dhw-seeds closes at five starts); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P4): owner of #4174 solver carries (five-start close, decision 2026-12-09T00:40Z)",
+    "pr": 4197
    },
    "carry": [
     "From #4174 (r11-reintake-dhw-seeds-4174-d09), body item 3f1c87a8: D0-s1-01 stays open at the five-start set of main. Finder cells at main, Haswell: winter_typical gap +0.758088, winter_moderate +0.230915 (`tests/optimality.py` D0-s1-01 section at 6d04ae288f, `2 of 93 OPTIMALITY CHECKS FAILED` at main). Rerun the census with `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cells` at a candidate checkout and at its merge base, then `cmp` the two. Precondition for any later fix: a sixth start costs about 2x per replay solve (owner-2026-10-30-away cpu_ratio 1178 against the 589.7 budget of main), so it needs a cheaper descent per added seed or a raise ruled first. Carry: R11-D0-SOLVER-BASINS (items 3f1c87a8)",
