@@ -15,13 +15,13 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-SEAM-product-text (stage carries-open, branch `handoff/r11-seam-product-text`): `git fetch origin handoff/r11-seam-product-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-docs (stage in-progress, branch `handoff/r11-seam-docs`): `git fetch origin handoff/r11-seam-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OWNER-LANGUAGES (stage review, branch `handoff/r11-owner-languages`): `git fetch origin handoff/r11-owner-languages && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-WOOD-COST-SAVING (stage review): no branch pushed yet, so nothing to fetch
 - R11-RECUT-dhw-charge-heat (stage in-progress, branch `fix/r11-recut-dhw-charge-heat`): `git fetch origin fix/r11-recut-dhw-charge-heat && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CI-MUTATION-BUDGET (stage in-progress, branch `fix/r11-ci-mutation-budget`): `git fetch origin fix/r11-ci-mutation-budget && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-TOOLCHAIN-FRESHNESS (stage carries-open, branch `fix/r11-toolchain-freshness`): `git fetch origin fix/r11-toolchain-freshness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-store-cells-loaders (stage in-progress, branch `fix/r11-seam-store-cells-loaders`): `git fetch origin fix/r11-seam-store-cells-loaders && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-D12-wood-plant (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-house (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-apply-schedule-dhw (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-learners (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -44,7 +44,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-RUNS-RESIDUE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-HOTFIX-CI-RATCHET-D09 (stage in-progress, branch `handoff/r11-hotfix-ci-ratchet-d09`): `git fetch origin handoff/r11-hotfix-ci-ratchet-d09 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CI-MUTATION-BUDGET, R11-CI-RATE-BUDGET-P2, R11-D0-SOLVER-BASINS, R11-D12-apply-schedule-dhw, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-idle-floor, R11-D12-no-indoor-house, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D12-wood-plant, R11-D17-lower-setpoint-max, R11-DX0-MIRROR-CURRENT, R11-DX0-OWNER-ACTS, R11-HOTFIX-CI-RATCHET-D09, R11-MUTPIN-coordinator, R11-MUTPIN-manual-plan, R11-MUTPIN-narrative, R11-MUTPIN-optimizer, R11-MUTPIN-repairs, R11-MUTPIN-sensor, R11-MUTPIN-topology, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-RUNS-RESIDUE, R11-OWNER-FLOW-METER-HEAT-P2, R11-OWNER-WOOD-COST-SAVING, R11-PROMPT-CACHE, R11-RECUT-dhw-charge-heat, R11-REINTAKE-card-slot-floor, R11-REINTAKE-dhw-seeds, R11-REINTAKE-test-barriers, R11-SEAM-product-text, R11-SEAM-store-cells-loaders, R11-TOOLCHAIN-FRESHNESS, R11-TRAIN-THROUGHPUT
+Ready next (after-edges satisfied; nothing open constrains them): R11-CI-MUTATION-BUDGET, R11-CI-RATE-BUDGET-P2, R11-D0-SOLVER-BASINS, R11-D12-WOOD-MIX-PROBE-TEXT, R11-D12-apply-schedule-dhw, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-idle-floor, R11-D12-no-indoor-house, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-D3-PINS-ok-value, R11-DX0-MIRROR-CURRENT, R11-DX0-OWNER-ACTS, R11-HOTFIX-CI-RATCHET-D09, R11-MUTPIN-coordinator, R11-MUTPIN-manual-plan, R11-MUTPIN-narrative, R11-MUTPIN-optimizer, R11-MUTPIN-repairs, R11-MUTPIN-sensor, R11-MUTPIN-topology, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-RUNS-RESIDUE, R11-OWNER-FLOW-METER-HEAT-P2, R11-OWNER-WOOD-COST-SAVING, R11-PROMPT-CACHE, R11-RECUT-dhw-charge-heat, R11-REINTAKE-card-slot-floor, R11-REINTAKE-dhw-seeds, R11-REINTAKE-test-barriers, R11-SEAM-product-text, R11-SEAM-store-cells-loaders, R11-TOOLCHAIN-FRESHNESS, R11-TRAIN-THROUGHPUT
 
 ## Resume steps
 
