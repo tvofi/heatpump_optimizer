@@ -1,0 +1,9 @@
+  MODE: SCOPED -- 2 script(s) run, 38 scoped out.
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  gate. Set GATE_SCOPE=full to run everything here and now.
+ALL 461 checks PASSED
+ALL 2926 ENTITY CHECKS PASSED
+STRUCTURE RATCHET PASSED
+NO-PRODUCTION-DIFF
+VERSION-UNTOUCHED
+0
