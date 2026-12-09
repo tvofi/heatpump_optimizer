@@ -5138,12 +5138,13 @@ class HeatPumpOptimizer:
                 res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm)
                 if first is not None:
                     first.append((res, relaxed))
-            if warm_start is None:  # each descent's plan or the all-off one, ranked, not descended from (D0-s3-02)
-                relaxed = [min((p, _lower_bound_start(bounds)), key=lambda x: float(objective(x, dhw_plan))) for p in relaxed]
             power, shipped = _commit_runs(
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
             )
+            off = _lower_bound_start(bounds)  # cold, ranked against the committed plan, not descended from (D0-s3-02)
+            if warm_start is None and float(objective(off, dhw_plan)) < float(shipped[1](power, dhw_plan)) - 1e-9:
+                power, shipped = off, scope
             # The adopted plan publishes with the vector it was scored with.
             self._space_avail = shipped[3]
             return (
