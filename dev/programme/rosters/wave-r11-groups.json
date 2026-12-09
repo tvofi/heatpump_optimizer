@@ -14141,7 +14141,8 @@
     "From r11-d12-tank-ambient-entity, body item 75f36180: Carry 0, installs table row for the probe (body item b1c9c37d): the supported-installs registry (`tools/audit/enumerate.py d12-installs`) is not on main at this merge base; it is in R11-DOCS-SUPPORTED-INSTALLS's open work. The row's gate is the per-refresh read: true only with `buffer_room_temp_entity` configured, `also_needs` that key. The production predicate is `ThermalParameters.buffer_room_current is not None` (set by `_live_sensor_fields`). A gate true on the number's fallback is refused by the registry's empty-M branch. Carry: R11-DOCS-SUPPORTED-INSTALLS-LEVELS",
     "From r11-d12-tank-ambient-entity, body item 6dd5011d: Carry 1, tank standing loss by surroundings (body item eee44c8d): enters only citing a production predicate, `needs hot-water tank or buffer tank`; no `when=` gate is added by this diff. Carry: R11-DOCS-SUPPORTED-INSTALLS-LEVELS",
     "From #4154 (r11-d12-tank-ambient-entity-4154-conflict), body item 296550d7: Carry 1, tank standing loss by surroundings (body item eee44c8d): enters only citing a production predicate, `needs hot-water tank or buffer tank`; no `when=` gate is added by this diff. Carry: R11-DOCS-SCREENSHOTS (items 296550d7)",
-    "From #4154 (r11-d12-tank-ambient-entity-4154-conflict), body item 1af37daf: Carry 0, installs table row for the probe (body item b1c9c37d): the supported-installs registry (`tools/audit/enumerate.py d12-installs`) is not on main at this merge base; it is in R11-DOCS-SUPPORTED-INSTALLS's open work. The row's gate is the per-refresh read: true only with `buffer_room_temp_entity` configured, `also_needs` that key. The production predicate is `ThermalParameters.buffer_room_current is not None` (set by `_live_sensor_fields`). A gate true on the number's fallback is refused by the registry's empty-M branch. Carry: R11-DOCS-SCREENSHOTS (items 1af37daf)"
+    "From #4154 (r11-d12-tank-ambient-entity-4154-conflict), body item 1af37daf: Carry 0, installs table row for the probe (body item b1c9c37d): the supported-installs registry (`tools/audit/enumerate.py d12-installs`) is not on main at this merge base; it is in R11-DOCS-SUPPORTED-INSTALLS's open work. The row's gate is the per-refresh read: true only with `buffer_room_temp_entity` configured, `also_needs` that key. The production predicate is `ThermalParameters.buffer_room_current is not None` (set by `_live_sensor_fields`). A gate true on the number's fallback is refused by the registry's empty-M branch. Carry: R11-DOCS-SCREENSHOTS (items 1af37daf)",
+    "From r11-d12-wood-plant (#4147), carry item 820e3ccc (Design Carry 3 of R11-DOCS-SUPPORTED-INSTALLS): a group that merges later and moves a gate the table renders reddens check_supported_installs on docs/setup.md; the repair is python3 -I tools/audit/enumerate.py d12-installs --markdown into the block, never a hand edit, and a removed predicate (saving_includes_wood, if #4067 removes it) is a registry row removed or re-pointed. Carry: R11-DOCS-SCREENSHOTS (items 820e3ccc)"
    ],
    "resume": {
     "stage": "not-started",
@@ -16321,7 +16322,9 @@
     "branch": null,
     "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's instruction (owner ruling 12-04: carries route to live groups, no part-N re-fires) from R11-D12-wood-plant carries 889297f5 and 08f6bf71; no live group owns the wood setup descriptions (R11-SEAM-product-text is carries-open); overlap admitted (R11-OWNER-LANGUAGES, R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): owner of R11-D12-wood-plant carries 889297f5 and 08f6bf71; carries route to live groups, owner ruling 2026-12-04"
    },
-   "carry": [],
+   "carry": [
+    "From r11-d12-wood-plant (#4147), carry items 889297f5 and 08f6bf71 (design W5): on a single-tank layout a wood install gets no mix credit (free heat 0, wood energy None) unless a buffer probe is mapped, and no surface says so; the valve_outlet_temp_entity and buffer_tank_temp_entity descriptions in translations/en.json should name the buffer probe as the mix cold side outside the two-tank layout. Carry: R11-D12-WOOD-MIX-PROBE-TEXT (items 889297f5, 08f6bf71)"
+   ],
    "source": "audit",
    "files": [
     "custom_components/heatpump_optimizer/strings.json",
@@ -16366,7 +16369,9 @@
     "branch": null,
     "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's instruction (owner ruling 12-04: carries route to live groups) from R11-D12-wood-plant review item bb5e098c; every input-seam and inputs pin group is done; overlap admitted (R11-D12-no-indoor-lower-floor): owner of R11-D12-wood-plant review item bb5e098c; carries route to live groups, owner ruling 2026-12-04"
    },
-   "carry": [],
+   "carry": [
+    "From r11-d12-wood-plant (#4147), review item bb5e098c (verdict comment 7471249538): dropping the ok guard in InputReading.ok_value survives every closure script the reviewer ran; one check that a stale reading ok_value is None while value is kept kills it at every site (evidence ev/ok_value_guard_mutant.txt on the review). Carry: R11-D3-PINS-ok-value (items bb5e098c)"
+   ],
    "source": "audit",
    "files": [
     "tests/features_inputs.py"
