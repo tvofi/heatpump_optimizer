@@ -23,11 +23,13 @@
     write, or stops.
   - **The scope** (owner order, 2026-12-09) is the only one; there is no
     window. S2 is one `git fetch --depth=1` of main, with no other ref,
-    no `ls-remote` and no force-push activity list. S3 lists `issues?state=open` and asks GraphQL,
+    no `ls-remote` and no force-push activity list, then `git gc --prune=now`, so an
+    earlier pass's tip keeps no object. S3 lists `issues?state=open` and asks GraphQL,
     per batch of open items, for their comments, reviews and review comments;
     a new pass asks every batch again, as GraphQL serves no ETag. S4 reads
-    releases (a zip asset is extracted, not stored whole), the site, the open alert lists,
-    labels and milestones, and the wiki at depth 1. S5 reads nothing.
+    releases (a zip asset is extracted, not stored whole; one no longer listed is dropped
+    with its files), the site, the open alert lists,
+    labels and milestones, and the wiki at depth 1, pruned as S2 is. S5 reads nothing.
     Each source carries one `current state:` not_reached line naming what the scope
     leaves out and its enumerator. A cursor written under the old window
     (no `scope` key) starts a new pass on a cleared corpus, printing one line
