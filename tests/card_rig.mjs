@@ -896,3 +896,10 @@ export function cardNames(src) {
   for (const m of src.matchAll(/[.#](-?[A-Za-z_][\w-]*)/g)) out.push(["token", m[1]]);
   return out;
 }
+
+// The card's editable-slot target is the rect classed `slot-hit` (the drawn
+// `.slot` is ink). One reader for both suites: card.mjs tests lane markup for
+// it, card_browser.mjs a measured element's class attribute.
+export function namesSlotTarget(text) {
+  return /slot-hit/.test(text || "");
+}

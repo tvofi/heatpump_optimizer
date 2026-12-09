@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports BOOLOP 02bb0a69",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            if requirement is not None and dhw_trajectory:",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): BOOLOP (`if requirement is not None or dhw_trajectory:`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 02bb0a69 no requirement, no tank shortfall'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._stash_price_horizon CMP_BOUND 77fcf2f4",
+  "old": "        if price_known.size < n_steps:",
+  "reason": "The sibling of the recorded bafde796. `price_known.size <= n_steps` differs only at size == n_steps, where the mutant concatenates `np.zeros(0, dtype=bool)`: the same booleans in the same dtype (`np.asarray(..., dtype=bool)` two lines up). The difference is that `self._price_known` becomes a copy instead of a slice of the caller's array, separable only by the caller writing its own array during the solve; no caller does. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}
