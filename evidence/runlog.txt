@@ -1,0 +1,5 @@
+++ PYTHONPATH=tests/hastub
+++ python3 tests/features_model.py
+++ echo rc=0
+++ PYTHONPATH=tests/hastub
+++ python3 tests/features.py
