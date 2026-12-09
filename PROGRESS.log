@@ -9,3 +9,4 @@
 1796836270 HB alive
 1796836467 CKPT verdict a53e831ab7 block folded (M10, M12 killed); final runs snapshot 2a0516fb2e06
 1796836875 HB alive
+1796837301 DONE blocked: body_push CARRY-LANDED; code 72879f2866 on handoff/, BLOCKED.md on handoff-wip/
