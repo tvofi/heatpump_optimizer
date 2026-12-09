@@ -38831,9 +38831,7 @@ _ss_prices = np.array([1.0, 2.0, 3.0])
 _ss_init = np.array([3.0, 3.0, 3.0])
 _ss_obj = lambda x, dhw=None: float(np.sum(x))
 _ss_batch = lambda M, dhw=None: np.sum(M, axis=1)
-_ss_h = _SsNS(
-    power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None,
-)
+_ss_h = _SsNS(power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None)
 
 
 class _SsRes:
@@ -38852,7 +38850,7 @@ def _ss_stub(objective, starts, bounds, args=(), **kw):
     return _SsRes(np.array([9.0, 9.0, 9.0]))
 
 
-def _ss_run(dhw, warm=None, h=None, stub=_ss_stub):
+def _ss_run(dhw, warm=None, h=None, stub=_ss_stub, obj=_ss_obj):
     _ss_calls.clear()
     _ss_mod._multi_start_minimize = stub
     try:
@@ -38860,7 +38858,7 @@ def _ss_run(dhw, warm=None, h=None, stub=_ss_stub):
             np.asarray(dhw, dtype=float),
             None if warm is None else np.asarray(warm, dtype=float),
             _SsNS(**vars(h if h is not None else _ss_h), dt=_ss_dt, prices=_ss_prices),
-            _ss_pmax, _ss_init, _ss_obj, _ss_batch,
+            _ss_pmax, _ss_init, obj, _ss_batch,
         )
     finally:
         _ss_mod._multi_start_minimize = _ss_real
@@ -38929,13 +38927,14 @@ R.check(
 )
 
 _ss_cold, _, _ = _ss_run([0.0, 0.0, 0.0])
-_ss_cold_starts, _ss_warm = _ss_calls[0]["starts"] if _ss_calls else [], _ss_run([0.0, 0.0, 0.0], warm=_ss_init)[0]
+_ss_cold_starts, _ss_warm, _ss_tie = _ss_calls[0]["starts"] if _ss_calls else [], _ss_run([0.0, 0.0, 0.0], warm=_ss_init)[0], _ss_run(
+    [0.0, 0.0, 0.0], obj=lambda x, dhw=None: 1.0 - 1e-9 if not np.any(x) else 1.0)[0]  # tie: all-off exactly at the margin
 R.check(
-    "the first solve (no warm start) adds the three structural seeds and ranks the all-off plan undescended, "
-    "shipping it where it scores lowest; the warm re-solve the coil was priced against ranks it not (D0-s3-02)",
-    len(_ss_cold_starts) == 4 and list(_ss_cold) == [0.0] * 3 and list(_ss_warm) == [6.0] * 3 and not any(
+    "the first solve (no warm start) adds the three structural seeds and ranks the all-off plan undescended, shipping it where "
+    "it scores lower by more than the 1e-9 tie margin; the warm re-solve the coil was priced against ranks it not (D0-s3-02)",
+    len(_ss_cold_starts) == 4 and list(_ss_cold) == [0.0] * 3 and list(_ss_warm) == [6.0] * 3 == list(_ss_tie) and not any(
         list(s) == [lo for lo, _ in _ss_calls[0]["bounds"]] for s in _ss_cold_starts),
-    f"nstarts={len(_ss_cold_starts)} cold {list(_ss_cold)} warm {list(_ss_warm)}; 1: gate inverted, 5: all-off descended",
+    f"nstarts={len(_ss_cold_starts)} cold {list(_ss_cold)} warm {list(_ss_warm)} tie {list(_ss_tie)}; 1: gate inverted, 5: all-off descended",
 )
 
 _ss_pin_h = _SsNS(
