@@ -1,3 +1,4 @@
 1796857103 INIT r11-hotfix-codescan-carried-p2
 1796857110 HB alive
 1796857116 INBOX acked through 1
+1796857160 CKPT BLOCKED.md pushed: carry closed at base by #4199 snapshot c30f54ab21a9
