@@ -6734,6 +6734,12 @@ def _pin_mpc_8a040c32_dhw():
             and _mpc_dhw_leads(1.0, ramp[:7])[-1] == (6.0, 56.0))
 
 
+class _MpcHost(SimpleNamespace):
+    """A SimpleNamespace a WeakKeyDictionary accepts: rooms.whole_since keys its side table on the host."""
+
+    __hash__ = object.__hash__
+
+
 def _mpc_room_leads(step_minutes, trajectory, two_zone=False):
     """_file_lead_predictions in auto mode; the (lead, temperature) promises filed and the zone flag read."""
     filed, zones = [], []
@@ -6742,8 +6748,10 @@ def _mpc_room_leads(step_minutes, trajectory, two_zone=False):
         zones.append(flag)
         return list(trajectory)
 
-    host = SimpleNamespace(
+    host = _MpcHost(
         _mode=coordinator_mod.MODE_AUTO, _sysid=SimpleNamespace(active=False),
+        # A configured indoor sensor: learner_room_unread answers None, so no partial-room freeze withholds a lead.
+        _config={coordinator_mod.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"},
         _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
         _thermal_params=SimpleNamespace(two_zone_enabled=two_zone),
         _file_dhw_lead_predictions=lambda result, when, dt_h: None,
@@ -6928,7 +6936,7 @@ def _topology_pins() -> dict[str, bool]:
         "a throttling valve is named with its mode and its slots":
             "  * Mixing valve: manual" in full_text.split("\n")
             and "none (delivery is not throttled)" not in full_text
-            and "Mixing valve" in one_sec["Buffer tank: 35 L"],
+            and "Mixing valve" in one_sec["System water: 35 L"],
         # render_text_summary: `if gap_lines` (873)
         "a priced sensor gap adds the gap panel; an unpriced one does not":
             "Sensor-gap cost (empty slots, estimated extra / month)" in priced_text
