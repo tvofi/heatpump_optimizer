@@ -1,0 +1,3 @@
+  no production file in scope; nothing to mutate
+
+MUTATION TABLE PASSED (empty scope)

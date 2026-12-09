@@ -1,0 +1,4 @@
+mutant_run: per-mutant timeout 200s (given)
+SURVIVED NULL
+KILLED 78426205_CLAMP_DROP_first_arg
+EXIT 0
