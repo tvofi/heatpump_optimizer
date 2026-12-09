@@ -19,7 +19,7 @@ M = {
  "M2 dup_fence share": ("if d1 != d2 and len(a & b) / min(len(a), len(b)) >= 0.6]", "if d1 != d2 and len(a & b) / min(len(a), len(b)) >= 1.1]"),
  "M3 orphan predicate": ("if doc != \"README.md\" and doc not in MOVED_PAGES and not links]", "if doc != \"README.md\" and doc not in MOVED_PAGES and links]"),
  "M4 MOVED_PAGES exemption dropped": ("if doc != \"README.md\" and doc not in MOVED_PAGES and not links]", "if doc != \"README.md\" and not links]"),
- "M5 paragraph word floor": ("if len(re.findall(r\"[^\\W\\d_]{2,}\", para)) >= 12:", "if len(re.findall(r\"[^\\W\\d_]{2,}\", para)) >= 1200:"),
+ "M5 paragraph word floor": ("if len(_WORDS.findall(para)) >= 12:", "if len(_WORDS.findall(para)) >= 1200:"),
  "M6 mechanism compare": ("if abs(stated - have) > 1e-9:", "if abs(stated - have) > 1e9:"),
  "M7 unmatched skipped": ("            bad.append(f\"{doc} {what}: unmatched\")\n", "            pass\n"),
  "M8 setup-flow predicate": ('    return setup_flow_homes(corpus) == ["README.md"]', '    return "README.md" in setup_flow_homes(corpus)'),
