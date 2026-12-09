@@ -1,0 +1,6 @@
+NOTE stale tree: 164d4add7ea7b23fc68609fd19af581cd69d24ef lacks origin/main ebc8858f6982f9be70db1c1cfa8c498997f2c7f6; roster read at origin/main
+NOTE body item bb1d93cc: R11-D12-no-indoor-house: R11-D12-no-indoor-house resolved on origin/handoff/audit-r11-roster
+NOTE body item 09502f90: dismissed:closed on main by #4136
+NOTE body item 983cf430: dismissed:the owner's ruling (triage s6-batch194 P616) already routes this case to closures-autofix
+NOTE body item f3dc8ca9: dismissed:one-off stale step ref
+CARRY-AUDIT: 4 finding item(s): 4 routed, 0 unrouted, 0 bad destination(s)
