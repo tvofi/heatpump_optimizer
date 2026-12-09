@@ -1,2 +1,3 @@
 1796779080 INIT r11-owner-flow-meter-heat-p2
 1796779092 HB alive
+1796779107 CKPT setup ok; predecessors 4106 4108 merged at base 2d1d24a snapshot 3422fba4d646
