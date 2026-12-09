@@ -1,3 +1,4 @@
 1796856224 INIT r11-mutation-survivor-routing-4130-red
 1796856235 HB alive
 1796856241 INBOX acked through 1
+1796856470 CKPT main reproduces owner_only_channel red; NOTE 1 received: instrument-self-tests not owed snapshot cd4089f5d86a
