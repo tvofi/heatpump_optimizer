@@ -95038,7 +95038,8 @@ _rts_causes = {
     "fit_recent_probe_recent": _rts(samples=150, cfg=_rts_probe, draw=_cp_probe_store(12, 1), last_run=_rts_recent),
 }
 _RTS_PRE = "System identification was not armed for {entry_ids}: "
-_rts_cat = _ET_FILES
+_rts_cat = {lang: _et_json.loads(_FrPath(f"custom_components/heatpump_optimizer/translations/{lang}.json").read_text(
+    encoding="utf-8"))["exceptions"] for lang in ("en", "sv", "de")}
 
 
 def _rts_render(lang, cause):
