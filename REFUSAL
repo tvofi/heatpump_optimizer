@@ -1,0 +1,5 @@
+review_packet: REFUSE carry-landed: carry 1 is cited as landed at 47e522f054, whose roster entry holds 0
+review-packet handoff: no group at cfd31efab03a, 0 live, 0 dispatched carries, 1 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
