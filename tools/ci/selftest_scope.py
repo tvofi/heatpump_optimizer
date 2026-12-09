@@ -621,7 +621,7 @@ def fold_jobs() -> int:
     env = os.environ.get("SELFTEST_FOLD_JOBS", "")
     if env.isdigit() and int(env) > 0:
         return int(env)
-    return len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
+    return getattr(os, "process_cpu_count", os.cpu_count)() or 1
 
 
 def fold(trace_dir: Path, steps: list[Step], root: Path = ROOT,
@@ -1845,6 +1845,30 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
            and folded["a"]["files"] == ["tools/x/a.py"])
         was_bg = (tdir / "bg-slow.trace").read_text()
         (tdir / "bg-slow.trace").write_text("")
+        forks: list[str] = []
+        real_ctx = multiprocessing.get_context
+        multiprocessing.get_context = lambda m=None: (forks.append(m), real_ctx(m))[1]
+        try:
+            fold(tdir, st3, root, jobs=1)
+            fold(tdir / "none", st3, root, jobs=3)
+            one = list(forks)
+            fold(tdir, st3, root, jobs=3)
+        finally:
+            multiprocessing.get_context = real_ctx
+        ck("fold: one job, or no trace to read, folds in this process; more fork workers",
+           one == [] and forks == ["fork"])
+        was_env = os.environ.get("SELFTEST_FOLD_JOBS")
+        cpus = getattr(os, "process_cpu_count", os.cpu_count)() or 1
+        got_jobs = []
+        for v in ("1", "2", "0", "-3", "x", ""):
+            os.environ["SELFTEST_FOLD_JOBS"] = v
+            got_jobs.append(fold_jobs())
+        if was_env is None:
+            os.environ.pop("SELFTEST_FOLD_JOBS")
+        else:
+            os.environ["SELFTEST_FOLD_JOBS"] = was_env
+        ck("fold_jobs: a positive SELFTEST_FOLD_JOBS is the count; 0, a sign, a word or none is every CPU",
+           got_jobs == [1, 2, cpus, cpus, cpus, cpus])
         ck("fold: a refusal a forked worker finds is the one-process refusal (null control: EMPTY)",
            fold(tdir, st3, root, jobs=3)[1] == fold(tdir, st3, root, jobs=1)[1]
            == ["EMPTY trace bg-slow.trace (step slow): no traced call"])
