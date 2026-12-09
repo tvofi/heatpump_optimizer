@@ -1,24 +1,11 @@
-CAP_ZERO fm=RED cf=green sy=green
-NO_PRODUCT fm=RED cf=green sy=green
-DIRECT_SLAB_GUARD fm=RED cf=green sy=green
-TWOZONE_SRC_LEDGER fm=green cf=green sy=green
-SINGLE_LEDGER fm=RED cf=green sy=green
-FLOOR_FACTOR fm=RED cf=green sy=green
-RAD_FACTOR fm=RED cf=green sy=green
-LIFT_FACTOR fm=RED cf=green sy=green
-SRC_SINGLE_FACTOR fm=RED cf=green sy=green
-FACTOR_LEAK fm=RED cf=green sy=green
-BOOK_RELAX fm=RED cf=green sy=green
-BOOK_NONE fm=RED cf=green sy=green
-DRIVE_UNMEASURED fm=RED cf=green sy=green
-ROLLOUT_FLAG_OFF fm=RED cf=green sy=green
-RUN_FLOOR fm=RED cf=green sy=green
-PAGE_DROP fm=RED cf=RED sy=green
-REFUSE_PROBES fm=RED cf=RED sy=green
-REPLAY_HOUSE fm=RED cf=green sy=green
-FABRIC_HOUSE fm=RED cf=green sy=green
-SLAB_HOUSE fm=RED cf=green sy=green
-OBSERVE_HOUSE fm=green cf=RED sy=green
-COOLING_ARG fm=green cf=green sy=green
-SUGGEST_OFF fm=green cf=RED sy=green
-UNCONV_FLAG fm=RED cf=green sy=green
+TWOZONE_SRC_LEDGER: features_model rc=1 KILLED ["  FAIL hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus _step_source_kw equals house_heat_kw, read apart from the emitter ledger  [n=1 calls=2 store1=1.4631 src1=1.5854 house=1.4631]"]
+COOLING_ARG: features_model rc=1 KILLED ["  FAIL the cycle refuses the house meter's heat while the pump reads a cooling mode (null control: in heat the same sensors fold 15 L/min over 5 K)  [{'heat': 5.220000000000001, 'cool': 5.220000000000001}]"]
+REPLAY_HOUSE_NONE: features_model rc=1 KILLED ["  FAIL the house meter's kW reaches a fabric learner's replay step as given  [[('House heat loss', 'replay'), ('step', None)]]", "  FAIL and the unsensed slab's propagation, which replays the same interval  [[('Slab estimate', 'replay'), ('step', None)]]"]
+GUARD_NO_START_CHECK: features_model rc=1 KILLED ["  ok   the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)"]
+GUARD_LT: features_model rc=1 KILLED ["  FAIL sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate  [{'same': (4.0, True), 'edge': (3.0, False), 'edge+': (3.0, False), 'skipped': (3.0, False), 'past edge': (3.0, False), 'no start': (3.0, False)}]"]
+GUARD_NO_ABS: features_model rc=1 KILLED ["  FAIL sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate  [{'same': (4.0, True), 'edge': (4.0, True), 'edge+': (4.0, True), 'skipped': (3.0, False), 'past edge': (4.0, True), 'no start': (3.0, False)}]"]
+GUARD_WIDE: features_model rc=1 KILLED ["  FAIL sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate  [{'same': (4.0, True), 'edge': (4.0, True), 'edge+': (4.0, True), 'skipped': (4.0, True), 'past edge': (4.0, True), 'no start': (3.0, False)}]"]
+GUARD_OFF: features_model rc=1 KILLED ["  FAIL sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate  [{'same': (4.0, True), 'edge': (4.0, True), 'edge+': (4.0, True), 'skipped': (4.0, True), 'past edge': (4.0, True), 'no start': (3.0, False)}]"]
+START_CYCLE1: features_model rc=1 KILLED ["  FAIL the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged  [[SysIdSample(when=datetime.datetime(2026, 12, 9, 23, 10, 58, 166560, tzinfo=datetime.timezone.utc), room_temp=21.0, outdoor_temp=0.0, power_kw=1.0, phase='settling', measured=False), SysIdSample(when=datetime.datetime(2026, 12, 9, 23, 10, 58, 197824, tzinfo=datetime.timezone.utc), room_temp=21.0, outdoor_temp=5.0, power_kw=0.0, phase='settling', measured=False)] phase=settling]"]
+START_NONE: features_model rc=1 KILLED ["  FAIL the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged  [[SysIdSample(when=datetime.datetime(2026, 12, 9, 23, 11, 2, 48443, tzinfo=datetime.timezone.utc), room_temp=21.0, outdoor_temp=0.0, power_kw=1.0, phase='settling', measured=False), SysIdSample(when=datetime.datetime(2026, 12, 9, 23, 11, 2, 87825, tzinfo=datetime.timezone.utc), room_temp=21.0, outdoor_temp=5.0, power_kw=0.0, phase='settling', measured=False)] phase=settling]"]
+STEP_DETACHED_NOSTART: features_model rc=1 KILLED ["  FAIL sysid books the interval's measured heat on the sample it began at, flagged, and keeps the estimate on None  [[(0, 3.0, False), (15, 3.0, False), (30, 3.0, False), (45, 3.0, False)]]", "  FAIL the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged  [[SysIdSample(when=datetime.datetime(2026, 12, 9, 23, 11, 6, 109907, tzinfo=datetime.timezone.utc), room_temp=21.0, outdoor_temp=0.0, power_kw=1.0, phase='settling', measured=False), SysIdSample(when=datetime.datetime(2026, 12, 9, 23, 11, 6, 155679, tzinfo=datetime.timezone.utc), room_temp=21.0, outdoor_temp=5.0, power_kw=0.0, phase='settling', measured=False)] phase=settling]"]
