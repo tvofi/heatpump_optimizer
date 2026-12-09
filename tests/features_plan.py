@@ -3921,7 +3921,7 @@ _HP_MAP = "-7 2 7\n35 2.0 3.0 4.0\n55 1.5 2.2 3.0\n"
 _HP_STEPS = (0, 7, 40, 95)
 
 
-def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=None, **fields):
+def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=None, pv_surplus=None, **fields):
     """One 24 h solve of a default house with ``fields`` on its parameters."""
     base = params if params is not None else _HpTP()
     model = _HpTM(_hp_replace(base, **fields))
@@ -3932,7 +3932,7 @@ def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=
     res = opt.optimize(inputs=solve_inputs(
         initial_state=state, prices=_hp_prices(profile, _HP_T0), outdoor_temps=out, wind_speeds=wind,
         precipitation=rain, solar_radiation=sun, start_time=_HP_T0, price_known=price_known,
-        humidity=humidity))
+        humidity=humidity, pv_surplus=pv_surplus))
     return model, res, (out, wind, rain, sun)
 
 
@@ -4109,6 +4109,15 @@ R.check(
     "a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)",
     all(r["heat_price"] is not None for r in _hp_pv) and [r["price_known"] for r in _hp_pv] == _hp_known,
     "",
+)
+_hp_sun = np.where(np.arange(96) % 96 >= 40, 3.0, 0.0) * (np.arange(96) < 64)
+_hp_vm, _hp_vr, _hp_vw = _hp_solve(pv_surplus=_hp_sun)
+_hp_vv = _hp_coord()._build_plan_views(_hp_vr)["space_plan"]["forecast"]
+_hp_cov = [(r, p, c) for r, p, c in zip(_hp_vv, _hp_vr.prices, _hp_vr.space_cop) if (r["pv_surplus"] or 0) > 0]
+R.check(
+    "a step PV surplus covers carries the import price over its COP, not the export price (#4167)",
+    len(_hp_cov) == 24 and all(r["heat_price"] == round(p / c, 3) for r, p, c in _hp_cov),
+    str([(r["pv_surplus"], r["heat_price"]) for r, _p, _c in _hp_cov[:3]]),
 )
 _hp_nm, _hp_nr, _hp_nw = _hp_solve(profile="summer_negative")
 _hp_nv = _hp_coord()._build_plan_views(_hp_nr)["space_plan"]["forecast"]
