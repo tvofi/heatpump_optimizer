@@ -2178,6 +2178,119 @@ for _ad_label, _ad_shape in _ad_shapes.items():
 
 
 # ---------------------------------------------------------------------------
+# R11-MUTPIN-snapshots: the snapshot ring's edges
+# ---------------------------------------------------------------------------
+R.section("The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)")
+import logging as _ms_logging  # noqa: E402
+import math as _ms_math  # noqa: E402
+from heatpump_optimizer import snapshots as _ms  # noqa: E402
+
+_MS_T = datetime(2026, 1, 15, 7, 0, tzinfo=timezone.utc)
+
+
+def _ms_ring(older_bias=0.1):
+    """A ring holding one healthy, in-band snapshot ten days before ``_MS_T``."""
+    ring = _ms.SnapshotRing()
+    ring.take(_MS_T - timedelta(days=10), {"older": True}, {"temperature_bias": older_bias}, True)
+    return ring
+
+
+# README.md's "the last eight are kept", stated as a literal: a check reading
+# RING_SIZE follows any change to it. Weekly takes over 120 days, and a stored
+# ring of sixteen loaded back.
+_ms_weekly = _ms.SnapshotRing()
+for _ms_d in range(120):
+    if _ms_weekly.due(_MS_T + timedelta(days=_ms_d)):
+        _ms_weekly.take(_MS_T + timedelta(days=_ms_d), {"d": _ms_d}, {"temperature_bias": 0.1}, True)
+_ms_loaded = _ms.SnapshotRing.from_dict({"snapshots": _ms_weekly.snapshots * 2})
+R.check(
+    "the ring keeps the last eight weekly snapshots, taken or loaded",
+    len(_ms_weekly.snapshots) == 8 and _ms_weekly.snapshots[-1]["learners"] == {"d": 119}
+    and len(_ms_loaded.snapshots) == 8,
+    f"taken {len(_ms_weekly.snapshots)}, loaded {len(_ms_loaded.snapshots)}",
+)
+
+# The band edge: |bias| == BIAS_BAND_C is in band for the alarm, as it is for
+# best_restore's filter; one ulp above it counts, the control.
+_ms_edge, _ms_over = _ms.SnapshotRing(), _ms.SnapshotRing()
+for _ms_d in range(1, 8):
+    _ms_edge.observe_bias(_MS_T + timedelta(days=_ms_d), -_ms.BIAS_BAND_C, True)
+    _ms_over.observe_bias(_MS_T + timedelta(days=_ms_d), _ms_math.nextafter(_ms.BIAS_BAND_C, 1.0), True)
+R.check(
+    "a bias exactly on the band edge never counts toward the drift alarm; one ulp over does",
+    not _ms_edge.alarmed and _ms_edge._bias_days == 0 and _ms_over.alarmed,
+    f"edge alarmed={_ms_edge.alarmed} days={_ms_edge._bias_days}; over alarmed={_ms_over.alarmed}",
+)
+
+# Outside an alarm the streak filter is off: a streak still short of
+# BIAS_TRIP_DAYS leaves a snapshot taken inside it restorable, as the newest.
+_ms_short = _ms_ring()
+_ms_short.observe_bias(_MS_T + timedelta(days=1), 0.9, True)
+_ms_short.take(_MS_T + timedelta(days=2), {"inside": True}, {"temperature_bias": 0.3}, True)
+_ms_short.observe_bias(_MS_T + timedelta(days=2), 0.9, True)
+_ms_short_pick = (_ms_short.best_restore() or {}).get("learners")
+R.check(
+    "before the alarm raises, restore keeps a snapshot taken inside the streak",
+    not _ms_short.alarmed and _ms_short._streak_started != "" and _ms_short_pick == {"inside": True},
+    f"alarmed={_ms_short.alarmed} streak={_ms_short._streak_started!r} restore={_ms_short_pick}",
+)
+
+# The streak's first day is inside it: a snapshot taken that day carries the
+# day's drift, so during the alarm only an older one qualifies.
+_ms_first = _ms_ring()
+_ms_first.observe_bias(_MS_T + timedelta(days=1), 0.9, True)
+_ms_first.take(_MS_T + timedelta(days=1, hours=2), {"streak_day": True}, {"temperature_bias": 0.1}, True)
+for _ms_d in range(2, 2 + _ms.BIAS_TRIP_DAYS - 1):
+    _ms_first.observe_bias(_MS_T + timedelta(days=_ms_d), 0.9, True)
+_ms_first_pick = (_ms_first.best_restore() or {}).get("learners")
+R.check(
+    "during an alarm, a snapshot taken on the streak's first day is skipped for an older one",
+    _ms_first.alarmed and _ms_first.snapshots[-1]["taken_at"][:10] == _ms_first._streak_started
+    and _ms_first_pick == {"older": True},
+    f"alarmed={_ms_first.alarmed} restore={_ms_first_pick}",
+)
+
+
+class _MsSink(_ms_logging.Handler):
+    def __init__(self):
+        super().__init__(level=_ms_logging.DEBUG)
+        self.warnings = []
+
+    def emit(self, record):
+        if record.levelno >= _ms_logging.WARNING:
+            self.warnings.append(record.getMessage())
+
+
+def _ms_restore_warnings(accuracy):
+    """best_restore's warnings over a one-snapshot ring with this accuracy field."""
+    ring = _ms.SnapshotRing.from_dict({"snapshots": [{
+        "taken_at": "2026-06-01T00:00:00+00:00", "healthy": True, "alarmed_at_capture": False,
+        "accuracy": accuracy, "learners": {}}]})
+    sink, logger = _MsSink(), _ms._LOGGER
+    level = logger.level
+    logger.addHandler(sink)
+    logger.setLevel(_ms_logging.DEBUG)
+    try:
+        picked = ring.best_restore()
+    finally:
+        logger.removeHandler(sink)
+        logger.setLevel(level)
+    return picked, [m for m in sink.warnings if m.startswith("Skipping snapshot")]
+
+
+# best_restore's docstring: a malformed accuracy field is skipped WITH a
+# warning naming the snapshot; an absent one (None) is skipped silently.
+_ms_bad_pick, _ms_bad = _ms_restore_warnings("CORRUPT")
+_ms_none_pick, _ms_none = _ms_restore_warnings(None)
+R.check(
+    "restore warns once on a malformed accuracy field and never on an absent one",
+    _ms_bad_pick is None and _ms_none_pick is None
+    and len(_ms_bad) == 1 and "2026-06-01" in _ms_bad[0] and not _ms_none,
+    f"malformed warned {_ms_bad}, absent warned {_ms_none}",
+)
+
+
+# ---------------------------------------------------------------------------
 # R11-D12-apply-schedule-dhw (survey P2-G2): the what-if editor's "Save as my
 # schedule" calls apply_schedule with the hot-water windows and minimum. A
 # stored `dhw_windows` is a presence key (dhw_enabled_from_config), so on an

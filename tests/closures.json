@@ -5780,6 +5780,8 @@
    "tools/audit/seat/beatd.py",
    "tools/audit/seat/bottleneck_check.py",
    "tools/audit/seat/carry_fold.py",
+   "tools/audit/seat/churn_guard.py",
+   "tools/audit/seat/churn_guard_selftest.py",
    "tools/audit/seat/ci_critpath.py",
    "tools/audit/seat/ci_pause.py",
    "tools/audit/seat/ci_priority.py",
