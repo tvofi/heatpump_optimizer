@@ -24,9 +24,15 @@ from harness import FakeHass, FakeState, Results, UTC, minutes_ago
 from plants import _ct_params, _t2_coord
 from profiles import solve_inputs
 
+from homeassistant.util import dt as _wp_dt
+
 from heatpump_optimizer import const as _in_const
+from heatpump_optimizer import external_heat as _wp_eh
 from heatpump_optimizer import flow_meter as _in
 from heatpump_optimizer import heat_energy
+from heatpump_optimizer import pump_mode
+from heatpump_optimizer.external_heat import ExternalHeatConfig, ExternalHeatDetector, ExternalHeatObservation
+from heatpump_optimizer.pump_signals import PumpElectricHeat, PumpSignals
 from heatpump_optimizer import optimizer as _cr_om
 from heatpump_optimizer.accuracy import AccuracySample
 from heatpump_optimizer.dhw_planner import DhwPlanner
@@ -291,6 +297,418 @@ R.check(
     "combi recount: the pending snapshot carries the action's fraction, and none off a combi store",
     _cr_p_on.get("combi_dhw_fraction") == 0.25 and _cr_p_off.get("combi_dhw_fraction", 0.0) is None,
     f"{_cr_p_on.get('combi_dhw_fraction', 'absent')} {_cr_p_off.get('combi_dhw_fraction', 'absent')}",
+)
+
+
+# --- R11-D12-no-indoor-house: with no indoor reading, what the house is ------
+# P2-G1 (D12 survey pass 2): with no indoor reading ``state.room_temperature``
+# kept ThermalState's 21.0 default, and the solve's start, the room lift's
+# house, the space-pump rail and away's recovery read it as the house.
+# ``coordinator.house_level`` is now the one seed. It takes the indoor reading.
+# Without one it takes the room list's mean under its quorum (``rooms.house_c``,
+# single zone only). Without that it takes the previous plan's trajectory of
+# the indoor sensor, as a tank is seeded, and with none of them the value held.
+R.section("R11-D12-no-indoor-house: the house with no indoor reading")
+from heatpump_optimizer import coordinator as _nh_cm  # noqa: E402
+from heatpump_optimizer import rooms as _nh_rooms  # noqa: E402
+from heatpump_optimizer import away as _nh_away  # noqa: E402
+from heatpump_optimizer.inputs import InputReading as _NhReading  # noqa: E402
+from plants import _NH_NOW, _NH_ROOMS_COLD, _NH_ROOMS_WARM, _nh_await, _nh_cycle, _nh_plan  # noqa: E402
+
+
+def _nh_room(entity, temp, target, problem=None):
+    """One room thermostat's reading, in heat mode."""
+    return _nh_rooms.RoomReading(entity_id=entity, temperature_c=temp, target_c=target,
+                                 hvac_mode="heat", problem=problem)
+
+
+_NH_OK = _NhReading(key="indoor", entity_id="sensor.indoor", value=19.0)
+_NH_ABSENT = _NhReading(key="indoor", entity_id=None, problem="not_configured")
+_NH_STALE = _NhReading(key="indoor", entity_id="sensor.indoor", value=19.0, problem="stale")
+_NH_COLD = (_nh_room("climate.a", 17.0, 22.0), _nh_room("climate.b", 17.5, 22.0))
+_NH_WARM = (_nh_room("climate.a", 22.5, 22.0), _nh_room("climate.b", 23.0, 22.0))
+_NH_NOQUORUM = (_nh_room("climate.a", 17.0, 22.0), _nh_room("climate.b", None, 22.0, problem="stale"),
+                _nh_room("climate.c", None, 22.0, problem="unavailable"))
+
+
+_NH_PLAN = _nh_plan([20.0, 20.4, 20.8])
+_NH_PLAN_2Z = _nh_plan([20.0, 20.4, 20.8], upper=[19.5, 19.7, 19.9])
+_NH_AT = _NH_NOW + timedelta(minutes=20)
+_nh_rows = {
+    "indoor ok, rooms cold": _nh_cm.house_level(_NH_OK, _NH_COLD, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, rooms cold": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, rooms warm": _nh_cm.house_level(_NH_ABSENT, _NH_WARM, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, one room": _nh_cm.house_level(_NH_ABSENT, _NH_COLD[:1], None, False, _NH_AT, 21.5),
+    "stale, rooms cold": _nh_cm.house_level(_NH_STALE, _NH_COLD, None, False, _NH_AT, 21.5),
+    "absent, no quorum, plan": _nh_cm.house_level(_NH_ABSENT, _NH_NOQUORUM, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, no quorum, no plan": _nh_cm.house_level(_NH_ABSENT, _NH_NOQUORUM, None, False, _NH_AT, 21.5),
+    "absent, no rooms, plan": _nh_cm.house_level(_NH_ABSENT, (), _NH_PLAN, False, _NH_AT, 21.5),
+    "stale, no rooms, no plan": _nh_cm.house_level(_NH_STALE, (), None, False, _NH_AT, 21.5),
+    "two-zone, rooms cold, plan": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN_2Z, True, _NH_AT, 21.5),
+    "two-zone, plan without floors": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN, True, _NH_AT, 21.5),
+    "two-zone, rooms cold, no plan": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, None, True, _NH_AT, 21.5),
+    "two-zone, indoor ok": _nh_cm.house_level(_NH_OK, _NH_COLD, _NH_PLAN_2Z, True, _NH_AT, 21.5),
+}
+R.check(
+    "R11-D12-no-indoor-house: the house is the indoor reading; without one the rooms' mean "
+    "under quorum on one zone; without that the previous plan's sensor trajectory at the "
+    "covering step (the upper floor's on a two-zone model); else the value held, never a default",
+    _nh_rows == {
+        "indoor ok, rooms cold": 19.0, "absent, rooms cold": 17.25, "absent, rooms warm": 22.75,
+        "absent, one room": 17.0, "stale, rooms cold": 17.25, "absent, no quorum, plan": 20.4,
+        "absent, no quorum, no plan": 21.5, "absent, no rooms, plan": 20.4,
+        "stale, no rooms, no plan": 21.5, "two-zone, rooms cold, plan": 19.7,
+        "two-zone, plan without floors": 21.5, "two-zone, rooms cold, no plan": 21.5,
+        "two-zone, indoor ok": 19.0,
+    },
+    str(_nh_rows),
+)
+
+
+_nh_cyc = {
+    "indoor 21, rooms cold": _nh_cycle(21.0, _NH_ROOMS_COLD),
+    "absent, rooms cold": _nh_cycle(None, _NH_ROOMS_COLD),
+    "absent, rooms warm": _nh_cycle(None, _NH_ROOMS_WARM),
+    "stale indoor, rooms cold": _nh_cycle(21.0, _NH_ROOMS_COLD, stale=True),
+    "absent, no rooms, plan": _nh_cycle(None, None, plan=_nh_plan([20.0, 20.6])),
+    "absent, no rooms, no plan": _nh_cycle(None, None),
+    "two-zone, rooms cold, no plan": _nh_cycle(None, _NH_ROOMS_COLD, two_zone=True),
+}
+R.check(
+    "R11-D12-no-indoor-house: one real input read writes the house to the room and the upper "
+    "floor; the climate entity's flag stays the indoor thermometer's (False with no fresh "
+    "reading); indoor 21 is the null control, 21.0 with no source the unchanged default",
+    {k: c._nh_err is None and c._nh for k, c in _nh_cyc.items()} == {
+        "indoor 21, rooms cold": (21.0, 21.0, True),
+        "absent, rooms cold": (17.25, 17.25, False),
+        "absent, rooms warm": (22.75, 22.75, False),
+        "stale indoor, rooms cold": (17.25, 17.25, False),
+        "absent, no rooms, plan": (20.0, 20.0, False),
+        "absent, no rooms, no plan": (21.0, 21.0, False),
+        "two-zone, rooms cold, no plan": (21.0, 21.0, False),
+    },
+    str({k: (c._nh_err, c._nh) for k, c in _nh_cyc.items()}),
+)
+
+# Readers. The solve's start state and the room lift's house (lift on and off):
+# rooms 17/17.5 against 22.5/23 with no indoor sensor must move both.
+
+
+def _nh_solve(c):
+    midnight = _NH_NOW.replace(hour=0)
+    c._prices = [{"total": 0.6 + 0.5 * (h % 12) / 12.0, "level": "NORMAL",
+                  "starts_at": (midnight + timedelta(hours=h)).isoformat()} for h in range(48)]
+    _nh_await(c, "async_run_optimization")
+    r = c._optimization_result
+    held = _nh_rooms.lift_of(c)
+    return (None if r is None else round(r.room_temp_trajectory[0], 2),
+            None if held is None else (round(held.anchor_c, 2), held.gate))
+
+
+_nh_solves = {
+    name: _nh_solve(_nh_cycle(indoor, rooms, room_lift_enabled=lift))
+    for name, indoor, rooms, lift in (
+        ("absent, cold, lift on", None, _NH_ROOMS_COLD, True),
+        ("absent, warm, lift on", None, _NH_ROOMS_WARM, True),
+        ("absent, cold, lift off", None, _NH_ROOMS_COLD, False),
+        ("indoor 21, cold, lift on", 21.0, _NH_ROOMS_COLD, True),
+    )
+}
+R.check(
+    "R11-D12-no-indoor-house: the solve starts from the rooms' mean with no indoor sensor, "
+    "and the lift anchors on it (house less the 19.0 floor); lift off gates 'disabled'; the "
+    "indoor reading wins with rooms cold",
+    _nh_solves == {
+        "absent, cold, lift on": (17.25, (-1.75, None)),
+        "absent, warm, lift on": (22.75, (3.75, None)),
+        "absent, cold, lift off": (17.25, (0.0, "disabled")),
+        "indoor 21, cold, lift on": (21.0, (2.0, None)),
+    },
+    str(_nh_solves),
+)
+
+# Away's recovery estimate reads the published state: a cold house needs hours,
+# a warm one none.
+_nh_rec = {
+    k: _nh_away.estimate_recovery_hours(
+        _nh_cyc[k]._thermal_model, getattr(_nh_cyc[k], "_ctx", _nh_cyc[k])._current_state, 21.0, 5.0)
+    for k in ("absent, rooms cold", "absent, rooms warm")
+}
+R.check(
+    "R11-D12-no-indoor-house: away's recovery estimate reads the rooms' house: hours from "
+    "17.25 degC, none from 22.75 degC",
+    _nh_rec["absent, rooms cold"] > 0.0 and _nh_rec["absent, rooms warm"] == 0.0,
+    str(_nh_rec),
+)
+
+# The space-pump rail: no heat planned, 5 degC outside; a house near the 19.0
+# floor keeps the pump on, a warm one lets it trim; no pump mapped, no write.
+
+
+def _nh_rail(rooms, pump=True):
+    # An idle plan covering now (rooms present, so it seeds nothing).
+    c = _nh_cycle(None, rooms, plan=_nh_plan([20.0] * 8, start=_NH_NOW - timedelta(minutes=15)),
+                  **({"space_circulation_pump_entity": "switch.space"} if pump else {}))
+    calls = []
+
+    async def _spy(hass, entry, config, which, on, reason):
+        calls.append((which, on, reason))
+
+    real = _nh_cm.circulation.command
+    _nh_cm.circulation.command = _spy
+    try:
+        _nh_await(c, "_async_drive_pumps")
+    finally:
+        _nh_cm.circulation.command = real
+    return [(on, reason.split(" within")[0].split(";")[0]) for which, on, reason in calls if which == _nh_cm.circulation.SPACE]
+
+
+_nh_rail_rows = {
+    "cold": _nh_rail(_NH_ROOMS_COLD), "warm": _nh_rail(_NH_ROOMS_WARM),
+    "no pump": _nh_rail(_NH_ROOMS_COLD, pump=False),
+}
+R.check(
+    "R11-D12-no-indoor-house: the space-pump rail reads the rooms' house: on near the floor, "
+    "trimmed when warm, nothing written with no pump mapped",
+    _nh_rail_rows == {
+        "cold": [(True, "a zone is")],
+        "warm": [(False, "provably idle and warm")],
+        "no pump": [],
+    },
+    str(_nh_rail_rows),
+)
+
+# The curve learner's comfort evidence: a whole room list stands in for the
+# indoor sensor (R11-D12-no-indoor-learners), one unusable room does not.
+_nh_curve = {}
+for _nh_k, _nh_ind, _nh_rl in (("absent", None, _NH_ROOMS_COLD), ("indoor 21", 21.0, _NH_ROOMS_COLD),
+                               ("absent, a room unread", None, {**_NH_ROOMS_COLD, "climate.c": None})):
+    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True)
+    _nh_curve[_nh_k] = _nh_c._curve_day_worst
+R.check(
+    "R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room "
+    "list with no indoor sensor (17.25 less the 19.0 floor), from the indoor reading with one, "
+    "and nothing while a room of the list is unread",
+    _nh_curve == {"absent": -1.75, "indoor 21": 2.0, "absent, a room unread": None},
+    str(_nh_curve),
+)
+
+
+R.section("R11-D12-wood-plant Part A: the mix law's no-mix guard and the rises the pump's own heat explains")
+# Design 3047aee6 (approved at 7a6cec5d) W1a and W6b-d. The owner is external_heat (the guard in
+# ExternalHeatDetector._update_displacement, the flags through refused_rises); the coordinator only
+# reads them in _update_external_heat_detection. F free heat, E wood energy; the matrix rows are the design's.
+_WP_T0 = datetime(2026, 12, 6, 6, 0, tzinfo=UTC)
+
+
+def _wp_mix(outlet, hp=45.0, top=75.0, bottom=None, demand=4.0):
+    """One active (entity override) update: (displacement, F, E, no-mix lines)."""
+    det = ExternalHeatDetector(ExternalHeatConfig(enabled=True, wood_tank_volume_l=1000.0))
+    st = det.update(ExternalHeatObservation(now=_WP_T0, override=True, outlet_temp=outlet, wood_top=top,
+                                            wood_bottom=bottom, hp_tank_temp=hp, space_demand_kw=demand))
+    nomix = [e for e in st.evidence if e.startswith(_wp_eh._NO_MIX)]
+    return (round(st.displacement, 6), round(st.free_heat_kw, 6),
+            None if st.wood_energy_kwh is None else round(st.wood_energy_kwh, 6), nomix)
+
+
+# Row 9: an outlet above the wood top by more than WOOD_TANK_MIN_MARGIN (2 K) measures no mix of
+# the two sides; main clamped (80 - 45) / (75 - 45) to 1.0. The margin's edge 77.0 still clamps,
+# 77.1 does not, so both the comparison and the margin are read.
+_wp_r9 = {o: _wp_mix(o) for o in (80.0, 77.1, 77.0, 60.0)}
+R.check(
+    "row 9: an outlet above wood top + margin is no mix: displacement and free heat 0, an evidence line says so",
+    _wp_r9[80.0][:2] == (0.0, 0.0) and _wp_r9[77.1][:2] == (0.0, 0.0)
+    and len(_wp_r9[80.0][3]) == 1 and len(_wp_r9[77.1][3]) == 1,
+    repr(_wp_r9),
+)
+R.check(
+    "row 9 null: at the margin's edge and inside the mix the law is today's, with no evidence line",
+    _wp_r9[77.0][:2] == (1.0, 4.0) and _wp_r9[60.0][:2] == (0.5, 2.0)
+    and _wp_r9[77.0][3] == [] and _wp_r9[60.0][3] == [],
+    repr(_wp_r9),
+)
+# Rows 1, 4, 6, 7 at the detector: the law reads no layout, so a folded layout's observation is
+# the 4-way one's; no outlet or no wood probes is F 0; E is unchanged by the guard.
+_wp_both = _wp_mix(60.0, bottom=65.0)
+R.check(
+    "rows 1/4/6/7: both probes and a mix read today's law; no outlet is F 0; no wood probes F 0 and E None; "
+    "the guard leaves E alone",
+    _wp_both[:2] == (0.5, 2.0) and _wp_both[2] == round((70.0 - 47.0) * 1000.0 * _wp_eh.WATER_SPECIFIC_HEAT, 6)
+    and _wp_mix(None)[:2] == (0.0, 0.0) and _wp_mix(60.0, top=None)[:3] == (0.0, 0.0, None)
+    and _wp_mix(80.0)[2] == _wp_mix(60.0)[2] is not None,
+    f"{_wp_both} {_wp_mix(None)} {_wp_mix(60.0, top=None)}",
+)
+# The guard's input domain: every outlet x hp x wood-top cell, the expected share a literal per row
+# (L the no-mix line). Outlet None/below hp/mid/at top/top + margin/just past/far past; hp None, 45, or within
+# the margin of the top (74); wood top None or 75. A fire is held by the override throughout.
+_WP_OUT, _WP_HP = (None, 40.0, 60.0, 75.0, 77.0, 77.1, 90.0), (None, 45.0, 74.0)
+_WP_GRID = {(75.0, None): "0 0 0 0 0 0 0", (75.0, 45.0): "0 0 .5 1 1 L L", (75.0, 74.0): "0 0 0 0 0 L L",
+            (None, None): "0 0 0 0 0 0 0", (None, 45.0): "0 0 0 0 0 0 0", (None, 74.0): "0 0 0 0 0 0 0"}
+_wp_grid_bad = [((top, hp, o), got, want) for (top, hp), row in _WP_GRID.items()
+                for o, want in zip(_WP_OUT, row.split(), strict=True)
+                if (got := (lambda r: "L" if r[3] else f"{r[0]:g}".lstrip("0") or "0")(_wp_mix(o, hp=hp, top=top))) != want]
+R.check(
+    "row 9 domain: all 42 outlet x hp x wood-top cells read their literal share; the no-mix line only past top + margin",
+    sum(len(r.split()) for r in _WP_GRID.values()) == 42 and not _wp_grid_bad,
+    repr(_wp_grid_bad),
+)
+# The line clears once the outlet is back inside the mix, so it describes this interval only.
+_wp_det = ExternalHeatDetector(ExternalHeatConfig(enabled=True))
+for _o in (80.0, 80.0, 60.0):
+    _wp_det.update(ExternalHeatObservation(now=_WP_T0, override=True, outlet_temp=_o, wood_top=75.0, hp_tank_temp=45.0))
+R.check(
+    "row 9: the no-mix line is this interval's, not a residue (gone once the outlet reads a mix again)",
+    _wp_det.state.evidence == ["user entity reports active"] and _wp_det.state.displacement == 0.5,
+    repr(_wp_det.state.evidence),
+)
+
+
+def _wp_rise(rate, tank="dhw_temp", **flags):
+    """Three bare observations 20 minutes apart, one tank rising ``rate`` degC/h: active per step."""
+    det = ExternalHeatDetector(ExternalHeatConfig(enabled=True))
+    return [det.update(ExternalHeatObservation(now=_WP_T0 + timedelta(minutes=20 * i), **{tank: 45.0 + rate * i / 3.0},
+                                               **flags)).active for i in range(3)]
+
+
+R.check(
+    "an observation built without the refusal flags refuses nothing (both default False), and a rise exactly at "
+    "min_rise_c_per_h (1.5) is still evidence while 1.2 is not",
+    _wp_rise(3.0) == _wp_rise(3.0, "buffer_temp") == [False, False, True] and _wp_rise(1.5) == [False, False, True]
+    and _wp_rise(1.2) == [False, False, False] and _wp_rise(3.0, dhw_rise_refused=True) == [False, False, False],
+    f"{_wp_rise(3.0)} {_wp_rise(1.5)} {_wp_rise(1.2)}",
+)
+
+
+# The same through an inferred fire that stops rising: the state stays active, then fades, while no new
+# evidence list replaces the last one, so without the per-update drop the no-mix line would pile up.
+_wp_inf = ExternalHeatDetector(ExternalHeatConfig(enabled=True))
+_wp_inf_lines = []
+for _i, _t in enumerate((45.0, 46.0, 47.0, 47.0, 47.0, 47.0)):
+    _st = _wp_inf.update(ExternalHeatObservation(now=_WP_T0 + timedelta(minutes=20 * _i), dhw_temp=_t,
+                                                 outlet_temp=80.0, wood_top=75.0, hp_tank_temp=45.0))
+    _wp_inf_lines.append((_st.active, _st.fading, sum(e.startswith(_wp_eh._NO_MIX) for e in _st.evidence)))
+R.check(
+    "row 9: an inferred fire held active and then fading carries one no-mix line per update, never a pile",
+    _wp_inf_lines == [(False, False, 0), (False, False, 0), (True, False, 1), (True, False, 1),
+                      (False, True, 1), (False, True, 1)],
+    repr(_wp_inf_lines),
+)
+
+
+def _wp_cycle(*, dhw_rise=0.0, buffer_rise=0.0, heat=None, cooling=False, disinfect=None, steps=3):
+    """A wood house's detector through the coordinator's own wiring: (active per step, last observation).
+
+    No meter and nothing commanded, so the compressor reads off; each step is 20 minutes and a tank
+    rises by ``*_rise`` degC per hour. ``heat`` is the cycle's PumpElectricHeat, ``cooling`` an
+    observed cooling mode, ``disinfect`` the disinfection switch's state.
+    """
+    cfg = dict(wood_furnace_enabled=True, external_heat_detection_enabled=True, dhw_temp_entity="sensor.tank",
+               buffer_tank_temp_entity="sensor.buffer", wood_tank_top_entity="sensor.wood_top")
+    if disinfect is not None:
+        cfg["dhw_disinfection_switch_entity"] = "switch.disinfect"
+    coord = _t2_coord(**cfg)
+    coord._pump_signals = PumpSignals(
+        mode=pump_mode.MODES[pump_mode.MODE_COOL] if cooling else pump_mode.FULL_CAPABILITY,
+        mode_observed=bool(cooling), electric_heat=heat or PumpElectricHeat())
+    seen, real = [], coord._external_heat.update
+    coord._external_heat.update = lambda obs: seen.append(obs) or real(obs)
+    active = []
+    try:
+        for i in range(steps):
+            now = _WP_T0 + timedelta(minutes=20 * i)
+            _wp_dt.freeze(now)
+            for ent, val in (("sensor.tank", 45.0 + dhw_rise * i / 3.0), ("sensor.buffer", 35.0 + buffer_rise * i / 3.0),
+                             ("sensor.wood_top", 70.0)):
+                coord.hass.states.set(ent, FakeState(f"{val}", last_updated=now, unit="°C"))
+            if disinfect is not None:
+                coord.hass.states.set("switch.disinfect", FakeState(disinfect, last_updated=now))
+            coord._update_external_heat_detection()
+            active.append(coord._external_heat.state.active)
+    finally:
+        _wp_dt.freeze(None)
+    return active, seen[-1]
+
+
+_WP_ON = [False, False, True]  # the first sample has no rate; two confirmations activate
+_WP_OFF = [False, False, False]
+_wp_cells = {
+    "base dhw": _wp_cycle(dhw_rise=3.0),
+    "base buffer": _wp_cycle(buffer_rise=3.0),
+    "booster dhw": _wp_cycle(dhw_rise=3.0, heat=PumpElectricHeat(dhw_booster=True)),
+    "booster buffer": _wp_cycle(buffer_rise=3.0, heat=PumpElectricHeat(dhw_booster=True)),
+    "booster off dhw": _wp_cycle(dhw_rise=3.0, heat=PumpElectricHeat(dhw_booster=False, backup_heater=False)),
+    "disinfect on dhw": _wp_cycle(dhw_rise=3.0, disinfect="on"),
+    "disinfect off dhw": _wp_cycle(dhw_rise=3.0, disinfect="off"),
+    "disinfect unavailable dhw": _wp_cycle(dhw_rise=3.0, disinfect="unavailable"),
+    "backup buffer": _wp_cycle(buffer_rise=3.0, heat=PumpElectricHeat(backup_heater=True)),
+    "backup dhw": _wp_cycle(dhw_rise=3.0, heat=PumpElectricHeat(backup_heater=True)),
+    "cooling buffer": _wp_cycle(buffer_rise=3.0, cooling=True),
+    "cooling dhw": _wp_cycle(dhw_rise=3.0, cooling=True),
+}
+_wp_act = {k: v[0] for k, v in _wp_cells.items()}
+R.check(
+    "row 14: the hot-water booster or a disinfection program on, no meter: the hot-water rise is no evidence "
+    "and the buffer rise still is",
+    _wp_act["booster dhw"] == _wp_act["disinfect on dhw"] == _WP_OFF and _wp_act["booster buffer"] == _WP_ON,
+    repr(_wp_act),
+)
+R.check(
+    "row 18: the backup heater on, no meter, commanded off, buffer +3 degC/h: not evidence; the hot-water rise still is",
+    _wp_act["backup buffer"] == _WP_OFF and _wp_act["backup dhw"] == _WP_ON,
+    repr(_wp_act),
+)
+R.check(
+    "row 19 (buffer half): an observed cooling mode refuses the buffer rise; the hot-water rise still activates, "
+    "and the freeze reason is left to pump_signals",
+    _wp_act["cooling buffer"] == _WP_OFF and _wp_act["cooling dhw"] == _WP_ON,
+    repr(_wp_act),
+)
+R.check(
+    "rows 14/18/19 null: no electric-heat flags, flags read False, a switch off or unreadable, no mode entity: "
+    "both rises activate as at the base, and the observation carries no refusal",
+    all(_wp_act[k] == _WP_ON for k in ("base dhw", "base buffer", "booster off dhw", "disinfect off dhw",
+                                        "disinfect unavailable dhw"))
+    and not any(_wp_cells[k][1].dhw_rise_refused or _wp_cells[k][1].buffer_rise_refused
+                for k in ("base dhw", "base buffer", "booster off dhw", "disinfect off dhw")),
+    repr(_wp_act),
+)
+# refused_rises' whole input domain, 108 cells: booster x disinfection (None/False/True each) for the
+# hot-water flag, and backup heater x mode observed x cooling capability for the buffer flag. Each flag's
+# truth table is a literal in its inputs' order, and each flag reads only its own inputs.
+_WP_TRI = (None, False, True)
+_WP_DHW_TABLE = "FFT FFT TTT"  # booster rows, disinfection columns
+_WP_BUF_TABLE = "FF FT FF FT TT TT"  # backup x mode observed rows, cooling columns
+_wp_rr_bad = []
+for _bi, _bo in enumerate(_WP_TRI):
+    for _di, _ds in enumerate(_WP_TRI):
+        for _ki, _bk in enumerate(_WP_TRI):
+            for _oi, _ob in enumerate((False, True)):
+                for _ci, _cl in enumerate((False, True)):
+                    _sig = PumpSignals(mode=pump_mode.MODES[pump_mode.MODE_COOL] if _cl else pump_mode.MODES[pump_mode.MODE_HEAT],
+                                       mode_observed=_ob, electric_heat=PumpElectricHeat(backup_heater=_bk, dhw_booster=_bo))
+                    _got = _wp_eh.refused_rises(_sig, _ds)
+                    _want = {"dhw_rise_refused": _WP_DHW_TABLE.split()[_bi][_di] == "T",
+                             "buffer_rise_refused": _WP_BUF_TABLE.split()[_ki * 2 + _oi][_ci] == "T"}
+                    if _got != _want:
+                        _wp_rr_bad.append(((_bo, _ds, _bk, _ob, _cl), _got))
+R.check(
+    "refused_rises over its whole domain (108 cells): the hot-water flag is booster or disinfection on, the buffer "
+    "flag backup heater on or cooling observed, each a literal table, each blind to the other's inputs",
+    len(_WP_TRI) ** 3 * 4 == 108 and not _wp_rr_bad,
+    repr(_wp_rr_bad[:6]),
+)
+_wp_none = {"dhw_rise_refused": False, "buffer_rise_refused": False}
+_WP_COOL = pump_mode.MODES[pump_mode.MODE_COOL]
+R.check(
+    "refused_rises: each input acts only on evidence (None and False refuse nothing; a cooling capability "
+    "not observed refuses nothing), and each refuses only its own tank's rise",
+    _wp_eh.refused_rises(PumpSignals(), None) == _wp_none
+    and _wp_eh.refused_rises(PumpSignals(electric_heat=PumpElectricHeat(False, False)), False) == _wp_none
+    and _wp_eh.refused_rises(PumpSignals(mode=_WP_COOL, mode_observed=False), None) == _wp_none
+    and _wp_eh.refused_rises(PumpSignals(), True) == {"dhw_rise_refused": True, "buffer_rise_refused": False}
+    and _wp_eh.refused_rises(PumpSignals(mode=_WP_COOL, mode_observed=True), None)
+    == {"dhw_rise_refused": False, "buffer_rise_refused": True},
+    "heatpump_optimizer.external_heat.refused_rises",
 )
 
 
