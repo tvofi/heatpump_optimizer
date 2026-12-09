@@ -16228,6 +16228,55 @@
     "tests/optimality.py",
     "tests/features.py"
    ]
+  },
+  {
+   "group": "R11-D12-METER-STANDBY-RESIDUAL",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "M",
+   "wave": null,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-D12-idle-floor"
+   ],
+   "hot_files": [
+    "thermal_model.py",
+    "running_signal.py",
+    "wear.py"
+   ],
+   "fixture": false,
+   "owner_gate": "",
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Owns carry 0 of R11-D12-idle-floor (body item cef61ff5): the compressor-start counter's meter threshold thermal_model.on_threshold_kw = max(0.1, half the configured minimum), read through running_signal.source and wear.compressor_running, classes a 0.40 kW standby as running on a meter-sourced install whose minimum is at most 0.8 kW (minimum 0.5 or 0.8 kW reads [False, True, True] for 0.15, 0.40 and 0.45 kW; null: a 1.5 kW minimum reads [False, False, False]). The learned idle R11-D12-idle-floor extends (DrawRange.idle_kw) is the evidence a fix reads. Three readers outside draw_range's classifier: running_signal.source, the pump-duty arbiter's ledger threshold and draw_range.power_floor_kw; each changes flow-set-point installs, which the null control must hold exact. Re-measure at the merge base after R11-D12-idle-floor merges. Carry a D12 combination matrix (meter-sourced vs flow-set-point installs, minimum power levels) and a null control.",
+   "enumeration": "grep -n -E \"on_threshold_kw|compressor_running|power_floor_kw\" custom_components/heatpump_optimizer/*.py",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's correction (owner ruling 12-04: carries route to live groups, no part-N re-fires) from R11-D12-idle-floor carry 0 cef61ff5; overlap admitted (R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-idle-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): owner of R11-D12-idle-floor carry 0 (cef61ff5); carries route to live groups, owner ruling 2026-12-04"
+   },
+   "carry": [],
+   "source": "user",
+   "files": [
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/running_signal.py",
+    "custom_components/heatpump_optimizer/wear.py",
+    "custom_components/heatpump_optimizer/draw_range.py"
+   ]
   }
  ]
 }
