@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:end_price CMP_BOUND 710d3d6c",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if series is None or cost is None or not series.capacity_kw[-1] > 0.0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if series is None or cost is None or not series.capacity_kw[-1] >= 0.0:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}
