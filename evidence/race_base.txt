@@ -1,0 +1,3 @@
+serial A ["tools/x/a.py"] B ["tools/y/b.py"]
+RESULT race jobs=None concurrent_mismatches=0/20
+RESULT race jobs=None concurrent_mismatches=0/50

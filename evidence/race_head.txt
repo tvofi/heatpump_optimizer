@@ -1,0 +1,7 @@
+serial A ["tools/x/a.py"] B ["tools/y/b.py"]
+iter 1 A: TypeError("fold_trace() missing 5 required positional arguments: 'root', 'tracked', 'tracked_dirs', 'git_dir', and 'common_dir'")
+RESULT race jobs=1 concurrent_mismatches=1/20
+serial A ["tools/x/a.py"] B ["tools/y/b.py"]
+iter 7 B: TypeError("fold_trace() missing 5 required positional arguments: 'root', 'tracked', 'tracked_dirs', 'git_dir', and 'common_dir'")
+RESULT race jobs=4 concurrent_mismatches=1/20
+RESULT race jobs=1 concurrent_mismatches=2/50

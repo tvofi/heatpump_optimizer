@@ -1,0 +1,6 @@
+  ok   the live job settles the index in an untraced step before its first traced one
+selftest_scope self-test: 182 checks, 0 failed
+
+real	0m14.959s
+user	0m3.509s
+sys	0m1.327s
