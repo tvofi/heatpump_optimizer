@@ -1,0 +1,7 @@
+22:03:24 rc=3 WAIT 740d740f2e384ce33f8842d49032585b9dda1578 pending: gate red: none
+22:04:56 rc=3 WAIT 740d740f2e384ce33f8842d49032585b9dda1578 pending: gate red: none
+22:06:28 rc=3 WAIT 740d740f2e384ce33f8842d49032585b9dda1578 pending: gate red: none
+22:08:00 rc=3 WAIT 740d740f2e384ce33f8842d49032585b9dda1578 pending: gate red: none
+22:09:32 rc=3 WAIT 740d740f2e384ce33f8842d49032585b9dda1578 pending: gate red: none
+22:11:04 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 148695864973 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed)
+22:17:40 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 148695864973 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed)
