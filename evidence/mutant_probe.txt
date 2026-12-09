@@ -1,0 +1,12 @@
+mutant_run: per-mutant timeout 488s = max(60, 3 x max(tests/features_plan.py recorded 163s, this host's baseline 157.4s))
+PROOF POLISH_NO_MEMO: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF RUN_NO_MEMO: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF FIXED_SKIP_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:703 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:703 RETURN_DEL: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:664 GUARD_OFF: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:664 CMP_BOUND: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:668 GUARD_OFF: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:671 STMT_DEL: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:666 STMT_DEL: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+rc=0
