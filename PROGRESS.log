@@ -1,3 +1,4 @@
 1796847145 INIT r11-nightly-slow-lane
 1796847155 HB alive
 1796847197 CKPT setup ok; read brief+design; starting P1 snapshot e8e7bf8c17b9
+1796847554 CKPT P1 re-paired block drafted; 4-kernel live run green snapshot c0af2267ba74
