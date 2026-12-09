@@ -106772,4 +106772,20 @@ for _on in (False, True):
 R.check("the DHW wood coil is unreached by the replay: the metered R3 step is identical with it on and off",
         _hm_coil[0] == _hm_coil[1])
 
+# The throttled rollout the fit reads (sysid._path_error -> _simulate_slab_path
+# -> _valve_drive) carries each sample's flag: under a COP that pays the lift,
+# the same series flagged measured rolls out differently from the estimate.
+_hm_tz = _hm_tm.ThermalParameters(mixing_valve_mode="manual")
+_hm_series = (np.array([20.0, 20.1, 20.3, 20.4, 20.5, 20.6, 20.6]), np.zeros(7), np.array([1.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0]),
+              np.full(6, 0.25))
+_hm_real_cop = _hm_tm.ThermalModel.compute_cop
+_hm_tm.ThermalModel.compute_cop = lambda self, outdoor, humidity=None, flow_temp=None: 3.0 if flow_temp is None else 2.0
+try:
+    _hm_x = np.array([np.log(0.2), np.log(3.0), 0.3])
+    _hm_err = [_hm_sysid._path_error(*_hm_series, np.full(7, flag), (8.0, 1.0), _hm_tz)(_hm_x) for flag in (False, True)]
+finally:
+    _hm_tm.ThermalModel.compute_cop = _hm_real_cop
+R.check("the fit's throttled rollout charges a flagged sample's metered heat: its path differs from the estimate's",
+        not np.array_equal(_hm_err[0], _hm_err[1]), f"{_hm_err[0][-1]} {_hm_err[1][-1]}")
+
 sys.exit(R.close("FEATURE CHECKS"))
