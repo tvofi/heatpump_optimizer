@@ -14,3 +14,4 @@
 1796784152 HB alive
 1796784780 HB alive
 1796785160 DONE handed off 4bab59620a: set_thermal_parameters refuses presence keys on tank-less entries via shared check
+1796785200 DONE handed off 4bab59620a + body 81a5e2f22e; wip step ref delete refused by proxy (403)
