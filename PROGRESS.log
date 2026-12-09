@@ -1,2 +1,3 @@
 1796803013 INIT r11-d12-apply-schedule-dhw-p2-4194-red
 1796803023 HB alive
+1796803286 CKPT diagnosed: INTRODUCED, tests/features.py 106384 > frozen 106383 (PR adds 2 lines) snapshot 95b640d9497d
