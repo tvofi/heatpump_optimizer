@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_price.py:heat_prices CMP_BOUND 590cbb01",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if cooling or price is None or cop is None or not math.isfinite(cop) or cop <= 0:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if cooling or price is None or cop is None or not math.isfinite(cop) or cop < 0:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._build_plan_views.at BOOLOP 36d3769d",
+  "killed_by": "tests/features.py",
+  "old": "            return values[index] if values and index < len(values) else fill",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return values[index] if values or index < len(values) else fill`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+}
