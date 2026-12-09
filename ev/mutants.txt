@@ -1,0 +1,6 @@
+KILLED B matched by value, not identity | ["the coil-wood pairing, R1: among equal schedules from two arms, the shipped arm's build is priced  [(False, False, "]
+KILLED step 4 (the kept replan) deleted | ['the coil-wood pairing, R2: the kept replan within the adoption tolerance prices a published entry schedule  [(False', "the coil-wood pairing, R2b: a replan with no draws call of its own has no credited draws  [(False, True, 'max |pric"]
+KILLED the adoption tolerance always true | ['the coil-wood pairing, R3: a published entry priced off the walk, its replan outside the tolerance, is refused  [(T']
+KILLED the build's draws window taken as the last call | ["the coil-wood pairing, R2b: a replan with no draws call of its own has no credited draws  [(True, True, 'max |price"]
+KILLED the published walk taken as the last walk | ["the coil-wood pairing, R1: among equal schedules from two arms, the shipped arm's build is priced  [(False, False, "]
+rc=0
