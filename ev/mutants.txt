@@ -1,0 +1,22 @@
+== M0 head
+ALL 600 FEATURE CHECKS (surface) PASSED
+== Mx1 ignore entry_id (targets = all loaded)
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+6 of 600 FEATURE CHECKS (surface) FAILED
+== Mx2 house refusal judges all loaded
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+1 of 600 FEATURE CHECKS (surface) FAILED
+== Mx3 zone refusal judges all loaded
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+1 of 600 FEATURE CHECKS (surface) FAILED
+== Mx4 entry_id kept in params (get not pop)
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+8 of 600 FEATURE CHECKS (surface) FAILED
+== Mx5 presence refusal judges all loaded
+ custom_components/heatpump_optimizer/services.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+2 of 600 FEATURE CHECKS (surface) FAILED
