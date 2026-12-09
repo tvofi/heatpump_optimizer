@@ -6592,11 +6592,10 @@ class HeatPumpOptimizer:
         state consistent with the model in both single and two-zone mode.
         ``weather`` is the plan's, its free heat and priced source included.
         """
-        outdoor_temps, wind_speeds, external_heat_kw = (
-            weather.outdoor_temps, weather.wind_speeds, weather.external_heat_kw)
-        precipitation, solar_radiation, humidity, second_source = (
-            weather.precipitation, weather.solar_radiation, weather.humidity, weather.second_source)
-        assert wind_speeds is not None and precipitation is not None and solar_radiation is not None
+        outdoor_temps, external_heat_kw, humidity, second_source = (
+            weather.outdoor_temps, weather.external_heat_kw, weather.humidity, weather.second_source)
+        wind_speeds, precipitation, solar_radiation = weather_or_calm(
+            len(power_schedule), weather.wind_speeds, weather.precipitation, weather.solar_radiation)
         state = initial_state
         for i in range(len(power_schedule)):
             state = self.model.simulate_step(
