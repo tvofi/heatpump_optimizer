@@ -1,0 +1,3 @@
+9ef50ff9e7 Merge commit '542b28cf67fd201322e5f82aa9aef4a6de335f3e' into fix/r11-outside-runs-residue-c3
+542b28cf67 mutation ledger: pin duty_legs.py:188 CLAMP_DROP, killed by tests/features_plan.py
+b555581978 duty_legs: split R1's docstring sentence under the 40-word comment ratchet
