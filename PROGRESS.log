@@ -23,3 +23,4 @@
 1796859333 HB alive
 1796859946 HB alive
 1796860520 CKPT handoff code pushed f4e3c4b135; body_push CARRY-LANDED exit 4; BLOCKED.md pushed snapshot 6688009121d8
+1796860524 DONE blocked: body_push CARRY-LANDED (forward-carry to roster); code at handoff/r11-d12-no-indoor-lower-floor f4e3c4b135, body at handoff-wip/...-body 2fb8e9bc63
