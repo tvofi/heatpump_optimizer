@@ -242,7 +242,7 @@ from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
 from . import draw_range
-from . import heat_energy
+from . import heat_energy, heat_price
 from . import learning_freeze
 from . import heat_curve
 from . import mixing_valve
@@ -4856,33 +4856,26 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             other_powers=raw_space,
         )
 
-        def reason_at(codes: list[str], index: int) -> str | None:
-            return codes[index] if codes and index < len(codes) else None
+        def at(values: Any, index: int, fill: Any = None) -> Any:
+            return values[index] if values and index < len(values) else fill
 
-        known = result.price_known or []
-
-        def price_known_at(index: int) -> bool:
-            return bool(known[index]) if index < len(known) else True
-
-        surplus = result.pv_surplus or []
-
-        def surplus_at(index: int) -> float | None:
-            return surplus[index] if index < len(surplus) else None
-
+        cooling = pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None
+        space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (result.space_cop, result.dhw_cop))
         space_forecast: list[SpaceForecastStep] = [
             {
                 "t": timestamps[i].isoformat(),
                 "price": prices[i],
                 # Marks where the plan rests on the learned diurnal prior
                 # rather than on published market data.
-                "price_known": price_known_at(i),
+                "price_known": bool(at(result.price_known, i, True)),
                 "outdoor": outdoor[i],
                 "space_power": space_power[i],
                 "room": room[i],
                 "upper": upper[i],
                 "lower": lower[i],
-                "reason": reason_at(result.space_reasons, i),
-                "pv_surplus": surplus_at(i),
+                "reason": at(result.space_reasons, i),
+                "pv_surplus": at(result.pv_surplus, i),
+                "heat_price": space_heat[i],
             }
             for i in range(n)
         ]
@@ -4890,13 +4883,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             {
                 "t": timestamps[i].isoformat(),
                 "price": prices[i],
-                "price_known": price_known_at(i),
+                "price_known": bool(at(result.price_known, i, True)),
                 "outdoor": outdoor[i],
                 "dhw_power": dhw_power[i],
                 "dhw_temp": dhw_temp[i],
                 "dhw_temp_lo": dhw_temp_lo[i],
                 "dhw_temp_hi": dhw_temp_hi[i],
-                "reason": reason_at(result.dhw_reasons, i),
+                "reason": at(result.dhw_reasons, i),
+                "heat_price": dhw_heat[i],
             }
             for i in range(n)
         ]
