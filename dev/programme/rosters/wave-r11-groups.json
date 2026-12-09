@@ -16434,6 +16434,49 @@
     "README.md",
     "docs/dashboard-card.md"
    ]
+  },
+  {
+   "lane": "C",
+   "kind": "hotfix",
+   "class": "process",
+   "severity": "high",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "carry": [],
+   "source": "user",
+   "after": [],
+   "group": "R11-HOTFIX-CODESCAN-CARRIED",
+   "size": "S",
+   "files": [
+    "tools/ci/codescan_wait.py"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "note": "cut 2026-12-09 by standing-dispatch-20261209d on the orchestrator order: pr-contract fails closed on carried-over codeql jobs listed with steps: []"
+   },
+   "brief": "CI hotfix (CI tooling not frozen, ruling 2026-12-06), proposal P-R11-MO-CODESCAN-CARRIED. tools/ci/codescan_wait.py carried_over() reads a codeql job as carried over only when its `steps` key is absent; GitHub now lists such jobs with `steps: []`, so settled() reads False and pr-contract fails closed after 600 s. Fix: a job whose run_attempt is earlier than the run's attempt is carried over whatever `steps` holds; do not accept `steps: []` as such (the mid-write case the docstring guards). Failing test first, mutation proof, null control: a current-attempt job with `steps: []` mid-write is still not settled.",
+   "hotfix": true,
+   "hotfix_by": {
+    "rule": "fixing-phase-critical",
+    "evidence": "pr-contract 'FAIL closed: this run's codeql jobs were not listed finished after 600 s' on 11-20, 11-23, #4196 (handoff-wip 2ca0225d), #4154 run 48272629671 job 148249533702, #4120 job 147957456207; orchestrator order under mandate 6893738184"
+   }
   }
  ]
 }
