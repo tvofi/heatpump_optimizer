@@ -1,0 +1,10 @@
+tree /root/wtb: 0f62c9d2cc74fede129f514a484e58f5d0f5da92
+reviewer whole shared=   28 lens=7388,7404 null(same seat twice): shared=7388 whole=7388
+reviewer stub  shared=   28 lens=726,729 null(same seat twice): shared=726 whole=726
+fixer    whole shared=   22 lens=4930,4940 null(same seat twice): shared=4930 whole=4930
+fixer    stub  shared=   22 lens=679,681 null(same seat twice): shared=679 whole=679
+tree /root/wt: ea4a9fa0f925101e2d9d78fabf2495ce08768452
+reviewer whole shared= 2257 lens=7549,7565 null(same seat twice): shared=7549 whole=7549
+reviewer stub  shared= 2257 lens=2791,2794 null(same seat twice): shared=2791 whole=2791
+fixer    whole shared= 2411 lens=5088,5098 null(same seat twice): shared=5088 whole=5088
+fixer    stub  shared= 2411 lens=2904,2906 null(same seat twice): shared=2904 whole=2904
