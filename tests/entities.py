@@ -45562,7 +45562,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
         ("coordinator.py", "_async_load_manual_plan"): 1,
         ("coordinator.py", "_async_load_thermal_learning"): 1,
-        ("coordinator.py", "_async_setup_peak_guard"): 1,
+        ("power_guard.py", "warn_if_dormant"): 1,
         ("coordinator.py", "async_restore_learned_snapshot"): 1,
         # R10-FACTORY-RESET: one line per reset the user asked for, applied
         # or refused by Home Assistant's unload.
