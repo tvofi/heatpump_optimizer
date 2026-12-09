@@ -470,6 +470,17 @@ _FI: dict[str, str] = {
     "not selectable: no model variant exists yet": "ei valittavissa: mallivarianttia ei ole vielä",
     "Sensor-gap cost (empty slots, estimated extra / month)":
         "Anturiaukkojen kustannus (tyhjät paikat, arvioitu lisäkustannus / kk)",
+    "System water": "Järjestelmän vesi",
+    "System water temperature": "Järjestelmän veden lämpötila",
+    "Valve on the upper floor, lower floor fed direct":
+        "Venttiili yläkerrassa, alakerta syötetään suoraan",
+    "Separate lower floor shunt": "Erillinen alakerran shuntti",
+    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
+        "Vain yläkerran piiri on venttiilin takana; alakerran piiri saa sekoittamatonta varaajan vettä.",
+    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "Toinen shuntti alakerran piirissä. Tallennettu tunnettuna kytkentänä; ei valittavissa, ennen kuin sille on fysiikkaa.",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
+        "kuristava venttiili, kaksi vyöhykettä eikä puukattilan varaajan anturia (kahdelle varaajalle ja suoraan syötetylle alakerralle ei ole mallia)",
 }
 
 #: Norwegian Bokmål, keyed and falling back the same way (R11-OWNER-LANGUAGES).
@@ -537,6 +548,17 @@ _NB: dict[str, str] = {
         "kan ikke velges: ingen modellvariant finnes ennå",
     "Sensor-gap cost (empty slots, estimated extra / month)":
         "Kostnad for sensorhull (tomme plasser, anslått ekstrakostnad / måned)",
+    "System water": "Systemvann",
+    "System water temperature": "Temperatur systemvann",
+    "Valve on the upper floor, lower floor fed direct":
+        "Ventil i øvre etasje, nedre etasje mates direkte",
+    "Separate lower floor shunt": "Separat shunt for nedre etasje",
+    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
+        "Bare kretsen i øvre etasje sitter bak ventilen; kretsen i nedre etasje får ublandet tankvann.",
+    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "En ekstra shunt på kretsen i nedre etasje. Registrert som et kjent oppsett; kan ikke velges før fysikken for det finnes.",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
+        "en strupende ventil, to soner og ingen vedkjeltankføler (det finnes ingen modell for to tanker med direktematet nedre etasje)",
 }
 
 #: Danish, keyed and falling back the same way (R11-OWNER-LANGUAGES).
@@ -604,6 +626,17 @@ _DA: dict[str, str] = {
         "kan ikke vælges: ingen modelvariant findes endnu",
     "Sensor-gap cost (empty slots, estimated extra / month)":
         "Omkostning ved sensorhuller (tomme pladser, anslået ekstraomkostning / måned)",
+    "System water": "Systemvand",
+    "System water temperature": "Systemvandets temperatur",
+    "Valve on the upper floor, lower floor fed direct":
+        "Ventil på øverste etage, nederste etage fødes direkte",
+    "Separate lower floor shunt": "Separat shunt til nederste etage",
+    "Only the upper floor circuit sits behind the valve; the lower floor circuit drinks raw tank water.":
+        "Kun kredsen på øverste etage sidder bag ventilen; kredsen på nederste etage får ublandet tankvand.",
+    "A second shunt on the lower floor circuit. Recorded as a known layout; not selectable until physics exists for it.":
+        "En ekstra shunt på kredsen på nederste etage. Registreret som et kendt layout; kan ikke vælges, før fysikken til det findes.",
+    "a throttling valve, two zones, and no wood-tank probe (no model exists for two tanks with a direct-fed lower floor)":
+        "en drosslende ventil, to zoner og ingen føler i brændekedeltanken (der findes ingen model for to tanke med direkte fodret nederste etage)",
 }
 
 #: The translated tables by language prefix; English is the key and needs none.

@@ -207,7 +207,7 @@
           "solar_radiation_entity": "Sensor for solstråling",
           "solar_forecast_source": "Kilde til solindstråling",
           "solar_location": "Placering for solindstråling",
-          "floor_return_temp_entity": "Sensor for returtemperatur i gulvvarmen",
+          "floor_return_temp_entity": "Sensor for returtemperatur i gulv- eller radiatorkredsen",
           "lower_floor_temp_entity": "Sensor for temperatur på nederste etage",
           "dhw_temp_entity": "Sensor for temperatur i varmtvandsbeholderen",
           "buffer_tank_temp_entity": "Sensor for temperatur i buffertanken",
@@ -223,10 +223,10 @@
           "solar_radiation_entity": "Valgfrit. Solskin i W/m² målt ved dit hus. Den fortæller optimeringen, hvor meget solvarme huset får lige nu, hvilket bruges til den aktuelle tilstand og til indlæring. Forventet sol senere på dagen kommer fra Kilde til solindstråling, ikke fra denne sensor.",
           "solar_forecast_source": "Hvor solindstrålingen hentes fra. \"Vejrentitet\" bruger din vejrintegration, som ofte slet ikke udgiver indstråling. \"Open-Meteo\" henter en gratis prognose for placeringen nedenfor; der kræves ingen konto.",
           "solar_location": "Koordinat, der bruges til Open-Meteo-prognosen for indstråling. Er som standard din hjemmeplacering i Home Assistant. Bruges kun, når kilden er Open-Meteo.",
-          "floor_return_temp_entity": "Valgfrit. En sensor i selve gulvslyngen: vandet, der kommer tilbage fra gulvslyngerne, efter en eventuel buffertank eller blandeventil. Den måler, hvor meget varme pladen holder på. Brug ikke varmepumpens egen returføler: på et anlæg med buffertank viser den varmepumpens kreds, langt varmere end gulvet, og planen ville tro, at pladen allerede er fuld, og ikke planlægge nogen opvarmning. En måling på mere end 12 K over rummet ignoreres og giver en reparationsmeddelelse. Lad feltet stå tomt, hvis der ikke er nogen sensor i gulvslyngen.",
+          "floor_return_temp_entity": "Valgfrit. En sensor i selve gulvslyngen (på en nederste etage opvarmet af radiatorer, i radiatorkredsen): vandet, der kommer tilbage fra den kreds, efter en eventuel buffertank eller blandeventil. Den måler, hvor meget varme den kreds holder på. Brug ikke varmepumpens egen returføler: på et anlæg med buffertank viser den varmepumpens kreds, langt varmere end den kreds, og planen ville tro, at den allerede er fuld, og ikke planlægge nogen opvarmning. En måling på mere end 12 K over rummet ignoreres og giver en reparationsmeddelelse. Lad feltet stå tomt, hvis der ikke er nogen sensor i den kreds.",
           "lower_floor_temp_entity": "Valgfrit, kun til to zoner. Et rigtigt termometer i den nederste zone. Uden et planlægges og vises den nederste etage ved det, hovedrummets sensor viser, så en nederste etage, der er varmere eller koldere end øverste etage, er usynlig.",
           "dhw_temp_entity": "Valgfrit, men anbefalet. Den virkelige beholdertemperatur. Gør også, at et manuelt boost af varmt vand kan nulstille anti-legionella-timeren.",
-          "buffer_tank_temp_entity": "Valgfrit. Når den er sat, lærer integrationen, hvor hurtigt buffertanken taber varme, i stedet for at stole på det konfigurerede skøn.",
+          "buffer_tank_temp_entity": "Valgfrit. Når den er sat, lærer integrationen, hvor hurtigt buffertanken taber varme, i stedet for at stole på det konfigurerede skøn. Med brændekedel og uden totankmodellen er denne føler også varmepumpesiden af brændeblandingen: uden den giver et bål ingen kredit i planen, medmindre bufferen er en kombitank, hvis varmtvandsføler giver en værdi.",
           "heat_pump_mode_entity": "Valgfrit. Pumpens egen tilstandsvælger - køling, opvarmning, varmt vand eller en kombination af to. Kun læsning, medmindre Pumpens driftsstyring er sat til Styr. En pumpe i en tilstand med kun køling eller kun varmt vand kan ikke opvarme huset, og en i en tilstand med kun opvarmning kan ikke lave varmt vand, så uden denne kan planen love varme, som pumpen ikke kan levere lige nu. Hvis feltet er tomt, antager optimeringen, at pumpen kan det hele.",
           "heat_pump_defrost_entity": "Valgfrit. Til, mens pumpen vender kredsløbet for at smelte rim af udendørsenhedens veksler. Den el, der købes under en afrimning, går til vekslerens afrimning frem for ind i huset. Bemærk, at mange pumper kun aflæses hvert par minutter, så korte afrimninger overses helt: det er en stikprøve af afrimningsaktiviteten, ikke et stopur.",
           "heat_pump_online_entity": "Valgfrit og stærkt anbefalet til en pumpe, der er forbundet via skyen. Til, mens pumpen faktisk kan nås. En sky-integration kan blive ved med at genudgive sine sidst kendte målinger, mens selve pumpen er faldet af netværket, hvilket får alle andre sensorer til at se helt friske ud; det er det eneste signal, der siger noget andet. På en lokal (LAN) forbindelse bliver sensorerne utilgængelige af sig selv, og dette tilføjer lidt.",
@@ -262,7 +262,7 @@
             "data": {
               "buffer_tank_temp_entity": "Sensor for temperatur i buffertanken",
               "dhw_temp_entity": "Sensor for temperatur i varmtvandsbeholderen",
-              "floor_return_temp_entity": "Sensor for returtemperatur i gulvvarmen",
+              "floor_return_temp_entity": "Sensor for returtemperatur i gulv- eller radiatorkredsen",
               "heat_pump_defrost_entity": "Afrimning",
               "heat_pump_fault_entity": "Fejlalarm",
               "heat_pump_mode_entity": "Varmepumpens driftstilstand",
@@ -271,9 +271,9 @@
               "lower_floor_temp_entity": "Sensor for temperatur på nederste etage"
             },
             "data_description": {
-              "buffer_tank_temp_entity": "Valgfrit. Når den er sat, lærer integrationen, hvor hurtigt buffertanken taber varme, i stedet for at stole på det konfigurerede skøn.",
+              "buffer_tank_temp_entity": "Valgfrit. Når den er sat, lærer integrationen, hvor hurtigt buffertanken taber varme, i stedet for at stole på det konfigurerede skøn. Med brændekedel og uden totankmodellen er denne føler også varmepumpesiden af brændeblandingen: uden den giver et bål ingen kredit i planen, medmindre bufferen er en kombitank, hvis varmtvandsføler giver en værdi.",
               "dhw_temp_entity": "Valgfrit, men anbefalet. Den virkelige beholdertemperatur. Gør også, at et manuelt boost af varmt vand kan nulstille anti-legionella-timeren.",
-              "floor_return_temp_entity": "Valgfrit. En sensor i selve gulvslyngen: vandet, der kommer tilbage fra gulvslyngerne, efter en eventuel buffertank eller blandeventil. Den måler, hvor meget varme pladen holder på. Brug ikke varmepumpens egen returføler: på et anlæg med buffertank viser den varmepumpens kreds, langt varmere end gulvet, og planen ville tro, at pladen allerede er fuld, og ikke planlægge nogen opvarmning. En måling på mere end 12 K over rummet ignoreres og giver en reparationsmeddelelse. Lad feltet stå tomt, hvis der ikke er nogen sensor i gulvslyngen.",
+              "floor_return_temp_entity": "Valgfrit. En sensor i selve gulvslyngen (på en nederste etage opvarmet af radiatorer, i radiatorkredsen): vandet, der kommer tilbage fra den kreds, efter en eventuel buffertank eller blandeventil. Den måler, hvor meget varme den kreds holder på. Brug ikke varmepumpens egen returføler: på et anlæg med buffertank viser den varmepumpens kreds, langt varmere end den kreds, og planen ville tro, at den allerede er fuld, og ikke planlægge nogen opvarmning. En måling på mere end 12 K over rummet ignoreres og giver en reparationsmeddelelse. Lad feltet stå tomt, hvis der ikke er nogen sensor i den kreds.",
               "heat_pump_defrost_entity": "Valgfrit. Til, mens pumpen vender kredsløbet for at smelte rim af udendørsenhedens veksler. Den el, der købes under en afrimning, går til vekslerens afrimning frem for ind i huset. Bemærk, at mange pumper kun aflæses hvert par minutter, så korte afrimninger overses helt: det er en stikprøve af afrimningsaktiviteten, ikke et stopur.",
               "heat_pump_fault_entity": "Valgfrit. Til, mens pumpen rapporterer en fejl. Optimeringen sætter sin indlæring på pause, mens den er til. Uden en fejltekst-entitet gemmes hver fejls start og slut til Download diagnostik, med en numerisk målings kode i hex. Med Fejlpause slået til (standard) suspenderer en fejl, der har været til i 10 minutter, også styringen, indtil den er væk.",
               "heat_pump_mode_entity": "Valgfrit. Pumpens egen tilstandsvælger - køling, opvarmning, varmt vand eller en kombination af to. Kun læsning, medmindre Pumpens driftsstyring er sat til Styr. En pumpe i en tilstand med kun køling eller kun varmt vand kan ikke opvarme huset, og en i en tilstand med kun opvarmning kan ikke lave varmt vand, så uden denne kan planen love varme, som pumpen ikke kan levere lige nu. Hvis feltet er tomt, antager optimeringen, at pumpen kan det hele.",
@@ -414,6 +414,9 @@
     },
     "no_loaded_config_entry": {
       "message": "Ingen indlæst konfigurationspost for Heat Pump Optimizer passede til dette kald"
+    },
+    "set_thermal_params_no_hot_water": {
+      "message": "Varmt vand er ikke konfigureret for {entry_ids}: {keys} ville konfigurere en tank, den ikke har; slå varmt vand til først, eller angiv entry_id for at vælge en post, der har varmt vand"
     },
     "set_thermal_params_dhw_min_no_deadband": {
       "message": "Et minimum for varmt vand på {minimum} °C efterlader ikke noget dødbånd under setpunktet på {setpoint} °C; det må højst være {ceiling} °C"
@@ -672,14 +675,14 @@
             "data": {
               "buffer_tank_temp_entity": "Sensor for temperatur i buffertanken",
               "dhw_temp_entity": "Sensor for temperatur i varmtvandsbeholderen",
-              "floor_return_temp_entity": "Sensor for returtemperatur i gulvvarmen",
+              "floor_return_temp_entity": "Sensor for returtemperatur i gulv- eller radiatorkredsen",
               "heat_pump_switch_entity": "Til/fra-kontakt til varmepumpen",
               "lower_floor_temp_entity": "Sensor for temperatur på nederste etage"
             },
             "data_description": {
-              "buffer_tank_temp_entity": "Valgfrit. Når den er sat, lærer integrationen, hvor hurtigt buffertanken taber varme, i stedet for at stole på det konfigurerede skøn.",
+              "buffer_tank_temp_entity": "Valgfrit. Når den er sat, lærer integrationen, hvor hurtigt buffertanken taber varme, i stedet for at stole på det konfigurerede skøn. Med brændekedel og uden totankmodellen er denne føler også varmepumpesiden af brændeblandingen: uden den giver et bål ingen kredit i planen, medmindre bufferen er en kombitank, hvis varmtvandsføler giver en værdi.",
               "dhw_temp_entity": "Valgfrit, men anbefalet. Den virkelige beholdertemperatur. Gør også, at et manuelt boost af varmt vand kan nulstille anti-legionella-timeren.",
-              "floor_return_temp_entity": "Valgfrit. En sensor i selve gulvslyngen: vandet, der kommer tilbage fra gulvslyngerne, efter en eventuel buffertank eller blandeventil. Den måler, hvor meget varme pladen holder på. Brug ikke varmepumpens egen returføler: på et anlæg med buffertank viser den varmepumpens kreds, langt varmere end gulvet, og planen ville tro, at pladen allerede er fuld, og ikke planlægge nogen opvarmning. En måling på mere end 12 K over rummet ignoreres og giver en reparationsmeddelelse. Lad feltet stå tomt, hvis der ikke er nogen sensor i gulvslyngen.",
+              "floor_return_temp_entity": "Valgfrit. En sensor i selve gulvslyngen (på en nederste etage opvarmet af radiatorer, i radiatorkredsen): vandet, der kommer tilbage fra den kreds, efter en eventuel buffertank eller blandeventil. Den måler, hvor meget varme den kreds holder på. Brug ikke varmepumpens egen returføler: på et anlæg med buffertank viser den varmepumpens kreds, langt varmere end den kreds, og planen ville tro, at den allerede er fuld, og ikke planlægge nogen opvarmning. En måling på mere end 12 K over rummet ignoreres og giver en reparationsmeddelelse. Lad feltet stå tomt, hvis der ikke er nogen sensor i den kreds.",
               "heat_pump_switch_entity": "Valgfrit. En kontakt, der bruges til at slukke varmepumpen i dyre timer.",
               "lower_floor_temp_entity": "Valgfrit, kun til to zoner. Et rigtigt termometer i den nederste zone. Uden et planlægges og vises den nederste etage ved det, hovedrummets sensor viser, så en nederste etage, der er varmere eller koldere end øverste etage, er usynlig."
             }
@@ -938,7 +941,7 @@
               "external_heat_detection_enabled": "Opdager, at tankene bliver varmere, når varmepumpen ikke kører. Mens det sker, holdes planlagt elektrisk varmt vand tilbage — at betale for at varme vand, der allerede bliver varmet gratis, er den dyreste fejl, der findes.",
               "external_heat_entity": "Hvis du har en røgtermostat eller en kontakt på ovnen, så brug den. Den er mere troværdig end den automatiske registrering i begge retninger — den kan sige, at der er tændt op, og den kan sige, at der ikke er. En kontakt eller en hjælpeomskifter forbliver troværdig, indtil du ændrer den. En røgføler, der rapporterer en temperatur, er troværdig i en time efter sidste rapport: en føler, der sidder fast på varm med et fladt batteri, ville ellers holde opvarmningen tilbage på ubestemt tid.",
               "external_heat_min_rise": "Hæv denne, hvis normal drift udløser den. At overse et bål koster én unødvendig opvarmningscyklus; forkert at antage et kan efterlade dig uden varmt vand.",
-              "valve_outlet_temp_entity": "Temperaturen på den blandede strøm, der forlader ventilen, som blander vand fra brænde og varmepumpe. Sammen med tanksensorerne fortæller den planen, hvor meget af opvarmningen et bål dækker lige nu, så elvarmen kan træde tilbage med netop så meget i stedet for alt eller intet.",
+              "valve_outlet_temp_entity": "Temperaturen på den blandede strøm, der forlader ventilen, som blander vand fra brænde og varmepumpe. Sammen med tanksensorerne fortæller den planen, hvor meget af opvarmningen et bål dækker lige nu, så elvarmen kan træde tilbage med netop så meget i stedet for alt eller intet. Uden totankmodellen hentes varmepumpesiden af blandingen fra buffertankens temperatursensor: er den ikke sat, giver et bål ingen kredit, medmindre en kombitanks varmtvandsføler giver en værdi.",
               "wood_furnace_efficiency": "Den andel af brændets energi, der når tanken, i procent.",
               "wood_lighting_lead_minutes": "Hvor længe før et tidsrum, hvor brænde slår varmepumpen, kedlen skal tændes, så den er forbi opvarmningen og lader tanken, når tidsrummet åbner. Fastsætter tændingstidsrummet på sensoren Brænde: billigere end varmepumpe.",
               "wood_furnace_enabled": "Fra skjuler brændeføleren, registreringen og brændselsprisen; gemte værdier bevares. En enkelt tankvolumen på 500 L slår ikke dette til.",
@@ -2615,6 +2618,10 @@
         "silent_mode_power_fraction": {
           "name": "Lydsvag effektandel",
           "description": "Den andel af typeskiltets elektriske effekt, varmepumpen beholder inden for et lydsvagt tidsrum, 0,6 til 1,0 (en lavere værdi hæves til 0,6); et målt loft for lydsvag tilstand, hvor pumpen udstiller et, træder i stedet. 1,0 begrænser intet."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Begræns ændringen til én varmepumpe. Udelad for at gælde for dem alle."
         }
       }
     },

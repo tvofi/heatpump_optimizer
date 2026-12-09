@@ -207,7 +207,7 @@
           "solar_radiation_entity": "Auringonsäteilyanturi",
           "solar_forecast_source": "Auringonsäteilyn lähde",
           "solar_location": "Auringonsäteilyn sijainti",
-          "floor_return_temp_entity": "Lattialämmityksen paluuveden lämpötila-anturi",
+          "floor_return_temp_entity": "Lattia- tai patteripiirin paluuveden lämpötila-anturi",
           "lower_floor_temp_entity": "Alakerran lämpötila-anturi",
           "dhw_temp_entity": "Käyttövesivaraajan lämpötila-anturi",
           "buffer_tank_temp_entity": "Puskurivaraajan lämpötila-anturi",
@@ -223,10 +223,10 @@
           "solar_radiation_entity": "Valinnainen. Talollasi mitattu auringonpaiste yksikössä W/m². Se kertoo optimoijalle, kuinka paljon aurinkolämpöä talo saa juuri nyt, ja sitä käytetään nykytilaan ja oppimiseen. Odotettu aurinko myöhemmin päivällä tulee Auringonsäteilyn lähde -asetuksesta, ei tästä anturista.",
           "solar_forecast_source": "Mistä auringonsäteily haetaan. \"Sääentiteetti\" käyttää sääintegraatiotasi, joka ei usein julkaise säteilyä lainkaan. \"Open-Meteo\" hakee ilmaisen ennusteen alla olevalle sijainnille; tiliä ei tarvita.",
           "solar_location": "Open-Meteon säteilyennusteessa käytettävä koordinaatti. Oletuksena Home Assistantin kotisijaintisi. Käytössä vain, kun lähteenä on Open-Meteo.",
-          "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä: lattiapiireistä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä laatta pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon lattiaa lämpimämpi, ja suunnitelma uskoisi laatan olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan ja siitä tulee korjausilmoitus. Jätä tyhjäksi, jos lattiapiirissä ei ole anturia.",
+          "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä (alakerrassa, jota lämmitetään pattereilla, patteripiirissä): tästä piiristä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä tämä piiri pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon tätä piiriä lämpimämpi, ja suunnitelma uskoisi piirin olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan ja siitä tulee korjausilmoitus. Jätä tyhjäksi, jos tässä piirissä ei ole anturia.",
           "lower_floor_temp_entity": "Valinnainen, vain kaksivyöhykkeisille. Todellinen lämpömittari alavyöhykkeellä. Ilman sitä alakerta suunnitellaan ja piirretään päähuoneanturin lukeman mukaan, joten alakerta, joka on yläkertaa lämpimämpi tai viileämpi, jää näkymättömiin.",
           "dhw_temp_entity": "Valinnainen mutta suositeltava. Todellinen varaajan lämpötila. Antaa myös käsin tehdyn lämpimän veden tehostuksen nollata legionellaajastimen.",
-          "buffer_tank_temp_entity": "Valinnainen. Kun asetettu, integraatio oppii, kuinka nopeasti puskurivaraaja menettää lämpöä, sen sijaan että luottaisi määritettyyn arvioon.",
+          "buffer_tank_temp_entity": "Valinnainen. Kun asetettu, integraatio oppii, kuinka nopeasti puskurivaraaja menettää lämpöä, sen sijaan että luottaisi määritettyyn arvioon. Jos käytössä on puukattila eikä kahden varaajan mallia, tämä anturi on myös puusekoituksen lämpöpumppupuoli: ilman sitä tuli ei saa hyvitystä suunnitelmassa, ellei puskuri ole yhdistelmävaraaja, jonka käyttövesianturi antaa lukeman.",
           "heat_pump_mode_entity": "Valinnainen. Pumpun oma tilavalitsin - jäähdytys, lämmitys, lämmin vesi tai kahden yhdistelmä. Vain luku, ellei Pumpun toimintatilan ohjaus ole tilassa Ohjaus. Jäähdytys- tai vain lämminvesitilassa oleva pumppu ei voi lämmittää taloa, eikä vain lämmitystilassa oleva voi tehdä lämmintä vettä, joten ilman tätä suunnitelma voi luvata lämpöä, jota pumppu ei juuri nyt pysty tuottamaan. Jos tyhjä, optimoija olettaa pumpun osaavan kaiken.",
           "heat_pump_defrost_entity": "Valinnainen. Päällä, kun pumppu kääntää kiertosuunnan sulattaakseen huurteen ulkoyksikön kennolta. Sulatuksen aikana ostettu sähkö menee kennoon eikä taloon. Huomaa, että monia pumppuja luetaan vain muutaman minuutin välein, joten lyhyet sulatukset jäävät kokonaan huomaamatta: tämä on otos sulatustoiminnasta, ei sekuntikello.",
           "heat_pump_online_entity": "Valinnainen, ja vahvasti suositeltava pilviyhteyden kautta ohjatulle pumpulle. Päällä, kun pumppu on todella tavoitettavissa. Pilvi-integraatio voi julkaista uudelleen viimeisimmät tunnetut lukemansa, vaikka itse pumppu olisi pudonnut verkosta, jolloin kaikki muut anturit näyttävät täysin tuoreilta; tämä on ainoa signaali, joka kertoo muuta. Paikallisessa (LAN) yhteydessä anturit muuttuvat itsestään ei-saatavilla-tilaan, eikä tämä tuo juuri lisää.",
@@ -262,7 +262,7 @@
             "data": {
               "buffer_tank_temp_entity": "Puskurivaraajan lämpötila-anturi",
               "dhw_temp_entity": "Käyttövesivaraajan lämpötila-anturi",
-              "floor_return_temp_entity": "Lattialämmityksen paluuveden lämpötila-anturi",
+              "floor_return_temp_entity": "Lattia- tai patteripiirin paluuveden lämpötila-anturi",
               "heat_pump_defrost_entity": "Sulatus",
               "heat_pump_fault_entity": "Vikahälytys",
               "heat_pump_mode_entity": "Lämpöpumpun toimintatila",
@@ -271,9 +271,9 @@
               "lower_floor_temp_entity": "Alakerran lämpötila-anturi"
             },
             "data_description": {
-              "buffer_tank_temp_entity": "Valinnainen. Kun asetettu, integraatio oppii, kuinka nopeasti puskurivaraaja menettää lämpöä, sen sijaan että luottaisi määritettyyn arvioon.",
+              "buffer_tank_temp_entity": "Valinnainen. Kun asetettu, integraatio oppii, kuinka nopeasti puskurivaraaja menettää lämpöä, sen sijaan että luottaisi määritettyyn arvioon. Jos käytössä on puukattila eikä kahden varaajan mallia, tämä anturi on myös puusekoituksen lämpöpumppupuoli: ilman sitä tuli ei saa hyvitystä suunnitelmassa, ellei puskuri ole yhdistelmävaraaja, jonka käyttövesianturi antaa lukeman.",
               "dhw_temp_entity": "Valinnainen mutta suositeltava. Todellinen varaajan lämpötila. Antaa myös käsin tehdyn lämpimän veden tehostuksen nollata legionellaajastimen.",
-              "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä: lattiapiireistä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä laatta pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon lattiaa lämpimämpi, ja suunnitelma uskoisi laatan olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan ja siitä tulee korjausilmoitus. Jätä tyhjäksi, jos lattiapiirissä ei ole anturia.",
+              "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä (alakerrassa, jota lämmitetään pattereilla, patteripiirissä): tästä piiristä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä tämä piiri pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon tätä piiriä lämpimämpi, ja suunnitelma uskoisi piirin olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan ja siitä tulee korjausilmoitus. Jätä tyhjäksi, jos tässä piirissä ei ole anturia.",
               "heat_pump_defrost_entity": "Valinnainen. Päällä, kun pumppu kääntää kiertosuunnan sulattaakseen huurteen ulkoyksikön kennolta. Sulatuksen aikana ostettu sähkö menee kennoon eikä taloon. Huomaa, että monia pumppuja luetaan vain muutaman minuutin välein, joten lyhyet sulatukset jäävät kokonaan huomaamatta: tämä on otos sulatustoiminnasta, ei sekuntikello.",
               "heat_pump_fault_entity": "Valinnainen. Päällä, kun pumppu ilmoittaa viasta. Optimoija keskeyttää oppimisen sen ollessa päällä. Ilman Vikateksti-entiteettiä kunkin vian alku ja loppu tallennetaan kohtaan Lataa diagnostiikkatiedot, ja numeerisen lukeman koodi heksana. Kun Vikalukitus on päällä (oletus), 10 minuuttia päällä ollut vika keskeyttää myös ohjauksen, kunnes se poistuu.",
               "heat_pump_mode_entity": "Valinnainen. Pumpun oma tilavalitsin - jäähdytys, lämmitys, lämmin vesi tai kahden yhdistelmä. Vain luku, ellei Pumpun toimintatilan ohjaus ole tilassa Ohjaus. Jäähdytys- tai vain lämminvesitilassa oleva pumppu ei voi lämmittää taloa, eikä vain lämmitystilassa oleva voi tehdä lämmintä vettä, joten ilman tätä suunnitelma voi luvata lämpöä, jota pumppu ei juuri nyt pysty tuottamaan. Jos tyhjä, optimoija olettaa pumpun osaavan kaiken.",
@@ -414,6 +414,9 @@
     },
     "no_loaded_config_entry": {
       "message": "Mikään ladattu Heat Pump Optimizerin määrityskohde ei vastannut tätä kutsua"
+    },
+    "set_thermal_params_no_hot_water": {
+      "message": "Käyttövettä ei ole määritetty kohteelle {entry_ids}: {keys} määrittäisi varaajan, jota sillä ei ole; ota käyttövesi ensin käyttöön tai anna entry_id kohdistaaksesi muutoksen kohteeseen, jossa on käyttövesi"
     },
     "set_thermal_params_dhw_min_no_deadband": {
       "message": "Lämpimän veden vähimmäisarvo {minimum} °C ei jätä kuollutta aluetta {setpoint} °C:n asetusarvon alapuolelle; sen on oltava enintään {ceiling} °C"
@@ -672,14 +675,14 @@
             "data": {
               "buffer_tank_temp_entity": "Puskurivaraajan lämpötila-anturi",
               "dhw_temp_entity": "Käyttövesivaraajan lämpötila-anturi",
-              "floor_return_temp_entity": "Lattialämmityksen paluuveden lämpötila-anturi",
+              "floor_return_temp_entity": "Lattia- tai patteripiirin paluuveden lämpötila-anturi",
               "heat_pump_switch_entity": "Lämpöpumpun on/off-kytkin",
               "lower_floor_temp_entity": "Alakerran lämpötila-anturi"
             },
             "data_description": {
-              "buffer_tank_temp_entity": "Valinnainen. Kun asetettu, integraatio oppii, kuinka nopeasti puskurivaraaja menettää lämpöä, sen sijaan että luottaisi määritettyyn arvioon.",
+              "buffer_tank_temp_entity": "Valinnainen. Kun asetettu, integraatio oppii, kuinka nopeasti puskurivaraaja menettää lämpöä, sen sijaan että luottaisi määritettyyn arvioon. Jos käytössä on puukattila eikä kahden varaajan mallia, tämä anturi on myös puusekoituksen lämpöpumppupuoli: ilman sitä tuli ei saa hyvitystä suunnitelmassa, ellei puskuri ole yhdistelmävaraaja, jonka käyttövesianturi antaa lukeman.",
               "dhw_temp_entity": "Valinnainen mutta suositeltava. Todellinen varaajan lämpötila. Antaa myös käsin tehdyn lämpimän veden tehostuksen nollata legionellaajastimen.",
-              "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä: lattiapiireistä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä laatta pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon lattiaa lämpimämpi, ja suunnitelma uskoisi laatan olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan ja siitä tulee korjausilmoitus. Jätä tyhjäksi, jos lattiapiirissä ei ole anturia.",
+              "floor_return_temp_entity": "Valinnainen. Anturi itse lattialämmityspiirissä (alakerrassa, jota lämmitetään pattereilla, patteripiirissä): tästä piiristä palaava vesi mahdollisen puskurivaraajan tai sekoitusventtiilin jälkeen. Se mittaa, kuinka paljon lämpöä tämä piiri pitää sisällään. Älä käytä lämpöpumpun omaa paluuanturia: puskurivaraajallisessa järjestelmässä se lukee lämpöpumpun piiriä, joka on paljon tätä piiriä lämpimämpi, ja suunnitelma uskoisi piirin olevan jo täynnä eikä suunnittelisi lämmitystä. Yli 12 K huonetta korkeampi lukema ohitetaan ja siitä tulee korjausilmoitus. Jätä tyhjäksi, jos tässä piirissä ei ole anturia.",
               "heat_pump_switch_entity": "Valinnainen. Kytkin, jolla lämpöpumppu sammutetaan kalliiksi tunneiksi.",
               "lower_floor_temp_entity": "Valinnainen, vain kaksivyöhykkeisille. Todellinen lämpömittari alavyöhykkeellä. Ilman sitä alakerta suunnitellaan ja piirretään päähuoneanturin lukeman mukaan, joten alakerta, joka on yläkertaa lämpimämpi tai viileämpi, jää näkymättömiin."
             }
@@ -938,7 +941,7 @@
               "external_heat_detection_enabled": "Havaitsee varaajien lämpenemisen, kun lämpöpumppu ei käy. Sen aikana suunniteltu sähköinen lämmin vesi pidätetään — maksaminen veden lämmityksestä, jota jo lämmitetään ilmaiseksi, on kallein mahdollinen virhe.",
               "external_heat_entity": "Jos sinulla on savukaasutermostaatti tai kamiinan kytkin, käytä sitä. Siihen luotetaan automaattista tunnistusta enemmän molempiin suuntiin — se voi kertoa tulen palavan ja se voi kertoa, ettei se pala. Kytkimeen tai apukytkimeen luotetaan, kunnes muutat sitä. Lämpötilaa ilmoittavaan savukaasuanturiin luotetaan tunnin viimeisestä ilmoituksesta: tyhjään paristoon jumittunut kuumaa lukeva anturi pidättäisi muuten lämmitystä loputtomiin.",
               "external_heat_min_rise": "Nosta tätä, jos normaali toiminta laukaisee sen. Tulen ohittaminen maksaa yhden tarpeettoman lämmityskierron; sen virheellinen olettaminen voi jättää sinut ilman lämmintä vettä.",
-              "valve_outlet_temp_entity": "Puun ja lämpöpumpun veden sekoittavasta venttiilistä poistuvan sekoitetun virran lämpötila. Varaajien anturien kanssa se kertoo suunnitelmalle, kuinka suuren osan lämmityksestä tuli juuri nyt kattaa, jolloin sähkölämpö voi vetäytyä sen verran kaikki tai ei mitään -periaatteen sijaan.",
+              "valve_outlet_temp_entity": "Puun ja lämpöpumpun veden sekoittavasta venttiilistä poistuvan sekoitetun virran lämpötila. Varaajien anturien kanssa se kertoo suunnitelmalle, kuinka suuren osan lämmityksestä tuli juuri nyt kattaa, jolloin sähkölämpö voi vetäytyä sen verran kaikki tai ei mitään -periaatteen sijaan. Ilman kahden varaajan mallia sekoituksen lämpöpumppupuoli luetaan puskurivaraajan lämpötila-anturista: jos sitä ei ole asetettu, tuli ei saa hyvitystä, ellei yhdistelmävaraajan käyttövesianturi anna lukemaa.",
               "wood_furnace_efficiency": "Osuus puun energiasta, joka päätyy varaajaan, prosentteina.",
               "wood_lighting_lead_minutes": "Kuinka kauan ennen jaksoa, jossa puu voittaa lämpöpumpun, kattila sytytetään, jotta se on ohittanut lämpenemisvaiheensa ja lataa varaajaa jakson alkaessa. Asettaa sytytysjakson Puu halvempaa kuin lämpöpumppu -anturille.",
               "wood_furnace_enabled": "Pois piilottaa puuanturit, tunnistuksen ja polttoaineen hinnan; tallennetut arvot säilyvät. Pelkkä 500 l:n varaajan tilavuus ei kytke tätä päälle.",
@@ -2615,6 +2618,10 @@
         "silent_mode_power_fraction": {
           "name": "Äänettömän tilan tehon osuus",
           "description": "Osuus tyyppikilven sähkötehosta, jolla lämpöpumppu käy äänettömän jakson sisällä, 0,6–1,0 (pienempi arvo nostetaan arvoon 0,6); mitattu äänettömän tilan katto, jos pumppu tarjoaa sellaisen, korvaa tämän. 1,0 ei rajoita mitään."
+        },
+        "entry_id": {
+          "name": "Määrityskohde",
+          "description": "Rajaa muutos yhteen lämpöpumppuun. Jätä pois, jos haluat soveltaa kaikkiin."
         }
       }
     },
