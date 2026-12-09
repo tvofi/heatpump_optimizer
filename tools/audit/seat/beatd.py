@@ -63,8 +63,9 @@ DOWN, a non-ok last outcome, an ALERT, STALE-CODE), 2 unreadable (table,
 journal line, or the staleness read). An unreadable input is never clean.
 
 FRESH (BEAT-STALE-CHECKOUT, P581). The opener refuses STALE CHECKOUT when the
-beat's tools checkout is behind origin/main on tools/audit/seat or tools/pr
-(pr_args.sh pr_tools_fresh), so after every PASS (not under `--once`) the beat
+beat's tools checkout is behind the promoted toolchain/stable on the seat paths
+(pr_args.sh pr_tools_fresh, toolchain.py `behind --bound 0`); a checkout at
+origin/main is never behind that ref, so after every PASS (not under `--once`) the beat
 measures its own checkout, the one holding this file, with that path-filtered
 count; STATUS's STALE-CODE counts every commit and stays the alarm. Behind,
 it restarts when no job instance is running, the tree is clean (tracked files),
@@ -111,7 +112,7 @@ CLASSES = {None, "orch-checkout"}
 KINDS = {"periodic", "watch"}
 BASE_ENV = ("HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TMPDIR", "SHELL")
 KILL_GRACE_S = 10.0
-SEAT_PATHS = ("tools/audit/seat", "tools/pr")  # pr_args.sh PR_FRESH_PATHS: the opener's STALE CHECKOUT
+SEAT_PATHS = ("tools/audit/seat", "tools/pr")  # the restart onto origin/main filters on these; the opener's STALE CHECKOUT is toolchain.py `behind --bound 0`
 RESTARTED_ENV = "HPO_BEATD_RESTARTED"
 OUTCOMES = ("ok", "failed", "timeout", "locked", "busy", "unreadable")
 LINE_RE = re.compile(

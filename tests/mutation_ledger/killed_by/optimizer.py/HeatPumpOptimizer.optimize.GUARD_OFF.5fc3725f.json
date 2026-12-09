@@ -2,5 +2,5 @@
   "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize GUARD_OFF 5fc3725f",
   "killed_by": "tests/guard_pins.py",
   "old": "                if dhw_pins is not None:",
-  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): GUARD_OFF (`if False:`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 5fc3725f released hot-water step reported'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+  "reason": "Recorded by `mutation_table.py --anchor`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
 }

@@ -2,5 +2,5 @@
   "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CLAMP_DROP 86078a63",
   "killed_by": "tests/guard_pins.py",
   "old": "            rain_intensity = min(avg_future_precip / 2.0, 1.0)",
-  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CLAMP_DROP (`rain_intensity = (avg_future_precip / 2.0)`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 86078a63 downpour capped at the multiplier'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`rain_intensity = (avg_future_precip / 2.0)`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
 }
