@@ -14,3 +14,4 @@
 1796847831 HB alive
 1796848436 HB alive
 1796848539 CKPT prepr clean at 5c1019af04; handing off snapshot 8ba7ec81ee89
+1796848736 DONE handed off 5c1019af04: ledger + cooling killing checks, pairing guard, replay payment; prepr clean
