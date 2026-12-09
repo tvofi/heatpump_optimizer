@@ -16217,7 +16217,11 @@
     "branch": null,
     "note": "cut 2026-12-09 by standing-dispatch from #4174's three solver carries (R11-REINTAKE-dhw-seeds closes at five starts); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P4): owner of #4174 solver carries (five-start close, decision 2026-12-09T00:40Z)"
    },
-   "carry": [],
+   "carry": [
+    "From #4174 (r11-reintake-dhw-seeds-4174-d09), body item 3f1c87a8: D0-s1-01 stays open at the five-start set of main. Finder cells at main, Haswell: winter_typical gap +0.758088, winter_moderate +0.230915 (`tests/optimality.py` D0-s1-01 section at 6d04ae288f, `2 of 93 OPTIMALITY CHECKS FAILED` at main). Rerun the census with `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cells` at a candidate checkout and at its merge base, then `cmp` the two. Precondition for any later fix: a sixth start costs about 2x per replay solve (owner-2026-10-30-away cpu_ratio 1178 against the 589.7 budget of main), so it needs a cheaper descent per added seed or a raise ruled first. Carry: R11-D0-SOLVER-BASINS (items 3f1c87a8)",
+    "From #4174 (r11-reintake-dhw-seeds-4174-d09), body item 4692015b: The flat-fee finding: the fee solve finds a lower-objective basin than the no-fee solve, a property of the multi-start search of the solver. Measured with the B seed set on SkylakeX (the stop file at commit e0bfe031cf of refs/heads/handoff-wip/r11-reintake-dhw-seeds): - no fee: objective 91.208254, both trees; - with the fee: main 109.396637 at 60.713 kWh, B head 109.328011 at 63.285 kWh; - energy split under the fee at 47c0e93392: day 42.97 -> 46.65 kWh, night 18.78 -> 16.63 kWh. - Command: `tools/audit/seat/features_block.py` on the block named in `## Figures`, under `cloud-setup.sh --kernels`. At the set on main the check passes, so the property is latent and would surface again with any wider seed set. Carry: R11-D0-SOLVER-BASINS (items 4692015b)",
+    "From #4174 (r11-reintake-dhw-seeds-4174-d09), body item 476fc3b1: The `warm` residual at winter_moderate and the coordinator.py summer_negative/coord_all_features +0.4400 non-monotone stage, both recorded at 6d04ae288f, were measured on the B seed set. Carry: R11-D0-SOLVER-BASINS (items 476fc3b1)"
+   ],
    "source": "user",
    "files": [
     "custom_components/heatpump_optimizer/optimizer.py",
