@@ -19,3 +19,4 @@
 1796827999 CKPT mutants all killed; figures verified; kernels running snapshot a6afe18c9c16
 1796828471 DONE returned: Fix review: merge b94598f6 on probe/rev-4192-23eaf262 (04955c72)
 1796859201 HB alive
+1796859232 CKPT delta read: 3e201b0d merge (features_surface union), 7b478413 strings, 30b744f3 doc_claims snapshot b05f83b8f288
