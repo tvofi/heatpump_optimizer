@@ -1,0 +1,33 @@
+duty-cycle         water pair    price 0.3 phase 30: shipped 5ce3517137c2 stage_calls 8 runs 48 repeated_points 829 resolved_s 2.72 solve_s 5.19
+duty-cycle         water pair    price 0.3 phase 60: shipped 4732f2696613 stage_calls 8 runs 48 repeated_points 161 resolved_s 0.49 solve_s 2.23
+duty-cycle         water pair    price 0.0 phase 30: shipped f360ff1f5c58 stage_calls 0 runs 0 repeated_points 0 resolved_s 0.00 solve_s 0.89
+duty-cycle         water pair    price 0.0 phase 60: shipped 9457ef56df55 stage_calls 0 runs 0 repeated_points 0 resolved_s 0.00 solve_s 0.55
+duty-cycle         water no pair price 0.3 phase 30: shipped 5ce3517137c2 stage_calls 2 runs 12 repeated_points 170 resolved_s 0.57 solve_s 1.69
+duty-cycle         water no pair price 0.3 phase 60: shipped 34d062f45c3d stage_calls 2 runs 12 repeated_points 9 resolved_s 0.05 solve_s 0.77
+duty-cycle         water no pair price 0.0 phase 30: shipped 79d564c02926 stage_calls 0 runs 0 repeated_points 0 resolved_s 0.00 solve_s 0.80
+duty-cycle         water no pair price 0.0 phase 60: shipped 0a295edb544a stage_calls 0 runs 0 repeated_points 0 resolved_s 0.00 solve_s 0.50
+duty-cycle         water off     price 0.3 phase 30: shipped 73cb7e51475a stage_calls 2 runs 8 repeated_points 129 resolved_s 0.49 solve_s 1.63
+duty-cycle         water off     price 0.0 phase 30: shipped 98064a034f34 stage_calls 0 runs 0 repeated_points 0 resolved_s 0.00 solve_s 0.92
+modulating clamped water pair    price 0.3 phase 30: shipped 3968e14ae2b8 stage_calls 5 runs 30 repeated_points 697 resolved_s 1.98 solve_s 4.00
+modulating clamped water pair    price 0.3 phase 60: shipped 2930f3054f08 stage_calls 8 runs 48 repeated_points 203 resolved_s 0.59 solve_s 2.41
+modulating clamped water pair    price 0.0 phase 30: shipped bd595a99e055 stage_calls 8 runs 48 repeated_points 1101 resolved_s 2.92 solve_s 5.33
+modulating clamped water pair    price 0.0 phase 60: shipped a99411330d1d stage_calls 8 runs 48 repeated_points 169 resolved_s 0.50 solve_s 2.16
+modulating clamped water no pair price 0.3 phase 30: shipped 4215cbd7ca56 stage_calls 1 runs 6 repeated_points 66 resolved_s 0.24 solve_s 1.10
+modulating clamped water no pair price 0.3 phase 60: shipped 2930f3054f08 stage_calls 2 runs 12 repeated_points 9 resolved_s 0.06 solve_s 0.81
+modulating clamped water no pair price 0.0 phase 30: shipped 68fa8b23543f stage_calls 1 runs 6 repeated_points 103 resolved_s 0.35 solve_s 1.44
+modulating clamped water no pair price 0.0 phase 60: shipped a99411330d1d stage_calls 2 runs 12 repeated_points 9 resolved_s 0.05 solve_s 0.67
+modulating clamped water off     price 0.3 phase 30: shipped 73cb7e51475a stage_calls 2 runs 8 repeated_points 129 resolved_s 0.41 solve_s 1.49
+modulating clamped water off     price 0.0 phase 30: shipped 737f5ff0b7c8 stage_calls 2 runs 8 repeated_points 127 resolved_s 0.41 solve_s 1.48
+fixed-speed        water pair    price 0.3 phase 30: shipped c2dc0ea97be8 stage_calls 8 runs 24 repeated_points 18 resolved_s 0.08 solve_s 2.74
+fixed-speed        water pair    price 0.3 phase 60: shipped 371186ccf83e stage_calls 8 runs 24 repeated_points 19 resolved_s 0.09 solve_s 1.68
+fixed-speed        water pair    price 0.0 phase 30: shipped 4626e013a67f stage_calls 8 runs 24 repeated_points 18 resolved_s 0.09 solve_s 3.20
+fixed-speed        water pair    price 0.0 phase 60: shipped 10a1cf2e9ac5 stage_calls 8 runs 24 repeated_points 19 resolved_s 0.07 solve_s 1.61
+fixed-speed        water no pair price 0.3 phase 30: shipped 9f46e9b113e2 stage_calls 1 runs 3 repeated_points 1 resolved_s 0.01 solve_s 1.01
+fixed-speed        water no pair price 0.3 phase 60: shipped d929e2055a5c stage_calls 1 runs 3 repeated_points 1 resolved_s 0.01 solve_s 0.54
+fixed-speed        water no pair price 0.0 phase 30: shipped 09c5732f25b0 stage_calls 1 runs 3 repeated_points 1 resolved_s 0.01 solve_s 1.19
+fixed-speed        water no pair price 0.0 phase 60: shipped 0b8e40fa6195 stage_calls 1 runs 3 repeated_points 1 resolved_s 0.01 solve_s 0.50
+fixed-speed        water off     price 0.3 phase 30: shipped a9b691cb4338 stage_calls 2 runs 5 repeated_points 2 resolved_s 0.02 solve_s 1.04
+fixed-speed        water off     price 0.0 phase 30: shipped 0d97731204fb stage_calls 2 runs 5 repeated_points 2 resolved_s 0.01 solve_s 1.02
+resolved_s total 12.23; unpriced duty-cycle cells that entered the stage 0
+script exit 0
+PROBE {'skipped': 81, 'off_box': 0, 'calls': 101, 'differ': 0, 'max_off': 0.0, 'examples': []}
