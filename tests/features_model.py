@@ -2101,6 +2101,33 @@ for _label, _kw in (("one zone", {}), ("two zones", {"two_zone_enabled": True}))
                 len(_hm_lifts) % _hm_n == 0 and len(_hm_lifts) >= 2 * _hm_n
                 and abs((_hm_store1 + _src1) / (0.6 * _m0) - 1.0) <= 1e-4,
                 f"n={_hm_n} calls={len(_hm_lifts)} store1={_hm_store1:.4f} src1={_src1:.4f} house={0.6 * _m0:.4f}")
+# The cycle's cooling argument (coordinator._update_current_state's
+# observe_water call): a pump in a cooling mode refuses the house meter's
+# reading, which read_house_heat_kw does only when the coordinator passes the
+# arbiter's cooling mode. Driven through the real cycle, the mode select at
+# cool and, as the null control, at heat.
+import asyncio as _hm_aio  # noqa: E402
+
+from harness import FakeEntry as _HmEntry, FakeHass as _HmHass  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _HmCoord  # noqa: E402
+
+
+def _hm_cycle_house_kw(mode):
+    hass = _HmHass({"sensor.indoor": FakeState("21.4"), "sensor.outdoor": FakeState("-3.0"),
+                    "select.mode": FakeState(mode), "sensor.hflow": FakeState("15.0", unit="L/min"),
+                    "sensor.hsup": FakeState("35.0", unit="°C"), "sensor.hret": FakeState("30.0", unit="°C")})
+    coord = _HmCoord(hass, _HmEntry(data={
+        "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "heat_pump_mode_entity": "select.mode", _HF: "sensor.hflow", _HS: "sensor.hsup", _HR: "sensor.hret"}))
+    _hm_aio.run(coord._update_current_state())
+    return coord._flow_bias.house_heat_kw
+
+
+_hm_cyc = {m: _hm_cycle_house_kw(m) for m in ("heat", "cool")}
+R.check("the cycle refuses the house meter's heat while the pump reads a cooling mode "
+        "(null control: in heat the same sensors fold 15 L/min over 5 K)",
+        _hm_cyc["cool"] is None and _hm_cyc["heat"] is not None and abs(_hm_cyc["heat"] - 5.22) < 0.01,
+        f"{_hm_cyc}")
 _hm_r3 = dict(two_zone_enabled=True, wood_tank_configured=True, topology_layout_override="two_tank_4way",
               wood_tank_volume=500.0)
 _hm_m, _ = _hm_model(200.0, **_hm_r3)
