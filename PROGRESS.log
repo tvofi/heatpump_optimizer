@@ -4,3 +4,4 @@
 1796835202 CKPT race reproduced head 4/90, base 0/70 snapshot 6d6c9878ee1b
 1796835346 DONE verdict pushed: blocked code-defect (_FOLD_CTX race), probe/rev-4203-d66792d7 665965212bcf
 1796846167 HB alive
+1796846219 CKPT setup done, packet rendered snapshot 0971d21069ad
