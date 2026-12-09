@@ -10,8 +10,8 @@ Phase 2 adds the floor lift: a room short of its own target raises the
 solve's comfort floor, through the margin array the solver already takes, by
 no more than the house's own band (:func:`resolve`, :func:`floor_limits`).
 
-Module state: two per-coordinator side tables, the last cycle's readings and
-the lift the last solve was given, ``boost.py``'s ``WeakKeyDictionary``
+Module state: three per-coordinator side tables, the last cycle's readings,
+whether the list was whole at the fabric baseline, and the lift the last solve was given, ``boost.py``'s ``WeakKeyDictionary``
 pattern, so the coordinator gains no attribute. A room reading never enters ``InputHealth``: one dead thermostat
 among twenty is this list's to report, as a dropped room, and never an input
 problem or a stale input.
@@ -91,6 +91,26 @@ def summarize(readings: Sequence[RoomReading]) -> RoomSummary | None:
     )
 
 
+def house_c(readings: Sequence[RoomReading], two_zone: bool, fallback_c: float) -> float:
+    """The house's temperature where no indoor thermometer reads, degC
+    (R11-D12-no-indoor-house).
+
+    The summary's mean. Under the quorum, with no list, or on a two-zone
+    model, ``fallback_c``: the previous plan's own value for now (as a tank
+    without a probe is seeded), else the value held. A two-zone house is its
+    upper floor, and the list does not say which floor a room is on
+    (:func:`gate`'s ``two_zone``).
+    """
+    measured = measured_c(readings, two_zone)
+    return fallback_c if measured is None else measured
+
+
+def measured_c(readings: Sequence[RoomReading], two_zone: bool) -> float | None:
+    """The summary's mean, degC; None under the quorum, with no list, or on a two-zone model."""
+    summary = None if two_zone else summarize(readings)
+    return None if summary is None else summary.mean_c
+
+
 _READINGS: WeakKeyDictionary[Any, tuple[RoomReading, ...]] = WeakKeyDictionary()
 
 
@@ -102,6 +122,39 @@ def record(owner: Any, readings: Sequence[RoomReading]) -> None:
 def readings_of(owner: Any) -> tuple[RoomReading, ...]:
     """``owner``'s last readings; () before the first cycle or with no list."""
     return _READINGS.get(owner, ())
+
+
+def whole_c(readings: Sequence[RoomReading], two_zone: bool) -> float | None:
+    """The whole list's mean, degC: the learners' evidence where no indoor
+    thermometer reads (R11-D12-no-indoor-learners). None with no list, on a
+    two-zone model (:func:`house_c`), or while any room is unusable: a mean
+    over the rooms that read moves when one drops out, with no heat behind it."""
+    temps = [usable_c(r) for r in readings]
+    if two_zone or not temps or None in temps:
+        return None
+    return sum(t for t in temps if t is not None) / len(temps)
+
+
+#: Per owner, whether the list was whole at the open interval's baseline and
+#: at the one after it, which :func:`advance` moves beside the fabric baseline.
+_WHOLE: WeakKeyDictionary[Any, tuple[bool, bool]] = WeakKeyDictionary()
+
+
+def advance(owner: Any, two_zone: bool) -> None:
+    """Move ``owner``'s baseline bit with its fabric baseline: the interval
+    now closing opened at the previous bit. The first, with no baseline before
+    it, opens at this one: nothing replays from no baseline."""
+    now = whole_c(readings_of(owner), two_zone) is not None
+    _WHOLE[owner] = (_WHOLE.get(owner, (now, now))[1], now)
+
+
+def whole_since(owner: Any, two_zone: bool) -> bool | None:
+    """Whether ``owner``'s list is whole now and was at the closing
+    interval's opening; None where it cannot be (no list, two-zone)."""
+    readings = readings_of(owner)
+    if two_zone or not readings:
+        return None
+    return whole_c(readings, two_zone) is not None and _WHOLE.get(owner, (True, True))[0]
 
 
 def published(readings: Sequence[RoomReading], lift: HeldLift | None = None) -> RoomsView:
