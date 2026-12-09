@@ -5,3 +5,4 @@
 1796835346 DONE verdict pushed: blocked code-defect (_FOLD_CTX race), probe/rev-4203-d66792d7 665965212bcf
 1796846167 HB alive
 1796846219 CKPT setup done, packet rendered snapshot 0971d21069ad
+1796846309 CKPT selftest 183/0 at head; mutants M1 killed M2 survives snapshot d89b737ed5ae
