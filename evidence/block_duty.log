@@ -3,7 +3,7 @@
   ok   BLOCK_HOURS is 2
   ok   the store's lead is the longest boost; a block's own lead stays two hours
   ok   a block is live until its own end and not after
-  ok   expiry at the end drops the block and does not settle a block
+  ok   expiry at the end drops a space block and settles its learner tail
   ok   a block dated more than two hours ahead is clamped to two hours
   ok   a space block replacing a live boost sets the settling tail and clears the boost
   ok   a DHW block replacing a boost does not set the space settling tail
@@ -24,16 +24,16 @@
   ok   a missing room below the rail counts
   ok   sysid and a stale plan release a block
   ok   no snapshot is not a reason
-  ok   a due cycle releases the block before the overlay and asks to persist
+  ok   a due cycle holds the block off before the overlay, keeps it, and persists nothing
   ok   a coordinator with no arbiter inputs has no release reason
   ok   a non-mapping payload is not a legionella reason
   ok   a planned demand window releases the tank floor
   ok   restore keeps a future block and a future boost, not one dated now
   ok   a block dated at this instant is not still live
-  ok   an already-expired block is not released
-  ok   a live block with no floor is kept
+  ok   an already-expired block is not held off
+  ok   a live block with no floor is kept in force
   ok   turning a block on refreshes
-  ok   a due cycle refuses the on-press
+  ok   a due cycle holds the on-press off and keeps it (R-B: the block resumes)
   ok   a block switch reads the block channel
   ok   a boost switch does not read the block channel
   ok   a boost switch reads the boost channel
@@ -44,7 +44,7 @@
   ok   a space block turns both into dhw, space into idle, and idle stays idle
   ok   a DHW block turns both into space
   ok   the cold lease is strict: a room at the plan is not below it
-  ok   the arbiter releases a block a floor forbids before it serves a duty
+  ok   the arbiter pops no block a floor forbids: the verdict is boost.apply's, the block kept
   ok   both channels blocked is idle
   ok   a commanded or held disinfection cycle writes its temperature, not the configured set-point
   ok   a configured set-point above the disinfection temperature is never lowered to it
@@ -182,8 +182,63 @@
   ok   the coordinator's input read puts both hysteresis sensors into the state
   ok   null control: with neither entity configured both state fields are None
   ok   the coordinator's input read puts the hot-water set-point entity's grid into the state
+  ok   a six-hour panel block zeroes hot water and space, tagged as a block
+  ok   the arbiter drops hot water and space at +3 h of a six-hour block (past the switches' two)
+  ok   cancel clears both channels
+  ok   a full block: heat_pump_on false, mode idle, and step_supply off
+  ok   invariant: a single-channel space block keeps heat_pump_on and the plan's mode
+  ok   a blocked space step publishes the ECL displace minimum; null control: unblocked keeps the plan's
+  ok   setpoint-row: a block leaves the planned setpoint (record_setpoint_override's baseline)
+  ok   valve-target: a blocked step keeps the plan's valve target
+  ok   the room at its floor holds the space block off and keeps it
+  ok   held off, the arbiter serves space again while hot water stays blocked
+  ok   held off, the space duty is the plan's and the supply follows the plan
+  ok   recovered +0.6 K inside the 60 min minimum: still held off
+  ok   recovered +0.6 K after 60 min: the block resumes
+  ok   at its end the block is gone, its verdict with it
+  ok   hysteresis: a room +-0.1 K at the plan line never clears the +0.5 K resume margin in 4 h; null control (margins and minimum zeroed) flaps
+  ok   a block held off resumes at most once per 60 min (the minimum), whatever the reading
+  ok   precondition: the select reads cooling and the switch reads on
+  ok   a full block over cooling writes the supply OFF, marks it and persists the mark
+  ok   null control: with no block and no mark the link passes cooling's None
+  ok   a DHW hold-off during a full block in cooling writes ON once (R-B), mark kept until it lands
+  ok   the ON landed: the mark clears and the link writes nothing more
+  ok   the block resumes: OFF again and the mark re-armed
+  ok   the block ends: ON once over cooling
+  ok   marker-only-if-on: a switch already off is not marked, and nothing turns it on at the end
+  ok   cooling with no supply switch: the space block switch reports cooling not blocked; null control: with one, absent
+  ok   the block link sits after supply_write and inside hold_supply, the frost gate and the fault gate
+  ok   a latched frost hold turns the block link's OFF into ON
+  ok   a space block freezes the learners and its cancel leaves a settling tail
+  ok   null control: no block, no freeze
+  ok   the outdoor resume margin: 0.5 K above the rail still holds off, 1.5 K resumes; null: no margin, none
+  ok   the tank resume margin: 1.5 K above its minimum still holds off, 2.5 K resumes; null: no margin, none
+  ok   a space block projects the learners' freeze to its end plus the tail of its length
+  ok   the room resume margin: 0.3 K above the floor still holds off; null: no margin, none
+  ok   a held-off DHW block: the arbiter serves hot water again while space stays blocked
+  ok   a blocked channel's reason is an idle code: the settlement books no planned heat on it
+  ok   the coordinator hands the overlay the ECL displace minimum a space block writes
+  ok   a block in force keeps the step's duty; held off, duty_switch's leg order applies again
+  ok   null control: no boost and no block project no freeze, a running tail projects itself
+  ok   a space block pressed after a spent tail starts the boosted sum afresh
+  ok   a space block ending at a cycle persists its learner tail; null control: no block, no write
+  ok   a verdict whose block is gone is dropped
+  ok   a held-off block resumes at exactly the 60 min minimum
+  ok   a full block outside cooling passes a held-back None: no OFF written over a write the gate withheld
+  ok   a held-off block's switch keeps its window and says why it is held off
+  ok   D12 supply switch only: the full block suppresses its write; null control byte-identical
+  ok   D12 ECL displace: the full block suppresses its write; null control byte-identical
+  ok   D12 setpoint writers (attributes only): the full block suppresses its write; null control byte-identical
+  ok   D12 compressor frequency: the full block suppresses its write; null control byte-identical
+  ok   D12 DHW tank or combi: the full block suppresses its write; null control byte-identical
+  ok   D12 tankless: the full block suppresses its write; null control byte-identical
+  ok   D12 buffer / mixing valve: the full block suppresses its write; null control byte-identical
+  ok   D12 no power_normalized key (fixed-mode row): the full block suppresses its write; null control byte-identical
+  ok   D12 duty control: a full block serves the idle row; null control keeps the duty
+  ok   D12 room sensor absent: cold lease holds the block off; outdoor absent too: nothing does
+  ok   D12 E9 cooling, tankless, space block freed: extend writes no OFF over cooling; null control: over a live block the supply stays OFF
   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the ledger's closed rows survive persist_record -> load_record, beside the written record
-heatpump_optimizer_dl_pump_duty: stored instant 2026-12-06T10:30:00+00:00 is ahead of the clock; bounded to 2026-12-06 10:15:00+00:00
+heatpump_optimizer_dl_pump_duty: stored instant 2026-12-09T12:45:00+00:00 is ahead of the clock; bounded to 2026-12-09 12:30:00+00:00
   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: a row stamped one step ahead of the clock (a clock moved back) is clamped by the store's load and then not restored; null control: the same row one step in the past is
   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: a row off the step grid, one with an unknown verdict and one that is no mapping are not restored; the good row beside them is
   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: a step closed device-fault survives persist_record -> load_record and is one of the duty step sensor's options; null control: the step with no fault pass is idle-instead, kept too
@@ -196,4 +251,4 @@ heatpump_optimizer_dl_pump_duty: stored instant 2026-12-06T10:30:00+00:00 is ahe
   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the step's mode write is noted step and the off restore's release
   ok   R11-OUTSIDE-DUTY-LEDGER-KEPT: the duty step sensor exists under observe and not under off; unavailable until a row closes, then the row's verdict, written once on the close signal
 
-ALL 194 BLOCK DUTY CHECKS PASSED
+ALL 249 BLOCK DUTY CHECKS PASSED

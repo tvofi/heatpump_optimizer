@@ -95,6 +95,8 @@ binary_sensor.fault has reported a fault since 2026-07-10T11:49:00+00:00: the op
   ok   the sweep's hot-water bound: with the tank below the pump's own start temperature (48 - 5 = 43 degC) the pass serves hot water; at it, above it, with no tank reading or no hysteresis read it stays space; a probe and a fit keep today's suspension on the same cold tank
   ok   the power feedback is off in a sweep's hold: a plan step at the level is the loop's, the same level under the sweep's action is not
   ok   the routing invariant (draw_range.fold, the one place): a sweep's interval below the band top reaches no window, no idle reading and no ceiling row; at the band top it is a ceiling row marked sweep and still no window sample; held at the gate it is no idle reading
+  ok   a sweep's interval is no approach sample (draw_range.fold): at an entry the learned approach covers, the sweep's band-top draw leaves the entry bin as it was and is still its ceiling row; the plan's own interval there is a sample (the control)
+  ok   a sweep's mark ends with its interval (draw_range.fold commits the map rows before a hot-water interval returns): the plan's next space interval is a window sample after the sweep's charge as after its space interval
   ok   null: the same three intervals with no sweep pass in them route as before -- the window, a ceiling row marked probe, an idle reading
   ok   a sweep's band-top interval is ceiling evidence only by the probe's own rule: not frozen, distorted or defrosting, running above standby, an experiment's interval, with no hot water asked
   ok   the flag is the interval's: the fold reads and clears it, so the first plan interval after a sweep reaches the window again; a hot-water stand-down pass marks its interval a sweep's too
@@ -162,5 +164,16 @@ Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the o
   ok   R11-D12-no-indoor-house: the cold rails read a stand-in house as unknown -- below -10 degC the lease hands space heat back, the space block releases cold and the hot-water lease ends; an indoor reading (either quorum) and a room quorum stay the room they measure
   ok   R11-D12-no-indoor-house: the arbiter's disinfecting flag is the legionella guard's memo, True only on True
   ok   R11-D12-no-indoor-house: boost's room floor releases the space block on a measured house at the floor (indoor or room quorum), never on the plan's stand-in
+  ok   R11-D12-no-indoor-house: the resume test's margins apply to the measured room and leave a stand-in house unknown
 
-ALL 108 FEATURE CHECKS (ACTUATION SEAM) PASSED
+-- R11-SEAM-product-text: the diagnose button's refusal carries no worker text (#3798)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+The interval diagnosis could not run for test_entry: process worker cannot start: dg-planted
+  ok   the diagnose button refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
+
+-- R11-MUTPIN-pump-arbiter: the arbiter's boundaries -- the echo window, the set-point tolerance, the lease's warm room
+  ok   a differing reading at exactly the echo window's end is written back; one a second inside it is not
+  ok   a set-point reading exactly the tolerance from the write is held; 0.5 K from it differs
+  ok   a room exactly at the plan's temperature keeps the DHW-only lease past it; one 0.1 K below is handed Heating + DHW
+
+ALL 115 FEATURE CHECKS (ACTUATION SEAM) PASSED
