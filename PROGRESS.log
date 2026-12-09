@@ -4,3 +4,4 @@
 1796776366 CKPT worktree cut from origin/main snapshot 9d1e65a2061c
 1796776962 HB alive
 1796776973 CKPT scope change committed, self-test green without mutants snapshot 53f0f87ad6ec
+1796777205 CKPT merged predecessor tip, docs aligned, live after-run measured snapshot 144780b22f6f
