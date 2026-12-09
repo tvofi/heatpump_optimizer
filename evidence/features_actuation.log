@@ -162,9 +162,11 @@ Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the o
 
 -- R11-D12-no-indoor-house: the cold rails with no indoor reading
   ok   R11-D12-no-indoor-house: the cold rails read a stand-in house as unknown -- below -10 degC the lease hands space heat back, the space block releases cold and the hot-water lease ends; an indoor reading (either quorum) and a room quorum stay the room they measure
+  ok   R11-D12-no-indoor-learners: the duty-switch learner's space demand reads a measured room under the plan's 22.0 (indoor 21, a cold quorum) and none from a warm one or from the 21.0 stand-in (no quorum, no rooms, two zones)
   ok   R11-D12-no-indoor-house: the arbiter's disinfecting flag is the legionella guard's memo, True only on True
   ok   R11-D12-no-indoor-house: boost's room floor releases the space block on a measured house at the floor (indoor or room quorum), never on the plan's stand-in
   ok   R11-D12-no-indoor-house: the resume test's margins apply to the measured room and leave a stand-in house unknown
+  ok   R11-D12-no-indoor-learners x resume margins: a held-off space block's resume test widens a measured room's floor and cold lease by their margins, never reads the stand-in as a room at the floor, and below the widened rail reads it as unknown (cold)
 
 -- R11-SEAM-product-text: the diagnose button's refusal carries no worker text (#3798)
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -176,4 +178,5 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a set-point reading exactly the tolerance from the write is held; 0.5 K from it differs
   ok   a room exactly at the plan's temperature keeps the DHW-only lease past it; one 0.1 K below is handed Heating + DHW
 
-ALL 115 FEATURE CHECKS (ACTUATION SEAM) PASSED
+ALL 117 FEATURE CHECKS (ACTUATION SEAM) PASSED
+rc=0

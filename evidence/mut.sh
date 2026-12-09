@@ -1,12 +1,16 @@
 #!/bin/bash
-# usage: mut.sh <name> <file> <python-old> <python-new> <tests...>
-cd $HOME/wt
-name=$1; f=$2; old=$3; new=$4; shift 4
-python3 - "$f" "$old" "$new" <<'PY' || { echo "$name: PATTERN-MISS"; exit 0; }
-import sys; p,o,n=sys.argv[1:]; s=open(p).read()
-assert s.count(o)==1, s.count(o); open(p,'w').write(s.replace(o,n))
+# Hand mutants over the production lines the added check rests on; run features_actuation only.
+cd "$1"
+PA=custom_components/heatpump_optimizer/pump_arbiter.py
+run() { name=$1; file=$2; old=$3; new=$4
+  python3 - "$file" "$old" "$new" <<'PY' || { echo "$name NOAPPLY"; return; }
+import sys; p,o,n=sys.argv[1:]; s=open(p).read(); assert s.count(o)==1, s.count(o); open(p,'w').write(s.replace(o,n))
 PY
-res=""
-for t in "$@"; do PYTHONPATH=tests/hastub timeout 900 python3 tests/$t.py > /tmp/mut_${name}_${t}.log 2>&1; rc=$?; res="$res $t:rc=$rc($(grep -cE "^ *(FAIL|FAILED)" /tmp/mut_${name}_${t}.log) fail)"; done
-git checkout -q -- "$f"
-echo "$name:$res"
+  out=$(PYTHONPATH=tests/hastub timeout 230 python3 tests/features_actuation.py 2>&1); rc=$?
+  git checkout -q -- "$file"
+  if [ $rc -ne 0 ]; then echo "$name KILLED rc=$rc"; echo "$out" | grep -i 'FAIL' | grep -i 'resume' | head -3; else echo "$name SURVIVED"; fi
+}
+run below_plan_no_roomk $PA 'float(room) < float(planned) + room_k' 'float(room) < float(planned)'
+run below_plan_unknown_false $PA 'return room is None or planned is None or' 'return planned is None or room is not None and'
+run room_c_standin $PA 'return getattr(self.state, "room_temperature", None) if self.house_measured else None' 'return getattr(self.state, "room_temperature", None)'
+git status --porcelain
