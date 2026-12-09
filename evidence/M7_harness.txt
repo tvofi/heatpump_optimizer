@@ -1,4 +1,0 @@
-  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/draw_range.py", line 1033, in is_plan_idle_reading
-    and IDLE_MARGIN * drawn_kw < min_kw
-        ~~~~~~~~~~~~^~~~~~~~~~
-TypeError: unsupported operand type(s) for *: 'float' and 'NoneType'
