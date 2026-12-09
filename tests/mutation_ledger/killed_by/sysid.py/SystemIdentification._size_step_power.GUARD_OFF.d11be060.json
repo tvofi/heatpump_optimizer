@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._size_step_power GUARD_OFF d11be060",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if best is not None:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): GUARD_OFF (`if False:`) fails the `R11-MUTPIN-sysid d11be060` check of tests/guard_pins.py, which requires a sized step to log the one-state prediction at DEBUG; NULL mutant survived."
+}
