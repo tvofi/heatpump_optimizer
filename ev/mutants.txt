@@ -1,0 +1,3 @@
+M1-global-ctx-inproc rc 1 ['selftest_scope self-test: 183 checks, 1 failed'] ['FAIL fold: two folds at once over two roots each fold their own root, as each does alone (R11-CI-SELFTEST-TIMEOUT race)']
+M2-fork-parent-global rc 0 ['selftest_scope self-test: 183 checks, 0 failed'] []
+M4-initializer-deleted rc 1 ['    measured, broken, failed = trace_steps(root, steps, want)']
