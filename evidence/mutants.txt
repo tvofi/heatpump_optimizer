@@ -1,0 +1,9 @@
+MUTANT 766 [if slot["place"] != place: -> if False:] rc=1 fails:  FAIL R11-MUTPIN-topology each heading lists only the slots at its own place| FAIL R11-MUTPIN-topology a two-zone house lists the lower zone and floor loop, one zone d|
+MUTANT 769 [if not slot["entity"] and slot.get("manual_setpoint") is not None: -> if False:] rc=1 fails:  FAIL R11-MUTPIN-topology a valve target with no entity shows its manual setpoint|
+MUTANT 812 [if setup["two_zone"]: -> if False:] rc=1 fails:  FAIL R11-MUTPIN-topology a two-zone house lists the lower zone and floor loop, one zone d|
+MUTANT 833 [if valve: -> if False:] rc=1 fails:  FAIL R11-MUTPIN-topology a valve target with no entity shows its manual setpoint| FAIL R11-MUTPIN-topology a throttling valve is named with its mode and its slots|
+MUTANT 873 [if gap_lines: -> if False:] rc=1 fails:  FAIL R11-MUTPIN-topology a priced sensor gap adds the gap panel; an unpriced one does not|
+MUTANT 915 [if cop_true <= 0.0 or cop_guess <= 0.0: -> if False:] rc=1 fails:  FAIL R11-MUTPIN-topology a zero or negative COP prices no miss instead of dividing by it|
+MUTANT 915 [cop_true <= 0.0 -> cop_true < 0.0] rc=1 fails:  FAIL R11-MUTPIN-topology a zero or negative COP prices no miss instead of dividing by it|
+MUTANT 915 [cop_guess <= 0.0 -> cop_guess < 0.0] rc=1 fails:  FAIL R11-MUTPIN-topology a zero or negative COP prices no miss instead of dividing by it|
+MUTANT 1037 [if not entity_id: -> if False:] rc=1 fails:  FAIL R11-MUTPIN-topology a Pulse-shaped candidate with no entity id is skipped, not propo|

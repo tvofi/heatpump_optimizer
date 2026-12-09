@@ -1,0 +1,15 @@
+review_carry: 79812ef90 -> c6e7f4b2f  main=origin/main
+  branch-only commits: 11
+  why: 3f9578b0de5c5142f18b3e407d2c1d8fc1e3c3db is not the automatic merge of its parents
+  dc9a68793  Merge origin/main into fix/r11-mutpin-topology
+  8fa7641d9  Merge commit 'dc9a68793f4cdb9a388a27dcba49acdf9c5bbf45' into fix/r11-mutpin-topology
+  9d7684183  Merge remote-tracking branch 'origin/main' into fix/r11-mutpin-topology
+  545cb0ae5  audit: re-cut D5 s6 under its unit cap, the split already on main
+  2dbbce10a  Merge remote-tracking branch 'origin/main' into work/r11-mutpin-topology-4146-d09
+  520bf2735  Merge commit '2dbbce10a067b10bad8795932deaf2388b4b4b0d' into fix/r11-mutpin-topology
+  ff19255f7  Merge remote-tracking branch 'origin/main' into fix/r11-mutpin-topology
+  1de9535e2  Merge origin/main into fix/r11-mutpin-topology
+  f780666f5  mutation: drop the survivor row this branch's ledger kills
+  3f9578b0d  Merge origin/main d6da72aa into fix/r11-mutpin-topology
+  c6e7f4b2f  Merge commit '3f9578b0de5c5142f18b3e407d2c1d8fc1e3c3db' into fix/r11-mutpin-topology
+review_carry: FRESH-REVIEW

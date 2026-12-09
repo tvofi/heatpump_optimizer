@@ -1,73 +1,11 @@
-GUARD_OFF 0
-RETURN_DEL 0
-CMP_BOUND 0
-BOOLOP 0
-CLAMP_DROP 0
-CONST 0
-RAISE_DEL 0
-survivors-rows 0
+merge-base d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4
+GUARD_OFF UNPINNED: 0
+CMP_BOUND UNPINNED: 0
+RETURN_DEL UNPINNED: 0
+BOOLOP UNPINNED: 0
+CLAMP_DROP UNPINNED: 0
+survivor rows topology: 0
+survivor rows topology at base: 5
 STRUCTURE RATCHET PASSED
   MODE: SCOPED -- 3 script(s) run, 37 scoped out.
-  changed files (22), measured against the recorded closures in tests/closures.json:
-      tests/guard_pins.py
-      tests/mutation_ledger/killed_by/topology.py/_advisor_replay.RETURN_DEL.fee1234a.json
-      tests/mutation_ledger/killed_by/topology.py/_sensor_gap_lines.GUARD_OFF.e757547d.json
-      tests/mutation_ledger/killed_by/topology.py/_slot_lines.GUARD_OFF.19d00597.json
-      tests/mutation_ledger/killed_by/topology.py/_slot_lines.GUARD_OFF.e4322dcb.json
-      tests/mutation_ledger/killed_by/topology.py/layout_edges.GUARD_OFF.ca80a601.json
-      tests/mutation_ledger/killed_by/topology.py/looks_like_pulse_power.GUARD_OFF.624a2695.json
-      tests/mutation_ledger/killed_by/topology.py/outdoor_cop_miss_sek.CMP_BOUND.d3739792.json
-      tests/mutation_ledger/killed_by/topology.py/outdoor_cop_miss_sek.GUARD_OFF.d3739792.json
-      tests/mutation_ledger/killed_by/topology.py/peak_miss_sek.RETURN_DEL.b2319fea.json
-      tests/mutation_ledger/killed_by/topology.py/rank_sensor_advisor.GUARD_OFF.78863994.json
-      tests/mutation_ledger/killed_by/topology.py/rank_sensor_gaps.RETURN_DEL.d0d73124.json
-      tests/mutation_ledger/killed_by/topology.py/render_text_summary.GUARD_OFF.38068798.json
-      tests/mutation_ledger/killed_by/topology.py/render_text_summary.GUARD_OFF.75061fb1.json
-      tests/mutation_ledger/killed_by/topology.py/render_text_summary.GUARD_OFF.9415431e.json
-      tests/mutation_ledger/killed_by/topology.py/render_text_summary.GUARD_OFF.a97a8002.json
-      tests/mutation_ledger/killed_by/topology.py/suggest_house_power_entity.GUARD_OFF.84888766.json
-      tests/mutation_ledger/killed_by/topology.py/suggest_house_power_entity.RETURN_DEL.da9e8e97.json
-      tests/mutation_ledger/survivor_triage/topology.py/_window_peak.GUARD_OFF.39926352.json
-      tests/mutation_ledger/survivor_triage/topology.py/_window_peak.GUARD_OFF.e2ff8077.json
-      tests/mutation_survivors.json
-      RUN   tests/doc_claims.py
-      RUN   tests/entities.py
-      RUN   tests/guard_pins.py
-      SKIP  tests/arch_score.py  (closure: 165 files, no changed file is in its measured closure)
-      SKIP  tests/arch_score_head.py  (closure: 158 files, no changed file is in its measured closure)
-      SKIP  tests/backtest.py  (closure: 49 files, no changed file is in its measured closure)
-      SKIP  tests/block_duty.py  (closure: 146 files, no changed file is in its measured closure)
-      SKIP  tests/boost_drift_replay.py  (closure: 123 files, no changed file is in its measured closure)
-      SKIP  tests/boost_duration.py  (closure: 134 files, no changed file is in its measured closure)
-      SKIP  tests/card.mjs  (closure: 138 files, no changed file is in its measured closure)
-      SKIP  tests/card_drift.mjs  (closure: 139 files, no changed file is in its measured closure)
-      SKIP  tests/config_flow_steps.py  (closure: 163 files, no changed file is in its measured closure)
-      SKIP  tests/cycle_lane.py  (closure: 122 files, no changed file is in its measured closure)
-      SKIP  tests/debug_collect.py  (closure: 135 files, no changed file is in its measured closure)
-      SKIP  tests/deployment_shape.py  (closure: 158 files, no changed file is in its measured closure)
-      SKIP  tests/edge.py  (closure: 48 files, no changed file is in its measured closure)
-      SKIP  tests/env_drift.py  (closure: 228 files, no changed file is in its measured closure)
-      SKIP  tests/features.py  (closure: 180 files, no changed file is in its measured closure)
-      SKIP  tests/features_actuation.py  (closure: 127 files, no changed file is in its measured closure)
-      SKIP  tests/features_inputs.py  (closure: 120 files, no changed file is in its measured closure)
-      SKIP  tests/features_model.py  (closure: 143 files, no changed file is in its measured closure)
-      SKIP  tests/features_plan.py  (closure: 136 files, no changed file is in its measured closure)
-      SKIP  tests/features_surface.py  (closure: 156 files, no changed file is in its measured closure)
-      SKIP  tests/finite_boundary.py  (closure: 149 files, no changed file is in its measured closure)
-      SKIP  tests/frontend.py  (closure: 6 files, no changed file is in its measured closure)
-      SKIP  tests/golden.py  (closure: 230 files, no changed file is in its measured closure)
-      SKIP  tests/ha_contract.py  (closure: 37 files, no changed file is in its measured closure)
-      SKIP  tests/harness_headers.py  (closure: 442 files, no changed file is in its measured closure)
-      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
-      SKIP  tests/manual_plan.py  (closure: 141 files, no changed file is in its measured closure)
-      SKIP  tests/md_tables.mjs  (closure: 10 files, no changed file is in its measured closure)
-      SKIP  tests/open_meteo.py  (closure: 4 files, no changed file is in its measured closure)
-      SKIP  tests/optimality.py  (closure: 49 files, no changed file is in its measured closure)
-      SKIP  tests/plan_view.py  (closure: 127 files, no changed file is in its measured closure)
-      SKIP  tests/solar_alignment.py  (closure: 121 files, no changed file is in its measured closure)
-      SKIP  tests/stress.py  (closure: 54 files, no changed file is in its measured closure)
-      SKIP  tests/structure.py  (closure: 118 files, no changed file is in its measured closure)
-      SKIP  tests/typing_ruler.py  (closure: 118 files, no changed file is in its measured closure)
-      SKIP  tests/validate.py  (closure: 48 files, no changed file is in its measured closure)
-      SKIP  tests/wood_advisor.py  (closure: 127 files, no changed file is in its measured closure)
 FEATURES FREEZE: HOLDS (0 refusal(s))
