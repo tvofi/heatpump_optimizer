@@ -1,41 +1,41 @@
-Fix review: blocked 26cd0864ffd28bbe6007d32a70a461eb86ce7c15 mutation-vacuous: vacuous_probe rule C lines store.py:589, :592, :593 LINE-REVERT unanswered in the body
+Fix review: merge 0e9d2eaae03e82a54e2b987b810c60975bb40d7f
 
-bus-nonce: 0decacd53dd282447ff14354550f95ad
+bus-nonce: 23b246b563fd70607828df6cd8a22cf1
 
-Round: 1 (first review of #4170).
+Round: 2 (a later round over the reviewed head 26cd0864ffd28bbe6007d32a70a461eb86ce7c15; the scope is the delta).
 
-## Block
+## Scope
 
-The round note (R11-RCA-MUTATION-VACUOUS overlay) makes every rule A/B/C line `vacuous_probe.py` prints, if the body does not answer it, a mutation-vacuous block for a reviewer. At this head it prints `VACUOUS-PROBE: FAIL -- ... rule A 0, B 0, C 3`: `LINE-REVERT UNMEASURED` on `custom_components/heatpump_optimizer/store.py:589` (`written/silent/0` whole=), `:592` (night hour whole=) and `:593` (night minute whole=) (ev/vacuous_probe.txt). The body proves `:594 LINE_REVERT` and `:592`/`:593 CONST_SWAP` but gives no result for these three line reverts.
+The delta `git diff 26cd0864ff 0e9d2eaae0` touches one file: `tests/finite_boundary.py`, +46 lines (`_DUTY_PAIR`, `_DUTY_EDGES`, `_duty_written_pair_check` and its call in `_main`). It adds no production line, so the review is not widened (fix-review.md step 12).
 
-The block is about the body only. Run at this head, each of the three is killed, and no mutant survives (ev/probe.txt):
-`PROOF custom_components/heatpump_optimizer/store.py:589 LINE_REVERT: killed by tests/finite_boundary.py, which the diff changed; green on the head and on an inert edit` (the same line for :592 and :593). Fix: add these three PROOF lines to `## Mutation proof` and re-run `vacuous_probe.py` against the edited body. No code change is owed, and the head does not move.
+## Previous verdict
+
+- Block (mutation-vacuous, store.py:589/:592/:593 LINE_REVERT unanswered): resolved. `## Mutation proof` now carries the three PROOF lines. `vacuous_probe.py` at this head prints `VACUOUS-PROBE: PASS -- 2 changed production file(s); rule A 0, B 0, C 0 (4 line revert(s), 0 hand-owed)` (ev/vacuous_probe.txt).
+- The round-1 night_before item (an out-of-clock reading) was dismissed at that round, and the delta does not change it. Carry: dismissed: unreachable on a clock-ranged register, as ruled in round 1
+- Note (body-stale `## Head`): resolved. `## Head` names 0e9d2eaae0, which is the live head.
+- Note (body-figure `.whole` grep): the wording is unchanged. Carried below as a paperwork note.
 
 ## Findings
 
-- Residual: `night_before` holds the device's own reading (`pump_arbiter._observed`: `int(round(float(raw)))`, unbounded). Within a session, a register reading outside 0-23 or 0-59 is still held for the off restore. With this change, the same value is dropped when the record loads after a restart. store.py already declared that domain at the base, and a number entity ranged as a clock cannot hold such a value, so behaviour changes only for an out-of-clock reading that cannot be written back anyway. Carry: dismissed: unreachable on a clock-ranged register; the loader now matches the base's declared domain
-- Note: body-stale: `## Head` names fea0bf0732 as the head. The head is 26cd0864ff, which is fea0bf0732 plus the bot's `ci: pin killed mutants` (2 ledger files). `mutant_run.py --pin-only fea0bf07 26cd0864` printed `PIN-ONLY: the reviewed diff did not move`. Carry: dismissed: paperwork, the fixer updates it with the block's body edit
-- Note: body-figure: the D12 matrix says `git grep -n "\.whole\b" custom_components/` "returns only store.py's own declarations". At this head it returns nothing. The conclusion (no production reader of `.whole`) holds. Carry: dismissed: the conclusion holds, only the wording is off
+- Note: body-figure: the D12 matrix still says `git grep -n "\.whole\b" custom_components/` "returns only store.py's own declarations". At the last head it returned nothing. Its conclusion holds: no production code reads `.whole`. Carry: dismissed: paperwork; the conclusion holds and only the wording is off
 
 ## Evidence
 
-- CI: `merge_train.py classify 26cd0864ffd28bbe6007d32a70a461eb86ce7c15 --pr 4170` printed `GREEN 26cd0864ffd28bbe6007d32a70a461eb86ce7c15 pending: none red: none`. The check-runs API at the head (ev/checks.txt) shows only `tests / nightly-status` red, and `merge_train.py owed-reds` does not list it, so it is not owed.
-- Merge: `git merge-tree --write-tree origin/main 26cd0864ffd28bbe6007d32a70a461eb86ce7c15` exited 0, so it merges cleanly.
+- Head: the PR's live head is 0e9d2eaae03e82a54e2b987b810c60975bb40d7f (pulls API), which is the head reviewed here (ev/HEAD.txt).
+- CI: `merge_train.py classify 0e9d2eaae03e82a54e2b987b810c60975bb40d7f --pr 4170` printed `GREEN 0e9d2eaae03e82a54e2b987b810c60975bb40d7f pending: none red: none`, rc=0. The check-runs API at the head lists 68 runs: 42 success, 26 skipped, none red (ev/checks.txt). No red is owed an answer.
+- Merge: `git merge-tree --write-tree origin/main 0e9d2eaae0` exited 0, so it merges cleanly.
 - Roles: `git diff merge-base...origin/main -- dev/governance/roles/` is empty.
-- Mutation proof: the six targeted probes are all PROOF, killed by tests/finite_boundary.py: store.py:589, :592, :593, :594 LINE_REVERT; arbiter_record.py:231 CMP_BOUND; :230 CONST_SWAP (ev/probe.txt).
-- Fix revert: `writable`'s night branch reverted to the base line makes tests/finite_boundary.py fail `2 of 128 FINITE BOUNDARY CHECKS FAILED`, `RESULT domain_refused=8`, rc=1. Both the domain sweep and `_duty_night_bounds_check` fail (ev/revert_writable.txt). The pinned test fails with the fix reverted.
-- Kernels: `cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/finite_boundary.py` printed `ran SkylakeX Haswell Sandybridge Nehalem; red on none`, with `ALL 128 FINITE BOUNDARY CHECKS PASSED` on each (ev/kernels_head.txt).
-- Figures re-derived at the base 0dca3ae40a and the head (ev/base_fb.txt, ev/kernels_head.txt). All match the body:
-  - domain_cell_spent 82 to 80
-  - domain_whole_fields 82 to 91
-  - domain_cell_fields 204 to 202
-  - domain_fields 1444 to 1458
-  - domain_probes 1106 to 1120
-  - class_mutants 6103 to 6249
-  - class_seams 0 and 0
-  - domain_refused 0 and 0
-  - checks 127 to 128
-- Metric: the `_A6_CELL_SPENT` fall of 2 is earned by the `whole=` declarations. Reverting the declaration lines is killed (PROOF above).
-- VERSION, manifest, RELEASE_NOTES.md and both claim files are untouched. No golden moved.
-- D12: the matrix rows checked against the code. The night-register writes are bounded by `quiet_windows.wall_clock` (minutes mod 1440). `writable`'s only callers are `load_record` and `_restored_slots`, so the "unreached" rows are unreached. No D12 row is reachable and untested.
-- Not re-derived: prepr's diff-mutants line and archscore `dS +0.0000` (CI's `arch-score` is green at the head).
+- Kernels: `cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/finite_boundary.py` printed `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`, with `ALL 129 FINITE BOUNDARY CHECKS PASSED` under each kernel (ev/kernels_head.txt). That matches the body's 129.
+- Targeted mutants of the new check, each applied by hand at this head and run under `tests/finite_boundary.py`. Each diff and each FAIL line is in ev/mutants.txt. On every mutant, `_duty_written_pair_check` ("a bad silent value or an out-of-clock night register drops that slot's (value, at) pair ...") FAILS, for the reason the body states:
+  - store.py:589 LINE_REVERT (`_FLAG,`): rc=1, 2 of 129 failed (the pair check and the cell-only check)
+  - store.py:592 LINE_REVERT (whole= removed): rc=1, 2 of 129
+  - store.py:593 LINE_REVERT (whole= removed): rc=1, 2 of 129
+  - store.py:592 hi 23 to 24: rc=1, 2 of 129 (the pair check and `_duty_night_bounds_check`)
+  - store.py:593 hi 59 to 60: rc=1, 2 of 129
+  - arbiter_record.py:231, the fix reverted to the base line (unbounded): rc=1, 3 of 129 (the domain sweep, the night-bounds check and the pair check). The pinned test fails with the fix reverted.
+  - arbiter_record.py:230 `top = 24`: rc=1, 2 of 129
+  - arbiter_record.py:230 `else 60`: rc=1, 2 of 129
+- A first copy of this run had a sed bug and applied no mutant. Its output is not evidence, and it is not in ev/.
+- Not re-derived at this head: the domain RESULT figures. They were re-derived at 26cd0864ff in round 1, and the delta adds a check without touching the seed or the sweep. Also not re-derived: prepr's diff-mutants line and archscore `dS +0.0000` (CI's `arch-score` is green at the head).
+- VERSION, the manifest, RELEASE_NOTES.md and both claim files are untouched by the delta.
+- D12: the delta is test-only and reaches no new axis. The round-1 matrix check stands.
