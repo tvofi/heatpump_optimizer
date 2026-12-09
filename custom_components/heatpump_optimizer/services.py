@@ -872,6 +872,25 @@ def _refuse_house_fields_on_two_zones(hass: HomeAssistant, params: Mapping[str, 
             )
 
 
+def _refuse_presence_without_tank(
+    params: Mapping[str, Any], targets: list[tuple[str, Any]]
+) -> None:
+    """Refuse ``dhw_windows`` or ``dhw_tank_volume`` naming an entry with no hot water.
+
+    Both are presence keys (``dhw_enabled_from_config``): stored on such an
+    entry they configured a tank it never had, and the plan heated it (carry 0
+    of R11-D12-apply-schedule-dhw). Switching hot water on is apply_topology's
+    ``dhw`` field, so the call is refused, as set_boost refuses a hot-water
+    boost there.
+    """
+    presence = sorted(k for k in _HOT_WATER_PRESENCE_KEYS if params.get(k) is not None)
+    if presence:
+        keys = ", ".join(presence)
+        _refuse_hot_water_without_tank(
+            targets, "set_thermal_params_no_hot_water",
+            f"{keys} would configure a tank it does not have", keys=keys)
+
+
 async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> None:
     """Handle the set_thermal_parameters service call."""
     params = dict(call.data)
@@ -897,18 +916,7 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
         except DHWWindowError as err:
             raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
 
-    # `dhw_windows` and `dhw_tank_volume` are presence keys
-    # (``dhw_enabled_from_config``): stored on an entry with no hot water they
-    # configured a tank it never had, and the plan heated it (carry 0 of
-    # R11-D12-apply-schedule-dhw). Switching hot water on is apply_topology's
-    # ``dhw`` field, so the call is refused, as set_boost refuses a hot-water
-    # boost there.
-    presence = sorted(k for k in _HOT_WATER_PRESENCE_KEYS if params.get(k) is not None)
-    if presence:
-        keys = ", ".join(presence)
-        _refuse_hot_water_without_tank(
-            targets, "set_thermal_params_no_hot_water",
-            f"{keys} would configure a tank it does not have", keys=keys)
+    _refuse_presence_without_tank(params, targets)
 
     # #1910: the quiet specs get the same pre-write refusal, canonicalised
     # so what is stored is what the optimizer will read back, plus the
