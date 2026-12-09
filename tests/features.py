@@ -52701,7 +52701,7 @@ _f14_tp = {
     f: _asyncio.run(_f14_param_field(f, v))
     for f, v in _F14_PARAM_VALUES.items()
 }
-_f14_schema_keys = set(_f14_services.SERVICE_SCHEMA_SET_THERMAL_PARAMS.schema)
+_f14_schema_keys = set(_f14_services.SERVICE_SCHEMA_SET_THERMAL_PARAMS.schema) - {"entry_id"}  # routing, popped before any write
 _f14_tp_lost = [
     f for f, (foot, ok) in _f14_tp.items() if foot and not ok
 ]
