@@ -2131,8 +2131,9 @@ def self_test() -> int:
     def shared(x: str, y: str) -> int:
         return next((i for i, (c, d) in enumerate(zip(x, y)) if c != d), min(len(x), len(y)))
 
-    def block_end(t: str) -> int:
-        return t.index("\n" + SEAT_MARKER + "\n") + len(SEAT_MARKER) + 2
+    def block_end(t: str) -> int:  # 0 where the marker is missing, which the checks below then fail on
+        at = t.find("\n" + SEAT_MARKER + "\n")
+        return at + len(SEAT_MARKER) + 2 if at >= 0 else 0
     pairs = {r: seats(r) for r in ROLES}
     check("two seats of one role, every role, whole prompt and stub alike, share every byte up to and including "
           "the marker line, and first differ in the seat line right after it (R11-PROMPT-CACHE)",
