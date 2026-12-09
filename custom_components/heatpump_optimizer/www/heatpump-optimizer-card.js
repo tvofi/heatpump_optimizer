@@ -85,6 +85,7 @@ const STRINGS = {
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Away indicator",
     "health.input_buffer_tank_temp_entity": "Buffer tank temperature sensor",
+    "health.input_buffer_tank_temp_entity_system_water": "System water temperature sensor",
     "health.input_compressor_freq_entity": "Compressor frequency entity",
     "health.input_dhw_disinfection_switch_entity": "Pump's disinfection switch",
     "health.input_dhw_inlet_entity": "Cold water inlet sensor",
@@ -1024,6 +1025,7 @@ const STRINGS = {
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Indikator för bortavaro",
     "health.input_buffer_tank_temp_entity": "Temperaturgivare för buffertank",
+    "health.input_buffer_tank_temp_entity_system_water": "Temperaturgivare för systemvatten",
     "health.input_compressor_freq_entity": "Entitet för kompressorfrekvens",
     "health.input_dhw_disinfection_switch_entity": "Pumpens desinfektionsbrytare",
     "health.input_dhw_inlet_entity": "Givare för inkommande kallvatten",
@@ -1911,6 +1913,7 @@ const STRINGS = {
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Abwesenheitsanzeige",
     "health.input_buffer_tank_temp_entity": "Temperatursensor Pufferspeicher",
+    "health.input_buffer_tank_temp_entity_system_water": "Temperatursensor Systemwasser",
     "health.input_compressor_freq_entity": "Entität der Verdichterfrequenz",
     "health.input_dhw_disinfection_switch_entity": "Desinfektionsschalter der Pumpe",
     "health.input_dhw_inlet_entity": "Sensor für Kaltwasserzulauf",
@@ -11100,8 +11103,11 @@ function healthInputLabel(key, topo) {
  * on this install. The floor-loop return probe sits on the lower zone's
  * emitter loop, so the published lower answer (`zone_emitters`) names it, as
  * the setup diagram's slot does; with no answer it keeps the options flow's
- * own label, which names both loops. */
+ * own label, which names both loops. A buffer the model does not run as a
+ * store is the system's water, as its box and slot are titled. */
 const HEALTH_INPUT_BY_ROLE = {
+  buffer_tank_temp_entity: (topo) => (topo && topo.buffer && topo.buffer.is_store === false
+    ? "health.input_buffer_tank_temp_entity_system_water" : undefined),
   floor_return_temp_entity: (topo) => ({
     floor: "health.input_floor_return_temp_entity_floor",
     radiators: "health.input_floor_return_temp_entity_radiators",

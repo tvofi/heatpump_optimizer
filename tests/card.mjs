@@ -5860,8 +5860,16 @@ const restartStates = (patch = {}) => {
   check("an input the role table does not name keeps its own label",
     healthInputLabel("buffer_tank_temp_entity", { zone_emitters: { lower_zone: "radiators" } })
       === STR.en["health.input_buffer_tank_temp_entity"]);
+  const sysTopo = { buffer: { volume_l: 35, is_store: false, max_temp: 70 } };
+  check("a buffer that is not a store names its probe the system water on the health page; a store keeps the options flow's label",
+    healthInputLabel("buffer_tank_temp_entity", sysTopo) === "System water temperature sensor"
+      && healthInputLabel("buffer_tank_temp_entity", { buffer: { ...sysTopo.buffer, is_store: true } })
+        === STR.en["health.input_buffer_tank_temp_entity"]
+      && healthInputLabel("buffer_tank_temp_entity", null) === STR.en["health.input_buffer_tank_temp_entity"],
+    healthInputLabel("buffer_tank_temp_entity", sysTopo));
   const variants = ["health.input_floor_return_temp_entity_floor",
-    "health.input_floor_return_temp_entity_radiators"];
+    "health.input_floor_return_temp_entity_radiators",
+    "health.input_buffer_tank_temp_entity_system_water"];
   check("each role label exists in every language the card carries",
     Object.keys(STR).every((lang) => variants.every((k) => typeof STR[lang][k] === "string")),
     Object.keys(STR).join(","));

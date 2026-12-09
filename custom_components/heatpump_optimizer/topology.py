@@ -571,11 +571,15 @@ def _layouts_for(config: Mapping[str, Any]) -> list[Layout]:
     contradicted = answers["upper_zone"] not in (None, EMITTER_RADIATORS) or (
         answers["lower_zone"] not in (None, EMITTER_FLOOR))
     return [
-        dataclass_replace(layout, **dict(zip(
-            ("label", "description", "requirement"), _LAYOUT_TEXT_POSITIONAL[layout.key])))
-        if contradicted and layout.key in _LAYOUT_TEXT_POSITIONAL else layout
+        _positional(layout) if contradicted and layout.key in _LAYOUT_TEXT_POSITIONAL else layout
         for layout in LAYOUTS.values()
     ]
+
+
+def _positional(layout: Layout) -> Layout:
+    """``layout`` with its text naming each floor by position."""
+    label, description, requirement = _LAYOUT_TEXT_POSITIONAL[layout.key]
+    return dataclass_replace(layout, label=label, description=description, requirement=requirement)
 
 
 def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
