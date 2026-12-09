@@ -89,6 +89,7 @@ whenever it and the code disagree, so it cannot fall behind a release.
 | House heat-loss learner | yes | yes | yes | yes | yes | needs indoor sensor | yes | yes | yes | — |
 | Room thermometers and room lift | yes | yes | yes | yes | yes | yes | needs room list | yes | yes | — |
 | Two-zone house model | yes | yes | yes | yes | yes | yes | yes | needs two zones | yes | — |
+| Live peak guard [7] | needs hot-water tank or heat-curve entity | yes | yes | yes | yes | yes | yes | yes | needs hot-water tank or heat-curve entity | — |
 
 [1] Measured, not derived: the check sets up every install the table enumerates and requires a published plan on each.
 
@@ -101,6 +102,8 @@ whenever it and the code disagree, so it cannot fall behind a release.
 [5] A buffer counts as a store with a throttling mixing valve and at least 100 L; a smaller tank is still modelled, not planned around.
 
 [6] Where wood is configured, the saving counts the heat wood delivered and does not deduct what the firewood cost.
+
+[7] Offered only where it has something to hold back: electric hot water the plan heats, or a heat-curve output, which the ECL110 topics on the heat-curve page also provide. It also needs a power meter, the whole house's or the heat pump's own.
 <!-- end supported-installs -->
 
 ## Adding the integration

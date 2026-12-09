@@ -83,7 +83,9 @@
      "owner": "coordinator.py", "planned": "R11-D12-no-indoor-learners"},
     {"id": "rooms", "label": "Room thermometers and room lift", "gate": {"kind": "k2", "key": "CONF_ROOM_TEMPERATURE_ENTITIES"},
      "owner": "entry_config.py"},
-    {"id": "two-zone", "label": "Two-zone house model", "gate": {"kind": "k1", "call": "thermal_model.two_zone_from_config"}, "owner": "thermal_model.py"}
+    {"id": "two-zone", "label": "Two-zone house model", "gate": {"kind": "k1", "call": "thermal_model.two_zone_from_config"}, "owner": "thermal_model.py"},
+    {"id": "peak-guard", "label": "Live peak guard", "gate": {"kind": "k1", "call": "power_guard.has_lever"}, "owner": "coordinator.py",
+     "note": "Offered only where it has something to hold back: electric hot water the plan heats, or a heat-curve output, which the ECL110 topics on the heat-curve page also provide. It also needs a power meter, the whole house's or the heat pump's own."}
   ],
   "not_user_facing": {
     "day_overrides_enabled": "an option toggle on the hot-water page (per-day windows), not an install axis",
