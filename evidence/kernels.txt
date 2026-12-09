@@ -1,4 +1,4 @@
 
-ALL 83 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 93 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
