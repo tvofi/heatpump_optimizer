@@ -1,0 +1,53 @@
+MUTANT custom_components/heatpump_optimizer/boost.py:1037 LINE_REVERT  room = getattr(snap.state, "room_temperature", None)
+MUTANT custom_components/heatpump_optimizer/coordinator.py:5646 LINE_REVERT  raw = learner_room_unread(ctx._config) or self._learning_frozen(
+MUTANT custom_components/heatpump_optimizer/coordinator.py:8999 LINE_REVERT  or learner_room_unread(ctx._config)) is not None:
+MUTANT custom_components/heatpump_optimizer/coordinator.py:9781 LINE_REVERT  actual_now = None if learner_room_unread(ctx._config) else ctx._current_state.room_temperature
+MUTANT custom_components/heatpump_optimizer/pump_arbiter.py:1698 LINE_REVERT  room, tank = getattr(inp.state, "room_temperature", None), getattr(inp.state, "dhw_temperature", None)
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1614 LINE_REVERT  def learner_room_unread(config: Any) -> str | None:
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1633 LINE_REVERT  if config is None:
+MUTANT custom_components/heatpump_optimizer/boost.py:1037 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:5646 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:9781 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/pump_arbiter.py:1698 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1633 GUARD_OFF  if False:
+MUTANT custom_components/heatpump_optimizer/coordinator.py:2587 GUARD_OFF  if False:
+MUTANT custom_components/heatpump_optimizer/coordinator.py:2588 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:2590 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:4146 CONST_SWAP  disinfecting=self._legionella.disinfect.memo is False,
+MUTANT custom_components/heatpump_optimizer/coordinator.py:5611 CALL_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:6495 CALL_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:9391 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:2589 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:4130 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:6497 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:9390 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/coordinator.py:9982 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/pump_arbiter.py:371 CONST_SWAP  house_measured: bool = False
+MUTANT custom_components/heatpump_optimizer/pump_arbiter.py:375 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/pump_arbiter.py:1464 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/pump_arbiter.py:1470 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/pump_arbiter.py:1470 CMP_BOUND  return room is None or planned is None or float(room) <= float(planned) + room_k
+MUTANT custom_components/heatpump_optimizer/pump_arbiter.py:1499 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/pump_arbiter.py:371 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/pump_arbiter.py:1469 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:105 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:111 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:133 GUARD_OFF  if False:
+MUTANT custom_components/heatpump_optimizer/rooms.py:134 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:135 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:148 CONST_SWAP  _WHOLE[owner] = (_WHOLE.get(owner, (now, now))[2], now)
+MUTANT custom_components/heatpump_optimizer/rooms.py:155 GUARD_OFF  if False:
+MUTANT custom_components/heatpump_optimizer/rooms.py:156 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:157 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:157 CONST_SWAP  return whole_c(readings, two_zone) is not None and _WHOLE.get(owner, (True, True))[1]
+MUTANT custom_components/heatpump_optimizer/rooms.py:104 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:110 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:132 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:140 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:147 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:148 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/rooms.py:154 STMT_DEL  pass
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1635 GUARD_OFF  if False:
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1636 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1637 RETURN_DEL  pass
+MUTANT custom_components/heatpump_optimizer/thermal_model.py:1611 STMT_DEL  pass
