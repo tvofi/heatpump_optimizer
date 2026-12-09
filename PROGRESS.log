@@ -1,3 +1,4 @@
 1796782414 INIT r11-reviewer-r11-owner-flow-meter-heat-p2
 1796782424 HB alive
 1796782549 CKPT verdict pushed d7e2a83eb8: revise class-open snapshot 482b8456f876
+1796782554 DONE design-verdict/r11-owner-flow-meter-heat-p2 d7e2a83eb8: revise 186a6afae3 class-open (D12 matrix: emitters, secondary heat, flow units, small buffer)
