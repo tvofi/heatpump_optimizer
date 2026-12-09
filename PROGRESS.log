@@ -19,3 +19,4 @@
 1796808787 CKPT amendment written snapshot c1306014aa3c
 1796808802 DONE design amendment 1 (dr-nsub bounded fixed-point k) pushed: design/r11-owner-flow-meter-heat-p2 fd74be7df3
 1796810018 HB alive
+1796810109 CKPT metered_step fixed point built, harness reproduces design table snapshot 496928b08359
