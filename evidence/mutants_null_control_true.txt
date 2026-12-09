@@ -16,3 +16,4 @@ SURVIVED custom_components/heatpump_optimizer/rooms.py:140 STMT_DEL  pass
 SURVIVED custom_components/heatpump_optimizer/rooms.py:147 STMT_DEL  pass
 SURVIVED custom_components/heatpump_optimizer/rooms.py:148 STMT_DEL  pass
 SURVIVED custom_components/heatpump_optimizer/rooms.py:154 STMT_DEL  pass
+rc=0

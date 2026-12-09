@@ -1,8 +1,0 @@
-== features_model
-AttributeError: module 'heatpump_optimizer.thermal_model' has no attribute 'ROOMS_PARTIAL_FREEZE'
-== features_inputs
-AttributeError: module 'heatpump_optimizer.external_heat' has no attribute '_NO_MIX'
-== features_actuation
-AttributeError: module 'heatpump_optimizer.off_restore' has no attribute '_COOLING_RESTORES'
-== guard_pins
-ImportError: cannot import name 'format_day_selector' from 'heatpump_optimizer.dhw_schedule' (/root/wtb/custom_components/heatpump_optimizer/dhw_schedule.py)
