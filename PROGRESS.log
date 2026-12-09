@@ -1,2 +1,3 @@
 1796808609 INIT r11-nightly-slow-lane-4183-mut
 1796808622 HB alive
+1796808832 CKPT tie-margin check added; 3 mutants KILLED by features block snapshot a674b36350a1
