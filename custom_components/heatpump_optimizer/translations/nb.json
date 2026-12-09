@@ -2050,7 +2050,7 @@
   "entity": {
     "climate": {
       "heat_pump_optimizer": {
-        "name": "Heat Pump Optimizer",
+        "name": "Varmepumpeoptimalisator",
         "state_attributes": {
           "preset_mode": {
             "state": {
@@ -2145,7 +2145,7 @@
         "name": "Returtemperatur for gulvvarme"
       },
       "heat_pump_action": {
-        "name": "Heat Pump: handling",
+        "name": "Varmepumpehandling",
         "state": {
           "boost": "Maksimal ytelse",
           "comfort": "Komfort",

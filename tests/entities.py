@@ -11001,10 +11001,9 @@ R.check(
     and not _pt_title_case({"title": "Heat Pump Optimizer setup (DHW, Nord Pool)"}),
 )
 
-# One quote style per language (D4-s3-07): German writes „…“; English,
-# Swedish, Finnish, Norwegian and Danish the straight quote (the Nordic
-# typographic forms ”…”, «…» and »…« are refused with the rest, so each
-# catalogue keeps the one style its siblings use). A straight quote right after "=" is markup (an
+# One quote style per language (D4-s3-07). German writes „…“. English,
+# Swedish, Finnish, Norwegian and Danish write the straight quote, and the
+# Nordic typographic forms ”…”, «…» and »…« are refused with the rest. A straight quote right after "=" is markup (an
 # HTML attribute in a card string), not copy. Every shipped language needs a
 # rule here, so a new one cannot ship without its own.
 _PT_STYLE_BAD = {

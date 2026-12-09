@@ -2050,7 +2050,7 @@
   "entity": {
     "climate": {
       "heat_pump_optimizer": {
-        "name": "Heat Pump Optimizer",
+        "name": "Lämpöpumpun optimoija",
         "state_attributes": {
           "preset_mode": {
             "state": {
@@ -2145,7 +2145,7 @@
         "name": "Lattialämmityksen paluuveden lämpötila"
       },
       "heat_pump_action": {
-        "name": "Heat Pump: toiminta",
+        "name": "Lämpöpumpun toiminta",
         "state": {
           "boost": "Enimmäisteho",
           "comfort": "Mukavuus",

@@ -5560,7 +5560,10 @@ def check_ha_free_imports():
 
 #: The word each shipped catalogue writes after a count of minutes; a language
 #: missing here fails the pre-fill hold check below rather than passing unread.
-_MINUTES_WORD = {"en": "minutes", "sv": "minuter", "de": "Minuten"}
+_MINUTES_WORD = {
+    "en": "minutes", "sv": "minuter", "de": "Minuten",
+    "fi": "minuuttia", "nb": "minutter", "da": "minutter",
+}
 #: The pre-fill pages, which the enumeration below must reach in every catalogue.
 _PREFILL_FAULT_KEYS = (("config", "device_prefill"), ("options", "modbus_prefill"))
 
