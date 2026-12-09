@@ -1,0 +1,6 @@
+ok  23b null: a completed success job with a lagging or empty `steps` list is not carried over: unsettled, not uploaded
+ok  24 null: a step-less job still in progress is unsettled
+ok  25 own run, attempt 2: earlier-attempt jobs listed with `steps: []` are settled and their legs read (['code-scanning alert 7 (py/code-injection)'])
+ok  26 null: the same jobs from the current attempt are mid-write: unsettled at the bound, never passed ("FAIL this run's codeql jobs were not listed finished after 600 s")
+ok  27 null: a job listing no `run_attempt` with `steps: []` is not carried over ("FAIL this run's codeql jobs were not listed finished after 600 s")
+codescan_wait self-test: 28 checks, 0 failed
