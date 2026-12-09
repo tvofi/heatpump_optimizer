@@ -1767,21 +1767,21 @@ R.section("The DHW planner prices the coil at the published plan's wood (R11-NIG
 # The wood temperatures the DHW planner prices the coil at must be the ones the
 # published plan's coil reads, and the draws it credits the ones that coil
 # applies. The planner once re-derived the coil's drain beside the physics
-# (RCA coil-drain: +2.1 K, then -3.5 K on this fixture), and a check reading the
+# (RCA coil-drain: +2.1 K, then -3.5 K on this fixture). A check reading the
 # step-start wood passed a 0.67 K over-credit that breached the DHW floor at a
-# low cop_scale; the read compared is the physics' own mid-step one.
+# low cop_scale, so the read compared is the physics' own mid-step one.
 #
-# Which build priced the published schedule is decided by object identity,
-# never by value or by recording order: equal schedules from two arms, or from
-# an entry and a replan in one arm, are distinct objects. _wf_pair takes the
-# published walk (the walk whose output `is shipped.walk`), the published build
-# B (the build whose schedule `is` the dhw input of the _realize_joint call
-# whose output `is shipped.dhw`), and the requirement build Q (the build whose
-# requirement `is shipped.kept[1]`, the one _lowest_arm restores). The pricing
-# build P is Q when Q's schedule is within production's own adoption tolerance
-# (_co_optimize's `np.allclose(replanned, dhw_power, atol=1e-4)`) of B's, else
-# B. A published schedule priced at zero space power is not filtered out:
-# that is the case these checks exist to catch.
+# Object identity, never value or recording order, decides which build priced
+# the published schedule. Equal schedules from two arms are distinct objects,
+# and so are an entry's and a replan's in one arm. _wf_pair takes three records.
+# The published walk is the walk whose output `is shipped.walk`. The published
+# build B is the build whose schedule `is` the hot-water input of the
+# _realize_joint call whose output `is shipped.dhw`. The requirement build Q is
+# the build whose requirement `is shipped.kept[1]`, which _lowest_arm restores.
+# The pricing build P is Q when Q's schedule is within production's own
+# adoption tolerance of B's, else B. That tolerance is _co_optimize's
+# `np.allclose(replanned, dhw_power, atol=1e-4)`. A published schedule priced
+# at zero space power is not filtered out: these checks exist to catch it.
 import heatpump_optimizer.optimizer as _wf_mod  # noqa: E402
 import heatpump_optimizer.thermal_model as _wf_tm  # noqa: E402
 from golden import make as _wf_mk, START as _WF_START, SCENARIOS as _WF_SC  # noqa: E402
