@@ -1,3 +1,4 @@
 1796822349 INIT r11-rev-4199
 1796822361 HB alive
 1796822534 CKPT replayed real listings: fix does not fire snapshot d68cd4415222
+1796822575 DONE blocked 64e89342 harness: fix premise contradicted by cited runs; verdict at probe/rev-4199-480eb3c5 a2ac52ee
