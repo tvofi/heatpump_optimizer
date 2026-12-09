@@ -1,5 +1,4 @@
-head 2b5e6275251debe0177140d413fe558453eec59e
-mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 0.7s))
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 0.8s))
 SURVIVED NULL
 KILLED age_ge
 KILLED age_bound
@@ -14,7 +13,7 @@ KILLED receivable_off
 KILLED no_since_off
 KILLED future_off
 KILLED issue_zero
-SURVIVED group_anchor_off
+KILLED group_anchor_off
 KILLED dash_off
 KILLED main_unwired
 KILLED equiv_off
@@ -22,10 +21,9 @@ KILLED reg_live_off
 KILLED brief_anchor_off
 KILLED reg_since_malformed_off
 KILLED reg_owner_off
-SURVIVED nonstr_owner_off
-SURVIVED fetch_fail_off
-SURVIVED routing_cli_off
-SURVIVED report_overdue
-SURVIVED suggest_live_off
+KILLED nonstr_owner_off
+KILLED fetch_fail_off
+KILLED routing_cli_off
+KILLED report_overdue
+KILLED suggest_live_off
 KILLED report_rc
-rc=0

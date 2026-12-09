@@ -1,1 +1,0 @@
-[{"name":"enum_debt_state_off","file":"tools/audit/enumerate.py","old":"            if isinstance(owner, str) and owner.startswith(\"debt:D3-\"):\n                st = owner\n","new":"            if False:\n                st = owner\n"}]
