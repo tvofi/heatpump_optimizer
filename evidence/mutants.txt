@@ -1,0 +1,16 @@
+MUTANT topo-drop-fi rc=1 :: 1 of 577 FEATURE CHECKS (surface) FAILED ::   FAIL every D12 setup row reads the same plant in every language, with every slot label and summary heading translated
+MUTANT topo-drop-da rc=1 :: 1 of 577 FEATURE CHECKS (surface) FAILED ::   FAIL every D12 setup row reads the same plant in every language, with every slot label and summary heading translated
+MUTANT card-da-delkey:   FAIL  every card language is key-for-key with en and keeps en's placeholders
+MUTANT card-da-delkey:   FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+MUTANT card-da-delkey: 2 CARD CHECK(S) FAILED
+MUTANT card-da-rename:   FAIL  the card carries a dictionary for every language the integration ships, and no other
+MUTANT card-da-rename:   FAIL  UX-HEALTH A: every card language names its optional-field marker
+MUTANT card-da-rename:   FAIL  hover spec: every card language names its no-data wording
+MUTANT topo-fi-radiator rc=0 :: ALL 577 FEATURE CHECKS (surface) PASSED :: 
+MUTANT topo-nb-radiator rc=0 :: ALL 577 FEATURE CHECKS (surface) PASSED :: 
+MUTANT narr-fi-idle-surface rc=0 :: ALL 577 FEATURE CHECKS (surface) PASSED :: 
+MUTANT narr-nb-ph-surface rc=0 :: ALL 577 FEATURE CHECKS (surface) PASSED :: 
+MUTANT narr-fi-idle-features rc=1 :: 2 of 6492 FEATURE CHECKS FAILED ::   FAIL every template language carries every reason key (fi)
+  FAIL every template language uses en's placeholders per key, one per shipped catalogue  [['da', 'de', 'en', 'fi', 'nb', 'sv']: ['fi:idle'] -- a placeholder present in one language and absent in the other is a sentence that cannot be said]
+MUTANT narr-nb-ph-features rc=1 :: 1 of 6492 FEATURE CHECKS FAILED ::   FAIL every template language uses en's placeholders per key, one per shipped catalogue  [['da', 'de', 'en', 'fi', 'nb', 'sv']: ['nb:manual_plan'] -- a placeholder present in one language and absent in the other is a sentence that cannot be said]
+MUTANT topo-fi-radiator-features rc=0 :: ALL 6492 FEATURE CHECKS PASSED :: 
