@@ -1,3 +1,4 @@
 1796782233 INIT r11-ci-rate-budget-p2
 1796782241 INIT r11-ci-rate-budget-p2
 1796782249 HB alive
+1796782340 CKPT read brief, churn_guard and self-test; designing back-off snapshot e07e79838c7d
