@@ -1,0 +1,1 @@
+1 1796859486 NOTE Your body_push was refused twice (23:26Z, 23:35Z) for head-stale: BODY.md has no '## Head' line naming the code sha. Add a section '## Head' whose line is the full 40-hex sha 625274c8c4be13a0a51b15f7ce27fd804ad5fe36 (exactly that, on its own line), then body_push again. If you push code again, name the new sha instead. This is CP: hand off now.
