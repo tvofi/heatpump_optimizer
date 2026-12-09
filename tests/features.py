@@ -106538,7 +106538,8 @@ for _mode_label, _kw in (("no valve", {"mode": "none"}),):
     _hm_m, _hm_s = _hm_model(300.0, **_kw)
     _a = _hm_m.simulate_step(_hm_s, 1.0, 0.0)
     _b = _hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=7.0)
-    R.check(f"{_mode_label}: the house meter is not read (the pump's heat is the emitters')", _a == _b)
+    R.check(f"{_mode_label}: the house meter is not read (the pump's heat is the emitters')",
+            _a == _b and _hm_m._step_house == _hm_vs.MeteredStep(), str(_hm_m._step_house))
 # Modelled zero with heat metered: unforced, flagged, nothing fabricated.
 _hm_m, _hm_s = _hm_model(300.0)
 _hm_cold = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=30.0, outdoor_temperature=0.0,
@@ -106687,6 +106688,11 @@ R.check(
     [(s.power_kw, s.measured) for s in _hm_s3] == [(4.0, True), (3.0, False), (2.5, True), (3.0, False)],
     str([(s.when.minute, s.power_kw, s.measured) for s in _hm_s3]),
 )
+_hm_relax = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+_hm_relax.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 0.0, _hm_sysid.PHASE_RELAX)]
+_hm_relax.book_measured(1.5)
+R.check("a relax sample keeps its estimate: only settle and step samples are booked",
+        (_hm_relax.samples[0].power_kw, _hm_relax.samples[0].measured) == (0.0, False))
 R.check(
     "the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)",
     _hm_s3[0].when == _hm_t[0] and _hm_s3[1].when == _hm_t[1],
