@@ -32,7 +32,7 @@
   hold, is RANK_TOP here and not cp-hotfix there, and the guard follows
   `dispatch_rank` (the gate's definition). Exit 2 with exactly one `churn:
   UNREADABLE <what>` line, no memory written, on any failed read (`owed-reds` rc
-  2 included: RR is never silently 0). Limits: H72 counts only commits that
+  2 included: RR is never silently 0). A gh read refused for its rate limit (a 429, or a 403 naming one: `gh_read.refusal_wait`, its reset from the response or the free `rate_limit`, 60 s for a secondary limit) ends the pass at that read with the same one line, `<what>: rate limited, no read before <UTC>`, and writes only `not_before` into the memory; each pass before it prints `churn: UNREADABLE held: rate limited, no read before <UTC>` and makes no read (R11-CI-RATE-BUDGET-P2). No caller loops in-process, so nothing sleeps: the beat row's next 900 s pass is the retry. Limits: H72 counts only commits that
   survive on the live head, so a force-push that rewrites history lowers it (the
   activity API counts pushes exactly, #4067 12 there against 14 at 600 s, but
   cannot replay and costs a read per pull request); the exposed CHURN-CP set is

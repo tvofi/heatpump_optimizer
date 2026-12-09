@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_resolved_runs CMP_BOUND 5e488e2b",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if not any(b[0] < b[1] for b in box):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if not any(b[0] <= b[1] for b in box):`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+}
