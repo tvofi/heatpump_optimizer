@@ -1,0 +1,2 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 1.0s))
+PROOF tools/audit/seat/postmerge.py:219 LINE_REVERT: killed by tools/audit/seat/postmerge.py, which the diff changed; green on the head and on an inert edit

@@ -1,0 +1,16 @@
+  ok   mutant null passes whole
+  ok   mutant queue_unvalidated killed by: a queued op the editor refuses at the roster tip is owed with its reason, never queued
+  ok   mutant no_idempotence_key killed by: (ii) a second postmerge run for that merge queues nothing, the first line marked or not
+  ok   mutant marks_by_index killed by: (i) #3470's body yields exactly the two marks batch 236 queued by hand, keyed on text
+  ok   mutant two_hits_taken killed by: a key hitting two carries, none, or no key is OWED and queues nothing; a marked carry is skipped
+  ok   mutant empty_queue_owed killed by: a clean sync with no roster group owes nothing, queues nothing and opens no ledger event
+  ok   mutant stage_not_queued killed by: (i) a refused or raced stage queues exactly one terminated line for the merge, owing nothing
+  ok   mutant defer_syncs_per_record killed by: 1 one sync: three records, exactly one roster_sync for the pass, none per record
+  ok   mutant defer_fallback_queued killed by: 1 lease: no lease in its wait -> no sync, no set-stage queued, every record pending
+  ok   mutant sync_per_record killed by: 1 one sync: three records, exactly one roster_sync for the pass, none per record
+  ok   mutant no_relist killed by: 1 re-list: a record spooled between the listing and the unlock is drained in the same run
+  ok   mutant no_detector killed by: 1 detector: a Carry: <GROUP> item its destination lacks after the sync is OWED carry, ledger opened
+  ok   mutant no_version_check killed by: 1 version: a v2 record is left in place and reported; the v1 beside it drains
+  ok   mutant backlog_inverted killed by: 1 board null control: a fresh spool prints no BACKLOG line
+  ok   mutant q_ignored killed by: Q is the value given, else $HPO_STATE_DIR (null control: unset reads the env, never a train dir)
+postmerge self-test: 70 checks, 0 failed

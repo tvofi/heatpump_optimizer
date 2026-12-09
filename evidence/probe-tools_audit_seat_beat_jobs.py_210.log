@@ -1,0 +1,2 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 1.3s))
+PROOF tools/audit/seat/beat_jobs.py:210 LINE_REVERT: killed by tools/audit/seat/beat_jobs.py, which the diff changed; green on the head and on an inert edit
