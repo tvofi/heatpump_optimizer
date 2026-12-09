@@ -77,7 +77,8 @@ gate had started, #3584's review cases B and C) makes none. With nothing green (
 dispatches, unless a code unit whose grader no pin restores (`code_red`: gate.REQUIRED["no-pr"] less
 `pinned_graders`) is already red at the head in its newest-started job: a fresh run would grade that code a
 second time, and the stale red is left for the next push to replace (#3885: none of the 16 STALE-PIN
-dispatches of 2026-11-22/23 ended green). A body unit's red still dispatches, because the fresh run re-reads
+dispatches of 2026-11-22/23 ended green). A code unit whose newest-started job is still running leaves it
+too (#3885 L2): that run's completion sweeps and dispatches then, unless its code ended red. A body unit's red still dispatches, because the fresh run re-reads
 the PR; so does a red of a unit whose workflow restores its grader from the event's base sha (`pinned_graders`,
 read from the workflows, never listed here: tests / briefs, governance / policy-docs, env-matrix, wave-script
 and codeql's analyses at the time of writing), because the fresh run grades it with origin/<base>'s copy
@@ -110,6 +111,7 @@ import time
 
 ATTEMPT_CAP = 45          # GitHub fails a run's 51st attempt; the sweep never takes one to 45
 POLL_FLOOR, POLL_WAIT = 60, 600
+RUNNING = " still running"  # code_red's mark on a unit whose newest job has not completed (#3885 L2)
 NOT_COMPLETED = ("queued", "waiting", "pending", "requested", "in_progress")  # N5-4
 CI_PATH = ".github/workflows/ci.yml"
 WORKFLOWS = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, os.pardir, ".github", "workflows")
@@ -308,8 +310,9 @@ class Sweep:
             return False
         red = self.code_red(runs)
         if red:
-            self.out(f"STALE-PIN {pin}: run {run['id']} left: {', '.join(red)} failed at this head, a red no "
-                     "program re-judges (a fresh run grades the same code again, #3885); a push re-grades it")
+            why = ", ".join(n if n.endswith(RUNNING) else n + " failed" for n in red)
+            self.out(f"STALE-PIN {pin}: run {run['id']} left: {why} at this head, a red no program re-judges or a "
+                     "run whose completion sweeps (a fresh run grades the same code again, #3885); a push re-grades it")
             return True
         base, ref = self.pull["base"]["ref"], self.pull["head"]["ref"]
         st, _, _ = self.post(f"repos/{self.repo}/actions/workflows/ci.yml/dispatches",
@@ -331,10 +334,16 @@ class Sweep:
 
     def code_red(self, runs, workflows=WORKFLOWS):
         """The code units (gate.REQUIRED["no-pr"], less `pinned_graders`: graded by the PR head's own code,
-        never by the pin's programs) whose newest-started completed job at the head, across every run's latest
-        attempt, concluded failure. A fresh dispatch would grade that code again: on 2026-11-22/23 none of the
-        16 STALE-PIN dispatches ended green (#3885). A body unit re-reads the PR, and a pinned grader is read
-        afresh, so their reds are left to the dispatch. Unreadable workflows: none, so the dispatch stands."""
+        never by the pin's programs) whose newest-started job at the head, across every run's latest attempt,
+        concluded failure, or is still running (named with RUNNING: its run's completion sweeps, gate-sweep.yml
+        skipping no conclusion, and decides then; #3885 L2). A job that has not started has started_at
+        null, which sorts after every real stamp (gate.fresh's '~'): '' sorts before every stamp, so an
+        older success or cancellation would win and this return would never see NOT_COMPLETED. A fresh
+        dispatch would grade that code again: on 2026-11-22/23 none of the 16 STALE-PIN dispatches ended
+        green (#3885). A cancelled job is no verdict and
+        nothing else re-grades it at a stale pin, so it is left to the dispatch. A body unit re-reads the PR, and
+        a pinned grader is read afresh, so their reds are left to the dispatch. Unreadable workflows: none, so
+        the dispatch stands."""
         from gate import REQUIRED        # the gate's own list, never restated here
         import shards                    # a `tests / fast (3.14, K/N)` shard is the fast unit's job
         pinned = pinned_graders(workflows)
@@ -344,12 +353,15 @@ class Sweep:
         for r in runs:
             for j in self.jobs_of(r["id"]):
                 n = j.get("name") or ""
-                if ((n in REQUIRED["no-pr"] or shards.is_fast(n)) and not n.startswith(pinned)
-                        and j.get("status", "completed") == "completed"):
-                    k = (j.get("started_at") or "", r["id"])
+                if (n in REQUIRED["no-pr"] or shards.is_fast(n)) and not n.startswith(pinned):
+                    started, status = j.get("started_at"), j.get("status", "completed")
+                    # null start and not completed: '~' beats every real stamp. A completed job with
+                    # no stamp stays '' so it cannot hide an older failure.
+                    k = ("~" if not started and status in NOT_COMPLETED else (started or ""), r["id"])
                     if j["name"] not in newest or k > newest[j["name"]][0]:
-                        newest[j["name"]] = (k, j.get("conclusion"))
-        return sorted(n for n, (_, c) in newest.items() if c == "failure")
+                        newest[j["name"]] = (k, status, j.get("conclusion"))
+        return sorted(n if st == "completed" else n + RUNNING for n, (_, st, c) in newest.items()
+                      if c == "failure" or st in NOT_COMPLETED)
 
     def covered_deferral(self, run, gate, runs):
         """gate.busy() named a run when this red gate started (it deferred), and a green gate at the
