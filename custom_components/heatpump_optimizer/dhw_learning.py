@@ -398,9 +398,8 @@ class DhwProfileLearner:
         self._external_heat_active = external_heat_active
         self.last_temp_sample: float | None = None
         self.last_sample_time: datetime | None = None
-        # Seeded through the loader's own projection: the shipped pattern
-        # has hours below the intensity floor, and a raw seed was what the
-        # first restart reshaped (#1747's carry).
+        # Seeded through the loader's projection: the shipped pattern has hours below
+        # the intensity floor, which the first restart reshaped (#1747's carry).
         self.hourly_profile: list[float] = self.normalize_profile(
             params().dhw_hourly_draw_pattern
         )
@@ -443,12 +442,9 @@ class DhwProfileLearner:
         that pass misses mean 1, the scale is solved for instead.
         """
         try:
-            # R5-D1-05 (#1296): ``np.clip`` *clamps* +-inf and propagates
-            # NaN, so one non-finite entry in a corrupt store survived
-            # into the learned profile and the published payload. The
-            # whole profile quarantines to the default, exactly like a
-            # length mismatch: one corrupt hour says nothing about the
-            # other 23.
+            # R5-D1-05 (#1296): ``np.clip`` clamps +-inf and propagates NaN, so a
+            # non-finite hour from a corrupt store quarantines the whole profile to
+            # the default, like a length mismatch.
             usable = len(profile) == 24 and all(math.isfinite(v) for v in profile)
         except (TypeError, ValueError, OverflowError):
             usable = False
@@ -606,14 +602,10 @@ class DhwProfileLearner:
         now = dt_util.now()
         heating = bool(self._heating_active())
 
-        # The DHW thermometer's plausibility window (round-9 D1-s1-03, class
-        # N-plausibility), the same window the inputs module holds the tank
-        # entity's own readings to: a sensor-fault sample (-127 C, a 1e6
-        # spike) is not a draw, and booked as one it inflated the published
-        # p90 by orders of magnitude. Refused here rather than only at the
-        # entity read, because a sample that crosses this seam is one the
-        # interval's whole temp_drop is derived from -- it must not become
-        # the next interval's baseline either.
+        # The tank entity's plausibility window (round-9 D1-s1-03): a sensor
+        # fault (-127 C, a 1e6 spike) booked as a draw inflated the published
+        # p90 by orders of magnitude. Refused here too, as the interval's
+        # temp_drop and the next one's baseline are derived from it.
         if not plausible_c(CONF_DHW_TEMP_ENTITY, dhw_temp):
             return "dhw_sample_implausible"
 
@@ -665,24 +657,20 @@ class DhwProfileLearner:
         return None
 
     async def _learn_released(self, falls: list[Held]) -> None:
-        """Teach the falls an episode released at a skipped interval: each passed the freeze when it was held."""
+        """Teach the falls an episode released at a skipped interval, each ``cleared``: it passed the draw freeze when held."""
         for fall in falls:
             await self._learn_fall(fall, cleared=True)
 
     async def _learn_fall(self, fall: Held, heated: bool = False, settling: bool = False, *,
                           charge: bool = False, recovered_k: float = 0.0, cleared: bool = False) -> None:
-        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics.
-
-        ``cleared``: the fall passed the draw freeze at its own interval, so the one now in force does not hold it.
-        """
+        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics."""
         if not settling:
             await self.async_learn_usage(fall.previous_temp, fall.temp_drop, fall.dt_h, fall.now.hour, heated,
                                          weekend=fall.now.weekday() >= 5)
         # D2-s3-08: an interval starting or ending on a heated sample holds
         # the charge-start dip, which the reading climbs out of while still
         # heated, so no unheated rise ever takes it back: it is no draw sample.
-        if cleared or self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW,
-                                   evidence=Evidence(charge_open=heated)) is None:
+        if cleared or self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, evidence=Evidence(charge_open=heated)) is None:
             await self.async_fold_draw_stats(fall.now, fall.previous_temp, fall.temp_drop, fall.dt_h,
                                              charge=charge, recovered_k=recovered_k)
 
