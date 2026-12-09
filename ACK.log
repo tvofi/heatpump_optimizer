@@ -1,0 +1,1 @@
+ack 1 1796836943 NOTE design review round 3 at da1848617a for #4183 (CP): check first that every finding in 451c9557's class-open revise is closed in da184861. Per design-review.md this is the last revise round; a third revise sends the designer to a re-cut, so name each still-open finding precisely enough to seed that re-cut.
