@@ -2136,12 +2136,12 @@ R.check(
 _pg_log = []
 _pg_handler = logging.Handler()
 _pg_handler.emit = lambda rec: _pg_log.append(rec.getMessage())
-for _pg_name in ("heatpump_optimizer.coordinator", "custom_components.heatpump_optimizer.coordinator"):
+for _pg_name in ("heatpump_optimizer.power_guard", "custom_components.heatpump_optimizer.power_guard"):
     logging.getLogger(_pg_name).addHandler(_pg_handler)
 try:
     _pg_listeners(_pg_coord(peak_guard_enabled=True, house_power_entity="sensor.house_power"))
 finally:
-    for _pg_name in ("heatpump_optimizer.coordinator", "custom_components.heatpump_optimizer.coordinator"):
+    for _pg_name in ("heatpump_optimizer.power_guard", "custom_components.heatpump_optimizer.power_guard"):
         logging.getLogger(_pg_name).removeHandler(_pg_handler)
 R.check(
     "a lever-less install with a meter registers and warns that the guard stays dormant",
