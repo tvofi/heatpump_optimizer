@@ -4,3 +4,4 @@
 1796777374 HB alive
 1796777573 CKPT prepr scoped rc=0 at dee0557b; entities.py running snapshot 2108c0fc6297
 1796777978 HB alive
+1796778079 DONE handed off dee0557b (conflict resolved: tests/features_surface.py union)
