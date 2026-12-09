@@ -1,0 +1,12 @@
+2026-12-09T12:53:36.6019561Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-45e5a5d6\-629f\-47b7\-ac10\-6fe658cf6395\.config
+2026-12-09T12:53:36.6084866Z /github/runner_temp/git-credentials-45e5a5d6-629f-47b7-ac10-6fe658cf6395.config
+2026-12-09T12:53:36.6090084Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-45e5a5d6\-629f\-47b7\-ac10\-6fe658cf6395\.config
+2026-12-09T12:53:36.6386943Z Removing credentials config '/home/runner/work/_temp/git-credentials-45e5a5d6-629f-47b7-ac10-6fe658cf6395.config'
+2026-12-09T12:53:36.6607640Z ##[group]Run set -euo pipefail
+2026-12-09T12:53:36.6607898Z [36;1mset -euo pipefail[0m
+2026-12-09T12:53:36.6608390Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-12-09T12:53:36.6609410Z [36;1m  echo "programs restored from $PINNED"[0m
+2026-12-09T12:53:36.8442898Z programs restored from 0f62c9d2cc74fede129f514a484e58f5d0f5da92
+2026-12-09T12:53:36.8546807Z   WORKSET: arch-score budget-raise-gate
+2026-12-09T12:53:41.7321202Z FAIL budget-raise-gate / budget-raise-gate: failure (this run)
+2026-12-09T12:53:41.8936742Z Removing includeIf entries pointing to credentials config files
