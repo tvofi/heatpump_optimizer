@@ -2,3 +2,4 @@
 1796779339 HB alive
 1796779502 CKPT merged origin/main at 5b8ff4bc; guard_pins 568/568, structure ok snapshot 8b1bbe2faa48
 1796779583 CKPT merge head 2d8400a7; scoped prepr running snapshot 897428d8579a
+1796779713 DONE handoff/r11-mutpin-optimizer 2d8400a7 (main merged, guard_pins union), body 1b621a64
