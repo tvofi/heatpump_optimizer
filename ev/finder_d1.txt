@@ -1,0 +1,120 @@
+58cf2bc2b54956640afa67458de537cb25c5a705  dev/audit/rounds/round11/D1/s1/m1_lifecycle_rv.py
+c9ec8f16b572d8ba983ef8753a3cfea38d0cf562
+== base m1_lifecycle_rv.py --unload harness
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/root/wt-base/dev/audit/rounds/round11/D1/s1/m1_lifecycle_rv.py", line 404, in scenario
+    await force.async_press()
+  File "/root/wt-base/custom_components/heatpump_optimizer/button.py", line 128, in async_press
+    raise HomeAssistantError(
+    ...<5 lines>...
+    )
+homeassistant.exceptions.HomeAssistantError: The optimization did not run for test_entry: the solve failed; the error is in the integration's log
+rc=1
+== base m1_lifecycle_rv.py --unload faithful
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/root/wt-base/dev/audit/rounds/round11/D1/s1/m1_lifecycle_rv.py", line 404, in scenario
+    await force.async_press()
+  File "/root/wt-base/custom_components/heatpump_optimizer/button.py", line 128, in async_press
+    raise HomeAssistantError(
+    ...<5 lines>...
+    )
+homeassistant.exceptions.HomeAssistantError: The optimization did not run for test_entry: the solve failed; the error is in the integration's log
+rc=1
+== base m1_notready.py --setup harness
+LEAK ('async_call_later', 'heatpump_optimizer/running_signal.py:194')
+LEAK ('async_track_state_change_event', 'heatpump_optimizer/away.py:258')
+LEAK ('async_track_state_change_event', 'heatpump_optimizer/coordinator.py:8524')
+LEAK ('async_track_state_change_event', 'heatpump_optimizer/running_signal.py:112')
+LEAK ('async_call_later', 'heatpump_optimizer/running_signal.py:194')
+LEAK ('async_track_state_change_event', 'heatpump_optimizer/away.py:258')
+LEAK ('async_track_state_change_event', 'heatpump_optimizer/coordinator.py:8524')
+INFO setup=harness failed_setups=3
+RESULT failed_attempt_leaks=12 registrations
+RESULT failed_attempts_alive=3 coordinators
+RESULT retry_ok=1 flag
+RESULT thread_factor=1.002
+RESULT deliberate_thread_cpu=0.002 s
+RESULT load1=0.31
+RESULT swapins=0
+rc=0
+== base m1_notready.py --setup faithful
+INFO setup=faithful failed_setups=3
+RESULT failed_attempt_leaks=0 registrations
+RESULT failed_attempts_alive=0 coordinators
+RESULT retry_ok=1 flag
+RESULT thread_factor=1.005
+RESULT deliberate_thread_cpu=0.001 s
+RESULT load1=0.31
+RESULT swapins=0
+rc=0
+58cf2bc2b54956640afa67458de537cb25c5a705  dev/audit/rounds/round11/D1/s1/m1_lifecycle_rv.py
+4e1f2701e2e08a03a692852f897fa9741501007c
+== head m1_lifecycle_rv.py --unload harness
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/root/wt-head/dev/audit/rounds/round11/D1/s1/m1_lifecycle_rv.py", line 404, in scenario
+    await force.async_press()
+  File "/root/wt-head/custom_components/heatpump_optimizer/button.py", line 128, in async_press
+    raise HomeAssistantError(
+    ...<5 lines>...
+    )
+homeassistant.exceptions.HomeAssistantError: The optimization did not run for test_entry: the solve failed; the error is in the integration's log
+rc=1
+== head m1_lifecycle_rv.py --unload faithful
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/root/wt-head/dev/audit/rounds/round11/D1/s1/m1_lifecycle_rv.py", line 404, in scenario
+    await force.async_press()
+  File "/root/wt-head/custom_components/heatpump_optimizer/button.py", line 128, in async_press
+    raise HomeAssistantError(
+    ...<5 lines>...
+    )
+homeassistant.exceptions.HomeAssistantError: The optimization did not run for test_entry: the solve failed; the error is in the integration's log
+rc=1
+== head m1_notready.py --setup harness
+INFO setup=harness failed_setups=3
+RESULT failed_attempt_leaks=0 registrations
+RESULT failed_attempts_alive=0 coordinators
+RESULT retry_ok=1 flag
+RESULT thread_factor=1.005
+RESULT deliberate_thread_cpu=0.002 s
+RESULT load1=0.76
+RESULT swapins=0
+rc=0
+== head m1_notready.py --setup faithful
+INFO setup=faithful failed_setups=3
+RESULT failed_attempt_leaks=0 registrations
+RESULT failed_attempts_alive=0 coordinators
+RESULT retry_ok=1 flag
+RESULT thread_factor=1.004
+RESULT deliberate_thread_cpu=0.001 s
+RESULT load1=0.76
+RESULT swapins=0
+rc=0
+FINDER-DONE

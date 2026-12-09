@@ -1,0 +1,11 @@
+RESULT census_lines_ran=40 lines
+RESULT leaks_total=0 holders
+RESULT escaped_exceptions=0 count
+RESULT error_logs=0 count
+RESULT first_cycle_ok=3 of 3
+RESULT away_override_restored=1,1 flags
+RESULT resolve_after_restore=None (None = solved)
+RESULT shutdown_runs_per_unload=1 count (harness; per unload [1, 1, 1])
+RESULT dropped_coroutines=3 count
+RESULT unload_writes=0 calls
+rc=0
