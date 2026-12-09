@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/narrative.py:build CMP_BOUND 3cefd0cc",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if reason not in ZERO_ENERGY_REASONS and entry[\"kwh\"] < 0.05:",
+  "reason": "Recorded by hand for R11-MUTPIN-narrative, 2026-12-06: CMP_BOUND (`entry[\"kwh\"] <= 0.05`) fails tests/features_surface.py's check \"the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh\" (KILLED), measured by tools/audit/seat/mutant_run.py --spec against 3f0c3c8393 plus this group's checks; the unedited tree passes it (NULL SURVIVED), and at 3f0c3c8393 without the checks the same mutant SURVIVED."
+}
