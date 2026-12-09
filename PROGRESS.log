@@ -8,3 +8,4 @@
 1796854457 INBOX acked through 2
 1796854677 CKPT delta own-diff identical modulo budget baselines; checks at head green; waiting CI snapshot 8262fb28c4f0
 1796855066 HB alive
+1796855316 CKPT env_drift rc0; ist step25 red reproduces on main 84b68dc9; running check_scopes both sides snapshot 24d4ef38e264
