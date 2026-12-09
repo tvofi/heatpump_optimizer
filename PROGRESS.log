@@ -1,2 +1,3 @@
 1796854214 INIT r11-main-selftest-timeout-race-vac
 1796854222 HB alive
+1796854379 CKPT fork-path race arm written; mutant killed 3/3, head green 3/3 snapshot 5f0bc0858c45
