@@ -1032,6 +1032,17 @@ R.check(
     f"{_uf_cut} draw_equiv={4.0 * _UF_CAP:.4f}",
 )
 
+# The skipped interval itself stays unlearned: a freeze or a gap on the fall's own
+# interval (sample 2) books no draw and teaches no hour, metered or not, as before.
+_uf_skip = {f"{kind}@2": (_uf_trace(12.0, **{arg: 2}), _uf_trace(12.0, heat=False, **{arg: 2}))
+            for kind, arg in (("plant", "plant_k"), ("away", "occupied_k"), ("gap", "gap_k"))}
+R.check(
+    "a plant-frozen, away or 7 h-late sample ending the draw's own fall books nothing and teaches "
+    "no hour, metered or not: ending an episode never learns the interval that ended it",
+    all(m == u == (0.0, False) for m, u in _uf_skip.values()),
+    f"{_uf_skip}",
+)
+
 
 
 def _uf_shape(changes_k, dhw_k, mode=True, start=None, flagged=(), minutes=10):
