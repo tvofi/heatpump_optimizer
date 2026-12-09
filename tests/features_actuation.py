@@ -2034,6 +2034,44 @@ R.check(
 )
 
 
+# Carry 978065f9 (R11-D12-no-indoor-learners): the duty-switch learner opens
+# an episode only on a space write with target_demand, the room under the plan.
+# A stand-in house is no room: with no indoor reading and no quorum the cycle
+# holds 21.0, and a plan at 22.0 would read that as demand. The room is
+# ``ArbiterInputs.room_c``, as the rails read it.
+def _nh_demand(indoor, rooms, two_zone=False):
+    c = _nh_cycle(indoor, rooms, two_zone=two_zone)
+    c._optimization_result = _nh_plan([22.0] * 8, start=_NH_NOW - timedelta(minutes=15))
+    held = _nh_pa.ArbiterState()
+    held.written["mode"] = (_nh_pa.pump_mode.MODE_HEAT, _NH_NOW)
+    seen, real = [], _nh_pa.duty_switch.note_mode_write
+    _nh_pa.duty_switch.note_mode_write = lambda learner, now, old, mode, ctx: seen.append(ctx.target_demand)
+    try:
+        _nh_pa._report_write(None, _nh_boost.held_for(c), held, c.arbiter_inputs(), "mode", None, _NH_NOW,
+                             _nh_pa.PumpCommand(mode=_nh_pa.pump_mode.MODE_HEAT, dhw_setpoint=None, space_setpoint=30.0))
+    finally:
+        _nh_pa.duty_switch.note_mode_write = real
+    return seen
+
+
+_nh_demands = {
+    "indoor 21": _nh_demand(21.0, None), "indoor 23": _nh_demand(23.0, None),
+    "absent, quorum cold": _nh_demand(None, _NH_ROOMS_COLD), "absent, quorum warm": _nh_demand(None, _NH_ROOMS_WARM),
+    "absent, no quorum": _nh_demand(None, _NH_ROOMS_NOQUORUM), "absent, no rooms": _nh_demand(None, None),
+    "two-zone, absent, quorum cold": _nh_demand(None, _NH_ROOMS_COLD, two_zone=True),
+}
+R.check(
+    "R11-D12-no-indoor-learners: the duty-switch learner's space demand reads a measured room under the "
+    "plan's 22.0 (indoor 21, a cold quorum) and none from a warm one or from the 21.0 stand-in (no "
+    "quorum, no rooms, two zones)",
+    _nh_demands == {
+        "indoor 21": [True], "indoor 23": [False], "absent, quorum cold": [True], "absent, quorum warm": [False],
+        "absent, no quorum": [False], "absent, no rooms": [False], "two-zone, absent, quorum cold": [False],
+    },
+    str(_nh_demands),
+)
+
+
 # arbiter_inputs reads the disinfection memo by attribute (the payment for the
 # house_measured line): True only on a True memo, never on None.
 _nh_dis = _nh_cycle(None, None)
@@ -2065,18 +2103,53 @@ R.check(
 # reads the same room. At -9.5 degC, inside the outdoor margin, with a plan at
 # 21.0, a stand-in house keeps the space block released. So does a measured
 # room inside the room margin. Neither releases outside the resume test.
-_nh_resume = {}
+_nh_resume_q = {}
 for _nh_k, _nh_i, _nh_r in (("indoor 22", 22.0, _NH_ROOMS_COLD), ("indoor 21.2", 21.2, _NH_ROOMS_COLD),
                             ("absent, quorum warm", None, _NH_ROOMS_WARM), ("absent, no quorum", None, _NH_ROOMS_NOQUORUM)):
     _nh_c = _nh_cycle(_nh_i, _nh_r, outdoor=-9.5, plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
     _nh_inp = _nh_c.arbiter_inputs()
-    _nh_resume[_nh_k] = tuple(_nh_boost.block_release_reason(_nh_c, "space", _NH_NOW, _nh_inp, resume=_nh_x)
-                              for _nh_x in (False, True))
+    _nh_resume_q[_nh_k] = tuple(_nh_boost.block_release_reason(_nh_c, "space", _NH_NOW, _nh_inp, resume=_nh_x)
+                                for _nh_x in (False, True))
 R.check(
     "R11-D12-no-indoor-house: the resume test's margins apply to the measured room and leave a stand-in house unknown",
-    _nh_resume == {"indoor 22": (None, None), "indoor 21.2": (None, _nh_boost.RELEASE_COLD),
-                   "absent, quorum warm": (None, None), "absent, no quorum": (None, _nh_boost.RELEASE_COLD)},
-    str(_nh_resume),
+    _nh_resume_q == {"indoor 22": (None, None), "indoor 21.2": (None, _nh_boost.RELEASE_COLD),
+                     "absent, quorum warm": (None, None), "absent, no quorum": (None, _nh_boost.RELEASE_COLD)},
+    str(_nh_resume_q),
+)
+
+# The merge with main's resume margins (boost.RESUME_ROOM_K, RESUME_OUTDOOR_K):
+# a held-off space block resumes only past each threshold plus its margin, and
+# the stand-in house stays unknown there too. Cells (resume, plain): the room
+# floor 0.2 K above its line (plan 15.5 at 5 degC); the cold lease 0.3 K over a
+# 21.0 plan at -15 degC; and 0.5 K above the cold rail with a warm room.
+def _nh_resume(indoor, rooms, outdoor, plan_c):
+    c = _nh_cycle(indoor, rooms, outdoor=outdoor, plan=_nh_plan([plan_c] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    inp = c.arbiter_inputs()
+    return tuple(_nh_boost.block_release_reason(c, "space", _NH_NOW, inp, resume=r) for r in (True, False))
+
+
+_NH_RAIL_NEAR = _nh_pa.COLD_RAIL_C + 0.5
+_nh_resumes = {
+    "floor, indoor 15.5": _nh_resume(15.5, None, 5.0, 15.5),
+    "floor, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, 5.0, 15.5),
+    "cold, indoor 21.3": _nh_resume(21.3, None, -15.0, 21.0),
+    "cold, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, -15.0, 21.0),
+    "near rail, indoor 23": _nh_resume(23.0, None, _NH_RAIL_NEAR, 21.0),
+    "near rail, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, _NH_RAIL_NEAR, 21.0),
+}
+R.check(
+    "R11-D12-no-indoor-learners x resume margins: a held-off space block's resume test widens a measured "
+    "room's floor and cold lease by their margins, never reads the stand-in as a room at the floor, and "
+    "below the widened rail reads it as unknown (cold)",
+    _nh_resumes == {
+        "floor, indoor 15.5": (_nh_boost.RELEASE_ROOM, None),
+        "floor, absent, no quorum": (None, None),
+        "cold, indoor 21.3": (_nh_boost.RELEASE_COLD, None),
+        "cold, absent, no quorum": (_nh_boost.RELEASE_COLD, _nh_boost.RELEASE_COLD),
+        "near rail, indoor 23": (None, None),
+        "near rail, absent, no quorum": (_nh_boost.RELEASE_COLD, None),
+    },
+    str(_nh_resumes),
 )
 
 

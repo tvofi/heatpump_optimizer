@@ -478,16 +478,18 @@ R.check(
     str(_nh_rail_rows),
 )
 
-# The curve learner's comfort evidence stays the indoor thermometer's: with no
-# indoor sensor the rooms' house records no day (#2508's gate); with one it does.
+# The curve learner's comfort evidence: a whole room list stands in for the
+# indoor sensor (R11-D12-no-indoor-learners), one unusable room does not.
 _nh_curve = {}
-for _nh_k, _nh_ind in (("absent", None), ("indoor 21", 21.0)):
-    _nh_c = _nh_cycle(_nh_ind, _NH_ROOMS_COLD, curve_learning_enabled=True)
+for _nh_k, _nh_ind, _nh_rl in (("absent", None, _NH_ROOMS_COLD), ("indoor 21", 21.0, _NH_ROOMS_COLD),
+                               ("absent, a room unread", None, {**_NH_ROOMS_COLD, "climate.c": None})):
+    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True)
     _nh_curve[_nh_k] = _nh_c._curve_day_worst
 R.check(
-    "R11-D12-no-indoor-house: the curve learner takes no comfort evidence from the rooms' "
-    "house with no indoor sensor; with one mapped it records the day's margin",
-    _nh_curve["absent"] is None and _nh_curve["indoor 21"] is not None,
+    "R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room "
+    "list with no indoor sensor (17.25 less the 19.0 floor), from the indoor reading with one, "
+    "and nothing while a room of the list is unread",
+    _nh_curve == {"absent": -1.75, "indoor 21": 2.0, "absent, a room unread": None},
     str(_nh_curve),
 )
 

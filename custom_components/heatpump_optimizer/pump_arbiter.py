@@ -1465,7 +1465,7 @@ def block_cold_lease(inp: ArbiterInputs, now: datetime, room_k: float = 0.0, out
 
 
 def _below_plan(inp: ArbiterInputs, plan: Any, now: datetime, room_k: float = 0.0) -> bool:
-    """The room under ``plan``'s set-point for this step plus ``room_k``; an unknown room or plan counts as under."""
+    """The room under ``plan``'s set-point plus ``room_k`` for this step; an unknown room or plan counts as under."""
     room, planned = inp.room_c(), _planned_room(plan, now)
     return room is None or planned is None or float(room) < float(planned) + room_k
 
@@ -1695,7 +1695,7 @@ def _report_write(
     duty_ledger.note_write(held, now, slot, str(_slot_entity(inp.config, slot)), mode, reason)
     target = pump_mode.SINGLE_DUTY.get(mode)
     if command is not None and target is not None and inp.plan is not None:
-        room, tank = getattr(inp.state, "room_temperature", None), getattr(inp.state, "dhw_temperature", None)
+        room, tank = inp.room_c(), getattr(inp.state, "dhw_temperature", None)  # a stand-in house is no demand
         planned = _planned_room(inp.plan, now)
         context = replace(
             context,

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._window_offset_steps CLAMP_DROP 490abb71",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return max(0, int(round((window - phase) / max(dt * 60.0, 1e-6))))",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CLAMP_DROP (`return (0)` and `return max(0, int(round((window - phase) / (dt * 60.0))))`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 490abb71 steps to the window boundary'; against the merge base 578ebe43c3's tests/guard_pins.py 2 of 2 were alive. Each of the 2 sites under this anchor was killed."
+}
