@@ -1022,8 +1022,12 @@ def _replay_step(
     dt_h: float,
     hour_of_day: float,
     measured_heat_kw: float | None,
+    house_heat_kw: float | None = None,
 ) -> ThermalState:
-    """The interval replay's model step: the worker's job, shipped by name (P10)."""
+    """The interval replay's model step: the worker's job, shipped by name (P10).
+
+    ``house_heat_kw`` is the house circuit's metered heat, the emitter node's
+    delivery on a valved step (``ThermalModel.simulate_step``)."""
     wind_speed, precipitation = weather
     return model.simulate_step(
         state,
@@ -1040,6 +1044,7 @@ def _replay_step(
         # byte-inert.
         hour_of_day=hour_of_day,
         measured_heat_kw=measured_heat_kw,
+        house_heat_kw=house_heat_kw,
     )
 
 
@@ -1068,6 +1073,7 @@ async def _replay_interval(
     dt_h: float,
     label: str,
     heat_kw: float | None,
+    house_kw: float | None = None,
 ) -> Any:
     """Replay the elapsed interval through the model, or None if it failed.
 
@@ -1075,7 +1081,8 @@ async def _replay_interval(
     interval through the same model on the same inputs and differ only in the
     temperature they read off the prediction, so the replay is one function;
     ``heat_kw`` is what the interval delivered (:func:`_interval_measured_heat_kw`,
-    or a counter span's), and ``label`` names the learner in the debug line a
+    or a counter span's), ``house_kw`` what the house circuit's meter read
+    (``flow_meter.read_house_heat_kw``), and ``label`` names the learner in the debug line a
     failed simulation leaves. The inputs are read here, on the loop;
     :func:`_replay_step` runs in the process worker.
     """
@@ -1084,7 +1091,7 @@ async def _replay_interval(
             coord.hass, _replay_step, coord._thermal_model, previous_state,
             previous_power, outdoor, coord._current_weather(), dt_h,
             previous_time.hour + previous_time.minute / 60.0,
-            heat_kw,
+            heat_kw, house_kw,
         )
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("%s learning simulation failed: %s", label, err)
@@ -1113,7 +1120,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) ->
     )
     if kw is not None and prior_at is not None and 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS and (state := await _replay_interval(
         coord, prior, kw, prior.outdoor_temperature, prior_at, dt_h, "Slab estimate",
-        _interval_measured_heat_kw(coord),
+        _interval_measured_heat_kw(coord), coord._flow_bias.house_heat_kw,
     )) is not None:
         return float(state.slab_temperature)
     return _open_loop_plan_value(coord._optimization_result, "slab_temp_trajectory", now)
@@ -1182,7 +1189,8 @@ async def _replay_fabric(coord: Any, interval: FabricInterval, heat_kw: float | 
     """
     await _async_earn_heat_basis(coord, heat_kw)
     return await _replay_interval(coord, interval.state, interval.power, interval.state.outdoor_temperature,
-                                  interval.start, interval.dt_h, label, heat_kw)
+                                  interval.start, interval.dt_h, label, heat_kw,
+                                  coord._flow_bias.house_heat_kw)
 
 
 async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
@@ -6628,7 +6636,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # The pump's own water (#1067; ``flow_meter.observe_water``), after the
         # mode read its run state reads. Written every cycle INCLUDING the
         # unreadable case: ``observe_temps`` clears what it is not given.
-        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals)
+        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals, pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
         self._check_pump_mode_expired()
         # The arbiter's own gate, wired here: the coordinator owns both
         # sides of the seam, so setpoint_check needs no import-time hook
@@ -10827,7 +10835,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             cop=self._thermal_model.compute_cop(state.outdoor_temperature),
             plan_power_kw=float(self._current_action.get("power", 0.0)),
             # The slab pair must be the configured house's own (#943).
-            house=HousePlant.of_params(params),
+            house=HousePlant.of_params(params), measured_heat_kw=_interval_measured_heat_kw(self),
         )
         if override is None:
             return
