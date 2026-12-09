@@ -4083,7 +4083,8 @@ class HeatPumpOptimizer:
             dhw_temp_trajectory=_float_list(dhw_temps),
             dhw_heating_cost=dhw_cost,
             combi_dhw_fraction=combi_dhw_fraction,
-            space_cop=heat_price.space_cops(self.model, h.outdoor_temps, h.humidity, buffer_temps),
+            space_cop=heat_price.space_cops(
+                self.model, h.outdoor_temps, [_step_humidity(h.humidity, i) for i in range(h.n_steps)], buffer_temps),
             space_reasons=_mark_blocked_reasons(
                 _mark_manual_reasons(
                     mark_room_floor(classify_space_steps(

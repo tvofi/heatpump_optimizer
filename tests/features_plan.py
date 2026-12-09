@@ -3909,11 +3909,12 @@ R.section("the plan publishes each step's heat price: its price over the COP it 
 
 from dataclasses import replace as _hp_replace  # noqa: E402
 
-from heatpump_optimizer import heat_price as _hp  # noqa: E402
-from heatpump_optimizer import pump_mode as _hp_mode  # noqa: E402
-from heatpump_optimizer.dhw_planner import DhwPlanner as _HpDhwPlanner  # noqa: E402
-from heatpump_optimizer.thermal_model import ThermalState as _HpState  # noqa: E402
 from profiles import prices as _hp_prices, weather as _hp_weather  # noqa: E402
+
+# Reached through the optimizer, whose published plan this block pins.
+_hp = _dsp_om.heat_price
+_HpDhwPlanner, _HpState, _HpTM, _HpTP = _dsp_om.DhwPlanner, _dsp_om.ThermalState, _dsp_om.ThermalModel, _dsp_om.ThermalParameters
+_hp_mode = _sa_pa.pump_mode
 
 _HP_T0 = datetime(2025, 1, 13)
 _HP_MAP = "-7 2 7\n35 2.0 3.0 4.0\n55 1.5 2.2 3.0\n"
@@ -3922,8 +3923,8 @@ _HP_STEPS = (0, 7, 40, 95)
 
 def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=None, **fields):
     """One 24 h solve of a default house with ``fields`` on its parameters."""
-    base = params if params is not None else _DspTP()
-    model = _DspTM(_hp_replace(base, **fields))
+    base = params if params is not None else _HpTP()
+    model = _HpTM(_hp_replace(base, **fields))
     opt = _DspOpt(model, _DspCfg(horizon_hours=24, time_step_minutes=15))
     out, wind, rain, sun = _hp_weather("winter_cold", _HP_T0)
     state = _HpState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]),
@@ -3971,7 +3972,7 @@ def _hp_coord():
 _hp_hum = np.full(96, 92.0)
 _hp_cases = {
     "nameplate law": _hp_solve(),
-    "performance map": _hp_solve(_DspTP.from_config({"heat_pump_cop_map": _HP_MAP})),
+    "performance map": _hp_solve(_HpTP.from_config({"heat_pump_cop_map": _HP_MAP})),
     "learned scale 0.8": _hp_solve(cop_scale=0.8),
     "valve, flow-priced COP": _hp_solve(mixing_valve_mode="manual", cop_flow_carnot=True),
     "two zones": _hp_solve(two_zone_enabled=True),
@@ -4034,8 +4035,16 @@ R.check(
 )
 R.check(
     "a throttled plan without a tank trajectory publishes no space COP, never a guessed flow (#4167)",
-    _hp.space_cops(_hp_cases["valve, flow-priced COP"][0], np.zeros(3), None, None) == []
-    and len(_hp.space_cops(_hp_cases["nameplate law"][0], np.zeros(3), None, None)) == 3,
+    _hp.space_cops(_hp_cases["valve, flow-priced COP"][0], np.zeros(3), [None] * 3, None) == []
+    and len(_hp.space_cops(_hp_cases["nameplate law"][0], np.zeros(3), [None] * 3, None)) == 3,
+    "",
+)
+
+_hp_dplan = _HpDhwPlanner(_hp_dm, _DspCfg(horizon_hours=24, time_step_minutes=15), None, None)
+R.check(
+    "a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)",
+    len(_hp.space_cops(_hp_cases["valve, flow-priced COP"][0], np.zeros(4), [None] * 4, np.full(4, 40.0))) == 4
+    and len(_hp.dhw_cops(_hp_dplan, np.zeros(4), None, np.full(4, 50.0), None)) == 4,
     "",
 )
 
@@ -4064,6 +4073,14 @@ R.check(
     str([r["heat_price"] for r in _hp_rows[0][:3]]),
 )
 _hp_nodhw = _hp_c._build_plan_views(_hp_cases["nameplate law"][1])
+_hp_short = _hp_c._build_plan_views(_hp_replace(_hp_dr, price_known=[False] * 10, pv_surplus=[1.0] * 10))
+R.check(
+    "past a short price_known or pv_surplus list a row reads known and no surplus, never an error (#4167 views fold)",
+    [r["price_known"] for r in _hp_short["space_plan"]["forecast"]] == [False] * 10 + [True] * 86
+    and [r["pv_surplus"] for r in _hp_short["space_plan"]["forecast"]] == [1.0] * 10 + [None] * 86
+    and [r["price_known"] for r in _hp_short["dhw_plan"]["forecast"]] == [False] * 10 + [True] * 86,
+    "",
+)
 R.check(
     "without a hot-water channel the hot-water rows' heat price is None and the space rows' is valued (#4167)",
     all(r["heat_price"] is None for r in _hp_nodhw["dhw_plan"]["forecast"])

@@ -20,7 +20,6 @@ from typing import Any
 import numpy as np
 
 from . import mixing_valve
-from .thermal_model import _step_humidity
 
 #: Decimal places a published heat price keeps, the price's own precision.
 HEAT_PRICE_DECIMALS = 3
@@ -29,10 +28,11 @@ HEAT_PRICE_DECIMALS = 3
 def space_cops(
     model: Any,
     outdoor_temps: np.ndarray,
-    humidity: np.ndarray | None,
+    humidity: list[float | None],
     buffer_temps: np.ndarray | None,
 ) -> list[float]:
-    """Per step, the space-heating COP at the step's start, as the simulator prices it.
+    """Per step, the space-heating COP at the step's start, as the simulator prices it, at
+    ``humidity[i]``, the step's humidity as the solve resolves it (``None``: the ambient).
 
     Behind a throttling valve the tank is the flow, so the law reads the
     planned tank temperature at the step's start (``buffer_temps[i]``), as
@@ -47,7 +47,7 @@ def space_cops(
             return []
         flows = [float(t) for t in buffer_temps[:n]]
     return [
-        float(model.compute_cop(float(outdoor_temps[i]), humidity=_step_humidity(humidity, i), flow_temp=flows[i]))
+        float(model.compute_cop(float(outdoor_temps[i]), humidity=humidity[i], flow_temp=flows[i]))
         for i in range(n)
     ]
 
