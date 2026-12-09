@@ -1,3 +1,0 @@
-  pinned   custom_components/heatpump_optimizer/narrative.py:137 CMP_BOUND: if reasons and i <= len(reasons) and reasons[i]
-  UNPINNED custom_components/heatpump_optimizer/narrative.py:142 CMP_BOUND: price = float(prices[i]) if i <= len(prices) else 0.0
-  UNPINNED custom_components/heatpump_optimizer/narrative.py:195 CMP_BOUND: if reason not in ZERO_ENERGY_REASONS and entry["kwh"] <= 0.05:
