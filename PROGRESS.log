@@ -1,3 +1,4 @@
 1796783230 INIT r11-d0-solver-basins
 1796783244 HB alive
 1796783253 CKPT setup done, worktree at origin/main snapshot 1622597c03f2
+1796783455 CKPT reproduced D0-s1-01 at main: winter_typical -0.758088 (thermostat 0.35x seed), winter_moderate -0.230915 (0.2x); probing screened descent snapshot 0087f23bb118
