@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """R11-REINTAKE-dhw-seeds (D0-s1-01): the DHW path's space seed set, swept over every DHW cell of round 11's D0-s1.
 
-WHY IT EXISTS. The fix gives ``HeatPumpOptimizer._solve_space`` the space-only
-path's thermostat-anchored starts (``optimizer._space_starts``) beside the
-guess-energy starts it had. tests/optimality.py pins the property on the
-finder's cells and the D12 rows; this sweep is the body's census of what the
-change does elsewhere, run at a checkout and diffed against the same run at
-the merge base.
+WHY IT EXISTS. ``HeatPumpOptimizer._solve_space`` anchors the DHW path's
+first space multi-start on the smooth price guess, where the space-only path
+anchors on the reference thermostat's demand. Every candidate seed set of
+PR #4174 (variants B, A, C, D, m-q) was measured with this sweep and none
+both closed the finder's cells and stayed inside main's five-start work, so
+main's set stands. A later change to that seed set runs it at its checkout
+and at its merge base and diffs the two.
 
   cells    every cell of dev/audit/rounds/round11/D0/s1/cells.py whose arm
            solves with hot water (dhw-6h, dhw-24h, dhw-48h, twozone-dhw-24h,

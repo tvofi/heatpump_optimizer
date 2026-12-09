@@ -12,17 +12,9 @@
     "traced_peak_mb": 1.7
   },
   "flat/2z/dhw": {
-    "evals_allowance": {
-      "baseline_below": 1372,
-      "factor": 1.89
-    },
     "ratio": 41.96,
     "rss_attrib_mb": 7.1,
     "rss_peak_mb": 82.9,
-    "simulate_allowance": {
-      "baseline_below": 6110311,
-      "factor": 1.91
-    },
     "traced_peak_mb": 1.82
   },
   "flat/2z/space": {
@@ -98,17 +90,9 @@
     "traced_peak_mb": 1.82
   },
   "shoulder/tariff": {
-    "evals_allowance": {
-      "baseline_below": 1972,
-      "factor": 1.89
-    },
     "ratio": 69.36,
     "rss_attrib_mb": 7.4,
     "rss_peak_mb": 83.2,
-    "simulate_allowance": {
-      "baseline_below": 8576242,
-      "factor": 1.89
-    },
     "traced_peak_mb": 1.82
   },
   "shoulder/tariff+cycle": {
@@ -118,31 +102,15 @@
     "traced_peak_mb": 1.82
   },
   "shoulder/tariff+pv": {
-    "evals_allowance": {
-      "baseline_below": 1896,
-      "factor": 2.1
-    },
     "ratio": 139.78,
     "rss_attrib_mb": 8.6,
     "rss_peak_mb": 84.4,
-    "simulate_allowance": {
-      "baseline_below": 8706035,
-      "factor": 2.11
-    },
     "traced_peak_mb": 1.82
   },
   "shoulder/tariff+pv+cycle": {
-    "evals_allowance": {
-      "baseline_below": 2849,
-      "factor": 1.88
-    },
     "ratio": 168.33,
     "rss_attrib_mb": 7.3,
     "rss_peak_mb": 83.1,
-    "simulate_allowance": {
-      "baseline_below": 12911694,
-      "factor": 1.9
-    },
     "traced_peak_mb": 1.82
   },
   "summer/1z/dhw": {
@@ -170,20 +138,12 @@
     "traced_peak_mb": 0.81
   },
   "summer/2z/dhw": {
-    "evals_allowance": {
-      "baseline_below": 38,
-      "factor": 1.86
-    },
     "ratio": 2.62,
     "rss_attrib_mb": 8.1,
     "rss_peak_mb": 83.9,
     "traced_peak_mb": 1.82
   },
   "summer/2z/dhw/pin-off": {
-    "evals_allowance": {
-      "baseline_below": 38,
-      "factor": 1.86
-    },
     "ratio": 2.55,
     "rss_attrib_mb": 5.9,
     "rss_peak_mb": 81.7,
@@ -224,10 +184,6 @@
     "traced_peak_mb": 0.86
   },
   "summer_negative/2z/dhw": {
-    "evals_allowance": {
-      "baseline_below": 38,
-      "factor": 1.86
-    },
     "ratio": 2.74,
     "rss_attrib_mb": 7.9,
     "rss_peak_mb": 83.7,
@@ -300,17 +256,9 @@
     "traced_peak_mb": 3.46
   },
   "winter/tariff": {
-    "evals_allowance": {
-      "baseline_below": 1622,
-      "factor": 1.9
-    },
     "ratio": 48.97,
     "rss_attrib_mb": 8.3,
     "rss_peak_mb": 83.2,
-    "simulate_allowance": {
-      "baseline_below": 7126454,
-      "factor": 1.93
-    },
     "traced_peak_mb": 1.82
   },
   "winter/tariff+cycle": {
@@ -320,17 +268,9 @@
     "traced_peak_mb": 1.82
   },
   "winter/tariff+pv": {
-    "evals_allowance": {
-      "baseline_below": 1622,
-      "factor": 1.9
-    },
     "ratio": 47.25,
     "rss_attrib_mb": 7.0,
     "rss_peak_mb": 82.8,
-    "simulate_allowance": {
-      "baseline_below": 7126454,
-      "factor": 1.93
-    },
     "traced_peak_mb": 1.82
   },
   "winter/tariff+pv+cycle": {
