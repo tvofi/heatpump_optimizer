@@ -183,7 +183,9 @@ class UnflaggedCharge:
     A fall within one counter step (``HeatStep.quantum``) is not held: the
     counter cannot decide it. No metered step, no heat within the settle
     hours, or an episode past DHW_COOLING_MAX_SAMPLE_HOURS releases what is
-    held as it books without the counter. In memory: a restart forgets it.
+    held as it books without the counter. So does an interval the learner
+    skips (a freeze, a sample gap, ``end``): its rise would reach the balance
+    with none of its heat. In memory: a restart forgets it.
     """
 
     held: list[Held] = field(default_factory=list)
@@ -212,6 +214,10 @@ class UnflaggedCharge:
             return [*out, obs], True
         self.held, self.charged, self.heat_kwh = [obs], heat.dhw_kwh > 0.0, heat.dhw_max_kwh
         return out, True
+
+    def end(self) -> list[Held]:
+        """Close the episode at an interval it cannot read: the held falls, each booked as without the counter."""
+        return self._release(1.0)
 
     def _joins(self, obs: Held, heat: HeatStep) -> bool:
         """Whether ``obs`` joins the open episode: its charge's heat, the interval after it, or the wait for one."""
@@ -622,6 +628,7 @@ class DhwProfileLearner:
 
         frozen = self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.PLANT)
         if frozen:
+            await self._learn_released(self.unflagged.end())
             return frozen
         # The usage hours and the draws are the occupied house's: an away
         # period holds them, never the tank's standby loss (D7-s2-01).
@@ -632,6 +639,7 @@ class DhwProfileLearner:
 
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
         if dt_h <= 0.02 or dt_h > DHW_COOLING_MAX_SAMPLE_HOURS:
+            await self._learn_released(self.unflagged.end())
             return occupied
 
         temp_drop = previous_temp - dhw_temp
@@ -645,6 +653,7 @@ class DhwProfileLearner:
         readable = not occupied and self.charge_settle.quiet(heated_interval, settling)
         falls, took = self.unflagged.step(obs, heat if readable else None, self._params().dhw_store.capacity_kwh_per_c)
         if occupied:
+            await self._learn_released(falls)
             return occupied
         for prev, drop, dt_p, hour, wkend in due:
             await self.async_learn_usage(prev, drop, dt_p, hour, False, weekend=wkend)
@@ -655,16 +664,25 @@ class DhwProfileLearner:
                                    recovered_k=recovered_k)
         return None
 
+    async def _learn_released(self, falls: list[Held]) -> None:
+        """Teach the falls an episode released at a skipped interval: each passed the freeze when it was held."""
+        for fall in falls:
+            await self._learn_fall(fall, cleared=True)
+
     async def _learn_fall(self, fall: Held, heated: bool = False, settling: bool = False, *,
-                          charge: bool = False, recovered_k: float = 0.0) -> None:
-        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics."""
+                          charge: bool = False, recovered_k: float = 0.0, cleared: bool = False) -> None:
+        """Teach one interval's fall to the usage hours, unless settling, and to the draw statistics.
+
+        ``cleared``: the fall passed the draw freeze at its own interval, so the one now in force does not hold it.
+        """
         if not settling:
             await self.async_learn_usage(fall.previous_temp, fall.temp_drop, fall.dt_h, fall.now.hour, heated,
                                          weekend=fall.now.weekday() >= 5)
         # D2-s3-08: an interval starting or ending on a heated sample holds
         # the charge-start dip, which the reading climbs out of while still
         # heated, so no unheated rise ever takes it back: it is no draw sample.
-        if self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW, evidence=Evidence(charge_open=heated)) is None:
+        if cleared or self._frozen(CONF_DHW_TEMP_ENTITY, sample=Sample.TANK_DRAW,
+                                   evidence=Evidence(charge_open=heated)) is None:
             await self.async_fold_draw_stats(fall.now, fall.previous_temp, fall.temp_drop, fall.dt_h,
                                              charge=charge, recovered_k=recovered_k)
 
