@@ -6211,6 +6211,7 @@
    "dev/audit/harnesses/r11_dead_state_mutants.sh",
    "dev/audit/harnesses/r11_denominator_planted.py",
    "dev/audit/harnesses/r11_dhw_seeds_sweep.py",
+   "dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py",
    "dev/audit/harnesses/r11_fabric_alpha_tie.py",
    "dev/audit/harnesses/r11_fast_shards_balance.py",
    "dev/audit/harnesses/r11_fast_shards_mutants.py",
@@ -7599,7 +7600,7 @@
   },
   "tests/boost_duration.py": {
    "rc": 0,
-   "seconds": 7.1
+   "seconds": 1.4
   },
   "tests/card.mjs": {
    "rc": 0,
@@ -7659,7 +7660,7 @@
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 6.1
+   "seconds": 3.0
   },
   "tests/features_plan.py": {
    "rc": 0,
