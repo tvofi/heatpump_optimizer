@@ -2278,6 +2278,12 @@ _sidA1_ROOMS = np.full(20, 20.0)
 
 def _sidA1_first_order(seed, sigma_c=0.02, cadence_min=30):
     """The production arm/step protocol on a first-order plant; returns sid.result."""
+    sid = _sidA1_run(seed, sigma_c, cadence_min)
+    return None if sid is None else sid.result
+
+
+def _sidA1_run(seed, sigma_c=0.02, cadence_min=30, gains=_sidA1_G):
+    """_sidA1_first_order's protocol, true free heat ``gains``; returns the finished sid."""
     rng = np.random.default_rng(seed)
     sid = sysid_mod.SystemIdentification(sysid_mod.SysIdConfig(
         settle_hours=1.0, step_hours=2.0, relax_hours=2.0, max_excursion_c=0.8,
@@ -2293,11 +2299,11 @@ def _sidA1_first_order(seed, sigma_c=0.02, cadence_min=30):
                             price_horizon=np.full(96, 0.4), learner_samples=0, max_power_kw=5.0,
                             cop=_sidA1_COP, plan_power_kw=0.0)
         q = override * _sidA1_COP if override else 0.0
-        t_ss = _sidA1_TOUT + (q + _sidA1_G) / _sidA1_UA
+        t_ss = _sidA1_TOUT + (q + gains) / _sidA1_UA
         temp_true = t_ss + (temp_true - t_ss) * np.exp(-k * cadence_min / 60.0)
         measured = temp_true + (rng.normal(0.0, sigma_c) if sigma_c else 0.0)
         now += cad
-    return sid.result
+    return sid
 
 
 def _sidA1_slab_outcome(ua, room_cap, gains):
@@ -4140,7 +4146,7 @@ def _svc_tighten(refused, caps):
     om._LOGGER.setLevel(logging.DEBUG)
     try:
         with mock.patch.object(o.model, "simulate_trajectory",
-                               lambda **kw: (None,) * 5 + (np.asarray(refused, dtype=float), None)):
+                               lambda **kw: (None,) * 5 + (np.asarray(refused, dtype=float), None, None)):
             changed = o._tighten_buffer_caps(
                 SimpleNamespace(outdoor_temps=np.full(4, -5.0), humidity=None), _SVC_STATE,
                 SimpleNamespace(power_schedule=np.full(4, 2.0)), caps, 0.25)
@@ -6378,6 +6384,319 @@ def _sidE_pins() -> dict[str, bool]:
     return {name: _sidD_safe(fn) for name, fn in table}
 
 
+# --- R11-MUTPIN-sysid
+# The sysid.py mutation sites no closure driver killed at 004f30d3f5 (mutpin drain,
+# design a15b43a7). Each check drives the production symbol at the input that separates
+# its mutant and asserts the outcome; the key in each name is the mutant's ledger anchor.
+# Tests only.
+
+
+def _sidM_predict_degenerate_plant():
+    # 7e3f92fd (both mutants): a UA or a room mass exactly at the 1e-9 floor is degenerate:
+    # (inf, inf). The mutants predict (0.32, 0.32) and (17.0, 17.0).
+    f = sysid_mod._predict_step_excursion
+    inf = (float("inf"), float("inf"))
+    return (f(20.0, 2.0, 1e-9, 10.0, 0.3, 3.0, 2.0, 2.0) == inf
+            and f(20.0, 2.0, 0.2, 1e-9, 0.3, 3.0, 2.0, 2.0) == inf
+            and math.isfinite(f(20.0, 2.0, 2e-9, 2e-9, 0.3, 3.0, 2.0, 2.0)[0]))
+
+
+def _sidM_predict_peak_covers_relax():
+    # f55b7c97: with no step heat the room only cools, so it ends furthest from the
+    # baseline: the peak is the relax end, not the step end (orig 1.307, mutant 0.667).
+    peak, final = sysid_mod._predict_step_excursion(20.0, 2.0, 0.2, 10.0, 0.3, 0.0, 2.0, 2.0)
+    step_peak, _ = sysid_mod._predict_step_excursion(20.0, 2.0, 0.2, 10.0, 0.3, 0.0, 2.0, 0.0)
+    return peak == final and final > step_peak > 0.0
+
+
+def _sidM_plant_remainder_not_integrated():
+    # ccc76a52: a phase remainder of exactly 1e-12 h is not integrated, so a 1e-12 h step
+    # predicts what no step does (1e6 kW thermal, then a 2 h relax); the `>=` mutant
+    # integrates it and moves the prediction 3e-8 K. A 1e-9 h step is integrated (null).
+    s = sysid_mod
+    house = s.HousePlant(ua=0.2, capacity=8.0, gains=0.3)
+    f = lambda step_h: s._predict_step_excursion_plant(house, 20.0, 2.0, 1e6, step_h, 2.0)  # noqa: E731
+    return f(1e-12) == f(0.0) and f(1e-9) != f(0.0)
+
+
+def _sidM_lm_rejects_flat_step():
+    # 32465940: a step that does not lower the cost is not taken. round(x, 1) is flat
+    # below 0.95, so from 0.95 - 5e-7 every candidate's cost ties: x stays put (the
+    # mutant walks to 0.9499906).
+    x0 = 0.95 - 5e-7
+    x, cost = sysid_mod._lm_solve(lambda v: np.array([round(float(v[0]), 1)]), np.array([x0]), clip=None)
+    return float(x[0]) == x0 and cost == 0.81
+
+
+def _sidM_lm_damping_floor():
+    # eb89783b: the 1e-12 damping floor keeps the barely-seen x1 of [x0^3, 1e-7 x1^3]
+    # from (1, 1) at 6.8e-4 after 60 iterations; unfloored it runs to 3.2e-7.
+    x, _ = sysid_mod._lm_solve(lambda v: np.array([v[0] ** 3, 1e-7 * v[1] ** 3]),
+                               np.array([1.0, 1.0]), max_iter=60, clip=None)
+    return float(x[1]) > 1e-4
+
+
+def _sidM_lm_tiny_step_continues():
+    # 5bc864cc: a step of exactly 1e-10 does not stop the solve. c is searched (nextafter)
+    # so that the first step of [x0 - c] from 0 is exactly 1e-10. The solve then keeps
+    # going to cost 8.9e-30. The mutant stops at 1.0e-24.
+    s = sysid_mod
+
+    def first(c):
+        return float(s._lm_solve(lambda v: np.array([v[0] - c]), np.array([0.0]), max_iter=1, clip=None)[0][0])
+
+    c = 1.01e-10
+    for _ in range(4000):
+        f = first(c)
+        if f == 1e-10:
+            break
+        c = float(np.nextafter(c, np.inf if f < 1e-10 else -np.inf))
+    else:
+        return False
+    _, cost = s._lm_solve(lambda v: np.array([v[0] - c]), np.array([0.0]), clip=None)
+    return cost < 1e-26
+
+
+def _sidM_slab_refusal_floors():
+    # f262c256 (both mutants): a UA or a room mass exactly at 1e-6 is an implausible sign;
+    # the mutants read it as out of band, or accept it. 2e-6 reaches the band check (null).
+    signs = "fit gave implausible signs"
+    a = sysid_mod._slab_refusal(1e-6, 4.0, 0.3, 8.0)
+    b = sysid_mod._slab_refusal(0.2, 1e-6, 0.3, 8.0)
+    c = sysid_mod._slab_refusal(2e-6, 4.0, 0.3, 8.0)
+    return (a is not None and a.reason == signs and b is not None and b.reason == signs
+            and c is not None and c.reason == "fitted parameters outside plausible bounds")
+
+
+def _sidM_slab_gains_band_edges():
+    # ebe7af8b CMP_BOUND (both mutants): gains exactly -0.5 and 2.0 kW are inside the band.
+    # 2.01 kW is refused by name (null control).
+    f = sysid_mod._slab_refusal
+    out = f(0.2, 2.0, 2.01, 8.0)
+    return (f(0.2, 2.0, -0.5, 8.0) is None and f(0.2, 2.0, 2.0, 8.0) is None
+            and out is not None and out.reason == "fitted gains outside plausible bounds")
+
+
+def _sidM_one_state_zero_variance():
+    # 7e1c5191 CMP_BOUND: a noise-free fit's UA variance is exactly 0, a zero half-width;
+    # the mutant reads it as non-finite (inf). s_noise 0.1 gives a finite positive one (null).
+    sol, gram, scale, design = np.array([0.02, 0.1, 0.03, 0.0]), np.eye(4), np.ones(4), np.ones((5, 4))
+    hw0 = sysid_mod._one_state_ua_halfwidth(sol, gram, scale, 0.0, design)
+    hw1 = sysid_mod._one_state_ua_halfwidth(sol, gram, scale, 0.1, design)
+    return hw0 == 0.0 and math.isfinite(hw1) and hw1 > 0.0
+
+
+def _sidM_night_hold_tie():
+    # 950dc213: a rollout whose 1 kW response is exactly 1e-12 K holds at 0 kW, as one with
+    # no response at all does. The first two _valve_drive calls (the 0 and 1 kW probes) are
+    # replaced; the rest of the night runs the real rollout. The mutant divides by 1e-12.
+    s = sysid_mod
+    real = s._valve_drive
+
+    def night(r0, r1):
+        probes = [r0, r1]
+
+        def drive(*a, **k):
+            if probes:
+                return SimpleNamespace(upper_floor_temperature=probes.pop(0))
+            return real(*a, **k)
+
+        with mock.patch.object(s, "_valve_drive", drive):
+            return s._declared_night_halfwidth(
+                s.SysIdConfig(), (0.2, 6.0), (8.0, 0.5), None, (20.0, -2.0, 0.5), 2, 1.0)
+
+    tie, flat = night(0.0, 1e-12), night(0.0, 0.0)
+    return math.isfinite(flat) and tie == flat
+
+
+def _sidM_sizer_cop_floor():
+    # 1d68a67f: the sizer floors the COP at 0.1, so a reported 0.05 sizes as 0.1 does.
+    # 200 kW at COP 0.1 is 20 kW thermal, past the A1 cell's fit; the mutant's 10 kW fits.
+    s = sysid_mod
+    house = s.HousePlant(ua=0.20, capacity=8.0, gains=0.3)
+    size = lambda cop: s.SystemIdentification(s.SysIdConfig())._size_step_power(  # noqa: E731
+        200.0, cop, 21.0, 2.0, house)
+    low, floor = size(0.05), size(0.1)
+    return floor is not None and floor < 200.0 and low == floor
+
+
+def _sidM_sizer_bound_inclusive():
+    # 3896349a (both mutants): an excursion exactly at max_excursion_c fits. The plant
+    # predictor returns (bound, bound): the full bound admits the whole power (orig 6.0);
+    # either strict mutant sizes nothing.
+    s = sysid_mod
+    sid = s.SystemIdentification(s.SysIdConfig())
+    full = sid.config.max_excursion_c
+    with mock.patch.object(s, "_predict_step_excursion_plant", lambda *a, **k: (full, full)):
+        q = sid._size_step_power(6.0, 3.0, 21.0, 2.0, s.HousePlant(ua=0.20, capacity=8.0, gains=0.3))
+    return q == 6.0
+
+
+def _sidM_sizer_bisection_resolution():
+    # 508ee035: the bisection stops at a 0.01 kW thermal bracket. A predictor that fits only
+    # q <= 0.005 kW keeps lo at 0 while hi halves exactly from 0.32 to 0.01, where the
+    # sizer stops with nothing (orig None); the mutant takes one more halving and sizes 0.005.
+    s = sysid_mod
+    sid = s.SystemIdentification(s.SysIdConfig())
+    inf = float("inf")
+    pred = lambda house, base, out, q, *a, **k: (0.0, 0.0) if q <= 0.005 else (inf, inf)  # noqa: E731
+    with mock.patch.object(s, "_predict_step_excursion_plant", pred):
+        q = sid._size_step_power(0.01 * 32, 1.0, 21.0, 2.0, s.HousePlant(ua=0.20, capacity=8.0, gains=0.3))
+    return q is None
+
+
+class _SidMLog(logging.Handler):
+    def __init__(self):
+        super().__init__(logging.DEBUG)
+        self.lines = []
+
+    def emit(self, record):
+        self.lines.append(record.getMessage())
+
+
+@contextlib.contextmanager
+def _sidM_captured():
+    """sysid's own logger at DEBUG, its lines collected; level and handlers restored."""
+    log, h = logging.getLogger(sysid_mod.__name__), _SidMLog()
+    level, disabled = log.level, logging.root.manager.disable
+    logging.disable(logging.NOTSET)
+    log.addHandler(h)
+    log.setLevel(logging.DEBUG)
+    try:
+        yield h.lines
+    finally:
+        log.removeHandler(h)
+        log.setLevel(level)
+        logging.disable(disabled)
+
+
+def _sidM_sizer_logs_one_state():
+    # d11be060: a sized step logs the one-state exponential's prediction beside it.
+    s = sysid_mod
+    with _sidM_captured() as lines:
+        q = s.SystemIdentification(s.SysIdConfig())._size_step_power(
+            6.0, 3.0, 21.0, 2.0, s.HousePlant(ua=0.20, capacity=8.0, gains=0.3))
+    return q is not None and any("one-state exponential predicted" in m for m in lines)
+
+
+def _sidM_excursion_bound_inclusive():
+    # 99ddf8d0: a move exactly max_excursion_c is not over it. Dyadic values, so the
+    # difference is exact: 20.5 - 20.0 against 0.5. 20.75 is over (null control).
+    s = sysid_mod
+    sid = s.SystemIdentification(s.SysIdConfig(max_excursion_c=0.5))
+    sid._baseline_temp = 20.0
+    return sid._over_excursion(20.5) is False and sid._over_excursion(20.75) is True
+
+
+def _sidM_unadoptable_one_settle_row():
+    # d7b0d9bd: one settle row has no cadence to read; the default 0.25 h stands and
+    # nothing raises (the mutant reads rows[-2]: IndexError).
+    s = sysid_mod
+    sid = s.SystemIdentification(s.SysIdConfig())
+    sid.samples = [s.SysIdSample(_sidB_T0, 20.0, -2.0, 0.0, s.PHASE_SETTLING)]
+    return sid._unadoptable(1.0, -2.0) is None
+
+
+def _sidM_finish_logs_completion():
+    # 9ba168ba: a completed fit logs "System identification complete" at INFO.
+    with _sidM_captured() as lines:
+        r = _sidA1_first_order(1000)
+    return (r is not None and r.completed
+            and any(m.startswith("System identification complete") for m in lines))
+
+
+def _sidM_microsecond_gap_skipped():
+    # 8ea824b2: a gap of exactly 1e-6 h (3600 us) is no second difference. The seed-1000
+    # A1 series with its 4th usable sample repeated 3600 us later fits UA within 1e-6
+    # relative of the undoubled series (orig 1.6e-7); the mutant moves it 2.1e-4.
+    sid = _sidA1_run(1000)
+    base = sid.identify()
+    s4 = sid._usable_samples()[3]
+    sid.samples.insert(sid.samples.index(s4) + 1,
+                       dataclasses.replace(s4, when=s4.when + timedelta(microseconds=3600)))
+    r = sid.identify()
+    return (base.completed and r.completed
+            and abs(r.heat_loss_kw_per_c / base.heat_loss_kw_per_c - 1.0) < 1e-6)
+
+
+def _sidM_noise_bound_tie_admitted():
+    # f030484a (`sigma2 >= x1_spread2 / 9`): a noise estimate exactly a ninth of the delta
+    # column's spread is not refused. Dyadic rooms make both sides exact, and no solve
+    # enters either. Five alternating STEP rows give three exact second differences
+    # (sigma2 = 1/6). The eight delta rows' variance is 1.3125 (21/16), so
+    # x1_spread2 / 9 = 1.3125 * 8 / 7 / 9 = 1/6 too. The mutant refuses the tie as noise.
+    # 19.75 in place of the last delta row lowers the spread, and both refuse (null). The
+    # anchor's other mutant (`sigma2 >= 0.0`) is equivalent: at sigma2 == 0 the second
+    # conjunct reads 0 > x / 9 for a variance x >= 0, false either way.
+    s = sysid_mod
+    noise = "sensor noise dominates the excursion"
+    phases = [s.PHASE_STEP] * 5 + [s.PHASE_RELAX, s.PHASE_SETTLING] * 2
+    powers = [3.0] * 5 + [0.0, 1.0] * 2
+
+    def fit(last_delta_room):
+        sid = s.SystemIdentification(s.SysIdConfig())
+        rooms = [20.0, 20.5, 20.0, 20.5, 20.0, 16.75, 19.25, last_delta_room, 20.0]
+        sid.samples = [s.SysIdSample(_sidB_T0 + timedelta(minutes=30 * i), t, 0.0, p, ph)
+                       for i, (t, p, ph) in enumerate(zip(rooms, powers, phases))]
+        return sid.identify().reason
+
+    return fit(20.0) != noise and fit(19.75) == noise
+
+
+def _sidM_drift_span_tempered():
+    # 9174794d: a four-column fit's confidence is tempered by the fitted drift's span.
+    # Seed 1000: 0.603 tempered, 0.767 under the `> 4` mutant. The anchor's other mutant
+    # (`excursion >= 1e-9`) is equivalent: survivor_triage cannot hold it beside this kill.
+    r = _sidA1_first_order(1000)
+    return r is not None and r.completed and r.confidence < 0.70
+
+
+def _sidM_heat_sink_settle_skipped():
+    # 0eeb79b8: a heat-sink house (true gains -0.1 kW, noise-free, otherwise A1's plant)
+    # fits gains clipped to 0; its unheated settle then reads a steady-state UA of exactly
+    # 0, which is no reading, and the fit completes. The `ua_ss >= 0` mutant refuses it as
+    # drift. The series is recorded directly: the A1 protocol run aborts on this house's
+    # excursion (19.548 C against a 19.7 C floor) before identify is reached.
+    s = sysid_mod
+    sid = s.SystemIdentification(s.SysIdConfig(
+        settle_hours=1.0, step_hours=2.0, relax_hours=2.0,
+        gains_prior_kw=_sidA1_G, thermal_mass_prior=_sidA1_C))
+    k, temp = _sidA1_UA / _sidA1_C, _sidA1_BASE
+    plan = [(s.PHASE_SETTLING, 0.0)] * 3 + [(s.PHASE_STEP, 4.5)] * 4 + [(s.PHASE_RELAX, 0.0)] * 4
+    for i, (phase, q) in enumerate(plan):
+        sid.samples.append(s.SysIdSample(_sidA1_NOW + timedelta(minutes=30 * i), temp, _sidA1_TOUT, q, phase))
+        t_ss = _sidA1_TOUT + (q - 0.1) / _sidA1_UA
+        temp = t_ss + (temp - t_ss) * np.exp(-k * 0.5)
+    r = sid.identify()
+    return r.completed and r.reason == "ok" and r.internal_gains_kw == 0.0
+
+
+def _sidM_pins() -> dict[str, bool]:
+    return {
+        "7e3f92fd degenerate one-state plant predicts inf": _money_safe(_sidM_predict_degenerate_plant),
+        "f55b7c97 one-state peak covers the relax end": _money_safe(_sidM_predict_peak_covers_relax),
+        "ccc76a52 a 1e-12 h remainder is not integrated": _money_safe(_sidM_plant_remainder_not_integrated),
+        "32465940 LM takes no step that ties the cost": _money_safe(_sidM_lm_rejects_flat_step),
+        "eb89783b LM damping floor": _money_safe(_sidM_lm_damping_floor),
+        "5bc864cc LM step of exactly 1e-10 continues": _money_safe(_sidM_lm_tiny_step_continues),
+        "f262c256 slab refusal UA and room-mass floors": _money_safe(_sidM_slab_refusal_floors),
+        "ebe7af8b slab gains band is inclusive": _money_safe(_sidM_slab_gains_band_edges),
+        "7e1c5191 zero UA variance is a zero half-width": _money_safe(_sidM_one_state_zero_variance),
+        "950dc213 a 1e-12 K night response holds at 0 kW": _money_safe(_sidM_night_hold_tie),
+        "1d68a67f sizer COP floor": _money_safe(_sidM_sizer_cop_floor),
+        "3896349a sizer bound is inclusive": _money_safe(_sidM_sizer_bound_inclusive),
+        "508ee035 sizer bisection stops at 0.01 kW": _money_safe(_sidM_sizer_bisection_resolution),
+        "d11be060 sizer logs the one-state prediction": _money_safe(_sidM_sizer_logs_one_state),
+        "99ddf8d0 excursion bound is inclusive": _money_safe(_sidM_excursion_bound_inclusive),
+        "d7b0d9bd one settle row is adoptable-unknown": _money_safe(_sidM_unadoptable_one_settle_row),
+        "9ba168ba a completed fit is logged": _money_safe(_sidM_finish_logs_completion),
+        "8ea824b2 a 1e-6 h gap is no second difference": _money_safe(_sidM_microsecond_gap_skipped),
+        "f030484a noise exactly a ninth of the spread is admitted": _money_safe(_sidM_noise_bound_tie_admitted),
+        "9174794d drift span tempers the confidence": _money_safe(_sidM_drift_span_tempered),
+        "0eeb79b8 heat-sink settle UA of 0 is skipped": _money_safe(_sidM_heat_sink_settle_skipped),
+    }
+
+
 def main() -> int:
     R = Results("Guard pins (#805 non-coordinator)")
     R.check(
@@ -6478,6 +6797,8 @@ def main() -> int:
         R.check(f"R11-D3-mutant-survivors {name}", ok)
     for name, ok in _sidE_pins().items():
         R.check(f"R11-RECUT-sysid {name}", ok)
+    for name, ok in _sidM_pins().items():
+        R.check(f"R11-MUTPIN-sysid {name}", ok)
     for name, ok in _lgm_pins().items():
         R.check(f"R11-MUTPIN-legionella {name}", ok)
     return R.close("GUARD PIN CHECKS")

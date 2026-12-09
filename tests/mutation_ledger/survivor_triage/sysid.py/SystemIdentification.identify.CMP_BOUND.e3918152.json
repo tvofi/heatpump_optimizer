@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CMP_BOUND e3918152",
+  "old": "        if sigma2 > 0.0:",
+  "reason": "Equivalent (CMP_BOUND `if sigma2 >= 0.0:`). The two differ only at sigma2 == 0.0, where the mutant subtracts n_rows * 0.0 / col_scale[0]**2 == 0.0 from gram[0, 0] and 0.0 * sum(1/dts) / col_scale[0] == 0.0 from rhs[0] (dts > 1e-3 and col_scale >= 1e-12, so both products are finite zeros); x - 0.0 == x. A NaN sigma2 fails both comparisons (R11-MUTPIN-sysid, design a15b43a7).",
+  "verdict": "equivalent"
+}

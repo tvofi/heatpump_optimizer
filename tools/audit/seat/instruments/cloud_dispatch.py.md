@@ -105,3 +105,24 @@ line adds that the design's parts are not the part line's: the part line is what
 builds, in the shape the design gives it.
 Every reviewer stop path, a setup refusal and a bounded CI wait included, pushes a verdict to
 its probe ref and reads it back.
+
+The fire pacer (R11-CI-RATE-BUDGET): every mint, `--group` and the flag path's
+`--publish`, reads `gh api rate_limit` once (free; `gh_read.budget`) and refuses
+in one `PACED:` line, naming core remaining, the floor and the reset UTC, when
+core remaining is below `core_floor(limit)`: the refusers' 20 % of the limit,
+the train's reserve over one window (`TRAIN_RESERVE_CALLS`) and
+`FIRES_PER_WINDOW` seats' start-up cost (`SEAT_CORE_CALLS`); the derivation of
+each is beside the constant. An unreadable answer is below the floor
+(`gh_read.below_floor`). It also refuses while `$HPO_STATE_DIR/cloud_fires.log`
+holds `FIRES_PER_WINDOW` fires younger than `PACE_WINDOW_S`; with no
+`HPO_STATE_DIR` (a cloud seat) the window is said on stderr and not refused on.
+The orchestrator fires the trigger outside the tree, so it runs, immediately
+before each fire:
+
+    python3 -I tools/audit/seat/cloud_dispatch.py pace --record dispatch/<role>-<topic>
+
+exit 0 `pace: fire <UTC>` with the fire's `<epoch> <label>` line appended to the
+log (fire now), or exit 3 `pace: hold: <why>; earliest fire <UTC>` with nothing
+written (fire at or after that time, and run `pace` again first). Without
+`--record` it only reads. `--self-test` drives the floor, the window and both
+exits against a stubbed `rate_limit`, offline.
