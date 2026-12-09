@@ -1,11 +1,22 @@
-head 15036d67672a0c1b725dba1c55a5e7f2dd3644c5, each mutant in a git-archive copy, killing check: python3 dev/audit/harnesses/r11_nightly_gate_block.py (all blocks); control: 7 PASS, 0 FAIL
-MUTANT [tools/ci/nightly_gate.py:87: 'if f in exact or any(' -> 'if any('] FAILs=0 SURVIVED
-MUTANT [tools/ci/nightly_gate.py: 'if hit else (False' -> 'if True else (False'] FAILs=2 KILLED
-MUTANT [tools/ci/nightly_gate.py: 'if forced:' -> 'if False:'] FAILs=2 KILLED
-MUTANT [tools/ci/nightly_gate.py: 'and ha == record.get("ha")' -> ''] FAILs=1 KILLED
-MUTANT [tools/ci/nightly_gate.py: 'if ok.returncode != 0:' -> 'if False:'] FAILs=1 KILLED
-MUTANT [tests/mutation_table.py: 'len(unpinned) > cap' -> 'len(unpinned) >= cap'] FAILs=1 KILLED
-MUTANT [tests/nightly_status.py gate_satisfied: conclusion == "success" -> True] FAILs=1 KILLED
-MUTANT [tests/nightly_status.py gate_satisfied: head_sha == entry sha -> True] FAILs=1 KILLED
-MUTANT [tests/nightly_status.py gate_satisfied: 'and all(oks)' dropped] FAILs=1 KILLED
-Survivor equivalence: under the nightly_gate.py:87 mutant, the slow lane's 18 exact-only inputs (all_paths()['slow'] exact set not matched by its globs, e.g. tests/case_select.py, dev/audit/harnesses/r10_demand_overbook.py) no longer run the lane: not equivalent.
+touches-exact: KILLED rc=1 ["FAIL every path a nightly lane's own jobs read runs that lane when it moves alone  (paths the lanes' jobs read that run no such lane, the review's sea"]
+allpaths-files: KILLED rc=1 ["FAIL every path a nightly lane's own jobs read runs that lane when it moves alone  (paths the lanes' jobs read that run no such lane, the review's sea"]
+allpaths-leaves: KILLED rc=1 ["FAIL every path a nightly lane's own jobs read runs that lane when it moves alone  (paths the lanes' jobs read that run no such lane, the review's sea"]
+roots-litdirs: KILLED rc=1 ["FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+roots-scriptdir: KILLED rc=1 ["FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+level-loop: KILLED rc=1 ["FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+import_module: KILLED rc=1 ["FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+open-call: KILLED rc=1 ["FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+actions: KILLED rc=1 ["FAIL every path a nightly lane's own jobs read runs that lane when it moves alone  (paths the lanes' jobs read that run no such lane, the review's sea"]
+syspath-inline: SURVIVED rc=0 []
+measured-closure: KILLED rc=1 ["FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+tail-rule: KILLED rc=1 ["FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+bare-name: KILLED rc=1 ["FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+leaf-only: KILLED rc=1 ['FAIL the nightly gate runs a lane only when its inputs moved, and fails open to running  (unchanged, HA-only, docs-only, a replay case -> slow, the ac']
+leaves-none: KILLED rc=1 ["FAIL every path a nightly lane's own jobs read runs that lane when it moves alone  (paths the lanes' jobs read that run no such lane, the review's sea", "FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+forced-tables: KILLED rc=1 ["FAIL the nightly gate's closures, git reads, outputs and subcommands  (lane_paths, git_changed ancestor/reverse/unknown, read_json + record rc, record"]
+chain-fold: KILLED rc=1 ["FAIL every path a nightly lane's own jobs read runs that lane when it moves alone  (paths the lanes' jobs read that run no such lane, the review's sea", "FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+from-names: KILLED rc=1 ["FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+init-py: SURVIVED rc=0 []
+uncommented: KILLED rc=1 ['FAIL the nightly gate runs a lane only when its inputs moved, and fails open to running  (unchanged, HA-only, docs-only, a replay case -> slow, the ac']
+fixpoint-once: KILLED rc=1 ["FAIL every path a nightly lane's own jobs read runs that lane when it moves alone  (paths the lanes' jobs read that run no such lane, the review's sea", "FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]
+syspath-inline: KILLED rc=1 ["FAIL the gate's read derivation follows each rule it states, scanning each module once per tree  (every rule's read derived; the same on a second lane"]

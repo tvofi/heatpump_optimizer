@@ -1,0 +1,13 @@
+mutant_run: per-mutant timeout 60s (given)
+SURVIVED tools/ci/nightly_gate.py:324 CONST_SWAP  cwd=cwd, capture_output=False)
+SURVIVED tools/ci/nightly_gate.py:346 GUARD_OFF  if False:
+SURVIVED tools/ci/nightly_gate.py:399 CONST_SWAP  ap = argparse.ArgumentParser(description=__doc__.split("\n")[1])
+SURVIVED tools/ci/nightly_gate.py:400 CONST_SWAP  sub = ap.add_subparsers(dest="cmd", required=False)
+SURVIVED tools/ci/nightly_gate.py:402 CONST_SWAP  d.add_argument("--record", required=False)
+SURVIVED tools/ci/nightly_gate.py:403 CONST_SWAP  d.add_argument("--sha", required=False)
+SURVIVED tools/ci/nightly_gate.py:408 CONST_SWAP  r.add_argument("--record", required=False)
+SURVIVED tools/ci/nightly_gate.py:409 CONST_SWAP  r.add_argument("--out", required=False)
+SURVIVED tools/ci/nightly_gate.py:410 CONST_SWAP  r.add_argument("--sha", required=False)
+SURVIVED tools/ci/nightly_gate.py:412 CONST_SWAP  r.add_argument("--run", required=False)
+SURVIVED tools/ci/nightly_gate.py:420 CONST_SWAP  indent=2, sort_keys=True) + "\n")
+SURVIVED tools/ci/nightly_gate.py:347 STMT_DEL  pass
