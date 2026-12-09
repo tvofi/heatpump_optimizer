@@ -608,6 +608,7 @@ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
         vol.Optional("ecl110_displace_max"): vol.All(
             vol.Coerce(float), vol.Range(min=0, max=30)
         ),
+        vol.Optional("entry_id"): cv.string,
     }
 )
 
@@ -767,6 +768,28 @@ def _refuse_block_shape(call: ServiceCall, channel: str, block: bool) -> None:
     )
 
 
+def _refuse_hot_water_without_tank(
+    coords: list[tuple[str, Any]], translation_key: str, consequence: str,
+    **placeholders: str,
+) -> None:
+    """Refuse a hot-water request when a targeted entry has no hot water.
+
+    The one tank-less check of the services that act on a tank: an entry
+    without hot water (``has_hot_water``) is named and the whole call refused
+    before anything is written to any target.
+    """
+    tankless = [entry_id for entry_id, coord in coords if not has_hot_water(coord)]
+    if not tankless:
+        return
+    entry_ids = ", ".join(tankless)
+    raise ServiceValidationError(
+        f"No hot water is configured for {entry_ids}: {consequence}",
+        translation_domain=DOMAIN,
+        translation_key=translation_key,
+        translation_placeholders={"entry_ids": entry_ids, **placeholders},
+    )
+
+
 async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
     """Start, extend or cancel one boost channel, or a block, of each targeted entry (``boost.press``)."""
     channel, active, block = call.data["channel"], call.data["active"], call.data["block"]
@@ -775,15 +798,10 @@ async def handle_set_boost(hass: HomeAssistant, call: ServiceCall) -> None:
     duration = _boost_minutes(call, "duration")
     extend = _boost_minutes(call, "extend")
     targets = _loaded_entries(hass, call.data.get("entry_id"))
-    tankless = [e.entry_id for e in targets if not has_hot_water(e.runtime_data)]
-    if active and channel == boost.CHANNEL_DHW and tankless:
-        entry_ids = ", ".join(tankless)
-        raise ServiceValidationError(
-            f"No hot water is configured for {entry_ids}: there is no tank to boost",
-            translation_domain=DOMAIN,
-            translation_key="boost_no_hot_water",
-            translation_placeholders={"entry_ids": entry_ids},
-        )
+    if active and channel == boost.CHANNEL_DHW:
+        _refuse_hot_water_without_tank(
+            [(e.entry_id, e.runtime_data) for e in targets],
+            "boost_no_hot_water", "there is no tank to boost")
     for entry in targets:
         coord = entry.runtime_data
         setter = boost.set_block if block else boost.set_channel
@@ -803,7 +821,9 @@ async def handle_set_mode(hass: HomeAssistant, call: ServiceCall) -> None:
     for _entry_id, coord in _loaded_coordinators(hass):
         await coord.async_set_mode(mode)
 
-def _refuse_zone_fields_on_one_zone(hass: HomeAssistant, params: Mapping[str, Any]) -> None:
+def _refuse_zone_fields_on_one_zone(
+    targets: list[tuple[str, Any]], params: Mapping[str, Any]
+) -> None:
     """Refuse a floor's mass, the inter-zone transfer or the radiator share
     for a one-zone model (R11-LATE-P2-ZONE-GATE), the mirror of the rule below.
 
@@ -816,7 +836,7 @@ def _refuse_zone_fields_on_one_zone(hass: HomeAssistant, params: Mapping[str, An
     asked = {k: v for k, v in params.items() if k in TWO_ZONE_FIELDS and v is not None}
     if not asked:
         return
-    for _entry_id, coord in _loaded_coordinators(hass):
+    for _entry_id, coord in targets:
         if not two_zone_from_config({**coord.effective_config, **asked}):
             field = next(iter(asked))
             raise ServiceValidationError(
@@ -830,7 +850,9 @@ def _refuse_zone_fields_on_one_zone(hass: HomeAssistant, params: Mapping[str, An
             )
 
 
-def _refuse_house_fields_on_two_zones(hass: HomeAssistant, params: Mapping[str, Any]) -> None:
+def _refuse_house_fields_on_two_zones(
+    targets: list[tuple[str, Any]], params: Mapping[str, Any]
+) -> None:
     """Refuse a whole-house mass or loss for a two-zone model (D17-s3-02).
 
     Only a one-zone model reads them (``SINGLE_ZONE_HOUSE_FIELDS``), so on
@@ -842,7 +864,7 @@ def _refuse_house_fields_on_two_zones(hass: HomeAssistant, params: Mapping[str, 
     field = next((k for k in SINGLE_ZONE_HOUSE_FIELDS if params.get(k) is not None), None)
     if field is None:
         return
-    for _entry_id, coord in _loaded_coordinators(hass):
+    for _entry_id, coord in targets:
         if two_zone_from_config(coord.effective_config):
             raise ServiceValidationError(
                 f"{field} applies to a one-zone model only; this install runs "
@@ -855,10 +877,29 @@ def _refuse_house_fields_on_two_zones(hass: HomeAssistant, params: Mapping[str, 
             )
 
 
+def _refuse_presence_without_tank(
+    params: Mapping[str, Any], targets: list[tuple[str, Any]]
+) -> None:
+    """Refuse ``dhw_windows`` or ``dhw_tank_volume`` naming an entry with no hot water.
+
+    Both are presence keys (``dhw_enabled_from_config``): stored on such an
+    entry they configured a tank it never had, and the plan heated it (carry 0
+    of R11-D12-apply-schedule-dhw). Switching hot water on is apply_topology's
+    ``dhw`` field, so the call is refused, as set_boost refuses a hot-water
+    boost there.
+    """
+    presence = sorted(k for k in _HOT_WATER_PRESENCE_KEYS if params.get(k) is not None)
+    if presence:
+        keys = ", ".join(presence)
+        _refuse_hot_water_without_tank(
+            targets, "set_thermal_params_no_hot_water",
+            f"{keys} would configure a tank it does not have", keys=keys)
+
+
 async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> None:
     """Handle the set_thermal_parameters service call."""
     params = dict(call.data)
-    targets = _loaded_coordinators(hass)
+    targets = _loaded_coordinators(hass, params.pop("entry_id", None))
 
     # The hot water windows are parsed before anything is written. The
     # coordinator used to log a WARNING and silently drop an unparseable
@@ -879,6 +920,8 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
             parse_weekly_windows(raw_windows)
         except DHWWindowError as err:
             raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
+
+    _refuse_presence_without_tank(params, targets)
 
     # #1910: the quiet specs get the same pre-write refusal, canonicalised
     # so what is stored is what the optimizer will read back, plus the
@@ -938,13 +981,12 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
                     },
                 )
 
-    _refuse_house_fields_on_two_zones(hass, params)
-    _refuse_zone_fields_on_one_zone(hass, params)
+    _refuse_house_fields_on_two_zones(targets, params)
+    _refuse_zone_fields_on_one_zone(targets, params)
 
     _LOGGER.info("Updating thermal parameters: %s", params)
     for _entry_id, coord in targets:
-        await coord.async_update_thermal_params(
-            _hot_water_kept(params, coord.effective_config, _HOT_WATER_PRESENCE_KEYS))
+        await coord.async_update_thermal_params(params)
 
 async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[str, Any]:
     """Price a hypothetical comfort choice without disturbing operation.
@@ -1271,7 +1313,8 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
 #: usable minimum and its setpoint (R11-D12-apply-schedule-dhw).
 _HOT_WATER_SCHEDULE_KEYS = frozenset({CONF_DHW_WINDOWS, CONF_DHW_MIN_TEMP, CONF_DHW_SETPOINT})
 #: The set_thermal_parameters keys that ``dhw_enabled_from_config`` reads as a
-#: tank's presence (R11-D12-apply-schedule-dhw, carry 0).
+#: tank's presence, refused on an entry with no hot water
+#: (R11-D12-apply-schedule-dhw, carry 0).
 _HOT_WATER_PRESENCE_KEYS = frozenset({CONF_DHW_WINDOWS, CONF_DHW_TANK_VOLUME})
 
 
@@ -1281,9 +1324,9 @@ def _hot_water_kept(
     """The part of a validated service call one entry stores.
 
     An entry with no hot water (``dhw_enabled_from_config``) stores none of
-    ``hot_water_keys``. ``dhw_windows`` and ``dhw_tank_volume`` are presence
-    keys: stored on an entry with no explicit switch, they configured a tank
-    the install never had, and the plan heated it (survey P2-G2). The minimum
+    ``hot_water_keys``. ``dhw_windows`` is a presence key: stored on an entry
+    with no explicit switch, it configured a tank the install never had, and
+    the plan heated it (survey P2-G2). The minimum
     and setpoint of an absent tank are settings nothing reads until a
     topology change adopts them unseen. Switching hot water on is
     ``apply_topology``'s ``dhw`` field.
