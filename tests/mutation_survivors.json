@@ -734,11 +734,6 @@
     "old": "        return _instant(_coerce_awareness(now, self.expires_at)) >= _instant(self.expires_at)",
     "run": "47803733511"
   },
-  "custom_components/heatpump_optimizer/manual_plan.py:parse_channel GUARD_OFF 1375fd1e": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "    if not isinstance(raw, (list, tuple)):",
-    "run": "47457229117"
-  },
   "custom_components/heatpump_optimizer/mixing_valve.py:recommend_target CMP_BOUND ceef2c96": {
     "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
     "old": "    if price_ratio is not None and price_ratio > 0.9:",
