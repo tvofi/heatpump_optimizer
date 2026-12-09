@@ -1,0 +1,4 @@
+two depth-1 fetches of main into one bare mirror (corpus_mirror.py:517's argv), source advanced between them
+first tip: 2bcf9797f6f946a00d74ab850854d4d7e16e69e1
+cat-file -t first tip in mirror: commit
+shallow: 2bcf9797f6f946a00d74ab850854d4d7e16e69e1 f69c1c211ec7ba18659f7ac7393ec8441a911fb3 
