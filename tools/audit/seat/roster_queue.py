@@ -788,6 +788,43 @@ def enqueue(state, line, by, check, key=None, now=None):
     return 0, f"QUEUED key={key} {out.strip()}"
 
 
+def cancel(state, key, reason, now=None):
+    """OVERLAY DRAIN-LINT-CLONE (P-R11-DRAIN-LINT-CLONE): resolve a pending
+    key as `refused` with `reason` through the drain's own record shape, so
+    no later `pass` applies it (a superseded line). Returns (rc, message):
+    rc 2 for an unknown or already-resolved key, an empty reason, or a key
+    in the batch a pass holding the writer lease is running now."""
+    state = Path(state)
+    if not reason.strip():
+        return 2, f"cancel {key}: refused, an empty reason"
+    done = records(state)
+    if key in done:
+        return 2, f"cancel {key}: refused, already {done[key].get('tag')}"
+    hit = [e for e in entries(state)[0] if e[0] == key]
+    if not hit:
+        return 2, f"cancel {key}: refused, unknown key"
+    _, text, op, p, _ = hit[0]
+    lease = roster_lib.writer_lease(state, 0)
+    if lease is None:  # a pass runs: refuse only a key in its batch, which it would still apply
+        try:
+            batch = (state / "roster-pass.queue").read_text().splitlines()
+        except OSError:
+            batch = []
+        if any(ln == op or ln.endswith(f"key={key}") or f"key={key} " in ln for ln in batch):
+            return 2, f"cancel {key}: refused, it is in the running pass's batch"
+    try:
+        r = {"key": key, "line": op_text(text), "tag": "refused",
+             "class": op_class(p) if p else "bookkeeping", "by": (BY_RE.findall(text) or ["-"])[0],
+             "queued_at": (AT_RE.findall(text) or [utc(now)])[0], "resolved_at": utc(now),
+             "reason": f"cancelled: {reason.strip()}"}
+        with open(state / REFUSED, "a") as f:
+            f.write(json.dumps(r, sort_keys=True) + "\n")
+    finally:
+        if lease is not None:
+            os.close(lease)
+    return 0, f"CANCELLED key={key} reason: {r['reason']}"
+
+
 def status(state, key):
     """The line for one key: its record (`applied` / `refused` with reason),
     `pending`, or `unknown`."""
@@ -900,6 +937,22 @@ def drain_pass(a, now=None, runner=None):
     if lease is None:
         return lines  # an out-of-queue writer (carry_fold) holds the roster: every op runs next pass
     cascade = []
+    # OVERLAY DRAIN-LINT-CLONE (P-R11-DRAIN-LINT-CLONE): under the writer lease this pass is the one
+    # writer, so an unpushed HEAD in its own worktree is a killed earlier attempt (beatd's timeout lands
+    # mid-lint, after roster_edit's commit and before its push). Its keys never got a record and stay
+    # pending, so discarding it loses nothing; leaving it refuses the whole batch on NO_ORIGIN.
+    try:
+        import roster_edit as _re
+        wt = Path(a.worktree)
+        if wt.exists():
+            head = _git("rev-parse", "HEAD", cwd=str(wt)).stdout.strip()
+            if head and not _re._on_origin(a.edit_checkout, str(wt), head, a.branch or _re.roster_target(
+                    a.edit_checkout, None, None, None)[1]):
+                _git("worktree", "remove", "--force", str(wt), cwd=a.edit_checkout)
+                lines.append(f"roster: ORPHAN-DISCARDED {head[:12]} in {wt}: a killed pass's unpushed "
+                             "attempt; its keys stay pending and run in this batch")
+    except Exception as e:  # noqa: BLE001 - reported; the batch's own guard still refuses
+        lines.append(f"roster: orphan check failed {type(e).__name__}: {str(e)[:200]}")
 
     def on_resolve(ln, tag, why):
         keys = ref.get(ln)
@@ -948,6 +1001,10 @@ def state_verb(a):
         line = status(a.state, a.key)
         print(line)
         return 0 if not line.startswith("unknown") else 1
+    if a.cmd == "cancel":
+        rc, msg = cancel(a.state, a.key, a.reason)
+        print(msg, file=sys.stderr if rc else sys.stdout)
+        return rc
     if a.cmd == "stats":
         print(stats(a.state))
         return 0
@@ -1763,7 +1820,7 @@ def main(argv=None):
     df.add_argument("--edit-checkout", required=True)
     df.add_argument("ref_a")
     df.add_argument("ref_b")
-    for name in ("enqueue", "pass", "status", "rebaseline", "pending-stage", "stats"):
+    for name in ("enqueue", "pass", "status", "rebaseline", "pending-stage", "stats", "cancel"):
         sp = sub.add_parser(name)
         sp.add_argument("--state", default=os.environ.get("HPO_STATE_DIR"),
                         help="the drain's state directory (default $HPO_STATE_DIR)")
@@ -1780,8 +1837,10 @@ def main(argv=None):
             sp.add_argument("--lint-clone", required=True)
             sp.add_argument("--budget", type=float, default=450.0,
                             help="seconds into the pass past which no single op starts")
-        if name == "status":
+        if name in ("status", "cancel"):
             sp.add_argument("key")
+        if name == "cancel":
+            sp.add_argument("--reason", required=True)
         if name == "pending-stage":
             sp.add_argument("group")
     b = sub.add_parser("readback")
@@ -1789,7 +1848,7 @@ def main(argv=None):
     b.add_argument("group")
     b.add_argument("file")
     a = p.parse_args(argv)
-    if a.cmd in ("enqueue", "pass", "status", "rebaseline", "pending-stage", "stats"):
+    if a.cmd in ("enqueue", "pass", "status", "rebaseline", "pending-stage", "stats", "cancel"):
         if not a.state:
             print(f"roster_queue {a.cmd}: no --state and no HPO_STATE_DIR", file=sys.stderr)
             return 2

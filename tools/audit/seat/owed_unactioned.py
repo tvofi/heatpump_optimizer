@@ -137,6 +137,11 @@ def key_of(line: str) -> "tuple[str, list[str]]":
     m = REF.search(body)
     if m and re.match(r"(DISPATCH|OWNER FLAG|DESIGN-BUILD): ", body):
         return m.group(1), shas
+    # mut:relayskippedshape -- local overlay P-R11-OWED-CHECK-RELAY-SKIPPED-SHAPE (2026-12-05): tick_loop.sh's stale-code
+    # line names no PR; its subject is the tick loop's code, keyed by the stale sha so a new checkout re-raises.
+    m = re.match(r"OWED relay-skipped code=([0-9a-f]{7,12}|none) behind=\S+: ", body)
+    if m:
+        return "relay-skipped", ([m.group(1)] if m.group(1) != "none" else [])
     raise Unreadable(f"an owed line names no topic or pull request: {line[:120]}")
 
 
