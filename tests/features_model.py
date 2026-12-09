@@ -2073,9 +2073,9 @@ for _label, _kw in (("one zone", {}), ("two zones", {"two_zone_enabled": True}))
     _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src)
     _m0, _src0 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
     # The store's share per sub-step, read where the valve law returns it
-    # (lift_delivery), not from the _step_emitter_kwh ledger metered_step
-    # converges on: a ledger dropping the source's kW would converge the
-    # store alone onto the metered kW and over-deliver by the source's.
+    # (lift_delivery). The _step_emitter_kwh ledger is what metered_step
+    # converges on. A ledger dropping the source's kW would converge the
+    # store alone onto the metered kW, over-delivering by the source's.
     _hm_lifts = []
     _hm_lift0 = _hm_tm.lift_delivery
 
@@ -2219,7 +2219,8 @@ R.check("the rollout's series carries each sample's measured flag",
 
 R.section("R11-OWNER-FLOW-METER-HEAT-P2: the coordinator passes the house meter and the measured heat")
 # The coordinator computes nothing: the flow-bias holder's house kW reaches
-# _replay_step through both interval replays and the slab propagation, and the
+# _replay_step through the one interval replay (_replay_interval reads it on
+# the loop) for both fabric learners and the slab propagation, and the
 # pump's measured heat reaches sysid's booking (step_detached).
 from heatpump_optimizer import coordinator as _hw_cm  # noqa: E402
 from plants import _t2_coord as _hw_coord  # noqa: E402
@@ -2234,7 +2235,7 @@ def _hw_step(*args):
 
 
 async def _hw_interval(coord, *args):
-    _hw_calls.append((args[5], args[-1]))
+    _hw_calls.append((args[5], "replay"))
     return await _hw_real[1](coord, *args)
 
 
@@ -2253,9 +2254,9 @@ try:
 finally:
     _hw_cm._replay_step, _hw_cm._replay_interval, _hw_cm.draw_range.space_draw_kw = _hw_real
 R.check("the house meter's kW reaches a fabric learner's replay step as given",
-        ("House heat loss", 2.5) in _hw_fabric and ("step", 2.5) in _hw_fabric, str(_hw_fabric))
+        ("House heat loss", "replay") in _hw_fabric and ("step", 2.5) in _hw_fabric, str(_hw_fabric))
 R.check("and the unsensed slab's propagation, which replays the same interval",
-        ("Slab estimate", 2.5) in _hw_slab and ("step", 2.5) in _hw_slab, str(_hw_slab))
+        ("Slab estimate", "replay") in _hw_slab and ("step", 2.5) in _hw_slab, str(_hw_slab))
 
 
 async def _hw_no_process(hass, fn, *args):
