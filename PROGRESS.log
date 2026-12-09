@@ -2,3 +2,4 @@
 1796856764 HB alive
 1796856768 INBOX acked through 2
 1796856817 CKPT BLOCKED.md pushed: both carries closed at base, question to orchestrator snapshot d0e018093e67
+1796856821 DONE blocked: both carries already closed at base 84b68dc; Question in BLOCKED.md on handoff-wip
