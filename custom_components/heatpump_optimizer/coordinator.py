@@ -1074,7 +1074,6 @@ async def _replay_interval(
     dt_h: float,
     label: str,
     heat_kw: float | None,
-    house_kw: float | None = None,
 ) -> Any:
     """Replay the elapsed interval through the model, or None if it failed.
 
@@ -1082,9 +1081,8 @@ async def _replay_interval(
     interval through the same model on the same inputs and differ only in the
     temperature they read off the prediction, so the replay is one function;
     ``heat_kw`` is what the interval delivered (:func:`_interval_measured_heat_kw`,
-    or a counter span's), ``house_kw`` what the house circuit's meter read
-    (``flow_meter.read_house_heat_kw``), and ``label`` names the learner in the debug line a
-    failed simulation leaves. The inputs are read here, on the loop;
+    or a counter span's), and ``label`` names the learner in the debug line a
+    failed simulation leaves. The inputs, the house meter among them, are read here, on the loop;
     :func:`_replay_step` runs in the process worker.
     """
     try:
@@ -1092,7 +1090,7 @@ async def _replay_interval(
             coord.hass, _replay_step, coord._thermal_model, previous_state,
             previous_power, outdoor, coord._current_weather(), dt_h,
             previous_time.hour + previous_time.minute / 60.0,
-            heat_kw, house_kw,
+            heat_kw, coord._flow_bias.house_heat_kw,
         )
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("%s learning simulation failed: %s", label, err)
@@ -1121,7 +1119,7 @@ async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) ->
     )
     if kw is not None and prior_at is not None and 0.0 < dt_h <= HOUSE_LOSS_MAX_SAMPLE_HOURS and (state := await _replay_interval(
         coord, prior, kw, prior.outdoor_temperature, prior_at, dt_h, "Slab estimate",
-        _interval_measured_heat_kw(coord), coord._flow_bias.house_heat_kw,
+        _interval_measured_heat_kw(coord),
     )) is not None:
         return float(state.slab_temperature)
     return _open_loop_plan_value(coord._optimization_result, "slab_temp_trajectory", now)
@@ -1190,8 +1188,7 @@ async def _replay_fabric(coord: Any, interval: FabricInterval, heat_kw: float | 
     """
     await _async_earn_heat_basis(coord, heat_kw)
     return await _replay_interval(coord, interval.state, interval.power, interval.state.outdoor_temperature,
-                                  interval.start, interval.dt_h, label, heat_kw,
-                                  coord._flow_bias.house_heat_kw)
+                                  interval.start, interval.dt_h, label, heat_kw)
 
 
 async def _async_learn_heat_span(coord: Any, clean: dict[str, bool]) -> None:
