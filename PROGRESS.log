@@ -7,3 +7,4 @@
 1796800221 HB alive
 1796800248 CKPT structure paid; features sample + env_drift running snapshot 2c3ef9e1e6b4
 1796800854 HB alive
+1796800907 CKPT mutants 3/4 killed, CMP_BOUND triage; owner replay base+head running snapshot 4984dc19e991
