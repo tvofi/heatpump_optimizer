@@ -37,7 +37,37 @@ Cooling, emitters and zones beyond two: no site in scope reaches them. Null cont
 
 ## Head
 
-8457e19b183d50dcee4c652ed3bc68a32cf7db0e, merge base dc1c8966a79a1a915bdbe41865d5bc21fbf89aae (= origin/main at 2026-12-06T18:18Z). It merges origin/main into the reviewed head f472f950910f1f2964d3a332a011c20ade9902d5; the figures below `## Mutation proof` were measured at that head and merge base 4ef23b9b35, except where this section re-takes them.
+`675f4f3de7e9691017b4add11e6e4112875a32af` merges origin/main `11409a606b` (main's tip, committed 2026-12-09T05:46Z, read at 2026-12-09T08:09Z) into this PR's previous head `1e9d76005a7499973f88f6bc6a858622a5e91ebf` (commit `9ce2d9e9e0`), then drops survivor rows this branch pins (commit `675f4f3de7`); merge base `0f62c9d2cc74fede129f514a484e58f5d0f5da92`. Conflict repair by the fixer seat; `coordinator.py` and every other file auto-merged.
+
+Merge delta (conflict repair, the reviewer judges this delta alone):
+- Conflicting file: `tests/mutation_survivors.json` only (`git merge-tree --write-tree --name-only origin/main 1e9d7600` names it). Keyed three-way merge over `0f62c9d2cc`: this branch removed 10 rows and added none; main added 47 and removed 16; no key moved on both sides. The merge commit keeps every main row and drops this branch's 10 (252 rows).
+- Stale rows: `mutation_table.record_survivors` keeps a row only while `(anchor, old)` is in `unpinned_sites(load_budgets(), inventory())`. At origin/main that rule finds 0 stale rows. At the merge it found 11, every one a coordinator anchor this branch pins or triages: 6 that main's nightly added (`16fff8db`, `ff55e496`, `936e7a6e`, `78b040fc`, `a184b139`; `8635e542` names the line this branch rewrote), and 5 already stale at `1e9d7600` that the previous repair kept (`cdf855f8`, `43fd1c3a` x2, `6deb0603`, `84888766` `_indoor_humidity_value`). Commit `675f4f3de7` writes `survivors_text()` of the filtered record: 241 rows, 0 stale. `git diff --numstat origin/main -- tests/mutation_survivors.json` prints `0 105` (21 five-line rows: the 10, the 6 and the 5 above), and `survivors_text(load_survivors()) == <file>` holds.
+- Re-taken at the merged head (`PYTHONPATH=tests/hastub`): `tests/guard_pins.py` prints `ALL 532 GUARD PIN CHECKS PASSED`; `tests/structure.py` prints `STRUCTURE RATCHET PASSED`; `tests/entities.py` prints `ALL 2926 ENTITY CHECKS PASSED`; the scoped prepr (`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh`) ends `rc=0`, `PR-BODY: 0 error(s)`; `vacuous_probe.py --base 11409a606b` prints `VACUOUS-PROBE: PASS -- 1 changed production file(s); rule A 0, B 0, C 0 (1 line revert(s), 0 hand-owed)`.
+- Pinned mutants re-run at the merged head's line numbers: block `Merged-head re-run` under `## Mutation proof`.
+
+Previous heads, as recorded then:
+`1e9d76005a7499973f88f6bc6a858622a5e91ebf` merges the authored code head `d7aa2878e06be079f409ef86808a6f27dd55429e` and then merges origin/main `0f62c9d2cc` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
+
+`d7aa2878e06be079f409ef86808a6f27dd55429e` merges origin/main `2d1d24a48c` (main's tip, committed 2026-12-08T18:08Z, read at 2026-12-09T00:44Z) into this PR's previous head `36d26607ba32ce0c5c608dd22daaaf00160bb843`; merge base `2d1d24a48c9c99978c9cfd8a8a82f57d9ad1fabe`. Conflict repair by the fixer seat; `coordinator.py` auto-merged.
+
+Merge delta (conflict repair, the reviewer judges this delta alone):
+- `tests/guard_pins.py`: both sides appended a section after `_sidE_pins` (this branch `R11-MUTPIN-coordinator`, main `R11-MUTPIN-sysid`) and a loop at the same place in `main()` (this branch `_mpc_pins`, main `_sidM_pins`). Resolved as a union: this branch's section, then main's, and both loops. No top-level name is defined twice (an `ast` walk over the merged file). Lines the merged file drops against `36d26607` (`git diff --numstat 36d26607` prints `327 6`): all 6 are main's own edits since `356e7dca8c` (the `_format_day_selector` import and its two uses, which main removed with the function, and three sysid pin lines main rewrote); against `origin/main` it prints `475 0`, removing nothing.
+- `tests/mutation_survivors.json`: main added survivor rows for `_confidence_margins CLAMP_DROP 38072755`, `_predicted_next_room_temp CLAMP_DROP 30397d3b` and `_pv_measured_production GUARD_OFF 84888766`, adjacent to the rows this branch removed (`_confidence_margins CMP_BOUND 789d92ca`, `async_publish_ecl110_command CLAMP_DROP f237d800`). All five anchors carry a `killed_by` row added by this branch, and `mutation_table.record_survivors` keeps a row only while its anchor is unpinned, so all five are dropped. Readback: `load_survivors()` returns 221 at the merge, 231 at origin/main and 156 at `36d26607`; `git diff --numstat origin/main` prints `0 50`, which is the 10 five-line rows (this branch's 7 plus main's 3, now pinned). `survivors_text(load_survivors()) == <file>` holds and the JSON loads, with each key once.
+- Null control at the merge: `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` prints `ALL 532 GUARD PIN CHECKS PASSED`, and main's copy of the script run at the merged tree prints `ALL 506 GUARD PIN CHECKS PASSED` (532 = 506 + this branch's 26). This branch's pre-merge copy cannot import at the merged tree (`ImportError: _format_day_selector`, the function main deleted), so the merged file follows main on those lines. `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED`. `python3 tests/closure.py select --diff 2d1d24a48c` prints `MODE: SCOPED -- 29 script(s) run, 11 scoped out`.
+- The edited production line moved to coordinator.py:10198 with main's coordinator change, and `## Unpinned sites` names it there.
+
+Previous heads, as recorded then:
+`36d26607ba32ce0c5c608dd22daaaf00160bb843` merges the authored code head `d4fe3a271d8b9bdd10ac13f9a8b9ba1ac8cc3ec5` and then merges origin/main `356e7dca8c` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
+
+`d4fe3a271d8b9bdd10ac13f9a8b9ba1ac8cc3ec5` merges origin/main `3deb75ef54` (main's tip at 2026-12-07T05:54Z, read at the merge) into the previous head `7c2aa907a8e79abb908aef46e84b36ef23a8ae56`; merge base `3deb75ef5484b98c6538d51ecb619c0946935181`. The figures below `## Mutation proof` were measured at f472f950 / merge base 4ef23b9b35 as stated there; this section re-takes what the merge reaches.
+
+Merge delta (conflict repair, the reviewer judges this delta alone):
+- Conflicting file: `tests/mutation_survivors.json` only (`git merge-tree --write-tree origin/main 7c2aa907` names it; `coordinator.py` auto-merged). Resolved by a keyed three-way merge over the old merge base f119b8260f: main added 37 and removed 4 entries, this branch removed its 7 pinned coordinator entries and added none, and no key changed on both sides (the set intersections of each side's adds, removes and edits are empty). Every main addition is kept, every branch removal stays removed; the file is in `mutation_table.survivors_text`'s canonical form.
+- Read back: `mutation_table.load_survivors(<file>)` returns 156 entries at the merge, 163 at origin/main 3deb75ef54 and 123 at 7c2aa907 (163 - 7 = 123 + 37 - 4 = 156); `git diff --numstat origin/main -- tests/mutation_survivors.json` prints `0 35` (exactly the 7 five-line rows this branch removes) and `git diff --numstat 7c2aa907 -- tests/mutation_survivors.json` prints `185 20` (main's 37 rows in, its 4 out); `survivors_text(load_survivors()) == <file>` holds.
+- Readers: `tests/closure.py` lists `tests/mutation_survivors.json` on `INERT` (no gate closure reads it; `tests/closures.json` names it in no closure); its readers are `mutation_table.load_survivors`/`record_survivors` (the nightly `drain_pool`), exercised above, and `tests/entities.py`'s pins of them on temporary files. Re-run at d4fe3a27: `PYTHONPATH=tests/hastub python3 tests/entities.py` prints `ALL 2899 ENTITY CHECKS PASSED`; `python3 tests/guard_pins.py` prints `ALL 484 GUARD PIN CHECKS PASSED`; `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED`; `python3 tests/closure.py select --diff 3deb75ef54` prints `MODE: SCOPED -- 29 script(s) run, 11 scoped out`.
+- The edited production line moved from 10186 to 10185 with main's coordinator change; `## Unpinned sites` names it at the new line.
+
+Earlier merge, at `8457e19b` (the figures below `## Mutation proof` were measured at that head and merge base 4ef23b9b35, except where this section re-takes them):
 
 Merge delta (conflict repair, reviewer judges this delta alone):
 - Conflicting file: `tests/guard_pins.py` only (`git merge-tree --write-tree --name-only origin/main f472f950` names it; `coordinator.py` and `tests/mutation_survivors.json` auto-merged). Main's `R11-MUTPIN-legionella` loop and this branch's `R11-MUTPIN-coordinator` loop sat at the same place in `main()`; both kept.
@@ -46,6 +76,65 @@ Merge delta (conflict repair, reviewer judges this delta alone):
 - Re-taken at 8457e19b: `python3 tests/mutation_table.py --list <KIND> | grep 'heatpump_optimizer/coordinator.py' | grep -c UNPINNED` prints 0 for each of BOOLOP, CLAMP_DROP, CMP_BOUND, GUARD_OFF, RETURN_DEL, CONST, RAISE_DEL; `ledger_form_problems(load_budgets())` and `triage_problems(load_budgets()["survivor_triage"])` both print `[]`; `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED`; `python3 tests/closure.py select --diff dc1c8966a7` prints `MODE: SCOPED -- 29 script(s) run, 11 scoped out`.
 
 ## Mutation proof
+
+Merged-head re-run (at `675f4f3de7`, line numbers of the merged tree): every coordinator anchor whose `killed_by` row this branch adds (`load_budgets()["killed_by"]` at the head less origin/main's, 34 anchors), one mutant per `inventory()` site (39 mutants), `old` widened by preceding lines until it occurs once, grouped by the row's own `killed_by` script. `python3 tools/audit/seat/mutant_run.py --spec <37 mutants> --cmd 'env PYTHONPATH=tests/hastub python3 tests/guard_pins.py' --timeout 180`:
+
+```
+SURVIVED NULL
+KILLED 4393:CMP_BOUND:5e696d34:if 40.0 - inlet <= 1.0:
+KILLED 4393:GUARD_OFF:5e696d34:if False:
+KILLED 4398:CMP_BOUND:8c38caee:if flow >= 0:
+KILLED 4522:CLAMP_DROP:ac0a742d:dt_hours = (ctx._opt_config.dt_hours)
+KILLED 5071:CLAMP_DROP:d7363c5c:thermal_kw = params.max_electrical_power
+KILLED 5076:CMP_BOUND:9f0fd699:if capacity < 1e-6:
+KILLED 5222:CMP_BOUND:e55af298:return arr if bool(np.any(arr >= 0.0)) e
+KILLED 5345:CMP_BOUND:6deb0603:if modelled_cop < 0.1:
+KILLED 5345:GUARD_OFF:6deb0603:if False:
+KILLED 5685:GUARD_OFF:16fff8db:if False:
+KILLED 5820:GUARD_OFF:16fff8db:if False:
+KILLED 7260:CLAMP_DROP:12b3aee4:humidity[i] = float((rh))
+KILLED 7462:CLAMP_DROP:f237d800:(displace_value)
+KILLED 7530:GUARD_OFF:84888766:if False:
+KILLED 8241:GUARD_OFF:dd098db5:if False:
+KILLED 8563:CMP_BOUND:ff55e496:if 0.0 <= spacing <= 0.25:
+KILLED 8563:CMP_BOUND:ff55e496:if 0.0 < spacing < 0.25:
+KILLED 8584:BOOLOP:bbe3b0ca:if tariff.enabled or factor > 0.0:
+KILLED 8616:CMP_BOUND:4b51e9f6:if params.dhw_enabled and state.dhw_temp
+KILLED 8813:CMP_BOUND:936e7a6e:if self._outage_dhw_until is None or utc
+KILLED 8912:CLAMP_DROP:38072755:dt_h = (ctx._opt_config.time_step_minute
+KILLED 9110:GUARD_OFF:3fea1a1d:if False:
+KILLED 9144:CMP_BOUND:aba82b00:if capacity < 1e-6 or dt_h <= 1e-6:
+KILLED 9144:CMP_BOUND:aba82b00:if capacity <= 1e-6 or dt_h < 1e-6:
+KILLED 9148:CMP_BOUND:97281aaf:if x < 1e-6 or not np.isfinite(y):
+KILLED 9160:CMP_BOUND:13bad77a:if m["n"] > SOLAR_APERTURE_MIN_SAMPLES a
+KILLED 9160:CMP_BOUND:13bad77a:if m["n"] >= SOLAR_APERTURE_MIN_SAMPLES 
+KILLED 9946:CMP_BOUND:8a040c32:if 0 <= idx < len(trajectory):
+KILLED 9946:CMP_BOUND:8a040c32:if 0 < idx <= len(trajectory):
+KILLED 9985:CMP_BOUND:8a040c32:if 0 <= idx < len(trajectory):
+KILLED 9985:CMP_BOUND:8a040c32:if 0 < idx <= len(trajectory):
+KILLED 10016:CLAMP_DROP:278a1cc1:/ (ctx._opt_config.time_step_minutes)
+KILLED 10021:CLAMP_DROP:30397d3b:idx = (steps)
+KILLED 10084:CMP_BOUND:8a2d264d:if energy < 0:
+KILLED 10198:CMP_BOUND:608c280e:if len(costs) >= 1:
+KILLED 10198:GUARD_OFF:608c280e:if False:
+KILLED 10256:GUARD_OFF:1e0eb2cb:if False:
+```
+
+`--spec <1 mutant> --cmd 'env PYTHONPATH=tests/hastub python3 tests/typing_ruler.py'`:
+
+```
+SURVIVED NULL
+KILLED 9554:GUARD_OFF:84888766:if False:
+```
+
+`--in-place --spec <1 mutant> --cmd 'env PYTHONPATH=tests/hastub python3 tests/entities.py'` (`--in-place`: in a `git archive` copy the unedited script exits 1, `UNMEASURED NULL`, since it reads the repository):
+
+```
+SURVIVED NULL
+KILLED 6239:CMP_BOUND:a306f8ef:if len(prices) <= 4:
+```
+
+The original run, at the first commit and its line numbers:
 
 Every unpinned site, one mutant each, as `mutation_table.unpinned_sites` draws it at the head (spec built from `inventory()`; `old` widened by preceding lines until it occurs once): `python3 tools/audit/seat/mutant_run.py --spec <46 mutants> --cmd 'env PYTHONPATH=tests/hastub python3 tests/guard_pins.py' --timeout 120`:
 
@@ -120,11 +209,11 @@ The production line's own revert, `coordinator.py:10187 LINE_REVERT` (`if kwh > 
 
 ## Unpinned sites
 
-- custom_components/heatpump_optimizer/coordinator.py:10186 LINE_REVERT (`_contract_comparison`; 10187 at f472f950, one line up after the merge): equivalent -- restoring `kwh > 0 and` changes no outcome, because `costs` holds `hourly_spot` alone unless a branch guarded by `kwh > 0` adds a second contract, so `len(costs) > 1` already implies `kwh > 0`; the line's drawn sites (`CMP_BOUND`, `GUARD_OFF` `608c280e`) are killed and pinned above. No `survivor_triage` row can hold it: `LINE_REVERT` is not one of `mutation_table`'s operators.
+- custom_components/heatpump_optimizer/coordinator.py:10198 LINE_REVERT (`_contract_comparison`; 10187 at f472f950, 10186 at 7c2aa907, 10185 at d4fe3a27): equivalent -- restoring `kwh > 0 and` changes no outcome, because `costs` holds `hourly_spot` alone unless a branch guarded by `kwh > 0` adds a second contract, so `len(costs) > 1` already implies `kwh > 0`; the line's drawn sites (`CMP_BOUND`, `GUARD_OFF` `608c280e`) are killed and pinned above. No `survivor_triage` row can hold it: `LINE_REVERT` is not one of `mutation_table`'s operators.
 
 ## Red checks
 
-none
+- `tests / nightly-status`: unrelated to this diff. It reads the last concluded scheduled nightly on main, whose `slow` lane is red on main itself; the fix is in flight in #4183, outside this pull request.
 
 ## Forward-carry
 
@@ -138,4 +227,8 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
+
+
+
 
