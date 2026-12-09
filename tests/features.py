@@ -38831,11 +38831,6 @@ _ss_prices = np.array([1.0, 2.0, 3.0])
 _ss_init = np.array([3.0, 3.0, 3.0])
 _ss_obj = lambda x, dhw=None: float(np.sum(x))
 _ss_batch = lambda M, dhw=None: np.sum(M, axis=1)
-# The clip checks score more heat lower: the commit stage ranks the all-off
-# plan beside the descent's (D0-s3-02), and under the plain sum that plan
-# always ships, which would hide the clip these checks pin.
-_ss_heat_obj = lambda x, dhw=None: -float(np.sum(x))
-_ss_heat_batch = lambda M, dhw=None: -np.sum(M, axis=1)
 _ss_h = _SsNS(
     power_caps=None, power_caps_extra=None, space_pins=None, extra_starts=None,
 )
@@ -38857,7 +38852,7 @@ def _ss_stub(objective, starts, bounds, args=(), **kw):
     return _SsRes(np.array([9.0, 9.0, 9.0]))
 
 
-def _ss_run(dhw, warm=None, h=None, stub=_ss_stub, obj=(_ss_obj, _ss_batch)):
+def _ss_run(dhw, warm=None, h=None, stub=_ss_stub):
     _ss_calls.clear()
     _ss_mod._multi_start_minimize = stub
     try:
@@ -38865,21 +38860,21 @@ def _ss_run(dhw, warm=None, h=None, stub=_ss_stub, obj=(_ss_obj, _ss_batch)):
             np.asarray(dhw, dtype=float),
             None if warm is None else np.asarray(warm, dtype=float),
             _SsNS(**vars(h if h is not None else _ss_h), dt=_ss_dt, prices=_ss_prices),
-            _ss_pmax, _ss_init, *obj,
+            _ss_pmax, _ss_init, _ss_obj, _ss_batch,
         )
     finally:
         _ss_mod._multi_start_minimize = _ss_real
 
 
-_ss_zero, _ss_zero_st, _ss_zero_sc = _ss_run([0.0, 0.0, 0.0], obj=(_ss_heat_obj, _ss_heat_batch))
+_ss_zero, _ss_zero_st, _ss_zero_sc = _ss_run([0.0, 0.0, 0.0], warm=_ss_init)  # warm: a cold solve ranks the all-off plan (D0-s3-02)
 R.check(
     "without DHW the clip is the compressor ceiling, not the solver's 9 kW",
-    list(_ss_zero) == [6.0, 6.0, 6.0] and _ss_zero_sc == -18.0,
+    list(_ss_zero) == [6.0, 6.0, 6.0] and _ss_zero_sc == 18.0,
     f"{list(_ss_zero)} score {_ss_zero_sc} — 9 kW means the headroom clip "
-    f"was dropped; a score other than -18.0 priced the unclipped vector",
+    f"was dropped; a score other than 18.0 priced the unclipped vector",
 )
 
-_ss_dhw, _, _ = _ss_run([2.0, 0.0, 2.0], obj=(_ss_heat_obj, _ss_heat_batch))
+_ss_dhw, _, _ = _ss_run([2.0, 0.0, 2.0], warm=_ss_init)
 R.check(
     "a DHW block eats the compressor; space cannot keep p_max there",
     list(_ss_dhw) == [4.0, 6.0, 4.0],
@@ -38892,8 +38887,7 @@ _ss_space_cap, _, _ = _ss_run(
     h=_SsNS(
         power_caps=np.array([3.0, 3.0, 3.0]),
         power_caps_extra=None, space_pins=None, extra_starts=None,
-    ),
-    obj=(_ss_heat_obj, _ss_heat_batch),
+    ), warm=_ss_init,
 )
 R.check(
     "power_caps bound space alone and do not also subtract the DHW block",
@@ -38908,8 +38902,7 @@ _ss_extra, _, _ = _ss_run(
         power_caps=None,
         power_caps_extra=np.array([5.0, 5.0, 5.0]),
         space_pins=None, extra_starts=None,
-    ),
-    obj=(_ss_heat_obj, _ss_heat_batch),
+    ), warm=_ss_init,
 )
 R.check(
     "power_caps_extra is a total cap, so the DHW block is subtracted twice",
@@ -38918,7 +38911,7 @@ R.check(
     f"it as a space-only ceiling",
 )
 
-_ss_none_extra, _, _ = _ss_run([2.0, 0.0, 2.0], obj=(_ss_heat_obj, _ss_heat_batch))
+_ss_none_extra, _, _ = _ss_run([2.0, 0.0, 2.0], warm=_ss_init)
 R.check(
     "the extra-cap arm is silent when power_caps_extra is None",
     list(_ss_none_extra) == [4.0, 6.0, 4.0],
@@ -38936,16 +38929,13 @@ R.check(
 )
 
 _ss_cold, _, _ = _ss_run([0.0, 0.0, 0.0])
+_ss_cold_starts, _ss_warm = _ss_calls[0]["starts"] if _ss_calls else [], _ss_run([0.0, 0.0, 0.0], warm=_ss_init)[0]
 R.check(
-    "the first solve (no warm start) adds the three structural seeds and "
-    "descends from no all-off start, which the commit stage ranks instead "
-    "(D0-s3-02)",
-    len(_ss_calls) == 1 and len(_ss_calls[0]["starts"]) == 4
-    and not any(list(s) == [low for low, _ in _ss_calls[0]["bounds"]]
-                for s in _ss_calls[0]["starts"]),
-    f"nstarts={len(_ss_calls[0]['starts']) if _ss_calls else 0} — 1 means "
-    f"the warm-start gate was inverted and the D0-01 seeds never ran; 5 "
-    f"means the DHW path descends from the all-off start again",
+    "the first solve (no warm start) adds the three structural seeds and ranks the all-off plan undescended, "
+    "shipping it where it scores lowest; the warm re-solve the coil was priced against ranks it not (D0-s3-02)",
+    len(_ss_cold_starts) == 4 and list(_ss_cold) == [0.0] * 3 and list(_ss_warm) == [6.0] * 3 and not any(
+        list(s) == [lo for lo, _ in _ss_calls[0]["bounds"]] for s in _ss_cold_starts),
+    f"nstarts={len(_ss_cold_starts)} cold {list(_ss_cold)} warm {list(_ss_warm)}; 1: gate inverted, 5: all-off descended",
 )
 
 _ss_pin_h = _SsNS(
@@ -104273,33 +104263,14 @@ _sv_space_commits = list(_sv_commits)
 _sv_dhw = _sv_starts(True)
 _sv_dhw_commits = list(_sv_commits)
 R.check(
-    "the space-only solve's first multi-start starts one run at the lower "
-    "bound, the all-off plan (D0-s3-02)",
-    bool(_sv_space) and any(np.array_equal(s, _sv_space[0][1]) for s in _sv_space[0][0]),
-    f"{len(_sv_space)} space-only multi-starts",
-)
-R.check(
-    "the DHW path's first multi-start descends from no all-off start, and its "
-    "commit stage ranks the all-off plan beside the descent's on the true "
-    "objective (D0-s3-02 without the descent the nightly owner replay could "
-    "not afford)",
-    bool(_sv_dhw) and bool(_sv_dhw_commits)
+    "the space-only solve's first multi-start starts one run at the all-off "
+    "plan; the DHW path's descends from none, and its commit stage is handed "
+    "one plan per descent, the all-off plan folded in, never appended (D0-s3-02)",
+    bool(_sv_space) and bool(_sv_dhw) and bool(_sv_dhw_commits)
+    and any(np.array_equal(s, _sv_space[0][1]) for s in _sv_space[0][0])
     and not any(np.array_equal(s, _sv_dhw[0][1]) for s in _sv_dhw[0][0])
-    and any(np.array_equal(r, _sv_dhw_commits[0][1]) for r in _sv_dhw_commits[0][0]),
-    f"{len(_sv_dhw)} DHW multi-starts, {len(_sv_dhw_commits)} commit stages",
-)
-_sv_flat = (None, lambda x, *a: float(np.sum(x)), None, None)
-_sv_idle = _sv_mock.Mock(config=_sv_mock.Mock(start_price=0.0, clamp_planned_levels=False))
-_sv_low, _sv_twin = np.zeros(4), np.zeros(4)
-R.check(
-    "an unengaged commit stage ships the relaxed plan its scope scores lowest, "
-    "the first on a tie, scored beside the hot-water plan it is handed, so the "
-    "all-off plan a DHW solve hands it is ranked there too (D0-s3-02)",
-    _sv_optmod._commit_runs(_sv_idle, None, _sv_flat, [np.ones(4), _sv_low], None, 1)[0] is _sv_low
-    and _sv_optmod._commit_runs(_sv_idle, None, _sv_flat, [_sv_low, _sv_twin], None, 1)[0] is _sv_low
-    and _sv_optmod._commit_runs(
-        _sv_idle, None, (None, lambda x, dhw: float(np.sum(x - 2.0 * dhw) ** 2), None, None),
-        [_sv_low, np.ones(4)], np.ones(4), 1)[0] is not _sv_low,
+    and len(_sv_dhw_commits[0][0]) == 1,
+    f"{len(_sv_space)} space-only, {len(_sv_dhw)} DHW multi-starts, {len(_sv_dhw_commits)} commit stages",
 )
 R.check(
     "the space-only solve commits the all-off plan beside the descent's run, "

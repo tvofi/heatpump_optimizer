@@ -710,15 +710,15 @@ def _commit_runs(
     """A solve's relaxed plans as runs the pump can run, and the scope the
     plan that ships was scored in (Bankaifan, pull request 3529).
 
-    Unengaged, the relaxed plan scored lowest ships as it stands (first on a
-    tie; a lone plan ships unscored); an engaged solve always prices a start (:attr:`OptimizationConfig.start_price`). Each relaxed plan is committed
+    Identity on the first relaxed plan unengaged; an engaged solve always
+    prices a start (:attr:`OptimizationConfig.start_price`). Each relaxed plan is committed
     on its own (:func:`_best_runs`) and the lowest score ships: a committed
     plan never scores above the first plan's projection, one more relaxed
     plan never raises the score, and a failure anywhere in this stage ships
     that projection.
     """
     if not _engaged(opt):
-        return relaxed[0] if len(relaxed) == 1 else min(relaxed, key=lambda x: float(scope[1](x, *(() if dhw is None else (dhw,))))), scope
+        return relaxed[0], scope
     _, hi, _, cycled = _stage_box(opt, scope[0], dhw)
     first = _projection(opt, relaxed[0], dhw, hi, cycled)
     try:
@@ -5103,8 +5103,7 @@ class HeatPumpOptimizer:
         bounds, objective, objective_batch, _ = scope
         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
         guess = self._seed_pinned_guess(guess, bounds)
-        # A warm start is a genuinely good lead, so keep it first; the
-        # extra structural candidates only matter on the initial solve.
+        # A warm start is a good lead, so it goes first; the structural candidates matter only on the initial solve.
         # The low-energy seed rides along for the same R1-D0-01 reason as
         # in the space-only path: without it every candidate anchors to
         # the same total energy and arbitrage days refine into one basin.
@@ -5138,11 +5137,12 @@ class HeatPumpOptimizer:
                 res, relaxed = _relaxed_plans(self, rescope, scope, headroom, starts, dhw_plan, arm)
                 if first is not None:
                     first.append((res, relaxed))
-            relaxed = [*relaxed, _lower_bound_start(bounds)]  # ranked, not descended from (D0-s3-02)
             power, shipped = _commit_runs(
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
             )
+            if warm_start is None and float(objective(off := _lower_bound_start(bounds), dhw_plan)) < float(shipped[1](power, dhw_plan)) - 1e-9:
+                power, shipped = off, scope  # cold: ranked against the committed plan, not descended from (D0-s3-02)
             # The adopted plan publishes with the vector it was scored with.
             self._space_avail = shipped[3]
             return (
