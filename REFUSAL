@@ -1,0 +1,7 @@
+review_packet: REFUSE brief-carries: carry 0 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 1 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 2 is not named in the body (`Carry N`)
+review-packet handoff: R11-D0-SOLVER-BASINS at 0a0ba542fd53, 3 live, 3 dispatched carries, 3 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
