@@ -4053,7 +4053,7 @@ R.check(
     "heat price: price over COP to 3 decimals, sign kept; None on a missing price, a non-finite or"
     " non-positive COP, and past either list (#4167)",
     _hp_g == [0.5, -0.25, 0.0, None, None, None, None, None]
-    and _hp.heat_prices([1.0], [3.0], 1, False) == [0.333],
+    and _hp.heat_prices([1.0, 1.0], [3.0, 0.5], 2, False) == [0.333, 2.0],
     str(_hp_g),
 )
 R.check(
