@@ -6,7 +6,9 @@
   `timeout_s` and SIGKILL 10 s later unless the group has emptied, its leader
   gone or not, before the job lock drops; a `class: orch-checkout` job also holds
   `S/beatd/orch-checkout.lock`, waiting at most `class_wait_s` (default 60)
-  before `outcome=busy`. Every start, heartbeat and pass is a line of
+  before `outcome=busy`. A row with a long `timeout_s` is classless when it does not need
+  the checkout (`postmerge-drain`, 1800 s): a class row at that timeout would raise every
+  class job's `class_wait_s`, which `beat_jobs_selftest.py` pins at least the longest. Every start, heartbeat and pass is a line of
   `S/beatd/journal.log`. `status` prints one `JOB` line per job (`late` past
   `interval_s + timeout_s`, `idle` for a watch job with no instance) and the
   alarms `DOWN`, `ALERT lock-owner-dead`, `ALERT pulse-silent` (a `STOPPED`

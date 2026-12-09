@@ -68,6 +68,7 @@ import datetime as dt
 import html
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -97,6 +98,8 @@ _ROUND_PREFIX = re.compile(r"\AR\d+-")
 _GROUP_ID = re.compile(rf"\b(?:{roster_lib.GROUP_NAME})\b")
 _DELIVERY_TITLE = re.compile(rf"\A({roster_lib.GROUP_NAME}):")
 _ISO = "%Y-%m-%dT%H:%M:%SZ"
+# The swimlanes' floor on a narrow screen: px per hour of timeline.
+LANE_MIN_PX_PER_HOUR = 6
 
 
 def _t(s: str) -> dt.datetime:
@@ -318,6 +321,26 @@ def build_rows(roster: dict, plan: dict, snap: dict) -> list:
 
 # ---------------------------------------------------------------------- svg
 
+STAMP_LABEL_PX_PER_CHAR = 6.2  # a 10px bold label's advance, as the pause label's
+
+
+def stamp_label_rows(marks: list) -> list:
+    """`[(x, row, version)]`: each stamp's label in the first row whose last
+    label ends left of it, so two stamps close on the axis never print one
+    label over the other (#4172). Row 0 sits under the lanes; each next row 12px
+    lower."""
+    ends: list = []
+    out = []
+    for x, version in sorted(marks, key=lambda m: m[0]):
+        width = 3 + len(version) * STAMP_LABEL_PX_PER_CHAR + 4
+        row = next((i for i, e in enumerate(ends) if e <= x), len(ends))
+        if row == len(ends):
+            ends.append(0.0)
+        ends[row] = x + width
+        out.append((x, row, version))
+    return out
+
+
 def time_axis(plan: dict) -> tuple[dt.datetime, dt.datetime]:
     """The plan's time axis, `(start, end)`: the swimlanes' and the phases'.
     It runs to closure, which is the later of the round-close stamp and the
@@ -328,19 +351,28 @@ def time_axis(plan: dict) -> tuple[dt.datetime, dt.datetime]:
            for _ in [0] if plan["summary"].get("post_closure_finish")])
 
 
-def swimlanes(plan: dict, rows: list) -> tuple[str, int]:
+def swimlanes(plan: dict, rows: list, pauses: list | None = None) -> tuple[str, int]:
     """The SVG chart on the plan's time axis; and how many critical-path links
     it draws (a link crossing more than one lane or two hours is left to the
-    ◆ marks and the caption)."""
+    ◆ marks and the caption). `pauses` (default: the plan's own
+    `capacity.pauses`) are shaded across every lane, each labelled with its
+    reason: no seat runs inside one."""
     now, end = time_axis(plan)
     slots = plan["generated"]["caps"]["slots"]
     span_h = max(1.0, (end - now).total_seconds() / 3600)
     W, LW, RH = 1180, 120, 24
+    # A phone never shrinks the lanes (tvofi 2026-12-07): the chart is drawn
+    # at least its own width, so a lane is never under RH px, and at least
+    # LANE_MIN_PX_PER_HOUR px per hour; a narrower screen scrolls the timeline.
+    min_w = max(W, math.ceil(W * span_h * LANE_MIN_PX_PER_HOUR / (W - LW - 20)))
 
     def px(t: dt.datetime) -> float:
         return LW + (t - now).total_seconds() / 3600 / span_h * (W - LW - 20)
 
-    open_rows = [dict(r, s=_t(r["start"]), f=_t(r["finish"]))
+    segs_of = {n: [(_t(a), _t(b)) for a, b in g["segments"]]
+               for n, g in plan["groups"].items() if g.get("segments")}
+    open_rows = [dict(r, s=_t(r["start"]), f=_t(r["finish"]),
+                      segs=segs_of.get(r["g"]) or [(_t(r["start"]), _t(r["finish"]))])
                  for r in rows if r["st"] != "done" and r["start"]]
     lanes = list(replan.LANES) + sorted({r["lane"] for r in open_rows} - set(replan.LANES))
     tracks_of: dict = {lane: [] for lane in lanes}
@@ -355,13 +387,27 @@ def swimlanes(plan: dict, rows: list) -> tuple[str, int]:
     # Occupancy: groups in flight each hour against the slot cap, from the
     # plan's own start and finish -- the constraint made visible, not re-run.
     occ = [(now + dt.timedelta(hours=h),
-            sum(1 for r in open_rows if r["s"] <= now + dt.timedelta(hours=h) < r["f"]))
+            sum(1 for r in open_rows if any(a <= now + dt.timedelta(hours=h) < b
+                                            for a, b in r["segs"])))
            for h in range(int(span_h) + 1)]
     top = max([slots] + [c for _, c in occ])
 
     def oy(c: int) -> float:
         return 34 + 52 - (c / top) * 46
 
+    for pz in (plan.get("capacity") or {}).get("pauses") or [] if pauses is None else pauses:
+        x0 = max(LW, px(_t(pz["from"])))
+        x1 = min(W - 20, px(_t(pz["to"])))
+        if x1 <= x0:
+            continue
+        room = int((x1 - x0 - 8) / 6.2)
+        why = f'paused: {pz["reason"]}' if pz.get("reason") else "paused"
+        lab = why if room >= len(why) else (why[:room - 1] + "…" if room >= 6 else "")
+        parts.append(f'<g class="pause"><title>{html.escape(why)}: {pz["from"]} to {pz["to"]}'
+                     f'</title><rect x="{x0:.1f}" y="22" width="{x1 - x0:.1f}" height="__PH__" '
+                     f'class="pauseband"/>'
+                     + (f'<text x="{x0 + 4:.1f}" y="32" class="pauselab">{html.escape(lab)}</text>'
+                        if lab else "") + '</g>')
     parts.append('<polyline points="' + " ".join(f"{px(t):.1f},{oy(c):.1f}" for t, c in occ)
                  + '" class="occ"/>')
     parts.append(f'<line x1="{LW}" y1="{oy(slots):.1f}" x2="{W - 20}" y2="{oy(slots):.1f}" '
@@ -398,8 +444,13 @@ def swimlanes(plan: dict, rows: list) -> tuple[str, int]:
                 if w < 16:  # widen a narrow bar's hover target, not the bar
                     parts.append(f'<rect x="{x0 - 3:.1f}" y="{yy}" width="{w + 8:.1f}" '
                                  f'height="{RH}" fill="transparent"/>')
-                parts.append(f'<rect x="{x0:.1f}" y="{yy}" width="{w:.1f}" height="{RH}" '
-                             f'rx="3" class="bar {r["st"]}{" crit" if r["crit"] else ""}"/>')
+                # One rect per work segment: a pause the plan moved the work
+                # past is a gap in the bar, never drawn as work.
+                for a, b in r["segs"]:
+                    sx0, sx1 = px(a), px(b)
+                    parts.append(f'<rect x="{sx0:.1f}" y="{yy}" width="{max(sx1 - sx0, 4):.1f}" '
+                                 f'height="{RH}" rx="3" '
+                                 f'class="bar {r["st"]}{" crit" if r["crit"] else ""}"/>')
                 if r["crit"]:
                     parts.append(f'<text x="{x0 + 3:.1f}" y="{yy + 16}" class="critmark">◆</text>')
                 if txt:
@@ -419,14 +470,19 @@ def swimlanes(plan: dict, rows: list) -> tuple[str, int]:
         if abs(bx - ax) < 2 and abs(by - ay) < 2:
             continue  # back to back: the bars already touch
         arrows.append(f'<path d="M{ax:.1f},{ay:.1f} L{bx:.1f},{by:.1f}" class="critline"/>')
-    for s in plan["stamps"]:
-        x = px(_t(s["at"]))
-        if x <= W - 10:
-            parts.append(f'<line x1="{x:.1f}" y1="22" x2="{x:.1f}" y2="{y}" class="stampline"/>'
-                         f'<text x="{x + 3:.1f}" y="{y + 14}" class="stamplab">'
-                         f'{html.escape(s["version"])}</text>')
-    svg = (f'<svg viewBox="0 0 {W} {y + 22}" width="{W}" role="img" aria-label="Swimlanes">'
-           + "".join(parts).replace("__H__", str(y)) + "".join(arrows) + "</svg>")
+    marks = stamp_label_rows([(px(_t(s["at"])), s["version"]) for s in plan["stamps"]
+                             if px(_t(s["at"])) <= W - 10])
+    for x, row, version in marks:
+        parts.append(f'<line x1="{x:.1f}" y1="22" x2="{x:.1f}" y2="{y + 4 + row * 12}" '
+                     f'class="stampline"/>'
+                     f'<text x="{x + 3:.1f}" y="{y + 14 + row * 12}" class="stamplab">'
+                     f'{html.escape(version)}</text>')
+    lanes_y = y
+    y += 12 * max([r for _, r, _ in marks], default=0)
+    svg = (f'<svg viewBox="0 0 {W} {y + 22}" width="{W}" class="lanes" '
+           f'style="min-width:{min_w}px" role="img" aria-label="Swimlanes">'
+           + "".join(parts).replace("__H__", str(lanes_y)).replace("__PH__", str(lanes_y - 22))
+           + "".join(arrows) + "</svg>")
     return svg, len(arrows)
 
 
@@ -688,7 +744,7 @@ def next_round_pane(roster: dict, plan: dict, snap: dict) -> str:
     ids = set(sub["groups"])
     nroster = {**roster, "groups": [g for g in roster.get("groups", []) if g["group"] in ids]}
     rows = build_rows(nroster, sub, snap)
-    svg, _ = swimlanes(sub, rows)
+    svg, _ = swimlanes(sub, rows, (plan.get("capacity") or {}).get("pauses") or [])
     svg = svg.replace('<g class="grp"', '<g class="grp" data-tab="next"')
     stamps = "".join(
         f'<tr><td class="mono">{e(x["version"])}</td><td class="mono">{_when(x["at"])}</td>'
@@ -726,6 +782,181 @@ _TABS_JS = """<script>
 })();
 </script>
 """
+
+
+# ---------------------------------------------------------- token capacity
+
+def _pct(v) -> str:
+    return "—" if v is None else f"{v:g} %"
+
+
+def capacity_strip(plan: dict) -> str:
+    """The header's capacity strip, from plan.json's `capacity` (replan.py
+    `--capacity`): which account runs each window, the pauses with their
+    reasons, every reset, and the measured burn and the instant it spends the
+    account. Empty when the plan was drawn with no capacity file."""
+    cap = plan.get("capacity")
+    if not cap:
+        return ""
+    e = html.escape
+    now, end = time_axis(plan)
+    span = max(60.0, (end - now).total_seconds())
+    W, LW = 1180, 120
+
+    def px(t: dt.datetime) -> float:
+        return LW + max(0.0, min(1.0, (t - now).total_seconds() / span)) * (W - LW - 20)
+    parts = [f'<text x="10" y="27" class="lanelab">seats</text>']
+    for r in cap["runs"]:
+        a = max(now, _t(r["from"]))
+        z = min(end, _t(r["to"])) if r.get("to") else end
+        if z <= a:
+            continue
+        acct = str(r.get("account") or "?")
+        parts.append(f'<g><title>account {e(acct)} runs {_when(iso_(a))} to '
+                     f'{_when(iso_(z)) if r.get("to") else "open end"}</title>'
+                     f'<rect x="{px(a):.1f}" y="12" width="{max(2.0, px(z) - px(a)):.1f}" '
+                     f'height="22" rx="3" class="acct acct{e(acct[:1])}"/>'
+                     + (f'<text x="{px(a) + 5:.1f}" y="27" class="accttxt">{e(acct)}</text>'
+                        if px(z) - px(a) > 16 else "") + '</g>')
+    for pz in cap["pauses"]:
+        a, z = max(now, _t(pz["from"])), min(end, _t(pz["to"]))
+        if z <= a:
+            continue
+        parts.append(f'<g><title>paused: {e(pz["reason"])}</title><rect x="{px(a):.1f}" y="12" '
+                     f'width="{px(z) - px(a):.1f}" height="22" rx="3" class="pauseband solid"/>'
+                     f'<text x="{px(a) + 5:.1f}" y="27" class="pausetxt">paused {pz["hours"]:g} h'
+                     f'</text></g>')
+    y = 50
+    for acc in cap["accounts"]:
+        if acc.get("resets_at"):
+            t = _t(acc["resets_at"])
+            if now <= t <= end:
+                parts.append(f'<line x1="{px(t):.1f}" y1="8" x2="{px(t):.1f}" y2="40" '
+                             f'class="resetline"/><text x="{px(t) + 3:.1f}" y="{y}" '
+                             f'class="resetlab">{e(str(acc["id"]))} resets {_when(acc["resets_at"])}'
+                             f'</text>')
+                y += 12
+    for i, at in cap.get("exhaustion", {}).items():
+        t = _t(at)
+        if now <= t <= end:
+            parts.append(f'<path d="M{px(t):.1f},8 l-4,-6 h8 z" class="exhmark"/>'
+                         f'<text x="{px(t) + 6:.1f}" y="8" class="resetlab">{e(i)} at 100 %</text>')
+    svg = (f'<svg viewBox="-0 -4 {W} {y + 4}" width="{W}" role="img" '
+           f'aria-label="Token capacity">' + "".join(parts) + "</svg>")
+    burn = "; ".join(f"{e(i)} burns {v:g} % of its week per hour" for i, v in
+                     cap.get("burn_pct_per_hour", {}).items())
+    accts = "; ".join(
+        f"{e(str(a['id']))}: "
+        + (f"{a['weekly_used_pct']:g} % used" if "weekly_used_pct" in a else
+           (f"{a['usable_hours_after_reset']:g} h usable after its reset"
+            if "usable_hours_after_reset" in a else "no use measured"))
+        + (f", resets {_when(a['resets_at'])} UTC" if a.get("resets_at") else "")
+        for a in cap["accounts"])
+    exh = "; ".join(f"{e(i)} reaches 100 % at {_when(at)} UTC at that burn"
+                    for i, at in cap.get("exhaustion", {}).items())
+    return ('<section class="capstrip" id="capacity-strip">\n  <h2>Token capacity</h2>\n'
+            f'  <div class="scroll">{svg}</div>\n'
+            f'  <p class="note">Measured {e(str(cap.get("measured_at") or "—"))}: {accts}. '
+            f'{burn}{"; " + exh if exh else ""}. No seat runs in a shaded pause: '
+            f'{cap["paused_hours"]:g} h of pause fall before the close.</p>\n</section>\n')
+
+
+def iso_(t: dt.datetime) -> str:
+    return t.strftime(_ISO)
+
+
+def capacity_section(plan: dict) -> str:
+    """Below the lanes: how the pauses moved the plan (groups a pause cuts and
+    the resume cost each pays, groups that wait for the next window instead),
+    the allocation of estimated cost to each run window against its budget,
+    and the cost model's per-class figures, all copied from plan.json."""
+    cap = plan.get("capacity")
+    if not cap:
+        return ""
+    e = html.escape
+    cut = cap.get("cut") or {}
+    defer = cap.get("deferred") or []
+    out = ['<section id="capacity">\n  <h2>Capacity allocation</h2>\n',
+           f'  <p class="note">The schedule is drawn in seat time and moved past every pause; '
+           f'order, caps and the critical path are the model\'s own. A pause cuts every running '
+           f'seat and each cut costs {cap["straddle_resume_minutes"]} min to resume. A group not '
+           f'yet started that a pause would cut waits for the next window when the wait costs '
+           f'no more than the cut, and its slot goes to the next group in priority order. '
+           f'Closure {_when(plan["summary"]["closure"])} UTC with pauses'
+           + (f', {_when(cap["closure_without_pauses"])} UTC without'
+              if cap.get("closure_without_pauses") else "") + '.</p>\n',
+           f'  <h3>Cut by a pause ({len(cut)})</h3>\n  <p class="note mono wrap">'
+           + (e(", ".join(f"{short(n)}" + (f" ×{k}" if k > 1 else "") for n, k in cut.items()))
+              or "none") + '</p>\n',
+           f'  <h3>Waiting for the next window ({len(defer)})</h3>\n  <p class="note mono wrap">'
+           + (e(", ".join(map(short, defer))) or "none") + '</p>\n']
+    alloc = cap.get("allocation")
+    costs = cap.get("costs") or {}
+    if alloc is None:
+        out.append('  <p class="note">No group cost file was given (replan.py '
+                   '<code>--group-costs</code>): the per-window allocation is not drawn.</p>\n')
+    else:
+        rows = "".join(
+            f'<tr><td class="mono">{e(str(r["account"]))}</td><td class="mono">{_when(r["from"])}</td>'
+            f'<td class="mono">{"open end" if r["open_ended"] else _when(r["to"])}</td>'
+            f'<td class="num" title="{e(r["budget_basis"])}">{_pct(r["budget_pct"])}</td>'
+            f'<td class="num">{_pct(r["overhead_pct"])}</td><td class="num">{_pct(r["p50_pct"])}</td>'
+            f'<td class="num">{_pct(r["p90_pct"])}</td>'
+            f'<td class="num{" neg" if (r["left_pct"] or 0) < 0 else ""}">{_pct(r["left_pct"])}</td>'
+            f'<td class="num">{len(r["groups"])}</td>'
+            f'<td class="blk">{e(", ".join(map(short, r["groups"]))) or "—"}'
+            + (f'<div class="lanec">unpriced: {e(", ".join(map(short, r["unpriced"])))}</div>'
+               if r["unpriced"] else "") + '</td></tr>' for r in alloc)
+        out.append('  <h3>Per run window</h3>\n  <div class="scroll"><table><thead><tr><th>Account</th>'
+                   '<th>From (UTC)</th><th>To (UTC)</th><th class="num">Budget</th>'
+                   '<th class="num">Overhead</th><th class="num">Est. p50</th><th class="num">Est. p90</th>'
+                   '<th class="num">Left (p50)</th><th class="num">Groups</th><th>Groups in it</th></tr></thead>'
+                   f'<tbody>{rows}</tbody></table></div>\n'
+                   '  <p class="note">Units: % of account A\'s week. A group\'s estimate is spread over '
+                   'its seat minutes; a window holds the part that runs in it. Left below zero means the '
+                   'window\'s work outruns its budget and the pause comes earlier than drawn; left above '
+                   'zero at a reset is budget that expires unused. A group the cost file does not price '
+                   'is listed as unpriced, never given a cost.</p>\n')
+    classes = costs.get("classes") or {}
+    if classes:
+        crow = "".join(
+            f'<tr><td class="mono">{e(k)}</td><td class="num">{_num(v.get("prior"))}</td>'
+            f'<td class="num">{_num(v.get("recent"))}</td><td class="num">{_num(v.get("blended"))}</td>'
+            f'<td class="num">{_num(v.get("samples"))}</td></tr>' for k, v in sorted(classes.items()))
+        out.append(f'  <h3>Cost per class (scale {_num(costs.get("scale"))}, '
+                   f'{e(str(costs.get("generated_at") or "—"))})</h3>\n'
+                   '  <div class="scroll"><table><thead><tr><th>Class</th><th class="num">Prior</th>'
+                   '<th class="num">Recent</th><th class="num">Blended</th><th class="num">Samples</th>'
+                   f'</tr></thead><tbody>{crow}</tbody></table></div>\n'
+                   '  <p class="note">The cost model\'s own figures (tools/plan/group_costs.py), copied: '
+                   'the plan reads the blended estimate and computes none.</p>\n')
+    out.append('</section>\n')
+    return "".join(out)
+
+
+def _num(v) -> str:
+    if v is None:
+        return "—"
+    return f"{v:g}" if isinstance(v, (int, float)) and not isinstance(v, bool) else html.escape(str(v))
+
+
+def hero(plan: dict) -> str:
+    """The compact header: the closure (with and without pauses when the plan
+    carries a capacity record) and the critical path's length and slack."""
+    summ, b = plan["summary"], plan.get("binding") or {}
+    cap = plan.get("capacity") or {}
+    tiles = [f'  <div class="stat end"><b>{_t(summ["closure"]).strftime("%a %d %b %H:%M")}</b>'
+             f'<span>projected programme close</span>'
+             + ('<em>with token pauses</em>' if cap else "") + '</div>\n']
+    if cap.get("closure_without_pauses"):
+        tiles.append(f'  <div class="stat alt"><b>{_when(cap["closure_without_pauses"])}</b>'
+                     f'<span>close without pauses</span>'
+                     f'<em>{cap["paused_hours"]:g} h paused before close</em></div>\n')
+    if b:
+        tiles.append(f'  <div class="stat"><b>{b.get("critical_path_hours", 0):g} h</b>'
+                     f'<span>critical path, {len(plan["critical_path"])} groups</span>'
+                     f'<em>slack {b.get("critical_path_slack_hours", 0):g} h</em></div>\n')
+    return '<div class="strip hero">\n' + "".join(tiles) + '</div>\n'
 
 
 def _when(s: str) -> str:
@@ -801,7 +1032,11 @@ def render(roster: dict, roster_src: str, plan: dict, snap: dict,
                                                       phase_hours=model.get("phase_hours")) if phases else "",
         "issues_chart": issues_section(roster, plan, snap),
         "flow": flow_section(plan, rows, flow),
-        "end": _t(summ["closure"]).strftime("%a %d %b %H:%M"),
+        "hero": hero(plan),
+        "capacity_strip": capacity_strip(plan),
+        "capacity_section": capacity_section(plan),
+        "pause_legend": ('\n    <span><i style="background:var(--pause);opacity:.35;border-color:var(--pause)">'
+                         '</i>token pause: no seat runs</span>' if plan.get("capacity") else ""),
         "svg": svg, "crit": crit or "—", "trs": trs, "stamps": stamps, "waves": waves,
         "tier_legend": e(", ".join(f"{t} {w}" for t, w in sorted(replan.TIER_LEGEND.items()))),
         "slots": str(slots), "every": str(every),
@@ -1336,6 +1571,23 @@ def _self_test() -> int:
                   page.count('class="stampline"') == len(plan["stamps"])
                   and _t(plan["stamps"][-1]["at"]) >= _t(plan["summary"]["closure"]),
                   (page.count('class="stampline"'), plan["stamps"], plan["summary"]["closure"]))
+            # Stamps close on the axis (#4172: nine of thirteen within 50px,
+            # two on one x) each keep a readable label: the chart's own label
+            # boxes, read back from the SVG, never intersect.
+            near = json.loads(json.dumps(plan))
+            at0 = _t(near["stamps"][0]["at"])
+            near["stamps"] = [dict(near["stamps"][0], version=f"v1.0.{i}",
+                                   at=(at0 + dt.timedelta(minutes=11 * (i // 2)))
+                                   .strftime("%Y-%m-%dT%H:%M:%SZ"))
+                              for i in range(6)] + near["stamps"][-1:]
+            nsvg, _ = swimlanes(near, build_rows(roster, near, snap))
+            labs = [(float(a), float(b), v) for a, b, v in re.findall(
+                r'<text x="([\d.]+)" y="([\d.]+)" class="stamplab">([^<]*)<', nsvg)]
+            boxes = [(a, b - 10, a + len(v) * STAMP_LABEL_PX_PER_CHAR, b) for a, b, v in labs]
+            clash = [(p_, q) for i, p_ in enumerate(boxes) for q in boxes[i + 1:]
+                     if p_[0] < q[2] and q[0] < p_[2] and p_[1] < q[3] and q[1] < p_[3]]
+            check("stamps close on the axis draw labels that never overlap (#4172)",
+                  len(labs) == len(near["stamps"]) and not clash, (labs, clash))
             check("the closure stamp renders as the round's major, kind round-close",
                   '<td class="mono">v9.0.0</td>' in page
                   and f'<td class="mono">{replan.ROUND_CLOSE}</td></tr>' in page
@@ -1359,9 +1611,74 @@ def _self_test() -> int:
                   and f"1 of {links} critical-path links are drawn" in page2,
                   re.findall(r"\d+ of \d+ critical-path links", page2))
 
+            # Token capacity (tvofi 2026-12-06): each pause a shaded band labelled
+            # with its reason, the capacity strip, both closures; none without it.
+            a0, z0 = time_axis(plan)
+            p_from = a0 + (z0 - a0) / 3
+            p_to = a0 + (z0 - a0) / 2
+            capd = json.loads(json.dumps(plan))
+            capd["capacity"] = {
+                "measured_at": iso_(a0), "straddle_resume_minutes": 60,
+                "pauses": [{"from": iso_(p_from), "to": iso_(p_to), "reason": "A spent",
+                            "hours": 1.0}],
+                "paused_hours": 1.0, "deferred": [], "cut": {},
+                "runs": [{"from": iso_(a0), "to": iso_(p_from), "account": "A"},
+                         {"from": iso_(p_to), "to": None, "account": "B"}],
+                "accounts": [{"id": "A", "weekly_used_pct": 90, "resets_at": iso_(p_to)}],
+                "burn_pct_per_hour": {"A": 2.0}, "exhaustion": {"A": iso_(p_from)},
+                "closure_without_pauses": iso_(z0 - (p_to - p_from))}
+            cpage = render(roster, f"main:{roster_lib.ROSTERS_DIR}/wave-r9-groups.json", capd, snap)
+            check("capacity: a pause is a shaded band across the lanes, labelled with its "
+                  "reason; the strip and both closures are drawn",
+                  cpage.count('class="pauseband"') == 1 and "paused: A spent" in cpage
+                  and 'id="capacity-strip"' in cpage and "close without pauses" in cpage
+                  and "A resets" in cpage and "A burns 2 % of its week per hour" in cpage
+                  and 0 <= cpage.find('id="capacity-strip"') < cpage.find("<h2>Swimlanes"))
+            # No work drawn in a pause (tvofi 2026-12-07): a group's bar is one
+            # rect per plan segment, a gap where the plan moved its work past a
+            # pause; a group without segments is one rect (the null control).
+            segd = json.loads(json.dumps(plan))
+            sg_n, sg = next((n, g) for n, g in sorted(segd["groups"].items())
+                            if g.get("start") and g.get("finish") and not g.get("done")
+                            and _t(g["finish"]) - _t(g["start"]) >= dt.timedelta(hours=3))
+            s0, f0 = _t(sg["start"]), _t(sg["finish"])
+            sg["segments"] = [[sg["start"], iso_(s0 + (f0 - s0) / 3)],
+                              [iso_(s0 + 2 * (f0 - s0) / 3), sg["finish"]]]
+            rows_s = build_rows(roster, segd, snap)
+
+            def bars_of(svg_, name):
+                m_ = re.search(r'<g class="grp"[^>]*data-name="%s".*?</g>' % re.escape(short(name)),
+                               svg_, re.S)
+                return re.findall(r'<rect x="([\d.]+)" y="[\d.]+" width="([\d.]+)" '
+                                  r'height="[\d.]+" rx="3" class="bar', m_.group(0)) if m_ else None
+            two, one = bars_of(swimlanes(segd, rows_s)[0], sg_n), bars_of(
+                swimlanes(plan, build_rows(roster, plan, snap))[0], sg_n)
+            check("swimlanes: a group's bar is one rect per plan segment, with a gap where "
+                  "the plan moved its work past a pause; no segments, one rect",
+                  two is not None and len(two) == 2 and one is not None and len(one) == 1
+                  and float(two[0][0]) + float(two[0][1]) < float(two[1][0]), (two, one))
+            # A phone never shrinks the lanes (tvofi 2026-12-07): the chart keeps
+            # at least its own width and LANE_MIN_PX_PER_HOUR, and scrolls instead.
+            mw = re.search(r'<svg viewBox="0 0 (\d+) [\d.]+" width="\d+" class="lanes" '
+                           r'style="min-width:(\d+)px"', page)
+            ax0, ax1 = time_axis(plan)
+            span_ = max(1.0, (ax1 - ax0).total_seconds() / 3600)
+            check("swimlanes: drawn at least their own width and LANE_MIN_PX_PER_HOUR px per "
+                  "hour, unshrunk on a narrow screen (the timeline scrolls)",
+                  mw is not None and int(mw.group(2)) >= int(mw.group(1))
+                  and (int(mw.group(2)) * (int(mw.group(1)) - 140) / int(mw.group(1))
+                       >= span_ * LANE_MIN_PX_PER_HOUR - 1)
+                  and "svg.lanes{max-width:none" in page and page.count('class="lanes"') == 1,
+                  mw.groups() if mw else page[:0])
+            check("capacity null control: a plan without capacity draws no band, strip or "
+                  "allocation",
+                  "pauseband" not in page.split("</style>", 1)[1]
+                  and 'id="capacity' not in page and "close without pauses" not in page)
             sec = issues_section(roster, plan, snap)
-            check("the issues chart is the first section, drawn from the open set",
-                  0 <= page.find("Projected open issues") < page.find("<h2>Swimlanes")
+            check("the issues chart is the first section after the swimlanes, drawn from the "
+                  "open set",
+                  0 <= page.find("<h2>Swimlanes") < page.find("Projected open issues")
+                  < page.find("<h2>Groups</h2>")
                   and "2 open now" in page and "1 other open issue is on no open group: #3394 (the record issue)." in page
                   and "Unplanned: no open group" not in page
                   and sec.count("<polyline") == 1, re.findall(r"\d+ open now", page))
@@ -1463,8 +1780,10 @@ def _self_test() -> int:
                   "every section, table and control of it kept",
                   sec in both and both.replace(sec, "", 1) == groups_only,
                   [ln for ln in both.replace(sec, "", 1).splitlines() if ln not in groups_only][:3])
-            check("groups and phases: the phases section sits above the swimlanes",
-                  0 <= both.find('id="phases"') < both.find("<h2>Swimlanes</h2>"))
+            check("groups and phases: the phases section sits below the swimlanes, above "
+                  "the issues chart and the tables",
+                  0 <= both.find("<h2>Swimlanes</h2>") < both.find('id="phases"')
+                  < both.find("<h2>Groups</h2>"))
             ticks = [re.findall(r'<text x="([\d.]+)" y="14" class="tick">([^<]*)', x)[:4]
                      for x in (sec, swimlanes(plan, build_rows(roster, plan, snap))[0])]
             check("groups and phases: the phases are drawn on the swimlanes' own time axis",
@@ -1550,7 +1869,7 @@ def _self_test() -> int:
             check("the current round's tab is the page without the next round's groups: strip, "
                   "closure, lanes, rows and every section, though a next-round group carries an "
                   "open issue",
-                  cur2 == only[only.index('<div class="strip">'):only.index("</main>")],
+                  cur2 == only[only.index('<div class="strip hero">'):only.index("</main>")],
                   [ln for ln in cur2.splitlines() if ln not in only][:3])
             check("adding a next-round group changes nothing on the current tab and adds one "
                   "bar to the other",
@@ -1628,10 +1947,10 @@ def _self_test() -> int:
             pf = Path(td) / "outside" / "phases.json"
             pf.parent.mkdir()
             pf.write_text(json.dumps(plan_phases.fixture()), encoding="utf-8")
-            check("--phases FILE: the page draws the round's phases above the group lanes",
+            check("--phases FILE: the page draws the round's phases, below the group lanes",
                   main(argv + ["--phases", str(pf)], fetch=fetch_refused) == 0
-                  and 0 <= out.read_text(encoding="utf-8").find('id="phases"')
-                  < out.read_text(encoding="utf-8").find("<h2>Swimlanes</h2>"))
+                  and 0 <= out.read_text(encoding="utf-8").find("<h2>Swimlanes</h2>")
+                  < out.read_text(encoding="utf-8").find('id="phases"'))
             text = out.read_text(encoding="utf-8")
             check("a page with phases names no host path: plan_public's privacy refusal passes",
                   str(pf.parent) not in text and plan_public.refusal(text) is None,
@@ -1729,22 +2048,24 @@ _TEMPLATE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{title}}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 :root{
   --bg:#f3f5f6; --panel:#ffffff; --fg:#17232b; --muted:#5d6b74; --line:#d8dee2;
   --accent:#d9561f; --done:#2f8f5b; --live:#1f6fb0; --ready:#a07a00; --blocked:#8a96a0; --partial:#75508f;
   --done-bg:#e3f2ea; --live-bg:#e2eef8; --ready-bg:#f6efd6; --blocked-bg:#eceff1; --partial-bg:#efe8f6;
-  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --display:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --body:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --zebra:#f7f9fa; --hover:#eef3f6; --pause:#6b7780; --accA:#2f6fa8; --accB:#7a4fa3;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#10171c; --panel:#162028; --fg:#e4ebef; --muted:#93a3ad; --line:#2a3842;
   --accent:#f07a42; --done:#5cc48a; --live:#5aa7e6; --ready:#d9b440; --blocked:#76848e; --partial:#b78be0;
-  --done-bg:#173226; --live-bg:#152b3d; --ready-bg:#33290f; --blocked-bg:#1e2a32; --partial-bg:#2a1f38; color-scheme:dark}}
+  --done-bg:#173226; --live-bg:#152b3d; --ready-bg:#33290f; --blocked-bg:#1e2a32; --partial-bg:#2a1f38;
+  --zebra:#19242c; --hover:#1f2d37; --pause:#8a97a1; --accA:#4d8fcc; --accB:#a07ad0; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#10171c; --panel:#162028; --fg:#e4ebef; --muted:#93a3ad; --line:#2a3842;
   --accent:#f07a42; --done:#5cc48a; --live:#5aa7e6; --ready:#d9b440; --blocked:#76848e; --partial:#b78be0;
-  --done-bg:#173226; --live-bg:#152b3d; --ready-bg:#33290f; --blocked-bg:#1e2a32; --partial-bg:#2a1f38; color-scheme:dark}
+  --done-bg:#173226; --live-bg:#152b3d; --ready-bg:#33290f; --blocked-bg:#1e2a32; --partial-bg:#2a1f38;
+  --zebra:#19242c; --hover:#1f2d37; --pause:#8a97a1; --accA:#4d8fcc; --accB:#a07ad0; color-scheme:dark}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--bg);color:var(--fg);font:15px/1.45 var(--body);margin:0;padding:20px 16px 40px}
 main{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
@@ -1826,6 +2147,42 @@ td.st{min-width:11rem}
 .tip{position:fixed;z-index:20;max-width:300px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:12px/1.4 var(--body);box-shadow:0 8px 22px rgba(0,0,0,.18);pointer-events:none}
 .tip b{font-family:var(--mono);font-size:12.5px}
 .tip span{color:var(--muted)}
+/* one type scale and spacing; tables: sticky headers, zebra and hover, numbers right-aligned */
+body{font-size:15px}
+h1{font-size:1.9rem;font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.05rem;letter-spacing:.06em}
+h3{font-size:.92rem;letter-spacing:.03em;color:var(--muted)}
+.note,.cpnote{font-size:.86rem}
+main{gap:18px}
+section{padding:16px 18px}
+.scroll{overflow-x:auto}
+.scroll:has(> table){max-height:78vh;overflow:auto;border:1px solid var(--line);border-radius:6px}
+table{font-size:.86rem}
+thead th{position:sticky;top:0;z-index:2;background:var(--panel);box-shadow:inset 0 -2px 0 var(--line);border-bottom:0}
+tbody tr:nth-child(even){background:var(--zebra)}
+tbody tr:hover{background:var(--hover)}
+td.tier,td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--mono);white-space:nowrap}
+td.num.neg{color:var(--accent);font-weight:600}
+td.d{min-width:200px;max-width:420px;overflow-wrap:anywhere}
+td.blk{overflow-wrap:anywhere}
+.wrap{white-space:normal;overflow-wrap:anywhere}
+svg{max-width:100%;height:auto}
+svg.lanes{max-width:none;width:100%}
+.strip.hero .stat{flex:1 1 200px}
+.stat em{display:block;font-style:normal;font-size:.78rem;color:var(--muted);margin-top:2px}
+.stat.alt b{font-size:1.15rem;padding-top:6px}
+.stat.end b,.stat.alt b{white-space:nowrap}
+.pauseband{fill:var(--pause);fill-opacity:.16}
+.pauseband.solid{fill-opacity:.35}
+.pauselab,.pausetxt{fill:var(--fg);font-size:10px;font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:3;stroke-linejoin:round}
+.acct{stroke:none;fill-opacity:.85}
+.acctA{fill:var(--accA)}
+.acctB{fill:var(--accB)}
+.accttxt{fill:#fff;font-size:11px;font-weight:700}
+.resetline{stroke:var(--fg);stroke-width:1.2;stroke-dasharray:2 2}
+.resetlab{fill:var(--muted);font-size:10px}
+.exhmark{fill:var(--accent)}
+@media (max-width:1100px){td.d{min-width:160px}}
 </style>
 <main>
 <header>
@@ -1833,20 +2190,7 @@ td.st{min-width:11rem}
   <p class="sub">heatpump_optimizer audit programme · snapshot {{now}} UTC · schedule read from <code>plan.json</code> (roster {{source}}) · tracking issue #{{tracking}}</p>
 </header>{{tabs_nav}}
 
-{{pane_open}}<div class="strip">
-  <div class="stat"><b>{{n_done}}</b><span>groups merged</span></div>
-  <div class="stat"><b>{{n_live}}</b><span>fixers working</span></div>
-  <div class="stat"><b>{{n_ready}}</b><span>ready, not started</span></div>
-  <div class="stat"><b>{{n_blocked}}</b><span>waiting on a group</span></div>
-  <div class="stat"><b>{{n_partial}}</b><span>part merged, residual open</span></div>
-  <div class="stat"><b>{{n_held}}</b><span>held by a disposition</span></div>
-  <div class="stat"><b>{{open_iss}}</b><span>open issues (excl. the record issues)</span></div>
-  <div class="stat end"><b>{{end}}</b><span>projected programme close</span></div>
-</div>
-
-{{phases}}{{issues_chart}}
-{{flow}}
-<section>
+{{pane_open}}{{hero}}{{capacity_strip}}<section>
   <h2>Swimlanes</h2>
   <div class="scroll">{{svg}}</div>
   <div class="legend">
@@ -1857,12 +2201,24 @@ td.st{min-width:11rem}
     <span><i style="background:var(--blocked-bg);border-color:var(--blocked);border-style:dotted"></i>held</span>
     <span><i style="background:transparent;border-color:var(--accent);border-width:2px"></i>critical path (◆ marks each link)</span>
     <span><i style="background:transparent;border-color:var(--done);border-style:dashed"></i>planned stamp</span>
-    <span><i style="background:transparent;border:0;border-top:2px solid var(--accent)"></i>groups in flight above the {{slots}}-slot cap line</span>
+    <span><i style="background:transparent;border:0;border-top:2px solid var(--accent)"></i>groups in flight above the {{slots}}-slot cap line</span>{{pause_legend}}
   </div>
   <p class="cpnote"><b>Critical path:</b> {{crit}}</p>
   <p class="note">{{slots_note}}</p>
 </section>
+{{capacity_section}}
+<div class="strip">
+  <div class="stat"><b>{{n_done}}</b><span>groups merged</span></div>
+  <div class="stat"><b>{{n_live}}</b><span>fixers working</span></div>
+  <div class="stat"><b>{{n_ready}}</b><span>ready, not started</span></div>
+  <div class="stat"><b>{{n_blocked}}</b><span>waiting on a group</span></div>
+  <div class="stat"><b>{{n_partial}}</b><span>part merged, residual open</span></div>
+  <div class="stat"><b>{{n_held}}</b><span>held by a disposition</span></div>
+  <div class="stat"><b>{{open_iss}}</b><span>open issues (excl. the record issues)</span></div>
+</div>
 
+{{phases}}{{issues_chart}}
+{{flow}}
 <section>
   <h2>Groups</h2>
   <div class="filters" role="group" aria-label="Filter by status">

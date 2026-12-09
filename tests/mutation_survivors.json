@@ -629,11 +629,6 @@
     "old": "        return _instant(_coerce_awareness(now, self.expires_at)) >= _instant(self.expires_at)",
     "run": "47803733511"
   },
-  "custom_components/heatpump_optimizer/manual_plan.py:parse_channel GUARD_OFF 1375fd1e": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "    if not isinstance(raw, (list, tuple)):",
-    "run": "47457229117"
-  },
   "custom_components/heatpump_optimizer/mixing_valve.py:recommend_target CMP_BOUND ceef2c96": {
     "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
     "old": "    if price_ratio is not None and price_ratio > 0.9:",
@@ -1118,31 +1113,6 @@
     "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
     "old": "        span = max(flow_set - floor_temp, 1e-6)",
     "run": "47725304194"
-  },
-  "custom_components/heatpump_optimizer/topology.py:_slot_lines GUARD_OFF 19d00597": {
-    "head": "2d1d24a48c9c99978c9cfd8a8a82f57d9ad1fabe",
-    "old": "        if slot[\"place\"] != place:",
-    "run": "48199695425"
-  },
-  "custom_components/heatpump_optimizer/topology.py:_window_peak GUARD_OFF e2ff8077": {
-    "head": "2d1d24a48c9c99978c9cfd8a8a82f57d9ad1fabe",
-    "old": "    if windows.size == 0:",
-    "run": "48199695425"
-  },
-  "custom_components/heatpump_optimizer/topology.py:outdoor_cop_miss_sek CMP_BOUND d3739792": {
-    "head": "d0f1058f4fecaafce4090025eaaf76dec26daf62",
-    "old": "    if cop_true <= 0.0 or cop_guess <= 0.0:",
-    "run": "47457229117"
-  },
-  "custom_components/heatpump_optimizer/topology.py:render_text_summary GUARD_OFF a97a8002": {
-    "head": "a470a20d6e0c089c218e64158ead83295ee5750f",
-    "old": "    if setup[\"two_zone\"]:",
-    "run": "47725304194"
-  },
-  "custom_components/heatpump_optimizer/topology.py:suggest_house_power_entity GUARD_OFF 84888766": {
-    "head": "2747609a02559596d4f494996e26a029c49b7190",
-    "old": "        if not entity_id:",
-    "run": "47242562693"
   },
   "custom_components/heatpump_optimizer/wear.py:wear_price_per_start CMP_BOUND cbef328b": {
     "head": "86974a4c673bfc89c69f19b8ea3255309448ddfa",

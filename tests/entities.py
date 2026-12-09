@@ -5363,9 +5363,6 @@ P6_CONSUMER_MODULES = {
 #: Seed fields the flow's own install legitimately leaves at the constructor
 #: default across solves, each with the reason. Not a place to park a finding.
 P6_SEED_DEFAULTS_DECLARED = {
-    "room_temperature": "no indoor thermometer: tvofi's A3(e) ruling (D8-s2-01, F7.3)",
-    "upper_floor_temperature": "no indoor thermometer: tvofi's A3(e) ruling (D8-s2-01, F7.3)",
-    "lower_floor_temperature": "no indoor thermometer: tvofi's A3(e) ruling (D8-s2-01, F7.3)",
     "buffer_tank_temperature": "the flow's install configures no buffer tank",
     "solar_radiation": "the run's clock is 00:00 UTC in January, where 0 W/m2 is the truth",
 }
@@ -32431,6 +32428,10 @@ _SHELL_NOT_A_STEP = {
     ("tests/throwaway_git.py", "self_test"): "sources tests/throwaway_git.sh",
     ("tests/entities.py", "_cir_once_count"): "two lines of tools/coverage/coverage_tree.sh",
     ("tools/audit/judge_batch.py", "run"): "a judge's own command line",
+    # Read since #4172 moved gh_calls.py out of INERT (replan.py imports its
+    # STAMP). Its self-test's `via` probes are one-line gh calls whose logged
+    # parent must read exactly `sh -c`; an errexit flag would change that argv.
+    ("tools/audit/seat/gh_calls.py", "run"): "the gh shim self-test's own probe lines",
 }
 
 
