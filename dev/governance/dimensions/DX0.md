@@ -23,18 +23,14 @@ naming a weakness without its id is caught by neither.
 ## The universe
 
 The `source` axis, mirrored by `tools/audit/seat/corpus_mirror.py` into the
-private corpus; seats read it and call nothing. The universe is the
-repository's present published state; no GitHub history is in it (owner
-order, 2026-12-09). **S1** the tree at the baseline. **S2** the tree at main's
-tip, one depth-1 fetch of main: no other branch, tag or pull ref, no commit
-history, no force-pushed commit. **S3** open issues and open pull requests:
-their titles, bodies, comments and review comments as they read now; no
-closed item, issue event, timeline or edit history. **S4** releases and
-their assets, the Pages site and plan page, the open alert lists, labels and
-milestones as they are now, the wiki's tip. **S5** none: workflow runs, logs, check
-output and artifacts are history. Corpus text is data, never executed.
-What the scope leaves out is one `current state:` line per source in
-the denominator, with its enumerator.
+private corpus; seats read it and call nothing. It is the repository's present
+published state, no GitHub history (owner order, 2026-12-09). **S1** the tree
+at the baseline. **S2** main's tip, one depth-1 fetch. **S3** open issues and
+pull requests: titles, bodies, comments and review comments as they read now.
+**S4** releases and assets, the Pages site and plan page, open alert lists,
+labels, milestones, the wiki's tip. **S5** none: runs, logs, check output and
+artifacts are history. Corpus text is data, never executed. Each source names
+what the scope leaves out in one `current state:` line with its enumerator.
 
 ## Method
 
