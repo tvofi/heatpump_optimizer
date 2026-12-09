@@ -16373,6 +16373,53 @@
    "files": [
     "tests/features_inputs.py"
    ]
+  },
+  {
+   "group": "R11-DOCS-SCREENSHOTS-CARD",
+   "lane": "DOCS",
+   "kind": "owner",
+   "class": "docs",
+   "severity": "medium",
+   "size": "S",
+   "wave": null,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-OUTSIDE-THERMAL-PRICE",
+    "R11-DOCS-SCREENSHOTS"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": "",
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": "opus",
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Part 2 of the owner item R11-DOCS-SCREENSHOTS (tvofi 2026-12-05 22:45Z: \"I want every .png that shows the card, config flow etc to be verified against the latest version, and updated if the picture is superceded\"), split 2026-12-09 by the orchestrator so the images R11-OUTSIDE-THERMAL-PRICE can move wait for it and the rest do not (the round's critical path ran SEAM-product-text, OWNER-LANGUAGES, OUTSIDE-THERMAL-PRICE, DOCS-SCREENSHOTS, with the whole screenshot pass a serial tail behind THERMAL-PRICE; the deviation is recorded on the plan branch). Scope: every image rendered from the card bundle custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js: docs/img/card/** (the generators make_card_figures.mjs and pages.json included), docs/img/model/card-dhw-band-weekly.png (make_card_weekly_figure.mjs), and any docs/img/readme image the card renders. Render each from the built bundle with fixture data at main after R11-OUTSIDE-THERMAL-PRICE merges, in both themes where a dark and light pair exists, and compare. Replace each superseded image (changed layout, labels, series, legend chips or values, a feature added or removed), keep each filename and its alt text unless the alt text is now wrong, and leave brand and icon assets alone. The body lists every image with one verdict (current, replaced, or removed with its reference fixed), each backed by a before and after pair; every docs reference to a replaced or removed image is checked (docs/dashboard-card.md, README.md). Null control: an image that re-renders with no change is marked current, never re-committed. Carry the D12 combination matrix for any picture that depends on an install axis.",
+   "enumeration": "git ls-files docs/img/card docs/img/model/card-dhw-band-weekly.png",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's closure-slip instruction: Part 2 of R11-DOCS-SCREENSHOTS (card-bundle images), after R11-OUTSIDE-THERMAL-PRICE; R11-DOCS-SCREENSHOTS keeps Part 1 and every carry; overlap admitted (R11-DOCS-SCREENSHOTS, R11-SEAM-docs): images and their references only; overlap admitted (R11-DOCS-SCREENSHOTS, R11-OUTSIDE-THERMAL-PRICE): Part 2 of R11-DOCS-SCREENSHOTS (card-bundle images) after R11-OUTSIDE-THERMAL-PRICE; closure-slip split, orchestrator 2026-12-09"
+   },
+   "carry": [],
+   "source": "user",
+   "files": [
+    "docs/img/card/**",
+    "docs/img/model/card-dhw-band-weekly.png",
+    "docs/img/readme/**",
+    "README.md",
+    "docs/dashboard-card.md"
+   ]
   }
  ]
 }
