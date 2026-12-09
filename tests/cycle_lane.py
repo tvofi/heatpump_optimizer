@@ -107,7 +107,7 @@ def _profile(frame, event, _arg):
         _C["calls"] += 1
 
 
-def _inline_run(fn, a):
+def _inline_run(fn, a, _cancelled=None):
     """Run the worker call inline. In the memory pass the solves recorded by
     the counting pass are replayed instead: tracemalloc slows a solve ~13x
     and the retained bytes concern the coordinator, not the solver."""
