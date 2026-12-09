@@ -460,7 +460,7 @@ class Mirror:
                 st["etags"][str(n)] = etag
             elif state != "unchanged":
                 self.missed(s, f"{name} page {n}: {state}")
-                st["done"] = True
+                st["done"] = st["failed"] = True
                 break
             rows = self._page(name, n, key)
             st["next"], st["pages"] = n + 1, max(st["pages"], n)
@@ -471,6 +471,12 @@ class Mirror:
         u = self.unit(s, name, f"gh api 'repos/{self.repo}/{path}{sep}per_page=100&page=N' (every page)")
         u["universe"] = u["examined"] = len(items)
         return items
+
+    def listed(self, name: str) -> bool:
+        """Whether this pass walked the list `name` to its end with every page answered. Only then is a kept unit it does
+        not name gone; past a page that failed, every unit is unknown, never absent, and dropping one is wrong."""
+        st = self.cur["lists"].get(name, {})
+        return bool(st.get("done")) and not st.get("failed")
 
     def _page(self, name: str, n: int, key: str):
         try:
@@ -540,11 +546,14 @@ class Mirror:
         owner, repo = self.repo.split("/", 1)
         batches = {f"{b[0]}-{b[-1]}": b for b in (numbers[k:k + GRAPHQL_BATCH] for k in range(0, len(numbers), GRAPHQL_BATCH))}
         kept = self.cur["items"].setdefault("item batches", {})
-        for key in [key for key in kept if key not in batches]:
-            del kept[key]  # a batch of another partition (an earlier GRAPHQL_BATCH, a last batch since grown) is no unit of this one
-        for stale in (self.dir / "graphql" / "items").glob("*.json"):
-            if stale.stem not in batches:
-                stale.unlink()  # nor is its file: its items are read again under this partition's keys, and held once
+        if self.listed("issues"):
+            for key in [key for key in kept if key not in batches]:
+                del kept[key]  # a batch of another partition (an earlier GRAPHQL_BATCH, a last batch since grown) is no unit of this one
+            for stale in (self.dir / "graphql" / "items").glob("*.json"):
+                if stale.stem not in batches:
+                    stale.unlink()  # nor is its file: its items are read again under this partition's keys, and held once
+        else:
+            self.missed("S3", "item batches: the open issue list was not read whole, so no stored batch is dropped this pass")
 
         def batch(key):
             data, why = self.query(ITEM_QUERY % "\n".join(ITEM_FIELDS % (n, n) for n in batches[key]), o=owner, n=repo)
@@ -565,11 +574,14 @@ class Mirror:
         releases = self.pages("S4", "releases", "releases")
         assets = {str(a["id"]): a for r in releases if isinstance(r, dict) for a in r.get("assets", []) if isinstance(a, dict) and "id" in a}
         kept = self.cur["items"].setdefault("release assets", {})
-        for i in [i for i in kept if i not in assets]:
-            del kept[i]  # an asset no longer listed (its release deleted) is no part of the present state
-        for stale in (self.dir / "assets").glob("*"):
-            if stale.name not in assets:
-                shutil.rmtree(stale) if stale.is_dir() else stale.unlink()  # nor are its files
+        if self.listed("releases"):
+            for i in [i for i in kept if i not in assets]:
+                del kept[i]  # an asset no longer listed (its release deleted) is no part of the present state
+            for stale in (self.dir / "assets").glob("*"):
+                if stale.name not in assets:
+                    shutil.rmtree(stale) if stale.is_dir() else stale.unlink()  # nor are its files
+        else:
+            self.missed("S4", "release assets: the releases list was not read whole, so no kept asset is dropped this pass")
 
         def asset(i):
             if int(assets[i].get("size") or 0) > MAX_DOWNLOAD:
@@ -653,7 +665,7 @@ class Mirror:
         self.cur["scope"] = SCOPE
         if self.cur["state"] in ("new", "complete"):  # a new pass: every list is walked again, against its cached ETags
             for st in self.cur["lists"].values():
-                st["next"], st["done"], st["pages"] = 1, False, 0  # a list now shorter (an item closed) counts only this walk's pages
+                st["next"], st["done"], st["failed"], st["pages"] = 1, False, False, 0  # a list now shorter (an item closed) counts only this walk's pages
             self.cur["items"].pop("item batches", None)  # the present state of every open item is read again
             for done in self.cur["items"].values():  # with the not_reached lines cleared below, what gave no answer is asked again
                 for i in [i for i, state in done.items() if not answered(state)]:
@@ -1531,6 +1543,28 @@ def cases(m) -> dict[str, bool]:
             before == ["900", "901", "902"] and rc == 0 and sorted(mra.cur["items"]["release assets"]) == ["900", "901"] \
             and sorted(p_.name for p_ in (Path(td) / "rel" / "corpus" / "assets").iterdir()) == ["900", "901"] \
             and mra.man["sources"]["S4"]["units"]["release assets"]["universe"] == 2
+        rf = Stub(n_issues=0)
+        mirror(Path(td) / "relfail", rf, only=("S4",))
+        rf.down = {"/releases?"}  # the list answers 502; the asset reads are not asked
+        mrf, rc2 = mirror(Path(td) / "relfail", rf, only=("S4",))
+        nr2 = [x for x in mrf.man["sources"]["S4"]["not_reached"] if x.startswith("release")]
+        on_disk2 = sorted(p_.name for p_ in (Path(td) / "relfail" / "corpus" / "assets").iterdir())
+        rf.down, rf.releases = set(), [{"assets": [{"id": n, "name": f"r{n}.zip", "size": 4} for n in (900, 901)]}]
+        mrf3, rc3 = mirror(Path(td) / "relfail", rf, only=("S4",))
+        r["current state S4 a failed releases list: every kept asset and its files stay, one line says so, and the next whole list drops again"] = \
+            rc2 == 0 and on_disk2 == ["900", "901", "902"] and sorted(mrf.cur["items"]["release assets"]) == ["900", "901", "902"] \
+            and nr2 == ["releases page 1: error: HTTP 502", "release assets: the releases list was not read whole, so no kept asset is dropped this pass"] \
+            and rc3 == 0 and sorted(mrf3.cur["items"]["release assets"]) == ["900", "901"] \
+            and sorted(p_.name for p_ in (Path(td) / "relfail" / "corpus" / "assets").iterdir()) == ["900", "901"] \
+            and not [x for x in mrf3.man["sources"]["S4"]["not_reached"] if x.startswith("release")]
+        isf = Stub(n_issues=50)
+        mirror(Path(td) / "issfail", isf)
+        isf.down = {"/issues?"}
+        mif, _ = mirror(Path(td) / "issfail", isf)
+        r["current state S3 a failed issue list: no stored item batch is dropped, and one line says so"] = \
+            sorted(p_.stem for p_ in (Path(td) / "issfail" / "corpus" / "graphql" / "items").glob("*.json")) == ["1-30", "31-50"] \
+            and [x for x in mif.man["sources"]["S3"]["not_reached"] if x.startswith("item batches") or x.startswith("issues")] \
+            == ["issues page 1: error: HTTP 502", "item batches: the open issue list was not read whole, so no stored batch is dropped this pass"]
         tg = throwaway_git()
         genv = {**tg.throwaway_git_env(), "GIT_TERMINAL_PROMPT": "0"}
 
@@ -1713,8 +1747,16 @@ MUTANTS = {
                                "a gc that fails is exactly one not_reached line"),
     "prune exit code read": ('"--prune=now"], {})[0] != 0:', '"--prune=now"], {})[1] != 0:', "a gc that succeeds is none"),
     "wiki pruned": ('            else:\n                self.prune("S4", wiki)\n', "", "then its prune"),
-    "assets kept dropped": ("            del kept[i]  # an asset no longer listed", "            pass  # an asset no longer listed", "dropped from the kept answers"),
-    "asset files dropped": ("                shutil.rmtree(stale) if stale.is_dir() else stale.unlink()  #", "                pass  #", "dropped from the kept answers"),
+    "assets kept dropped": ("                del kept[i]  # an asset no longer listed", "                pass  # an asset no longer listed", "dropped from the kept answers"),
+    "asset files dropped": ("                    shutil.rmtree(stale) if stale.is_dir() else stale.unlink()  #", "                    pass  #", "dropped from the kept answers"),
+    "releases drop gated": ('        if self.listed("releases"):', "        if True:", "a failed releases list"),
+    "issues drop gated": ('        if self.listed("issues"):', "        if True:", "a failed issue list"),
+    "releases kept said": ('            self.missed("S4", "release assets: the releases', '            ("S4", "release assets: the releases', "a failed releases list"),
+    "issues kept said": ('            self.missed("S3", "item batches: the open', '            ("S3", "item batches: the open', "a failed issue list"),
+    "list failure recorded": ('                st["done"] = st["failed"] = True\n', '                st["done"] = True\n', "a failed releases list"),
+    "list failure read": ('        return bool(st.get("done")) and not st.get("failed")', '        return bool(st.get("done"))', "a failed releases list"),
+    "list failure reset": ('st["next"], st["done"], st["failed"], st["pages"] = 1, False, False, 0', 'st["next"], st["done"], st["pages"] = 1, False, 0',
+                           "the next whole list drops again"),
     "scope cursor reset": ('            self.cur = {"lists": {}, "items": {}, "calls": {}, "pass": self.cur.get("pass", 0), "state": "complete"}',
                            '            self.cur["state"] = "complete"', "resumes nothing"),
 }
