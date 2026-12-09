@@ -592,18 +592,20 @@ _sc_exit = {
     "step 0 from running heating, idle after": _sc_leg([1, 0, 0, 0], [0.5, 0, 0, 0], 0, first="space",
                                                        before=_ds_legs.SPACE),
     "control, heating after": _sc_leg([0, 1, 1, 0], [0, 0.5, 0, 0], 1, first="space"),
+    "control, the plan's end": _sc_leg([0, 0, 0, 1], [0, 0, 0, 0.5], 3, first="space"),
     "null, a continuing charge": _sc_leg([0, 1, 0, 0], [0, 0.5, 1, 0], 1, first="space"),
     "unchanged, hot water first": _sc_leg([1, 1, 0, 0], [0, 0.5, 0, 0], 1),
 }
 R.check(
     "carry 0af54cf3 (Bankaifan's recording): a hot-water share after heating in its own step, an idle step "
     "right of it, is served dhw_min (10), not the 5 min the idle step's mode time made of it, also with hot "
-    "water again after the stop and at step 0 from running heating; control, heating after it lengthens it "
-    "either way; null control, a charge continuing into the next step keeps 5; hot water first after heating (its "
+    "water again after the stop and at step 0 from running heating; controls, heating after it, or the plan's "
+    "end with nothing known right of it, lengthen it by the 5 min it lacks either way; null control, a charge continuing into the next step keeps 5; hot water first after heating (its "
     "exit is the step's own heating leg) keeps today's 10 at both",
     _sc_exit == {"space first, idle after": "space:5 dhw:10", "space first, idle then hot water": "space:5 dhw:10",
                  "step 0 from running heating, idle after": "space:5 dhw:10",
-                 "control, heating after": "space:5 dhw:10", "null, a continuing charge": "space:10 dhw:5",
+                 "control, heating after": "space:5 dhw:10", "control, the plan's end": "space:5 dhw:10",
+                 "null, a continuing charge": "space:10 dhw:5",
                  "unchanged, hot water first": "dhw:10 space:5"},
     str(_sc_exit),
 )
