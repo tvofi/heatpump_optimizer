@@ -1,0 +1,8 @@
+
+=== doc claims vs code facts (#1413) ===
+
+-- R11-D12-WOOD-MIX-PROBE-TEXT: the wood mix's buffer-probe role is named at setup
+  ok   R11-D12-WOOD-MIX-PROBE-TEXT: the buffer-probe and valve-outlet descriptions name the buffer probe as the wood mix's cold side off the two-tank model, in strings.json and every shipped catalogue
+
+ALL 1 wood mix probe text PASSED
+rc=0
