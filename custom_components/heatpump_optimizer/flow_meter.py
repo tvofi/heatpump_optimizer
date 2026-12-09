@@ -162,8 +162,9 @@ def read_house_heat_kw(reader: Any, config: Any, cooling: bool = False) -> float
     cfg = config or {}
     if cooling or not all(cfg.get(k) for k in HOUSE_HEAT_KEYS):
         return None
-    flow_key, supply_key, return_key = HOUSE_HEAT_KEYS
-    flow, supply, returned = (reader.read_flow_kg_s(flow_key), reader.read(supply_key), reader.read(return_key))
+    flow = reader.read_flow_kg_s(const.CONF_HOUSE_FLOW_METER_ENTITY)
+    supply = reader.read(const.CONF_HOUSE_SUPPLY_TEMP_ENTITY)
+    returned = reader.read(const.CONF_HOUSE_RETURN_TEMP_ENTITY)
     if not (flow.ok and supply.ok and returned.ok):
         return None
     if flow.value < MIN_RUN_FLOW_KG_S:
