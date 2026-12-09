@@ -1,5 +1,0 @@
-mutant_run: per-mutant timeout 300s (given)
-SURVIVED tools/audit/seat/corpus_mirror.py:532 CALL_DEL: not killed, so no proof
-mutant_run: per-mutant timeout 300s (given)
-SURVIVED tools/audit/seat/corpus_mirror.py:531 CONST_SWAP: not killed, so no proof
-done

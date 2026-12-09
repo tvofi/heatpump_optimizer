@@ -67,7 +67,11 @@ ok   current state not_reached: each source carries exactly one current state li
 ok   current state S2: one depth-1 fetch of main and no other ref, no ls-remote, no fetch by SHA
 ok   current state prune: each depth-1 fetch is followed by a gc --prune=now of the same repository, and no wiki is asked when the row reports none
 ok   current state S4 wiki: a repository row with has_wiki is one depth-1 fetch of the wiki's HEAD and no other ref, then its prune
+ok   current state prune failed: a gc that fails is exactly one not_reached line naming its repository, and a gc that succeeds is none
 ok   current state S4 assets: an asset no longer listed is dropped from the kept answers and its files removed, the denominator the listed ones
+ok   current state S4 a failed releases list: every kept asset and its files stay, one line says so, and the next whole list drops again
+ok   current state S4 a failed releases list stays failed on a resume: its page is not asked again in the pass, and no kept asset is dropped
+ok   current state S3 a failed issue list: no stored item batch is dropped, and one line says so
 ok   current state S2 real git: a second pass over a source one commit on holds its tip and not the first pass's tip
 ok   current state S2: a fetch of main that fails is a not_reached line and a non-zero exit
 ok   current state re-read: a new pass asks every open item's present state again, and an item closed since is read no more
@@ -165,9 +169,19 @@ ok   mutant killed: wiki depth one (by 'one depth-1 fetch of the wiki's HEAD')
 ok   mutant killed: review-thread body (by 'review-thread comment node asks body')
 ok   mutant killed: prune after S2 (by 'not the first pass's tip')
 ok   mutant killed: prune run (by 'followed by a gc --prune=now')
+ok   mutant killed: prune failure reported (by 'a gc that fails is exactly one not_reached line')
+ok   mutant killed: prune exit code read (by 'a gc that succeeds is none')
 ok   mutant killed: wiki pruned (by 'then its prune')
 ok   mutant killed: assets kept dropped (by 'dropped from the kept answers')
 ok   mutant killed: asset files dropped (by 'dropped from the kept answers')
+ok   mutant killed: releases drop gated (by 'a failed releases list')
+ok   mutant killed: issues drop gated (by 'a failed issue list')
+ok   mutant killed: releases kept said (by 'a failed releases list')
+ok   mutant killed: issues kept said (by 'a failed issue list')
+ok   mutant killed: list failure recorded (by 'a failed releases list')
+ok   mutant killed: list failure ends the walk (by 'stays failed on a resume')
+ok   mutant killed: list failure read (by 'a failed releases list')
+ok   mutant killed: list failure reset (by 'the next whole list drops again')
 ok   mutant killed: scope cursor reset (by 'resumes nothing')
 corpus_mirror self-test: ok (with mutants)
 rc=0
