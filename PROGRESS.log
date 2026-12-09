@@ -1,2 +1,3 @@
 1796776358 INIT r11-hotfix-ci-ratchet-d09
 1796776367 HB alive
+1796776866 DONE handoff 442433e46f: ci-ratchet jobs-pages read + startup_failure out of window; scoped prepr rc 0
