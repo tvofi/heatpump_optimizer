@@ -1,0 +1,35 @@
+CLOUD FIXER seat for PR #4206 of tvofi/heatpump_optimizer, at head f7907a3259febb0a274ff22655a9792c6b29c840. Never send push notifications. Seat key: group=- role=fixer dimension=- model=opus seat=fixer-r11-budget-combine-4206-red
+Fetch f7907a3259febb0a274ff22655a9792c6b29c840 for the base you were given.
+Output: push each verified step, fast-forward only, to refs/heads/handoff-wip/r11-budget-combine-4206-red before any wait on a background run, so an idle container loses nothing; never step-push to handoff/r11-budget-combine-4206-red, whose move updates the pull request. Hand off at your first clean `tools/pr/prepr.sh` head (the body check included), fixing what it refuses; a main that has moved since that run needs no re-merge and no second run, because the train re-proves the head on the current main. Merge origin/main and rerun prepr.sh only when `git merge-tree --write-tree origin/main HEAD` reports a conflict or the head's pull request reads `DIRTY` (fixer.md step 6: the merge drivers your clone runs resolve what GitHub's driverless merge cannot). When prepr.sh's closures step fails in this environment, rerun it with `PREPR_SKIP_CLOSURES=1` (closures-autofix covers the pull request) rather than stopping, and say so in a `## Friction` line of the body (the owner's ruling, triage s6-batch194 P616). Your stop channel: every stop (a refusal, a hook, a setup REFUSE, an environment failure, a question) first pushes `BLOCKED.md` to refs/heads/handoff-wip/r11-budget-combine-4206-red, code or no code, holding the refusing command and its last lines; a question opens it with a `Question:` line. Then push the code to refs/heads/handoff/r11-budget-combine-4206-red, then write the PR body and run `bash tools/audit/seat/body_push.sh r11-budget-combine-4206-red <body.md>`, which pushes refs/heads/handoff-body/r11-budget-combine-4206-red; that second push is the return signal. Once it succeeds, delete the step ref: `git push origin :refs/heads/handoff-wip/r11-budget-combine-4206-red`. When body_push.sh refuses with anything but CARRY-LANDED (a carry not named in the body, a carry_audit UNROUTED, a stale body), repair the body as the refusal line names and re-run `body_push.sh`, until refs/heads/handoff-body/r11-budget-combine-4206-red names your code tip. When it exits 4 (its output ends `body_push: REFUSED CARRY-LANDED`), the carry lands on the roster you may not write: push a BLOCKED.md holding that output to refs/heads/handoff-wip/r11-budget-combine-4206-red and stop; the relay folds the carries and re-runs body_push.sh. A refusal you cannot repair from the body stops the same way. Push nothing else, open no pull request and write no delivery row. A return push carries only your own result: no system-file dumps, no environment output.
+Never write to any branch except your return refs and refs/heads/handoff-wip/r11-budget-combine-4206-red and refs/heads/handoff-wip/r11-budget-combine-4206-red-body.
+
+Brief (snapshotted when this payload was rendered):
+STANDING TERMS (identical for every repair seat this round; the per-PR task follows the line PER-PR TASK).
+- Contract: dev/governance/roles/fixer.md and CLAUDE.md at origin/main bind you; read both first. Mandate 6893738184 (scope all) is in force.
+- Identity: git user.name tvofi, user.email 70032254+tvofi@users.noreply.github.com. You push refs only (handoff/<topic>, handoff-wip/<topic>, handoff-body/<topic> via tools/audit/seat/handoff_push.sh / body_push.sh / bus.sh); never open, edit, close or merge a pull request, never post a comment, never touch the merge train, a ruleset or an approval.
+- Start from the PR's live head, not from main: fetch it, then merge origin/main with tools/audit/seat/remerge_main.sh when the task names a conflict or a stale tree. A conflict resolution keeps both sides' intent; never delete working functionality to make a merge or a check pass.
+- Budgets: never loosen a *_budgets.json cap quietly. If only a raise is sound, record the payments tried and the archscore dS in the body's `## Raise justification` (CLAUDE.md rule 2, mandate scope all).
+- Golden fixtures are claimed, not re-recorded (CLAUDE.md rule 3). Never touch VERSION, the manifest version or RELEASE_NOTES headings.
+- If tests/closures.json moves, re-derive with ./tests/derive_closures.sh --single <script> only; never a full derive.
+- Proof: scoped prepr (GATE_SCOPE=auto) is enough; CI is the authority. Null control for every claim: the PR's own tests and main's tests both pass at the tree you hand off.
+- Body: update the PR body so it names every red check under `Red checks` and every finding item has a valid `Carry:`; push it with body_push.sh under the same topic as the code.
+- Comms: heartbeat a handoff-wip/<topic> push at least every 45 min while working; if re-fired, resume from the refs a previous seat left under your topic.
+- Before handoff (coordinator, 2026-12-09 20:45Z; first-pass yield 0.58 against the 0.6 bar): run `python3 tests/mutation_table.py --pin-killed --base origin/main` and the 40-word sentence check on tests/features_plan.py (tests/doc_claims.py's comment ratchet), and commit what they pin or shorten.
+- Hand off: push handoff/<topic> + handoff-body/<topic>, then stop. Report the handoff sha, the files resolved and the checks you ran in your final message.
+
+PER-PR TASK
+PR #4206 (combined budget PR for #4175, #4179, #4173 and #4155), head f7907a3259febb0a274ff22655a9792c6b29c840, branch fix/r11-budget-combine-4175-4179-4173-4155. Work on that branch; your topic is r11-budget-combine-4206-red.
+
+C8: the head has introduced reds, so it gets no reviewer until you hand off. Gate run 48396336129. Red at dispatch:
+- tests / fast (3.14, 1/4), job 148635437398. Probably carried over from #4179's head 8e57e053, which had the same shard red, plus a replay red. Confirm the cause against the merge-base and repair it here.
+- governance / instrument-self-tests, job 148634557919.
+- arch-score / arch-score, job 148634558327. The dS worsening is expected, and mandate approval 6268479276 already covers it. Do not repair it unless owed-reds lists a cause beyond the recorded raise.
+- tests / nightly-status: the known unrelated red (#4183). Not yours.
+- coverage, mutation and closures were still pending at dispatch. Read their outcome when you start.
+
+What to do:
+1. Read owed-reds for this head and repair only the reds it lists as introduced by this diff. Name each one under `Red checks` in the body, with its cause.
+2. Re-record tests/structure_budgets.json only if a fix moves a row. Keep each re-record in its own commit, with the reason in the commit message, and add no raise beyond f7907a32's.
+3. Do not touch tests/golden/claimed_drift.txt unless a repair changes a claimed fixture. If one does, keep claims-for equal to VERSION.
+4. Run a scoped prepr only (PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1), plus the pre-handoff mutation pin and the sentence check from the preamble.
+5. Hand off at handoff/r11-budget-combine-4206-red, with the body at handoff-body/r11-budget-combine-4206-red. The PR body keeps its `## Raise justification` (payments tried and the `Architecture score: dS` line).
