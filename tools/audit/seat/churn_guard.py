@@ -47,7 +47,11 @@ THE LINES, highest score first, then by number:
 is new or changed, again when remind = (now - first) // REMIND_S grows, and `ep` grows on each
 unflagged -> flagged transition, so every printed line is unique (beat_jobs.event dedupes on
 the whole history). An unreadable read prints exactly one `churn: UNREADABLE <what>` line,
-exit 2, and writes no memory: never partial lines.
+exit 2, and writes no memory: never partial lines. A gh read refused for its rate limit (a
+429, or a 403 naming a rate limit: gh_read.refusal_wait, which reads the reset) is the same
+one line, `<what>: rate limited, no read before <UTC>`, and writes only `not_before` into the
+memory; a pass before it prints `churn: UNREADABLE held: rate limited, no read before <UTC>`,
+exit 2, with no read at all, and the first pass at or past it reads and drops the key.
 
 THE ACTION (design section 3). A CHURN-CP line whose newest verdict is `merge <live head40>`,
 with no open `train-stop` (merge_train.open_train_stops, the sweep's own read) and a live
@@ -73,6 +77,7 @@ from pathlib import Path
 SEAT = Path(__file__).resolve().parent
 if str(SEAT) not in sys.path:
     sys.path.insert(0, str(SEAT))
+import gh_read  # noqa: E402  the rate rule's one owner: refusal_wait
 import roster_lib  # noqa: E402
 
 WINDOW_S, DAY_S = 72 * 3600, 24 * 3600
@@ -87,14 +92,34 @@ VERDICT = re.compile(r"Fix review: (merge|blocked) ([0-9a-f]{40})(?: ([A-Za-z][\
 TMP_REF = "refs/churn"
 TAIL = 120             # the characters of a failed read's output an UNREADABLE line quotes
 NO_DRIVER = ("unspecified", "unset", "set", "text", "binary", "")  # `merge` values that resolve nothing
+NOT_BEFORE = "not_before"  # the memory key a rate-limit refusal writes: the epoch before which a pass reads nothing
 
 
 class Unreadable(Exception):
     pass
 
 
+class RateLimited(Unreadable):
+    """A read GitHub refused for its rate limit (gh_read.refusal_wait): no read before `wait_s` passes."""
+    def __init__(self, what: str, wait_s: float):
+        super().__init__(f"{what}: rate limited")
+        self.wait_s = wait_s
+
+
+def refused(what: str, out: str, run) -> None:
+    """Raise RateLimited when a gh read's output is a rate-limit refusal; else return. A status
+    line is matched at a line's start (gh_read.GH_STATUS), which a page's compact JSON never holds."""
+    wait = gh_read.refusal_wait(out, run)
+    if wait is not None:
+        raise RateLimited(what, wait)
+
+
 def _t(iso: str) -> float:
     return datetime.datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
+
+
+def _utc(epoch: float) -> str:
+    return datetime.datetime.fromtimestamp(epoch, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 # ------------------------------------------------------------------ the pure core
@@ -274,6 +299,7 @@ def gh_pages(run, path: str, what: str, pick=lambda got: got) -> list:
     items, page = [], 1
     while True:
         rc, out = run(["gh", "api", f"{path}per_page=100&page={page}"])
+        refused(what, out, run)
         try:
             got = pick(json.loads(out)) if rc == 0 else None
             if not isinstance(got, list):
@@ -397,9 +423,18 @@ def scan(repo: str, checkout: str, memory: str, roster_ref, now: float, run=sh, 
     except (OSError, ValueError) as e:
         out(f"churn: UNREADABLE memory {memory}: {e}")
         return 2
+    held = mem.pop(NOT_BEFORE, now)
+    if now < held:  # a rate-limit refusal's reset not yet passed: no read at all
+        out(f"churn: UNREADABLE held: rate limited, no read before {_utc(held)}")
+        return 2
     try:
         cache = dict(mem.get("checks", {}))
         world = read_world(repo, checkout, roster_ref, cache, now, run)
+    except RateLimited as e:
+        until = now + e.wait_s
+        out(f"churn: UNREADABLE {e}, no read before {_utc(until)}")
+        save(memory, dict(mem, **{NOT_BEFORE: until}))
+        return 2
     except Unreadable as e:
         out(f"churn: UNREADABLE {e}")
         return 2
@@ -410,13 +445,18 @@ def scan(repo: str, checkout: str, memory: str, roster_ref, now: float, run=sh, 
         out(f"LEVEL {ln}")
     for ln in emitted + events:
         out(ln)
+    save(memory, mem)
+    return 0
+
+
+def save(memory: str, mem: dict) -> None:
+    """Write the memory atomically, under a directory it creates."""
     d = os.path.dirname(os.path.abspath(memory))
     os.makedirs(d, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=d, prefix=".churn.")
     with os.fdopen(fd, "w") as fh:
         json.dump(mem, fh, sort_keys=True)
     os.replace(tmp, memory)
-    return 0
 
 
 def replay(fixture: str, now: float, out=print) -> int:
