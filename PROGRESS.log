@@ -2,3 +2,4 @@
 1796813268 INIT r11-d12-apply-schedule-dhw-p2-4194-block
 1796813328 CKPT services.py: entry_id on set_thermal_parameters, zone refusals scoped to targets snapshot 3ff988152ff0
 1796813871 HB alive
+1796814012 CKPT fix + matrix committed, wip pushed; mutants running snapshot a80dba4cde83
