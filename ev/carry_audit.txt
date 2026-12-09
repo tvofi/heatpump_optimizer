@@ -1,0 +1,9 @@
+NOTE body item 8a231e7c: dismissed:the guard is the session's routing policy and worked as configured.
+NOTE body item dbfbcf4a: dismissed:CI's run of this head is the authority.
+NOTE body item e9883179: dismissed:a seat-local slip with no artifact downstream.
+NOTE body item c9264bf1: dismissed:pending owner confirmation, raised under `## Red checks`, `tests / fast (3.14)`, and as the `Question:` of this seat's BLOCKED.md.
+NOTE body item 3c5b4f5d: dismissed:the set's removal condition covers it, and the owner's confirmation or refusal decides it.
+NOTE body item 91da7f41: dismissed:pending owner or orchestrator ruling, asked as the `Question:` of this seat's `BLOCKED.md` (`b03c100996`).
+NOTE body item 4692f8dc: dismissed:pending orchestrator confirmation of which name the brief binds.
+NOTE body item f220e2a5: dismissed:one instance in this round, below the RCA threshold; recorded here for count.
+CARRY-AUDIT: 8 finding item(s): 8 routed, 0 unrouted, 0 bad destination(s)

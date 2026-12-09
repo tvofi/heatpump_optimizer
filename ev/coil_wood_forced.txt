@@ -1,0 +1,12 @@
+head 7544061ff488bdf568a1498ed7c3c1116c703e47
+block: features_block.py 'import heatpump_optimizer.optimizer as _wf_mod' '# #400: the planner must credit the coil'
+unmutated (Haswell): ALL 2 FEATURES BLOCK PASSED
+perturbation: optimizer.py:5144 predicate '... - 1e-9:' -> '... - 1e-9 or True:' (the cold all-off ranking fires)
+cloud-setup.sh --kernels:
+  FAIL and the draws it credits are the draws the published plan's coil applies, step by step  [max |credited - applied| 0.000580 kW over 96 steps (1 matching builds, 96 coil calls)]
+  (same line under each kernel)
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on SkylakeX Haswell Sandybridge Nehalem; not run none
+CI natural red, same production code (2140612bf629c46975c485a2c3ba7904c8fd7685, job 148304641227, conclusion failure):
+  FAIL the wood temps the DHW planner prices the coil at are the published plan's  [max |priced - published coil read| 1.1728 K over 96 steps]
+  FAIL and the draws it credits are the draws the published plan's coil applies, step by step  [max |credited - applied| 0.009930 kW over 96 steps]
+git diff 2140612bf629c46975c485a2c3ba7904c8fd7685 7544061ff488bdf568a1498ed7c3c1116c703e47 --stat: tests/env_drift.py only (comment)
