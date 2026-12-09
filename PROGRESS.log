@@ -8,3 +8,4 @@
 1796826908 HB alive
 1796826998 CKPT packet rendered, self-test running snapshot 6f3300e1419e
 1796827424 CKPT verdict pushed: probe/rev-4193-2ced2639 32a38c10 snapshot 032a4c6a4139
+1796827429 DONE blocked 50bba18b mutation-vacuous: corpus_mirror.py:532/531 failed-prune line; verdict 32a38c10 on probe/rev-4193-2ced2639
