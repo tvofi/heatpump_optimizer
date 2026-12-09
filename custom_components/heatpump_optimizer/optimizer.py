@@ -115,6 +115,7 @@ from .thermal_model import (
     added_power_for_heat_per_cop_kw,
 )
 from .valve_store import (
+    SecondSource,
     valve_charge_demand,
     valve_hold_temperature,
     valve_top_draw,
@@ -2669,6 +2670,11 @@ class OptimizationResult:
     # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)
     lower_temp_trajectory: list[float] = field(default_factory=list)
+    #: The priced second source (#4001): its planned kW per step and the fuel
+    #: it costs over the horizon, money, never in ``predicted_cost``; both
+    #: ``None`` without a source.
+    source_kw_schedule: list[float] | None = None
+    source_fuel_cost: float | None = None
     solar_gain_trajectory: list[float] = field(default_factory=list)
     upper_setpoints: list[float] = field(default_factory=list)
     lower_setpoints: list[float] = field(default_factory=list)
@@ -3080,6 +3086,12 @@ class _Horizon:
     #: and the reference thermostat is granted the same free heat rather than
     #: booking it as savings. ``None`` means none.
     external_heat_kw: np.ndarray | None = None
+    #: The priced second source and its cost per kWh of heat per step
+    #: (``_horizon_source``, #4001); ``None`` off. Every simulation of the
+    #: plan reads the source (``WeatherSeries.from_horizon``); the objective
+    #: prices its heat; the savings reference never sees it.
+    second_source: SecondSource | None = None
+    source_cost: np.ndarray | None = None
     #: Optional per-step mixing-valve target schedule, fully resolved. Only
     #: the objectives simulate with it — the savings baseline is a thermostat
     #: and a thermostat does not schedule a valve. ``None`` means the static
@@ -3163,6 +3175,11 @@ class ForecastSeries:
     price_sigma: np.ndarray | None = None
     humidity: np.ndarray | None = None
     external_heat_kw: np.ndarray | None = None
+    #: A priced second heat source (R11-OUTSIDE-HYBRID-SOURCE-P2, #4001,
+    #: Markus8510) and its fuel cost per step, money per kWh of heat. The
+    #: source is planned only with a cost; ``None`` is off.
+    second_source: SecondSource | None = None
+    source_cost: np.ndarray | None = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -3239,7 +3256,37 @@ def _horizon_weather(series: ForecastSeries, n_steps: int) -> WeatherSeries:
         outdoor_temps=series.outdoor_temps[:n_steps], wind_speeds=wind_speeds[:n_steps],
         precipitation=precipitation[:n_steps], solar_radiation=solar_radiation[:n_steps],
         humidity=humidity, external_heat_kw=external_heat_kw,
+        second_source=_horizon_source(series, n_steps)[0],
     )
+
+
+def _horizon_source(
+    series: ForecastSeries, n_steps: int,
+) -> tuple[SecondSource | None, np.ndarray | None]:
+    """The priced source and its per-step cost, ``n_steps`` long (#4001).
+
+    A step with no finite, non-negative cost carries no capacity: a source
+    the plan cannot price is not planned. No capacity left on any step is
+    ``(None, None)``, the solve without a source bit for bit.
+    """
+    source, cost = series.second_source, series.source_cost
+    if source is None or cost is None:
+        return None, None
+    head = np.asarray(cost, dtype=float)[:n_steps]
+    cost = np.pad(head, (0, n_steps - head.size), constant_values=np.nan)
+    priced = np.isfinite(cost) & (cost >= 0.0)
+    capacity = np.where(priced, _padded_nonneg(source.capacity_kw, n_steps), 0.0)
+    if not np.any(capacity > 0.0):
+        return None, None
+    return replace(source, capacity_kw=capacity), np.where(priced, cost, 0.0)
+
+
+def _fuel_cost(cost: np.ndarray, source_kw: np.ndarray, dt: float) -> float:
+    """The source's fuel over one trajectory, money: per step its cost times
+    its delivered kW times ``dt``. ``math.fsum`` over the elementwise
+    products, so the batch twin, which runs this per row, agrees bit for bit
+    whatever the row's memory layout (``fixer.md`` step 15)."""
+    return math.fsum((cost * source_kw).tolist()) * dt
 
 
 def _step_clock(start_time: datetime, n_steps: int, dt: float) -> tuple[list[datetime], np.ndarray]:
@@ -3455,6 +3502,26 @@ def _bought_back(
     ``_refill_law`` buys it back at; itself with no derate."""
     law = _refill_law(params, n_steps, dt_hours)
     return heat_per_cop if law is None else law(heat_per_cop)
+
+
+def _source_capped(
+    row_cost: Callable[[Iterable[float]], float], source_price: float,
+    term_values: Iterable[float],
+) -> float:
+    """One plan's terminal cost, at most the source's price for the heat:
+    the deficit is bought back at the cheaper of the pump and the source
+    (#4001). Both twins run it per row, so they agree bit for bit."""
+    values = list(term_values)
+    return min(row_cost(values), source_price * sum(values))
+
+
+def _terminal_source_price(h: Any) -> float | None:
+    """The source's cost per kWh of heat at the horizon's last step, ``None``
+    where it is off there: the price ``_source_capped`` caps the refill at."""
+    source, cost = h.second_source, h.source_cost
+    if source is None or cost is None or not source.capacity_kw[-1] > 0.0:
+        return None
+    return float(cost[-1])
 
 
 def _terminal_row_cost(
@@ -3719,6 +3786,7 @@ class HeatPumpOptimizer:
         temp_min_bounds: np.ndarray,
         temp_max_bounds: np.ndarray,
         comfort_band: np.ndarray,
+        fuel_cost_of: Callable[[np.ndarray], float] | None = None,
     ) -> np.ndarray:
         """The batched objective's cost half: every term, once per batch (#948).
 
@@ -3742,10 +3810,16 @@ class HeatPumpOptimizer:
             traj["room"], traj["upper"], traj["lower"],
             comfort_targets, temp_min_bounds, temp_max_bounds, comfort_band,
         )
+        energy = energy_cost_of(grid_power) * weight
+        if fuel_cost_of is not None:
+            # The source's fuel joins the energy summand, per row through
+            # the scalar objective's own function (#4001).
+            energy = energy + np.array(
+                [fuel_cost_of(row) for row in traj["source"]]) * weight
         # ``np.asarray`` on the sum is a no-op view: it types the value
         # without touching a bit of it.
         return np.asarray(
-            energy_cost_of(grid_power) * weight
+            energy
             + penalty
             + comfort_cost
             + level_cost * weight
@@ -3790,6 +3864,7 @@ class HeatPumpOptimizer:
         outdoor_temps: np.ndarray,
         solar_gains: np.ndarray | None = None,
         humidity: np.ndarray | None = None,
+        source_price: float | None = None,
     ) -> tuple[Callable[..., float], Callable[[dict[str, np.ndarray]], np.ndarray]]:
         """Price the heat the plan leaves unstored at the end of the horizon.
 
@@ -3816,6 +3891,9 @@ class HeatPumpOptimizer:
 
         The shortfall is priced against the same reference the savings
         settle-up uses — the 25th-percentile price and the mean-outdoor COP,
+        capped at ``source_price`` (money per kWh of heat), a priced second
+        source's cost where it is available at the last step (#4001), which
+        is what buying the deficit back costs at most —
         exactly as ``_deferred_energy_cost`` prices it — so the plan and the
         reported savings agree. Scaled by ``price_weight`` because the energy
         term is: an unscaled terminal cost at a non-default weight changes the
@@ -3886,6 +3964,9 @@ class HeatPumpOptimizer:
             refill_price, cop_end, cop_buffer, stores,
             _refill_law(params, len(prices), self.config.dt_hours),
         )
+        if source_price is not None:
+            row_cost = partial(
+                _source_capped, row_cost, source_price * self.config.price_weight)
 
         def cost(
             room_temps: np.ndarray,
@@ -4016,6 +4097,7 @@ class HeatPumpOptimizer:
         dhw_ready: np.ndarray | None = None,
         dhw_legionella_step: int | None = None,
         dhw_floors: np.ndarray | None = None,
+        source_kw: np.ndarray | None = None,
     ) -> OptimizationResult:
         """Assemble the result both solve paths return, once, so the two cannot
         diverge; what is specific to hot water arrives through the optional
@@ -4075,6 +4157,10 @@ class HeatPumpOptimizer:
             ),
             upper_temp_trajectory=upper_temps.tolist(),
             lower_temp_trajectory=lower_temps.tolist(),
+            source_kw_schedule=None if source_kw is None else source_kw.tolist(),
+            source_fuel_cost=(
+                None if source_kw is None or h.source_cost is None
+                else _fuel_cost(h.source_cost, source_kw, h.dt)),
             solar_gain_trajectory=[
                 self.model.compute_solar_gain(sr) for sr in h.solar_radiation
             ],
@@ -4652,6 +4738,8 @@ class HeatPumpOptimizer:
                 power_caps=power_caps,
                 power_caps_extra=caps_extra_arr,
                 external_heat_kw=external_heat_kw,
+                second_source=weather.second_source,
+                source_cost=_horizon_source(series, n_steps)[1],
                 valve_targets=valve_targets,
                 humidity=humidity,
                 space_blocked=space_blocked,
@@ -5484,8 +5572,12 @@ class HeatPumpOptimizer:
         # a fixed quadratic penalty.
         comfort_band = np.maximum(comfort_targets - temp_min_bounds, 1.0)
         terminal_cost, terminal_cost_batch = self._terminal_cost(
-            prices, outdoor_temps, h.solar_gains, h.humidity
+            prices, outdoor_temps, h.solar_gains, h.humidity,
+            source_price=_terminal_source_price(h),
         )
+        fuel_cost_of = (
+            None if h.second_source is None or h.source_cost is None
+            else partial(_fuel_cost, h.source_cost, dt=dt))
         capacity, capacity_batch = self._grid_terms(h.n_steps, dt, h.start_time)
         energy_cost_of = self._energy_cost_fn(prices, dt)
         start_cost, switch_cost = _start_cost_fn(self, h.compressor_running), _switch_cost_fn(self)
@@ -5510,7 +5602,7 @@ class HeatPumpOptimizer:
             """Compute the total cost with predictive weather anticipation."""
             space_power, dhw_plan_power, heat_power = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
-            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, _ = (
+            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw = (
                 _space_traj(heat_power, buffer_exo_kw)
             )
 
@@ -5529,6 +5621,10 @@ class HeatPumpOptimizer:
             energy_cost = (
                 float(energy_cost_of(drawn)) * self.config.price_weight
             )
+            if fuel_cost_of is not None:
+                # The source's fuel, inside the objective both descent arms
+                # are scored by, never added after ``_lowest_arm`` (#4001).
+                energy_cost = energy_cost + fuel_cost_of(source_kw) * self.config.price_weight
 
             penalty, comfort_cost = self._comfort_terms(
                 room_temps, upper_temps, lower_temps,
@@ -5601,6 +5697,7 @@ class HeatPumpOptimizer:
                 temp_min_bounds=temp_min_bounds,
                 temp_max_bounds=temp_max_bounds,
                 comfort_band=comfort_band,
+                fuel_cost_of=fuel_cost_of,
             )
 
         return (
@@ -5731,7 +5828,7 @@ class HeatPumpOptimizer:
             buffer_temps,
             _,
             wood_temps,
-            _,
+            source_kw,
         ) = _space_traj(_shipped_and_received(self, optimal_power, None, None)[2])
         # The achieved objective, for candidate comparison across valve
         # schedules. One extra evaluation, robust on the failure path too.
@@ -5749,6 +5846,7 @@ class HeatPumpOptimizer:
             precipitation, solar_radiation, dt,
             external_heat_kw=h.external_heat_kw,
             valve_targets=h.valve_targets, humidity=h.humidity,
+            second_source=h.second_source,
         )
         deferred_cost = self._settle_horizon(
             h, weather, comfort_targets, _sharing_wood_side(baseline_end, optimized_end), optimized_end, baseline_cost,
@@ -5778,6 +5876,7 @@ class HeatPumpOptimizer:
             savings=savings,
             deferred_cost=deferred_cost,
             baseline_power=baseline_power,
+            source_kw=source_kw,
         )
 
     # ------------------------------------------------------------------
@@ -5983,7 +6082,7 @@ class HeatPumpOptimizer:
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
-        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, _ = shipped.walk
+        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
 
         # Baseline cost. The reference holds the comfort schedule, not the comfort the plan
         # delivered (#2255): the baseline must not move with the plan's start.
@@ -6049,6 +6148,7 @@ class HeatPumpOptimizer:
             dhw_ready=dhw_ready_temps,
             dhw_legionella_step=dhw_plan.legionella_step,
             dhw_floors=dhw_floor_temps,
+            source_kw=source_kw,
             predictive_info={
                 "dhw_peak_usage_hours": [
                     int(step_hours[idx]) % 24
@@ -6379,6 +6479,10 @@ class HeatPumpOptimizer:
         Returns the power schedule and the final state, whose stored heat the
         caller settles at the horizon's end.
         """
+        if weather.second_source is not None:
+            # The reference is the pump alone: a thermostat with no second
+            # source (#4001), as it has no wood.
+            weather = replace(weather, second_source=None)
         outdoor_temps = weather.outdoor_temps
         wind_speeds = weather.wind_speeds
         precipitation = weather.precipitation
@@ -6543,6 +6647,7 @@ class HeatPumpOptimizer:
         external_heat_kw: np.ndarray | None = None,
         valve_targets: np.ndarray | None = None,
         humidity: np.ndarray | None = None,
+        second_source: SecondSource | None = None,
     ) -> ThermalState:
         """Final state after running a power schedule through the model.
 
@@ -6567,6 +6672,7 @@ class HeatPumpOptimizer:
                     else None
                 ),
                 humidity=_step_humidity(humidity, i),
+                source=None if second_source is None else second_source.at(i),
             )
         return state
 
