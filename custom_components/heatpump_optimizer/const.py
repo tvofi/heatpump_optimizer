@@ -1978,10 +1978,6 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
 #: 12000 W in the external-heat slot is a reading, not a fault code
 #: (R11-OUTSIDE-HYBRID-SOURCE-P2 part E, #4001, Markus8510).
 INPUT_RANGE_TEMPERATURE_ONLY: Final = frozenset({CONF_EXTERNAL_HEAT_ENTITY})
-# An external-heat power sensor reads "on" above this: over a boiler's
-# reported standby draw (31 W, #4001), under any firing boiler's minimum
-# modulation.
-EXTERNAL_HEAT_POWER_ON_KW: Final = 0.1
 
 
 # --- Entity families (N-name-sort barrier, #1760) ---------------------------

@@ -3544,28 +3544,33 @@ R.check(
     "before (#4001)",
     _pe_read("1500", None).problem == "implausible"
     and _pe_read("-127", None).problem == "implausible"
-    and _pe_read("900", None).ok
-    and _pe_at("1500", None) is None,
+    and _pe_read("900", None).ok and _pe_read("-70", None).ok
+    and _pe_at("1500", None) is None
+    and inputs_mod.plausible_c("power_entity", 1e6, "W")
+    and inputs_mod.InputReading(key="k", entity_id=None).unit is None,
 )
 R.check(
     "part E: a power sensor reads on above 100 W: 12 kW and 12000 W on, "
     "31 W and 0.031 kW of standby off (#4001)",
     _pe_at("12", "kW") is True and _pe_at("12000", "W") is True
     and _pe_at("31", "W") is False and _pe_at("0.031", "kW") is False
-    and _pe_at("0.2", "kW") is True,
+    and _pe_at("0.2", "kW") is True and _pe_at("100", "W") is False
+    and _pe_at("100", " W ") is False and _pe_at("101", " W ") is True,
 )
 R.check(
     "part E: a unitless 0/1 reads off/on; any other unitless number is a "
     "flue probe exactly as before (12 off, 45 and 900 on) (#4001)",
     _pe_at("0", None) is False and _pe_at("1", None) is True
     and _pe_at("12", None) is False and _pe_at("45", None) is True
-    and _pe_at("900", None) is True,
+    and _pe_at("900", None) is True and _pe_at("30", None) is False
+    and _pe_at("30.5", None) is True,
 )
 R.check(
     "part E: a degC flue probe reads as before, a degF one converted once, "
     "and an energy unit reads nothing (#4001)",
     _pe_at("45", "°C") is True and _pe_at("20", "°C") is False
     and _pe_at("113", "°F") is True and _pe_at("68", "°F") is False
+    and _pe_at("30", "°C") is False and _pe_at("31", " °C ") is True
     and _pe_at("5", "kWh") is None,
 )
 

@@ -4019,6 +4019,7 @@ import math as _hs_math  # noqa: E402
 from dataclasses import replace as _hs_replace  # noqa: E402
 
 from heatpump_optimizer.thermal_model import WeatherSeries as _hs_WS  # noqa: E402
+from heatpump_optimizer import valve_store as _hs_vs  # noqa: E402
 from heatpump_optimizer.valve_store import SecondSource as _hs_Src  # noqa: E402
 
 _HS_N = 48
@@ -4072,7 +4073,7 @@ R.check(
     and _hs_nocost.objective_value == _hs_off.objective_value
     and _hs_off.source_kw_schedule is None and _hs_off.source_fuel_cost is None
     and _hs_nocost.source_fuel_cost is None
-    and _dsp_om._horizon_source(_hs_series(1.0, 0.0), _HS_N) == (None, None),
+    and _hs_vs.priced_source(_hs_Src(capacity_kw=np.zeros(_HS_N), design_spread_k=5.0), np.ones(_HS_N), _HS_N) == (None, None),
 )
 _hs_mid = _hs_solve(0.3)
 R.check(
@@ -4128,18 +4129,16 @@ R.check(
     "and unchanged where it is dearer (#4001)",
     0.0 < _hs_tc_cheap(*_hs_cold) < _hs_tc_plain(*_hs_cold)
     and _hs_tc_dear(*_hs_cold) == _hs_tc_plain(*_hs_cold)
-    and _dsp_om._terminal_source_price(_hs_hz) == 0.3
-    and _dsp_om._terminal_source_price(_hs_hz_off) is None,
+    and _hs_vs.end_price(_hs_hz.second_source, _hs_hz.source_cost) == 0.3
+    and _hs_vs.end_price(None, None) is None,
     f"cheap {_hs_tc_cheap(*_hs_cold)} plain {_hs_tc_plain(*_hs_cold)}",
 )
 
 # The replay and the reference.
 _hs_zero = np.zeros(_HS_N)
 _hs_rp = [
-    _hs_tc_opt._replay_end_state(
-        _hs_state(), _hs_zero, _hs_hz.outdoor_temps, _hs_hz.wind_speeds,
-        _hs_hz.precipitation, _hs_hz.solar_radiation, 0.25, second_source=src)
-    for src in (None, _hs_hz.second_source)]
+    _hs_tc_opt._replay_end_state(_hs_state(), _hs_zero, _hs_WS.from_horizon(hz), 0.25)
+    for hz in (_hs_hz_off, _hs_hz)]
 _hs_ws_on = _hs_WS.from_horizon(_hs_hz)
 _hs_ws_off = _hs_WS.from_horizon(_hs_hz_off)
 _hs_bl_on = _hs_tc_opt._compute_baseline_power(_hs_ws_on, _hs_state(), 0.25)
@@ -4152,6 +4151,78 @@ R.check(
     and np.array_equal(_hs_bl_on[0], _hs_bl_off[0])
     and _hs_bl_on[1].room_temperature == _hs_bl_off[1].room_temperature,
     f"replay {_hs_rp[0].room_temperature} -> {_hs_rp[1].room_temperature}",
+)
+_hs_ps_cost = np.full(_HS_N, 0.4)
+_hs_ps_cost[0] = np.nan
+_hs_ps_cost[-1] = 0.7
+_hs_ps, _hs_pc = _hs_vs.priced_source(
+    _hs_Src(capacity_kw=np.full(_HS_N - 2, 0.5), design_spread_k=5.0), _hs_ps_cost[:-3], _HS_N)
+_hs_end_cap = np.full(_HS_N, 2.0)
+_hs_end_cap[-1] = 0.0
+R.check(
+    "part 2: a step with no cost, or past the forecast, carries no source capacity and no cost; "
+    "the terminal cap reads the last step's cost, and only where the source is on there (#4001)",
+    _hs_ps is not None and _hs_ps.capacity_kw[0] == 0.0 and _hs_pc[0] == 0.0
+    and _hs_ps.capacity_kw[1] == 0.5 and _hs_pc[1] == 0.4
+    and not _hs_ps.capacity_kw[_HS_N - 3:].any() and not _hs_pc[_HS_N - 3:].any()
+    and _hs_vs.end_price(_hs_Src(capacity_kw=np.full(_HS_N, 2.0), design_spread_k=5.0), _hs_ps_cost) == 0.7
+    and _hs_vs.end_price(_hs_Src(capacity_kw=_hs_end_cap, design_spread_k=5.0), _hs_ps_cost) is None,
+    f"capacity {_hs_ps and _hs_ps.capacity_kw[:3]} cost {_hs_pc}",
+)
+
+# The hot-water path publishes the source's schedule and fuel like the space path.
+_hs_dp = _dsp_om.ThermalParameters(
+    mixing_valve_mode="manual", buffer_tank_volume=750.0, dhw_enabled=True, dhw_tank_volume=200.0)
+_hs_dp.mixing_valve_target = 21.0
+_hs_dhw = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_hs_dp), _dsp_om.OptimizationConfig()).optimize(
+    inputs=_dsp_om.SolveInputs(
+        state=_dsp_om.ThermalState(
+            room_temperature=20.5, slab_temperature=21.0, upper_floor_temperature=20.5,
+            lower_floor_temperature=20.5, outdoor_temperature=-5.0, buffer_tank_temperature=35.0,
+            dhw_temperature=48.0, dhw_hours_since_legionella=20.0),
+        forecast=_hs_series(0.0), start_time=datetime(2026, 1, 10, tzinfo=UTC)))
+R.check(
+    "part 2: the hot-water solve path publishes the source's kW schedule and its fuel (#4001)",
+    _hs_dhw.dhw_power_schedule != [] and _hs_dhw.source_kw_schedule is not None
+    and sum(_hs_dhw.source_kw_schedule) > 0.0 and _hs_dhw.source_fuel_cost == 0.0,
+    f"dhw {sum(_hs_dhw.dhw_power_schedule)} source {_hs_dhw.source_kw_schedule and sum(_hs_dhw.source_kw_schedule)}",
+)
+# D12 matrix over the plant axes part 2 reaches (owner order 2026-12-04/05):
+# layout (one zone / two zones), valve mode, tank volume at its range, emitter
+# spread, and PV surplus. Per row: a zero-capacity source is the solve without
+# one bit for bit (the null), and free fuel never plans more pump kWh than off.
+_hs_mx = {}
+for _hs_tz in (False, True):
+    for _hs_mode in ("manual", "smart_write"):
+        for _hs_l in (100.0, 750.0, 3000.0):
+            for _hs_pv in (None, np.full(24, 1.0)):
+                _hs_mp = _dsp_om.ThermalParameters(
+                    mixing_valve_mode=_hs_mode, buffer_tank_volume=_hs_l, two_zone_enabled=_hs_tz,
+                    emitter_design_delta_t=15.0 if _hs_tz else 5.0)
+                _hs_mp.mixing_valve_target = 21.0
+                _hs_mcfg = _dsp_om.OptimizationConfig()
+
+                def _hs_m(cap, cost, _p=_hs_mp, _c=_hs_mcfg, _pv=_hs_pv):
+                    return _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_p), _c).optimize(
+                        inputs=_dsp_om.SolveInputs(
+                            state=_hs_state(), start_time=datetime(2026, 1, 10, tzinfo=UTC),
+                            forecast=_dsp_om.ForecastSeries(
+                                prices=_hs_prices[:24], outdoor_temps=_hs_out[:24], pv_surplus=_pv,
+                                second_source=None if cap is None else _hs_Src(
+                                    capacity_kw=np.full(24, cap), design_spread_k=5.0),
+                                source_cost=None if cost is None else np.full(24, cost))))
+                _hs_m_off, _hs_m_zero, _hs_m_free = _hs_m(None, None), _hs_m(0.0, 0.0), _hs_m(_hs_math.inf, 0.0)
+                _hs_mx[(_hs_tz, _hs_mode, _hs_l, _hs_pv is not None)] = (
+                    _hs_m_zero.power_schedule == _hs_m_off.power_schedule
+                    and _hs_m_zero.objective_value == _hs_m_off.objective_value
+                    and _hs_m_zero.source_kw_schedule is None,
+                    sum(_hs_m_free.power_schedule) <= sum(_hs_m_off.power_schedule) + 1e-9,
+                )
+R.check(
+    "part 2 D12 matrix: on every layout, valve mode, tank volume and PV row a zero-capacity source "
+    "is the solve without one bit for bit, and free fuel never plans more pump kWh (#4001)",
+    len(_hs_mx) == 24 and all(a and b for a, b in _hs_mx.values()),
+    f"{ {k: v for k, v in _hs_mx.items() if not all(v)} }",
 )
 import subprocess as _hs_sp  # noqa: E402
 R.check(

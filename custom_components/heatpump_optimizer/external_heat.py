@@ -31,7 +31,6 @@ from typing import Any
 from .drift import utc_elapsed_seconds
 from .const import (
     EXTERNAL_HEAT_FORECAST_MAX_HOURS,
-    EXTERNAL_HEAT_POWER_ON_KW,
     POWER_UNIT_TO_KW,
     TEMPERATURE_UNIT_TO_C,
     WATER_SPECIFIC_HEAT,
@@ -51,6 +50,10 @@ _NO_MIX = "valve outlet hotter than the wood tank top"
 
 #: A flue probe above this reads a fire burning, degC.
 EXTERNAL_HEAT_FLUE_ON_C = 30.0
+#: A power sensor in the slot reads "on" above this, kW: over a boiler's
+#: reported standby draw (31 W, #4001), under any firing boiler's minimum
+#: modulation.
+EXTERNAL_HEAT_POWER_ON_KW = 0.1
 
 
 def reading_of(value: float, unit: Any) -> bool | None:
@@ -65,16 +68,14 @@ def reading_of(value: float, unit: Any) -> bool | None:
     told from a unitless probe; an energy or other unit is ``None``.
     """
     if unit is None:
-        if value in (0.0, 1.0):
-            return value == 1.0
-        return value > EXTERNAL_HEAT_FLUE_ON_C
-    unit = str(unit).strip()
-    if unit in TEMPERATURE_UNIT_TO_C:
+        # A 0/1 flag: 0 is off by the flue test too, so only 1 needs a branch.
+        return value == 1.0 or value > EXTERNAL_HEAT_FLUE_ON_C
+    if (unit := str(unit).strip()) in TEMPERATURE_UNIT_TO_C:
         return value > EXTERNAL_HEAT_FLUE_ON_C
     if unit in POWER_UNIT_TO_KW:
         kw = normalize_power_kw(value, unit)
         return None if kw is None else kw > EXTERNAL_HEAT_POWER_ON_KW
-    return None
+    return None  # an energy or other unit: nothing this slot can read
 
 
 def wood_mean_temperature(
