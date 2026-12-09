@@ -2176,6 +2176,61 @@ for _ad_label, _ad_shape in _ad_shapes.items():
             f"{_ad_label}, {'with' if _ad_with_sensors else 'without'} optional sensors", _ad_data))
 
 
+# ---------------------------------------------------------------------------
+# R11-MUTPIN-narrative: the narrative's two bounds, the noise floor of a
+# zero-energy line and a price list shorter than the schedule
+# ---------------------------------------------------------------------------
+R.section("R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps")
+from heatpump_optimizer import narrative as _nr_mod  # noqa: E402
+
+# The floor is strict: a reason that drew exactly 0.05 kWh is a line, one that
+# drew less is noise, and a zero-energy reason stays at zero kWh. Rows on the
+# space channel alone, the hot-water channel alone, and both.
+_NR_FLOOR_ROWS = [
+    # (row, space channel, hot-water channel, want {reason: kwh})
+    ("space only", {"powers": [0.05, 0.04, 0.0], "prices": [1.0, 1.0, 1.0],
+                    "reasons": ["cheap_price", "comfort_floor", "idle"]},
+     {}, {"cheap_price": 0.05, "idle": 0.0}),
+    ("hot water only", {}, {"powers": [0.05, 0.04, 0.0], "prices": [1.0, 1.0, 1.0],
+                            "reasons": ["dhw_preheat", "comfort_floor", "pump_mode"]},
+     {"dhw_preheat": 0.05, "pump_mode": 0.0}),
+    ("both, the floor reached only by the sum", {"powers": [0.03], "prices": [1.0], "reasons": ["cheap_price"]},
+     {"powers": [0.02], "prices": [1.0], "reasons": ["cheap_price"]}, {"cheap_price": 0.05}),
+]
+_nr_floor_got = {
+    _nr_row: {i["reason"]: i["kwh"] for i in _nr_mod.build(_nr_space, _nr_dhw, 1.0)}
+    for _nr_row, _nr_space, _nr_dhw, _ in _NR_FLOOR_ROWS
+}
+R.check(
+    "the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, "
+    "on either channel and on their sum; a zero-energy reason stays at 0 kWh",
+    all(_nr_floor_got[_nr_row] == _nr_want for _nr_row, _, _, _nr_want in _NR_FLOOR_ROWS),
+    f"{_nr_floor_got}",
+)
+
+# A step past the end of the price list is priced at zero, never read out of
+# range: its energy and hours still count, so the narrative's totals cover the
+# whole schedule.
+_NR_PRICE_ROWS = [
+    # (row, prices, want (kwh, sek, hours))
+    ("as many prices as steps (null control)", [2.0, 3.0], (2.0, 5.0, 2.0)),
+    ("one price short", [2.0], (2.0, 2.0, 2.0)),
+    ("no prices", [], (2.0, 0.0, 2.0)),
+]
+_nr_price_got = {}
+for _nr_row, _nr_prices, _ in _NR_PRICE_ROWS:
+    try:
+        _nr_items = _nr_mod.build(
+            {"powers": [1.0, 1.0], "prices": _nr_prices, "reasons": ["cheap_price"] * 2}, {}, 1.0)
+        _nr_price_got[_nr_row] = tuple(_nr_items[0][k] for k in ("kwh", "sek", "hours"))
+    except Exception as _nr_err:  # noqa: BLE001 -- the failure is the reading
+        _nr_price_got[_nr_row] = f"{type(_nr_err).__name__}: {_nr_err}"
+R.check(
+    "a step past the end of the price list counts its energy and hours at a zero price",
+    all(_nr_price_got[_nr_row] == _nr_want for _nr_row, _, _nr_want in _NR_PRICE_ROWS),
+    f"{_nr_price_got}",
+)
+
 
 # ---------------------------------------------------------------------------
 # R11-MUTPIN-snapshots: the snapshot ring's edges
