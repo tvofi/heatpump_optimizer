@@ -912,3 +912,68 @@ def _nh_cycle(indoor=None, rooms=None, *, stale=False, two_zone=False, plan=None
 
 _NH_ROOMS_COLD = {"climate.a": 17.0, "climate.b": 17.5}
 _NH_ROOMS_WARM = {"climate.a": 22.5, "climate.b": 23.0}
+
+
+from heatpump_optimizer import const as _in_const  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _InReader  # noqa: E402
+from types import SimpleNamespace as _InNs  # noqa: E402
+
+#: The instant every planted reading is aged from.
+_IN_NOW = datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
+
+
+def _in_reader(cfg, flow, unit="kg/s", sup="45.0", ret="40.0", extra=None):
+    """A reader over a flow meter and the heat pump's two probes, all read a minute ago."""
+    fresh = minutes_ago(1, _IN_NOW)
+    states = {
+        "sensor.flow": FakeState(flow, last_updated=fresh, unit=unit),
+        "sensor.sup": FakeState(sup, last_updated=fresh, unit="°C"),
+        "sensor.ret": FakeState(ret, last_updated=fresh, unit="°C"),
+        **(extra or {}),
+    }
+    config = {
+        _in_const.CONF_FLOW_METER_ENTITY: "sensor.flow",
+        _in_const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.sup",
+        _in_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.ret",
+        **cfg,
+    }
+    return _InReader(FakeHass(states), config, now=lambda: _IN_NOW), config
+
+
+_in_n2 = _in_reader({}, "0.2")[1]
+_in_n2_null = {k: v for k, v in _in_n2.items() if k != _in_const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY}
+import random as _in_random  # noqa: E402
+
+from harness import FakeEntry as _InEntry  # noqa: E402
+from heatpump_optimizer import accuracy as _in_acc, draw_range as _in_drm  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _InCoord  # noqa: E402
+
+_IN_COP_CFG = {
+    "tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+    "outdoor_temp_entity": "sensor.outdoor", _in_const.CONF_POWER_ENTITY: "sensor.pump_power",
+    "heat_pump_max_power": 4.0, "heat_pump_min_power": 1.0,
+}
+_IN_COP_ST = {"sensor.indoor": FakeState("21.0", unit="°C"), "sensor.outdoor": FakeState("8.0", unit="°C"),
+              "sensor.pump_power": FakeState("2700", unit="W")}
+_in_rng = _in_random.Random(7)
+_in_flat = [(a, 2.2 * _in_rng.uniform(0.97, 1.03)) for a in (1.5 * _in_rng.uniform(0.98, 1.02) for _ in range(672))]
+
+
+def _in_cop(cfg, pairs=_in_flat, until=None, heat=None):
+    """A live coordinator on ``cfg`` fed ``pairs`` in the cycle's order (the draw fold,
+    then the COP learner), its flow heat ``heat``; stops on the verdict ``until``."""
+    c = cfg if isinstance(cfg, _InCoord) else _InCoord(FakeHass(dict(_IN_COP_ST)), _InEntry(data=dict(_IN_COP_CFG, **cfg)))
+    for asked, drawn in pairs:
+        c._current_action, c._measured_power = {"power": asked, "dhw_power": 0.0}, drawn
+        c._current_state.outdoor_temperature, c._flow_bias.heat_output_kw = 8.0, heat
+        _in_drm.fold(c._accuracy.draw, drawn, c._commanded_split(), c._thermal_params,
+                     frozen=False, distorted=False, defrost=False)
+        c._learn_measured_cop(c._accuracy.draw)
+        if c._measured_cop.scale_response == until:
+            break
+    return c
+
+
+def _in_cop_end(c):
+    m = c._measured_cop
+    return round(c._cop_scale, 4), m.scale_response, m.refusal, m.probe.base, m.probe.restore_due
