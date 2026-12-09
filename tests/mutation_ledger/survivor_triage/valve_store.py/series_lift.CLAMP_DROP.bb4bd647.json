@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:series_lift CLAMP_DROP bb4bd647",
+  "old": "        return_c = flow_c - np.maximum(0.0, flow_c - zone_c) * spread_ratio",
+  "reason": "Equivalent on every reachable input (CLAMP_DROP, `np.maximum(0.0, flow_c - zone_c)` -> `flow_c - zone_c`): the arms differ only where the zone is above the flow, and there every caller's circuit heat is zero (single_valve_rates and two_zone_lift pass q_kw = max(0, ua * (flow - zone))), so the store share and the source share are both that zero times a finite share. Survival measured by `tools/audit/seat/mutant_run.py --spec` against the R11-OUTSIDE-HYBRID-SOURCE block of tests/features.py, which kills every other arm of the same expression.",
+  "verdict": "equivalent"
+}
