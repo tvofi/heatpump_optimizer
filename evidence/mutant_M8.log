@@ -1,2 +1,0 @@
-M8 terminal cap off: rc=1 KILLED 736s ["  FAIL part 2: the terminal refill is capped at the source's price where it is cheaper, and unchanged where it is dearer (#4001)  [cheap 15.631796560348315 plain 15.631796560348315]", '1 of 174 FEATURE CHECKS (PLAN SEAM) FAILED']
-MUT-DONE

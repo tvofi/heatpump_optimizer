@@ -1,2 +1,0 @@
-M7 scalar objective drops fuel: rc=1 KILLED 691s ['  FAIL part 2: the batch twin equals the scalar objective bit for bit per row with the source priced, and the source moves the objective of a schedule that leaves heat to it (#4001)  [scalar [6.202011091150176, 19.917004237975338, 18.120503700369017, 22.529704512647196, 17.77442677453542, 16.940206366431017] batch [21.09220788045802, 22.086703920018866, 20.434920292101708, 24.53215407905801, 20.951010180678228, 19.911378516195263]]', '1 of 174 FEATURE CHECKS (PLAN SEAM) FAILED']
-MUT-DONE
