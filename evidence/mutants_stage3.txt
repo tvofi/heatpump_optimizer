@@ -1,0 +1,8 @@
+head 7544061ff488bdf568a1498ed7c3c1116c703e47, PYTHONPATH=tests/hastub, OPENBLAS_CORETYPE=Haswell
+block: features_block.py 'R.section("#224 stage 3 — solve_space' 'R.section("#224 stage 4 A-half' (prelude via --emit-prelude)
+NULL: ALL 10 FEATURES BLOCK PASSED
+GUARD_OFF (if False and ...): 1 of 10 FAILED -- cold [6,6,6] where all-off scores lower
+BOOLOP (and->or): headroom-clip checks fail (warm solve ships [0,0,0])
+CMP_BOUND (< -> <=): 1 of 10 FAILED -- tie arm ships [0,0,0]
+STMT_DEL (power, shipped = off, scope -> pass): 1 of 10 FAILED
+vacuous_probe: see vacuous_probe.txt
