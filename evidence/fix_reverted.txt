@@ -1,0 +1,2 @@
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: module 'heatpump_optimizer.draw_range' has no attribute 'is_plan_idle_reading'. Did you mean: 'is_idle_reading'?
