@@ -84316,6 +84316,78 @@ R.check(
     f"last_supply_c {_fm_coord._flow_bias.last_supply_c!r}: the planted supply is 45.0 and "
     "the return 40.0, so a swapped slot is visible here and nowhere that plants both alike",
 )
+# ---- R11-OWNER-FLOW-METER-HEAT-P2 wiring: the house meter's value reaches both replays and sysid ----
+# The coordinator passes and computes nothing: the flow-bias holder's house kW
+# reaches _replay_step (the fabric learners) and the slab propagation as given,
+# and the pump's measured heat reaches sysid's booking (step_detached).
+from heatpump_optimizer.sysid import PHASE_SETTLING as _hmw_SETTLING, SysIdSample as _hmw_Sample  # noqa: E402
+
+_hmw_calls = []
+_hmw_real_step, _hmw_real_interval = _sid_cmod._replay_step, _sid_cmod._replay_interval
+
+
+def _hmw_step(*args):
+    _hmw_calls.append(("step", args[-1]))
+    return _hmw_real_step(*args)
+
+
+async def _hmw_interval(coord, *args):
+    _hmw_calls.append((args[5], args[-1]))
+    return await _hmw_real_interval(coord, *args)
+
+
+_hmw_real_draw = _sid_cmod.draw_range.space_draw_kw
+_sid_cmod._replay_step, _sid_cmod._replay_interval = _hmw_step, _hmw_interval
+dt_util.freeze(NOW)
+try:
+    _hmw_coord = _t2_house(**dict(_FM_FLOW_CFG))
+    _fm_plant(_hmw_coord)
+    _hmw_coord._flow_bias.house_heat_kw = 2.5
+    _t2_drive(_hmw_coord, _HOUSE_LEARNER)
+    _hmw_fabric = list(_hmw_calls)
+    _hmw_calls.clear()
+    _hmw_coord._last_house_sample_time = NOW - timedelta(minutes=15)
+    _hmw_coord._flow_bias.house_heat_kw = 2.5
+    # The draw the slab is advanced by: planted, as the cycle would have read it.
+    _sid_cmod.draw_range.space_draw_kw = lambda *a, **k: 2.0
+    _aio.run(_sid_cmod._propagated_slab(_hmw_coord, _hmw_coord._current_state, NOW - timedelta(minutes=15)))
+    _hmw_slab = list(_hmw_calls)
+finally:
+    _sid_cmod._replay_step, _sid_cmod._replay_interval = _hmw_real_step, _hmw_real_interval
+    _sid_cmod.draw_range.space_draw_kw = _hmw_real_draw
+    dt_util.freeze(None)
+R.check(
+    "the house meter's kW reaches the house learner's replay step as given",
+    ("step", 2.5) in _hmw_fabric
+    and any(c[0] != "step" and c[1] == 2.5 for c in _hmw_fabric),
+    str(_hmw_fabric),
+)
+R.check(
+    "and the unsensed slab's propagation, which replays the same interval",
+    ("Slab estimate", 2.5) in _hmw_slab and ("step", 2.5) in _hmw_slab,
+    str(_hmw_slab),
+)
+_hmw_host = _t2_coord()
+_hmw_host._sysid.arm(NOW)
+_hmw_host._sysid.phase, _hmw_host._sysid.phase_started = _hmw_SETTLING, NOW
+_hmw_host._sysid._baseline_temp = _hmw_host._current_state.room_temperature
+_hmw_host._sysid.samples = [_hmw_Sample(NOW, _hmw_host._current_state.room_temperature, 0.0, 1.0, _hmw_SETTLING)]
+# The experiment's holds are other checks' business: none here, so the cycle steps.
+_hmw_holds = (_sid_cmod.sysid.hold_reason, _sid_cmod.sysid.sweep_hold_reason)
+_hmw_real_heat, _sid_cmod._interval_measured_heat_kw = _sid_cmod._interval_measured_heat_kw, lambda c: 4.2
+_sid_cmod.sysid.hold_reason = _sid_cmod.sysid.sweep_hold_reason = lambda *a, **k: None
+try:
+    _sysid_cycle(_hmw_host, np.array([1.0]))
+finally:
+    _sid_cmod._interval_measured_heat_kw = _hmw_real_heat
+    _sid_cmod.sysid.hold_reason, _sid_cmod.sysid.sweep_hold_reason = _hmw_holds
+_hmw_first = _hmw_host._sysid.samples[0]
+R.check(
+    "the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged",
+    _hmw_first.power_kw == 4.2 and _hmw_first.measured,
+    f"{_hmw_host._sysid.samples[:2]} phase={_hmw_host._sysid.phase}",
+)
+# ---- end R11-OWNER-FLOW-METER-HEAT-P2 wiring ----
 # The precedence rule and the refused-reading paths, each at the learner's own
 # input rather than at the reader's: what R9-UX-9 pinned was that
 # ``read_heat_output_kw`` answers None, and a learner that read the holder
@@ -106619,13 +106691,18 @@ R.check(
 )
 _hm_vm = _hm_sysid._candidate_model(0.2, 3.0, 0.3, 8.0, 1.0, _hm_tm.ThermalParameters(mixing_valve_mode="manual"))
 _hm_vs0 = _hm_sysid._held_state(_hm_vm, 20.0, 0.0)
+# A COP that pays the lift: 3.0 at the outdoor reading, 2.0 at the tank's flow.
+# The default law reads no flow here, where the flag changes nothing.
+_hm_vm.compute_cop = lambda outdoor, humidity=None, flow_temp=None: 3.0 if flow_temp is None else 2.0
 _d_est = _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25)
 _d_meas = _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25, True)
 _d_ref = _hm_vm.simulate_step(_hm_vs0, electrical_power=3.0 / _hm_vm.compute_cop(0.0), outdoor_temp=0.0,
                               dt_hours=0.25, measured_heat_kw=3.0)
 R.check(
     "a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division",
-    _d_meas == _d_ref and _d_est == _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25),
+    _d_meas == _d_ref and _d_est == _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25)
+    and _d_meas.buffer_tank_temperature > _d_est.buffer_tank_temperature,
+    f"{_d_meas.buffer_tank_temperature} {_d_est.buffer_tank_temperature}",
 )
 
 # Carry 3: the house meter does not widen measured_heat, so the COP learner's

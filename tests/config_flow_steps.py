@@ -4370,6 +4370,23 @@ async def residual_statement_branches():
         f"errors={refused.get('errors')} refused={refused_options!r} saved={str(saved)[:200]}",
     )
     await recover(refused_flow, "entities_metering", dict(SAVE_CLOSE))
+    # R11-OWNER-FLOW-METER-HEAT-P2 (f): behind a valve the house probes pre-fill
+    # from the valve outlet and the floor return; the browser posts the pre-fill
+    # back untouched, and without a house flow sensor neither is stored.
+    _hs, _hr = const.CONF_HOUSE_SUPPLY_TEMP_ENTITY, const.CONF_HOUSE_RETURN_TEMP_ENTITY
+    flow, entry, _ = fresh_options({const.CONF_MIXING_VALVE_MODE: "manual",
+                                    const.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.vout",
+                                    const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret"})
+    shown = await flow.async_step_entities_metering(None)
+    pre = (suggested_value(shown, _hs), suggested_value(shown, _hr))
+    await flow.async_step_entities_metering(shown["data_schema"](_untouched_post(shown["data_schema"])))
+    check(
+        "opt_entities_metering",
+        "happy",
+        "the house probes pre-fill from the valve outlet and floor return; an untouched save stores neither",
+        pre == ("sensor.vout", "sensor.fret") and _hs not in entry.options and _hr not in entry.options,
+        f"pre={pre} stored={entry.options.get(_hs)!r}/{entry.options.get(_hr)!r}",
+    )
     flow, entry, _ = fresh_options()
     await flow.async_step_entities_metering(None)
     result = await submit(
