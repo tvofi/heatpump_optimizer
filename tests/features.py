@@ -95006,6 +95006,9 @@ R.check(
 # arm_refusal's English into {reason}, so sv and de read an English fragment. The census drives every cause in
 # ARM_REFUSAL_KEYS from real inputs and asserts it reached each. It reads the catalogue each cause raises under:
 # en spells exactly the text the press spliced (null control), sv and de carry none of the cause's English words.
+import copy as _rts_copy  # noqa: E402
+import pickle as _rts_pickle  # noqa: E402
+
 from heatpump_optimizer.thermal_model import ThermalParameters as _rts_plant  # noqa: E402
 
 
@@ -95064,6 +95067,11 @@ R.check(
     and sorted(_rts_causes) == sorted(_cp_sid.ARM_REFUSAL_KEYS)
     and getattr(_rts(cfg=_CpOffCfg()), "key", None) == "disabled",
     repr({k: (getattr(c, "key", None), str(c)) for k, c in _rts_causes.items()}),
+)
+R.check(
+    "a cause copies and pickles as the keyed cause it is, as a str must (deepcopy, pickle round trip)",
+    all(type(d) is type(c) and (d, d.key, d.values) == (c, c.key, c.values) for c in _rts_causes.values()
+        for d in (_rts_copy.deepcopy(c), _rts_pickle.loads(_rts_pickle.dumps(c)))),
 )
 R.check(
     "null control: each cause's en message is exactly the English the press spliced into {reason}",
