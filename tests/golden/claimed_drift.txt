@@ -73,11 +73,11 @@
 # setup_topology.slots[].label leaf of both plan sensors, text only; no plan
 # value moves.
 #
-coord_all_features  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_dhw  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_grid_fee  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_minimal  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_two_zone  # buffer slot label, Buffer tank temperature -> System water temperature
+coord_all_features  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+coord_dhw  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+coord_grid_fee  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+coord_minimal  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+coord_two_zone  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the

@@ -3215,8 +3215,20 @@ R.check(
 # card shows (R11-D12-BUFFER-LABEL-P2). The census drives each publisher over
 # buffer size x valve x zones x lower emitter answer x language. A slot the
 # diagram does not draw (one zone's floor-loop return) keeps its _SLOTS title.
-# Precondition: every row reached both role-named probes in both answers, so
-# a publisher that stops offering one refuses here rather than passing.
+# Preconditions: every row reached both role-named probes in both answers, so
+# a publisher that stops offering one refuses here rather than passing; and
+# the functions reading a title out of _SLOTS are the ones this census drives
+# (rank_sensor_advisor through _slot_labels), so a new reader refuses here.
+import ast as _pt_ast  # noqa: E402
+_pt_title_readers = sorted(
+    _f.name for _f in _pt_ast.walk(_pt_ast.parse(open(_pt_topo.__file__, encoding="utf-8").read()))
+    if isinstance(_f, _pt_ast.FunctionDef) and any(
+        isinstance(_c, _pt_ast.comprehension) and getattr(_c.iter, "id", None) == "_SLOTS"
+        and isinstance(_c.target, _pt_ast.Tuple) and not _c.target.elts[2].id.startswith("_")
+        for _c in _pt_ast.walk(_f)))
+R.check("slot names: the functions reading a slot title from _SLOTS are the census's",
+        _pt_title_readers == ["_slot_labels", "describe_setup", "rank_sensor_gaps"],
+        str(_pt_title_readers))
 _pt_role_keys = (_pt_const.CONF_BUFFER_TANK_TEMP_ENTITY, _pt_const.CONF_FLOOR_RETURN_TEMP_ENTITY)
 _pt_loop_want = {
     "en": ("Floor loop return", "Radiator loop return"),

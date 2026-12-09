@@ -6455,7 +6455,7 @@ def _topology_pins() -> dict[str, bool]:
         "a throttling valve is named with its mode and its slots":
             "  * Mixing valve: manual" in full_text.split("\n")
             and "none (delivery is not throttled)" not in full_text
-            and "Mixing valve" in one_sec["Buffer tank: 35 L"],
+            and "Mixing valve" in one_sec["System water: 35 L"],
         # render_text_summary: `if gap_lines` (873)
         "a priced sensor gap adds the gap panel; an unpriced one does not":
             "Sensor-gap cost (empty slots, estimated extra / month)" in priced_text
