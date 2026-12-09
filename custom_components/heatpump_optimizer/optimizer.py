@@ -651,19 +651,24 @@ def _stage_box(
 def _resolved_runs(
     opt: HeatPumpOptimizer, dhw: np.ndarray | None, maxiter: int,
     scoped: list[tuple[np.ndarray, _Scope]],
-) -> tuple[float, np.ndarray, _Scope]:
+) -> tuple[float, np.ndarray, _Scope] | None:
     """The best of one L-BFGS-B run per plan, each inside its own runs
     (:func:`_run_bounds`) and scope, polished once: its score, the plan and
-    the scope it was scored in."""
+    the scope it was scored in; a run's memo serves its polish. A plan whose
+    runs fix every level is scored already: ``None`` when no plan has another."""
     floor, args = runs.floor_kw(opt.model.params.min_electrical_power), () if dhw is None else (dhw,)
     found = []
     for plan, scope in scoped:
         lo, hi, _, _ = _stage_box(opt, scope[0], dhw)
-        box = _run_bounds(plan, lo, hi, floor)
-        run = _lbfgsb_run(scope[1], scope[2], plan, box, args, maxiter)
-        found.append((float(scope[1](np.asarray(run.x, dtype=float), *args)), run, box, scope))
-    _, run, box, scope = min(found, key=lambda c: c[0])
-    x = np.asarray(_lbfgsb_restart(run, scope[1], box, args, maxiter, scope[2]).x, dtype=float)
+        box, memo = _run_bounds(plan, lo, hi, floor), dict[bytes, Any]()
+        if not any(b[0] < b[1] for b in box):
+            continue
+        run = _lbfgsb_run(scope[1], scope[2], plan, box, args, maxiter, memo)
+        found.append((float(scope[1](np.asarray(run.x, dtype=float), *args)), run, box, scope, memo))
+    if not found:
+        return None
+    _, run, box, scope, memo = min(found, key=lambda c: c[0])
+    x = np.asarray(_lbfgsb_restart(run, scope[1], box, args, maxiter, scope[2], memo).x, dtype=float)
     return float(scope[1](x, *args)), x, scope
 
 
@@ -695,7 +700,7 @@ def _best_runs(
         scores = np.array([float(sc[1](x, *args)) for x, sc in scoped])
     order = np.argsort(scores, kind="stable")
     resolved = _resolved_runs(opt, dhw, maxiter, [scoped[i] for i in order[:_RESOLVED_CANDIDATES]])
-    return min((float(scores[order[0]]), *scoped[order[0]]), resolved, key=lambda c: c[0])
+    return min([(float(scores[order[0]]), *scoped[order[0]]), *([resolved] if resolved else [])], key=lambda c: c[0])
 
 
 def _commit_runs(
@@ -1662,26 +1667,18 @@ def _lbfgsb_run(
     polishes, and the two runs that move a start (the relaxed duty-cycle
     candidate and the two-zone continuation) -- so every one takes its value
     and gradient from the same batch, with the same stop and the same
-    finite-difference step. ``memo`` is a ``_multi_start_minimize`` call's
-    shared evaluation memo (``_memoized_value_and_gradient``); ``None`` for
-    a run that moves a start, whose objective is not the call's.
+    finite-difference step. ``memo`` (``_memoized_value_and_gradient``) is one
+    ``_multi_start_minimize`` call's, or one re-solve's shared with its polish;
+    ``None`` for a run that moves a start, whose objective is not the call's.
 
-    The batched jac (#97, widened by D9-01) serves NON-UNIFORM bounds, which
-    is where the cost actually is: DHW is on by default, and any DHW block or
-    per-step power cap pins the space bounds unevenly, so the old
-    uniform-bounds-only gate left 38 of 39 DHW-enabled golden scenarios on
-    the scalar scipy-FD path (winter_two_zone_dhw: 941,472 simulate_step per
-    solve, x40). ``_batch_fd_gradient`` replicates scipy's own 2-point
-    ``approx_derivative`` (abs_step=eps, the exact settings L-BFGS-B passes)
-    PER VARIABLE, including the one-sided bounds rule and the zero-step
-    fallback, so where it serves a solve the iterate path does not move:
-    asserted per-variable by tests/features.py::_grad_parity (uniform, capped
-    and DHW-pinned-headroom bounds) and raced end-to-end by
-    tests/optimality.py on DHW-enabled solves. A FIXED variable (lb == ub)
-    is served too, since D9-01: it gets an exact 0.0 rather than scipy's 0/0
-    NaN, which is the only entry that ever differs and the only one whose
-    value the bounds already decide. The CI drift gate on Linux is the final
-    arbiter.
+    The batched jac (#97, widened by D9-01) serves non-uniform bounds
+    (``_bounds_supported_by_batch``): ``_batch_fd_gradient`` replicates
+    scipy's own 2-point ``approx_derivative`` (abs_step=eps, the settings
+    L-BFGS-B passes) per variable, the one-sided bounds rule and the
+    zero-step fallback included, so the iterate path does not move (pinned
+    per variable by tests/features.py::_grad_parity). A fixed variable
+    (lb == ub) gets an exact 0.0 rather than scipy's 0/0 NaN, the only entry
+    that ever differs and one whose value the bounds already decide.
 
     scipy calls the gradient at every trial point, so a supplied jac removes
     96/97 of ALL evaluations, not just of the gradient's own, and the value
@@ -1722,8 +1719,9 @@ def _memoized_value_and_gradient(
 ) -> Callable[..., Any]:
     """The fused L-BFGS-B ``fun``, its answers remembered in ``memo`` if given.
 
-    Serves one ``_multi_start_minimize`` call, where the batched objective,
-    the bounds and ``fd_eps`` are fixed and the objective is pure in ``x``:
+    Serves one ``_multi_start_minimize`` call or ``_resolved_runs`` re-solve
+    and its polish, where the batched objective, the bounds and ``fd_eps``
+    are fixed and the objective is pure in ``x``:
     candidates that share a basin walk L-BFGS-B to points an earlier
     start or polish already evaluated bit-for-bit -- measured on the #1935
     replay's solver, ~4 % of a solve's fused evaluations are exact repeats
