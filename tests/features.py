@@ -38852,7 +38852,7 @@ def _ss_stub(objective, starts, bounds, args=(), **kw):
     return _SsRes(np.array([9.0, 9.0, 9.0]))
 
 
-def _ss_run(dhw, warm=None, h=None, stub=_ss_stub):
+def _ss_run(dhw, warm=None, h=None, stub=_ss_stub, obj=_ss_obj):
     _ss_calls.clear()
     _ss_mod._multi_start_minimize = stub
     try:
@@ -38860,7 +38860,7 @@ def _ss_run(dhw, warm=None, h=None, stub=_ss_stub):
             np.asarray(dhw, dtype=float),
             None if warm is None else np.asarray(warm, dtype=float),
             _SsNS(**vars(h if h is not None else _ss_h), dt=_ss_dt, prices=_ss_prices),
-            _ss_pmax, _ss_init, _ss_obj, _ss_batch,
+            _ss_pmax, _ss_init, obj, _ss_batch,
         )
     finally:
         _ss_mod._multi_start_minimize = _ss_real
@@ -38936,6 +38936,14 @@ R.check(
     len(_ss_cold_starts) == 4 and list(_ss_cold) == [0.0] * 3 and list(_ss_warm) == [6.0] * 3 and not any(
         list(s) == [lo for lo, _ in _ss_calls[0]["bounds"]] for s in _ss_cold_starts),
     f"nstarts={len(_ss_cold_starts)} cold {list(_ss_cold)} warm {list(_ss_warm)}; 1: gate inverted, 5: all-off descended",
+)
+
+_ss_tie, _, _ss_tie_sc = _ss_run([0.0, 0.0, 0.0], obj=lambda x, dhw=None: 1.0 - 1e-9 if not np.any(x) else 1.0)
+R.check(
+    "the cold all-off plan displaces the committed plan only when it scores lower by more than the 1e-9 tie margin; "
+    "a score at the margin keeps the descended plan (D0-s3-02)",
+    list(_ss_tie) == [6.0] * 3 and _ss_tie_sc == 1.0,
+    f"{list(_ss_tie)} score {_ss_tie_sc}; [0,0,0] means a tie at the margin shipped the all-off plan (< became <=)",
 )
 
 _ss_pin_h = _SsNS(
