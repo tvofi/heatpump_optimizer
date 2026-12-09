@@ -95068,6 +95068,25 @@ R.check(
     and getattr(_rts(cfg=_CpOffCfg()), "key", None) == "disabled",
     repr({k: (getattr(c, "key", None), str(c)) for k, c in _rts_causes.items()}),
 )
+_rts_vals = {"fit_days": "1.0", "fit_min_days": "7", "probe_days": "2.0", "probe_min_days": "30"}
+
+
+def _rts_published(reason):
+    """``arm_refusal``'s answer where the refused arm published ``reason`` as its result."""
+    ident = _RtsSilent(_cp_cfg())
+    ident.result = _cp_sid.SysIdResult(completed=False, reason=reason)
+    return getattr(_rts(ident=ident), "key", None)
+
+
+_rts_domain = {k: _rts_published(_cp_sid.ArmCause(k, **_rts_vals)) for k in _cp_sid._ARM_CAUSE_TEXT}
+_rts_domain.update({"plain str": _rts_published("house already converged"), "empty": _rts_published("")})
+R.check(
+    "the refusal predicate's domain: a published cause the press can translate answers as itself; a part of a "
+    "composite, 'disabled', a plain or an empty string answers cannot_arm",
+    _rts_domain == {**{k: k if k in _cp_sid.ARM_REFUSAL_KEYS else "cannot_arm" for k in _cp_sid._ARM_CAUSE_TEXT},
+                    "plain str": "cannot_arm", "empty": "cannot_arm"},
+    repr(_rts_domain),
+)
 R.check(
     "a cause copies and pickles as the keyed cause it is, as a str must (deepcopy, pickle round trip)",
     all(type(d) is type(c) and [(x, getattr(x, "key", None), getattr(x, "values", None)) for x in (c, d)].count(
