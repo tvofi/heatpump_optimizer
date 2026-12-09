@@ -2,3 +2,4 @@
 1796857077 HB alive
 1796857083 INBOX acked through 2
 1796857228 CKPT re-measured at base: defect closed by 27be863b00; BLOCKED.md Question pushed (owner ruling) snapshot a4eacff09dd8
+1796857233 DONE blocked: Question for owner, refuse already on main at 27be863b00, no code
