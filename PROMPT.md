@@ -24,7 +24,7 @@ PER-PR TASK
 
 Read first, in full:
 - your predecessor's BLOCKED.md at c2bc4b826278087b373e0d8e3426d23b8c15d56c;
-- the original fixer brief, PROMPT.md at dispatch/fixer-r11-outside-hybrid-source-p2 14c9247afee4d13e9444d694b70cf3480c39948b. Every carry and binding note in it stands, except where this brief changes it;
+- the original fixer brief, PROMPT.md at dispatch/fixer-r11-outside-hybrid-source-p2 commit 01e35464a78576401ce5300c3cb150848fcac95a (the original dispatch, before this re-fire). Every carry and binding note in it stands, except where this brief changes it;
 - the approved design note at design/r11-outside-hybrid-source-p2 558aa60aa6f83abe4ad1a6d2eea40d9b6070f65e (design-verdict aa10e162, "Design review: approve 558aa60a").
 
 The orchestrator's split, recorded against plan/r11. Reason: two section-6 decisions in design 558aa60aa6 are pending owner confirmation.
