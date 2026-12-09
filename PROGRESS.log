@@ -3,3 +3,4 @@
 1796776394 HB alive
 1796776643 CKPT merged origin/main at 519eaed7; checks + proofs running snapshot 6cac67a6de5a
 1796776998 HB alive
+1796777135 CKPT checks green at 519eaed7; line-revert proofs running snapshot a600db8d6aea
