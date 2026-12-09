@@ -16425,7 +16425,9 @@
     "branch": null,
     "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's closure-slip instruction: Part 2 of R11-DOCS-SCREENSHOTS (card-bundle images), after R11-OUTSIDE-THERMAL-PRICE; R11-DOCS-SCREENSHOTS keeps Part 1 and every carry; overlap admitted (R11-DOCS-SCREENSHOTS, R11-SEAM-docs): images and their references only; overlap admitted (R11-DOCS-SCREENSHOTS, R11-OUTSIDE-THERMAL-PRICE): Part 2 of R11-DOCS-SCREENSHOTS (card-bundle images) after R11-OUTSIDE-THERMAL-PRICE; closure-slip split, orchestrator 2026-12-09"
    },
-   "carry": [],
+   "carry": [
+    "From r11-outside-thermal-price, body item 898423b4: docs/img/card/card-plan-chart.png shows neither series (both start hidden); a re-render with one turned on shows the feature; lands in the group's brief in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-DOCS-SCREENSHOTS-CARD (items 898423b4)"
+   ],
    "source": "user",
    "files": [
     "docs/img/card/**",
