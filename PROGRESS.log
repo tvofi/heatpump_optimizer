@@ -2,3 +2,4 @@
 1796857091 HB alive
 1796857096 INBOX acked through 2
 1796857096 CKPT setup done, worktree cut from origin/main snapshot 593c2fc3175d
+1796857259 CKPT BLOCKED.md pushed: replay-budget ruling owed snapshot 90c1df000cce
