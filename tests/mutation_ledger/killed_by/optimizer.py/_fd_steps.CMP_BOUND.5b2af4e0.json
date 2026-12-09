@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_fd_steps CMP_BOUND 5b2af4e0",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    violated = (x < lb) | (x > ub)",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CMP_BOUND (`violated = (x < lb) | (x >= ub)` and `violated = (x <= lb) | (x > ub)`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 5b2af4e0 a step landing on a bound is kept' and 'R11-D3-PINS-solver f077d8a9 step onto the upper bound kept'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 2 were alive. Each of the 2 sites under this anchor was killed."
+}

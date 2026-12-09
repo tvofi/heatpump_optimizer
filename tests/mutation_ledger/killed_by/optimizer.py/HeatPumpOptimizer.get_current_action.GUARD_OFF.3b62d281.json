@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.get_current_action GUARD_OFF 3b62d281",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not result.timestamps:",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): GUARD_OFF (`if False:`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 3b62d281 empty plan is the idle action'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}
