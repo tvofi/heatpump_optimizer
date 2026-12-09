@@ -38,19 +38,19 @@ n/a: the diff adds no production line. `git diff c9ec8f16b572d8ba983ef8753a3cfea
 
 ## Forward-carry
 
-- D0-s1-01 stays open at main's five-start set. Finder cells at main, Haswell: winter_typical gap +0.758088, winter_moderate +0.230915 (`tests/optimality.py` D0-s1-01 section at 6d04ae288f, `2 of 93 OPTIMALITY CHECKS FAILED` at main). Rerun the census with `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cells` at a candidate checkout and at its merge base, then `cmp` the two. Precondition for any later fix: a sixth start costs about 2x per replay solve (owner-2026-10-30-away cpu_ratio 1178 against main's 589.7 budget), so it needs a cheaper descent per added seed or a raise ruled first. Carry: R11-REINTAKE-dhw-seeds (pending orchestrator routing; no live roster group owns optimizer.py's multi-start solve: R11-MUTPIN-optimizer is mutation pins, R11-D12-clamped-floor is clamped-install residuals)
-- The flat-fee finding: the fee solve finds a lower-objective basin than the no-fee solve, a property of the solver's multi-start search. Measured with the B seed set on SkylakeX (the stop file at commit e0bfe031cf of refs/heads/handoff-wip/r11-reintake-dhw-seeds):
+- D0-s1-01 stays open at the five-start set of main. Finder cells at main, Haswell: winter_typical gap +0.758088, winter_moderate +0.230915 (`tests/optimality.py` D0-s1-01 section at 6d04ae288f, `2 of 93 OPTIMALITY CHECKS FAILED` at main). Rerun the census with `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cells` at a candidate checkout and at its merge base, then `cmp` the two. Precondition for any later fix: a sixth start costs about 2x per replay solve (owner-2026-10-30-away cpu_ratio 1178 against the 589.7 budget of main), so it needs a cheaper descent per added seed or a raise ruled first. Carry: R11-D0-SOLVER-BASINS
+- The flat-fee finding: the fee solve finds a lower-objective basin than the no-fee solve, a property of the multi-start search of the solver. Measured with the B seed set on SkylakeX (the stop file at commit e0bfe031cf of refs/heads/handoff-wip/r11-reintake-dhw-seeds):
   - no fee: objective 91.208254, both trees;
   - with the fee: main 109.396637 at 60.713 kWh, B head 109.328011 at 63.285 kWh;
   - energy split under the fee at 47c0e93392: day 42.97 -> 46.65 kWh, night 18.78 -> 16.63 kWh.
   - Command: `tools/audit/seat/features_block.py` on the block named in `## Figures`, under `cloud-setup.sh --kernels`.
 
-  At main's set the check passes, so the property is latent and would surface again with any wider seed set. Carry: R11-REINTAKE-dhw-seeds (pending orchestrator routing; no live group owns optimizer.py's solve)
-- The `warm` residual at winter_moderate and the coordinator.py summer_negative/coord_all_features +0.4400 non-monotone stage, both recorded at 6d04ae288f, were measured on the B seed set. Carry: R11-REINTAKE-dhw-seeds (pending orchestrator ruling: re-measure at main's set or drop)
+  At the set on main the check passes, so the property is latent and would surface again with any wider seed set. Carry: R11-D0-SOLVER-BASINS
+- The `warm` residual at winter_moderate and the coordinator.py summer_negative/coord_all_features +0.4400 non-monotone stage, both recorded at 6d04ae288f, were measured on the B seed set. Carry: R11-D0-SOLVER-BASINS
 
 ## Friction
 
-- `ruling-reading`: `unclear`: the ruling says "the seed set closes at FIVE starts (the r3 option 3 cut)". This head reads it as the r3 stop file's option (3), main's five-start set and not variant m. Under m, r3 measured two tests/optimality.py reds on all four kernels. Carry: R11-REINTAKE-dhw-seeds (pending orchestrator confirmation of the reading)
+- `ruling-reading`: `unclear`: the ruling says "the seed set closes at FIVE starts (the r3 option 3 cut)". This head reads it as the r3 stop file's option (3), main's five-start set and not variant m. Under m, r3 measured two tests/optimality.py reds on all four kernels. Carry: dismissed: the reading is confirmed by the orchestrator's decision of 2026-12-09T00:40Z under mandate 6893738184 (five starts is main's set, not variant m)
 
 ## Contribution licence
 
