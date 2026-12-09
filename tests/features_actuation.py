@@ -18,6 +18,7 @@ refuses in cooling then lands without a second cycle.
 from __future__ import annotations
 
 import asyncio as _asyncio
+import logging
 import sys
 from datetime import datetime, timedelta
 from types import SimpleNamespace
@@ -1978,12 +1979,14 @@ R.check(
 
 
 
-R.section("R11-D12-peak-guard-lever: the peak guard registers and latches only with a lever")
+R.section("R11-D12-peak-guard-lever: the peak guard latches only with a lever, and always feeds the tariff")
 # The guard holds back exactly two things: the hot-water plan
 # (``peak_guard_active``) and the displace nudge, which reaches only the ECL110
 # topics and the heat-curve entity. With neither it would latch and publish
-# ``peak_guard_suppressing`` while nothing is held back, so it neither
-# registers nor engages (``power_guard.has_lever``, ``GuardState.lever``).
+# ``peak_guard_suppressing`` while nothing is held back, so it never engages
+# (``power_guard.has_lever``, ``GuardState.lever``). It still registers
+# wherever a meter exists: the listener is also the capacity-tariff
+# tracker's only time-weighted feed (``_on_power_event``'s fold, #7).
 from heatpump_optimizer.power_guard import GuardState as _pg_Guard
 from heatpump_optimizer.power_guard import MIN_EVENT_SPACING_S as _PG_SPACING
 from heatpump_optimizer.power_guard import has_lever as _pg_has_lever
@@ -2017,11 +2020,11 @@ for _sn, _sk in _PG_SURFACES.items():
             _lever = _sn != "none" or _dn == "present"
             _c = _pg_coord(peak_guard_enabled=True, **_cfg)
             _got = len(_pg_listeners(_c)) == 1
-            if _got != (_mn == "present" and _lever) or _c._peak_guard.lever is not _lever \
+            if _got != (_mn == "present") or _c._peak_guard.lever is not _lever \
                     or _pg_has_lever(_cfg) is not _lever:
                 _pg_wrong.append((_sn, _dn, _mn, _got, _c._peak_guard.lever))
 R.check(
-    "the guard registers only where a meter and a lever exist, over all 20 D12 rows",
+    "the guard registers wherever a meter exists, lever or not, over all 20 D12 rows",
     not _pg_wrong,
     f"wrong rows (surface, dhw, meter, registered, lever): {_pg_wrong}",
 )
@@ -2065,6 +2068,85 @@ R.check(
     and _pg_off._current_state.peak_guard_active is False
     and not _pg_off._peak_guard.evidence,
     f"suppressing {_pg_off._peak_guard.suppressing}, evidence {_pg_off._peak_guard.evidence}",
+)
+
+# The peak-tariff axis the registration reaches (D12): tariff {off, on} x
+# guard {off, on} x meter {absent, present} x lever {absent, present}, 16
+# rows. Each row runs the registration, then three over-fuse meter readings
+# delivered as live HA delivers them -- only to a registered listener -- and
+# one per-cycle tick. Every row: the capacity tracker observes the meter
+# exactly where the tariff is on (the listener's weighted fold where it is
+# registered, the tick everywhere), and a lever-less guard publishes nothing.
+_PG_TARIFF_KW = (6.5, 7.0, 6.0)
+
+
+def _pg_tariff_row(tariff, guard, meter, lever):
+    cfg = {"main_fuse_amperes": 16.0, "main_fuse_phases": 1}
+    if tariff:
+        cfg["peak_tariff_enabled"] = True
+    if meter:
+        cfg["house_power_entity"] = "sensor.house_power"
+    if lever:
+        cfg["ecl110_displace_set_topic"] = "ecl110/displace/set"
+    c = _pg_coord(peak_guard_enabled=guard, **cfg)
+    registered = len(_pg_listeners(c)) == 1
+    t = c._peak_tracker
+    before = t._window_samples
+    for kw in _PG_TARIFF_KW:
+        if registered:
+            c._peak_guard._last_event = None  # past the throttle
+            if c._guard_last_fold is not None:
+                c._guard_last_fold -= timedelta(seconds=_PG_SPACING + 1)
+            c._on_power_event(SimpleNamespace(data={"new_state": FakeState(str(kw * 1000), unit="W")}))
+    fed = t._window_samples - before
+    c._measured_house_power = 6.5 if meter else None
+    c._track_realised_peak()
+    ticked = t._window_samples - before - fed
+    return registered, fed, ticked, c._peak_guard.suppressing, c._current_state.peak_guard_active
+
+
+_pg_tariff_rows = {
+    (tn, gn, mn, ln): _pg_tariff_row(tn == "on", gn == "on", mn == "present", ln == "present")
+    for tn in ("off", "on") for gn in ("off", "on")
+    for mn in ("absent", "present") for ln in ("absent", "present")
+}
+_pg_tariff_wrong = []
+for (tn, gn, mn, ln), (reg, fed, ticked, sup, active) in _pg_tariff_rows.items():
+    want_reg = gn == "on" and mn == "present"
+    want_fed = len(_PG_TARIFF_KW) if want_reg and tn == "on" else 0
+    want_tick = 1 if tn == "on" else 0
+    want_sup = want_reg and ln == "present"
+    if (reg, fed, ticked, sup, active) != (want_reg, want_fed, want_tick, want_sup, want_sup):
+        _pg_tariff_wrong.append(((tn, gn, mn, ln), (reg, fed, ticked, sup, active)))
+R.check(
+    "over all 16 peak-tariff D12 rows the tracker observes the meter wherever the tariff is on, "
+    "the listener feeds it wherever a meter and the guard exist, and no lever-less row engages",
+    not _pg_tariff_wrong,
+    f"wrong rows ((tariff, guard, meter, lever), (registered, event samples, tick samples, "
+    f"suppressing, peak_guard_active)): {_pg_tariff_wrong}",
+)
+R.check(
+    "the reviewer's row (tariff on, guard on, meter present, no lever) keeps all three weighted "
+    "meter samples and publishes no suppression",
+    _pg_tariff_rows[("on", "on", "present", "absent")] == (True, 3, 1, False, False),
+    f"{_pg_tariff_rows[('on', 'on', 'present', 'absent')]}",
+)
+
+# A lever-less install still names why the guard stays dormant, once, at setup.
+_pg_log = []
+_pg_handler = logging.Handler()
+_pg_handler.emit = lambda rec: _pg_log.append(rec.getMessage())
+for _pg_name in ("heatpump_optimizer.coordinator", "custom_components.heatpump_optimizer.coordinator"):
+    logging.getLogger(_pg_name).addHandler(_pg_handler)
+try:
+    _pg_listeners(_pg_coord(peak_guard_enabled=True, house_power_entity="sensor.house_power"))
+finally:
+    for _pg_name in ("heatpump_optimizer.coordinator", "custom_components.heatpump_optimizer.coordinator"):
+        logging.getLogger(_pg_name).removeHandler(_pg_handler)
+R.check(
+    "a lever-less install with a meter registers and warns that the guard stays dormant",
+    any("nothing to hold back" in m and "stays dormant" in m for m in _pg_log),
+    f"log {_pg_log}",
 )
 
 # The pure guard: a lever-less GuardState reports no change on crossing

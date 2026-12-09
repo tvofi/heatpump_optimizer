@@ -61,8 +61,9 @@ def has_lever(config: Mapping[str, Any]) -> bool:
     Its levers are exactly two: the hot-water plan, which suppression keeps
     from charging, and a heat-curve surface the displace nudge reaches. With
     neither, an engaged guard would publish suppression while nothing is
-    held back, so the coordinator registers no listener and the options flow
-    offers no row.
+    held back, so ``GuardState.update`` never engages and the options flow
+    offers no row. The meter listener still registers: it is also the
+    capacity-tariff tracker's time-weighted fold.
     """
     return dhw_enabled_from_config(config) or any(config.get(key) for key in CURVE_SURFACE_KEYS)
 
