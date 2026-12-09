@@ -12763,7 +12763,7 @@
    "resume": {
     "stage": "carries-open",
     "branch": "fix/r11-seam-store-cells-loaders",
-    "commit": "f2a3169d89d66f764ceba209680bf5c5fc6ef2ad",
+    "commit": "f2a3169d89",
     "last_step": null,
     "next_step": "fixer for the next part in the design's section 7 order (design approved, no designer), after R11-OUTSIDE-START-APPROACH merges",
     "note": "cut 2026-12-04 by the carry-reroute seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: R11-SEAM-store-cells is carries-open after parts 0 and 4 merged and takes no carry; its carry 0 is the remaining parts of its approved design; overlap admitted (R11-SEAM-product-text, R11-OUTSIDE-HYBRID-SOURCE, R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-OWNER-HEAT-BLOCK): the loaders of the persisted store, the seam R11-SEAM-store-cells held; the hot-file order is the section 7 of the approved design",
