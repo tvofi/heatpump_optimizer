@@ -95070,7 +95070,8 @@ R.check(
 )
 R.check(
     "a cause copies and pickles as the keyed cause it is, as a str must (deepcopy, pickle round trip)",
-    all(type(d) is type(c) and (d, d.key, d.values) == (c, c.key, c.values) for c in _rts_causes.values()
+    all(type(d) is type(c) and [(x, getattr(x, "key", None), getattr(x, "values", None)) for x in (c, d)].count(
+        (c, getattr(c, "key", None), getattr(c, "values", None))) == 2 for c in _rts_causes.values()
         for d in (_rts_copy.deepcopy(c), _rts_pickle.loads(_rts_pickle.dumps(c)))),
 )
 R.check(
