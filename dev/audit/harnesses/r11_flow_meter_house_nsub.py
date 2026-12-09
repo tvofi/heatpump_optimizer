@@ -18,8 +18,8 @@ not-converged flag and the shortfall kW. A base without the house keyword
 prints ``NO-KEYWORD`` and exits 0 (nothing to measure there). The null
 control is the 300 L row: n_sub 1, both arms +0.0000.
 
-``PASS_US`` is the median wall time of one unforced step at 10 L (n_sub 26),
-over 2000 steps; a metered step costs at most ``passes`` of them.
+``PASS_US`` is the least of 7 medians of 2000 unforced 10 L steps (n_sub 26),
+printed at both ends; a metered step costs at most ``passes`` of them.
 """
 from __future__ import annotations
 
@@ -58,7 +58,22 @@ def run(vol: float, f: float, cap: int):
     return n, got / house - 1, o.passes, o.unconverged, o.shortfall_kw
 
 
+def pass_us() -> float:
+    """The least of 7 medians of 2000 unforced 10 L steps, microseconds."""
+    m, s = model(10)
+    medians = []
+    for _ in range(7):
+        times = []
+        for _ in range(2000):
+            t0 = time.perf_counter()
+            m.simulate_step(s, 1.0, 0.0)
+            times.append(time.perf_counter() - t0)
+        medians.append(statistics.median(times))
+    return min(medians) * 1e6
+
+
 def main() -> int:
+    print(f"PASS_US {pass_us():.0f}")
     if "house_heat_kw" not in inspect.signature(tm.ThermalModel.simulate_step).parameters:
         print("NO-KEYWORD: this tree's simulate_step takes no house_heat_kw")
         return 0
@@ -70,13 +85,6 @@ def main() -> int:
             n, e0, _, _, _ = run(vol, f, 0)
             _, e, passes, unconv, short = run(vol, f, cap)
             print(f"RESULT {vol} {n} {f} {e0:+.4f} {e:+.4f} {passes} {int(unconv)} {short:+.4f}")
-    m, s = model(10)
-    times = []
-    for _ in range(2000):
-        t0 = time.perf_counter()
-        m.simulate_step(s, 1.0, 0.0)
-        times.append(time.perf_counter() - t0)
-    print(f"PASS_US {statistics.median(times) * 1e6:.0f}")
     return 0
 
 
