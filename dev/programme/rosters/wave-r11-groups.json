@@ -13175,7 +13175,8 @@
     "branch": null,
     "note": "cut 2026-12-05 from the D12 survey (645103d828): G3, L1, G1's general rule, and the hybrid matrix row (external heat that is not wood), whose owner R11-OUTSIDE-HYBRID-SOURCE has pull request 4106 open; overlap admitted (R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-hp-tank-probe, R11-D12-tank-ambient): overlap admitted: a D12 survey group (645103d828) on its own seam; shared files are ordered by hot-file merge",
     "pr": 4147,
-    "commit": "e9e1124e738c9cfeaa8ace1d4dd69c1cc8954c58"
+    "commit": "e9e1124e738c9cfeaa8ace1d4dd69c1cc8954c58",
+    "next_step": "Part B (carries 4-6 and the docs-supported-installs design carry) after #4067 merges; Part A merged as #4147"
    },
    "carry": [
     "D12 survey pass 2 propagations into the external-heat-that-is-not-wood matrix row (from handoff-body/r11-d12-survey-p2 at 3a1d949694, READ): (1) a numeric external-heat entity is tested above 30.0 as a flue temperature in the coordinator although the slot offers any sensor, so a boiler's kW or W power sensor or a 0/1 numeric is misread (12 kW reads off, 31 W standby reads on), and a False override is authoritative in external_heat.py; (2) the detector's compressor-off inference in external_heat.py sees no backup heater, booster or disinfection signal, so with no power sensor a booster heating the tank reads as a fire; (3) the wood-only sites a generic source inherits: the coordinator's wood_heated tagging into ledger.py, topology.py drawing a wood tank, sensor.py's saving_includes_wood, and the detector sized by wood_tank_volume_l. Each is a matrix row of this group's design, with a null control on a wood install.",
