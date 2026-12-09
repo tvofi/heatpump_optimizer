@@ -1,0 +1,3 @@
+job 148708004787 head 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab status in_progress
+25 Show a planted owner-only canary reaching no public path of the audit pipeline completed failure
+57 Show the self-tests outside tools/audit/seat/ refusing their own fixtures completed failure

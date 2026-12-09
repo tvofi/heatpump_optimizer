@@ -1,5 +1,0 @@
-head-ready: not ready at stage review: unread: classify unreadable (rc 2): REFUSE head: could not read #4154's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).
-required-red: required context `gate` concluded failure at e2dbc43c718ef65877613c01f97d4ad7d60c7ca9 (merge_train.py classify --pr reads RED classify unreadable (rc 2): REFUSE head: could not read #4154's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).)
-+             "says whether venv-ci's python3 is on PATH: on REFUSE, start each Bash call with "
-+             f"`{SETUP_CHECK}`, and on REFUSE {STOP_CHANNEL}, stated below, holding its line, and start no work. "
-+                  "contract and INSTRUMENTS.md; on REFUSE read those files as before.")
