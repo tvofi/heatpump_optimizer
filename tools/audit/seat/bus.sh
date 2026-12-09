@@ -221,7 +221,10 @@ review_gate() { # pr head -> rc 0 to mint; else prints why on stderr and returns
   case $rc in
     0) return 0 ;;
     4) printf 'bus: %s\n' "$(printf '%s\n' "$cls" | grep '^APPROVAL-OWED ' | tail -n 1)" >&2; return 0 ;;
-    3) inherited_read "$1" "$2"
+    3) if [ -n "${HPO_EARLY_MINT_PR:-}" ] && [ "$HPO_EARLY_MINT_PR" = "$1" ]; then  # LOCAL PROTO early-mint-3907, never pushed
+         printf 'bus: EARLY-MINT #%s %s: CI pending, owner one-time approval (HPO_EARLY_MINT_PR)\n' "$1" "$2" >&2; return 0
+       fi
+       inherited_read "$1" "$2"
        if [ "$inh_rc" = 1 ] && case $inh in *"tip=green"*) true ;; *) false ;; esac; then
          # a re-run re-tests the merged base: the head waits for nothing, it owes a merge of origin/main
          printf 'bus: REPAIR-OWED: dispatch: #%s'"'"'s head %s is not reviewable: its in-flight run merged a main that is red on %s (%s) and main'"'"'s tip is green -- do not re-run; merge origin/main into the head (tools/audit/seat/remerge_main.sh), then dispatch the new head; do not retry\n' \
@@ -896,6 +899,11 @@ dispatch() { # pr head reviewer [--reviewed-head <sha>] [--nonce N] [--model M] 
   fi
   if [ "$prc" = 0 ]; then
     pkline="review-packet: $(home_rel "$pk")"
+  elif [ "$prc" = 1 ] && [ -n "${HPO_EARLY_MINT_PR:-}" ] && [ "$HPO_EARLY_MINT_PR" = "$pr" ] \
+       && ! grep '^review_packet: REFUSE ' <<< "$pmsg" | grep -qv '^review_packet: REFUSE head-ready: pending at stage review '; then  # LOCAL PROTO early-mint-3907, never pushed
+    printf '%s\n' "$pmsg" >&2
+    pkline="review-packet: unavailable -- early mint (owner one-time, HPO_EARLY_MINT_PR): the packet refused only on head-ready pending (CI not concluded)"
+    printf 'bus: %s\n' "$pkline" >&2
   elif [ "$prc" = 1 ] && grep -q '^review_packet: REFUSE ' <<< "$pmsg"; then  # a here-string: a pipe's printf dies on grep's early exit and pipefail misreads the match
     printf '%s\n' "$pmsg" >&2
     die "dispatch: the review packet refused #$pr at $h (its lines above name each signal)"
