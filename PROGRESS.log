@@ -1,3 +1,4 @@
 1796856709 INIT r11-seam-service-error-keys
 1796856719 HB alive
 1796856723 INBOX acked through 2
+1796856855 CKPT BLOCKED.md pushed: group already closed at base by #4196 snapshot fbcf766ce7d6
