@@ -4,3 +4,4 @@
 1796831504 CKPT resume case added; probes and full self-test rerunning snapshot 376c63f12518
 1796831519 HB alive
 1796832124 HB alive
+1796832225 CKPT all 18 production mutants PROOF, self-test ok 101/183; scoped prepr running snapshot a1294adc899e
