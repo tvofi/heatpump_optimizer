@@ -16084,6 +16084,54 @@
     "branch": null,
     "note": "cut 2026-12-09 by standing-dispatch-20261209 on the orchestrator ruling 3 (route #4067 carry 1199c51d by finding-propagation): R11-OUTSIDE-HYBRID-SOURCE is carries-open with no live seat; this group is the live owner of its part 4; overlap admitted (R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-no-indoor-lower-floor, R11-OUTSIDE-THERMAL-PRICE, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): carry 1199c51d from #4067 re-routed: R11-OUTSIDE-HYBRID-SOURCE carries-open with PR #4106 merged and no live owner (finding-propagation.md)"
    }
+  },
+  {
+   "group": "R11-CI-RATE-BUDGET-P2",
+   "lane": "IN",
+   "kind": "instrument",
+   "class": "process",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [
+    "cloud_dispatch.py",
+    "churn_guard.py"
+   ],
+   "fixture": false,
+   "owner_gate": "ordered 2026-12-06 (tvofi, \"Yes, dispatch it\"): freeze-exempt owner order; no second token or account",
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Part 2 of R11-CI-RATE-BUDGET (part 1 merged as #4177): the churn_guard rate-limit back-off, built from main in the churn guard and its self-test that R11-CHURN-GUARD added (merged as #4127), to the shape of the part-1 brief. Carry item b3addf43 of R11-CI-RATE-BUDGET moves here. Re-measure at your merge base that no back-off exists in tools/audit/seat/churn_guard.py (a grep of main for rate, 403 and 429 finds none at 2d1d24a48c).",
+   "enumeration": "grep -rn -E \"rate_limit|RateLimited|rate_wait|below_floor|X-RateLimit\" tools/audit/seat tools/ci",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "cut 2026-12-09 by the board-disposition seat from R11-CI-RATE-BUDGET carry b3addf43; PR 4127 merged; overlap admitted (R11-PROMPT-CACHE): carry b3addf43: rate/403/429 back-off still absent on main; R11-CI-RATE-BUDGET done with no live owner"
+   },
+   "carry": [],
+   "source": "user",
+   "files": [
+    "tools/audit/seat/cloud_dispatch.py",
+    "tools/audit/seat/instruments/cloud_dispatch.py.md",
+    "tools/audit/seat/churn_guard.py",
+    "tools/audit/seat/churn_guard_selftest.py",
+    "tools/audit/seat/instruments/churn_guard.py.md",
+    "tools/audit/seat/gh_read.py"
+   ]
   }
  ]
 }
