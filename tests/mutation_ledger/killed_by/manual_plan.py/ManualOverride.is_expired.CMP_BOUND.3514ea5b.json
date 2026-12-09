@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.is_expired CMP_BOUND 3514ea5b",
+  "killed_by": "tests/manual_plan.py",
+  "old": "        return _instant(_coerce_awareness(now, self.expires_at)) >= _instant(self.expires_at)",
+  "reason": "R11-MUTPIN-manual-plan: CMP_BOUND (`>=` to `>`) is killed by tests/manual_plan.py test_boundaries, check \"is_expired at the expiry instant\"; proven by tools/audit/seat/mutant_run.py --spec (NULL survived; SURVIVED at 5e31b97e31 before the check, KILLED after)."
+}

@@ -2176,6 +2176,174 @@ for _ad_label, _ad_shape in _ad_shapes.items():
             f"{_ad_label}, {'with' if _ad_with_sensors else 'without'} optional sensors", _ad_data))
 
 
+# ---------------------------------------------------------------------------
+# R11-MUTPIN-narrative: the narrative's two bounds, the noise floor of a
+# zero-energy line and a price list shorter than the schedule
+# ---------------------------------------------------------------------------
+R.section("R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps")
+from heatpump_optimizer import narrative as _nr_mod  # noqa: E402
+
+# The floor is strict: a reason that drew exactly 0.05 kWh is a line, one that
+# drew less is noise, and a zero-energy reason stays at zero kWh. Rows on the
+# space channel alone, the hot-water channel alone, and both.
+_NR_FLOOR_ROWS = [
+    # (row, space channel, hot-water channel, want {reason: kwh})
+    ("space only", {"powers": [0.05, 0.04, 0.0], "prices": [1.0, 1.0, 1.0],
+                    "reasons": ["cheap_price", "comfort_floor", "idle"]},
+     {}, {"cheap_price": 0.05, "idle": 0.0}),
+    ("hot water only", {}, {"powers": [0.05, 0.04, 0.0], "prices": [1.0, 1.0, 1.0],
+                            "reasons": ["dhw_preheat", "comfort_floor", "pump_mode"]},
+     {"dhw_preheat": 0.05, "pump_mode": 0.0}),
+    ("both, the floor reached only by the sum", {"powers": [0.03], "prices": [1.0], "reasons": ["cheap_price"]},
+     {"powers": [0.02], "prices": [1.0], "reasons": ["cheap_price"]}, {"cheap_price": 0.05}),
+]
+_nr_floor_got = {
+    _nr_row: {i["reason"]: i["kwh"] for i in _nr_mod.build(_nr_space, _nr_dhw, 1.0)}
+    for _nr_row, _nr_space, _nr_dhw, _ in _NR_FLOOR_ROWS
+}
+R.check(
+    "the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, "
+    "on either channel and on their sum; a zero-energy reason stays at 0 kWh",
+    all(_nr_floor_got[_nr_row] == _nr_want for _nr_row, _, _, _nr_want in _NR_FLOOR_ROWS),
+    f"{_nr_floor_got}",
+)
+
+# A step past the end of the price list is priced at zero, never read out of
+# range: its energy and hours still count, so the narrative's totals cover the
+# whole schedule.
+_NR_PRICE_ROWS = [
+    # (row, prices, want (kwh, sek, hours))
+    ("as many prices as steps (null control)", [2.0, 3.0], (2.0, 5.0, 2.0)),
+    ("one price short", [2.0], (2.0, 2.0, 2.0)),
+    ("no prices", [], (2.0, 0.0, 2.0)),
+]
+_nr_price_got = {}
+for _nr_row, _nr_prices, _ in _NR_PRICE_ROWS:
+    try:
+        _nr_items = _nr_mod.build(
+            {"powers": [1.0, 1.0], "prices": _nr_prices, "reasons": ["cheap_price"] * 2}, {}, 1.0)
+        _nr_price_got[_nr_row] = tuple(_nr_items[0][k] for k in ("kwh", "sek", "hours"))
+    except Exception as _nr_err:  # noqa: BLE001 -- the failure is the reading
+        _nr_price_got[_nr_row] = f"{type(_nr_err).__name__}: {_nr_err}"
+R.check(
+    "a step past the end of the price list counts its energy and hours at a zero price",
+    all(_nr_price_got[_nr_row] == _nr_want for _nr_row, _, _nr_want in _NR_PRICE_ROWS),
+    f"{_nr_price_got}",
+)
+
+
+# ---------------------------------------------------------------------------
+# R11-MUTPIN-snapshots: the snapshot ring's edges
+# ---------------------------------------------------------------------------
+R.section("The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)")
+import logging as _ms_logging  # noqa: E402
+import math as _ms_math  # noqa: E402
+from heatpump_optimizer import snapshots as _ms  # noqa: E402
+
+_MS_T = datetime(2026, 1, 15, 7, 0, tzinfo=timezone.utc)
+
+
+def _ms_ring(older_bias=0.1):
+    """A ring holding one healthy, in-band snapshot ten days before ``_MS_T``."""
+    ring = _ms.SnapshotRing()
+    ring.take(_MS_T - timedelta(days=10), {"older": True}, {"temperature_bias": older_bias}, True)
+    return ring
+
+
+# README.md's "the last eight are kept", stated as a literal: a check reading
+# RING_SIZE follows any change to it. Weekly takes over 120 days, and a stored
+# ring of sixteen loaded back.
+_ms_weekly = _ms.SnapshotRing()
+for _ms_d in range(120):
+    if _ms_weekly.due(_MS_T + timedelta(days=_ms_d)):
+        _ms_weekly.take(_MS_T + timedelta(days=_ms_d), {"d": _ms_d}, {"temperature_bias": 0.1}, True)
+_ms_loaded = _ms.SnapshotRing.from_dict({"snapshots": _ms_weekly.snapshots * 2})
+R.check(
+    "the ring keeps the last eight weekly snapshots, taken or loaded",
+    len(_ms_weekly.snapshots) == 8 and _ms_weekly.snapshots[-1]["learners"] == {"d": 119}
+    and len(_ms_loaded.snapshots) == 8,
+    f"taken {len(_ms_weekly.snapshots)}, loaded {len(_ms_loaded.snapshots)}",
+)
+
+# The band edge: |bias| == BIAS_BAND_C is in band for the alarm, as it is for
+# best_restore's filter; one ulp above it counts, the control.
+_ms_edge, _ms_over = _ms.SnapshotRing(), _ms.SnapshotRing()
+for _ms_d in range(1, 8):
+    _ms_edge.observe_bias(_MS_T + timedelta(days=_ms_d), -_ms.BIAS_BAND_C, True)
+    _ms_over.observe_bias(_MS_T + timedelta(days=_ms_d), _ms_math.nextafter(_ms.BIAS_BAND_C, 1.0), True)
+R.check(
+    "a bias exactly on the band edge never counts toward the drift alarm; one ulp over does",
+    not _ms_edge.alarmed and _ms_edge._bias_days == 0 and _ms_over.alarmed,
+    f"edge alarmed={_ms_edge.alarmed} days={_ms_edge._bias_days}; over alarmed={_ms_over.alarmed}",
+)
+
+# Outside an alarm the streak filter is off: a streak still short of
+# BIAS_TRIP_DAYS leaves a snapshot taken inside it restorable, as the newest.
+_ms_short = _ms_ring()
+_ms_short.observe_bias(_MS_T + timedelta(days=1), 0.9, True)
+_ms_short.take(_MS_T + timedelta(days=2), {"inside": True}, {"temperature_bias": 0.3}, True)
+_ms_short.observe_bias(_MS_T + timedelta(days=2), 0.9, True)
+_ms_short_pick = (_ms_short.best_restore() or {}).get("learners")
+R.check(
+    "before the alarm raises, restore keeps a snapshot taken inside the streak",
+    not _ms_short.alarmed and _ms_short._streak_started != "" and _ms_short_pick == {"inside": True},
+    f"alarmed={_ms_short.alarmed} streak={_ms_short._streak_started!r} restore={_ms_short_pick}",
+)
+
+# The streak's first day is inside it: a snapshot taken that day carries the
+# day's drift, so during the alarm only an older one qualifies.
+_ms_first = _ms_ring()
+_ms_first.observe_bias(_MS_T + timedelta(days=1), 0.9, True)
+_ms_first.take(_MS_T + timedelta(days=1, hours=2), {"streak_day": True}, {"temperature_bias": 0.1}, True)
+for _ms_d in range(2, 2 + _ms.BIAS_TRIP_DAYS - 1):
+    _ms_first.observe_bias(_MS_T + timedelta(days=_ms_d), 0.9, True)
+_ms_first_pick = (_ms_first.best_restore() or {}).get("learners")
+R.check(
+    "during an alarm, a snapshot taken on the streak's first day is skipped for an older one",
+    _ms_first.alarmed and _ms_first.snapshots[-1]["taken_at"][:10] == _ms_first._streak_started
+    and _ms_first_pick == {"older": True},
+    f"alarmed={_ms_first.alarmed} restore={_ms_first_pick}",
+)
+
+
+class _MsSink(_ms_logging.Handler):
+    def __init__(self):
+        super().__init__(level=_ms_logging.DEBUG)
+        self.warnings = []
+
+    def emit(self, record):
+        if record.levelno >= _ms_logging.WARNING:
+            self.warnings.append(record.getMessage())
+
+
+def _ms_restore_warnings(accuracy):
+    """best_restore's warnings over a one-snapshot ring with this accuracy field."""
+    ring = _ms.SnapshotRing.from_dict({"snapshots": [{
+        "taken_at": "2026-06-01T00:00:00+00:00", "healthy": True, "alarmed_at_capture": False,
+        "accuracy": accuracy, "learners": {}}]})
+    sink, logger = _MsSink(), _ms._LOGGER
+    level = logger.level
+    logger.addHandler(sink)
+    logger.setLevel(_ms_logging.DEBUG)
+    try:
+        picked = ring.best_restore()
+    finally:
+        logger.removeHandler(sink)
+        logger.setLevel(level)
+    return picked, [m for m in sink.warnings if m.startswith("Skipping snapshot")]
+
+
+# best_restore's docstring: a malformed accuracy field is skipped WITH a
+# warning naming the snapshot; an absent one (None) is skipped silently.
+_ms_bad_pick, _ms_bad = _ms_restore_warnings("CORRUPT")
+_ms_none_pick, _ms_none = _ms_restore_warnings(None)
+R.check(
+    "restore warns once on a malformed accuracy field and never on an absent one",
+    _ms_bad_pick is None and _ms_none_pick is None
+    and len(_ms_bad) == 1 and "2026-06-01" in _ms_bad[0] and not _ms_none,
+    f"malformed warned {_ms_bad}, absent warned {_ms_none}",
+)
+
 
 # ---------------------------------------------------------------------------
 # R11-D12-apply-schedule-dhw (survey P2-G2): the what-if editor's "Save as my
@@ -2268,17 +2436,19 @@ R.check(
 )
 
 # ---------------------------------------------------------------------------
-# Carry 0 of R11-D12-apply-schedule-dhw: set_thermal_parameters stored
-# `dhw_windows` or `dhw_tank_volume` on an install with no hot water, and both
-# are presence keys, so the call switched hot water on. On such an entry the
-# service now drops them, as apply_schedule drops its hot-water keys; the call
-# is still validated as sent. Matrix: hot water absent (by presence, by the
-# switch) or present (a tank, a combi store) x each key, alone and beside a
-# physics field. Null control: `house_thermal_mass` persists everywhere, and a
-# hot-water entry stores both keys as before.
+# Carry 0 of R11-D12-apply-schedule-dhw (p2, orchestrator ruling under mandate
+# 6893738184): set_thermal_parameters stored `dhw_windows` or `dhw_tank_volume`
+# on an install with no hot water, and both are presence keys, so the call
+# switched hot water on. Such a call is now refused before anything is written,
+# by the one tank-less check set_boost's hot-water channel runs. Matrix: hot
+# water absent (by presence, by the switch) or present (a tank, a combi store)
+# x each key, alone and beside a physics field, plus one call over a tank entry
+# and a tank-less one. Null controls: a tank-less entry without either key
+# stores its fields, and a hot-water entry stores both keys as before.
 # ---------------------------------------------------------------------------
 R.section("set_thermal_parameters on an install with no hot water (carry 0)")
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _StpCoord  # noqa: E402
+from homeassistant.exceptions import ServiceValidationError as _StpRefused  # noqa: E402
 
 _STP_KEYS = {"dhw_windows": "05:00-06:00", "dhw_tank_volume": 150.0}
 
@@ -2287,53 +2457,145 @@ async def _stp_no_refresh():
     return None
 
 
-def _stp_call(data, payload):
-    """Run the real handler over one loaded coordinator; (options, coordinator)."""
+def _stp_call(entries, payload):
+    """Run the real handler over loaded coordinators; (each options, entries, refusal).
+
+    The payload passes the service's own schema first, as Home Assistant
+    validates it before the handler runs.
+    """
     hass = FakeHass()
-    entry = FakeEntry(data={**_AS_BASE, **data}, entry_id="e0")
-    coord = _StpCoord(hass, entry)
-    coord.async_request_refresh = _stp_no_refresh  # the write is the subject, not the solve
-    entry.runtime_data = coord
-    entry.state = _AsState.LOADED
-    hass.config_entries.entries.append(entry)
-    _as_asyncio.run(_as_services.handle_set_thermal_params(
-        hass, _AsCall("heatpump_optimizer", "set_thermal_parameters", dict(payload))))
-    return dict(entry.options), entry
+    made = []
+    for i, data in enumerate(entries):
+        entry = FakeEntry(data={**_AS_BASE, **data}, entry_id=f"e{i}")
+        coord = _StpCoord(hass, entry)
+        coord.async_request_refresh = _stp_no_refresh  # the write is the subject, not the solve
+        entry.runtime_data = coord
+        entry.state = _AsState.LOADED
+        hass.config_entries.entries.append(entry)
+        made.append(entry)
+    refused = None
+    try:
+        _as_asyncio.run(_as_services.handle_set_thermal_params(
+            hass, _AsCall("heatpump_optimizer", "set_thermal_parameters",
+                          dict(_as_services.SERVICE_SCHEMA_SET_THERMAL_PARAMS(dict(payload))))))
+    except _StpRefused as err:
+        refused = err
+    return [dict(e.options) for e in made], made, refused
+
+
+def _stp_off(entry):
+    """Hot water off by the stored config and by the coordinator's own reading."""
+    return (not _as_services.dhw_enabled_from_config({**entry.data, **entry.options})
+            and not entry.runtime_data.thermal_params.dhw_enabled)
 
 
 for _stp_name, _stp_data in _AS_ABSENT.items():
-    _stp_opts, _ = _stp_call(_stp_data, {"house_thermal_mass": 12.0})
+    (_stp_opts,), _, _stp_err = _stp_call([_stp_data], {"house_thermal_mass": 12.0})
     R.check(
-        f"set_thermal_parameters, hot water {_stp_name}, house_thermal_mass alone: stored "
-        "(the null arm)",
-        _stp_opts.get("house_thermal_mass") == 12.0, f"stored {_stp_opts}",
+        f"set_thermal_parameters, hot water {_stp_name}, house_thermal_mass alone: accepted "
+        "and stored (the null arm)",
+        _stp_err is None and _stp_opts.get("house_thermal_mass") == 12.0,
+        f"stored {_stp_opts}, refused {_stp_err!r}",
     )
     for _stp_key, _stp_val in _STP_KEYS.items():
         for _stp_pname, _stp_payload in (
             ("alone", {_stp_key: _stp_val}),
             ("beside house_thermal_mass", {_stp_key: _stp_val, "house_thermal_mass": 12.0}),
         ):
-            _stp_opts, _stp_entry = _stp_call(_stp_data, _stp_payload)
-            _stp_kept = {k: v for k, v in _stp_payload.items() if k != _stp_key}
+            (_stp_opts,), (_stp_entry,), _stp_err = _stp_call([_stp_data], _stp_payload)
             R.check(
                 f"set_thermal_parameters, hot water {_stp_name}, {_stp_key} {_stp_pname}: "
-                f"{_stp_key} not stored, hot water still off",
-                _stp_key not in _stp_opts
-                and all(_stp_opts.get(k) == v for k, v in _stp_kept.items())
-                and not _as_services.dhw_enabled_from_config(
-                    {**_stp_entry.data, **_stp_entry.options}),
-                f"stored {_stp_opts}",
+                "refused, nothing stored, hot water still off",
+                _stp_err is not None
+                and _stp_err.translation_key == "set_thermal_params_no_hot_water"
+                and _stp_err.translation_placeholders == {"entry_ids": "e0", "keys": _stp_key}
+                and _stp_opts == {} and _stp_off(_stp_entry),
+                f"stored {_stp_opts}, refused {_stp_err!r}",
             )
+
+# The D12 routing matrix (fix-review block on aa303136): install (one tank entry,
+# one tank-less entry, both) x the call's entry_id (none, each entry) x the key
+# (each presence key, a key that is not hot water). Without entry_id the call
+# reaches every loaded entry. It is refused whole when a reached entry has no
+# hot water. With entry_id it reaches that entry alone, so a mixed install can
+# set its tank entry's keys. Each row: (install, its entries, entry_id, the ids
+# reached, the reached ids without hot water). The single-entry rows without
+# entry_id are the null control.
+_STP_TANK, _STP_BARE = _AS_PRESENT["tank"], {}
+_STP_ROUTES = (
+    ("one tank entry", [_STP_TANK], None, ("e0",), ""),
+    ("one tank entry", [_STP_TANK], "e0", ("e0",), ""),
+    ("one tank-less entry", [_STP_BARE], None, ("e0",), "e0"),
+    ("one tank-less entry", [_STP_BARE], "e0", ("e0",), "e0"),
+    ("a tank entry and a tank-less one", [_STP_TANK, _STP_BARE], None, ("e0", "e1"), "e1"),
+    ("a tank entry and a tank-less one", [_STP_TANK, _STP_BARE], "e0", ("e0",), ""),
+    ("a tank entry and a tank-less one", [_STP_TANK, _STP_BARE], "e1", ("e1",), "e1"),
+)
+for _stp_name, _stp_entries, _stp_target, _stp_reached, _stp_bare_ids in _STP_ROUTES:
+    _stp_route = f"entry_id {_stp_target}" if _stp_target else "no entry_id"
+    for _stp_key, _stp_val in (*_STP_KEYS.items(), ("house_thermal_mass", 12.0)):
+        _stp_payload = {_stp_key: _stp_val, **({"entry_id": _stp_target} if _stp_target else {})}
+        _stp_all, _stp_made, _stp_err = _stp_call(_stp_entries, _stp_payload)
+        _stp_refuse = _stp_key in _STP_KEYS and bool(_stp_bare_ids)
+        if _stp_refuse:
+            _stp_ok = (
+                _stp_err is not None
+                and _stp_err.translation_key == "set_thermal_params_no_hot_water"
+                and _stp_err.translation_placeholders == {"entry_ids": _stp_bare_ids,
+                                                          "keys": _stp_key}
+                and all(o == {} for o in _stp_all)
+                and all(_stp_off(e) for e, d in zip(_stp_made, _stp_entries) if d is _STP_BARE))
+        else:
+            _stp_ok = _stp_err is None and all(
+                (o.get(_stp_key) == _stp_val and "entry_id" not in o)
+                if e.entry_id in _stp_reached else o == {}
+                for o, e in zip(_stp_all, _stp_made))
+        R.check(
+            f"set_thermal_parameters over {_stp_name}, {_stp_route}, {_stp_key}: "
+            + (f"refused naming {_stp_bare_ids}, nothing stored on any entry" if _stp_refuse
+               else f"stored on {', '.join(_stp_reached)} only"),
+            _stp_ok,
+            f"stored {_stp_all}, refused {_stp_err!r}",
+        )
+
+# The zone refusals judge the entries the call reaches, as the hot-water one
+# does. A one-zone entry beside a two-zone one takes house_thermal_mass when the
+# call names it. The two-zone one takes a floor's mass when named. A call
+# reaching both is still refused, as before entry_id existed.
+_STP_ONE, _STP_TWO = {"two_zone_mode": "off"}, {"upper_floor_thermal_mass": 3.0,
+                                                 "lower_floor_thermal_mass": 4.5}
+for _stp_key, _stp_target, _stp_reached, _stp_why in (
+    ("house_thermal_mass", None, (), "set_thermal_params_house_field_two_zone"),
+    ("house_thermal_mass", "e0", ("e0",), None),
+    ("upper_floor_thermal_mass", None, (), "set_thermal_params_zone_field_one_zone"),
+    ("upper_floor_thermal_mass", "e1", ("e1",), None),
+):
+    _stp_payload = {_stp_key: 7.0, **({"entry_id": _stp_target} if _stp_target else {})}
+    _stp_all, _stp_made, _stp_err = _stp_call([_STP_ONE, _STP_TWO], _stp_payload)
+    R.check(
+        f"set_thermal_parameters over a one-zone entry and a two-zone one, "
+        f"{f'entry_id {_stp_target}' if _stp_target else 'no entry_id'}, {_stp_key}: "
+        + (f"refused ({_stp_why}), nothing stored" if _stp_why
+           else f"stored on {_stp_target} only"),
+        (_stp_err is not None and _stp_err.translation_key == _stp_why
+         and all(o == {} for o in _stp_all)) if _stp_why else
+        (_stp_err is None and all(
+            (o.get(_stp_key) == 7.0) if e.entry_id in _stp_reached else o == {}
+            for o, e in zip(_stp_all, _stp_made))),
+        f"stored {_stp_all}, refused {_stp_err!r}",
+    )
 
 for _stp_name, _stp_data in _AS_PRESENT.items():
     for _stp_key, _stp_val in _STP_KEYS.items():
-        _stp_opts, _stp_entry = _stp_call(_stp_data, {_stp_key: _stp_val, "house_thermal_mass": 12.0})
+        (_stp_opts,), (_stp_entry,), _stp_err = _stp_call(
+            [_stp_data], {_stp_key: _stp_val, "house_thermal_mass": 12.0})
         R.check(
-            f"set_thermal_parameters, hot water as a {_stp_name}, {_stp_key}: stored as sent "
-            "(the null control)",
-            _stp_opts.get(_stp_key) == _stp_val and _stp_opts.get("house_thermal_mass") == 12.0
+            f"set_thermal_parameters, hot water as a {_stp_name}, {_stp_key}: accepted and "
+            "stored as sent (the null control)",
+            _stp_err is None
+            and _stp_opts.get(_stp_key) == _stp_val and _stp_opts.get("house_thermal_mass") == 12.0
             and _as_services.dhw_enabled_from_config({**_stp_entry.data, **_stp_entry.options}),
-            f"stored {_stp_opts}",
+            f"stored {_stp_opts}, refused {_stp_err!r}",
         )
 
 
@@ -2602,6 +2864,53 @@ R.check(
     "key, filled with the slot's own times (#3798)",
     _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
 )
+# The untranslated fallback of each of those refusals (#3798 remainder,
+# R11-SEAM-product-text): the message an install without the translation, or
+# a log, reads. It is the key's catalogue English filled from the key's own
+# fields, never the exception's English: every route the services take to a
+# window or manual-plan refusal is driven, and each message is compared whole. Null control: the exception's
+# own text, which the base spliced in, is named in each row's detail.
+def _tk_fallback(service, data):
+    try:
+        _fl_aio.run(_tk_hass.services.async_call(
+            "heatpump_optimizer", service, data, blocking=True, return_response=True))
+    except _AdHomeAssistantError as err:
+        return err.translation_key, err.args[0] if err.args else None, str(err.__cause__ or "")
+    return None, None, ""
+
+
+for _tk_service, _tk_data, _tk_want in (
+    ("apply_schedule", {"dhw_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("apply_schedule", {"quiet_off_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("set_thermal_parameters", {"dhw_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("set_thermal_parameters", {"quiet_off_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("simulate_plan", {"dhw_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("apply_manual_plan", {
+        "expires_at": "2031-01-01T00:00:00",
+        "space_slots": [{"start": "2030-06-01T10:00:00", "end": "2030-06-01T09:00:00"}]},
+     "A slot ends at 2030-06-01T09:00:00, which is not after its start at 2030-06-01T10:00:00"),
+):
+    _tk_key, _tk_msg, _tk_cause = _tk_fallback(_tk_service, _tk_data)
+    R.check(
+        f"{_tk_service} {sorted(_tk_data)[-1]}: the refusal's untranslated fallback is "
+        "built from its key's fields, not the exception's English (#3798)",
+        _tk_key is not None and _tk_msg == _tk_want
+        and not (_tk_cause and _tk_cause in _tk_msg),
+        f"key={_tk_key!r} message={_tk_msg!r} cause={_tk_cause!r}",
+    )
+# The catalogue fill's own edges: a key the catalogue lacks, or a placeholder
+# its message names and the caller does not fill, leaves the key, never a
+# raise inside a raise. Null control: a full fill reads the catalogue's text.
+from heatpump_optimizer import services as _tk_services  # noqa: E402
+
+R.check(
+    "a refusal's fallback for an unknown key or an unfilled placeholder is the key itself",
+    _tk_services._english("windows_no_such_rule", {"token": "x"}) == "windows_no_such_rule"
+    and _tk_services._english("windows_invalid_hour", {}) == "windows_invalid_hour"
+    and _tk_services._english("windows_invalid_hour", {"token": "25"})
+    == 'Invalid time window: "25" is later than 24:00',
+    _tk_services._english("windows_invalid_hour", {}),
+)
 # Every other manual-plan rule the service reaches, each read for its key and
 # for the values it fills, against the call's own input. The slot times carry
 # an explicit offset, so the parsed slot's isoformat() is the caller's string.
@@ -2774,6 +3083,131 @@ R.check(
     [(hit.entity_id, hit.score, hit.runner_up) for hit in _nmp_on_margin]
     == [("sensor.pump_alpha", 0.75, 0.5)],
     f"{_nmp_on_margin}",
+)
+
+
+# ---------------------------------------------------------------------------
+# R11-SEAM-product-text: the layout catalog's emitter names, and the buffer
+# named by its modelled role. Two layouts name a floor by an emitter (the
+# valve's floor "the radiators", the other "the slab"); an install whose
+# answer for that floor says otherwise reads the positional text, as the
+# card's zone boxes do. Null control: an answer that agrees, or none, keeps
+# the catalog byte-identical to the one an install with no answers gets.
+# ---------------------------------------------------------------------------
+R.section("R11-SEAM-product-text: layout and buffer text name what is configured")
+
+from heatpump_optimizer import const as _pt_const  # noqa: E402
+from heatpump_optimizer import topology as _pt_topo  # noqa: E402
+
+# Zones x upper answer x lower answer, each an emitter, not given, or invalid.
+_pt_answers = (*_pt_topo.EMITTERS, None, "steam")
+_pt_cases = [(two, up, lo) for two in (False, True) for up in _pt_answers for lo in _pt_answers]
+
+_pt_layout_want = {
+    "en": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Valve on the radiators, slab fed direct",
+            "Valve on the upper floor, lower floor fed direct"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separate slab shunt", "Separate lower floor shunt"),
+    },
+    "sv": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil på elementen, plattan matas direkt",
+            "Ventil på övervåningen, nedervåningen matas direkt"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat plattshunt", "Separat shunt för nedervåningen"),
+    },
+    "de": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil am Heizkörperkreis, Estrich direkt versorgt",
+            "Ventil am Obergeschoss, Untergeschoss direkt versorgt"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: (
+            "Separate Estrich-Beimischung", "Separate Beimischung im Untergeschoss"),
+    },
+}
+
+
+def _pt_catalog(two, up, lo, language):
+    cfg = {"two_zone_mode": "on" if two else "off", "mixing_valve_mode": "manual"}
+    if up is not None:
+        cfg[_pt_const.CONF_UPPER_EMITTER] = up
+    if lo is not None:
+        cfg[_pt_const.CONF_LOWER_EMITTER] = lo
+    return _pt_topo.describe_setup(cfg, language)["catalog"]
+
+
+def _pt_contradicts(up, lo):
+    return up == "floor" or lo == "radiators"
+
+
+_pt_rows = {
+    (two, up, lo, lang): _pt_catalog(two, up, lo, lang)
+    for (two, up, lo) in _pt_cases for lang in _pt_layout_want
+}
+_pt_bad = [
+    (k, e["key"], e["label"])
+    for k, cat in _pt_rows.items() for e in cat
+    if e["key"] in _pt_layout_want[k[3]]
+    and e["label"] != _pt_layout_want[k[3]][e["key"]][_pt_contradicts(k[1], k[2])]
+]
+R.check(
+    f"layout catalog: each emitter-named layout is named by the answers ({len(_pt_rows)} rows)",
+    len(_pt_rows) == 96 and not _pt_bad, str(_pt_bad[:4]),
+)
+# The positional text replaces the whole entry's prose, description and
+# requirement included: no "slab" or "radiator" word is left in it.
+_pt_words = ("slab", "radiator", "platt", "element", "Estrich", "Heizkörper")
+_pt_left = [
+    (k, e["key"], f) for k, cat in _pt_rows.items() if _pt_contradicts(k[1], k[2])
+    for e in cat if e["key"] in _pt_layout_want[k[3]]
+    for f in ("label", "description", "requirement") if any(w in e[f] for w in _pt_words)
+]
+R.check("layout catalog: a contradicted layout's text names no emitter", not _pt_left, str(_pt_left[:4]))
+# Null control: rows whose answers agree (or are not given) carry the catalog
+# of an install with no answers at all, every field byte-identical.
+_pt_null = [k for k, cat in _pt_rows.items()
+            if not _pt_contradicts(k[1], k[2]) and cat != _pt_catalog(k[0], None, None, k[3])]
+R.check("layout catalog: agreeing or absent answers keep the catalog byte-identical",
+        not _pt_null, str(_pt_null[:4]))
+
+
+# The buffer: a buffer the model does not run as a store is the system's
+# water (the card's box, R11 D12 G6). Its probe's slot and the config flow's
+# summary heading say so. A store keeps "Buffer tank", or "Heat pump tank"
+# beside a modelled wood store. The matrix: store or not x valve or not x one
+# or two modelled tanks x language.
+_pt_buf_want = {
+    "en": ("System water temperature", "Buffer tank temperature", "System water",
+           "Buffer tank", "Heat pump tank"),
+    "sv": ("Systemvattnets temperatur", "Buffertankens temperatur", "Systemvatten",
+           "Buffertank", "Värmepumpstank"),
+    "de": ("Systemwassertemperatur", "Pufferspeichertemperatur", "Systemwasser",
+           "Pufferspeicher", "Wärmepumpenspeicher"),
+}
+_pt_buf_bad = []
+_pt_buf_n = 0
+_pt_stores = set()
+for _pt_vol in (20.0, 750.0):
+    for _pt_valve in ("none", "manual"):
+        for _pt_lang, _pt_w in _pt_buf_want.items():
+            _pt_d = _pt_topo.describe_setup(
+                {"buffer_tank_volume": _pt_vol, "mixing_valve_mode": _pt_valve}, _pt_lang)
+            _pt_store = _pt_d["buffer"]["is_store"]
+            _pt_stores.add((_pt_valve, _pt_store))
+            _pt_slot = [s["label"] for s in _pt_d["slots"]
+                        if s["key"] == _pt_const.CONF_BUFFER_TANK_TEMP_ENTITY]
+            if _pt_slot != [_pt_w[0] if not _pt_store else _pt_w[1]]:
+                _pt_buf_bad.append(("slot", _pt_vol, _pt_valve, _pt_lang, _pt_slot))
+            for _pt_two in (False, True):
+                _pt_buf_n += 1
+                _pt_text = _pt_topo.render_text_summary({**_pt_d, "two_tank_modelled": _pt_two})
+                _pt_head = _pt_w[2] if not _pt_store else _pt_w[4 if _pt_two else 3]
+                if f"\n{_pt_head}: {_pt_vol:.0f} L" not in _pt_text:
+                    _pt_buf_bad.append(("summary", _pt_vol, _pt_valve, _pt_lang, _pt_two))
+R.check(
+    f"buffer: the slot and the summary heading name the buffer by its modelled role "
+    f"({_pt_buf_n} rows, both store answers reached)",
+    _pt_buf_n == 24 and not _pt_buf_bad and {st for _, st in _pt_stores} == {False, True},
+    f"{_pt_buf_bad[:4]} stores={sorted(_pt_stores)}",
 )
 
 
