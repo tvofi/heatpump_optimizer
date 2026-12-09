@@ -1,0 +1,5 @@
+CARRY-MISSING R11-MUTATION-SURVIVOR-ROUTING body item e6d5aeee: not in its brief or carries: "- fixer.md: cost: `mutant_run.py --probe` with `--cmd 'python3 tests/entities.py'` still costs about"
+CARRY-LANDED: 1 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
