@@ -1,2 +1,3 @@
 1796776940 INIT r11-plan-capacity-pauses-4172-d09
 1796776949 HB alive
+1796776973 CKPT merged origin/main; re-recording self-tests-outside-seat snapshot 05cba37f0881
