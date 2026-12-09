@@ -1465,6 +1465,9 @@ def cases(m) -> dict[str, bool]:
             and len(mpr.cur["items"].get("item batches", {})) == 9 \
             and sorted(mpr.cur["items"].get("release assets", {})) == ["3"] and mpr.man["scope"] == m.SCOPE == "current" \
             and "window" not in mpr.man and "window" not in mpr.cur
+        r["current scope: the alert lists and milestones are asked state=open, so a fixed alert or a closed milestone is not read"] = \
+            all(any(f"/{l_}?state=open&" in p_ for p_ in pr.fresh) for l_ in ("code-scanning/alerts", "secret-scanning/alerts", "dependabot/alerts", "milestones")) \
+            and not any(("/alerts" in p_ or "/milestones" in p_) and "state=open&" not in p_ for p_ in pr.fresh)
         once = lambda mm, k_: [x for x in mm.man["sources"].get(k_, {}).get("not_reached", []) if x.startswith("scope: ")]  # noqa: E731
         mpr2, _ = mirror(Path(td) / "pr", pr, only=every)  # a second pass states each scope again, never twice
         r["current scope: each source writes exactly one scope line naming an enumerator"] = \
@@ -1611,6 +1614,9 @@ MUTANTS = {
     "site prefix": ("                    if nxt.startswith(self.site) and nxt not in seen:\n", "                    if nxt not in seen:\n", "stays on the site's own prefix"),
     "owner-only files": ("        os.chmod(tmp, 0o600)\n", "        os.chmod(tmp, 0o644)\n", "the files are owner-only"),
     "scope: closed items asked": ('"issues?state=open"', '"issues?state=all"', "current scope: a closed issue is not read"),
+    "scope: open code-scanning alerts": ('"code-scanning/alerts?state=open"', '"code-scanning/alerts"', "the alert lists and milestones are asked state=open"),
+    "scope: open dependabot alerts": ('"dependabot/alerts?state=open"', '"dependabot/alerts"', "the alert lists and milestones are asked state=open"),
+    "scope: open milestones": ('"milestones?state=open"', '"milestones?state=all"', "the alert lists and milestones are asked state=open"),
     "scope: S5 line": ('        self.scope_line("S5", "workflow runs', '        (lambda *_: None)("S5", "workflow runs', "a past run is not read"),
     "scope: line written": ('        nr[:] = [x for x in nr if not x.startswith("scope: ")] + ["scope: " + text]\n', '        nr[:] = [x for x in nr if not x.startswith("scope: ")]\n', "exactly one scope line naming an enumerator"),
     "scope: depth one": ('"--no-tags", "--prune", "--depth=1", origin]', '"--no-tags", "--prune", origin]', "one depth-1 fetch"),
