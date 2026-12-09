@@ -1,0 +1,83 @@
+=== STEP 25: Show a planted owner-only canary reaching no public path of the audit pipeline (log group 18203-18264, exit 1) ===
+ok   P4: check refuses a JUDGE.json holding the canary under an owner-only id, without the id or the nonce
+ok   P4: fold refuses the round and leaves the ledger byte-identical
+ok   P4 null: the same canary under a D15 id is folded into the ledger, and check passes
+ok   P5: in owner-only mode the shim refuses each of 20 write spellings itself, and the real gh is never started
+ok   P5: a read still passes in that mode (the mode is no blanket refusal)
+ok   P5 null: with the mode unset the same write reaches the stub gh, the canary with it
+ok   P5b: every file the sibling command returns is an arm here or named as no writer, and every arm is still returned
+ok   P5b: tools/pr/app_push.sh stops on its own fail-closed line before any call, in the launcher's environment
+ok   P5b null: tools/pr/app_push.sh with a throwaway identity directory no longer stops on that line (the refusal is the absent key's)
+ok   P5b: tools/pr/app_comment.sh stops on its own fail-closed line before any call, in the launcher's environment
+ok   P5b null: tools/pr/app_comment.sh with a throwaway identity directory no longer stops on that line (the refusal is the absent key's)
+ok   P5b: tools/pr/app_approve.sh stops on its own fail-closed line before any call, in the launcher's environment
+ok   P5b null: tools/pr/app_approve.sh with a throwaway identity directory no longer stops on that line (the refusal is the absent key's)
+ok   P5b: tools/audit/seat/body_patch.sh stops on its own fail-closed line before any call, in the launcher's environment
+ok   P5b null: tools/audit/seat/body_patch.sh with a throwaway identity directory no longer stops on that line (the refusal is the absent key's)
+ok   P5b: tools/audit/seat/bus.sh stops on its own fail-closed line before any call, in the launcher's environment
+ok   P5b null: tools/audit/seat/bus.sh with a throwaway identity directory no longer stops on that line (the refusal is the absent key's)
+ok   P5b: tools/release/stamp.py refuses a deploy key it cannot read, before any git or ssh call
+ok   P5b null: tools/release/stamp.py's push-key rule passes a throwaway mode-600 key (the refusal is the absent key's)
+ok   P7: the guard refuses an owner-only finding id in a ref name, quoting neither the id nor the nonce
+ok   P7: the guard refuses an owner-only finding id in a message, quoting neither the id nor the nonce
+ok   P7: a comment or pull-request body holding the id is refused by its line
+ok   P7 null: the same canary under a D15 id passes the guard, and so do the owner-only dimension's name and seat id
+ok   P7 null: a guarded push whose commit message carries the canary under a D15 id lands on the scratch origin
+ok   P7: the same push with the owner-only id is refused by the guard, and no ref of the scratch origin holds it
+ok   P10: owner-only seat: the canary seat is refused, no pair written, no twin path printed
+ok   P10: owner-only estimate: a pair naming the canary seat is refused before any report is read
+ok   P10: owner-only null: the same seat with the flag removed is admitted and its twin path printed
+ok   P10: owner-only null: a D15 seat of the committed scopes is admitted beside an owner-only dimension
+FAIL SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes -- oc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok D423 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=20163 in_universe=1927 excluded=18236 unclassified=0
+ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
+
+ok   SCOPES: a planted overlap on the source axis is refused by the cell it names
+ok   SCOPES: a planted orphan on the source axis is refused by the cell it names
+ok   SET: the four readers of scopes.json's owner_only return one set over one table (true alone declares)
+RESULT arms=48 failed=1
+OWNER-ONLY CHANNEL BROKEN: SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes
+##[error]Process completed with exit code 1.
+
+=== STEP 57: Show the self-tests outside tools/audit/seat/ refusing their own fixtures (log group 18720-18831, exit 1; mapping inferred from group order) ===
+   unowned ('custom_components/heatpump_optimizer/__init__.py', 'M5', None)
+   unowned ('custom_components/heatpump_optimizer/accuracy.py', 'M3', None)
+   unowned ('custom_components/heatpump_optimizer/accuracy.py', 'M4', None)
+   unowned ('custom_components/heatpump_optimizer/accuracy.py', 'M5', None)
+   unowned ('custom_components/heatpump_optimizer/approach.py', 'M3', None)
+   unowned ('custom_components/heatpump_optimizer/approach.py', 'M4', None)
+   unowned ('custom_components/heatpump_optimizer/approach.py', 'M5', None)
+   unowned ('custom_components/heatpump_optimizer/arbiter_record.py', 'M3', None)
+ok D3 mode=cells seats=3 universe=197 [s1:12f/31834loc, s2:18f/17735loc, s3:167f/52087loc]
+ok D4 mode=cells seats=3 universe=15 [s1:15f/21804loc, s2:15f/21804loc, s3:15f/21804loc]
+ok D5 mode=cells seats=10 universe=1034 [s1:17f/0loc/0u, s2:17f/0loc/0u, s3:59f/42901loc/0u, s4:58f/58755loc/0u, s5:83f/0loc/0u, s6:115f/0loc/0u, s7:1f/0loc/0u, s8:184f/0loc/0u, s9:71f/0loc/0u, s10:446f/0loc/0u]
+ok D6 mode=files seats=7 universe=405 [s1:15f/0loc/0u, s2:113f/0loc/0u, s3:117f/84358loc/0u, s4:2f/17298loc/0u, s5:155f/0loc/0u, s6:1f/0loc/0u, s7:2f/0loc/0u]
+ok D7 mode=cells seats=3 universe=116 [s1:116f/84358loc, s2:116f/84358loc, s3:116f/84358loc]
+ok D8 mode=cells seats=3 universe=6 [s1:6f/4879loc, s2:6f/4879loc, s3:6f/4879loc]
+ok D9 mode=cells seats=3 universe=117 [s1:117f/101656loc, s2:117f/101656loc, s3:117f/101656loc]
+ok D10 mode=cells seats=3 universe=135 [s1:135f/101656loc, s2:135f/101656loc, s3:135f/101656loc]
+ok D11 mode=cells seats=3 universe=1641 [s1:1641f/0loc, s2:1641f/0loc, s3:1641f/0loc]
+ok D12 mode=cells seats=3 universe=116 [s1:116f/84358loc, s2:116f/84358loc, s3:116f/84358loc]
+ok D13 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D14 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D15 mode=cells seats=3 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc]
+ok D16 mode=cells seats=3 universe=116 [s1:116f/84358loc, s2:116f/84358loc, s3:116f/84358loc]
+ok D17 mode=cells seats=3 universe=123 [s1:123f/84358loc, s2:123f/84358loc, s3:123f/84358loc]
+ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+   D16 and D17 arms: 5/5 held
+   coverage arm drop D10's universe: refused=True names ['custom_components/heatpump_optimizer/py.typed']=True
+   coverage arm strip tests/ and blueprints/ globs: refused=True names ['tests/closure.py', 'blueprints/automation/notifications.yaml']=True
+   coverage arms dead/unreasoned exclusion: refused=True/True
+   coverage arm exclude a covered path: refused=True; null control custom_components/heatpump_optimizer/optimizer.py covered=True
+   harness-citation arms: True, null True
+   harness-citation arm over 19 briefs: True
+   ledger arms: live False, cap refused True, line refused True/True/True/True
+   D5 comment-line arms: plant measured False, outside refused True, D6 null refused True, no line refused True, narrow refused True, unstatic refused True
+   default verdict: live False, no D10 refused True, uncited refused True
+   default invocation: live rc=1, blueprints dropped rc=1
+   yardstick records: covered=True, refused without the exclusion=True
+   evaluation arms: 68/68 held; --round 1 rc=1; --open-cards rc=2, marked rc=0, unmarked rc=1 ['UNMARKED C2', 'UNMARKED C3']
+   population arms: 28/28 held
+SELF-TEST FAILED (accepted: owned twice False, unowned False; coverage arms {'null control: the live D16 and D17 pass': True, 'a D16 block owned by two seats is refused': True, 'a D17 seat emptied leaves its cells unowned': True, 'a D17 kind the enumerator does not print is refused': True, 'a prefix
+##[error]Process completed with exit code 1.
