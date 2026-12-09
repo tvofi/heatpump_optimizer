@@ -22,6 +22,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-TOOLCHAIN-FRESHNESS (stage carries-open, branch `fix/r11-toolchain-freshness`): `git fetch origin fix/r11-toolchain-freshness && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-SEAM-store-cells-loaders (stage in-progress, branch `fix/r11-seam-store-cells-loaders`): `git fetch origin fix/r11-seam-store-cells-loaders && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-D12-idle-floor (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-house (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-apply-schedule-dhw (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-D12-no-indoor-learners (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -40,8 +41,12 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-REINTAKE-card-slot-floor (stage in-progress, branch `handoff/r11-reintake-card-slot-floor`): `git fetch origin handoff/r11-reintake-card-slot-floor && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-REINTAKE-test-barriers (stage in-progress, branch `handoff/r11-reintake-test-barriers`): `git fetch origin handoff/r11-reintake-test-barriers && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-narrative (stage in-progress, branch `fix/r11-mutpin-narrative`): `git fetch origin fix/r11-mutpin-narrative && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-MUTPIN-optimizer (stage in-progress, branch `fix/r11-mutpin-optimizer`): `git fetch origin fix/r11-mutpin-optimizer && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-TRAIN-THROUGHPUT (stage in-progress, branch `fix/r11-train-throughput-p1`): `git fetch origin fix/r11-train-throughput-p1 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-RUNS-RESIDUE (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-DX0-MIRROR-CURRENT (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-PROMPT-CACHE (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-CI-RATE-BUDGET-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-HOTFIX-CI-RATCHET-D09 (stage in-progress, branch `handoff/r11-hotfix-ci-ratchet-d09`): `git fetch origin handoff/r11-hotfix-ci-ratchet-d09 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
 Ready next (after-edges satisfied; nothing open constrains them): R11-CI-MUTATION-BUDGET, R11-CI-RATE-BUDGET-P2, R11-D0-SOLVER-BASINS, R11-D12-WOOD-MIX-PROBE-TEXT, R11-D12-apply-schedule-dhw, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-idle-floor, R11-D12-no-indoor-house, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-D3-PINS-ok-value, R11-DX0-MIRROR-CURRENT, R11-DX0-OWNER-ACTS, R11-HOTFIX-CI-RATCHET-D09, R11-MUTPIN-coordinator, R11-MUTPIN-manual-plan, R11-MUTPIN-narrative, R11-MUTPIN-optimizer, R11-MUTPIN-repairs, R11-MUTPIN-sensor, R11-MUTPIN-topology, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-RUNS-RESIDUE, R11-OWNER-FLOW-METER-HEAT-P2, R11-OWNER-WOOD-COST-SAVING, R11-PROMPT-CACHE, R11-RECUT-dhw-charge-heat, R11-REINTAKE-card-slot-floor, R11-REINTAKE-dhw-seeds, R11-REINTAKE-test-barriers, R11-SEAM-product-text, R11-SEAM-store-cells-loaders, R11-TOOLCHAIN-FRESHNESS, R11-TRAIN-THROUGHPUT
