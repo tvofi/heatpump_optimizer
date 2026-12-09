@@ -31,11 +31,12 @@ The option text (`strings.json`, `translations/en.json`, `de.json`, `sv.json`, `
 
 ## Head
 
-`708f4fce45ac4d96a8b09069219ddd78b28d2c6e` is the head: d54157b08e plus three commits repairing the red `arch-score / arch-score` (run 48278932074, `coord_footprint 2469->2470`). `date -u` 2026-12-09, origin/main 436c55a491 as merge base; `git merge-tree --write-tree origin/main HEAD` reports no conflict, so main is not re-merged.
+`543558992be7746cf1b520cbf343b941e299b540` is the head: d54157b08e plus four commits repairing the red `arch-score / arch-score` (run 48278932074, `coord_footprint 2469->2470`). `date -u` 2026-12-09, origin/main 436c55a491 as merge base; `git merge-tree --write-tree origin/main HEAD` reports no conflict, so main is not re-merged.
 
 - 6dc05b96e2: the setup's `if why:` branch (the one logic statement 4fe8ec7318 added to `HeatPumpOptimizerCoordinator._async_setup_peak_guard`) moves into `GuardState.warn_if_dormant(meter)` in `power_guard.py`, beside `dormant_reason`, which it reads; the coordinator's call is a bare delegation (`self._peak_guard.warn_if_dormant(entity)`), which `footprint.py` reads as plumbing. `tests/features_actuation.py`'s log check attaches to the `power_guard` logger names in place of the coordinator's. Behaviour unchanged: the same message, once, at setup, on the same rows.
 - 40d5759d5f records the rows the move lowered (`python3 tests/structure.py --record`).
 - 708f4fce45: the `if why:` ledger pin follows its site (`mutation_table.py --pin-killed`, below).
+- 543558992b: `tests/entities.py`'s R10 N-log-flood barrier keys each WARNING site by (file, function); the setup-only dormant warning's entry moves from `("coordinator.py", "_async_setup_peak_guard")` to `("power_guard.py", "warn_if_dormant")` under the same "not reached per cycle" reason (still called only from the setup). At 708f4fce45 `PYTHONPATH=tests/hastub python3 tests/entities.py` printed `1 of 2926 ENTITY CHECKS FAILED` on that barrier (`mismatch {('coordinator.py', '_async_setup_peak_guard'): (0, 1), ('power_guard.py', 'warn_if_dormant'): (1, 0)}`); at 543558992b `ALL 2926 ENTITY CHECKS PASSED`, rc 0, 839 s.
 
 **Alternatives and why each lost.** (1) A module-level helper in `coordinator.py` taking the guard: the same logic moved to a path `coord_footprint` does not read and a module that orchestrates, the step-17 shape "code moved to an unmeasured path". (2) Dropping the lever-less warning: deletes working functionality the reviewer's check pins. (3) Writing the reason into the guard's `evidence` list instead of the log: changes the diagnostics surface, not only where the decision lives. The guard's module owns whether the guard can act, so it owns saying so.
 
@@ -127,7 +128,7 @@ The other 14 rows pass at all three trees, so the change moves only the lever-le
 
 ## Figures
 
-- At 708f4fce45, `PYTHONPATH=tests/hastub python3 tests/<script>.py` for the scope's scripts this repair reaches: `features_actuation.py` `ALL 121 FEATURE CHECKS (ACTUATION SEAM) PASSED`, `guard_pins.py` `ALL 506 GUARD PIN CHECKS PASSED`, `arch_score_head.py` `ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED`, `typing_ruler.py` `ALL 12 typing-ruler source checks PASSED`, `structure.py` `STRUCTURE RATCHET PASSED`. `tests/closure.py select --diff $(git merge-base origin/main HEAD)`: `MODE: SCOPED -- 30 script(s) run, 10 scoped out.` The rest is CI's.
+- At 708f4fce45 (production and these scripts equal at 543558992b), `PYTHONPATH=tests/hastub python3 tests/<script>.py` for the scope's scripts this repair reaches: `features_actuation.py` `ALL 121 FEATURE CHECKS (ACTUATION SEAM) PASSED`, `guard_pins.py` `ALL 506 GUARD PIN CHECKS PASSED`, `arch_score_head.py` `ALL 18 ARCHITECTURE SCORE HEAD CHECKS PASSED`, `typing_ruler.py` `ALL 12 typing-ruler source checks PASSED`, `harness_headers.py` `ALL 112 HARNESS HEADER CHECKS PASSED`, `entities.py` at 543558992b `ALL 2926 ENTITY CHECKS PASSED`, `structure.py` `STRUCTURE RATCHET PASSED`. `tests/closure.py select --diff $(git merge-base origin/main HEAD)`: `MODE: SCOPED -- 30 script(s) run, 10 scoped out.` The rest is CI's.
 
 - `tests/doc_claims.py` (`PYTHONPATH=tests/hastub`): at f4870237cb `FAIL every options-field gate is a row's or a declared not-user-facing one [has_lever]` and `FAIL a new gated field no row names is red (null control)`, `2 of 461 checks FAILED`; at 9a40f14174 `ALL 461 checks PASSED`, rc 0.
 - `python3 -I tools/audit/enumerate.py --self-test --production` at 9a40f14174: `SELF-TEST passed (61 arms)`. `python3 -I tools/audit/enumerate.py d12-installs --markdown` with the row and the generator at f4870237cb: `REFUSE: not separable into axes and control surface: the control level it needs depends on the axes`; at 9a40f14174: `| Live peak guard [7] | needs hot-water tank or heat-curve entity | yes | yes | yes | yes | yes | yes | yes | needs hot-water tank or heat-curve entity | — |`.
@@ -146,7 +147,7 @@ The other 14 rows pass at all three trees, so the change moves only the lever-le
 `python3 tools/audit/archscore/score.py --diff 436c55a491 <head>`:
 
 - before, at d54157b08e: `Architecture score: dS -0.0006 WORSENS (inadmissible: coord_footprint 2469->2470)`
-- after, at 708f4fce45: `Architecture score: dS +0.0000 NULL`
+- after, at 708f4fce45 (production equal at 543558992b): `Architecture score: dS +0.0000 NULL`
 - `coord_footprint` 2470 -> 2469 (`score.py --diff d54157b08e 708f4fce45`: `dS +0.0006 IMPROVES`); no other metric moved.
 
 `python3 tests/structure.py` at the head: `STRUCTURE RATCHET PASSED`, after recording `class_excess_loc` 16925 -> 16923, `max_class_loc` 7584 -> 7582, `module_excess_loc` 21477 -> 21475 (the two coordinator lines moved).
