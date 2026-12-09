@@ -472,9 +472,9 @@ def lift_delivery(
     source: SourceStep | None, *, emitter_factor: float = 1.0,
 ) -> tuple[float, float, float, float]:
     """The scalar two-zone valve step's ``(q_rad, q_floor)`` from the store
-    and the source's kW on each circuit: ``delivery`` (the store law's,
-    already scaled) and no source heat where no source lifts this step, else
-    ``two_zone_lift`` at the curve the valve holds, ``emitter_factor`` applied
+    and the source's kW on each circuit. Where no source lifts this step:
+    ``delivery`` (the store law's, already scaled) and no source heat. Else
+    ``two_zone_lift`` at the curve ``flow_set``, ``emitter_factor`` applied
     there once."""
     if not (source_active(source) and source_lifts(p, True, two_tank_active(p, state))):
         return delivery[0], delivery[1], 0.0, 0.0
@@ -513,11 +513,10 @@ def metered_step(model: "ThermalModel", house_kw: float, dt_hours: float, step: 
     ``step`` runs the model's step from the same opening state each call. The
     first run, unforced, books the emitters' modelled mean m; the next runs
     the valve laws with the factor k = ``house_kw`` / m, constant over its
-    sub-steps. A subdivided step's tank feeds its own later sub-steps back,
-    so k is corrected by metered over delivered (k <- k x metered / d) until
-    the delivered mean is within ``METERED_TOLERANCE`` of the metered, at
-    most ``METERED_CORRECTIONS`` times, or the delivered mean is not
-    positive. The last pass is published: its state, and ``_step_house``
+    sub-steps. A subdivided step's tank feeds its own later sub-steps back.
+    So k is corrected by metered over delivered (k <- k x metered / d), at
+    most ``METERED_CORRECTIONS`` times. It stops once the delivered mean is
+    within ``METERED_TOLERANCE`` of the metered, or is not positive. The last pass is published: its state, and ``_step_house``
     (:class:`MeteredStep`), whose shortfall is the tank bound's refusal. A
     modelled mean of zero or less is left unforced: nothing is fabricated.
     An unvalved or direct-slab layout is the step itself: there the pump's

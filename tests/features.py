@@ -106642,10 +106642,10 @@ _hm_admits = [_hm_acc.MeasuredCop._admits(_hm_acc.ASK_UNOBTAINABLE, object(), _h
               for c in (_hm_house_cfg, _hm_flow_cfg, _hm_one)]
 R.check("carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True",
         _hm_admits == [True, False, True], str(_hm_admits))
-# The stored latch (check B, ruling 38f909719a: keep today's ScaleProbe.reset):
-# a stored does_not_follow loads with the restore due; on a measured-heat
-# install the cycle's reset(True) drops it, so no scale is owed and the
-# stored COP scale stays until heat folds walk it. The estimate twin keeps it.
+# The stored latch (check B, ruling 38f909719a: keep today's ScaleProbe.reset).
+# A stored does_not_follow loads with the restore due. On a measured-heat
+# install the cycle's reset(True) drops it: no scale is owed, and the stored
+# COP scale stays until heat folds walk it. The estimate twin keeps it.
 _hm_latch = _hm_acc.ScaleProbe.from_dict({"scale_response": "does_not_follow"})
 _hm_due = _hm_latch.restore_due
 _hm_latch.reset(_hm_tm.probe_install(_hm_flow_cfg).measured_heat)
@@ -106658,12 +106658,12 @@ R.check(
     and _hm_twin.owed_scale(lambda: 1.0, _HM_NOW) == 1.0,
 )
 
-# D12 rows on the reached axes the grid above leaves: a hybrid source in series
-# (store share plus source sum to the metered mean, the source booked and
-# moving down with it; below the return it also warms the store), the
-# R3 two-tank 4-way plant with a wood tank, and the DHW wood coil (applied in
-# the trajectory loop, never in simulate_step: the metered step is identical
-# with the coil on and off).
+# D12 rows on the reached axes the grid above leaves. A hybrid source in
+# series: store share plus source sum to the metered mean, the source booked
+# and moving down with it (below the return it also warms the store). The R3
+# two-tank 4-way plant with a wood tank. The DHW wood coil, applied in the
+# trajectory loop and never in simulate_step: the metered step is identical
+# with the coil on and off.
 _hm_src = _hm_vs.SourceStep(capacity_kw=float("inf"), hold_temp_c=None, design_spread_k=5.0)
 for _label, _kw in (("one zone", {}), ("two zones", {"two_zone_enabled": True})):
     _hm_m, _hm_s = _hm_model(300.0, **_kw)

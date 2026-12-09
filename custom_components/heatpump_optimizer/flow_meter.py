@@ -196,10 +196,11 @@ def house_probe_suggestions(config: Any) -> dict[str, Any]:
 
 
 def house_meter_refusal(page: Any, current: Any) -> dict[str, str]:
-    """The options flow's refusals of the house meter, judged like :func:`needs_probes`
-    on a save that changes one of :data:`HOUSE_HEAT_KEYS`: a house flow sensor
-    without both house probes, or on the layout whose slab bypasses the valve
-    (only the radiators' water passes the meter there)."""
+    """The options flow's refusals of the house meter, judged like
+    :func:`needs_probes` on a save that changes one of :data:`HOUSE_HEAT_KEYS`.
+    Refused: a house flow sensor without both house probes, and one on the
+    layout whose slab bypasses the valve, where only the radiators' water
+    passes the meter."""
     saved = {**current, **page}
     flow, *probes = HOUSE_HEAT_KEYS
     if not any(k in page and page[k] != current.get(k) for k in HOUSE_HEAT_KEYS) or not saved.get(flow):
@@ -212,13 +213,14 @@ def house_meter_refusal(page: Any, current: Any) -> dict[str, str]:
 
 def house_meter_page(page: dict[str, Any], current: Any) -> dict[str, Any]:
     """What a page saves of the house meter: without a house flow sensor in
-    force the two probe slots are dropped, so a kept pre-fill stores nothing.
+    force a probe slot's value is dropped, so a kept pre-fill stores nothing
+    (a cleared slot still clears).
     A pump-loop probe in a house slot while a valve or buffer separates the
     loops is logged, never refused."""
     saved = {**current, **page}
     flow, *probes = HOUSE_HEAT_KEYS
     if not saved.get(flow):
-        return {k: v for k, v in page.items() if k not in probes}
+        return {k: v for k, v in page.items() if k not in probes or not v}
     pump = {saved.get(k) for k in FLOW_HEAT_KEYS[1:]} - {None, ""}
     if _separated(saved) and pump & {saved.get(k) for k in probes}:
         _LOGGER.warning("House meter: a heat pump loop probe sits in a house probe slot, "
