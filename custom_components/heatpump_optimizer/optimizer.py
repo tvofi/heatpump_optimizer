@@ -110,13 +110,15 @@ from .thermal_model import (
     delivered_heat_kw,
     project_planned_levels,
     project_space_against,
+    weather_or_calm,
+    power_for_heat_per_cop_kw,
+    added_power_for_heat_per_cop_kw,
+)
+from .valve_store import (
     valve_charge_demand,
     valve_hold_temperature,
     valve_top_draw,
     valve_top_equilibrium,
-    weather_or_calm,
-    power_for_heat_per_cop_kw,
-    added_power_for_heat_per_cop_kw,
 )
 from .tariff import (
     CapacityTariff,
@@ -5269,7 +5271,7 @@ class HeatPumpOptimizer:
         outdoor_temps = weather.outdoor_temps
         humidity = weather.humidity
         schedule = np.asarray(result.power_schedule, dtype=float)
-        _, _, _, _, _, refused, _ = self.model.simulate_trajectory(
+        _, _, _, _, _, refused, _, _ = self.model.simulate_trajectory(
             initial_state=initial_state,
             power_schedule=schedule,
             weather=weather,
@@ -5509,7 +5511,7 @@ class HeatPumpOptimizer:
             """Compute the total cost with predictive weather anticipation."""
             space_power, dhw_plan_power, heat_power = _shipped_and_received(
                 self, space_power, dhw_plan_power, avail, descent)
-            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _ = (
+            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, _ = (
                 _space_traj(heat_power, buffer_exo_kw)
             )
 
@@ -5730,6 +5732,7 @@ class HeatPumpOptimizer:
             buffer_temps,
             _,
             wood_temps,
+            _,
         ) = _space_traj(_shipped_and_received(self, optimal_power, None, None)[2])
         # The achieved objective, for candidate comparison across valve
         # schedules. One extra evaluation, robust on the failure path too.
@@ -5981,7 +5984,7 @@ class HeatPumpOptimizer:
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
         published_end, achieved_objective = shipped.end, shipped.objective_value
-        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps = shipped.walk
+        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, _ = shipped.walk
 
         # Baseline cost. The reference holds the comfort schedule, not the comfort the plan
         # delivered (#2255): the baseline must not move with the plan's start.
