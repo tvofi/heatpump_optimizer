@@ -479,32 +479,57 @@ def lift_delivery(
     return float(lift[0]), float(lift[1]), float(lift[2]), float(lift[3])
 
 
+#: The metered step's fixed point (R11-OWNER-FLOW-METER-HEAT-P2, note dr-nsub):
+#: corrective passes after the first forced one, and the relative error of the
+#: delivered mean against the metered kW that stops them. Three corrections
+#: bring every row the tank bound leaves free within 0.0019 on the 10/35/100 L
+#: grid (``dev/audit/harnesses/r11_flow_meter_house_nsub.py``); a fourth moves
+#: no row the probe measured.
+METERED_CORRECTIONS = 3
+METERED_TOLERANCE = 1e-4
+
+
 def metered_step(model: "ThermalModel", house_kw: float, dt_hours: float, step: Callable[[], Any]) -> Any:
     """One valved step whose emitters deliver the metered ``house_kw``.
 
     ``step`` runs the model's step from the same opening state each call. The
-    first run, unforced, books the emitters' modelled mean; the second runs
-    the valve laws with the factor metered over modelled, so the mean
-    equals ``house_kw`` unless the tank bound binds (its shortfall is
-    ``_step_house_shortfall_kw``). A modelled mean of zero or less is left
-    unforced (``_step_house_unforced`` when heat was metered): nothing is
-    fabricated. An unvalved or direct-slab layout is the step itself: there
-    the pump's heat is the emitters'.
+    first run, unforced, books the emitters' modelled mean m; the next runs
+    the valve laws with the factor k = ``house_kw`` / m, constant over its
+    sub-steps. A subdivided step's tank feeds its own later sub-steps back,
+    so k is corrected by metered over delivered (k <- k x metered / d) until
+    the delivered mean is within ``METERED_TOLERANCE`` of the metered, at
+    most ``METERED_CORRECTIONS`` times, or the delivered mean is not
+    positive. The last pass is published: its state, and as
+    ``_step_house_shortfall_kw`` the metered less its mean, which is the
+    tank bound's refusal; ``_step_house_unconverged`` marks a last pass
+    outside tolerance and ``_step_house_passes`` counts the runs. A modelled
+    mean of zero or less is left unforced (``_step_house_unforced`` when
+    heat was metered): nothing is fabricated. An unvalved or direct-slab
+    layout is the step itself: there the pump's heat is the emitters'.
     """
     p = model.params
     model._step_house_shortfall_kw, model._step_house_unforced = 0.0, False
+    model._step_house_unconverged, model._step_house_passes = False, 1
     if not mixing_valve.is_throttling(p.mixing_valve_mode) or (p.two_zone_enabled and p.slab_fed_direct):
         return step()
-    first = step()
-    modelled_kw = model._step_emitter_kwh / dt_hours
-    if modelled_kw <= 0.0:
+    result = step()
+    delivered_kw = model._step_emitter_kwh / dt_hours
+    if delivered_kw <= 0.0:
         model._step_house_unforced = house_kw > 0.0
         model._step_house_shortfall_kw = house_kw
-        return first
-    model._emitter_factor = house_kw / modelled_kw
+        return result
+    factor = 1.0
     try:
-        second = step()
+        for _ in range(METERED_CORRECTIONS + 1):
+            factor *= house_kw / delivered_kw
+            model._emitter_factor = factor
+            result = step()
+            model._step_house_passes += 1
+            delivered_kw = model._step_emitter_kwh / dt_hours
+            if abs(delivered_kw - house_kw) <= METERED_TOLERANCE * house_kw or delivered_kw <= 0.0:
+                break
     finally:
         model._emitter_factor = 1.0
-    model._step_house_shortfall_kw = house_kw - model._step_emitter_kwh / dt_hours
-    return second
+    model._step_house_shortfall_kw = house_kw - delivered_kw
+    model._step_house_unconverged = abs(model._step_house_shortfall_kw) > METERED_TOLERANCE * house_kw
+    return result

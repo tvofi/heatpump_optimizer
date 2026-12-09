@@ -3129,11 +3129,14 @@ class ThermalModel:
     _step_source_kw: float = 0.0
     #: The house meter's emitter node (R11-OWNER-FLOW-METER-HEAT-P2), set by
     #: ``valve_store.metered_step``: the valve laws' factor, the emitters' kWh
-    #: this step, and the last metered step's shortfall kW and unforced flag.
+    #: this step, and the last metered step's shortfall kW, unforced and
+    #: not-converged flags and pass count.
     _emitter_factor: float = 1.0
     _step_emitter_kwh: float = 0.0
     _step_house_shortfall_kw: float = 0.0
     _step_house_unforced: bool = False
+    _step_house_unconverged: bool = False
+    _step_house_passes: int = 0
 
     def __init__(self, params: ThermalParameters) -> None:
         """Initialize the thermal model."""
