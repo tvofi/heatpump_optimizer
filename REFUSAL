@@ -1,10 +1,37 @@
-CARRY-MISSING R11-OUTSIDE-HYBRID-SOURCE-P2 body item 9c9c21e3: not in its brief or carries: '- From verdict a53e831ab7, finding 1: the terminal cap (`_source_capped`) books the end-of-horizon d'
-CARRY-MISSING R11-OUTSIDE-HYBRID-SOURCE-P2 body item 2b6ab7c0: not in its brief or carries: "- From verdict a53e831ab7, finding 2: design 558aa60aa6 section 5's map-on fixture (a terminal cap t"
-CARRY-MISSING R11-OUTSIDE-HYBRID-SOURCE-P2 body item 17e604f4: not in its brief or carries: "- From verdict a53e831ab7, finding 3: the design's section-4 D12 rows not in the part-2 matrix: comp"
-CARRY-MISSING R11-OUTSIDE-HYBRID-SOURCE-P2 body item cd1dfe98: not in its brief or carries: '- Part 3 (the freeze rows in `learning_freeze._ADDITIVE` and the `hybrid_manual` switch semantics) i'
-CARRY-MISSING R11-OUTSIDE-HYBRID-SOURCE-P2 body item eb3c7eae: not in its brief or carries: "- Roster Carry 4 (from r11-owner-flow-meter-heat-p2, item c51596e3: the approved flow-meter note's D"
-CARRY-MISSING R11-OUTSIDE-HYBRID-SOURCE-P2 body item ee78bfbf: not in its brief or carries: "- Roster Carry 5 (from r11-outside-thermal-price, item 2c593fbb: the hybrid source's own cost per kW"
-CARRY-LANDED: 6 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 84b68dc994c0, and CI runs nothing on a conflict; merge the base first
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:5124 RETURN_DEL: return extheat.reading_of(probe.value, probe.unit)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:51 CONST: EXTERNAL_HEAT_FLUE_ON_C = 30.0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:55 CONST: EXTERNAL_HEAT_POWER_ON_KW = 0.1
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:69 GUARD_OFF: if unit is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:71 CMP_BOUND: return value == 1.0 or value > EXTERNAL_HEAT_FLUE_ON_C
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:72 GUARD_OFF: if (unit := str(unit).strip()) in TEMPERATURE_UNIT_TO_C:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:73 CMP_BOUND: return value > EXTERNAL_HEAT_FLUE_ON_C
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:76 CMP_BOUND: return None if kw is None else kw > EXTERNAL_HEAT_POWER_ON_K
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/external_heat.py:76 RETURN_DEL: return None if kw is None else kw > EXTERNAL_HEAT_POWER_ON_K
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/inputs.py:293 GUARD_OFF: if window is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/inputs.py:298 CMP_BOUND*2: return window[0] <= value_c <= window[1]
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/inputs.py:298 RETURN_DEL: return window[0] <= value_c <= window[1]
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/inputs.py:1233 GUARD_OFF: if not plausible_c(key, value, reading.unit):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3488 CLAMP_DROP: return min(row_cost(values), source_price * sum(values))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3488 RETURN_DEL: return min(row_cost(values), source_price * sum(values))
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3778 GUARD_OFF: if fuel_cost_of is not None:  # per row, the scalar objectiv
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:3927 GUARD_OFF: if source_price is not None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5576 GUARD_OFF: if fuel_cost_of is not None:  # inside the objective both ar
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:348 GUARD_OFF: if series is None or cost is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:352 CMP_BOUND: priced = np.isfinite(cost) & (cost >= 0.0)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:353 CLAMP_DROP: cap = np.clip(np.asarray(series.capacity_kw, dtype=float), 0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:355 CMP_BOUND: if not np.any(capacity > 0.0):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:355 GUARD_OFF: if not np.any(capacity > 0.0):
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:357 RETURN_DEL: return replace(series, capacity_kw=capacity), np.where(price
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:365 RETURN_DEL: return math.fsum((cost * source_kw).tolist()) * dt
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:373 GUARD_OFF: if cost is None or source_kw is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:375 RETURN_DEL: return source_kw.tolist(), fuel_cost(cost, source_kw, dt)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:381 CMP_BOUND: if series is None or cost is None or not series.capacity_kw[
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:381 GUARD_OFF: if series is None or cost is None or not series.capacity_kw[
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/valve_store.py:383 RETURN_DEL: return float(cost[-1])
+CI PREDICT: 30 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against d6da72aa8cd9 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
