@@ -1,0 +1,26 @@
+surface         idle_kw meter  learned_idle  booked_kw  samples  evidence
+switch             0.15 True   0.15               0.00        0         0
+switch             0.15 False  None                  -        0         0
+switch             0.40 True   0.4                0.00       24         0
+switch             0.40 False  None                  -        0         0
+space_setpoint     0.15 True   0.15               0.00        0         0
+space_setpoint     0.15 False  None                  -        0         0
+space_setpoint     0.40 True   0.4                0.00       24         0
+space_setpoint     0.40 False  None                  -        0         0
+heat_curve         0.15 True   0.15               0.00        0         0
+heat_curve         0.15 False  None                  -        0         0
+heat_curve         0.40 True   0.4                0.00       24         0
+heat_curve         0.40 False  None                  -        0         0
+frequency          0.15 True   0.15               0.00        0         0
+frequency          0.15 False  None                  -        0         0
+frequency          0.40 True   0.4                0.00       24         0
+frequency          0.40 False  None                  -        0         0
+power              0.15 True   0.15               0.00        0         0
+power              0.15 False  None                  -        0         0
+power              0.40 True   0.4                0.00       24         0
+power              0.40 False  None                  -        0         0
+flow_setpoint      0.15 True   0.15               0.00        0         0
+flow_setpoint      0.15 False  None                  -        0         0
+flow_setpoint      0.40 True   0.4                0.00       24         0
+flow_setpoint      0.40 False  None                  -        0         0
+null controls: PASS

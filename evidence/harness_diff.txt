@@ -1,0 +1,40 @@
+2c2
+< switch             0.15 True   None               0.00        0         0
+---
+> switch             0.15 True   0.15               0.00        0         0
+4c4
+< switch             0.40 True   None               0.40       24        24
+---
+> switch             0.40 True   0.4                0.00       24         0
+6c6
+< space_setpoint     0.15 True   None               0.00        0         0
+---
+> space_setpoint     0.15 True   0.15               0.00        0         0
+8c8
+< space_setpoint     0.40 True   None               0.40       24        24
+---
+> space_setpoint     0.40 True   0.4                0.00       24         0
+10c10
+< heat_curve         0.15 True   None               0.00        0         0
+---
+> heat_curve         0.15 True   0.15               0.00        0         0
+12c12
+< heat_curve         0.40 True   None               0.40       24        24
+---
+> heat_curve         0.40 True   0.4                0.00       24         0
+14c14
+< frequency          0.15 True   None               0.00        0         0
+---
+> frequency          0.15 True   0.15               0.00        0         0
+16c16
+< frequency          0.40 True   None               0.40       24        24
+---
+> frequency          0.40 True   0.4                0.00       24         0
+18c18
+< power              0.15 True   None               0.00        0         0
+---
+> power              0.15 True   0.15               0.00        0         0
+20c20
+< power              0.40 True   None               0.40       24        24
+---
+> power              0.40 True   0.4                0.00       24         0
