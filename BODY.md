@@ -18,7 +18,7 @@ What this branch adds on top of the four heads:
 
 ## Head
 
-efb70431b6f8 (`git rev-parse HEAD`); merge base 53a7d0b2c4 (`git merge-base origin/main HEAD`); origin/main at 9a08a4a37f when measured. `tests/entities.py` at this head: `ALL 2926 ENTITY CHECKS PASSED`.
+625274c8c4be (`git rev-parse HEAD`), a 2-parent merge of efb70431b6 and origin/main 2c2d7a2dc3 by the clone's merge drivers (`claimnotes` resolved `tests/golden/claimed_drift.txt`, the ledger driver `tests/closures.json`), because GitHub's driverless merge of efb70431b6 conflicted; merge base 2c2d7a2dc3 (`git merge-base origin/main HEAD`), measured 2026-12-09 ~23:35Z. `tests/entities.py` at efb70431b6: `ALL 2926 ENTITY CHECKS PASSED`. The `## Raise justification` rows were measured at f7907a3259 against 53a7d0b2c4; `python3 tests/structure.py` passes at 625274c8c4be with the budget file unchanged.
 
 ## Mutation proof
 
@@ -58,7 +58,7 @@ Whichever pull request merges later merges main and re-measures at its own head.
 
 Raised under mandate 6893738184 (scope all, until 2026-12-15T12:00Z).
 
-Architecture score: dS -0.0006 WORSENS (inadmissible: coord_footprint 2478->2479), from `python3 -I tools/audit/archscore/score.py --diff 53a7d0b2c4377239a35341e4a17fb4f36a944d29 HEAD` at f7907a3259. `coord_footprint` 2478 -> 2479 is the only metric that moves. It is #4175's own move (2469 -> 2470 against its base), and the other three heads leave it flat.
+Architecture score: dS -0.0006 WORSENS (inadmissible: coord_footprint 2478->2479), from `python3 -I tools/audit/archscore/score.py --diff 53a7d0b2c4377239a35341e4a17fb4f36a944d29 HEAD` at f7907a3259, and the same line from `--diff 2c2d7a2dc3 HEAD` at 625274c8c4be. `coord_footprint` 2478 -> 2479 is the only metric that moves. It is #4175's own move (2469 -> 2470 against its base), and the other three heads leave it flat.
 
 ## Architecture score
 

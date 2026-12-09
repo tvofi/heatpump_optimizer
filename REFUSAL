@@ -1,6 +1,2 @@
-PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 2c2d7a2dc317, and CI runs nothing on a conflict; merge the base first
-CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
-CI PREDICT: 1 predicted red(s) on governance / wave-script against 53a7d0b2c437 -- repair before the handoff; the lines above name each arm's repair
-body_push: the predictor refuses this head (above); repair it, push the code, then the body
-body_push: REFUSED PREDICTOR
+body_push: REFUSE head-stale: ## Head does not name the handoff's code sha 625274c8c4be13a0a51b15f7ce27fd804ad5fe36; it names none
 exit 1
