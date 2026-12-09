@@ -37,7 +37,8 @@ no history -- no window, no other ref, no closed item, no edit, no event.
 Each source writes one `current state:` not_reached line naming what the
 scope leaves out and its enumerator. The cursor records the scope: a cursor
 written under the earlier windowed scope (or before it) resumes nothing; the
-run starts a new pass and says so in one line.
+run clears the corpus that scope stored, starts a new pass and says so in one
+line.
 MANIFEST.json holds each source's denominator -- enumerator, universe,
 examined, not_reached with a reason per unit -- and the scan's state. A unit
 GitHub no longer serves (404, 410) is `gone`, read once. A per-item read that
@@ -627,8 +628,10 @@ class Mirror:
         if self.cur.get("scope") != SCOPE and self.cur["state"] != "new":
             old = self.cur.get("window", {}).get("spec", "every row")
             self.say(f"corpus_mirror: the cursor was saved under the earlier scope (window {old}); this run reads the current state "
-                     "only: nothing is resumed, a new pass starts, and what the earlier scope stored stays under corpus/ until it is removed")
+                     "only: nothing is resumed, the corpus that scope stored is cleared, and a new pass starts")
+            shutil.rmtree(self.dir)  # its history (a full mirror, closed items, runs) is no part of the present state
             self.cur = {"lists": {}, "items": {}, "calls": {}, "pass": self.cur.get("pass", 0), "state": "complete"}
+            self.man = {"sources": {}}
         self.cur["scope"] = SCOPE
         if self.cur["state"] in ("new", "complete"):  # a new pass: every list is walked again, against its cached ETags
             for st in self.cur["lists"].values():
@@ -1455,9 +1458,11 @@ def cases(m) -> dict[str, bool]:
             cp_ = Path(td) / ("old" + str(len(extra))) / "corpus"
             os.makedirs(cp_, mode=0o700)
             (cp_ / "cursor.json").write_text(json.dumps({**old_cursor, **extra}))
+            os.makedirs(cp_ / "logs" / "900", mode=0o700)
+            (cp_ / "logs" / "900" / "x.txt").write_text("a past run's log")
             mo_, rc = mirror(cp_.parent, ow, said=said_o)
-            r[f"scope cursor: {label} resumes nothing: a new pass starts at page 1, reads every open item again, and one line says so"] = \
-                rc == 0 and mo_.cur["pass"] == 5 and mo_.cur["scope"] == m.SCOPE and "window" not in mo_.cur and "run logs" not in mo_.cur["items"] \
+            r[f"scope cursor: {label} resumes nothing: its corpus is cleared, a new pass starts at page 1, reads every open item again, and one line says so"] = \
+                rc == 0 and not (cp_ / "logs").exists() and mo_.cur["pass"] == 5 and mo_.cur["scope"] == m.SCOPE and "window" not in mo_.cur and "run logs" not in mo_.cur["items"] \
                 and sorted(mo_.cur["items"]["item batches"]) == ["1-3"] and sum(1 for c_ in ow.calls if "graphql" in c_[2:4]) == 1 \
                 and sum(1 for x in said_o if "a new pass starts" in x) == 1 and any("&page=1" in p_ for p_ in ow.fresh if "/issues?" in p_)
         np_, said_n = Stub(), []
@@ -1564,6 +1569,7 @@ MUTANTS = {
     "zip extracted": ('        if str(assets[i].get("name", "")).lower().endswith(".zip"):', "        if False:", "extracted once"),
     "scope line": ('        self.missed(s, "current state: " + text)\n', "        pass\n", "exactly one current state line"),
     "scope cursor": ('        if self.cur.get("scope") != SCOPE and self.cur["state"] != "new":', "        if False:", "resumes nothing"),
+    "scope corpus cleared": ("            shutil.rmtree(self.dir)  #", "            pass  #", "resumes nothing"),
     "scope cursor reset": ('            self.cur = {"lists": {}, "items": {}, "calls": {}, "pass": self.cur.get("pass", 0), "state": "complete"}',
                            '            self.cur["state"] = "complete"', "resumes nothing"),
 }
