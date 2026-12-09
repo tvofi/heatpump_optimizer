@@ -1,3 +1,4 @@
 1796815246 INIT r11-d12-idle-floor-4195-block
 1796815257 HB alive
 1796815383 CKPT test added, M8 killed snapshot cb49827721b2
+1796815799 DONE returned: handoff/r11-d12-idle-floor-4195-block bc7d3ead59, body 84ee0de5f8
