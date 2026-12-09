@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._power_to_displace_schedule CLAMP_DROP 40f9510e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            filtered.append(round(float(np.clip(effective, d_min, d_max)), 1))",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CLAMP_DROP (`filtered.append(round(float((effective)), 1))`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 40f9510e smoothed displace stays in its band'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}
