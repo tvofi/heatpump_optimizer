@@ -5,3 +5,4 @@
 1796831519 HB alive
 1796832124 HB alive
 1796832225 CKPT all 18 production mutants PROOF, self-test ok 101/183; scoped prepr running snapshot a1294adc899e
+1796832419 DONE handoff 6565083d30 + body 9dceb866b2; failed-list drop built with S3 sibling, 18/18 PROOF, prepr rc 0
