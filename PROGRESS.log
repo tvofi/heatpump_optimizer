@@ -1,2 +1,3 @@
 1796823677 INIT r11-hotfix-codescan-carried-4199-block
 1796823684 HB alive
+1796823832 CKPT re-cut on started_at<run_started_at, self-test 28/0, wip pushed snapshot 9bb8b2be8ec7
