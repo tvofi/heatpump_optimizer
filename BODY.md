@@ -194,7 +194,8 @@ Architecture score: dS +0.0000 NULL
 
 ## Red checks
 
-- `budget-raise-gate`: red by construction until an approving review at the head. The raise in a06b1a24cd (`class_excess_loc`, `module_excess_loc`, `seam_cut_total`; payments and archscore under `## Raise justification`) is decision 0013's: the owner's review, or an agent's under mandate 6893738184 (scope all). No cheaper detector exists: the gate is the instrument that asks for the approval. - `tests / mutation` (`mutation` in prepr's naming): predicted red on the sites the diff adds with no pin, until mutation-autofix pins them on the pull request. Each site is measured killed or triaged under `## Unpinned sites`. No cheaper detector is owed: prepr's step 7d and `ci_predict.py` already name them before the handoff, at no added standing cost.
+- `budget-raise-gate / budget-raise-gate`: red because the diff raises a budget, by construction until an approving review at the head. The raise in a06b1a24cd (`class_excess_loc`, `module_excess_loc`, `seam_cut_total`; payments and archscore under `## Raise justification`) is decision 0013's: the owner's review, or an agent's under mandate 6893738184 (scope all). No cheaper detector exists: the gate is the instrument that asks for the approval.
+- `tests / mutation` (`mutation` in prepr's naming): predicted red on the sites the diff adds with no pin, until mutation-autofix pins them on the pull request. Each site is measured killed or triaged under `## Unpinned sites`. No cheaper detector is owed: prepr's step 7d and `ci_predict.py` already name them before the handoff, at no added standing cost.
 
 ## Forward-carry
 
