@@ -37,3 +37,4 @@
 1796818715 HB alive
 1796819320 HB alive
 1796819486 CKPT handoff code 5915273c08 pushed; body_push REFUSED CARRY-LANDED; BLOCKED.md on handoff-wip snapshot 0f768e9c77f1
+1796819490 DONE stopped on CARRY-LANDED: code at handoff/ 5915273c08 (clean scoped prepr), body at handoff-wip/...-body fe6f1339e7, relay to fold the D8 carry and re-run body_push
