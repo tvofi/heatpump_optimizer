@@ -15895,7 +15895,8 @@
     "branch": null,
     "note": "cut 2026-12-07 by the orchestrator under mandate 6893738184: R11-OUTSIDE-START-APPROACH carries 1, 2 and 7, which #3907 did not build and no live group owns; overlap admitted (R11-D12-clamped-caps, R11-REINTAKE-dhw-seeds, R11-D12-clamped-floor): R11-OUTSIDE-START-APPROACH carries 1, 2 and 7 have no live owner; optimizer.py is shared, this group owns only _resolved_runs' commit stage and duty_switch's off-time headroom",
     "pr": 4180,
-    "commit": "436c55a491"
+    "commit": "436c55a491",
+    "next_step": "carry 3 (item 0af54cf3, the 60 s supply/tank/power series): contributor data requested, comment 7556021224 (#3529, owner ruling 2026-12-09 ~15:22Z: the contributor's install records it); the carry stays open until the export lands, then a fixer builds design notes d3 and d6 against it"
    },
    "brief": "Cut 2026-12-07 by the orchestrator under mandate 6893738184. It owns three residuals of the outside contributor's start and run work that R11-OUTSIDE-START-APPROACH (#3907, merged) carried without building, after they passed through R11-OUTSIDE-HONEST-DHW-RUNS and R11-INTAKE-R10-RESIDUE: a cheaper commit stage for the re-solves in `optimizer._resolved_runs` on engaged installs; the `median_off_s` headroom cut after a duty change in `duty_switch.py`; and the minute-resolution supply, tank and power series that design notes d3 and d6 of the hot-water short-charge group need. The items are this group's carries. For each: re-measure at the merge base, then build it with a failing test first, or disposition it with the measurement that shows it is not owed; the series item needs field data the repository does not hold, so name what would supply it rather than invent it. D12 combination matrix over clamped and modulating compressors, with and without hot water; null control: an install the change does not reach plans identically."
   },
