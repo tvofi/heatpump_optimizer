@@ -16528,6 +16528,49 @@
     "note": "cut 2026-12-09 by standing-dispatch-20261209d on the orchestrator order (critical path): designer re-cut of D0-s3-02 for #4183; inputs handoff-wip/r11-nightly-slow-lane-4183-red4 BLOCKED.md b03c1009, verdict/4183 0abf9a25 (blocked 7544061f), the fixer's candidate repair (descend from [off] only when it wins: Haswell 0.144 K over the 0.05 K cap); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P4): overlap admitted: the cold all-off ranking in the _solve_space commit stage only, a design re-cut of D0-s3-02 for #4183 (critical path); the other optimizer.py groups own other stages"
    },
    "brief": "Design re-cut of D0-s3-02 (#3736's cold all-off ranking in HeatPumpOptimizer._solve_space's commit stage) for PR #4183 (fix/r11-nightly-slow-lane), which must keep the nightly slow lane's replay cycle_cost under budget. Inputs, read by ref: BLOCKED.md at handoff-wip/r11-nightly-slow-lane-4183-red4 (b03c1009: the fixer's measured repair candidates and why each departs from D0-s3-02); verdict/4183 at 0abf9a25 (blocked 7544061f: the reviewer's four-kernel reproduction of the coil-wood gap); #4183's body ## Red checks (the forced-predicate perturbation and the candidates' per-kernel gaps). The design must state how a cold first space solve beside a hot-water plan picks its committed plan so that (a) the DHW planner's priced coil temperatures and credited power equal the published plan's within the features cap (0.05 K) on every kernel, and (b) the replay cycle_cost of owner-2026-10-30-away.json stays under its COST_BUDGETS budget; name the measurement for each, and the parts a fixer builds in order."
+  },
+  {
+   "lane": "C",
+   "kind": "defect",
+   "class": "process",
+   "severity": "high",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "carry": [],
+   "source": "programme",
+   "after": [],
+   "group": "R11-CI-SELFTEST-TIMEOUT",
+   "size": "S",
+   "files": [
+    ".github/workflows/governance.yml",
+    "tools/ci/selftest_scope.py",
+    "tools/ci/selftest_scope_mutants.sh",
+    "dev/audit/harnesses/r11_selftest_timeout.py",
+    "tests/closures.json"
+   ],
+   "resume": {
+    "stage": "review",
+    "branch": "handoff/r11-main-selftest-timeout",
+    "note": "cut 2026-12-09 by standing-dispatch-20261209d on the orchestrator order: main's governance / instrument-self-tests push run cancelled at its 120-min timeout (job 148278917780, run 48296399123), every step green"
+   },
+   "brief": "CI hotfix (CI tooling not frozen, ruling 2026-12-06): main's governance / instrument-self-tests push job is cancelled at its 120-minute timeout (job 148278917780 at d6da72aa, every step success, cancelled 4 s after the last step; the previous push run f2a3169d also cancelled). Fix the job so a push run finishes well inside its budget: cut or shard the grown steps; raise timeout-minutes only with a measured margin. Failing test first where the change is code, mutation proof, null control."
   }
  ]
 }
