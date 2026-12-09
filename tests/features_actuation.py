@@ -1567,16 +1567,58 @@ def _pi_coord_plan_idle(cfg):
 _PI_FLOW = {"pump_duty_mode": "control", "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
 R.check(
     "the coordinator marks the fold's span plan_idle on every surface no flow set-point drives "
-    "(a power switch, an indoor set-point, a frequency write, a flow set-point only "
-    "observed); null: a flow-set-point install keeps the gate rule (plan_idle False)",
+    "(a power switch, an indoor set-point, a heat-curve displace, a frequency write, a flow "
+    "set-point only observed); null: a flow-set-point install keeps the gate rule (plan_idle False)",
     _pi_coord_plan_idle({"pump_duty_mode": "control", "heat_pump_switch_entity": "switch.hp"}) == [True]
     and _pi_coord_plan_idle({"pump_duty_mode": "control", "space_setpoint_entity": "climate.hp",
                              "space_setpoint_unit": "indoor"}) == [True]
+    and _pi_coord_plan_idle({"pump_duty_mode": "control",
+                             "heat_curve_displace_entity": "number.curve"}) == [True]
     and _pi_coord_plan_idle({**_PI_FLOW, "compressor_freq_entity": "number.hz",
                              "freq_control_mode": "control"}) == [True]
     and _pi_coord_plan_idle({**_PI_FLOW, "pump_duty_mode": "observe"}) == [True]
     and _pi_coord_plan_idle(_PI_FLOW) == [False],
     f"{_pi_coord_plan_idle(_PI_FLOW)}",
+)
+
+from heatpump_optimizer import const as _pi_c  # noqa: E402
+
+# The surface decision's whole input domain, each axis from the constant that defines it:
+# pump duty x set-point unit (or none) x compressor-frequency write x heat-curve displace.
+_PI_DOMAIN = [
+    (duty, unit, freq, curve)
+    for duty in _pi_c.PUMP_DUTY_MODES
+    for unit in (None, *_pi_c.SPACE_SETPOINT_UNITS)
+    for freq in (None, _pi_c.FREQ_MODE_OBSERVE, _pi_c.FREQ_MODE_CONTROL)
+    for curve in (False, True)
+]
+
+
+def _pi_domain_cfg(duty, unit, freq, curve):
+    cfg = {"pump_duty_mode": duty}
+    if unit is not None:
+        cfg.update(space_setpoint_entity="number.sp", space_setpoint_unit=unit)
+    if freq is not None:
+        cfg.update(compressor_freq_entity="number.hz", freq_control_mode=freq)
+    if curve:
+        cfg["heat_curve_displace_entity"] = "number.curve"
+    return cfg
+
+
+_pi_seen = {row: _pi_coord_plan_idle(_pi_domain_cfg(*row)) for row in _PI_DOMAIN}
+_pi_gate_rows = sorted((row for row, seen in _pi_seen.items() if seen != [True]), key=repr)
+R.check(
+    "census of the coordinator's surface decision over its whole input domain (every pump duty "
+    "x set-point unit or none x frequency write absent/observed/written x heat-curve displace or "
+    "not, 72 installs): only a controlled water set-point (flow or return) with no frequency "
+    "write keeps the gate rule (one fold, plan_idle False), with or without a heat-curve "
+    "displace beside it; every other install's one fold is marked plan_idle",
+    len(_PI_DOMAIN) == 72
+    and all(seen in ([True], [False]) for seen in _pi_seen.values())
+    and _pi_gate_rows == sorted((
+        ("control", unit, freq, curve)
+        for unit in ("flow", "return") for freq in (None, "observe") for curve in (False, True)), key=repr),
+    f"{_pi_gate_rows}",
 )
 
 
