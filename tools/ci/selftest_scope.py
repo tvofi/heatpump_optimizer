@@ -603,15 +603,28 @@ def _ignored(root: Path, paths: set[str]) -> set[str]:
     return {p for p in r.stdout.split("\0") if p}
 
 
-_FOLD_CTX: tuple = ()   # fold()'s per-run arguments, which a forked worker inherits
+_FOLD_CTX: tuple = ()   # a forked fold worker's run arguments: set in the worker only
 
 
-def _fold_file(src: Path) -> tuple[dict, str]:
-    """(fold_trace's entry, trace_state) of one trace file, over _FOLD_CTX."""
+def _fold_file(src: Path, ctx: tuple) -> tuple[dict, str]:
+    """(fold_trace's entry, trace_state) of one trace file, over ctx
+    (root, tracked, tracked_dirs, git_dir, common_dir)."""
     seen: dict = {}
     with open(src, errors="replace") as fh:
-        got = fold_trace(trace_end(fh, seen), *_FOLD_CTX)
+        got = fold_trace(trace_end(fh, seen), *ctx)
     return got, trace_state(seen)
+
+
+def _fold_worker_init(ctx: tuple) -> None:
+    """A fork worker's initializer: its own copy of the run's arguments, which
+    fork hands over without pickling and no other fold() can overwrite (two
+    folds run at once when precheck's base_trace thread folds the merge base)."""
+    global _FOLD_CTX
+    _FOLD_CTX = ctx
+
+
+def _fold_worker(src: Path) -> tuple[dict, str]:
+    return _fold_file(src, _FOLD_CTX)
 
 
 def fold_jobs() -> int:
@@ -634,7 +647,6 @@ def fold(trace_dir: Path, steps: list[Step], root: Path = ROOT,
     `jobs` (default fold_jobs()) forked workers read them, largest first, and
     the result is the one a single process gives: the self-test holds the two
     equal."""
-    global _FOLD_CTX
     tracked, tracked_dirs = _tracked(root)
     git_dir, common_dir = _git_dirs(root)
     out: dict[str, dict] = {}
@@ -649,16 +661,14 @@ def fold(trace_dir: Path, steps: list[Step], root: Path = ROOT,
     files = sorted({src for _, srcs in plan for src in srcs if src.is_file()},
                    key=lambda f: (-f.stat().st_size, str(f)))
     jobs = min(jobs or fold_jobs(), len(files)) or 1
-    _FOLD_CTX = (root, tracked, tracked_dirs, git_dir, common_dir)
-    try:
-        if jobs == 1:
-            done = {f: _fold_file(f) for f in files}
-        else:
-            # fork: a worker inherits _FOLD_CTX rather than unpickling the tracked set per file
-            with multiprocessing.get_context("fork").Pool(jobs) as pool:
-                done = dict(zip(files, pool.map(_fold_file, files, chunksize=1)))
-    finally:
-        _FOLD_CTX = ()
+    ctx = (root, tracked, tracked_dirs, git_dir, common_dir)
+    if jobs == 1:
+        done = {f: _fold_file(f, ctx) for f in files}
+    else:
+        # fork: each worker receives ctx once, through its initializer, rather
+        # than unpickling the tracked set per file
+        with multiprocessing.get_context("fork").Pool(jobs, _fold_worker_init, (ctx,)) as pool:
+            done = dict(zip(files, pool.map(_fold_worker, files, chunksize=1)))
     for s, sources in plan:
         acc = {"files": set(), "probes": set(), "dirs": set(), "git": set(),
                "index": False, "objects": False}
@@ -1882,6 +1892,64 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
            fold(tdir, st3, root, jobs=3)[1] == fold(tdir, st3, root, jobs=1)[1]
            == ["EMPTY trace bg-slow.trace (step slow): no traced call"])
         (tdir / "bg-slow.trace").write_text(was_bg)
+        # Two folds at once over two roots, as precheck's base_trace thread
+        # folds the merge base while the head's own trace_steps folds the head:
+        # the first is held inside its first trace until the second has ended,
+        # and each must still fold against its own root and tracked set. Every
+        # trace of the held fold reads a file only its own root tracks, so a
+        # trace it folds after the hold against the other root differs.
+        other = root.parent / f"{root.name}-other"
+        hdir = root.parent / f"{root.name}-head-traces"
+        try:
+            hdir.mkdir()
+            for name, rel in (("step-a", "tools/x/a.py"), ("step-slow", "tools/x/slow.sh"),
+                              ("bg-slow", "tools/x/drv.py")):
+                (hdir / f"{name}.trace").write_text(whole(
+                    f'5 openat(AT_FDCWD<{root}>, "{rel}", O_RDONLY) = 3<{root}/{rel}>'))
+            oenv = throwaway_git_init(other, "-q")
+            (other / "tools/y").mkdir(parents=True)
+            (other / "tools/y/b.py").write_text("b\n")
+            subprocess.run(["git", "add", "-A"], cwd=other, env=oenv, check=True)
+            odir = other.parent / f"{other.name}-traces"
+            odir.mkdir()
+            (odir / "step-a.trace").write_text(whole(
+                f'5 openat(AT_FDCWD<{other}>, "tools/y/b.py", O_RDONLY) = 3<{other}/tools/y/b.py>'))
+            alone = (fold(hdir, st3, root, jobs=1), fold(odir, st3, other, jobs=1))
+            real_end = trace_end
+            held, ended = threading.Event(), threading.Event()
+
+            def held_end(fh, seen):
+                if threading.current_thread().name == "fold-head" and not held.is_set():
+                    held.set()
+                    ended.wait(30)
+                return real_end(fh, seen)
+            both: dict[str, object] = {}
+
+            def fold_into(key: str, *args) -> None:
+                try:
+                    both[key] = fold(*args, jobs=1)
+                except Exception as e:   # the race's TypeError is the finding, not a crash
+                    both[key] = repr(e)
+            globals()["trace_end"] = held_end
+            try:
+                head = threading.Thread(target=fold_into, args=("head", hdir, st3, root), name="fold-head")
+                head.start()
+                held.wait(30)
+                fold_into("base", odir, st3, other)
+                ended.set()
+                head.join(60)
+            finally:
+                globals()["trace_end"] = real_end
+                ended.set()
+        finally:
+            shutil.rmtree(other, ignore_errors=True)
+            shutil.rmtree(other.parent / f"{other.name}-traces", ignore_errors=True)
+            shutil.rmtree(hdir, ignore_errors=True)
+        ck("fold: two folds at once over two roots each fold their own root, as each does alone "
+           "(R11-CI-SELFTEST-TIMEOUT race)",
+           held.is_set() and (both.get("head"), both.get("base")) == alone
+           and alone[1][0]["a"]["files"] == ["tools/y/b.py"] and alone[0][0]["a"]["files"] == ["tools/x/a.py"]
+           and alone[0][0]["slow"]["files"] == ["tools/x/drv.py", "tools/x/slow.sh"])
         # A trace strace left EMPTY or PARTIAL, or a waited-on bg trace that is
         # MISSING, measured less than the step read: refused by name, never
         # folded as a whole measurement (R10-HOTFIX-SELFTEST-SCOPE-HANG).
