@@ -898,20 +898,23 @@ R.section("#3769 R11-RECUT-dhw-charge-heat: a charge the plan never flagged, rea
 _UF_DT_H = 10 / 60
 
 
-def _uf_run(temps, steps, flagged=(), occupied_k=None, external=False, start=None, minutes=10):
-    """The production learner over ``temps`` at ``minutes`` samples, sample k handed ``steps(k, lrn)``."""
+def _uf_run(temps, steps, flagged=(), occupied_k=None, external=False, start=None, minutes=10,
+            plant_k=None, gap_k=None):
+    """The production learner over ``temps`` at ``minutes`` samples, sample k handed ``steps(k, lrn)``:
+    sample ``occupied_k`` away, ``plant_k`` plant-frozen, and samples from ``gap_k`` on 7 h late."""
     state = {"heating": False, "k": 0}
     lrn = _TrLearner(
         FakeHass(), "uf", **_rc_owner(ThermalParameters(dhw_enabled=True)),
         frozen=lambda key, sample=_rc_lf.Sample.ROOM_AIR, evidence=_rc_lf.NO_EVIDENCE: (
             "away" if state["k"] == occupied_k and sample != _rc_lf.Sample.PLANT
+            else "plant" if state["k"] == plant_k and sample == _rc_lf.Sample.PLANT
             else _rc_lf.reason(_rc_lf.Facts(), (key,), sample, evidence)),
         heating_active=lambda: state["heating"], external_heat_active=lambda: external,
     )
     t0 = start or datetime(2026, 1, 14, 6, 0, tzinfo=timezone.utc)
     try:
         for k, temp in enumerate(temps):
-            _rc_dt.freeze(t0 + timedelta(minutes=minutes * k))
+            _rc_dt.freeze(t0 + timedelta(minutes=minutes * k, hours=7 if gap_k is not None and k >= gap_k else 0))
             state["heating"], state["k"] = k in flagged, k
             asyncio.run(lrn.async_learn_dynamics(temp, steps(k, lrn) if k else None))
     finally:
@@ -924,7 +927,7 @@ def _uf_booked(lrn):
 
 
 def _uf_trace(true_lift_k, evidence="rise", quantum=0.01, heat=True, flagged=(), occupied_k=None,
-              heat_from=3, external=False, unread_k=None):
+              heat_from=3, external=False, unread_k=None, plant_k=None, gap_k=None):
     """The learner over the trace: (booked kWh, usage profile moved).
 
     The charge's heat is ``true_lift_k`` x the tank's kWh/K, spread evenly over
@@ -938,9 +941,11 @@ def _uf_trace(true_lift_k, evidence="rise", quantum=0.01, heat=True, flagged=(),
         kwh = cap * true_lift_k / 5 if heat_from <= k <= 7 else 0.0
         rose = _UF_TEMPS[k] - _UF_TEMPS[k - 1] > 1.0
         step = _rc_he.HeatStep(kwh if evidence == "mode" or rose else 0.0, kwh, _UF_DT_H, quantum)
+        if gap_k is not None and k == gap_k:
+            step = step._replace(hours=7 + _UF_DT_H)
         return step if heat and k != unread_k else None
 
-    lrn = _uf_run(_UF_TEMPS, steps, flagged, occupied_k, external)
+    lrn = _uf_run(_UF_TEMPS, steps, flagged, occupied_k, external, plant_k=plant_k, gap_k=gap_k)
     return _uf_booked(lrn), lrn.hourly_profile != _UF_FRESH
 
 
@@ -999,13 +1004,43 @@ _uf_edges = {
 }
 R.check(
     "the episode books as without the counter when the counter step is coarser than the booking "
-    "(5 kWh), no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS of the fall, or the counter "
-    "goes unread at the next sample; a frozen "
-    "interval inside it drops the held fall; a flagged charge books none (the planned control); "
-    "a wood burn books none (the fold's own skip)",
-    _uf_edges["coarse"][0] == _uf_edges["late"][0] == _uf_edges["unread"][0] == _uf["dip_none"][0]
-    and _uf_edges["frozen"][0] == 0.0 and _uf_edges["flagged"][0] == 0.0 and _uf_edges["wood"][0] == 0.0,
+    "(5 kWh), no hot-water heat flows within DHW_CHARGE_SETTLE_HOURS of the fall, the counter "
+    "goes unread at the next sample, or an away interval falls inside it; a flagged charge books "
+    "none (the planned control); a wood burn books none (the fold's own skip)",
+    _uf_edges["coarse"][0] == _uf_edges["late"][0] == _uf_edges["unread"][0] == _uf_edges["frozen"][0]
+    == _uf["dip_none"][0] and _uf_edges["flagged"][0] == 0.0 and _uf_edges["wood"][0] == 0.0,
     f"{_uf_edges}",
+)
+
+# Every interval the episode cannot read ends it as it books without the counter
+# (R11-RECUT-dhw-charge-heat): a plant-frozen sample, an away one, and a sample gap
+# past DHW_COOLING_MAX_SAMPLE_HOURS. Each drops a reading's rise from the chain
+# while its counter heat never reaches the balance, so a share taken across it
+# under-books a real draw; an away freeze released the held falls and discarded
+# them. The null control is the unmetered learner over the same freeze, which
+# books each fall as it reads it.
+_uf_cut = {
+    **{f"plant@{k}": (_uf_trace(12.0, plant_k=k), _uf_trace(12.0, heat=False, plant_k=k)) for k in (3, 4, 5)},
+    "away@4": (_uf_trace(12.0, occupied_k=4), _uf_trace(12.0, heat=False, occupied_k=4)),
+    "gap@4": (_uf_trace(12.0, gap_k=4), _uf_trace(12.0, heat=False, gap_k=4)),
+}
+R.check(
+    "a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away "
+    "sample (at 4) or a 7 h sample gap books what the unmetered learner books over the same "
+    "readings, the 4 K in full, and teaches the hour; no partial share is taken across the cut",
+    all(m == u and abs(m[0] - 4.0 * _UF_CAP) < _UF_SB_K * _UF_CAP and m[1] for m, u in _uf_cut.values()),
+    f"{_uf_cut} draw_equiv={4.0 * _UF_CAP:.4f}",
+)
+
+# The skipped interval itself stays unlearned: a freeze or a gap on the fall's own
+# interval (sample 2) books no draw and teaches no hour, metered or not, as before.
+_uf_skip = {f"{kind}@2": (_uf_trace(12.0, **{arg: 2}), _uf_trace(12.0, heat=False, **{arg: 2}))
+            for kind, arg in (("plant", "plant_k"), ("away", "occupied_k"), ("gap", "gap_k"))}
+R.check(
+    "a plant-frozen, away or 7 h-late sample ending the draw's own fall books nothing and teaches "
+    "no hour, metered or not: ending an episode never learns the interval that ended it",
+    all(m == u == (0.0, False) for m, u in _uf_skip.values()),
+    f"{_uf_skip}",
 )
 
 
