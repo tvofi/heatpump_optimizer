@@ -1,23 +1,23 @@
 # Flow board
 
-Window ends 2026-12-09T09:56:32+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-12-09T10:31:39+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `origin/review/*`
 
 | measure | last 1 h | last 24 h |
 |---|---|---|
-| roster groups closed vs takt | 0 / 1.0 | 9 / 24.0 |
+| roster groups closed vs takt | 1 / 1.0 | 10 / 24.0 |
 | fly-ins closed | 0 | 3 |
-| main moves: group-carrying / record / roster-edit / fly-in | 1 / 0 / 0 / 0 | 5 / 1 / 0 / 3 |
-| first-pass fix-review yield | 6/9 (0.67) | 11/15 (0.73) |
-| blocked-class mix | budget-stale:1, class-open:1, code-defect:1, mutation-vacuous:1 | budget-stale:1, class-open:1, code-defect:1, harness:1, mutation-vacuous:1 |
-| lead time per size (h, n/p50/max) | S n=1 p50=8.33 max=8.33 | L n=2 p50=46.47 max=63.84; M n=1 p50=48.45 max=48.45; S n=2 p50=8.33 max=47.99 |
+| main moves: group-carrying / record / roster-edit / fly-in | 2 / 0 / 0 / 0 | 6 / 1 / 0 / 3 |
+| first-pass fix-review yield | 8/10 (0.80) | 14/18 (0.78) |
+| blocked-class mix | code-defect:1, mutation-vacuous:1 | budget-stale:1, class-open:1, code-defect:1, harness:1, mutation-vacuous:1 |
+| lead time per size (h, n/p50/max) | M n=1 p50=52.76 max=52.76; S n=1 p50=8.33 max=8.33 | L n=2 p50=46.47 max=63.84; M n=2 p50=48.45 max=52.76; S n=2 p50=8.33 max=47.99 |
 
 ### WIP by flow lane (snapshot at the window's end)
 
 | A critical path | B product | C process | F fly-in |
 |---|---|---|---|
-| 2 | 44 | 4 | 0 |
+| 2 | 44 | 3 | 0 |
 
 ## Rules
 
