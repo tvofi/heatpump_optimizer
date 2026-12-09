@@ -11,7 +11,7 @@ Alternatives. (1) Keep rule 2 on the `gate` job and add a PRODUCT line beside it
 
 ## Head
 
-`4ad87d11e41a538c6d35f1644e0ad3e1cbf7f0bd` on merge base `7a0615c593c0398ae16c68a32314ece1196a5b63` (origin/main at the time of measurement, 2026-12-07; `git merge-tree --write-tree origin/main HEAD` clean, so not merged).
+`69c9439a0946c9364efb3c996383017319f21ca7`, the merge of origin/main `2d1d24a48c9c99978c9cfd8a8a82f57d9ad1fabe` (2026-12-09) into the code head `4ad87d11e41a538c6d35f1644e0ad3e1cbf7f0bd`, no conflict and no resolution; the three-dot diff is the same four files. After the merge `python3 -I tools/release/stamp.py --self-test` prints `RESULT stamp_self_test=pass`, `python3 -I tools/audit/seat/scorecard.py --self-test` exits 0 with 83 `ok` lines, and `python3 tools/ci/selftest_scope.py static` prints `133 gated step(s), 0 problem(s)`. The figures below were measured at 4ad87d11 on merge base 7a0615c593. A stray ref, `refs/heads/handoff-wip/r11-toolchain-freshness-p2-new` at 69c9439a, was pushed by mistake by this seat; the environment's git proxy refuses ref deletion (HTTP 403), so it stays for the relay to delete.
 
 ## Mutation proof
 
