@@ -1,2 +1,3 @@
 1796779066 INIT r11-d12-apply-schedule-dhw-p2
 1796779076 HB alive
+1796779348 CKPT fix + failing-first tests committed, wip pushed snapshot d9c63079f8d7
