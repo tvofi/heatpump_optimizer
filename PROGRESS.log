@@ -16,3 +16,4 @@
 1796826785 CKPT scope read: delta = f160f3fd, d47ec50b, ce5862e0 + main merges snapshot 37835533df86
 1796827320 HB alive
 1796827924 HB alive
+1796827999 CKPT mutants all killed; figures verified; kernels running snapshot a6afe18c9c16
