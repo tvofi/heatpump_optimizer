@@ -1,0 +1,2 @@
+  FAIL a startup_failure CI run with no jobs is out of the window (it did no tests work) -- ci-ratchet: CI push run 7 has no completed `tests / *` job (fail closed)
+ci-ratchet self-test: 89 checks, 1 failed

@@ -1,0 +1,1 @@
+ci-ratchet: gh api repos/tvofi/heatpump_optimizer/actions/runs/47899994413/jobs?per_page=100 failed (rc 0) : gh printed nothing

@@ -1,0 +1,1 @@
+refuses: ci-ratchet: no completed push CI or Tests runs in runs.json; cannot derive critical_path_minutes (fail closed)
