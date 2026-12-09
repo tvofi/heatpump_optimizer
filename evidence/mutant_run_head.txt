@@ -1,0 +1,13 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/manual_plan.py recorded 16s, this host's baseline 7.3s))
+SURVIVED NULL
+KILLED L99_parse_dt_GUARD_OFF
+KILLED L128_parse_channel_GUARD_OFF_1375fd1e
+KILLED L136_parse_channel_GUARD_OFF_6aa15d4b
+KILLED L152_parse_channel_CMP_BOUND
+KILLED L194_is_expired_CMP_BOUND
+KILLED L220_channel_pins_CMP_BOUND
+KILLED L236_CMP_BOUND_a
+KILLED L236_CMP_BOUND_b
+KILLED L238_RETURN_DEL
+KILLED L318_build_override_CMP_BOUND
+KILLED L329_build_override_CMP_BOUND

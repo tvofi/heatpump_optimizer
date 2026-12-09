@@ -1,0 +1,40 @@
+== L99_parse_dt_GUARD_OFF rc 1 failcount 2
+    FAIL datetime slot bounds are accepted unchanged  [got 'refused: expected an ISO 8601 datetime, got datetime.datetime(2026, 1, 15, 2, 0)']
+    1 of 144 manual plan checks FAILED
+== L128_parse_channel_GUARD_OFF_1375fd1e rc 1 failcount 4
+    FAIL an empty mapping as a channel is a ManualPlanError  [got none]
+    FAIL an empty string as a channel is a ManualPlanError  [got none]
+    FAIL a number as a channel is a ManualPlanError  [got TypeError]
+    3 of 144 manual plan checks FAILED
+== L136_parse_channel_GUARD_OFF_6aa15d4b rc 1 failcount 0
+== L152_parse_channel_CMP_BOUND rc 1 failcount 2
+    FAIL back-to-back slots (one ends where the next starts) are accepted  [got 'refused: slots overlap: 2026-01-15T02:00:00–2026-01-15T03:00:00 and 2026-01-15T03:00:00 onwards']
+    1 of 144 manual plan checks FAILED
+== L194_is_expired_CMP_BOUND rc 1 failcount 2
+    FAIL is_expired at the expiry instant
+    1 of 144 manual plan checks FAILED
+== L220_channel_pins_CMP_BOUND rc 1 failcount 2
+    FAIL a one-step horizon gets one pin, forced off  [got 'IndexError: list index out of range']
+    1 of 144 manual plan checks FAILED
+== L236_CMP_BOUND_a rc 1 failcount 6
+    FAIL pins on inside the slot
+    FAIL pins off outside the slot but before expiry
+    FAIL pinned_step_count counts the on steps
+    FAIL a slot late in the horizon is still counted  [reported 9 steps]
+    FAIL a slot past the window pins nothing, rather than pretending to  [reported 1 steps]
+    5 of 144 manual plan checks FAILED
+== L236_CMP_BOUND_b rc 1 failcount 6
+    FAIL pins on inside the slot
+    FAIL pinned_step_count counts the on steps
+    FAIL apply reports the pinned DHW step count
+    FAIL a slot late in the horizon is still counted  [reported 9 steps]
+    FAIL a supplied channel produces aligned pins
+    5 of 144 manual plan checks FAILED
+== L238_RETURN_DEL rc 1 failcount 1
+    FAIL supplied channel yields a pin array
+== L318_build_override_CMP_BOUND rc 1 failcount 2
+    FAIL expires_at == now is refused as not in the future  [got none]
+    1 of 144 manual plan checks FAILED
+== L329_build_override_CMP_BOUND rc 1 failcount 2
+    FAIL an expiry on the window edge keeps the caller's offset  [stored 2026-01-15T20:00:00+00:00 for 2026-01-15T21:00:00+01:00]
+    1 of 144 manual plan checks FAILED
