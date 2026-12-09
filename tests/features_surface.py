@@ -2381,17 +2381,19 @@ R.check(
 )
 
 # ---------------------------------------------------------------------------
-# Carry 0 of R11-D12-apply-schedule-dhw: set_thermal_parameters stored
-# `dhw_windows` or `dhw_tank_volume` on an install with no hot water, and both
-# are presence keys, so the call switched hot water on. On such an entry the
-# service now drops them, as apply_schedule drops its hot-water keys; the call
-# is still validated as sent. Matrix: hot water absent (by presence, by the
-# switch) or present (a tank, a combi store) x each key, alone and beside a
-# physics field. Null control: `house_thermal_mass` persists everywhere, and a
-# hot-water entry stores both keys as before.
+# Carry 0 of R11-D12-apply-schedule-dhw (p2, orchestrator ruling under mandate
+# 6893738184): set_thermal_parameters stored `dhw_windows` or `dhw_tank_volume`
+# on an install with no hot water, and both are presence keys, so the call
+# switched hot water on. Such a call is now refused before anything is written,
+# by the one tank-less check set_boost's hot-water channel runs. Matrix: hot
+# water absent (by presence, by the switch) or present (a tank, a combi store)
+# x each key, alone and beside a physics field, plus one call over a tank entry
+# and a tank-less one. Null controls: a tank-less entry without either key
+# stores its fields, and a hot-water entry stores both keys as before.
 # ---------------------------------------------------------------------------
 R.section("set_thermal_parameters on an install with no hot water (carry 0)")
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _StpCoord  # noqa: E402
+from homeassistant.exceptions import ServiceValidationError as _StpRefused  # noqa: E402
 
 _STP_KEYS = {"dhw_windows": "05:00-06:00", "dhw_tank_volume": 150.0}
 
@@ -2400,53 +2402,80 @@ async def _stp_no_refresh():
     return None
 
 
-def _stp_call(data, payload):
-    """Run the real handler over one loaded coordinator; (options, coordinator)."""
+def _stp_call(entries, payload):
+    """Run the real handler over loaded coordinators; (each options, entries, refusal)."""
     hass = FakeHass()
-    entry = FakeEntry(data={**_AS_BASE, **data}, entry_id="e0")
-    coord = _StpCoord(hass, entry)
-    coord.async_request_refresh = _stp_no_refresh  # the write is the subject, not the solve
-    entry.runtime_data = coord
-    entry.state = _AsState.LOADED
-    hass.config_entries.entries.append(entry)
-    _as_asyncio.run(_as_services.handle_set_thermal_params(
-        hass, _AsCall("heatpump_optimizer", "set_thermal_parameters", dict(payload))))
-    return dict(entry.options), entry
+    made = []
+    for i, data in enumerate(entries):
+        entry = FakeEntry(data={**_AS_BASE, **data}, entry_id=f"e{i}")
+        coord = _StpCoord(hass, entry)
+        coord.async_request_refresh = _stp_no_refresh  # the write is the subject, not the solve
+        entry.runtime_data = coord
+        entry.state = _AsState.LOADED
+        hass.config_entries.entries.append(entry)
+        made.append(entry)
+    refused = None
+    try:
+        _as_asyncio.run(_as_services.handle_set_thermal_params(
+            hass, _AsCall("heatpump_optimizer", "set_thermal_parameters", dict(payload))))
+    except _StpRefused as err:
+        refused = err
+    return [dict(e.options) for e in made], made, refused
+
+
+def _stp_off(entry):
+    """Hot water off by the stored config and by the coordinator's own reading."""
+    return (not _as_services.dhw_enabled_from_config({**entry.data, **entry.options})
+            and not entry.runtime_data.thermal_params.dhw_enabled)
 
 
 for _stp_name, _stp_data in _AS_ABSENT.items():
-    _stp_opts, _ = _stp_call(_stp_data, {"house_thermal_mass": 12.0})
+    (_stp_opts,), _, _stp_err = _stp_call([_stp_data], {"house_thermal_mass": 12.0})
     R.check(
-        f"set_thermal_parameters, hot water {_stp_name}, house_thermal_mass alone: stored "
-        "(the null arm)",
-        _stp_opts.get("house_thermal_mass") == 12.0, f"stored {_stp_opts}",
+        f"set_thermal_parameters, hot water {_stp_name}, house_thermal_mass alone: accepted "
+        "and stored (the null arm)",
+        _stp_err is None and _stp_opts.get("house_thermal_mass") == 12.0,
+        f"stored {_stp_opts}, refused {_stp_err!r}",
     )
     for _stp_key, _stp_val in _STP_KEYS.items():
         for _stp_pname, _stp_payload in (
             ("alone", {_stp_key: _stp_val}),
             ("beside house_thermal_mass", {_stp_key: _stp_val, "house_thermal_mass": 12.0}),
         ):
-            _stp_opts, _stp_entry = _stp_call(_stp_data, _stp_payload)
-            _stp_kept = {k: v for k, v in _stp_payload.items() if k != _stp_key}
+            (_stp_opts,), (_stp_entry,), _stp_err = _stp_call([_stp_data], _stp_payload)
             R.check(
                 f"set_thermal_parameters, hot water {_stp_name}, {_stp_key} {_stp_pname}: "
-                f"{_stp_key} not stored, hot water still off",
-                _stp_key not in _stp_opts
-                and all(_stp_opts.get(k) == v for k, v in _stp_kept.items())
-                and not _as_services.dhw_enabled_from_config(
-                    {**_stp_entry.data, **_stp_entry.options}),
-                f"stored {_stp_opts}",
+                "refused, nothing stored, hot water still off",
+                _stp_err is not None
+                and _stp_err.translation_key == "set_thermal_params_no_hot_water"
+                and _stp_err.translation_placeholders == {"entry_ids": "e0", "keys": _stp_key}
+                and _stp_opts == {} and _stp_off(_stp_entry),
+                f"stored {_stp_opts}, refused {_stp_err!r}",
             )
+
+(_stp_with, _stp_without), (_, _stp_bare), _stp_err = _stp_call(
+    [_AS_PRESENT["tank"], {}], {**_STP_KEYS, "house_thermal_mass": 12.0})
+R.check(
+    "set_thermal_parameters over a tank entry and a tank-less one, both keys: refused for the "
+    "tank-less one, nothing stored on either",
+    _stp_err is not None
+    and _stp_err.translation_placeholders == {"entry_ids": "e1",
+                                              "keys": "dhw_tank_volume, dhw_windows"}
+    and _stp_with == {} and _stp_without == {} and _stp_off(_stp_bare),
+    f"stored {_stp_with} / {_stp_without}, refused {_stp_err!r}",
+)
 
 for _stp_name, _stp_data in _AS_PRESENT.items():
     for _stp_key, _stp_val in _STP_KEYS.items():
-        _stp_opts, _stp_entry = _stp_call(_stp_data, {_stp_key: _stp_val, "house_thermal_mass": 12.0})
+        (_stp_opts,), (_stp_entry,), _stp_err = _stp_call(
+            [_stp_data], {_stp_key: _stp_val, "house_thermal_mass": 12.0})
         R.check(
-            f"set_thermal_parameters, hot water as a {_stp_name}, {_stp_key}: stored as sent "
-            "(the null control)",
-            _stp_opts.get(_stp_key) == _stp_val and _stp_opts.get("house_thermal_mass") == 12.0
+            f"set_thermal_parameters, hot water as a {_stp_name}, {_stp_key}: accepted and "
+            "stored as sent (the null control)",
+            _stp_err is None
+            and _stp_opts.get(_stp_key) == _stp_val and _stp_opts.get("house_thermal_mass") == 12.0
             and _as_services.dhw_enabled_from_config({**_stp_entry.data, **_stp_entry.options}),
-            f"stored {_stp_opts}",
+            f"stored {_stp_opts}, refused {_stp_err!r}",
         )
 
 

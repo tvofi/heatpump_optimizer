@@ -415,6 +415,9 @@
     "no_loaded_config_entry": {
       "message": "Kein geladener Konfigurationseintrag von Heat Pump Optimizer passte zu diesem Aufruf"
     },
+    "set_thermal_params_no_hot_water": {
+      "message": "Für {entry_ids} ist kein Warmwasser konfiguriert: {keys} würde einen Speicher einrichten, den es nicht gibt; schalte zuerst Warmwasser ein"
+    },
     "set_thermal_params_dhw_min_no_deadband": {
       "message": "Ein Warmwasser-Minimum von {minimum} °C lässt keine Hysterese unterhalb des Sollwerts von {setpoint} °C; es darf höchstens {ceiling} °C betragen"
     },

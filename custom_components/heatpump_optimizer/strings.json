@@ -415,6 +415,9 @@
     "no_loaded_config_entry": {
       "message": "No loaded Heat Pump Optimizer config entry matched this call"
     },
+    "set_thermal_params_no_hot_water": {
+      "message": "No hot water is configured for {entry_ids}: {keys} would configure a tank it does not have; switch hot water on first"
+    },
     "set_thermal_params_dhw_min_no_deadband": {
       "message": "A hot water minimum of {minimum} °C leaves no deadband below the {setpoint} °C setpoint; it must be at most {ceiling} °C"
     },

@@ -415,6 +415,9 @@
     "no_loaded_config_entry": {
       "message": "Ingen inläst konfigurationspost för Heat Pump Optimizer motsvarade det här anropet"
     },
+    "set_thermal_params_no_hot_water": {
+      "message": "Inget varmvatten är konfigurerat för {entry_ids}: {keys} skulle konfigurera en tank som inte finns; slå på varmvatten först"
+    },
     "set_thermal_params_dhw_min_no_deadband": {
       "message": "Ett varmvattenminimum på {minimum} °C lämnar inget arbetsband under börvärdet {setpoint} °C; det måste vara högst {ceiling} °C"
     },
