@@ -12,3 +12,4 @@
 1796779738 CKPT vacuous probe PASS; starting scoped prepr snapshot 49f47b3c4449
 1796780219 HB alive
 1796780570 CKPT ledger pinned; prepr rerun snapshot 6bbf5efe6a98
+1796780932 DONE returned: handoff 7e89848da6, body pushed; freeze-path class closed, prepr scoped clean
