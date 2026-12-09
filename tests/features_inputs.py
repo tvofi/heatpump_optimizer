@@ -1111,6 +1111,13 @@ R.check(
     and _pe_inputs.InputReading(key="k", entity_id=None).unit is None,
 )
 R.check(
+    "part E: FLUE_RANGE_C's upper end is inside the window, a hair above it "
+    "is not (#4202)",
+    _pe_read(str(_in_const.FLUE_RANGE_C[1]), None).ok
+    and _pe_read(str(_in_const.FLUE_RANGE_C[1] + 0.5), None).problem
+    == "implausible",
+)
+R.check(
     "part E: a power sensor reads on above 100 W: 12 kW and 12000 W on, "
     "31 W and 0.031 kW of standby off (#4001)",
     _pe_at("12", "kW") is True and _pe_at("12000", "W") is True
