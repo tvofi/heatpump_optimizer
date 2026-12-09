@@ -1,0 +1,12 @@
+KILLED M1 refused call deleted in gh_pages :: rc=1 ['churn_guard self-test: 159 checks, 10 failed']
+KILLED M2 pop default now->0 :: rc=1 ['churn_guard self-test: 159 checks, 1 failed']
+KILLED M3 RateLimited handler deleted (falls to Unreadable) :: rc=1 ['churn_guard self-test: 159 checks, 11 failed']
+KILLED M4 final save dropped on success :: rc=1 ['churn_guard self-test: 159 checks, 4 failed']
+KILLED M5 RateLimited handler saves mem without not_before :: rc=1 ['churn_guard self-test: 159 checks, 10 failed']
+KILLED M6 held path returns 0 :: rc=1 ['churn_guard self-test: 159 checks, 3 failed']
+KILLED M7 RateLimited handler returns 0 :: rc=1 ['churn_guard self-test: 159 checks, 3 failed']
+KILLED M8 until = now + 2*wait :: rc=1 ['churn_guard self-test: 159 checks, 4 failed']
+KILLED M9 RateLimited no longer subclass of Unreadable :: rc=1 ['churn_guard_under_test.RateLimited: check-runs 000000000000: rate limited']
+KILLED M10 utc format drops Z :: rc=1 ['churn_guard self-test: 159 checks, 6 failed']
+
+[exited with code 0]
