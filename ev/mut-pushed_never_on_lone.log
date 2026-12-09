@@ -1,0 +1,6 @@
+MUTANT pushed_never_on_lone: rc=1 roster_lib: no roster readable at origin/main; reading origin/main
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+      ok   V142: the stamp's shape (validate-hacs and env-matrix on the rate-limit strings, gate FAIL env-matrix then validate-hacs unprefixed) is due 3600 s after the last matching job, 23:43Z
+      ok   V142 null: a gate with no reason (no FAIL outcome line) does not qualify
+      FAIL REJOIN (a), serial: a serial entry SKIPped on a red gate at its turn rejoins once GREEN and merges (its first read is P628's batch-start pre-approval read, red: not pre-approved)
+      FAIL P628 (vi), the #3453/#3447 order: a serial entry behind a batch merge is approved at batch start, before the batch entry's merge, and its turn posts nothing (`already, at this head`)

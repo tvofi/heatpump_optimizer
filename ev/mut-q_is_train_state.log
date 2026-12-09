@@ -1,0 +1,6 @@
+MUTANT q_is_train_state: rc=1 roster_lib: no roster readable at origin/main; reading origin/main
+      FAIL 1 defer: the merge spools its bookkeeping under Q ($HPO_STATE_DIR, never the train's state dir), logs SPOOLED and starts the drain detached -- no postmerge step runs on the merge path
+      FAIL 1 defer null control: a spool refusal runs postmerge synchronously; an owed post-merge step is logged and never undoes the merge: rc 0, the OWED line in the log, the merge made, no drain started
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+      ok   V142: the stamp's shape (validate-hacs and env-matrix on the rate-limit strings, gate FAIL env-matrix then validate-hacs unprefixed) is due 3600 s after the last matching job, 23:43Z
+      ok   V142 null: a gate with no reason (no FAIL outcome line) does not qualify

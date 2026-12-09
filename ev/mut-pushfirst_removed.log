@@ -1,0 +1,5 @@
+MUTANT pushfirst_removed: rc=1 roster_lib: no roster readable at origin/main; reading origin/main
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+      ok   V142: the stamp's shape (validate-hacs and env-matrix on the rate-limit strings, gate FAIL env-matrix then validate-hacs unprefixed) is due 3600 s after the last matching job, 23:43Z
+      ok   V142 null: a gate with no reason (no FAIL outcome line) does not qualify
+      FAIL 3a: the batch's serial pre-approval runs after the proof push (beside the proof's jobs), once, and the batch still lands
