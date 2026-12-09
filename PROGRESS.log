@@ -10,3 +10,4 @@
 1796851413 HB alive
 1796852004 CKPT red1+red2 repaired at cc1c2d10; prepr scoped running snapshot e1f4b41753b3
 1796852017 HB alive
+1796852649 DONE code cc1c2d10 handed off; body_push REFUSED CARRY-LANDED (Roster Carry 5); BLOCKED.md at handoff-wip e60da796
