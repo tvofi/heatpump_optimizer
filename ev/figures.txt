@@ -1,0 +1,11 @@
+merge-base d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4
+GUARD_OFF UNPINNED: 0
+CMP_BOUND UNPINNED: 0
+RETURN_DEL UNPINNED: 0
+BOOLOP UNPINNED: 0
+CLAMP_DROP UNPINNED: 0
+survivor rows topology: 0
+survivor rows topology at base: 5
+STRUCTURE RATCHET PASSED
+  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
+FEATURES FREEZE: HOLDS (0 refusal(s))
