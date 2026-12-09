@@ -2280,6 +2280,50 @@ R.check("R11-D12-wood-hp-tank-probe: a gated-off detector hands the solve no fre
         all(out[1:] == (0.0, 0.0) for _hp, out, *_ in _r11wp_off.values()) and _r11wp_off["furnace_off"][0] == [None] * 2 and _r11wp_off[
             "no_wood_probes"][1][0] is None and _r11wp_off["furnace_off_probe"][1][0] == _r10bo_wood_expect(38.0)[0], "off arms=%r" % (_r11wp_off,))
 
+# R11-D12-WOOD-MIX-PROBE-TEXT (design W5): the matrix above has every cell off the two-tank model with no buffer probe at None
+# (no free heat, no wood energy) unless a combi tank's hot-water probe reads. So both setup descriptions name the buffer probe as
+# the cold side of the wood mix off the two-tank model, in strings.json and every shipped catalogue. Per language: its
+# two-tank-model term, wood term and buffer-tank term, matched case-blind (a shipped language missing from the table fails).
+import json as _r11wmp_json  # noqa: E402
+from pathlib import Path as _r11wmp_Path  # noqa: E402
+
+import heatpump_optimizer as _r11wmp_pkg  # noqa: E402
+
+_r11wmp_terms = {"en": ("two-tank model", "wood", "buffer tank"), "sv": ("tvåtanksmodellen", "ved", "buffertank"),
+                 "de": ("Zwei-Speicher-Modell", "Holz", "Pufferspeicher")}
+
+
+def _r11wmp_walk(node):
+    if isinstance(node, dict):
+        yield node
+        for v in node.values():
+            yield from _r11wmp_walk(v)
+
+
+def _r11wmp_audit(rel, cat):
+    """The (catalogue, defect) pairs one catalogue leaves open."""
+    lang = "en" if rel == "strings.json" else rel.rsplit("/", 1)[1].removesuffix(".json")
+    terms = _r11wmp_terms.get(lang)
+    descs = {key: [n["data_description"][key].casefold() for n in _r11wmp_walk(cat)
+                   if isinstance(n.get("data_description"), dict) and key in n["data_description"]]
+             for key in ("buffer_tank_temp_entity", "valve_outlet_temp_entity")}
+    two, wood, buf = (t.casefold() for t in terms or ("", "", ""))
+    return [(rel, what) for what, ok in (
+        ("no terms for language %r" % lang, terms is not None),
+        ("a description key missing", all(descs.values())),
+        ("buffer description silent on the wood mix off the two-tank model",
+         terms is not None and all(two in d and wood in d for d in descs["buffer_tank_temp_entity"])),
+        ("valve-outlet description does not name the buffer probe off the two-tank model",
+         terms is not None and all(two in d and buf in d for d in descs["valve_outlet_temp_entity"]))) if not ok]
+
+
+_r11wmp_root = _r11wmp_Path(_r11wmp_pkg.__file__).parent
+_r11wmp_off = [bad for rel in ("strings.json", *SHIPPED_CATALOGUES)
+               for bad in _r11wmp_audit(rel, _r11wmp_json.loads((_r11wmp_root / rel).read_text("utf-8")))]
+R.check("R11-D12-WOOD-MIX-PROBE-TEXT: the buffer-probe and valve-outlet descriptions name the buffer probe as the wood mix's "
+        "cold side off the two-tank model, in strings.json and every shipped catalogue",
+        len(SHIPPED_CATALOGUES) >= 3 and not _r11wmp_off, "catalogues=%r off=%r" % (SHIPPED_CATALOGUES, _r11wmp_off))
+
 # --- R10-DEMAND-OVERBOOK (#2499): the slab advances by the heat delivered ----
 R.section("R10-DEMAND-OVERBOOK: the unsensed slab advances by metered heat (#2499)")
 
