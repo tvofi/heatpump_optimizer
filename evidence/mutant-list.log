@@ -1,0 +1,474 @@
+MUTANT tools/audit/seat/beat_jobs.py:210 LINE_REVERT  ROWS = ("tick-digest", "owed-check", "roster-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
+MUTANT tools/audit/seat/merge_train.py:2178 LINE_REVERT  def one_job_pulse(runs, now: float) -> "str | None":
+MUTANT tools/audit/seat/merge_train.py:2204 LINE_REVERT  done = sorted((r for r in runs if r.get("name") == name and r.get("status") == "completed"
+MUTANT tools/audit/seat/merge_train.py:5549 LINE_REVERT  kept, proofs, dropped = self.settle(tag, base, [a for a in entries if not a["route"]], req)
+MUTANT tools/audit/seat/postmerge.py:219 LINE_REVERT  code, o = run(argv)
+MUTANT tools/audit/seat/beat_jobs.py:210 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2204 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:5549 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:219 CONST_SWAP  code, o = (1, "the drain's one sync") if name == "stage" and not sync else run(argv)  # mut:defer-sync
+MUTANT tools/audit/seat/postmerge.py:514 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:515 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:219 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs.py:441 GUARD_OFF  if False:
+MUTANT tools/audit/seat/beat_jobs.py:442 RETURN_DEL  pass
+MUTANT tools/audit/seat/beat_jobs.py:446 GUARD_OFF  if False:
+MUTANT tools/audit/seat/beat_jobs.py:448 CALL_DEL  pass
+MUTANT tools/audit/seat/beat_jobs.py:449 GUARD_OFF  if False:
+MUTANT tools/audit/seat/beat_jobs.py:449 CONST_SWAP  if rc != 1:
+MUTANT tools/audit/seat/beat_jobs.py:450 CALL_DEL  pass
+MUTANT tools/audit/seat/beat_jobs.py:451 CALL_DEL  pass
+MUTANT tools/audit/seat/beat_jobs.py:443 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs.py:444 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs.py:445 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs.py:907 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:325 CONST_SWAP  c, f = fresh(answers={"postmerge.py": (1, "drain x\n#7 done 1-7.json\n", "")})
+MUTANT tools/audit/seat/beat_jobs_selftest.py:326 CALL_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:329 CALL_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:330 CONST_SWAP  a = f.calls[1] if f.calls else []
+MUTANT tools/audit/seat/beat_jobs_selftest.py:332 CONST_SWAP  f.ran("postmerge.py") == 2 and a[-3:] == ["drain", "--queue-state", str(c.state)] and digest(c) == ""
+MUTANT tools/audit/seat/beat_jobs_selftest.py:336 CONST_SWAP  c, f = fresh(answers={"postmerge.py": (1, board_out, "")})
+MUTANT tools/audit/seat/beat_jobs_selftest.py:339 CALL_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:343 CONST_SWAP  c, f = fresh(answers={"postmerge.py": (2, "", "Traceback\nboom\n")})
+MUTANT tools/audit/seat/beat_jobs_selftest.py:345 CALL_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:349 CONST_SWAP  len(prow) == 2 and prow[0]["class"] is None and prow[0]["interval_s"] == 120)
+MUTANT tools/audit/seat/beat_jobs_selftest.py:325 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:327 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:328 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:330 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:331 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:334 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:336 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:337 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:338 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:340 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:343 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:344 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:346 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:347 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:348 STMT_DEL  pass
+MUTANT tools/audit/seat/beat_jobs_selftest.py:1255 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:1910 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:1910 CONST_SWAP  log.parent.mkdir(parents=False, exist_ok=True)
+MUTANT tools/audit/seat/merge_train.py:1913 CONST_SWAP  start_new_session=False, close_fds=True)
+MUTANT tools/audit/seat/merge_train.py:1915 RETURN_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:1916 RETURN_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2226 CONST_SWAP  clock: "callable" = time.monotonic, wall: "callable" = time.time, stamp: bool = True,
+MUTANT tools/audit/seat/merge_train.py:2643 GUARD_OFF  if False:
+MUTANT tools/audit/seat/merge_train.py:2644 RETURN_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2648 RETURN_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2907 GUARD_OFF  if False:
+MUTANT tools/audit/seat/merge_train.py:3939 GUARD_OFF  if False:
+MUTANT tools/audit/seat/merge_train.py:3939 CONST_SWAP  if code == 1:
+MUTANT tools/audit/seat/merge_train.py:3940 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:3942 GUARD_OFF  if False:
+MUTANT tools/audit/seat/merge_train.py:3943 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:3944 RETURN_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:3945 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:4172 GUARD_OFF  if False:
+MUTANT tools/audit/seat/merge_train.py:4173 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:4972 GUARD_OFF  if False:
+MUTANT tools/audit/seat/merge_train.py:4973 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:4978 GUARD_OFF  if False:
+MUTANT tools/audit/seat/merge_train.py:4979 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:5543 GUARD_OFF  if False:
+MUTANT tools/audit/seat/merge_train.py:5544 RETURN_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:5545 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:5545 CONST_SWAP  once.append(2)
+MUTANT tools/audit/seat/merge_train.py:6123 CONST_SWAP  one_job_pulse([live], 50001 + 2460, hist) == "CI waits on 1 job: codeql / Analyze (python) 41m of p50 47m / max 60m (normal)"
+MUTANT tools/audit/seat/merge_train.py:6124 CONST_SWAP  and one_job_pulse([live], 50001 + 2460, ()) == "CI waits on 1 job: codeql / Analyze (python) 41m, no baseline")
+MUTANT tools/audit/seat/merge_train.py:6125 CONST_SWAP  t_h = Train("o/r", Path("."), None, "", (), 2, sleep=lambda s: None, log=lambda ln: None, polls=1,
+MUTANT tools/audit/seat/merge_train.py:6126 CONST_SWAP  run=lambda argv, cwd=ROOT, stdin=None: (1, "\n".join(["a" * 40, "b" * 40, "a" * 40] + [c * 40 for c in "cdefg"])))
+MUTANT tools/audit/seat/merge_train.py:6128 CONST_SWAP  got = [r["sha"][1] for r in t_h.proof_history()]
+MUTANT tools/audit/seat/merge_train.py:6129 CONST_SWAP  t_h.run = lambda argv, cwd=ROOT, stdin=None: (2, "HTTP 502")
+MUTANT tools/audit/seat/merge_train.py:7401 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:7406 CONST_SWAP  rc == 1 and [a[3:] for a in pm(calls)] == [["7", "--repo", "o/r", "--queue-state", q, "--defer"]]
+MUTANT tools/audit/seat/merge_train.py:7416 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:7417 GUARD_OFF  if False:
+MUTANT tools/audit/seat/merge_train.py:7418 RETURN_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:7418 CONST_SWAP  return 3, "postmerge #7 NOT SPOOLED: [Errno 28] No space left on device"
+MUTANT tools/audit/seat/merge_train.py:7422 CALL_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:7426 CONST_SWAP  rc == 1 and merged(calls) and any(ln.startswith("#7 OWED record:") for ln in lines)
+MUTANT tools/audit/seat/merge_train.py:7429 CONST_SWAP  and [a[-2] for a in pm_seen] == ["--defer", q] and not _DETACHED)
+MUTANT tools/audit/seat/merge_train.py:7614 CMP_BOUND  len(commits) > 2 and sum(ln.startswith("TRAIN HOLD refs/heads/train-hold ") for ln in lines) == 1)
+MUTANT tools/audit/seat/merge_train.py:7614 CONST_SWAP  len(commits) >= 3 and sum(ln.startswith("TRAIN HOLD refs/heads/train-hold ") for ln in lines) == 1)
+MUTANT tools/audit/seat/merge_train.py:11810 CONST_SWAP  w = go({2: {"a.txt": "A\n"}, 2: {"b.txt": "B\n"}, 3: {".github/workflows/t.yml": "x\n"}}, base="main",
+MUTANT tools/audit/seat/merge_train.py:11816 CONST_SWAP  w["rc"] == 1 and sorted(w["merged"]) == [1, 2, 3] and w.get("pushed_at_pre") == 1 and len(pre) == 1)
+MUTANT tools/audit/seat/merge_train.py:1912 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2247 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2248 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2641 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2645 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2647 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2833 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2908 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:2909 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:3937 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:3938 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:3941 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:3946 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:5539 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:5739 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:5744 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:6121 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:6125 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:6127 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:6128 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:6129 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:6130 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:7402 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:7403 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:7404 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:7411 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:7424 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:7613 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:11810 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:11813 STMT_DEL  pass
+MUTANT tools/audit/seat/merge_train.py:11814 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:112 CONST_SWAP  SPOOL_V = 2
+MUTANT tools/audit/seat/postmerge.py:113 CONST_SWAP  LEASE_WAIT_S = 601  # one pass's wait for the roster writer lease, then every record stays pending
+MUTANT tools/audit/seat/postmerge.py:114 CONST_SWAP  BACKLOG_AGE_S = 601  # a spool whose oldest record waited longer is a board line
+MUTANT tools/audit/seat/postmerge.py:115 CONST_SWAP  REFUSED_PASSES_OWED = 4  # passes in a row with no sync that make the board line OWED
+MUTANT tools/audit/seat/postmerge.py:193 CONST_SWAP  run=rb.sh, out=print, roster=None, check=None, sync: bool = False, kept=None) -> int:
+MUTANT tools/audit/seat/postmerge.py:203 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:208 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:268 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:272 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:278 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:278 CONST_SWAP  d.mkdir(parents=False, exist_ok=True)
+MUTANT tools/audit/seat/postmerge.py:279 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:280 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:284 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:285 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:291 CONST_SWAP  head = p.name.split("-", 2)[0]
+MUTANT tools/audit/seat/postmerge.py:292 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:292 CONST_SWAP  return (int(head) if head.isdigit() else 1, p.name)
+MUTANT tools/audit/seat/postmerge.py:293 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:301 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:302 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:303 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:304 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:311 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:312 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:324 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:326 CONST_SWAP  text = " ".join(rs.BULLET.sub("", row["text"], count=2).split())
+MUTANT tools/audit/seat/postmerge.py:328 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:330 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:331 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:337 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:338 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:338 CONST_SWAP  run(["git", "fetch", "-q", "origin", ref.split("/", 2)[1]])
+MUTANT tools/audit/seat/postmerge.py:339 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:345 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:347 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:352 CONST_SWAP  n = int(refusals(q).get("n") or 1) + 1
+MUTANT tools/audit/seat/postmerge.py:353 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:353 CONST_SWAP  rewrite(q / SYNC_REFUSALS, {"n": n, "why": why[:301], "at": utc()})
+MUTANT tools/audit/seat/postmerge.py:354 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:355 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:363 CONST_SWAP  stop = stop or [True]
+MUTANT tools/audit/seat/postmerge.py:367 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:367 CONST_SWAP  if stop[1]:
+MUTANT tools/audit/seat/postmerge.py:368 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:370 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:372 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:373 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:377 CONST_SWAP  postmerge(d["pr"], d.get("repo") or rb.DEFAULT_REPO, q, True, run=run, out=lines.append,
+MUTANT tools/audit/seat/postmerge.py:378 CONST_SWAP  roster=roster, check=chk, sync=True, kept=kept)
+MUTANT tools/audit/seat/postmerge.py:380 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:383 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:384 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:385 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:386 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:387 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:387 CONST_SWAP  if stop[1]:
+MUTANT tools/audit/seat/postmerge.py:388 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:390 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:391 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:396 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:397 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:397 CONST_SWAP  if code != 1:
+MUTANT tools/audit/seat/postmerge.py:398 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:400 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:401 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:403 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:410 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:411 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:412 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:414 CONST_SWAP  "; ".join(f"{n}: {w}" for n, w in owed)[:301]])
+MUTANT tools/audit/seat/postmerge.py:416 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:418 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:418 CONST_SWAP  dest_dir.mkdir(exist_ok=False)
+MUTANT tools/audit/seat/postmerge.py:419 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:420 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:421 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:427 CONST_SWAP  stop = stop or [True]
+MUTANT tools/audit/seat/postmerge.py:428 CONST_SWAP  (q / SPOOL).mkdir(parents=False, exist_ok=True)
+MUTANT tools/audit/seat/postmerge.py:430 CONST_SWAP  while not stop[1]:
+MUTANT tools/audit/seat/postmerge.py:433 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:435 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:436 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:440 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:442 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:443 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:444 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:446 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:447 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:448 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:451 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:452 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:452 CONST_SWAP  return 1
+MUTANT tools/audit/seat/postmerge.py:461 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:462 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:471 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:472 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:473 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:474 CONST_SWAP  head = recs[1].name.split("-", 1)[0]
+MUTANT tools/audit/seat/postmerge.py:476 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:476 CMP_BOUND  if age >= BACKLOG_AGE_S:  # mut:backlog
+MUTANT tools/audit/seat/postmerge.py:479 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:479 CMP_BOUND  if int(ref.get("n") or 0) > REFUSED_PASSES_OWED:
+MUTANT tools/audit/seat/postmerge.py:479 CONST_SWAP  if int(ref.get("n") or 1) >= REFUSED_PASSES_OWED:
+MUTANT tools/audit/seat/postmerge.py:480 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:493 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:496 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:497 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:501 CONST_SWAP  argv = sys.argv[2:] if argv is None else list(argv)
+MUTANT tools/audit/seat/postmerge.py:502 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:502 CONST_SWAP  if argv[:2] == ["drain"]:
+MUTANT tools/audit/seat/postmerge.py:504 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:505 CONST_SWAP  q = queue_state(dp.parse_args(argv[2:]).q)
+MUTANT tools/audit/seat/postmerge.py:507 CONST_SWAP  stop = [True]
+MUTANT tools/audit/seat/postmerge.py:508 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:508 CONST_SWAP  signal.signal(signal.SIGTERM, lambda *_: stop.__setitem__(1, True))
+MUTANT tools/audit/seat/postmerge.py:509 CONST_SWAP  print(f"drain {utc()} pid={os.getpid()} Q={q}", flush=False)
+MUTANT tools/audit/seat/postmerge.py:510 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:510 CONST_SWAP  return drain(q, out=lambda ln: print(ln, flush=False), stop=stop)
+MUTANT tools/audit/seat/postmerge.py:526 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:531 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:531 CONST_SWAP  return 3
+MUTANT tools/audit/seat/postmerge.py:533 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:533 CONST_SWAP  return 1
+MUTANT tools/audit/seat/postmerge.py:534 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:795 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:829 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:829 CONST_SWAP  if pr == 100:
+MUTANT tools/audit/seat/postmerge.py:831 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:843 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:846 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:850 CONST_SWAP  return {k: sorted(int(x.name.split("-")[2][:-5]) for x in (d / k if k else d).glob("*.json"))
+MUTANT tools/audit/seat/postmerge.py:859 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:860 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:867 CONST_SWAP  for _ in range(3):
+MUTANT tools/audit/seat/postmerge.py:871 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:873 CONST_SWAP  d0, _ = read_record(recs[1]) if recs else (None, "")
+MUTANT tools/audit/seat/postmerge.py:875 CONST_SWAP  [r for r, _ in said] == [1, 0] and len(recs) == 1 and set(d0 or {}) == {"v", "pr", "repo", "spooled_at"}
+MUTANT tools/audit/seat/postmerge.py:876 CONST_SWAP  and said[1][1].startswith("postmerge #7 SPOOLED ") and said[1][1] == "postmerge #7 already spooled",
+MUTANT tools/audit/seat/postmerge.py:880 CONST_SWAP  code == 1 and where(st) == {"": [], "done": [7], "owed": []}
+MUTANT tools/audit/seat/postmerge.py:881 CONST_SWAP  and sum("roster_sync.py" in c for c in log) == 2, (where(st), lines))
+MUTANT tools/audit/seat/postmerge.py:888 CONST_SWAP  rc == 3 and "NOT SPOOLED" in buf.getvalue(), buf.getvalue())
+MUTANT tools/audit/seat/postmerge.py:890 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:890 CONST_SWAP  spooled(st, 12, 12, 13)
+MUTANT tools/audit/seat/postmerge.py:894 CONST_SWAP  syncs == 2 and where(st)["done"] == [11, 12, 13] and not (Path(st) / QUEUE).exists(), (syncs, lines))
+MUTANT tools/audit/seat/postmerge.py:896 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:896 CONST_SWAP  spooled(st, 12)
+MUTANT tools/audit/seat/postmerge.py:899 CONST_SWAP  sum("roster_sync.py" in c for c in log) == 2, log)
+MUTANT tools/audit/seat/postmerge.py:901 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:901 CONST_SWAP  spooled(st, 22)
+MUTANT tools/audit/seat/postmerge.py:903 CONST_SWAP  code, lines, log = drained(st, hook=lambda: late or late.append(spooled(st, 23)))
+MUTANT tools/audit/seat/postmerge.py:905 CONST_SWAP  where(st)["done"] == [22, 22] and sum("roster_sync.py" in c for c in log) == 2, (where(st), lines))
+MUTANT tools/audit/seat/postmerge.py:909 CONST_SWAP  code == 1 and not log and where(st) == {"": [], "done": [], "owed": []} and lines == [], (lines, log))
+MUTANT tools/audit/seat/postmerge.py:911 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:911 CONST_SWAP  spooled(st, 32, 32)
+MUTANT tools/audit/seat/postmerge.py:912 CONST_SWAP  code, lines, log = drained(st, rc={"roster_sync.py": 2}, lease=lambda q, w: None)
+MUTANT tools/audit/seat/postmerge.py:915 CONST_SWAP  and where(st)[""] == [32, 32] and refusals(Path(st)).get("n") == 1, (lines, log))
+MUTANT tools/audit/seat/postmerge.py:919 CONST_SWAP  where(st)["done"] == [32, 32] and sum("roster_sync.py" in c for c in log) == 1 and steps == 0
+MUTANT tools/audit/seat/postmerge.py:924 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:924 CONST_SWAP  spooled(st, 42, ns=t0)
+MUTANT tools/audit/seat/postmerge.py:926 CONST_SWAP  code, lines, log = drained(st, rc={"roster_sync.py": 4}, said={"roster_sync.py": gate},
+MUTANT tools/audit/seat/postmerge.py:927 CONST_SWAP  now=t0 / 1e9 + 61)
+MUTANT tools/audit/seat/postmerge.py:928 GUARD_OFF  if False:
+MUTANT tools/audit/seat/postmerge.py:928 CONST_SWAP  if i == 1:
+MUTANT tools/audit/seat/postmerge.py:930 CONST_SWAP  late = board(Path(st), t0 / 1e9 + BACKLOG_AGE_S + 121)
+MUTANT tools/audit/seat/postmerge.py:932 CONST_SWAP  where(st)[""] == [42] and not (Path(st) / QUEUE).exists()
+MUTANT tools/audit/seat/postmerge.py:939 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:939 CONST_SWAP  spooled(st, 52)
+MUTANT tools/audit/seat/postmerge.py:943 CONST_SWAP  bodies[62] = "## Forward-carry\n\n- the drain leaves a carry. Carry: R10-G2\n"
+MUTANT tools/audit/seat/postmerge.py:944 CONST_SWAP  bodies[63] = "## Forward-carry\n\n- G2 already holds this finding text. Carry: R10-G2\n"
+MUTANT tools/audit/seat/postmerge.py:945 CONST_SWAP  bodies[64] = "## Forward-carry\n\n- a carry the sync refused. Carry: R10-G2\n"
+MUTANT tools/audit/seat/postmerge.py:946 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:946 CONST_SWAP  spooled(st, 62, 62, 63)
+MUTANT tools/audit/seat/postmerge.py:950 CONST_SWAP  where(st)["owed"] == [62] and any(l.startswith("OWED carry #61 R10-G2 ") for l in lines)
+MUTANT tools/audit/seat/postmerge.py:953 CONST_SWAP  where(st)["done"] == [63, 63] and not any(l.startswith(("OWED carry #62", "OWED carry #63")) for l in lines),
+MUTANT tools/audit/seat/postmerge.py:956 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:958 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:963 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:963 CONST_SWAP  spooled(st, 100)
+MUTANT tools/audit/seat/postmerge.py:967 CONST_SWAP  where(st)["owed"] == [100] and not any("ledger.py open" in c for c in log)
+MUTANT tools/audit/seat/postmerge.py:970 CONST_SWAP  (Path(st) / SPOOL).mkdir(parents=False)
+MUTANT tools/audit/seat/postmerge.py:971 CONST_SWAP  (Path(st) / SPOOL / "1-71.json").write_text(json.dumps({"v": 3, "pr": 71, "repo": "o/r"}))
+MUTANT tools/audit/seat/postmerge.py:972 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:972 CONST_SWAP  spooled(st, 73)
+MUTANT tools/audit/seat/postmerge.py:975 CONST_SWAP  where(st) == {"": [72], "done": [72], "owed": []}
+MUTANT tools/audit/seat/postmerge.py:978 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:978 CONST_SWAP  spooled(st, 82, 82)
+MUTANT tools/audit/seat/postmerge.py:979 CONST_SWAP  stop = [True]
+MUTANT tools/audit/seat/postmerge.py:983 CONST_SWAP  stop[1] = True  # SIGTERM lands during the first record's steps
+MUTANT tools/audit/seat/postmerge.py:984 RETURN_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:992 CONST_SWAP  where(st)[""] == [82, 82] and "stepped" in json.loads(pending(Path(st))[0].read_text())
+MUTANT tools/audit/seat/postmerge.py:993 CONST_SWAP  and "stepped" not in json.loads(pending(Path(st))[2].read_text()), where(st))
+MUTANT tools/audit/seat/postmerge.py:995 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:995 CONST_SWAP  spooled(st, 92)
+MUTANT tools/audit/seat/postmerge.py:997 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:1001 CALL_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:1003 CONST_SWAP  code == 1 and not log and where(st)[""] == [91] and lines[0].startswith("drain: another drainer"), lines)
+MUTANT tools/audit/seat/postmerge.py:111 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:112 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:113 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:114 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:115 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:116 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:197 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:198 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:277 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:281 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:282 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:291 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:299 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:308 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:309 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:320 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:321 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:326 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:327 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:336 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:344 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:352 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:361 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:362 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:363 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:364 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:365 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:369 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:374 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:375 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:376 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:377 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:381 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:382 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:389 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:393 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:395 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:402 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:404 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:405 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:407 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:408 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:413 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:415 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:417 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:427 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:428 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:429 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:431 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:439 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:441 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:459 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:467 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:468 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:470 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:474 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:475 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:477 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:481 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:482 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:485 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:488 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:489 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:490 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:495 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:501 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:503 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:505 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:506 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:507 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:525 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:528 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:538 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:822 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:825 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:826 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:830 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:835 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:836 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:837 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:839 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:842 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:849 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:850 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:853 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:854 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:856 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:862 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:864 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:868 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:870 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:872 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:873 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:874 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:878 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:879 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:883 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:884 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:886 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:887 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:891 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:892 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:893 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:897 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:898 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:902 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:903 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:904 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:907 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:908 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:912 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:913 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:916 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:917 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:918 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:921 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:923 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:926 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:929 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:930 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:931 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:934 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:940 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:943 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:944 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:945 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:947 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:948 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:949 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:952 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:955 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:957 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:959 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:964 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:965 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:966 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:970 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:971 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:973 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:974 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:979 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:980 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:983 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:985 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:987 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:990 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:991 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:996 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:999 STMT_DEL  pass
+MUTANT tools/audit/seat/postmerge.py:1002 STMT_DEL  pass

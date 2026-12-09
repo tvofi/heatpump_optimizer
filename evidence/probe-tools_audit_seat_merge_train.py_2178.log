@@ -1,0 +1,2 @@
+mutant_run: per-mutant timeout 265s = max(60, 3 x max(no recorded script, this host's baseline 88.3s))
+PROOF tools/audit/seat/merge_train.py:2178 LINE_REVERT: killed by tools/audit/seat/merge_train.py, which the diff changed; green on the head and on an inert edit

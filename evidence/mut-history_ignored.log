@@ -1,0 +1,5 @@
+MUTANT history_ignored: rc=1 roster_lib: no roster readable at origin/main; reading origin/main
+      FAIL 3b: a proof's own listing holds no completed run of its one slow job; the earlier proofs' check runs (history) give the p50/max baseline
+      ok   settle gap null: a content FAIL of the code gate leaves no green suite, no settle -- RED at once
+      ok   V142: the stamp's shape (validate-hacs and env-matrix on the rate-limit strings, gate FAIL env-matrix then validate-hacs unprefixed) is due 3600 s after the last matching job, 23:43Z
+      ok   V142 null: a gate with no reason (no FAIL outcome line) does not qualify
