@@ -1,0 +1,1 @@
+  FAIL a run whose jobs read answers an empty jobs list gathers with no jobs (not a failed read) -- ci-ratchet: gh api repos/o/r/actions/runs/1/jobs?per_page=100 failed (rc 0) : gh printed nothing
