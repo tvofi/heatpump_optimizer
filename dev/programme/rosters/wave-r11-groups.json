@@ -14120,8 +14120,7 @@
     "R11-D12-wood-hp-tank-probe",
     "R11-D12-wood-plant",
     "R11-D12-idle-floor",
-    "R11-DOCS-SUPPORTED-INSTALLS",
-    "R11-OUTSIDE-THERMAL-PRICE"
+    "R11-DOCS-SUPPORTED-INSTALLS"
    ],
    "files": [
     "docs/img/card/**",
