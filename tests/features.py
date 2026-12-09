@@ -54051,7 +54051,6 @@ _t2_lo_no_indoor_rooms = _t2_house(
     two_zone=True, lower=19.9, indoor_temp_entity=None,
     room_temperature_entities=["sensor.room_a"],
 )
-_t2_drive(_t2_lo_no_indoor_rooms, "_async_learn_lower_floor_loss")
 _t2_lo_indoor = _t2_house(two_zone=True, lower=19.9)
 _t2_lo_indoor_rooms = _t2_house(
     two_zone=True, lower=19.9, room_temperature_entities=["sensor.room_a"],
@@ -54062,7 +54061,10 @@ _t2_lo_one_zone = [
     for kw in ({}, {"indoor_temp_entity": None})
 ]
 _t2_lo_rows = [_t2_lo_no_indoor, _t2_lo_no_indoor_rooms, _t2_lo_indoor, _t2_lo_indoor_rooms, *_t2_lo_one_zone]
-for _c in _t2_lo_rows[2:]:
+from heatpump_optimizer import rooms as _t2_lo_rooms  # noqa: E402
+for _c in (_t2_lo_no_indoor_rooms, _t2_lo_indoor_rooms):  # a whole list, as the cycle records it
+    _t2_lo_rooms.record(_c, [_t2_lo_rooms.RoomReading(entity_id="sensor.room_a", temperature_c=20.9)])
+for _c in _t2_lo_rows[1:]:
     _t2_drive(_c, "_async_learn_lower_floor_loss")
 R.check(
     "R11-D12-no-indoor-lower-floor: with no indoor entity the lower-floor "
