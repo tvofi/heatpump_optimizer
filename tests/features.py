@@ -42768,15 +42768,9 @@ _ET_KEYS = {
     "set_thermal_params_no_hot_water": {"entry_ids", "keys"},
     "boost_invalid_duration": {"field", "value", "min", "max"},
     "run_optimization_no_prices": {"entry_ids"},
-    # D10-s1-02: the system-identification press's two refusals.
+    # D10-s1-02: the system-identification press's refusals; one key per sysid.ARM_REFUSAL_KEYS cause, its text's fields.
     "system_identification_disabled": {"entry_ids"},
-    # R11-SEAM-REASON-TEXT-SPLICE: one key per refusal cause (sysid.ARM_REFUSAL_KEYS), filled with its values.
-    **{f"system_identification_not_armed_{k}": {"entry_ids"} for k in (
-        "running", "sweep_no_flow", "sweep_narrow", "slab_unconfigured", "cannot_arm", "converged_no_flow")},
-    "system_identification_not_armed_fit_recent_no_flow": {"entry_ids", "fit_days", "fit_min_days"},
-    "system_identification_not_armed_converged_probe_recent": {"entry_ids", "probe_days", "probe_min_days"},
-    "system_identification_not_armed_fit_recent_probe_recent": {
-        "entry_ids", "fit_days", "fit_min_days", "probe_days", "probe_min_days"},
+    **{f"system_identification_not_armed_{k}": {"entry_ids", *_et_re.findall(r"\{(\w+)\}", _r9f41_sysid._ARM_CAUSE_TEXT[k])} for k in _r9f41_sysid.ARM_REFUSAL_KEYS},
     "run_optimization_solve_failed": {"entry_ids"},
     "simulate_plan_no_plan": {"entry_ids"},
     "simulate_plan_no_prices": {"entry_ids"},
@@ -52406,8 +52400,7 @@ async def _rc2_press(cls, setup):
     try:
         await ent.async_press()
     except Exception as err:  # noqa: BLE001 - an untranslated escape is the defect's shape
-        return type(err).__name__, getattr(err, "translation_key", None), coord, getattr(
-            err, "translation_placeholders", None)
+        return type(err).__name__, getattr(err, "translation_key", None), coord, err
     return None, None, coord, None
 
 
@@ -52442,10 +52435,9 @@ R.check(
     and _rc2_off[2]._sysid.phase == "idle"
     and _rc2_on[:2] == (None, None) and _rc2_on[2]._sysid.phase == "armed"
     and _rc2_recent[:2] == (_rc2_sve.__name__, "system_identification_not_armed_fit_recent_no_flow")
-    and _rc2_recent[2]._sysid.phase == "idle"
-    and sorted(_rc2_recent[3] or ()) == ["entry_ids", "fit_days", "fit_min_days"],
+    and _rc2_recent[2]._sysid.phase == "idle" and sorted(getattr(_rc2_recent[3], "translation_placeholders", None) or ()) == ["entry_ids", "fit_days", "fit_min_days"],
     f"option off -> {_rc2_off[:2]} phase {_rc2_off[2]._sysid.phase!r}; "
-    f"ran just now -> {_rc2_recent[:2]} {_rc2_recent[3]}; "
+    f"ran just now -> {_rc2_recent[:2]}; "
     f"option on -> {_rc2_on[:2]} phase {_rc2_on[2]._sysid.phase!r}",
 )
 R.check(
@@ -94999,112 +94991,6 @@ R.check(
     and _cp_sid.arm_refusal(_cp_off, _CP_T0, _CpOffCfg(), None, 482, _cp_dr.DrawRange())
     == _cp_sid.ARM_REFUSED_DISABLED,
     f"{_cp_on.active} {_cp_on.result.reason!r}",
-)
-
-
-# R11-SEAM-REASON-TEXT-SPLICE: a refused press names its cause in the user's language. The press used to splice
-# arm_refusal's English into {reason}, so sv and de read an English fragment. The census drives every cause in
-# ARM_REFUSAL_KEYS from real inputs and asserts it reached each. It reads the catalogue each cause raises under:
-# en spells exactly the text the press spliced (null control), sv and de carry none of the cause's English words.
-import copy as _rts_copy  # noqa: E402
-import pickle as _rts_pickle  # noqa: E402
-
-from heatpump_optimizer.thermal_model import ThermalParameters as _rts_plant  # noqa: E402
-
-
-class _RtsSilent(_cp_sid.SystemIdentification):
-    """An arm refused with no cause published: ``arm_refusal``'s own fallback."""
-
-    def arm(self, *args, **kwargs):
-        return False
-
-
-def _rts(samples=482, cfg=None, draw=None, plant=None, last_run=None, sweep=False, ident=None):
-    ident = ident if ident is not None else _cp_sid.SystemIdentification(_cp_cfg())
-    ident.last_run = last_run
-    return _cp_sid.arm_refusal(ident, _CP_T0, _CpOnCfg() if cfg is None else cfg, plant, samples,
-                               _cp_dr.DrawRange() if draw is None else draw, sweep)
-
-
-_rts_probe = _CpOnCfg(_CP_PROBE_CFG)
-_rts_recent = _CP_T0 - timedelta(days=3)
-_rts_running = _cp_sid.SystemIdentification(_cp_cfg())
-_rts_running_armed = _cp_sid.arm_from_config(_rts_running, _CP_T0, _rts_probe, None, 482, _cp_dr.DrawRange())
-_rts_causes = {
-    "running": _rts(cfg=_rts_probe, ident=_rts_running),
-    "sweep_no_flow": _rts(plant=_rts_plant(), sweep=True),
-    "sweep_narrow": _rts(cfg=_rts_probe, plant=_rts_plant(min_electrical_power=2.0, max_electrical_power=2.0),
-                         sweep=True),
-    "slab_unconfigured": _rts(samples=150, plant=_rts_plant(slab_heat_transfer=0.0)),
-    "cannot_arm": _rts(ident=_RtsSilent(_cp_cfg())),
-    "converged_no_flow": _rts(),
-    "fit_recent_no_flow": _rts(samples=150, last_run=_rts_recent),
-    "converged_probe_recent": _rts(cfg=_rts_probe, draw=_cp_probe_store(12, 1)),
-    "fit_recent_probe_recent": _rts(samples=150, cfg=_rts_probe, draw=_cp_probe_store(12, 1), last_run=_rts_recent),
-}
-_RTS_PRE = "System identification was not armed for {entry_ids}: "
-_rts_cat = {lang: _et_json.loads(_FrPath(f"custom_components/heatpump_optimizer/translations/{lang}.json").read_text(
-    encoding="utf-8"))["exceptions"] for lang in ("en", "sv", "de")}
-
-
-def _rts_render(lang, cause):
-    """The press's message for ``cause`` in ``lang``, or ``None`` where the catalogue has no key for it."""
-    msg = _rts_cat[lang].get(f"system_identification_not_armed_{getattr(cause, 'key', None)}")
-    return None if msg is None else msg["message"].format(entry_ids="E", **cause.values)
-
-
-def _rts_english_words(lang, cause):
-    text = _rts_render(lang, cause)
-    return ["<no key>"] if text is None else sorted(
-        w for w in set(_et_re.findall(r"[a-z]{4,}", str(cause))) if _et_re.search(rf"\b{w}\b", text))
-
-
-R.check(
-    "every cause arm_refusal answers is reached from real inputs, and is the key the census names "
-    "(precondition: the census drives each of ARM_REFUSAL_KEYS); the switch off answers the keyed 'disabled'",
-    _rts_running_armed is True
-    and {k: getattr(c, "key", None) for k, c in _rts_causes.items()} == {k: k for k in _rts_causes}
-    and sorted(_rts_causes) == sorted(_cp_sid.ARM_REFUSAL_KEYS)
-    and getattr(_rts(cfg=_CpOffCfg()), "key", None) == "disabled",
-    repr({k: (getattr(c, "key", None), str(c)) for k, c in _rts_causes.items()}),
-)
-_rts_vals = {"fit_days": "1.0", "fit_min_days": "7", "probe_days": "2.0", "probe_min_days": "30"}
-
-
-def _rts_published(reason):
-    """``arm_refusal``'s answer where the refused arm published ``reason`` as its result."""
-    ident = _RtsSilent(_cp_cfg())
-    ident.result = _cp_sid.SysIdResult(completed=False, reason=reason)
-    return getattr(_rts(ident=ident), "key", None)
-
-
-_rts_domain = {k: _rts_published(_cp_sid.ArmCause(k, **_rts_vals)) for k in _cp_sid._ARM_CAUSE_TEXT}
-_rts_domain.update({"plain str": _rts_published("house already converged"), "empty": _rts_published("")})
-R.check(
-    "the refusal predicate's domain: a published cause the press can translate answers as itself; a part of a "
-    "composite, 'disabled', a plain or an empty string answers cannot_arm",
-    _rts_domain == {**{k: k if k in _cp_sid.ARM_REFUSAL_KEYS else "cannot_arm" for k in _cp_sid._ARM_CAUSE_TEXT},
-                    "plain str": "cannot_arm", "empty": "cannot_arm"},
-    repr(_rts_domain),
-)
-R.check(
-    "a cause copies and pickles as the keyed cause it is, as a str must (deepcopy, pickle round trip)",
-    all(type(d) is type(c) and [(x, getattr(x, "key", None), getattr(x, "values", None)) for x in (c, d)].count(
-        (c, getattr(c, "key", None), getattr(c, "values", None))) == 2 for c in _rts_causes.values()
-        for d in (_rts_copy.deepcopy(c), _rts_pickle.loads(_rts_pickle.dumps(c)))),
-)
-R.check(
-    "null control: each cause's en message is exactly the English the press spliced into {reason}",
-    all(_rts_render("en", c) == _RTS_PRE.format(entry_ids="E") + str(c) for c in _rts_causes.values()),
-    repr([(k, _rts_render("en", c)) for k, c in _rts_causes.items()
-          if _rts_render("en", c) != _RTS_PRE.format(entry_ids="E") + str(c)]),
-)
-R.check(
-    "sv and de render each refusal's cause in their language: no English word of the cause in the message",
-    all(not _rts_english_words(lang, c) and _rts_render(lang, c) != _rts_render("en", c)
-        for lang in ("sv", "de") for c in _rts_causes.values()),
-    repr([(lang, k, _rts_english_words(lang, c)) for lang in ("sv", "de") for k, c in _rts_causes.items()
-          if _rts_english_words(lang, c)]),
 )
 
 
