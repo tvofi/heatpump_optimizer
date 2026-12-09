@@ -2890,4 +2890,81 @@ R.check(
 )
 
 
+R.section("Setup text in every language over the D12 setup rows (R11-OWNER-LANGUAGES)")
+
+from heatpump_optimizer import topology as _d12_topo  # noqa: E402
+
+# The full install every row below drops one axis from.
+_d12_full = {
+    "indoor_temp_entity": "sensor.indoor",
+    "outdoor_temp_entity": "sensor.outdoor",
+    "upper_floor_thermal_mass": 3.0,
+    "lower_floor_thermal_mass": 4.5,
+    "dhw_tank_volume": 200.0,
+    "mixing_valve_mode": "manual",
+    "buffer_tank_volume": 750.0,
+    "wood_tank_top_entity": "sensor.wood_top",
+}
+# The summary's English headings; none may survive on a translated install.
+_d12_en_headings = ("not configured", "House:", "Heat pump", "Buffer tank", "Mixing valve",
+                    "Hot water tank", "Outside", "Wood furnace tank")
+# R11-OWNER-LANGUAGES, the D12 combination matrix: each axis the setup text
+# reaches (buffer, DHW, wood, mixing valve, zones, the optional outdoor probe)
+# is dropped one at a time from the full install, and the minimal install
+# stands for all of them absent. The external-heat flag is unreached: the
+# setup description reads no such key, so dropping it moves nothing. Per row and per language the
+# translation changes only words: the same slots, places, entities and
+# inferred plant as English, every slot label translated, no English heading.
+_d12_rows = {
+    "full": _d12_full,
+    "no buffer": {**_d12_full, "buffer_tank_volume": 0.0},
+    "no DHW": {**_d12_full, "dhw_enabled": False},
+    "no wood": {**_d12_full, "wood_furnace_enabled": False},
+    "no mixing valve": {k: v for k, v in _d12_full.items() if k != "mixing_valve_mode"},
+    "one zone": {k: v for k, v in _d12_full.items()
+                 if k not in ("upper_floor_thermal_mass", "lower_floor_thermal_mass")},
+    "no outdoor probe": {k: v for k, v in _d12_full.items() if k != "outdoor_temp_entity"},
+    "minimal": {"indoor_temp_entity": "sensor.i"},
+}
+
+
+def _d12_shape(setup):
+    return (
+        [(s["key"], s["place"], s["entity"]) for s in setup["slots"]],
+        setup["two_zone"], setup["dhw"], setup["buffer"]["is_store"], setup["wood"]["present"],
+    )
+
+
+_d12_bad = []
+for _row, _cfg in _d12_rows.items():
+    _en_row = _d12_topo.describe_setup(_cfg)
+    _en_row_labels = {s["key"]: s["label"] for s in _en_row["slots"]}
+    for _tr_lang in _d12_topo._TRANSLATIONS:
+        _tr_row = _d12_topo.describe_setup(_cfg, _tr_lang)
+        _tr_row_text = _d12_topo.render_text_summary(_tr_row)
+        if _d12_shape(_tr_row) != _d12_shape(_en_row):
+            _d12_bad.append(f"{_row}/{_tr_lang}: plant differs from English")
+        _same = [s["key"] for s in _tr_row["slots"] if s["label"] == _en_row_labels[s["key"]]]
+        if _same:
+            _d12_bad.append(f"{_row}/{_tr_lang}: English labels {_same}")
+        if any(w in _tr_row_text for w in _d12_en_headings):
+            _d12_bad.append(f"{_row}/{_tr_lang}: English heading in the summary")
+R.check(
+    "every D12 setup row reads the same plant in every language, with every slot "
+    "label and summary heading translated",
+    not _d12_bad and len(_d12_topo._TRANSLATIONS) >= 5,
+    "; ".join(_d12_bad[:8]),
+)
+# Perturbation: each dropped axis moves the row it reaches away from the full
+# install, so the matrix cannot pass by comparing one plant nine times.
+_d12_full_shape = _d12_shape(_d12_topo.describe_setup(_d12_full))
+R.check(
+    "and each dropped axis moves the plant its row describes (perturbation)",
+    all(_d12_shape(_d12_topo.describe_setup(_cfg)) != _d12_full_shape
+        for _row, _cfg in _d12_rows.items() if _row != "full"),
+    [r for r, c in _d12_rows.items()
+     if r != "full" and _d12_shape(_d12_topo.describe_setup(c)) == _d12_full_shape],
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (surface)"))

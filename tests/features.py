@@ -14370,63 +14370,6 @@ R.check(
     == _text_en_ref
     if (_text_en_ref := _topo.render_text_summary(_full)) else False,
 )
-# R11-OWNER-LANGUAGES, the D12 combination matrix: each axis the setup text
-# reaches (buffer, DHW, wood, mixing valve, zones, the optional outdoor probe)
-# is dropped one at a time from the full install, and the minimal install
-# stands for all of them absent. The external-heat flag is unreached: the
-# setup description reads no such key, so dropping it moves nothing. Per row and per language the
-# translation changes only words: the same slots, places, entities and
-# inferred plant as English, every slot label translated, no English heading.
-_d12_rows = {
-    "full": _full_cfg,
-    "no buffer": {**_full_cfg, "buffer_tank_volume": 0.0},
-    "no DHW": {**_full_cfg, "dhw_enabled": False},
-    "no wood": {**_full_cfg, "wood_furnace_enabled": False},
-    "no mixing valve": {k: v for k, v in _full_cfg.items() if k != "mixing_valve_mode"},
-    "one zone": {k: v for k, v in _full_cfg.items()
-                 if k not in ("upper_floor_thermal_mass", "lower_floor_thermal_mass")},
-    "no outdoor probe": {k: v for k, v in _full_cfg.items() if k != "outdoor_temp_entity"},
-    "minimal": {"indoor_temp_entity": "sensor.i"},
-}
-
-
-def _d12_shape(setup):
-    return (
-        [(s["key"], s["place"], s["entity"]) for s in setup["slots"]],
-        setup["two_zone"], setup["dhw"], setup["buffer"]["is_store"], setup["wood"]["present"],
-    )
-
-
-_d12_bad = []
-for _row, _cfg in _d12_rows.items():
-    _en_row = _topo.describe_setup(_cfg)
-    _en_row_labels = {s["key"]: s["label"] for s in _en_row["slots"]}
-    for _tr_lang in _topo._TRANSLATIONS:
-        _tr_row = _topo.describe_setup(_cfg, _tr_lang)
-        _tr_row_text = _topo.render_text_summary(_tr_row)
-        if _d12_shape(_tr_row) != _d12_shape(_en_row):
-            _d12_bad.append(f"{_row}/{_tr_lang}: plant differs from English")
-        _same = [s["key"] for s in _tr_row["slots"] if s["label"] == _en_row_labels[s["key"]]]
-        if _same:
-            _d12_bad.append(f"{_row}/{_tr_lang}: English labels {_same}")
-        if any(w in _tr_row_text for w in _en_words):
-            _d12_bad.append(f"{_row}/{_tr_lang}: English heading in the summary")
-R.check(
-    "every D12 setup row reads the same plant in every language, with every slot "
-    "label and summary heading translated",
-    not _d12_bad and len(_topo._TRANSLATIONS) >= 5,
-    "; ".join(_d12_bad[:8]),
-)
-# Perturbation: each dropped axis moves the row it reaches away from the full
-# install, so the matrix cannot pass by comparing one plant nine times.
-_d12_full_shape = _d12_shape(_topo.describe_setup(_full_cfg))
-R.check(
-    "and each dropped axis moves the plant its row describes (perturbation)",
-    all(_d12_shape(_topo.describe_setup(_cfg)) != _d12_full_shape
-        for _row, _cfg in _d12_rows.items() if _row != "full"),
-    [r for r, c in _d12_rows.items()
-     if r != "full" and _d12_shape(_topo.describe_setup(c)) == _d12_full_shape],
-)
 R.check(
     "the layout catalog and sensor gaps follow the language too",
     all(e["label"] != n["label"]
