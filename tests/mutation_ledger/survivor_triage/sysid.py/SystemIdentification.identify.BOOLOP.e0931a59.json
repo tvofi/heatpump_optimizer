@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify BOOLOP e0931a59",
+  "old": "        if drift_c_per_h is not None and a.shape[1] >= 4:",
+  "reason": "Equivalent (BOOLOP `drift_c_per_h is not None or a.shape[1] >= 4`). drift_c_per_h is not None exactly when the main path ran: it sets drift from solution[3] whenever the solution has 4 entries, which is always when a has 4 columns; the fallback sets drift to None and narrows a to 2 columns. The two operands are therefore equal, and `and` and `or` agree (R11-MUTPIN-sysid, design a15b43a7).",
+  "verdict": "equivalent"
+}
