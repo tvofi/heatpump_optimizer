@@ -12,3 +12,4 @@
 1796823855 HB alive
 1796823900 CKPT scoped gate 19/29 green (golden.py done) snapshot 3d79dd712d35
 1796824460 HB alive
+1796824519 DONE returned: handoff cf60515a, body 81928d41, scoped 29/29 green, prepr rc=0
