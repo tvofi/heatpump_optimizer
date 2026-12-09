@@ -4,3 +4,4 @@
 1796814878 CKPT head checks green; running own mutants
 1796815261 HB alive
 1796815631 CKPT mutants 15/16 killed, C6 equivalent; null control 6 fail snapshot bc0e36de1c82
+1796815782 DONE merge verdict 8545bfcc on probe/rev-4196-f79f5c92
