@@ -2208,6 +2208,280 @@ R.check(
 )
 
 
+# ---------------------------------------------------------------------------
+# R11-MUTPIN-snapshots: the snapshot ring's edges
+# ---------------------------------------------------------------------------
+R.section("The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)")
+import logging as _ms_logging  # noqa: E402
+import math as _ms_math  # noqa: E402
+from heatpump_optimizer import snapshots as _ms  # noqa: E402
+
+_MS_T = datetime(2026, 1, 15, 7, 0, tzinfo=timezone.utc)
+
+
+def _ms_ring(older_bias=0.1):
+    """A ring holding one healthy, in-band snapshot ten days before ``_MS_T``."""
+    ring = _ms.SnapshotRing()
+    ring.take(_MS_T - timedelta(days=10), {"older": True}, {"temperature_bias": older_bias}, True)
+    return ring
+
+
+# README.md's "the last eight are kept", stated as a literal: a check reading
+# RING_SIZE follows any change to it. Weekly takes over 120 days, and a stored
+# ring of sixteen loaded back.
+_ms_weekly = _ms.SnapshotRing()
+for _ms_d in range(120):
+    if _ms_weekly.due(_MS_T + timedelta(days=_ms_d)):
+        _ms_weekly.take(_MS_T + timedelta(days=_ms_d), {"d": _ms_d}, {"temperature_bias": 0.1}, True)
+_ms_loaded = _ms.SnapshotRing.from_dict({"snapshots": _ms_weekly.snapshots * 2})
+R.check(
+    "the ring keeps the last eight weekly snapshots, taken or loaded",
+    len(_ms_weekly.snapshots) == 8 and _ms_weekly.snapshots[-1]["learners"] == {"d": 119}
+    and len(_ms_loaded.snapshots) == 8,
+    f"taken {len(_ms_weekly.snapshots)}, loaded {len(_ms_loaded.snapshots)}",
+)
+
+# The band edge: |bias| == BIAS_BAND_C is in band for the alarm, as it is for
+# best_restore's filter; one ulp above it counts, the control.
+_ms_edge, _ms_over = _ms.SnapshotRing(), _ms.SnapshotRing()
+for _ms_d in range(1, 8):
+    _ms_edge.observe_bias(_MS_T + timedelta(days=_ms_d), -_ms.BIAS_BAND_C, True)
+    _ms_over.observe_bias(_MS_T + timedelta(days=_ms_d), _ms_math.nextafter(_ms.BIAS_BAND_C, 1.0), True)
+R.check(
+    "a bias exactly on the band edge never counts toward the drift alarm; one ulp over does",
+    not _ms_edge.alarmed and _ms_edge._bias_days == 0 and _ms_over.alarmed,
+    f"edge alarmed={_ms_edge.alarmed} days={_ms_edge._bias_days}; over alarmed={_ms_over.alarmed}",
+)
+
+# Outside an alarm the streak filter is off: a streak still short of
+# BIAS_TRIP_DAYS leaves a snapshot taken inside it restorable, as the newest.
+_ms_short = _ms_ring()
+_ms_short.observe_bias(_MS_T + timedelta(days=1), 0.9, True)
+_ms_short.take(_MS_T + timedelta(days=2), {"inside": True}, {"temperature_bias": 0.3}, True)
+_ms_short.observe_bias(_MS_T + timedelta(days=2), 0.9, True)
+_ms_short_pick = (_ms_short.best_restore() or {}).get("learners")
+R.check(
+    "before the alarm raises, restore keeps a snapshot taken inside the streak",
+    not _ms_short.alarmed and _ms_short._streak_started != "" and _ms_short_pick == {"inside": True},
+    f"alarmed={_ms_short.alarmed} streak={_ms_short._streak_started!r} restore={_ms_short_pick}",
+)
+
+# The streak's first day is inside it: a snapshot taken that day carries the
+# day's drift, so during the alarm only an older one qualifies.
+_ms_first = _ms_ring()
+_ms_first.observe_bias(_MS_T + timedelta(days=1), 0.9, True)
+_ms_first.take(_MS_T + timedelta(days=1, hours=2), {"streak_day": True}, {"temperature_bias": 0.1}, True)
+for _ms_d in range(2, 2 + _ms.BIAS_TRIP_DAYS - 1):
+    _ms_first.observe_bias(_MS_T + timedelta(days=_ms_d), 0.9, True)
+_ms_first_pick = (_ms_first.best_restore() or {}).get("learners")
+R.check(
+    "during an alarm, a snapshot taken on the streak's first day is skipped for an older one",
+    _ms_first.alarmed and _ms_first.snapshots[-1]["taken_at"][:10] == _ms_first._streak_started
+    and _ms_first_pick == {"older": True},
+    f"alarmed={_ms_first.alarmed} restore={_ms_first_pick}",
+)
+
+
+class _MsSink(_ms_logging.Handler):
+    def __init__(self):
+        super().__init__(level=_ms_logging.DEBUG)
+        self.warnings = []
+
+    def emit(self, record):
+        if record.levelno >= _ms_logging.WARNING:
+            self.warnings.append(record.getMessage())
+
+
+def _ms_restore_warnings(accuracy):
+    """best_restore's warnings over a one-snapshot ring with this accuracy field."""
+    ring = _ms.SnapshotRing.from_dict({"snapshots": [{
+        "taken_at": "2026-06-01T00:00:00+00:00", "healthy": True, "alarmed_at_capture": False,
+        "accuracy": accuracy, "learners": {}}]})
+    sink, logger = _MsSink(), _ms._LOGGER
+    level = logger.level
+    logger.addHandler(sink)
+    logger.setLevel(_ms_logging.DEBUG)
+    try:
+        picked = ring.best_restore()
+    finally:
+        logger.removeHandler(sink)
+        logger.setLevel(level)
+    return picked, [m for m in sink.warnings if m.startswith("Skipping snapshot")]
+
+
+# best_restore's docstring: a malformed accuracy field is skipped WITH a
+# warning naming the snapshot; an absent one (None) is skipped silently.
+_ms_bad_pick, _ms_bad = _ms_restore_warnings("CORRUPT")
+_ms_none_pick, _ms_none = _ms_restore_warnings(None)
+R.check(
+    "restore warns once on a malformed accuracy field and never on an absent one",
+    _ms_bad_pick is None and _ms_none_pick is None
+    and len(_ms_bad) == 1 and "2026-06-01" in _ms_bad[0] and not _ms_none,
+    f"malformed warned {_ms_bad}, absent warned {_ms_none}",
+)
+
+
+# ---------------------------------------------------------------------------
+# R11-D12-apply-schedule-dhw (survey P2-G2): the what-if editor's "Save as my
+# schedule" calls apply_schedule with the hot-water windows and minimum. A
+# stored `dhw_windows` is a presence key (dhw_enabled_from_config), so on an
+# install with no hot water the save configured a tank it never had and the
+# plan heated it. The service now stores no hot-water key on such an entry;
+# the call is still validated as sent. Matrix over the DHW axis: absent by
+# presence and by the explicit switch, a tank, a combi store; the save with
+# and without windows; two entries of both kinds in one call. Null control:
+# a hot-water entry stores exactly what the call carried, as before.
+# ---------------------------------------------------------------------------
+R.section("apply_schedule on an install with no hot water (R11-D12-apply-schedule-dhw)")
+import asyncio as _as_asyncio  # noqa: E402
+
+from harness import FakeServiceCall as _AsCall  # noqa: E402
+from homeassistant.config_entries import ConfigEntryState as _AsState  # noqa: E402
+
+from heatpump_optimizer import services as _as_services  # noqa: E402
+
+_AS_BASE = {"tibber_token": "x", "weather_entity": "weather.home", "target_temperature": 21.0,
+            "min_temperature": 19.0, "max_temperature": 23.0}
+#: The card's save payload (WhatIfPanel.onSaveSchedule), windows at their default.
+_AS_CARD = {"day_start_hour": 6, "day_end_hour": 22, "dhw_windows": "06:00-08:30, 17:00-22:00",
+            "comfort_temp_day": 21.0, "target_temperature": 21.0, "dhw_min_temperature": 42.0}
+_AS_DAY = {k: v for k, v in _AS_CARD.items() if not k.startswith("dhw_")}
+_AS_ABSENT = {"absent by presence": {}, "absent by the switch": {"dhw_enabled": False}}
+_AS_PRESENT = {
+    "tank": {"dhw_tank_volume": 180.0},
+    "combi store": {"dhw_enabled": True, "dhw_combi_tank_enabled": True,
+                    "buffer_tank_enabled": True},
+}
+
+
+def _as_apply(entries, payload):
+    """Run the real handler over loaded entries; (response, each entry's options)."""
+    hass = FakeHass()
+    made = []
+    for i, data in enumerate(entries):
+        entry = FakeEntry(data={**_AS_BASE, **data}, entry_id=f"e{i}")
+        entry.state = _AsState.LOADED
+        hass.config_entries.entries.append(entry)
+        made.append(entry)
+    resp = _as_asyncio.run(_as_services.handle_apply_schedule(
+        hass, _AsCall("heatpump_optimizer", "apply_schedule", dict(payload))))
+    return resp, [dict(e.options) for e in made], made
+
+
+for _as_name, _as_data in _AS_ABSENT.items():
+    for _as_pname, _as_payload in (
+        ("the card's save", _AS_CARD),
+        ("non-default windows", {**_AS_CARD, "dhw_windows": "05:00-06:00"}),
+        ("a save without windows", {k: v for k, v in _AS_CARD.items() if k != "dhw_windows"}),
+    ):
+        _as_resp, (_as_opts,), (_as_entry,) = _as_apply([_as_data], _as_payload)
+        R.check(
+            f"apply_schedule, hot water {_as_name}, {_as_pname}: no hot-water key stored, "
+            "the day schedule stored, hot water still off",
+            _as_opts == _AS_DAY and _as_resp == {"updated": {"e0": _AS_DAY}}
+            and not _as_services.dhw_enabled_from_config({**_as_entry.data, **_as_entry.options}),
+            f"stored {_as_opts}, answered {_as_resp}",
+        )
+    _as_resp, (_as_opts,), _ = _as_apply([_as_data], {"dhw_windows": "06:00-08:30",
+                                                       "dhw_setpoint": 50.0})
+    R.check(
+        f"apply_schedule, hot water {_as_name}, hot-water keys only: nothing to apply, nothing stored",
+        _as_opts == {} and _as_resp == {"updated": {}, "reason": "nothing to apply"},
+        f"stored {_as_opts}, answered {_as_resp}",
+    )
+
+for _as_name, _as_data in _AS_PRESENT.items():
+    for _as_pname, _as_payload in (
+        ("the card's save", _AS_CARD),
+        ("a save without windows", {k: v for k, v in _AS_CARD.items() if k != "dhw_windows"}),
+    ):
+        _as_resp, (_as_opts,), _ = _as_apply([_as_data], _as_payload)
+        R.check(
+            f"apply_schedule, hot water as a {_as_name}, {_as_pname}: every key stored as sent "
+            "(the null control)",
+            _as_opts == _as_payload and _as_resp == {"updated": {"e0": _as_payload}},
+            f"stored {_as_opts}, answered {_as_resp}",
+        )
+
+_as_resp, (_as_with, _as_without), _ = _as_apply([_AS_PRESENT["tank"], {}], _AS_CARD)
+R.check(
+    "apply_schedule over two entries, one with hot water and one without: each stores its own",
+    _as_with == _AS_CARD and _as_without == _AS_DAY
+    and _as_resp == {"updated": {"e0": _AS_CARD, "e1": _AS_DAY}},
+    f"stored {_as_with} / {_as_without}, answered {_as_resp}",
+)
+
+# ---------------------------------------------------------------------------
+# Carry 0 of R11-D12-apply-schedule-dhw: set_thermal_parameters stored
+# `dhw_windows` or `dhw_tank_volume` on an install with no hot water, and both
+# are presence keys, so the call switched hot water on. On such an entry the
+# service now drops them, as apply_schedule drops its hot-water keys; the call
+# is still validated as sent. Matrix: hot water absent (by presence, by the
+# switch) or present (a tank, a combi store) x each key, alone and beside a
+# physics field. Null control: `house_thermal_mass` persists everywhere, and a
+# hot-water entry stores both keys as before.
+# ---------------------------------------------------------------------------
+R.section("set_thermal_parameters on an install with no hot water (carry 0)")
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _StpCoord  # noqa: E402
+
+_STP_KEYS = {"dhw_windows": "05:00-06:00", "dhw_tank_volume": 150.0}
+
+
+async def _stp_no_refresh():
+    return None
+
+
+def _stp_call(data, payload):
+    """Run the real handler over one loaded coordinator; (options, coordinator)."""
+    hass = FakeHass()
+    entry = FakeEntry(data={**_AS_BASE, **data}, entry_id="e0")
+    coord = _StpCoord(hass, entry)
+    coord.async_request_refresh = _stp_no_refresh  # the write is the subject, not the solve
+    entry.runtime_data = coord
+    entry.state = _AsState.LOADED
+    hass.config_entries.entries.append(entry)
+    _as_asyncio.run(_as_services.handle_set_thermal_params(
+        hass, _AsCall("heatpump_optimizer", "set_thermal_parameters", dict(payload))))
+    return dict(entry.options), entry
+
+
+for _stp_name, _stp_data in _AS_ABSENT.items():
+    _stp_opts, _ = _stp_call(_stp_data, {"house_thermal_mass": 12.0})
+    R.check(
+        f"set_thermal_parameters, hot water {_stp_name}, house_thermal_mass alone: stored "
+        "(the null arm)",
+        _stp_opts.get("house_thermal_mass") == 12.0, f"stored {_stp_opts}",
+    )
+    for _stp_key, _stp_val in _STP_KEYS.items():
+        for _stp_pname, _stp_payload in (
+            ("alone", {_stp_key: _stp_val}),
+            ("beside house_thermal_mass", {_stp_key: _stp_val, "house_thermal_mass": 12.0}),
+        ):
+            _stp_opts, _stp_entry = _stp_call(_stp_data, _stp_payload)
+            _stp_kept = {k: v for k, v in _stp_payload.items() if k != _stp_key}
+            R.check(
+                f"set_thermal_parameters, hot water {_stp_name}, {_stp_key} {_stp_pname}: "
+                f"{_stp_key} not stored, hot water still off",
+                _stp_key not in _stp_opts
+                and all(_stp_opts.get(k) == v for k, v in _stp_kept.items())
+                and not _as_services.dhw_enabled_from_config(
+                    {**_stp_entry.data, **_stp_entry.options}),
+                f"stored {_stp_opts}",
+            )
+
+for _stp_name, _stp_data in _AS_PRESENT.items():
+    for _stp_key, _stp_val in _STP_KEYS.items():
+        _stp_opts, _stp_entry = _stp_call(_stp_data, {_stp_key: _stp_val, "house_thermal_mass": 12.0})
+        R.check(
+            f"set_thermal_parameters, hot water as a {_stp_name}, {_stp_key}: stored as sent "
+            "(the null control)",
+            _stp_opts.get(_stp_key) == _stp_val and _stp_opts.get("house_thermal_mass") == 12.0
+            and _as_services.dhw_enabled_from_config({**_stp_entry.data, **_stp_entry.options}),
+            f"stored {_stp_opts}",
+        )
+
+
+
 R.section("R11-SEAM-product-text: a refusal carries no English text (#3798)")
 
 # A refusal reaches the user in their language only if nothing English is
