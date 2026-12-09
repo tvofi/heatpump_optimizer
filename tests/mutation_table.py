@@ -2403,10 +2403,10 @@ def source_swapped(path: Path, text: str):
     """`path` holding `text`, its original restored on exit, and its cached
     bytecode dropped at both writes.
 
-    A `.pyc` is validated on its source's size and whole-second mtime, so a
+    A `.pyc` is validated on its source's size and whole-second mtime. So a
     same-width mutant written in the second its tree last ran executes the
-    cached original -- and the restored original, run by a lazy baseline
-    right after, executes the mutant: CI's shard 1 read `features_inputs.py`'s
+    cached original, and the restored original, run by a lazy baseline right
+    after, executes the mutant. CI's shard 1 read `features_inputs.py`'s
     baseline red that way (R11-MUTATION-TABLE-BASELINE). Dropping the file's
     own `.pyc` also covers a driver's `python3 -I` child, which ignores
     PYTHONDONTWRITEBYTECODE, and keeps every other module's cache warm.

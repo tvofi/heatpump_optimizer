@@ -37579,11 +37579,11 @@ _COV_JOB = _workflow_job(_TESTS_YML, "coverage-ratchet")
 
 # A worker tree's cached bytecode (R11-MUTATION-TABLE-BASELINE): a same-width
 # mutant written within the second its tree last ran keeps the source's size
-# and whole-second mtime, so CPython validates the stale `.pyc`. Driven on a
-# synthetic tree with every write pinned to one mtime, as on a fast host, in
-# both orders the drive takes: an eager baseline then a mutant (a stale
-# original reads the mutant as survived), and a lazy baseline after a
-# mutant's restore (a stale mutant reads the baseline red, CI's shard 1). The
+# and whole-second mtime, so CPython validates the stale `.pyc`. The check
+# drives a synthetic tree with every write pinned to one mtime, as on a fast
+# host. It takes both orders the drive takes. An eager baseline then a mutant:
+# a stale original reads the mutant as survived. A lazy baseline after a
+# mutant's restore: a stale mutant reads the baseline red, CI's shard 1. The
 # control writes the same sequences with a bare `write_text` and must read
 # stale, or the check would pass on a host that never caches.
 _PYC_DRIVER = ("import sys\nsys.path.insert(0, '.')\nimport fx\n"
@@ -37629,10 +37629,10 @@ _PYC_GOT = {_o: _pyc_sequence(_mut.source_swapped, _o == "eager")
             for _o in ("eager", "lazy")}
 _PYC_GOT["null"] = _pyc_sequence(_pyc_null_swap, False)
 # The drive is a closure inside main(), unreachable without a tree and a
-# driver, so its wiring is read from the source (the `drive` calling
-# run_script; the pin selftest's fake shares the name): its mutant write is a
-# `source_swapped` context, and its one other write restores a hidden ledger
-# row (`p`), never a source.
+# driver, so its wiring is read from the source. It is the `drive` calling
+# run_script; the pin selftest's fake shares the name. Its mutant write is a
+# `source_swapped` context. Its one other write restores a hidden ledger row
+# (`p`), never a source.
 _PYC_DRIVE = [_n for _n in ast.walk(ast.parse(Path(_mut.__file__).read_text()))
               if isinstance(_n, ast.FunctionDef) and _n.name == "drive"
               and any(getattr(_c, "id", "") == "run_script"
