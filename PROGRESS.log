@@ -5,3 +5,4 @@
 1796783574 DONE BLOCKED b326cbcf0e on handoff-wip/r11-d0-solver-basins: no cheaper descent per added seed; ruling asked (raise for 2 thermostat seeds, or accept residual)
 1796785893 HB alive
 1796785925 CKPT resumed at b326cbcf, read brief, roster group and BLOCKED.md snapshot 933eee021513
+1796786308 CKPT harness committed, wip pushed; replay cost arms running snapshot a0859643379e
