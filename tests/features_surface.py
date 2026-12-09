@@ -2403,7 +2403,11 @@ async def _stp_no_refresh():
 
 
 def _stp_call(entries, payload):
-    """Run the real handler over loaded coordinators; (each options, entries, refusal)."""
+    """Run the real handler over loaded coordinators; (each options, entries, refusal).
+
+    The payload passes the service's own schema first, as Home Assistant
+    validates it before the handler runs.
+    """
     hass = FakeHass()
     made = []
     for i, data in enumerate(entries):
@@ -2417,7 +2421,8 @@ def _stp_call(entries, payload):
     refused = None
     try:
         _as_asyncio.run(_as_services.handle_set_thermal_params(
-            hass, _AsCall("heatpump_optimizer", "set_thermal_parameters", dict(payload))))
+            hass, _AsCall("heatpump_optimizer", "set_thermal_parameters",
+                          dict(_as_services.SERVICE_SCHEMA_SET_THERMAL_PARAMS(dict(payload))))))
     except _StpRefused as err:
         refused = err
     return [dict(e.options) for e in made], made, refused
