@@ -1,0 +1,80 @@
+[
+ {
+  "name": "423_RAISE_DEL",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        \"\"\"The missing precondition, or ``None`` when there is none.\"\"\"\n        raise NotImplementedError",
+  "new": "        \"\"\"The missing precondition, or ``None`` when there is none.\"\"\"\n        pass"
+ },
+ {
+  "name": "480_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        if self.coordinator.data:\n            return _as_str(\n                self.coordinator.data.get(\"optimization_status\"",
+  "new": "        if False:\n            return _as_str(\n                self.coordinator.data.get(\"optimization_status\""
+ },
+ {
+  "name": "873_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        if diagnostics:\n            attrs.update(diagnostics)",
+  "new": "        if False:\n            attrs.update(diagnostics)"
+ },
+ {
+  "name": "912_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        if self.coordinator.data:\n            return _as_datetime(self.coordinator.data.get(\"next_optimization\"))",
+  "new": "        if False:\n            return _as_datetime(self.coordinator.data.get(\"next_optimization\"))"
+ },
+ {
+  "name": "925_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        if self.coordinator.data:\n            return _as_datetime(self.coordinator.data.get(\"last_optimization\"))",
+  "new": "        if False:\n            return _as_datetime(self.coordinator.data.get(\"last_optimization\"))"
+ },
+ {
+  "name": "1383_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "            if solar_red < 0.8:",
+  "new": "            if solar_red <= 0.8:"
+ },
+ {
+  "name": "1385_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "            elif urgency > 0.5:",
+  "new": "            elif urgency >= 0.5:"
+ },
+ {
+  "name": "1385_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "            elif urgency > 0.5:",
+  "new": "            elif False:"
+ },
+ {
+  "name": "1524_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "    def _plan(self) -> dict[str, Any]:\n        if not self.coordinator.data:",
+  "new": "    def _plan(self) -> dict[str, Any]:\n        if False:"
+ },
+ {
+  "name": "1537_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        if plan.get(\"active_now\"):\n            return \"heating now\"",
+  "new": "        if False:\n            return \"heating now\""
+ },
+ {
+  "name": "2457_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        if not data:\n            return \"contract_comparison_configuration\"",
+  "new": "        if False:\n            return \"contract_comparison_configuration\""
+ },
+ {
+  "name": "2675_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        if not isinstance(items, list):\n            items = []\n        for item in items:",
+  "new": "        if False:\n            items = []\n        for item in items:"
+ },
+ {
+  "name": "2678_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "            if not isinstance(item, dict):\n                continue",
+  "new": "            if False:\n                continue"
+ }
+]

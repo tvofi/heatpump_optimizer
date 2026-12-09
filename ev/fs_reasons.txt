@@ -1,0 +1,6 @@
+2822_CONST rc 1 ["  FAIL mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero current price to the contract, and a zero con"]
+2851_CMP_BOUND rc 1 ["  FAIL mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero current price to the contract, and a zero con"]
+2853_CMP_BOUND rc 1 ["  FAIL mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero current price to the contract, and a zero con"]
+2855_CMP_BOUND rc 1 ["  FAIL mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero current price to the contract, and a zero con"]
+2855_GUARD_OFF rc 1 ["  FAIL mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero current price to the contract, and a zero con"]
+2910_CMP_BOUND rc 1 ["  FAIL mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so half-idle reads fewer outdoor hours than always-"]

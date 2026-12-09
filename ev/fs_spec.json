@@ -1,0 +1,38 @@
+[
+ {
+  "name": "2822_CONST",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "FALLBACK_ENERGY_PRICE_PER_KWH = 1.0",
+  "new": "FALLBACK_ENERGY_PRICE_PER_KWH = 2.0"
+ },
+ {
+  "name": "2851_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "    rate = _as_float(data.get(\"recent_kwh_price\"))\n    if rate is None or rate <= 0.0:\n        rate = _as_float(data.get(\"current_price\"))",
+  "new": "    rate = _as_float(data.get(\"recent_kwh_price\"))\n    if rate is None or rate < 0.0:\n        rate = _as_float(data.get(\"current_price\"))"
+ },
+ {
+  "name": "2853_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "        rate = _as_float(data.get(\"current_price\"))\n    if rate is None or rate <= 0.0:\n        rate = EntryConfig",
+  "new": "        rate = _as_float(data.get(\"current_price\"))\n    if rate is None or rate < 0.0:\n        rate = EntryConfig"
+ },
+ {
+  "name": "2855_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "    if rate <= 0.0:\n        rate = FALLBACK_ENERGY_PRICE_PER_KWH",
+  "new": "    if rate < 0.0:\n        rate = FALLBACK_ENERGY_PRICE_PER_KWH"
+ },
+ {
+  "name": "2855_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "    if rate <= 0.0:\n        rate = FALLBACK_ENERGY_PRICE_PER_KWH",
+  "new": "    if False:\n        rate = FALLBACK_ENERGY_PRICE_PER_KWH"
+ },
+ {
+  "name": "2910_CMP_BOUND",
+  "file": "custom_components/heatpump_optimizer/sensor.py",
+  "old": "if value > 0.0) / len(hp_vals)",
+  "new": "if value >= 0.0) / len(hp_vals)"
+ }
+]
