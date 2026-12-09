@@ -2,3 +2,4 @@
 1796802828 HB alive
 1796803061 CKPT self-tests pass at head; running reviewer mutants snapshot 534d9cc6c0e4
 1796803300 CKPT verdict merge pushed to probe/rev-4190-c940e3df at 35b019c1 snapshot be107e23d377
+1796803304 DONE Fix review: merge 495d76ae; probe/rev-4190-c940e3df 35b019c1
