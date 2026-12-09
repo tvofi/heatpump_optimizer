@@ -1,0 +1,74 @@
+########## scoped gate ##########
+  MODE: SCOPED -- 31 script(s) run, 9 scoped out.
+  changed files (23), measured against the recorded closures in tests/closures.json:
+      .claude/workflows/audit-find.js
+      README.md
+      custom_components/heatpump_optimizer/config_flow.py
+      custom_components/heatpump_optimizer/narrative.py
+      custom_components/heatpump_optimizer/topology.py
+      custom_components/heatpump_optimizer/translations/da.json
+      custom_components/heatpump_optimizer/translations/fi.json
+      custom_components/heatpump_optimizer/translations/nb.json
+      custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+      dev/audit/config/scopes.json
+      dev/audit/rounds/round4/D6/claims.json
+      dev/audit/rounds/round4/D6/claims.md
+      dev/audit/rounds/round4/D6/claims.py
+      dev/programme/delivery/4192.md
+      docs/architecture.md
+      docs/dashboard-card.md
+      docs/how-it-works.md
+      docs/index.html
+      tests/card.mjs
+      tests/closures.json
+      tests/doc_claims.py
+      tests/entities.py
+      tests/features_surface.py
+
+      RUN   tests/arch_score_head.py (its tests/closures.json entry changed)
+      RUN   tests/block_duty.py
+      RUN   tests/boost_drift_replay.py
+      RUN   tests/boost_duration.py
+      RUN   tests/config_flow_steps.py (its tests/closures.json entry changed)
+      RUN   tests/cycle_lane.py
+      RUN   tests/debug_collect.py
+      RUN   tests/deployment_shape.py (its tests/closures.json entry changed)
+      RUN   tests/doc_claims.py (its tests/closures.json entry changed)
+      RUN   tests/entities.py (its tests/closures.json entry changed)
+      RUN   tests/env_drift.py (its tests/closures.json entry changed)
+      RUN   tests/features.py (its tests/closures.json entry changed)
+      RUN   tests/features_actuation.py
+      RUN   tests/features_inputs.py
+      RUN   tests/features_model.py
+      RUN   tests/features_plan.py (its tests/closures.json entry changed)
+      RUN   tests/features_surface.py (its tests/closures.json entry changed)
+      RUN   tests/finite_boundary.py
+      RUN   tests/golden.py (its tests/closures.json entry changed)
+      RUN   tests/guard_pins.py
+      RUN   tests/harness_headers.py (its tests/closures.json entry changed)
+      RUN   tests/manual_plan.py
+      RUN   tests/md_tables.mjs
+      RUN   tests/plan_view.py
+      RUN   tests/card.mjs (its tests/closures.json entry changed)
+      RUN   tests/card_drift.mjs
+      RUN   tests/solar_alignment.py
+      RUN   tests/stress.py
+      RUN   tests/structure.py
+      RUN   tests/typing_ruler.py
+      RUN   tests/wood_advisor.py
+
+      SKIP  tests/arch_score.py  (closure: 165 files, no changed file is in its measured closure)
+      SKIP  tests/backtest.py  (closure: 50 files, no changed file is in its measured closure)
+      SKIP  tests/edge.py  (closure: 49 files, no changed file is in its measured closure)
+      SKIP  tests/frontend.py  (closure: 6 files, no changed file is in its measured closure)
+      SKIP  tests/ha_contract.py  (closure: 37 files, no changed file is in its measured closure)
+      SKIP  tests/layout.py  (closure: 3 files, no changed file is in its measured closure)
+      SKIP  tests/open_meteo.py  (closure: 4 files, no changed file is in its measured closure)
+      SKIP  tests/optimality.py  (closure: 50 files, no changed file is in its measured closure)
+      SKIP  tests/validate.py  (closure: 49 files, no changed file is in its measured closure)
+
+  A skipped script is a claim that no changed file is in its measured
+  closure. The claim is re-checked by the FULL unscoped suite that runs
+  on every push to main, so a wrong closure turns main red within one
+  gate. Set GATE_SCOPE=full to run everything here and now.
+rc=0
