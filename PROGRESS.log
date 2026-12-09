@@ -9,3 +9,4 @@
 1796811030 HB alive
 1796811634 HB alive
 1796812230 HB alive
+1796812752 DONE handoff 43678bfce3: tests/mutation repaired (CMP_BOUND check + 3 killed_by rows); fast 3/4 confidence_margins drift is SkylakeX-only, owner/orchestrator decision asked in body
