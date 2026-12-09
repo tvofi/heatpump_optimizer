@@ -15414,9 +15414,9 @@
     "From r11-reintake-dhw-seeds-4174-d09, body item ab537623: D0-s1-01 stays open at main's five-start set. Finder cells at main, Haswell: winter_typical gap +0.758088, winter_moderate +0.230915 (`tests/optimality.py` D0-s1-01 section at 6d04ae288f, `2 of 93 OPTIMALITY CHECKS FAILED` at main). Rerun the census with `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cells` at a candidate checkout and at its merge base, then `cmp` the two. Precondition for any later fix: a sixth start costs about 2x per replay solve (owner-2026-10-30-away cpu_ratio 1178 against main's 589.7 budget), so it needs a cheaper descent per added seed or a raise ruled first. Carry: R11-REINTAKE-dhw-seeds (pending orchestrator routing; no live roster group owns optimizer.py's multi-start solve: R11-MUTPIN-optimizer is mutation pins, R11-D12-clamped-floor is clamped-install residuals) (items ab537623) [moved: R11-D0-SOLVER-BASINS]"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-reintake-dhw-seeds",
-    "commit": null,
+    "commit": "b1c63d0f56ec6beac2b60a2752ac5e29b76400b7",
     "last_step": "created by the round-11 re-intake coordinator 2026-12-06 from judge batch 1 (handoff/audit-r11-reintake-judge-b1 1ae846ba9a)",
     "next_step": "fixer: re-measure at your merge base first, failing test first",
     "note": "lead LEADS.md line 105 (closed-loop MPC of the two-zone DHW plan against the seeds challenger, D0.M6) was reopened by the judge and returns to D0-s2 as a lead; it is not this group's work; overlap admitted (R11-D12-clamped-caps): re-intake judge b1 1ae846ba9a: D0-s1-01 verified medium, open at main",
