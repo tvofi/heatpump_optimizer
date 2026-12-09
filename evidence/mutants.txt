@@ -1,0 +1,46 @@
+M0 publish whole prompt: rc=1 fails=3 | cloud_dispatch self-test: 255 checks, 3 failed
+     FAIL the stub opens with the fixer's block (the footer ban in it) and then the seat line; PROMPT.md is the seat's own text, opening with the same seat line (cloud_relay.sh reads its first line)
+     FAIL without --publish the flag path is unchanged: the whole prompt in its event, nothing published; it is the stub's block and PROMPT.md, byte for byte (R11-PROMPT-CACHE)
+     FAIL a group seat's prompt keys it, on its first line, by group, role, model and dispatch name, and its stub, the seat's first user message, ends its first line with the same key (R11-PRE-TOKEN-LEDGER
+M1 key on first line: rc=1 fails=9 | cloud_dispatch self-test: 255 checks, 9 failed
+     FAIL every role's prompt ends its seat line, the first after the marker, with its seat key: the role, the model, the dispatch name
+     FAIL two seats of one role, every role, whole prompt and stub alike, share every byte up to and including the marker line, and first differ in the seat line right after it (R11-PROMPT-CACHE)
+     FAIL a published fixer's event is a stub: the role's block (the footer ban in it), the seat line and PROMPT.md at the pinned SHA
+M2 stub without block: rc=1 fails=7 | cloud_dispatch self-test: 255 checks, 7 failed
+     FAIL two seats of one role, every role, whole prompt and stub alike, share every byte up to and including the marker line, and first differ in the seat line right after it (R11-PROMPT-CACHE)
+     FAIL null control: a role-constant edit (its ROLE_READ line) moves the prefix before the marker of every seat of that role, whole prompt and stub, and of no other role's
+     FAIL a published fixer's event is a stub: the role's block (the footer ban in it), the seat line and PROMPT.md at the pinned SHA
+M3 seat line before block: rc=1 fails=11 | cloud_dispatch self-test: 255 checks, 11 failed
+     FAIL two seats of one role, every role, whole prompt and stub alike, share every byte up to and including the marker line, and first differ in the seat line right after it (R11-PROMPT-CACHE)
+     FAIL every role's setup line runs the toolchain check and stops on its REFUSE (#2709)
+     FAIL every role's setup REFUSE and its tail stop by the role's stop channel
+M5 prompt without block: rc=1 fails=15 | cloud_dispatch self-test: 255 checks, 15 failed
+     FAIL every role's prompt states the footer ban in one line (R10-FLY-NO-FOOTERS)
+     FAIL every role's prompt caps one tool call's wait under the 5-minute prompt-cache TTL (R10-FLY-CACHE-PROMPTS)
+     FAIL every role's prompt carries the frugal-routing line once, verbatim (P398)
+M6 seat_text identity: rc=1 fails=6 | cloud_dispatch self-test: 255 checks, 6 failed
+     FAIL two seats of one role, every role, whole prompt and stub alike, share every byte up to and including the marker line, and first differ in the seat line right after it (R11-PROMPT-CACHE)
+     FAIL a published fixer's event is a stub: the role's block (the footer ban in it), the seat line and PROMPT.md at the pinned SHA
+     FAIL a published reviewer's event is a stub: the role's block (the footer ban in it), the seat line and PROMPT.md at the pinned SHA
+M7 frugal line dropped: rc=1 fails=1 | cloud_dispatch self-test: 255 checks, 1 failed
+     FAIL every role's prompt carries the frugal-routing line once, verbatim (P398)
+M8 kernels/foreground dropped: rc=1 fails=2 | cloud_dispatch self-test: 255 checks, 2 failed
+     FAIL the fixer and the reviewer run a production diff's checks under every kernel; no other role is told (null control)
+     FAIL the fixer and the reviewer carry the foreground-wait sentence, at the PR and at the handoff; no other role (null)
+M9 owed reds dropped: rc=1 fails=1 | cloud_dispatch self-test: 255 checks, 1 failed
+     FAIL the reviewer and the fixer are told, in one line citing its rule, that only a red `merge_train.py owed-reds` prints is owed an answer or blocks (tvofi 2026-11-07, 2026-11-09)
+M10 stop-channel line dropped: rc=1 fails=1 | cloud_dispatch self-test: 255 checks, 1 failed
+     FAIL every role's setup REFUSE and its tail stop by the role's stop channel
+M11 ROLE_READ dropped: rc=1 fails=4 | cloud_dispatch self-test: 255 checks, 4 failed
+     FAIL the fixer reads its role file, not CLAUDE.md, which the harness already loaded
+     FAIL null control: a role-constant edit (its ROLE_READ line) moves the prefix before the marker of every seat of that role, whole prompt and stub, and of no other role's
+     FAIL a designer's ref is dispatch/designer-<group>, pins the base SHA and names its contract
+M12 pack 'before anything below' wording: rc=0 fails=0 | cloud_dispatch self-test: 255 checks, 0 failed
+M13 marker dropped: rc=1 fails=8 | cloud_dispatch self-test: 255 checks, 8 failed
+     FAIL two seats of one role, every role, whole prompt and stub alike, share every byte up to and including the marker line, and first differ in the seat line right after it (R11-PROMPT-CACHE)
+     FAIL and the five roles' blocks are five distinct texts, each with the marker line once, last
+     FAIL null control: a role-constant edit (its ROLE_READ line) moves the prefix before the marker of every seat of that role, whole prompt and stub, and of no other role's
+M14 setup line dropped: rc=1 fails=5 | cloud_dispatch self-test: 255 checks, 5 failed
+     FAIL every role's prompt caps one tool call's wait under the 5-minute prompt-cache TTL (R10-FLY-CACHE-PROMPTS)
+     FAIL every role with a contract is told to render its pack, the probe is not
+     FAIL every role's setup line runs the toolchain check and stops on its REFUSE (#2709)
