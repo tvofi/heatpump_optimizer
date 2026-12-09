@@ -1,0 +1,11 @@
+capf-r11: rc=1 KILLED | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpcnuhs8p5/s7/r11/capacity/capacity.json'
+out-r11: rc=1 KILLED | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpakmi3smr/s7/r11/capacity/group-costs.json.tmp'
+no-round-guard: rc=1 KILLED | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpzci_21hb/s8/rNone/capacity/capacity.json'
+fixture-round-11: rc=1 KILLED | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpts4nkx80/s7/r11/capacity/capacity.json'
+roster-round-11: rc=1 KILLED | AssertionError: the newest roster at --roster-ref, and its round
+round-ignored: rc=1 KILLED | AssertionError: --round overrides
+refused-empty: rc=1 KILLED | AssertionError: a roster path the ref does not carry was read
+roster-ref-ignored: rc=1 KILLED | group_costs: REFUSED: cannot list dev/programme/rosters/ at origin/main in /tmp/tmpduixuc9u/repo: fatal: Not a valid object name origin/main
+roster-path-ignored: rc=1 KILLED | AssertionError
+one-seat-pool: rc=1 KILLED | TypeError: object of type 'NoneType' has no len()
+one-seat-pool-other: rc=0 SURVIVED | group_costs.py: error: --roster FILE names no round: pass --round, or --capacity and --out

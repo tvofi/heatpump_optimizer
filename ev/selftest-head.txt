@@ -1,0 +1,8 @@
+group_costs: 3 groups, scale 2.5000 pct/osh, open work p50 30.0 p90 30.0 vs capacity for groups 50.0 -> /tmp/tmpt26a3b94/s7/r7/capacity/group-costs.json
+usage: group_costs.py [-h] [--state STATE] [--roster ROSTER] [--repo REPO]
+                      [--roster-ref ROSTER_REF] [--roster-path ROSTER_PATH]
+                      [--round ROUND] [--ledger LEDGER] [--tokens TOKENS]
+                      [--capacity CAPACITY] [--out OUT] [--prev PREV]
+                      [--now NOW] [--sims SIMS] [--seed SEED] [--self-test]
+group_costs.py: error: --roster FILE names no round: pass --round, or --capacity and --out
+group_costs self-test: ok (null control, zero-sample stability, spike isolation, clamp, min samples, roster resolution, state paths)
