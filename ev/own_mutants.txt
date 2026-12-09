@@ -1,0 +1,9 @@
+prune-failure-missed-deleted SURVIVED rc 0 []
+Traceback (most recent call last):
+  File "/root/mut/run.py", line 12, in <module>
+    assert code.count(old)==1, (name, code.count(old))
+           ^^^^^^^^^^^^^^^^^^
+AssertionError: ('prune-not-now', 2)
+prune-not-now KILLED rc 1 ['FAIL current state prune: each depth-1 fetch is followed by a gc --prune=now of the same repository, and no wiki is asked when the row reports none', "FAIL current state S4 wiki: a repository row with has_wiki is one depth-1 fetch of the wiki's HEAD and no other ref, then its prune", "FAIL current state S2 real git: a second pass over a source one commit on holds its tip and not the first pass's tip"]
+stale-files-keep-listed-check-inverted KILLED rc 1 ['FAIL current state S4 assets: an asset no longer listed is dropped from the kept answers and its files removed, the denominator the listed ones', 'corpus_mirror self-test: FAIL current state S4 assets: an asset no longer listed is dropped from the kept answers and its files removed, the denominator the listed ones']
+wiki-prune-on-fail-branch SURVIVED rc 0 []
