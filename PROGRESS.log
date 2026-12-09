@@ -1,3 +1,5 @@
 1796857776 INIT r11-reviewer-r11-outside-dhw-approach-learner
 1796857872 CKPT design read, tree checked; writing verdict snapshot 3ef4d206feaf
 1796857903 DONE verdict pushed: revise class-open 54d51ce2
+1796859796 HB alive
+1796859796 CKPT setup done, reading design snapshot ba49f4af0beb
