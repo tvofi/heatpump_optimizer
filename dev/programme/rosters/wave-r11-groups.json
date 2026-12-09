@@ -14772,9 +14772,9 @@
    "source": "user",
    "brief": "Mutation test debt for custom_components/heatpump_optimizer/topology.py (owner order, \"Start 1-3\", 2026-12-05; mut-pindown seat). A mutpin cloud box drained this module's whole unpinned stock at 004f30d3f5 (`mutation_table.py --drain`, kit dispatch/mutpin-kit). It killed 9 site(s), whose pins this group's PR lands, and left 11 site(s) that no closure driver kills. The survivor register tests/mutation_survivors.json also holds 2 row(s) for this module, 0 of them not re-drawn by the local run. Target (owner ruling 2026-12-05): 100% classified. Every site below ends in exactly one of three states. (1) Killed and pinned: a test asserting the behaviour the mutant breaks, in the driver script that owns that behaviour, proven killed after and alive before (tools/audit/seat/mutant_run.py --spec, its NULL mutant surviving), with the pin recorded under killed_by. (2) Equivalent: a survivor_triage verdict `equivalent` with the reason no observable behaviour separates the mutant, a manual ruling the reviewer checks site by site. (3) Accepted gap: a survivor_triage verdict `gap` naming its owning group (or issue) and a date, only where a killing test is out of reach in this group, with the reason. Prefer (1). Triage is your judgement per site (ci-autofix.md); never a script that writes verdicts. The body reports the kill rate as a figure: sites killed / sites in scope, with the equivalent and gap counts beside it. A test that re-implements the production formula pins nothing (tests/README.md). The module's measured kills (write_drain pins.json, head and status) are at `seats/topology` in commit 6d82ce5baeb86d2788758607c2e39d1dd45a03b4 (refs/heads/handoff-wip/finder-r11-mutpin-b04b). Land them in this group's PR: extract that directory and run `mutation_table.apply_drained(<dir>, <your HEAD>, mutation_table.drain_changed(<dir>/head contents, <your HEAD>))` from tests/, which re-keys each pin against your tree and drops a moved line. Null control: every new check passes on unmutated main. Re-measure at your own merge base first: a site whose line moved or that another PR pinned is out of scope, and you say so. Measure before and after: this module's unpinned count (`python3 tests/mutation_table.py --list` per operator, or unpinned_sites filtered to the module). Register rows (anchor names, for R11-MUTATION-SURVIVOR-ROUTING's owner field, owner=R11-MUTPIN-topology): custom_components/heatpump_optimizer/topology.py:outdoor_cop_miss_sek CMP_BOUND d3739792; custom_components/heatpump_optimizer/topology.py:suggest_house_power_entity GUARD_OFF 84888766. Surviving sites from the box run (triage_key form): custom_components/heatpump_optimizer/topology.py:766 GUARD_OFF ('place'); custom_components/heatpump_optimizer/topology.py:873 GUARD_OFF ('gap_lines'); custom_components/heatpump_optimizer/topology.py:883 GUARD_OFF ('series'); custom_components/heatpump_optimizer/topology.py:888 GUARD_OFF ('size'); custom_components/heatpump_optimizer/topology.py:833 GUARD_OFF ('valve'); custom_components/heatpump_optimizer/topology.py:769 GUARD_OFF ('manual_setpoint'); custom_components/heatpump_optimizer/topology.py:812 GUARD_OFF ('two_zone'); custom_components/heatpump_optimizer/topology.py:915 GUARD_OFF ('cop_guess'); custom_components/heatpump_optimizer/topology.py:1037 GUARD_OFF ('entity_id'); custom_components/heatpump_optimizer/topology.py:915 CMP_BOUND ('cop_guess'); custom_components/heatpump_optimizer/topology.py:915 CMP_BOUND ('cop_guess'). Split into one PR per batch if the diff outgrows review size. Due inside the round-11 closure (2026-12-11).",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-mutpin-topology",
-    "commit": null,
+    "commit": "9a08a4a37fcdd532f353a47dbd260915ccba0f92",
     "last_step": null,
     "next_step": "dispatch the fixer; re-measure the survivors at the merge base first",
     "note": "created by the mut-pindown coordinator seat on the orchestrator's order (owner: \"Start 1-3\", 2026-12-05; mandate 6893738184); overlap admitted (R11-MUTATION-SURVIVOR-ROUTING, R11-MUTPIN-battery, R11-MUTPIN-legionella, R11-MUTPIN-prefill-offer, R11-MUTPIN-device-prefill, R11-MUTPIN-snapshots, R11-MUTPIN-sensor, R11-MUTPIN-coordinator, R11-MUTPIN-sysid, R11-MUTPIN-diagnosis): per-module mutation test debt: shared ledger directories killed_by and survivor_triage, but each group writes only the rows of its own module, as the R11-D3-PINS groups did",
@@ -15732,8 +15732,8 @@
    ],
    "brief": "Train throughput: post-merge bookkeeping off the merge path, stranded-queue replay and the merge-main bot's train claim, as the approved design note design/r11-train-throughput (5c5df3bc4f) splits them. Owner order tvofi 2026-12-06 (\"Build 1-3 asap\"). Part 1 = design sections 1, 3a, 3b (handoff/r11-train-throughput-p1); part 2 = section 2.",
    "resume": {
-    "stage": "in-progress",
-    "commit": null,
+    "stage": "carries-open",
+    "commit": "b6075de3cb466d011270e415d58c68b3a8615584",
     "branch": "fix/r11-train-throughput-p1",
     "pr": 4178,
     "last_step": "p1 code at handoff/r11-train-throughput-p1",
@@ -16242,10 +16242,11 @@
    "brief": "Owns the multi-start solve residuals #4174 (R11-REINTAKE-dhw-seeds) carried out when that group closed at main's five-start set (orchestrator decision 2026-12-09T00:40Z under mandate 6893738184): D0-s1-01 stays open (winter_typical +0.758088, winter_moderate +0.230915 at main); the flat-fee null control's fee solve finds a lower-objective basin than the no-fee solve, latent at main's set; and the `warm` winter_moderate residual plus the coordinator summer_negative/coord_all_features non-monotone stage, measured on the B seed set, to re-measure at main's set or drop. Precondition: a sixth start costs about 2x per replay solve (cpu_ratio 1178 against the 589.7 budget), so a fix needs a cheaper descent per added seed or a ruled raise first. Census: the dhw-seeds sweep harness that #4174 lands (its `cells` subcommand) at the candidate and at its merge base, then cmp. Carry a D12 combination matrix and a null control.",
    "enumeration": "grep -n -E \"_starts|seed|multi_start|basin\" custom_components/heatpump_optimizer/optimizer.py",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "note": "cut 2026-12-09 by standing-dispatch from #4174's three solver carries (R11-REINTAKE-dhw-seeds closes at five starts); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P4): owner of #4174 solver carries (five-start close, decision 2026-12-09T00:40Z)",
-    "pr": 4197
+    "pr": 4197,
+    "commit": "037b184326e87b8b0e112d99e194abbecafae355"
    },
    "carry": [
     "From #4174 (r11-reintake-dhw-seeds-4174-d09), body item 3f1c87a8: D0-s1-01 stays open at the five-start set of main. Finder cells at main, Haswell: winter_typical gap +0.758088, winter_moderate +0.230915 (`tests/optimality.py` D0-s1-01 section at 6d04ae288f, `2 of 93 OPTIMALITY CHECKS FAILED` at main). Rerun the census with `PYTHONPATH=tests/hastub python3 dev/audit/harnesses/r11_dhw_seeds_sweep.py cells` at a candidate checkout and at its merge base, then `cmp` the two. Precondition for any later fix: a sixth start costs about 2x per replay solve (owner-2026-10-30-away cpu_ratio 1178 against the 589.7 budget of main), so it needs a cheaper descent per added seed or a raise ruled first. Carry: R11-D0-SOLVER-BASINS (items 3f1c87a8)",
@@ -16343,10 +16344,11 @@
    "brief": "Owns carries 889297f5 and 08f6bf71 of R11-D12-wood-plant (#4147, design item W5). On a single-tank layout a wood install gets no mix credit (free heat 0, wood energy None) unless a buffer probe is mapped, and no setup surface says so. The valve_outlet_temp_entity description says that with the tank sensors it tells the plan how much of the heating a fire is covering; the buffer_tank_temp_entity description names only standing-loss learning. Fix: both descriptions name the buffer probe as the mix cold side outside the two-tank layout, in every shipped language, with the wording rule R11-SEAM-product-text settled. Direct fix, no designer. Failing test first: a strings check that the two descriptions name the buffer probe role. Carry a D12 combination matrix (single-tank and two-tank layouts, buffer probe mapped or not, wood or no wood) and a null control (a two-tank install, whose mix credit does not depend on the buffer probe, keeps its current reading).",
    "enumeration": "grep -n \"buffer_tank_temp_entity\\|valve_outlet_temp_entity\" custom_components/heatpump_optimizer/translations/en.json custom_components/heatpump_optimizer/strings.json",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's instruction (owner ruling 12-04: carries route to live groups, no part-N re-fires) from R11-D12-wood-plant carries 889297f5 and 08f6bf71; no live group owns the wood setup descriptions (R11-SEAM-product-text is carries-open); overlap admitted (R11-OWNER-LANGUAGES, R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): owner of R11-D12-wood-plant carries 889297f5 and 08f6bf71; carries route to live groups, owner ruling 2026-12-04",
-    "pr": 4198
+    "pr": 4198,
+    "commit": "f56bf59fe1854bcbd5b62c903ece28a947a295ae"
    },
    "carry": [
     "From r11-d12-wood-plant (#4147), carry items 889297f5 and 08f6bf71 (design W5): on a single-tank layout a wood install gets no mix credit (free heat 0, wood energy None) unless a buffer probe is mapped, and no surface says so; the valve_outlet_temp_entity and buffer_tank_temp_entity descriptions in translations/en.json should name the buffer probe as the mix cold side outside the two-tank layout. Carry: R11-D12-WOOD-MIX-PROBE-TEXT (items 889297f5, 08f6bf71)"
@@ -16487,9 +16489,10 @@
     "tools/ci/codescan_wait.py"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "note": "cut 2026-12-09 by standing-dispatch-20261209d on the orchestrator order: pr-contract fails closed on carried-over codeql jobs listed with steps: []",
-    "pr": 4199
+    "pr": 4199,
+    "commit": "b41ca1724e0d9f6c530aa8e6933a4d4f0e077a2f"
    },
    "brief": "CI hotfix (CI tooling not frozen, ruling 2026-12-06), proposal P-R11-MO-CODESCAN-CARRIED. tools/ci/codescan_wait.py carried_over() reads a codeql job as carried over only when its `steps` key is absent; GitHub now lists such jobs with `steps: []`, so settled() reads False and pr-contract fails closed after 600 s. Fix: a job whose run_attempt is earlier than the run's attempt is carried over whatever `steps` holds; do not accept `steps: []` as such (the mid-write case the docstring guards). Failing test first, mutation proof, null control: a current-attempt job with `steps: []` mid-write is still not settled.",
    "hotfix": true,
