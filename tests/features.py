@@ -106484,8 +106484,7 @@ R.check("the single-zone law with factor k delivers k x its factor-1 kW while un
         f"{_q1} {_q2}")
 R.check(
     "lift_delivery's no-source branch returns the store law's (already scaled) delivery as given",
-    _hm_vs.lift_delivery(_hm_p, _hm_s, (1.5, 2.5), 3.0, 0.1, None, 0.0, (0.2, 0.2), 0.25, None,
-                         emitter_factor=3.0) == (1.5, 2.5, 0.0, 0.0),
+    _hm_vs.lift_delivery(_hm_p, _hm_s, (1.5, 2.5), 3.0, 0.1, 45.0, 0.25, None, emitter_factor=3.0) == (1.5, 2.5, 0.0, 0.0),
 )
 # Emitter axis: two zones at radiator_power_fraction 0, 0.4 and 1; single zone floor and radiators.
 for _frac in (0.0, 0.4, 1.0):
@@ -106605,7 +106604,9 @@ _hm_si.phase, _hm_si.phase_started, _hm_si._baseline_temp = _hm_sysid.PHASE_SETT
 _hm_t = [_HM_NOW + timedelta(minutes=15 * i) for i in range(4)]
 _hm_cheap = np.full(96, 0.5)
 for _i, (_t, _meas) in enumerate(zip(_hm_t, (None, 4.0, None, 2.5))):
-    _hm_si.step(_t, 20.0, 0.0, 0.5, _hm_cheap, 0, 6.0, cop=3.0, plan_power_kw=1.0, measured_heat_kw=_meas)
+    vars(_hm_si).update(_hm_sysid.step_detached(_hm_si, dict(
+        now=_t, room_temp=20.0, outdoor_temp=0.0, price=0.5, price_horizon=_hm_cheap, learner_samples=0,
+        max_power_kw=6.0, cop=3.0, plan_power_kw=1.0, measured_heat_kw=_meas))[0])
 _hm_s3 = _hm_si.samples
 R.check(
     "sysid books the interval's measured heat on the sample it began at, flagged, and keeps the estimate on None",

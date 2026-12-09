@@ -288,16 +288,6 @@ def _valve_regulates(
     return _held_state(model, observed, outdoor).buffer_tank_temperature >= flow - 0.01
 
 
-def _book_measured(samples: list[SysIdSample], heat_kw: float | None) -> None:
-    """The pump's measured heat of the interval closing now
-    (``coordinator._interval_measured_heat_kw``) over the estimate on the
-    sample it began at: the previous call's, which the fit pairs with the
-    rate to this one. A relax sample, a restart's empty series and ``None``
-    keep the estimate."""
-    if heat_kw is not None and samples and samples[-1].phase in (PHASE_SETTLING, PHASE_STEP):
-        samples[-1].power_kw, samples[-1].measured = heat_kw, True
-
-
 def _valve_drive(
     model: ThermalModel, state: ThermalState, q: float, outdoor: float, dt: float,
     measured: bool = False,
@@ -778,8 +768,7 @@ def _simulate_slab_path(
     ua: float,
     room_cap: float,
     gains: float,
-    slab_mass: float,
-    slab_transfer: float,
+    slab_pair: tuple[float, float],
     first_room_c: float,
     outdoor_c: np.ndarray,
     thermal_kw: np.ndarray,
@@ -803,7 +792,7 @@ def _simulate_slab_path(
     coordinator's indoor reading is, with the lower zone hidden. ``measured``
     flags the entries of ``thermal_kw`` that are metered heat (:func:`_valve_drive`).
     """
-    model = _candidate_model(ua, room_cap, gains, slab_mass, slab_transfer, two_zone)
+    model = _candidate_model(ua, room_cap, gains, *slab_pair, two_zone)
     state = _held_state(model, first_room_c, float(outdoor_c[0]))
     rooms = [state.upper_floor_temperature]
     flags = np.zeros(len(thermal_kw), dtype=bool) if measured is None else measured
@@ -1011,7 +1000,7 @@ def _path_error(
     def error(x: np.ndarray) -> np.ndarray:
         predicted = _simulate_slab_path(
             float(np.exp(x[0])), float(np.exp(x[1])), float(x[2]),
-            slab_pair[0], slab_pair[1], float(rooms[0]),
+            slab_pair, float(rooms[0]),
             outdoors[:-1], powers[:-1], dts, two_zone, measured[:-1],
         )
         return np.asarray(predicted[1:] - rooms[1:])
@@ -1278,7 +1267,7 @@ def _declared_night_halfwidth(
     powers = np.array([hold] * settle_rows + [step_kw] * n_step + [0.0] * n_relax)
     outdoors, dts = np.full(powers.size + 1, outdoor), np.full(powers.size, dt)
     rooms = _simulate_slab_path(
-        ua0, cr0, g, *slab_pair, baseline, outdoors[:-1], powers, dts, two_zone
+        ua0, cr0, g, slab_pair, baseline, outdoors[:-1], powers, dts, two_zone
     )
     told = _told_path_error(
         (rooms, outdoors, np.append(powers, 0.0), dts, np.zeros(powers.size + 1, dtype=bool)), slab_pair, two_zone)
@@ -1752,8 +1741,11 @@ def step_detached(
     D9-s1-03 (P10): a step can size the injection, price the night on the
     declared plant and fit the finished experiment, which is CPU work the
     event loop must not carry. The coordinator ships a copy to the process
-    worker and takes back the advanced state and the override.
+    worker and takes back the advanced state and the override. A
+    ``measured_heat_kw`` in ``kwargs`` is booked first
+    (:meth:`SystemIdentification.book_measured`).
     """
+    experiment.book_measured(kwargs.pop("measured_heat_kw", None))
     override = experiment.step(**kwargs)
     return vars(experiment), override
 
@@ -2100,7 +2092,6 @@ class SystemIdentification:
         cop: float = 1.0,
         plan_power_kw: float = 0.0,
         house: HousePlant = HousePlant(),
-        measured_heat_kw: float | None = None,
     ) -> float | None:
         """Advance the experiment; returns a power override, or ``None``.
 
@@ -2115,14 +2106,10 @@ class SystemIdentification:
         it, so a caller that omits the slab pair sizes on the
         ``ThermalParameters`` defaults instead of on the house it heats
         (#943).
-
-        ``measured_heat_kw``: the pump's measured heat of the interval closing
-        now (:func:`_book_measured`).
         """
         cfg = self.config
         if not self.active:
             return None
-        _book_measured(self.samples, measured_heat_kw)
 
         if self.phase == PHASE_ARMED:
             ok, reason = _may_start(
@@ -2176,6 +2163,16 @@ class SystemIdentification:
             return 0.0
 
         return None
+
+    def book_measured(self, heat_kw: float | None) -> None:
+        """The pump's measured heat of the interval closing now
+        (``coordinator._interval_measured_heat_kw``) over the estimate on the
+        sample it began at, booked before the next :meth:`step`: the last
+        sample, which the fit pairs with the rate to the one that step
+        appends. A relax sample, a restart's empty series and ``None`` keep
+        the estimate."""
+        if heat_kw is not None and self.samples and self.samples[-1].phase in (PHASE_SETTLING, PHASE_STEP):
+            self.samples[-1] = replace(self.samples[-1], power_kw=heat_kw, measured=True)
 
     def _end_step(self, now: datetime) -> None:
         """A fit relaxes; a probe or a sweep ends, and the plan resumes after this interval."""

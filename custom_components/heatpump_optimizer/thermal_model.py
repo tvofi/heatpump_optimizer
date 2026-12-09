@@ -46,7 +46,8 @@ from . import cop_law
 from . import mixing_valve
 from .valve_store import (
     MeteredStep, SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, single_valve_rates,
-    source_lifts, source_steps, source_track, two_tank_active, two_zone_lift, valve_flow_set,
+    source_lifts, source_steps, source_track, two_tank_active, two_zone_flow_set, two_zone_lift,
+    two_zone_uas, valve_flow_set,
     valve_ua,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
@@ -2270,8 +2271,7 @@ def combi_space_net_kw(
 
 def _valve_two_zone_delivery(
     p: ThermalParameters, state: ThermalState, thermal_power: float, ext: float,
-    q_buf_loss: float, valve_target: float | None, outdoor_temp: float,
-    zone_loss: tuple[float, float], dt_hours: float, two_tank: bool, *, emitter_factor: float = 1.0,
+    q_buf_loss: float, flow_set: float, dt_hours: float, two_tank: bool, *, emitter_factor: float = 1.0,
 ) -> tuple[float, float, float, float, float]:
     """What the two-zone emitters get from the store behind a valve:
     ``(q_rad, q_floor, wood_draw, q_wood_loss, C_w)``, the last three for the
@@ -2282,28 +2282,19 @@ def _valve_two_zone_delivery(
     store cost it. The caller owns the tank state; nothing here writes back,
     and the step's own ``state`` travels as it is -- unpacking its four
     temperatures into parameters would put this signature over the
-    ten-parameter guard for a record the caller already holds.
+    ten-parameter guard for a record the caller already holds. ``flow_set``
+    is the curve the valve holds (``valve_store.two_zone_flow_set``).
     """
     T_upper = state.upper_floor_temperature
     T_slab = state.slab_temperature
     T_buf = state.buffer_tank_temperature
     wood_temp = state.wood_tank_temperature
-    rad_fraction = p.radiator_power_fraction
     c_buf = buffer_capacity(p)
     # The emitter UA is backed out of the nameplate output at a design
     # flow-to-zone difference, so when the valve saturates wide open (tank at
     # or below the curve) this reproduces the delivery the unthrottled branch
     # would give at the design point rather than inventing a new balance.
-    design_power = p.max_electrical_power * p.cop_nominal_floored
-    design_dt = p.emitter_design_delta_t_floored
-    ua_rad = rad_fraction * design_power / design_dt
-    ua_floor = (1.0 - rad_fraction) * design_power / design_dt
-
-    # The plan lowers the curve between charging and the price peak
-    # so the tank keeps its heat for when it is worth most, which a
-    # fixed target physically cannot do.
-    flow_set = valve_flow_set(
-        p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])
+    ua_rad, ua_floor = two_zone_uas(p)
     # The valve mixes return water into the flow, so the emitters see
     # the curve temperature, never raw tank water -- that is what makes
     # stored heat leave at house-demand rate instead of dumping within
@@ -3849,16 +3840,16 @@ class ThermalModel:
         # A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-SOURCE).
         src_rad = src_floor = 0.0
         if throttled:
+            flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower))
             (q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss,
              C_w) = _valve_two_zone_delivery(
-                p, state, thermal_power, ext, q_buf_loss, valve_target,
-                outdoor_temp, (u_upper, u_lower), dt_hours, two_tank, emitter_factor=self._emitter_factor,
+                p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
+                emitter_factor=self._emitter_factor,
             )
             if source is not None:
                 q_rad_from_buf, q_floor_from_buf, src_rad, src_floor = lift_delivery(
                     p, state, (q_rad_from_buf, q_floor_from_buf), thermal_power, q_buf_loss,
-                    valve_target, outdoor_temp, (u_upper, u_lower), dt_hours, source,
-                    emitter_factor=self._emitter_factor)
+                    flow_set, dt_hours, source, emitter_factor=self._emitter_factor)
             self._step_emitter_kwh += (q_rad_from_buf + q_floor_from_buf + src_rad + src_floor) * dt_hours
         else:
             # No valve: whatever the pump makes reaches the emitters. These two

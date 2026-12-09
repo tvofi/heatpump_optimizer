@@ -455,10 +455,20 @@ def two_tank_active(p: ThermalParameters, state: ThermalState) -> bool:
     return p.two_tank_modelled and state.wood_tank_temperature is not None
 
 
+def two_zone_flow_set(
+    p: ThermalParameters, valve_target: float | None, outdoor_temp: float, zone_loss: tuple[float, float],
+) -> float:
+    """The curve the two-zone valve holds this step, which the store law and
+    the source's lift both read. The plan lowers it between charging and the
+    price peak so the tank keeps its heat for when it is worth most, which a
+    fixed target physically cannot do."""
+    ua_rad, ua_floor = two_zone_uas(p)
+    return valve_flow_set(p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])
+
+
 def lift_delivery(
     p: ThermalParameters, state: ThermalState, delivery: tuple[float, float],
-    thermal_power: float, q_buf_loss: float, valve_target: float | None,
-    outdoor_temp: float, zone_loss: tuple[float, float], dt_hours: float,
+    thermal_power: float, q_buf_loss: float, flow_set: float, dt_hours: float,
     source: SourceStep | None, *, emitter_factor: float = 1.0,
 ) -> tuple[float, float, float, float]:
     """The scalar two-zone valve step's ``(q_rad, q_floor)`` from the store
@@ -468,9 +478,6 @@ def lift_delivery(
     there once."""
     if not (source_active(source) and source_lifts(p, True, two_tank_active(p, state))):
         return delivery[0], delivery[1], 0.0, 0.0
-    ua_rad, ua_floor = two_zone_uas(p)
-    flow_set = valve_flow_set(
-        p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])
     lift = two_zone_lift(
         p, (state.upper_floor_temperature, state.slab_temperature,
             state.buffer_tank_temperature),
