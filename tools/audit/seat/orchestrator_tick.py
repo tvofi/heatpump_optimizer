@@ -336,9 +336,64 @@ class Tick:
     def git(self, argv: list[str]) -> tuple[int, str]:
         if self._git is not None:
             return self._git(argv)
+        if self._have_shas(argv):  # TICK-SPEED overlay (P-R11-TICK-SPEED)
+            return 0, ""
         r = subprocess.run(["git", *argv], cwd=self.checkout,
                            capture_output=True, text=True)
+        if argv == ["fetch", "-q", "origin", "main"] and r.returncode == 0:
+            self._main_fetched = True  # TICK-SPEED: this pass's own fresh origin/main
+        if argv[:2] == ["ls-remote", "origin"] and r.returncode == 0:
+            lsr = self.__dict__.setdefault("_lsr", {})  # TICK-SPEED: ref -> sha this pass read
+            for l in r.stdout.splitlines():
+                f = l.split()
+                if len(f) == 2 and re.fullmatch(r"[0-9a-f]{40}", f[0]) and f[1].startswith("refs/heads/"):
+                    lsr[f[1]] = f[0]
         return r.returncode, r.stdout + r.stderr
+
+    def _have_shas(self, argv: list[str]) -> bool:
+        """TICK-SPEED (local overlay, P-R11-TICK-SPEED): a `fetch -q origin [main] <sha>...`
+        whose every named sha is already a local commit fetches nothing the reads after it use
+        (a commit is immutable); each such fetch cost ~15-20 s on the loaded host (the
+        connectivity walk over every ref), once per open PR. A `refs/heads/<x>` this pass's own
+        ls-remote read counts as its sha (every caller reads that sha, never FETCH_HEAD), and
+        its remote-tracking ref is moved as the fetch would move it. `main` rides along only once this
+        pass has fetched main itself (run()'s provenance fetch): origin/main stays at that sha,
+        the one the board's provenance line names. A fetch naming no sha, any sha this clone
+        lacks, or `main` before the pass's own main fetch, runs as before."""
+        if argv[:3] != ["fetch", "-q", "origin"]:
+            return False
+        rest = argv[3:]
+        lsr = self.__dict__.get("_lsr", {})
+        shas, refs = [], {}
+        for a in rest:
+            if re.fullmatch(r"[0-9a-f]{40}", a):
+                shas.append(a)
+            elif a.startswith("refs/heads/") and a in lsr:
+                refs[a] = lsr[a]  # this pass's ls-remote named its sha; the caller reads that sha
+                shas.append(lsr[a])
+            elif a != "main":
+                return False
+        if not shas:
+            return False
+        if "main" in rest and not getattr(self, "_main_fetched", False):
+            return False  # no fresh origin/main yet this pass: the fetch is what makes it
+        r = subprocess.run(["git", "cat-file", "--batch-check"], cwd=self.checkout,
+                           input="".join(f"{x}^{{commit}}\n" for x in shas),
+                           capture_output=True, text=True)
+        if r.returncode != 0 or r.stdout.count(" commit ") != len(shas):
+            return False
+        if refs:  # the remote-tracking refs a real fetch would move (refspec negatives honoured)
+            neg = self.__dict__.get("_neg_refspec")
+            if neg is None:
+                c = subprocess.run(["git", "config", "--get-all", "remote.origin.fetch"], cwd=self.checkout,
+                                   capture_output=True, text=True)
+                neg = self._neg_refspec = {l[1:] for l in c.stdout.split() if l.startswith("^")}
+            upd = "".join(f"update refs/remotes/origin/{a[len('refs/heads/'):]} {x}\n"
+                          for a, x in refs.items() if a not in neg)
+            if upd and subprocess.run(["git", "update-ref", "--stdin"], cwd=self.checkout, input=upd,
+                                      capture_output=True, text=True).returncode:
+                return False
+        return True
 
     def proc(self, pattern: str) -> list[tuple[int, str]]:
         if self._proc is not None:
