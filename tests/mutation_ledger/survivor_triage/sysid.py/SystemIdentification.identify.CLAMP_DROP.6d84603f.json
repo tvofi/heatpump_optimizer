@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CLAMP_DROP 6d84603f",
+  "old": "            dof = max(len(rows) - n_cols, 1)",
+  "reason": "Equivalent (CLAMP_DROP of `dof = max(len(rows) - n_cols, 1)`). identify refuses fewer than 5 rows (`not enough usable intervals`) before this line, and every row has 4 entries, so n_cols is 4 and len(rows) - n_cols >= 1: the max never binds (R11-MUTPIN-sysid, design a15b43a7).",
+  "verdict": "equivalent"
+}
