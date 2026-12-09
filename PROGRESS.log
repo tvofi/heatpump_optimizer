@@ -1,2 +1,3 @@
 1796829514 INIT r11-main-selftest-timeout
 1796829525 HB alive
+1796829750 CKPT cause measured: no step grew; all steps scale with host speed (61-120 min full runs); drift fold 562-908 s snapshot 085dbff4504b
