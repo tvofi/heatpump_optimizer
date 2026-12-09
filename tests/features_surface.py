@@ -2912,15 +2912,15 @@ _d12_en_headings = ("not configured", "House:", "Heat pump", "Buffer tank", "Mix
 # reaches (buffer, DHW, wood, mixing valve, zones, the optional outdoor probe)
 # is dropped one at a time from the full install. The minimal install
 # stands for all of them absent. Two axes add text rather than drop it: the
-# emitter answers (a radiator lower zone relabels the floor-loop return
-# probe "Radiator loop return"; the single-zone house reads the lower answer
-# but draws no loop probe, and an underfloor or upper-zone answer relabels
-# nothing) and the hot-water coil in the wood tank. The external-heat flag is
+# emitter answers and the hot-water coil in the wood tank. A radiator lower
+# zone relabels the floor-loop return probe "Radiator loop return". The
+# single-zone house reads the lower answer but draws no loop probe, and an
+# underfloor or upper-zone answer relabels nothing. The external-heat flag is
 # unreached: the setup description reads no such key, so dropping it moves
 # nothing. Per row and per language the translation changes only words: the
 # same slots, places, entities and inferred plant as English, every slot
-# label translated, no English heading, and no English source phrase of the
-# translation tables that the English summary carries.
+# label translated, no English heading. Nor may it keep any English source
+# phrase of the translation tables that the English summary carries.
 _d12_rows = {
     "full": _d12_full,
     "no buffer": {**_d12_full, "buffer_tank_volume": 0.0},
