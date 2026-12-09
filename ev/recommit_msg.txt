@@ -1,0 +1,8 @@
+mutation_budgets: re-record max_unpinned_sites 945 -> 779 at the head's measured total
+
+The cap was recorded at f5539dce86 (945); the main merge 0f62c9d2cc brought
+the pin merges #4143 and #4156, and the head's unpinned total is 779 (equal
+to the merge base 0f62c9d2cc's). `python3 tests/mutation_table.py
+--record-total --base origin/main` printed RECORDED max_unpinned_sites=779.
+A re-record down, not a raise: the cap carried 166 sites of headroom.
+
