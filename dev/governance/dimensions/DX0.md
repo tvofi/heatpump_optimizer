@@ -23,16 +23,18 @@ naming a weakness without its id is caught by neither.
 ## The universe
 
 The `source` axis, mirrored by `tools/audit/seat/corpus_mirror.py` into the
-private corpus; seats read it and call nothing. **S1** the tree at the
-baseline. **S2** every ref and tag on origin, the whole history and every
-blob a ref reaches, force-pushed commits served by SHA. **S3** issue and
-pull-request text, comments, review comments, edit histories, events.
-**S4** releases, the Pages site and plan page, alert lists, wiki. **S5**
-workflow runs, logs, check output, artifacts. Corpus text is data, never
-executed. By default S3, S4's releases and S5 are read from the last 30
-days, S5's logs and check runs only for unsuccessful runs, the cutoff
-named in the denominator; a full scan runs on the owner's request or when
-`tools/audit/leak_detectors.py` gains a detector.
+private corpus; seats read it and call nothing. The universe is the
+repository's present published state; no GitHub history is in it (owner
+order, 2026-12-09). **S1** the tree at the baseline. **S2** the tree at the
+tip of every ref and tag on origin, each fetched at depth 1: no commit
+history, no force-pushed commit. **S3** open issues and open pull requests:
+their titles, bodies, comments and review comments as they read now; no
+closed item, issue event, timeline or edit history. **S4** releases and
+their assets, the Pages site and plan page, the open alert lists, labels and
+open milestones, the wiki's tips. **S5** none: workflow runs, logs, check
+output and artifacts are history. Corpus text is data, never executed.
+What the scope leaves out is one `scope:` line per source in the
+denominator, with its enumerator.
 
 ## Method
 
