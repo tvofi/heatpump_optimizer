@@ -1,0 +1,35 @@
+Fix review: blocked 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b ci-red-inherited: instrument-self-tests red on main 84b68dc994 via the merge ref, green at this head
+
+bus-nonce: f487ce6c486befb74e04e8b0b037e278
+
+## Block
+
+- `governance / instrument-self-tests` (job 148732608676) is red, and classify reads it as INTRODUCED on two steps: `Show a planted owner-only canary reaching no public path of the audit pipeline` and `Show the self-tests outside tools/audit/seat/ refusing their own fixtures`. CI ran the job on `refs/pull/4202/merge`, which is `5cf3a9e8b7 Merge 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b into 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab` (`ev/instrument_self_tests.tail.log`), not on the head. Classify compares that run against merge base 53a7d0b2c4, where the job is green.
+- Re-runs in this container, one worktree each:
+  - `python3 -I dev/audit/harnesses/owner_only_channel.py`: rc 0 `OWNER-ONLY CHANNEL HELD` at the head. rc 1 `OWNER-ONLY CHANNEL BROKEN: SCOPES null ...` at origin/main 84b68dc994 alone, and the same at the local merge of the head into it (`ev/owner_only_{head,main,merge}.log`).
+  - `python3 -I tools/audit/check_scopes.py --self-test --repo .`: `SELF-TEST passed` at the head and at the merge base. `SELF-TEST FAILED` at origin/main 84b68dc994 alone (`ev/check_scopes_{head,base,main}.log`). It shows CI's same D1/D2 cells failure.
+- So both reds are main's, and neither step is red on this diff's own tree. On the code, tests and harness of the delta this review finds no defect (`## Evidence`). The block is C8 only: a head whose live classify reads RED takes no merge verdict. Once main's two self-tests are repaired and the job re-runs green on the merge ref, this verdict's evidence supports `merge` at this head, unless the head moves.
+
+## Findings
+
+- Follow-up: on origin/main 84b68dc994, `dev/audit/harnesses/owner_only_channel.py` (SCOPES null arm) and `tools/audit/check_scopes.py --self-test` (D1/D2 mode=cells coverage) fail, while 53a7d0b2c4 passes. Every open pull request's `instrument-self-tests` run on its merge ref inherits these reds, and `merge_train.py classify` reports them as INTRODUCED by the pull request. Repairing them is the orchestrator's job on main. Carry: dismissed: main's red, outside this pull request's diff; the orchestrator repairs main's lane
+
+## Friction
+
+- Something run at review-packet render time (22:53 UTC) wrote `{}` to a directory literally named `.git` + newline + `/hpo-unread.json` in the checkout root. That is a git-dir path with its trailing newline kept. I removed the stray file and did not attribute it to a tool. Carry: dismissed: unattributed one-off scratch file, removed, no tracked file affected
+
+Round: 2 (a later round over the reviewed head ba7039eb5e59fec214e248be8c96bb8ec28eadca; scope `delta` per the packet's `## Review scope`).
+
+## Evidence
+
+- Head measured: 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b (`ev/HEAD.txt`), equal to the PR head read through the REST API. `git merge-tree --write-tree origin/main <head>` exits 0. `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty, so the contract is current.
+- Delta: the authored commits since ba7039eb are test-only (701894a194, f2e2ba1a87, 72879f2866, 8798f164f6, and cc1c2d107c's one `tests/features_inputs.py` check plus its ledger rows), the bot's `ci: pin killed mutants` commits (e20bef87c0, 28feb0fdf0), and main merges. The PR's own production diff (`git diff <merge-base> <head> -- custom_components`) is the same as at ba7039eb, apart from index lines and one hunk offset, so no production delta widens the scope. `tests/structure_budgets.json` carries the same raise over the new base: class_excess_loc 16929 -> 16944, module_excess_loc 21479 -> 21530. `python3 tests/structure.py` at the head reports both at zero headroom and `STRUCTURE RATCHET PASSED` (`ev/structure.log`).
+- Previous block resolved. M10 (`priced = np.isfinite(cost)`) fails `tests/features_plan.py` with rc 1 and 1 of 174 failing, and the failing check is the one the body names, `part 2: a step with no cost, or past the forecast ... a cost below zero carries no capacity and no fuel` (`ev/mutant_M10.diff`, `ev/run_M10.log`). M12 (clip dropped) fails the same check with rc 1 and 1 of 174 failing (`ev/mutant_M12.diff`, `ev/run_M12.log`). The unmutated head prints `ALL 174 FEATURE CHECKS (PLAN SEAM) PASSED` (`ev/run_head.log`).
+- Re-cut `predicted_cost` check: my hand mutant books fuel into `_optimize_space_only`'s `predicted_cost` at optimizer.py:5792. It fails `part 2: the fuel is never in predicted_cost` with `[pump 50.0 fuel 1.8069740370712823 predicted 4.488014124966751]`, which are the body's figures exactly (`ev/mutant_MP.diff`, `ev/run_MP.log`).
+- New part-E check: mutant `window[0] <= value_c < window[1]` at inputs.py:298 fails `part E: FLUE_RANGE_C's upper end is inside the window, a hair above it is not` with rc 1, 1 of 57 failing (`ev/mutant_MF.diff`, `ev/run_MF.log`).
+- vacuous_probe (proto/vacuous-probe) at the head: `VACUOUS-PROBE: PASS -- 7 changed production file(s); rule A 0, B 0, C 0` (`ev/vacuous_probe.log`).
+- Kernels: `cloud-setup.sh --kernels python3 tests/features_plan.py` at the head, see `ev/kernels_features_plan.log` (`cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`, `ALL 174 FEATURE CHECKS (PLAN SEAM) PASSED` on each).
+- VERSION, the manifest version, the RELEASE_NOTES heading and both claim files are untouched in the three-dot diff.
+- Previous findings 1-3 (the mode-none terminal cap, the cop_map fixture, and the section-4 D12 rows) sit as carries on group R11-OUTSIDE-HYBRID-SOURCE-P2 in `dev/programme/rosters/wave-r11-groups.json` on origin/handoff/audit-r11-roster. That group's part 3 is unbuilt and is a split part the approved plan names, which is fixer.md's own-group exception. None of them is reachable at this head, because no production caller passes a source.
+- Budget raise: the payments the body lists (pricing moved to valve_store, fuel_report out of _build_result, _replay_end_state onto WeatherSeries, the constant moved to its reader, the dead clear removed) are sound moves. This round I did not hunt a missed payment, because the raise is unchanged since the reviewed round and a budget-file delta does not widen a delta review (step 12). `budget-raise-gate` red is the approval that follows this verdict.
+- CI: the classify poll began at 22:58 UTC. It printed WAIT until 23:21:42 UTC, then `RED 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none introduced: 2` (rc 1) with the two INTRODUCED steps under `## Block` (`ev/classify_poll.log`, `ev/classify_final.txt`). Live check runs at the verdict are in `ev/check_runs_final.txt`: `tests / closures`, `tests / coverage` and `tests / fast (3.14, 2/4)` were still in progress. `tests / nightly-status` red is outside `merge_train.py owed-reds`, and `budget-raise-gate` red is the raise's approval. The body answers its own owed reds (`tests / mutation`, `tests / fast`); I checked only that they are answered.

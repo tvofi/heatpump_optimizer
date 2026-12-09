@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/inputs.py b/custom_components/heatpump_optimizer/inputs.py
+index f9ca788dbc..a86a366fb6 100644
+--- a/custom_components/heatpump_optimizer/inputs.py
++++ b/custom_components/heatpump_optimizer/inputs.py
+@@ -295,7 +295,7 @@ def plausible_c(key: str, value_c: float, unit: Any = None) -> bool:
+     if (key in INPUT_RANGE_TEMPERATURE_ONLY and unit is not None
+             and str(unit).strip() not in TEMPERATURE_UNIT_TO_C):
+         return True
+-    return window[0] <= value_c <= window[1]
++    return window[0] <= value_c < window[1]
+ 
+ 
+ def max_age_for(
