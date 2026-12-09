@@ -1,0 +1,11 @@
+startup_failure runs: [(47899994413, 0), (47899772944, 0)]
+walk on each: [None, None]
+(runs_json: 'Path', stat: 'str' = 'grade', unread: "'list[str] | None'" = None) -> 'float'
+Traceback (most recent call last):
+  File "<stdin>", line 7, in <module>
+  File "/tmp/tmp.MvLn4ho5fq/wt/tests/ci_ratchet.py", line 824, in critical_path_minutes
+    runs = sorted(json.loads(runs_json.read_text())["workflow_runs"],
+                             ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute 'read_text'
+head critical_path_minutes: 42.162 unread []
+main refuses: ci-ratchet: unread 11 consecutive times, escalated (fail closed): CI push run 47899994413 has no completed `tests / *` job

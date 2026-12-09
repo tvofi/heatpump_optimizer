@@ -1,0 +1,95 @@
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 1/4 failed: gh exited 1 after 0 byte(s): gh: Server Error (HTTP 502)
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 1/4 failed: gh exited 0 and returned 0 bytes
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 1/3 failed: gh exited 1 after 0 byte(s): gh: HTTP 500
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 2/3 failed: gh exited 1 after 0 byte(s): gh: HTTP 500
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 3/3 failed: gh exited 1 after 0 byte(s): gh: HTTP 500
+ci-ratchet: ci-metrics-closures artifacts fetch attempt 1/2 failed: gh exited 1 after 0 byte(s): unexpected end of JSON input
+ci-ratchet: ci-metrics-closures artifacts fetch attempt 2/2 failed: gh exited 1 after 0 byte(s): unexpected end of JSON input
+ci-ratchet: ci-metrics-fast artifacts fetch attempt 1/1 failed: the ci-metrics-fast artifacts fetch carried other names (ci-metrics-closures, other-name); the name filter was not applied, refusing to read that as the lane's window
+  ok   an empty response refuses, naming the 0-byte fetch and its run (not an empty window)
+  ok   a whitespace-only artifacts response refuses (not an empty window)
+  ok   a truncated artifacts response refuses (not an empty window)
+  ok   a no artifacts list artifacts response refuses (not an empty window)
+  ok   a good response still yields the window (the null control)
+  ok   a duplicate (run, name) keeps the newest copy
+  ok   an artifact with no created_at does not outrank a dated copy
+  ok   an expired artifact, another name and THIS run are all out
+  ok   the .run_id fallback attributes a null .workflow_run
+  ok   the cut is taken in (run, name) order, as jq's unique_by emitted it
+  ok   a failed list call is retried and the retry's window is used
+  ok   an rc 0 with 0 bytes is retried too, not read as a window
+  ok   spent attempts refuse by name (exit code, attempts), no traceback
+  ok   the window is each lane's name-filtered listing, one call per lane, no retry
+  ok   one lane's spent attempts refuse naming that lane (not a two-lane window)
+  ok   a lane listing carrying another name refuses (the filter was ignored)
+  ok   and the same listing, name-filtered, is a window (the null control)
+  ok   one listing read three times still counts each (run, name) once
+  ok   each lane keeps its newest WINDOW_PER_LANE runs, not the union's oldest
+ci-ratchet: skipping expired artifact 12 (ci-metrics-closures): gh: Artifact has expired (HTTP 404)
+  ok   an expired artifact is skipped and the rest of the window survives
+  ok   a non-expiry download failure still refuses by name
+  ok   a CI push run is measured to its last `tests / *` job, not to gate or another unit (40, not 120)
+  ok   a pre-umbrella Tests push run is measured on its every job (the null: 50)
+  ok   another workflow's run, or one not completed, is not in the window
+  ok   a CI push run that carries no jobs refuses (its wall is unknown, never its run's)
+  ok   a CI push run that has no completed tests job refuses (its wall is unknown, never its run's)
+  ok   a run cancelled at its prelude, its every tests job skipped, is not in the window (run 43602217369)
+  ok   null: a CI push run with no completed tests job whose prelude succeeded still refuses
+  ok   null: a CI push run with no completed tests job whose prelude was cancelled but a tests job never completed still refuses
+  ok   null: a CI push run with no completed tests job whose prelude was cancelled but its tests caller failed still refuses
+  ok   null: a CI push run with no completed tests job whose prelude was cancelled and whose listing holds no tests job still refuses
+  ok   a window across the cut-over measures both kinds, its longest chain (50)
+  ok   an all-umbrella window, titled `CI code ...` by run-name, is measured by workflow path (its fastest run's 31)
+  ok   an unreadable run read by its grade 1 prints unread and grades the rest (31)
+  ok   an unreadable run read by its grade 2 prints unread and grades the rest (31)
+  ok   an unreadable run read by its grade 3 escalates (fail closed)
+  ok   an unreadable run read by its grade 6 escalates (fail closed)
+  ok   null: a record over an unreadable run still refuses at once
+  ok   null: a window whose every run is unread still refuses (nothing graded)
+  ok   a ci.yml run is kind CI whatever its title, a ref suffix included
+push runs: 16 (10 CI)
+  ok   --gather-runs keeps the newest PUSH_WINDOW (16) push runs of ci.yml and tests.yml together, jobs on every run
+push runs: 3 (3 CI)
+  ok   --gather-runs --window N keeps the newest N (a record's wider window)
+  ok   a sustained 502 on the runs read refuses by name after the read rule's 4 reads (a short window is not a fast one)
+push runs: 16 (10 CI)
+  ok   one injected 502 on a jobs listing still gathers the whole window
+  ok   null control: a 404 refuses after one read, no sleep
+  FAIL a run whose jobs read answers an empty jobs list gathers with no jobs (not a failed read) -- ci-ratchet: gh api repos/o/r/actions/runs/1/jobs?per_page=100 failed (rc 0) : gh printed nothing
+Traceback (most recent call last):
+  File "/tmp/tmp.MvLn4ho5fq/wt/tests/ci_ratchet.py", line 1753, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/tmp/tmp.MvLn4ho5fq/wt/tests/ci_ratchet.py", line 1670, in main
+    return self_test()
+  File "/tmp/tmp.MvLn4ho5fq/wt/tests/ci_ratchet.py", line 1349, in self_test
+    n, msg = safe(lambda: gather_runs(f, repo="o/r", runner=gh_pages(two), sleep=lambda _s: None))
+             ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.MvLn4ho5fq/wt/tests/ci_ratchet.py", line 958, in safe
+    return fn(), ""
+           ~~^^
+  File "/tmp/tmp.MvLn4ho5fq/wt/tests/ci_ratchet.py", line 1349, in <lambda>
+    n, msg = safe(lambda: gather_runs(f, repo="o/r", runner=gh_pages(two), sleep=lambda _s: None))
+                          ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.MvLn4ho5fq/wt/tests/ci_ratchet.py", line 718, in gather_runs
+    r["jobs"] = [json.loads(x) for x in api(
+                                        ~~~^
+        "--paginate", "--jq", ".jobs[]", JOBS_URL.format(repo=repo, run=r["id"])).splitlines() if x.strip()]
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.MvLn4ho5fq/wt/tests/ci_ratchet.py", line 708, in api
+    proc, failure, _n, why = gh_read.retry(attempt, gh_read.gh_wait, sleep or time.sleep)
+                             ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/tmp.MvLn4ho5fq/wt/tools/audit/seat/gh_read.py", line 233, in retry
+    value, failure = attempt()
+                     ~~~~~~~^^
+  File "/tmp/tmp.MvLn4ho5fq/wt/tests/ci_ratchet.py", line 704, in attempt
+    proc = run(["gh", "api", *argv], capture_output=True, text=True)
+  File "/tmp/tmp.MvLn4ho5fq/wt/tests/ci_ratchet.py", line 1340, in fake
+    out = "".join(json.dumps(j) + "\n" for j in json.loads(body)["jobs"])
+                                                ~~~~~~~~~~^^^^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/opt/hpo/python/cpython-3.14.7-linux-x86_64-gnu/lib/python3.14/json/decoder.py", line 348, in decode
+    raise JSONDecodeError("Extra data", s, end)
+json.decoder.JSONDecodeError: Extra data: line 1 column 26 (char 25)
