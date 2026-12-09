@@ -158,14 +158,14 @@ class Loop:
     def simulate(self, state, space, dhw, a, b):
         np = self.np
         if self.lv["dhw"]:
-            room, slab, up, low, tank, _, _ = self.plant.simulate_trajectory_with_dhw(
+            room, slab, up, low, tank, _, _, _ = self.plant.simulate_trajectory_with_dhw(
                 initial_state=state, space_power_schedule=np.asarray(space, dtype=float),
                 dhw_power_schedule=np.asarray(dhw, dtype=float), weather=self.weather(a, b),
                 step_hours=np.array([t.hour + t.minute / 60.0
                                      for t in (START + timedelta(hours=i * self.DT) for i in range(a, b))]),
                 dt_hours=self.DT)
         else:
-            room, slab, up, low, _, _, _ = self.plant.simulate_trajectory(
+            room, slab, up, low, _, _, _, _ = self.plant.simulate_trajectory(
                 initial_state=state, power_schedule=np.asarray(space, dtype=float), weather=self.weather(a, b), dt_hours=self.DT)
             tank = [state.dhw_temperature] * (b - a + 1)
         return room, slab, up, low, tank
