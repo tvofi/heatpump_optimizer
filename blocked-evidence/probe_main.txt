@@ -1,0 +1,88 @@
+CELL winter_typical prod=88.534453 ncand=5 first_cpu=1.91s solve_cpu=2.00s
+  seed prod0          start=   1381.5007 refined=89.304606 d=+0.770153 cpu=0.41s
+  seed prod1          start=   2619.9690 refined=89.257920 d=+0.723467 cpu=0.35s
+  seed prod2          start=    125.8208 refined=88.848588 d=+0.314135 cpu=0.52s
+  seed prod3          start=  26889.0080 refined=88.534453 d=+0.000000 cpu=0.56s
+  seed prod4          start=  67274.9275 refined=88.911059 d=+0.376606 cpu=0.42s
+  seed ref            start=    148.8748 refined=88.663427 d=+0.128974 cpu=0.58s
+  seed refrank1.0     start=     96.3000 refined=89.091205 d=+0.556752 cpu=0.38s
+  seed refrank0.35    start=  13096.6703 refined=87.776365 d=-0.758088 cpu=0.81s
+  seed refrank0.2     start=  26774.4243 refined=88.817030 d=+0.282577 cpu=0.60s
+  seed guessdeep      start=  41924.0572 refined=88.517025 d=-0.017428 cpu=0.45s
+CELL winter_moderate prod=107.087218 ncand=5 first_cpu=2.48s solve_cpu=2.54s
+  seed prod0          start=   5402.7733 refined=107.155568 d=+0.068350 cpu=0.45s
+  seed prod1          start=  10214.9233 refined=107.439324 d=+0.352105 cpu=0.32s
+  seed prod2          start=    120.3925 refined=107.087218 d=+0.000000 cpu=0.33s
+  seed prod3          start=  32788.9691 refined=111.221612 d=+4.134393 cpu=0.23s
+  seed prod4          start=  67285.4789 refined=107.117280 d=+0.030062 cpu=0.60s
+  seed ref            start=    142.1391 refined=107.719486 d=+0.632267 cpu=0.57s
+  seed refrank1.0     start=    115.1656 refined=108.131395 d=+1.044177 cpu=0.26s
+  seed refrank0.35    start=  12822.3098 refined=108.234686 d=+1.147468 cpu=0.30s
+  seed refrank0.2     start=  26711.3843 refined=106.856303 d=-0.230915 cpu=0.38s
+  seed guessdeep      start=  46172.1734 refined=108.202390 d=+1.115172 cpu=0.26s
+CELL flat prod=108.632169 ncand=5 first_cpu=2.35s solve_cpu=2.39s
+  seed prod0          start=   5349.5820 refined=109.697797 d=+1.065628 cpu=0.24s
+  seed prod1          start=   5520.5906 refined=108.632169 d=+0.000000 cpu=0.78s
+  seed prod2          start=    110.8427 refined=108.992494 d=+0.360325 cpu=0.22s
+  seed prod3          start=  33192.9731 refined=109.799678 d=+1.167508 cpu=0.26s
+  seed prod4          start=  67295.4170 refined=108.877598 d=+0.245429 cpu=0.41s
+  seed ref            start=    124.6980 refined=108.750686 d=+0.118517 cpu=0.44s
+  seed refrank1.0     start=    146.0962 refined=109.266617 d=+0.634447 cpu=0.32s
+  seed refrank0.35    start=  11222.1614 refined=109.420919 d=+0.788750 cpu=0.39s
+  seed refrank0.2     start=  26750.6352 refined=109.410832 d=+0.778663 cpu=0.39s
+  seed guessdeep      start=  46477.6024 refined=108.459112 d=-0.173058 cpu=0.90s
+CELL flat-48h prod=166.536939 ncand=5 first_cpu=2.20s solve_cpu=2.40s
+  seed prod0          start=   1275.8336 refined=167.041904 d=+0.504965 cpu=0.61s
+  seed prod1          start=   2143.8147 refined=166.922503 d=+0.385564 cpu=0.42s
+  seed prod2          start=    185.7657 refined=166.536939 d=+0.000000 cpu=0.49s
+  seed prod3          start=  68730.2784 refined=167.369976 d=+0.833037 cpu=0.47s
+  seed prod4          start= 180455.8886 refined=167.457539 d=+0.920600 cpu=0.36s
+  seed ref            start=    196.2668 refined=167.934631 d=+1.397692 cpu=0.43s
+  seed refrank1.0     start=   9102.4335 refined=169.399671 d=+2.862732 cpu=0.46s
+  seed refrank0.35    start=  33362.6543 refined=168.558383 d=+2.021444 cpu=0.45s
+  seed refrank0.2     start=  72858.2334 refined=166.844279 d=+0.307340 cpu=0.70s
+  seed guessdeep      start= 105622.4432 refined=166.635102 d=+0.098162 cpu=0.67s
+CELL combi prod=88.122746 ncand=5 first_cpu=0.80s solve_cpu=2.17s
+  seed prod0          start=    106.0495 refined=88.128066 d=+0.005320 cpu=0.07s
+  seed prod1          start=     91.4971 refined=88.126725 d=+0.003978 cpu=0.09s
+  seed prod2          start=    133.9126 refined=88.125105 d=+0.002359 cpu=0.12s
+  seed prod3          start=     93.9557 refined=88.123955 d=+0.001208 cpu=0.20s
+  seed prod4          start=   2316.3881 refined=88.122746 d=+0.000000 cpu=0.22s
+  seed ref            start=    145.3691 refined=88.123955 d=+0.001208 cpu=0.19s
+  seed refrank1.0     start=     98.8999 refined=88.123955 d=+0.001208 cpu=0.18s
+  seed refrank0.35    start=     91.8741 refined=88.126966 d=+0.004219 cpu=0.15s
+  seed refrank0.2     start=    117.6593 refined=88.123771 d=+0.001024 cpu=0.16s
+  seed guessdeep      start=    364.5068 refined=88.123713 d=+0.000967 cpu=0.39s
+CELL priced-stops prod=88.607258 ncand=5 first_cpu=2.51s solve_cpu=11.36s
+  seed prod0          start=   1261.0713 refined=88.964486 d=+0.357228 cpu=0.41s
+  seed prod1          start=   2491.1519 refined=88.607258 d=+0.000000 cpu=0.90s
+  seed prod2          start=    126.3452 refined=88.993257 d=+0.385998 cpu=0.87s
+  seed prod3          start=  24584.6306 refined=90.123218 d=+1.515959 cpu=0.33s
+  seed prod4          start=  67275.6226 refined=90.298940 d=+1.691682 cpu=0.25s
+  seed ref            start=    149.6034 refined=90.550387 d=+1.943129 cpu=0.40s
+  seed refrank1.0     start=     95.9034 refined=90.797963 d=+2.190704 cpu=0.30s
+  seed refrank0.35    start=  12176.5225 refined=89.352704 d=+0.745446 cpu=0.59s
+  seed refrank0.2     start=  24738.4973 refined=90.521717 d=+1.914458 cpu=0.38s
+  seed guessdeep      start=  38882.1819 refined=90.001813 d=+1.394555 cpu=0.52s
+CELL wood-coil prod=102.858791 ncand=5 first_cpu=4.17s solve_cpu=5.21s
+  seed prod0          start=    116.7963 refined=103.298780 d=+0.439990 cpu=0.79s
+  seed prod1          start=    105.4059 refined=103.291312 d=+0.432522 cpu=1.34s
+  seed prod2          start=    145.0760 refined=103.795216 d=+0.936426 cpu=0.87s
+  seed prod3          start=   4296.9275 refined=103.446700 d=+0.587910 cpu=0.56s
+  seed prod4          start=  15909.2362 refined=102.858791 d=+0.000000 cpu=0.51s
+  seed ref            start=    168.9834 refined=103.355231 d=+0.496441 cpu=1.41s
+  seed refrank1.0     start=    116.2948 refined=104.883327 d=+2.024536 cpu=0.98s
+  seed refrank0.35    start=   1592.9620 refined=103.473950 d=+0.615159 cpu=1.11s
+  seed refrank0.2     start=   4761.7603 refined=103.757643 d=+0.898852 cpu=1.61s
+  seed guessdeep      start=   7879.3853 refined=103.856232 d=+0.997441 cpu=0.51s
+CELL wood-coil-unsensed prod=111.156625 ncand=5 first_cpu=4.60s solve_cpu=4.67s
+  seed prod0          start=    125.0858 refined=112.151072 d=+0.994446 cpu=0.58s
+  seed prod1          start=    372.9580 refined=111.212520 d=+0.055895 cpu=0.81s
+  seed prod2          start=    152.5197 refined=114.039541 d=+2.882915 cpu=0.84s
+  seed prod3          start=  12489.0035 refined=111.156625 d=+0.000000 cpu=0.88s
+  seed prod4          start=  38564.0318 refined=111.455749 d=+0.299124 cpu=1.32s
+  seed ref            start=    170.0632 refined=114.371101 d=+3.214476 cpu=0.43s
+  seed refrank1.0     start=    119.8579 refined=112.690999 d=+1.534373 cpu=0.43s
+  seed refrank0.35    start=   5116.6873 refined=111.556584 d=+0.399959 cpu=0.53s
+  seed refrank0.2     start=  13715.7693 refined=111.475572 d=+0.318946 cpu=0.98s
+  seed guessdeep      start=  21733.8162 refined=111.884629 d=+0.728004 cpu=0.65s
