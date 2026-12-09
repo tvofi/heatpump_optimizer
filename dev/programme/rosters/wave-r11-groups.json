@@ -16467,7 +16467,9 @@
    },
    "findings": [],
    "architect_note": "",
-   "carry": [],
+   "carry": [
+    "From #4196, body item 6131f514: `tools/ci/codescan_wait.py`'s `carried_over()` reads a carried-over codeql job by an absent `steps` key, while GitHub now lists such jobs with `steps: []`, so `settled()` never reads them settled and `pr-contract` fails closed (measured above under `## Red checks`). Carry: R11-HOTFIX-CODESCAN-CARRIED (items 6131f514)"
+   ],
    "source": "user",
    "after": [],
    "group": "R11-HOTFIX-CODESCAN-CARRIED",
