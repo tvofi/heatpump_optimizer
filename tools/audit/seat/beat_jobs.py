@@ -57,6 +57,13 @@ ROWS (the job table's `interval_s` in brackets):
                      orchestrator's to provision; the pass takes roster_lib's
                      writer lease once and starts no single op past
                      ROSTER_PASS_BUDGET_S.
+  postmerge-drain [120] one `postmerge.py drain --queue-state S` (the merges the
+                     train spooled under `S/postmerge.spool/`; a drain the train
+                     started holds the lock and this pass is a no-op): its
+                     `postmerge-drain: BACKLOG ...`, `OWED ...` and `UNREADABLE ...`
+                     lines to the digest, its other output appended to
+                     `S/postmerge.drain.log`; `postmerge-drain: UNREADABLE rc=<n>`
+                     when it fails. No spool directory: nothing runs.
   plan-beat [1800]   replan.py `--out`, then state_docs.py `--push --mirror
                      --plan`; `plan-beat: PLAN UNAVAILABLE` on a replan failure
                      or state_docs rc 1, `plan-beat: REFUSED` on its rc 2; on
@@ -200,7 +207,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-ROWS = ("tick-digest", "owed-check", "roster-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
+ROWS = ("tick-digest", "owed-check", "roster-drain", "postmerge-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
         "cancel-sweep", "disk", "opener", "loop-cwd", "head-watch", "audit-dispatch", "outside-intake", "cp-owed", "churn", "bottleneck",
         "scorecard", "ci-attempt", "toolchain-promote", "darwin-selftest", "selftest-absorb")
 #: roster-drain starts no op past this many seconds into a pass; the rest wait for the next pass. At
@@ -426,6 +433,22 @@ def roster_drain(ctx: Ctx) -> None:
         lines.append(f"roster: pass rc={rc} {(err.strip().splitlines() or [''])[-1][:300]}")
     if lines or "HOLD-STALE" in read(ctx.digest / "jobs" / "roster-drain"):
         write_job(ctx, "roster-drain", lines)  # an idle pass keeps the last drain's lines
+
+
+def postmerge_drain(ctx: Ctx) -> None:
+    """The backstop of the merges the train spooled: one postmerge.py drain pass
+    (that module owns the spool, the lock, the sync and the board lines)."""
+    if not (ctx.state / "postmerge.spool").is_dir():
+        return write_job(ctx, "postmerge-drain", [])
+    rc, out, err = ctx.py("tools/audit/seat/postmerge.py", "drain", "--queue-state", str(ctx.state))
+    lines = [ln for ln in out.splitlines() if ln.startswith("postmerge-drain: ")]  # mut:pmrelay
+    rest = [ln for ln in (out + err).splitlines() if ln and not ln.startswith("postmerge-drain: ")]
+    if rest:
+        with open(ctx.state / "postmerge.drain.log", "a") as fh:
+            fh.write("".join(f"{ln}\n" for ln in [f"beat {utc(ctx.now)}", *rest]))
+    if rc != 0:
+        lines.append(f"postmerge-drain: UNREADABLE rc={rc}: {(err.strip().splitlines() or [''])[-1][:300]}")
+    write_job(ctx, "postmerge-drain", lines)
 
 
 def plan_beat(ctx: Ctx) -> None:
@@ -882,6 +905,7 @@ def selftest_absorb(ctx: Ctx) -> None:
 
 
 RUN = {"tick-digest": tick_digest, "owed-check": owed_check, "roster-drain": roster_drain,
+       "postmerge-drain": postmerge_drain,
        "plan-beat": plan_beat, "gantt": gantt, "verdict-audit": verdict_audit, "pulse": pulse, "cancel-sweep": cancel_sweep, "disk": disk,
        "opener": opener, "loop-cwd": loop_cwd, "head-watch": head_watch, "audit-dispatch": audit_dispatch,
        "outside-intake": outside_intake, "cp-owed": cp_owed, "churn": churn, "bottleneck": bottleneck, "scorecard": scorecard,
