@@ -416,7 +416,7 @@
       "message": "Ingen inläst konfigurationspost för Heat Pump Optimizer motsvarade det här anropet"
     },
     "set_thermal_params_no_hot_water": {
-      "message": "Inget varmvatten är konfigurerat för {entry_ids}: {keys} skulle konfigurera en tank som inte finns; slå på varmvatten först"
+      "message": "Inget varmvatten är konfigurerat för {entry_ids}: {keys} skulle konfigurera en tank som inte finns; slå på varmvatten först, eller ange entry_id för att välja en post som har varmvatten"
     },
     "set_thermal_params_dhw_min_no_deadband": {
       "message": "Ett varmvattenminimum på {minimum} °C lämnar inget arbetsband under börvärdet {setpoint} °C; det måste vara högst {ceiling} °C"
@@ -2618,6 +2618,10 @@
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
           "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Begränsa ändringen till en värmepump. Utelämna för att gälla alla."
         }
       }
     },

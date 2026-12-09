@@ -416,7 +416,7 @@
       "message": "No loaded Heat Pump Optimizer config entry matched this call"
     },
     "set_thermal_params_no_hot_water": {
-      "message": "No hot water is configured for {entry_ids}: {keys} would configure a tank it does not have; switch hot water on first"
+      "message": "No hot water is configured for {entry_ids}: {keys} would configure a tank it does not have; switch hot water on first, or pass entry_id to target an entry that has hot water"
     },
     "set_thermal_params_dhw_min_no_deadband": {
       "message": "A hot water minimum of {minimum} °C leaves no deadband below the {setpoint} °C setpoint; it must be at most {ceiling} °C"
@@ -2618,6 +2618,10 @@
         "silent_mode_power_fraction": {
           "name": "Silent power fraction",
           "description": "The fraction of nameplate electrical power the heat pump keeps inside a silent window, 0.6 to 1.0 (a lower value is raised to 0.6); a measured silent-mode ceiling, where the pump exposes one, takes its place. 1.0 caps nothing."
+        },
+        "entry_id": {
+          "name": "Config entry",
+          "description": "Restrict the update to one heat pump. Omit to apply to all of them."
         }
       }
     },

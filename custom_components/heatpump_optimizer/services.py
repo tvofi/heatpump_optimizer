@@ -608,6 +608,7 @@ SERVICE_SCHEMA_SET_THERMAL_PARAMS = vol.Schema(
         vol.Optional("ecl110_displace_max"): vol.All(
             vol.Coerce(float), vol.Range(min=0, max=30)
         ),
+        vol.Optional("entry_id"): cv.string,
     }
 )
 
@@ -820,7 +821,9 @@ async def handle_set_mode(hass: HomeAssistant, call: ServiceCall) -> None:
     for _entry_id, coord in _loaded_coordinators(hass):
         await coord.async_set_mode(mode)
 
-def _refuse_zone_fields_on_one_zone(hass: HomeAssistant, params: Mapping[str, Any]) -> None:
+def _refuse_zone_fields_on_one_zone(
+    targets: list[tuple[str, Any]], params: Mapping[str, Any]
+) -> None:
     """Refuse a floor's mass, the inter-zone transfer or the radiator share
     for a one-zone model (R11-LATE-P2-ZONE-GATE), the mirror of the rule below.
 
@@ -833,7 +836,7 @@ def _refuse_zone_fields_on_one_zone(hass: HomeAssistant, params: Mapping[str, An
     asked = {k: v for k, v in params.items() if k in TWO_ZONE_FIELDS and v is not None}
     if not asked:
         return
-    for _entry_id, coord in _loaded_coordinators(hass):
+    for _entry_id, coord in targets:
         if not two_zone_from_config({**coord.effective_config, **asked}):
             field = next(iter(asked))
             raise ServiceValidationError(
@@ -847,7 +850,9 @@ def _refuse_zone_fields_on_one_zone(hass: HomeAssistant, params: Mapping[str, An
             )
 
 
-def _refuse_house_fields_on_two_zones(hass: HomeAssistant, params: Mapping[str, Any]) -> None:
+def _refuse_house_fields_on_two_zones(
+    targets: list[tuple[str, Any]], params: Mapping[str, Any]
+) -> None:
     """Refuse a whole-house mass or loss for a two-zone model (D17-s3-02).
 
     Only a one-zone model reads them (``SINGLE_ZONE_HOUSE_FIELDS``), so on
@@ -859,7 +864,7 @@ def _refuse_house_fields_on_two_zones(hass: HomeAssistant, params: Mapping[str, 
     field = next((k for k in SINGLE_ZONE_HOUSE_FIELDS if params.get(k) is not None), None)
     if field is None:
         return
-    for _entry_id, coord in _loaded_coordinators(hass):
+    for _entry_id, coord in targets:
         if two_zone_from_config(coord.effective_config):
             raise ServiceValidationError(
                 f"{field} applies to a one-zone model only; this install runs "
@@ -894,7 +899,7 @@ def _refuse_presence_without_tank(
 async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> None:
     """Handle the set_thermal_parameters service call."""
     params = dict(call.data)
-    targets = _loaded_coordinators(hass)
+    targets = _loaded_coordinators(hass, params.pop("entry_id", None))
 
     # The hot water windows are parsed before anything is written. The
     # coordinator used to log a WARNING and silently drop an unparseable
@@ -976,8 +981,8 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
                     },
                 )
 
-    _refuse_house_fields_on_two_zones(hass, params)
-    _refuse_zone_fields_on_one_zone(hass, params)
+    _refuse_house_fields_on_two_zones(targets, params)
+    _refuse_zone_fields_on_one_zone(targets, params)
 
     _LOGGER.info("Updating thermal parameters: %s", params)
     for _entry_id, coord in targets:

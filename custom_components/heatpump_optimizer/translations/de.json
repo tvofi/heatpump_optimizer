@@ -416,7 +416,7 @@
       "message": "Kein geladener Konfigurationseintrag von Heat Pump Optimizer passte zu diesem Aufruf"
     },
     "set_thermal_params_no_hot_water": {
-      "message": "Für {entry_ids} ist kein Warmwasser konfiguriert: {keys} würde einen Speicher einrichten, den es nicht gibt; schalte zuerst Warmwasser ein"
+      "message": "Für {entry_ids} ist kein Warmwasser konfiguriert: {keys} würde einen Speicher einrichten, den es nicht gibt; schalte zuerst Warmwasser ein, oder entry_id angeben, um einen Eintrag mit Warmwasser zu wählen"
     },
     "set_thermal_params_dhw_min_no_deadband": {
       "message": "Ein Warmwasser-Minimum von {minimum} °C lässt keine Hysterese unterhalb des Sollwerts von {setpoint} °C; es darf höchstens {ceiling} °C betragen"
@@ -2618,6 +2618,10 @@
         "silent_mode_power_fraction": {
           "name": "Leistungsanteil im Flüstermodus",
           "description": "Der Anteil der elektrischen Nennleistung, den die Wärmepumpe innerhalb eines Ruhezeitraums beibehält, 0,6 bis 1,0 (ein kleinerer Wert wird auf 0,6 angehoben); eine gemessene Flüstermodus-Obergrenze, sofern die Pumpe eine liefert, tritt an ihre Stelle. 1,0 begrenzt nichts."
+        },
+        "entry_id": {
+          "name": "Konfigurationseintrag",
+          "description": "Beschränkt die Änderung auf eine Wärmepumpe. Weglassen, um alle zu betreffen."
         }
       }
     },
