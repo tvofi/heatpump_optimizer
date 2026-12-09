@@ -418,6 +418,15 @@ function check(name, cond, detail) {
   const tables = JSON.parse(JSON.stringify(fn("STRINGS")));
   const langs = Object.keys(tables).filter((l) => l !== "en");
   const bad = parity(tables);
+  // The card speaks every language the integration ships (its translations/
+  // files, the set tests/harness.py's SHIPPED_LANGS reads), so a language the
+  // integration gains without card words, or the card gains alone, fails here
+  // before any per-word check below can pass on the languages it does carry.
+  const shipped = fs.readdirSync("custom_components/heatpump_optimizer/translations")
+    .filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
+  check("the card carries a dictionary for every language the integration ships, and no other",
+    shipped.length >= 6 && JSON.stringify(Object.keys(tables).sort()) === JSON.stringify(shipped),
+    `card ${Object.keys(tables).sort().join(",")} vs translations ${shipped.join(",")}`);
   check("every card language is key-for-key with en and keeps en's placeholders",
     langs.length >= 2 && bad.length === 0, `${langs.join(",")}: ${bad.slice(0, 6).join("; ")}`);
   // Null controls: a planted missing key, dropped placeholder and extra key in
