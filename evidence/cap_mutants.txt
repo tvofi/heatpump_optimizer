@@ -1,0 +1,3 @@
+head cap 779 total 779 refusal None
+cap 778 -> 779 unpinned site(s) against max_unpinned_sites=778: pin or triage the excess
+cap 946 vs base 945 -> max_unpinned_sites rose from 945 at the base to 946: it may only fall

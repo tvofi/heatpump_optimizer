@@ -1,0 +1,21 @@
+d6da72aa8c Merge pull request #4189 from tvofi/fix/r11-mutpin-optimizer
+f2a3169d89 Merge pull request #4170 from tvofi/fix/r11-seam-store-cells-loaders
+14c9247afe Merge pull request #4169 from tvofi/fix/r11-reintake-card-slot-floor
+8b023e8b73 Merge pull request #4161 from tvofi/fix/r11-mutpin-narrative
+436c55a491 Merge pull request #4180 from tvofi/fix/r11-outside-runs-residue
+8ce7daeccd Merge pull request #4188 from tvofi/fix/r11-hotfix-ci-ratchet-d09
+11409a606b ci: record nightly kills
+339048fa29 Merge commit '8e61dd785004c12332079ae0cee28c6bd7e04dfb' into fix/r11-mutpin-optimizer
+8e61dd7850 mutation ledger: drop the _optimize_with_dhw CMP_BOUND f3bd0f4a survivor_triage row
+fadeb8cda1 Merge pull request #4171 from tvofi/record/autofix
+c40ee52460 record: the delivery row for #4189
+8c2ab03d64 Merge remote-tracking branch 'origin/main' into fix/r11-mutpin-optimizer
+faf72cb4a6 record: the delivery row for #4188
+0329ceae97 Merge remote-tracking branch 'origin/main' into fix/r11-mutpin-narrative
+5c6af99af0 Merge commit 'dee0557b9d21858ab3b1fe139086e10e47195176' into fix/r11-mutpin-narrative
+6b1eeb6105 Merge remote-tracking branch 'origin/main' into fix/r11-hotfix-ci-ratchet-d09
+2d8400a74c Merge origin/main into R11-MUTPIN-optimizer
+dee0557b9d Merge origin/main into fix/r11-mutpin-narrative
+442433e46f ci-ratchet: read a run's jobs pages, and leave a startup_failure run out
+e24e544f06 ci: merge main
+b34de3c391 card: pin the chooser omitting a member past the floor or gone from the draft
