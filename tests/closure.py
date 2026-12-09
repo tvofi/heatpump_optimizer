@@ -711,6 +711,12 @@ INERT_EXCEPT = (
     # R11-PRE-PLAN-RENDER: plan_page.py imports the round's phases section, so
     # the same self-test opens it; it joins the recorded closure beside it.
     "tools/audit/seat/plan_phases.py",
+    # R11-PLAN-CAPACITY-PAUSES: replan.py (a recorded read above) imports gh_calls'
+    # ISO-instant grammar, so tests/entities.py's load of it opens this file. CI's
+    # closures job 146495441906 on #4172 was UNDER-SCOPED on it and closures-autofix
+    # ended skip-merge-failed (INERT and read). Same route as topic_grammar.py:
+    # tools/audit/seat/ stays INERT, this file joins the recorded closure.
+    "tools/audit/seat/gh_calls.py",
     # R10-TICK-LEVELS P2: roster_sync.py (already a recorded read above) imports
     # the topic grammar's one owner in-process, so tests/entities.py's load of it
     # opens this file. CI's closures job 128825445404 was UNDER-SCOPED on it and
