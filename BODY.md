@@ -4,6 +4,8 @@ This head repairs the reds CI read on 2026-12-09 at `da5f85dcff`. That cut appen
 
 ## Head
 
+`97420796e64e866a544098655db734de9141a8a6` merges the authored code head `59f1136e7bf22798a8f8a3895545085310607911`.
+
 `59f1136e7bf22798a8f8a3895545085310607911` is this PR's code head, a fast-forward of `2140612bf629c46975c485a2c3ba7904c8fd7685` by one commit:
 - `59f1136e7b`: `tests/env_drift.py` splits the `RUNNER_CONDITIONAL_4183` comment's 41-word sentence in two. Comment only; no code moves.
 
@@ -104,6 +106,7 @@ Reds at `2140612bf629c46975c485a2c3ba7904c8fd7685` (CI merge commit `2d0887e3`).
     - Descend from `[off]` only when it wins (`_relaxed_plans(self, rescope, scope, headroom, [off], dhw_plan, arm)`, then `_commit_runs`): 0.0 / 0.144 / 0.011 / 1.7e-5 K. Haswell is still over the 0.05 K cap.
     - Either repair departs from this PR's D0-s3-02 design ("ranked against the committed plan, not descended from"). fixer.md step 17 makes that a raise, not a fix, and with no natural failing test here, step 2's failing-test-first proof is not available.
   - Cheaper detector: none found in this container. Nine BLAS kernel classes and numpy's dispatch do not reproduce the runner class that fails, so CI was the cheapest detector that caught it. Process state (d): `cloud-setup.sh --kernels` assumes OpenBLAS's kernel is the only runner variable, and this red shows another (libm or CPU) variable.
+- `tests / mutation` (job 148142253341) and `tests / mutation-autofix` (job 148146669190), not owed: red at the superseded ancestor `3e0d960e19`, in the step `Drive the table over what this diff tested`. Both are history, not this head: `tests / mutation` concluded success at `fb56243fd1` and at `2140612bf6`, and `tests / mutation-autofix` was skipped at both. Cheaper detector: none is owed for a red that no later head of this branch carries; the head's own mutation run is the check that reads it.
 - `gate` (aggregate): reads the two jobs above.
 - `tests / replay` (job 148304641166, not owed): `FAIL synthetic-dhw-only.json: cycle_cost [1 offender(s): cpu_ratio 2.114 over its budget 2.084]`, 1.4 % over the `ref31` runner-class budget (`COST_CLASS_BUDGETS` in `tests/replay.py`, picked by the job's `ref_ms` 30.56). This is runner noise, not the optimizer change. Alternating runs of `python3 tests/replay.py --fixture tests/replay/synthetic-dhw-only.json` here:
 
