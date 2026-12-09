@@ -17,7 +17,7 @@ What stays keyed to the indoor thermometer, deliberately:
 The pump arbiter's cold rails (Carry 0) read the stand-in as unknown. `ArbiterInputs.house_measured` (default True, so a harness building the inputs reads as before) is set in `arbiter_inputs` from the two measurements `house_level` takes: `_reading_ok(CONF_INDOOR_TEMP_ENTITY)`, or `rooms.measured_c` (the room list's mean under its quorum on one zone; None otherwise) over this cycle's recorded readings. `ArbiterInputs.room_c` is the one room the rails judge: the state's value while measured, else None. `block_cold_lease` and `_leased` now share `_below_plan` (an unknown room or plan counts as under the plan), and `boost._space_floor` reads `room_c`, so:
 - below `COLD_RAIL_C` an unmeasured house releases a space block (`RELEASE_COLD`) and ends a hot-water lease past its cap, where the plan's 21.0 at its own 21.0 set-point read as a room at the plan did neither;
 - above it, boost's room floor no longer fires on the plan's own value (a plan at 15.0 released the space block as `RELEASE_ROOM` at 021356b7); before this group the default 21.0 never fired it either.
-`rooms.house_c` now calls `rooms.measured_c`, so the cycle's house and the arbiter's flag read one rule. `pump_arbiter._report_write`'s duty-switch context still reads the state's room for the learner's space `target_demand`: a learner input, under Carry 1.
+`rooms.house_c` now calls `rooms.measured_c`, so the cycle's house and the arbiter's flag read one rule. `pump_arbiter._report_write`'s duty-switch context read the state's room for the learner's space `target_demand`: a learner input, under Carry 1, which main's #4136 closed (it reads `inp.room_c()` at the merge head).
 
 Alternatives rejected:
 - A named refusal (no solve, or `house_unknown` everywhere). An install the config flow accepts with the indoor slot optional (`config_flow.py` leaves it optional) would plan nothing, or plan from the same constant with the lift off.
@@ -30,6 +30,17 @@ Alternatives rejected:
 Budget payment (`tests/structure.py` read `module_excess_loc` +25 on the first cut; the head records it one lower, 21671 -> 21670, the reason in the commit): `house_level` takes its inputs (so it is not charged to the coordinator's span), `rooms.house_c` owns the list's choice, and the open-loop seed family's docstrings that restated their one-line bodies are cut (`_seed_store`, `combi_tank_seed`, `tank_levels`). `tests/entities.py`'s P6 S table (`P6_SEED_DEFAULTS_DECLARED`) loses its `room_temperature`, `upper_floor_temperature` and `lower_floor_temperature` entries: the arm refused them as stale declarations, because on the flow's install (no indoor thermometer) they now advance from the plan across its two solves; `dev/audit/rca/R9-P6.md` (F7.3) states the table follows the seeds either way, and A3(e)'s climate gate is unchanged. The docstrings that said `room_temperature` is written only from the indoor reading (`learner_room_unread`, `INDOOR_UNCONFIGURED_FREEZE`, `READING_SOURCES`, `IndoorTempSensor`, `UpperFloorTempSensor`, two coordinator comments) now name the stand-in. No budget is raised. The cold-rail delta first read `class_excess_loc`/`max_class_loc` +2 and `module_excess_loc` +6; paid by `_below_plan` (the two rails' duplicated below-plan test, one helper) with `block_cold_lease`'s docstring folded onto it, and `arbiter_inputs` reading `self._legionella.disinfect.memo` by attribute (a `LegionellaGuard` always holds its `DisinfectionSwitch`, whose `memo` the constructor sets) instead of a four-line `getattr` chain. Recorded one lower each (`class_excess_loc` 16995 -> 16994, `max_class_loc` 7627 -> 7626, `module_excess_loc` 21670 -> 21669), the reason in the commit.
 
 ## Head
+
+`1b44213b929b4f60cd69220e6d501a8be13d0e61` merges origin/main `53a7d0b2c4` into the live head `17af7d56e295170cae2886b0f6f85b010d432be3`, with the repository's merge drivers on; the resolution is the only new content, and the delta to review is `17af7d56...1b44213b929b4f60cd69220e6d501a8be13d0e61`. Main's #4136 (R11-D12-no-indoor-learners) carried this pull request's cold-rail half, so the merged tree differs from origin/main only in `coordinator.py` (one blank line), `tests/features_actuation.py` (one check), `tests/structure_budgets.json`, `tests/closures.json` (one timing) and `dev/programme/delivery/4120.md`. The conflicts and how each was resolved:
+- `custom_components/heatpump_optimizer/pump_arbiter.py`: `_below_plan`'s docstring, two wordings of one sentence; main's taken, so the module equals main's.
+- `custom_components/heatpump_optimizer/coordinator.py`: main leaves a doubled blank line before the heat-pump signal read; the head's single one kept, so `module_excess_loc`, `class_excess_loc` and `max_class_loc` each read one under main.
+- `tests/features_actuation.py`: both resume-margin checks kept. The head's (measured room and quorum-warm rooms at -9.5 degC) and main's (the floor, the cold lease and the near-rail cells) test different cells; the head's dict is renamed `_nh_resume_q`, since main's helper function takes the name `_nh_resume`.
+- `tests/mutation_ledger/killed_by/pump_arbiter.py/` (`ArbiterInputs.room_c` 0012e396, `_below_plan` CMP_BOUND and RETURN_DEL 6d079d7c, `block_cold_lease` RETURN_DEL ab195197) and `rooms.py/measured_c` RETURN_DEL d53db1e2 (add/add), and `block_cold_lease.RETURN_DEL.fadaa6f5` (renamed here, deleted on main): main's recorded `--pin-killed` pins taken, the anchors and `old` lines identical on both sides; no pin hand-written.
+- `tests/structure_budgets.json`, `tests/closures.json`: resolved by `ledger_merge.py` (`class_excess_loc` 16928, `max_class_loc` 7587, `module_excess_loc` 21478).
+
+At `1b44213b92`: `python3 tests/structure.py` STRUCTURE RATCHET PASSED (`class_excess_loc 16928 <= 16928`, `max_class_loc 7587 <= 7587`, `module_excess_loc 21478 <= 21478`), no budget raised; `tests/features_actuation.py` ALL 117 checks passed (main's checks and this pull request's); `tests/block_duty.py` ALL 249 checks passed.
+
+Previous merge head: `17af7d56e295170cae2886b0f6f85b010d432be3` merges the authored code head `cb3d50fdf12ba590d31a9508de4be0bbf52e3591`.
 
 `cb3d50fdf12ba590d31a9508de4be0bbf52e3591` merges origin/main `436c55a491` into the reviewed head `0329292fc9647e725299ebf9b0cd79deeb931e2a`. GitHub read the pull request `DIRTY` because it cannot run the repository's merge drivers; with them on, the merge resolves without a hand edit: `ledger_merge.py` combined `tests/structure_budgets.json` (`module_excess_loc`: 21483 + both sides' deltas = 21478) and `tests/closures.json` (every closure entry equals one parent's, `tests/features_inputs.py` the PR's, `inert_reads` main's). `python3 tests/structure.py` passes at this head (`module_excess_loc 21478 <= 21478`); no budget is raised. The merge changes no line of this pull request's own diff; the delta to review is `0329292f...cb3d50fdf1`, main's commits only.
 
@@ -147,16 +158,19 @@ Cold rails (Carry 0): `mutant_run.py --diff 021356b75a...HEAD --cmd 'env PYTHONP
 ## Forward-carry
 
 - Carry 0: this group's entry in `dev/programme/rosters/wave-r11-groups.json` (branch `handoff/audit-r11-roster`, 95c7cb51), built in this PR (`ArbiterInputs.house_measured`; ## Architecture, ## Figures' cold-rail matrix). Carry: R11-D12-no-indoor-house
-- Carry 1: carried to R11-D12-no-indoor-learners, roster 8553d4a9; its seam includes `pump_arbiter._report_write`'s duty-switch `target_demand`, which reads the stand-in as a room. Carry: R11-D12-no-indoor-learners
+- Carry 1: `pump_arbiter._report_write`'s duty-switch space `target_demand` read the stand-in as a room; main's #4136 (R11-D12-no-indoor-learners) closed it, and at this merge head it reads `inp.room_c()`. Carry: dismissed: closed on main by #4136
 
 ## Friction
 
 - prepr-closures: cost: every `prepr.sh` run here set `PREPR_SKIP_CLOSURES=1` from the start (fixer.md step 5's scoped prepr, the brief's ruling for this environment), so the closures step never ran on this host; closures-autofix covers the pull request. Carry: dismissed: the owner's ruling (triage s6-batch194 P616) already routes this case to closures-autofix
 
+- wip-ref: cost: the step ref `handoff-wip/r11-d12-no-indoor-house-4120-conflict` still held the previous round's BLOCKED commit 103d717985, not an ancestor of this merge, and deleting it was refused in this environment; the step push is a fast-forward commit 72ef4961fc over it whose tree is the merge's. Carry: dismissed: one-off stale step ref
+
 ## Contribution licence
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: `none`.
+
 
 
 
