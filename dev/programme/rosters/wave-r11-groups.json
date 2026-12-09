@@ -16140,10 +16140,11 @@
    "brief": "Part 2 of R11-CI-RATE-BUDGET (part 1 merged as #4177): the churn_guard rate-limit back-off, built from main in the churn guard and its self-test that R11-CHURN-GUARD added (merged as #4127), to the shape of the part-1 brief. Carry item b3addf43 of R11-CI-RATE-BUDGET moves here. Re-measure at your merge base that no back-off exists in tools/audit/seat/churn_guard.py (a grep of main for rate, 403 and 429 finds none at 2d1d24a48c).",
    "enumeration": "grep -rn -E \"rate_limit|RateLimited|rate_wait|below_floor|X-RateLimit\" tools/audit/seat tools/ci",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
     "note": "cut 2026-12-09 by the board-disposition seat from R11-CI-RATE-BUDGET carry b3addf43; PR 4127 merged; overlap admitted (R11-PROMPT-CACHE): carry b3addf43: rate/403/429 back-off still absent on main; R11-CI-RATE-BUDGET done with no live owner",
-    "pr": 4191
+    "pr": 4191,
+    "commit": "e9204b7a53b38aa4a697da3da65abbbe5bda1188"
    },
    "carry": [],
    "source": "user",
