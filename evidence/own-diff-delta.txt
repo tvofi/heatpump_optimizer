@@ -1,108 +1,14 @@
-154c154
-< index 32d72486f7..af16138ad0 100644
+480,485c480,485
+< - "class_excess_loc": 16930,
+< + "class_excess_loc": 16931,
+< - "max_class_loc": 7589,
+< + "max_class_loc": 7584,
+< - "module_excess_loc": 21483,
+< + "module_excess_loc": 21498,
 ---
-> index bd35476625..198b235f66 100644
-157c157
-< @@ -890,10 +890,12 @@
----
-> @@ -893,10 +893,12 @@
-261c261
-< index b8bde9c28a..ef99d4649f 100644
----
-> index 9b33c701bb..232557e5f0 100644
-264c264
-< @@ -890,10 +890,12 @@
----
-> @@ -893,10 +893,12 @@
-280c280
-< index 32d72486f7..af16138ad0 100644
----
-> index bd35476625..198b235f66 100644
-283c283
-< @@ -890,10 +890,12 @@
----
-> @@ -893,10 +893,12 @@
-299c299
-< index 2876e01cdf..1a38ee2db4 100644
----
-> index c32f1f24f8..a6505795c1 100644
-302c302
-< @@ -890,10 +890,12 @@
----
-> @@ -893,10 +893,12 @@
-340c340
-< index fd47cb6c0c..f51ce2a949 100644
----
-> index 9db1f88f34..3d466519dc 100644
-348a349
->      "health.input_buffer_tank_temp_entity_system_water": "System water temperature sensor",
-350,351c351
-<      "health.input_dhw_disinfection_switch_entity": "Pump's disinfection switch",
-< @@ -1025,6 +1026,7 @@ const STRINGS = {
----
-> @@ -1028,6 +1029,7 @@ const STRINGS = {
-356a357
->      "health.input_buffer_tank_temp_entity_system_water": "Temperaturgivare för systemvatten",
-358,359c359
-<      "health.input_dhw_disinfection_switch_entity": "Pumpens desinfektionsbrytare",
-< @@ -1914,6 +1916,7 @@ const STRINGS = {
----
-> @@ -1920,6 +1922,7 @@ const STRINGS = {
-364a365
->      "health.input_buffer_tank_temp_entity_system_water": "Temperatursensor Systemwasser",
-366d366
-<      "health.input_dhw_disinfection_switch_entity": "Desinfektionsschalter der Pumpe",
-400c400
-< index eaa806ec9d..99e9342f6a 100644
----
-> index 2cedf55483..8c798240b0 100644
-412c412
-< index af7f13f949..e39d7ce76c 100644
----
-> index d726b3b39d..f13c973570 100644
-415c415
-< @@ -3250,12 +3250,14 @@
----
-> @@ -3252,12 +3252,14 @@
-430c430
-< @@ -3295,6 +3297,7 @@
----
-> @@ -3297,6 +3299,7 @@
-438c438
-< @@ -3304,6 +3307,7 @@
----
-> @@ -3306,6 +3309,7 @@
-446c446
-< @@ -3313,6 +3317,7 @@
----
-> @@ -3315,6 +3319,7 @@
-454c454
-< @@ -3344,6 +3349,7 @@
----
-> @@ -3346,6 +3351,7 @@
-462c462
-< @@ -3354,7 +3360,9 @@
----
-> @@ -3356,7 +3362,9 @@
-473c473
-< index 4620d48928..4389d4e025 100644
----
-> index e8e609bc6e..b206ff5a24 100644
-510c510
-< @@ -65501,11 +65503,9 @@ R.check(
----
-> @@ -65502,11 +65504,9 @@ R.check(
-870c870
-< index a2bb36e5ea..326054bf80 100644
----
-> index cfdf2f2187..2204e3352d 100644
-873,876c873,876
-< @@ -67,6 +67,7 @@
-<  # v10.2.5: Fixes for installs without indoor learners, DHW-path seeds and card charge slots. The stamp empties the list; the
-<  # next branch restates its own footprint, claims included.
-<  #
----
-> @@ -78,6 +78,7 @@ coord_dhw  # buffer slot label, Buffer tank temperature -> System water temperat
->  coord_grid_fee  # buffer slot label, Buffer tank temperature -> System water temperature
->  coord_minimal  # buffer slot label, Buffer tank temperature -> System water temperature
->  coord_two_zone  # buffer slot label, Buffer tank temperature -> System water temperature
+> - "class_excess_loc": 16929,
+> + "class_excess_loc": 16930,
+> - "max_class_loc": 7588,
+> + "max_class_loc": 7583,
+> - "module_excess_loc": 21479,
+> + "module_excess_loc": 21494,

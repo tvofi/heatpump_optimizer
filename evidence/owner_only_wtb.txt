@@ -1,0 +1,2 @@
+RESULT arms=48 failed=1
+OWNER-ONLY CHANNEL BROKEN: SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes
