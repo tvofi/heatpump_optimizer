@@ -6,3 +6,4 @@
 1796853162 DONE blocked head-moved: PR head db756d99 not dispatched e2dbc43; re-dispatch owed
 1796854452 HB alive
 1796854457 INBOX acked through 2
+1796854677 CKPT delta own-diff identical modulo budget baselines; checks at head green; waiting CI snapshot 8262fb28c4f0
