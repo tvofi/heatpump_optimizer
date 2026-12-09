@@ -688,6 +688,16 @@ class Mirror:
         return rc
 
 
+def throwaway_git():
+    """tests/throwaway_git.py, the one builder of a repository a tracked script makes: the copy beside this file where
+    one is (a self-test mutant runs from a temporary directory), else the tree's."""
+    here = Path(__file__).resolve()
+    if not (here.parent / "throwaway_git.py").is_file():
+        sys.path.insert(0, str(here.parents[3] / "tests"))
+    import throwaway_git as tg
+    return tg
+
+
 def _host(token: str):
     """The real runners: gh with the credential in its child's environment only, git with it in a config variable."""
     import base64
@@ -719,10 +729,8 @@ def _host(token: str):
     def new_bare(path):
         """A bare repository built the one way a tracked script builds one (tests/throwaway_git.py): no global
         config, no auto-maintenance. Not a throwaway: it is the mirror, and it stays."""
-        sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tests"))
-        from throwaway_git import throwaway_git_init
         os.makedirs(path, mode=0o700, exist_ok=True)
-        throwaway_git_init(path, "-q", "--bare")
+        throwaway_git().throwaway_git_init(path, "-q", "--bare")
     return run, run_bytes, git, http, new_bare, auth
 
 
@@ -991,13 +999,14 @@ def node_fields(doc: str) -> list[tuple[str, set]]:
             depth += (ch == "{") - (ch == "}")
             top.append(ch if depth == 1 and ch != "}" else "")
             k += 1
-        out.append((mt.group(1), set(re.sub(r"\([^)]*\)", "", "".join(top)).split())))
+        out.append((mt.group(1), set(re.sub(r"\(first:\d+\)", "", "".join(top)).split())))
     return out
 
 
 def git_source(where: Path, env: dict) -> str:
     """A real repository with one commit on main; -> its file:// URL (depth needs a transport, not a path)."""
-    subprocess.run(["git", "init", "-q", "-b", "main", str(where)], env=env, check=True)
+    where.mkdir(parents=True, exist_ok=True)
+    throwaway_git().throwaway_git_init(where, "-q", "-b", "main")
     tip(where, env)
     return where.as_uri()
 
@@ -1509,15 +1518,16 @@ def cases(m) -> dict[str, bool]:
             before == ["900", "901", "902"] and rc == 0 and sorted(mra.cur["items"]["release assets"]) == ["900", "901"] \
             and sorted(p_.name for p_ in (Path(td) / "rel" / "corpus" / "assets").iterdir()) == ["900", "901"] \
             and mra.man["sources"]["S4"]["units"]["release assets"]["universe"] == 2
-        genv = {**{k_: v_ for k_, v_ in os.environ.items() if not k_.startswith("GIT_")}, "GIT_CONFIG_GLOBAL": os.devnull,
-                "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"}
+        tg = throwaway_git()
+        genv = {**tg.throwaway_git_env(), "GIT_TERMINAL_PROMPT": "0"}
 
         def real_git(argv, extra):
             p_ = subprocess.run(argv, capture_output=True, text=True, env={**genv, **extra})
             return p_.returncode, p_.stdout
 
         def real_bare(path):
-            subprocess.run(["git", "init", "-q", "--bare", path], env=genv, check=True)
+            os.makedirs(path, exist_ok=True)
+            tg.throwaway_git_init(path, "-q", "--bare")
         url = git_source(Path(td) / "src", genv)
         first = subprocess.run(["git", "-C", str(Path(td) / "src"), "rev-parse", "HEAD"], env=genv, capture_output=True, text=True).stdout.strip()
         for k_ in range(2):
@@ -1719,6 +1729,7 @@ def self_test(path: Path, mutants: bool = True) -> int:
                 continue
             with tempfile.TemporaryDirectory() as td:
                 shutil.copy(path.with_name("gh_read.py"), Path(td) / "gh_read.py")
+                shutil.copy(path.resolve().parents[3] / "tests" / "throwaway_git.py", Path(td) / "throwaway_git.py")
                 mp = Path(td) / path.name
                 mp.write_text(code.replace(old, new) + sep + tail)
                 p = subprocess.run([sys.executable, "-I", str(mp), "--self-test", "--no-mutants"],
