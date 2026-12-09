@@ -1,3 +1,4 @@
 1796816659 INIT r11-hotfix-codescan-carried
 1796816674 HB alive
 1796816855 CKPT fix+selftest committed, mutation proofs PROOF, step pushed snapshot a18387e37cf4
+1796817021 DONE handoff 40fdadc4 pushed; body a3795666; scoped prepr rc=0
