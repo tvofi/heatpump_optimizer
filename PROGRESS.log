@@ -1,3 +1,4 @@
 1796844328 INIT r11-main-selftest-timeout-race
 1796844338 HB alive
 1796844702 CKPT fix + race arm committed f66911dc38 snapshot cf8548bd6160
+1796844894 DONE returned f66911dc: fold context per call + race arm; prepr scoped clean
