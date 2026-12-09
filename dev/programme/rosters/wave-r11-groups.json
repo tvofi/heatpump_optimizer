@@ -16135,6 +16135,50 @@
     "tools/audit/seat/instruments/churn_guard.py.md",
     "tools/audit/seat/gh_read.py"
    ]
+  },
+  {
+   "lane": "C",
+   "kind": "hotfix",
+   "class": "process",
+   "severity": "high",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "carry": [],
+   "source": "user",
+   "after": [],
+   "group": "R11-HOTFIX-CI-RATCHET-D09",
+   "size": "S",
+   "files": [
+    "tests/ci_ratchet.py"
+   ],
+   "resume": {
+    "stage": "in-progress",
+    "branch": "handoff/r11-hotfix-ci-ratchet-d09",
+    "note": "cut 2026-12-09 by standing-dispatch-20261209 on the orchestrator order: the ci-ratchet hotfix fixer (trig_01CrwB16) handed off at 442433e4 and needs a roster group for the opener"
+   },
+   "brief": "Main-red hotfix: tests / ci-ratchet is red on main at 2d1d24a48c and 924ae2c5. A startup_failure run with zero jobs made gather_runs refuse fail-closed. Fix in tests/ci_ratchet.py only, with a self-test arm and its null control. CI tooling, not frozen (ruling 2026-12-06).",
+   "hotfix": true,
+   "hotfix_by": {
+    "rule": "fixing-phase-critical",
+    "evidence": "tests / ci-ratchet red on main 2d1d24a48c (run 48126613485 job 147714004842) and 924ae2c5 (job 147614999783), startup_failure run with zero jobs; not a required context, so main-red-required does not apply; orchestrator dispatched it as the critical-path hotfix under mandate 6893738184; handoff 442433e46f"
+   }
   }
  ]
 }
