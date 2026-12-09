@@ -3,3 +3,4 @@
 1796776640 CKPT merged main; doc_claims green; running features.py snapshot 27ae643d28dc
 1796776702 CKPT features clip checks updated; features.py running snapshot d04431a00695
 1796776976 HB alive
+1796777485 CKPT lone-plan identity restored in _commit_runs; features rerun snapshot 442772eb6580
