@@ -2864,6 +2864,53 @@ R.check(
     "key, filled with the slot's own times (#3798)",
     _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
 )
+# The untranslated fallback of each of those refusals (#3798 remainder,
+# R11-SEAM-product-text): the message an install without the translation, or
+# a log, reads. It is the key's catalogue English filled from the key's own
+# fields, never the exception's English: every route the services take to a
+# window or manual-plan refusal is driven, and each message is compared whole. Null control: the exception's
+# own text, which the base spliced in, is named in each row's detail.
+def _tk_fallback(service, data):
+    try:
+        _fl_aio.run(_tk_hass.services.async_call(
+            "heatpump_optimizer", service, data, blocking=True, return_response=True))
+    except _AdHomeAssistantError as err:
+        return err.translation_key, err.args[0] if err.args else None, str(err.__cause__ or "")
+    return None, None, ""
+
+
+for _tk_service, _tk_data, _tk_want in (
+    ("apply_schedule", {"dhw_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("apply_schedule", {"quiet_off_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("set_thermal_parameters", {"dhw_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("set_thermal_parameters", {"quiet_off_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("simulate_plan", {"dhw_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("apply_manual_plan", {
+        "expires_at": "2031-01-01T00:00:00",
+        "space_slots": [{"start": "2030-06-01T10:00:00", "end": "2030-06-01T09:00:00"}]},
+     "A slot ends at 2030-06-01T09:00:00, which is not after its start at 2030-06-01T10:00:00"),
+):
+    _tk_key, _tk_msg, _tk_cause = _tk_fallback(_tk_service, _tk_data)
+    R.check(
+        f"{_tk_service} {sorted(_tk_data)[-1]}: the refusal's untranslated fallback is "
+        "built from its key's fields, not the exception's English (#3798)",
+        _tk_key is not None and _tk_msg == _tk_want
+        and not (_tk_cause and _tk_cause in _tk_msg),
+        f"key={_tk_key!r} message={_tk_msg!r} cause={_tk_cause!r}",
+    )
+# The catalogue fill's own edges: a key the catalogue lacks, or a placeholder
+# its message names and the caller does not fill, leaves the key, never a
+# raise inside a raise. Null control: a full fill reads the catalogue's text.
+from heatpump_optimizer import services as _tk_services  # noqa: E402
+
+R.check(
+    "a refusal's fallback for an unknown key or an unfilled placeholder is the key itself",
+    _tk_services._english("windows_no_such_rule", {"token": "x"}) == "windows_no_such_rule"
+    and _tk_services._english("windows_invalid_hour", {}) == "windows_invalid_hour"
+    and _tk_services._english("windows_invalid_hour", {"token": "25"})
+    == 'Invalid time window: "25" is later than 24:00',
+    _tk_services._english("windows_invalid_hour", {}),
+)
 # Every other manual-plan rule the service reaches, each read for its key and
 # for the values it fills, against the call's own input. The slot times carry
 # an explicit offset, so the parsed slot's isoformat() is the caller's string.
@@ -3036,6 +3083,131 @@ R.check(
     [(hit.entity_id, hit.score, hit.runner_up) for hit in _nmp_on_margin]
     == [("sensor.pump_alpha", 0.75, 0.5)],
     f"{_nmp_on_margin}",
+)
+
+
+# ---------------------------------------------------------------------------
+# R11-SEAM-product-text: the layout catalog's emitter names, and the buffer
+# named by its modelled role. Two layouts name a floor by an emitter (the
+# valve's floor "the radiators", the other "the slab"); an install whose
+# answer for that floor says otherwise reads the positional text, as the
+# card's zone boxes do. Null control: an answer that agrees, or none, keeps
+# the catalog byte-identical to the one an install with no answers gets.
+# ---------------------------------------------------------------------------
+R.section("R11-SEAM-product-text: layout and buffer text name what is configured")
+
+from heatpump_optimizer import const as _pt_const  # noqa: E402
+from heatpump_optimizer import topology as _pt_topo  # noqa: E402
+
+# Zones x upper answer x lower answer, each an emitter, not given, or invalid.
+_pt_answers = (*_pt_topo.EMITTERS, None, "steam")
+_pt_cases = [(two, up, lo) for two in (False, True) for up in _pt_answers for lo in _pt_answers]
+
+_pt_layout_want = {
+    "en": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Valve on the radiators, slab fed direct",
+            "Valve on the upper floor, lower floor fed direct"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separate slab shunt", "Separate lower floor shunt"),
+    },
+    "sv": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil på elementen, plattan matas direkt",
+            "Ventil på övervåningen, nedervåningen matas direkt"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat plattshunt", "Separat shunt för nedervåningen"),
+    },
+    "de": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil am Heizkörperkreis, Estrich direkt versorgt",
+            "Ventil am Obergeschoss, Untergeschoss direkt versorgt"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: (
+            "Separate Estrich-Beimischung", "Separate Beimischung im Untergeschoss"),
+    },
+}
+
+
+def _pt_catalog(two, up, lo, language):
+    cfg = {"two_zone_mode": "on" if two else "off", "mixing_valve_mode": "manual"}
+    if up is not None:
+        cfg[_pt_const.CONF_UPPER_EMITTER] = up
+    if lo is not None:
+        cfg[_pt_const.CONF_LOWER_EMITTER] = lo
+    return _pt_topo.describe_setup(cfg, language)["catalog"]
+
+
+def _pt_contradicts(up, lo):
+    return up == "floor" or lo == "radiators"
+
+
+_pt_rows = {
+    (two, up, lo, lang): _pt_catalog(two, up, lo, lang)
+    for (two, up, lo) in _pt_cases for lang in _pt_layout_want
+}
+_pt_bad = [
+    (k, e["key"], e["label"])
+    for k, cat in _pt_rows.items() for e in cat
+    if e["key"] in _pt_layout_want[k[3]]
+    and e["label"] != _pt_layout_want[k[3]][e["key"]][_pt_contradicts(k[1], k[2])]
+]
+R.check(
+    f"layout catalog: each emitter-named layout is named by the answers ({len(_pt_rows)} rows)",
+    len(_pt_rows) == 96 and not _pt_bad, str(_pt_bad[:4]),
+)
+# The positional text replaces the whole entry's prose, description and
+# requirement included: no "slab" or "radiator" word is left in it.
+_pt_words = ("slab", "radiator", "platt", "element", "Estrich", "Heizkörper")
+_pt_left = [
+    (k, e["key"], f) for k, cat in _pt_rows.items() if _pt_contradicts(k[1], k[2])
+    for e in cat if e["key"] in _pt_layout_want[k[3]]
+    for f in ("label", "description", "requirement") if any(w in e[f] for w in _pt_words)
+]
+R.check("layout catalog: a contradicted layout's text names no emitter", not _pt_left, str(_pt_left[:4]))
+# Null control: rows whose answers agree (or are not given) carry the catalog
+# of an install with no answers at all, every field byte-identical.
+_pt_null = [k for k, cat in _pt_rows.items()
+            if not _pt_contradicts(k[1], k[2]) and cat != _pt_catalog(k[0], None, None, k[3])]
+R.check("layout catalog: agreeing or absent answers keep the catalog byte-identical",
+        not _pt_null, str(_pt_null[:4]))
+
+
+# The buffer: a buffer the model does not run as a store is the system's
+# water (the card's box, R11 D12 G6). Its probe's slot and the config flow's
+# summary heading say so. A store keeps "Buffer tank", or "Heat pump tank"
+# beside a modelled wood store. The matrix: store or not x valve or not x one
+# or two modelled tanks x language.
+_pt_buf_want = {
+    "en": ("System water temperature", "Buffer tank temperature", "System water",
+           "Buffer tank", "Heat pump tank"),
+    "sv": ("Systemvattnets temperatur", "Buffertankens temperatur", "Systemvatten",
+           "Buffertank", "Värmepumpstank"),
+    "de": ("Systemwassertemperatur", "Pufferspeichertemperatur", "Systemwasser",
+           "Pufferspeicher", "Wärmepumpenspeicher"),
+}
+_pt_buf_bad = []
+_pt_buf_n = 0
+_pt_stores = set()
+for _pt_vol in (20.0, 750.0):
+    for _pt_valve in ("none", "manual"):
+        for _pt_lang, _pt_w in _pt_buf_want.items():
+            _pt_d = _pt_topo.describe_setup(
+                {"buffer_tank_volume": _pt_vol, "mixing_valve_mode": _pt_valve}, _pt_lang)
+            _pt_store = _pt_d["buffer"]["is_store"]
+            _pt_stores.add((_pt_valve, _pt_store))
+            _pt_slot = [s["label"] for s in _pt_d["slots"]
+                        if s["key"] == _pt_const.CONF_BUFFER_TANK_TEMP_ENTITY]
+            if _pt_slot != [_pt_w[0] if not _pt_store else _pt_w[1]]:
+                _pt_buf_bad.append(("slot", _pt_vol, _pt_valve, _pt_lang, _pt_slot))
+            for _pt_two in (False, True):
+                _pt_buf_n += 1
+                _pt_text = _pt_topo.render_text_summary({**_pt_d, "two_tank_modelled": _pt_two})
+                _pt_head = _pt_w[2] if not _pt_store else _pt_w[4 if _pt_two else 3]
+                if f"\n{_pt_head}: {_pt_vol:.0f} L" not in _pt_text:
+                    _pt_buf_bad.append(("summary", _pt_vol, _pt_valve, _pt_lang, _pt_two))
+R.check(
+    f"buffer: the slot and the summary heading name the buffer by its modelled role "
+    f"({_pt_buf_n} rows, both store answers reached)",
+    _pt_buf_n == 24 and not _pt_buf_bad and {st for _, st in _pt_stores} == {False, True},
+    f"{_pt_buf_bad[:4]} stores={sorted(_pt_stores)}",
 )
 
 

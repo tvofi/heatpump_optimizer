@@ -13,10 +13,12 @@ unload: the services belong to the domain for the life of the process.
 """
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import Mapping
 from datetime import timedelta
 from functools import partial
+from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
@@ -442,15 +444,35 @@ def _refuse_quiet_conflicts(
         )
 
 
-def _windows_refused(message: str, reason: str, token: str) -> ServiceValidationError:
+#: The English exception catalogue Home Assistant itself translates from,
+#: read once at import (outside the event loop): the untranslated fallback of
+#: a refusal whose key is chosen at run time is its catalogue message.
+_ENGLISH_EXCEPTIONS: dict[str, dict[str, str]] = json.loads(
+    (Path(__file__).parent / "translations" / "en.json").read_text(encoding="utf-8")
+)["exceptions"]
+
+
+def _english(key: str, placeholders: Mapping[str, str]) -> str:
+    """The catalogue's English for ``key``, filled from ``placeholders`` (#3798).
+
+    A refusal's fallback states what its translation states, filled with the
+    caller's own values, never an exception's English. A key or placeholder
+    the catalogue does not hold leaves the key itself.
+    """
+    try:
+        return _ENGLISH_EXCEPTIONS[key]["message"].format(**placeholders)
+    except (KeyError, IndexError, ValueError):
+        return key
+
+
+def _windows_refused(reason: str, token: str) -> ServiceValidationError:
     """The refusal of a window spec, in the user's language (#3798).
 
     One translation key per rule the text broke (``DHWWindowError.reason``),
-    filled with the part of the user's own text that broke it: no
-    exception's English reaches the message.
+    filled with the part of the user's own text that broke it.
     """
     return ServiceValidationError(
-        message,
+        _english(f"windows_{reason}", {"token": token}),
         translation_domain=DOMAIN,
         translation_key=f"windows_{reason}",
         translation_placeholders={"token": token},
@@ -467,10 +489,7 @@ def _simulate_refused(entry_ids: str, answer: dict[str, Any]) -> HomeAssistantEr
     """
     error = answer["error"]
     if error.startswith("invalid_windows:"):
-        return _windows_refused(
-            f"Invalid time window: {error[len('invalid_windows: '):]}",
-            answer["error_reason"], answer["error_token"],
-        )
+        return _windows_refused(answer["error_reason"], answer["error_token"])
     if error == "no_plan":
         return HomeAssistantError(
             f"The what-if simulation could not run for {entry_ids}: "
@@ -515,7 +534,7 @@ def _refuse_quiet(
     try:
         updates = _canonical_quiet_updates(data)
     except DHWWindowError as err:
-        raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
+        raise _windows_refused(err.reason, err.token) from err
     effective = {
         CONF_QUIET_SILENT_WINDOWS: str(
             updates.get(CONF_QUIET_SILENT_WINDOWS, stored_silent) or ""
@@ -919,7 +938,7 @@ async def handle_set_thermal_params(hass: HomeAssistant, call: ServiceCall) -> N
             parse_windows(raw_windows)
             parse_weekly_windows(raw_windows)
         except DHWWindowError as err:
-            raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
+            raise _windows_refused(err.reason, err.token) from err
 
     _refuse_presence_without_tank(params, targets)
 
@@ -1213,7 +1232,7 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
                 else format_windows(parse_windows(raw))
             )
         except DHWWindowError as err:
-            raise _windows_refused(f"Invalid time window: {err}", err.reason, err.token) from err
+            raise _windows_refused(err.reason, err.token) from err
 
     updates.update(_quiet_schedule_fields(data))  # #1910: quiet rows + fraction
 
@@ -1386,7 +1405,7 @@ async def handle_apply_manual_plan(hass: HomeAssistant, call: ServiceCall) -> di
         )
     except ManualPlanError as err:
         raise ServiceValidationError(
-            str(err),
+            _english(f"manual_plan_{err.reason}", err.placeholders),
             translation_domain=DOMAIN,
             translation_key=f"manual_plan_{err.reason}",
             translation_placeholders=err.placeholders,
