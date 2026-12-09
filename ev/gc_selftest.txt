@@ -1,0 +1,6 @@
+group_costs self-test: ok (null control, zero-sample stability, spike isolation, clamp, min samples)
+
+real	0m0.178s
+user	0m0.143s
+sys	0m0.026s
+gc rc=0
