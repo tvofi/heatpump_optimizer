@@ -8,7 +8,7 @@ import { makeCardContext, CLAIM_FILE, parseClaims, claimVersionError, frozenDate
          justifiesSolverClaim, justifiesCardClaim, movesClaimable,
          threeDotFiles, claimsAreThisBranchs, sameClaimMap, judgeCardClaims,
          historyApi, historyFixture, HISTORY_IDS, flushHistory, AD_PRONE_NAME, cardNames,
-         withActuals, realisticHistory, haStamp, HA_HISTORY_ROW_KEYS } from "./card_rig.mjs";
+         withActuals, realisticHistory, haStamp, HA_HISTORY_ROW_KEYS, namesSlotTarget } from "./card_rig.mjs";
 
 // Plan payload written by tests/plan_view.py earlier in the run. The path is
 // argv[2], or HPO_PLANDATA, or a default derived from this checkout's tests/
@@ -771,7 +771,7 @@ const withReason = reasonHtml([
   { reason: "cheap_price" }, { reason: "cheap_price" }, { reason: "dhw_window" },
 ]);
 check("reason codes render as readable text",
-  /Cheapest hours/.test(withReason) && /Hot water needed now/.test(withReason));
+  /Cheapest hours/.test(withReason) && /Charging the tank inside a hot water window/.test(withReason));
 check("a repeated reason is not repeated in the tooltip",
   (withReason.match(/Cheapest hours/g) || []).length === 1);
 // R9-UX-1: reasonHtml still gives an idle step no reason LABEL ("Not
@@ -1909,6 +1909,44 @@ check("both channels get a lane",
 check("the plan is drawn as draggable slots", /class="slot"/.test(laneDump));
 check("slots carry resize handles", /class="slot-handle"/.test(laneDump));
 
+// R11-D12-apply-schedule-dhw: an install whose published topology says it has
+// no hot water gets no hot-water lane, window editor or minimum slider, and
+// neither the save nor the simulation sends the hot-water keys -- a stored
+// `dhw_windows` is a presence key, so saving it configured a tank the install
+// never had. Rows: hot water absent; present as a tank; present as a combi
+// store; topology unpublished (unknown claims nothing, so as before).
+for (const [name, topo, shown] of [
+  ["absent", { dhw: false, slots: [] }, false],
+  ["tank", { dhw: true, dhw_source: "tank", slots: [] }, true],
+  ["combi", { dhw: true, dhw_source: "combi", slots: [] }, true],
+  ["unpublished", null, true],
+]) {
+  const st = JSON.parse(JSON.stringify(slotStates));
+  if (topo) st[DEFAULT_SPACE].attributes.setup_topology = topo;
+  const k = build(st, { what_if: true });
+  k._hass = { ...mkHass(k._hass.states, () => ({})), user: { is_admin: true } };
+  k._onCardClick({});
+  const dump = collect(k.shadowRoot).join("\n");
+  const sim = k.whatIf.overrides();
+  called = null;
+  k.whatIf.pendingSave = true;
+  await k.whatIf.onSaveSchedule({ stopPropagation: () => {} });
+  const saved = called ? called.data : {};
+  const has = [
+    /data-channel="dhw"/.test(dump),
+    /class="wi-win-start"/.test(dump) || /class="wi-add"/.test(dump),
+    /class="wi-dhw-min"/.test(dump),
+    "dhw_windows" in saved && "dhw_min_temperature" in saved,
+    "dhw_windows" in sim && "dhw_min_temperature" in sim,
+  ];
+  check(`D12 hot-water axis, ${name}: lane, window editor, minimum, save and simulate keys ` +
+    (shown ? "all present" : "all absent"),
+    has.every((x) => x === shown) && /data-channel="space"/.test(dump) &&
+      "day_start_hour" in saved && "comfort_temp_day" in saved,
+    JSON.stringify({ has, saved: Object.keys(saved) }));
+  called = null;
+}
+
 const svgOf = (card) => card.shadowRoot.querySelector(".chartwrap svg");
 const fire = (el, type, ev) => (el._listeners[type] || []).forEach((f) => f(ev));
 
@@ -2058,6 +2096,237 @@ const editable = () => {
       check("choosing remove deletes it", drag.manual.draft().space.length === n - 1);
     }
   }
+}
+
+// R11-REINTAKE-card-slot-floor: every press on a target routes to the runs it
+// stands for, never to whatever lies under the pointer's time. A grown
+// target's margin is off its ink, so the time alone used to offer Add.
+{
+  drag.manual.reset();
+  drag._render();
+  const runs = drag.manual.draft().dhw;
+  const [lo] = drag.manual.bounds();
+  const free = runs.map((r, i) => i).filter((i) => runs[i].end > lo && runs[i].start >= lo);
+  check("there are two editable hot water slots to share a target", free.length >= 2, String(free.length));
+  const indexAt = (t) => runs.findIndex((r) => t >= r.start && t < r.end);
+  const i = free[0], j = free[1];
+  const offInk = [runs[i].start - 60000, runs[i].end + 60000].find((t) => t >= lo && indexAt(t) < 0);
+  check("a time in the target's margin is off every ink", offInk !== undefined);
+  const menuText = () => {
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    return m ? collect(m).join("") : "";
+  };
+  if (offInk !== undefined) {
+    const one = { dataset: { channel: "dhw", index: String(i) } };
+    fire(svgOf(drag), "pointerdown", evAt(offInk, one));
+    fire(svgOf(drag), "pointerup", {});
+    check("a tap in a slot target's margin offers to remove that slot",
+      /Remove this hot water slot/.test(menuText()), menuText());
+    drag.lanes.closeMenu();
+    fire(svgOf(drag), "contextmenu", evAt(offInk, one));
+    check("a right-click in a slot target's margin offers to remove that slot",
+      /Remove this hot water slot/.test(menuText()), menuText());
+    drag.lanes.closeMenu();
+  }
+  const pair = { dataset: { channel: "dhw", index: String(i), members: `${i} ${j}` } };
+  const rowsOf = () => {
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    return m ? [...m.querySelectorAll("button")].map((b) => `${b.dataset.act}:${b.dataset.index}`) : [];
+  };
+  fire(svgOf(drag), "contextmenu", evAt(runs[i].start + 60000, pair));
+  check("a right-click on a shared target lists one remove row per member",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  check("and labels each row by its time",
+    /Remove the hot water slot \d\d:\d\d[^–<]*–\d\d:\d\d/.test(menuText()), menuText());
+  const before = drag.manual.draft().dhw.map((r) => `${r.start}-${r.end}`);
+  const menu = drag.shadowRoot.querySelector(".slot-menu");
+  if (menu) {
+    fire(menu, "click", { target: { dataset: { act: "remove", index: String(j) } }, stopPropagation() {} });
+    const after = drag.manual.draft().dhw.map((r) => `${r.start}-${r.end}`);
+    check("choosing a member's row removes that member and no other",
+      after.length === before.length - 1 && !after.includes(before[j]) && after.includes(before[i]),
+      JSON.stringify(after));
+  }
+  // A drag on a shared target moves the member whose ink is nearest the press.
+  drag.manual.reset();
+  drag._render();
+  const was = drag.manual.draft().dhw.map((r) => ({ ...r }));
+  fire(svgOf(drag), "pointerdown", evAt(was[j].start + 60000, pair));
+  fire(svgOf(drag), "pointermove", evAt(was[j].start + 60000 + HOUR, pair));
+  const moved = drag.manual.draft().dhw;
+  check("dragging a shared target moves the member under the press, not its first",
+    moved.some((r) => r.start === was[j].start + HOUR && r.end === was[j].end + HOUR) &&
+      moved.some((r) => r.start === was[i].start && r.end === was[i].end),
+    JSON.stringify(moved.map((r) => [r.start, r.end])));
+  fire(svgOf(drag), "pointerup", {});
+  drag.lanes.closeMenu();
+  drag.manual.reset();
+  drag._render();
+  fire(svgOf(drag), "pointerdown", evAt(runs[i].start + 60000, pair));
+  fire(svgOf(drag), "pointerup", {});
+  check("a tap on a shared target lists one remove row per member",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  drag.lanes.closeMenu();
+
+  // Delete on a shared target cannot know which slot is meant: it opens the
+  // chooser with focus and removes nothing.
+  const svg = svgOf(drag);
+  const n = drag.manual.draft().dhw.length;
+  svg._listeners.keydown.forEach((f) => f({ key: "Delete", target: pair, preventDefault() {}, stopPropagation() {} }));
+  check("Delete on a shared target removes nothing",
+    drag.manual.draft().dhw.length === n, `${n} -> ${drag.manual.draft().dhw.length}`);
+  check("and opens the member chooser",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  check("with focus on its first row",
+    !!document.activeElement && document.activeElement.tagName === "BUTTON" &&
+      (document.activeElement.dataset || {}).index === String(i));
+  drag.lanes.closeMenu();
+  svg._listeners.keydown.forEach((f) => f({ key: "Enter", target: pair, preventDefault() {}, stopPropagation() {} }));
+  check("Enter on a shared target opens the same member chooser",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  drag.lanes.closeMenu();
+
+  // The renderer: under a floor wider than the free slots' space, they share
+  // one target, emitted at its first member, and focus comes back to it for
+  // any member (restoreFocus).
+  // The dialog's chart is the editor; the inline tile's lanes take no press.
+  const editorSvg = () => { const all = chartSvgs(drag.shadowRoot); return all[all.length - 1]; };
+  const svgIndex = chartSvgs(drag.shadowRoot).indexOf(editorSvg());
+  // A second editable heating slot, so the space lane has a crowd too.
+  {
+    const sp = drag.manual.draft().space;
+    const [, hiB] = drag.manual.bounds();
+    const clear = (t) => !sp.some((r) => r.start < t + 2 * HOUR && r.end > t - HOUR);
+    let t = lo + HOUR;
+    while (t < hiB - 2 * HOUR && !clear(t)) t += 15 * 60000;
+    drag.lanes.commitRuns("space", fn("SlotModel").add(sp, t, 15 * 60000, drag.manual.bounds()));
+  }
+  const geomAt = drag.geomAt;
+  drag.geomAt = (k) => ({ ...geomAt.call(drag, k), minTargetX: 900 });
+  drag.lanes.refreshLanes();
+  drag.geomAt = geomAt;
+  const shared = [...editorSvg().querySelectorAll(".slot-hit")]
+    .filter((e) => e.dataset.channel === "dhw" && e.dataset.members);
+  check("a crowded lane draws one shared target carrying its members",
+    shared.length === 1 && shared[0].dataset.members.split(" ").length === free.length &&
+      shared[0].dataset.index === String(i),
+    JSON.stringify(shared.map((e) => e.dataset.members)));
+  check("whose spoken label offers the choice",
+    shared.length === 1 && /Press Enter or Delete to choose a slot/.test(shared[0].getAttribute("aria-label")));
+  if (shared.length === 1) {
+    drag.lanes.restoreFocus("dhw", j, svgIndex);
+    check("restoring focus to a non-first member lands on its shared target",
+      document.activeElement === shared[0],
+      document.activeElement && `${document.activeElement.tagName} ${document.activeElement.className}`);
+  }
+  // D12 row "space lane dense": the same pass on the heating channel, and its
+  // own remove-row sentence.
+  const spaceShared = [...editorSvg().querySelectorAll(".slot-hit")]
+    .filter((e) => e.dataset.channel === "space" && e.dataset.members);
+  const spaceFree = drag.manual.draft().space.filter((r) => r.end > lo && r.start >= lo).length;
+  check("the heating lane shares a target the same way when crowded",
+    spaceFree >= 2 && spaceShared.length === 1 && spaceShared[0].dataset.members.split(" ").length === spaceFree,
+    `${spaceFree} free; ${JSON.stringify(spaceShared.map((e) => e.dataset.members))}`);
+  if (spaceShared.length === 1) {
+    fire(svgOf(drag), "contextmenu", evAt(drag.manual.draft().space[Number(spaceShared[0].dataset.index)].start,
+      { dataset: { ...spaceShared[0].dataset } }));
+    check("and its chooser reads the heating-slot sentence per member",
+      /Remove the heating slot \d\d:\d\d[^–<]*–\d\d:\d\d/.test(menuText()) &&
+        rowsOf().length === spaceFree, menuText());
+    drag.lanes.closeMenu();
+  }
+  const noShare = drag.lanes.laneGroupInner(drag.geomAt(svgIndex));
+  check("at the recorded floor no target carries data-members (singleton markup)",
+    /class="slot-hit"/.test(noShare) && !/data-members/.test(noShare));
+  const readOnly = drag.lanes.laneGroupInner({ ...drag.geomAt(svgIndex), minTargetX: 900, interactive: false });
+  check("a read-only chart (what_if off) draws no target, shared or not",
+    !namesSlotTarget(readOnly));
+  drag.manual.reset();
+  drag._render();
+}
+
+// openMenu reads the draft and the clock at the press, not at the render
+// that drew the target. A member whose end has since passed the edit floor
+// is left out; a member index the draft no longer holds is left out and
+// does not throw. Both are the difference between the line and the mutant
+// that drops that conjunct (M9 the floor, M11 and M12 the existence guard).
+{
+  drag.manual.reset();
+  drag._render();
+  const step = 15 * 60000;
+  const snap = (ms) => Math.round(ms / step) * step;
+  const [lo] = drag.manual.bounds();
+  const grid = snap(lo);
+  const dyingEnd = grid + 2 * step;
+  const dying = { start: dyingEnd - step, end: dyingEnd };
+  const live = { start: dyingEnd, end: dyingEnd + 4 * step };
+  drag.manual.set("dhw", [dying, live]);
+  const pair = { dataset: { channel: "dhw", index: "0", members: "0 1" } };
+  const rowsOf = () => {
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    return m ? [...m.querySelectorAll("button")].map((b) => `${b.dataset.act}:${b.dataset.index}`) : [];
+  };
+  const press = (at) => {
+    let threw = null;
+    try {
+      fire(svgOf(drag), "contextmenu", evAt(at, pair));
+    } catch (e) {
+      threw = e;
+    }
+    return { threw, rows: rowsOf() };
+  };
+  const at = live.start + 60000;
+  const before = press(at);
+  check("before the floor moves, a shared target lists both of its members",
+    !before.threw && JSON.stringify(before.rows) === JSON.stringify(["remove:0", "remove:1"]),
+    `${before.threw || ""} ${JSON.stringify(before.rows)}`);
+  drag.lanes.closeMenu();
+  const prevDate = ctx.Date;
+  ctx.Date = frozenDateClass(RealDate, dyingEnd);
+  let after = { threw: "date not restored", rows: [] };
+  try {
+    const [lo1] = drag.manual.bounds();
+    check("the edit floor now sits on the earlier member's end",
+      lo1 === dyingEnd, `${lo} -> ${lo1}, dying ends ${dyingEnd}`);
+    after = press(at);
+  } finally {
+    ctx.Date = prevDate;
+  }
+  check("a member whose end passed between render and the press is left out of the chooser",
+    !after.threw && JSON.stringify(after.rows) === JSON.stringify(["remove:1"]),
+    `${after.threw || ""} ${JSON.stringify(after.rows)}`);
+  drag.lanes.closeMenu();
+
+  // The same target, then the draft loses index 1 with no redraw. Index 1 is
+  // members[0], so both the editable-guard and the row filter see a hole.
+  const kept = { start: grid + step, end: grid + 3 * step };
+  const extra = { start: grid + 4 * step, end: grid + 6 * step };
+  drag.manual.set("dhw", [kept, extra]);
+  const stale = { dataset: { channel: "dhw", index: "1", members: "1 0" } };
+  const pressStale = () => {
+    let threw = null;
+    try {
+      fire(svgOf(drag), "contextmenu", evAt(kept.start + 60000, stale));
+    } catch (e) {
+      threw = e;
+    }
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    const rows = m ? [...m.querySelectorAll("button")].map((b) => `${b.dataset.act}:${b.dataset.index}`) : [];
+    return { threw, rows };
+  };
+  const both = pressStale();
+  check("a target naming two runs the draft holds lists both",
+    !both.threw && JSON.stringify(both.rows) === JSON.stringify(["remove:1", "remove:0"]),
+    `${both.threw || ""} ${JSON.stringify(both.rows)}`);
+  drag.lanes.closeMenu();
+  drag.manual.set("dhw", [kept]);
+  const gone = pressStale();
+  check("a member index the draft no longer holds is left out of the chooser",
+    !gone.threw && JSON.stringify(gone.rows) === JSON.stringify(["remove:0"]),
+    `${gone.threw || ""} ${JSON.stringify(gone.rows)}`);
+  drag.lanes.closeMenu();
+  drag.manual.reset();
+  drag._render();
 }
 
 // D4-s1-02: the slot-menu used to be placed at the raw tap point, unclamped
@@ -5795,6 +6064,57 @@ const restartStates = (patch = {}) => {
       setupPage({ ...base, zone_emitters: { upper_zone: null, lower_zone: null } }));
 }
 
+// --- Scenario: the health page and the layout editor name a probe and a
+// place by what the setup description publishes (R11-SEAM-product-text). The
+// floor-loop return probe is named by the lower answer (`zone_emitters`), as
+// the diagram's slot is; a buffer the model does not run as a store is the
+// system's water, as its box is titled. Null control: no answer, or a store,
+// reads the options flow's label and the place's own name.
+{
+  const healthInputLabel = fn("healthInputLabel");
+  const placeLabel = fn("placeLabel");
+  const edgeLabel = fn("edgeLabel");
+  const STR = fn("STRINGS");
+  const key = "floor_return_temp_entity";
+  const rows = [];
+  for (const lower of ["floor", "radiators", null, "steam"]) {
+    for (const topo of [{ zone_emitters: { upper_zone: null, lower_zone: lower } }, null]) {
+      const want = topo && lower === "radiators" ? "Radiator loop return temperature sensor"
+        : topo && lower === "floor" ? "Floor heating return temperature sensor"
+          : STR.en[`health.input_${key}`];
+      const got = healthInputLabel(key, topo);
+      if (got !== want) rows.push(`${lower}/${!!topo}: ${got}`);
+    }
+  }
+  check("the floor-loop return probe's health label is named by the lower answer (8 rows)",
+    rows.length === 0, rows.join("; "));
+  check("an input the role table does not name keeps its own label",
+    healthInputLabel("buffer_tank_temp_entity", { zone_emitters: { lower_zone: "radiators" } })
+      === STR.en["health.input_buffer_tank_temp_entity"]);
+  const sysTopo = { buffer: { volume_l: 35, is_store: false, max_temp: 70 } };
+  check("a buffer that is not a store names its probe the system water on the health page; a store keeps the options flow's label",
+    healthInputLabel("buffer_tank_temp_entity", sysTopo) === "System water temperature sensor"
+      && healthInputLabel("buffer_tank_temp_entity", { buffer: { ...sysTopo.buffer, is_store: true } })
+        === STR.en["health.input_buffer_tank_temp_entity"]
+      && healthInputLabel("buffer_tank_temp_entity", null) === STR.en["health.input_buffer_tank_temp_entity"],
+    healthInputLabel("buffer_tank_temp_entity", sysTopo));
+  const variants = ["health.input_floor_return_temp_entity_floor",
+    "health.input_floor_return_temp_entity_radiators",
+    "health.input_buffer_tank_temp_entity_system_water"];
+  check("each role label exists in every language the card carries",
+    Object.keys(STR).every((lang) => variants.every((k) => typeof STR[lang][k] === "string")),
+    Object.keys(STR).join(","));
+  const sys = { buffer: { volume_l: 35, is_store: false, max_temp: 70 } };
+  const store = { buffer: { volume_l: 750, is_store: true, max_temp: 70 } };
+  check("a buffer that is not a store is named the system water in the layout editor",
+    placeLabel("buffer_tank", sys) === STR.en["setup.box_system_water"]
+      && edgeLabel("heat_pump>buffer_tank", sys) === `Heat pump → ${STR.en["setup.box_system_water"]}`,
+    edgeLabel("heat_pump>buffer_tank", sys));
+  check("a store, or a description without a buffer, keeps the place's own name (null control)",
+    [store, null, {}].every((t) => placeLabel("buffer_tank", t) === STR.en["places.buffer_tank"])
+      && placeLabel("heat_pump", sys) === STR.en["places.heat_pump"]);
+}
+
 // --- Scenario: the Outside box and the plan's real irradiance (T3b) --------
 // With no radiation sensor configured the plan still runs on Open-Meteo or
 // weather-derived irradiance every cycle; the setup diagram used to call
@@ -5904,7 +6224,7 @@ const restartStates = (patch = {}) => {
     /Värmepumpsplan/.test(svDump) && !/Heat pump plan/.test(svDump));
   check("reason codes explain themselves in Swedish",
     /Billigaste timmarna/.test(reasonHtml([{ reason: "cheap_price" }])) &&
-    /Varmvatten behövs nu/.test(reasonHtml([{ reason: "dhw_window" }])));
+    /Laddar tanken inom ett varmvattenfönster/.test(reasonHtml([{ reason: "dhw_window" }])));
   check("wire contracts stay untranslated under sv",
     /data-key="price"/.test(svDump) && /data-key="dhw_slots"/.test(svDump));
 
@@ -6237,7 +6557,7 @@ function ctxL(card, key) {
     check("narrative: one row per item", r.length === 3, r.join("\n"));
     check("narrative: the label is the card's reason string, not the sentence",
       /Pre-heating before colder weather/.test(r[0] || "") &&
-      /Charging the tank while electricity is cheap/.test(r[1] || "") &&
+      /Charging the tank outside the hot water windows/.test(r[1] || "") &&
       !d.includes("pre-heating 4.0 kWh before colder weather"), r[0]);
     check("narrative: kWh and cost sit in a number column of their own",
       /<span class="nl-num"><span class="nl-kwh">4\.0 kWh<\/span>\s*<span class="nl-cost">1\.22 SEK<\/span><\/span>/
@@ -11886,9 +12206,15 @@ const STOCK_THEMES = {
   const fieldPointsOf = fn("fieldPoints");
   const STEP = Date.parse(plan.space_plan.forecast[1].t) - Date.parse(plan.space_plan.forecast[0].t);
   const firstFc = Date.parse(plan.space_plan.forecast[0].t);
+  // The default install has both probes, so its space plan models two
+  // zones: the recorded past fills only the fields the plan carries
+  // (pastOfPlan), and a lower floor beside a single-zone plan is not drawn.
+  const twoZone = (st) => ({ ...st, [DEFAULT_SPACE]: { ...st[DEFAULT_SPACE], attributes: {
+    ...st[DEFAULT_SPACE].attributes,
+    forecast: plan.space_plan.forecast.map((p) => ({ ...p, upper: p.room + 0.2, lower: p.room - 0.4 })) } } });
   const mk = (entries, states) => {
     const api = historyApi(entries);
-    const st = states || withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true });
+    const st = states || twoZone(withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true }));
     const c = build(st, {});
     c.hass = { states: st, callApi: api.callApi };
     return { c, api };
@@ -12104,6 +12430,165 @@ const STOCK_THEMES = {
     check("the live-edge chunk is fetched again once the clock has moved a plan step",
       ra.calls.length > before, `${before} -> ${ra.calls.length} call(s)`);
   }
+  {
+    // D12 pass 3, P3-G4: an install without hot water publishes no DHW plan,
+    // while its action sensor carries power_kw on every row. Panned into the
+    // past, the chart draws no DHW slot step and no past hover names "DHW
+    // heating": the recorded past rides only a plan the install publishes.
+    // The same history on the DHW install is the null control.
+    const VIEW_W = fn("VIEW_W");
+    const rect = { width: 900, height: 420, left: 0, top: 0 };
+    const pastTips = (c) => {
+      const tips = [];
+      for (let t = FROZEN - 10 * HOUR + STEP; t < firstFc; t += STEP) {
+        c._onPointerMove({ clientX: (c._plot.scaleX(t + 1) / VIEW_W) * rect.width,
+          currentTarget: { getBoundingClientRect: () => rect } });
+        const tt = c.shadowRoot.querySelector(".tooltip");
+        if (tt && !tt.hidden && tt._html) tips.push(tt._html);
+      }
+      return tips;
+    };
+    const noDhw = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true));
+    delete noDhw[DEFAULT_DHW];
+    const { c: nc } = await deep(realisticHistory(FROZEN), noDhw, -10);
+    const { c: dc } = await deep(realisticHistory(FROZEN), undefined, -10);
+    const ncTips = pastTips(nc);
+    const dcTips = pastTips(dc);
+    check("D12 P3-G4: a no-DHW install's recorded past draws no DHW slot step",
+      past(nc, "dhw_slots", "dhw_power").length === 0 &&
+        past(nc, "space_slots", "space_power").length > 0 &&
+        past(dc, "dhw_slots", "dhw_power").length > 0,
+      `no-DHW ${past(nc, "dhw_slots", "dhw_power").length}, DHW ${past(dc, "dhw_slots", "dhw_power").length} past DHW step(s)`);
+    check("D12 P3-G4: and no past hover on it names DHW heating, as the DHW install's does",
+      ncTips.length > 0 && ncTips.every((h) => !/DHW heating/.test(h)) &&
+        dcTips.some((h) => /DHW heating/.test(h)),
+      `${ncTips.filter((h) => /DHW heating/.test(h)).length}/${ncTips.length} no-DHW tip(s) name it, ` +
+        `${dcTips.filter((h) => /DHW heating/.test(h)).length}/${dcTips.length} DHW`);
+  }
+  {
+    // The same rule for the zones: a single-zone plan (no upper or lower in
+    // its forecast) beside a configured lower-floor probe draws no past
+    // lower-floor trace; the two-zone plan with the same history does.
+    const one = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true });
+    const { c: oc } = await deep(realisticHistory(FROZEN), one, -10);
+    const { c: tc } = await deep(realisticHistory(FROZEN), undefined, -10);
+    const lowerPast = (c) => past(c, "house_temp", "lower").length;
+    check("D12 P3-G4: a single-zone plan's recorded past draws no lower-floor trace, a two-zone plan's does",
+      lowerPast(oc) === 0 && past(oc, "house_temp", "room").length > 0 && lowerPast(tc) > 0,
+      `single-zone ${lowerPast(oc)}, two-zone ${lowerPast(tc)} past lower point(s)`);
+  }
+  {
+    // And for the irradiance: a solar sensor publishing no horizon draws no
+    // recorded irradiance; the same history beside its horizon does.
+    const dark = twoZone(withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: true }));
+    dark[SOLAR_ID] = { ...dark[SOLAR_ID], attributes: { ...dark[SOLAR_ID].attributes, forecast: [] } };
+    const { c: sc } = await deep(realisticHistory(FROZEN), dark, -10);
+    const { c: lc } = await deep(realisticHistory(FROZEN), undefined, -10);
+    check("D12 P3-G4: a solar sensor with no published horizon draws no recorded irradiance",
+      past(sc, "solar", "ghi").length === 0 && past(lc, "solar", "ghi").length > 0,
+      `no horizon ${past(sc, "solar", "ghi").length}, horizon ${past(lc, "solar", "ghi").length} past point(s)`);
+  }
+  {
+    // D12 pass 3, P3-G5, the combination matrix: DHW {present, absent} x tank
+    // probe {mapped, absent} x a foreign sensor.vp_dhw_temperature {absent,
+    // present} x view {live, panned 10 h into the recorded past}. The tank
+    // reading is this install's own probe or none; a foreign value is never
+    // read, asked for or drawn; the past DHW channels follow the DHW plan.
+    // A probe mapped on an install without hot water is the user-enabled
+    // sensor DHWEntityMixin keeps unavailable.
+    const FOREIGN = "sensor.vp_dhw_temperature";
+    const temp = { device_class: "temperature", unit_of_measurement: "°C" };
+    const pts = (c, key) => {
+      const s = (c._series || []).find((x) => x.key === key);
+      return s ? s.lines.flatMap((l) => l.points) : [];
+    };
+    for (const dhw of [true, false]) {
+      for (const probe of [true, false]) {
+        for (const foreign of [false, true]) {
+          const label = `DHW ${dhw ? "present" : "absent"}, probe ${probe ? "mapped" : "absent"}, foreign ${foreign ? "present" : "absent"}`;
+          const st = withActuals(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), { probes: probe });
+          if (probe && !dhw) st[HISTORY_IDS.tank] = { state: "unavailable", attributes: temp };
+          if (foreign) st[FOREIGN] = { state: "48.5", attributes: temp };
+          if (!dhw) delete st[DEFAULT_DHW];
+          const want = dhw && probe ? 49.5 : null;
+          const live = build(st, {});
+          const read = live.plan.statNumber("_dhw_temperature");
+          const liveForeign = pts(live, "dhw_temp").some((p) => p.v === 48.5);
+          check(`D12 P3-G5 matrix (${label}), live: the tank reading is ${want}, no foreign value drawn`,
+            read === want && !liveForeign, `read ${read}, foreign drawn ${liveForeign}`);
+          const e = realisticHistory(FROZEN);
+          if (foreign) e[FOREIGN] = e[HISTORY_IDS.tank].map((r) => ({ ...r, state: "48.5" }));
+          const { c, api } = await deep(e, st, -10);
+          const asked = api.calls.some((p) => p.includes(FOREIGN));
+          const pastTank = past(c, "dhw_temp", "dhw_temp");
+          const pastDhw = past(c, "dhw_slots", "dhw_power").length;
+          const ok = !asked && !pastTank.some((p) => p.v === 48.5) &&
+            (pastTank.length > 0) === (dhw && probe) && (pastDhw > 0) === dhw;
+          check(`D12 P3-G5 matrix (${label}), history: own tank past only, DHW slots only with DHW`,
+            ok, `foreign asked ${asked}, past tank ${pastTank.length}, past DHW slots ${pastDhw}`);
+        }
+      }
+    }
+  }
+}
+
+// --- D12 pass 3, P3-G5: a sensor created only with an optional part ---------
+// is read through the derivation from this card's own plan sensor, never by
+// a suffix scan (DERIVE_ONLY_SUFFIXES); the tank probe's combination matrix
+// is in the recorded-past block above.
+{
+  // The hot-water and mixing-valve advisors exist only with their part: an
+  // install without it does not read another entry's advisor as its own,
+  // and one with it reads its own beside that other entry's.
+  for (const [sfx, kind] of [["_dhw_setpoint_advisor", "dhw"], ["_valve_target_recommendation", "valve"]]) {
+    const other = { [`sensor.second_optimizer${sfx}`]: { state: "50", attributes: {} } };
+    const own = { [`sensor.heat_pump_optimizer${sfx}`]: { state: "52", attributes: {} } };
+    const without = build({ ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), ...other }, {}).plan;
+    const withOwn = build({ ...mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), ...other, ...own }, {}).plan;
+    check(`D12 P3-G5: the ${kind} advisor is this install's own or none`,
+      without.statEntity(sfx) === null && (withOwn.statEntity(sfx) || {}).state === "52",
+      `without: ${JSON.stringify(without.statEntity(sfx))}, with: ${(withOwn.statEntity(sfx) || {}).state}`);
+  }
+  // The other headline suffixes keep the hand-rename scan: a renamed
+  // narrative sensor is still found (the scan is refused for DERIVE_ONLY_SUFFIXES).
+  const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  st["sensor.renamed_plan_narrative"] = { state: "fine", attributes: {} };
+  check("D12 P3-G5: a hand-renamed headline sensor is still found by the suffix scan",
+    (build(st, {}).plan.statEntity("_plan_narrative") || {}).state === "fine");
+}
+
+// --- D12 pass-3 carry D4: the plan step in progress stays in the window ------
+// The default window used to open AT now, and buildSeries drops every point
+// before the window's start, so the step that began before now vanished from
+// the chart the moment now passed its start. The window opens at the start of
+// the published step containing now; a clock on a step boundary is unchanged.
+{
+  const defaultWindow = fn("defaultWindow");
+  const fc = plan.space_plan.forecast;
+  const t3 = Date.parse(fc[3].t);
+  const STEP_MS = Date.parse(fc[1].t) - Date.parse(fc[0].t);
+  const rows = [];
+  for (const off of [0, 1, 7, 14]) {
+    const w = defaultWindow(fc, [], 24, t3 + off * 60000);
+    rows.push(`${off}min:${w.start === t3}`);
+  }
+  check("carry D4: the window opens at the start of the step containing now",
+    rows.every((r) => r.endsWith("true")), rows.join(" "));
+  const atBoundary = defaultWindow(fc, [], 24, t3 + STEP_MS);
+  check("carry D4: on the next step boundary it opens at now (null control)",
+    atBoundary.start === t3 + STEP_MS, `${atBoundary.start - t3}`);
+  const after = Date.parse(fc[fc.length - 1].t) + 2 * STEP_MS;
+  check("carry D4: a clock past every published step keeps the full-extent fallback",
+    defaultWindow(fc, [], 24, after).start === Date.parse(fc[0].t));
+  const savedDate = ctx.Date;
+  try {
+    ctx.Date = frozenDateClass(RealDate, FROZEN + 7 * 60000);
+    const c = build(mkStates(DEFAULT_SPACE, DEFAULT_DHW, true), {});
+    const drawn = (c._series || []).some((s) => s.hasData &&
+      (s.lines || []).some((l) => l.points.some((q) => q.t === FROZEN)));
+    check("carry D4: seven minutes into a step, the card still draws that step",
+      drawn && c._plot.windowStart === FROZEN, `windowStart-FROZEN ${c._plot.windowStart - FROZEN}`);
+  } finally { ctx.Date = savedDate; }
 }
 
 // --- The host stays small ---------------------------------------------------
@@ -12460,6 +12945,67 @@ check("without an indoor reading the corner now label is absent",
     check(`slotHitExtents ${name}: every hit target covers its own ink`, covers);
     check(`slotHitExtents ${name}: no two hit targets in the lane overlap`, disjoint);
   }
+}
+
+{
+  // R11-REINTAKE-card-slot-floor (D4-criteria F1): a slot whose space between
+  // its neighbours' inks is under the floor shares one target with a free
+  // neighbour instead of covering foreign ink. Membership is pinned, not only
+  // bounds: which slots share is what a press then offers.
+  const slotHitGroups = fn("slotHitGroups");
+  const ids = (gs) => JSON.stringify(gs.map((g) => g.members));
+  const audit = (name, spans, plotL, plotR, minTarget, locked, want) => {
+    const drawn = spans.map(([x1, x2]) => ({ x1, x2, shown: true }));
+    const free = (d) => !locked.includes(drawn.indexOf(d));
+    const gs = slotHitGroups(drawn, plotL, plotR, minTarget, free);
+    check(`slotHitGroups ${name}: members ${want}`, ids(gs) === want, ids(gs));
+    const seen = gs.flatMap((g) => g.members).sort((a, b) => a - b);
+    check(`slotHitGroups ${name}: every shown run is in exactly one target`,
+      JSON.stringify(seen) === JSON.stringify(drawn.map((d, i) => i)), JSON.stringify(seen));
+    const foreign = gs.filter((g) => drawn.some((d, i) => !g.members.includes(i) &&
+      g.left < d.x2 - 1e-9 && g.right > d.x1 + 1e-9));
+    check(`slotHitGroups ${name}: no target covers a non-member's ink`, foreign.length === 0, ids(foreign));
+    const own = gs.every((g) => g.members.every((i) => g.left <= drawn[i].x1 + 1e-9 && g.right >= drawn[i].x2 - 1e-9));
+    check(`slotHitGroups ${name}: every target covers each member's ink`, own);
+    return gs;
+  };
+  // BLOCKED.md's shared_steps dhw lane at 375 px under a coarse pointer
+  // (handoff-wip ff2ba28d): 321 px across 900 units, a 44.5 px floor, inks
+  // A-E; C sat at 41.04 px between B's and D's inks.
+  const px = 321 / 900, floor = 44.5 / px;
+  const geo375 = [[102.52, 110.77], [374.88, 399.64], [440.91, 449.16], [515.19, 589.47], [639.0, 672.01]];
+  const atFloor = (gs, lockedIdx = []) => gs.filter((g) => !g.members.some((m) => lockedIdx.includes(m)))
+    .every((g) => g.right - g.left >= floor - 1e-6);
+  const g375 = audit("375 coarse", geo375, 77.76, 870.1, floor, [], "[[0],[1,2],[3],[4]]");
+  check("slotHitGroups 375 coarse: every target reaches the 44.5 px floor", atFloor(g375),
+    g375.map((g) => ((g.right - g.left) * px).toFixed(2)).join(" "));
+  // The mirror (x -> 900 - x): the pair is C,D in its own left-to-right
+  // order, and float residue after a merge must not merge B into it.
+  const mirror = geo375.map(([a, b]) => [900 - b, 900 - a]).reverse();
+  const gm = audit("375 coarse mirrored", mirror, 900 - 870.1, 900 - 77.76, floor, [], "[[0],[1],[2,3],[4]]");
+  check("slotHitGroups 375 coarse mirrored: every target reaches the floor", atFloor(gm),
+    gm.map((g) => ((g.right - g.left) * px).toFixed(2)).join(" "));
+  // The P9 crowds above, at the fine floor (24 px + slack in units of 1 px).
+  const boxed = [[100, 103], [113, 116], [126, 129]];
+  audit("boxed_in", boxed, 0, 400, 24.5, [], "[[0,1],[2]]");
+  audit("pair_close", [[100, 103], [108, 111]], 0, 400, 24.5, [], "[[0],[1]]");
+  audit("shared_steps_like", [[50, 54], [60, 64], [70, 74], [80, 84], [90, 94]], 0, 400, 24.5, [], "[[0,1,2,3],[4]]");
+  // A locked run never joins: its free neighbour merges to the free side.
+  audit("boxed_in, run 0 locked", boxed, 0, 400, 24.5, [0], "[[0],[1,2]]");
+  // Between two locked runs no merge is possible: the residual is reported
+  // at its real width, not grown over locked ink.
+  const res = audit("boxed_in, runs 0 and 2 locked", boxed, 0, 400, 24.5, [0, 2], "[[0],[1],[2]]");
+  check("slotHitGroups boxed in by locked runs: the residual target stays at 23 units",
+    Math.abs(res[1].right - res[1].left - 23) < 1e-9, String(res[1].right - res[1].left));
+  // D12 rows: an empty lane (DHW absent) has no targets; a read-only chart
+  // (what_if off) grows nothing and shares nothing.
+  check("slotHitGroups: an empty lane has no targets", slotHitGroups([], 0, 400, 24.5, () => true).length === 0);
+  check("slotHitGroups: a lane with nothing editable shares no target",
+    ids(slotHitGroups(boxed.map(([x1, x2]) => ({ x1, x2, shown: true })), 0, 400, 24.5, () => false)) === "[[0],[1],[2]]");
+  const targetMembers = fn("targetMembers");
+  check("targetMembers: a shared target's members, a slot's own index, a lane's null",
+    JSON.stringify([targetMembers({ index: "3", members: "3 4" }), targetMembers({ index: "2" }),
+      targetMembers({ channel: "dhw" })]) === "[[3,4],[2],null]");
 }
 
 {
@@ -13519,8 +14065,9 @@ check("without an indoor reading the corner now label is absent",
     // that leave the card (R10-UX-SETUP). Without a topology the page is its
     // "not published" empty state and the census's own reach check fails on
     // the setup lines. That is the check doing its job: the fixture has to
-    // render the page a source line calls from.
-    s[DEFAULT_SPACE].attributes.setup_topology = setupTopo();
+    // render the page a source line calls from. With hot water, as the plan
+    // it renders has a hot-water channel whose lane the slot menu presses.
+    s[DEFAULT_SPACE].attributes.setup_topology = setupTopo({ dhw: true });
     return s;
   };
   // The registry lookup the card makes for its own config entry; real HA
