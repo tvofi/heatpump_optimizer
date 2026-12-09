@@ -67,7 +67,7 @@
 # v10.2.3: Toolchain freshness, mutation pins, review fixes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-start_below_band  # R11 nightly slow lane: the DHW space solve ranks the all-off plan in its commit stage instead of descending from it. Direction, base 7a0615c593 vs head in one environment: objective 6099.8017 -> 6099.8072 (rel +9.0e-07), predicted_cost 107.148797 -> 107.150262, compressor_starts 5 -> 4.
+start_below_band  # R11 nightly slow lane: the cold DHW space solve ranks the all-off plan against the committed plan instead of descending from it. Direction, base 2d1d24a48c vs head in one environment: predicted_cost 107.148797 -> 107.150262, compressor_starts 5 -> 4.
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
