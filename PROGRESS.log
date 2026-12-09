@@ -1,3 +1,4 @@
 1796805877 INIT r11-plan-capacity-pauses-4172-code
 1796805913 HB alive
 1796805941 CKPT repairs re-applied, repro passes snapshot 5bef5cfda737
+1796806126 CKPT mutants 10/10 killed; body written; prepr scoped running snapshot a2b394920fea
