@@ -798,6 +798,7 @@ class Stub:
         self.releases = [{"assets": [{"id": n, "name": f"r{n}.zip", "size": 4} for n in (900, 901, 902)]}]  # zip assets
         self.gone: set[str] = set()  # a download whose path holds one of these answers 404, every time
         self.git_fail = False
+        self.gc_fail = False  # every gc --prune=now answers 128
         self.has_wiki = False  # the repository row's has_wiki
         self.gql_fail: list = []  # the next GraphQL calls answer these outputs (exit 1), or these (exit code, output), in order
         self.gql_clocks: list[float] = []  # the clock at each GraphQL call
@@ -907,6 +908,8 @@ class Stub:
     def git(self, argv, env):
         self.calls.append(list(argv))
         if "fetch" in argv and self.git_fail:
+            return 128, ""
+        if "gc" in argv and self.gc_fail:
             return 128, ""
         return 0, ""
 
@@ -1504,11 +1507,21 @@ def cases(m) -> dict[str, bool]:
             and not any("wiki" in str(c_) for c_ in cs.calls if c_[:1] in (["git"], ["new-bare"]))
         wk = Stub(n_issues=0)
         wk.has_wiki = True
-        mirror(Path(td) / "wiki", wk, only=("S4",))
+        mwk, _ = mirror(Path(td) / "wiki", wk, only=("S4",))
         wg = [c_ for c_ in wk.calls if c_[:1] == ["git"]]
         r["current state S4 wiki: a repository row with has_wiki is one depth-1 fetch of the wiki's HEAD and no other ref, then its prune"] = \
             len(wg) == 2 and wg[0][3:] == ["fetch", "-q", "--depth=1", "https://example.invalid/o/r.wiki.git", "+HEAD:refs/d18/wiki"] \
             and wg[0][2].endswith("wiki.git") and wg[1][2:] == [wg[0][2], "gc", "-q", "--prune=now"]
+        pf = Stub(n_issues=0)
+        pf.has_wiki = pf.gc_fail = True
+        mpf, _ = mirror(Path(td) / "prunefail", pf, only=("S2", "S4"))
+
+        def prune_lines(mm, s_):
+            return [x for x in mm.man["sources"][s_]["not_reached"] if "the prune of" in x]
+        r["current state prune failed: a gc that fails is exactly one not_reached line naming its repository, and a gc that succeeds is none"] = \
+            [x.split(":")[0] for x in prune_lines(mpf, "S2")] == ["the prune of git failed"] \
+            and [x.split(":")[0] for x in prune_lines(mpf, "S4")] == ["the prune of wiki.git failed"] \
+            and prune_lines(mcs, "S2") == prune_lines(mwk, "S4") == [] and wk.has_wiki
         ra = Stub(n_issues=0)
         mirror(Path(td) / "rel", ra, only=("S4",))
         before = sorted(p_.name for p_ in (Path(td) / "rel" / "corpus" / "assets").iterdir())
@@ -1696,6 +1709,9 @@ MUTANTS = {
     "review-thread body": ("nodes{databaseId author{login} path body}", "nodes{databaseId author{login} path}", "review-thread comment node asks body"),
     "prune after S2": ('        self.prune("S2", mirror)\n', "", "not the first pass's tip"),
     "prune run": ('        if self.git(["git", "-C", repo, "gc", "-q", "--prune=now"], {})[0] != 0:', "        if False:", "followed by a gc --prune=now"),
+    "prune failure reported": ('            self.missed(s, f"the prune of {Path(repo).name} failed', '            (s, f"the prune of {Path(repo).name} failed',
+                               "a gc that fails is exactly one not_reached line"),
+    "prune exit code read": ('"--prune=now"], {})[0] != 0:', '"--prune=now"], {})[1] != 0:', "a gc that succeeds is none"),
     "wiki pruned": ('            else:\n                self.prune("S4", wiki)\n', "", "then its prune"),
     "assets kept dropped": ("            del kept[i]  # an asset no longer listed", "            pass  # an asset no longer listed", "dropped from the kept answers"),
     "asset files dropped": ("                shutil.rmtree(stale) if stale.is_dir() else stale.unlink()  #", "                pass  #", "dropped from the kept answers"),
