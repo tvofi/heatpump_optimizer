@@ -43,6 +43,14 @@
   ok   a map's point cap, strict axis order and finite tokens are each refused at their edge
   ok   a map carries defrost unless told otherwise, a 12-hex fingerprint, and a refusal that reads as its key
   ok   a baseline key reads as its bucket and curve, writes back as itself, and an unknown one is refused
+
+-- R11-D12-no-indoor-learners: the learners' evidence with no indoor sensor
+  ok   R11-D12-no-indoor-learners: rooms.whole_c is the whole list's mean, and rooms.house_c's when whole; None with one room unusable, quorum met or not, on a two-zone model, or no list
+  ok   R11-D12-no-indoor-learners: learner_room_unread: an indoor entity answers None whatever the list; without one, no list evidence (None) is not_configured, whole None, partial rooms_partial; config None invents nothing
+  ok   R11-D12-no-indoor-learners: the D12 matrix (indoor x list x quorum x zones), each output: an indoor install learns from its sensor whatever the list (rows 1-2); no indoor and no list, or two-zone, stays not_configured with healthy inputs (3, 10); one room or twenty whole at both ends learn from the mean -- house fold, curve day, one-step sample 20.9, lead scored, span clean (4, 6); one room unusable, quorum met or not, or partial at the baseline learn nothing and the day is unhealthy (5, 7-9; 9 leaves the counter span unclean, F2); the experiment holds as not_configured on every no-indoor row (R2)
+  ok   R11-D12-no-indoor-learners F1: the list's baseline bit and the house sample advance together, at a close only: a refresh reading a room unusable and then whole again leaves the baseline whole; a close on a partial list makes the next interval partial until a close on a whole one opens the interval after it
+  ok   R11-D12-no-indoor-learners row 11: at rooms partial no room lead promise is filed; an indoor install, a no-list install and a whole list file every bucket; the tank's lead record and the replay's promise are identical on every row
+  ok   R11-D12-no-indoor-learners row 12: the drift watch alarms on day 5 on a whole list as on an indoor sensor, rollback justified, snapshot healthy; a partial heartbeat alarms with the snapshot tagged rooms_partial and no rollback; no list and no indoor never alarms
   ok   hybrid source: curve 35, spread 5 K, slab 24, tank 30 at a design flow-to-zone of 11 K returns at 30, so the store gives nothing and the source the whole delivery; at 15 K the return is 31.33, the store's share near -0.36 (the source warms it) and the source's near 1.36 of the delivery, each as the water-side balance gives it
   ok   hybrid source: a source holding its section at 50 lowers the store's share at a 40 tank as the water side has it; a tank at or above the lift-to temperature books no source heat; a 0.5 kW capacity clips the source and the emitters get less
   ok   hybrid source: a capacity clip never sends the emitters below zero (the store then takes only the source's heat), and the tank's energy bound caps the store's draw
@@ -143,11 +151,14 @@
   ok   sysid books the interval's measured heat on the sample it began at, flagged, and keeps the estimate on None
   ok   a relax sample keeps its estimate: only settle and step samples are booked
   ok   the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)
+  ok   sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate
   ok   a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division
   ok   carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True
   ok   carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale stands); on the estimate twin the configured scale is restored
   ok   hybrid source on, one zone: the store's and the source's heat sum to the metered mean, the source booked
   ok   hybrid source on, two zones: the store's and the source's heat sum to the metered mean, the source booked
+  ok   hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus _step_source_kw equals house_heat_kw, read apart from the emitter ledger
+  ok   the cycle refuses the house meter's heat while the pump reads a cooling mode (null control: in heat the same sensors fold 15 L/min over 5 K)
   ok   R3, two tanks behind a 4-way valve: the emitters' mean equals the metered kW, each tank above its zone
   ok   the DHW wood coil is unreached by the replay: the metered R3 step is identical with it on and off
   ok   the fit's throttled rollout charges a flagged sample's metered heat: its path differs from the estimate's
@@ -162,7 +173,7 @@
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 147 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 156 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Feature modules: the model seam ===
@@ -209,6 +220,14 @@ cloud-setup kernels: SkylakeX exit 0
   ok   a map's point cap, strict axis order and finite tokens are each refused at their edge
   ok   a map carries defrost unless told otherwise, a 12-hex fingerprint, and a refusal that reads as its key
   ok   a baseline key reads as its bucket and curve, writes back as itself, and an unknown one is refused
+
+-- R11-D12-no-indoor-learners: the learners' evidence with no indoor sensor
+  ok   R11-D12-no-indoor-learners: rooms.whole_c is the whole list's mean, and rooms.house_c's when whole; None with one room unusable, quorum met or not, on a two-zone model, or no list
+  ok   R11-D12-no-indoor-learners: learner_room_unread: an indoor entity answers None whatever the list; without one, no list evidence (None) is not_configured, whole None, partial rooms_partial; config None invents nothing
+  ok   R11-D12-no-indoor-learners: the D12 matrix (indoor x list x quorum x zones), each output: an indoor install learns from its sensor whatever the list (rows 1-2); no indoor and no list, or two-zone, stays not_configured with healthy inputs (3, 10); one room or twenty whole at both ends learn from the mean -- house fold, curve day, one-step sample 20.9, lead scored, span clean (4, 6); one room unusable, quorum met or not, or partial at the baseline learn nothing and the day is unhealthy (5, 7-9; 9 leaves the counter span unclean, F2); the experiment holds as not_configured on every no-indoor row (R2)
+  ok   R11-D12-no-indoor-learners F1: the list's baseline bit and the house sample advance together, at a close only: a refresh reading a room unusable and then whole again leaves the baseline whole; a close on a partial list makes the next interval partial until a close on a whole one opens the interval after it
+  ok   R11-D12-no-indoor-learners row 11: at rooms partial no room lead promise is filed; an indoor install, a no-list install and a whole list file every bucket; the tank's lead record and the replay's promise are identical on every row
+  ok   R11-D12-no-indoor-learners row 12: the drift watch alarms on day 5 on a whole list as on an indoor sensor, rollback justified, snapshot healthy; a partial heartbeat alarms with the snapshot tagged rooms_partial and no rollback; no list and no indoor never alarms
   ok   hybrid source: curve 35, spread 5 K, slab 24, tank 30 at a design flow-to-zone of 11 K returns at 30, so the store gives nothing and the source the whole delivery; at 15 K the return is 31.33, the store's share near -0.36 (the source warms it) and the source's near 1.36 of the delivery, each as the water-side balance gives it
   ok   hybrid source: a source holding its section at 50 lowers the store's share at a 40 tank as the water side has it; a tank at or above the lift-to temperature books no source heat; a 0.5 kW capacity clips the source and the emitters get less
   ok   hybrid source: a capacity clip never sends the emitters below zero (the store then takes only the source's heat), and the tank's energy bound caps the store's draw
@@ -309,11 +328,14 @@ cloud-setup kernels: SkylakeX exit 0
   ok   sysid books the interval's measured heat on the sample it began at, flagged, and keeps the estimate on None
   ok   a relax sample keeps its estimate: only settle and step samples are booked
   ok   the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)
+  ok   sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate
   ok   a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division
   ok   carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True
   ok   carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale stands); on the estimate twin the configured scale is restored
   ok   hybrid source on, one zone: the store's and the source's heat sum to the metered mean, the source booked
   ok   hybrid source on, two zones: the store's and the source's heat sum to the metered mean, the source booked
+  ok   hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus _step_source_kw equals house_heat_kw, read apart from the emitter ledger
+  ok   the cycle refuses the house meter's heat while the pump reads a cooling mode (null control: in heat the same sensors fold 15 L/min over 5 K)
   ok   R3, two tanks behind a 4-way valve: the emitters' mean equals the metered kW, each tank above its zone
   ok   the DHW wood coil is unreached by the replay: the metered R3 step is identical with it on and off
   ok   the fit's throttled rollout charges a flagged sample's metered heat: its path differs from the estimate's
@@ -328,7 +350,7 @@ cloud-setup kernels: SkylakeX exit 0
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 147 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 156 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Feature modules: the model seam ===
@@ -375,6 +397,14 @@ cloud-setup kernels: Haswell exit 0
   ok   a map's point cap, strict axis order and finite tokens are each refused at their edge
   ok   a map carries defrost unless told otherwise, a 12-hex fingerprint, and a refusal that reads as its key
   ok   a baseline key reads as its bucket and curve, writes back as itself, and an unknown one is refused
+
+-- R11-D12-no-indoor-learners: the learners' evidence with no indoor sensor
+  ok   R11-D12-no-indoor-learners: rooms.whole_c is the whole list's mean, and rooms.house_c's when whole; None with one room unusable, quorum met or not, on a two-zone model, or no list
+  ok   R11-D12-no-indoor-learners: learner_room_unread: an indoor entity answers None whatever the list; without one, no list evidence (None) is not_configured, whole None, partial rooms_partial; config None invents nothing
+  ok   R11-D12-no-indoor-learners: the D12 matrix (indoor x list x quorum x zones), each output: an indoor install learns from its sensor whatever the list (rows 1-2); no indoor and no list, or two-zone, stays not_configured with healthy inputs (3, 10); one room or twenty whole at both ends learn from the mean -- house fold, curve day, one-step sample 20.9, lead scored, span clean (4, 6); one room unusable, quorum met or not, or partial at the baseline learn nothing and the day is unhealthy (5, 7-9; 9 leaves the counter span unclean, F2); the experiment holds as not_configured on every no-indoor row (R2)
+  ok   R11-D12-no-indoor-learners F1: the list's baseline bit and the house sample advance together, at a close only: a refresh reading a room unusable and then whole again leaves the baseline whole; a close on a partial list makes the next interval partial until a close on a whole one opens the interval after it
+  ok   R11-D12-no-indoor-learners row 11: at rooms partial no room lead promise is filed; an indoor install, a no-list install and a whole list file every bucket; the tank's lead record and the replay's promise are identical on every row
+  ok   R11-D12-no-indoor-learners row 12: the drift watch alarms on day 5 on a whole list as on an indoor sensor, rollback justified, snapshot healthy; a partial heartbeat alarms with the snapshot tagged rooms_partial and no rollback; no list and no indoor never alarms
   ok   hybrid source: curve 35, spread 5 K, slab 24, tank 30 at a design flow-to-zone of 11 K returns at 30, so the store gives nothing and the source the whole delivery; at 15 K the return is 31.33, the store's share near -0.36 (the source warms it) and the source's near 1.36 of the delivery, each as the water-side balance gives it
   ok   hybrid source: a source holding its section at 50 lowers the store's share at a 40 tank as the water side has it; a tank at or above the lift-to temperature books no source heat; a 0.5 kW capacity clips the source and the emitters get less
   ok   hybrid source: a capacity clip never sends the emitters below zero (the store then takes only the source's heat), and the tank's energy bound caps the store's draw
@@ -475,11 +505,14 @@ cloud-setup kernels: Haswell exit 0
   ok   sysid books the interval's measured heat on the sample it began at, flagged, and keeps the estimate on None
   ok   a relax sample keeps its estimate: only settle and step samples are booked
   ok   the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)
+  ok   sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate
   ok   a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division
   ok   carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True
   ok   carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale stands); on the estimate twin the configured scale is restored
   ok   hybrid source on, one zone: the store's and the source's heat sum to the metered mean, the source booked
   ok   hybrid source on, two zones: the store's and the source's heat sum to the metered mean, the source booked
+  ok   hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus _step_source_kw equals house_heat_kw, read apart from the emitter ledger
+  ok   the cycle refuses the house meter's heat while the pump reads a cooling mode (null control: in heat the same sensors fold 15 L/min over 5 K)
   ok   R3, two tanks behind a 4-way valve: the emitters' mean equals the metered kW, each tank above its zone
   ok   the DHW wood coil is unreached by the replay: the metered R3 step is identical with it on and off
   ok   the fit's throttled rollout charges a flagged sample's metered heat: its path differs from the estimate's
@@ -494,7 +527,7 @@ cloud-setup kernels: Haswell exit 0
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 147 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 156 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Feature modules: the model seam ===
@@ -541,6 +574,14 @@ cloud-setup kernels: Sandybridge exit 0
   ok   a map's point cap, strict axis order and finite tokens are each refused at their edge
   ok   a map carries defrost unless told otherwise, a 12-hex fingerprint, and a refusal that reads as its key
   ok   a baseline key reads as its bucket and curve, writes back as itself, and an unknown one is refused
+
+-- R11-D12-no-indoor-learners: the learners' evidence with no indoor sensor
+  ok   R11-D12-no-indoor-learners: rooms.whole_c is the whole list's mean, and rooms.house_c's when whole; None with one room unusable, quorum met or not, on a two-zone model, or no list
+  ok   R11-D12-no-indoor-learners: learner_room_unread: an indoor entity answers None whatever the list; without one, no list evidence (None) is not_configured, whole None, partial rooms_partial; config None invents nothing
+  ok   R11-D12-no-indoor-learners: the D12 matrix (indoor x list x quorum x zones), each output: an indoor install learns from its sensor whatever the list (rows 1-2); no indoor and no list, or two-zone, stays not_configured with healthy inputs (3, 10); one room or twenty whole at both ends learn from the mean -- house fold, curve day, one-step sample 20.9, lead scored, span clean (4, 6); one room unusable, quorum met or not, or partial at the baseline learn nothing and the day is unhealthy (5, 7-9; 9 leaves the counter span unclean, F2); the experiment holds as not_configured on every no-indoor row (R2)
+  ok   R11-D12-no-indoor-learners F1: the list's baseline bit and the house sample advance together, at a close only: a refresh reading a room unusable and then whole again leaves the baseline whole; a close on a partial list makes the next interval partial until a close on a whole one opens the interval after it
+  ok   R11-D12-no-indoor-learners row 11: at rooms partial no room lead promise is filed; an indoor install, a no-list install and a whole list file every bucket; the tank's lead record and the replay's promise are identical on every row
+  ok   R11-D12-no-indoor-learners row 12: the drift watch alarms on day 5 on a whole list as on an indoor sensor, rollback justified, snapshot healthy; a partial heartbeat alarms with the snapshot tagged rooms_partial and no rollback; no list and no indoor never alarms
   ok   hybrid source: curve 35, spread 5 K, slab 24, tank 30 at a design flow-to-zone of 11 K returns at 30, so the store gives nothing and the source the whole delivery; at 15 K the return is 31.33, the store's share near -0.36 (the source warms it) and the source's near 1.36 of the delivery, each as the water-side balance gives it
   ok   hybrid source: a source holding its section at 50 lowers the store's share at a 40 tank as the water side has it; a tank at or above the lift-to temperature books no source heat; a 0.5 kW capacity clips the source and the emitters get less
   ok   hybrid source: a capacity clip never sends the emitters below zero (the store then takes only the source's heat), and the tank's energy bound caps the store's draw
@@ -641,11 +682,14 @@ cloud-setup kernels: Sandybridge exit 0
   ok   sysid books the interval's measured heat on the sample it began at, flagged, and keeps the estimate on None
   ok   a relax sample keeps its estimate: only settle and step samples are booked
   ok   the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)
+  ok   sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate
   ok   a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division
   ok   carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True
   ok   carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale stands); on the estimate twin the configured scale is restored
   ok   hybrid source on, one zone: the store's and the source's heat sum to the metered mean, the source booked
   ok   hybrid source on, two zones: the store's and the source's heat sum to the metered mean, the source booked
+  ok   hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus _step_source_kw equals house_heat_kw, read apart from the emitter ledger
+  ok   the cycle refuses the house meter's heat while the pump reads a cooling mode (null control: in heat the same sensors fold 15 L/min over 5 K)
   ok   R3, two tanks behind a 4-way valve: the emitters' mean equals the metered kW, each tank above its zone
   ok   the DHW wood coil is unreached by the replay: the metered R3 step is identical with it on and off
   ok   the fit's throttled rollout charges a flagged sample's metered heat: its path differs from the estimate's
@@ -660,6 +704,7 @@ cloud-setup kernels: Sandybridge exit 0
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 147 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 156 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+rc=0

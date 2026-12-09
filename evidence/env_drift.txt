@@ -1,9 +1,9 @@
 ==========================================================================
-DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 from scratch
-  key       a77a1a10bfb469dac44382456397b035a47e51178cbd2c370c588aec8eef504b
-  entry     /root/.cache/heatpump_optimizer/drift-baseline/a77a1a10bfb469dac44382456397b035a47e51178cbd2c370c588aec8eef504b.json
-    baseline_commit  39c86826b6ee
-    baseline_tree    e5a7f6de558e
+DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab from scratch
+  key       6ec67c7f33c728017bb8aaf1424b6327bb766703ffcc76e58b8aa81414714096
+  entry     /root/.cache/heatpump_optimizer/drift-baseline/6ec67c7f33c728017bb8aaf1424b6327bb766703ffcc76e58b8aa81414714096.json
+    baseline_commit  406f89f7154c
+    baseline_tree    62eeb19d1e44
     cache_format     391552c099c1
     driver_sha256    f986f99533ba
     environment      6c0b911d7e89
@@ -17,74 +17,75 @@ DRIFT BASELINE CACHE MISS (no entry for this key) -- capturing d6da72aa8cd948f50
 ==========================================================================
   captured 56 scenarios from branch
   captured 56 scenarios from baseline
-  cached   the d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 baseline under key a77a1a10bfb469da in /root/.cache/heatpump_optimizer/drift-baseline/a77a1a10bfb469dac44382456397b035a47e51178cbd2c370c588aec8eef504b.json
+  cached   the 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab baseline under key 6ec67c7f33c72801 in /root/.cache/heatpump_optimizer/drift-baseline/6ec67c7f33c728017bb8aaf1424b6327bb766703ffcc76e58b8aa81414714096.json
 
 ########## committed fixtures: staleness (#347) ##########
   56 fixture(s) compared against this tree's capture; 1 of them float-free and compared exactly.
 
-  values (reported, never failed): 55 fixture(s), 35663 leaf/leaves differ from the committed files in value alone.
+  values (reported, never failed): 55 fixture(s), 35673 leaf/leaves differ from the committed files in value alone.
   A float-bearing fixture can only be re-recorded honestly in the environment
   that records them all; a dev box would poison it. Nothing here is failed on.
   no committed fixture is stale
-  ok    away_setback is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    building_preset is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    capacity_curve is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    capacity_tariff is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    away_setback is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    building_preset is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    capacity_curve is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    capacity_tariff is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   may-drift capacity_tariff_15min: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
-  ok    confidence_margins is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    confidence_margins is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   CLAIMED config_flow: 9 leaves moved (R11-OWNER-FLOW-METER-HEAT-P2: the metering page's compressor section gains the house circuit's flow sensor and supply and return probes (EntitySelectors, _STORED), so the seed and the seeded and plain renders each gain three fields; every moved leaf is "present on one side only", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture sets the keys, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.)
          config_flow._seed.house_flow_meter_entity: present on one side only
          config_flow._seed.house_return_temp_entity: present on one side only
          config_flow._seed.house_supply_temp_entity: present on one side only
-  ok    cool_rainy_summer is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    coord_all_features is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    coord_dhw is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    coord_grid_fee is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    coord_minimal is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    coord_two_zone is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    cop_scale_learned is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    cool_rainy_summer is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    coord_all_features is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    coord_dhw is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    coord_grid_fee is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    coord_minimal is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    coord_two_zone is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    cop_scale_learned is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   may-drift cycling_cost: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
-  ok    dhw_cold_tank is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    dhw_large_tank is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    dhw_learned_windows is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    dhw_schedule_off is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    dhw_cold_tank is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    dhw_large_tank is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    dhw_learned_windows is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    dhw_schedule_off is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   may-drift direct_flow_carnot: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened)
   may-drift everything_on: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
-  ok    external_heat_active is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    extreme_prices is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    external_heat_active is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    extreme_prices is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   may-drift flat_prices: did not move here (#1208 polish-every-candidate, owner ruling #1208 comment 208bed25)
   may-drift fuse_guard: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
-  ok    horizon_48h is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    horizon_6h is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    legionella_due is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    legionella_due_low_setpoint is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    legionella_off is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    mild_windy_rain is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    horizon_48h is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    horizon_6h is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    legionella_due is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    legionella_due_low_setpoint is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    legionella_off is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    mild_windy_rain is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   may-drift narrow_band: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
-  ok    negative_prices is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    peak_masked is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    negative_prices is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    peak_masked is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   may-drift precip_snow: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to the)
-  ok    price_risk is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    price_risk is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   may-drift shoulder: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner directive)
   may-drift shoulder_two_zone: did not move here (#1208 polish-every-candidate, third name)
-  ok    start_above_band is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    start_below_band is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    summer_dhw_only is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    start_above_band is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    start_below_band is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    summer_dhw_only is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   may-drift tariff_plus_two_zone: did not move here (#1207 keep-gate (2e-2 -> 2e-5),)
   may-drift valve_storage: did not move here (#1207 keep-gate (2e-2 -> 2e-5), widened to)
-  ok    valve_storage_flat_prices is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    valve_storage_low_target is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    valve_storage_small_tank is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    valve_storage_flat_prices is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    valve_storage_low_target is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    valve_storage_small_tank is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   may-drift valve_storage_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
   may-drift valve_upper_direct_slab: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
-  ok    wide_band is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    winter_single_dhw is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
-  ok    winter_single_no_dhw is byte-identical to d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 here
+  ok    wide_band is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    winter_single_dhw is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
+  ok    winter_single_no_dhw is byte-identical to 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab here
   may-drift winter_two_zone_dhw: did not move here (#1207 keep-gate (2e-2 -> 2e-5), owner)
   may-drift winter_two_zone_no_dhw: did not move here (#1208 polish-every-candidate, owner)
   may-drift wood_coil: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
   may-drift wood_two_tank: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
   may-drift wood_two_tank_smart_write: did not move here (machine-sensitive; the DHW plan can reach it, per local optimum)
 
-NO UNCLAIMED DRIFT: 56 scenario(s) checked against d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4
+NO UNCLAIMED DRIFT: 56 scenario(s) checked against 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab
 NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
+rc=0
