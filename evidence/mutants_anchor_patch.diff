@@ -1,6 +1,0 @@
-22c22
-<  "M5 paragraph word floor": ("if len(re.findall(r\"[^\\W\\d_]{2,}\", para)) >= 12:", "if len(re.findall(r\"[^\\W\\d_]{2,}\", para)) >= 1200:"),
----
->  "M5 paragraph word floor": ("if len(_WORDS.findall(para)) >= 12:", "if len(_WORDS.findall(para)) >= 1200:"),
-37a38
-> 
