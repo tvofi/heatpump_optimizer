@@ -1,3 +1,4 @@
 1796803304 INIT r11-mutpin-coordinator-4153-conflict
 1796803323 HB alive
 1796803604 CKPT merged origin/main 11409a6, survivors resolved, 9ce2d9e snapshot 8a093a6835bb
+1796803729 CKPT stale survivor rows dropped (675f4f3); mutant re-run started snapshot 3115db577f43
