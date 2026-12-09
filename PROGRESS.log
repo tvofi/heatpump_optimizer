@@ -7,3 +7,4 @@
 1796827927 HB alive
 1796828259 CKPT item 3 replay head vs main measured (indistinguishable); scanning CI history for item 2 snapshot 64c39d9c42a1
 1796828531 HB alive
+1796828744 DONE stopped: item1 fixed 59f1136e7b; item3 runner noise; item2 BLOCKED (design question) b03c100996; body ac9a4ce799
