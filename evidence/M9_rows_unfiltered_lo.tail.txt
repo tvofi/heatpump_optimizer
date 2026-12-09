@@ -1,5 +1,0 @@
-  ok    block: cooling_not_blocked shows the cooling line
-  ok    block: only hot water blocked names heating as not blocked
-  ok    block: every new key is in en, sv and de
-
-ALL CARD CHECKS PASSED

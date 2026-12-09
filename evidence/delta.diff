@@ -1,0 +1,95 @@
+diff --git a/tests/card.mjs b/tests/card.mjs
+index 664580dc84..881cf30264 100644
+--- a/tests/card.mjs
++++ b/tests/card.mjs
+@@ -2207,6 +2207,90 @@ const editable = () => {
+   drag._render();
+ }
+ 
++// openMenu reads the draft and the clock at the press, not at the render
++// that drew the target. A member whose end has since passed the edit floor
++// is left out; a member index the draft no longer holds is left out and
++// does not throw. Both are the difference between the line and the mutant
++// that drops that conjunct (M9 the floor, M11 and M12 the existence guard).
++{
++  drag.manual.reset();
++  drag._render();
++  const step = 15 * 60000;
++  const snap = (ms) => Math.round(ms / step) * step;
++  const [lo] = drag.manual.bounds();
++  const grid = snap(lo);
++  const dyingEnd = grid + 2 * step;
++  const dying = { start: dyingEnd - step, end: dyingEnd };
++  const live = { start: dyingEnd, end: dyingEnd + 4 * step };
++  drag.manual.set("dhw", [dying, live]);
++  const pair = { dataset: { channel: "dhw", index: "0", members: "0 1" } };
++  const rowsOf = () => {
++    const m = drag.shadowRoot.querySelector(".slot-menu");
++    return m ? [...m.querySelectorAll("button")].map((b) => `${b.dataset.act}:${b.dataset.index}`) : [];
++  };
++  const press = (at) => {
++    let threw = null;
++    try {
++      fire(svgOf(drag), "contextmenu", evAt(at, pair));
++    } catch (e) {
++      threw = e;
++    }
++    return { threw, rows: rowsOf() };
++  };
++  const at = live.start + 60000;
++  const before = press(at);
++  check("before the floor moves, a shared target lists both of its members",
++    !before.threw && JSON.stringify(before.rows) === JSON.stringify(["remove:0", "remove:1"]),
++    `${before.threw || ""} ${JSON.stringify(before.rows)}`);
++  drag.lanes.closeMenu();
++  const prevDate = ctx.Date;
++  ctx.Date = frozenDateClass(RealDate, dyingEnd);
++  let after = { threw: "date not restored", rows: [] };
++  try {
++    const [lo1] = drag.manual.bounds();
++    check("the edit floor now sits on the earlier member's end",
++      lo1 === dyingEnd, `${lo} -> ${lo1}, dying ends ${dyingEnd}`);
++    after = press(at);
++  } finally {
++    ctx.Date = prevDate;
++  }
++  check("a member whose end passed between render and the press is left out of the chooser",
++    !after.threw && JSON.stringify(after.rows) === JSON.stringify(["remove:1"]),
++    `${after.threw || ""} ${JSON.stringify(after.rows)}`);
++  drag.lanes.closeMenu();
++
++  // The same target, then the draft loses index 1 with no redraw. Index 1 is
++  // members[0], so both the editable-guard and the row filter see a hole.
++  const kept = { start: grid + step, end: grid + 3 * step };
++  const extra = { start: grid + 4 * step, end: grid + 6 * step };
++  drag.manual.set("dhw", [kept, extra]);
++  const stale = { dataset: { channel: "dhw", index: "1", members: "1 0" } };
++  const pressStale = () => {
++    let threw = null;
++    try {
++      fire(svgOf(drag), "contextmenu", evAt(kept.start + 60000, stale));
++    } catch (e) {
++      threw = e;
++    }
++    const m = drag.shadowRoot.querySelector(".slot-menu");
++    const rows = m ? [...m.querySelectorAll("button")].map((b) => `${b.dataset.act}:${b.dataset.index}`) : [];
++    return { threw, rows };
++  };
++  const both = pressStale();
++  check("a target naming two runs the draft holds lists both",
++    !both.threw && JSON.stringify(both.rows) === JSON.stringify(["remove:1", "remove:0"]),
++    `${both.threw || ""} ${JSON.stringify(both.rows)}`);
++  drag.lanes.closeMenu();
++  drag.manual.set("dhw", [kept]);
++  const gone = pressStale();
++  check("a member index the draft no longer holds is left out of the chooser",
++    !gone.threw && JSON.stringify(gone.rows) === JSON.stringify(["remove:0"]),
++    `${gone.threw || ""} ${JSON.stringify(gone.rows)}`);
++  drag.lanes.closeMenu();
++  drag.manual.reset();
++  drag._render();
++}
++
+ // D4-s1-02: the slot-menu used to be placed at the raw tap point, unclamped
+ // -- opened near the right edge or the bottom of a short chart it spilled
+ // past its own chart and past the viewport. `offsetWidth`/`offsetHeight` are
