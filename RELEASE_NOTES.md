@@ -1,3 +1,28 @@
+## v10.2.5
+
+**Patch stamp: 13 merges since v10.2.4: fixes for installs without indoor learners, the DHW-path space solve and the card's charge slots, and a store seam move; the rest is CI and tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4136 Installs without indoor learners (R11 D12 no-indoor learners).
+- #4174 The DHW-path space solve seeds are anchored on thermostat demand.
+- #4169 The card's charge slots are floored on the re-intake seeds.
+- #4170 The store's cell loaders move into their own seam.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4161, #4162, #4189 mutation pins for the narrative, manual_plan and optimizer survivors.
+- #4180 a cheaper runs commit stage and the carries it leaves.
+- #4187 prompt-cache ordering for cloud fires.
+- #4188 CI ratchet hotfix (D09).
+- #4190 toolchain freshness, part 2.
+- #4191 CI rate budget, part 2.
+- #4171 record: delivery rows (autofix).
+
 ## v10.2.4
 
 **Patch stamp: 15 merges since v10.2.3 (`git log --first-parent --format=%s v10.2.3..HEAD | grep -c '#'`): a hybrid heat-source feature, hot-water and card-chart fixes for installs without those parts, and corrected user-facing text; the rest is CI and tooling.**
