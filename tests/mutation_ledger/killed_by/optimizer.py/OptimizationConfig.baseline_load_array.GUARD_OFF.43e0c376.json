@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.baseline_load_array GUARD_OFF 43e0c376",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if values.size == 0:",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): GUARD_OFF (`if False:`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 43e0c376 empty baseline is no load'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}
