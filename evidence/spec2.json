@@ -1,0 +1,1 @@
+[{"name": "78426205_CLAMP_DROP_first_arg", "file": "custom_components/heatpump_optimizer/optimizer.py", "old": "np.finfo(np.float64).eps ** 0.5 * sign_x0 * np.maximum(1.0, np.abs(x0)),", "new": "np.finfo(np.float64).eps ** 0.5 * sign_x0 * (1.0),"}]
