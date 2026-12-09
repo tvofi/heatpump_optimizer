@@ -1,6 +1,0 @@
-PROBE draw away@4 metered (0.0, False) unmetered (0.928, True)
-PROBE draw clean metered (0.928, True) unmetered (0.928, True)
-PROBE plant-freeze@3 draw metered 0.3832 unmetered 0.928 dip metered 0.0
-PROBE plant-freeze@4 draw metered 0.3832 unmetered 0.928 dip metered 0.0
-PROBE plant-freeze@5 draw metered 0.3846 unmetered 0.928 dip metered 0.0
-PROBE 4K equiv 0.928
