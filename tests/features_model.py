@@ -2072,11 +2072,35 @@ for _label, _kw in (("one zone", {}), ("two zones", {"two_zone_enabled": True}))
                                    buffer_tank_temperature=26.0, upper_floor_temperature=20.0)
     _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src)
     _m0, _src0 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
-    _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src, house_heat_kw=0.6 * _m0)
+    # The store's share per sub-step, read where the valve law returns it
+    # (lift_delivery), not from the _step_emitter_kwh ledger metered_step
+    # converges on: a ledger dropping the source's kW would converge the
+    # store alone onto the metered kW and over-deliver by the source's.
+    _hm_lifts = []
+    _hm_lift0 = _hm_tm.lift_delivery
+
+    def _hm_lift(*a, **k):
+        out = _hm_lift0(*a, **k)
+        _hm_lifts.append(out[0] + out[1])
+        return out
+
+    _hm_tm.lift_delivery = _hm_lift
+    try:
+        _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src, house_heat_kw=0.6 * _m0)
+    finally:
+        _hm_tm.lift_delivery = _hm_lift0
     _m1, _src1 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
+    _hm_n = _hm_m._substeps_and_loss(0.0, 0.0, _HM_DT)[0]
+    _hm_store1 = sum(_hm_lifts[-_hm_n:]) / _hm_n
     R.check(f"hybrid source on, {_label}: the store's and the source's heat sum to the metered mean, the source booked",
             _src0 > 0.0 and abs(_m1 / (0.6 * _m0) - 1.0) <= 1e-4 and 0.0 < _src1 < _src0,
             f"m0={_m0:.4f} src0={_src0:.4f} m1={_m1:.4f} src1={_src1:.4f} {_hm_m._step_house}")
+    if _kw:  # lift_delivery is the two-zone valve law's; the single-zone step books its ledger apart
+        R.check("hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus "
+                "_step_source_kw equals house_heat_kw, read apart from the emitter ledger",
+                len(_hm_lifts) % _hm_n == 0 and len(_hm_lifts) >= 2 * _hm_n
+                and abs((_hm_store1 + _src1) / (0.6 * _m0) - 1.0) <= 1e-4,
+                f"n={_hm_n} calls={len(_hm_lifts)} store1={_hm_store1:.4f} src1={_src1:.4f} house={0.6 * _m0:.4f}")
 _hm_r3 = dict(two_zone_enabled=True, wood_tank_configured=True, topology_layout_override="two_tank_4way",
               wood_tank_volume=500.0)
 _hm_m, _ = _hm_model(200.0, **_hm_r3)
