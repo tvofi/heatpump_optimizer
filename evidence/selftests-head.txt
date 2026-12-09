@@ -1,0 +1,5 @@
+  ok   a re-dispatch from a second clone fast-forwards the existing ref
+  ok   every GitHub read the group path's bus dispatches made went to the stand-in, none to gh
+cloud_dispatch self-test: 255 checks, 0 failed
+  ok   one cloud row makes it read, summing `tokens` (null control for the unread arm)
+token_ledger self-test: 18 passed, 0 failed
