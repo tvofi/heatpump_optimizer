@@ -73,7 +73,7 @@ def source(get, repo, run_id, pr, base, stop, sleep=time.sleep, now=time.monoton
     if owns_codeql(me, pr):
         while True:                                # a listing under load lags: poll it settled, as the other path does
             jobs = _jobs(get, repo, me["id"])
-            if settled(jobs):
+            if settled(jobs, me.get("run_attempt")):
                 return me, jobs
             if now() + POLL_S > stop:
                 raise Fail(f"this run's codeql jobs were not listed finished after {WAIT_MAX_S} s")
@@ -95,23 +95,28 @@ def source(get, repo, run_id, pr, base, stop, sleep=time.sleep, now=time.monoton
         sleep(POLL_S)
 
 
-def carried_over(j):
-    """A job a partial re-run lists from the earlier attempt: completed `success` and no `steps` key at all.
-    Its analysis ran and uploaded then, and the listing no longer carries the step row; an empty or
-    lagging `steps` list is not this (the row is there, or the leg is mid-write)."""
-    return j.get("status") == "completed" and j.get("conclusion") == "success" and "steps" not in j
+def carried_over(j, attempt=None):
+    """A job a partial re-run lists from an earlier attempt, completed `success`: its analysis ran and uploaded
+    then. Known by its `run_attempt` below the run's `attempt`, whatever `steps` holds (the listing gives it
+    `steps: []`, #4154), or by no `steps` key at all. A current-attempt job with an empty or lagging `steps`
+    list is not this: the row is there, or the leg is mid-write."""
+    if j.get("status") != "completed" or j.get("conclusion") != "success":
+        return False
+    earlier = isinstance(attempt, int) and isinstance(j.get("run_attempt"), int) and j["run_attempt"] < attempt
+    return earlier or "steps" not in j
 
 
-def analysis(j):
+def analysis(j, attempt=None):
     """The conclusion of a job's analysis step: its row's, `success` for a carried-over job, else None."""
-    if carried_over(j):
+    if carried_over(j, attempt):
         return "success"
     return next((s.get("conclusion") for s in j.get("steps") or [] if s["name"] == STEP), None)
 
 
-def settled(jobs):
+def settled(jobs, attempt=None):
     """Every codeql job listed completed, and each either skipped outright or with its analysis step concluded:
-    a leg whose step row lags reads as stood down in `legs_uploaded`, and goes unread."""
+    a leg whose step row lags reads as stood down in `legs_uploaded`, and goes unread. `attempt` is the
+    listed run's `run_attempt`."""
     by = {j["name"]: j for j in jobs}
     for n in CODEQL:
         j = by.get(n)
@@ -119,17 +124,17 @@ def settled(jobs):
             return False
         if j.get("conclusion") in ("skipped", "cancelled"):
             continue
-        if not analysis(j):
+        if not analysis(j, attempt):
             return False
     return True
 
 
-def legs_uploaded(jobs):
+def legs_uploaded(jobs, attempt=None):
     """Step 2."""
     out = []
     for j in jobs:
         name = j["name"]
-        if name in CODEQL and analysis(j) == "success":
+        if name in CODEQL and analysis(j, attempt) == "success":
             out.append(name[name.index("(") + 1:-1])
     return sorted(out)
 
@@ -149,7 +154,7 @@ def run(get, repo, run_id, pr, base, base_repeats, sleep=time.sleep, now=time.mo
     kw = dict(sleep=sleep, now=now)
     stop = now() + WAIT_MAX_S                      # one bound over steps 1 and 4
     s, jobs = source(get, repo, run_id, pr, base, stop, **kw)
-    legs = legs_uploaded(jobs)
+    legs = legs_uploaded(jobs, s.get("run_attempt"))
     sha = title_sha(s.get("display_title") or "")
     if not sha:
         raise Fail(f"run {s['id']}: its title carries no sha=")
@@ -349,6 +354,20 @@ def self_test() -> int:
               for st in ([], [{"name": STEP, "conclusion": None}])))
     check("24 null: a step-less job still in progress is unsettled",
           not settled([dict(j, status="in_progress") for j in bare]))
+    # 25-27: a partial re-run lists the carried-over jobs with `steps: []` and their earlier `run_attempt` (#4154)
+    def rerun(job_attempt):
+        listed = [{"name": nm, "status": "completed", "conclusion": "success", "steps": [], "run_attempt": job_attempt}
+                  for nm in CODEQL]
+        return go(world(A.THREE, plant, live, runs={100: dict(code, run_attempt=2)}, run_jobs={100: listed}))
+    got = rerun(1)
+    check("25 own run, attempt 2: earlier-attempt jobs listed with `steps: []` are settled and their legs read",
+          got == one, f" ({got!r})")
+    got = rerun(2)
+    check("26 null: the same jobs from the current attempt are mid-write: unsettled at the bound, never passed",
+          str(got).startswith("FAIL this run's codeql"), f" ({got!r})")
+    got = rerun(None)
+    check("27 null: a job listing no `run_attempt` with `steps: []` is not carried over",
+          str(got).startswith("FAIL this run's codeql"), f" ({got!r})")
     print(f"codescan_wait self-test: {n} checks, {bad} failed")
     return 1 if bad else 0
 
