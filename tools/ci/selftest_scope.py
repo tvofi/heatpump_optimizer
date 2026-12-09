@@ -105,6 +105,7 @@ import functools
 import hashlib
 import io
 import json
+import multiprocessing
 import os
 import re
 import shutil
@@ -421,6 +422,7 @@ _AT = re.compile(rf"^(openat2?|newfstatat|fstatat64|statx|faccessat2?|readlinkat
 _PLAIN = re.compile(rf"^(open|creat|stat|lstat|stat64|lstat64|access|readlink|execve)\({_STR}")
 _RET = re.compile(r"\)\s+=\s+(-?\d+)(?:<([^>]*)>)?(?:\s|$)")
 _END = re.compile(r"^(\d+)\s+\+\+\+ (?:exited with|killed by) ")   # strace -q's exit line
+_RESUMED = re.compile(r"^<\.\.\. \w+ resumed>(.*)$")
 _OPENS = ("openat", "openat2", "open", "creat")
 _EXECS = ("execve", "execveat")
 
@@ -448,6 +450,7 @@ def trace_events(lines, root: Path = ROOT):
     `<unfinished ...>` and `resumed`; a path the trace does not decorate is
     resolved against `root`, the tree the steps ran in."""
     pending: dict[str, str] = {}
+    root_s = str(root)
     for line in lines:
         m = _CALL.match(line.rstrip("\n"))
         if not m:
@@ -456,7 +459,7 @@ def trace_events(lines, root: Path = ROOT):
         if rest.endswith("<unfinished ...>"):
             pending[pid] = rest[: -len("<unfinished ...>")]
             continue
-        r = re.match(r"^<\.\.\. \w+ resumed>(.*)$", rest)
+        r = _RESUMED.match(rest)
         if r:
             if pid not in pending:
                 continue
@@ -475,7 +478,7 @@ def trace_events(lines, root: Path = ROOT):
         if call in _OPENS and ok and ret.group(2):
             path = ret.group(2)
         else:                             # an absolute `raw` replaces the base
-            path = os.path.join(base or str(root), raw)
+            path = os.path.join(base or root_s, raw)
         yield pid, call, os.path.normpath(path), ok, rest
 
 
@@ -547,6 +550,8 @@ def fold_trace(lines, root: Path, tracked: set[str], tracked_dirs: set[str],
     flags = {"index": False, "objects": False}
     gits: set[str] = set()                # the git subcommands that set `objects`
     real_root = os.path.realpath(root)
+    root_s, git_dir_s = str(root), str(git_dir)
+    gds = {git_dir_s, str(common_dir)}
     git_cmd: dict[str, str] = {}          # pid -> the git subcommand it exec'd
     realpath = functools.lru_cache(maxsize=None)(os.path.realpath)  # paths repeat by the million
     for pid, call, path, ok, line in trace_events(lines, root):
@@ -554,10 +559,10 @@ def fold_trace(lines, root: Path, tracked: set[str], tracked_dirs: set[str],
         if call in _EXECS and ok:
             git_cmd[pid] = _git_subcommand(line)
         real = realpath(path) if ok else path
-        for gd in {str(git_dir), str(common_dir)}:
+        for gd in gds:
             if real.startswith(gd + "/"):
                 sub = real[len(gd) + 1:]
-                if call in _OPENS and ok and sub == "index" and gd == str(git_dir):
+                if call in _OPENS and ok and sub == "index" and gd == git_dir_s:
                     flags["index"] = True
                 if (call in _OPENS and ok and sub.startswith("objects/")
                         and git_cmd.get(pid) not in WORKTREE_GIT):
@@ -567,8 +572,8 @@ def fold_trace(lines, root: Path, tracked: set[str], tracked_dirs: set[str],
             if cand == real_root or cand.startswith(real_root + "/"):
                 rel = cand[len(real_root) + 1:] if cand != real_root else "."
                 break
-            if cand == str(root) or cand.startswith(str(root) + "/"):
-                rel = cand[len(str(root)) + 1:] if cand != str(root) else "."
+            if cand == root_s or cand.startswith(root_s + "/"):
+                rel = cand[len(root_s) + 1:] if cand != root_s else "."
                 break
         else:
             continue
@@ -598,32 +603,70 @@ def _ignored(root: Path, paths: set[str]) -> set[str]:
     return {p for p in r.stdout.split("\0") if p}
 
 
-def fold(trace_dir: Path, steps: list[Step], root: Path = ROOT) -> tuple[dict[str, dict], list[str]]:
+_FOLD_CTX: tuple = ()   # fold()'s per-run arguments, which a forked worker inherits
+
+
+def _fold_file(src: Path) -> tuple[dict, str]:
+    """(fold_trace's entry, trace_state) of one trace file, over _FOLD_CTX."""
+    seen: dict = {}
+    with open(src, errors="replace") as fh:
+        got = fold_trace(trace_end(fh, seen), *_FOLD_CTX)
+    return got, trace_state(seen)
+
+
+def fold_jobs() -> int:
+    """How many trace files fold() reads at once: SELFTEST_FOLD_JOBS, else
+    every CPU this process may run on (P-R11-MAIN-SELFTEST-TIMEOUT: one
+    process read a push run's traces in 562 to 908 s of the job's 120 min)."""
+    env = os.environ.get("SELFTEST_FOLD_JOBS", "")
+    if env.isdigit() and int(env) > 0:
+        return int(env)
+    return len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else (os.cpu_count() or 1)
+
+
+def fold(trace_dir: Path, steps: list[Step], root: Path = ROOT,
+         jobs: int | None = None) -> tuple[dict[str, dict], list[str]]:
     """(each gated step's measured entry, the refusals): an entry folds the
     step's own trace and its waited-on bg traces; a refusal names a bg trace
     missing beside its step's own, and an EMPTY or PARTIAL trace, which
     measure less than the step read. A step with no trace of its own has no
-    entry, which drift refuses as UNMEASURED."""
+    entry, which drift refuses as UNMEASURED. Each trace file folds alone, so
+    `jobs` (default fold_jobs()) forked workers read them, largest first, and
+    the result is the one a single process gives: the self-test holds the two
+    equal."""
+    global _FOLD_CTX
     tracked, tracked_dirs = _tracked(root)
     git_dir, common_dir = _git_dirs(root)
     out: dict[str, dict] = {}
     broken: list[str] = []
+    plan = []
     for s in steps:
         if not s.gated:
             continue
         sources = [trace_dir / f"step-{s.id}.trace"] + [trace_dir / f"bg-{n}.trace" for n in s.waits_on()]
-        if not sources[0].is_file():
-            continue
+        if sources[0].is_file():
+            plan.append((s, sources))
+    files = sorted({src for _, srcs in plan for src in srcs if src.is_file()},
+                   key=lambda f: (-f.stat().st_size, str(f)))
+    jobs = min(jobs or fold_jobs(), len(files)) or 1
+    _FOLD_CTX = (root, tracked, tracked_dirs, git_dir, common_dir)
+    try:
+        if jobs == 1:
+            done = {f: _fold_file(f) for f in files}
+        else:
+            # fork: a worker inherits _FOLD_CTX rather than unpickling the tracked set per file
+            with multiprocessing.get_context("fork").Pool(jobs) as pool:
+                done = dict(zip(files, pool.map(_fold_file, files, chunksize=1)))
+    finally:
+        _FOLD_CTX = ()
+    for s, sources in plan:
         acc = {"files": set(), "probes": set(), "dirs": set(), "git": set(),
                "index": False, "objects": False}
         for src in sources:
-            if not src.is_file():
+            if src not in done:
                 broken.append(f"MISSING trace {src.name} (step {s.id}): its detached self-test left none")
                 continue
-            seen: dict = {}
-            with open(src, errors="replace") as fh:
-                got = fold_trace(trace_end(fh, seen), root, tracked, tracked_dirs, git_dir, common_dir)
-            state = trace_state(seen)
+            got, state = done[src]
             if state:
                 broken.append(f"{state} trace {src.name} (step {s.id}): "
                               + ("no traced call" if state == "EMPTY" else "its first process never exited"))
@@ -1797,6 +1840,15 @@ def self_test(wrapper: Path = ROOT / WRAPPER, workflow: Path = ROOT / WORKFLOW) 
            sorted(folded) == ["a", "slow"] and broken == []
            and sorted(fold(tdir, [x for x in st3 if x.id != "slow"] + [Step("Z", "z",
                       "steps.scope.outputs.z == 'true'", "true\n")], root)[0]) == ["a"])
+        ck("fold: forked workers fold the traces exactly as one process does",
+           fold(tdir, st3, root, jobs=3) == fold(tdir, st3, root, jobs=1) == (folded, broken)
+           and folded["a"]["files"] == ["tools/x/a.py"])
+        was_bg = (tdir / "bg-slow.trace").read_text()
+        (tdir / "bg-slow.trace").write_text("")
+        ck("fold: a refusal a forked worker finds is the one-process refusal (null control: EMPTY)",
+           fold(tdir, st3, root, jobs=3)[1] == fold(tdir, st3, root, jobs=1)[1]
+           == ["EMPTY trace bg-slow.trace (step slow): no traced call"])
+        (tdir / "bg-slow.trace").write_text(was_bg)
         # A trace strace left EMPTY or PARTIAL, or a waited-on bg trace that is
         # MISSING, measured less than the step read: refused by name, never
         # folded as a whole measurement (R10-HOTFIX-SELFTEST-SCOPE-HANG).
