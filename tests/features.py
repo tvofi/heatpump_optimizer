@@ -39338,6 +39338,8 @@ class _SysIdHost:
         self._input_health = None
         self._vent_cusum = type("_Vent", (), {"tripped": False})()
         self._away_state = away_mode.AwayState()
+        # The pump's measured heat the experiment books (R11-OWNER-FLOW-METER-HEAT-P2): none here.
+        self._flow_bias = flow_lift.FlowCurveBias()
         self._sysid = _SysIdModule.SystemIdentification(
             _SysIdModule.SysIdConfig()
         )

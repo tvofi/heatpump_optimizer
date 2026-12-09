@@ -457,7 +457,7 @@ def two_tank_active(p: ThermalParameters, state: ThermalState) -> bool:
 
 def two_zone_flow_set(
     p: ThermalParameters, valve_target: float | None, outdoor_temp: float, zone_loss: tuple[float, float],
-) -> float:
+) -> Any:
     """The curve the two-zone valve holds this step, which the store law and
     the source's lift both read. The plan lowers it between charging and the
     price peak so the tank keeps its heat for when it is worth most, which a
@@ -507,7 +507,9 @@ class MeteredStep(NamedTuple):
     passes: int = 1
 
 
-def metered_step(model: "ThermalModel", house_kw: float, dt_hours: float, step: Callable[[], Any]) -> Any:
+def metered_step(
+    model: ThermalModel, house_kw: float, dt_hours: float, step: Callable[[], ThermalState],
+) -> ThermalState:
     """One valved step whose emitters deliver the metered ``house_kw``.
 
     ``step`` runs the model's step from the same opening state each call. The
