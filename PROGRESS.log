@@ -39,3 +39,4 @@
 1796820189 CKPT prepr clean at c1935ee; final mutant pass pending snapshot 4f4f6ee9aecd
 1796820446 HB alive
 1796821051 HB alive
+1796821497 DONE stopped on body_push CARRY-LANDED; code at handoff/r11-outside-hybrid-source-p2 c1935eec11, BLOCKED.md at handoff-wip 25bb21eaf1
