@@ -1,3 +1,4 @@
 1796833751 INIT r11-outside-runs-residue-c3
 1796833760 HB alive
 1796833853 CKPT BLOCKED.md pushed cd34cae5: contributor archive 403 at proxy snapshot 13dc09f03484
+1796833859 DONE blocked: hpo-export.zip unreachable (proxy 403); BLOCKED.md at handoff-wip/r11-outside-runs-residue-c3 cd34cae5
