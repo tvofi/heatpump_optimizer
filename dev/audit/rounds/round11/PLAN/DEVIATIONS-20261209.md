@@ -35,3 +35,12 @@ the roster-drain queue (`roster_queue.py`), landing on `handoff/audit-r11-roster
 |---|---|---|---|
 | group | one group after 19 predecessors, `R11-OUTSIDE-THERMAL-PRICE` included | `R11-DOCS-SCREENSHOTS` keeps Part 1: every image not rendered from the card bundle, the absorbed supported-installs levels pass and every carry. Its `after` list is the same without `R11-OUTSIDE-THERMAL-PRICE`. `R11-DOCS-SCREENSHOTS-CARD` (S, docs) takes Part 2: every card-bundle image (docs/img/card/**, docs/img/model/card-dhw-band-weekly.png, any readme image the card renders), `after: R11-OUTSIDE-THERMAL-PRICE, R11-DOCS-SCREENSHOTS` | The closure-slip analysis (r11/local-reports/closure-slip-20261209T0407Z.md) puts the chain at SEAM-product-text, OWNER-LANGUAGES, OUTSIDE-THERMAL-PRICE, DOCS-SCREENSHOTS, with DOCS-SCREENSHOTS a 34.5 h serial tail. Only the card-bundle images can move with THERMAL-PRICE (it edits the card and docs/dashboard-card.md), so the rest no longer wait for it. The tail after THERMAL-PRICE becomes an S group. |
 | scope | the owner item of 2026-12-05 22:45Z | unchanged across the two parts; neither part drops an image, and both carry the three verdicts, the before and after pairs and the null control | Owner ruling: no gated group is descoped. |
+
+## Deviation (z): `R11-NIGHTLY-COLD-RANK` split into P1 and P2; re-cut after a third revise (2026-12-09T17:33Z)
+
+| | Plan | Now | Reason |
+|---|---|---|---|
+| group | one design for #4183's cold all-off ranking (D0-s3-02) | P1 is the minimal shape that unblocks #4183 (critical path); P2 runs after P1 merges, on the same seam, one after the other | Orchestrator ruling of 2026-12-09 on the `decision: orchestrator` point that design-verdict `1ea63b2694` routed (the P1/P2 split and P2 after P1). |
+| design | revisions `3728067c71`, `d9cc2de04d`, `da1848617a` | a re-cut written fresh from origin/main, not an amendment of `da1848617a` | design-review.md, three notes at most: `1ea63b2694` is the third revise. Its two open points are the re-cut's first requirements, and one the minimal shape cannot close becomes a named carry. Findings `611e5b4786` and `451c9557a2` record closed stay closed. |
+| carries | the drift carry (roster `19042bcc4c`) | kept; the re-cut instruction and this ruling appended as carries through roster_edit on `handoff/audit-r11-roster` | Carries route to live groups (owner ruling 2026-12-04). |
+| edges | none | no new group; P2 is a later part of the same group, dispatched only after P1 merges and after an approving verdict quotes this ruling | Same seam, serial. |
