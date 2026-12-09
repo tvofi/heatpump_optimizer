@@ -235,12 +235,10 @@ for label, two_zone, price_key, weather_key in SCENARIOS:
     # spends 3.35 against the optimizer's 4.02 but ends 4.3 kWh colder, which
     # settles at 1.01 SEK. Its true cost is 4.36.
     caps = optimizer._settlement_caps(outdoor)
-    opt_end = optimizer._replay_end_state(
-        state, optimized, outdoor, wind, rain, solar, DT
-    )
-    greedy_end = optimizer._replay_end_state(
-        state, candidates["greedy cheapest"], outdoor, wind, rain, solar, DT
-    )
+    day = WeatherSeries(
+        outdoor_temps=outdoor, wind_speeds=wind, precipitation=rain, solar_radiation=solar)
+    opt_end = optimizer._replay_end_state(state, optimized, day, DT)
+    greedy_end = optimizer._replay_end_state(state, candidates["greedy cheapest"], day, DT)
     greedy_settled = greedy["cost"] + optimizer._deferred_energy_cost(
         opt_end, greedy_end, price_series, outdoor, caps=caps
     )

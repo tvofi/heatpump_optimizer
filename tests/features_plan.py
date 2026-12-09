@@ -4012,15 +4012,16 @@ R.check(
     f"_best_runs {_orr_best_calls}, re-solve None {_orr_rr_none}",
 )
 
+R.section("R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source in the objective")
 # -- R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source
 # inside the objective. A source with a cost prices its heat in both objective
 # twins, caps the terminal refill and is replayed; the reference never sees it.
 import math as _hs_math  # noqa: E402
 from dataclasses import replace as _hs_replace  # noqa: E402
 
-from heatpump_optimizer.thermal_model import WeatherSeries as _hs_WS  # noqa: E402
-from heatpump_optimizer import valve_store as _hs_vs  # noqa: E402
-from heatpump_optimizer.valve_store import SecondSource as _hs_Src  # noqa: E402
+# Read through the optimizer, which imports each: the span's seam is the plan's.
+_hs_WS, _hs_Src = _dsp_om.WeatherSeries, _dsp_om.SecondSource
+_hs_vs = SimpleNamespace(priced_source=_dsp_om.priced_source, end_price=_dsp_om.end_price)
 
 _HS_N = 48
 _hs_steps = np.arange(_HS_N)
