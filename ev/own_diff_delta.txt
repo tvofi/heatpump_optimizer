@@ -1,0 +1,71 @@
+32,36c32,51
+<                  price_sigma=horizon.price_sigma,
+<                  humidity=_humidity_with_data(horizon.humidity),
+<                  external_heat_kw=self._external_heat_forecast(n),
+< +                fuel_sek_per_kwh={WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)},
+<              ),
+---
+>              blank,
+>          )
+>  
+> -    def series(self, external_heat_kw: np.ndarray | None) -> ForecastSeries:
+> +    def series(self, external_heat_kw: np.ndarray | None, fuel_sek_per_kwh: Mapping[str, float | None] | None = None) -> ForecastSeries:
+>          """The solve's forecast; the live plan and the what-if it is differenced
+>          against build it alike, the price sigma (#34) and humidity (#21) included."""
+>          return ForecastSeries(
+>              precipitation=self.precipitation, solar_radiation=self.solar_radiation,
+>              price_known=self.price_known, pv_surplus=self.pv_surplus, price_sigma=self.price_sigma,
+>              humidity=_humidity_with_data(self.humidity), external_heat_kw=external_heat_kw,
+> +            fuel_sek_per_kwh=fuel_sek_per_kwh,
+>          )
+>  
+>  
+>              **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action),
+>              start_time=solve_now,
+>              approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
+> -            forecast=horizon.series(self._external_heat_forecast(n)),
+> +            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}),
+38a54
+>                  dhw_pins=dhw_pins,
+1844,1845c1860,1869
+< +
+<  sys.exit(R.close("FEATURE CHECKS (surface)"))
+---
+>  
+>  # ---------------------------------------------------------------------------
+>  # R11-D12-apply-schedule-dhw (survey P2-G2): the what-if editor's "Save as my
+>          )
+>  
+>  
+> -
+>  R.section("R11-SEAM-product-text: a refusal carries no English text (#3798)")
+>  
+>  # A refusal reaches the user in their language only if nothing English is
+1848a1873
+>  # v10.2.3: Toolchain freshness, mutation pins, review fixes. The stamp empties the list; the
+1851d1875
+<  config_flow # R11-D12-tank-ambient: the heat-storage page gains a collapsed plant_room section holding tank_room_temperature (a NumberSelector, -10..35 °C, default 20.0), so the seed and the seeded and plain renders each gain the section; every moved leaf is "present on one side only", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture stores the option, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
+2117,2118c2141,2142
+< - "class_excess_loc": 16992,
+< + "class_excess_loc": 17038,
+---
+> - "class_excess_loc": 16930,
+> + "class_excess_loc": 16975,
+2122,2126d2145
+<   "import_cycle_modules": 0,
+<   "in_function_copies": 11,
+<   "max_cc": 44,
+< - "max_class_loc": 7627,
+< + "max_class_loc": 7628,
+2130,2131c2149,2150
+< - "module_excess_loc": 21670,
+< + "module_excess_loc": 21708,
+---
+> - "module_excess_loc": 21483,
+> + "module_excess_loc": 21521,
+2133,2134c2152,2153
+< - "recorded_at": "3d17024009b483b193bb7418f2eb9c3c14dcc109",
+< + "recorded_at": "004f30d3f57ac9e9c82076b3eeba6d30821c2e62",
+---
+> - "recorded_at": "0dca3ae40a2b4215429fef610fdf3c5f73770c04",
+> + "recorded_at": "e55e4ede189ab2ae3122499ccbd7f4949bf81bae",

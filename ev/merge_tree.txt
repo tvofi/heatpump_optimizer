@@ -1,0 +1,5 @@
+merge-base c9ec8f16b572d8ba983ef8753a3cfea38d0cf562 origin/main 0f62c9d2cc74fede129f514a484e58f5d0f5da92
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+cad16ff54455edd174f1057745682e588f425033
+rc=0
