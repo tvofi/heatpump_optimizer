@@ -52406,8 +52406,9 @@ async def _rc2_press(cls, setup):
     try:
         await ent.async_press()
     except Exception as err:  # noqa: BLE001 - an untranslated escape is the defect's shape
-        return type(err).__name__, getattr(err, "translation_key", None), coord
-    return None, None, coord
+        return type(err).__name__, getattr(err, "translation_key", None), coord, getattr(
+            err, "translation_placeholders", None)
+    return None, None, coord, None
 
 
 def _rc2_sysid_off(coord):
@@ -52441,9 +52442,10 @@ R.check(
     and _rc2_off[2]._sysid.phase == "idle"
     and _rc2_on[:2] == (None, None) and _rc2_on[2]._sysid.phase == "armed"
     and _rc2_recent[:2] == (_rc2_sve.__name__, "system_identification_not_armed_fit_recent_no_flow")
-    and _rc2_recent[2]._sysid.phase == "idle",
+    and _rc2_recent[2]._sysid.phase == "idle"
+    and sorted(_rc2_recent[3] or ()) == ["entry_ids", "fit_days", "fit_min_days"],
     f"option off -> {_rc2_off[:2]} phase {_rc2_off[2]._sysid.phase!r}; "
-    f"ran just now -> {_rc2_recent[:2]}; "
+    f"ran just now -> {_rc2_recent[:2]} {_rc2_recent[3]}; "
     f"option on -> {_rc2_on[:2]} phase {_rc2_on[2]._sysid.phase!r}",
 )
 R.check(
@@ -95001,8 +95003,8 @@ R.check(
 
 
 # R11-SEAM-REASON-TEXT-SPLICE: a refused press names its cause in the user's language. The press used to splice
-# arm_refusal's English into {reason}, so sv and de read an English fragment. The census drives every cause
-# ARM_REFUSAL_KEYS lists from real inputs (asserting it reached each), and reads the catalogue each raises under:
+# arm_refusal's English into {reason}, so sv and de read an English fragment. The census drives every cause in
+# ARM_REFUSAL_KEYS from real inputs and asserts it reached each. It reads the catalogue each cause raises under:
 # en spells exactly the text the press spliced (null control), sv and de carry none of the cause's English words.
 from heatpump_optimizer.thermal_model import ThermalParameters as _rts_plant  # noqa: E402
 
@@ -95056,10 +95058,11 @@ def _rts_english_words(lang, cause):
 
 R.check(
     "every cause arm_refusal answers is reached from real inputs, and is the key the census names "
-    "(precondition: the census drives each of ARM_REFUSAL_KEYS)",
+    "(precondition: the census drives each of ARM_REFUSAL_KEYS); the switch off answers the keyed 'disabled'",
     _rts_running_armed is True
     and {k: getattr(c, "key", None) for k, c in _rts_causes.items()} == {k: k for k in _rts_causes}
-    and sorted(_rts_causes) == sorted(_cp_sid.ARM_REFUSAL_KEYS),
+    and sorted(_rts_causes) == sorted(_cp_sid.ARM_REFUSAL_KEYS)
+    and getattr(_rts(cfg=_CpOffCfg()), "key", None) == "disabled",
     repr({k: (getattr(c, "key", None), str(c)) for k, c in _rts_causes.items()}),
 )
 R.check(
