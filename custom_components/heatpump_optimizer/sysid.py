@@ -666,10 +666,7 @@ def slab_mode_identifiability(params: ThermalParameters) -> tuple[bool, str]:
     c_s = float(params.slab_thermal_mass)
     k_s = float(params.slab_heat_transfer)
     if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):
-        return False, (
-            "slab constants not configured; the two-state slab fit cannot "
-            "be seeded on this plant"
-        )
+        return False, ArmCause("slab_unconfigured")
     return True, "ok"
 
 
@@ -1345,7 +1342,56 @@ def night_gains_prior_kw(plant: ThermalParameters, config: SysIdConfig) -> float
     ]))
 
 
-def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) -> str | None:
+#: Each part of an arm's cause, in English (R11-SEAM-REASON-TEXT-SPLICE).
+_ARM_CAUSE_TEXT = {
+    "converged": "house already converged",
+    "fit_recent": "ran {fit_days} days ago; waiting for the {fit_min_days} day minimum",
+    "probe_recent": "the ceiling probe ran {probe_days} days ago, waiting for the {probe_min_days} day minimum",
+    "running": "an experiment is already armed or running",
+    "sweep_no_flow": "no metered flow set-point to sweep",
+    "sweep_narrow": "the configured power band is too narrow to sweep",
+    "slab_unconfigured": "slab constants not configured; the two-state slab fit cannot be seeded on this plant",
+    "cannot_arm": "the experiment cannot be armed now",
+    "disabled": "disabled",
+}
+#: A refused fit joined to why the probe cannot run instead: ``armable``'s
+#: two composite refusals, one key per pair.
+_ARM_CAUSE_TEXT.update({
+    f"{fit}_{probe}": _ARM_CAUSE_TEXT[fit] + sep + probe_text
+    for fit in ("converged", "fit_recent")
+    for probe, sep, probe_text in (
+        ("no_flow", ", and ", "no metered flow set-point to probe the ceiling on"),
+        ("probe_recent", "; ", _ARM_CAUSE_TEXT["probe_recent"]),
+    )
+})
+#: The causes ``arm_refusal`` answers a press with, each one translation key
+#: ``system_identification_not_armed_<key>`` (``disabled`` has its own).
+ARM_REFUSAL_KEYS = (
+    "running", "sweep_no_flow", "sweep_narrow", "slab_unconfigured", "cannot_arm",
+    "converged_no_flow", "fit_recent_no_flow", "converged_probe_recent", "fit_recent_probe_recent",
+)
+
+
+class ArmCause(str):
+    """Why an arm waits or was refused: the English text, which the published
+    result and the log carry, keyed so a press can raise it in the user's
+    language (``key``, and ``values`` its placeholders), as
+    ``DHWWindowError.reason`` keys a window refusal."""
+
+    key: str
+    values: dict[str, str]
+
+    def __new__(cls, key: str, **values: str) -> ArmCause:
+        cause = super().__new__(cls, _ARM_CAUSE_TEXT[key].format(**values))
+        cause.key, cause.values = key, values
+        return cause
+
+    def __getnewargs_ex__(self) -> tuple[tuple[str], dict[str, str]]:
+        """A copy (``dataclasses.asdict``, ``deepcopy``) is built from the key."""
+        return (self.key,), dict(self.values)
+
+
+def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) -> ArmCause | None:
     """Why the ceiling probe's clock refuses a run now, or ``None``.
 
     The clock is the store's newest PROBE sample, which persists, or the
@@ -1361,7 +1407,7 @@ def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) -> 
     if since is None or (now_s - since) / 86400.0 >= wait:
         return None
     days = (now_s - since) / 86400.0
-    return f"the ceiling probe ran {days:.1f} days ago, waiting for the {wait:.0f} day minimum"
+    return ArmCause("probe_recent", probe_days=f"{days:.1f}", probe_min_days=f"{wait:.0f}")
 
 
 def armable(
@@ -1404,30 +1450,30 @@ def armable(
     if why is None:
         return KIND_FIT, waits or ""
     if probe is None:
-        return None, f"{why}, and no metered flow set-point to probe the ceiling on"
+        return None, ArmCause(f"{why.key}_no_flow", **why.values)
     if waits is not None:
-        return None, f"{why}; {waits}"
+        return None, ArmCause(f"{why.key}_{waits.key}", **why.values, **waits.values)
     return KIND_PROBE, ""
 
 
-def _fit_waits(cfg: SysIdConfig, now: datetime, last_run: datetime | None, learner_samples: int) -> str | None:
+def _fit_waits(cfg: SysIdConfig, now: datetime, last_run: datetime | None, learner_samples: int) -> ArmCause | None:
     """Why the fit may not arm now, or ``None``: the house learner converged,
     or the fit's own clock waits."""
     if learner_samples >= cfg.converged_samples:
-        return "house already converged"
+        return ArmCause("converged")
     days = None if last_run is None else utc_elapsed_seconds(now, last_run) / 86400.0
     if days is None or days >= cfg.min_days_between_runs:
         return None
-    return f"ran {days:.1f} days ago; waiting for the {cfg.min_days_between_runs:.0f} day minimum"
+    return ArmCause("fit_recent", fit_days=f"{days:.1f}", fit_min_days=f"{cfg.min_days_between_runs:.0f}")
 
 
 def _sweep_armable(probe: DrawRange | None, sweep: Sequence[tuple[int, float]]) -> tuple[str | None, str]:
     """The sweep button's press: the sweep and its upper cost bound, every
     level at the band top, or why this install cannot run one."""
     if probe is None:
-        return None, "no metered flow set-point to sweep"
+        return None, ArmCause("sweep_no_flow")
     if len(sweep) < SWEEP_MIN_LEVELS:
-        return None, "the configured power band is too narrow to sweep"
+        return None, ArmCause("sweep_narrow")
     top_kw = max(kw for _rows, kw in sweep)
     return KIND_SWEEP, (
         f"up to {len(sweep) * CYCLE_HOURS * top_kw:.1f} kWh ({len(sweep)} levels of "
@@ -2815,13 +2861,13 @@ def arm_from_config(
 
 
 #: ``arm_refusal``'s answer when the options page has the experiment off.
-ARM_REFUSED_DISABLED = "disabled"
+ARM_REFUSED_DISABLED = ArmCause("disabled")
 
 
 def arm_refusal(
     ident: SystemIdentification, now: datetime, config: Any, plant: ThermalParameters,
     learner_samples: int, draw: DrawRange, sweep: bool = False,
-) -> str | None:
+) -> ArmCause | None:
     """``arm_from_config``, answering why nothing was armed (``None``: armed).
 
     The press that asked must hear a refusal (D10-s1-02): ``ARM_REFUSED_DISABLED``
@@ -2833,5 +2879,6 @@ def arm_refusal(
     if not config.system_identification_enabled:
         return ARM_REFUSED_DISABLED
     if ident.active:
-        return "an experiment is already armed or running"
-    return ident.result.reason or "the experiment cannot be armed now"
+        return ArmCause("running")
+    reason = ident.result.reason
+    return reason if isinstance(reason, ArmCause) and reason.key in ARM_REFUSAL_KEYS else ArmCause("cannot_arm")

@@ -42770,7 +42770,13 @@ _ET_KEYS = {
     "run_optimization_no_prices": {"entry_ids"},
     # D10-s1-02: the system-identification press's two refusals.
     "system_identification_disabled": {"entry_ids"},
-    "system_identification_not_armed": {"entry_ids", "reason"},
+    # R11-SEAM-REASON-TEXT-SPLICE: one key per refusal cause (sysid.ARM_REFUSAL_KEYS), filled with its values.
+    **{f"system_identification_not_armed_{k}": {"entry_ids"} for k in (
+        "running", "sweep_no_flow", "sweep_narrow", "slab_unconfigured", "cannot_arm", "converged_no_flow")},
+    "system_identification_not_armed_fit_recent_no_flow": {"entry_ids", "fit_days", "fit_min_days"},
+    "system_identification_not_armed_converged_probe_recent": {"entry_ids", "probe_days", "probe_min_days"},
+    "system_identification_not_armed_fit_recent_probe_recent": {
+        "entry_ids", "fit_days", "fit_min_days", "probe_days", "probe_min_days"},
     "run_optimization_solve_failed": {"entry_ids"},
     "simulate_plan_no_plan": {"entry_ids"},
     "simulate_plan_no_prices": {"entry_ids"},
@@ -52434,7 +52440,7 @@ R.check(
     _rc2_off[:2] == (_rc2_sve.__name__, "system_identification_disabled")
     and _rc2_off[2]._sysid.phase == "idle"
     and _rc2_on[:2] == (None, None) and _rc2_on[2]._sysid.phase == "armed"
-    and _rc2_recent[:2] == (_rc2_sve.__name__, "system_identification_not_armed")
+    and _rc2_recent[:2] == (_rc2_sve.__name__, "system_identification_not_armed_fit_recent_no_flow")
     and _rc2_recent[2]._sysid.phase == "idle",
     f"option off -> {_rc2_off[:2]} phase {_rc2_off[2]._sysid.phase!r}; "
     f"ran just now -> {_rc2_recent[:2]}; "
@@ -94991,6 +94997,80 @@ R.check(
     and _cp_sid.arm_refusal(_cp_off, _CP_T0, _CpOffCfg(), None, 482, _cp_dr.DrawRange())
     == _cp_sid.ARM_REFUSED_DISABLED,
     f"{_cp_on.active} {_cp_on.result.reason!r}",
+)
+
+
+# R11-SEAM-REASON-TEXT-SPLICE: a refused press names its cause in the user's language. The press used to splice
+# arm_refusal's English into {reason}, so sv and de read an English fragment. The census drives every cause
+# ARM_REFUSAL_KEYS lists from real inputs (asserting it reached each), and reads the catalogue each raises under:
+# en spells exactly the text the press spliced (null control), sv and de carry none of the cause's English words.
+from heatpump_optimizer.thermal_model import ThermalParameters as _rts_plant  # noqa: E402
+
+
+class _RtsSilent(_cp_sid.SystemIdentification):
+    """An arm refused with no cause published: ``arm_refusal``'s own fallback."""
+
+    def arm(self, *args, **kwargs):
+        return False
+
+
+def _rts(samples=482, cfg=None, draw=None, plant=None, last_run=None, sweep=False, ident=None):
+    ident = ident if ident is not None else _cp_sid.SystemIdentification(_cp_cfg())
+    ident.last_run = last_run
+    return _cp_sid.arm_refusal(ident, _CP_T0, _CpOnCfg() if cfg is None else cfg, plant, samples,
+                               _cp_dr.DrawRange() if draw is None else draw, sweep)
+
+
+_rts_probe = _CpOnCfg(_CP_PROBE_CFG)
+_rts_recent = _CP_T0 - timedelta(days=3)
+_rts_running = _cp_sid.SystemIdentification(_cp_cfg())
+_rts_running_armed = _cp_sid.arm_from_config(_rts_running, _CP_T0, _rts_probe, None, 482, _cp_dr.DrawRange())
+_rts_causes = {
+    "running": _rts(cfg=_rts_probe, ident=_rts_running),
+    "sweep_no_flow": _rts(plant=_rts_plant(), sweep=True),
+    "sweep_narrow": _rts(cfg=_rts_probe, plant=_rts_plant(min_electrical_power=2.0, max_electrical_power=2.0),
+                         sweep=True),
+    "slab_unconfigured": _rts(samples=150, plant=_rts_plant(slab_heat_transfer=0.0)),
+    "cannot_arm": _rts(ident=_RtsSilent(_cp_cfg())),
+    "converged_no_flow": _rts(),
+    "fit_recent_no_flow": _rts(samples=150, last_run=_rts_recent),
+    "converged_probe_recent": _rts(cfg=_rts_probe, draw=_cp_probe_store(12, 1)),
+    "fit_recent_probe_recent": _rts(samples=150, cfg=_rts_probe, draw=_cp_probe_store(12, 1), last_run=_rts_recent),
+}
+_RTS_PRE = "System identification was not armed for {entry_ids}: "
+_rts_cat = _ET_FILES
+
+
+def _rts_render(lang, cause):
+    return _rts_cat[lang][f"system_identification_not_armed_{cause.key}"]["message"].format(
+        entry_ids="E", **cause.values)
+
+
+def _rts_english_words(lang, cause):
+    return sorted(w for w in set(_et_re.findall(r"[a-z]{4,}", str(cause)))
+                  if _et_re.search(rf"\b{w}\b", _rts_render(lang, cause)))
+
+
+R.check(
+    "every cause arm_refusal answers is reached from real inputs, and is the key the census names "
+    "(precondition: the census drives each of ARM_REFUSAL_KEYS)",
+    _rts_running_armed is True
+    and {k: getattr(c, "key", None) for k, c in _rts_causes.items()} == {k: k for k in _rts_causes}
+    and sorted(_rts_causes) == sorted(_cp_sid.ARM_REFUSAL_KEYS),
+    repr({k: (getattr(c, "key", None), str(c)) for k, c in _rts_causes.items()}),
+)
+R.check(
+    "null control: each cause's en message is exactly the English the press spliced into {reason}",
+    all(_rts_render("en", c) == _RTS_PRE.format(entry_ids="E") + str(c) for c in _rts_causes.values()),
+    repr([(k, _rts_render("en", c)) for k, c in _rts_causes.items()
+          if _rts_render("en", c) != _RTS_PRE.format(entry_ids="E") + str(c)]),
+)
+R.check(
+    "sv and de render each refusal's cause in their language: no English word of the cause in the message",
+    all(not _rts_english_words(lang, c) and _rts_render(lang, c) != _rts_render("en", c)
+        for lang in ("sv", "de") for c in _rts_causes.values()),
+    repr([(lang, k, _rts_english_words(lang, c)) for lang in ("sv", "de") for k, c in _rts_causes.items()
+          if _rts_english_words(lang, c)]),
 )
 
 

@@ -529,8 +529,32 @@
     "system_identification_disabled": {
       "message": "Systemidentifiering är avstängd för {entry_ids}: slå på \"Tillåt ett engångsförsök för att mäta huset\" i alternativen för att aktivera den"
     },
-    "system_identification_not_armed": {
-      "message": "Systemidentifiering aktiverades inte för {entry_ids}: {reason}"
+    "system_identification_not_armed_running": {
+      "message": "Systemidentifiering aktiverades inte för {entry_ids}: ett försök är redan förberett eller pågår"
+    },
+    "system_identification_not_armed_sweep_no_flow": {
+      "message": "Systemidentifiering aktiverades inte för {entry_ids}: det finns inget framledningsbörvärde med uppmätt effekt att göra effektsvepet med"
+    },
+    "system_identification_not_armed_sweep_narrow": {
+      "message": "Systemidentifiering aktiverades inte för {entry_ids}: det inställda effektbandet är för smalt för ett effektsvep"
+    },
+    "system_identification_not_armed_slab_unconfigured": {
+      "message": "Systemidentifiering aktiverades inte för {entry_ids}: plattans konstanter är inte inställda, så tvåtillståndsanpassningen av plattan kan inte startas för det här huset"
+    },
+    "system_identification_not_armed_cannot_arm": {
+      "message": "Systemidentifiering aktiverades inte för {entry_ids}: försöket kan inte förberedas nu"
+    },
+    "system_identification_not_armed_converged_no_flow": {
+      "message": "Systemidentifiering aktiverades inte för {entry_ids}: huset är redan inlärt, och det finns inget framledningsbörvärde med uppmätt effekt att prova taket med"
+    },
+    "system_identification_not_armed_fit_recent_no_flow": {
+      "message": "Systemidentifiering aktiverades inte för {entry_ids}: kördes för {fit_days} dagar sedan; väntar tills minst {fit_min_days} dagar har gått, och det finns inget framledningsbörvärde med uppmätt effekt att prova taket med"
+    },
+    "system_identification_not_armed_converged_probe_recent": {
+      "message": "Systemidentifiering aktiverades inte för {entry_ids}: huset är redan inlärt; takprovet kördes för {probe_days} dagar sedan, väntar tills minst {probe_min_days} dagar har gått"
+    },
+    "system_identification_not_armed_fit_recent_probe_recent": {
+      "message": "Systemidentifiering aktiverades inte för {entry_ids}: kördes för {fit_days} dagar sedan; väntar tills minst {fit_min_days} dagar har gått; takprovet kördes för {probe_days} dagar sedan, väntar tills minst {probe_min_days} dagar har gått"
     },
     "simulate_plan_failed": {
       "message": "Simuleringen kunde inte köras för {entry_ids}"
