@@ -1,0 +1,2 @@
+mutant_run: per-mutant timeout 162s = max(60, 3 x max(no recorded script, this host's baseline 54.2s))
+rc=0
