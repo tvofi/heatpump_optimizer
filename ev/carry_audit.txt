@@ -1,0 +1,6 @@
+NOTE body item 53cbf50d: R11-TRAIN-THROUGHPUT: R11-TRAIN-THROUGHPUT resolved on origin/handoff/audit-r11-roster
+NOTE body item 05f6f03b: R11-TRAIN-THROUGHPUT: R11-TRAIN-THROUGHPUT resolved on origin/handoff/audit-r11-roster
+NOTE body item 3d8ff069: R11-TRAIN-THROUGHPUT: R11-TRAIN-THROUGHPUT resolved on origin/handoff/audit-r11-roster
+NOTE body item 0ed56677: R11-TRAIN-THROUGHPUT: R11-TRAIN-THROUGHPUT resolved on origin/handoff/audit-r11-roster
+NOTE body item 5338eebe: dismissed:decision: owner per design a37706d599 section 6
+CARRY-AUDIT: 5 finding item(s): 5 routed, 0 unrouted, 0 bad destination(s)

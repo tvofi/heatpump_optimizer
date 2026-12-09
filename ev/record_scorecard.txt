@@ -1,0 +1,4 @@
+OK       0.0s launch
+OK       4.7s scorecard
+OK       0.0s unread
+selftest_scope: recorded 1 step(s) into /tmp/tmp.4Q2K5xRJIl/wt/tools/ci/selftest_closures.json; 0 failed [], 0 broken trace(s)
