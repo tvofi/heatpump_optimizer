@@ -1,33 +1,38 @@
-Fix review: blocked 64e893421b5939679c75b4686a79acd83f4587e6 harness: fixture-not-production-shape: the cited partial re-runs list carried-over codeql jobs with run_attempt equal to the run's, so the fix never fires and check 26 pins the real failure as expected
+Fix review: merge 39f6b9a2e3d747c16a1597ab9d93e93e174743c0
 
-bus-nonce: 480eb3c520a4bcd8f9f065d7559805cd
+bus-nonce: 7e41576fe7117601deba5a8b94f13583
+pending-ci: gate
 
-## Block
+## Scope
 
-The fix rests on the premise that a partial re-run lists a carried-over codeql job with a `run_attempt` below the run's. The two runs the body cites contradict that. Read through the REST jobs API at review time:
+Round 2. This is a delta review over the reviewed head 64e893421b5939679c75b4686a79acd83f4587e6, by the packet's `## Review scope: delta`. The delta touches `tools/ci/codescan_wait.py` only, so it does not reach `custom_components/` and does not widen the review. D12 is not reached, and the `--kernels` run is not owed.
 
-- Run 48272629671 (#4154). At attempt 3, the jobs whose pr-contract job 148249533702 failed list each codeql leg under a new job id with `run_attempt: 3` and `steps: []`. Their `started_at`/`completed_at` are copied from attempt 2: python is 148247557699 against 148195888307, started 09:40:24Z. At attempt 4, the `filter=latest` listing has the codeql legs at `run_attempt: 4` with `steps: []`.
-- Run 48023103397 (#4120, job 147957456207). At attempt 3 the codeql legs list `run_attempt: 3` with `steps: []` and attempt 2's 2026-12-08T08:50:05Z `started_at`. At attempt 4 they list `run_attempt: 4`.
+## Previous finding
 
-I replayed these listings through the head's `settled(jobs, attempt)` and `legs_uploaded(jobs, attempt)`. All three return `settled False`, `legs []` (ev/replay-real-listings-at-head.txt). So at this head `pr-contract` still fails closed on both cited runs with "this run's codeql jobs were not listed finished after 600 s".
+Round 1 blocked on `harness: fixture-not-production-shape`. It is resolved:
 
-The self-test explains why it stays green:
-- Check 25's fixture (`run_attempt` 1 under a run at attempt 2) is a shape GitHub did not produce in either cited run.
-- Check 26 (`run_attempt` equal to the run's, `steps: []`) is the production shape, and it asserts that this shape FAILs.
-
-The "failing test first" null control therefore shows that the fixture fails, not that the production failure is fixed.
-
-Signal that does separate the two cases, offered rather than prescribed: a carried-over job's `started_at` predates the attempt's `run_started_at` (`actions/runs/{id}/attempts/{n}`; attempt 4 of 48272629671 started 11:36:18Z, its codeql legs 09:40-09:41Z). A current-attempt leg that is mid-write starts after it. A re-cut must pin a fixture taken from a real listing (the ev/ JSON files), and must keep 23b and the mid-write control.
+- The rule now reads a carried-over leg as one whose `started_at` falls strictly before the listed run's `run_started_at`.
+- I re-fetched six live jobs listings myself through REST at review time. They are runs 48272629671 and 48023103397, at attempts 3 and 4 and at `filter=latest`, each beside `actions/runs/<id>/attempts/<n>`. I replayed them through the head's `settled`/`legs_uploaded`.
+- All six read `settled True`, legs `['actions', 'javascript-typescript', 'python']` (ev/replay-live-at-head.txt). At 64e89342 the same shape read `settled False`, `legs []`.
+- The live codeql rows match self-test fixture checks 25 to 27 field for field: job ids, `run_attempt`, `started_at` and `run_started_at`.
+- Check 26's real attempt-2 stamp (09:39:25Z) matches the live `attempts/2` (ev/run48272629671-attempt2-started.txt).
 
 ## Findings
 
-none
+- Residual: a hand mutant on line 120 survives the self-test (ev/mutants-at-head.txt `drop-began-guard`). It removes the job-side `began is not None` guard. The body says "an absent, unreadable or zoneless stamp on **either** side carries nothing over", but only the run side is pinned (check 27). Under the mutant, a completed job whose `steps` key is present and whose `started_at` is missing raises TypeError instead of falling through to its step rows. That turns a pass into a crash, which is stricter and never a false pass. GitHub lists `started_at` on every completed job in all six live listings. Carry: dismissed: the mutant can only fail closed on a shape GitHub did not produce, so it weakens no gate; a one-line test can pin the job side when the file is next touched
 
 ## Evidence
 
-- RESULT: head reviewed 64e893421b5939679c75b4686a79acd83f4587e6 (ev/HEAD.txt); round 1, full scope. Carry: dismissed: evidence, not a finding
-- RESULT: `python3 -I tools/ci/codescan_wait.py --self-test` at head: 28 checks, 0 failed (ev/selftest-head.txt), matching the body's figure. Carry: dismissed: evidence, not a finding
-- RESULT: real listings replayed through the head's code: settled False and no legs on all three (ev/run*-jobs*.json, ev/replay-real-listings-at-head.txt). Carry: dismissed: evidence, not a finding
+- RESULT: head reviewed 39f6b9a2e3d747c16a1597ab9d93e93e174743c0 (ev/HEAD.txt); the PR's live head reads the same through REST. Carry: dismissed: evidence, not a finding
+- RESULT: `python3 -I tools/ci/codescan_wait.py --self-test` at head: 28 checks, 0 failed (ev/selftest-head.txt). This matches the body. Carry: dismissed: evidence, not a finding
+- RESULT: hand mutants at head (ev/mutants-at-head.txt), 12 in all: 10 killed, 1 survivor, and 1 equivalent survivor that is not counted. Carry: dismissed: evidence, not a finding
+  - Killed, by the self-test going red or crashing: `<`→`<=` (check 27's equal row), compare→True, compare→False, the tz guard dropped, the no-`steps`→False change, `source()` passed `run_attempt`, `run()` passed None, the success gate dropped, the run-side None guard dropped, and the ValueError swallow dropped.
+  - Survived: `drop-began-guard` (see Findings).
+  - Equivalent survivor: `nostamp-guard`.
+- RESULT: `mutant_run.py --list` at head lists line-level mutants on the diff (ev/mutant-list.txt is the run's output). The body's 13 production PROOF lines were not re-run. Per fix-review step 11 I cite CI instead: `tests / mutation` success at this head (packet digest). Carry: dismissed: evidence, not a finding
+- RESULT: vacuous probe (proto/vacuous-probe): `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (ev/vacuous-probe.txt). Carry: dismissed: evidence, not a finding
 - RESULT: `git merge-tree --write-tree origin/main <head>` rc=0, no conflict (ev/merge-tree.txt). Carry: dismissed: evidence, not a finding
-- RESULT: `merge_train.py classify` printed `GREEN 64e89342... pending: none red: none` (ev/classify.txt). CI is green; the block is on the harness and the fix, not on CI. Carry: dismissed: evidence, not a finding
-- RESULT: mutation re-run, D12 matrix, vacuous probe: not run. The block does not turn on them, and the diff touches no `custom_components/` or `www/` (D12 not reached). Carry: dismissed: evidence, not a finding
+- RESULT: VERSION, the manifest, RELEASE_NOTES.md and tests/golden/ are untouched over the three-dot range (ev/version-claims-untouched.txt is empty). The PR diff is `tools/ci/codescan_wait.py` and `dev/programme/delivery/4199.md` only. Carry: dismissed: evidence, not a finding
+- RESULT: `tests / nightly-status` reads failure in the packet digest. It is outside `merge_train.py owed-reds` (ev/owed-reds.txt, 22 names), so it is neither owed an answer nor a block. Carry: dismissed: evidence, not a finding
+- RESULT: `ubuntu-latest` runs `pr-contract` on its system python, 3.12. `datetime.fromisoformat` accepts the `Z` suffix from 3.11, and the self-test ran here on 3.14.7. Carry: dismissed: evidence, not a finding
+- RESULT: `merge_train.py classify <head> --pr 4199` polled from 14:50 to 15:17Z, about 60 s apart. Every run printed `WAIT 39f6b9a2... pending: gate red: none` (ev/classify.txt). No red at this head. The verdict returns with `pending-ci: gate` for the relay to post once CI is green. Carry: dismissed: evidence, not a finding
