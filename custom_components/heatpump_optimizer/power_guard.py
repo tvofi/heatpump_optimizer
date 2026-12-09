@@ -27,6 +27,7 @@ its shape is a de-risking decision:
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -37,6 +38,8 @@ import numpy as np
 from . import const
 from .drift import EvidenceNotes, utc_elapsed_seconds
 from .thermal_model import dhw_enabled_from_config
+
+_LOGGER = logging.getLogger(__name__)
 
 #: Consecutive agreeing projections needed to engage or release.
 HYSTERESIS_SAMPLES = 2
@@ -113,6 +116,12 @@ class GuardState(EvidenceNotes):
         if not meter:
             return "no power meter configured"
         return None if self.lever else "nothing to hold back (no hot water, no heat-curve surface)"
+
+    def warn_if_dormant(self, meter: str | None) -> None:
+        """Log ``dormant_reason`` at setup, when the guard cannot act on this install."""
+        why = self.dormant_reason(meter)
+        if why:
+            _LOGGER.warning("Peak guard enabled but %s; the guard stays dormant", why)
 
     def throttled(self, now: datetime) -> bool:
         """Whether this event arrives too soon after the last processed one."""
