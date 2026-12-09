@@ -1,27 +1,19 @@
-ALL 82 FEATURE CHECKS (MODEL SEAM) PASSED
+== features_model
 cloud-setup kernels: SkylakeX exit 0
-ALL 82 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Haswell exit 0
-ALL 82 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Sandybridge exit 0
-ALL 82 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
-ALL 49 FEATURE CHECKS (inputs) PASSED
+== features_inputs
 cloud-setup kernels: SkylakeX exit 0
-ALL 49 FEATURE CHECKS (inputs) PASSED
 cloud-setup kernels: Haswell exit 0
-ALL 49 FEATURE CHECKS (inputs) PASSED
 cloud-setup kernels: Sandybridge exit 0
-ALL 49 FEATURE CHECKS (inputs) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
-ALL 116 FEATURE CHECKS (ACTUATION SEAM) PASSED
+== features_actuation
 cloud-setup kernels: SkylakeX exit 0
-ALL 116 FEATURE CHECKS (ACTUATION SEAM) PASSED
 cloud-setup kernels: Haswell exit 0
-ALL 116 FEATURE CHECKS (ACTUATION SEAM) PASSED
 cloud-setup kernels: Sandybridge exit 0
-ALL 116 FEATURE CHECKS (ACTUATION SEAM) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+KDONE
