@@ -4,3 +4,4 @@
 1796777569 HB alive
 1796778173 HB alive
 1796778442 CKPT checks green at cfd31efab0; prepr scoped running snapshot 32b3a751d217
+1796778629 DONE blocked: body_push carry-landed misread (topic maps to no roster group); code at handoff/ cfd31efab0
