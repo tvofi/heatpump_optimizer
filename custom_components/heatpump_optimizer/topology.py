@@ -582,20 +582,24 @@ def _positional(layout: Layout) -> Layout:
     return dataclass_replace(layout, label=label, description=description, requirement=requirement)
 
 
-def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
-    """The slots titled by what their probe measures on this install.
+def _slot_titles(
+    p: ThermalParameters, config: Mapping[str, Any], language: str
+) -> dict[str, str]:
+    """Every slot's title on this install, by what its probe measures.
 
-    The floor-loop return probe is drawn in the lower-zone box and sits on
-    that zone's emitter loop, so a radiator answer names it as such. A buffer
-    the model does not run as a store is the system's water, and its probe is
-    titled by that role, as the card titles the box (R11 D12 G6).
+    The one table each published row naming a slot reads: the setup
+    diagram's slots and the sensor advisor's candidates. The floor-loop
+    return probe is drawn in the lower-zone box and sits on that zone's
+    emitter loop, so a radiator answer names it as such. A buffer the model
+    does not run as a store is the system's water, and its probe is titled by
+    that role, as the card titles the box (R11 D12 G6).
     """
-    labels = {}
-    if zone_emitters["lower_zone"] == "radiators":
-        labels[CONF_FLOOR_RETURN_TEMP_ENTITY] = "Radiator loop return"
+    titles = {key: label for key, _place, label, _domains, _class in _SLOTS}
+    if _zone_emitters(config, two_zone=p.two_zone_enabled)["lower_zone"] == "radiators":
+        titles[CONF_FLOOR_RETURN_TEMP_ENTITY] = "Radiator loop return"
     if not p.buffer_is_store:
-        labels[CONF_BUFFER_TANK_TEMP_ENTITY] = "System water temperature"
-    return labels
+        titles[CONF_BUFFER_TANK_TEMP_ENTITY] = "System water temperature"
+    return {key: _tr(title, language) for key, title in titles.items()}
 
 
 def layout_edges(
@@ -718,7 +722,7 @@ def describe_setup(
     p = ThermalParameters.from_config(config)
     valve = mixing_valve.is_throttling(p.mixing_valve_mode)
     zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled)
-    labels = _slot_labels(p, zone_emitters)
+    labels = _slot_titles(p, config, language)
     # Whether the wood tank is simulated as its own store, or folded into the
     # heat-pump tank. Both read from the model, never re-derived here, so a
     # picture cannot claim physics the model does not run (issue #40) — the
@@ -739,7 +743,7 @@ def describe_setup(
     slots = [
         {
             "key": key,
-            "label": _tr(labels.get(key, label), language),
+            "label": labels[key],
             "place": _place_home(place, two_tank=two_tank),
             "entity": config.get(key) or None,
             # Carried so the card's picker offers only what the service will
@@ -751,7 +755,7 @@ def describe_setup(
             "device_class": device_class,
             **_slot_extras(key, config),
         }
-        for key, place, label, domains, device_class in _SLOTS
+        for key, place, _label, domains, device_class in _SLOTS
         if present.get(_place_home(place, two_tank=two_tank), True)
     ]
     # The active layout's drawn edges, composed from the catalog — the card
@@ -1310,10 +1314,7 @@ def rank_sensor_advisor(
             *buffer_cooling_rate_bounds(params.buffer_tank_volume),
         ),
     }
-    labels = {
-        key: _tr(label, language)
-        for key, _place, label, _domains, _class in _SLOTS
-    }
+    labels = _slot_titles(params, config, language)
     rows: list[SensorAdvisorRow] = []
     for key in candidates:
         lane = lanes.get(key)
