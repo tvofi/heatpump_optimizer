@@ -5,3 +5,4 @@
 1796830106 HB alive
 1796830220 CKPT fix verified: both self-tests green at 663b9f24; entities + scoped prepr running snapshot 913c6e0b2c62
 1796830798 HB alive
+1796831258 DONE returned: handoff 663b9f24 (D5 s10 re-cut, tests/g* -> s2); both self-tests green; prepr rc=0
