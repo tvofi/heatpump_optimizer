@@ -1,0 +1,6 @@
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/doc_claims.py: merged as a set (323 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1696 entries)
+  re-run the gate that owns this file before pushing
+8b8a7940275db6f6a23116856600496306d5f115
+exit=0
