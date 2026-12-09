@@ -560,19 +560,38 @@ _LAYOUT_TEXT_POSITIONAL: dict[str, tuple[str, str, str]] = {
 }
 
 
-def _layout_text(layout: Layout, config: Mapping[str, Any]) -> tuple[str, str, str]:
-    """``layout``'s label, description and requirement for this install.
+def _layouts_for(config: Mapping[str, Any]) -> list[Layout]:
+    """The catalog's layouts, each worded for this install.
 
     The emitter names in a layout's text hold only while the answers agree
     with them: the upper floor on radiators and the lower floor a slab. Any
-    answer that contradicts one switches that layout to its positional text.
+    answer that contradicts one gives those layouts their positional text.
     """
     answers = _zone_emitters(config, two_zone=True)
     contradicted = answers["upper_zone"] not in (None, EMITTER_RADIATORS) or (
         answers["lower_zone"] not in (None, EMITTER_FLOOR))
-    if contradicted and layout.key in _LAYOUT_TEXT_POSITIONAL:
-        return _LAYOUT_TEXT_POSITIONAL[layout.key]
-    return layout.label, layout.description, layout.requirement
+    return [
+        dataclass_replace(layout, **dict(zip(
+            ("label", "description", "requirement"), _LAYOUT_TEXT_POSITIONAL[layout.key])))
+        if contradicted and layout.key in _LAYOUT_TEXT_POSITIONAL else layout
+        for layout in LAYOUTS.values()
+    ]
+
+
+def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
+    """The slots titled by what their probe measures on this install.
+
+    The floor-loop return probe is drawn in the lower-zone box and sits on
+    that zone's emitter loop, so a radiator answer names it as such. A buffer
+    the model does not run as a store is the system's water, and its probe is
+    titled by that role, as the card titles the box (R11 D12 G6).
+    """
+    labels = {}
+    if zone_emitters["lower_zone"] == "radiators":
+        labels[CONF_FLOOR_RETURN_TEMP_ENTITY] = "Radiator loop return"
+    if not p.buffer_is_store:
+        labels[CONF_BUFFER_TANK_TEMP_ENTITY] = "System water temperature"
+    return labels
 
 
 def layout_edges(
@@ -695,14 +714,7 @@ def describe_setup(
     p = ThermalParameters.from_config(config)
     valve = mixing_valve.is_throttling(p.mixing_valve_mode)
     zone_emitters = _zone_emitters(config, two_zone=p.two_zone_enabled)
-    # The floor-loop return probe is drawn in the lower-zone box and sits on
-    # that zone's emitter loop, so a radiator answer names it as such.
-    labels = {CONF_FLOOR_RETURN_TEMP_ENTITY: "Radiator loop return"} if (
-        zone_emitters["lower_zone"] == "radiators") else {}
-    # A buffer the model does not run as a store is the system's water, and
-    # its probe is titled by that role, as the card titles the box (R11 D12 G6).
-    if not p.buffer_is_store:
-        labels[CONF_BUFFER_TANK_TEMP_ENTITY] = "System water temperature"
+    labels = _slot_labels(p, zone_emitters)
     # Whether the wood tank is simulated as its own store, or folded into the
     # heat-pump tank. Both read from the model, never re-derived here, so a
     # picture cannot claim physics the model does not run (issue #40) — the
@@ -754,14 +766,14 @@ def describe_setup(
     catalog = [
         {
             "key": layout.key,
-            "label": _tr(label, language),
-            "description": _tr(description, language),
+            "label": _tr(layout.label, language),
+            "description": _tr(layout.description, language),
             # The prose half of the validity predicate. The card renders it
             # when a drawing matches a layout the configuration cannot store;
             # omitting it was the "needs: undefined" bug (#40 feedback,
             # item 5) — the one message meant to say exactly what is missing
             # said nothing at all.
-            "requirement": _tr(requirement, language),
+            "requirement": _tr(layout.requirement, language),
             "selectable": layout.selectable,
             "valid": layout.selectable
             and topology_layout_valid(
@@ -779,8 +791,7 @@ def describe_setup(
                 combi=p.combi_tank_active,
             )],
         }
-        for layout in LAYOUTS.values()
-        for label, description, requirement in (_layout_text(layout, config),)
+        for layout in _layouts_for(config)
     ]
     positions = config.get(CONF_TOPOLOGY_POSITIONS) or {}
     setup: dict[str, Any] = {

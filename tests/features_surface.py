@@ -2948,11 +2948,10 @@ R.check(
 R.section("R11-SEAM-product-text: layout and buffer text name what is configured")
 
 from heatpump_optimizer import const as _pt_const  # noqa: E402
-from heatpump_optimizer import presets as _pt_presets  # noqa: E402
 from heatpump_optimizer import topology as _pt_topo  # noqa: E402
 
 # Zones x upper answer x lower answer, each an emitter, not given, or invalid.
-_pt_answers = (*_pt_presets.EMITTERS, None, "steam")
+_pt_answers = (*_pt_topo.EMITTERS, None, "steam")
 _pt_cases = [(two, up, lo) for two in (False, True) for up in _pt_answers for lo in _pt_answers]
 
 _pt_layout_want = {
