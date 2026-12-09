@@ -384,7 +384,7 @@ CHECKS = [
      all_of(lambda: (__import__("custom_components.heatpump_optimizer.pump_arbiter", fromlist=["x"]).FEEDBACK_START_HOLD.total_seconds() == 300, "FEEDBACK_START_HOLD=300 s"),
             mod_const("pump_arbiter", "FEEDBACK_DEADBAND_SHARE", 0.1)), "false"),
     # pump duty
-    (r"pump_duty_mode", r"24-Stunden-Protokoll", "observe log is 24 h", lambda: (__import__("custom_components.heatpump_optimizer.pump_arbiter", fromlist=["x"]).log_steps() * 15 == 1440, "pump_arbiter.log_steps()*15 min = 1440"), "false"),
+    (r"pump_duty_mode", r"24-Stunden-Protokoll", "observe log is 24 h", lambda: ((lambda ar: ar.log_steps() * ar.PLAN_STEP_MINUTES == 1440)(__import__("custom_components.heatpump_optimizer.arbiter_record", fromlist=["x"])), "arbiter_record.log_steps()*PLAN_STEP_MINUTES = 1440"), "false"),
     (r"pump_duty_mode", r"ein Anteil unter 5 Minuten", "split share 5 min; 55/5/35/25/20 °C",
      all_of(mod_const("duty_legs", "SPLIT_MIN_MINUTES", 5.0), mod_const("pump_arbiter", "FLOW_HEAT_C", 55.0), mod_const("pump_arbiter", "FLOW_HOLD_C", 35.0),
             mod_const("pump_arbiter", "FLOW_GATE_C", 25.0), const_is("DEFAULT_FLOW_MIN_LIFT_K", 5.0)), "false"),
@@ -406,7 +406,7 @@ CHECKS = [
     (r"compressor_replacement_cost", r"lass 0", "replacement cost default 0", field("options", "tuning", "compressor_replacement_cost", "default", 0.0), "false"),
     (r"price_risk_lambda", r"^0 vertraut", "price risk default 0", field("options", "tuning", "price_risk_lambda", "default", 0.0), "false"),
     # heat curve
-    (r"heat_curve/(title|description)|menu_options/heat_curve", r"ECL110", "heat-curve page is ECL110-only", heat_curve_ecl_only, "stale"),
+    (r"heat_curve/(title|description)|menu_options/heat_curve", r"\(ECL110\)|Für Danfoss-ECL110", "heat-curve page is ECL110-only", heat_curve_ecl_only, "stale"),
     (r"ecl110_mqtt_qos", r"^0 genügt", "qos range 0..2", field("options", "heat_curve", "ecl110_mqtt_qos", "min", 0), "false"),
     (r"heat_curve_(offset|persistent)_band_k", r"3 K ist", "band default 3 K", all_of(const_is("DEFAULT_HEAT_CURVE_OFFSET_BAND_K", 3.0), const_is("DEFAULT_HEAT_CURVE_PERSISTENT_BAND_K", 3.0)), "false"),
     (r"heat_curve_persistent_writes_per_day", r"^12 ", "writes default 12 < 7000/yr", writes_quota, "false"),
