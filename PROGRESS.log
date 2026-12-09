@@ -6,3 +6,4 @@
 1796817653 HB alive
 1796818257 HB alive
 1796818274 CKPT entities ALL 2927 PASSED; vacuous probe PASS; SkylakeX/Haswell/Sandybridge exit 0 snapshot c43eee914205
+1796818617 DONE returned: handoff/r11-nightly-slow-lane-4183-fast3 cc30f787d4, body 7ec16d55c3
