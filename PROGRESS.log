@@ -3,3 +3,4 @@
 1796776973 CKPT merged origin/main; re-recording self-tests-outside-seat snapshot 05cba37f0881
 1796777554 HB alive
 1796778158 HB alive
+1796778500 DONE handed off 52075e094a; prepr scoped rc=0; selftest_scope static 0 problems
