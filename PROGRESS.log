@@ -15,3 +15,4 @@
 1796806253 CKPT stopped: BLOCKED.md (dr-nsub question) pushed to handoff-wip at 9ef39e8f35 snapshot 12c6d45cbf2e
 1796806257 DONE blocked: dr-nsub bound fails on small buffers; question on handoff-wip 9ef39e8f35
 1796808661 HB alive
+1796808690 CKPT read brief, BLOCKED.md and approved note snapshot 005c768b05b8
