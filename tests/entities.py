@@ -47143,4 +47143,126 @@ R.check(
     f"rules {_ffz_rules}; {str(_ffz_raises)[:500]}",
 )
 
+
+# R11-MUTPIN-sensor: the entity-state behaviours sensor.py's unpinned GUARD_OFF,
+# CMP_BOUND and RAISE_DEL sites carry, each driven on the input that separates
+# the branch from its fall-through (tests/mutation_ledger/killed_by/sensor.py/).
+_mp_when = datetime(2026, 1, 2, 3, 4, tzinfo=UTC)
+_mp_status = sensor.OptimizationStatusSensor(FakeCoordinator({"optimization_status": "optimal"}), ENTRY)
+_mp_next = sensor.NextOptimizationSensor(FakeCoordinator({"next_optimization": _mp_when}), ENTRY)
+_mp_last = sensor.LastOptimizationSensor(FakeCoordinator({"last_optimization": _mp_when}), ENTRY)
+R.check(
+    "mutpin: the solver status, next and last optimisation sensors publish the payload's own value",
+    _mp_status.native_value == "optimal"
+    and _mp_next.native_value == _mp_when and _mp_last.native_value == _mp_when,
+    f"{_mp_status.native_value!r} {_mp_next.native_value!r} {_mp_last.native_value!r}",
+)
+
+
+def _mp_solar(diagnostics):
+    return sensor.SolarIrradianceSensor(
+        FakeCoordinator({**DATA, "solar_diagnostics": diagnostics}), ENTRY
+    ).extra_state_attributes
+
+
+_mp_solar_attrs, _mp_solar_bare = _mp_solar({"mp_probe": 1}), _mp_solar({})
+R.check(
+    "mutpin: the solar irradiance sensor merges the published solar diagnostics into its attributes, "
+    "and an empty block adds nothing",
+    _mp_solar_attrs.get("mp_probe") == 1 and "mp_probe" not in _mp_solar_bare,
+    f"{_mp_solar_attrs.get('mp_probe')!r}",
+)
+
+
+def _mp_insight(urgency, solar):
+    return sensor.PredictiveInsightSensor(FakeCoordinator({**DATA, "predictive_info": {
+        "pre_heat_urgency": urgency, "solar_reduction_factor": solar,
+    }}), ENTRY).native_value
+
+
+# The two thresholds are strict: 0.8 solar reduction and 0.5 urgency are the
+# last values that read normal; just past each, the other state.
+_mp_insights = (
+    _mp_insight(0, 0.8), _mp_insight(0, 0.79), _mp_insight(0.5, 1.0), _mp_insight(0.9, 1.0),
+)
+R.check(
+    "mutpin: predictive insight reads normal on exactly 0.8 solar reduction and exactly 0.5 urgency, "
+    "solar_anticipation below 0.8 and pre_heating above 0.5",
+    _mp_insights == ("normal", "solar_anticipation", "normal", "pre_heating"),
+    repr(_mp_insights),
+)
+_mp_plan_states = {}
+for _mp_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
+    _mp_key = _mp_cls._plan_key
+    try:
+        _mp_none = _mp_cls(FakeCoordinator(None), ENTRY).native_value
+    except AttributeError as _mp_err:
+        _mp_none = f"raised {_mp_err}"
+    _mp_slot = {"start": "2026-01-01T00:00:00+00:00"}
+    _mp_plan_states[_mp_cls.__name__] = (
+        _mp_none,
+        _mp_cls(FakeCoordinator({_mp_key: {"slots": [_mp_slot], "active_now": True}}), ENTRY).native_value,
+        _mp_cls(FakeCoordinator({_mp_key: {"slots": [_mp_slot, _mp_slot], "active_now": False}}), ENTRY).native_value,
+    )
+R.check(
+    "mutpin: both plan sensors read 'no plan' before the first refresh (data None), 'heating now' on an "
+    "active plan, and the slot count on an inactive one",
+    all(v == ("no plan", "heating now", "2 slots planned") for v in _mp_plan_states.values()),
+    repr(_mp_plan_states),
+)
+_mp_contract = sensor.ContractComparisonSensor(
+    FakeCoordinator({k: v for k, v in DATA.items() if k != "contract_comparison"}), ENTRY
+)
+R.check(
+    "mutpin: the contract comparison sensor without a configured comparison waits for its configuration, "
+    "not for a settled month",
+    _mp_contract._waiting_for == "contract_comparison_configuration",
+    repr(_mp_contract._waiting_for),
+)
+
+
+def _mp_narrative(items):
+    try:
+        return sensor.PlanNarrativeSensor(
+            FakeCoordinator({**DATA, "insight": {"narrative": {"items": items}}}), ENTRY
+        ).native_value
+    except AttributeError as err:
+        return f"raised {err}"
+
+
+_mp_narratives = (
+    _mp_narrative({"reason": "preheat"}), _mp_narrative("preheat"),
+    _mp_narrative(["junk", {"reason": "preheat"}]), _mp_narrative([{"reason": "idle"}]),
+)
+R.check(
+    "mutpin: the plan narrative reads no state from items that are not a list, skips an item that is not "
+    "a mapping, and reads idle on an all-idle list",
+    _mp_narratives == (None, None, "preheat", "idle"),
+    repr(_mp_narratives),
+)
+
+
+# The mixin's contract for a subclass that names no precondition: it fails
+# loud on `available` rather than reading as available with no evidence. A
+# subclass is a reachable input (the mixin is a base every waits-for-evidence
+# sensor builds on); every in-tree one overrides `_waiting_for`.
+class _MpNoWaitingFor(sensor._WaitsForEvidenceMixin, sensor.HeatPumpOptimizerSensorBase):
+    _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
+
+
+try:
+    _mp_bare_available = _MpNoWaitingFor(FakeCoordinator(DATA), ENTRY).available
+except NotImplementedError:
+    _mp_bare_available = "NotImplementedError"
+_mp_wfe_inherit = sorted(
+    c.__name__ for c in _wfe_classes
+    if c._waiting_for is sensor._WaitsForEvidenceMixin._waiting_for
+)
+R.check(
+    "mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, "
+    "and every in-tree subclass overrides it",
+    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 7 and not _mp_wfe_inherit,
+    f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
+)
+
 sys.exit(R.close("ENTITY CHECKS"))
