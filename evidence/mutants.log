@@ -1,12 +1,7 @@
-MUTANT revert_house: KILLED :: tests/features_inputs.py rc=1 [No weather forecast available — using current conditions. Predictive optimization will be limited.]
-MUTANT plan_ignored: KILLED :: tests/features_inputs.py rc=1 [No weather forecast available — using current conditions. Predictive optimization will be limited.]
-MUTANT two_zone_ignored_measured: KILLED :: tests/features_inputs.py rc=1 [No weather forecast available — using current conditions. Predictive optimization will be limited.] | tests/features_actuation.py rc=1 [Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying]
-MUTANT record_order_old: KILLED :: tests/features_inputs.py rc=1 [No weather forecast available — using current conditions. Predictive optimization will be limited.]
-MUTANT stale_ok: KILLED :: tests/features_inputs.py rc=1 [No weather forecast available — using current conditions. Predictive optimization will be limited.]
-MUTANT room_c_unconditional: KILLED :: tests/features_actuation.py rc=1 [Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying] | tests/block_duty.py rc=0 [heatpump_optimizer_dl_pump_duty: stored instant 2026-12-06T10:30:00+00:00 is ahead of the clock; bounded to 2026-12-06 10:15:00+00:00]
-MUTANT house_measured_true: KILLED :: tests/features_actuation.py rc=1 [Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying]
-MUTANT measured_indoor_only: KILLED :: tests/features_actuation.py rc=1 [Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying]
-MUTANT boost_revert: KILLED :: tests/features_actuation.py rc=1 [Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying] | tests/boost_duration.py rc=0 [ALL 49 BOOST DURATION CHECKS PASSED]
-MUTANT below_plan_unknown_false: KILLED :: tests/features_actuation.py rc=1 [Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying] | tests/block_duty.py rc=1 [heatpump_optimizer_dl_pump_duty: stored instant 2026-12-06T10:30:00+00:00 is ahead of the clock; bounded to 2026-12-06 10:15:00+00:00]
-MUTANT leased_inverted: KILLED :: tests/features_actuation.py rc=1 [Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying] | tests/block_duty.py rc=0 [heatpump_optimizer_dl_pump_duty: stored instant 2026-12-06T10:30:00+00:00 is ahead of the clock; bounded to 2026-12-06 10:15:00+00:00]
-MUTANT disinfect_inv: KILLED :: tests/features_actuation.py rc=1 [Pump duty: the pump does not hold a write, select.sw_mode: Heating (set by the optimizer: DHW); retrying]
+below_plan_no_roomk: block_duty:rc=1(1 fail) features_actuation:rc=1(1 fail) boost_duration:rc=0(0 fail)
+cold_lease_no_roomk: block_duty:rc=1(1 fail) features_actuation:rc=1(1 fail) boost_duration:rc=0(0 fail)
+space_floor_state_room: block_duty:rc=0(0 fail) features_actuation:rc=1(1 fail) boost_duration:rc=0(0 fail)
+below_plan_unknown_false: block_duty:rc=1(3 fail) features_actuation:rc=1(0 fail) boost_duration:rc=0(0 fail)
+space_floor_state_room: features_actuation:rc=1(1 fail)
+below_plan_no_roomk: features_actuation:rc=1(1 fail)
+leased_always_duty: features_actuation:rc=1(2 fail) block_duty:rc=0(0 fail)
