@@ -1484,16 +1484,15 @@ feeding the buffer tank — its heat is folded in rather than stored separately.
 
 ## Services
 
-16 services are registered under the `heatpump_optimizer` domain. The eleven
+16 services are registered under the `heatpump_optimizer` domain. The twelve
 that act on a specific config entry also accept an `entry_id`: optional on
-ten, where omitting it applies the call to every loaded entry, which is what a
-single-heat-pump install wants, and required on `factory_reset`. Of those eleven,
-`assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect` and
-`factory_reset` write configuration back into the entry —
+eleven, where omitting it applies the call to every loaded entry, which is what a
+single-heat-pump install wants, and required on `factory_reset`. Of those twelve,
+`assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
+`factory_reset` and `set_thermal_parameters` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
 entry — and the other six act on the running coordinator. `run_optimization`,
-`set_away`, `set_mode`, `set_thermal_parameters` and `simulate_plan` always act
-on every loaded entry.
+`set_away`, `set_mode` and `simulate_plan` always act on every loaded entry.
 
 Eight services need an administrator: `set_thermal_parameters`,
 `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
@@ -1513,7 +1512,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `run_optimization` | none | — |
 | `set_away` | `active`, `return_time` (at least one required) | — |
 | `set_mode` | `mode` (required) | — |
-| `set_thermal_parameters` | 31 optional model fields | — |
+| `set_thermal_parameters` | 31 optional model fields + `entry_id` | — |
 | `simulate_plan` | 19 optional comfort, wood and quiet-window fields | always |
 | `apply_schedule` | 10 optional schedule fields + `entry_id` | optional |
 | `assign_entity` | `key`, `entity_id` (both required) + `manual_setpoint`, `entry_id` | optional |
@@ -1558,8 +1557,9 @@ heating, cooling and hot water for `duration` minutes, `extend` adds to it and
 `active` false clears it, as the card's block panel does; a single channel's
 block takes no length and is its switch's two hours.
 
-**`set_thermal_parameters`** writes model parameters at runtime. All 31 fields
-are optional and anything omitted is left alone. Unparseable `dhw_windows`
+**`set_thermal_parameters`** writes model parameters at runtime. All 31 model
+fields are optional and anything omitted is left alone; `entry_id` names the
+entry, and omitting it applies the call to every loaded entry. Unparseable `dhw_windows`
 frames are rejected — the call refuses rather than silently keeping the old
 windows. On an entry with no hot water, `dhw_windows` and `dhw_tank_volume`
 are validated but not stored, so the call never switches hot water on; that is
