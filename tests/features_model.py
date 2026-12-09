@@ -1423,8 +1423,8 @@ _TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
 _TR_FOLLOWS = {
     ("thermal_model", "ThermalParameters.buffer_room_temp"),
     ("thermal_model", "combi_space_net_kw"),
-    ("thermal_model", "_single_valve_rates"),
-    ("thermal_model", "valve_charge_demand"),
+    ("valve_store", "single_valve_rates"),
+    ("valve_store", "valve_charge_demand"),
     ("thermal_model", "ThermalModel._simulate_step_two_zone"),
     ("thermal_model", "ThermalModel.simulate_trajectory_batch"),
     ("optimizer", "_thermostat_demand"),
