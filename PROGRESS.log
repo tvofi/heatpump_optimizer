@@ -5,3 +5,4 @@
 1796799617 HB alive
 1796799721 CKPT post-commit ranking committed; features sample at head+fix running snapshot a89f6dc9560a
 1796800221 HB alive
+1796800248 CKPT structure paid; features sample + env_drift running snapshot 2c3ef9e1e6b4
