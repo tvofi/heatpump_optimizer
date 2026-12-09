@@ -1,0 +1,6 @@
+MUTANT [        if jobs == 1: ->         if jobs == 2:]: selftest_scope self-test: 182 checks, 1 failed
+MUTANT [        if jobs == 1: ->         if True:]: selftest_scope self-test: 182 checks, 1 failed
+MUTANT [    jobs = min(jobs or fold_jobs(), len(files)) or 1 ->     jobs = jobs or fold_jobs()]: selftest_scope self-test: 182 checks, 1 failed
+MUTANT [int(env) > 0 -> int(env) >= 0]: selftest_scope self-test: 182 checks, 1 failed
+MUTANT [return getattr(os, "process_cpu_count", os.cpu_count)() or 1 -> return getattr(os, "process_cpu_count", os.cpu_count)() or 2]: selftest_scope self-test: 182 checks, 1 failed
+MUTANT [    return got, trace_state(seen) ->     return got, '']: selftest_scope self-test: 182 checks, 9 failed
