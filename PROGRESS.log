@@ -4,3 +4,4 @@
 1796777099 CKPT merge of main committed, scopes.json resolved as union snapshot f337e562834c
 1796777166 CKPT block re-verified, body Head updated; scoped prepr starting snapshot be033c1d98d3
 1796777611 HB alive
+1796778089 DONE handoff 0b88a0110b: main 2d1d24a48c merged, scopes.json union; slow-lane block already answered by 3b54adffb2/6ae32eae7b
