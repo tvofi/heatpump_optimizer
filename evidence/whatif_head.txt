@@ -1,0 +1,6 @@
+ok   P10: the fuse advisor's what-if prices its reference days in the process worker, never on the loop (D14-s3-03)  [{'worker': 7600, 'worker:simulate_trajectory_with_dhw': 12, 'worker:simulate_dhw_only': 64, 'worker:simulate_dhw_step': 2632, 'worker:simulate_trajectory': 128, 'worker:simulate_trajectory_batch': 3996, 'worker:simulate_step': 768} {}]
+
+real	1m8.409s
+user	1m7.170s
+sys	0m0.170s
+rc=0
