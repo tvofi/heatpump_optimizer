@@ -1,3 +1,4 @@
 1796798211 INIT r11-rev-4136
 1796798315 HB alive
 1796798331 CKPT packet rendered; delta = 2 main merges, own diff unchanged snapshot 51b289e6e77e
+1796798478 CKPT carry FRESH-REVIEW: a6adeec hand-resolved test conflict, union; mutation run started snapshot d01be94d7175
