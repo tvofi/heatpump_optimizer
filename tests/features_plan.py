@@ -3936,9 +3936,10 @@ def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=
 
 
 def _hp_sim_cops(model, res, weather, i, humidity=None):
-    """The COPs ``simulate_step`` prices step ``i``'s heat at, from the plan's own start-of-step state:
-    the calls whose flow is that state's tank behind a valve, or no flow without one (other calls,
-    such as a capacity bound's, price no step heat)."""
+    """The COPs ``simulate_step`` prices step ``i``'s heat at, from the plan's own start-of-step state.
+
+    Those are the calls whose flow is that state's tank behind a valve, or no flow without one.
+    Other calls, such as a capacity bound's, price no step heat."""
     out, wind, rain, sun = weather
     buf = res.buffer_temp_trajectory[i] if res.buffer_temp_trajectory else 40.0
     state = _HpState(room_temperature=res.room_temp_trajectory[i], slab_temperature=res.slab_temp_trajectory[i],
@@ -3961,6 +3962,10 @@ def _hp_sim_cops(model, res, weather, i, humidity=None):
     finally:
         del model.compute_cop
     return flow, seen
+
+
+def _hp_coord():
+    return Coord(FakeHass({}), _DsFakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
 
 
 _hp_hum = np.full(96, 92.0)
@@ -4049,7 +4054,7 @@ R.check(
 )
 
 # Views: the rows carry the finished price; the coordinator divides nothing else.
-_hp_c = _rb_coord()
+_hp_c = _hp_coord()
 _hp_v = _hp_c._build_plan_views(_hp_dr)
 _hp_rows = _hp_v["space_plan"]["forecast"], _hp_v["dhw_plan"]["forecast"]
 R.check(
@@ -4082,14 +4087,14 @@ R.check(
 # negative prices keep their sign.
 _hp_known = [True] * 32 + [False] * 64
 _hp_pm, _hp_pr, _hp_pw = _hp_solve(price_known=_hp_known)
-_hp_pv = _rb_coord()._build_plan_views(_hp_pr)["space_plan"]["forecast"]
+_hp_pv = _hp_coord()._build_plan_views(_hp_pr)["space_plan"]["forecast"]
 R.check(
     "a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)",
     all(r["heat_price"] is not None for r in _hp_pv) and [r["price_known"] for r in _hp_pv] == _hp_known,
     "",
 )
 _hp_nm, _hp_nr, _hp_nw = _hp_solve(profile="summer_negative")
-_hp_nv = _rb_coord()._build_plan_views(_hp_nr)["space_plan"]["forecast"]
+_hp_nv = _hp_coord()._build_plan_views(_hp_nr)["space_plan"]["forecast"]
 R.check(
     "a negative price gives a negative heat price (#4167)",
     any(p < 0 for p in _hp_nr.prices)

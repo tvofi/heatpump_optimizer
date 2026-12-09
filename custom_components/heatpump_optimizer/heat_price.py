@@ -3,11 +3,10 @@
 A step's heat price is the electricity price the plan priced the step at,
 divided by the COP the plan priced its heat at: currency per kWh of heat. The
 COPs are the solver's own, published on the result
-(``OptimizationResult.space_cop`` and ``dhw_cop``) by the two functions below,
-which call the very COP law the solve does -- the nameplate law, a performance
-map or a learned scale alike, since each sits behind ``compute_cop`` and
-``compute_cop_dhw``. The chart divides nothing, and nothing computes a second
-COP for it.
+(``OptimizationResult.space_cop`` and ``dhw_cop``) by the two functions below.
+They call the COP law the solve does, ``compute_cop`` and ``compute_cop_dhw``,
+behind which the nameplate law, a performance map and a learned scale all sit.
+The chart divides nothing, and nothing computes a second COP for it.
 
 The figure excludes the part-load derate (``heat_per_cop_kw``), which is
 undefined on a step the pump is not planned to run.
@@ -42,15 +41,13 @@ def space_cops(
     A throttled plan without a tank trajectory to read returns ``[]``.
     """
     n = len(outdoor_temps)
-    throttled = mixing_valve.is_throttling(model.params.mixing_valve_mode)
-    if throttled and (buffer_temps is None or len(buffer_temps) < n):
-        return []
+    flows: list[float | None] = [None] * n
+    if mixing_valve.is_throttling(model.params.mixing_valve_mode):
+        if buffer_temps is None or len(buffer_temps) < n:
+            return []
+        flows = [float(t) for t in buffer_temps[:n]]
     return [
-        float(model.compute_cop(
-            float(outdoor_temps[i]),
-            humidity=_step_humidity(humidity, i),
-            flow_temp=float(buffer_temps[i]) if throttled else None,
-        ))
+        float(model.compute_cop(float(outdoor_temps[i]), humidity=_step_humidity(humidity, i), flow_temp=flows[i]))
         for i in range(n)
     ]
 
