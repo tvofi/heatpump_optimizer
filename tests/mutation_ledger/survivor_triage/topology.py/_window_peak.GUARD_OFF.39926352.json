@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:_window_peak GUARD_OFF 39926352",
+  "old": "    if not series:",
+  "reason": "Equivalent. With the guard off, an empty series reaches tariff.metering_windows as a size-0 array, which that function returns unchanged (its `house.size == 0` early return), and _window_peak's next guard `if windows.size == 0: return 0.0` returns the same 0.0; a non-empty series takes one path either way. The one input the two could tell apart is a numpy array, where `not series` raises: the only production caller, rank_sensor_gaps via peak_miss_sek, is fed lists (SensorGapAdvisorSensor._gaps passes sensor._numeric_samples' list, describe_setup the empty-tuple default). Driven by tools/audit/seat/mutant_run.py --spec with tests/guard_pins.py at the R11-MUTPIN-topology head: SURVIVED beside nine KILLED mutants of the module.",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/topology.py:_slot_lines GUARD_OFF 19d00597",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if slot[\"place\"] != place:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-topology): GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}
