@@ -1,0 +1,48 @@
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2973 BOOLOP: gaps = [g for g in self._gaps() if g.get("empty") or g.get("sek_per_mont
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1383 CMP_BOUND: if solar_red <= 0.8:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1385 CMP_BOUND: elif urgency >= 0.5:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2855 CMP_BOUND: if rate < 0.0:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2910 CMP_BOUND: sum(1 for value in hp_vals if value >= 0.0) / len(hp_vals)
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:85 CONST: PARALLEL_UPDATES = 1.0
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2822 CONST: FALLBACK_ENERGY_PRICE_PER_KWH = 2.0
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:63 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:480 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:873 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:912 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:925 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1187 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1385 GUARD_OFF: elif False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1524 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1537 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2457 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2675 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2678 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2733 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2855 GUARD_OFF: if False:
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:423 RAISE_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:154 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:468 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:485 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:498 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:655 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:656 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:678 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:708 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:914 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:927 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:942 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:962 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1040 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1194 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1277 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1304 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1305 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1326 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1389 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1419 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1465 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1794 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:1979 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2463 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:2809 RETURN_DEL: pass
+  UNPINNED custom_components/heatpump_optimizer/sensor.py:3009 RETURN_DEL: pass
