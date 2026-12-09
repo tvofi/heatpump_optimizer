@@ -3,3 +3,4 @@
 1796805606 CKPT re-recorded cap 779, pushed wip snapshot d6b100b54fbb
 1796806131 HB alive
 1796806391 CKPT handoff code e6d75d77; body_push CARRY-LANDED, BLOCKED.md pushed snapshot 79da28d29266
+1796806395 DONE blocked CARRY-LANDED; code e6d75d77 on handoff/, body on handoff-wip/-body
