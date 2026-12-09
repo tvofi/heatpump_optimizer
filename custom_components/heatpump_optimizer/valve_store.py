@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Any, Callable, cast
+from typing import TYPE_CHECKING, Any, Callable, NamedTuple, cast
 
 import numpy as np
 
@@ -489,6 +489,17 @@ METERED_CORRECTIONS = 3
 METERED_TOLERANCE = 1e-4
 
 
+class MeteredStep(NamedTuple):
+    """The last metered step (:func:`metered_step`): the metered kW less the
+    published pass's emitter mean, a modelled zero left unforced, the last
+    pass outside tolerance, and the passes run."""
+
+    shortfall_kw: float = 0.0
+    unforced: bool = False
+    unconverged: bool = False
+    passes: int = 1
+
+
 def metered_step(model: "ThermalModel", house_kw: float, dt_hours: float, step: Callable[[], Any]) -> Any:
     """One valved step whose emitters deliver the metered ``house_kw``.
 
@@ -499,37 +510,32 @@ def metered_step(model: "ThermalModel", house_kw: float, dt_hours: float, step: 
     so k is corrected by metered over delivered (k <- k x metered / d) until
     the delivered mean is within ``METERED_TOLERANCE`` of the metered, at
     most ``METERED_CORRECTIONS`` times, or the delivered mean is not
-    positive. The last pass is published: its state, and as
-    ``_step_house_shortfall_kw`` the metered less its mean, which is the
-    tank bound's refusal; ``_step_house_unconverged`` marks a last pass
-    outside tolerance and ``_step_house_passes`` counts the runs. A modelled
-    mean of zero or less is left unforced (``_step_house_unforced`` when
-    heat was metered): nothing is fabricated. An unvalved or direct-slab
-    layout is the step itself: there the pump's heat is the emitters'.
+    positive. The last pass is published: its state, and ``_step_house``
+    (:class:`MeteredStep`), whose shortfall is the tank bound's refusal. A
+    modelled mean of zero or less is left unforced: nothing is fabricated.
+    An unvalved or direct-slab layout is the step itself: there the pump's
+    heat is the emitters'.
     """
     p = model.params
-    model._step_house_shortfall_kw, model._step_house_unforced = 0.0, False
-    model._step_house_unconverged, model._step_house_passes = False, 1
+    model._step_house = MeteredStep()
     if not mixing_valve.is_throttling(p.mixing_valve_mode) or (p.two_zone_enabled and p.slab_fed_direct):
         return step()
-    result = step()
+    result, passes = step(), 1
     delivered_kw = model._step_emitter_kwh / dt_hours
     if delivered_kw <= 0.0:
-        model._step_house_unforced = house_kw > 0.0
-        model._step_house_shortfall_kw = house_kw
+        model._step_house = MeteredStep(house_kw, house_kw > 0.0)
         return result
     factor = 1.0
     try:
         for _ in range(METERED_CORRECTIONS + 1):
             factor *= house_kw / delivered_kw
             model._emitter_factor = factor
-            result = step()
-            model._step_house_passes += 1
+            result, passes = step(), passes + 1
             delivered_kw = model._step_emitter_kwh / dt_hours
             if abs(delivered_kw - house_kw) <= METERED_TOLERANCE * house_kw or delivered_kw <= 0.0:
                 break
     finally:
         model._emitter_factor = 1.0
-    model._step_house_shortfall_kw = house_kw - delivered_kw
-    model._step_house_unconverged = abs(model._step_house_shortfall_kw) > METERED_TOLERANCE * house_kw
+    shortfall = house_kw - delivered_kw
+    model._step_house = MeteredStep(shortfall, False, abs(shortfall) > METERED_TOLERANCE * house_kw, passes)
     return result

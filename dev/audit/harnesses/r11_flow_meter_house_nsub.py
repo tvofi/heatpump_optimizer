@@ -54,7 +54,8 @@ def run(vol: float, f: float, cap: int):
     finally:
         valve_store.METERED_CORRECTIONS = saved
     got = m._step_emitter_kwh / DT
-    return n, got / house - 1, m._step_house_passes, m._step_house_unconverged, m._step_house_shortfall_kw
+    o = m._step_house
+    return n, got / house - 1, o.passes, o.unconverged, o.shortfall_kw
 
 
 def main() -> int:

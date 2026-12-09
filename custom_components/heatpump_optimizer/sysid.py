@@ -288,6 +288,16 @@ def _valve_regulates(
     return _held_state(model, observed, outdoor).buffer_tank_temperature >= flow - 0.01
 
 
+def _book_measured(samples: list[SysIdSample], heat_kw: float | None) -> None:
+    """The pump's measured heat of the interval closing now
+    (``coordinator._interval_measured_heat_kw``) over the estimate on the
+    sample it began at: the previous call's, which the fit pairs with the
+    rate to this one. A relax sample, a restart's empty series and ``None``
+    keep the estimate."""
+    if heat_kw is not None and samples and samples[-1].phase in (PHASE_SETTLING, PHASE_STEP):
+        samples[-1].power_kw, samples[-1].measured = heat_kw, True
+
+
 def _valve_drive(
     model: ThermalModel, state: ThermalState, q: float, outdoor: float, dt: float,
     measured: bool = False,
@@ -2106,18 +2116,13 @@ class SystemIdentification:
         ``ThermalParameters`` defaults instead of on the house it heats
         (#943).
 
-        ``measured_heat_kw`` is the pump's measured heat of the interval
-        closing now (``coordinator._interval_measured_heat_kw``): it
-        overwrites the estimate on the sample that interval began at, the
-        previous call's, which the fit pairs with the rate to this one; a
-        relax sample, a restart's empty series and ``None`` keep the estimate.
+        ``measured_heat_kw``: the pump's measured heat of the interval closing
+        now (:func:`_book_measured`).
         """
         cfg = self.config
         if not self.active:
             return None
-        last = self.samples[-1] if self.samples else None
-        if measured_heat_kw is not None and last is not None and last.phase in (PHASE_SETTLING, PHASE_STEP):
-            last.power_kw, last.measured = measured_heat_kw, True
+        _book_measured(self.samples, measured_heat_kw)
 
         if self.phase == PHASE_ARMED:
             ok, reason = _may_start(

@@ -45,7 +45,7 @@ from . import const
 from . import cop_law
 from . import mixing_valve
 from .valve_store import (
-    SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, single_valve_rates,
+    MeteredStep, SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, single_valve_rates,
     source_lifts, source_steps, source_track, two_tank_active, two_zone_lift, valve_flow_set,
     valve_ua,
 )
@@ -3127,16 +3127,11 @@ class ThermalModel:
     #: The priced second source's heat this step, kW, sub-step averaged like
     #: the refused ledgers (R11-OUTSIDE-HYBRID-SOURCE, #4001, Markus8510).
     _step_source_kw: float = 0.0
-    #: The house meter's emitter node (R11-OWNER-FLOW-METER-HEAT-P2), set by
-    #: ``valve_store.metered_step``: the valve laws' factor, the emitters' kWh
-    #: this step, and the last metered step's shortfall kW, unforced and
-    #: not-converged flags and pass count.
+    #: The house meter's emitter node (``valve_store.metered_step``): the valve
+    #: laws' factor, the emitters' kWh this step, the last metered step.
     _emitter_factor: float = 1.0
     _step_emitter_kwh: float = 0.0
-    _step_house_shortfall_kw: float = 0.0
-    _step_house_unforced: bool = False
-    _step_house_unconverged: bool = False
-    _step_house_passes: int = 0
+    _step_house: MeteredStep = MeteredStep()
 
     def __init__(self, params: ThermalParameters) -> None:
         """Initialize the thermal model."""

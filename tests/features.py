@@ -106416,8 +106416,8 @@ def _hm_metered(vol, f, cap=None, **kw):
     finally:
         _hm_vs.METERED_CORRECTIONS = saved
     mean = m._step_emitter_kwh / _HM_DT
-    return (n, mean / house - 1, m._step_house_passes, m._step_house_unconverged,
-            m._step_house_shortfall_kw, mean, house, out)
+    return (n, mean / house - 1, m._step_house.passes, m._step_house.unconverged,
+            m._step_house.shortfall_kw, mean, house, out)
 
 
 # dr-nsub: the amended note's measured table, buffer L -> per k {0.5, 0.8, 1.2, 1.5}.
@@ -106455,7 +106455,7 @@ _hm_m, _hm_s = _hm_model(300.0)
 R.check(
     "a house meter reading 0 kW (circuit pump off) gives the emitters nothing",
     _hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=0.0) is not None and _hm_m._step_emitter_kwh == 0.0
-    and not _hm_m._step_house_unconverged,
+    and not _hm_m._step_house.unconverged,
     f"{_hm_m._step_emitter_kwh}",
 )
 
@@ -106473,8 +106473,8 @@ _a = _hm_m.simulate_step(_hm_cold, 0.0, 0.0)
 _b = _hm_m.simulate_step(_hm_cold, 0.0, 0.0, house_heat_kw=3.0)
 R.check(
     "a step the model gives the emitters nothing while the meter reads heat is left unforced and flagged",
-    _a == _b and _hm_m._step_house_unforced and _hm_m._step_house_shortfall_kw == 3.0,
-    f"unforced={_hm_m._step_house_unforced} short={_hm_m._step_house_shortfall_kw}",
+    _a == _b and _hm_m._step_house.unforced and _hm_m._step_house.shortfall_kw == 3.0,
+    f"{_hm_m._step_house}",
 )
 # Factor composition (note dr-double): k on the law once, never k^2.
 _hm_p = _hm_tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=300.0)

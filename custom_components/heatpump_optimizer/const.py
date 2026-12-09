@@ -1337,10 +1337,8 @@ CONF_COMPRESSOR_FREQ_SENSOR: Final = "compressor_freq_sensor"
 #: source; past a DHW diverter on the space side, or before it with
 #: ``CONF_HEAT_METER_SEES_DHW`` on. Measured heat (``flow_meter``).
 CONF_FLOW_METER_ENTITY: Final = "flow_meter_entity"
-# Optional house-circuit meter (R11-OWNER-FLOW-METER-HEAT-P2): a flow sensor
-# and supply and return probes on the emitters' water, after any valve or
-# buffer. The heat the emitters received (``flow_meter.read_house_heat_kw``),
-# never the pump's output: it reaches the interval replay's emitter node only.
+# Optional house-circuit meter on the emitters' water, after any valve or buffer:
+# the heat they received (``flow_meter.read_house_heat_kw``), never the pump's.
 CONF_HOUSE_FLOW_METER_ENTITY: Final = "house_flow_meter_entity"
 CONF_HOUSE_SUPPLY_TEMP_ENTITY: Final = "house_supply_temp_entity"
 CONF_HOUSE_RETURN_TEMP_ENTITY: Final = "house_return_temp_entity"
@@ -1910,10 +1908,8 @@ INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY] = 30.0
 INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_RETURN_TEMP_ENTITY] = 30.0
 # Flow is read with those two temperatures, so it shares their horizon.
 INPUT_MAX_AGE_MINUTES[CONF_FLOW_METER_ENTITY] = 30.0
-# The house circuit's three are read together, on the pump loop's horizon.
-INPUT_MAX_AGE_MINUTES[CONF_HOUSE_FLOW_METER_ENTITY] = 30.0
-INPUT_MAX_AGE_MINUTES[CONF_HOUSE_SUPPLY_TEMP_ENTITY] = 30.0
-INPUT_MAX_AGE_MINUTES[CONF_HOUSE_RETURN_TEMP_ENTITY] = 30.0
+INPUT_MAX_AGE_MINUTES.update(dict.fromkeys(  # the house circuit's three, on the pump loop's horizon
+    (CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), 30.0))
 # A thermal meter is read with the electrical one it is divided by.
 INPUT_MAX_AGE_MINUTES[CONF_THERMAL_POWER_ENTITY] = 30.0
 
@@ -1942,9 +1938,7 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: math.inf,
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: math.inf,
     CONF_FLOW_METER_ENTITY: math.inf,
-    CONF_HOUSE_SUPPLY_TEMP_ENTITY: math.inf,
-    CONF_HOUSE_RETURN_TEMP_ENTITY: math.inf,
-    CONF_HOUSE_FLOW_METER_ENTITY: math.inf,
+    **dict.fromkeys((CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), math.inf),
     # Heat holds 0 kW while the pump idles, as electricity does.
     CONF_THERMAL_POWER_ENTITY: math.inf,
     # The room probe's own humidity channel: the room's quiet-store bound.
@@ -1982,8 +1976,7 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
     CONF_WOOD_TANK_TOP_ENTITY: WATER_RANGE_C,
     CONF_WOOD_TANK_BOTTOM_ENTITY: WATER_RANGE_C,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: WATER_RANGE_C,
-    CONF_HOUSE_SUPPLY_TEMP_ENTITY: WATER_RANGE_C,
-    CONF_HOUSE_RETURN_TEMP_ENTITY: WATER_RANGE_C,
+    **dict.fromkeys((CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), WATER_RANGE_C),
     CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: WATER_RANGE_C,
     CONF_SPACE_SETPOINT_LOW_LIMIT_ENTITY: WATER_RANGE_C,
     CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: WATER_RANGE_C,
