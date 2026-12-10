@@ -16709,8 +16709,8 @@
    },
    "after": [],
    "carry": [
-    "Moved from R11-D12-WOOD-MIX-PROBE-TEXT carry 0 by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09 (the source merged and takes no carry). Re-measure at your merge base. Text verbatim:\n\nFrom r11-d12-wood-plant (#4147), carry items 889297f5 and 08f6bf71 (design W5): on a single-tank layout a wood install gets no mix credit (free heat 0, wood energy None) unless a buffer probe is mapped, and no surface says so; the valve_outlet_temp_entity and buffer_tank_temp_entity descriptions in translations/en.json should name the buffer probe as the mix cold side outside the two-tank layout. Carry: R11-D12-WOOD-MIX-PROBE-TEXT (items 889297f5, 08f6bf71)",
-    "Moved from R11-SEAM-product-text carry 3 by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09 (the source merged and takes no carry). Re-measure at your merge base. Text verbatim:\n\nFrom the coordinator relay, 2026-11-30, re-checked at origin/main 39c91a61a1: `custom_components/heatpump_optimizer/strings.json:1324` (`dhw_hysteresis_entity`) and its three translations (`translations/en.json`, `translations/de.json`, `translations/sv.json`, the same key) still say \"a charge planned for the current step is kept, as it may already be running\". Since #3863, `dhw_start.drop_unstartable` keeps a run at the first step only while `charge_running` (a charge under way, `ThermalState.dhw_charge_under_way`); with none running it is judged against the start temperature like any other. The string states what the code no longer does. Carry: R11-SEAM-product-text (items strings-1324-charge-kept)"
+    "Moved from R11-D12-WOOD-MIX-PROBE-TEXT carry 0 by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09 (the source merged and takes no carry). Re-measure at your merge base. Text verbatim:\n\nFrom r11-d12-wood-plant (#4147), carry items 889297f5 and 08f6bf71 (design W5): on a single-tank layout a wood install gets no mix credit (free heat 0, wood energy None) unless a buffer probe is mapped, and no surface says so; the valve_outlet_temp_entity and buffer_tank_temp_entity descriptions in translations/en.json should name the buffer probe as the mix cold side outside the two-tank layout. Carry: R11-D12-WOOD-MIX-PROBE-TEXT (items 889297f5, 08f6bf71) [implemented: f56bf59fe1]",
+    "Moved from R11-SEAM-product-text carry 3 by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09 (the source merged and takes no carry). Re-measure at your merge base. Text verbatim:\n\nFrom the coordinator relay, 2026-11-30, re-checked at origin/main 39c91a61a1: `custom_components/heatpump_optimizer/strings.json:1324` (`dhw_hysteresis_entity`) and its three translations (`translations/en.json`, `translations/de.json`, `translations/sv.json`, the same key) still say \"a charge planned for the current step is kept, as it may already be running\". Since #3863, `dhw_start.drop_unstartable` keeps a run at the first step only while `charge_running` (a charge under way, `ThermalState.dhw_charge_under_way`); with none running it is judged against the start temperature like any other. The string states what the code no longer does. Carry: R11-SEAM-product-text (items strings-1324-charge-kept) [implemented: 004cfc9296]"
    ],
    "wave": 1,
    "group": "R11-D12-WOOD-MIX-PROBE-TEXT-P2",
@@ -16727,10 +16727,10 @@
    ],
    "brief": "Surface text for installs without a mapped buffer probe: on a single-tank layout a wood install gets no mix credit unless a buffer probe is mapped, and no surface says so; plus the dhw_hysteresis_entity string that still states what the code no longer does. Carried from R11-D12-WOOD-MIX-PROBE-TEXT (#4198 merged) and R11-SEAM-product-text.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 4): already on main (strings.json:229, :274, :683 buffer_tank_temp_entity names the wood-mix probe, same lines in translations/en.json, sv and de; strings.json:1382 dhw_hysteresis_entity reads a charge under way is kept); commits 914e5b702d and 414c45e11e. No PR.",
-    "commit": "414c45e11e"
+    "commit": "f56bf59fe1"
    }
   },
   {
@@ -16755,7 +16755,7 @@
    },
    "after": [],
    "carry": [
-    "Moved from R11-HOTFIX-CODESCAN-CARRIED carry 0 by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09 (the source merged and takes no carry). Re-measure at your merge base. Text verbatim:\n\nFrom #4196, body item 6131f514: `tools/ci/codescan_wait.py`'s `carried_over()` reads a carried-over codeql job by an absent `steps` key, while GitHub now lists such jobs with `steps: []`, so `settled()` never reads them settled and `pr-contract` fails closed (measured above under `## Red checks`). Carry: R11-HOTFIX-CODESCAN-CARRIED (items 6131f514)"
+    "Moved from R11-HOTFIX-CODESCAN-CARRIED carry 0 by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09 (the source merged and takes no carry). Re-measure at your merge base. Text verbatim:\n\nFrom #4196, body item 6131f514: `tools/ci/codescan_wait.py`'s `carried_over()` reads a carried-over codeql job by an absent `steps` key, while GitHub now lists such jobs with `steps: []`, so `settled()` never reads them settled and `pr-contract` fails closed (measured above under `## Red checks`). Carry: R11-HOTFIX-CODESCAN-CARRIED (items 6131f514) [implemented: b41ca1724e]"
    ],
    "wave": 1,
    "group": "R11-HOTFIX-CODESCAN-CARRIED-P2",
@@ -16769,7 +16769,7 @@
    ],
    "brief": "carried_over() in the codescan wait reads a carried-over code-scanning job by an absent steps key, while GitHub now lists such jobs with an empty steps list, so settled() never reads them settled and pr-contract fails closed. Carried from R11-HOTFIX-CODESCAN-CARRIED (#4199 merged). A fail-closed required check: own group now, not round-end triage.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 5): fixed by #4199 (e2b49cb85b): tools/ci/codescan_wait.py:108-120 carried_over() reads a completed job started before the attempt as carried over; --self-test 28 checks, 0 failed at origin/main. No PR.",
     "commit": "e2b49cb85b"
@@ -16856,8 +16856,7 @@
    ],
    "brief": "Design needed first (new-feature-design-first): a hot-water approach time learned per install (design note d3 of the hot-water short-charge group, outside contributor #3529). Carried from R11-OUTSIDE-RUNS-RESIDUE (item 0af54cf3, dismissed by the c3 fixer at handoff/r11-outside-runs-residue-c3 a7d1bacd). Owner ruling 2026-12-09: a group of its own, not closeout cleanup. The dispatch seat mints its designer; no fixer before an approved design review. The design carries a D12 combination matrix and a null control, and uses the contributor's 60 s replay series (tools/replay/export.py) as its evidence.",
    "carry": [
-    "Moved from R11-OUTSIDE-RUNS-RESIDUE (#4180 and handoff/r11-outside-runs-residue-c3 a7d1bacd, item 0af54cf3, recorded dismissed by the c3 fixer) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09: design notes d3 of the hot-water short-charge group, a learned approach time per install. It is a new learner, so a design-first feature proposal and an owner ruling come before any build (new-feature-design-first); owner ruling 2026-12-09: its own group, R11-OUTSIDE-DHW-APPROACH-LEARNER. Re-measure at your merge base.",
-    "Moved from R11-OUTSIDE-RUNS-RESIDUE carry 3 (0-based at roster origin/handoff/audit-r11-roster, 2026-12-10) by the standing-dispatch seat on the orchestrator's CARRY-ONLY-OPEN routing under mandate 6893738184 (carries route to the live group owning the seam). Still open at origin/main 44bcd60824: no minute-resolution supply/tank/power series exists in the tree (item id 0af54cf3 is absent from main), and the contributor export requested in #3529 comment 7556021224 (owner ruling 2026-12-09 ~15:22Z: the contributor's install records it) has not landed. This group owns the learned approach (design note d3); design note d6 (a hot-water share entered from running heating) touches R11-OUTSIDE-DHW-RESTART-HEATING-CUT, which this group's designer names as an overlap. Build d3 against the series once the export lands; until then the carry stays open and is not a fixer's to fabricate. Text verbatim: see R11-OUTSIDE-RUNS-RESIDUE carry 3 (items 0af54cf3): design notes d3 and d6 need a supply/tank/power series at 60 s or finer through a charge from a stop and through a continuing charge; the owner replay's median gaps are 886, 905 and 1029 s; the supplier is a tools/replay/export.py export from an install sampling those three sensors at 60 s or faster. A field recording is the owner's or the contributor's to provide, not a seat's."
+    "Moved from R11-OUTSIDE-RUNS-RESIDUE (#4180 and handoff/r11-outside-runs-residue-c3 a7d1bacd, item 0af54cf3, recorded dismissed by the c3 fixer) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09: design notes d3 of the hot-water short-charge group, a learned approach time per install. It is a new learner, so a design-first feature proposal and an owner ruling come before any build (new-feature-design-first); owner ruling 2026-12-09: its own group, R11-OUTSIDE-DHW-APPROACH-LEARNER. Re-measure at your merge base."
    ],
    "resume": {
     "stage": "not-started",
@@ -16887,7 +16886,7 @@
    },
    "after": [],
    "carry": [
-    "Moved from R11-SEAM-product-text carry 2 (0-based at roster 82289008) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09, on the owner's standing ruling of 2026-12-04 that carries route to live groups (R11-SEAM-product-text merged and takes no carry): R11-SEAM-SERVICE-ERROR-KEYS owns the seam (no live group owns it, so it is a group of its own). Re-measure at your merge base. Text verbatim:\n\nLeft behind (issue sweep 2026-11-22): issue #3798 (untranslated splice) remainder. PR #3821 delivered the card failure text. custom_components/heatpump_optimizer/services.py still splices `str(error)` into user-facing service error messages at 8 sites. Replace each with a translation key (translation_domain, translation_key, translation_placeholders on HomeAssistantError/ServiceValidationError), added to strings.json and to en, sv and de. Control: each of the 8 sites raises with a translation key and no raw exception text. Null control: a log line that is not user-facing is not a finding. Re-measure at your merge base. Closes the #3798 remainder. Carry: R11-SEAM-product-text (items e1337980)"
+    "Moved from R11-SEAM-product-text carry 2 (0-based at roster 82289008) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09, on the owner's standing ruling of 2026-12-04 that carries route to live groups (R11-SEAM-product-text merged and takes no carry): R11-SEAM-SERVICE-ERROR-KEYS owns the seam (no live group owns it, so it is a group of its own). Re-measure at your merge base. Text verbatim:\n\nLeft behind (issue sweep 2026-11-22): issue #3798 (untranslated splice) remainder. PR #3821 delivered the card failure text. custom_components/heatpump_optimizer/services.py still splices `str(error)` into user-facing service error messages at 8 sites. Replace each with a translation key (translation_domain, translation_key, translation_placeholders on HomeAssistantError/ServiceValidationError), added to strings.json and to en, sv and de. Control: each of the 8 sites raises with a translation key and no raw exception text. Null control: a log line that is not user-facing is not a finding. Re-measure at your merge base. Closes the #3798 remainder. Carry: R11-SEAM-product-text (items e1337980) [implemented: 1d75d73a31]"
    ],
    "wave": 1,
    "kind": "defect",
@@ -16905,10 +16904,10 @@
    "brief": "Replace each of the 8 sites in services.py that splice str(error) into a user-facing service error with a translation key (translation_domain, translation_key, translation_placeholders), added to strings.json and to en, sv and de; closes the #3798 remainder. Carried from R11-SEAM-product-text (item e1337980). Control: each site raises with a key and no raw exception text; null control: a log line that is not user-facing is not a finding.",
    "group": "R11-SEAM-SERVICE-ERROR-KEYS",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 7): done via #4196 (3208b3ea01, 626285ee26). #3798 stays open, re-wired to R11-D12-CAUSE-LANGUAGE-POLICY and R11-SEAM-REASON-TEXT-SPLICE, which carry its remainder; it closes when the second of them merges.",
-    "commit": "626285ee26"
+    "commit": "1d75d73a31"
    }
   },
   {
@@ -16976,7 +16975,7 @@
    },
    "after": [],
    "carry": [
-    "Moved from R11-D12-apply-schedule-dhw carry 0 (0-based at roster 82289008) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09, on the owner's standing ruling of 2026-12-04 that carries route to live groups (R11-D12-apply-schedule-dhw merged and takes no carry): R11-D12-TANKLESS-DHW-PARAMS owns the seam (no live group owns it, so it is a group of its own). Re-measure at your merge base. Text verbatim:\n\nFrom r11-d12-apply-schedule-dhw, body item add2e33b: `set_thermal_parameters` stores `dhw_windows` or `dhw_tank_volume` on a tank-less entry and turns hot water on (figure above). Its schema documents both as tank parameters of an expert service, and the options flow's own rule reads a deliberately entered non-default value as an answer. So whether an explicit `dhw_tank_volume` there should configure hot water, or be dropped or refused as `apply_schedule` now does, is a ruling, not a fix this group may choose. No live group but this one owns `services.py`. Carry: R11-D12-apply-schedule-dhw (items add2e33b)"
+    "Moved from R11-D12-apply-schedule-dhw carry 0 (0-based at roster 82289008) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09, on the owner's standing ruling of 2026-12-04 that carries route to live groups (R11-D12-apply-schedule-dhw merged and takes no carry): R11-D12-TANKLESS-DHW-PARAMS owns the seam (no live group owns it, so it is a group of its own). Re-measure at your merge base. Text verbatim:\n\nFrom r11-d12-apply-schedule-dhw, body item add2e33b: `set_thermal_parameters` stores `dhw_windows` or `dhw_tank_volume` on a tank-less entry and turns hot water on (figure above). Its schema documents both as tank parameters of an expert service, and the options flow's own rule reads a deliberately entered non-default value as an answer. So whether an explicit `dhw_tank_volume` there should configure hot water, or be dropped or refused as `apply_schedule` now does, is a ruling, not a fix this group may choose. No live group but this one owns `services.py`. Carry: R11-D12-apply-schedule-dhw (items add2e33b) [implemented: 3f2f299232]"
    ],
    "wave": 1,
    "kind": "defect",
@@ -16991,10 +16990,10 @@
    "brief": "set_thermal_parameters stores dhw_windows or dhw_tank_volume on a tank-less entry and turns hot water on (#4118 body, item add2e33b). Whether an explicit dhw_tank_volume should configure hot water, or be dropped or refused as apply_schedule now does, is an owner ruling first; then the fix with its null control. Carried from R11-D12-apply-schedule-dhw.",
    "group": "R11-D12-TANKLESS-DHW-PARAMS",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 3): refuse confirmed; built at 27be863b00 (services.py:899-916 refuses an explicit dhw_tank_volume or dhw_windows on a tank-less entry; the seat null control at the parent shows the gap). No PR.",
-    "commit": "27be863b00"
+    "commit": "3f2f299232"
    }
   },
   {
