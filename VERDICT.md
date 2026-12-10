@@ -1,54 +1,23 @@
-Fix review: blocked c101e2d4d4b564a2e4f3a6e4df0ebeb7fee2e562 red-check: tests / mutation is red at the head because three of this PR's own survivor_triage gap rows have no owner and no due date
+Fix review: merge efe8d7f5cc2b331f0f04234cc35be4e1b77ca78f
 
-bus-nonce: 19be3ca1a8c709a91145ef8f05f59a1d
-
-## Block
-
-`tests / mutation`, which is in the set `merge_train.py owed-reds` prints, concluded failure at this head (check run 149474145114). The lane refused before drawing any mutant:
-
-`MUTATION TABLE REFUSED -- survivor_triage or tests/mutation_survivors.json is malformed or unrouted`
-
-The three rows it names are this PR's own files. Each is absent from origin/main and present in the three-dot diff:
-
-- `tests/mutation_ledger/survivor_triage/dhw_learning.py/UnflaggedCharge._joins.CMP_BOUND.98274c5c.json`
-- `tests/mutation_ledger/survivor_triage/dhw_learning.py/UnflaggedCharge.step.CMP_BOUND.69f247d5.json`
-- `tests/mutation_ledger/survivor_triage/dhw_learning.py/UnflaggedCharge.step.CMP_BOUND.79f82f21.json`
-
-Each is a `gap` verdict carrying only `anchor`, `old`, `reason` and `verdict`. Since #4130 (survivor routing) merged into main, and this head merges it through a5dbe3d3a0, an accepted gap must name an `owner` and a `due` date in YYYY-MM-DD form. The red came from the main merge meeting the branch's rows, and no file conflicted. I reproduced it locally in seconds at the head: `python3 tests/mutation_table.py --routing` exits 1 with `69 gap, 3 gap unowned` and the same six refusal lines (ev/mutation_routing.head.log).
-
-The live head abebc0dd5c (one `ci: merge main`) carries these three files byte-for-byte, so the red is still there. `review_carry.py c101e2d4d4 abebc0dd5` prints CARRY (ev/review_carry.head-move.log), so this verdict applies to that head too.
-
-Repair: add an `owner` (the D3 seat `mutation_table.py --routing` routes `dhw_learning.py` to) and a `due` to each of the three rows. Then answer the red under `## Red checks`. The cheaper detector is `mutation_table.py --routing`, which takes seconds and runs before the handoff.
+bus-nonce: 82ad654d1f1497c87d0f823bf0956f6c
+pending-ci: gate
 
 ## Review
 
-This is round 4: the PR has been reviewed at 22cf2576f5 and 78ad8f4d40, and this is the second later round. From the fourth round a re-cut is owed (fix-review.md), so the orchestrator should weigh a re-cut against a fifth round.
+Round 5, a delta review over the reviewed head c101e2d4d4b564a2e4f3a6e4df0ebeb7fee2e562 (the review packet's `## Review scope: delta`). From the fourth round a re-cut is owed (fix-review.md); the orchestrator's dispatch note weighs it and sizes this round narrowly. I found no reason to widen it.
 
-The scope is `delta` over 78ad8f4d40. The previous verdict was `merge` with no findings, so no earlier finding is left to resolve. `review_carry.py 78ad8f4d40 c101e2d4d4` prints FRESH-REVIEW, because of the claim file and two authored commits (ev/review_carry.prev.log):
-
-- c306a4f16b moves the COP-sample choice from `coordinator._fold_cop_evidence` to the new `flow_meter.cop_sample_for`. It is production code.
-- 3b4adefa17 re-pins the moved sites in the mutation ledger.
-
-The rest is main merges. The production delta is a behaviour-preserving refactor. The one effect it drops is that `probe_install` no longer runs before the blended/modelled early returns, and that function's only use there was its return value. I mutated four sites in it, and each was killed by tests/features_model.py, so the delta puts no reviewed code at a non-obvious risk and the scope is not widened. Apart from the red above, the delta would pass.
-
-## Findings
-
-(none beyond the block)
+The delta is abebc0dd5c (`ci: merge main`), 67a42787fb (the fixer's repair) and efe8d7f5cc (a merge of 67a42787fb into its own parent). The head's tree is identical to 67a42787fb's. Compared with the diff at c101e2d4d4, the PR's own three-dot diff gains only six lines, `owner` and `due` on each of the three rows. The `tests/structure_budgets.json` rows shift only on main's side of the merge. The deltas stay the same (class_excess_loc -99, max_class_loc +2, module_excess_loc +35), so the main merge resolved without changing them. The delta writes no `custom_components/` line, so nothing widens the review.
 
 ## Evidence
 
-- RESULT head: the dispatched head is c101e2d4d4b564a2e4f3a6e4df0ebeb7fee2e562 (ev/HEAD.txt). REST `pulls/4206 .head.sha` now reads abebc0dd5c180059bc2c8400feec026e7e49e9e1, which is a main merge only, and review_carry says CARRY.
-- RESULT test: `PYTHONPATH=tests/hastub python3 tests/features_model.py` at the head printed `ALL 182 FEATURE CHECKS (MODEL SEAM) PASSED`, and the new `cop_sample_for judges ...` check is ok (ev/features_model.head.log).
-- RESULT mutants: I made each change by hand in a worktree at the head and ran tests/features_model.py, then restored the tree:
-  - M1: `cop_sample_for`'s precedence swapped (heat for a sensor, COP otherwise). 9 checks fail.
-  - M2: `CopSample.sensor` forced False. 8 checks fail, including the new check.
-  - M3: the coordinator's NO_COP/NO_HEAT refusal codes swapped. 5 checks fail.
-  - M4: the health watch's sensor flag forced False. 2 checks fail.
-  - 4 of 4 killed (ev/mutant_M1..M4.log).
-- RESULT probe: `vacuous_probe.py --head c101e2d4d4 --base a5dbe3d3a0` against the live body prints `VACUOUS-PROBE: PASS -- 13 changed production file(s); rule A 0, B 0, C 0 (37 line revert(s), 0 hand-owed)` (ev/vacuous_probe.log).
-- RESULT ratchet: `python3 tests/structure.py` at the head prints `STRUCTURE RATCHET PASSED` (ev/structure.head.log). c306a4f16b lowers class_excess_loc, max_class_loc and module_excess_loc by 1 each. The cause is that `_fold_cop_evidence` loses its `install = probe_install(...)` line. That logic moved to a module function beside `cop_evidence`, which folds by the same precedence, so the decrease comes from a real move.
-- RESULT merge: `git merge-tree --write-tree origin/main c101e2d4d4` exits 0, so there is no conflict. The ledger driver resolved tests/structure_budgets.json and tests/closures.json (ev/merge_tree.log).
-- RESULT version: the three-dot diff leaves VERSION and manifest.json untouched, and leaves the RELEASE_NOTES.md heading unchanged.
-- RESULT CI: `merge_train.py classify c101e2d4d4 --pr 4206` printed `WAIT ... pending: gate red: none` (rc 3) on three runs (ev/classify.trail). The check runs at the head (ev/check_runs.head.tsv) show `tests / mutation`, `gate`, `budget-raise-gate` and `nightly-status` failed, with other runs in progress. The mutation failure is reproduced above and does not depend on how the classify wait ends. Its log tail is in ev/ci_mutation_149474145114.tail.log.
-- RESULT packet: `review_packet.py` returned rc 1 with `head-ready` unreadable (classify over GraphQL, which this session refuses), `moved-head` (the head is abebc0dd5c) and `required-red: gate`.
-- Not re-run, because they are outside the delta scope (fix-review.md step 12): steps 2-4, 6 and 14 over the code the earlier rounds reviewed.
+- Previous block (red-check: `tests / mutation`, MUTATION TABLE REFUSED, three `dhw_learning.py` gap rows with no owner and no due): resolved. At the head, `python3 tests/mutation_table.py --routing` exits 0 with `MUTATION ROUTING @2026-12-10: 217 open, 217 routed, 0 unrouted (0 past 3 d), 69 gap, 0 gap unowned, 0 gap past due` (ev/routing.txt). At c101e2d4d4 the previous verdict read `3 gap unowned`.
+- Owner check: `debt_seat_covers` in tests/mutation_table.py, given the anchor's module path `custom_components/heatpump_optimizer/dhw_learning.py`, is true for s3 and false for s1, s2 and s4 to s8. `suggest_owner` therefore proposes `debt:D3-s3`, which matches the owner on all three rows. The due date `2027-01-11` parses as YYYY-MM-DD and is not past due (the routing line above).
+- No verdict changed: 67a42787fb adds exactly two keys to each row. The `anchor`, `old`, `reason` and `verdict` (`gap`) lines appear only as unchanged context in `git show 67a42787fb`.
+- Vacuous probe (round note) at the head against the merge base: `VACUOUS-PROBE: PASS -- 13 changed production file(s); rule A 0, B 0, C 0 (37 line revert(s), 0 hand-owed)` (ev/vacuous_probe.txt).
+- Merge with main: `git merge-tree --write-tree origin/main efe8d7f5cc2b331f0f04234cc35be4e1b77ca78f` exits 0, and its driver reports `LEDGER-MERGE: resolved tests/closures.json`.
+- `VERSION`, the manifest version and the notes heading are untouched by the delta.
+- Red checks: the body's `## Red checks` answers `tests / mutation` (cheaper detector `mutation_table.py --routing`, seconds) and `budget-raise-gate` (the expected red: an approval is owed under the mandate).
+- CI: from 22:10Z to 22:39Z, `merge_train.py classify efe8d7f5cc2b331f0f04234cc35be4e1b77ca78f --pr 4206` printed only `WAIT efe8d7f5cc2b331f0f04234cc35be4e1b77ca78f pending: gate red: none` (ev/classify.txt), with the ciproxy run for efe8d7f5 still heart-beating. Hence the `pending-ci: gate` line.
+- The review packet's `head-ready` refusal comes from its internal classify using GraphQL, which this session cannot reach (ev/review-packet.md). classify run directly over REST worked, as above.
+- I did not re-run the gate or the mutation table: CI is cited, and the delta writes no production line and draws no mutant.
