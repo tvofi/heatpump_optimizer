@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:note_mode_write BOOLOP 94dc1c42",
+  "killed_by": "tests/features_plan.py",
+  "old": "    entering = new == pump_mode.MODE_DHW and (rec.leg is None or rec.leg[0] != new)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`entering = new == pump_mode.MODE_DHW or (rec.leg is None or rec.leg[0] != new)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+}
