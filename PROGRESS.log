@@ -9,3 +9,4 @@
 1796895579 CKPT setup done; merge-tree clean; running vacuous probe snapshot 7344af7efd27
 1796896035 CKPT head features_plan green; mutants + base-production null running
 1796896087 HB alive
+1796896322 CKPT null control red at base confirmed; 1/5 mutants killed
