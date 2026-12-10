@@ -9,3 +9,4 @@
 1796891694 HB alive
 1796891768 CKPT packet rendered; delta is a pure main merge, review_carry CARRY snapshot 633ebecd602b
 1796892298 HB alive
+1796892348 CKPT local checks done: structure, features_model, mutant, vacuous-probe, env_drift green; waiting CI snapshot 6eab45bc1f4b
