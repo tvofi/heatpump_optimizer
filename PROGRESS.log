@@ -6,3 +6,4 @@
 1796933542 HB alive
 1796934128 CKPT fix committed; check red at base, green at fix, red with closure.py reverted snapshot 44cf108ad8bc
 1796934147 HB alive
+1796934332 DONE handoff 36bd116a38: verify_eight.py to INERT_EXCEPT + entities.py closure; prepr scoped clean
