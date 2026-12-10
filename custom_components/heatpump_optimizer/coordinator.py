@@ -348,9 +348,13 @@ from . import pump_schedule
 from homeassistant.helpers import issue_registry as ir
 from .open_meteo import OpenMeteoSolar
 from .wood_fuel import (
+    WOOD_SOURCE,
     simulate_wood_slots,
     wood_furnace_on,
     wood_fuel_from_parts,
+    wood_fuel_price,
+    wood_fuel_sek_per_kwh,
+    wood_settlement,
 )
 from .thermal_model import (
     ThermalModel,
@@ -1614,7 +1618,7 @@ class ForecastArrays(NamedTuple):
             blank,
         )
 
-    def series(self, external_heat_kw: np.ndarray | None) -> ForecastSeries:
+    def series(self, external_heat_kw: np.ndarray | None, fuel_sek_per_kwh: Mapping[str, float | None] | None = None) -> ForecastSeries:
         """The solve's forecast; the live plan and the what-if it is differenced
         against build it alike, the price sigma (#34) and humidity (#21) included."""
         return ForecastSeries(
@@ -1622,6 +1626,7 @@ class ForecastArrays(NamedTuple):
             precipitation=self.precipitation, solar_radiation=self.solar_radiation,
             price_known=self.price_known, pv_surplus=self.pv_surplus, price_sigma=self.price_sigma,
             humidity=_humidity_with_data(self.humidity), external_heat_kw=external_heat_kw,
+            fuel_sek_per_kwh=fuel_sek_per_kwh,
         )
 
 
@@ -6185,7 +6190,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action),
             start_time=solve_now,
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
-            forecast=horizon.series(self._external_heat_forecast(n)),
+            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}),
             limits=SolveLimits(
                 space_pins=space_pins,
                 dhw_pins=dhw_pins,
@@ -8051,6 +8056,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             local_tz=dt_util.DEFAULT_TIME_ZONE,
             partload_at=partload_factor,
         )
+        data.update(wood_fuel_price(ctx._config))
         # Only surface the manual-plan key while an override is actually active,
         # so a plan-free solve (the golden fixtures included) is byte-for-byte
         # unchanged from before this feature existed.
@@ -8500,8 +8506,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         horizon's job is to expire the per-cycle *level*, which is the reading
         that can go quietly out of date.
         """
-        new_state = getattr(event, "data", {}).get("new_state")
-        raw = getattr(new_state, "state", None) if new_state is not None else None
+        raw = getattr(getattr(event, "data", {}).get("new_state"), "state", None)
         flag = None
         if raw is not None and str(raw).lower() not in ("unknown", "unavailable"):
             flag = parse_bool(raw)
@@ -9889,8 +9894,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # T6 #52: the assumptions this interval starts under, for the
             # diagnosis re-run when it settles.
             "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
-            # On a wood house, whether wood heats it: the ledger calibrates from those it does not.
-            "wood_heated": self._external_heat.state.heating() if wood_furnace_on(ctx._config) else None,
+            # On a wood house, whether wood heats it and, where it does, its fuel.
+            **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
         }
     def _dhw_probe_temperature(self) -> float | None:
         """The tank's MEASURED temperature, or ``None`` when there is none.
