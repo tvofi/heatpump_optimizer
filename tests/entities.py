@@ -3971,6 +3971,8 @@ def _p2_registry(sources):
                      "guarded: normalises the flag after wood_furnace_on(merged)",
                  "thermal_model.py::ThermalParameters.from_config":
                      "guarded: under _on = wood_furnace_on(config)",
+                 "wood_fuel.py::wood_fuel_sek_per_kwh":
+                     "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
                  "quick_setup.py::stored_answers": answer,
              }),
         dict(fact="dhw_enabled", finding="D14-s2-01",
@@ -13972,32 +13974,54 @@ R.check(
     f"{sorted(c.__name__ for c in _wfe_classes - _wfe_seen)}",
 )
 # R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04): the reference has no wood, so on
-# a house with wood configured the entity's saving says it includes wood's heat
-# and not firewood's cost, by the receipt event's one definition. The null
-# controls: no wood_fuel at all, and wood not configured, both state False.
+# a house with wood configured the entity's saving says it includes wood's heat,
+# by the receipt event's one definition. The receipt labels firewood's cost by
+# its month row; the rows where row and price in force disagree are the null
+# controls for that. No wood_fuel at all, and wood not configured, state False.
 from heatpump_optimizer.notifier import _monthly_receipt as _sav_receipt  # noqa: E402
 from heatpump_optimizer import notifier as _sav_notifier  # noqa: E402
 
 
-def _sav_wood(fuel):
+def _sav_wood(fuel, price=None, row_cost=None):
     data = {k: v for k, v in _ATTR_RICH.items() if k != "wood_fuel"}
     if fuel is not None:
         data["wood_fuel"] = fuel
+    if price is not None:
+        data["wood_fuel_sek_per_kwh"] = price
+    if row_cost is not None:
+        data["savings_months"] = [{**data["savings_months"][0], "saving_wood_cost": row_cost},
+                                  *data["savings_months"][1:]]
     attrs = sensor.MonthlySavingsSensor(FakeCoordinator(data), ENTRY).extra_state_attributes
     month = data["savings_months"][0]["month"]
     event = _sav_receipt({**data, "insight": {"monthly_report": {"month": month}}})
-    return attrs.get("saving_includes_wood"), event["receipt"].data["saving_includes_wood"]
+    return (
+        attrs.get("saving_includes_wood"),
+        event["receipt"].data["saving_includes_wood"],
+        attrs.get("saving_wood_cost", "ABSENT"),
+        event["receipt"].data.get("saving_wood_cost", "ABSENT"),
+    )
 
 
 _sav_wood_cases = (
-    _sav_wood({"ready": True, "show_whatif": True}),
+    _sav_wood({"ready": True, "show_whatif": True}, 0.5, "estimated"),
+    _sav_wood({"ready": True, "show_whatif": True}, None, "not_counted"),
+    _sav_wood({"ready": True, "show_whatif": True}, None, "estimated"),
+    _sav_wood({"ready": True, "show_whatif": True}, 0.5, "not_counted"),
     _sav_wood({"ready": False, "show_whatif": False}),
     _sav_wood(None),
 )
 R.check(
     "MonthlySavingsSensor states that a wood house's saving includes wood's heat, as the receipt event does; "
-    "False without wood",
-    _sav_wood_cases == ((True, True), (False, False), (False, False)),
+    "False without wood; the sensor's saving_wood_cost is estimated with a firewood price in force, not_counted "
+    "without, absent without wood; the receipt's is its month row's, whatever price is in force",
+    _sav_wood_cases == (
+        (True, True, "estimated", "estimated"),
+        (True, True, "not_counted", "not_counted"),
+        (True, True, "not_counted", "estimated"),
+        (True, True, "estimated", "not_counted"),
+        (False, False, "ABSENT", "ABSENT"),
+        (False, False, "ABSENT", "ABSENT"),
+    ),
     repr(_sav_wood_cases),
 )
 
@@ -14026,13 +14050,21 @@ _sav_bp_note = re.search(
     r'"savings\.wood_note": "([^"]+)"',
     (_sav_bp_root / ROOT / "www/heatpump-optimizer-card.js").read_text(),
 ).group(1)
+_sav_bp_est = re.search(
+    r'"savings\.wood_estimated": "([^"]+)"',
+    (_sav_bp_root / ROOT / "www/heatpump-optimizer-card.js").read_text(),
+).group(1)
 R.check(
-    "The notifications blueprint's monthly receipt says a wood house's saving includes wood's heat, "
-    "in the card's words, and says nothing without wood",
+    "The notifications blueprint's monthly receipt says a wood house's saving subtracts an estimated firewood "
+    "cost, or includes wood's heat with its cost not counted, in the card's words, and says nothing without wood",
     "saving_includes_wood" in _sav_notifier.EVENT_DATA[_sav_notifier.EVENT_MONTHLY_RECEIPT]
+    and "saving_wood_cost" in _sav_notifier.EVENT_DATA[_sav_notifier.EVENT_MONTHLY_RECEIPT]
     and _sav_bp_msg.count(_sav_bp_note) == 1
+    and _sav_bp_msg.count(_sav_bp_est) == 1
     and re.search(
-        r"\{%-? if data\.saving_sek is not none and data\.saving_includes_wood %\}\s*"
+        r"\{%-? if data\.saving_sek is not none and data\.saving_wood_cost == 'estimated' %\}\s*"
+        + re.escape(_sav_bp_est)
+        + r"\s*\{%-? elif data\.saving_sek is not none and data\.saving_includes_wood %\}\s*"
         + re.escape(_sav_bp_note) + r"\s*\{%-? endif %\}",
         _sav_bp_msg,
     ) is not None,
@@ -14216,8 +14248,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "outage_recovery_active", "projected_peak_cost", "projected_peak_kw"
     }),
     "MonthlySavingsSensor": frozenset(
-        {"plan_replay", "receipts", "saving_includes_wood", "savings_months",
-         "waiting_for"}
+        {"plan_replay", "receipts", "saving_includes_wood", "saving_wood_cost",
+         "savings_months", "waiting_for"}
     ),
     "ObservedCOPSensor": frozenset({
         "cop_samples", "cop_scale", "defrost_buckets", "defrost_derate",
@@ -44861,6 +44893,8 @@ _egb3_resolve = {
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
+    # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
+    "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
 }
 _egb3_inline = {"two_tank", "view()", "data"}
