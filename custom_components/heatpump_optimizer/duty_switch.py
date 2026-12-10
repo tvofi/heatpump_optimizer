@@ -516,6 +516,10 @@ class _Record:
     served_dhw_min: float = 0.0
     combi: bool = False
 
+    def drop_episodes(self) -> None:
+        """Drop the open switch and approach episodes uncounted."""
+        self.learner.episode = self.approach_ep = None
+
     def feed(self, edge: tuple[datetime, bool | None] | None) -> None:
         """Hand a confirmed edge, if any, to the learner."""
         if edge is not None:
@@ -545,7 +549,7 @@ def detach(coord: Any) -> None:
     rec = _RECORDS.get(coord)
     if rec is not None:
         running_signal.unsubscribe(rec.signal, rec.feed)
-        rec.learner.episode = rec.approach_ep = None
+        rec.drop_episodes()
 
 
 def note_mode_write(rec: _Record, when: datetime, old: Any, new: Any, ctx: SwitchContext) -> None:
