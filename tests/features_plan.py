@@ -4220,6 +4220,7 @@ _ap_cases = {
     "reference": _ap_one(),
     "feedback loop moved": _ap_one(later={"loop_moved": True}),
     "electric heat lit": _ap_one(later={"electric_heat": True}),
+    "electric heat lit as supply passes": _ap_one(later={"electric_heat": True, "supply_c": 50.0}),
     "defrost": _ap_one(later={"defrosting": True}),
     "not plan control": _ap_one(later={"plan_control": False}),
     "supply off": _ap_one(later={"supply_on": False}),
@@ -4230,7 +4231,8 @@ R.check(
     "the episode void set: the power-feedback loop keeps the episode, which closes passed; electric heat, defrost, "
     "a non-plan mode, supply off or a combi store drop it unbooked; void_cause still names feedback_loop",
     _ap_case_shape == {"reference": (True, 1, True), "feedback loop moved": (True, 1, True),
-                       "electric heat lit": (True, 0, True), "defrost": (True, 0, True),
+                       "electric heat lit": (True, 0, True), "electric heat lit as supply passes": (True, 0, True),
+                       "defrost": (True, 0, True),
                        "not plan control": (True, 0, True), "supply off": (True, 0, True),
                        "combi turned on": (True, 0, True)}
     and _ds_mod.SwitchContext(loop_moved=True).void_cause() == "feedback_loop",
@@ -4275,10 +4277,16 @@ _ap_left.loaded, _ap_left.served_dhw_min = True, 10.0
 _ap_lctx = _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0, supply_polls=True, supply_age_min=0.0)
 _ds_mod.note_mode_write(_ap_left, _DS_T0, _ML_H, _ML_D, _ap_lctx)
 _ds_mod.note_mode_write(_ap_left, _DS_T0 + timedelta(minutes=12), _ML_D, _ML_H, _ap_lctx)
+_ap_zero = _ds_mod._Record(None, _ApStore())
+_ap_zero.loaded, _ap_zero.served_dhw_min = True, 10.0
+_ds_mod.note_mode_write(_ap_zero, _DS_T0, _ML_H, _ML_D, _ap_lctx)
+_ds_mod.note_mode_write(_ap_zero, _DS_T0, _ML_D, _ML_H, _ap_lctx)
 R.check(
-    "a mode write leaving hot water books the open episode censored at its duration and closes it",
-    _ap_left.learner.approach.samples == (_AP_S(12.0, False, False),) and _ap_left.approach_ep is None,
-    f"{_ap_left.learner.approach}",
+    "a mode write leaving hot water books the open episode censored at its duration and closes it; one leaving "
+    "at the entry's instant is tallied short of its minimum",
+    _ap_left.learner.approach.samples == (_AP_S(12.0, False, False),) and _ap_left.approach_ep is None
+    and _ap_zero.learner.approach.short == 1 and _ap_zero.dirty,
+    f"{_ap_left.learner.approach} {_ap_zero.learner.approach}",
 )
 
 
@@ -4314,18 +4322,20 @@ _ap_bad = [_ds_mod.DutySwitchLearner.from_record({**_ap_old, "dhw_approach": bad
     {"samples": [[float("nan"), True, False]], "raised": False, "short": 0},
     {"samples": [[1.0, True, False]] * 11, "raised": False, "short": 0}, "x",
     {"samples": [[0.0, False, False]], "raised": False, "short": 0},
-    {"samples": [[1440.5, False, False]], "raised": False, "short": 0})]
+    {"samples": [[1440.5, False, False]], "raised": False, "short": 0},
+    {"samples": [], "raised": True, "short": 10**9 + 1})]
 _ap_edges = [_ap.Approach.from_stored(doc) for doc in (
     {"samples": [[1440.0, False, False]], "raised": False, "short": 0},
-    {"samples": [[1.0, True, False]] * 10, "raised": True, "short": 0})]
+    {"samples": [[1.0, True, False]] * 10, "raised": True, "short": 0},
+    {"samples": [], "raised": True, "short": 10**9})]
 R.check(
     "the samples and the raised flag survive the store; a record without the key (every older one) reads empty, "
     "flag clear, and writes no key; a malformed or out-of-bound key (a 0-min or 1440.5-min leg, 11 samples) reads "
-    "empty and keeps the directions; the bounds themselves (1440 min, 10 samples, a tally of 0) load",
+    "empty and keeps the directions; the bounds themselves (1440 min, 10 samples, tallies of 0 and 1e9) load",
     _ap_back == _ap_full and "dhw_approach" not in _ap_old
     and _ds_mod.DutySwitchLearner.from_record(_ap_old) == _ds_mod.DutySwitchLearner()
     and all(b == _ap.Approach() for b in _ap_bad)
-    and [len(e.samples) for e in _ap_edges] == [1, 10] and _ap_edges[1].raised,
+    and [len(e.samples) for e in _ap_edges] == [1, 10, 0] and _ap_edges[1].raised and _ap_edges[2].short == 10**9,
     f"{_ap_back.approach} {_ap_bad} {_ap_edges}",
 )
 _ap_pub = (_ds_mod.DutySwitchLearner().published(_DS_T0), _ap_full.published(_DS_T0))
@@ -4345,6 +4355,19 @@ def _ap_inputs(supply, tank, params=None):
     return _ds_mod.approach_inputs(reader, params or SimpleNamespace(combi_tank_active=False))
 
 
+_ap_hass = FakeHass({"sensor.sup": FakeState("30.0", attributes={"unit_of_measurement": "°C"})})
+_ap_hass.states.get("sensor.sup").last_updated = _DS_T0
+_ap_hass.states.get("sensor.sup").last_reported = _DS_T0 + timedelta(minutes=1)
+_ap_seen = _ds_mod.approach_inputs(_ApReader(_ap_hass, {"heat_pump_supply_temp_entity": "sensor.sup"}),
+                                   SimpleNamespace(combi_tank_active=False))
+_ap_quiet = _ap_inputs(("30.0", "°C"), ("45.0", "°C"))
+R.check(
+    "a source seen re-reporting reads as polling and one that reports on change does not; an unconfigured DHW probe "
+    "reads no value and no polling",
+    _ap_seen["supply_polls"] is True and _ap_seen["tank_polls"] is False and _ap_seen["tank_c"] is None
+    and _ap_quiet["supply_polls"] is False and _ap_quiet["tank_polls"] is False,
+    f"{_ap_seen} {_ap_quiet}",
+)
 _ap_units = {u: _ap_inputs(v, ("45.0", "°C")) for u, v in (
     ("°C", ("30.0", "°C")), ("°F", ("86.0", "°F")), ("K", ("303.15", "K")))}
 R.check(

@@ -571,7 +571,7 @@ async def note_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
     running_signal.confirm(rec.signal, when)
     rec.dirty = rec.learner.note_pass(when, ctx, rec.signal.tracker.pending is not None) or rec.dirty
     rec.combi = ctx.combi
-    rec.dirty = _approach_pass(rec, when, ctx) or rec.dirty
+    _approach_pass(rec, when, ctx)
     if rec.dirty:
         await _persist(rec)
 
@@ -595,21 +595,20 @@ def _approach_write(rec: _Record, when: datetime, new: Any, entering: bool, ctx:
             when, running_signal.running_now(rec.signal) is False, rec.served_dhw_min)
 
 
-def _approach_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> bool:
+def _approach_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
     """Each pass: drop the open episode on a void, book it passed at the first comparison stamped after entry."""
     ep = rec.approach_ep
     if ep is None:
-        return False
+        return
     if ctx.approach_void():
         rec.approach_ep = None
-        return False
+        return
     minutes = dhw_approach.passed_minutes(ep, when, (ctx.supply_c, ctx.supply_age_min, ctx.supply_polls),
                                           (ctx.tank_c, ctx.tank_age_min, ctx.tank_polls))
-    if minutes is None:
-        return False
-    rec.approach_ep = None
-    rec.learner.approach.book_leg(minutes, True, ep.from_stop, ep.served)
-    return True
+    if minutes is not None:
+        rec.approach_ep = None
+        rec.learner.approach.book_leg(minutes, True, ep.from_stop, ep.served)
+        rec.dirty = True
 
 
 def approach_inputs(reader: Any, params: Any) -> dict[str, Any]:
