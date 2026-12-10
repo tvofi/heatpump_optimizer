@@ -55123,7 +55123,10 @@ R.check(
     "makes this a per-rider barrier rather than a payload-wide one",
 )
 _t3_lg_inf = _t3_load_ledger(
-    dict(_T3_LEDGER_GOOD, score_day=dict(_T3_LEDGER_GOOD["score_day"], kwh=float("inf")))
+    dict(
+        _T3_LEDGER_GOOD,
+        score_day=dict(_T3_LEDGER_GOOD["score_day"], kwh=float("inf")),
+    )
 )
 _t3_lg_noday = _t3_load_ledger(
     dict(_T3_LEDGER_GOOD, score_day=dict(_T3_LEDGER_GOOD["score_day"], day=""))
