@@ -1,0 +1,5 @@
+  ok   layout catalog: each emitter-named layout is named by the answers (192 rows)
+  ok   layout catalog: a contradicted layout's text names no emitter
+  ok   layout catalog: every language's label, description and requirement is translated
+  ok   layout catalog: agreeing or absent answers keep the catalog byte-identical
+ALL 640 FEATURE CHECKS (surface) PASSED

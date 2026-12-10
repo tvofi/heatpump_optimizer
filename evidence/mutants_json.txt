@@ -1,0 +1,6 @@
+== mutant: delete custom_components/heatpump_optimizer/translations/fi.json:1706 (      "house_flow_meter_needs_probes": "Talon lämmityspiiri)
+RESULT flow_checks_covered=633/633 checks
+ALL 809 checks PASSED
+== mutant: delete custom_components/heatpump_optimizer/translations/fi.json:1335 (              "house_supply_temp_entity": "Pattereille tai l)
+RESULT flow_checks_covered=633/633 checks
+ALL 809 checks PASSED

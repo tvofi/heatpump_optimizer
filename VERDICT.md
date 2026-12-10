@@ -1,55 +1,45 @@
-Fix review: blocked 15636000e0deb6d1c7da04ead8a602654200fc7e mutation-vacuous: topology.py _FI/_NB/_DA layout-catalog entries added by 7b478413 (Valve on the upper floor, lower floor fed direct; Separate lower floor shunt; their description, requirement and known-layout note) survive deletion: all 15 removed, ALL 616 FEATURE CHECKS (surface) PASSED
+Fix review: merge 3fe8c9ea7622c5c0e99f890700633fed3d370e2f
 
-bus-nonce: 0a1980a539d1a0070a40359f1016675c
-
-## Block
-
-- Mutation proof (fix-review.md step 1) for the delta's production commit `7b478413` (`topology._FI`, `_NB`, `_DA`). It adds seven phrases to each of the three tables. The two buffer phrases ("System water", "System water temperature") are killed. The five lower-floor layout-catalog phrases are not:
-  - "Valve on the upper floor, lower floor fed direct"
-  - "Separate lower floor shunt"
-  - the valve layout's description ("Only the upper floor circuit sits behind the valve; ...")
-  - the shunt's known-layout note ("A second shunt on the lower floor circuit. ...")
-  - the requirement ("a throttling valve, two zones, and no wood-tank probe (...)")
-- Mutant: all 15 entries removed together, whole entries, by `ev/mut_layout.py` (27 lines; `topology.py` still parses). Result: `ALL 616 FEATURE CHECKS (surface) PASSED` (ev/mutant_layout_all.txt).
-- The single mutant removing the nb "Separate lower floor shunt" entry also survives: `surface=[ALL 616 FEATURE CHECKS (surface) PASSED] card=[ALL CARD CHECKS PASSED]` (ev/mutants_delta.txt).
-- No other closure script reads these tables. Only `tests/features_surface.py` names `_NB`, `"nb"`, `TOPOLOGY_SLAB_SHUNT` or "lower floor shunt" among `tests/*.py` and `tests/*.mjs` Under the same mutant, `tests/config_flow_steps.py` prints `ALL 797 checks PASSED` (ev/mutant_layout_closure.txt). `entities.py` hit a CI-artifact fetch error (HTTP 502), so it gave no reading. I stopped `features.py` and `doc_claims.py` before they finished; neither names these tables.
-- Cause: the PR's all-languages check ("every D12 setup row reads the same plant in every language, with every slot label and summary heading translated") reads slot labels and summary headings, not the layout catalog. Main's R11-SEAM-product-text catalog check covers only en, sv and de. A `lower radiators` install in fi, nb or da therefore falls back to English catalog text, and nothing goes red.
-- Remedy: extend the language check, or main's catalog matrix, to fi, nb and da on the contradicted rows (catalog `label`, `description` and `requirement` translated). Show it killing this mutant, with the null control that the agreeing rows stay byte-identical.
-- The vacuous probe prints `rule A 0, B 0, C 0` (ev/vacuous_probe.txt), so the probe misses this survivor. The hand mutant decides it.
+bus-nonce: 550dfed7dbdbecb2f9995c283f7f2ac3
+pending-ci: gate
 
 ## Findings
 
-- `tests / nightly-status` and `governance / instrument-self-tests` are red at the head. classify prints `RED ... introduced: 2`, naming the steps "Show a planted owner-only canary reaching no public path of the audit pipeline" and "Show the self-tests outside tools/audit/seat/ refusing their own fixtures". Both fail in `check_scopes` (job log: `FAIL SCOPES null ...`; `null control: the live D5 and D6 pass the cap and the line: False`).
-  - `check_scopes.py --ref` prints the same refusal at the PR's main parent `84b68dc994` and at origin/main `2c2d7a2dc3`: `FAIL D5 ... over ledger.max_units 4500: s10 holds 4564 units`. s10 is 445 files, 4564 units at all three refs.
-  - At `b94598f6`, the PR's previous head, it exits 0 (ev/check_scopes_refs.txt). So the red arrives with main's merge, not with this PR's diff.
-  - It does not decide this verdict, which blocks on the mutant above. Carry: dismissed: inherited from main, which fails the same check_scopes D5 s10 cap at 84b68dc994 and 2c2d7a2dc3
+- Note: figure-unverified: the body's `ALL 617 FEATURE CHECKS (surface) PASSED` (measured at `13ead2cb`) was not re-derived. At the head `3fe8c9ea` the surface suite prints `ALL 640 FEATURE CHECKS (surface) PASSED` (ev/head_surface.txt). Main's merges after `13ead2cb` (`0c10be54`, `e2c6cdc1`) are the likely source of the difference, but I did not measure it. Carry: dismissed: a body figure measured at an earlier head, no tree change owed
+- Note: round-four: this is the fourth review round for #4192. fix-review.md says a re-cut is owed from the fourth round. This round returns `merge` with every earlier finding resolved, so no open defect is left for a re-cut to address; the orchestrator decides. Carry: dismissed: merge verdict, no open block to re-cut
 
 ## Evidence
 
-- RESULT scope: delta over reviewed head `b94598f6`. `review_carry.py b94598f6 15636000` prints `FRESH-REVIEW`, because `3e201b0d` is not the automatic merge of its parents. There are three branch commits: `3e201b0d` (merge of origin/main `84b68dc994`), `7b478413` (fi/nb/da strings), `30b744f3` (`tests/doc_claims.py` term triples). `15636000` is the orchestrator's merge of `30b744f3`.
-- RESULT merge resolution: `3e201b0d`'s only hand-resolved file is `tests/features_surface.py`. Its sorted lines equal the union of the auto-merge's two sides, apart from 2 blank lines and one `)`. Main's section is kept, then the PR's section.
-- RESULT previous finding: the verdict at `b94598f6` was `merge` with no findings, so there is nothing to re-check.
-- RESULT head checks (ev/head_checks.txt):
-  - `ALL 616 FEATURE CHECKS (surface) PASSED`
-  - `ALL CARD CHECKS PASSED`
-  - doc_claims `ALL 465 checks PASSED`
-  - `STRUCTURE RATCHET PASSED`
-  - `comment_ratchet: OK`
-- RESULT null control: at `3e201b0d` the surface suite prints `1 of 616 FEATURE CHECKS (surface) FAILED` on the System water phrases, matching the body.
-- RESULT mutants that are killed (ev/mutants_delta.txt):
-  - fi "System water" deleted: the surface check fails (1 of 616).
-  - fi card `health.input_buffer_tank_temp_entity_system_water` deleted: `3 CARD CHECK(S) FAILED`.
-  - da card `health.input_floor_return_temp_entity_radiators` deleted: `3 CARD CHECK(S) FAILED`.
-  - The da-throttle line in that file is my driver's error (it deleted the value line of a two-line entry, a syntax error) and counts for nothing. The whole-entry mutant above replaces it.
-- RESULT translations (ev/translation_parity.txt, ev/reworded_coverage.txt):
-  - fi, nb and da have exactly en.json's keys and placeholders.
-  - All 13 en keys that main added or reworded between `b94598f6` and the head were changed in each of fi, nb and da.
-  - The `_FI`, `_NB` and `_DA` tables each hold 61 entries, the same key set as `_SV` and `_DE` (ev/table_parity.txt).
-- RESULT merge-tree: `git merge-tree --write-tree origin/main 15636000` exits 0 at origin/main `2c2d7a2dc3`.
-- RESULT vacuous probe: `VACUOUS-PROBE: PASS -- 3 changed production file(s); rule A 0, B 0, C 0`.
-- RESULT CI: `merge_train.py classify` exits 1: `RED 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none introduced: 2` (ev/classify_red.txt). `owed-reds` prints coverage-ratchet, fast (3.14), mutation, typing and validate-hacs. The two red checks are outside that set, so no `## Red checks` answer is owed.
-- VERSION, the manifest version and the RELEASE_NOTES.md heading are untouched by the branch commits.
-- Body figures re-derived: 616 surface checks, red at `3e201b0d`, doc_claims 465 checks.
-- Not re-derived: `entities.py` five FAILs at `3e201b0d`, `card_drift` 50 states, `closure.py select` 31 scripts.
-- D12: the delta adds text for an existing plant axis (two-zone, lower floor emitter) and adds no new axis. That axis's catalog rows are the unkilled ones above.
-- Round 3 of review for this PR.
+- RESULT round: this is round 4 for this PR (a delta round over reviewed head `15636000`). `review_carry.py 15636000 3fe8c9ea` prints `FRESH-REVIEW`, so I reviewed the delta.
+- RESULT delta: the branch's own commits since `15636000`:
+  - `8c1d5df9`: tests only, `tests/features_surface.py`. It answers the previous block.
+  - `10b4e438`: card STRINGS for fi, nb and da, `savings.wood_not_counted`, `savings.wood_estimated` and `savings.wood_note`.
+  - `fe565991`: the fi, nb and da translations and card strings for the house-circuit flow meter and the heat-price series.
+  - Merges `13ead2cb`, `0c10be54`, `f362b919`, `e2c6cdc1` and `3fe8c9ea`. For each one, the tree equals `git merge-tree --write-tree` of its parents with the repository's merge drivers installed. No merge has a hand resolution (ev/merge_resolutions.txt).
+- RESULT previous block resolved: mutation-vacuous at `15636000` (the layout catalog entries in `topology._FI`, `_NB` and `_DA`).
+  - I re-ran the previous verdict's own driver, `mut_layout.py`, at the head (ev/mutant_layout.txt).
+  - All 15 entries removed: `2 of 640 FEATURE CHECKS (surface) FAILED`. The two failing checks are "each emitter-named layout is named by the answers (192 rows)" and "every language's label, description and requirement is translated".
+  - Each language's 5 entries removed alone (FI, NB, DA): each prints `2 of 640 ... FAILED`, naming that language's rows.
+  - Unmutated head: `ALL 640 FEATURE CHECKS (surface) PASSED`, with the agreeing-rows null control "agreeing or absent answers keep the catalog byte-identical" ok (ev/head_surface.txt).
+- RESULT delta mutants: every mutant below is killed (ev/mutants_delta.txt, ev/mutants_json.txt, ev/mutants_json2.txt). The unmutated head prints `ALL CARD CHECKS PASSED` (ev/head_card.txt).
+  - Card line deletions: fi `savings.wood_estimated`, da `savings.wood_not_counted`, fi `savings.wood_note`, fi `series.heat_note`, da `health.input_house_flow_meter_entity` and nb `series.heat_unit`.
+    - Each one fails `node tests/card.mjs` on "every card language is key-for-key with en" and its null control.
+    - `series.heat_note` also fails "heat price: every language the card carries names both series, the note and the unit".
+    - `house_flow_meter_entity` also fails "UX-HEALTH A: the card's da input labels are the options flow's".
+  - fi.json `options.error.house_flow_meter_needs_probes` deleted:
+    - It survives `tests/config_flow_steps.py` (`ALL 809 checks PASSED`) and `tests/features_surface.py`.
+    - It is killed by `tests/entities.py` "fi.json has exactly strings.json's keys [options.error.house_flow_meter_needs_probes]". entities.py is in the file's measured closure (`closure.py select --files`).
+    - The a3 FAIL lines in that output are also printed on the unmutated head under this seat's stub environment (ev/head_entities.txt), so they are not attributed to the mutant.
+  - The body's own fe565991 mutants (fi.json `house_flow_meter_direct_slab` through D6 claims.py; da `series.heat_unit` through card.mjs) were not re-run; my nb `series.heat_unit` mutant covers the same check.
+- RESULT vacuous probe (round note): `VACUOUS-PROBE: PASS -- 3 changed production file(s); rule A 0, B 0, C 0` (ev/vacuous_probe.txt).
+- RESULT merge-tree: `git merge-tree --write-tree origin/main 3fe8c9ea` exits 0 at origin/main `3fe682eb28`. `LEDGER-MERGE: resolved tests/closures.json` comes from the driver (ev/merge_tree.txt).
+- RESULT untouched: the three-dot diff from merge base `5b73022563` shows no change to `VERSION`, `manifest.json`, the `RELEASE_NOTES.md` heading, `tests/golden/` or either claim file (ev/untouched.txt). No golden fixture moves, so there is no claim to check.
+- RESULT D12: the delta adds translated text for existing axes only: the house-circuit flow meter (optional sensor present/absent), the heat-price series and the wood-cost lines. It adds no new axis or branch. The body's D12 matrix rows (full, no buffer, no DHW, no wood, no mixing valve, one zone, no outdoor probe, minimal, lower radiators, lower underfloor) are unchanged and test-bound to the features_surface checks, which pass at the head.
+- RESULT widening: none. The production delta is string tables only (`translations/{fi,nb,da}.json` and the card's STRINGS). It changes no code path of the reviewed functionality.
+- RESULT owed reds: `merge_train.py owed-reds` prints the set (ev/owed_reds.txt). The body's `## Red checks` answers the reds at `f362b919` (fast shards, closures UNDER-SCOPED, gate, pr-contract), which `fe565991` repairs. `UNDER-SCOPED` is named, as `ci-autofix.md` requires.
+- RESULT CI: `merge_train.py classify 3fe8c9ea --pr 4192` printed `WAIT 3fe8c9ea7622c5c0e99f890700633fed3d370e2f pending: gate red: none` on every run from 20:58 to 21:25 UTC (ev/classify_log.txt).
+  - Check runs still pending at 21:27 UTC: `tests / closures`, `tests / coverage`, `tests / fast (3.14, 3/4)`, `tests / fast (3.14, 4/4)` and `tests / replay`.
+  - `tests / nightly-status` and an aggregate `gate` run had concluded failure (ev/pending_contexts.txt). nightly-status is outside the owed set. classify reads no introduced red.
+  - Returned with `pending-ci:` as the brief directs: the relay refuses the verdict over a red and on a head move.
+- RESULT head: the PR head read through the REST API at return is `3fe8c9ea7622c5c0e99f890700633fed3d370e2f`, the head measured.
+- Not re-derived: entities.py `ALL 3068 ENTITY CHECKS PASSED` (my local run hit its 220 s timeout), harness_headers 112, the golden `55 of 56` line, and the body's per-entry "15 of 15 red" (I ran the per-language sets and the full set, not each entry alone).

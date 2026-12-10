@@ -1,8 +1,0 @@
-_SV 61
-_DE 61
-_FI 61
-_NB 61
-_DA 61
-_FI missing vs sv|de: []
-_NB missing vs sv|de: []
-_DA missing vs sv|de: []

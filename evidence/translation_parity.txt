@@ -1,5 +1,0 @@
-fi missing 0 extra 0 placeholder-mismatch 0 [] []
-nb missing 0 extra 0 placeholder-mismatch 0 [] []
-da missing 0 extra 0 placeholder-mismatch 0 [] []
-sv missing 0 extra 0 placeholder-mismatch 0 [] []
-de missing 0 extra 0 placeholder-mismatch 0 [] []
