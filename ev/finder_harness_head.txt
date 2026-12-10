@@ -1,0 +1,7 @@
+entry (local)     from             minutes  supply  tank  approach
+2026-12-05 06:52  running heating     44.1    31.4  45.9  14.5
+2026-12-05 09:44  stop                34.8    25.9  42.7  15.5
+2026-12-05 10:39  stop                 1.5    25.2  44.6  never
+2026-12-05 12:01  running heating     37.1    31.0  44.6  1.5
+2026-12-06 23:35  running heating     39.0    36.3  45.2  7.0
+2026-12-07 12:51  running heating      3.0    30.2  48.9  never
