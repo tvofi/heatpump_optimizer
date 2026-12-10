@@ -132,6 +132,24 @@ page: the dashboard tile shows the chart without them, drawn with the series
 you last left switched on there. Open the enlarged view to change which
 series are shown.
 
+### Heat price
+
+Two series start hidden: **Heat price, heating** and **Heat price, hot
+water** (keys `heat_space` and `heat_dhw`). Each is the electricity price the
+plan priced a step at divided by the COP the plan expects for that step, so it
+reads in your currency per kWh of heat, on the same axis as the electricity
+price. Turn one on with its chip, or with `series` in the config. The COP is
+the one the plan itself prices with, whichever COP source you configured (the
+nameplate curve, a performance map, the learned scale), at the start of the
+step: behind a mixing valve it reads the planned tank temperature as the flow.
+It leaves out part-load losses. Space heating and hot water get a series each
+because they run at different COPs in the same hour; a step the pump is not
+planned to run still has a value, what heat would cost there.
+
+The hot-water chip is absent on an install with no hot-water channel and on a
+combi store, whose hot water is priced with the space heating. While the
+pump's mode reads cooling, neither series has a value and neither chip shows.
+
 ## Reading the chart
 
 ![The plan chart with every series, the now marker, the editable slot lanes and the time axis numbered, and a key naming each one](img/card/chart-anatomy.svg)
@@ -1090,8 +1108,9 @@ Field labels follow the frontend language, like the rest of the card.
 What it writes back is deliberately the leanest config that means what you
 chose. The form shows every default filled in, so a toggle reads as its
 effective value; but any key whose value merely restates its default is dropped
-before saving, as are emptied fields, and only series you turned *off* are
-stored. Switch to the YAML view afterwards and you see what you actually
+before saving, as are emptied fields, and only series choices that differ from
+the default are stored: a series you turned *off*, or a heat price series you
+turned *on*. Switch to the YAML view afterwards and you see what you actually
 changed, not a transcript of every default. The one exception is `title`: an
 empty title is a legitimate setting (it renders no header text), so an
 explicitly configured empty title survives edits to other fields.
@@ -1122,21 +1141,23 @@ series:                                  # optional, initial per-series visibili
   dhw_temp: true
   house_temp: true
   solar: true
+  heat_space: false
+  heat_dhw: false
 ```
 
 | Option         | Type    | Default                        | Description |
 |----------------|---------|--------------------------------|-------------|
 | `type`         | string  | —                              | Must be `custom:heatpump-optimizer-card`. |
 | `title`        | string  | localized                      | Card header text. Left out, it is the built-in default for the frontend language (`Heat pump plan`, `Värmepumpsplan`, `Wärmepumpenplan`). An explicit empty string renders no header text. |
-| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`). |
-| `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, and `price`/`outdoor` fallbacks). |
+| `space_entity` | string  | `sensor.heat_pump_optimizer_plan_space_heating`, else auto-detected | Entity id of the space-heating plan sensor (its `forecast` attribute supplies `price`, `outdoor`, `space_power`, `room`, `upper`, `lower`, `heat_price`). |
+| `dhw_entity`   | string  | `sensor.heat_pump_optimizer_plan_dhw_heating`, else auto-detected | Entity id of the DHW plan sensor (its `forecast` attribute supplies `dhw_power`, `dhw_temp`, the `dhw_temp_lo`/`dhw_temp_hi` expected-error band, its own `heat_price`, and `price`/`outdoor` fallbacks). |
 | `solar_entity` | string  | `sensor.heat_pump_optimizer_solar_irradiance`, else auto-detected | Entity id of the solar irradiance sensor (its `forecast` attribute supplies `ghi`). |
 | `hours`        | number  | `24`                           | How many hours forward to plot. Must be from `1` to `168`: the visual editor's box steps whole hours from that same floor, and a YAML value below or above the range is refused rather than plotted. |
 | `what_if`      | boolean | `true`                         | Show the slot lanes and schedule editor in the enlarged view. Editing is local to the card; only the Simulate, Save and Apply buttons reach Home Assistant. |
 | `currency`     | string  | plan sensor's, else HA's, else `SEK` | Unit shown on the price axis and cost figures. The card first uses the currency the integration publishes on the plan sensors, then Home Assistant's configured currency, then `SEK`. Only override this if your price feed disagrees with all of them. It relabels rather than converts, and it does not relabel a savings figure: the headline and the savings page keep the unit their own sensor declares. |
 | `show_stats`   | boolean | `true`                         | Show the headline row (projected savings, optimization score, plan narrative) under the card header. It hides itself, entirely, when the backend publishes none of those sensors. |
 | `show_boost`   | boolean | `true`                         | Show the boost row under the tiles and on the Plan page. It is drawn only for the boost switches of this card's heat pump. |
-| `series`       | map     | all `true`                     | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`. |
+| `series`       | map     | all `true` but `heat_space` and `heat_dhw` | Initial visibility per series key. Keys: `price`, `dhw_slots`, `space_slots`, `actioned`, `quiet_silent`, `quiet_off`, `outdoor`, `dhw_temp`, `house_temp`, `solar`, `heat_space`, `heat_dhw`. The two heat price series start hidden. |
 
 ### Entity discovery
 
