@@ -17,7 +17,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OWNER-LANGUAGES (stage review, branch `handoff/r11-owner-languages`): `git fetch origin handoff/r11-owner-languages && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-WOOD-COST-SAVING (stage review): no branch pushed yet, so nothing to fetch
 - R11-RECUT-dhw-charge-heat (stage in-progress, branch `fix/r11-recut-dhw-charge-heat`): `git fetch origin fix/r11-recut-dhw-charge-heat && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CI-MUTATION-BUDGET (stage in-progress, branch `fix/r11-ci-mutation-budget`): `git fetch origin fix/r11-ci-mutation-budget && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-FLOW-METER-HEAT-P2 (stage in-progress, branch `fix/r11-owner-flow-meter-heat-p2`): `git fetch origin fix/r11-owner-flow-meter-heat-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-tank-ambient-entity (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -40,7 +39,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-PLAN-PAGE-TWO-TAB (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-MUTATION-TABLE-BASELINE (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CI-MUTATION-BUDGET, R11-CI-SELFTEST-TIMEOUT, R11-D12-BUFFER-LABEL-P2, R11-D12-CAUSE-LANGUAGE-POLICY, R11-D12-METER-STANDBY-RESIDUAL, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-no-indoor-lower-floor, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-D3-PINS-ok-value, R11-DX0-OWNER-ACTS, R11-MUTATION-TABLE-BASELINE, R11-MUTPIN-coordinator, R11-MUTPIN-repairs, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-APPROACH-LEARNER, R11-OUTSIDE-DHW-RESTART-HEATING-CUT, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OWNER-FLOW-METER-HEAT-P2, R11-OWNER-LANGUAGES, R11-OWNER-WOOD-COST-SAVING, R11-PLAN-PAGE-TWO-TAB, R11-RECUT-dhw-charge-heat, R11-REINTAKE-test-barriers, R11-SEAM-REASON-TEXT-SPLICE, R11-SEAM-docs, R11-SEAM-store-cells-loaders-P2, R11-TRAIN-THROUGHPUT-P2
+Ready next (after-edges satisfied; nothing open constrains them): R11-CI-NIGHTLY-HA-TYPED, R11-CI-SELFTEST-TIMEOUT, R11-D12-BUFFER-LABEL-P2, R11-D12-CAUSE-LANGUAGE-POLICY, R11-D12-METER-STANDBY-RESIDUAL, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-no-indoor-lower-floor, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-D3-PINS-ok-value, R11-DX0-OWNER-ACTS, R11-MUTATION-SURVIVOR-ROUTING, R11-MUTATION-TABLE-BASELINE, R11-MUTPIN-coordinator, R11-MUTPIN-repairs, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-APPROACH-LEARNER, R11-OUTSIDE-DHW-RESTART-HEATING-CUT, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OWNER-FLOW-METER-HEAT-P2, R11-OWNER-LANGUAGES, R11-OWNER-WOOD-COST-SAVING, R11-PLAN-PAGE-TWO-TAB, R11-RECUT-dhw-charge-heat, R11-REINTAKE-test-barriers, R11-SEAM-REASON-TEXT-SPLICE, R11-SEAM-docs, R11-SEAM-store-cells-loaders-P2, R11-TRAIN-THROUGHPUT-P2
 
 ## Resume steps
 
