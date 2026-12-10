@@ -1,0 +1,6 @@
+mutant_run: per-mutant timeout 72s = max(60, 3 x max(tests/guard_pins.py recorded 24s, this host's baseline 13.8s))
+SURVIVED NULL
+KILLED lead_CMP_BOUND_first
+KILLED lead_CMP_BOUND_second
+KILLED topology_valve_GUARD_OFF
+rc=0

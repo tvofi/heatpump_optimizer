@@ -1,0 +1,1 @@
+[{"name":"repairs_BOOLOP_e2b4d39d","file":"custom_components/heatpump_optimizer/repairs.py","old":"        if entity_id and value is not None:","new":"        if entity_id or value is not None:"}]

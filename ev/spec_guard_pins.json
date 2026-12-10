@@ -1,0 +1,20 @@
+[
+ {
+  "name": "lead_CMP_BOUND_first",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        for lead in () if partial else LEAD_BUCKETS:  # no lead promise from a house a partial room list set\n            idx = int(round(lead / dt_h))\n            if 0 < idx < len(trajectory):",
+  "new": "        for lead in () if partial else LEAD_BUCKETS:  # no lead promise from a house a partial room list set\n            idx = int(round(lead / dt_h))\n            if 0 <= idx < len(trajectory):"
+ },
+ {
+  "name": "lead_CMP_BOUND_second",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        for lead in () if partial else LEAD_BUCKETS:  # no lead promise from a house a partial room list set\n            idx = int(round(lead / dt_h))\n            if 0 < idx < len(trajectory):",
+  "new": "        for lead in () if partial else LEAD_BUCKETS:  # no lead promise from a house a partial room list set\n            idx = int(round(lead / dt_h))\n            if 0 < idx <= len(trajectory):"
+ },
+ {
+  "name": "topology_valve_GUARD_OFF",
+  "file": "custom_components/heatpump_optimizer/topology.py",
+  "old": "    if valve:\n",
+  "new": "    if False:\n"
+ }
+]
