@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND aba82b00",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if capacity <= 1e-6 or dt_h <= 1e-6:",
+  "reason": "CMP_BOUND (`if capacity < 1e-6 or dt_h <= 1e-6:`, `if capacity <= 1e-6 or dt_h < 1e-6:`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator aba82b00 a 1e-6 capacity or interval folds no aperture' fails under each mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}
