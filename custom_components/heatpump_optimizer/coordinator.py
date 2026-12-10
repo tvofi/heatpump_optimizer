@@ -348,9 +348,13 @@ from . import pump_schedule
 from homeassistant.helpers import issue_registry as ir
 from .open_meteo import OpenMeteoSolar
 from .wood_fuel import (
+    WOOD_SOURCE,
     simulate_wood_slots,
     wood_furnace_on,
     wood_fuel_from_parts,
+    wood_fuel_price,
+    wood_fuel_sek_per_kwh,
+    wood_settlement,
 )
 from .thermal_model import (
     ThermalModel,
@@ -1023,8 +1027,12 @@ def _replay_step(
     dt_h: float,
     hour_of_day: float,
     measured_heat_kw: float | None,
+    house_heat_kw: float | None = None,
 ) -> ThermalState:
-    """The interval replay's model step: the worker's job, shipped by name (P10)."""
+    """The interval replay's model step: the worker's job, shipped by name (P10).
+
+    ``house_heat_kw`` is the house circuit's metered heat, the emitter node's
+    delivery on a valved step (``ThermalModel.simulate_step``)."""
     wind_speed, precipitation = weather
     return model.simulate_step(
         state,
@@ -1041,6 +1049,7 @@ def _replay_step(
         # byte-inert.
         hour_of_day=hour_of_day,
         measured_heat_kw=measured_heat_kw,
+        house_heat_kw=house_heat_kw,
     )
 
 
@@ -1077,7 +1086,7 @@ async def _replay_interval(
     temperature they read off the prediction, so the replay is one function;
     ``heat_kw`` is what the interval delivered (:func:`_interval_measured_heat_kw`,
     or a counter span's), and ``label`` names the learner in the debug line a
-    failed simulation leaves. The inputs are read here, on the loop;
+    failed simulation leaves. The inputs, the house meter among them, are read here, on the loop;
     :func:`_replay_step` runs in the process worker.
     """
     try:
@@ -1085,7 +1094,7 @@ async def _replay_interval(
             coord.hass, _replay_step, coord._thermal_model, previous_state,
             previous_power, outdoor, coord._current_weather(), dt_h,
             previous_time.hour + previous_time.minute / 60.0,
-            heat_kw,
+            heat_kw, coord._flow_bias.house_heat_kw,
         )
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("%s learning simulation failed: %s", label, err)
@@ -1609,7 +1618,7 @@ class ForecastArrays(NamedTuple):
             blank,
         )
 
-    def series(self, external_heat_kw: np.ndarray | None) -> ForecastSeries:
+    def series(self, external_heat_kw: np.ndarray | None, fuel_sek_per_kwh: Mapping[str, float | None] | None = None) -> ForecastSeries:
         """The solve's forecast; the live plan and the what-if it is differenced
         against build it alike, the price sigma (#34) and humidity (#21) included."""
         return ForecastSeries(
@@ -1617,6 +1626,7 @@ class ForecastArrays(NamedTuple):
             precipitation=self.precipitation, solar_radiation=self.solar_radiation,
             price_known=self.price_known, pv_surplus=self.pv_surplus, price_sigma=self.price_sigma,
             humidity=_humidity_with_data(self.humidity), external_heat_kw=external_heat_kw,
+            fuel_sek_per_kwh=fuel_sek_per_kwh,
         )
 
 
@@ -6180,7 +6190,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action),
             start_time=solve_now,
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
-            forecast=horizon.series(self._external_heat_forecast(n)),
+            forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}),
             limits=SolveLimits(
                 space_pins=space_pins,
                 dhw_pins=dhw_pins,
@@ -6628,7 +6638,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # The pump's own water (#1067; ``flow_meter.observe_water``), after the
         # mode read its run state reads. Written every cycle INCLUDING the
         # unreadable case: ``observe_temps`` clears what it is not given.
-        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals)
+        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals, pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
         self._check_pump_mode_expired()
         # The arbiter's own gate, wired here: the coordinator owns both
         # sides of the seam, so setpoint_check needs no import-time hook
@@ -8046,6 +8056,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             local_tz=dt_util.DEFAULT_TIME_ZONE,
             partload_at=partload_factor,
         )
+        data.update(wood_fuel_price(ctx._config))
         # Only surface the manual-plan key while an override is actually active,
         # so a plan-free solve (the golden fixtures included) is byte-for-byte
         # unchanged from before this feature existed.
@@ -8495,8 +8506,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         horizon's job is to expire the per-cycle *level*, which is the reading
         that can go quietly out of date.
         """
-        new_state = getattr(event, "data", {}).get("new_state")
-        raw = getattr(new_state, "state", None) if new_state is not None else None
+        raw = getattr(getattr(event, "data", {}).get("new_state"), "state", None)
         flag = None
         if raw is not None and str(raw).lower() not in ("unknown", "unavailable"):
             flag = parse_bool(raw)
@@ -9884,8 +9894,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # T6 #52: the assumptions this interval starts under, for the
             # diagnosis re-run when it settles.
             "diag": self._capture_diagnosis_inputs(), **{k: self._current_action.get(k) for k in SETTLEMENT_KEYS},
-            # On a wood house, whether wood heats it: the ledger calibrates from those it does not.
-            "wood_heated": self._external_heat.state.heating() if wood_furnace_on(ctx._config) else None,
+            # On a wood house, whether wood heats it and, where it does, its fuel.
+            **wood_settlement(ctx._config, self._external_heat.state.heating(), self._external_heat.state.free_heat_kw),
         }
     def _dhw_probe_temperature(self) -> float | None:
         """The tank's MEASURED temperature, or ``None`` when there is none.
@@ -10194,7 +10204,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             fixed_cost = kwh * fixed_price
             costs["fixed"] = fixed_cost
             out["fixed_sek"] = round(fixed_cost, 2)
-        if kwh > 0 and len(costs) > 1:
+        if len(costs) > 1:
             out["cheapest"] = min(costs, key=lambda name: costs[name])
         return out
 
@@ -10824,9 +10834,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             learner_samples=self._house_heat_loss_samples,
             max_power_kw=params.max_electrical_power,
             cop=self._thermal_model.compute_cop(state.outdoor_temperature),
-            plan_power_kw=float(self._current_action.get("power", 0.0)),
-            # The slab pair must be the configured house's own (#943).
-            house=HousePlant.of_params(params),
+            plan_power_kw=float(self._current_action.get("power", 0.0)), interval_start=heat_energy.meter_of(self).cycle[0],
+            # The slab pair must be the configured house's own (#943); the heat's interval is the meter's cycle.
+            house=HousePlant.of_params(params), measured_heat_kw=_interval_measured_heat_kw(self),
         )
         if override is None:
             return
