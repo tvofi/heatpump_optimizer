@@ -1,1 +1,0 @@
-python3 dev/audit/harnesses/features_freeze.py --record    # re-write the manifest
