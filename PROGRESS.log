@@ -19,3 +19,4 @@
 1796937970 CKPT gate+golden drift green at 97f376f; prepr scoped running snapshot 6cd9f7b224f2
 1796938509 CKPT re-deriving entities.py closure (UNDER-SCOPED verify_eight.py) snapshot 2dee03336fa1
 1796942830 CKPT earlier fire yields to the 22:45Z re-fire; body draft + findings at handoff-wip/r11-d12-meter-standby-residual-4226-entities-body 606f9cdf63 snapshot 3c7db722d757
+1796942834 DONE yielded to re-fire; fix 97f376f630 is fbe6faa911's first parent; findings on -body ref
