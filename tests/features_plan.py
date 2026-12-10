@@ -4254,6 +4254,17 @@ R.check(
     and _ap_unloaded.approach_ep is None and _ap_resend.approach_ep is None,
     f"{_ap_opens} {_ap_off.approach_ep} {_ap_unloaded.approach_ep} {_ap_resend.approach_ep}",
 )
+_ap_det = _DsArb(_ML_ON)
+_ap_det_rec = _ds_mod.record_for(_ap_det)
+_ap_det_rec.loaded, _ap_det_rec.served_dhw_min = True, 10.0
+_ds_mod.note_mode_write(_ap_det_rec, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+_ap_det_open = _ap_det_rec.approach_ep is not None
+_ds_mod.detach(_ap_det)
+R.check(
+    "detaching the record drops an open approach episode uncounted, as it drops the switch episode",
+    _ap_det_open and _ap_det_rec.approach_ep is None and not _ap_det_rec.learner.approach.samples,
+    f"{_ap_det_open} {_ap_det_rec.approach_ep}",
+)
 _ap_left = _ds_mod._Record(None, _ApStore())
 _ap_left.loaded, _ap_left.served_dhw_min = True, 10.0
 _ap_lctx = _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0, supply_polls=True, supply_age_min=0.0)
