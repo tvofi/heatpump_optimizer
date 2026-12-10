@@ -23,3 +23,4 @@
 1796889368 CKPT delta is pure main merge, review_carry CARRY; waiting CI snapshot 3d0d69ac1111
 1796889903 HB alive
 1796890508 HB alive
+1796891217 DONE verdict merge b0eb2eca pending-ci: gate pushed probe/rev-4203-32dcb103 edfac90c
