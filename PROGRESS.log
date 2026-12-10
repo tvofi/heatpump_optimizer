@@ -1,2 +1,3 @@
 1796931567 INIT r11-hotfix-closures-verify-eight
 1796931577 HB alive
+1796931605 CKPT worktree cut at 513331e0; reproducing closures check for tests/entities.py snapshot 6ed61edd725c
