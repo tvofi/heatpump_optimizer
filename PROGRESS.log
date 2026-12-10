@@ -9,3 +9,4 @@
 1796928262 HB alive
 1796928867 HB alive
 1796929122 CKPT selftest alone: head 2x pass, main 2x pass; prepr scoped running snapshot a55805661f1e
+1796929285 DONE handed off 55b82e766a5c: selftest red is a load flake (head 2x, main 2x pass alone); no code change
