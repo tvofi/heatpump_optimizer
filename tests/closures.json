@@ -4704,6 +4704,7 @@
    "dev/audit/rounds/round10/D8/verify_indep_active_now.py",
    "dev/audit/rounds/round11/D12-survey-p3/axes_probe.py",
    "dev/audit/rounds/round11/D12-survey-p3/clamped_caps_matrix.py",
+   "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
    "dev/audit/rounds/round11/D12-survey-p3/peak_guard_lever.py",
    "dev/audit/rounds/round11/D12-survey-p3/silent_cap_onoff.py",
    "dev/audit/rounds/round3/D0/arms_decomposition.py",
