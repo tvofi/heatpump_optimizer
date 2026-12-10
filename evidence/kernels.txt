@@ -35,9 +35,6 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/root/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
-  callback()
-RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   through async_setup_entry: the download's coordinator.fault_log shows the open E5 read at setup, and async_unload_entry saves it; null control, an entry with no fault slot has a null section and no store
   ok   a synthetic day of one 4-hour P3 and twelve 40-second E5s gives 13 rows and an E5 tally of 12; null control, sampling the same day once per 30-minute cycle, today's path, sees at most 2
@@ -830,6 +827,30 @@ Learned lower_floor_loss_ratio reset to the configuration: reset on request
 Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [outside source (wood furnace), with optional sensors] factory_reset: an administrator reaches the handler
 
+-- firewood's estimated cost against the metered saving (R11-OWNER-WOOD-COST-SAVING)
+  ok   the settlement snapshot books a heated interval's free heat at the firewood price, unpriced without the price or the valve outlet probe, nothing unheated, and no wood key without wood
+  ok   the firewood price needs the wood-tank top probe: with only the bottom probe no price is in force, though the fuel setup is ready; with the top probe the price is
+  ok   saving_wood_cost: estimated with a price, not_counted without, None without wood
+  ok   a wood month's saving is reduced by its wood line, the sum of free heat x dt x price over its intervals, linear in the price
+  ok   a month wood heated without an estimate states no saving and says firewood's cost is not counted
+  ok   the receipt event's saving_wood_cost is its month row's whatever price is in force when it fires: estimated beside a saving that subtracted firewood, not_counted beside a withheld one, absent without wood; an optional key of the fired data
+  ok   the fired receipt carries every listed key, null where unset, but saving_wood_cost only where set
+  ok   an interval no plan covered books no fuel line, as it books no saving; the row's saving is in whole cents
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   the coordinator hands the solve the firewood price and books the snapshot's fuel from the detector; without wood the price is None and the snapshot has no fuel
+  ok   a house without wood keeps its rows bit for bit: no fuel line, no fuel_sek, no saving_wood_cost
+  ok   wood with a price, a coil and the detector off is never estimated: no price in force, every interval unpriced, no saving stated; with the detector on and no fire the saving stands, estimated
+  ok   a wood house's month booked before the fuel line states no saving and says not_counted; without wood the same month keeps its saving and gains no wood key
+  ok   the fuel basis is one fold on the month's first booking, as the reference basis is
+  ok   a month whose wood was configured after its first booking stamps no fuel basis and states no saving; booked with wood from the first, the same month is estimated
+  ok   a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with no wood record carries no label without wood
+  ok   the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that
+  ok   the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter where u - o >= |b - 1|
+  ok   a fuel entry with only one of kW and price finite books no fuel line, only unpriced hours
+  ok   a house without wood publishes no firewood price key, and a wood house publishes it
+  ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
+
 -- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
   ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
   ok   a step past the end of the price list counts its energy and hours at a zero price
@@ -958,7 +979,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   slot names: the functions reading a slot title from _SLOTS are the census's
   ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
 
-ALL 617 FEATURE CHECKS (surface) PASSED
+ALL 637 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Feature modules: the surface seam ===
@@ -997,9 +1018,6 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/root/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
-  callback()
-RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   through async_setup_entry: the download's coordinator.fault_log shows the open E5 read at setup, and async_unload_entry saves it; null control, an entry with no fault slot has a null section and no store
   ok   a synthetic day of one 4-hour P3 and twelve 40-second E5s gives 13 rows and an E5 tally of 12; null control, sampling the same day once per 30-minute cycle, today's path, sees at most 2
@@ -1792,6 +1810,30 @@ Learned lower_floor_loss_ratio reset to the configuration: reset on request
 Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [outside source (wood furnace), with optional sensors] factory_reset: an administrator reaches the handler
 
+-- firewood's estimated cost against the metered saving (R11-OWNER-WOOD-COST-SAVING)
+  ok   the settlement snapshot books a heated interval's free heat at the firewood price, unpriced without the price or the valve outlet probe, nothing unheated, and no wood key without wood
+  ok   the firewood price needs the wood-tank top probe: with only the bottom probe no price is in force, though the fuel setup is ready; with the top probe the price is
+  ok   saving_wood_cost: estimated with a price, not_counted without, None without wood
+  ok   a wood month's saving is reduced by its wood line, the sum of free heat x dt x price over its intervals, linear in the price
+  ok   a month wood heated without an estimate states no saving and says firewood's cost is not counted
+  ok   the receipt event's saving_wood_cost is its month row's whatever price is in force when it fires: estimated beside a saving that subtracted firewood, not_counted beside a withheld one, absent without wood; an optional key of the fired data
+  ok   the fired receipt carries every listed key, null where unset, but saving_wood_cost only where set
+  ok   an interval no plan covered books no fuel line, as it books no saving; the row's saving is in whole cents
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   the coordinator hands the solve the firewood price and books the snapshot's fuel from the detector; without wood the price is None and the snapshot has no fuel
+  ok   a house without wood keeps its rows bit for bit: no fuel line, no fuel_sek, no saving_wood_cost
+  ok   wood with a price, a coil and the detector off is never estimated: no price in force, every interval unpriced, no saving stated; with the detector on and no fire the saving stands, estimated
+  ok   a wood house's month booked before the fuel line states no saving and says not_counted; without wood the same month keeps its saving and gains no wood key
+  ok   the fuel basis is one fold on the month's first booking, as the reference basis is
+  ok   a month whose wood was configured after its first booking stamps no fuel basis and states no saving; booked with wood from the first, the same month is estimated
+  ok   a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with no wood record carries no label without wood
+  ok   the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that
+  ok   the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter where u - o >= |b - 1|
+  ok   a fuel entry with only one of kW and price finite books no fuel line, only unpriced hours
+  ok   a house without wood publishes no firewood price key, and a wood house publishes it
+  ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
+
 -- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
   ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
   ok   a step past the end of the price list counts its energy and hours at a zero price
@@ -1920,7 +1962,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   slot names: the functions reading a slot title from _SLOTS are the census's
   ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
 
-ALL 617 FEATURE CHECKS (surface) PASSED
+ALL 637 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Feature modules: the surface seam ===
@@ -1959,9 +2001,6 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/root/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
-  callback()
-RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   through async_setup_entry: the download's coordinator.fault_log shows the open E5 read at setup, and async_unload_entry saves it; null control, an entry with no fault slot has a null section and no store
   ok   a synthetic day of one 4-hour P3 and twelve 40-second E5s gives 13 rows and an E5 tally of 12; null control, sampling the same day once per 30-minute cycle, today's path, sees at most 2
@@ -2754,6 +2793,30 @@ Learned lower_floor_loss_ratio reset to the configuration: reset on request
 Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [outside source (wood furnace), with optional sensors] factory_reset: an administrator reaches the handler
 
+-- firewood's estimated cost against the metered saving (R11-OWNER-WOOD-COST-SAVING)
+  ok   the settlement snapshot books a heated interval's free heat at the firewood price, unpriced without the price or the valve outlet probe, nothing unheated, and no wood key without wood
+  ok   the firewood price needs the wood-tank top probe: with only the bottom probe no price is in force, though the fuel setup is ready; with the top probe the price is
+  ok   saving_wood_cost: estimated with a price, not_counted without, None without wood
+  ok   a wood month's saving is reduced by its wood line, the sum of free heat x dt x price over its intervals, linear in the price
+  ok   a month wood heated without an estimate states no saving and says firewood's cost is not counted
+  ok   the receipt event's saving_wood_cost is its month row's whatever price is in force when it fires: estimated beside a saving that subtracted firewood, not_counted beside a withheld one, absent without wood; an optional key of the fired data
+  ok   the fired receipt carries every listed key, null where unset, but saving_wood_cost only where set
+  ok   an interval no plan covered books no fuel line, as it books no saving; the row's saving is in whole cents
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   the coordinator hands the solve the firewood price and books the snapshot's fuel from the detector; without wood the price is None and the snapshot has no fuel
+  ok   a house without wood keeps its rows bit for bit: no fuel line, no fuel_sek, no saving_wood_cost
+  ok   wood with a price, a coil and the detector off is never estimated: no price in force, every interval unpriced, no saving stated; with the detector on and no fire the saving stands, estimated
+  ok   a wood house's month booked before the fuel line states no saving and says not_counted; without wood the same month keeps its saving and gains no wood key
+  ok   the fuel basis is one fold on the month's first booking, as the reference basis is
+  ok   a month whose wood was configured after its first booking stamps no fuel basis and states no saving; booked with wood from the first, the same month is estimated
+  ok   a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with no wood record carries no label without wood
+  ok   the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that
+  ok   the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter where u - o >= |b - 1|
+  ok   a fuel entry with only one of kW and price finite books no fuel line, only unpriced hours
+  ok   a house without wood publishes no firewood price key, and a wood house publishes it
+  ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
+
 -- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
   ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
   ok   a step past the end of the price list counts its energy and hours at a zero price
@@ -2882,7 +2945,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   slot names: the functions reading a slot title from _SLOTS are the census's
   ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
 
-ALL 617 FEATURE CHECKS (surface) PASSED
+ALL 637 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Feature modules: the surface seam ===
@@ -2921,9 +2984,6 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/root/wt/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
-  callback()
-RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
   ok   through async_setup_entry: the download's coordinator.fault_log shows the open E5 read at setup, and async_unload_entry saves it; null control, an entry with no fault slot has a null section and no store
   ok   a synthetic day of one 4-hour P3 and twelve 40-second E5s gives 13 rows and an E5 tally of 12; null control, sampling the same day once per 30-minute cycle, today's path, sees at most 2
@@ -3716,6 +3776,30 @@ Learned lower_floor_loss_ratio reset to the configuration: reset on request
 Factory reset (learners) applied; restore_learned_snapshot undoes it
   ok   [outside source (wood furnace), with optional sensors] factory_reset: an administrator reaches the handler
 
+-- firewood's estimated cost against the metered saving (R11-OWNER-WOOD-COST-SAVING)
+  ok   the settlement snapshot books a heated interval's free heat at the firewood price, unpriced without the price or the valve outlet probe, nothing unheated, and no wood key without wood
+  ok   the firewood price needs the wood-tank top probe: with only the bottom probe no price is in force, though the fuel setup is ready; with the top probe the price is
+  ok   saving_wood_cost: estimated with a price, not_counted without, None without wood
+  ok   a wood month's saving is reduced by its wood line, the sum of free heat x dt x price over its intervals, linear in the price
+  ok   a month wood heated without an estimate states no saving and says firewood's cost is not counted
+  ok   the receipt event's saving_wood_cost is its month row's whatever price is in force when it fires: estimated beside a saving that subtracted firewood, not_counted beside a withheld one, absent without wood; an optional key of the fired data
+  ok   the fired receipt carries every listed key, null where unset, but saving_wood_cost only where set
+  ok   an interval no plan covered books no fuel line, as it books no saving; the row's saving is in whole cents
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   the coordinator hands the solve the firewood price and books the snapshot's fuel from the detector; without wood the price is None and the snapshot has no fuel
+  ok   a house without wood keeps its rows bit for bit: no fuel line, no fuel_sek, no saving_wood_cost
+  ok   wood with a price, a coil and the detector off is never estimated: no price in force, every interval unpriced, no saving stated; with the detector on and no fire the saving stands, estimated
+  ok   a wood house's month booked before the fuel line states no saving and says not_counted; without wood the same month keeps its saving and gains no wood key
+  ok   the fuel basis is one fold on the month's first booking, as the reference basis is
+  ok   a month whose wood was configured after its first booking stamps no fuel basis and states no saving; booked with wood from the first, the same month is estimated
+  ok   a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with no wood record carries no label without wood
+  ok   the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that
+  ok   the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter where u - o >= |b - 1|
+  ok   a fuel entry with only one of kW and price finite books no fuel line, only unpriced hours
+  ok   a house without wood publishes no firewood price key, and a wood house publishes it
+  ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
+
 -- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
   ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
   ok   a step past the end of the price list counts its energy and hours at a zero price
@@ -3844,6 +3928,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   slot names: the functions reading a slot title from _SLOTS are the census's
   ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
 
-ALL 617 FEATURE CHECKS (surface) PASSED
+ALL 637 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+rc=0

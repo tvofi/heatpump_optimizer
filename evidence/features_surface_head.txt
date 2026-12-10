@@ -1,4 +1,0 @@
-  ok   slot names: the functions reading a slot title from _SLOTS are the census's
-  ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
-ALL 617 FEATURE CHECKS (surface) PASSED
-rc=0
