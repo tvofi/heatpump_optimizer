@@ -1,3 +1,4 @@
 1796867145 INIT r11-selftest-absorb-4214-red
 1796867152 HB alive
 1796867224 CKPT diagnosed: run 48443882163 cancelled both attempts; gate red = no run judged snapshot 1a7ef8f74958
+1796867397 DONE returned: handoff/selftest-absorb-4214-red 1ff5dc9 unchanged; reds are cancellations; body c81c8b8
