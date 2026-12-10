@@ -2230,9 +2230,9 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
     """The DHW path's first space multi-start set, the guess first, each inside ``headroom``.
 
     The guess's energy anchors a bang-bang start, half the headroom, the 0.35x
-    start (R1-D0-01) and the all-off start (D0-s3-02); the reference's energy
-    anchors a 0.20x seed and, two-zone only, a 0.35x seed: without them two-zone winter days
-    shipped 0.758 and 0.231 above them (D0-s1-01); a single zone's 0.35x seed won no cell measured.
+    start (R1-D0-01) and the all-off start (D0-s3-02). The reference's energy anchors a 0.20x
+    seed and, two-zone only, a 0.35x one; without them two-zone winter days shipped 0.758 and
+    0.231 above them (D0-s1-01). A single zone's 0.35x seed won no cell measured.
     The guess stays: dropped, a priced-stops day at -8 degC shipped a worse
     first solve (``r11_two_descent_arm_scan.py``).
     """
