@@ -24989,8 +24989,8 @@ _r10st_same = {
     # Outdoor air moves within its 3 h bound.
     "outdoor_temp_entity": "moves within the bound",
     # Stale is the safe direction: a pump signal demotes to silence, a wood-side
-    # probe or flue reads as no free heat, solar falls back to Open-Meteo; a stale pushed pump flag is no Input Problem (D14-s2-01);
-    # a stale duty role reads as no duty, and a leg kept from it holds to its age (#3529).
+    # probe or flue reads as no free heat, solar falls back to Open-Meteo; a stale pushed pump flag is no Input Problem (D14-s2-01).
+    # A stale duty role reads as no duty, and a leg kept from it holds to its age (#3529).
     **dict.fromkeys((
         "heat_pump_fault_entity", "heat_pump_defrost_entity", "heat_pump_online_entity",
         "heat_pump_backup_heater_entity", "heat_pump_dhw_booster_entity", "heat_pump_capacity_limited_entity",
