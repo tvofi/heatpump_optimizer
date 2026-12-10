@@ -365,6 +365,11 @@ def cases(bj) -> dict[str, bool]:
     res["plan-beat: a replan failure is PLAN UNAVAILABLE and publishes nothing"] = (
         "PLAN UNAVAILABLE replan rc=2" in digest(c) and f.ran("state_docs.py") == 0)
 
+    c, f = fresh(answers={"replan.py": (2, "", "refused: no round\n"), "gh": (1, "", "no network\n")})
+    bj.plan_beat(c)
+    res["plan-beat: a replan failure still says which liveness read failed"] = digest(c) == (
+        "plan-beat: PLAN UNAVAILABLE replan rc=2: refused: no round\n"
+        "plan-beat: liveness by stage word: gh pr list rc=1: no network\n")
     c, f = fresh(answers={"state_docs.py": (2, "", "state_docs: refused: dirty mirror REFUSED\n")})
     bj.plan_beat(c)
     res["plan-beat: state_docs rc 2 is REFUSED, not PLAN UNAVAILABLE"] = digest(c).startswith("plan-beat: REFUSED rc=2")
@@ -1391,6 +1396,8 @@ MUTANTS = {
                              "plan-beat: state_docs rc 2 is REFUSED, not PLAN UNAVAILABLE"),
     "plan_replan_args_dropped": ('"--out", plan, "--slots", slots, "--seats", seats,\n                        *cap, *evidence)', '"--out", plan,\n                        *cap, *evidence)',
                                  "plan-beat: replan is handed the plan, slots and seats"),
+    "plan_replan_fail_liveness_dropped": (': {last}", *liveness])', ': {last}"])',
+                                          "plan-beat: a replan failure still says which liveness read failed"),
     "plan_own_reads_dropped": ("        flags += [flag, str(d / name)]\n", "",
                                "plan-beat: with no overlay keys the beat's own ref listing and open PRs reach replan"),
     "plan_failed_read_passed": ("            continue\n        atomic(d / name, out)", "        atomic(d / name, out)",

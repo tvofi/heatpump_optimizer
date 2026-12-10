@@ -133,8 +133,8 @@ def hours(a, b):
 
 
 def rebaseline(base, plan, accepted):
-    """Fold each holding accept into the baseline; return (baseline, one line per fold)."""
-    folds = []
+    """Fold each holding accept into a copy of the baseline; return (baseline, one line per fold)."""
+    base, folds = json.loads(json.dumps(base)), []
     c = plan["summary"]["closure"]
     if accept_holds(accepted.get("CLOSURE"), c) and base.get("accepted_closure") != c:
         old = base["summary"]["closure"]
@@ -224,6 +224,11 @@ def run(a):
     return 0
 
 
+def closure_lines(lines):
+    """The lines about CLOSURE alone (a fold names it after `accepted:`)."""
+    return [l for l in lines if l.split()[1] == "CLOSURE" or "accepted: CLOSURE" in l]
+
+
 def gantt_run_lines(plan, base, acks, *closures, late=None, busy=True):
     """run() over temp files, once per closure in turn (one baseline file across runs); every printed line."""
     import contextlib, io, tempfile
@@ -284,15 +289,15 @@ def self_test():
     nb2, ch2 = rebaseline(base, plan, {"LATE:G-LATER": "2026-11-03T20:00:00Z"})
     assert ch2 and "LATE:G-LATER" not in dict(slips(plan, nb2, roster, [], [], [], now))
     # an accept lapses after the slip it accepted (R10-TICK-RESIDUE-P3): run() end to end, twice
-    assert gantt_run_lines(plan, base, ["2026-11-01T17:40Z CLOSURE accept value=2026-11-04T00:00:00Z one day"],
-                           "2026-11-06T20:00:00Z")[-1].startswith("GANTT-SLIP CLOSURE closure 2026-11-06T20:00Z, +68.0 h vs baseline 2026-11-04T00:00Z")
+    assert closure_lines(gantt_run_lines(plan, base, ["2026-11-01T17:40Z CLOSURE accept value=2026-11-04T00:00:00Z one day"],
+                                         "2026-11-06T20:00:00Z"))[-1].startswith("GANTT-SLIP CLOSURE closure 2026-11-06T20:00Z, +68.0 h vs baseline 2026-11-04T00:00Z")
     X = "2026-11-05T04:00:00Z"
     acks = [f"2026-11-01T17:40Z CLOSURE accept value={X} slipped a day"]
-    two = [l.split(" -> ack: ")[0] for l in gantt_run_lines(plan, base, acks, X, "2026-11-05T07:01:00Z")]
+    two = [l.split(" -> ack: ")[0] for l in closure_lines(gantt_run_lines(plan, base, acks, X, "2026-11-05T07:01:00Z"))]
     assert two == ["GANTT-BASELINE re-baselined (accepted: CLOSURE closure 2026-11-04T00:00Z -> 2026-11-05T04:00Z (+28.0 h))",
                    "GANTT-SLIP CLOSURE closure 2026-11-05T07:01Z, +3.0 h vs baseline 2026-11-05T04:00Z"], two
     # null control: a forecast at the value, then before it, folds and stays silent
-    assert [l.split()[0] for l in gantt_run_lines(plan, base, acks, X, "2026-11-05T01:00:00Z")] == ["GANTT-BASELINE", "GANTT-BASELINE"]
+    assert [l.split()[0] for l in closure_lines(gantt_run_lines(plan, base, acks, X, "2026-11-05T01:00:00Z"))] == ["GANTT-BASELINE", "GANTT-BASELINE"]
     # the same pair for LATE:g: its accept lapses past its value, and holds at it
     lacks = ["2026-11-01T17:40Z LATE:G-LATER accept value=2026-11-03T20:00:00Z"]
     assert "GANTT-SLIP LATE:G-LATER" in "".join(gantt_run_lines(plan, base, lacks, "2026-11-05T04:00:00Z", "2026-11-04T04:00:00Z", late="2026-11-04T04:00:00Z"))
