@@ -8,3 +8,4 @@
 1796931930 CKPT gate+golden+probe done; running prepr scoped snapshot 665ace271056
 1796932013 HB alive
 1796932135 DONE handed off b6de46da (merge b35557330c, claim conflict resolved), body bd1dc6ff
+1796932153 DONE handed off b6de46da, body bd1dc6ff; wip-ref delete refused 403 by proxy
