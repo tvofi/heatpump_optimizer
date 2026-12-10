@@ -1,12 +1,7 @@
-Fix review: blocked d2d0118e15ef5c7444a5db799582ce8d8aa8fe6f class-open: price_model._is_day admits a non-padded date the days_seen _DAY domain refuses, and it still evicts a real seen day
+Fix review: merge 782feace5062c415d74a3e4b1ed3addad3333781
 
-bus-nonce: bb68df47405f6e4b3d04880b4394fd77
-
-## Block
-
-- The price-model part states its class as "a seen-day entry that is no ISO date is dropped ... an unreadable one would sort among the newest and evict a real day". Its predicate, `price_model._is_day` (`datetime.strptime(raw, "%Y-%m-%d")`), accepts non-padded dates such as `2026-1-5`. The store's own `days_seen/#` domain refuses them: `_DAY` is `Domain("day")`, `len(str(v)) == 10 and date.fromisoformat`, store.py:255. So the loader keeps a value the declared domain refuses. Through the real loader (`PriceShapeLearner.restore`), 90 real days 2026-01-01..2026-03-31 plus `2026-1-5` load with `2026-1-5` kept and real day `2026-01-01` evicted. `x` and `2026-13-01` are dropped correctly (`ev/days_seen_nonpadded.txt`). This is the predicate's unguarded domain, fix-review.md step 6: the exact failure the fix states, left open on part of its domain.
-- No test pins the gap. Tightening `_is_day` to the domain's rule (`len(raw) == 10 and ...`) leaves `tests/finite_boundary.py` at `ALL 133 FINITE BOUNDARY CHECKS PASSED` (`ev/mutant_is_day_strict.log`). The sweep's probe set never plants a parseable but non-10-character day.
-- Remedy: have `_is_day` use the store's day rule (or `len == 10 and date.fromisoformat`), and add a `_a6_kept_arm` row planting `2026-1-5` in both seen-sets, killed by the loose predicate.
+bus-nonce: 2f532c00ec9778db9aa754b6d9f825f3
+pending-ci: gate
 
 ## Findings
 
@@ -14,15 +9,26 @@ none
 
 ## Evidence
 
-- Head reviewed: d2d0118e15ef5c7444a5db799582ce8d8aa8fe6f (`ev/HEAD.txt`); the PR's live head matched it at review (REST `pulls/4221`). First round of review.
+- Round: second, a delta review over the reviewed head d2d0118e15ef5c7444a5db799582ce8d8aa8fe6f (`review_carry.py`: FRESH-REVIEW). The scope is the PR's own delta: commits a4cacf7c98 (production: `price_model.is_iso_day`, store `day` kind), ce2d7b423c, fd89ca0adc and 59d12fde31 (tests), plus mutation-ledger pins and main merges.
+- The previous block is resolved. `price_model._is_day` (strptime) is replaced by `is_iso_day` (`date.fromisoformat(v).isoformat() == v`). The store's `day` kind now calls `is_iso_day`, so the loader and the domain apply one rule. `tests/finite_boundary.py` plants `2026-1-5` and `2026-W01-1` (`_A6_LOOSE_DAYS`) in both seen-sets and in a full seen-set. A generated corpus check asserts that the rule admits exactly the writer's days and that the store's day domain is that rule.
+- Head reviewed: 782feace5062c415d74a3e4b1ed3addad3333781 (`ev/HEAD.txt`). The live PR head over REST `pulls/4221` matched it at review.
+- `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py` at the head: `ALL 134 FINITE BOUNDARY CHECKS PASSED` (`ev/finite_boundary_head.log`).
+- Reviewer's hand mutants, each in its own worktree at the head, all killed for the stated reason:
+  - m1: `is_iso_day` reverted to the old strptime rule. 3 of 134 failed: the seen-set row keeps `2026-1-5` and evicts `2025-01-01`, the conjunct row "day refuses a non-padded date strptime reads", and the corpus row (`ev/mutant_m1.log`).
+  - m2: `is_iso_day` as `fromisoformat` only, with no isoformat round-trip. 3 of 134 failed: `2026-W01-1` kept and a real day evicted, plus week and compact dates (`ev/mutant_m2.log`).
+  - m3: store `day` kind reverted to `len 10 and fromisoformat`. 2 of 134 failed: the shared-rule corpus row, `shared=['1999-W52-6', ...]` (`ev/mutant_m3.log`).
+- Production-delta risk check (fix-review.md step 12, `custom_components/heatpump_optimizer/store.py` `day` kind). The stricter domain also governs `promises/~`, `score_day/day`, `price_tiles/*/days/#/day` and duty_switch `first_day`/`last_day`. Risk examined: a stored value the old domain accepted that the new one refuses would quarantine a real record. Every writer stores `date.isoformat()` text:
+  - accuracy.py:226 (`local.date().isoformat()`)
+  - coordinator.py:10279 (`when.date().isoformat()`)
+  - price_tiles.py:266 (`today.isoformat()`)
+  - duty_switch.py:252-253 (`.isoformat()`)
+
+  So the only values newly refused are 10-character ISO week dates, which no writer produces. No risk found. The writer trace was a subagent locate, spot-checked against the grep at duty_switch.py:252-253 and price_tiles.py:270.
+- Round-note vacuous probe: `VACUOUS-PROBE: PASS -- 8 changed production file(s); rule A 0, B 0, C 0 (18 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.log`).
+- Kernels, `cloud-setup.sh --kernels` running `tests/finite_boundary.py` in a clean worktree: `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (`ev/kernels_finite_boundary.log`).
+- `tests/features.py` at the head: `ALL 6461 FEATURE CHECKS PASSED` (`ev/features_head.log`). The previous round's mutant run printed 6462. That count was taken at d2d0118 under a reviewer mutant, before fd89ca0adc's in-place consolidation and the main merges, so the two counts are not comparable. I did not re-derive which change moved the count.
+- `python3 tests/structure.py`: STRUCTURE RATCHET PASSED (`ev/structure.log`).
 - `git merge-tree --write-tree origin/main <head>`: rc 0, no conflict (`ev/merge-tree.txt`).
 - VERSION, manifest, RELEASE_NOTES.md and both claim files are untouched three-dot from the merge base (`ev/untouched.txt`, empty).
-- `PYTHONPATH=tests/hastub python3 tests/finite_boundary.py` at the head: `ALL 133 FINITE BOUNDARY CHECKS PASSED`. It re-derives the body's figures: `RESULT domain_cell_spent=0`, `domain_whole_fields=161`, `domain_cell_fields=134`, `domain_fields=1460`, `domain_probes=1124`, `domain_order_free_flat=15`, and 0 each for cell_refused, whole_unused, refused, unreached and order_free_refused (`ev/finite_boundary_head.log`). The base-side figures were not re-taken.
-- Round-note vacuous probe: `VACUOUS-PROBE: PASS -- 8 changed production file(s); rule A 0, B 0, C 0 (16 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.log`).
-- `python3 tests/structure.py`: STRUCTURE RATCHET PASSED. The three re-recorded budgets moved down, by the day-book parse and receipt loader leaving the coordinator (`ev/structure.log`).
-- Reviewer's hand mutant `tile-overrides-whole` (`_overrides` admits the overrides mapping whole): killed for the stated reason, 2 of 133 failed (the cell-spent sweep, and `tiles: a bad override keeps its sibling`) (`ev/mutant_tile_overrides_whole.log`).
-- Comfort history filter `_readable_row`: `record_override` has written all four numeric fields and `t` since df7db82152 (2026-08-22). The stricter filter drops no row an earlier release wrote.
-- Kernels, `cloud-setup.sh --kernels` running `tests/finite_boundary.py` in a clean tree: `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (`ev/kernels_finite_boundary_clean.log`). An earlier run, `ev/kernels_finite_boundary.log`, went red on Nehalem only because it overlapped the reviewer's tile mutant in the same worktree; its 2 failures are that mutant's. It is superseded.
-- `features.py` with `_is_day` tightened to the domain rule: `ALL 6462 FEATURE CHECKS PASSED` (`ev/mutant_is_day_strict.log`).
-- CI: `merge_train.py classify --pr 4221` still printed WAIT at review (`ev/classify.log`). Not waited out: the block is on code and its missing test, which CI cannot settle.
-- The review packet's `head-ready` refusal came from its classify read over GraphQL (403 in this session). The live head was re-read over REST instead.
+- CI: `merge_train.py classify 782feace5062c415d74a3e4b1ed3addad3333781 --pr 4221` printed `WAIT 782feace5062c415d74a3e4b1ed3addad3333781 pending: gate red: none` on every poll from 21:10 to 21:39 UTC (`ev/classify.log`). The check-runs API showed most lanes still queued. `tests / nightly-status` is red; it is not in the `owed-reds` set, so it is owed no answer and blocks nothing. Returned with `pending-ci` per the brief.
+- The review packet's `head-ready` refusal came from its classify read over GraphQL, which returns 403 in this session. The live head and checks were re-read over REST instead.

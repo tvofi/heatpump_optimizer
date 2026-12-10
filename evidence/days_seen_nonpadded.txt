@@ -1,4 +1,0 @@
-bad='2026-1-5' store-domain-admits=False kept-bad=True real-days-evicted=['2026-01-01']
-bad='x' store-domain-admits=False kept-bad=False real-days-evicted=[]
-bad='2026-13-01' store-domain-admits=False kept-bad=False real-days-evicted=[]
-N = 90 real span 2026-01-01 .. 2026-03-31

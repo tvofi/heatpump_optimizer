@@ -101,7 +101,7 @@ RESULT class_unseeded_sections=34 count
   UNSEEDED thermal_learning:cop_baseline_measured
   UNSEEDED thermal_learning:cop_health_cusum_measured/evidence
   UNSEEDED thermal_learning:vent_cusum/evidence
-RESULT class_arm_seconds=40.4
+RESULT class_arm_seconds=51.1
   ok   the class sweep drove every seeded store (it cannot go green by skipping)
   ok   the healthy populated stores load clean through every loader and consumer (null control)
   ok   no single-leaf malformation of a store raises, or installs a non-finite, naive, absurd-magnitude or wrong-type value anywhere the coordinator owns (class P1)
@@ -276,7 +276,7 @@ RESULT domain_whole_unused=0 count
 RESULT domain_cell_fields=134 count
 RESULT domain_cell_spent=0 count
 RESULT domain_cell_refused=0 count
-RESULT domain_arm_seconds=15.2
+RESULT domain_arm_seconds=18.2
   ok   every store the rich seed writes is seeded, and every field it writes is declared in store.DOMAINS and lies in its declaration (no allow-list)
   ok   an earlier release's COP watch keys, in its document and the ring's snapshots of it, are declared, and the loader reads none of them (D15-s1-04)
   ok   a planted undeclared field is refused (the coverage check's own control)
@@ -329,6 +329,8 @@ RESULT finite_float_coercers=1 count
   ok   the duty record's loader admits a night register exactly where store.py declares it, at each clock edge and one past it
   ok   a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason
   ok   each kind's shape and parse conjuncts decide alone
+RESULT day_rule_corpus=33983 count
+  ok   the day rule admits exactly the writer's days, and the store's day domain is that rule
   ok   the debug row declares exactly the accuracy sample's own fields under accuracy_sample
   ok   a stored fold with a zero or negative value is dropped and the least positive one is kept
   ok   a store key names its DOMAINS entry, and a foreign key names none
@@ -399,7 +401,7 @@ RESULT number_state_escapes=0 count
   ok   a task whose read has landed saves after another task's read in flight, not before it (#1869)
 RESULT store_version_unsurfaced=0 count
 
-ALL 133 FINITE BOUNDARY CHECKS PASSED
+ALL 134 FINITE BOUNDARY CHECKS PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === finite store-load boundary ===
@@ -504,7 +506,7 @@ RESULT class_unseeded_sections=34 count
   UNSEEDED thermal_learning:cop_baseline_measured
   UNSEEDED thermal_learning:cop_health_cusum_measured/evidence
   UNSEEDED thermal_learning:vent_cusum/evidence
-RESULT class_arm_seconds=40.8
+RESULT class_arm_seconds=51.7
   ok   the class sweep drove every seeded store (it cannot go green by skipping)
   ok   the healthy populated stores load clean through every loader and consumer (null control)
   ok   no single-leaf malformation of a store raises, or installs a non-finite, naive, absurd-magnitude or wrong-type value anywhere the coordinator owns (class P1)
@@ -679,7 +681,7 @@ RESULT domain_whole_unused=0 count
 RESULT domain_cell_fields=134 count
 RESULT domain_cell_spent=0 count
 RESULT domain_cell_refused=0 count
-RESULT domain_arm_seconds=15.0
+RESULT domain_arm_seconds=15.8
   ok   every store the rich seed writes is seeded, and every field it writes is declared in store.DOMAINS and lies in its declaration (no allow-list)
   ok   an earlier release's COP watch keys, in its document and the ring's snapshots of it, are declared, and the loader reads none of them (D15-s1-04)
   ok   a planted undeclared field is refused (the coverage check's own control)
@@ -732,6 +734,8 @@ RESULT finite_float_coercers=1 count
   ok   the duty record's loader admits a night register exactly where store.py declares it, at each clock edge and one past it
   ok   a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason
   ok   each kind's shape and parse conjuncts decide alone
+RESULT day_rule_corpus=33983 count
+  ok   the day rule admits exactly the writer's days, and the store's day domain is that rule
   ok   the debug row declares exactly the accuracy sample's own fields under accuracy_sample
   ok   a stored fold with a zero or negative value is dropped and the least positive one is kept
   ok   a store key names its DOMAINS entry, and a foreign key names none
@@ -802,7 +806,7 @@ RESULT number_state_escapes=0 count
   ok   a task whose read has landed saves after another task's read in flight, not before it (#1869)
 RESULT store_version_unsurfaced=0 count
 
-ALL 133 FINITE BOUNDARY CHECKS PASSED
+ALL 134 FINITE BOUNDARY CHECKS PASSED
 cloud-setup kernels: Haswell exit 0
 
 === finite store-load boundary ===
@@ -907,7 +911,7 @@ RESULT class_unseeded_sections=34 count
   UNSEEDED thermal_learning:cop_baseline_measured
   UNSEEDED thermal_learning:cop_health_cusum_measured/evidence
   UNSEEDED thermal_learning:vent_cusum/evidence
-RESULT class_arm_seconds=43.5
+RESULT class_arm_seconds=53.4
   ok   the class sweep drove every seeded store (it cannot go green by skipping)
   ok   the healthy populated stores load clean through every loader and consumer (null control)
   ok   no single-leaf malformation of a store raises, or installs a non-finite, naive, absurd-magnitude or wrong-type value anywhere the coordinator owns (class P1)
@@ -1082,7 +1086,7 @@ RESULT domain_whole_unused=0 count
 RESULT domain_cell_fields=134 count
 RESULT domain_cell_spent=0 count
 RESULT domain_cell_refused=0 count
-RESULT domain_arm_seconds=14.4
+RESULT domain_arm_seconds=16.9
   ok   every store the rich seed writes is seeded, and every field it writes is declared in store.DOMAINS and lies in its declaration (no allow-list)
   ok   an earlier release's COP watch keys, in its document and the ring's snapshots of it, are declared, and the loader reads none of them (D15-s1-04)
   ok   a planted undeclared field is refused (the coverage check's own control)
@@ -1135,6 +1139,8 @@ RESULT finite_float_coercers=1 count
   ok   the duty record's loader admits a night register exactly where store.py declares it, at each clock edge and one past it
   ok   a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason
   ok   each kind's shape and parse conjuncts decide alone
+RESULT day_rule_corpus=33983 count
+  ok   the day rule admits exactly the writer's days, and the store's day domain is that rule
   ok   the debug row declares exactly the accuracy sample's own fields under accuracy_sample
   ok   a stored fold with a zero or negative value is dropped and the least positive one is kept
   ok   a store key names its DOMAINS entry, and a foreign key names none
@@ -1205,7 +1211,7 @@ RESULT number_state_escapes=0 count
   ok   a task whose read has landed saves after another task's read in flight, not before it (#1869)
 RESULT store_version_unsurfaced=0 count
 
-ALL 133 FINITE BOUNDARY CHECKS PASSED
+ALL 134 FINITE BOUNDARY CHECKS PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === finite store-load boundary ===
@@ -1310,7 +1316,7 @@ RESULT class_unseeded_sections=34 count
   UNSEEDED thermal_learning:cop_baseline_measured
   UNSEEDED thermal_learning:cop_health_cusum_measured/evidence
   UNSEEDED thermal_learning:vent_cusum/evidence
-RESULT class_arm_seconds=45.3
+RESULT class_arm_seconds=52.3
   ok   the class sweep drove every seeded store (it cannot go green by skipping)
   ok   the healthy populated stores load clean through every loader and consumer (null control)
   ok   no single-leaf malformation of a store raises, or installs a non-finite, naive, absurd-magnitude or wrong-type value anywhere the coordinator owns (class P1)
@@ -1482,12 +1488,10 @@ RESULT domain_unreached=0 count
   COST thermal_learning:measured_cop/dhw_temp 3 other leaves (whole)
 RESULT domain_whole_fields=161 count
 RESULT domain_whole_unused=0 count
-  CELL ledger:price_tiles/target_plus_1/overrides/comfort_temp_day costs 1 other leaves, declared cell-only (recorded 0)
-  CELL ledger:price_tiles/target_plus_1/overrides/target_temp costs 1 other leaves, declared cell-only (recorded 0)
 RESULT domain_cell_fields=134 count
-RESULT domain_cell_spent=2 count
-RESULT domain_cell_refused=2 count
-RESULT domain_arm_seconds=13.3
+RESULT domain_cell_spent=0 count
+RESULT domain_cell_refused=0 count
+RESULT domain_arm_seconds=16.3
   ok   every store the rich seed writes is seeded, and every field it writes is declared in store.DOMAINS and lies in its declaration (no allow-list)
   ok   an earlier release's COP watch keys, in its document and the ring's snapshots of it, are declared, and the loader reads none of them (D15-s1-04)
   ok   a planted undeclared field is refused (the coverage check's own control)
@@ -1497,7 +1501,7 @@ RESULT domain_arm_seconds=13.3
   ok   no stored field substituted just outside its declared domain is held live, and no one bad grid cell costs its neighbours (class P1, card C1)
   ok   every whole= declaration is used: some bad value of the field costs more than its own cell through the real loader (R11-OUTSIDE-HONEST-METERED-FLOOR carry 2)
   ok   the whole sweep refuses a whole planted on a cell-only leaf (the overdraw count), and measures a cost on the configuration that keys the draw record (its own control)
-  FAIL no cell-only declaration costs another leaf beyond its recorded entry: a bad value the declaration says costs only its cell keeps every other leaf (#3714 review)  [cell=134 refused=['ledger:price_tiles/target_plus_1/overrides/comfort_temp_day costs 1 other leaves, declared cell-only (recorded 0)', 'ledger:price_tiles/target_plus_1/overrides/target_temp costs 1 other leaves, declared cell-only (recorded 0)']]
+  ok   no cell-only declaration costs another leaf beyond its recorded entry: a bad value the declaration says costs only its cell keeps every other leaf (#3714 review)
   ok   the cell sweep refuses the configuration that keys the draw record when it is planted cell-only (its own control)
   ORDER_FREE_COST peaks 0 other leaves
   ORDER_FREE_COST peaks mispaired 1 other leaves
@@ -1528,7 +1532,7 @@ RESULT domain_order_free_refused=0 count
   ok   the order-free admission refuses each planted marker by its own clause, and admits the rings the rule calls order-free (R11-SEAM-store-cells part 0, its controls)
   ok   an order-free ring costs nothing for a moved survivor, and still costs a loader that drops it whole (every other element) or fills the dropped place with a neighbour's copy (one; Carry: R11-SEAM-store-cells item survivor-dup-control); a repaired cell equal to no survivor is the cell's own
   ok   a zipped order-free pair costs nothing for a moved (peak, label) row, and costs a loader that drops peak i with label j; unzipped, the shifted labels cost
-  FAIL a bad leaf in a populated store subtree costs only its own record through the real loader: a ledger line or mean, a receipt field, a day-book pair, a tile override, a seen day, the comfort estimator or a history row, the away flag (R11-SEAM-store-cells P2)  [wrong={'tiles: a bad override keeps its sibling': "None != {'comfort_temp_day': 22.0}"}]
+  ok   a bad leaf in a populated store subtree costs only its own record through the real loader: a ledger line or mean, a receipt field, a day-book pair, a tile override, a seen day, the comfort estimator or a history row, the away flag (R11-SEAM-store-cells P2)
   KEPT_ABSENT {'ledger months': {}, 'month reports': {}, 'score day': {}, 'tile overrides': None, 'fuse advice': {}, 'days seen': [], 'comfort': {'configured_weight': 5.0, 'learned_weight': 5.0, 'evidence': 0.0, 'overrides': 0, 'last_update': None, 'history': []}, 'away override': {'active': False, 'return_time': None, 'migrated_helpers': True}}
   ok   with each such subtree absent the load is what it was before the change (D12 null control)
   ok   every in-domain probe reaches live state (the out-probes are not vacuous)
@@ -1540,6 +1544,8 @@ RESULT finite_float_coercers=1 count
   ok   the duty record's loader admits a night register exactly where store.py declares it, at each clock edge and one past it
   ok   a bad silent value or an out-of-clock night register drops that slot's (value, at) pair, and those value fields are declared whole for that reason
   ok   each kind's shape and parse conjuncts decide alone
+RESULT day_rule_corpus=33983 count
+  ok   the day rule admits exactly the writer's days, and the store's day domain is that rule
   ok   the debug row declares exactly the accuracy sample's own fields under accuracy_sample
   ok   a stored fold with a zero or negative value is dropped and the least positive one is kept
   ok   a store key names its DOMAINS entry, and a foreign key names none
@@ -1610,6 +1616,7 @@ RESULT number_state_escapes=0 count
   ok   a task whose read has landed saves after another task's read in flight, not before it (#1869)
 RESULT store_version_unsurfaced=0 count
 
-2 of 133 FINITE BOUNDARY CHECKS FAILED
-cloud-setup kernels: Nehalem exit 1
-cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on Nehalem; not run none
+ALL 134 FINITE BOUNDARY CHECKS PASSED
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+rc=0
