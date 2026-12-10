@@ -2667,6 +2667,7 @@
    "tools/audit/seat/state_docs.py",
    "tools/audit/seat/tmp_paths.py",
    "tools/audit/seat/topic_grammar.py",
+   "tools/audit/seat/verify_eight.py",
    "tools/audit/text_ledger.py",
    "tools/ci/alert_list.py",
    "tools/ci/codescan_wait.py",
@@ -6077,7 +6078,6 @@
    "tools/audit/seat/topic_grammar.py",
    "tools/audit/seat/unread.py",
    "tools/audit/seat/verdict_audit.py",
-   "tools/audit/seat/verify_eight.py",
    "tools/policy/budget_raise_gate.py",
    "tools/policy/figure_lint.mjs",
    "tools/policy/fixtures/policy-rot/prepr/raise/bare-payments.md",
@@ -6115,6 +6115,7 @@
    "dev/audit/harnesses/classify_busy_domain.py",
    "dev/audit/harnesses/climate_native_alias_realcore.py",
    "dev/audit/harnesses/closing_keyword_ownership.py",
+   "dev/audit/harnesses/coil_wood_pairing.py",
    "dev/audit/harnesses/cop_dither_fabric.py",
    "dev/audit/harnesses/cop_duty_floor.py",
    "dev/audit/harnesses/cop_scale_probe_sweep.py",
@@ -7862,7 +7863,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 2481.5
   },
   "tests/env_drift.py": {

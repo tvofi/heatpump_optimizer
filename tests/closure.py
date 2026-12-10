@@ -657,6 +657,11 @@ INERT_EXCEPT = (
     # owed_unactioned's reader (the cap line, the design-review line), so that self-test reads it;
     # ci_predict's self-test-reads arm names it UNDER-SCOPED. Same route as owed_watch.py.
     "tools/audit/seat/owed_unactioned.py",
+    # R11-HOTFIX-CLOSURES-VERIFY-EIGHT: tests/entities.py parses verify_eight.py's `worker`
+    # to pin that it mutates early_cutoff.py only through source_swapped (0cd09e404c), so
+    # every run reads it. inert_reads alone left it UNDER-SCOPED: `check` compares a
+    # recording against the closure list only. Same route as owed_watch.py.
+    "tools/audit/seat/verify_eight.py",
     # R11-INSTR-head-readiness part E: the tick imports open_driver.py at load (`odrv`), so that
     # self-test reads it; ci_predict's self-test-reads arm names it UNDER-SCOPED, at the merge base
     # too. Same route as owed_watch.py.
