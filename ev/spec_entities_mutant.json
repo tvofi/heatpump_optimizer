@@ -1,0 +1,1 @@
+[{"name": "clear_absent_no_null", "file": "custom_components/heatpump_optimizer/config_flow.py", "old": "        if row.default is _STORED and not cleaned.get(row.key):\n            cleaned[row.key] = None", "new": "        if row.default is _STORED and not cleaned.get(row.key):\n            pass"}]
