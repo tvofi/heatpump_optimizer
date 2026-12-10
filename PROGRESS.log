@@ -17,3 +17,4 @@
 1796937351 HB alive
 1796937955 HB alive
 1796937970 CKPT gate+golden drift green at 97f376f; prepr scoped running snapshot 6cd9f7b224f2
+1796938509 CKPT re-deriving entities.py closure (UNDER-SCOPED verify_eight.py) snapshot 2dee03336fa1
