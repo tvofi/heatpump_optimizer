@@ -9,3 +9,4 @@
 1796933834 HB alive
 1796934266 CKPT 2 of 4 optimizer reverts proven snapshot 7b9f7aff5790
 1796934505 HB alive
+1796934999 DONE handed off 77983ad6c9: features_plan.py conflict resolved keeping both sections; prepr scoped rc=0
