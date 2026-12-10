@@ -8,3 +8,4 @@
 1796895826 HB alive
 1796896258 DONE blocked 9a417e05fb mutation-vacuous: future-start disjunct duty_switch.py:662 still survives; vacuous_probe rule C coordinator.py:6185
 1796925400 HB alive
+1796925564 CKPT delta read; mutant M7 built snapshot 1e8171bdd1ac
