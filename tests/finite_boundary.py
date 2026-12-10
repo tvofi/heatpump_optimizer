@@ -1956,7 +1956,7 @@ def _a6_enrich(coord, t0) -> None:
     coord._ledger.add(t0 - _dt.timedelta(days=40), "spot", kwh=3.0, sek=4.0)
     coord._month_reports["2025-12"] = coord._freeze_month_report("2025-12")
     coord._score_day = {"day": ld, "kwh": 2.0, "sek": 3.0, "spot_sum": 4.0, "spot_h": 2.0,
-                        "free_streak": 1.0}
+                        "kwh_lo": 1.0, "sek_lo": 1.0, "free_streak": 1.0}
     coord._operation_score = 72.0
     coord._start_counter.months["2026-01"] = 3
     coord._start_counter.lifetime = 9
@@ -2550,15 +2550,20 @@ def _a6_kept_arm(seeds, savers) -> dict:
             without(report, "contract_comparison")),
         "receipt: a bad reconciling line drops the receipt": (back("ledger", lambda m: m["month_reports"]["2025-12"][
             "lines"]["spot"].update(kwh="x"))["month_reports"].get("2025-12"), None),
-        "book: a bad energy cell zeroes its pair only": (back("ledger", lambda m: m["score_day"].update(kwh="x"))[
-            "score_day"], {**book, "kwh": 0.0, "sek": 0.0}),
+        "book: a bad energy cell zeroes its pair, and the cheap share it splits goes with it": (back(
+            "ledger", lambda m: m["score_day"].update(kwh="x"))["score_day"],
+            {**without(book, "kwh_lo", "sek_lo"), "kwh": 0.0, "sek": 0.0}),
+        "book: a bad cheap-share cell drops that pair only": (back("ledger", lambda m: m["score_day"].update(
+            sek_lo="x"))["score_day"], without(book, "kwh_lo", "sek_lo")),
         "book: a bad day keeps the free-day streak": (back("ledger", lambda m: m["score_day"].update(day="x"))[
             "score_day"], {"free_streak": book["free_streak"]}),
         "tiles: a bad override keeps its sibling": (back("ledger", lambda m: m["price_tiles"]["target_plus_1"][
             "overrides"].update(target_temp="x"))["price_tiles"]["target_plus_1"].get("overrides"),
             without(tile["overrides"], "target_temp")),
-        "price model: an unparseable day is dropped alone": (back("price_model", lambda m: m["days_seen"].append(
-            "x"))["days_seen"], seeds["price_model"]["days_seen"]),
+        "price model: an unparseable day is dropped alone from either seen-set": (
+            (lambda after: [after["days_seen"], after["quarter_days_seen"]])(back("price_model", lambda m: (
+                m["days_seen"].append("x"), m["quarter_days_seen"].append(2)))),
+            [seeds["price_model"]["days_seen"], seeds["price_model"]["quarter_days_seen"]]),
         "comfort: an estimator reset keeps the history and its clock": (back("accuracy", lambda m: m["comfort"].update(
             evidence="x"))["comfort"], reset),
         "comfort: a bad history row is dropped alone": (back("accuracy", lambda m: m["comfort"]["history"].append(
@@ -2748,7 +2753,7 @@ def _domain_arm() -> None:
         "a bad leaf in a populated store subtree costs only its own record through the real "
         "loader: a ledger line or mean, a receipt field, a day-book pair, a tile override, a "
         "seen day, the comfort estimator or a history row, the away flag (R11-SEAM-store-cells P2)",
-        len(kept["present"]) == 12 and not wrong,
+        len(kept["present"]) == 13 and not wrong,
         f"wrong={wrong}",
     )
     print(f"  KEPT_ABSENT {kept['absent']}")
