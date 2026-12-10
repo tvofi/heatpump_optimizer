@@ -1,0 +1,4 @@
+FEATURES FREEZE: HOLDS (0 refusal(s))
+rc=0
+record lines 106244 committed 106244
+dropped by record ['R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on'] added []
