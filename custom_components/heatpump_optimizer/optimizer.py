@@ -2224,10 +2224,7 @@ def _space_only_starts(
         for f in (1.0, *fractions)
     )
     starts.append(_lower_bound_start(bounds))
-    unique: dict[bytes, np.ndarray] = {}
-    for start in starts:
-        unique.setdefault(np.asarray(start, dtype=float).tobytes(), start)
-    return list(unique.values())
+    return _unique_starts(starts)
 
 
 def _dhw_space_starts(
@@ -2265,6 +2262,12 @@ def _dhw_space_starts(
         ranked(reference_kwh * _LOW_ENERGY_START_FRACTION),
         ranked(reference_kwh * _DEEP_LOW_ENERGY_START_FRACTION),
     ]
+    return _unique_starts(starts)
+
+
+def _unique_starts(starts: list[np.ndarray]) -> list[np.ndarray]:
+    """``starts`` with each byte-identical copy after the first dropped: a copy
+    pays a full descent and polish to reach the plan its first copy reaches."""
     unique: dict[bytes, np.ndarray] = {}
     for start in starts:
         unique.setdefault(np.asarray(start, dtype=float).tobytes(), start)
