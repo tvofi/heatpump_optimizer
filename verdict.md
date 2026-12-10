@@ -1,0 +1,20 @@
+Design review: revise 12dff689ce2ebdd41a9deed88e3a3b5b6fbec8d8 class-open
+
+Base 44bcd608243a2333aecde2f6be61460c67f2bc58. Steps 1, 2, 4 and 6 hold; step 3 does not.
+
+Revise points:
+1. class-open: design.md "Sibling sites", the three sites carried as "Carry: #3798, to be measured by its owner before routing". At base, each splices English prose into sv/de: coordinator.py:2217 `cause = f"{type(err).__name__}: {err}"` -> solve_worker_fallback `{cause}`; store.py:942 "it was saved by a newer release than this one" -> store_version `{detail}`; pump_arbiter.py:1595 `{detail}` -> pump_write_ignored. sv.json's issues descriptions solve_worker_fallback, store_version and pump_write_ignored end in those placeholders. Your brief's carry 1 makes this group and R11-SEAM-REASON-TEXT-SPLICE #3798's only owners, and #3798 closes when the second of the two merges. So "its owner" is this group, and the carry routes the three sites back to the group that defers them. They have no destination, and #3798 would close with them still open. Fix wanted: either take them into this design (one row each in the shape table, plus the key-set and placeholder assertions), or name a receivable destination (a new group cut by `roster_edit.py append-group`, or a carry file) and state that #3798 stays open until that destination merges. If taking them in makes the group bigger than L, propose the split here (step 6).
+
+Decisions routed (not revise points):
+- decision: owner. Your brief says choosing between keeping the English cause and removing it is "a decision a PR cannot take". The note recommends a third shape: A, with translated classes, a marked raw fallback and no prose for any known class. It rests on a correct reading. At base, `_raise_update_failed` (coordinator.py:11143) passes `message` as an argument, so `str()` of the UpdateFailed is the English message, and the features.py "entity layer's own language" pin reads that. A still changes user-visible text the owner has not ruled on: tibber_auth_failed loses its cause, and update_failed gains the "technical detail" mark in en too. Present A, B and C to the owner. Dispatch no fixer before the ruling is quoted on the approving verdict.
+
+Checked and holding:
+- Seam (step 1): at base, `pull_prices`, `prices_from_tibber_payload`, `prices_from_entity_state` (price_model.py:717-923), `_tibber_fetch_failed` (coordinator.py:6754-6768), `note_price_outage`/`set_issue` (issues.py). Fetch owns the vocabulary, and core's update_failed changes only its template. No new write path. Overlap scan of the 95 other design/* refs: no other design touches these symbols. R11-SEAM-money's `price_feed` change to pull_prices is already on main at base.
+- Class table: every `return "fail"`/`"reauth"` and every reason-string producer at price_model.py:721, 723, 726, 752, 806, 824, 835, 841, 880, 895, 901, 905, 913, 918, 921, plus coordinator.py:6748 and 6751, maps to a row.
+- D12 (step 3, owner order): the only reachable axis is the price source (PRICE_SOURCE_TIBBER/ENTITY, const.py:39-40) x covered/uncovered x auth. Every row is enumerated, and the null control covers the unreachable axes.
+- Evidence (step 4): the failing test fails at base ("No homes found in Tibber data" in `error`). The key-set map is at features.py:42785. No golden fixture or claim file moves.
+- Round-note vacuous probe: not run. There is no code at this SHA (design-review.md: "Rerun nothing").
+
+Notes for the fixer:
+- `aiohttp.ClientTimeout(total=15)` (price_model.py:852) raises a TimeoutError, which is not an `aiohttp.ClientError`. So a timeout lands in "Unexpected error fetching prices" (coordinator.py:6751) with exc_info, and the design leaves network failures in the raw fallback. A translated network/timeout class would cover the most common known failure. Carry: R11-D12-CAUSE-LANGUAGE-POLICY (item acc2eb62)
+- The design changes `set_issue`'s "translation_key is its issue_id" docstring contract (issues.py:41). If an optional key argument is added, update that docstring and any doc_claims pin on it in the same change. Carry: R11-D12-CAUSE-LANGUAGE-POLICY (item acc2eb62)
