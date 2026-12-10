@@ -1,0 +1,2 @@
+RESULT module_excess_loc=21519 count
+FAIL module_excess_loc 21519 > 21511 (+8)

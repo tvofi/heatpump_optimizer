@@ -1,0 +1,6 @@
+tests/features_plan.py at 6577aaa5c0dde90d5eded917810c3246d29ad4fc: each D12 matrix row's named check occurs (grep -c -F, first line):
+planner and arbiter read one latched approach 1 @4419; survive the store 1 @4442; no episode opens 2 @4368; each combi preset 1 @4500;
+a supply reporting every 5 min 1 @4284; polling, stamped before entry 2 @4293; on-change supply, held 2 @4296; on-change tank falls 2 @4297;
+not plan control 2 @4335; feedback loop moved 2 @4331; combi turned on 2 @4337; read in °C 1 @4484; once raised, legs cut at the learned minimum 1 @4240;
+climb to the cap 1 @4249; minimum off 2 @4369; boost held 1 @4356; no tank reading 1 @4354; no supply reading 1 @4353
+No check books a leg > 1440 min through Approach.book_leg (book_leg calls at 4232, 4260, 4268 only); 1440 appears only in load-side fixtures 4435-4444.

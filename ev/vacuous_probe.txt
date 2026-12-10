@@ -1,0 +1,2 @@
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/optimizer.py:167 -- no result in the body for the line restored to its base text ('return _published_levels(clamp, space, p_min, p_max), None'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 6 changed production file(s); rule A 0, B 0, C 1 (5 line revert(s), 0 hand-owed)

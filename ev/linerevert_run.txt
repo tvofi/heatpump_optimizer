@@ -1,0 +1,8 @@
+mutant_run: per-mutant timeout 488s = max(60, 3 x max(tests/features_plan.py recorded 163s, this host's baseline 117.9s))
+SURVIVED NULL
+KILLED duty_legs.py:115:LINE_REVERT
+KILLED duty_switch.py:552:LINE_REVERT
+KILLED duty_switch.py:665:LINE_REVERT
+KILLED duty_switch.py:802:LINE_REVERT
+KILLED optimizer.py:167:LINE_REVERT
+rc=0

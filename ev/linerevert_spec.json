@@ -1,0 +1,32 @@
+[
+ {
+  "name": "duty_legs.py:115:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/duty_legs.py",
+  "old": "                          dhw_min=leg_minimum(max(dhw_min, approach)) if dhw_min > 0.0 else 0.0, before=before,",
+  "new": "                          dhw_min=leg_minimum(cfg.mode_leg_dhw_min_minutes), before=before,"
+ },
+ {
+  "name": "duty_switch.py:552:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/duty_switch.py",
+  "old": "        rec.drop_episodes()",
+  "new": "        rec.learner.episode = None"
+ },
+ {
+  "name": "duty_switch.py:665:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/duty_switch.py",
+  "old": "    return duty_legs.entry_rule(split, cfg, rec.solve_before, rec.solve_stopped, rec.approach_min)",
+  "new": "    return duty_legs.entry_rule(split, cfg, rec.solve_before, rec.solve_stopped)"
+ },
+ {
+  "name": "duty_switch.py:802:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/duty_switch.py",
+  "old": "            \"duty_leg_stopped\": stopped, \"dhw_approach_minutes\": approach}",
+  "new": "            \"duty_leg_stopped\": stopped}"
+ },
+ {
+  "name": "optimizer.py:167:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        return (project_planned_levels(space, p_min, p_max) if clamp else space), None",
+  "new": "        return _published_levels(clamp, space, p_min, p_max), None"
+ }
+]
