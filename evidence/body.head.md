@@ -18,6 +18,10 @@ What this branch adds on top of the four heads:
 
 ## Head
 
+`78ad8f4d40fb12983db645ce1b3a071c8f56d74e` merges the authored code head `9463956da5106d3ffe1e94a1c8c5988d29e7eb51` and then merges origin/main `6ece58f66e` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
+
+`9463956da5106d3ffe1e94a1c8c5988d29e7eb51` (`git rev-parse HEAD`) is a 2-parent merge of the previous head `22cf2576f5` and origin/main `6ece58f66e` (merge base 6ece58f66e, measured 2026-12-10 ~09:05Z), because the head read `DIRTY`: `docs/automations.md` conflicted. The `heatpump_optimizer_monthly_receipt` row takes main's text (main added `saving_wood_cost`; the branch left that row at the base), and the `heatpump_optimizer_comfort_at_risk` row keeps the branch's `peak_guard_suppressing` text (main left that row at the base). The clone's drivers resolved `tests/structure_budgets.json`, `tests/closures.json` and `tests/golden/claimed_drift.txt`; `python3 tests/structure.py` reads `STRUCTURE RATCHET PASSED` at 9463956da5 with no row re-recorded.
+
 `22cf2576f590139f11cb6e6973a7e020fd7e55a0` merges the authored code head `9d0d43ca6237028954e480efc09f342fa053e3a5` and then merges origin/main `12c3eaaad8` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
 
 `89c63c1f745884722017117778551410c9d996a9` merges the authored code head `625274c8c4be13a0a51b15f7ce27fd804ad5fe36` and then adds one commit containing only this PR's own row, `dev/programme/delivery/4206.md`.
@@ -26,7 +30,50 @@ What this branch adds on top of the four heads:
 
 ## Mutation proof
 
-n/a: no production line here is new. The round's vacuous probe (`vacuous_probe.py --head HEAD --base 53a7d0b2c4`) prints rule A 0, B 0, C 36: every C line is a line-revert of a production line one of the four heads changed, each answered by that head's own `## Mutation proof` and the train's `tests / mutation` run; the four non-merge commits this branch adds (686660aec1, f7907a3259, d0232a6441, efb70431b6) change no file under `custom_components/` (`git diff --name-only <c>^ <c> | grep -c custom_components` reads 0 for each), and the one merge resolution there is the `coordinator.py` import union. The pre-handoff `python3 tests/mutation_table.py --pin-killed --base origin/main` at efb70431b6 drew 10 new unpinned sites over 13 files and wrote no pin: its run was cut off at 80 minutes by a container restart while its drivers were still running, so the pins are left to `mutation-autofix` (`ci-autofix.md`). The four heads carry their own mutation proofs, in #4175, #4179, #4173 and #4155. This branch adds only merge resolutions and one budget re-record. The one production line it resolves, the `coordinator.py` import, fails at import time if either name is dropped.
+n/a as a new fix: no production line here is new; the four heads carry their own proofs in #4175, #4179, #4173 and #4155. The round's vacuous probe (`vacuous_probe.py --head HEAD --base $(git merge-base origin/main HEAD)`, proto/vacuous-probe) at 9463956da5 prints rule A 0, B 0, C 35: each C line is a one-for-one production line one of the four heads changed, restored to its base text. Each was re-run at 9463956da5 as a `mutant_run.py --spec` entry written by the probe's `--spec-out`, in three runs, each printing `SURVIVED NULL` first (the unmutated tree green under the command), then one `KILLED` per mutant, 35 of 35:
+
+`--cmd "env PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py"` (config_flow.py):
+- config_flow.py:1930 LINE_REVERT: killed by `tests/config_flow_steps.py`
+- config_flow.py:1931 LINE_REVERT: killed by `tests/config_flow_steps.py`
+- config_flow.py:3531 LINE_REVERT: killed by `tests/config_flow_steps.py`
+
+`--cmd "env PYTHONPATH=tests/hastub python3 tests/features_plan.py"` (optimizer.py):
+- optimizer.py:2597 LINE_REVERT: killed by `tests/features_plan.py`
+- optimizer.py:4138 LINE_REVERT: killed by `tests/features_plan.py`
+- optimizer.py:4147 LINE_REVERT: killed by `tests/features_plan.py`
+- optimizer.py:5308 LINE_REVERT: killed by `tests/features_plan.py`
+
+`--cmd "sh -c 'PYTHONPATH=tests/hastub python3 tests/features_inputs.py && PYTHONPATH=tests/hastub python3 tests/features_actuation.py && PYTHONPATH=tests/hastub python3 tests/features_model.py'"` (the other production files):
+- coordinator.py:1137 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:1225 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:3342 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:3934 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:5309 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:5344 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:5346 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:5364 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:5365 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:5372 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:5400 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:6441 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:6680 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:7762 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:7763 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:7764 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:7796 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- coordinator.py:9211 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- dhw_learning.py:498 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- dhw_learning.py:499 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- dhw_learning.py:520 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- dhw_learning.py:697 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- dhw_learning.py:737 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- flow_meter.py:227 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- flow_meter.py:241 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- heat_energy.py:479 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- thermal_model.py:1391 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+- thermal_model.py:1392 LINE_REVERT: killed by `tests/features_inputs.py, features_actuation.py or features_model.py`
+
+Three of those lines are signatures whose revert restores a renamed parameter (`coordinator.py:9211`, `flow_meter.py:227`, `heat_energy.py:479`); their kill is the body still naming the new name, the shape #4175's own proof records for its `heat_kw` renames, not a behavioural pin. The pre-handoff `python3 tests/mutation_table.py --pin-killed --base origin/main` at 9463956da5 drew 10 new unpinned sites over 13 files (601 unpinned of 9169 candidate sites, 603 at the base 6ece58f66e) across 37 drivers, `tests/features.py` among them; it was stopped after 90 minutes with no pin written, so those pins are left to `mutation-autofix` (`ci-autofix.md`).
 
 ## Null control
 
@@ -69,6 +116,13 @@ Architecture score: dS -0.0006 WORSENS (inadmissible: coord_footprint 2478->2479
 - `coord_footprint` 2478 -> 2479: #4175's COP-source part 2 adds one coordinator statement (2469 -> 2470 against its own base, per `## Raise justification` above); the other three heads and this branch's three commits leave it flat. Approved under mandate approval 6268479276.
 
 ## Red checks
+
+Red at the previous head 22cf2576f5, in the set `python3 tools/audit/seat/merge_train.py owed-reds` prints (read 2026-12-10 ~09:30Z, while `tests / mutation` and several `tests / *` jobs were still running there):
+
+- `budget-raise-gate / budget-raise-gate` (check runs 148990687005, 148990467109): the expected red answered below; it clears on an approving review at the head.
+- `gate` (check run 149002071380): the roll-up of the head's reds, clearing with them.
+
+`tests / nightly-status` is red there too and is outside the owed set. Head 9463956da5 has no check runs of its own until it is pushed to the pull request.
 
 Red at f7907a3259 (gate run 48396336129), the set `python3 tools/audit/seat/merge_train.py owed-reds` prints, answered:
 
