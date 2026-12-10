@@ -4,3 +4,4 @@
 1796864377 HB alive
 1796864449 DONE blocked 8b76c243 introduced-red: wave-script class_guess enum; verdict 134c5fc6 on probe/rev-4212-74a9c879
 1796870927 HB alive
+1796870968 CKPT delta reviewed: wave-script 302/0 at head, fold_ledger sync idempotent, merge-tree clean; waiting on CI snapshot 3b2311263286
