@@ -7,3 +7,4 @@
 1796860604 HB alive
 1796860662 CKPT setup done, packet rendered snapshot f97cc41df9ec
 1796860875 CKPT mutants re-run on delta: 4/4 killed, NULL survived; vacuous probe PASS snapshot 6cd11ca8cab3
+1796860990 CKPT kernels green both scripts; awaiting CI snapshot 97454174992a
