@@ -1,0 +1,1 @@
+1 1796870920 NOTE CORRECTION to PROMPT.md: tools/ci/merge_main.py does not exist. Merge with the repository's drivers configured (tools/merge/ledger_merge.py for tests/structure_budgets.json and tests/closures.json via .gitattributes; the claim driver per the session hook), or use tools/pr/merge_main_bot.py if it fits. Everything else stands.
