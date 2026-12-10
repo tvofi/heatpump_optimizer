@@ -22,7 +22,7 @@ Kept free of Home Assistant imports so it can be unit-tested directly, like
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, NamedTuple
 
 from . import const, mixing_valve
 from .flow_lift import read_water_temps
@@ -312,6 +312,26 @@ def cop_evidence(
             return observed, cop_scale * commanded_kw / electrical_kw
         observed_cop = heat_kw / electrical_kw
     return observed_cop, cop_scale * observed_cop / modelled_cop
+
+
+class CopSample(NamedTuple):
+    """How one folded interval's COP is read (:func:`cop_sample_for`)."""
+
+    #: ``InstallCapability.cop_sample``'s answer: ``None`` refuses the interval.
+    measured: bool | None
+    #: A COP sensor is configured, so its reading answers alone (#4002).
+    sensor: bool
+
+
+def cop_sample_for(config: Any, heat_kw: float | None, observed_cop: float | None, dhw: bool) -> CopSample:
+    """The sample one interval's evidence makes on this install.
+
+    A COP sensor's ``observed_cop`` stands for the interval where one is
+    configured, the heat reading ``heat_kw`` elsewhere: the precedence
+    :func:`cop_evidence` folds by, so the reading judged is the reading folded.
+    """
+    install = probe_install(config)
+    return CopSample(install.cop_sample(observed_cop if install.cop_sensor else heat_kw, dhw), install.cop_sensor)
 
 
 def space_reference_cop(

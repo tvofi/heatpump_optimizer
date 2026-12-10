@@ -1963,6 +1963,25 @@ R.check(
     and _cs_infer[0] is None and _cs_infer[3] == 1,
     f"dead {_cs_dead_fold[:4]} inference {_cs_infer[:4]}",
 )
+# The reading that stands for the interval is chosen in ``flow_meter.cop_sample_for``, not in the coordinator.
+_cs_sensor_cfg, _cs_heat_cfg = {**_CS_THERMAL, _CS_COP: "sensor.cop"}, dict(_CS_THERMAL)
+_cs_pick = {
+    "sensor, COP read, no heat": _in.cop_sample_for(_cs_sensor_cfg, None, 3.0, False),
+    "sensor, heat read, no COP": _in.cop_sample_for(_cs_sensor_cfg, 4.0, None, False),
+    "heat meter, heat read": _in.cop_sample_for(_cs_heat_cfg, 4.0, None, False),
+    "heat meter, COP passed, no heat": _in.cop_sample_for(_cs_heat_cfg, None, 3.0, False),
+    "neither slot": _in.cop_sample_for(dict(_CS_POWER), None, None, False),
+}
+R.check(
+    "cop_sample_for judges the reading the install folds: a sensor's COP alone where one is configured "
+    "(a heat reading does not stand in), the heat elsewhere (a passed COP does not), and no slot is the inference",
+    _cs_pick == {
+        "sensor, COP read, no heat": (True, True), "sensor, heat read, no COP": (None, True),
+        "heat meter, heat read": (True, False), "heat meter, COP passed, no heat": (None, False),
+        "neither slot": (False, False),
+    },
+    f"{_cs_pick}",
+)
 _cs_est = _cs_fold(1.2, **_CS_SENSOR, heat_pump_cop_source="estimate")
 R.check(
     "an estimate-class sensor trains the scale but records no measured COP and no health-watch sample; "

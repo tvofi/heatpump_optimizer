@@ -343,7 +343,7 @@ from .freq_control import (
     resolve_reading,
 )
 from .flow_lift import FlowCurveBias, curve_supply_temp
-from .flow_meter import cop_evidence, learns_cop, observe_water, replay_freeze, space_reference_cop
+from .flow_meter import cop_evidence, cop_sample_for, learns_cop, observe_water, replay_freeze, space_reference_cop
 from .power_guard import GuardState, has_lever, project_window_mean
 from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
 from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
@@ -5357,7 +5357,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> str | None:
         """The COP fold's tail on one interval's evidence: a cycle's, a counter span's, or a held one's read at ``read_scale``;
         ``observed_cop``, a COP sensor's figure for it, which answers alone where one is configured (#4002)."""
-        install = probe_install(_ctx_of(self)._config)
         modelled_cop, cop_curve_dhw, cop_dhw_temp = reference
         if modelled_cop is None:
             # A genuinely blended interval: one ratio cannot be attributed to
@@ -5366,8 +5365,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return COP_REFUSED_BLENDED
         if modelled_cop <= 0.1:
             return COP_REFUSED_MODELLED
-        if (measured := install.cop_sample(observed_cop if install.cop_sensor else heat_kw, bool(cop_curve_dhw))) is None:
-            return COP_REFUSED_NO_COP if install.cop_sensor else COP_REFUSED_NO_HEAT
+        if (sample := cop_sample_for(_ctx_of(self)._config, heat_kw, observed_cop, bool(cop_curve_dhw))).measured is None:
+            return COP_REFUSED_NO_COP if sample.sensor else COP_REFUSED_NO_HEAT
 
         # ``cop_scale`` multiplies the *nameplate* curve and ``modelled_cop``
         # already carries it, so the target is the current scale times the
@@ -5400,9 +5399,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             return None  # a held interval trains the scale alone: the tail below reads THIS cycle's draw, ask and outdoor
         # #12: a measured sample, vetted on this path for frost, immersion, freezes and
         # low duty, feeds the health watch; an inference or estimate trains the scale alone.
-        if measured:
+        if sample.measured:
             self._measured_cop.record(observed_cop, cop_curve_dhw, cop_dhw_temp, dt_util.now())
-            self._observe_cop_health(float(observed_cop), cop_curve_dhw, install.cop_sensor)
+            self._observe_cop_health(float(observed_cop), cop_curve_dhw, sample.sensor)
         # #17 (gated): and the capacity envelope, for the same reason.
         self._fold_capacity_envelope(float(observed_cop), heat_kw)
         return None
