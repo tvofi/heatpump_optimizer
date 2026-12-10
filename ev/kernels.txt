@@ -1,0 +1,106 @@
+
+=== features block ===
+
+-- #1067 W1067-G4 — the pump's silent-mode window derates the plan
+  ok   a window across midnight caps exactly its own steps, 22:00 through 05:45
+  ok   inside the window the cap is the fraction of nameplate, outside it nameplate
+  ok   on the DST nights the window caps the real hours: 8 steps in spring, 12 plain, 16 in autumn
+  ok   fraction 1.0 is None, with a window set
+  ok   no window is None, with a derate set
+  ok   with no window the guard returns before the step-grid calendar walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+  ok   a window the horizon never reaches is None, not a nameplate array
+  ok   a derate below the floor caps at CAPACITY_FLOOR_FRACTION of nameplate
+  ok   a weekend-only window caps Saturday night and not Monday night
+  ok   composition with another cap is the elementwise minimum, not a product
+  ok   and where the silent cap is the tighter one it wins: 3.5 in the window, 4.0 outside
+  ok   unset, compose hands the other cap back untouched, the same object
+  ok   a stored window this version cannot read caps nothing rather than raising
+  ok   the planning solve reached optimize twice over (plan, then what-if) with caps
+  ok   the plan's caps: the 3.0 kW derate in 00:00-06:00, the 3.68 kW fuse outside it
+  ok   the what-if's caps: the derate in the window, the simulated 4.2 kW cap outside it
+  ok   alone, the derate is what both solves receive: 3.0 kW in the window, nameplate outside
+  ok   at fraction 1.0 the plan gets the bare fuse cap and the what-if gets None
+
+ALL 19 FEATURES BLOCK PASSED
+cloud-setup kernels: SkylakeX exit 0
+
+=== features block ===
+
+-- #1067 W1067-G4 — the pump's silent-mode window derates the plan
+  ok   a window across midnight caps exactly its own steps, 22:00 through 05:45
+  ok   inside the window the cap is the fraction of nameplate, outside it nameplate
+  ok   on the DST nights the window caps the real hours: 8 steps in spring, 12 plain, 16 in autumn
+  ok   fraction 1.0 is None, with a window set
+  ok   no window is None, with a derate set
+  ok   with no window the guard returns before the step-grid calendar walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+  ok   a window the horizon never reaches is None, not a nameplate array
+  ok   a derate below the floor caps at CAPACITY_FLOOR_FRACTION of nameplate
+  ok   a weekend-only window caps Saturday night and not Monday night
+  ok   composition with another cap is the elementwise minimum, not a product
+  ok   and where the silent cap is the tighter one it wins: 3.5 in the window, 4.0 outside
+  ok   unset, compose hands the other cap back untouched, the same object
+  ok   a stored window this version cannot read caps nothing rather than raising
+  ok   the planning solve reached optimize twice over (plan, then what-if) with caps
+  ok   the plan's caps: the 3.0 kW derate in 00:00-06:00, the 3.68 kW fuse outside it
+  ok   the what-if's caps: the derate in the window, the simulated 4.2 kW cap outside it
+  ok   alone, the derate is what both solves receive: 3.0 kW in the window, nameplate outside
+  ok   at fraction 1.0 the plan gets the bare fuse cap and the what-if gets None
+
+ALL 19 FEATURES BLOCK PASSED
+cloud-setup kernels: Haswell exit 0
+
+=== features block ===
+
+-- #1067 W1067-G4 — the pump's silent-mode window derates the plan
+  ok   a window across midnight caps exactly its own steps, 22:00 through 05:45
+  ok   inside the window the cap is the fraction of nameplate, outside it nameplate
+  ok   on the DST nights the window caps the real hours: 8 steps in spring, 12 plain, 16 in autumn
+  ok   fraction 1.0 is None, with a window set
+  ok   no window is None, with a derate set
+  ok   with no window the guard returns before the step-grid calendar walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+  ok   a window the horizon never reaches is None, not a nameplate array
+  ok   a derate below the floor caps at CAPACITY_FLOOR_FRACTION of nameplate
+  ok   a weekend-only window caps Saturday night and not Monday night
+  ok   composition with another cap is the elementwise minimum, not a product
+  ok   and where the silent cap is the tighter one it wins: 3.5 in the window, 4.0 outside
+  ok   unset, compose hands the other cap back untouched, the same object
+  ok   a stored window this version cannot read caps nothing rather than raising
+  ok   the planning solve reached optimize twice over (plan, then what-if) with caps
+  ok   the plan's caps: the 3.0 kW derate in 00:00-06:00, the 3.68 kW fuse outside it
+  ok   the what-if's caps: the derate in the window, the simulated 4.2 kW cap outside it
+  ok   alone, the derate is what both solves receive: 3.0 kW in the window, nameplate outside
+  ok   at fraction 1.0 the plan gets the bare fuse cap and the what-if gets None
+
+ALL 19 FEATURES BLOCK PASSED
+cloud-setup kernels: Sandybridge exit 0
+
+=== features block ===
+
+-- #1067 W1067-G4 — the pump's silent-mode window derates the plan
+  ok   a window across midnight caps exactly its own steps, 22:00 through 05:45
+  ok   inside the window the cap is the fraction of nameplate, outside it nameplate
+  ok   on the DST nights the window caps the real hours: 8 steps in spring, 12 plain, 16 in autumn
+  ok   fraction 1.0 is None, with a window set
+  ok   no window is None, with a derate set
+  ok   with no window the guard returns before the step-grid calendar walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+  ok   a window the horizon never reaches is None, not a nameplate array
+  ok   a derate below the floor caps at CAPACITY_FLOOR_FRACTION of nameplate
+  ok   a weekend-only window caps Saturday night and not Monday night
+  ok   composition with another cap is the elementwise minimum, not a product
+  ok   and where the silent cap is the tighter one it wins: 3.5 in the window, 4.0 outside
+  ok   unset, compose hands the other cap back untouched, the same object
+  ok   a stored window this version cannot read caps nothing rather than raising
+  ok   the planning solve reached optimize twice over (plan, then what-if) with caps
+  ok   the plan's caps: the 3.0 kW derate in 00:00-06:00, the 3.68 kW fuse outside it
+  ok   the what-if's caps: the derate in the window, the simulated 4.2 kW cap outside it
+  ok   alone, the derate is what both solves receive: 3.0 kW in the window, nameplate outside
+  ok   at fraction 1.0 the plan gets the bare fuse cap and the what-if gets None
+
+ALL 19 FEATURES BLOCK PASSED
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+rc=0

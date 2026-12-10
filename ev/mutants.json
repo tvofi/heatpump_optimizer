@@ -1,0 +1,6 @@
+[
+ {"name":"CMP_BOUND_frac","file":"custom_components/heatpump_optimizer/silent_mode.py","old":"    if fraction >= 1.0 or p_max <= 0.0 or n_steps <= 0:","new":"    if fraction > 1.0 or p_max <= 0.0 or n_steps <= 0:"},
+ {"name":"CMP_BOUND_pmax","file":"custom_components/heatpump_optimizer/silent_mode.py","old":"    if fraction >= 1.0 or p_max <= 0.0 or n_steps <= 0:","new":"    if fraction >= 1.0 or p_max < 0.0 or n_steps <= 0:"},
+ {"name":"CMP_BOUND_nsteps","file":"custom_components/heatpump_optimizer/silent_mode.py","old":"    if fraction >= 1.0 or p_max <= 0.0 or n_steps <= 0:","new":"    if fraction >= 1.0 or p_max <= 0.0 or n_steps < 0:"},
+ {"name":"GUARD_OFF","file":"custom_components/heatpump_optimizer/silent_mode.py","old":"    if fraction >= 1.0 or p_max <= 0.0 or n_steps <= 0:","new":"    if False:"}
+]

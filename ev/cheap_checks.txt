@@ -1,0 +1,5 @@
+flow_limit.py unpinned sites (7 kinds): 0
+structure.py: STRUCTURE RATCHET PASSED
+archscore --diff 3fe682eb28: Architecture score: dS +0.0000 NULL
+doc_claims: ALL 462 checks PASSED
+(run by a scout subagent at /root/wt = 88ede45050929a3fb73052fbc01b2bd112baed45)

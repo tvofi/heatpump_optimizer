@@ -1,0 +1,4 @@
+  UNPINNED custom_components/heatpump_optimizer/silent_mode.py:74 CMP_BOUND: if fraction > 1.0 or p_max <= 0.0 or n_steps <= 0:
+  UNPINNED custom_components/heatpump_optimizer/silent_mode.py:74 CMP_BOUND: if fraction >= 1.0 or p_max < 0.0 or n_steps <= 0:
+  UNPINNED custom_components/heatpump_optimizer/silent_mode.py:74 CMP_BOUND: if fraction >= 1.0 or p_max <= 0.0 or n_steps < 0:
+  UNPINNED custom_components/heatpump_optimizer/silent_mode.py:74 GUARD_OFF: if False:

@@ -1,0 +1,7 @@
+mutant_run: per-mutant timeout 80s = max(60, 3 x max(no recorded script, this host's baseline 26.6s))
+SURVIVED NULL
+KILLED CMP_BOUND_frac
+KILLED CMP_BOUND_pmax
+KILLED CMP_BOUND_nsteps
+KILLED GUARD_OFF
+rc=0
