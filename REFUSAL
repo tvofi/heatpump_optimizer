@@ -1,0 +1,7 @@
+review_packet: REFUSE brief-carries: carry 2 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 3 is not named in the body (`Carry N`)
+review_packet: REFUSE brief-carries: carry 5 is not named in the body (`Carry N`)
+review-packet handoff: R11-PLAN-PAGE-TWO-TAB at 5e0805f153ec, 8 live, 8 dispatched carries, 3 refused
+body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
+body_push: REFUSED REVIEW-PACKET
+exit 1
