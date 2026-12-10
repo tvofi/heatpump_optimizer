@@ -630,7 +630,6 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
     of now) holds nothing. The leg is :func:`_current_leg`'s; one it takes
     from ``observed`` is marked on ``rec`` when kept (:func:`note_mode_write`).
     """
-    rec.observed_keep = None
     leg = _current_leg(rec, now, observed)
     if leg is None or wanted not in ("space", "dhw") or leg[0] == wanted:
         return wanted
@@ -660,9 +659,8 @@ def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | No
     if leg is not None and current is not None:
         released = rec.leg_observed and duty not in (current, "defrost", None)
         return None if released else (current, leg[1], leg[2], False)
-    if duty in ("space", "dhw") and since is not None and utc_elapsed_seconds(now, since) >= 0.0:
-        return duty, since, None, True
-    return None
+    seen = duty in ("space", "dhw") and since is not None and utc_elapsed_seconds(now, since) >= 0.0
+    return (duty, since, None, True) if seen else None
 
 
 def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:

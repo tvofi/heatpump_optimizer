@@ -4160,6 +4160,20 @@ R.check(
     _rc_eps == {"kept from the role": ("dhw", False), "null, the plan's own": ("dhw", True)},
     str(_rc_eps),
 )
+_rc_dflt = _ds_mod.DutySwitchLearner()
+_rc_dflt.mode_write(_rc_t("11:54:13"), _ML_H, _ML_D, True, _ds_mod.SwitchContext(
+    supply_on=True, plan_control=True, target_demand=True, plan_stays=True, source_leg_s=3600.0))
+R.check(
+    "#3529: a mode write whose caller names no origin opens its episode as before the role existed",
+    _rc_dflt.episode is not None,
+)
+_rc_edge = {"start this instant": _rc_served(_rc_rec(), "11:54:13", ("dhw", _rc_t("11:54:13"))),
+            "start 1 s ahead": _rc_served(_rc_rec(), "11:54:13", ("dhw", _rc_t("11:54:14")))}
+R.check(
+    "#3529: a charge observed from this very instant is kept (age 0); null control, a start 1 s ahead of now is none",
+    _rc_edge == {"start this instant": "dhw", "start 1 s ahead": "space"},
+    str(_rc_edge),
+)
 _rc_stale = _rc_rec()
 _rc_served(_rc_stale, "11:54:13", _RC_CHARGE)
 _ds_mod.note_mode_write(_rc_stale, _rc_t("11:54:14"), _RC_HD, _ML_D, _ds_mod.SwitchContext())
@@ -4244,11 +4258,11 @@ _rc_reads = {
 _rc_unknown = [d["problem"] for d in _rc_read("cooling")[1].health.details()]
 R.check(
     "#3529: the role reads hot_water with its last_changed and no_request as idle; an unknown word, a stale or an "
-    "unmapped entity is no reading; m9, no hot water planned, hands none on",
+    "unmapped entity is no reading; m9, no hot water planned, hands none on; payload declares every key shown",
     _rc_reads == {"hot_water": ("dhw", _rc_t("11:51:45")), "no_request": "idle", "unknown word": None,
                   "stale": None, "unmapped": None, "gate on": ("dhw", _rc_t("11:51:45")), "m9 gate off": None}
     and _rc_unknown == ["unknown_value"] and "duty" not in _rc_read(None, config={})[0].as_dict()
-    and _rc_sig.as_dict()["duty"] == "dhw",
+    and _rc_sig.as_dict()["duty"] == "dhw" and set(_rc_sig.as_dict()) <= set(_rc_ps.HeatPumpSignals.__annotations__),
     f"{_rc_reads} {_rc_unknown}",
 )
 _rc_words = {w: _rc_pm.served_duty(w) for w in ("hot_water", "DHW", "Heating", "space heating", "heat", "Defrosting",
@@ -4269,16 +4283,19 @@ def _rc_share(duty_state, dhw_enabled, config_key=True):
                          "sensor.op": FakeState(duty_state, last_updated=now - timedelta(minutes=2), last_reported=now)})
     arb.plan = SimpleNamespace(timestamps=[now - timedelta(minutes=5), now + timedelta(minutes=10)],
                                power_schedule=[1.5, 1.5], dhw_power_schedule=[0.0, 0.0], optimal_setpoints=[21.0] * 2)
-    arb.params.dhw_enabled = dhw_enabled
+    if dhw_enabled is not None:  # None: a params object that does not say, as a harness's
+        arb.params.dhw_enabled = dhw_enabled
     return _sa_pa._share(arb, arb.arbiter_inputs(), "space", now)
 
 
 _rc_shares = {"hot water": _rc_share("hot_water", True), "m9 no hot water planned": _rc_share("hot_water", False),
-              "unmapped": _rc_share("hot_water", True, config_key=False), "idle": _rc_share("no_request", True)}
+              "unmapped": _rc_share("hot_water", True, config_key=False), "idle": _rc_share("no_request", True),
+              "params silent on hot water": _rc_share("hot_water", None)}
 R.check(
     "#3529: the arbiter's share reads the role each pass and keeps a 2-min-old charge against a heating step; "
-    "null controls, m9 (no hot water planned), unmapped or idle serve heating",
-    _rc_shares == {"hot water": "dhw", "m9 no hot water planned": "space", "unmapped": "space", "idle": "space"},
+    "null controls, m9 (no hot water planned, or params that do not say), unmapped or idle serve heating",
+    _rc_shares == {"hot water": "dhw", "m9 no hot water planned": "space", "unmapped": "space", "idle": "space",
+                   "params silent on hot water": "space"},
     str(_rc_shares),
 )
 
