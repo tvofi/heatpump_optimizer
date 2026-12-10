@@ -17027,7 +17027,8 @@
    },
    "after": [],
    "carry": [
-    ""
+    "",
+    "From r11-outside-dhw-restart-heating-cut, body item fdea0996: D12 gap outside this scope: on an install with `dhw_enabled` False whose pump charges hot water itself, the integration's Heating write may still cut that charge; m9 keeps today's behaviour. Lands in `dev/programme/rosters/wave-r11-groups.json` (this group's brief), pending the orchestrator's outside-answer ruling; #3529 is a pull request live groups cover, and R11-OUTSIDE-RUNS-RESIDUE, where this item came from, is done. Carry: R11-OUTSIDE-DHW-RESTART-HEATING-CUT (items fdea0996)"
    ],
    "wave": 1,
    "kind": "defect",
