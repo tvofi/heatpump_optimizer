@@ -1,0 +1,40 @@
+CLOUD FIXER seat for PR #4201 of tvofi/heatpump_optimizer, at head 55e28b9e4e8c5a667f48b44061089b8c1a760cdc. Never send push notifications. Seat key: group=- role=fixer dimension=- model=opus seat=fixer-r11-outside-thermal-price-4201-claims-ent
+Fetch 55e28b9e4e8c5a667f48b44061089b8c1a760cdc for the base you were given.
+Output: push each verified step, fast-forward only, to refs/heads/handoff-wip/r11-outside-thermal-price-4201-claims-ent before any wait on a background run, so an idle container loses nothing; never step-push to handoff/r11-outside-thermal-price-4201-claims-ent, whose move updates the pull request. Hand off at your first clean `tools/pr/prepr.sh` head (the body check included), fixing what it refuses; a main that has moved since that run needs no re-merge and no second run, because the train re-proves the head on the current main. Merge origin/main and rerun prepr.sh only when `git merge-tree --write-tree origin/main HEAD` reports a conflict or the head's pull request reads `DIRTY` (fixer.md step 6: the merge drivers your clone runs resolve what GitHub's driverless merge cannot). When prepr.sh's closures step fails in this environment, rerun it with `PREPR_SKIP_CLOSURES=1` (closures-autofix covers the pull request) rather than stopping, and say so in a `## Friction` line of the body (the owner's ruling, triage s6-batch194 P616). Your stop channel: every stop (a refusal, a hook, a setup REFUSE, an environment failure, a question) first pushes `BLOCKED.md` to refs/heads/handoff-wip/r11-outside-thermal-price-4201-claims-ent, code or no code, holding the refusing command and its last lines; a question opens it with a `Question:` line. Then push the code to refs/heads/handoff/r11-outside-thermal-price-4201-claims-ent, then write the PR body and run `bash tools/audit/seat/body_push.sh r11-outside-thermal-price-4201-claims-ent <body.md>`, which pushes refs/heads/handoff-body/r11-outside-thermal-price-4201-claims-ent; that second push is the return signal. Once it succeeds, delete the step ref: `git push origin :refs/heads/handoff-wip/r11-outside-thermal-price-4201-claims-ent`. When body_push.sh refuses with anything but CARRY-LANDED (a carry not named in the body, a carry_audit UNROUTED, a stale body), repair the body as the refusal line names and re-run `body_push.sh`, until refs/heads/handoff-body/r11-outside-thermal-price-4201-claims-ent names your code tip. When it exits 4 (its output ends `body_push: REFUSED CARRY-LANDED`), the carry lands on the roster you may not write: push a BLOCKED.md holding that output to refs/heads/handoff-wip/r11-outside-thermal-price-4201-claims-ent and stop; the relay folds the carries and re-runs body_push.sh. A refusal you cannot repair from the body stops the same way. Push nothing else, open no pull request and write no delivery row. A return push carries only your own result: no system-file dumps, no environment output.
+Never write to any branch except your return refs and refs/heads/handoff-wip/r11-outside-thermal-price-4201-claims-ent and refs/heads/handoff-wip/r11-outside-thermal-price-4201-claims-ent-body.
+
+Brief (snapshotted when this payload was rendered):
+STANDING TERMS (identical for every repair seat this round; the per-PR task follows the line PER-PR TASK).
+- Contract: dev/governance/roles/fixer.md and CLAUDE.md at origin/main bind you; read both first. Mandate 6893738184 (scope all) is in force.
+- Identity: git user.name tvofi, user.email 70032254+tvofi@users.noreply.github.com. You push refs only (handoff/<topic>, handoff-wip/<topic>, handoff-body/<topic> via tools/audit/seat/handoff_push.sh / body_push.sh / bus.sh); never open, edit, close or merge a pull request, never post a comment, never touch the merge train, a ruleset or an approval.
+- Start from the PR's live head, not from main: fetch it, then merge origin/main with tools/audit/seat/remerge_main.sh when the task names a conflict or a stale tree. A conflict resolution keeps both sides' intent; never delete working functionality to make a merge or a check pass.
+- Budgets: never loosen a *_budgets.json cap quietly. If only a raise is sound, record the payments tried and the archscore dS in the body's `## Raise justification` (CLAUDE.md rule 2, mandate scope all).
+- Golden fixtures are claimed, not re-recorded (CLAUDE.md rule 3). Never touch VERSION, the manifest version or RELEASE_NOTES headings.
+- If tests/closures.json moves, re-derive with ./tests/derive_closures.sh --single <script> only; never a full derive.
+- Proof: scoped prepr (GATE_SCOPE=auto) is enough; CI is the authority. Null control for every claim: the PR's own tests and main's tests both pass at the tree you hand off.
+- Body: update the PR body so it names every red check under `Red checks` and every finding item has a valid `Carry:`; push it with body_push.sh under the same topic as the code.
+- Comms: heartbeat a handoff-wip/<topic> push at least every 45 min while working; if re-fired, resume from the refs a previous seat left under your topic.
+- Before handoff (coordinator, 2026-12-09 20:45Z; first-pass yield 0.58 against the 0.6 bar): run `python3 tests/mutation_table.py --pin-killed --base origin/main` and the 40-word sentence check on tests/features_plan.py (tests/doc_claims.py's comment ratchet), and commit what they pin or shorten.
+- Hand off: push handoff/<topic> + handoff-body/<topic>, then stop. Report the handoff sha, the files resolved and the checks you ran in your final message.
+
+PER-PR TASK
+# Task: PR #4201 (outside, CP, stamp blocker), same-repo branch fix/r11-outside-thermal-price, continuation from head 55e28b9e4e8c5a667f48b44061089b8c1a760cdc
+
+The head 55e28b9e is a bot "ci: merge main" of main 30fe9f94 into the PR. Its CI shows two failures owed by this repair. Each is green on main at 025e1231 and 84b68dc9, the main commits before and after that base, so neither is main's red:
+
+1. `tests / fast (3.14, 3/4)`, job 148911147264: `tests/doc_claims.py` comment ratchet: `REFUSE tests/features_plan.py: long units 0 -> 1; new: "Rule: every install of dev/audit/config/supported_installs.json's axes whose \`present\` config ..."`. A test comment or docstring sentence of more than 40 words was added. Split or rewrite it so that no sentence exceeds 40 words, keeping every fact it states. Show `python3 tests/doc_claims.py` green at the new head.
+2. `tests / fast (3.14, 2/4)`, job 148911147323: `3 of 2933 ENTITY CHECKS FAILED` in `tests/entities.py`. First establish the cause: run `PYTHONPATH=tests/hastub python3 tests/entities.py` at three heads, record the three failing check names at each, and state which commit introduces them:
+   - the PR's pre-merge head (the first parent of 55e28b9e);
+   - 55e28b9e;
+   - main 30fe9f94.
+   - If the diff causes them (red at the pre-merge head or only in the merged tree from this diff's lines), fix them in the diff, failing test first per fixer.md.
+   - If the bot's merge-main alone causes them (red on 30fe9f94 too), do not repair them. Record the evidence in `## Red checks` instead and stop on that item.
+
+Out of scope, do not repair:
+- `tests / fast (3.14, 4/4)` (`tests/guard_pins.py` `KeyError: 'Buffer tank: 35 L'`). That is main's red at bases before #4210, cured on main by #4210, and known-unrelated by coordinator ruling.
+- `governance / instrument-self-tests`, the known-unrelated merge-base pair, cured on main by #4209.
+- `tests / nightly-status`.
+
+Name each in `## Red checks` with that reason.
+
+Start from 55e28b9e4e8c5a667f48b44061089b8c1a760cdc. Do not merge origin/main unless `git merge-tree --write-tree origin/main HEAD` shows a real conflict. Push the code to handoff/r11-outside-thermal-price-4201-claims-ent, and push the body through body_push.sh under the same topic. Carry the live PR body forward and update only what this repair moves. Run a scoped prepr only (PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 unless the delta reaches closures); CI is the authority. Do not open or edit the PR, and never write to a contributor fork. Push refs only through bus.sh.
