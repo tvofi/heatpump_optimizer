@@ -12,3 +12,4 @@
 1796896116 CKPT review measured: 5/5 line reverts killed, figures reproduced, structure earned; kernels and CI pending snapshot 53914dfc798d
 1796896364 HB alive
 1796897044 HB alive
+1796897310 DONE returned Fix review: merge 6577aaa5 with pending-ci on probe/rev-4224-e900aa59 (422e936a)
