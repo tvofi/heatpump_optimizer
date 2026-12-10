@@ -1,0 +1,9 @@
+RESULT booked r=1.00 lo=-0.00 hi=+0.00
+RESULT booked r=0.85 lo=+16.32 hi=+17.17
+RESULT booked r=1.15 lo=-12.70 hi=-12.09
+RESULT measured r=1.00 lo=-0.00 hi=+0.00
+RESULT measured r=0.85 lo=-0.00 hi=+0.00
+RESULT measured r=1.15 lo=-0.00 hi=+0.00
+RESULT mixed r=1.00 lo=-0.00 hi=+0.00
+RESULT mixed r=0.85 lo=+5.34 hi=+5.78
+RESULT mixed r=1.15 lo=-4.34 hi=-4.05

@@ -152,6 +152,7 @@
   ok   a relax sample keeps its estimate: only settle and step samples are booked
   ok   the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)
   ok   sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate
+  ok   sysid's pairing window is half the cycle in force: at every interval a skipped step's sample keeps its estimate and a taken step's is booked
   ok   a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division
   ok   carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True
   ok   carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale stands); on the estimate twin the configured scale is restored
@@ -173,7 +174,7 @@
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 156 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 157 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Feature modules: the model seam ===
@@ -329,6 +330,7 @@ cloud-setup kernels: SkylakeX exit 0
   ok   a relax sample keeps its estimate: only settle and step samples are booked
   ok   the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)
   ok   sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate
+  ok   sysid's pairing window is half the cycle in force: at every interval a skipped step's sample keeps its estimate and a taken step's is booked
   ok   a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division
   ok   carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True
   ok   carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale stands); on the estimate twin the configured scale is restored
@@ -350,7 +352,7 @@ cloud-setup kernels: SkylakeX exit 0
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 156 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 157 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Feature modules: the model seam ===
@@ -506,6 +508,7 @@ cloud-setup kernels: Haswell exit 0
   ok   a relax sample keeps its estimate: only settle and step samples are booked
   ok   the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)
   ok   sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate
+  ok   sysid's pairing window is half the cycle in force: at every interval a skipped step's sample keeps its estimate and a taken step's is booked
   ok   a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division
   ok   carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True
   ok   carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale stands); on the estimate twin the configured scale is restored
@@ -527,7 +530,7 @@ cloud-setup kernels: Haswell exit 0
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 156 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 157 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Feature modules: the model seam ===
@@ -683,6 +686,7 @@ cloud-setup kernels: Sandybridge exit 0
   ok   a relax sample keeps its estimate: only settle and step samples are booked
   ok   the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)
   ok   sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate
+  ok   sysid's pairing window is half the cycle in force: at every interval a skipped step's sample keeps its estimate and a taken step's is booked
   ok   a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division
   ok   carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True
   ok   carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale stands); on the estimate twin the configured scale is restored
@@ -704,7 +708,6 @@ cloud-setup kernels: Sandybridge exit 0
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 156 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 157 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
-rc=0

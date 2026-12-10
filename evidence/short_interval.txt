@@ -1,5 +1,0 @@
-interval=10min skipped-step booked=True  (CYCLE_HOURS=0.5)
-interval=15min skipped-step booked=True  (CYCLE_HOURS=0.5)
-interval=20min skipped-step booked=False  (CYCLE_HOURS=0.5)
-interval=30min skipped-step booked=False  (CYCLE_HOURS=0.5)
-interval=60min skipped-step booked=False  (CYCLE_HOURS=0.5)
