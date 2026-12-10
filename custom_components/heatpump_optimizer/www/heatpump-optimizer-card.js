@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.2.5";
+const CARD_VERSION = "10.2.6";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -85,13 +85,16 @@ const STRINGS = {
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Away indicator",
     "health.input_buffer_tank_temp_entity": "Buffer tank temperature sensor",
+    "health.input_buffer_tank_temp_entity_system_water": "System water temperature sensor",
     "health.input_compressor_freq_entity": "Compressor frequency entity",
     "health.input_dhw_disinfection_switch_entity": "Pump's disinfection switch",
     "health.input_dhw_inlet_entity": "Cold water inlet sensor",
     "health.input_dhw_setpoint_entity": "Heat pump DHW set-point entity",
     "health.input_dhw_temp_entity": "Hot water tank temperature sensor",
     "health.input_external_heat_entity": "Stove or flue sensor",
-    "health.input_floor_return_temp_entity": "Floor heating return temperature sensor",
+    "health.input_floor_return_temp_entity": "Floor or radiator loop return temperature sensor",
+    "health.input_floor_return_temp_entity_floor": "Floor heating return temperature sensor",
+    "health.input_floor_return_temp_entity_radiators": "Radiator loop return temperature sensor",
     "health.input_flow_meter_entity": "Water flow sensor",
     "health.input_grid_fee_entity": "Live fee sensor",
     "health.input_heat_pump_backup_heater_entity": "Space backup heater",
@@ -1026,13 +1029,16 @@ const STRINGS = {
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Indikator för bortavaro",
     "health.input_buffer_tank_temp_entity": "Temperaturgivare för buffertank",
+    "health.input_buffer_tank_temp_entity_system_water": "Temperaturgivare för systemvatten",
     "health.input_compressor_freq_entity": "Entitet för kompressorfrekvens",
     "health.input_dhw_disinfection_switch_entity": "Pumpens desinfektionsbrytare",
     "health.input_dhw_inlet_entity": "Givare för inkommande kallvatten",
     "health.input_dhw_setpoint_entity": "Värmepumpens börvärdesenhet för varmvatten",
     "health.input_dhw_temp_entity": "Givare för varmvattenberedarens temperatur",
     "health.input_external_heat_entity": "Givare för panna eller rökgas",
-    "health.input_floor_return_temp_entity": "Givare för golvvärmens returtemperatur",
+    "health.input_floor_return_temp_entity": "Givare för golv- eller radiatorkretsens returtemperatur",
+    "health.input_floor_return_temp_entity_floor": "Givare för golvvärmens returtemperatur",
+    "health.input_floor_return_temp_entity_radiators": "Givare för radiatorkretsens returtemperatur",
     "health.input_flow_meter_entity": "Givare för vattenflöde",
     "health.input_grid_fee_entity": "Sensor för aktuell avgift",
     "health.input_heat_pump_backup_heater_entity": "Elpatron för värme",
@@ -1915,13 +1921,16 @@ const STRINGS = {
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Abwesenheitsanzeige",
     "health.input_buffer_tank_temp_entity": "Temperatursensor Pufferspeicher",
+    "health.input_buffer_tank_temp_entity_system_water": "Temperatursensor Systemwasser",
     "health.input_compressor_freq_entity": "Entität der Verdichterfrequenz",
     "health.input_dhw_disinfection_switch_entity": "Desinfektionsschalter der Pumpe",
     "health.input_dhw_inlet_entity": "Sensor für Kaltwasserzulauf",
     "health.input_dhw_setpoint_entity": "Warmwasser-Sollwert-Entität der Wärmepumpe",
     "health.input_dhw_temp_entity": "Temperatursensor Warmwasserspeicher",
     "health.input_external_heat_entity": "Kaminofen- oder Abgassensor",
-    "health.input_floor_return_temp_entity": "Rücklauftemperatursensor Fußbodenheizung",
+    "health.input_floor_return_temp_entity": "Rücklauftemperatursensor Fußboden- oder Heizkörperkreis",
+    "health.input_floor_return_temp_entity_floor": "Rücklauftemperatursensor Fußbodenheizung",
+    "health.input_floor_return_temp_entity_radiators": "Rücklauftemperatursensor Heizkörperkreis",
     "health.input_flow_meter_entity": "Wasserdurchflusssensor",
     "health.input_grid_fee_entity": "Live-Entgelt-Sensor",
     "health.input_heat_pump_backup_heater_entity": "Zuheizer für Raumheizung",
@@ -3663,15 +3672,20 @@ const PLACE_LABELS = {
   slab_shunt: "places.slab_shunt",
 };
 
-/** A place id as something a person can read; unknown ids stay as-is. */
-function placeLabel(id) {
+/** A place id as something a person can read; unknown ids stay as-is. A
+ * buffer the model does not run as a store (`topo.buffer.is_store` false) is
+ * named by that role, as its box is titled (R11 D12 G6). */
+function placeLabel(id, topo) {
+  if (id === "buffer_tank" && topo && topo.buffer && topo.buffer.is_store === false) {
+    return L("setup.box_system_water");
+  }
   return PLACE_LABELS[id] ? L(PLACE_LABELS[id]) : id;
 }
 
 /** "mixing_valve>lower_zone" as something a person can read. */
-function edgeLabel(name) {
+function edgeLabel(name, topo) {
   const [a, b] = String(name).split(">");
-  return `${placeLabel(a)} → ${placeLabel(b)}`;
+  return `${placeLabel(a, topo)} → ${placeLabel(b, topo)}`;
 }
 
 // The options page each place's inputs are configured on, by place id, as the
@@ -4684,7 +4698,7 @@ function setupSvgHtml(topo, ctx) {
     // button that cannot say which step it opens says what it is for,
     // rather than "undefined".
     const page = SETUP_CONFIGURE_PAGE[b.place];
-    b.cfgPage = page ? L(page) : placeLabel(b.place);
+    b.cfgPage = page ? L(page) : placeLabel(b.place, topo);
     const cfgW = inner - 2 * SETUP_CHIP_PAD;
     b.cfgLines = wrapText(b.cfgPage, cfgW, cfgW, 3, 11);
     b.cfgH = SETUP_CHIP_H + SETUP_CHIP_LINE * (b.cfgLines.length - 1);
@@ -4815,7 +4829,7 @@ function setupSvgHtml(topo, ctx) {
   const pipeKb = editing
     ? (edge) =>
         ` tabindex="0" role="button" aria-label="${esc(
-          L("setup.pipe_remove_aria", { label: edgeLabel(edge) })
+          L("setup.pipe_remove_aria", { label: edgeLabel(edge, topo) })
         )}"`
     : () => "";
   // The coil's pipe carries mains water, not heating water, so it is the one
@@ -11141,10 +11155,25 @@ function healthPillHtml(plan) {
  * holds the two equal). A key outside the table has no name here, so the
  * caller says "Input" and shows the entity id; never a name derived from the
  * key, which read as the user's own entity names beside it. */
-function healthInputLabel(key) {
-  const k = `health.input_${key}`;
+function healthInputLabel(key, topo) {
+  const k = HEALTH_INPUT_BY_ROLE[key] && HEALTH_INPUT_BY_ROLE[key](topo) || `health.input_${key}`;
   return STRINGS.en[k] !== undefined ? L(k) : null;
 }
+
+/** The inputs whose probe the setup description names by what it measures
+ * on this install. The floor-loop return probe sits on the lower zone's
+ * emitter loop, so the published lower answer (`zone_emitters`) names it, as
+ * the setup diagram's slot does; with no answer it keeps the options flow's
+ * own label, which names both loops. A buffer the model does not run as a
+ * store is the system's water, as its box and slot are titled. */
+const HEALTH_INPUT_BY_ROLE = {
+  buffer_tank_temp_entity: (topo) => (topo && topo.buffer && topo.buffer.is_store === false
+    ? "health.input_buffer_tank_temp_entity_system_water" : undefined),
+  floor_return_temp_entity: (topo) => ({
+    floor: "health.input_floor_return_temp_entity_floor",
+    radiators: "health.input_floor_return_temp_entity_radiators",
+  })[((topo && topo.zone_emitters) || {}).lower_zone],
+};
 
 /** Whether a setup slot has an entity: from the topology the card reads, or
  * from an input the Input Problem sensor ages. One predicate for the
@@ -11171,7 +11200,7 @@ function healthInputsHtml(plan) {
   const pill = (tone, text) => `<span class="status-pill tone-${tone}">${esc(text)}</span>`;
   // A key the table does not name says "Input" and leads with its entity id.
   const row = (key, entityId, tone, parts, word) => {
-    const label = healthInputLabel(key);
+    const label = healthInputLabel(key, topo);
     return healthRow(` data-health-input="${esc(key)}" data-tone="${tone}"`, label || L("health.input_other"),
       [label ? "" : entityId, ...parts].filter(Boolean).join(" · "), pill(tone, word));
   };
@@ -11179,7 +11208,7 @@ function healthInputsHtml(plan) {
     const word = p.problem === "stale" ? L("health.stale")
       : L(`health.p_${p.problem}`) === `health.p_${p.problem}` ? String(p.problem) : L(`health.p_${p.problem}`);
     const age = Number(p.age_minutes), limit = Number(p.max_age_minutes);
-    return row(p.input, p.entity_id, "warn", [healthInputLabel(p.input) ? p.entity_id : "",
+    return row(p.input, p.entity_id, "warn", [healthInputLabel(p.input, topo) ? p.entity_id : "",
       Number.isFinite(age) && p.age_minutes !== null ? L("health.ago", { age: fmtMinutes(age) }) : L("health.no_age"),
       Number.isFinite(limit) && p.max_age_minutes !== null ? L("health.limit", { limit: fmtMinutes(limit) }) : ""], word);
   });
