@@ -1,0 +1,26 @@
+$ git rev-parse 7cb8a2d45498f9074c0487fbd4b403a8455fba85^{tree} 6619a706^{tree}
+b561716eac9733bb916e53cd23f8978b39e3e1d2
+b561716eac9733bb916e53cd23f8978b39e3e1d2
+$ git log --format='%H %P %s' eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec..7cb8a2d45498f9074c0487fbd4b403a8455fba85 (first 3)
+7cb8a2d45498f9074c0487fbd4b403a8455fba85 eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec 6619a706f427ebc9ecccc0ddab803190a6f8a21e Merge commit '6619a706f427ebc9ecccc0ddab803190a6f8a21e' into fix/r11-seam-docs
+6619a706f427ebc9ecccc0ddab803190a6f8a21e eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec 3fe682eb283976047bcb9c9900f2a87886bb389a Merge remote-tracking branch 'origin/main' into fix-4164-red2
+3fe682eb283976047bcb9c9900f2a87886bb389a a5dbe3d3a034ea81adbedcbfd967bed407465dd1 e61e0539e0b2ddf98a9b5ddb2bc6434224d470da Merge pull request #4216 from tvofi/fix/r11-d12-no-indoor-lower-floor
+$ git show --remerge-diff 6619a706 (diff body; driver output on stderr)
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/doc_claims.py: merged as a set (325 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1710 entries)
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.md
+  dev/audit/rounds/round4/D6/claims.md: merged by tools/merge/d6_register.py merge_md
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.json
+  dev/audit/rounds/round4/D6/claims.json: merged by tools/merge/d6_register.py merge_json
+  re-run the gate that owns this file before pushing
+$ git show --remerge-diff 7cb8a2d45498f9074c0487fbd4b403a8455fba85
+$ review_carry.py eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec 7cb8a2d45498f9074c0487fbd4b403a8455fba85
+review_carry: eb3ab821b -> 7cb8a2d45  main=origin/main
+  branch-only commits: 2
+  why: 0 of 2 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
+  6619a706f  Merge remote-tracking branch 'origin/main' into fix-4164-red2
+  7cb8a2d45  Merge commit '6619a706f427ebc9ecccc0ddab803190a6f8a21e' into fix/r11-seam-docs
+review_carry: CARRY

@@ -1,0 +1,7 @@
+cwd: detached worktree at 7cb8a2d45498f9074c0487fbd4b403a8455fba85
+$ python3 vacuous_probe.py --repo . --head 7cb8a2d4... --base 3fe682eb...
+VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0 (0 line revert(s), 0 hand-owed)
+$ PYTHONPATH=tests/hastub python3 tests/doc_claims.py
+ALL 470 checks PASSED
+$ python3 tests/plan_view.py && node tests/card_drift.mjs 3fe682eb283976047bcb9c9900f2a87886bb389a
+card_drift: identical in all 50 states
