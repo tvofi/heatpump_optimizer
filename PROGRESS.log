@@ -4,3 +4,4 @@
 1796865167 INIT r11-reviewer-r11-outside-dhw-restart-heating-cut
 1796865175 HB alive
 1796865184 CKPT setup done; reading design 073fa554 snapshot b8d1aadb67fd
+1796865254 CKPT base code read; checking sibling designs snapshot afe45e1df284
