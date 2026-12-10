@@ -1,3 +1,4 @@
 1796867067 INIT r11-owner-flow-meter-heat-p2-4200-block
 1796867073 HB alive
 1796867258 CKPT fix committed, features_model green snapshot 07c0d21fe6f7
+1796867427 CKPT guard rows extended; mutants running snapshot 63b71b3e175b
