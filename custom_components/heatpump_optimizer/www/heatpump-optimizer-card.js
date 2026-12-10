@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.2.6";
+const CARD_VERSION = "10.3.0";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -369,6 +369,10 @@ const STRINGS = {
     "series.dhw_temp": "DHW tank temperature",
     "series.house_temp": "House temperature",
     "series.solar": "Solar irradiance",
+    "series.heat_space": "Heat price, heating",
+    "series.heat_dhw": "Heat price, hot water",
+    "series.heat_note": "Electricity price ÷ planned COP at the start of the step, before part-load losses.",
+    "series.heat_unit": "/kWh heat",
     "wood.alert":
       "Burning wood is cheaper than at least one remaining heat-pump hour.",
     "away.toggle": "Away",
@@ -1316,6 +1320,10 @@ const STRINGS = {
     "series.dhw_temp": "Varmvattentankens temperatur",
     "series.house_temp": "Innetemperatur",
     "series.solar": "Solinstrålning",
+    "series.heat_space": "Värmepris, uppvärmning",
+    "series.heat_dhw": "Värmepris, varmvatten",
+    "series.heat_note": "Elpris ÷ planerad COP vid stegets början, före dellastförluster.",
+    "series.heat_unit": "/kWh värme",
     "wood.alert":
       "Vedeldning är billigare än minst en återstående värmepumpstimme.",
     "away.toggle": "Borta",
@@ -2203,6 +2211,10 @@ const STRINGS = {
     "series.dhw_temp": "Temperatur Warmwasserspeicher",
     "series.house_temp": "Haustemperatur",
     "series.solar": "Sonneneinstrahlung",
+    "series.heat_space": "Wärmepreis, Heizung",
+    "series.heat_dhw": "Wärmepreis, Warmwasser",
+    "series.heat_note": "Strompreis ÷ geplanter COP zu Beginn des Schritts, vor Teillastverlusten.",
+    "series.heat_unit": "/kWh Wärme",
     "wood.alert": "Holz zu verbrennen ist günstiger als mindestens eine verbleibende Wärmepumpenstunde.",
     "away.toggle": "Abwesend",
     "away.return": "Zurück",
@@ -2906,6 +2918,46 @@ const SERIES_DEFS = [
     // of seriesPath, so shape alone does not tell them apart (#558 C1).
     dash: "6 3",
     style: "stepArea",
+  },
+  // The heat price (#4167, requested by rasenschachmatt): the step's
+  // electricity price over the COP the plan priced its heat at, published
+  // per row by the integration, so the card divides nothing. One series per
+  // channel, since space heat and hot water run at different COPs in one
+  // step. `hiddenByDefault` keeps every existing card's chart as it was
+  // until the user turns one on; `chipNeedsData` drops the chip where the
+  // install has no such price (no hot-water channel, a combi store, cooling).
+  {
+    key: "heat_space",
+    labelKey: "series.heat_space",
+    axis: "price",
+    unitKey: "series.heat_unit",
+    noteKey: "series.heat_note",
+    panel: "price",
+    color: "#0b7d8c",
+    colorDark: "#2bb3c4",
+    sensor: "space",
+    field: "heat_price",
+    areaOpacity: 0,
+    style: "stepArea",
+    hiddenByDefault: true,
+    chipNeedsData: true,
+  },
+  {
+    key: "heat_dhw",
+    labelKey: "series.heat_dhw",
+    axis: "price",
+    unitKey: "series.heat_unit",
+    noteKey: "series.heat_note",
+    panel: "price",
+    color: "#a8326e",
+    colorDark: "#e0609a",
+    sensor: "dhw",
+    field: "heat_price",
+    areaOpacity: 0,
+    dash: "2 2",
+    style: "stepArea",
+    hiddenByDefault: true,
+    chipNeedsData: true,
   },
 ];
 
@@ -7246,6 +7298,7 @@ class PlanSource {
   /** The unit a series renders with. Only the price unit is dynamic: its
    * currency comes from the config, the plan sensor or Home Assistant. */
   seriesUnit(def) {
+    if (def.unitKey) return `${this.currency()}${L(def.unitKey)}`;
     return def.axis === "price" ? this.priceUnit() : def.unit;
   }
 
@@ -9198,7 +9251,7 @@ function seriesPath(s, scaleX, scaleY, plotB) {
         ` L ${pts[0].x.toFixed(2)} ${baseY.toFixed(2)} Z`;
       const fillOpacity =
         s.style === "stepBars" ? 0.35 : s.areaOpacity !== undefined ? s.areaOpacity : 0.18;
-      out.push(
+      if (fillOpacity) out.push(
         `<path class="series" data-key="${s.key}" pointer-events="none" d="${areaD}" fill="${s.color}" fill-opacity="${fillOpacity}" stroke="none"/>`
       );
       // `dash` is the non-colour channel two same-style series need to be
@@ -9740,10 +9793,13 @@ class Legend {
 
   load(cfg) {
     const hidden = {};
-    // Config-provided initial visibility (false => hidden).
+    for (const s of SERIES_DEFS) if (s.hiddenByDefault) hidden[s.key] = true;
+    // Config-provided initial visibility: `false` hides, `true` shows a
+    // series that starts hidden.
     if (cfg.series) {
       for (const [k, v] of Object.entries(cfg.series)) {
         if (v === false) hidden[k] = true;
+        else if (v === true && hidden[k]) hidden[k] = false;
       }
     }
     // localStorage overrides config so user toggles survive reloads.
@@ -9798,7 +9854,7 @@ class Legend {
     const chips = SERIES_DEFS.map((def) => {
       const s = series.find((x) => x.key === def.key);
       const hasData = s ? s.hasData : false;
-      if (def.style === "band" && !hasData) return "";
+      if ((def.style === "band" || def.chipNeedsData) && !hasData) return "";
       const hidden = !!this.hidden[def.key];
       const cls = "chip" + (hidden ? " off" : "") + (hasData ? "" : " nodata");
       const label = L(def.labelKey);
@@ -9841,7 +9897,7 @@ class Legend {
             unit,
             names: extras.map((line) => lineLabel(def, line, isLowerModelled)).join(", "),
           })
-        : `${label} (${unit})`;
+        : `${label} (${unit})${def.noteKey ? ` – ${L(def.noteKey)}` : ""}`;
       return `<button type="button" class="${cls}" data-key="${
         def.key
       }" aria-pressed="${hidden ? "false" : "true"}"${
@@ -17215,7 +17271,9 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
     const cfg = this._config || {};
     const series = {};
     for (const d of SERIES_DEFS) {
-      series[d.key] = !(cfg.series && cfg.series[d.key] === false);
+      series[d.key] = d.hiddenByDefault
+        ? !!(cfg.series && cfg.series[d.key] === true)
+        : !(cfg.series && cfg.series[d.key] === false);
     }
     return { ...DEFAULTS, ...cfg, series };
   }
@@ -17283,10 +17341,11 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
         config[key] = v[key];
       }
     }
-    // Series: only "start hidden" is worth storing; `true` is the default.
+    // Series: only a choice that differs from the series' default is stored.
     const series = {};
     for (const d of SERIES_DEFS) {
-      if (v.series && v.series[d.key] === false) series[d.key] = false;
+      const shown = v.series ? v.series[d.key] : undefined;
+      if (shown === !!d.hiddenByDefault) series[d.key] = shown;
     }
     if (Object.keys(series).length) config.series = series;
     else delete config.series;
