@@ -1,8 +1,0 @@
-review_carry: 39b802644 -> da591ca2f  main=origin/main
-  branch-only commits: 4
-  why: a420f1ef83c69569ef6bb46c833e32bf0a9052b7 is not the automatic merge of its parents
-  f1c73a52f  ci: merge main
-  a420f1ef8  Merge origin/main into fix/r11-owner-wood-cost-saving
-  586073630  Merge commit 'a420f1ef83c69569ef6bb46c833e32bf0a9052b7' into fix/r11-owner-wood-cost-saving
-  da591ca2f  Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
-review_carry: FRESH-REVIEW

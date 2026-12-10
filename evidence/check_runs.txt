@@ -1,55 +1,31 @@
-CodeQL id=148359174370 completed success 2026-12-09T14:06:39Z
-arch-score / arch-score id=148358533904 completed success 2026-12-09T14:08:07Z
-arch-score / arch-score id=148423567402 completed success 2026-12-09T14:07:59Z
-budget-raise-gate / budget-raise-gate id=148358534028 completed failure 2026-12-09T14:06:54Z
-budget-raise-gate / budget-raise-gate id=148423567327 completed failure 2026-12-09T14:06:53Z
-cancel-superseded id=148357593602 completed success 2026-12-09T14:04:40Z
-cancel-superseded id=148423566762 completed success 2026-12-09T14:04:41Z
-codeql / Analyze (actions) id=148358533282 completed success 2026-12-09T14:06:44Z
-codeql / Analyze (javascript-typescript) id=148358533329 completed success 2026-12-09T14:06:57Z
-codeql / Analyze (python) id=148358533343 completed success 2026-12-09T14:08:39Z
-codeql id=148423566880 completed skipped 2026-12-09T15:33:25Z
-gate id=148419939123 completed failure 2026-12-09T15:31:52Z
-gate id=148423567067 completed failure 2026-12-09T15:34:47Z
-governance / env-matrix id=148358533643 completed success 2026-12-09T14:18:24Z
-governance / instrument-self-tests id=148358533908 completed success 2026-12-09T14:42:53Z
-governance / policy-docs id=148358533614 completed success 2026-12-09T14:11:38Z
-governance / record id=148358536487 completed skipped 2026-12-09T14:05:39Z
-governance / wave-script id=148358533807 completed success 2026-12-09T14:07:21Z
-governance id=148423567295 completed skipped 2026-12-09T15:33:25Z
-hassfest / hassfest id=148358533441 completed success 2026-12-09T14:06:14Z
-hassfest id=148423567369 completed skipped 2026-12-09T15:33:25Z
-kernel-points id=148358535377 completed skipped 2026-12-09T14:05:39Z
-kernel-points id=148423689218 completed skipped 2026-12-09T15:33:25Z
-pr-contract / pr-contract id=148417002525 completed success 2026-12-09T15:28:41Z
-pr-contract id=148423569297 completed skipped 2026-12-09T15:33:25Z
-prelude id=148357593052 completed success 2026-12-09T14:05:39Z
-prelude id=148423564943 completed success 2026-12-09T14:05:26Z
-sweep-self id=148422373056 completed skipped 2026-12-09T15:31:52Z
-sweep-self id=148424613787 completed skipped 2026-12-09T15:34:47Z
-tests / arch-instrument id=148359470033 completed success 2026-12-09T14:10:37Z
-tests / briefs id=148358533488 completed success 2026-12-09T14:07:39Z
-tests / browser id=148359470225 completed success 2026-12-09T14:13:06Z
-tests / ci-ratchet id=148411370139 completed skipped 2026-12-09T15:17:30Z
-tests / claims-autofix id=148373548940 completed skipped 2026-12-09T14:26:36Z
-tests / closure-scope id=148358533596 completed success 2026-12-09T14:07:00Z
-tests / closures id=148359470223 completed success 2026-12-09T15:17:29Z
-tests / closures-autofix id=148411370408 completed skipped 2026-12-09T15:17:30Z
-tests / coverage id=148359470605 completed success 2026-12-09T14:54:00Z
-tests / coverage-ratchet id=148393777486 completed success 2026-12-09T14:56:39Z
-tests / fast (3.14, 1/4) id=148359470336 completed success 2026-12-09T14:25:57Z
-tests / fast (3.14, 2/4) id=148359470309 completed success 2026-12-09T14:26:36Z
-tests / fast (3.14, 3/4) id=148359470290 completed success 2026-12-09T14:14:59Z
-tests / fast (3.14, 4/4) id=148359470162 completed success 2026-12-09T14:18:08Z
-tests / graders-head-copy id=148393777391 completed success 2026-12-09T14:56:14Z
-tests / lane-proofs id=148393777345 completed success 2026-12-09T14:55:03Z
-tests / mutation id=148358533927 completed success 2026-12-09T15:24:49Z
-tests / mutation-autofix id=148417003740 completed skipped 2026-12-09T15:24:49Z
-tests / mutation-pins id=148417001824 completed skipped 2026-12-09T15:24:49Z
-tests / nightly-ha id=148359473406 completed skipped 2026-12-09T14:07:00Z
-tests / nightly-status id=148358533495 completed failure 2026-12-09T14:06:02Z
-tests / replay id=148359470136 completed success 2026-12-09T14:30:21Z
-tests / typing id=148359470352 completed success 2026-12-09T14:08:24Z
-tests id=148423567853 completed skipped 2026-12-09T15:33:25Z
-validate / validate-hacs id=148358533469 completed success 2026-12-09T14:06:24Z
-validate id=148423567242 completed skipped 2026-12-09T15:33:25Z
+CodeQL completed success 148808287029
+arch-score / arch-score completed success 148807600302
+budget-raise-gate / budget-raise-gate completed failure 148807600002
+cancel-superseded completed success 148806840856
+codeql / Analyze (actions) completed success 148807600108
+codeql / Analyze (javascript-typescript) completed success 148807599710
+codeql / Analyze (python) completed success 148807599902
+governance / env-matrix completed success 148807599707
+governance / instrument-self-tests completed failure 148807599809
+governance / policy-docs completed success 148807599916
+governance / record completed skipped 148807601476
+governance / wave-script completed success 148807600026
+hassfest / hassfest completed success 148807599385
+kernel-points completed skipped 148807600891
+prelude completed success 148806840439
+tests / arch-instrument completed success 148808248194
+tests / briefs completed success 148807599685
+tests / browser completed success 148808248325
+tests / closure-scope completed success 148807600496
+tests / closures in_progress null 148808248235
+tests / coverage in_progress null 148808248327
+tests / fast (3.14, 1/4) completed success 148808248295
+tests / fast (3.14, 2/4) completed success 148808248365
+tests / fast (3.14, 3/4) in_progress null 148808248425
+tests / fast (3.14, 4/4) completed failure 148808248410
+tests / mutation in_progress null 148807599712
+tests / nightly-ha completed skipped 148808251457
+tests / nightly-status completed failure 148807599918
+tests / replay in_progress null 148808248477
+tests / typing completed success 148808248177
+validate / validate-hacs completed success 148807600199
