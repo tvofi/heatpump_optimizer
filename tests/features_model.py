@@ -2035,11 +2035,12 @@ _hm_gd = {k: _hm_guard(v) for k, v in (
     ("no start", None))}
 _hm_gd["no end"] = _hm_guard(_HM_NOW, None)
 _hm_gd["end at start"] = _hm_guard(_HM_NOW, _HM_NOW)
+_hm_gd["no start, an end"] = _hm_guard(None, _HM_NOW)  # the meter's first cycle: cycle[0] unread
 R.check("sysid books the measured heat only onto a last sample within half a cycle of the interval's start; "
         "a skipped step's sample, one past the edge and no start keep the estimate",
         _hm_gd == {"same": (4.0, True), "edge": (4.0, True), "edge+": (4.0, True), "skipped": (3.0, False),
                    "past edge": (3.0, False), "no start": (3.0, False), "no end": (3.0, False),
-                   "end at start": (3.0, False)}, str(_hm_gd))
+                   "end at start": (3.0, False), "no start, an end": (3.0, False)}, str(_hm_gd))
 # The window is the cycle in force (verdict/4200 on b046055a): step_detached reads it as
 # the step's ``now`` less ``interval_start``, never the fixed CYCLE_HOURS. Over every
 # optimization_interval the options flow offers (10 to 120 min in 5s) and 5 min: a skipped
