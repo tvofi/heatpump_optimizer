@@ -17097,9 +17097,10 @@
    ],
    "brief": "system_identification_not_armed fills {reason} from sysid.arm_refusal's English text, so sv and de users read an English fragment (a fifth splice outside the eight sites of R11-SEAM-SERVICE-ERROR-KEYS). Control: sv and de render the cause in their language; null control: en unchanged. Carried from R11-CLOSEOUT-CLEANUP (item 311a3f2d).",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); overlap admitted (R11-D12-clamped-floor, R11-D12-WOOD-MIX-PROBE-TEXT-P2, R11-D12-BUFFER-LABEL-P2, R11-SEAM-SERVICE-ERROR-KEYS): own group, owner ruling 2026-12-09 (carry dismissal audit)"
+    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); overlap admitted (R11-D12-clamped-floor, R11-D12-WOOD-MIX-PROBE-TEXT-P2, R11-D12-BUFFER-LABEL-P2, R11-SEAM-SERVICE-ERROR-KEYS): own group, owner ruling 2026-12-09 (carry dismissal audit)",
+    "pr": 4219
    }
   },
   {
@@ -17193,9 +17194,10 @@
    ],
    "brief": "Design first: the permanent two-tab plan page built to the owner-ruled prototype of 2026-11-13 (next-round tab, preliminary Gantt, closure figure excluding next-round, running groups), and the gantt_drift accept expiry (a 44 h closure slip hidden by a never-expiring accept). Carried from R11-CARRY-BEAT-RECORD (carries 8 to 15, moved from the absorbed R11-CARRY-PLAN-PAGE).",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); design-first, the dispatch seat mints its designer"
+    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); design-first, the dispatch seat mints its designer",
+    "pr": 4220
    }
   },
   {
