@@ -1,0 +1,9 @@
+review_carry d60e7c0b3b -> 9a417e05fb8108cdf001e6837508061a9926b2b5: FRESH-REVIEW (own diff differs only by the #4223 delivery row and the rebased module_excess_loc budget pair 21516->21521)
+167a168
+> +- [#4223](https://github.com/tvofi/heatpump_optimizer/pull/4223) — **open**, Keep a hot-water charge the pump started after a restart from being cut by the first heating write (#3529) (R11-OUTSIDE-DHW-RESTART-HEATING-CUT)
+498,499c499,500
+< - "module_excess_loc": 21478,
+< + "module_excess_loc": 21483,
+---
+> - "module_excess_loc": 21516,
+> + "module_excess_loc": 21521,
