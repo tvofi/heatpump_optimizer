@@ -13262,10 +13262,11 @@
    "architect_note": "",
    "brief": "Cut 2026-12-05 by the roster seat from the D12 generalization survey, dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828 (branch survey/r11-d12-generalization), on the owner's order of 2026-12-04 that implemented features be checked against every setup, and his rule of the same day that every feature brief carries a combination matrix and a null control. Survey gap G5 (READ, not executed), routed here because its named owner R11-OUTSIDE-START-APPROACH has pull request 3907 open and its head takes no new scope, and no other live group owns custom_components/heatpump_optimizer/draw_range.py. RUNNING_FLOOR_KW there is a fixed 0.25 kW standby-against-running threshold for every pump; the learned idle floor (IDLE_MARGIN) applies only to installs commanded through a flow set-point, and the file's own comment says idle draw on some pumps sits above the floor. An on/off or frequency-controlled pump whose meter also sees circulation pumps, a crankcase heater or a controller above 0.25 kW has idle classified as running, and the run/stop counts and draw-range learners take standby as a run. Measure first: drive an idle meter reading above the floor through the classifier on each control surface at your merge base; if it does not reproduce, dismiss with the figure. Else extend the learned idle floor to every control surface, failing test first, mutation proof. Starts after R11-OUTSIDE-START-APPROACH merges (its learned approach term sits beside this file). Combination matrix: control surface (on/off switch, space set-point or heat-curve displace, frequency, power, flow set-point); idle draw below and above 0.25 kW; power meter present or absent. Null control: a pump whose idle draw is under 0.25 kW, and every flow-set-point install, classify exactly as today. Every figure in the survey is a snapshot at origin/main 9425e7af4f: re-measure at your own merge base, and dismiss with the number what main already answers.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
     "note": "cut 2026-12-05 from the D12 survey (645103d828), gap G5; its named destination R11-OUTSIDE-START-APPROACH has pull request 3907 open",
-    "pr": 4195
+    "pr": 4195,
+    "commit": "a70a1db67824c6e51319a1930aa24b8b8bf0de72"
    },
    "carry": [
     "From r11-d12-idle-floor, body item cef61ff5: The compressor-start counter's meter threshold, `thermal_model.on_threshold_kw` = max(0.1, half the configured minimum), read through `running_signal.source` and `wear.compressor_running`, classes a 0.40 kW standby as running on a meter-sourced install whose minimum is at most 0.8 kW. Measured with `PYTHONPATH=tests/hastub:custom_components python3 -c` over `on_threshold_kw` and `compressor_running`: minimum 0.5 or 0.8 kW reads `[False, True, True]` for 0.15, 0.40 and 0.45 kW. Null: a 1.5 kW minimum reads `[False, False, False]`, and 0.15 kW is never running. It is the survey's \"run/stop counts\" half of G5, on a different threshold outside `draw_range`. The learned idle this pull request extends (`DrawRange.idle_kw`) is the evidence such a fix would read. It reaches three readers outside `draw_range`'s classifier: `running_signal.source`, the pump-duty arbiter's ledger threshold and `draw_range.power_floor_kw`. Each changes flow-set-point installs, which the brief's null control holds exact. No live roster group owns these readers: the `carry_audit` run at `origin/handoff/audit-r11-roster` b18386ca75 refused `R11-OUTSIDE-START-APPROACH` as `carries-open`. So this group holds the seam pending the orchestrator's ruling: build it in a further part, or cut a group for it. Re-measure at that stage's own merge base. Destination file: `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-D12-idle-floor (items cef61ff5) [moved: R11-D12-METER-STANDBY-RESIDUAL]"
@@ -16955,9 +16956,10 @@
    "brief": "The remaining parts (1, 2, 3, 6, 7 in the design's section 7 order) of the approved store-cells loaders design; parts 0 and 4 merged as #4170. No designer is owed: the design is approved. Carried from R11-SEAM-store-cells-loaders (carry 0, the _A6_CELL_SPENT table, item 8b287256).",
    "group": "R11-SEAM-store-cells-loaders-P2",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN routing on the owner's ruling that a carry that is a feature, behaviour change or defect fix gets its own group, never closeout cleanup; overlap admitted (R11-D12-no-indoor-lower-floor, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4): own group for a carry that is not a tidy-up; shares seams with live groups, owner ruling 2026-12-09"
+    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN routing on the owner's ruling that a carry that is a feature, behaviour change or defect fix gets its own group, never closeout cleanup; overlap admitted (R11-D12-no-indoor-lower-floor, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4): own group for a carry that is not a tidy-up; shares seams with live groups, owner ruling 2026-12-09",
+    "pr": 4221
    }
   },
   {
