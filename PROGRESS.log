@@ -2,3 +2,4 @@
 1796877107 HB alive
 1796877390 CKPT merged origin/main d30c3c1c; guard_pins/check_scopes/owner_only green snapshot 06b0bdce0da9
 1796877711 HB alive
+1796877824 DONE handed off 32eff3ce23 (merge d30c3c1c; scopes.json + guard_pins.py to main's side)
