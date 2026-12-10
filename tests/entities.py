@@ -10816,6 +10816,19 @@ _HISTORY_MARKERS = {
         r"\b(?:wie (?:bisher|zuvor|früher)|vormals|ehemals|bislang"
         r"|(?:die|das) alte (?:Regel|Verhalten|Weise)|(?:der|dem) alten (?:Regel|Weise))\b",
         re.IGNORECASE),
+    # fi, nb, da: bare "aiemmin", "tidligere" and "ennen" are excluded like de
+    # "früher": each is also "earlier" or "before" in time ("ennen kylmempää
+    # säätä", before colder weather), which is current behaviour.
+    "fi": re.compile(
+        r"\b(?:kuten (?:ennen|aiemmin|ennenkin|aiemminkin)|(?:ennen|aiemmin) toimi"
+        r"|vanha(?:n|lla)? (?:sääntö|säännön|säännöllä|tapa|tavan|tavalla|käytös|käytöksen)"
+        r"|entise(?:n|stä|llä) tava)\w*", re.IGNORECASE),
+    "nb": re.compile(
+        r"\b(?:som før|som tidligere|fungerte (?:før|tidligere)|tidligere fungerte"
+        r"|(?:den|det) gamle (?:regelen|oppførselen|måten)|hittil|forhenværende)\b", re.IGNORECASE),
+    "da": re.compile(
+        r"\b(?:som før|som tidligere|fungerede (?:før|tidligere)|tidligere fungerede"
+        r"|(?:den|det) gamle (?:regel|adfærd|måde)|hidtil|forhenværende)\b", re.IGNORECASE),
 }
 R.check(
     "every shipped language names its change-history markers",
@@ -10913,7 +10926,8 @@ R.check(
 _PT_LABEL_PATH = re.compile(
     r"(^|\.)(name|title)$|\.(data|state|options|sections)\.[^.]+(\.name)?$"
 )
-_PT_QUOTED = {"de": re.compile(r"„([^“\n]{1,80})“"), "sv": re.compile(r"\"([^\"\n]{1,80})\"")}
+_PT_QUOTED = {"de": re.compile(r"„([^“\n]{1,80})“"),
+              **{_l: re.compile(r"\"([^\"\n]{1,80})\"") for _l in ("sv", "fi", "nb", "da")}}
 
 
 def _pt_labels(catalogue, card):
@@ -10950,8 +10964,10 @@ R.check(
     f"{_pt_english_left('de', _pt_planted)}",
 )
 
-# Titles are sentence case in English and Swedish (Home Assistant's style
-# guide): after the first word only a proper noun or an acronym is capitalised.
+# Titles are sentence case in English, Swedish, Finnish, Norwegian and Danish
+# (Home Assistant's style guide, and each language's own rule): after the first
+# word only a proper noun or an acronym is capitalised. German capitalises
+# every noun, so it has no such rule.
 _PT_PROPER = {"Heat", "Pump", "Optimizer", "Home", "Assistant", "Tibber", "Nord",
               "Pool", "Open", "Meteo", "Modbus", "Nibe"}
 
@@ -10970,7 +10986,8 @@ def _pt_title_case(catalogue):
     return sorted(bad)
 
 
-for _lang, _texts in (("strings", strings), ("en", files["en"]), ("sv", files["sv"])):
+for _lang, _texts in (("strings", strings),
+                      *((_l, files[_l]) for _l in ("en", "sv", "fi", "nb", "da"))):
     _pt_titles = _pt_title_case(_texts)
     R.check(
         f"{_lang}: every title is sentence case (D4-s3-06)",
@@ -10983,14 +11000,16 @@ R.check(
     and not _pt_title_case({"title": "Heat Pump Optimizer setup (DHW, Nord Pool)"}),
 )
 
-# One quote style per language (D4-s3-07): German writes „…“, English and
-# Swedish the straight quote. A straight quote right after "=" is markup (an
+# One quote style per language (D4-s3-07). German writes „…“. English,
+# Swedish, Finnish, Norwegian and Danish write the straight quote, and the
+# Nordic typographic forms ”…”, «…» and »…« are refused with the rest. A straight quote right after "=" is markup (an
 # HTML attribute in a card string), not copy. Every shipped language needs a
 # rule here, so a new one cannot ship without its own.
 _PT_STYLE_BAD = {
     "de": re.compile(r"(?<!=)\"[^\"\n]{1,80}\""),
     "en": re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”"),
-    "sv": re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”"),
+    **{_l: re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”|«[^»\n]{1,80}»|»[^«\n]{1,80}«")
+       for _l in ("sv", "fi", "nb", "da")},
 }
 _PT_BARE_C = re.compile(r"\b\d+(?:[.,]\d+)? C\b")
 
@@ -11039,6 +11058,9 @@ R.check(
     and _PT_STYLE_BAD["de"].search('<span class="cheaper">') is None
     and _PT_STYLE_BAD["en"].search("use “Control”") is not None
     and _PT_STYLE_BAD["sv"].search('använd "Styr"') is None
+    and _PT_STYLE_BAD["nb"].search("bruk «Styr»") is not None
+    and _PT_STYLE_BAD["fi"].search("käytä ”Ohjaa”") is not None
+    and _PT_STYLE_BAD["da"].search('brug "Styr"') is None
     and _PT_BARE_C.search("drops 1.5 C") is not None
     and _PT_BARE_C.search("drops 1.5 °C") is None,
 )
@@ -11095,21 +11117,36 @@ _LEGAL_NOTICE_MARKERS = {
     "en": ("experimental", "hobby project", "no warranty", "own risk"),
     "de": ("experimentelle", "Hobbyprojekt", "Gewährleistung", "eigenes Risiko"),
     "sv": ("experimentell", "hobbyprojekt", "garanti", "egen risk"),
+    "fi": ("kokeellinen", "harrastusprojekti", "takuu", "omalla vastuulla"),
+    "nb": ("eksperimentell", "hobbyprosjekt", "garanti", "eget ansvar"),
+    "da": ("eksperimentel", "hobbyprojekt", "garanti", "eget ansvar"),
 }
 _PROMISE_MARKERS = {
     "en": re.compile(r"\bguarant", re.I),
     "de": re.compile(r"garantier", re.I),
     "sv": re.compile(r"\bgaranter", re.I),
+    # fi: the verb "taata" (takaa, taataan, taattu); the notice's noun "takuu"
+    # (warranty) stays legal, as sv "garanti" does.
+    "fi": re.compile(r"\b(?:taat|takaa|takaam)", re.I),
+    "nb": re.compile(r"\bgaranter", re.I),
+    "da": re.compile(r"\bgaranter", re.I),
 }
 _LEGIONELLA_HEALTH_MARKERS = {
     "en": re.compile(r"kill|bacteri|recommend|\brules?\b|regulat|\d\s*°\s*C", re.I),
     "de": re.compile(r"abget|bakteri|empfehl|empfohlen|regel(?!mäßig)|vorschrift|verordnung|\d\s*°\s*C", re.I),
     "sv": re.compile(r"döda|bakteri|rekommend|regel(?!bund)|regler|föreskrift|\d\s*°\s*C", re.I),
+    # fi "säännöllinen" (regular) shares the stem of "säännöt" (rules).
+    "fi": re.compile(r"tappa|tuhoa|bakteer|suosit|sääntö|säännö(?!lli)|määräy|\d\s*°\s*C", re.I),
+    "nb": re.compile(r"drep|bakteri|anbefal|regel(?!m)|regl|forskrift|\d\s*°\s*C", re.I),
+    "da": re.compile(r"dræb|bakteri|anbefal|regel(?!m)|regl|forskrift|bekendtgørelse|\d\s*°\s*C", re.I),
 }
 _LEGIONELLA_DEFER_MARKERS = {
     "en": ("local guidance", "installer"),
     "de": ("örtlichen Vorgaben", "Installateur"),
     "sv": ("lokala riktlinjer", "installatör"),
+    "fi": ("paikalli", "asentaja"),
+    "nb": ("lokale retningslinjer", "installatør"),
+    "da": ("lokale retningslinjer", "installatør"),
 }
 # Every config/options data_description key naming legionella, prefill steps
 # excluded, is one of two kinds; the split is a design choice. A deciding
@@ -11134,6 +11171,12 @@ _LEGIONELLA_MARKER_PROBE = {
            ("regelmäßig", "Regelmäßig aufgeheizt", "örtlichen Vorgaben")),
     "sv": (("60 °C", "60°C", "Dricksvattenreglerna", "regel", "regler", "föreskrifter"),
            ("regelbundet", "Regelbundet", "lokala riktlinjer")),
+    "fi": (("60 °C", "60°C", "Talousvesisäännöt", "sääntö", "määräys", "suositus"),
+           ("säännöllisesti", "Säännöllisesti", "paikalliset ohjeet")),
+    "nb": (("60 °C", "60°C", "Drikkevannsreglene", "regel", "regler", "forskrift"),
+           ("regelmessig", "Regelmessig", "lokale retningslinjer")),
+    "da": (("60 °C", "60°C", "Drikkevandsreglerne", "regel", "regler", "bekendtgørelse"),
+           ("regelmæssigt", "Regelmæssigt", "lokale retningslinjer")),
 }
 _probe_wrong = [
     f"{lang}:{text!r}"
@@ -11142,7 +11185,7 @@ _probe_wrong = [
     if bool(_LEGIONELLA_HEALTH_MARKERS[lang].search(text)) != want
 ]
 R.check(
-    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on regularly, regelmäßig and regelbundet (null control)",
+    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on each language's word for regularly (null control)",
     not _probe_wrong,
     ", ".join(_probe_wrong),
 )
@@ -14754,12 +14797,18 @@ _FAM_ROWS = [
     for _key in _ents
 ]
 _FAM_SV_TAIL = str.maketrans({"å": "z\u0001", "ä": "z\u0002", "ö": "z\u0003"})
+_FAM_NO_TAIL = str.maketrans({"æ": "z\u0001", "ø": "z\u0002", "å": "z\u0003"})
 _FAM_COLLATION = {
     "en": lambda _n: _n.casefold(),
     "sv": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
     # DIN 5007-1, the order HA's de frontend gives: an umlaut sorts as its
     # base vowel (casefold already folds ß to ss).
     "de": lambda _n: _n.casefold().translate(str.maketrans("äöü", "aou")),
+    # The Finnish alphabet ends z, å, ä, ö (as Swedish); Norwegian and Danish
+    # end z, æ, ø, å.
+    "fi": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
+    "nb": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
+    "da": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
 }
 R.check(
     "every shipped language has a collation for the family check",
@@ -29008,7 +29057,7 @@ _ptp_claiming = sorted(
 R.check(
     "no dhw_preheat sentence claims a price and no dhw_window sentence "
     "claims the present, in any language",
-    not _ptp_claiming and set(narrative_mod.TEMPLATES) >= {"en", "sv", "de"},
+    not _ptp_claiming and set(narrative_mod.TEMPLATES) >= set(SHIPPED_LANGS),
     f"claiming: {_ptp_claiming}",
 )
 
@@ -40520,10 +40569,11 @@ try:
                                         "edited": {"old": "o-was", "run": "0", "head": "h0"}}))
         (_sv_td / "m" / "survived.json").write_text(json.dumps({"a": "o-a", "b": "o-b-was"}))
         _sv_unp = [{"anchor": a, "old": f"o-{a}"} for a in ("a", "b", "kept", "edited")]
-        _sv_first = _mut.record_survivors(str(_sv_td / "m"), "77", _sv_unp, _sv_file)
+        _sv_first = _mut.record_survivors(str(_sv_td / "m"), "77", "2026-12-01", _sv_unp, _sv_file)
         _sv_text = _sv_file.read_text()
-        _sv_second = _mut.record_survivors(str(_sv_td / "m"), "78", _sv_unp, _sv_file)
-        _sv_none = _mut.record_survivors(str(_sv_td / "nothing"), "79", _sv_unp, _sv_td / "absent.json")
+        _sv_second = _mut.record_survivors(str(_sv_td / "m"), "78", "2026-12-02", _sv_unp, _sv_file)
+        _sv_none = _mut.record_survivors(str(_sv_td / "nothing"), "79", "2026-12-03", _sv_unp,
+                                         _sv_td / "absent.json")
     _SVW_GOT = [_sv_drained, _sv_merged, _sv_first, json.loads(_sv_text),
                 _sv_text == _mut.survivors_text(json.loads(_sv_text)), _sv_second, _sv_none,
                 _mut.load_survivors(_sv_td / "absent.json")]
@@ -40532,7 +40582,7 @@ except Exception as _svw_exc:  # noqa: BLE001 -- one red check, never a partial 
 R.check(
     "a night's survivors are recorded by anchor and line text, and leave once pinned or edited",
     _SVW_GOT == [{"live": "o-live"}, {"a": "o-a", "b": "o-b"}, True,
-                 {"a": {"head": "h1", "old": "o-a", "run": "77"},
+                 {"a": {"head": "h1", "old": "o-a", "run": "77", "since": "2026-12-01"},
                   "kept": {"head": "h0", "old": "o-kept", "run": "0"}},
                  True, False, False, {}],
     "(drained, shard union, changed, record, canonical, re-apply, no measurement, "
@@ -40580,10 +40630,236 @@ _sv_main_src = _inspect.getsource(_mut.main)
 R.check(
     "the nightly drain reads the survivor record and the ledger push writes it",
     _sv_main_src.count("survived=survived") == 2 and "load_survivors()" in _sv_main_src
-    and "m.record_survivors(pins, os.environ[\"GITHUB_RUN_ID\"]" in _ml_push
+    and "m.record_survivors(pins, os.environ[\"GITHUB_RUN_ID\"], os.environ[\"RUN_DAY\"]," in _ml_push
+    and 'export RUN_DAY="$(date -u +%F)"' in _ml_push
     and "git add tests/mutation_ledger/killed_by/ tests/mutation_survivors.json" in _ml_push
     and _ml_push.find("m.record_survivors(") < _ml_push.find("m.drain_write_set_problems(st)"),
     "main passes the record; the push step records with its run id before the write-set check",
+)
+
+# Survivor routing (R11-MUTATION-SURVIVOR-ROUTING; owner ruling 2026-12-05: the
+# target is every site classified, an accepted gap carrying an owner and a
+# date). A register row and a gap row are owned -- a roster group's bare ID,
+# issue:<N> or debt:D3-s<k> for the D3 seat covering the module -- a gap row
+# is dated by `due`, and a register row by `since`. Offline (every lane): an
+# unowned or undated gap, a malformed owner or date, a routing key on an
+# equivalent row. On a date (Nightly, --routing): a register row unowned past
+# ROUTING_AGE_DAYS, a gap past due. Against the live roster: a group owner no
+# live group holds, and an empty live list. Null control: the routed tree's
+# own ledger and record pass offline, and `main()` refuses with them.
+_RT_CLIMATE = "custom_components/heatpump_optimizer/climate.py:C.f CMP_BOUND 0123abcd"
+_RT_ARB = "custom_components/heatpump_optimizer/pump_arbiter.py:hold CMP_BOUND 7549b59b"
+_rt_gap = lambda **kw: {"verdict": "gap", "old": "x", "reason": "r", **kw}  # noqa: E731
+_rt_day = lambda s: datetime.strptime(s, "%Y-%m-%d").date()  # noqa: E731
+_RT_T = _rt_day("2026-12-10")
+_rt_named = lambda probs, key: any(p.startswith(key + ":") for p in probs)  # noqa: E731
+try:
+    _rt_ok = {_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due="2026-12-10")}
+    _RT_GOT = [
+        # (i) a gap row with no owner is refused by its anchor, on the PR lane too
+        _mut.routing_problems({_RT_CLIMATE: _rt_gap(due="2026-12-11")}, {}),
+        _mut.routing_problems(_rt_ok, {}),
+        # (ii) an unowned register row: 4 days old refused, 0 and 3 not, none offline
+        [len(_mut.routing_problems({}, {_RT_ARB: {"old": "x", "since": d}}, _RT_T))
+         for d in ("2026-12-06", "2026-12-07", "2026-12-10")],
+        _mut.routing_problems({}, {_RT_ARB: {"old": "x", "since": "2026-11-01"}}),
+        _rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x"}}, _RT_T), _RT_ARB),
+        _rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x", "since": "2026-12-11"}}, _RT_T),
+                  _RT_ARB),
+        # (iii) a debt seat must cover the module: climate.py is s2's, not s1's
+        _rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s1", due="2026-12-11")}, {}),
+                  _RT_CLIMATE),
+        [_mut.debt_seat_covers(k, "custom_components/heatpump_optimizer/climate.py") for k in ("s1", "s2", "s3")],
+        [_mut.debt_seat_covers(k, "custom_components/heatpump_optimizer/pump_arbiter.py") for k in ("s1", "s2", "s3")],
+        # (v) the offline grammar takes a lower-case group ID; liveness refuses an absent one
+        [_mut.owner_problem(o, "custom_components/heatpump_optimizer/climate.py") is None
+         for o in ("R11-MUTPIN-binary-sensor", "issue:42", "issue:0", "group:R11-X", "debt:D3-s9", "r11-x")],
+        # a valid prefix with trailing text is refused for each form: all three are anchored
+        [_mut.owner_problem(o, "custom_components/heatpump_optimizer/climate.py") is None
+         for o in ("R11-X junk", "issue:42abc", "debt:D3-s2x")],
+        # a non-string owner is named as one, never a TypeError from the grammar
+        _mut.owner_problem(5, "custom_components/heatpump_optimizer/climate.py"),
+        _rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x", "owner": "R11-MUTPIN-pump-arbiter"}},
+                                        _RT_T, {"R11-OTHER": []}), _RT_ARB),
+        _mut.routing_problems({}, {_RT_ARB: {"old": "x", "owner": "R11-MUTPIN-pump-arbiter"}},
+                              _RT_T, {"R11-MUTPIN-pump-arbiter": []}),
+        len(_mut.routing_problems({}, {}, _RT_T, {})),
+        [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="R11-MUTPIN-climate", due="2026-12-11")},
+                                         {}, _RT_T, live), _RT_CLIMATE)
+         for live in ({"R11-OTHER": []}, {"R11-MUTPIN-climate": []})],
+        # (vi) due: missing and malformed refused offline; one day past refused on a date only
+        [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", **kw)}, {}), _RT_CLIMATE)
+         for kw in ({}, {"due": "2026-13-01"}, {"due": "2026-12-9"}, {"due": "20261209"}, {"due": "2026-W50-1"}, {"due": "2026"})],
+        [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due=d)}, {}, _RT_T),
+                   _RT_CLIMATE) for d in ("2026-12-09", "2026-12-10")],
+        # item 2: no routing key on an equivalent row; a register owner or since must parse
+        _rt_named(_mut.routing_problems({_RT_CLIMATE: {"verdict": "equivalent", "old": "x", "reason": "r",
+                                                       "owner": "debt:D3-s2"}}, {}), _RT_CLIMATE),
+        [_rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x", **kw}}), _RT_ARB)
+         for kw in ({"owner": "nobody"}, {"owner": "debt:D3-s3", "since": "yesterday"})],
+    ]
+    # The routed tree itself passes the offline half, and main() runs exactly it.
+    # A non-dict triage row is triage_problems' refusal; routing skips it, never raises.
+    _RT_GOT.append(_mut.routing_problems({_RT_CLIMATE: "junk"}, {}))
+    _RT_GOT.append(_mut.routing_problems(_mut.load_budgets().get("survivor_triage", {}), _mut.load_survivors()))
+    _RT_GOT.append("+ routing_problems(triage,\n" in _inspect.getsource(_mut.main)
+                   and "load_survivors())\n    if problems:" in _inspect.getsource(_mut.main))
+except Exception as _rt_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _RT_GOT = [f"{type(_rt_exc).__name__}: {_rt_exc}"]
+R.check(
+    "every accepted gap and survivor row is owned and dated, graded offline on every lane and by date nightly",
+    _RT_GOT == [[f"{_RT_CLIMATE}: gap verdict: no owner -- an accepted gap names who owes its killing check"],
+                [], [1, 0, 0], [], True, True, True, [False, True, False], [False, False, True],
+                [True, True, False, False, False, False], [False, False, False], "owner 5 is not a string",
+                True, [], 1, [True, False],
+                [True, True, True, True, True, True], [True, False],
+                True, [True, True], [], [], True],
+    "(gap unowned, routed gap, age 4/3/0, offline age, no since, future since, wrong seat, climate "
+    "seats, arbiter seats, grammar, trailing text, non-string owner, not live, live, empty live, "
+    "gap owner not live/live, due missing/bad/short/basic/week/stub, due past/today, "
+    f"equivalent owned, bad owner/since, non-dict triage row, routed tree, main wired) -> {_RT_GOT}",
+)
+
+# (iv) The writer keeps a re-recorded row whole -- its owner and since -- and
+# stamps `since` on a new row only, with no owner; a pinned row leaves with its owner.
+try:
+    with tempfile.TemporaryDirectory() as _rw_td:
+        _rw_td = Path(_rw_td)
+        (_rw_td / "m").mkdir()
+        (_rw_td / "m" / "head").write_text("h2\n")
+        (_rw_td / "m" / "survived.json").write_text(json.dumps({"kept": "o-kept", "new": "o-new"}))
+        _rw_file = _rw_td / "rec.json"
+        _rw_file.write_text(json.dumps({
+            "kept": {"old": "o-kept", "run": "1", "head": "h1", "since": "2026-11-01", "owner": "issue:7"},
+            "gone": {"old": "o-gone", "run": "1", "head": "h1", "since": "2026-11-01", "owner": "issue:8"}}))
+        _rw_changed = _mut.record_survivors(str(_rw_td / "m"), "9", "2026-12-05",
+                                            [{"anchor": a, "old": f"o-{a}"} for a in ("kept", "new")], _rw_file)
+        _RW_GOT = [_rw_changed, json.loads(_rw_file.read_text())]
+except Exception as _rw_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _RW_GOT = [f"{type(_rw_exc).__name__}: {_rw_exc}"]
+R.check(
+    "the nightly writer keeps a routed row's owner and since, and dates a new row unowned",
+    _RW_GOT == [True, {"kept": {"old": "o-kept", "run": "1", "head": "h1", "since": "2026-11-01", "owner": "issue:7"},
+                       "new": {"old": "o-new", "run": "9", "head": "h2", "since": "2026-12-05"}}],
+    f"(changed, record) -> {_RW_GOT}",
+)
+
+# (vii) The Nightly's live list: the highest handoff/audit-r<N>-roster on the
+# remote, its newest roster's carry_receivable groups. No such ref, and a
+# roster with no live group, each exit red with the cause; never a pass.
+_LG_DIR = Path(tempfile.mkdtemp(prefix="hpo-live-groups-"))
+try:
+    _lg_env = throwaway_git_init(_LG_DIR / "origin", "-q", "-b", "main")
+    _lg_git = lambda *a, cwd=_LG_DIR / "origin": subprocess.run(  # noqa: E731
+        ["git", *a], cwd=cwd, env=_lg_env, check=True, capture_output=True, text=True).stdout
+    (_LG_DIR / "origin" / "f").write_text("x\n")
+    _lg_git("add", "f")
+    _lg_git("commit", "-q", "-m", "base")
+    throwaway_git_clone(_LG_DIR / "origin", _LG_DIR / "here", "-q")
+
+    def _lg_roster(n, groups):
+        _lg_git("checkout", "-q", "-B", f"handoff/audit-r{n}-roster", "main")
+        d = _LG_DIR / "origin" / "dev/programme/rosters"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"wave-r{n}-groups.json").write_text(json.dumps({"groups": groups}))
+        _lg_git("add", "-A")
+        _lg_git("commit", "-q", "-m", f"roster r{n}")
+        _lg_git("checkout", "-q", "main")
+
+    def _lg_run(register=None):
+        out = _io.StringIO()
+        with _contextlib.redirect_stdout(out):
+            rc = _mut.nightly_routing("2026-12-10", _LG_DIR / "here", triage={}, register=register or {})
+        return rc, out.getvalue().split(":", 1)[0]
+
+    _LG_GOT = [_lg_run()]
+    _lg_roster(9, [{"group": "R9-OLD", "files": ["a.py"], "resume": {"stage": "in-progress"}}])
+    _lg_roster(10, [{"group": "R10-DONE", "files": ["a.py"], "resume": {"stage": "done"}}])
+    _LG_GOT.append(_lg_run())
+    _lg_roster(11, [{"group": "R11-LIVE", "files": ["a.py"], "resume": {"stage": "not-started"},
+                     "brief": f"rows: {_RT_ARB}."},
+                    {"group": "R11-DONE", "files": ["b.py"], "resume": {"stage": "done"}}])
+    _LG_GOT.append(_lg_run())
+    _LG_GOT.append(_mut.live_groups(_LG_DIR / "here"))
+    _LG_GOT.append(_lg_run({_RT_ARB: {"old": "x", "owner": "R11-DONE"}}))
+    _LG_GOT.append(_lg_run({_RT_ARB: {"old": "x", "owner": "R11-LIVE"}}))
+    # A fetch that fails is named as the fetch: a ref under the tracking name
+    # makes the fetch's ref update refuse (a directory/file conflict).
+    _lg_here = lambda *a: _lg_git(*a, cwd=_LG_DIR / "here")  # noqa: E731
+    _lg_here("update-ref", "-d", "refs/remotes/origin/handoff/audit-r11-roster")
+    _lg_here("update-ref", "refs/remotes/origin/handoff/audit-r11-roster/blocker", "HEAD")
+    try:
+        _mut.live_groups(_LG_DIR / "here")
+        _LG_GOT.append("no ValueError")
+    except ValueError as _lg_fetch:
+        _LG_GOT.append(str(_lg_fetch).split(" failed:", 1)[0])
+except Exception as _lg_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _LG_GOT = [f"{type(_lg_exc).__name__}: {_lg_exc}"]
+finally:
+    _mut_shutil.rmtree(_LG_DIR, ignore_errors=True)
+R.check(
+    "the nightly routing step's live roster list is the newest round's live groups, red when unreadable or empty",
+    _LG_GOT == [(1, "LIVE GROUPS UNREADABLE"), (1, "LIVE GROUPS EMPTY"), (0, "LIVE GROUPS"),
+                {"R11-LIVE": ["a.py", _RT_ARB]}, (1, "LIVE GROUPS"), (0, "LIVE GROUPS"),
+                "fetching refs/heads/handoff/audit-r11-roster from origin"],
+    f"(no ref, r10 newest and closed, r11 live, the list, owner closed, owner live, fetch fails) -> {_LG_GOT}",
+)
+
+# The board read: `--routing --today D` runs over a ledger and record of its
+# own. It prints the summary line and one UNROUTED line per unowned row. A row
+# whose module a live group names is proposed to that group, any other to its
+# D3 seat. It prints an EXPIRED gap, then exits 1 on the refusals. A bad
+# --today exits 2.
+_BR_DIR = Path(tempfile.mkdtemp(prefix="hpo-routing-board-"))
+_BR_SAVED = (_mut.BUDGETS, _mut.SURVIVORS)
+try:
+    (_BR_DIR / "ledger.json").write_text(json.dumps({"survivor_triage": {
+        _RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due="2026-12-09")}}))
+    (_BR_DIR / "survivors.json").write_text(json.dumps({
+        _RT_ARB: {"old": "x", "since": "2026-12-01"},
+        _RT_CLIMATE: {"old": "x", "since": "2026-12-09"},
+        "custom_components/heatpump_optimizer/drift.py:Cusum.update CMP_BOUND 6f85c405":
+            {"old": "x", "since": "2026-11-01", "owner": "R11-LIVE"}}))
+    (_BR_DIR / "live.json").write_text(json.dumps({"R11-LIVE": ["custom_components/heatpump_optimizer/pump_arbiter.py"]}))
+    _mut.BUDGETS, _mut.SURVIVORS = _BR_DIR / "ledger.json", _BR_DIR / "survivors.json"
+
+    def _br_main(today):
+        # main() line-buffers stdout with reconfigure(), which a StringIO lacks
+        out = _io.TextIOWrapper(_io.BytesIO(), encoding="utf-8")
+        with _contextlib.redirect_stdout(out):
+            rc = _mut.main(["--routing", "--today", today, "--live-groups", str(_BR_DIR / "live.json")])
+        out.flush()
+        return rc, out.buffer.getvalue().decode().splitlines()
+
+    _br_rc, _br_lines = _br_main("2026-12-10")
+    _BR_GOT = [_br_rc, _br_lines[:4], sum(ln.startswith("    - ") for ln in _br_lines), _br_main("2026-13-01")]
+except Exception as _br_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _BR_GOT = [f"{type(_br_exc).__name__}: {_br_exc}"]
+finally:
+    _mut.BUDGETS, _mut.SURVIVORS = _BR_SAVED
+    _mut_shutil.rmtree(_BR_DIR, ignore_errors=True)
+R.check(
+    "the --routing board read prints the summary, proposals and expiries, and exits 1 on a refusal and 2 on a bad date",
+    _BR_GOT == [1, ["MUTATION ROUTING @2026-12-10: 3 open, 1 routed, 2 unrouted (1 past 3 d), 1 gap, "
+                    "0 gap unowned, 1 gap past due",
+                    f"  UNROUTED {_RT_CLIMATE} since 2026-12-09 -> debt:D3-s2",
+                    f"  UNROUTED {_RT_ARB} since 2026-12-01 -> R11-LIVE",
+                    f"  EXPIRED {_RT_CLIMATE} due 2026-12-09 owner debt:D3-s2"],
+                2, (2, ["--today '2026-13-01' is not a YYYY-MM-DD date"])],
+    f"(rc, summary/unrouted/unrouted/expired, refusals, bad --today) -> {_BR_GOT}",
+)
+
+# Wired: the push job grades routing on a fresh main after the report, from
+# the live list, on the run's date, and not when the run was cancelled.
+_rt_step = _ml_push[_ml_push.find("- name: Grade the survivor routing on main"):]
+R.check(
+    "the nightly ledger push grades survivor routing on main after its report",
+    _ml_push.find("- name: Report whether the slice reached main") < _ml_push.find(
+        "- name: Grade the survivor routing on main")
+    and "sys.exit(m.nightly_routing(sys.argv[1]))" in _rt_step
+    and '"$(date -u +%F)"' in _rt_step
+    and "set -euo pipefail" in _rt_step and "git reset -q --hard origin/main" in _rt_step,
+    "report, then nightly_routing on the run date, fail-fast",
 )
 
 # The token never reaches a log unmasked (#1848 B3): the mint step masks the
