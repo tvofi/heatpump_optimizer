@@ -243,7 +243,7 @@ from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
 from . import draw_range
-from . import heat_energy
+from . import heat_energy, heat_price
 from . import learning_freeze
 from . import heat_curve
 from . import mixing_valve
@@ -4809,8 +4809,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hi.append(round(float(value) + sigma, 2))
         return lo, hi
 
-    def _build_plan_views(self, result: OptimizationResult, action: CurrentAction | None = None) -> PlanViews:
-        """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``action``'s.
+    def _build_plan_views(
+        self, result: OptimizationResult, action: CurrentAction | None = None, cooling: bool = False,
+    ) -> PlanViews:
+        """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``action``'s,
+        and no row carries a heat price while ``cooling`` (the pump's mode reads cooling).
 
         Same horizon as ``schedule`` / ``dhw_schedule`` (those keys used to
         stop at 24 steps / 6 h). Charting the plan needs slots and a
@@ -4874,33 +4877,25 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             other_powers=raw_space,
         )
 
-        def reason_at(codes: list[str], index: int) -> str | None:
-            return codes[index] if codes and index < len(codes) else None
+        def at(values: Any, index: int, fill: Any = None) -> Any:
+            return values[index] if values and index < len(values) else fill
 
-        known = result.price_known or []
-
-        def price_known_at(index: int) -> bool:
-            return bool(known[index]) if index < len(known) else True
-
-        surplus = result.pv_surplus or []
-
-        def surplus_at(index: int) -> float | None:
-            return surplus[index] if index < len(surplus) else None
-
+        space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (result.space_cop, result.dhw_cop))
         space_forecast: list[SpaceForecastStep] = [
             {
                 "t": timestamps[i].isoformat(),
                 "price": prices[i],
                 # Marks where the plan rests on the learned diurnal prior
                 # rather than on published market data.
-                "price_known": price_known_at(i),
+                "price_known": bool(at(result.price_known, i, True)),
                 "outdoor": outdoor[i],
                 "space_power": space_power[i],
                 "room": room[i],
                 "upper": upper[i],
                 "lower": lower[i],
-                "reason": reason_at(result.space_reasons, i),
-                "pv_surplus": surplus_at(i),
+                "reason": at(result.space_reasons, i),
+                "pv_surplus": at(result.pv_surplus, i),
+                "heat_price": space_heat[i],
             }
             for i in range(n)
         ]
@@ -4908,13 +4903,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             {
                 "t": timestamps[i].isoformat(),
                 "price": prices[i],
-                "price_known": price_known_at(i),
+                "price_known": bool(at(result.price_known, i, True)),
                 "outdoor": outdoor[i],
                 "dhw_power": dhw_power[i],
                 "dhw_temp": dhw_temp[i],
                 "dhw_temp_lo": dhw_temp_lo[i],
                 "dhw_temp_hi": dhw_temp_hi[i],
-                "reason": reason_at(result.dhw_reasons, i),
+                "reason": at(result.dhw_reasons, i),
+                "heat_price": dhw_heat[i],
             }
             for i in range(n)
         ]
@@ -5790,11 +5786,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> bool:
         """Redistribute the heat loss between the two zones (item 31).
 
-        Only reachable with a real lower-floor sensor. Without one the lower zone
-        is inferred from the floor return water, and the inference is derived
-        from the same sensor as the slab -- so the regressor has no independent
-        variance and fitting against it would be fitting against the model's own
-        prior. Item 30 is what makes this measurable at all.
+        Only reachable with a real lower-floor sensor: without one the lower zone is
+        the floor return-water estimate, derived from the slab's own sensor, so it
+        would fit the model's own prior. Frozen with no indoor entity, as the house
+        learner is (``learner_room_unread``): the replay couples the lower zone to an
+        upper one started at the house state, the 21.0 stand-in. Item 30 makes it measurable.
 
         The split, not the level. ``house_heat_loss_scale`` multiplies both zones
         and is fitted from the upper one; this ratio multiplies only the lower.
@@ -5810,12 +5806,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         params = ctx._thermal_params
         observed = ctx._current_state.lower_floor_temperature
 
-        # A configured sensor is the whole precondition. `_update_current_state`
-        # falls back to the return-temp estimate when it is missing or stale, and
-        # that estimate carries no information about this coefficient.
         if not params.two_zone_enabled or not ctx._config.lower_floor_temp_entity:
             return False
-        heat_kw, clean, frozen, fold = _replay_gate(self, interval, span_heat_kw, self._learning_frozen(
+        heat_kw, clean, frozen, fold = _replay_gate(self, interval, span_heat_kw, learner_room_unread(
+            ctx._config, rooms.whole_since(self, params.two_zone_enabled)) or self._learning_frozen(
             CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY,
             sample=learning_freeze.Sample.SPACE_HEAT, evidence=_space_evidence(self, self._commanded_split()),
         ))
@@ -8074,7 +8068,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         if result:
             _apply_result_payload(
-                data, result, self._current_action, self._build_plan_views(result, self._current_action)
+                data, result, self._current_action, self._build_plan_views(result, self._current_action, cooling=(
+                    pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None))
             )
         else:
             _apply_unsolved_payload(data)
