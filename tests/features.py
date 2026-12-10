@@ -86497,7 +86497,7 @@ def _rp_refreeze(second_plan):
         (t0 + timedelta(minutes=13), second_plan or first, "space", 0.6),
         (t0 + timedelta(minutes=15), second_plan or first, "idle", 0.0),
     ):
-        _rp_pa._observe(held, _RP_NS(config={}, plan=plan, state=_RP_NS(dhw_temperature=None),
+        _rp_pa._observe(held, _RP_NS(config={}, plan=plan, state=_RP_NS(dhw_temperature=None), draw=None,
                                      thermal=_RP_NS(params=_rp_refreeze_params),
                                      measured_power_kw=kw), duty, when)
     return held.log[-1]
@@ -93237,15 +93237,18 @@ R.check(
     and _ds_mod.record_for(_ds_open_c).learner.directions["dhw_space"].void == 0,
     f"{_ds_open_before}",
 )
-_ds_reader = _ds_rs.source(_ds_c.hass, _DsConfig.from_mapping(_ds_c._config), lambda: _ds_c.params, lambda kw: False)
+from heatpump_optimizer.draw_range import meter_on_kw as _ds_meter_on_kw  # noqa: E402
+
+_ds_reader = _ds_rs.source(_ds_c.hass, _DsConfig.from_mapping(_ds_c._config),
+                           lambda: _ds_meter_on_kw(None, _ds_c.params), lambda kw: False)
 _ds_words = []
 for _ds_word in ("unavailable", "unknown", "abc", "", "0", "0.5", "1", "40"):
     _ds_c.hass.states.set("sensor.freq", FakeState(_ds_word))
     _ds_words.append(_ds_run(*_ds_reader[1]()))
 _ds_meter = _DsArb({"compressor_freq_sensor": None, "heat_pump_power_entity": "sensor.kw"})
 _ds_meter.hass.states.set("sensor.kw", FakeState("0.4", unit="kW"))
-_ds_meter_reader = _ds_rs.source(_ds_meter.hass, _DsConfig.from_mapping(_ds_meter._config), lambda: _ds_meter.params,
-                                 lambda kw: False)
+_ds_meter_reader = _ds_rs.source(_ds_meter.hass, _DsConfig.from_mapping(_ds_meter._config),
+                                 lambda: _ds_meter_on_kw(None, _ds_meter.params), lambda kw: False)
 _ds_meter_low = _ds_run(*_ds_meter_reader[1]())
 _ds_meter.hass.states.set("sensor.kw", FakeState("0.6", unit="kW"))
 R.check(
