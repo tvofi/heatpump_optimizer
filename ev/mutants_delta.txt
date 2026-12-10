@@ -1,0 +1,72 @@
+head 13ead2cb94a44866507366b886ec07976e6ca74c
+removed 15 entries (all, all)
+ 1 file changed, 27 deletions(-)
+  ->   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)  [[((False, 'floor', 'floor', 'fi'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', 'floor', 'fi'), 'slab_shunt', 'Separate lower floor shunt'), ((False, 'floor', 'floor', 'nb'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', 'floor', 'nb'), 'slab_shunt', 'Separate lower floor shunt')]]
+  FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'fi'), 'valve_upper_direct_slab', 'label'), ((False, 'floor', 'floor', 'fi'), 'valve_upper_direct_slab', 'description'), ((False, 'floor', 'floor', 'fi'), 'valve_upper_direct_slab', 'requirement'), ((False, 'floor', 'floor', 'fi'), 'slab_shunt', 'label')]]
+2 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (fi, Valve on the upper)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)  [[((False, 'floor', 'floor', 'fi'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', 'radiators', 'fi'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', None, 'fi'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', 'steam', 'fi'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct')]]
+  FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'fi'), 'valve_upper_direct_slab', 'label'), ((False, 'floor', 'radiators', 'fi'), 'valve_upper_direct_slab', 'label'), ((False, 'floor', None, 'fi'), 'valve_upper_direct_slab', 'label'), ((False, 'floor', 'steam', 'fi'), 'valve_upper_direct_slab', 'label')]]
+2 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (fi, Separate lower)
+ 1 file changed, 1 deletion(-)
+  ->   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)  [[((False, 'floor', 'floor', 'fi'), 'slab_shunt', 'Separate lower floor shunt'), ((False, 'floor', 'radiators', 'fi'), 'slab_shunt', 'Separate lower floor shunt'), ((False, 'floor', None, 'fi'), 'slab_shunt', 'Separate lower floor shunt'), ((False, 'floor', 'steam', 'fi'), 'slab_shunt', 'Separate lower floor shunt')]]
+  FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'fi'), 'slab_shunt', 'label'), ((False, 'floor', 'radiators', 'fi'), 'slab_shunt', 'label'), ((False, 'floor', None, 'fi'), 'slab_shunt', 'label'), ((False, 'floor', 'steam', 'fi'), 'slab_shunt', 'label')]]
+2 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (fi, Only the upper)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'fi'), 'valve_upper_direct_slab', 'description'), ((False, 'floor', 'radiators', 'fi'), 'valve_upper_direct_slab', 'description'), ((False, 'floor', None, 'fi'), 'valve_upper_direct_slab', 'description'), ((False, 'floor', 'steam', 'fi'), 'valve_upper_direct_slab', 'description')]]
+1 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (fi, A second shunt)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'fi'), 'slab_shunt', 'description'), ((False, 'floor', 'radiators', 'fi'), 'slab_shunt', 'description'), ((False, 'floor', None, 'fi'), 'slab_shunt', 'description'), ((False, 'floor', 'steam', 'fi'), 'slab_shunt', 'description')]]
+1 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (fi, a throttling valve, two zones,)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'fi'), 'valve_upper_direct_slab', 'requirement'), ((False, 'floor', 'radiators', 'fi'), 'valve_upper_direct_slab', 'requirement'), ((False, 'floor', None, 'fi'), 'valve_upper_direct_slab', 'requirement'), ((False, 'floor', 'steam', 'fi'), 'valve_upper_direct_slab', 'requirement')]]
+1 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (nb, Valve on the upper)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)  [[((False, 'floor', 'floor', 'nb'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', 'radiators', 'nb'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', None, 'nb'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', 'steam', 'nb'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct')]]
+  FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'nb'), 'valve_upper_direct_slab', 'label'), ((False, 'floor', 'radiators', 'nb'), 'valve_upper_direct_slab', 'label'), ((False, 'floor', None, 'nb'), 'valve_upper_direct_slab', 'label'), ((False, 'floor', 'steam', 'nb'), 'valve_upper_direct_slab', 'label')]]
+2 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (nb, Separate lower)
+ 1 file changed, 1 deletion(-)
+  ->   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)  [[((False, 'floor', 'floor', 'nb'), 'slab_shunt', 'Separate lower floor shunt'), ((False, 'floor', 'radiators', 'nb'), 'slab_shunt', 'Separate lower floor shunt'), ((False, 'floor', None, 'nb'), 'slab_shunt', 'Separate lower floor shunt'), ((False, 'floor', 'steam', 'nb'), 'slab_shunt', 'Separate lower floor shunt')]]
+  FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'nb'), 'slab_shunt', 'label'), ((False, 'floor', 'radiators', 'nb'), 'slab_shunt', 'label'), ((False, 'floor', None, 'nb'), 'slab_shunt', 'label'), ((False, 'floor', 'steam', 'nb'), 'slab_shunt', 'label')]]
+2 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (nb, Only the upper)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'nb'), 'valve_upper_direct_slab', 'description'), ((False, 'floor', 'radiators', 'nb'), 'valve_upper_direct_slab', 'description'), ((False, 'floor', None, 'nb'), 'valve_upper_direct_slab', 'description'), ((False, 'floor', 'steam', 'nb'), 'valve_upper_direct_slab', 'description')]]
+1 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (nb, A second shunt)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'nb'), 'slab_shunt', 'description'), ((False, 'floor', 'radiators', 'nb'), 'slab_shunt', 'description'), ((False, 'floor', None, 'nb'), 'slab_shunt', 'description'), ((False, 'floor', 'steam', 'nb'), 'slab_shunt', 'description')]]
+1 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (nb, a throttling valve, two zones,)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'nb'), 'valve_upper_direct_slab', 'requirement'), ((False, 'floor', 'radiators', 'nb'), 'valve_upper_direct_slab', 'requirement'), ((False, 'floor', None, 'nb'), 'valve_upper_direct_slab', 'requirement'), ((False, 'floor', 'steam', 'nb'), 'valve_upper_direct_slab', 'requirement')]]
+1 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (da, Valve on the upper)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)  [[((False, 'floor', 'floor', 'da'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', 'radiators', 'da'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', None, 'da'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct'), ((False, 'floor', 'steam', 'da'), 'valve_upper_direct_slab', 'Valve on the upper floor, lower floor fed direct')]]
+  FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'da'), 'valve_upper_direct_slab', 'label'), ((False, 'floor', 'radiators', 'da'), 'valve_upper_direct_slab', 'label'), ((False, 'floor', None, 'da'), 'valve_upper_direct_slab', 'label'), ((False, 'floor', 'steam', 'da'), 'valve_upper_direct_slab', 'label')]]
+2 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (da, Separate lower)
+ 1 file changed, 1 deletion(-)
+  ->   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)  [[((False, 'floor', 'floor', 'da'), 'slab_shunt', 'Separate lower floor shunt'), ((False, 'floor', 'radiators', 'da'), 'slab_shunt', 'Separate lower floor shunt'), ((False, 'floor', None, 'da'), 'slab_shunt', 'Separate lower floor shunt'), ((False, 'floor', 'steam', 'da'), 'slab_shunt', 'Separate lower floor shunt')]]
+  FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'da'), 'slab_shunt', 'label'), ((False, 'floor', 'radiators', 'da'), 'slab_shunt', 'label'), ((False, 'floor', None, 'da'), 'slab_shunt', 'label'), ((False, 'floor', 'steam', 'da'), 'slab_shunt', 'label')]]
+2 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (da, Only the upper)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'da'), 'valve_upper_direct_slab', 'description'), ((False, 'floor', 'radiators', 'da'), 'valve_upper_direct_slab', 'description'), ((False, 'floor', None, 'da'), 'valve_upper_direct_slab', 'description'), ((False, 'floor', 'steam', 'da'), 'valve_upper_direct_slab', 'description')]]
+1 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (da, A second shunt)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'da'), 'slab_shunt', 'description'), ((False, 'floor', 'radiators', 'da'), 'slab_shunt', 'description'), ((False, 'floor', None, 'da'), 'slab_shunt', 'description'), ((False, 'floor', 'steam', 'da'), 'slab_shunt', 'description')]]
+1 of 617 FEATURE CHECKS (surface) FAILED
+removed 1 entries (da, a throttling valve, two zones,)
+ 1 file changed, 2 deletions(-)
+  ->   FAIL layout catalog: every language's label, description and requirement is translated  [[((False, 'floor', 'floor', 'da'), 'valve_upper_direct_slab', 'requirement'), ((False, 'floor', 'radiators', 'da'), 'valve_upper_direct_slab', 'requirement'), ((False, 'floor', None, 'da'), 'valve_upper_direct_slab', 'requirement'), ((False, 'floor', 'steam', 'da'), 'valve_upper_direct_slab', 'requirement')]]
+1 of 617 FEATURE CHECKS (surface) FAILED
