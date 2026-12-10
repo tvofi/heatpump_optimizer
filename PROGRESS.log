@@ -1,2 +1,3 @@
 1796938227 INIT r11-rev-4233
 1796938235 HB alive
+1796938455 CKPT head tests green; mutation proof running head+base snapshot ab98723051b8
