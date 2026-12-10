@@ -48,14 +48,7 @@
   ok   R11-D12-no-indoor-learners: rooms.whole_c is the whole list's mean, and rooms.house_c's when whole; None with one room unusable, quorum met or not, on a two-zone model, or no list
   ok   R11-D12-no-indoor-learners: learner_room_unread: an indoor entity answers None whatever the list; without one, no list evidence (None) is not_configured, whole None, partial rooms_partial; config None invents nothing
   ok   R11-D12-no-indoor-learners: the D12 matrix (indoor x list x quorum x zones), each output: an indoor install learns from its sensor whatever the list (rows 1-2); no indoor and no list, or two-zone, stays not_configured with healthy inputs (3, 10); one room or twenty whole at both ends learn from the mean -- house fold, curve day, one-step sample 20.9, lead scored, span clean (4, 6); one room unusable, quorum met or not, or partial at the baseline learn nothing and the day is unhealthy (5, 7-9; 9 leaves the counter span unclean, F2); the experiment holds as not_configured on every no-indoor row (R2)
-  FAIL R11-D12-no-indoor-lower-floor: two zones and a lower-floor sensor learn the ratio with an indoor entity, a list or not, and freeze not_configured without one, a whole list or not; no lower-floor sensor, or one zone, never runs it  [two-zone, indoor, no list: (1, None, True)
-two-zone, indoor, list whole: (1, None, True)
-two-zone, no indoor, no list: (1, None, True)
-two-zone, no indoor, list whole: (1, None, True)
-two-zone, indoor, no lower sensor: (0, None, False)
-two-zone, no indoor, list whole, no lower sensor: (0, None, False)
-one zone, indoor: (0, None, False)
-one zone, no indoor, list whole: (0, None, False)]
+  ok   R11-D12-no-indoor-lower-floor: two zones and a lower-floor sensor learn the ratio with an indoor entity, a list or not, and freeze not_configured without one, a whole list or not; no lower-floor sensor, or one zone, never runs it
   ok   R11-D12-no-indoor-learners F1: the list's baseline bit and the house sample advance together, at a close only: a refresh reading a room unusable and then whole again leaves the baseline whole; a close on a partial list makes the next interval partial until a close on a whole one opens the interval after it
   ok   R11-D12-no-indoor-learners row 11: at rooms partial no room lead promise is filed; an indoor install, a no-list install and a whole list file every bucket; the tank's lead record and the replay's promise are identical on every row
   ok   R11-D12-no-indoor-learners row 12: the drift watch alarms on day 5 on a whole list as on an indoor sensor, rollback justified, snapshot healthy; a partial heartbeat alarms with the snapshot tagged rooms_partial and no rollback; no list and no indoor never alarms
@@ -113,4 +106,4 @@ one zone, no indoor, list whole: (0, None, False)]
   ok   a realised value equal to the planned one costs no swap simulation, and one differing by exactly the 1e-9 tolerance is swapped
   ok   a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped
 
-1 of 93 FEATURE CHECKS (MODEL SEAM) FAILED
+ALL 93 FEATURE CHECKS (MODEL SEAM) PASSED
