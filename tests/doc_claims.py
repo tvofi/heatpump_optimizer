@@ -2871,6 +2871,17 @@ def site_findings(src: str | None, root: pathlib.Path = ROOT,
     return errs, st
 
 
+def setup_flow_homes(corpus: dict[str, str]) -> list[str]:
+    """Every corpus document holding a setup-flow diagram (a mermaid flowchart naming Quick setup), once per block."""
+    return sorted(doc for doc, text in corpus.items()
+                  for block in re.findall(r"```mermaid\n(flowchart TD\n.*?)```", text, re.S) if "Quick setup" in block)
+
+
+def setup_flow_home_is_readme(corpus: dict[str, str]) -> bool:
+    """The R9-WEB-4 rule: the setup flow is drawn exactly once, in README.md."""
+    return setup_flow_homes(corpus) == ["README.md"]
+
+
 def check_product_page() -> None:
     R.section("product page pinned to the reader documents (R9-WEB-1)")
     built = docs_build()
@@ -2903,17 +2914,13 @@ def check_product_page() -> None:
     planted = page.replace("The heat-loss scale", "The heat-loss scale \u2026 the heat-loss scale", 1)
     R.check("an ellipsis planted in a claim is refused (null control)",
             planted != page and any(k == "ellipsis" for k, _ in site_findings(planted, pages=built["pages"])[0]))
-    # One setup flow, three documents: the diagram is the same text in each, so
-    # the three cannot drift into three different flows again (R9-WEB-4).
-    flows = {}
-    for doc in ("README.md", "docs/configuration.md", "docs/setup.md"):
-        text = (ROOT / doc).read_text()
-        blocks = [b for b in re.findall(r"```mermaid\n(flowchart TD\n.*?)```", text, re.S) if "Quick setup" in b]
-        flows[doc] = blocks
-    R.check("each of README, configuration.md and setup.md carries exactly one setup-flow diagram (anchor)",
-            all(len(v) == 1 for v in flows.values()), str({k: len(v) for k, v in flows.items()}))
-    R.check("the three setup-flow diagrams are identical",
-            len({v[0] for v in flows.values() if v}) == 1)
+    # One setup flow, one home: the diagram is drawn once, in README's Quick start, and configuration.md and
+    # setup.md link to it, so no copy can drift into a different flow (R9-WEB-4, D5-s2-01).
+    R.check("exactly one setup-flow diagram in the corpus, in README.md", setup_flow_home_is_readme(CORPUS),
+            repr(setup_flow_homes(CORPUS)))
+    planted = {**CORPUS, "setup.md": CORPUS["setup.md"] + "\n```mermaid\nflowchart TD\n    M[Quick setup]\n```\n"}
+    R.check("null control: a copy planted in docs/setup.md is a second home, refused",
+            setup_flow_homes(planted) == ["README.md", "setup.md"] and not setup_flow_home_is_readme(planted))
 
 
 # ---------------------------------------------------------------------------
@@ -4446,7 +4453,7 @@ def check_readme_marketplace() -> None:
     planted("the figure deleted", picture.sub("", README, count=1), "directly above")
     planted("a light-only figure (no dark <source>)", re.sub(r"<picture>\n<source [^\n]*mermaid-setup-flow-dark\.png\">\n(<img [^\n]*\n)</picture>", r"\1", README, count=1),
             "directly above")
-    planted("a dark <source> pointing at the light PNG", README.replace("mermaid-one-interval-dark.png", "mermaid-one-interval.png", 1), "directly above")
+    planted("a dark <source> pointing at the light PNG", README.replace("mermaid-setup-flow-dark.png", "mermaid-setup-flow.png", 1), "directly above")
     planted("the how-it-works figure light-only (no dark <source>)",
             re.sub(r"<source [^\n]*how-it-works-dark\.png\">\n", "", README, count=1), "how-it-works.png with the dark source")
     planted("the how-it-works dark PNG missing", README, "how-it-works-dark.png is not a tracked file",
@@ -5693,6 +5700,197 @@ def check_comment_length() -> None:
 
 
 # ---------------------------------------------------------------------------
+# Mechanism-prose numbers against production (I5, D5-s2-08; R11-SEAM-docs)
+# ---------------------------------------------------------------------------
+#
+# Each pair is (document, regex with one number group, production reference, what). The document's number is read
+# from its text and the production one from the live object, so an edit on either side moves the pair. Ported from
+# dev/audit/rounds/round11/D5/s2/defaults.py to the names the tree now holds. A reference is `params:<field>` (a fresh
+# ThermalParameters), `age:<slot>` (const.INPUT_MAX_AGE_MINUTES), `const:<NAME>`, or `<kind>:<module>.<NAME>` where kind
+# converts the value: mod as is, td a timedelta in minutes, pct a share in percent, s2m seconds in minutes.
+_WORD_NUMBERS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8, "ten": 10}
+MECHANISM_DEFAULTS: tuple[tuple[str, str, str, str], ...] = (
+    ("README.md", r"Anti-legionella is on by default at 60 °C every (\d+) days", "params:dhw_legionella_interval_days", "legionella interval"),
+    ("docs/how-it-works.md", r"is enabled by default: every (\d+) days the tank is heated", "params:dhw_legionella_interval_days", "legionella interval"),
+    ("docs/configuration.md", r"\| Anti-legionella interval \| (\d+) days \| 1–30 \| As on \[Hot water\]", "params:dhw_legionella_interval_days", "legionella interval (setup)"),
+    ("docs/configuration.md", r"\| Anti-legionella interval \| (\d+) days \| 1–30 \| Placed in the cheapest hour before each deadline\. \|\n\n### Savings", "params:dhw_legionella_interval_days", "legionella interval (options)"),
+    ("README.md", r"Anti-legionella is on by default at (\d+) °C", "params:dhw_legionella_temp", "legionella temperature"),
+    ("docs/how-it-works.md", r"the tank is heated to (\d+) °C, scheduled at", "params:dhw_legionella_temp", "legionella temperature"),
+    ("docs/how-it-works.md", r"\*\*Wind\*\* \(default ([\d.]+),", "params:wind_sensitivity", "wind sensitivity"),
+    ("docs/how-it-works.md", r"\*\*Rain\*\* \(default ([\d.]+),", "params:rain_heat_loss_multiplier", "rain multiplier"),
+    ("docs/how-it-works.md", r"minimum\n  temperature \(default (\d+) °C\)", "params:dhw_min_temp", "DHW minimum"),
+    ("docs/how-it-works.md", r"\(default ([\d.]+) °C/h\) and converted", "params:dhw_cooling_rate", "tank cooling rate"),
+    ("docs/how-it-works.md", r"The default inlet reference is ([\d.]+) °C", "params:dhw_inlet_temp", "inlet"),
+    ("docs/how-it-works.md", r"Defaults, for orientation: upper mass (\d+) kWh/°C", "params:upper_floor_thermal_mass", "upper mass"),
+    ("docs/how-it-works.md", r"lower (\d+) kWh/°C, upper loss", "params:lower_floor_thermal_mass", "lower mass"),
+    ("docs/how-it-works.md", r"upper loss\n([\d.]+) kW/°C", "params:upper_floor_heat_loss", "upper loss"),
+    ("docs/how-it-works.md", r"lower ([\d.]+) kW/°C, inter-zone", "params:lower_floor_heat_loss", "lower loss"),
+    ("docs/how-it-works.md", r"inter-zone transfer ([\d.]+) kW/°C", "params:inter_zone_transfer", "inter-zone"),
+    ("docs/how-it-works.md", r"radiator share\n([\d.]+), buffer", "params:radiator_power_fraction", "radiator share"),
+    ("docs/how-it-works.md", r"buffer tank (\d+) L\. Single-zone", "params:buffer_tank_volume", "buffer volume"),
+    ("docs/how-it-works.md", r"Single-zone defaults are a (\d+) kWh/°C house", "params:room_thermal_mass", "house mass"),
+    ("docs/how-it-works.md", r"house at\n([\d.]+) kW/°C", "params:heat_loss_coefficient", "house loss"),
+    ("docs/how-it-works.md", r"Defaults: (\d+) m² glazing", "params:window_area", "glazing"),
+    ("docs/how-it-works.md", r"\((\w+) hours for the indoor, tank, floor-return and\nlower-floor", "hours:age:indoor_temp_entity", "indoor max age"),
+    ("docs/how-it-works.md", r"\((\w+) hours for the indoor, tank, floor-return and\nlower-floor", "hours:age:dhw_temp_entity", "tank max age"),
+    ("docs/how-it-works.md", r"\((\w+) hours for the indoor, tank, floor-return and\nlower-floor", "hours:age:floor_return_temp_entity", "floor-return max age"),
+    ("docs/how-it-works.md", r"\((\w+) hours for the indoor, tank, floor-return and\nlower-floor", "hours:age:lower_floor_temp_entity", "lower-floor max age"),
+    ("docs/how-it-works.md", r"through a calm night; (\d+) minutes for outdoor", "age:outdoor_temp_entity", "outdoor max age"),
+    ("docs/how-it-works.md", r"(\d+) for a power meter that polls", "age:heat_pump_power_entity", "power meter max age"),
+    ("docs/how-it-works.md", r"(\d+)\nfor the valve outlet and the wood tank", "age:valve_outlet_temp_entity", "valve outlet max age"),
+    ("docs/how-it-works.md", r"(\d+)\nfor the valve outlet and the wood tank", "age:wood_tank_top_entity", "wood tank max age"),
+    ("docs/how-it-works.md", r"bounded to \[([\d.]+), [\d.]+\] so a mis-scaled", "const:COP_SCALE_MIN", "cop_scale min"),
+    ("docs/how-it-works.md", r"bounded to \[[\d.]+, ([\d.]+)\] so a mis-scaled", "const:COP_SCALE_MAX", "cop_scale max"),
+    ("docs/how-it-works.md", r"A gap of more than (\d+)\nminutes", "const:OUTAGE_GAP_MINUTES", "outage gap"),
+    ("docs/how-it-works.md", r"hot water queues (\d+) minutes behind", "const:OUTAGE_DHW_DELAY_MINUTES", "outage DHW delay"),
+    ("docs/how-it-works.md", r"held only at its away minimum \((\d+) °C", "const:DEFAULT_AWAY_DHW_MIN_TEMP", "away DHW minimum"),
+    ("docs/how-it-works.md", r"against a \*\*(\d+) °C\nmixed-use reference\*\*", "const:DHW_MIXED_USE_TEMP", "mixed-use reference"),
+    ("docs/how-it-works.md", r"held the\n  disinfection temperature for (\d+) minutes", "const:DHW_LEGIONELLA_HOLD_MINUTES", "disinfection hold"),
+    ("docs/how-it-works.md", r"no sooner than a configurable minimum, default (\d+) days", "const:DEFAULT_DHW_LEGIONELLA_MIN_INTERVAL_DAYS", "elastic legionella minimum"),
+    ("docs/how-it-works.md", r"Every optimization interval \((\d+) minutes by default\)", "const:DEFAULT_OPTIMIZATION_INTERVAL", "optimization interval"),
+    ("docs/how-it-works.md", r"`comfort_weight`\n\(default (\d+)\)", "const:DEFAULT_COMFORT_WEIGHT", "comfort weight"),
+    ("docs/configuration.md", r"At full power it is (\d+) °C \(the `flow_heat_c`", "mod:pump_arbiter.FLOW_HEAT_C", "pump duty flow ceiling"),
+    ("docs/configuration.md", r"or toward (\d+) °C when no return\s+sensor is configured", "mod:pump_arbiter.FLOW_HOLD_C", "pump duty no-return floor"),
+    ("docs/configuration.md", r"The space gate is the entity's minimum, never\s+below (\d+) °C", "mod:pump_arbiter.FLOW_GATE_C", "pump duty space gate"),
+    ("docs/configuration.md", r"The hold value, for when the plan is not in charge, is (\d+) °C", "mod:pump_arbiter.FLOW_HOLD_C", "pump duty hold"),
+    ("docs/configuration.md", r"are written (\d+) K lower \(the rated", "mod:pump_arbiter.RETURN_SUPPLY_OFFSET_K", "return spread"),
+    ("docs/configuration.md", r"The lift at the lowest level is (\d+) K over the inlet", "const:DEFAULT_FLOW_MIN_LIFT_K", "flow lift"),
+    ("docs/configuration.md", r"value for the first (\d+) minutes of a run", "td:pump_arbiter.FEEDBACK_START_HOLD", "feedback start hold"),
+    ("docs/configuration.md", r"nudges the heating value ([\d.]+) K per minute", "mod:pump_arbiter.FEEDBACK_RATE_K_PER_MIN", "feedback rate"),
+    ("docs/configuration.md", r"averaged over (\d+) minutes", "td:pump_arbiter.FEEDBACK_WINDOW", "feedback window"),
+    ("docs/configuration.md", r"within (\d+) % of the planned level", "pct:pump_arbiter.FEEDBACK_DEADBAND_SHARE", "feedback deadband"),
+    ("docs/configuration.md", r"It goes no lower than ([\d.]+) K below the inlet", "mod:pump_arbiter.FEEDBACK_DOWN_K", "feedback floor"),
+    ("docs/configuration.md", r"minimum \(never below (\d+) °C\) on hot-water-only steps", "mod:pump_arbiter.FLOW_GATE_C", "GCHV space gate"),
+    ("docs/configuration.md", r"to its minimum \(never below (\d+) °C\)\s+on space-only steps", "mod:pump_arbiter.DHW_GATE_C", "GCHV DHW gate"),
+    ("docs/configuration.md", r"a stop within (\d+) minutes of a counted switch", "s2m:duty_switch.STOP_WINDOW_S", "duty switch stop window"),
+    ("docs/configuration.md", r"weighted (\d+) or more switches", "mod:duty_switch.N_ON", "duty switch count"),
+    ("docs/configuration.md", r"\(a switch weighs half after (\d+) days\)", "mod:duty_switch.HALF_LIFE_DAYS", "duty switch half-life"),
+    ("docs/configuration.md", r"A hot-water-only stretch lasts at most (\d+) minutes", "mod:pump_arbiter.LEASE_MINUTES", "rail"),
+    ("docs/configuration.md", r"\((\d+) below\s+-10 °C outdoors\)", "mod:pump_arbiter.COLD_LEASE_MINUTES", "cold rail"),
+    ("docs/configuration.md", r"A boost\s+lasts the length chosen for it \((\w+) hours from the switch", "mod:boost.BOOST_HOURS", "boost duration"),
+    ("docs/configuration.md", r"Readings in the first\s+(\d+) seconds after a write are not counted", "mod:pump_arbiter.ECHO_GRACE_S", "hold echo grace"),
+    ("docs/configuration.md", r"the value is sent\s+again every (\d+) minutes", "mod:pump_arbiter.RETRY_MINUTES", "retry"),
+    ("docs/configuration.md", r"\(a rise of ([\d.]+) °C over the step counts as hot water\)", "mod:duty_ledger.TANK_RISE_C", "ledger tank rise"),
+)
+
+
+def mechanism_default_value(ref: str) -> float:
+    """The production number a MECHANISM_DEFAULTS reference names, in the unit the prose states it in."""
+    from heatpump_optimizer import const, thermal_model
+
+    kind, _, rest = ref.partition(":")
+    if kind == "hours":
+        return mechanism_default_value(rest) / 60.0
+    if kind == "params":
+        return float(getattr(thermal_model.ThermalParameters(), rest))
+    if kind == "age":
+        return float(const.INPUT_MAX_AGE_MINUTES[rest])
+    if kind == "const":
+        return float(getattr(const, rest))
+    module, name = rest.rsplit(".", 1)
+    value = getattr(importlib.import_module("heatpump_optimizer." + module), name)
+    return {"td": lambda v: v.total_seconds() / 60.0, "pct": lambda v: float(v) * 100.0,
+            "s2m": lambda v: float(v) / 60.0}.get(kind, float)(value)
+
+
+def mechanism_default_findings(corpus: dict[str, str]) -> tuple[int, list[str]]:
+    """(pairs read, `doc:line what: doc X vs code Y` per mismatch, `doc what: unmatched` per pair the text lost)."""
+    read, bad = 0, []
+    for doc, pattern, ref, what in MECHANISM_DEFAULTS:
+        m = re.search(pattern, corpus[doc])
+        if not m:
+            bad.append(f"{doc} {what}: unmatched")
+            continue
+        read += 1
+        stated = float(_WORD_NUMBERS.get(m.group(1), m.group(1)))
+        have = mechanism_default_value(ref)
+        if abs(stated - have) > 1e-9:
+            bad.append(f"{doc}:{corpus[doc].count(chr(10), 0, m.start()) + 1} {what}: doc {stated:g} vs code {have:g}")
+    return read, bad
+
+
+def check_mechanism_defaults() -> None:
+    R.section("every mechanism number the prose states is the one production holds (I5, D5-s2-08)")
+    corpus = {"README.md": README, **{"docs/" + k: v for k, v in DOCS.items()}}
+    read, bad = mechanism_default_findings(corpus)
+    R.check(f"each of the {len(MECHANISM_DEFAULTS)} pairs is read from the text and states the production value",
+            not bad, f"{read} read; " + "; ".join(bad[:4]))
+    hiw = corpus["docs/how-it-works.md"]
+    for what, new, mark in (("planted back to one hour are four mismatches", "(one hours for the indoor", "doc 1 vs code 6"),
+                            ("reworded are four unmatched pairs, not four skipped ones", "(six hourly for the indoor", "unmatched")):
+        planted = {**corpus, "docs/how-it-works.md": hiw.replace("(six hours for the indoor", new, 1)}
+        lost = mechanism_default_findings(planted)[1]
+        R.check(f"null control: the four report-on-change probe ages {what}",
+                sum("max age" in b and mark in b for b in lost) == 4, "; ".join(lost[:4]))
+
+
+# ---------------------------------------------------------------------------
+# One home per fact (I5, D5-s2-01, D5-s2-02; R11-SEAM-docs)
+# ---------------------------------------------------------------------------
+#
+# The corpus is README.md and docs/*.md. No paragraph or table row of 12 words or more stands in two places. No
+# fenced block of five lines or more shares 60 % of its lines with a block in another document. Every document but
+# README is linked from another one, bar a MOVED_PAGES stub. The rules are dev/audit/rounds/round11/D5/s2/structure.py's.
+from text_ledger import BLOCK_START as _BLOCK_START, WORDS as _WORDS  # noqa: E402  one grammar, one home
+
+
+def one_home_findings(corpus: dict[str, str]) -> list[str]:
+    """`dup_paragraph`, `dup_fence` and `orphan_doc` findings over `corpus` ({path: text})."""
+    seen: dict[str, list[str]] = {}
+    fences: list[tuple[str, int, set[str]]] = []
+    inbound: dict[str, set[str]] = {doc: set() for doc in corpus}
+    for doc, text in corpus.items():
+        block, fence, fence_lines, fence_at = [], False, [], 0
+        for n, line in enumerate(text.splitlines() + [""], 1):
+            if line.strip().startswith("```"):
+                if fence and len(fence_lines) >= 5:
+                    fences.append((doc, fence_at, set(fence_lines)))
+                fence, fence_lines, fence_at = not fence, [], n
+                continue
+            if fence:
+                if line.strip():
+                    fence_lines.append(" ".join(line.split()))
+                continue
+            if (not line.strip() or _BLOCK_START.match(line)) and block:
+                para = " ".join(" ".join(t for _, t in block).split())
+                if len(_WORDS.findall(para)) >= 12:
+                    seen.setdefault(para, []).append(f"{doc}:{block[0][0]}")
+                block = []
+            if line.strip():
+                block.append((n, line))
+        for target in re.findall(r"\]\(([^)#\s]+\.md)(?:#[^)\s]*)?\)", text):
+            path = os.path.normpath(os.path.join(os.path.dirname(doc), target))
+            if path in inbound and path != doc:
+                inbound[path].add(doc)
+    out = [f"dup_paragraph: {' '.join(locs)}" for locs in seen.values() if len(locs) > 1]
+    for i, (d1, l1, a) in enumerate(fences):
+        out += [f"dup_fence: {d1}:{l1} ~ {d2}:{l2}" for d2, l2, b in fences[i + 1:]
+                if d1 != d2 and len(a & b) / min(len(a), len(b)) >= 0.6]
+    out += [f"orphan_doc: {doc}" for doc, links in inbound.items()
+            if doc != "README.md" and doc not in MOVED_PAGES and not links]
+    return out
+
+
+def check_one_home() -> None:
+    R.section("each reader fact has one home: no repeated paragraph or diagram, no unlinked document (I5, D5-s2-01)")
+    corpus = {"README.md": README, **{"docs/" + k: v for k, v in DOCS.items()}}
+    R.check("the corpus is README.md and every docs/*.md (anchor)",
+            sorted(corpus) == ["README.md"] + sorted(str(p.relative_to(ROOT)) for p in (ROOT / "docs").glob("*.md")))
+    found = one_home_findings(corpus)
+    R.check("no paragraph, fenced block or document breaks the one-home rule", not found, "; ".join(found[:4]))
+    para = next(p for p in corpus["docs/setup.md"].split("\n\n") if len(p.split()) >= 30 and not p.startswith(("#", "|", "`")))
+    fence = re.search(r"```mermaid\n.*?```\n", corpus["docs/how-it-works.md"], re.S).group(0)
+    for what, planted, kind in (
+            ("a setup.md paragraph repeated in README", {**corpus, "README.md": README + "\n" + para + "\n"}, "dup_paragraph"),
+            ("how-it-works.md's sequence diagram copied into README", {**corpus, "README.md": README + "\n" + fence}, "dup_fence"),
+            ("CONTRIBUTING.md's one inbound link removed",
+             {**corpus, "docs/architecture.md": corpus["docs/architecture.md"].replace("(CONTRIBUTING.md)", "(how-it-works.md)")},
+             "orphan_doc")):
+        R.check(f"null control: {what} is a {kind} finding",
+                any(f.startswith(kind) for f in one_home_findings(planted)), kind)
+
+
+# ---------------------------------------------------------------------------
 # Arm -- the supported-installs table is the code's own gates (R11-DOCS-SUPPORTED-INSTALLS)
 # ---------------------------------------------------------------------------
 #
@@ -5884,6 +6082,10 @@ def main() -> int:
     check_ha_free_imports()
     check_comment_length()
     check_prefill_fault_hold()
+    check_mechanism_defaults()
+    check_one_home()
+
+
     check_supported_installs()
     return R.close("checks")
 

@@ -5,10 +5,11 @@ Every curve here is produced by calling production code -- ``ThermalModel``,
 writes -- so a figure cannot go on illustrating a claim the model has stopped
 making. Nothing is drawn from the prose it accompanies.
 
-Lives beside its output because ``docs/`` is INERT in ``tests/closure.py``:
-nothing under ``tests/`` reads it, so it needs no closure entry and editing it
-selects no gate script. (A generator under ``tools/`` would be an orphan until
-``closure.py`` named it, and ``closure.py`` is a GATE_FILE.)
+Lives beside its output. ``docs/`` is INERT in ``tests/closure.py``, but this
+file is not: ``tests/doc_claims.py`` imports it, so ``closure.py`` lists it in
+INERT_EXCEPT, ``tests/closures.json`` puts it in that script's closure, and
+editing it selects ``doc_claims.py``. (A generator under ``tools/`` would be an
+orphan until ``closure.py`` named it, and ``closure.py`` is a GATE_FILE.)
 
     python3 tests/plan_view.py                       # writes the plan payload
     PYTHONPATH=tests/hastub:tests:custom_components \
@@ -436,10 +437,10 @@ def store_decay():
 
     The heat is injected as ``dhw_power_thermal`` because the claim is about a
     kWh *delivered into the tank*. ``simulate_dhw_only`` would be the shorter
-    call and the wrong one: ``extend_dhw_temps`` multiplies its schedule by
-    ``compute_cop_dhw`` first, so its input is electricity and the curve would
-    carry the COP at whatever outdoor temperature was chosen -- 2.16x here, an
-    entirely invented feature of the plot.
+    call and the wrong one. ``extend_dhw_temps`` multiplies its schedule by
+    ``compute_cop_dhw`` first, so its input is electricity, and the curve
+    would carry the COP at whatever outdoor temperature was chosen: 2.16x
+    here, an entirely invented feature of the plot.
     """
     _, p = params()
     m = ThermalModel(p)
