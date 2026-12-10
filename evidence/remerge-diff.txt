@@ -1,0 +1,9 @@
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/entities.py: merged as a set (639 entries)
+  re-run the gate that owns this file before pushing
+commit c0e5aa428a873a5c3afc43f7987239bd734c16db
+Merge: 88e8d1c68d 6ece58f66e
+Author: tvofi <70032254+tvofi@users.noreply.github.com>
+Date:   Thu Dec 10 09:26:04 2026 +0100
+
+    Merge remote-tracking branch 'origin/main' into fix/r11-mutation-survivor-routing

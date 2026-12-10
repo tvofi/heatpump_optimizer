@@ -1,6 +1,0 @@
-mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 0.8s))
-SURVIVED NULL
-KILLED issue_anchor_off
-KILLED debt_anchor_off
-KILLED triage_nondict_off
-KILLED cli_today_invalid_off

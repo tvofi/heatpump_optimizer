@@ -1,9 +1,0 @@
-head 262 main 262 prev 231 new-vs-prev 47
-main rows missing in head []
-main rows differing beyond owner []
-deleted vs prev 16
-Counter({'sysid.py': 9, 'snapshots.py': 4, 'thermal_model.py': 3})
-unowned at fcb2 47
-47 rows owner != suggest_owner(k,None): 0 []
-Counter({'debt:D3-s3': 22, 'debt:D3-s1': 16, 'debt:D3-s2': 9})
-other rows changed fcb2->head: []

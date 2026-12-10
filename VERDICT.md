@@ -1,34 +1,27 @@
-Fix review: merge 76746dc12f2a1d9b114e79d6491fced9455dad2e
+Fix review: merge c0e5aa428a873a5c3afc43f7987239bd734c16db
 
-bus-nonce: b8feaaf85ccd5ac84510d6428bd40728
+bus-nonce: 64dde44bb7406f2aba2d9208990f0d4a
+pending-ci: gate
 
 ## Review scope
 
-A later review round over the reviewed head 2b5e6275251debe0177140d413fe558453eec59e, with scope `delta` from the review packet. Across that delta the PR adds four commits of its own: a25ac2e5bf (pins the ten survivors), 536c3d1b03 (comment split), 169727c00e (routes 37 rows) and 1d4875c50a (routes 47 rows). The rest of the delta is merges of origin/main. Nothing under `custom_components/**` or `www/**` changes, so the review is not widened. No D12 combination matrix is owed, and no kernel run applies.
+This is a later round over the reviewed head 88e8d1c68d9c5a8356f05e98c8becc7960b81d5e, with scope `delta`. The delta is one merge commit, c0e5aa428, which merges origin/main 6ece58f66e into 88e8d1c68 with no authored commit. `review_carry.py 88e8d1c6 c0e5aa42` prints `FRESH-REVIEW`, because the own-diff range moved: 44bcd608..88e8d1c6 became 6ece58f6..c0e5aa42. `git show --remerge-diff c0e5aa428` prints no content hunk. The only event is the ledger driver's `LEDGER-MERGE: resolved tests/closures.json` (closures.tests/entities.py merged as a set, 639 entries). The PR's own diff touches nothing under `custom_components/**` or `www/**`, so the review is not widened. No D12 matrix is owed, and no kernel run applies.
 
 ## Findings
 
-- Residual: none. Each of the ten survivors in the previous verdict is now killed by the check the block named. Carry: dismissed: previous block resolved at this head, nothing left to hand on
+- Residual: none. The previous verdict at 88e8d1c6 was `merge`. Its one note (main-red `governance / instrument-self-tests`, Carry #4209) is settled by this delta: #4209 is merged into main as d30c3c1c4c, and that merge is part of 6ece58f66e, the merge base of this head. Carry: dismissed: nothing left to hand on
 
 ## Evidence
 
-- RESULT previous block: I re-ran all 31 hand mutants from the earlier verdict (`ev/spec1.json`, `ev/spec2.json`) at this head with `tools/audit/seat/mutant_run.py --spec ... --cmd "python3 ev/driver.py"`. 31 are KILLED and NULL SURVIVED (`ev/spec1.log`, `ev/spec2.log`).
-- RESULT kill reasons (`ev/reasons.log`): each of the ten previous survivors fails the intended check.
-  - `group_anchor_off`, `issue_anchor_off`, `debt_anchor_off`, `nonstr_owner_off` and `triage_nondict_off` fail "every accepted gap and survivor row is owned and dated ...". This is the new trailing-text grammar rows, the non-string owner row and the non-dict triage row.
-  - `fetch_fail_off` fails "the nightly routing step's live roster list ...". This is the new failing-fetch arm.
-  - `routing_cli_off`, `cli_today_invalid_off`, `report_overdue` and `suggest_live_off` fail the new check "the --routing board read prints the summary, proposals and expiries, and exits 1 on a refusal and 2 on a bad date".
-- RESULT driver at the head: 7 checks ok, `DRIVER: 0 red`.
-- RESULT routing rows (`ev/rows-check.txt`):
-  - At the head, `tests/mutation_survivors.json` holds 262 rows, the same key set as main 11409a606b. No main row differs in any field other than `owner`.
-  - Against fdf34dff, 16 rows are gone (sysid.py 9, snapshots.py 4, thermal_model.py 3), as main deleted them. This matches the body.
-  - All 47 rows that were unowned at fcb2c22169 now carry exactly `mutation_table.suggest_owner(anchor, None)`: `debt:D3-s3` 22, `debt:D3-s1` 16, `debt:D3-s2` 9.
-  - No other row changed from fcb2c22169 to the head.
-- RESULT figures:
-  - Null control at fcb2c22169: `--routing --today 2026-12-09` prints `262 open, 215 routed, 47 unrouted (47 past 3 d), 68 gap, 0 gap unowned, 0 gap past due` (`ev/routing-nullctl-fcb2c22169.txt`). This matches the body.
-  - At the head it prints `262 open, 262 routed, 0 unrouted (0 past 3 d), 68 gap, 0 gap unowned, 0 gap past due`, rc 0 (`ev/routing-head.txt`). This matches the body.
-  - The `231 open` figures sit in the body's preserved previous-head section, so they were not re-derived at this head.
-- RESULT merge: `git merge-tree --write-tree origin/main(436c55a491) 76746dc1` exits rc 0 with `LEDGER-MERGE: resolved tests/closures.json` (`ev/merge-tree.txt`). On the merged tree, `--routing --today 2026-12-09` prints the same 262/262/0 line, rc 0 (`ev/routing-merged.txt`), so main's newer commits add no unrouted row.
-- RESULT vacuous probe: `vacuous_probe.py --head 76746dc1 --base 11409a606b --body BODY` prints `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (`ev/vacuous.txt`).
-- RESULT CI: `merge_train.py classify 76746dc1 --pr 4130` prints `GREEN 76746dc12f2a1d9b114e79d6491fced9455dad2e pending: none red: none`, rc 0, read at the start and again before the verdict (`ev/classify.txt`). The live PR head over REST is 76746dc1. `tests / nightly-status` is red in the packet digest but is not in the `owed-reds` set, so it owes no `## Red checks` answer.
-- RESULT packet: `review_packet.py` refused `head-ready` because classify could not be read over GraphQL (403). Classify over REST reads GREEN, as above.
-- RESULT untouched: no change to VERSION, the manifest, RELEASE_NOTES, any golden fixture, any claim file or any `*_budgets.json` in this delta.
+- RESULT own diff unchanged: there are 74 files in both own diffs. Each file's +/- lines are identical between `git diff 44bcd608 88e8d1c6` and `git diff 6ece58f6 c0e5aa42`, and the whole-diff +/- compare exits rc 0 (`ev/own-diff-compare.txt`, `ev/own-diff-old.patch`, `ev/own-diff-new.patch`, `ev/remerge-diff.txt`).
+- RESULT register vs main 6ece58f6: the head and main have the same key set, 238 rows each. 238 rows differ only in `owner`, and 0 rows differ in any other field. Main's owner set is {None}. 0 head owners differ from `mutation_table.suggest_owner(anchor, None)` (`ev/register-vs-main.txt`).
+- RESULT routing, measured with `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --routing --today 2026-12-10`:
+  - At the head it prints `238 open, 238 routed, 0 unrouted (0 past 3 d), 66 gap, 0 gap unowned, 0 gap past due`, rc 0 (`ev/routing-head.txt`).
+  - Null control: the same command with main's `tests/mutation_survivors.json` swapped in prints `238 open, 0 routed, 238 unrouted (238 past 3 d)`, rc 1 (`ev/routing-nullctl-mainrows.txt`).
+- RESULT mutation proof: the delta adds no line. The prior reviewer's 31 hand mutants (31 KILLED, null SURVIVED) carry. `vacuous_probe.py --head c0e5aa42 --base 6ece58f6` prints `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (`ev/vacuous.txt`).
+- RESULT merge: `git merge-tree --write-tree origin/main c0e5aa42` exits rc 0, with origin/main at 6ece58f6 (`ev/merge-tree.txt`).
+- RESULT untouched: the own diff changes no VERSION, manifest, RELEASE_NOTES, golden fixture, claim file or `*_budgets.json`.
+- RESULT role contract: `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty.
+- RESULT body: `## Head` names c0e5aa428a873a5c3afc43f7987239bd734c16db, the head read over REST.
+- RESULT packet: `review_packet.py` refused `head-ready` only because classify was unreadable over GraphQL (403). merge_train classify reads the head over REST.
+- RESULT CI: from 08:38Z to 09:08Z, `merge_train.py classify c0e5aa42 --pr 4130` printed `WAIT c0e5aa428a873a5c3afc43f7987239bd734c16db pending: gate red: none` (rc 3) on every run, at least 60 s apart (`ev/classify.txt`). The check-runs API shows only `prelude` and `cancel-superseded`, both still queued, so this verdict carries `pending-ci: gate`. The owed-reds set is `tests / coverage-ratchet`, `tests / fast (3.14)`, `tests / mutation`, `tests / typing` and `validate / validate-hacs`.

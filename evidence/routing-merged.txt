@@ -1,1 +1,0 @@
-MUTATION ROUTING @2026-12-09: 262 open, 262 routed, 0 unrouted (0 past 3 d), 68 gap, 0 gap unowned, 0 gap past due
