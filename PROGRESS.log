@@ -1,3 +1,4 @@
 1796885323 INIT r11-owner-flow-meter-heat-p2-4200-pins
 1796885332 HB alive
 1796885342 CKPT pin-killed run started at 4c14696d snapshot 9b478e59835a
+1796885882 DONE BLOCKED: guard_pins red at 4c14696d (KeyError 'Buffer tank: 35 L'); pin-killed INCONCLUSIVE; BLOCKED.md at handoff-wip 5c2e2110
