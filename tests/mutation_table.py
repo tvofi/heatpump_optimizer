@@ -2779,14 +2779,37 @@ def null_edit(tree: Path, null: dict):
     measuring nothing.
     """
     path = tree / null["file"]
-    original = path.read_text()
-    lines = original.splitlines(True)
+    lines = path.read_text().splitlines(True)
     lines[null["line"] - 1] = null["new"] + "\n"
-    path.write_text("".join(lines))
+    with source_swapped(path, "".join(lines)):
+        yield path
+
+
+@contextlib.contextmanager
+def source_swapped(path: Path, text: str):
+    """`path` holding `text`, its original restored on exit, and its cached
+    bytecode dropped at both writes.
+
+    A `.pyc` is validated on its source's size and whole-second mtime. So a
+    same-width mutant written in the second its tree last ran executes the
+    cached original, and the restored original, run by a lazy baseline right
+    after, executes the mutant. CI's shard 1 read `features_inputs.py`'s
+    baseline red that way (R11-MUTATION-TABLE-BASELINE). Dropping the file's
+    own `.pyc` also covers a driver's `python3 -I` child, which ignores
+    PYTHONDONTWRITEBYTECODE, and keeps every other module's cache warm.
+    """
+    original = path.read_text()
+    _write_dropping_bytecode(path, text)
     try:
         yield path
     finally:
-        path.write_text(original)
+        _write_dropping_bytecode(path, original)
+
+
+def _write_dropping_bytecode(path: Path, text: str) -> None:
+    path.write_text(text)
+    for pyc in (path.parent / "__pycache__").glob(path.stem + ".*.pyc"):
+        pyc.unlink(missing_ok=True)
 
 
 def clone_tree(dest: Path) -> Path:
@@ -4868,22 +4891,19 @@ def main(argv: list[str] | None = None) -> int:
                 reach_skipped.append((triage_key(mut), s))
                 outcomes[(id(mut), s)] = False
                 return False
-            path = trees[w] / mut["file"]
-            original = path.read_text()
             rows = {p: p.read_text() for p in
                     (trees[w] / rows_at / r for r in hidden[id(mut)])
                     if p.is_file()}
-            path.write_text(mutated[id(mut)])
-            for p in rows:
-                p.unlink()
-            try:
-                extra_args, extra_env = drive_spec(s, ref)
-                limit = driver_timeout(args.timeout, own_s.get(s, 0.0))
-                run = run_script(s, trees[w], limit, extra_args, extra_env)
-            finally:
-                path.write_text(original)
-                for p, text in rows.items():
-                    p.write_text(text)
+            with source_swapped(trees[w] / mut["file"], mutated[id(mut)]):
+                for p in rows:
+                    p.unlink()
+                try:
+                    extra_args, extra_env = drive_spec(s, ref)
+                    limit = driver_timeout(args.timeout, own_s.get(s, 0.0))
+                    run = run_script(s, trees[w], limit, extra_args, extra_env)
+                finally:
+                    for p, text in rows.items():
+                        p.write_text(text)
             if not run.timed_out:
                 # The budget's cost estimate: the dearest run seen.
                 seconds[s] = max(seconds.get(s, 0.0), run.seconds)
