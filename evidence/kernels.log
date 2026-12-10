@@ -61,7 +61,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T08:23:46.412343+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-09T23:19:33.715652+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -194,7 +194,12 @@ No electricity price data available; skipping optimization until prices can be f
   ok   and one at twice each is not: a full store, a whole round trip, an autonomy
   ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery.build's slab clamp)
 
-ALL 162 FEATURE CHECKS (PLAN SEAM) PASSED
+-- R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing
+  ok   a candidate whose runs box fixes every level is not re-solved: on a fixed-speed install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)
+  ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
+  ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
+
+ALL 165 FEATURE CHECKS (PLAN SEAM) PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Feature modules: the plan seam ===
@@ -259,7 +264,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T08:27:10.726440+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-09T23:21:28.009864+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -392,7 +397,12 @@ No electricity price data available; skipping optimization until prices can be f
   ok   and one at twice each is not: a full store, a whole round trip, an autonomy
   ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery.build's slab clamp)
 
-ALL 162 FEATURE CHECKS (PLAN SEAM) PASSED
+-- R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing
+  ok   a candidate whose runs box fixes every level is not re-solved: on a fixed-speed install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)
+  ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
+  ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
+
+ALL 165 FEATURE CHECKS (PLAN SEAM) PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Feature modules: the plan seam ===
@@ -457,7 +467,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T08:30:18.656819+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-09T23:23:20.164304+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -590,7 +600,12 @@ No electricity price data available; skipping optimization until prices can be f
   ok   and one at twice each is not: a full store, a whole round trip, an autonomy
   ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery.build's slab clamp)
 
-ALL 162 FEATURE CHECKS (PLAN SEAM) PASSED
+-- R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing
+  ok   a candidate whose runs box fixes every level is not re-solved: on a fixed-speed install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)
+  ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
+  ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
+
+ALL 165 FEATURE CHECKS (PLAN SEAM) PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Feature modules: the plan seam ===
@@ -655,7 +670,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T08:33:45.333589+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-09T23:25:11.576401+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -788,7 +803,12 @@ No electricity price data available; skipping optimization until prices can be f
   ok   and one at twice each is not: a full store, a whole round trip, an autonomy
   ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery.build's slab clamp)
 
-ALL 162 FEATURE CHECKS (PLAN SEAM) PASSED
+-- R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing
+  ok   a candidate whose runs box fixes every level is not re-solved: on a fixed-speed install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)
+  ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
+  ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
+
+ALL 165 FEATURE CHECKS (PLAN SEAM) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
 rc=0

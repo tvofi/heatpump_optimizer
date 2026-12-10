@@ -1,2 +1,3 @@
-GREEN e9128ab0f54144eb885c043f127c4cbab397cef6 pending: none red: none
-rc=0
+RED e5de5d12c3283141fcb76b7f41ee3cbf0a1ba87d pending: gate red: none introduced: 2
+INTRODUCED Show a planted owner-only canary reaching no public path of the audit pipeline
+INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures
