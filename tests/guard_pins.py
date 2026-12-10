@@ -6419,6 +6419,16 @@ def _topology_pins() -> dict[str, bool]:
     def labels(setup: dict, *places: str) -> list[str]:
         return [s["label"] for s in setup["slots"] if s["place"] in places]
 
+    def tank_rows(sections: dict[str, list[str]], label: str) -> list[str] | None:
+        """The rows under the heading render_text_summary opens with *label*."""
+        return next((rows for head, rows in sections.items()
+                     if head.startswith(f"{label}: ")), None)
+
+    # The one-zone fixture's buffer is not run as a store; the same setup
+    # with it flipped to one is the arm #4196 left titled "Buffer tank".
+    store_sec = _summary_sections(topology.render_text_summary(
+        dict(one, buffer=dict(one["buffer"], is_store=True))))
+
     valve_row = next(s for s in full["slots"]
                      if s["key"] == "mixing_valve_target_entity")
     # A house-meter gap priced by the production ranking, not a literal: the
@@ -6456,7 +6466,14 @@ def _topology_pins() -> dict[str, bool]:
         "a throttling valve is named with its mode and its slots":
             "  * Mixing valve: manual" in full_text.split("\n")
             and "none (delivery is not throttled)" not in full_text
-            and "Mixing valve" in one_sec["Buffer tank: 35 L"],
+            and "Mixing valve" in (tank_rows(one_sec, "System water") or []),
+        # render_text_summary: the tank heading's `if buf["is_store"]` arm
+        "a buffer run as a store heads Buffer tank, one that is not System water":
+            not one["buffer"]["is_store"]
+            and tank_rows(one_sec, "System water") is not None
+            and tank_rows(one_sec, "Buffer tank") is None
+            and "Mixing valve" in (tank_rows(store_sec, "Buffer tank") or [])
+            and tank_rows(store_sec, "System water") is None,
         # render_text_summary: `if gap_lines` (873)
         "a priced sensor gap adds the gap panel; an unpriced one does not":
             "Sensor-gap cost (empty slots, estimated extra / month)" in priced_text
