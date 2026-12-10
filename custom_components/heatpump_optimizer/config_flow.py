@@ -510,9 +510,7 @@ from . import (
 from .wood_fuel import wood_furnace_on
 from .entry_config import placed
 from . import cop_law
-from .flow_meter import (
-    cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes,
-)
+from .flow_meter import cop_entity_needs_power, house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
     ThermalParameters,
     dhw_enabled_from_config,

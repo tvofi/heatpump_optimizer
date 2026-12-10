@@ -6645,8 +6645,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # mode read its run state reads. Written every cycle INCLUDING the
         # unreadable case: ``observe_temps`` clears what it is not given.
         observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)),
-                      self._pump_signals, heat_energy.meter_of(self), self._measured_power,
-                      cooling=pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
+                      self._pump_signals, heat_energy.meter_of(self), self._measured_power, cooling=pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
         self._check_pump_mode_expired()
         # The arbiter's own gate, wired here: the coordinator owns both
         # sides of the seam, so setpoint_check needs no import-time hook
