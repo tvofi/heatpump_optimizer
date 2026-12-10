@@ -12,3 +12,4 @@
 1796941229 HB alive
 1796941852 HB alive
 1796942011 CKPT blocked: Closes #3798 not in main roster's fixes snapshot bcf977b818a2
+1796942015 DONE BLOCKED: preflight refuses Closes #3798 until R11-D4-WHATIF-REFUSED-TEXT roster lands on main; code at handoff/r11-d4-whatif-refused-text 72224506d0
