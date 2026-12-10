@@ -1,0 +1,76 @@
+16c16
+< @@ -4623,7 +4623,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -4653,7 +4653,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+25c25
+< @@ -8968,7 +8968,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -8988,7 +8988,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+236c236
+< @@ -4494,6 +4494,7 @@
+---
+> @@ -4543,6 +4543,7 @@
+312c312,313
+< @@ -53666,6 +53666,7 @@ _T2_CURVE_GATE_CFG = {
+---
+> @@ -53666,7 +53666,7 @@ _T2_CURVE_GATE_CFG = {
+>      "indoor_temp_entity": "sensor.indoor",
+315,316c316,317
+<      "curve_learning_enabled": True,
+< +    "ecl110_displace_set_topic": "ecl/set",
+---
+> -    "curve_learning_enabled": True,
+> +    "curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set",
+320c321
+< @@ -54063,7 +54064,7 @@ from homeassistant.util import dt as _t2_dt  # noqa: E402
+---
+> @@ -54064,7 +54064,7 @@ from homeassistant.util import dt as _t2_dt  # noqa: E402
+329c330
+< @@ -54103,7 +54104,7 @@ R.check(
+---
+> @@ -54104,7 +54104,7 @@ R.check(
+338c339
+< @@ -64739,7 +64740,7 @@ R.check(
+---
+> @@ -64740,7 +64740,7 @@ R.check(
+346a348,359
+> diff --git a/tests/features_inputs.py b/tests/features_inputs.py
+> --- a/tests/features_inputs.py
+> +++ b/tests/features_inputs.py
+> @@ -483,7 +483,7 @@ R.check(
+>  _nh_curve = {}
+>  for _nh_k, _nh_ind, _nh_rl in (("absent", None, _NH_ROOMS_COLD), ("indoor 21", 21.0, _NH_ROOMS_COLD),
+>                                 ("absent, a room unread", None, {**_NH_ROOMS_COLD, "climate.c": None})):
+> -    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True)
+> +    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
+>      _nh_curve[_nh_k] = _nh_c._curve_day_worst
+>  R.check(
+>      "R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room "
+350c363,373
+< @@ -955,6 +955,62 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
+---
+> @@ -490,7 +490,8 @@ def _nl_coord(opening, now, *, indoor=False, two_zone=False, **config):
+>      """A coordinator one interval (0.5 h to _NL_T1) after a baseline at which the list
+>      read ``opening``; it reads ``now`` at _NL_T1. The house is the whole mean, as
+>      ``house_level`` writes it, else 20.9 (the indoor reading, or a stand-in)."""
+> -    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True, **(_NL_TWO_ZONE if two_zone else {}), **config}
+> +    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True,
+> +           "ecl110_displace_set_topic": "ecl/set", **(_NL_TWO_ZONE if two_zone else {}), **config}
+>      if indoor:
+>          cfg["indoor_temp_entity"] = "sensor.indoor"
+>      if now:
+> @@ -1704,6 +1705,62 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
+428,431c451,454
+< @@ -67,6 +67,7 @@
+<  # v10.2.2: Flow-meter heat, heat-block hold, tank ambient, cooling writers. The stamp empties the list; the
+<  # next branch restates its own footprint, claims included.
+<  #
+---
+> @@ -78,6 +78,7 @@ coord_dhw  # buffer slot label, Buffer tank temperature -> System water temperat
+>  coord_grid_fee  # buffer slot label, Buffer tank temperature -> System water temperature
+>  coord_minimal  # buffer slot label, Buffer tank temperature -> System water temperature
+>  coord_two_zone  # buffer slot label, Buffer tank temperature -> System water temperature
+455c478
+< @@ -3627,7 +3627,7 @@ def _lrn_pin_df697cc0():
+---
+> @@ -3633,7 +3633,7 @@ def _lrn_pin_df697cc0():
