@@ -7,3 +7,4 @@
 1796938314 HB alive
 1796938919 HB alive
 1796939524 HB alive
+1796939761 DONE ciproxy 4224 FAIL: stress.py sweep CPU 52.70x vs 52.44x
