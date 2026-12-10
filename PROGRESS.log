@@ -4,3 +4,4 @@
 1796809340 CKPT delta read: 4 PR commits snapshot fc0f8c9bb2b6
 1796809504 DONE verdict merge 76746dc1 pushed to probe/rev-4130-b8feaaf8 (d039c90e)
 1796863555 INBOX acked through 1
+1796863628 CKPT delta reviewed; resolution rows verified; waiting CI snapshot 98247b8eab7e
