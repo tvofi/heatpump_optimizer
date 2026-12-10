@@ -1,0 +1,5 @@
+  ok   a cited instrument that is not in the tree is refused
+  ok   a cited instrument that exists passes, arguments and all (null control)
+sweep_render self-test: 39 checks, 0 failed
+  ok   --write-stamp writes a stamp this check reads as OK
+policy_reread_check self-test: 15 checks, 0 failed
