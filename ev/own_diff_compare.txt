@@ -1,0 +1,48 @@
+50c50
+< index a40ed6c580..b4de561f26 100644
+---
+> index 62f37973a4..d76ff6bebe 100644
+53c53
+< @@ -3241,5 +3241,67 @@ R.check(
+---
+> @@ -3600,5 +3600,67 @@ R.check(
+122c122
+< index cfdf2f2187..b96b520c8c 100644
+---
+> index 1dd9f243b0..9ea0d68396 100644
+125,127c125,127
+< @@ -73,11 +73,11 @@
+<  # setup_topology.slots[].label leaf of both plan sensors, text only; no plan
+<  # value moves.
+---
+> @@ -67,7 +67,17 @@
+>  # v10.2.6: set_thermal_parameters hot-water refusal and entry_id, install-specific text, plan page capacity. The stamp empties the list; the
+>  # next branch restates its own footprint, claims included.
+129,133c129,135
+< -coord_all_features  # buffer slot label, Buffer tank temperature -> System water temperature
+< -coord_dhw  # buffer slot label, Buffer tank temperature -> System water temperature
+< -coord_grid_fee  # buffer slot label, Buffer tank temperature -> System water temperature
+< -coord_minimal  # buffer slot label, Buffer tank temperature -> System water temperature
+< -coord_two_zone  # buffer slot label, Buffer tank temperature -> System water temperature
+---
+> -coord_all_features # R11-OWNER-WOOD-COST-SAVING (owner ruling 2026-12-02): the fixture configures wood with no firewood price, so wood_fuel.saving_wood_cost reads "not_counted": the monthly_savings sensor gains saving_wood_cost "not_counted" and the payload gains wood_fuel_sek_per_kwh null. Both leaves are new, ADDED at this head, float-free, and inserted by hand into the committed file (a --record here rewrites solver value leaves this host computes differently, so none is re-recorded); no existing value moves and savings_months stays empty. No other fixture configures wood on the coordinator, so every other fixture is byte-identical to the merge base.
+> +# R11-D12-BUFFER-LABEL-P2: the sensor advisor names the buffer probe's
+> +# candidate "System water temperature", not "Buffer tank temperature", for a
+> +# buffer the model does not run as a store (each of these five installs'
+> +# default buffer) -- the sensor_advisor candidates[*].label leaf, text only;
+> +# no plan value moves.
+> +#
+142,154d143
+< diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+< index 093b8d34e7..ed4999f2f0 100644
+< --- a/tests/guard_pins.py
+< +++ b/tests/guard_pins.py
+< @@ -6455,7 +6455,7 @@ def _topology_pins() -> dict[str, bool]:
+<          "a throttling valve is named with its mode and its slots":
+<              "  * Mixing valve: manual" in full_text.split("\n")
+<              and "none (delivery is not throttled)" not in full_text
+< -            and "Mixing valve" in one_sec["Buffer tank: 35 L"],
+< +            and "Mixing valve" in one_sec["System water: 35 L"],
+<          # render_text_summary: `if gap_lines` (873)
+<          "a priced sensor gap adds the gap panel; an unpriced one does not":
+<              "Sensor-gap cost (empty slots, estimated extra / month)" in priced_text

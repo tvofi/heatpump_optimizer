@@ -1,0 +1,16 @@
+MUTANT unmutated rc=0 ALL 637 FEATURE CHECKS (surface) PASSED
+MUTANT advisor_revert rc=1 2 of 637 FEATURE CHECKS (surface) FAILED
+  FAIL slot names: the functions reading a slot title from _SLOTS are the census's  [['_slot_labels', 'describe_setup', 'rank_sensor_advisor', 'rank_sensor_gaps']]
+  FAIL slot names: the advisor and gap rows name each slot as the diagram does (72 rows)  [[('advisor', 'buffer_tank_temp_entity', 'Buffer tank temperature', 20.0, 'none', 'off', None, 'en'), ('advisor', 'buffer_tank_temp_entity', 'Buffertankens temperatur', 20.0, 'none', 'off', None, 'sv'), ('advis
+2 of 637 FEATURE CHECKS (surface) FAILED
+MUTANT seed_revert rc=1 2 of 637 FEATURE CHECKS (surface) FAILED
+  FAIL slot names: the functions reading a slot title from _SLOTS are the census's  [['describe_setup', 'rank_sensor_gaps']]
+  FAIL slot names: the advisor and gap rows name each slot as the diagram does (72 rows)  [[('advisor', 'indoor_temp_entity', 'indoor_temp_entity', 20.0, 'none', 'off', None, 'en'), ('advisor', 'lower_floor_temp_entity', 'lower_floor_temp_entity', 20.0, 'none', 'off', None, 'en'), ('advisor', 'dhw_t
+2 of 637 FEATURE CHECKS (surface) FAILED
+MUTANT store_false rc=1 2 of 637 FEATURE CHECKS (surface) FAILED
+  FAIL buffer: the slot and the summary heading name the buffer by its modelled role (24 rows, both store answers reached)  [[('slot', 20.0, 'none', 'en', ['Buffer tank temperature']), ('slot', 20.0, 'none', 'sv', ['Buffertankens temperatur']), ('slot', 20.0, 'none', 'de', ['Pufferspeichertemperatur
+  FAIL slot names: the advisor and gap rows name each slot as the diagram does (72 rows)  [[] seen=[('buffer', False, False), ('buffer', True, True), ('loop', False, True), ('loop', True, True)]]
+2 of 637 FEATURE CHECKS (surface) FAILED
+MUTANT radiator_false rc=1 1 of 637 FEATURE CHECKS (surface) FAILED
+  FAIL slot names: the advisor and gap rows name each slot as the diagram does (72 rows)  [[] seen=[('buffer', False, True), ('buffer', True, True), ('loop', False, True), ('loop', True, False)]]
+1 of 637 FEATURE CHECKS (surface) FAILED

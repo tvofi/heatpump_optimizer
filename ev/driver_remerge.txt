@@ -1,0 +1,16 @@
+MERGE-CLAIM: refused tests/golden/claimed_drift.txt
+CONFLICTING CLAIMS: both sides rewrote the same scenario's claims
+  coord_all_features: this branch ['sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)']; the merge brings in ['R11-OWNER-WOOD-COST-SAVING (owner ruling 2026-12-02): the fixture configures wood with no firewood price, so wood_fuel.saving_wood_cost reads "not_counted": the monthly_savings sensor gains saving_wood_cost "not_counted" and the payload gains wood_fuel_sek_per_kwh null. Both leaves are new, ADDED at this head, float-free, and inserted by hand into the committed file (a --record here rewrites solver value leaves this host computes differently, so none is re-recorded); no existing value moves and savings_months stays empty. No other fixture configures wood on the coordinator, so every other fixture is byte-identical to the merge base.']
+A claim excuses one release's golden diff and is written for
+that diff alone, and a may-drift line exempts its fixture, so no
+rule says which of two lines is meant. Every other scenario and
+fixture merges per side. Resolve these by hand: keep the lines
+that describe THIS branch's diff and delete the rest.
+157f0cd2e67bd19257e753d98507db022ecffbcf
+100644 8a8028c1849bfc1d86621ceed2adc16b479efe79 1	tests/golden/claimed_drift.txt
+100644 9ea0d68396d3dac408a0938c12930c4f05d09674 2	tests/golden/claimed_drift.txt
+100644 1dd9f243b08fe0b430b17a6eb1654977b1f85d42 3	tests/golden/claimed_drift.txt
+
+Auto-merging tests/features_surface.py
+Auto-merging tests/golden/claimed_drift.txt
+CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
