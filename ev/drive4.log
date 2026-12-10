@@ -1,0 +1,4 @@
+coordinator.py:6436:LINE_REVERT rc=1 KILLED | AttributeError: 'DhwProfileLearner' object has no attribute 'set_cooling_rate' | ["AttributeError: 'DhwProfileLearner' object has no attribute 'set_cooling_rate'"]
+dhw_learning.py:520:LINE_REVERT rc=1 KILLED | AttributeError: 'DhwProfileLearner' object has no attribute 'apply_cooling_rate' | ["AttributeError: 'DhwProfileLearner' object has no attribute 'apply_cooling_rate'"]
+dhw_learning.py:697:LINE_REVERT rc=1 KILLED | AttributeError: 'DhwProfileLearner' object has no attribute '_standby_rate' | ["AttributeError: 'DhwProfileLearner' object has no attribute '_standby_rate'"]
+dhw_learning.py:737:LINE_REVERT rc=1 KILLED | AttributeError: 'DhwProfileLearner' object has no attribute '_standby_rate' | ["AttributeError: 'DhwProfileLearner' object has no attribute '_standby_rate'"]
