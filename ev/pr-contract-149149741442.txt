@@ -1,0 +1,4 @@
+17670:2026-12-10T12:31:34.2488142Z   record   red-history           1 commit(s) between origin/main and this head, every failure conclusion across them: tests / nightly-status
+17671:2026-12-10T12:31:34.2489240Z DEPENDABOT: judged on the dependency-bump contract (tools/policy/dependabot_contract.mjs)
+17674:2026-12-10T12:31:34.2490861Z   ERROR   [pr-body] /tmp/pr-body.md: check(s) are red at this Dependabot head (tests / nightly-status); no one writes `## Red checks` for a bot, so a red keeps the pull request for a seat
+17676:2026-12-10T12:31:34.2493443Z PR-BODY: 1 error(s) in /tmp/pr-body.md
