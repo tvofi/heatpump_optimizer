@@ -1,3 +1,0 @@
-config_flow.py:1959:LINE_REVERT -> ['1 of 93 FEATURE CHECKS (MODEL SEAM) FAILED'] ["  FAIL the curve learner runs, keeps a stored bias and is offered only where a displace sink exists (R11-D12-curve-learner-surface)  [56 cells; wrong {('none', "]
-coordinator.py:4661:LINE_REVERT -> ['1 of 93 FEATURE CHECKS (MODEL SEAM) FAILED'] ["  FAIL the curve learner runs, keeps a stored bias and is offered only where a displace sink exists (R11-D12-curve-learner-surface)  [56 cells; wrong {('none', "]
-coordinator.py:8995:LINE_REVERT -> ['1 of 93 FEATURE CHECKS (MODEL SEAM) FAILED'] ["  FAIL the curve learner runs, keeps a stored bias and is offered only where a displace sink exists (R11-D12-curve-learner-surface)  [56 cells; wrong {('none', "]

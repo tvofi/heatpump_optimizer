@@ -48,9 +48,10 @@ The predicate's input domain (fixer.md step 8): the three sink slots, each alone
 
 `b7e372b97f5259cb083611b4caa7e1550a1a91c1` re-keys 4 `Re-measured at this head (the main merge moved the two coordinator lines again), `--diff $(git merge-base origin/main HEAD)...HEAD`, same command:
 
-- `PROOF custom_components/heatpump_optimizer/coordinator.py:4656 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
-- `PROOF custom_components/heatpump_optimizer/coordinator.py:8991 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
-- `PROOF custom_components/heatpump_optimizer/coordinator.py:4656 GUARD_OFF: ...`, `PROOF custom_components/heatpump_optimizer/coordinator.py:8991 GUARD_OFF: ...`, the same text
+- `PROOF custom_components/heatpump_optimizer/coordinator.py:4661 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
+- `PROOF custom_components/heatpump_optimizer/coordinator.py:8995 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
+- `PROOF custom_components/heatpump_optimizer/coordinator.py:4661 GUARD_OFF: ...`, `PROOF custom_components/heatpump_optimizer/coordinator.py:8995 GUARD_OFF: ...`, the same text
+- Re-keyed at `04c503e16b1070a70ddf3be95c398844a4440849`: main merge 04c503e16b moved the two guards from 4656 to 4661 and from 8991 to 8995 (same text and kind). The line reverts at coordinator.py:4661 and coordinator.py:8995 are both killed at this head: each reads `1 of 93 FEATURE CHECKS (MODEL SEAM) FAILED` in tests/features_model.py (fix review verdict d08de730, ev/line_revert_spec.json); unreverted, the head reads `ALL 93 FEATURE CHECKS (MODEL SEAM) PASSED`.
 - `config_flow.py:1658 STMT_DEL`, which `--list` now draws: `ADVISORY ... rule C: the mutant edits no line the diff added, so its kill pins a neighbour` (the `_OPTION_FIELDS` header, untouched by this diff)
 
 ## Unpinned sites` line(s) the main merge moved from `623b1babf0b814532c2f73d9cfdf2c826333bb0c`, each to the line at this head with identical text and kind (`ci_predict.py --rekey-body`): custom_components/heatpump_optimizer/coordinator.py:4626 BOOLOP -> custom_components/heatpump_optimizer/coordinator.py:4656 BOOLOP; custom_components/heatpump_optimizer/coordinator.py:4626 GUARD_OFF -> custom_components/heatpump_optimizer/coordinator.py:4656 GUARD_OFF; custom_components/heatpump_optimizer/coordinator.py:8971 BOOLOP -> custom_components/heatpump_optimizer/coordinator.py:8991 BOOLOP; custom_components/heatpump_optimizer/coordinator.py:8971 GUARD_OFF -> custom_components/heatpump_optimizer/coordinator.py:8991 GUARD_OFF.
@@ -120,10 +121,10 @@ Re-measured at `38a83639cb` after the main merge moved the two coordinator lines
 
 `tools/pr/ci_predict.py`: 5 sites the diff adds with no ledger pin. Two replace lines whose `killed_by` pins named the old text (`_track_curve_comfort.GUARD_OFF.8cec65d2`, `_load_t4b_learners.GUARD_OFF.aac9118d`), read STALE PIN by the same predictor and deleted in this branch, since mutation-autofix never drops one:
 
-- custom_components/heatpump_optimizer/coordinator.py:4656 BOOLOP: pinned by mutation-autofix; killed here by `load_boolop_or` (`## Mutation proof`)
-- custom_components/heatpump_optimizer/coordinator.py:4656 GUARD_OFF: pinned by mutation-autofix (old pin aac9118d); killed here by the GUARD_OFF probe
-- custom_components/heatpump_optimizer/coordinator.py:8991 BOOLOP: pinned by mutation-autofix; killed here by `track_boolop_or`
-- custom_components/heatpump_optimizer/coordinator.py:8991 GUARD_OFF: pinned by mutation-autofix (old pin 8cec65d2); killed here by the GUARD_OFF probe
+- custom_components/heatpump_optimizer/coordinator.py:4661 BOOLOP: pinned by mutation-autofix; killed here by `load_boolop_or` (`## Mutation proof`)
+- custom_components/heatpump_optimizer/coordinator.py:4661 GUARD_OFF: pinned by mutation-autofix (old pin aac9118d); killed here by the GUARD_OFF probe
+- custom_components/heatpump_optimizer/coordinator.py:8995 BOOLOP: pinned by mutation-autofix; killed here by `track_boolop_or`
+- custom_components/heatpump_optimizer/coordinator.py:8995 GUARD_OFF: pinned by mutation-autofix (old pin 8cec65d2); killed here by the GUARD_OFF probe
 - custom_components/heatpump_optimizer/heat_curve.py:121 RETURN_DEL: pinned by mutation-autofix; killed here by the RETURN_DEL probe
 
 ## Null control
@@ -186,6 +187,7 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
 
 
 
