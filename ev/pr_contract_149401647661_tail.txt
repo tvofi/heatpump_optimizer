@@ -1,0 +1,20 @@
+[36;1m    --pr-body /tmp/pr-body.md --head "$PR_HEAD" --base "$PR_BASE" --title "$PR_TITLE" \[0m
+[36;1m    --author "$(cat /tmp/pr-author.txt)" --commits-file /tmp/pr-commits.tsv \[0m
+[36;1m    --paths-file /tmp/pr-files.txt --existing-file /tmp/pr-existing.txt \[0m
+[36;1m    --outside-pull /tmp/pr-pull.json --outside-ref "$PR_BASE" \[0m
+[36;1m    "${RED_ARGS[@]}"[0m
+[36;1mfi[0m
+shell: /usr/bin/bash -e {0}
+env:
+  PR_HEAD: f5915d2e5271a24b86e3adce2a1c6e7bd562e974
+  PR_BASE: f4452b3e903349c98acbe4c13248e30957e79303
+  GH_TOKEN: ***
+##[endgroup]
+  record   red-history           36 commit(s) between origin/main and this head, every failure conclusion across them: budget-raise-gate / budget-raise-gate, governance / instrument-self-tests, tests / closures, tests / closures-autofix, tests / fast (3.14, 2/4), tests / fast (3.14, 3/4), tests / mutation, tests / mutation-autofix, tests / nightly-status, tests / replay
+HEAD: `## Head` names fa44aa5; accepted autofix commit(s) on top of it: f5915d2 (ci: merge main)
+
+/tmp/pr-body.md
+  ERROR   [pr-body] /tmp/pr-body.md: check `tests / closures` is red and `## Red checks` does not name it. Name the failure and answer it: the cheaper detector and its standing cost, or the finding that none exists.
+
+PR-BODY: 1 error(s) in /tmp/pr-body.md
+##[error]Process completed with exit code 1.

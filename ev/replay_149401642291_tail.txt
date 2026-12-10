@@ -1,0 +1,6 @@
+  ok   owner-2026-10-30-away.json: not_frozen
+  ok   owner-2026-10-30-away.json: away
+  FAIL owner-2026-10-30-away.json: cycle_cost  [1 offender(s): cpu_ratio 604.5 over its budget 589.7]
+
+-- graded synthetic-dhw-only.json
+  graded on the job's rulers: ref_ms 23.29 (class ref23), loop_ref_ms 85.34
