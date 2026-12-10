@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_publish_ecl110_command CLAMP_DROP f237d800",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            np.clip(displace_value, self._ecl110_displace_min, self._ecl110_displace_max)",
+  "reason": "CLAMP_DROP (`(displace_value)`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator f237d800 the ECL110 displace is clamped to its bounds' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}
