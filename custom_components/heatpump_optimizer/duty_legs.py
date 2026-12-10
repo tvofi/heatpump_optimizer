@@ -162,8 +162,10 @@ def _mode_runs(
     the tank flat). An entry is a step's first leg after an idle step, or
     step 0's when the plan starts ``stopped``. The cut run starts at the last
     entry at or before the slot and is joined to ``before`` only from a
-    running start. It ends where the run does, so an idle step right of it
-    still continues it.
+    running start. It ends where the run does or before the first idle step
+    right of it, which stops the compressor: a hot-water share entered from
+    running heating and ended by a stop delivered nothing on Bankaifan's
+    recording (#3529, comment 7556716141).
     """
     codes = np.stack([first, np.where(two, last, IDLE)], axis=-1).reshape(*first.shape[:-1], -1)
     minutes = np.stack([first_min, step_minutes - first_min], axis=-1).reshape(codes.shape)
@@ -181,7 +183,10 @@ def _mode_runs(
     entry = np.zeros(codes.shape, dtype=bool)
     entry[..., ::2] = (first != IDLE) & np.roll(first == IDLE, 1, axis=-1)
     cut = np.maximum(s_idx, np.maximum.accumulate(np.where(entry, idx, 0), axis=-1))
-    cut_run = np.take_along_axis(cum, e_idx + 1, axis=-1) - np.take_along_axis(cum, cut, axis=-1)
+    stop = np.repeat(first == IDLE, 2, axis=-1)
+    next_stop = np.flip(np.minimum.accumulate(np.flip(np.where(stop, idx, idx[-1] + 1), -1), axis=-1), -1)
+    cut_end = np.minimum(e_idx, next_stop - 1)
+    cut_run = np.take_along_axis(cum, cut_end + 1, axis=-1) - np.take_along_axis(cum, cut, axis=-1)
     cut_run = np.where((cut == 0) & (codes == before) & (not stopped), math.inf, cut_run)
     left = np.where(s_idx > 0, np.take_along_axis(codes, np.maximum(s_idx - 1, 0), axis=-1), before)
     right = np.where(e_idx < idx[-1], np.take_along_axis(codes, np.minimum(e_idx + 1, idx[-1]), axis=-1), IDLE)
@@ -193,9 +198,9 @@ def _with_minimums(
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """The legs after the minimum-leg rule, to a fixed point.
 
-    R1: a hot-water run, cut at its entry from a stop, shorter than
-    ``dhw_min`` in a split step is lengthened to it, the heating leg
-    shrinking; a heating leg left under
+    R1: a hot-water run shorter than ``dhw_min`` in a split step is
+    lengthened to it, the heating leg shrinking; the run is cut at its entry
+    from a stop and at its exit into one. A heating leg left under
     :data:`SPLIT_MIN_MINUTES` serves the step whole hot water. R2: a heating
     run with hot water on both sides and shorter than ``heat_min`` serves its
     step whole hot water. Both only turn legs into hot water or lengthen it,
