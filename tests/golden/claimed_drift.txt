@@ -74,6 +74,7 @@
 # no plan value moves.
 #
 coord_all_features  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+config_flow # R11-OWNER-FLOW-METER-HEAT-P2: the metering page's compressor section gains the house circuit's flow sensor and supply and return probes (EntitySelectors, _STORED), so the seed and the seeded and plain renders each gain three fields; every moved leaf is "present on one side only", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture sets the keys, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
 coord_dhw  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
 coord_grid_fee  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
 coord_minimal  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
