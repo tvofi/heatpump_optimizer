@@ -1,0 +1,19 @@
+ docs/configuration.md | 6 +-----
+ 1 file changed, 1 insertion(+), 5 deletions(-)
+diff --git a/docs/configuration.md b/docs/configuration.md
+index 3d03c43567..cd9161e2b9 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -665,11 +665,7 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
+ **The return slot is the pump loop's return, not necessarily the floor's.**
+ If the pump feeds your floor loops directly, with no buffer tank and no mixing
+ valve in between, the two are the same water and the same sensor may go in both
+-<<<<<<< e16d1d6c0badb0c2a4bf727a40efb5cc4ba6f146
+-this field and *Floor heating return temperature sensor* on the **Sensors and entities** page. Behind a buffer
+-=======
+-this field and *Floor or radiator loop return temperature sensor* on the sensors page. Behind a buffer
+->>>>>>> 84b68dc994c068ca1a6516f5b3c12b2bb4f152ab
++this field and *Floor or radiator loop return temperature sensor* on the **Sensors and entities** page. Behind a buffer
+ tank or a mixing valve they are **different water**: the pump's return comes
+ back from the tank, the floor's from the slab, and they can differ by ten
+ degrees or more. *Floor or radiator loop return temperature sensor* is what the optimizer estimates
