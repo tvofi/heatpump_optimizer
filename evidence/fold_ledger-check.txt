@@ -1,2 +1,0 @@
-fold_ledger: 85 classes, 1226 instances, 336 in-tree judge survivors (rounds [8, 10, 11]), 187 rca entries
-fold_ledger: 0 violation(s)
