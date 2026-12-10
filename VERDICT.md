@@ -1,0 +1,30 @@
+Fix review: blocked bbd1ee3853fdee97a16e74608bd367b28a86ad59 introduced-red: governance / instrument-self-tests steps self-tests-outside-seat (check_scopes D1/D2 owned twice) and owner-only-channel (SCOPES null) are red at this head; both fail identically at merge base 44bcd608, so the red is main's and the code review found nothing blocking
+
+bus-nonce: 7a3a6d30dc462678d1f2abda33061a49
+
+## Block
+
+- `merge_train.py classify <head> --pr 4215` reads `RED ... introduced: 2`, naming `Show the self-tests outside tools/audit/seat/ refusing their own fixtures` and `Show a planted owner-only canary reaching no public path of the audit pipeline` (job 148809037217, failure). This diff's scope selects both steps (the job's `selftests:` list), so defect-root-cause.md makes them this PR's, and C8 refuses a merge verdict at a red head.
+- Re-run locally at the head and at the merge base 44bcd608243a2333aecde2f6be61460c67f2bc58 (= origin/main): `tools/audit/check_scopes.py --self-test --repo .` prints the same `FAIL D1 ...` and `FAIL D2 ... owned twice` lines with rc=1 at both. `dev/audit/harnesses/owner_only_channel.py` prints the same `FAIL SCOPES null ...` with rc=1 at both (ev/check_scopes-*.txt, ev/owner_only_channel-*.txt). The diff (beatd.py, one delivery row) does not reach either. No change to this PR is owed: once main's scopes red is repaired, a re-run at this head (or one merging main) takes the code verdict below, which carries unchanged by review_carry.
+- Code verdict, steps 1-16: nothing blocking. Had CI been green, this would be `merge`.
+
+## Findings
+
+- Main's own red: at origin/main 44bcd608, `check_scopes.py --self-test` fails D1/D2 (`custom_components/heatpump_optimizer/__init__.py` cells owned twice by s1 and s2) and `owner_only_channel.py` fails `SCOPES null`. Every PR whose scope selects those instrument-self-tests steps reads RED until main is fixed. Carry: dismissed: main's own red, outside this diff; the orchestrator repairs main's lane (defect-root-cause.md), reproduced at the merge base in ev/
+- Unguarded sibling `os.killpg` calls in `Beat.supervise` (tools/audit/seat/beatd.py:396 SIGTERM and :398 SIGKILL) would kill the loop thread the same way on a macOS EPERM. They are reachable only if the leader dies in the window between `p.poll()` and `killpg`. I have no harness on Linux that moves, so this is unmeasured. Carry: dismissed: unmeasured race (no moving harness on Linux); covered by the broader end-of-instance guard proposal P-R11-BEATD-KILLPG-EPERM already holds for triage
+
+## Evidence
+
+- `## Red checks: none` in the body predates the red; the red is the merge base's, so `root-cause` is owed by main's lane, not this fixer. `gate` and `tests / nightly-status` are red: `gate` failed while runs were still in progress (log: `FAIL run(s) [48445601914] at this head are still being judged`), and `nightly-status` grades main.
+- Round 1 (first review, scope full). Head read live via REST: bbd1ee3853fdee97a16e74608bd367b28a86ad59, open; merge base 44bcd608243a2333aecde2f6be61460c67f2bc58; `git diff <mb>...origin/main -- dev/governance/roles/` empty, so the contract is current.
+- Diff: `tools/audit/seat/beatd.py` (catch widened, docstring, case 3e, mutant m3e) and `dev/programme/delivery/4215.md`. No `custom_components/`/`www/` path, so the D12 matrix is not reached and `--kernels` does not apply. VERSION, manifest and notes heading untouched (ev/changed.txt).
+- Step 1, mutation proof, re-run at the head in a detached worktree: `beatd.py --self-test 3e` gives 4 checks, 0 failed, including `ok mutant m3e_kill_group_eperm_uncaught turns (3e) ... red` (ev/selftest-3e-head.txt). Own mutants with `--self-test 3e --no-mutants` (ev/own-mutants.txt): (a) catch reverted to `ProcessLookupError` makes the EPERM arm FAIL, null ok; (b) catch narrowed to `PermissionError` makes the ESRCH null arm FAIL, so the null arm does real work; (c) `except ()` makes both arms FAIL. All killed for the reason the fix states (an uncaught killpg exception kills the loop thread). The worktree was restored to clean after each mutant.
+- Step 2: no finder's harness is named (an orchestrator-proposal hotfix from a daemon log). Case 3e is the fixer's in-process harness, disclosed as such; it is committed in the tree.
+- Step 3: null control re-run. The ESRCH arm is ok at the head, and mutant (b) shows it would catch a lost ProcessLookupError.
+- Full `python3 -I tools/audit/seat/beatd.py --self-test` at the head: `beatd self-test: 166 checks, 0 failed`, rc=0 (ev/selftest-full-head.txt). This matches the body's figure.
+- Step 4: `tests/env_drift.py --all` at the head: NO UNCLAIMED DRIFT, 56 scenarios; NO STALE FIXTURE, 56 fixtures (ev/env-drift.txt). The diff touches no claim files.
+- `vacuous_probe.py` (proto/vacuous-probe) at the head: `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (ev/vacuous-probe.txt). `tests/closure.py select`: `MODE: SCOPED -- 0 script(s) run, 40 scoped out`, which matches the body (ev/closure-select.txt).
+- Step 13: `git merge-tree --write-tree origin/main <head>` rc=0, so there is no conflict (ev/merge-tree.txt).
+- Step 6, class read: no enumeration rule is named in the body. Own rule: `grep -n 'os.killpg' tools/audit/seat/beatd.py` (production part). Results: 298/300 are in the diff; 488 (`term`) is already under `except OSError`; 792/843 are self-test code; 396/398 (`supervise` poll loop, SIGTERM at timeout and SIGKILL at grace) are unguarded and not dispositioned. Both run only while `p.poll()` read the leader alive, so the zombie-leader EPERM the body names reaches them only if the leader dies between `poll()` and `killpg` (a sub-millisecond window per 0.1 s tick). macOS EPERM cannot be reproduced on this Linux host, so I have no harness that moves under perturbation and do not block on it. It is recorded under Findings.
+- Steps 14/15: no budget, closure, INERT, golden or ledger figure moves. The change is a two-name catch on an existing seam with no architecture departure.
+- Step 16: the change removes a crash and adds no refusal on any actuator write.
