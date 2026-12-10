@@ -2,3 +2,4 @@
 1796862724 HB alive
 1796862996 CKPT merge 7c927f42 resolved claimed_drift; golden+drift running snapshot 6ba2c1352f32
 1796863328 HB alive
+1796863752 DONE handoff 7c927f42 + body pushed; prepr scoped rc=0
