@@ -4257,6 +4257,8 @@ async def _cl_fetch_raising(err):
     _cl_saved = _cl_cmod.pull_prices
 
     async def _raise(*args, **kwargs):
+        if isinstance(err, tuple):  # a scripted verdict, not an exception
+            return err
         raise err
     _cl_cmod.pull_prices = _raise
     try:
@@ -4284,17 +4286,19 @@ _cl_coord._known_prices_for = lambda steps: []
 try:
     _cl_fetched = {name: _asyncio.run(_cl_fetch_raising(err)) for name, err in (
         ("timeout", TimeoutError()), ("client", _cl_aiohttp.ClientConnectionError("refused")),
-        ("other", RuntimeError("boom")))}
+        ("other", RuntimeError("boom")), ("fail", ("fail", _cl_homes)), ("reauth", ("reauth", _cl_auth)))}
 finally:
     _cl_coord._known_prices_for = _cl_saved_known
     _cl_coord._tibber_outage_cycles = 0
 R.check(
     "a timeout or a client error out of the fetch raises the network sentence; another exception the "
-    "marked raw text (#3798)",
+    "marked raw text; a failed or refused pull reaches the latch with its class (#3798)",
     _cl_fetched == {
         "timeout": ("UpdateFailed", "tibber_fetch_failed_network", {}),
         "client": ("UpdateFailed", "tibber_fetch_failed_network", {}),
         "other": ("UpdateFailed", "tibber_fetch_failed", {"error": "Unexpected error fetching prices: boom"}),
+        "fail": ("UpdateFailed", "tibber_fetch_failed_no_homes", {}),
+        "reauth": ("ConfigEntryAuthFailed", "tibber_auth_failed", {"status": "401"}),
     },
     f"{_cl_fetched}",
 )
@@ -4439,6 +4443,21 @@ R.check(
     and _cl_band_counts["weekend pair"] == 4
     and _cl_band.describe(_cl_band.violations(_cl_wk, _CL_BASE)).count("; ") == 3,
     f"{_cl_band_bad} counts {_cl_band_counts}",
+)
+_cl_real_violations = _cl_band.violations
+_cl_band.violations = lambda candidate, current: _cl_real_violations({"target_temperature": 24.5}, _CL_BASE)
+try:
+    _cl_ehass.issues = []
+    _cl_coord._config_notices._raised.clear()
+    _cl_coord._audit_comfort_band()
+finally:
+    _cl_band.violations = _cl_real_violations
+_cl_contra = [(i[2].get("translation_key"), i[2].get("translation_placeholders")) for i in _cl_ehass.issues
+              if i[1] == "comfort_band_contradiction"]
+R.check(
+    "a stored contradiction raises its variant's repair under the one issue id, digits and the count (#3798)",
+    _cl_contra == [("comfort_band_contradiction_max_below_target", {"maximum": "23", "target": "24.5", "count": "1"})],
+    f"{_cl_contra}",
 )
 R.check(
     "null control: a consistent band, and absent weekend and holiday pairs, raise no variant and no numbers",
