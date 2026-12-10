@@ -305,6 +305,12 @@ class SavingsMonth(TypedDict, total=False):
     # What the plan saved by delivering less comfort than the schedule:
     # published beside ``savings_sek``, not netted out of it.
     comfort_sek: float
+    # Per heat source, its estimated fuel cost subtracted from ``savings_sek``
+    # (``ledger.FUEL_LINE_PREFIX``); absent where the month booked none.
+    fuel_sek: NotRequired[dict[str, float]]
+    # With wood configured, ``wood_fuel.saving_wood_cost``'s answer for the
+    # row: "not_counted" where the month holds unpriced wood hours.
+    saving_wood_cost: NotRequired[str]
 
 
 class NarrativeItem(TypedDict):
@@ -790,6 +796,9 @@ class AssemblerSlice(TypedDict, total=False):
     freq_control: FreqControl
     currency: str
     wood_fuel: WoodFuel
+    # On a wood house, the firewood price per kWh the saving subtracts, None
+    # where not estimable (``wood_fuel.wood_fuel_price``); absent without wood.
+    wood_fuel_sek_per_kwh: NotRequired[float | None]
     manual_plan: ManualPlan
 
 
