@@ -6114,6 +6114,7 @@
    "dev/audit/harnesses/classify_busy_domain.py",
    "dev/audit/harnesses/climate_native_alias_realcore.py",
    "dev/audit/harnesses/closing_keyword_ownership.py",
+   "dev/audit/harnesses/coil_wood_pairing.py",
    "dev/audit/harnesses/cop_dither_fabric.py",
    "dev/audit/harnesses/cop_duty_floor.py",
    "dev/audit/harnesses/cop_scale_probe_sweep.py",
