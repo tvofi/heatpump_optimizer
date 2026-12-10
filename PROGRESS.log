@@ -5,3 +5,4 @@
 1796932358 CKPT scoped checks green; entities + derive --single entities running snapshot c5e1a12e6303
 1796932744 HB alive
 1796933387 HB alive
+1796933834 CKPT entities ALL 2942 PASSED at merge; derive --single entities.py running snapshot e59afbc515cd
