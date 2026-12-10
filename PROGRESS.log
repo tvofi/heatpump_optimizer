@@ -3,3 +3,4 @@
 1796860731 CKPT head verified: guard_pins pass, null control red at base, 3 mutants killed snapshot aef7dcb5586c
 1796861015 HB alive
 1796861619 HB alive
+1796862023 DONE verdict merge d4d424e7 pushed to probe/rev-4210-1c293a00 (6ad0c6ce); inherited instrument-self-tests red noted
