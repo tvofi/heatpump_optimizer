@@ -1,0 +1,40 @@
+  ok   a battery with no standing loss reports no autonomy rather than dividing by zero, single- or two-zone (hours_of_autonomy's rate guard)
+  ok   and a tank store losing heat in summer still reports a finite autonomy
+  ok   a battery with no usable span reports a state of charge of 0 though it holds heat, single- or two-zone (VirtualBattery.soc's span guard)
+  ok   and the same house with a comfort band reports a charge between 0 and 1
+  ok   a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and the battery, stored 1e-9 kWh is a round trip of 0, and a 1e-6 kW loss is no autonomy
+  ok   and one at twice each is not: a full store, a whole round trip, an autonomy
+  ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery.build's slab clamp)
+
+-- R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing
+  ok   a candidate whose runs box fixes every level is not re-solved: on a fixed-speed install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)
+  ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
+  ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
+
+-- R11-D12-CAUSE-LANGUAGE-POLICY: each failure class keys its own sentence, digits only (#3798)
+  ok   every price failure class keys its own sentence in every language, digits only, its English kept byte for byte for the log (15 producers, Tibber and entity) (#3798)
+  ok   a network fault and a timeout are the network class; any other exception stays raw, its text marked
+  ok   the outage latch raises a known class under its own key with no prose, bridges it under its own repair key, and keeps the raw text only in the marked fallback; a refused token raises {status} (#3798)
+  FAIL a timeout or a client error out of the fetch raises the network sentence; another exception the marked raw text; a failed or refused pull reaches the latch with its class (#3798)  [{'timeout': ('AttributeError', None, {}), 'client': ('UpdateFailed', 'tibber_fetch_failed_network', {}), 'other': ('AttributeError', None, {}), 'fail': ('UpdateFailed', 'tibber_fetch_failed_no_homes', {}), 'reauth': ('ConfigEntryAuthFailed', 'tibber_auth_failed', {'status': '401'})}]
+  ok   every price failure class reads as no prices to Optimize now, any other failure as a failed solve (#3798)
+  ok   a newer store and a version mismatch each key their own sentence with digits; an unheld pump write fills the entity id and its two values; every log line keeps its English (#3798)
+  ok   each comfort contradiction, on the weekday band and a weekend and holiday pair, keys its variant in both families with digits and the count; the log message keeps every finding (#3798)
+  ok   a stored contradiction raises its variant's repair under the one issue id, digits and the count (#3798)
+  ok   null control: a consistent band, and absent weekend and holiday pairs, raise no variant and no numbers
+
+1 of 181 FEATURE CHECKS (PLAN SEAM) FAILED
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+Input pv_production_entity (sensor.pv_now) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Error commanding compressor frequency: number.set_value failed
+binary_sensor.pump_fault has reported a fault since 2026-12-10T17:17:10.219521+00:00: the optimizer stops actuating the pump until it clears
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No homes found in Tibber data
+No homes found in Tibber data; planning on the last published prices
+Tibber API errors: x
+Tibber API errors: x; planning on the last published prices
+Tibber refused the token (HTTP 401); reauthentication started
