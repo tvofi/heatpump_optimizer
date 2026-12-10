@@ -6,3 +6,4 @@
 1796824654 HB alive
 1796824717 DONE Fix review: merge 623b1babf0 pushed to probe/rev-4159-d12e7b07 (499bbd012a)
 1796869273 CKPT delta reviewed; tests+mutants run; awaiting CI snapshot 7369b41b9bd6
+1796871495 DONE verdict merge 584e34c64c pushed to probe/rev-4159-ae7816ce (d4512b9d), pending-ci: gate
