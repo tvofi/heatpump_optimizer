@@ -1,0 +1,2 @@
+plan	R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp
+plan	R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
