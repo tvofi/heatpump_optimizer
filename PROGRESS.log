@@ -2,3 +2,4 @@
 1796891605 HB alive
 1796891610 INBOX acked through 1
 1796891677 CKPT BLOCKED.md pushed a3e6e403f1: parts 2-3 (#4202) unmerged snapshot 145b35dd4056
+1796891682 DONE blocked: R11-OUTSIDE-HYBRID-SOURCE-P4 needs #4202 (parts 2-3) merged; Question in BLOCKED.md at handoff-wip a3e6e403f1
