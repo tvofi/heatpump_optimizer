@@ -1,0 +1,3 @@
+review_packet: REFUSE head-ready: not ready at stage review: unread: classify unreadable (rc 2): REFUSE head: could not read #4217's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API
+review_packet: REFUSE introduced-red: INTRODUCED `Show a planted owner-only canary reaching no public path of the audit pipeline` (head job 148816128406)
+review_packet: REFUSE introduced-red: INTRODUCED `Show the self-tests outside tools/audit/seat/ refusing their own fixtures` (head job 148816128406)

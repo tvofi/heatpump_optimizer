@@ -1,0 +1,55 @@
+CodeQL	completed	success	2026-12-10T01:23:39Z
+arch-score / arch-score	completed	success	2026-12-10T01:25:58Z
+arch-score / arch-score	completed	success	2026-12-10T01:26:15Z
+budget-raise-gate / budget-raise-gate	completed	success	2026-12-10T01:23:32Z
+budget-raise-gate / budget-raise-gate	completed	success	2026-12-10T01:26:12Z
+cancel-superseded	completed	success	2026-12-10T01:21:24Z
+cancel-superseded	completed	success	2026-12-10T01:21:41Z
+codeql	completed	skipped	2026-12-10T01:22:32Z
+codeql / Analyze (actions)	completed	success	2026-12-10T01:25:43Z
+codeql / Analyze (javascript-typescript)	completed	success	2026-12-10T01:26:04Z
+codeql / Analyze (python)	completed	success	2026-12-10T01:23:45Z
+gate	completed	failure	2026-12-10T01:34:00Z
+gate	completed	success	2026-12-10T02:18:01Z
+governance	completed	skipped	2026-12-10T01:22:32Z
+governance / env-matrix	completed	success	2026-12-10T01:36:30Z
+governance / instrument-self-tests	completed	failure	2026-12-10T01:49:50Z
+governance / policy-docs	completed	success	2026-12-10T01:29:58Z
+governance / record	completed	skipped	2026-12-10T01:22:39Z
+governance / wave-script	completed	success	2026-12-10T01:27:44Z
+hassfest	completed	skipped	2026-12-10T01:22:32Z
+hassfest / hassfest	completed	success	2026-12-10T01:27:54Z
+kernel-points	completed	skipped	2026-12-10T01:22:32Z
+kernel-points	completed	skipped	2026-12-10T01:22:39Z
+pr-contract	completed	skipped	2026-12-10T01:26:15Z
+pr-contract / pr-contract	completed	success	2026-12-10T02:14:31Z
+prelude	completed	success	2026-12-10T01:22:31Z
+prelude	completed	success	2026-12-10T01:22:39Z
+sweep-self	completed	skipped	2026-12-10T01:34:00Z
+sweep-self	completed	skipped	2026-12-10T02:18:01Z
+tests	completed	skipped	2026-12-10T01:22:32Z
+tests / arch-instrument	completed	success	2026-12-10T01:41:05Z
+tests / briefs	completed	success	2026-12-10T01:27:14Z
+tests / browser	completed	success	2026-12-10T01:34:21Z
+tests / ci-ratchet	completed	skipped	2026-12-10T02:06:41Z
+tests / claims-autofix	completed	skipped	2026-12-10T01:54:45Z
+tests / closure-scope	completed	success	2026-12-10T01:25:19Z
+tests / closures	completed	success	2026-12-10T02:06:41Z
+tests / closures-autofix	completed	skipped	2026-12-10T02:06:41Z
+tests / coverage	completed	success	2026-12-10T01:35:35Z
+tests / coverage-ratchet	completed	success	2026-12-10T01:44:11Z
+tests / fast (3.14, 1/4)	completed	success	2026-12-10T01:54:45Z
+tests / fast (3.14, 2/4)	completed	success	2026-12-10T01:43:38Z
+tests / fast (3.14, 3/4)	completed	success	2026-12-10T01:40:54Z
+tests / fast (3.14, 4/4)	completed	success	2026-12-10T01:33:39Z
+tests / graders-head-copy	completed	success	2026-12-10T01:42:34Z
+tests / lane-proofs	completed	success	2026-12-10T01:55:14Z
+tests / mutation	completed	success	2026-12-10T01:25:53Z
+tests / mutation-autofix	completed	skipped	2026-12-10T01:25:54Z
+tests / mutation-pins	completed	skipped	2026-12-10T01:25:54Z
+tests / nightly-ha	completed	skipped	2026-12-10T01:25:19Z
+tests / nightly-status	completed	failure	2026-12-10T01:28:40Z
+tests / replay	completed	skipped	2026-12-10T01:25:19Z
+tests / typing	completed	success	2026-12-10T01:28:48Z
+validate	completed	skipped	2026-12-10T01:22:32Z
+validate / validate-hacs	completed	success	2026-12-10T01:23:18Z
