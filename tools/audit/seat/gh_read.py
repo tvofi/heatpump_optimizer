@@ -51,6 +51,9 @@ shared token). Three things, each used by that one stream:
                     answer (a secondary limit's Retry-After, a spent bucket's
                     reset): the scan pauses at its cursor on one, whatever the
                     wait, where `retry` would refuse a long one.
+  refusal_wait      the same for any reader, its own `-i` headers first, else off gh's
+                    plain status line with the core reset `rate_limit` names: the
+                    wait before ANY further read (churn_guard's not-before).
 BATCH reads between two budget checks and MIN_GAP_S between two reads are the
 scan's pace; `is_query` admits a GraphQL document that only queries.
 """
@@ -479,6 +482,33 @@ def rate_wait(out: str, now: Callable[[], float] = time.time) -> float | None:
     if status is None or not (rate_limited(status, body) or (status == 403 and SECONDARY in body.lower())):
         return None
     return max(wait or 0.0, 0.0)
+
+
+#: The wait after a secondary limit that names no Retry-After: GitHub's documented
+#: minimum ("wait at least one minute"); also the wait when no reset can be read.
+SECONDARY_WAIT_S = 60.0
+
+
+def refusal_wait(out: str, run, now: Callable[[], float] = time.time) -> float | None:
+    """The wait (s) before ANY further read after a failed read that is a rate-limit
+    refusal (a 429, or a 403 naming a rate limit), at least 0; None for any other
+    failure. The response's own headers first (`rate_wait`, `gh api -i` output); else,
+    off gh's plain status line, the core bucket's reset read from `rate_limit` (free);
+    a secondary limit, or a reset that cannot be read, waits SECONDARY_WAIT_S."""
+    wait = rate_wait(out, now)
+    if wait is not None:
+        return wait
+    status = None
+    for line in out.splitlines():
+        m = GH_STATUS.search(line) or GO_STATUS.search(line)
+        if m:
+            status = (int(m.group("code")), line)
+    if status is None or not rate_limited(*status):
+        return None
+    core = None if SECONDARY in status[1].lower() else (budget(run) or {}).get("core")
+    if not core or core[1] > 0:
+        return SECONDARY_WAIT_S
+    return max(core[2] - now(), 0.0)
 
 
 def read_conditional(run, path: str, etag: str = "", sleep=time.sleep, note=lambda line: None,
@@ -934,6 +964,29 @@ def self_test() -> int:
     check("null control: a permission 403, a 404 and output with no status line name no rate-limit wait",
           rate_wait(perm, lambda: 1000.0) is None and rate_wait(inc(404, [], "{}"), lambda: 1000.0) is None
           and rate_wait("gh: Not Found (HTTP 404)", lambda: 1000.0) is None and cond([(1, perm)])[0][0] == "failed")
+    rl0 = json.dumps({"resources": {"core": {"limit": 5000, "remaining": 0, "reset": 1900}}})
+    rl_run = lambda argv: (0, rl0) if argv == ["gh", "api", "rate_limit"] else (1, "")  # noqa: E731
+    primary = "{\"message\":\"API rate limit exceeded for user ID 1.\"}\ngh: API rate limit exceeded for user ID 1. (HTTP 403)\n"
+    check("refusal_wait: a plain gh primary-limit 403 waits until the core reset that rate_limit names",
+          refusal_wait(primary, rl_run, lambda: 1000.0) == 900.0
+          and refusal_wait("gh: HTTP 429\n", rl_run, lambda: 1000.0) == 900.0
+          and refusal_wait(primary, rl_run, lambda: 2000.0) == 0.0)
+    trailing_limit = "gh: Not Found (HTTP 404)\ngh: API rate limit exceeded for user ID 1. (HTTP 403)\n"
+    trailing_other = "gh: API rate limit exceeded for user ID 1. (HTTP 403)\ngh: Not Found (HTTP 404)\n"
+    check("refusal_wait: of two status lines the last decides; a trailing primary limit waits 900 s and a trailing 404 does not",
+          refusal_wait(trailing_limit, rl_run, lambda: 1000.0) == 900.0
+          and refusal_wait(trailing_other, rl_run, lambda: 1000.0) is None)
+    check("refusal_wait: a secondary limit, a bucket not spent and an unread rate_limit wait SECONDARY_WAIT_S, 60 s",
+          refusal_wait("gh: You have exceeded a secondary rate limit. (HTTP 403)", rl_run, lambda: 1000.0) == 60.0
+          and refusal_wait(primary, lambda argv: (0, rl0.replace('"remaining": 0', '"remaining": 7')), lambda: 1000.0) == SECONDARY_WAIT_S
+          and refusal_wait(primary, lambda argv: (1, ""), lambda: 1000.0) == SECONDARY_WAIT_S)
+    check("refusal_wait: an -i answer's own reset is read before rate_limit",
+          refusal_wait(inc(403, [("X-Ratelimit-Remaining", "0"), ("X-Ratelimit-Reset", "1600")], '{"message": "API rate limit exceeded"}'),
+                       lambda argv: (1, ""), lambda: 1000.0) == 600.0)
+    check("refusal_wait null control: a permission 403, a 404, a 502, a transport error and no status are not rate limits",
+          all(refusal_wait(t, rl_run, lambda: 1000.0) is None for t in (
+              "gh: Resource not accessible by integration (HTTP 403)", "gh: Not Found (HTTP 404)", "gh: HTTP 502",
+              'Get "https://api.github.com/x": net/http: timeout', "")))
     check("parse_included reads the status, lower-cases header names and keeps the body; no status line gives None",
           parse_included(inc(200, [("ETag", "x"), ("Link", "<u>; rel=next")], "b\n\nc")) == (200, {"etag": "x", "link": "<u>; rel=next"}, "b\n\nc")
           and parse_included("[1]\n")[0] is None)

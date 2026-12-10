@@ -96,9 +96,11 @@ READERS = {
     "tests/stress.py": "prose",
     "tools/audit/seat/ancestry_calls.sh": "fixture",
     "tools/audit/seat/body_patch.sh": "fixture",
+    "tools/audit/seat/churn_guard_selftest.py": "fixture",
     "tools/audit/seat/ci-watch.sh": "ruleset",
     "tools/audit/seat/ci_critpath.py": "generic",
     "tools/audit/seat/cloud_relay.sh": "fixture",
+    "tools/audit/seat/fixtures/churn_3907/world.json": "fixture",
     "tools/audit/seat/fixtures/ci_critpath/jobs_39619839750.json": "fixture",
     "tools/audit/seat/fixtures/ci_critpath/jobs_39625218966.json": "fixture",
     "tools/audit/seat/fixtures/ci_rerun/pr3836/jobs-44944866503.json": "fixture",
@@ -129,7 +131,6 @@ READERS = {
     "tools/pr/ci_predict.py": "label",
     "tools/pr/merge_main_bot.py": "fixture",
     "tools/pr/prepr.sh": "fixture",
-    "tools/release/stamp.py": "fixture",
 }
 
 

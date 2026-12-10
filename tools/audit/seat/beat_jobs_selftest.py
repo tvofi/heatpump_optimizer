@@ -269,7 +269,7 @@ def cases(bj) -> dict[str, bool]:
     a = f.calls[0]
     res["owed-check: the instrument is handed the board and the ledger"] = (
         arg(a, "--tick") == str(c.board) and arg(a, "--acks") == str(c.state / "ledger")
-        and arg(a, "--state").endswith("owed-unactioned.json"))
+        and arg(a, "--state").endswith("owed-unactioned.json") and arg(a, "--churn") == str(c.digest / "jobs" / "churn"))
     c, f = fresh(overlay={"repo": "o/r", "seat_ledger": ""})
     bj.owed_check(c)
     res["a row whose overlay key is empty says so, and runs nothing"] = (
@@ -320,6 +320,33 @@ def cases(bj) -> dict[str, bool]:
         shipped["class_wait_s"] >= longest(shipped))
     res["class_wait_s null control: a table at 60 beside a class row at 900 fails the pin"] = not (
         60 >= longest({"jobs": [{"class": "orch-checkout", "timeout_s": 900}]}))
+
+    # postmerge-drain: one postmerge.py drain pass, its board lines relayed
+    c, f = fresh(answers={"postmerge.py": (0, "drain x\n#7 done 1-7.json\n", "")})
+    bj.postmerge_drain(c)
+    res["postmerge-drain null: no spool directory runs nothing and writes nothing"] = not files(c) and not f.calls
+    (c.state / "postmerge.spool").mkdir()
+    bj.postmerge_drain(c)
+    a = f.calls[0] if f.calls else []
+    res["postmerge-drain null: a drain with no board line writes no digest line, its output to the drain log"] = (
+        f.ran("postmerge.py") == 1 and a[-3:] == ["drain", "--queue-state", str(c.state)] and digest(c) == ""
+        and "#7 done 1-7.json" in bj.read(c.state / "postmerge.drain.log"))
+    board_out = ("drain x\npostmerge-drain: BACKLOG 3 oldest 14m; last sync: roster_sync rc 3: ERROR [G-1]\n"
+                 "postmerge-drain: OWED #61 cccccccc carry: #61 R10-G2 text\n")
+    c, f = fresh(answers={"postmerge.py": (0, board_out, "")})
+    (c.state / "postmerge.spool").mkdir()
+    pre = "BACKLOG" not in digest(c)
+    bj.postmerge_drain(c)
+    res["postmerge-drain: the drain's BACKLOG and OWED lines reach the digest, nothing else"] = pre and digest(c) == (
+        "postmerge-drain: BACKLOG 3 oldest <age>; last sync: roster_sync rc 3: ERROR [G-1]\n"
+        "postmerge-drain: OWED #61 cccccccc carry: #61 R10-G2 text\n")
+    c, f = fresh(answers={"postmerge.py": (1, "", "Traceback\nboom\n")})
+    (c.state / "postmerge.spool").mkdir()
+    bj.postmerge_drain(c)
+    res["postmerge-drain: a drain that fails says so in the digest"] = digest(c) == "postmerge-drain: UNREADABLE rc=1: boom\n"
+    prow = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "postmerge-drain"]
+    res["postmerge-drain: the row is classless (its 1800 s timeout raises no class job's wait)"] = (
+        len(prow) == 1 and prow[0]["class"] is None and prow[0]["interval_s"] == 120)
 
     # plan-beat
     c, f = fresh()
@@ -769,6 +796,43 @@ def cases(bj) -> dict[str, bool]:
     row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "cp-owed"]
     res["cp-owed: the table row runs every 300 s, under the shortest grace, and takes no class lock"] = (
         len(row) == 1 and row[0]["interval_s"] <= 300 and row[0]["class"] is None)
+
+    # churn
+    ch = "CHURN-CP #3907 9a1622a9 ep=1 score=45 MAIN-ABSORB RR,LV B72=1 B24=0 H72=13 RR=3 LV=909299b6 hold-owed"
+    clr = "CHURN-CLEAR #4067 ae663b90 ep=2"
+    c, f = fresh(overlay={"repo": "o/r"},
+                 answers={"churn_guard.py": (0, f"LEVEL {ch}\n{ch}\n{clr}\nnote\n", "")})
+    pre = "CHURN" not in digest(c)
+    bj.churn(c)
+    v = (f.calls or [[]])[0]
+    ev = [ln.split(" ", 1)[-1] for ln in bj.read(c.digest / "events.txt").splitlines()]
+    res["churn: the LEVEL lines are the row's level, the repo, checkout and memory are handed on"] = (
+        pre and digest(c) == ch + "\n" and "scan" in v and arg(v, "--repo") == "o/r"
+        and arg(v, "--checkout") == str(root) and arg(v, "--memory") == str(c.digest / "state" / "churn.json"))
+    res["churn: each transition line reaches events.txt, a LEVEL line does not"] = ev == [ch, clr]
+    bj.churn(c)
+    res["churn: a re-printed transition is one events line"] = (
+        [ln.split(" ", 1)[-1] for ln in bj.read(c.digest / "events.txt").splitlines()] == [ch, clr])
+    c, f = fresh(overlay={"repo": "o/r"},
+                 answers={"churn_guard.py": (2, f"LEVEL {ch}\n{ch}\nchurn: UNREADABLE fetch: refused\n", "")})
+    bj.churn(c)
+    res["churn: rc 2 is its UNREADABLE line alone: no level line, no event"] = (
+        digest(c) == "churn: UNREADABLE fetch: refused\n" and not (c.digest / "events.txt").exists())
+    c, f = fresh(overlay={"seat_ledger": "/l"})
+    bj.churn(c)
+    res["churn: an overlay with no repo is UNREADABLE and runs nothing"] = (
+        digest(c) == "churn: UNREADABLE overlay lacks repo\n" and f.ran("churn_guard.py") == 0)
+    c, f = fresh(overlay={"repo": "o/r"}, answers={"churn_guard.py": (0, "", "")})
+    bj.churn(c)
+    res["churn null: nothing flagged writes no byte"] = not files(c) and f.ran("churn_guard.py") == 1
+    row = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "churn"]
+    res["churn: the table row runs every 900 s with GH_TOKEN and takes no class lock"] = (
+        len(row) == 1 and row[0]["interval_s"] == 900 and row[0]["class"] is None
+        and row[0]["env_pass"] == ["GH_TOKEN"] and row[0]["argv"][3] == "churn")
+    table = {j["argv"][3] for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"]
+             if "tools/audit/seat/beat_jobs.py" in j["argv"]}
+    res["every ROWS entry has its beatd.jobs.json row, and every beat_jobs.py row is in ROWS"] = (
+        table == set(bj.ROWS) and set(bj.RUN) == set(bj.ROWS))
 
     # pulse
     ok = "PULSE opener ok fine\npulse: 1 arms, 0 stopped, 0 unreadable at 2026-11-01T09:00:00Z\n"
@@ -1373,6 +1437,16 @@ MUTANTS = {
     "cp_owed_rc_ignored": ('    if rc != 0:\n        why = next((ln for ln in out.splitlines() if ln.startswith("cp-owed: UNREADABLE"))',
                            '    if False:\n        why = next((ln for ln in out.splitlines() if ln.startswith("cp-owed: UNREADABLE"))',
                            "cp-owed: rc 2 is its UNREADABLE line, never its partial lines"),
+    "churn_level_unfiltered": ('    write_job(ctx, "churn", [ln[len("LEVEL "):] for ln in out.splitlines() if ln.startswith("LEVEL CHURN")])',
+                               '    write_job(ctx, "churn", out.splitlines())',
+                               "churn: the LEVEL lines are the row's level, the repo, checkout and memory are handed on"),
+    "churn_rc_ignored": ('    if rc != 0:\n        why = next((ln for ln in out.splitlines() if ln.startswith("churn: UNREADABLE"))',
+                         '    if False:\n        why = next((ln for ln in out.splitlines() if ln.startswith("churn: UNREADABLE"))',
+                         "churn: rc 2 is its UNREADABLE line alone: no level line, no event"),
+    "churn_no_event": ('            event(ctx, ln)\n    write_job(ctx, "churn"', '            pass\n    write_job(ctx, "churn"',
+                       "churn: each transition line reaches events.txt, a LEVEL line does not"),
+    "owed_check_no_churn": ('"--acks", got[0],\n                          "--churn"', '"--acks", got[0],\n                          "--churn-x"',
+                            "owed-check: the instrument is handed the board and the ledger"),
     "cp_owed_ledger_optional": ('got = ctx.need("cp-owed", "repo", "fire_ledger")', 'got = ctx.need("cp-owed", "repo", "repo")',
                                 "cp-owed: an overlay with no fire_ledger is UNREADABLE and runs nothing"),
     "verdict_rc_ignored": ('    if rc != 0:\n        return write_job(ctx, "verdict-audit",', '    if False:\n        return write_job(ctx, "verdict-audit",',
@@ -1437,6 +1511,9 @@ MUTANTS = {
                                   "darwin-selftest: a new cycle starts with an empty red list after a cycle that had REDs"),
     "no_per_run_remember": ('            ctx.remember("darwin-selftest.json", mem)  # after every run: a killed pass keeps what it ran\n', "",
                             "darwin-selftest: a pass killed partway keeps the runs it finished"),
+    "postmerge_relay_all": ('lines = [ln for ln in out.splitlines() if ln.startswith("postmerge-drain: ")]  # mut:pmrelay',
+                            'lines = [ln for ln in out.splitlines() if ln]  # mut:pmrelay',
+                            "postmerge-drain: the drain's BACKLOG and OWED lines reach the digest, nothing else"),
     "darwin_lease_not_released": ('        ctx.run([*gate, "slot-release"', '        (lambda *a: None)([*gate, "slot-release"',
                                   "darwin-selftest: the heavy slot is held around a detached worktree the row makes and removes"),
 }

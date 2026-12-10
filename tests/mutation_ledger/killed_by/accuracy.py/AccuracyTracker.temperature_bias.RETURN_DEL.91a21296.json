@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.temperature_bias RETURN_DEL 91a21296",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        return round(float(np.mean(pred - act)), 3)",
+  "reason": "Recorded by `mutation_table.py --drain`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=1."
+}

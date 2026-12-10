@@ -820,7 +820,7 @@ class DhwPlanner:
         hours = np.asarray(h.step_hours, dtype=float) % 24.0
         raw = np.asarray(self.model.dhw_draw_rates(hours), dtype=float)
         read = np.empty(n)
-        *_, wood = self.model.simulate_trajectory_with_dhw(
+        *_, wood, _ = self.model.simulate_trajectory_with_dhw(
             h.initial_state,
             power,
             (

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._buffer_charge_ceiling CMP_BOUND 384d6fb8",
+  "old": "        if hi <= lo:",
+  "reason": "`hi < lo` differs from `hi <= lo` only at hi == lo. There the mutant evaluates `net(hi)`: if positive it returns hi; otherwise `net(lo) <= 0` (lo is hi) returns lo == hi; the bisection is never reached. Every path returns the same float. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

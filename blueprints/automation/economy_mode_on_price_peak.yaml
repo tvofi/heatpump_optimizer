@@ -4,7 +4,7 @@ blueprint:
     Switch the optimizer's operating mode when the current electricity
     price crosses your expensive threshold, and switch it back when the
     price falls again. Economy lets the plan ride out expensive hours up
-    to 1.5 C below the comfort floor (never below 15 C); auto hands full
+    to 1.5 °C below the comfort floor (never below 15 °C); auto hands full
     optimization back. set_mode acts on every loaded entry at once and
     requests a fresh solve immediately, so the new mode shows up in the
     plan straight away. Swap the thresholds for your market's prices.

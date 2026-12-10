@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_predict_step_excursion CLAMP_DROP f55b7c97",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    peak = max(abs(after_step - baseline), abs(after_relax - baseline))",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CLAMP_DROP (`peak = (abs(after_step - baseline))`) fails the `R11-MUTPIN-sysid f55b7c97` check of tests/guard_pins.py, which requires the peak of an unheated step to be the relax end (orig 1.307 K, mutant 0.667 K); NULL mutant survived."
+}

@@ -25,6 +25,7 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
     os.environ.setdefault(_v, "1")
 import ast
 import json
+import re
 import resource
 import string
 import sys
@@ -79,9 +80,39 @@ sites = 0
 bad = []
 
 
+def template_keys(node):
+    """The catalogue keys a computed key can name: an f-string matches every
+    key its literal parts allow, a conditional either branch's. None when the
+    key is neither a literal nor such a template."""
+    if isinstance(node, ast.IfExp):
+        a, b = template_keys(node.body), template_keys(node.orelse)
+        return None if a is None or b is None else a | b
+    if isinstance(node, ast.Constant):
+        return {node.value}
+    if isinstance(node, ast.JoinedStr):
+        rx = "".join(re.escape(v.value) if isinstance(v, ast.Constant) else r"\w+"
+                     for v in node.values)
+        return {k for k in CATS["strings"] if re.fullmatch(rx, k)} or {f"<no key matches {rx}>"}
+    return None
+
+
 def judge(where, key_node, passed):
+    # R11-SEAM-product-text port: a key computed from a reason code (#3798)
+    # is judged on every catalogue key its template names; a placeholder set
+    # that is not a literal dict there is the raise's own values, whose
+    # agreement with each key tests/features.py's raise census pins.
     if not isinstance(key_node, ast.Constant):
-        bad.append(f"{where} non-literal key")
+        keys = template_keys(key_node)
+        if keys is None:
+            bad.append(f"{where} non-literal key")
+            return
+        for key in sorted(keys):
+            judge(where, ast.Constant(key), passed)
+        return
+    if passed is None:
+        for name, cat in CATS.items():
+            if not (cat.get(key_node.value) or {}).get("message"):
+                bad.append(f"{where} key {key_node.value} missing in {name}")
         return
     key = key_node.value
     if PERTURB and not state["perturbed"] and key in CATS["en"]:
@@ -119,6 +150,8 @@ for path, tree in TREES.items():
                 continue
             ph = kw.get("translation_placeholders")
             passed = {k.value for k in ph.keys if isinstance(k, ast.Constant)} if isinstance(ph, ast.Dict) else set()
+            if ph is not None and not isinstance(ph, ast.Dict) and not isinstance(kw["translation_key"], ast.Constant):
+                passed = None
             judge(where, kw["translation_key"], passed)
 
 for line in bad:

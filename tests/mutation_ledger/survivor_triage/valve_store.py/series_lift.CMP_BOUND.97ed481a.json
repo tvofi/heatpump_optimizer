@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:series_lift CMP_BOUND 97ed481a",
+  "old": "            span_k > 0.0,",
+  "reason": "Equivalent on every reachable input (CMP_BOUND, `span_k > 0.0` -> `span_k >= 0.0` in the share's outer selector): the arms differ only at span_k == 0.0 exactly, where the mutant takes (min(tank, lift) - return) / 1.0 in place of the share 1.0. The return is the flow less max(0, flow - zone) times spread over design difference, so return <= flow <= lift, and span_k = lift - return is zero only when the lift is the flow (no hold above the curve) and the circuit's flow-to-zone difference is not positive, where its emitter heat q_kw is max(0, ua * (flow - zone)) = 0; both arms are then multiplied by q_kw = 0 for the store and the source. Survival measured by `tools/audit/seat/mutant_run.py --spec` (mutant span_guard) against the R11-OUTSIDE-HYBRID-SOURCE features block, which kills the inner selector's const swap and every other arm of the share.",
+  "verdict": "equivalent"
+}

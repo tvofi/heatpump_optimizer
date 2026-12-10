@@ -68,14 +68,14 @@ _LOGGER = logging.getLogger(__name__)
 _StorePayload = TypeVar("_StorePayload", bound=Mapping[str, Any] | Sequence[Any])
 
 #: Home Assistant's refusal of a downgrade, raised before the migration hook,
-#: exists from 2026.3 only; the 2025.2.0 floor has no such class and hands a
+#: exists from 2026.3 only; the floor hacs.json declares has no such class and hands a
 #: newer document to the hook instead, which surfaces it there. Imported only
 #: where it exists: an unguarded import fails every store, and the
 #: integration, on the floor (#1869). Empty, ``except`` catches nothing.
 _DOWNGRADE: tuple[type[Exception], ...] = ()
 try:
     from homeassistant.helpers.storage import UnsupportedStorageVersionError
-except ImportError:  # the 2025.2.0 floor
+except ImportError:  # the declared floor
     pass
 else:
     _DOWNGRADE = (UnsupportedStorageVersionError,)
@@ -306,6 +306,7 @@ _RESTATED = "ledger.restate_total re-derives them from the receipt's own lines o
 #: module, so the ceiling is a literal, held equal to its own by Arm 6.
 _DHW_INTENSITY = Domain("real", 0.0, 3.5, whole=_PROFILE)
 
+_WRITTEN = "an unreadable value or time drops the slot's (value, at) pair"
 _DRAW_KEY = "the configuration keys the record: unreadable, the samples and the latch are dropped with it"
 #: ``DrawRange.from_dict`` keeps a record and drops an unreadable row: one
 #: sample (drawn, asked) or one ceiling reading (drawn, when) is read whole,
@@ -549,7 +550,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "open_date": _DAY0, "open_kwh": _Z,
     },
     "dhw_legionella": {
-        "last_cycle": _AT0, "last_attempt": _AT0, "last_attempt_peak": _R,
+        # The attempt and its peak are one record: the peak is read only
+        # beside a readable attempt (``DhwLegionella.async_load``).
+        "last_cycle": _AT0, "last_attempt_peak": _R,
+        "last_attempt": _AT0._replace(whole="an unreadable attempt drops its peak with it"),
         "disinfection_owned/#": _TEXT, "disinfection_latched": _FLAG,
     },
     "boost": {
@@ -575,15 +579,19 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     },
     "away": {"active": _FLAG, "return_time": _AT0, "migrated_helpers": _FLAG},
     "pump_duty": {
-        "written/mode/0": _TEXT, "written/dhw_setpoint/0": _R, "written/space_setpoint/0": _R,
+        # Each written slot is one (value, at) record: ``load_record`` keeps
+        # the pair whole or drops it, a value without its time being no write.
+        "written/mode/0": _TEXT._replace(whole=_WRITTEN),
+        "written/dhw_setpoint/0": _R._replace(whole=_WRITTEN),
+        "written/space_setpoint/0": _R._replace(whole=_WRITTEN),
         # The silent switch (#1911) and the GCHV night-mode registers (#1913)
         # are held slots on the same record (``arbiter_record.writable``).
-        "written/silent/0": _FLAG,
+        "written/silent/0": _FLAG._replace(whole=_WRITTEN),
         # A loop move's dropped space write (``pump_arbiter._note_sent``).
         "dropped/space_setpoint": _R,
-        **{f"written/night_{e}_hour/0": Domain("int", 0, 23) for e in ("start", "end")},
-        **{f"written/night_{e}_minute/0": Domain("int", 0, 59) for e in ("start", "end")},
-        **{f"written/{k}/1": _AT for k in (
+        **{f"written/night_{e}_hour/0": Domain("int", 0, 23, whole=_WRITTEN) for e in ("start", "end")},
+        **{f"written/night_{e}_minute/0": Domain("int", 0, 59, whole=_WRITTEN) for e in ("start", "end")},
+        **{f"written/{k}/1": _AT._replace(whole=_WRITTEN) for k in (
             "mode", "dhw_setpoint", "space_setpoint", "silent",
             "night_start_hour", "night_start_minute", "night_end_hour", "night_end_minute",
         )},
@@ -961,7 +969,7 @@ class QuarantiningStore(Store[_StorePayload]):
         the base hook's own answer, so the document is not re-saved unmigrated
         and a minor-only mismatch is read as stored, as Home Assistant does.
         """
-        # The 2025.2.0 floor hands a downgrade here rather than refusing it.
+        # The declared floor hands a downgrade here rather than refusing it.
         if old_major_version > self._major:
             _NEWER_ON_DISK.add(self._store_key)
         if old_major_version != self._major:

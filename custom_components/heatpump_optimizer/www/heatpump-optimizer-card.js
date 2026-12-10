@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.2.2";
+const CARD_VERSION = "10.2.5";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -85,13 +85,16 @@ const STRINGS = {
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Away indicator",
     "health.input_buffer_tank_temp_entity": "Buffer tank temperature sensor",
+    "health.input_buffer_tank_temp_entity_system_water": "System water temperature sensor",
     "health.input_compressor_freq_entity": "Compressor frequency entity",
     "health.input_dhw_disinfection_switch_entity": "Pump's disinfection switch",
     "health.input_dhw_inlet_entity": "Cold water inlet sensor",
     "health.input_dhw_setpoint_entity": "Heat pump DHW set-point entity",
     "health.input_dhw_temp_entity": "Hot water tank temperature sensor",
     "health.input_external_heat_entity": "Stove or flue sensor",
-    "health.input_floor_return_temp_entity": "Floor heating return temperature sensor",
+    "health.input_floor_return_temp_entity": "Floor or radiator loop return temperature sensor",
+    "health.input_floor_return_temp_entity_floor": "Floor heating return temperature sensor",
+    "health.input_floor_return_temp_entity_radiators": "Radiator loop return temperature sensor",
     "health.input_flow_meter_entity": "Water flow sensor",
     "health.input_grid_fee_entity": "Live fee sensor",
     "health.input_heat_pump_backup_heater_entity": "Space backup heater",
@@ -449,9 +452,9 @@ const STRINGS = {
     "reasons.scheduled": "Keeping the house at target",
     "reasons.terminal_value": "Leaving the house warm past the horizon",
     "reasons.solar_surplus": "Using solar surplus",
-    "reasons.dhw_window": "Hot water needed now",
+    "reasons.dhw_window": "Charging the tank inside a hot water window",
     "reasons.dhw_ready": "Getting the tank ready for a demand window",
-    "reasons.dhw_preheat": "Charging the tank while electricity is cheap",
+    "reasons.dhw_preheat": "Charging the tank outside the hot water windows",
     "reasons.legionella": "Anti-legionella cycle",
     "reasons.manual_plan": "You scheduled this",
     // The generic fallback; the channel-aware variants below are what a
@@ -506,6 +509,8 @@ const STRINGS = {
     "menu.remove_slot_space": "Remove this heating slot",
     "menu.add_slot_dhw": "Add a hot water slot here",
     "menu.add_slot_space": "Add a heating slot here",
+    "menu.remove_slot_at_dhw": "Remove the hot water slot {start}–{end}",
+    "menu.remove_slot_at_space": "Remove the heating slot {start}–{end}",
     "slots.no_plan_to_pin": "No plan to pin yet.",
     "slots.applying": "Applying…",
     "slots.until_suffix": " until {expiry}",
@@ -767,11 +772,11 @@ const STRINGS = {
     "setup.picker_filter_placeholder": "Type to narrow the list…",
     "setup.picker_filter_aria": "Filter entities for {slot}",
     "setup.picker_showing": "Showing {n} of {total} — type to narrow.",
-    "setup.picker_no_match": "Nothing matches “{q}”.",
+    "setup.picker_no_match": "Nothing matches \"{q}\".",
     "setup.picker_missing": "not available right now",
     "setup.confirm_clear": "Confirm: clear this sensor",
     "setup.confirm_clear_hint":
-      "This removes {entity} from “{label}” and reloads the integration. " +
+      "This removes {entity} from \"{label}\" and reloads the integration. " +
       "Press Assign again to confirm.",
     "setup.assigned_reloading": "Assigned {entity}. Reloading…",
     "setup.cleared_reloading": "Cleared. Reloading…",
@@ -783,7 +788,7 @@ const STRINGS = {
 
     // errors and diagnostics
     "errors.not_connected": "Not connected to Home Assistant.",
-    "errors.invalid_window_time": "The window “{window}” is not a valid time.",
+    "errors.invalid_window_time": "The window \"{window}\" is not a valid time.",
     "errors.day_start_equals_end":
       "The heating day starts and ends at the same hour, which would " +
       "leave no comfort period at all.",
@@ -971,6 +976,8 @@ const STRINGS = {
     "slots.slot_aria":
       "{lane} {start}–{end}. Press Enter for actions, Delete to remove.",
     "slots.lane_aria": "{lane} lane. Press Enter to add a slot.",
+    "slots.group_aria":
+      "{lane} {times}. Press Enter or Delete to choose a slot.",
 
     // visual config editor
     "editor.title": "Title",
@@ -1022,13 +1029,16 @@ const STRINGS = {
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Indikator för bortavaro",
     "health.input_buffer_tank_temp_entity": "Temperaturgivare för buffertank",
+    "health.input_buffer_tank_temp_entity_system_water": "Temperaturgivare för systemvatten",
     "health.input_compressor_freq_entity": "Entitet för kompressorfrekvens",
     "health.input_dhw_disinfection_switch_entity": "Pumpens desinfektionsbrytare",
     "health.input_dhw_inlet_entity": "Givare för inkommande kallvatten",
     "health.input_dhw_setpoint_entity": "Värmepumpens börvärdesenhet för varmvatten",
     "health.input_dhw_temp_entity": "Givare för varmvattenberedarens temperatur",
     "health.input_external_heat_entity": "Givare för panna eller rökgas",
-    "health.input_floor_return_temp_entity": "Givare för golvvärmens returtemperatur",
+    "health.input_floor_return_temp_entity": "Givare för golv- eller radiatorkretsens returtemperatur",
+    "health.input_floor_return_temp_entity_floor": "Givare för golvvärmens returtemperatur",
+    "health.input_floor_return_temp_entity_radiators": "Givare för radiatorkretsens returtemperatur",
     "health.input_flow_meter_entity": "Givare för vattenflöde",
     "health.input_grid_fee_entity": "Sensor för aktuell avgift",
     "health.input_heat_pump_backup_heater_entity": "Elpatron för värme",
@@ -1360,9 +1370,9 @@ const STRINGS = {
     "reasons.scheduled": "Håller huset på önskad temperatur",
     "reasons.terminal_value": "Lämnar huset varmt bortom horisonten",
     "reasons.solar_surplus": "Använder solöverskott",
-    "reasons.dhw_window": "Varmvatten behövs nu",
+    "reasons.dhw_window": "Laddar tanken inom ett varmvattenfönster",
     "reasons.dhw_ready": "Gör tanken redo inför ett behovsfönster",
-    "reasons.dhw_preheat": "Laddar tanken medan elen är billig",
+    "reasons.dhw_preheat": "Laddar tanken utanför varmvattenfönstren",
     "reasons.legionella": "Legionellaskyddscykel",
     "reasons.manual_plan": "Du har schemalagt detta",
     "reasons.pump_mode":
@@ -1410,6 +1420,8 @@ const STRINGS = {
     "menu.remove_slot_space": "Ta bort det här värmepasset",
     "menu.add_slot_dhw": "Lägg till ett varmvattenpass här",
     "menu.add_slot_space": "Lägg till ett värmepass här",
+    "menu.remove_slot_at_dhw": "Ta bort varmvattenpasset {start}–{end}",
+    "menu.remove_slot_at_space": "Ta bort värmepasset {start}–{end}",
     "slots.no_plan_to_pin": "Ingen plan att låsa ännu.",
     "slots.applying": "Tillämpar…",
     "slots.until_suffix": " till {expiry}",
@@ -1666,11 +1678,11 @@ const STRINGS = {
     "setup.picker_filter_placeholder": "Skriv för att filtrera listan…",
     "setup.picker_filter_aria": "Filtrera entiteter för {slot}",
     "setup.picker_showing": "Visar {n} av {total} — skriv för att filtrera.",
-    "setup.picker_no_match": "Inget matchar ”{q}”.",
+    "setup.picker_no_match": "Inget matchar \"{q}\".",
     "setup.picker_missing": "inte tillgänglig just nu",
     "setup.confirm_clear": "Bekräfta: rensa sensorn",
     "setup.confirm_clear_hint":
-      "Detta tar bort {entity} från ”{label}” och laddar om integrationen. " +
+      "Detta tar bort {entity} från \"{label}\" och laddar om integrationen. " +
       "Tryck Tilldela igen för att bekräfta.",
     "setup.assigned_reloading": "Tilldelade {entity}. Laddar om…",
     "setup.cleared_reloading": "Rensat. Laddar om…",
@@ -1681,7 +1693,7 @@ const STRINGS = {
     "setup.setpoint_reloading": "Börvärde {n} °C. Laddar om…",
 
     "errors.not_connected": "Inte ansluten till Home Assistant.",
-    "errors.invalid_window_time": "Fönstret ”{window}” är inte en giltig tid.",
+    "errors.invalid_window_time": "Fönstret \"{window}\" är inte en giltig tid.",
     "errors.day_start_equals_end":
       "Värmedagen börjar och slutar vid samma timme, vilket inte skulle " +
       "lämna någon komfortperiod alls.",
@@ -1857,6 +1869,8 @@ const STRINGS = {
       "{lane} {start}–{end}. Tryck Enter för åtgärder, Delete för att " +
       "ta bort.",
     "slots.lane_aria": "Raden {lane}. Tryck Enter för att lägga till ett pass.",
+    "slots.group_aria":
+      "{lane} {times}. Tryck Enter eller Delete för att välja ett pass.",
 
     "editor.title": "Rubrik",
     "editor.space_entity": "Sensor för uppvärmningsplan",
@@ -1907,13 +1921,16 @@ const STRINGS = {
     "health.solve_time": "{s} s",
     "health.input_away_presence_entity": "Abwesenheitsanzeige",
     "health.input_buffer_tank_temp_entity": "Temperatursensor Pufferspeicher",
+    "health.input_buffer_tank_temp_entity_system_water": "Temperatursensor Systemwasser",
     "health.input_compressor_freq_entity": "Entität der Verdichterfrequenz",
     "health.input_dhw_disinfection_switch_entity": "Desinfektionsschalter der Pumpe",
     "health.input_dhw_inlet_entity": "Sensor für Kaltwasserzulauf",
     "health.input_dhw_setpoint_entity": "Warmwasser-Sollwert-Entität der Wärmepumpe",
     "health.input_dhw_temp_entity": "Temperatursensor Warmwasserspeicher",
     "health.input_external_heat_entity": "Kaminofen- oder Abgassensor",
-    "health.input_floor_return_temp_entity": "Rücklauftemperatursensor Fußbodenheizung",
+    "health.input_floor_return_temp_entity": "Rücklauftemperatursensor Fußboden- oder Heizkörperkreis",
+    "health.input_floor_return_temp_entity_floor": "Rücklauftemperatursensor Fußbodenheizung",
+    "health.input_floor_return_temp_entity_radiators": "Rücklauftemperatursensor Heizkörperkreis",
     "health.input_flow_meter_entity": "Wasserdurchflusssensor",
     "health.input_grid_fee_entity": "Live-Entgelt-Sensor",
     "health.input_heat_pump_backup_heater_entity": "Zuheizer für Raumheizung",
@@ -2212,9 +2229,9 @@ const STRINGS = {
     "reasons.scheduled": "Haus auf Zieltemperatur halten",
     "reasons.terminal_value": "Haus über den Planungshorizont hinaus warm halten",
     "reasons.solar_surplus": "Solarüberschuss nutzen",
-    "reasons.dhw_window": "Warmwasser wird jetzt benötigt",
+    "reasons.dhw_window": "Speicher laden in einem Warmwasser-Zeitfenster",
     "reasons.dhw_ready": "Speicher für ein Bedarfsfenster vorbereiten",
-    "reasons.dhw_preheat": "Speicher laden, solange Strom günstig ist",
+    "reasons.dhw_preheat": "Speicher laden außerhalb der Warmwasser-Zeitfenster",
     "reasons.legionella": "Legionellenschaltung",
     "reasons.manual_plan": "Von dir eingeplant",
     "reasons.pump_mode": "Durch den Betriebsmodus der Wärmepumpe pausiert (am Gerät selbst eingestellt)",
@@ -2250,6 +2267,8 @@ const STRINGS = {
     "menu.remove_slot_space": "Diesen Heiz-Slot entfernen",
     "menu.add_slot_dhw": "Hier einen Warmwasser-Slot hinzufügen",
     "menu.add_slot_space": "Hier einen Heiz-Slot hinzufügen",
+    "menu.remove_slot_at_dhw": "Warmwasser-Slot {start}–{end} entfernen",
+    "menu.remove_slot_at_space": "Heiz-Slot {start}–{end} entfernen",
     "slots.no_plan_to_pin": "Noch kein Plan zum Fixieren.",
     "slots.applying": "Wird angewendet …",
     "slots.until_suffix": " bis {expiry}",
@@ -2558,6 +2577,7 @@ const STRINGS = {
     "status.manual_open": "Manueller Plan",
     "slots.slot_aria": "{lane} {start}–{end}. Eingabe für Aktionen, Entf zum Entfernen.",
     "slots.lane_aria": "Spur {lane}. Eingabe drücken, um einen Slot hinzuzufügen.",
+    "slots.group_aria": "{lane} {times}. Eingabe oder Entf, um einen Slot zu wählen.",
     "editor.title": "Titel",
     "editor.space_entity": "Plan-Sensor Raumheizung",
     "editor.dhw_entity": "Plan-Sensor Warmwasser",
@@ -3038,8 +3058,7 @@ const LANE_EDGE_GRAB_COARSE = 16;
  * index. */
 function slotHitExtents(drawn, plotL, plotR, minTarget, grows) {
   const out = drawn.map((d) => ({ left: d.x1, right: d.x2 }));
-  const order = drawn.map((d, i) => i).filter((i) => drawn[i].shown)
-    .sort((a, b) => drawn[a].x1 - drawn[b].x1);
+  const order = shownByX(drawn);
   const free = order.map((i) => grows(drawn[i]));
   const t = order.map((i, p) => {
     const d = drawn[i];
@@ -3083,6 +3102,57 @@ function slotHitExtents(drawn, plotL, plotR, minTarget, grows) {
   }
   order.forEach((i, p) => { out[i] = { left: t[p].l, right: t[p].r }; });
   return out;
+}
+
+/** The indexes of a lane's shown runs, left to right. */
+function shownByX(drawn) {
+  return drawn.map((d, i) => i).filter((i) => drawn[i].shown)
+    .sort((a, b) => drawn[a].x1 - drawn[b].x1);
+}
+
+/** The lane's targets, where a slot boxed in under the floor shares one.
+ *
+ * `slotHitExtents` keeps every target off every other slot's ink, so a run
+ * whose space between its neighbours' inks is under `minTarget` cannot reach
+ * it alone (41 px at 375 px, shared_steps). Rather than let a target cover a
+ * foreign ink -- a press on that ink would then act on the wrong slot -- the
+ * run shares one target with a free neighbour, and a press on it asks which.
+ *
+ * One merge per layout: the free target furthest under the floor that has a
+ * free neighbour joins it across the smaller ink gap (ties left), then all
+ * are laid out again, since the merge frees room the others may need. A
+ * locked run never joins. Returns `{left, right, members}` per target, in x
+ * order, `members` the runs' indexes in `drawn`. */
+function slotHitGroups(drawn, plotL, plotR, minTarget, grows) {
+  const items = shownByX(drawn).map((i) =>
+    ({ x1: drawn[i].x1, x2: drawn[i].x2, shown: true, free: !!grows(drawn[i]), members: [i] }));
+  for (;;) {
+    const hits = slotHitExtents(items, plotL, plotR, minTarget, (it) => it.free);
+    const width = (p) => hits[p].right - hits[p].left;
+    const joins = (p) => p >= 0 && p < items.length && items[p].free;
+    let worst = -1;
+    items.forEach((it, p) => {
+      if (!it.free || width(p) >= minTarget - 1e-6) return;
+      if (!joins(p - 1) && !joins(p + 1)) return;
+      if (worst < 0 || width(p) < width(worst)) worst = p;
+    });
+    if (worst < 0) {
+      return items.map((it, p) => ({ left: hits[p].left, right: hits[p].right, members: it.members }));
+    }
+    const gapL = joins(worst - 1) ? items[worst].x1 - items[worst - 1].x2 : Infinity;
+    const gapR = joins(worst + 1) ? items[worst + 1].x1 - items[worst].x2 : Infinity;
+    const q = gapL <= gapR ? worst - 1 : worst;
+    const a = items[q], b = items[q + 1];
+    items.splice(q, 2, { x1: a.x1, x2: b.x2, shown: true, free: true, members: a.members.concat(b.members) });
+  }
+}
+
+/** The runs a pressed lane element routes to: a shared target's members, a
+ * slot's (or its handle's) own index, else `null` -- a press on the lane. */
+function targetMembers(data) {
+  if (data && data.members) return String(data.members).split(" ").map(Number);
+  if (data && data.index !== undefined) return [Number(data.index)];
+  return null;
 }
 const _coarsePointer = () => {
   try {
@@ -3143,6 +3213,19 @@ const LEGACY_STAT_SUFFIXES = {
   "_plan_monthly_savings": "_monthly_savings",
   "_cost_current_electricity_price": "_current_electricity_price",
 };
+// The `statEntity` suffixes whose sensor this install creates only with an
+// optional part: the tank probe (entity.py's DHWEntityMixin, #1542) and the
+// hot-water and mixing-valve advisors. Without the part the derivation from
+// this card's own plan sensor finds nothing, and a suffix scan would read
+// another entry's or another integration's sensor of that name as this
+// install's own, which no shape tells apart. So `statEntity` reads them
+// through the derivation only, the rule `HistorySource.entityIds` keeps for
+// both optional probes (D12 pass 3, P3-G5).
+const DERIVE_ONLY_SUFFIXES = new Set([
+  "_dhw_temperature",
+  "_dhw_setpoint_advisor",
+  "_valve_target_recommendation",
+]);
 // #1333 renamed the two plan sensors' suggested object ids for new installs
 // only (`space_heating_plan` -> `plan_space_heating`, `dhw_heating_plan` ->
 // `plan_dhw_heating`); an existing install keeps its pre-#1333 registry id.
@@ -3589,15 +3672,20 @@ const PLACE_LABELS = {
   slab_shunt: "places.slab_shunt",
 };
 
-/** A place id as something a person can read; unknown ids stay as-is. */
-function placeLabel(id) {
+/** A place id as something a person can read; unknown ids stay as-is. A
+ * buffer the model does not run as a store (`topo.buffer.is_store` false) is
+ * named by that role, as its box is titled (R11 D12 G6). */
+function placeLabel(id, topo) {
+  if (id === "buffer_tank" && topo && topo.buffer && topo.buffer.is_store === false) {
+    return L("setup.box_system_water");
+  }
   return PLACE_LABELS[id] ? L(PLACE_LABELS[id]) : id;
 }
 
 /** "mixing_valve>lower_zone" as something a person can read. */
-function edgeLabel(name) {
+function edgeLabel(name, topo) {
   const [a, b] = String(name).split(">");
-  return `${placeLabel(a)} → ${placeLabel(b)}`;
+  return `${placeLabel(a, topo)} → ${placeLabel(b, topo)}`;
 }
 
 // The options page each place's inputs are configured on, by place id, as the
@@ -4610,7 +4698,7 @@ function setupSvgHtml(topo, ctx) {
     // button that cannot say which step it opens says what it is for,
     // rather than "undefined".
     const page = SETUP_CONFIGURE_PAGE[b.place];
-    b.cfgPage = page ? L(page) : placeLabel(b.place);
+    b.cfgPage = page ? L(page) : placeLabel(b.place, topo);
     const cfgW = inner - 2 * SETUP_CHIP_PAD;
     b.cfgLines = wrapText(b.cfgPage, cfgW, cfgW, 3, 11);
     b.cfgH = SETUP_CHIP_H + SETUP_CHIP_LINE * (b.cfgLines.length - 1);
@@ -4741,7 +4829,7 @@ function setupSvgHtml(topo, ctx) {
   const pipeKb = editing
     ? (edge) =>
         ` tabindex="0" role="button" aria-label="${esc(
-          L("setup.pipe_remove_aria", { label: edgeLabel(edge) })
+          L("setup.pipe_remove_aria", { label: edgeLabel(edge, topo) })
         )}"`
     : () => "";
   // The coil's pipe carries mains water, not heating water, so it is the one
@@ -6522,6 +6610,13 @@ function defaultWindow(spFc, dhwFc, hours, now) {
     const t = parse(p);
     if (t !== null) allTimes.push(t);
   }
+  // The step in progress stays on the chart: the window opens at the start
+  // of the published step that contains now, since buildSeries drops every
+  // point before the window's start (D12 pass-3 carry D4). A clock on a step
+  // boundary opens at now, as before.
+  for (const t of allTimes) {
+    if (t < windowStart && now < t + PLAN_STEP_MS) windowStart = t;
+  }
   const inWindow = allTimes.some((t) => t >= windowStart && t <= windowEnd);
   if (!inWindow && allTimes.length) {
     windowStart = Math.min(...allTimes);
@@ -7142,6 +7237,17 @@ class PlanSource {
     return !!slot && !slot.entity;
   }
 
+  /** True when the published topology says the install has no hot water.
+   *
+   * `setup_topology.dhw` is the backend's `dhw_enabled`. Unpublished topology
+   * claims nothing, so the hot-water controls stay as they were
+   * (R11-D12-apply-schedule-dhw).
+   */
+  hotWaterAbsent() {
+    const topo = this.attrRaw("setup_topology", null);
+    return !!topo && topo.dhw === false;
+  }
+
   /** Timestamp from which the plan's prices are the learned prior, or null. */
   estimatedPricesFrom() {
     const spFc = this.forecast(this.resolveEntity("space")) || [];
@@ -7209,10 +7315,10 @@ class PlanSource {
    * that) is both cheap and scoped to this card's config entry; a global
    * scan could bind the headline to another entry's — or a foreign
    * integration's — sensors. The scan survives only as a fallback for
-   * hand-renamed stat entities, and its result is cached even when it is a
-   * miss: the negative cache is keyed to the number of `sensor.` ids, so a
-   * late-arriving backend is still found without rescanning every state
-   * batch.
+   * hand-renamed stat entities, never for a DERIVE_ONLY_SUFFIXES one, and
+   * its result is cached even when it is a miss: the negative cache is
+   * keyed to the number of `sensor.` ids, so a late-arriving backend is
+   * still found without rescanning every state batch.
    */
   statEntity(suffix) {
     const states = this.hass && this.hass.states;
@@ -7246,6 +7352,7 @@ class PlanSource {
       }
     }
 
+    if (DERIVE_ONLY_SUFFIXES.has(suffix)) return null;
     const count = this.sensorCount(states);
     if (this.statMissAt[suffix] === count) return null;
     // Sorted iteration makes a tie deterministic, the same choice
@@ -7751,6 +7858,22 @@ const HISTORY_FIELDS = [
   ["dhw_power", "dhw", null, true],
   ["ghi", "solar", "solar", true],
 ];
+
+/** The recorded past a plan's series may carry: each overlay point cut to
+ * the HISTORY_FIELDS the install's own published plan carries a value for.
+ * A sensor the plan does not model is
+ * not drawn as a channel the live chart never has (D12 pass 3, P3-G4). Two
+ * such: the action rows' power_kw where no DHW plan is published, and a
+ * lower-floor probe beside a single-zone plan. */
+function pastOfPlan(past, planFc) {
+  const fields = HISTORY_FIELDS.map(([field]) => field).filter((field) =>
+    planFc.some((p) => p[field] != null));
+  return past.map((p) => {
+    const q = { t: p.t, partial: p.partial, price_known: p.price_known };
+    for (const field of fields) if (field in p) q[field] = p[field];
+    return q;
+  });
+}
 
 /** One plan step [t, end) of a time-sorted {t, v} log. `undefined` when no
  * sample speaks for the step (before the sensor's first row); null -- a
@@ -11032,10 +11155,25 @@ function healthPillHtml(plan) {
  * holds the two equal). A key outside the table has no name here, so the
  * caller says "Input" and shows the entity id; never a name derived from the
  * key, which read as the user's own entity names beside it. */
-function healthInputLabel(key) {
-  const k = `health.input_${key}`;
+function healthInputLabel(key, topo) {
+  const k = HEALTH_INPUT_BY_ROLE[key] && HEALTH_INPUT_BY_ROLE[key](topo) || `health.input_${key}`;
   return STRINGS.en[k] !== undefined ? L(k) : null;
 }
+
+/** The inputs whose probe the setup description names by what it measures
+ * on this install. The floor-loop return probe sits on the lower zone's
+ * emitter loop, so the published lower answer (`zone_emitters`) names it, as
+ * the setup diagram's slot does; with no answer it keeps the options flow's
+ * own label, which names both loops. A buffer the model does not run as a
+ * store is the system's water, as its box and slot are titled. */
+const HEALTH_INPUT_BY_ROLE = {
+  buffer_tank_temp_entity: (topo) => (topo && topo.buffer && topo.buffer.is_store === false
+    ? "health.input_buffer_tank_temp_entity_system_water" : undefined),
+  floor_return_temp_entity: (topo) => ({
+    floor: "health.input_floor_return_temp_entity_floor",
+    radiators: "health.input_floor_return_temp_entity_radiators",
+  })[((topo && topo.zone_emitters) || {}).lower_zone],
+};
 
 /** Whether a setup slot has an entity: from the topology the card reads, or
  * from an input the Input Problem sensor ages. One predicate for the
@@ -11062,7 +11200,7 @@ function healthInputsHtml(plan) {
   const pill = (tone, text) => `<span class="status-pill tone-${tone}">${esc(text)}</span>`;
   // A key the table does not name says "Input" and leads with its entity id.
   const row = (key, entityId, tone, parts, word) => {
-    const label = healthInputLabel(key);
+    const label = healthInputLabel(key, topo);
     return healthRow(` data-health-input="${esc(key)}" data-tone="${tone}"`, label || L("health.input_other"),
       [label ? "" : entityId, ...parts].filter(Boolean).join(" · "), pill(tone, word));
   };
@@ -11070,7 +11208,7 @@ function healthInputsHtml(plan) {
     const word = p.problem === "stale" ? L("health.stale")
       : L(`health.p_${p.problem}`) === `health.p_${p.problem}` ? String(p.problem) : L(`health.p_${p.problem}`);
     const age = Number(p.age_minutes), limit = Number(p.max_age_minutes);
-    return row(p.input, p.entity_id, "warn", [healthInputLabel(p.input) ? p.entity_id : "",
+    return row(p.input, p.entity_id, "warn", [healthInputLabel(p.input, topo) ? p.entity_id : "",
       Number.isFinite(age) && p.age_minutes !== null ? L("health.ago", { age: fmtMinutes(age) }) : L("health.no_age"),
       Number.isFinite(limit) && p.max_age_minutes !== null ? L("health.limit", { limit: fmtMinutes(limit) }) : ""], word);
   });
@@ -12019,7 +12157,8 @@ class ManualPlan {
     this.dirty = false;
   }
 
-  /** The two editable channels, in the order they are drawn. */
+  /** The editable channels, in the order they are drawn: no hot-water lane
+   * on an install without hot water. */
   laneSpecs() {
     return [
       {
@@ -12034,7 +12173,7 @@ class ManualPlan {
         field: "space_power",
         color: "#4a90e2",
       },
-    ];
+    ].filter((spec) => spec.channel !== "dhw" || !this.host.plan.hotWaterAbsent());
   }
 
   /** Whether the on-chart schedule editor is available. */
@@ -12584,8 +12723,9 @@ class LaneEditor {
         shown: !(run.end <= windowStart || run.start >= windowEnd),
       }));
 
-      const hits = slotHitExtents(drawn, plotL, plotR, minTargetX, (d) =>
+      const targets = slotHitGroups(drawn, plotL, plotR, minTargetX, (d) =>
         interactive && !(d.run.end <= lo || d.run.start >= hi));
+      const targetOf = new Map(targets.map((t) => [t.members[0], t]));
 
       drawn.forEach((d, index) => {
         // Zooming can put a run wholly outside the window. Clamping alone would
@@ -12608,23 +12748,33 @@ class LaneEditor {
         // D4-02 (#257): a 15-minute slot on a 24-hour axis is 2.7 px of ink
         // and was its own hit target -- below every target-size minimum
         // there is. The target is therefore grown to `minTargetX` around the
-        // ink, within the lane's partition of empty space (`slotHitExtents`).
-        const { left, right } = hits[index];
-        const hitW = Math.max(1, right - left);
-        const fmtT = (t) =>
-          new Date(t).toLocaleTimeString(ACTIVE_LANG, {
-            hour: "2-digit",
-            minute: "2-digit",
-          });
-        out.push(
-          `<rect class="slot-hit" data-channel="${spec.channel}" data-index="${index}" tabindex="0" role="button" aria-label="${esc(
-            L("slots.slot_aria", {
-              lane: spec.label,
-              start: fmtT(run.start),
-              end: fmtT(run.end),
-            })
-          )}" x="${left}" y="${y}" width="${hitW}" height="${laneH}" rx="2" fill="#fff" fill-opacity="0.001"/>`
-        );
+        // ink, within the lane's partition of empty space, and shared where
+        // that space is under the floor (`slotHitGroups`). A shared target is
+        // emitted at its first member, so every member's handles lie above it.
+        const target = targetOf.get(index);
+        if (target) {
+          const { left, right, members } = target;
+          const hitW = Math.max(1, right - left);
+          const label = members.length > 1
+            ? L("slots.group_aria", {
+                lane: spec.label,
+                times: members.map((m) => {
+                  const r = drawn[m].run;
+                  return `${whyClock(r.start)}–${whyClock(r.end)}`;
+                }).join(", "),
+              })
+            : L("slots.slot_aria", {
+                lane: spec.label,
+                start: whyClock(run.start),
+                end: whyClock(run.end),
+              });
+          const shared = members.length > 1 ? ` data-members="${members.join(" ")}"` : "";
+          out.push(
+            `<rect class="slot-hit" data-channel="${spec.channel}" data-index="${index}"${shared} tabindex="0" role="button" aria-label="${esc(
+              label
+            )}" x="${left}" y="${y}" width="${hitW}" height="${laneH}" rx="2" fill="#fff" fill-opacity="0.001"/>`
+          );
+        }
         // Explicit edge handles: without them a narrow slot is impossible to
         // resize, because the whole rect reads as "move". They stay on the
         // INK's edges, so the margin a widened target adds around a narrow
@@ -12759,15 +12909,20 @@ class LaneEditor {
    *
    * Rendered as plain HTML positioned over the card rather than as SVG, so it
    * is not clipped by the chart and inherits the dialog's font.
+   *
+   * `members` are the runs the pressed target routes to (`targetMembers`):
+   * a press in a grown target's margin is off its ink, so the time alone
+   * would offer Add. A shared target lists one remove row per member;
+   * `null` (the lane) asks what is at `at`.
    */
-  openMenu(channel, at, clientX, clientY, svg, focusMenu) {
+  openMenu(channel, at, clientX, clientY, svg, focusMenu, members = null) {
     const root = this.host.shadowRoot;
     if (!root) return;
     this.closeMenu();
     const runs = this.host.manual.draft()[channel] || [];
-    const index = SlotModel.indexAt(runs, at);
+    const index = members ? members[0] : SlotModel.indexAt(runs, at);
     const [lo] = this.host.manual.bounds();
-    const editable = index >= 0 && runs[index].end > lo;
+    const editable = index >= 0 && !!runs[index] && runs[index].end > lo;
 
     // Anchored to the chart it was opened from: when the card is expanded
     // there are two, and the menu must not land on the wrong one.
@@ -12781,7 +12936,17 @@ class LaneEditor {
     // Whole sentences per channel rather than an interpolated noun: gendered
     // articles and compound nouns make "Remove this {channel} slot" untranslatable.
     const dhw = channel === "dhw";
-    menu.innerHTML = editable
+    const rows = members && members.length > 1
+      ? members.filter((m) => runs[m] && runs[m].end > lo)
+      : [];
+    menu.innerHTML = rows.length
+      ? rows.map((m) => `<button type="button" data-act="remove" data-index="${m}">${esc(
+          L(dhw ? "menu.remove_slot_at_dhw" : "menu.remove_slot_at_space", {
+            start: whyClock(runs[m].start),
+            end: whyClock(runs[m].end),
+          })
+        )}</button>`).join("")
+      : editable
       ? `<button type="button" data-act="remove">${esc(
           L(dhw ? "menu.remove_slot_dhw" : "menu.remove_slot_space")
         )}</button>`
@@ -12791,7 +12956,8 @@ class LaneEditor {
 
     const svgIndex = chartSvgs(this.host.shadowRoot).indexOf(svg);
     menu.addEventListener("click", (ev) => {
-      const act = ((ev.target || {}).dataset || {}).act;
+      const picked = (ev.target || {}).dataset || {};
+      const act = picked.act;
       stop(ev);
       if (act === "add") {
         this.commitRuns(
@@ -12799,7 +12965,8 @@ class LaneEditor {
           SlotModel.add(runs, at, PLAN_STEP_MS, this.host.manual.bounds())
         );
       } else if (act === "remove") {
-        this.commitRuns(channel, SlotModel.remove(runs, index));
+        const which = picked.index === undefined ? index : Number(picked.index);
+        this.commitRuns(channel, SlotModel.remove(runs, which));
       }
       this.closeMenu();
       this.host.render();
@@ -12898,7 +13065,7 @@ class LaneEditor {
       // takes focus is the one sized to be operable (D4-02).
       for (const slot of svg.querySelectorAll(".slot-hit")) {
         const d = slot.dataset || {};
-        if (d.channel === channel && Number(d.index) === Number(index)) {
+        if (d.channel === channel && targetMembers(d).includes(Number(index))) {
           if (focus(slot)) return;
         }
       }
@@ -12929,7 +13096,10 @@ class LaneEditor {
       if (at === null) return;
       const channel = data.channel;
       const runs = this.host.manual.draft()[channel] || [];
-      let index = data.index === undefined ? -1 : Number(data.index);
+      const members = targetMembers(data);
+      // A drag on a shared target takes the member whose ink is nearest.
+      const off = (m) => (runs[m] ? Math.max(0, runs[m].start - at, at - runs[m].end) : Infinity);
+      let index = members ? members.reduce((a, m) => (off(m) < off(a) ? m : a)) : -1;
       if (index < 0) index = SlotModel.indexAt(runs, at);
       // No slot under the press: not draggable, but a press RELEASED here
       // without movement must still open the add-slot menu — on touch it
@@ -12946,6 +13116,7 @@ class LaneEditor {
       this.drag = {
         channel,
         index,
+        members,
         menuOnly,
         edge: data.edge || null,
         from: at,
@@ -13104,7 +13275,8 @@ class LaneEditor {
           const at = timeAtClientX(fresh, drag.lastClientX, geomOfChart(this.host, fresh));
           if (at !== null) {
             this.openMenu(
-              drag.channel, at, drag.lastClientX, drag.lastClientY, fresh
+              drag.channel, at, drag.lastClientX, drag.lastClientY, fresh,
+              false, drag.members
             );
           }
         }
@@ -13118,15 +13290,18 @@ class LaneEditor {
       if (at === null) return;
       if (ev.preventDefault) ev.preventDefault();
       stop(ev);
-      this.openMenu(data.channel, at, ev.clientX, ev.clientY, svg);
+      this.openMenu(
+        data.channel, at, ev.clientX, ev.clientY, svg, false, targetMembers(data)
+      );
     };
 
     // The keyboard equivalent of the pointer gestures, delegated on the svg
     // like everything else here (the rects are rebuilt on every refresh).
     // Enter/Space on a focused slot or lane opens the same menu a
-    // right-click does; Delete removes the focused slot outright. Dragging
-    // has no keyboard form — the menu's add/remove covers the same edits,
-    // just in more steps.
+    // right-click does; Delete removes the focused slot outright, or on a
+    // shared target, where which slot is meant is not known, opens that
+    // menu. Dragging has no keyboard form — the menu's add/remove covers the
+    // same edits, just in more steps.
     const onKeydown = (svg, ev) => {
       const data = (ev.target || {}).dataset || {};
       if (!data.channel) return;
@@ -13145,8 +13320,9 @@ class LaneEditor {
       const index = data.index === undefined ? -1 : Number(data.index);
       const run = index >= 0 ? runs[index] : null;
       const [lo, hi] = this.host.manual.bounds();
+      const members = targetMembers(data);
 
-      if (wantsRemove) {
+      if (wantsRemove && !(members && members.length > 1)) {
         if (run && run.end > lo && run.start < hi) {
           this.commitRuns(channel, SlotModel.remove(runs, index));
           this.host.render();
@@ -13195,7 +13371,7 @@ class LaneEditor {
         clientY =
           rect.top + (laneY / (geom.viewH || VIEW_H)) * (rect.height || 0);
       }
-      this.openMenu(channel, at, clientX, clientY, svg, true);
+      this.openMenu(channel, at, clientX, clientY, svg, true, members);
     };
 
     for (const svg of svgs) {
@@ -13288,6 +13464,7 @@ class WhatIfPanel {
     if (!this.host.config.what_if) return "";
     const draft = this.draft();
     const windows = draft.dhwWindows;
+    const noDhw = this.host.plan.hotWaterAbsent();
     const setpoint = this.host.plan.attr("dhw_setpoint", null);
     const ceiling = this.dhwMinCeiling();
     // Re-clamp on every render rather than only when the draft is seeded: the
@@ -13334,7 +13511,7 @@ class WhatIfPanel {
             <div class="wi-hint">${L("whatif.setback_hint")}</div>
           </div>
 
-          <div class="wi-group">
+          ${noDhw ? "" : `<div class="wi-group">
             <div class="wi-group-title">${esc(L("whatif.dhw_windows"))}</div>
             <div class="wi-windows">
               ${windows.length
@@ -13366,7 +13543,7 @@ class WhatIfPanel {
             <button type="button" class="wi-add">${esc(
               L("whatif.add_window")
             )}</button>
-          </div>
+          </div>`}
           ${this.quietGroupHtml(draft)}
         </div>
 
@@ -13402,7 +13579,7 @@ class WhatIfPanel {
               <span class="wi-value wi-comfort-value">${draft.comfort.toFixed(1)}&nbsp;°C</span>
             </label>
           </div>
-          <div class="wi-row">
+          ${noDhw ? "" : `<div class="wi-row">
             <label class="wi-field">
               <span>${esc(L("whatif.dhw_min"))}</span>
               <input type="range" class="wi-dhw-min" min="${DHW_MIN_FLOOR}"
@@ -13429,7 +13606,7 @@ class WhatIfPanel {
                   b: fmtTemp(draft.dhwMin),
                 })}</div>`
               : ""
-          }
+          }`}
         </div>
       </div>
     `;
@@ -13447,7 +13624,9 @@ class WhatIfPanel {
         dhwMin: this.currentDhwMin(),
         dayStart: this.host.plan.attr("day_start_hour", 7),
         dayEnd: this.host.plan.attr("day_end_hour", 22),
-        dhwWindows: this.currentDhwWindows(),
+        // None on an install without hot water, so the save's and the
+        // simulation's window checks judge no window the panel does not show.
+        dhwWindows: this.host.plan.hotWaterAbsent() ? [] : this.currentDhwWindows(),
         quietWindows: this.currentQuietWindows(),
         silentFraction: this.currentSilentFraction(),
         woodSlots: [],
@@ -13952,11 +14131,10 @@ class WhatIfPanel {
       await this.host.hass.callService("heatpump_optimizer", "apply_schedule", {
         day_start_hour: draft.dayStart,
         day_end_hour: draft.dayEnd,
-        dhw_windows: formatWindows(draft.dhwWindows),
+        ...this.hotWaterFields(draft),
         ...quietServiceFields(draft),
         comfort_temp_day: draft.comfort,
         target_temperature: draft.comfort,
-        dhw_min_temperature: draft.dhwMin,
       });
       out.className = "wi-result cheaper";
       out.textContent = L("whatif.saved_result");
@@ -13985,22 +14163,33 @@ class WhatIfPanel {
     }
   }
 
+  /** The hot-water half of a simulate or save call, none on an install
+   * without hot water: a `dhw_windows` the save stores is a presence key,
+   * and it configured a tank the install never had
+   * (R11-D12-apply-schedule-dhw). */
+  hotWaterFields(draft) {
+    if (this.host.plan.hotWaterAbsent()) return {};
+    return {
+      // Accepted by SERVICE_SCHEMA_SIMULATE_PLAN, which applies it to the
+      // coordinator's scratch parameters, and by
+      // SERVICE_SCHEMA_APPLY_SCHEDULE, which stores it as an option.
+      dhw_min_temperature: draft.dhwMin,
+      // Deliberately sent even when empty: an empty schedule is a legitimate
+      // thing to price, and it is how a user asks "what if I stopped
+      // guaranteeing hot water at fixed times?"
+      dhw_windows: formatWindows(draft.dhwWindows),
+    };
+  }
+
   /** Everything the draft changes, as service call arguments. */
   overrides() {
     const draft = this.draft();
     const out = {
       target_temp: draft.comfort,
       comfort_temp_day: draft.comfort,
-      // Already accepted by SERVICE_SCHEMA_SIMULATE_PLAN and applied to the
-      // scratch parameters by the coordinator, so pricing this needs no
-      // backend change; only the save path below did.
-      dhw_min_temperature: draft.dhwMin,
       day_start_hour: draft.dayStart,
       day_end_hour: draft.dayEnd,
-      // Deliberately sent even when empty: an empty schedule is a legitimate
-      // thing to price, and it is how a user asks "what if I stopped
-      // guaranteeing hot water at fixed times?"
-      dhw_windows: formatWindows(draft.dhwWindows),
+      ...this.hotWaterFields(draft),
       ...quietServiceFields(draft),
     };
     const slots = (draft.woodSlots || []).filter(
@@ -16844,9 +17033,9 @@ class HeatpumpOptimizerCard extends HTMLElement {
       });
     };
     const built = buildSeries({
-      spFc: hist ? [...hist.space, ...cut(spFc)] : spFc,
-      dhwFc: hist ? [...hist.dhw, ...cut(dhwFc)] : dhwFc,
-      solarFc: hist ? [...hist.solar, ...cut(solarFc)] : solarFc,
+      spFc: hist ? [...pastOfPlan(hist.space, spFc), ...cut(spFc)] : spFc,
+      dhwFc: hist ? [...pastOfPlan(hist.dhw, rawDhw), ...cut(dhwFc)] : dhwFc,
+      solarFc: hist ? [...pastOfPlan(hist.solar, solarFc), ...cut(solarFc)] : solarFc,
       windowStart: view.start,
       windowEnd: view.end,
       hidden: this.legend.hidden,

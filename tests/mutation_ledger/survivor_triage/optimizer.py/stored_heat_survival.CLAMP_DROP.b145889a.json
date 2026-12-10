@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:stored_heat_survival CLAMP_DROP b145889a",
+  "old": "    return float(math.exp(-min(0.5 * ua * span / demand, 700.0)))",
+  "reason": "The clamp `min(0.5 * ua * span / demand, 700.0)` bites only when the exponent's argument exceeds 700, where the original returns exp(-700) = 9.86e-305 and the mutant exp(-x) <= that (0.0 past ~745). `math.exp` of a large negative argument underflows to 0.0 without raising, so neither form raises. The value multiplies a store's mass in the terminal-credit terms (`_terminal_row_cost`), where 9.86e-305 x mass is below every other term's float resolution; no consumer separates a survival of 9.86e-305 from a smaller one. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

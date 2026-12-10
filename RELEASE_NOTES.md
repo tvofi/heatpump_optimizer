@@ -1,3 +1,80 @@
+## v10.2.5
+
+**Patch stamp: 13 merges since v10.2.4: fixes for installs without indoor learners, the DHW-path space solve and the card's charge slots, and a store seam move; the rest is CI and tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4136 Installs without indoor learners (R11 D12 no-indoor learners).
+- #4174 The DHW-path space solve seeds are anchored on thermostat demand.
+- #4169 The card's charge slots are floored on the re-intake seeds.
+- #4170 The store's cell loaders move into their own seam.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4161, #4162, #4189 mutation pins for the narrative, manual_plan and optimizer survivors.
+- #4180 a cheaper runs commit stage and the carries it leaves.
+- #4187 prompt-cache ordering for cloud fires.
+- #4188 CI ratchet hotfix (D09).
+- #4190 toolchain freshness, part 2.
+- #4191 CI rate budget, part 2.
+- #4171 record: delivery rows (autofix).
+
+## v10.2.4
+
+**Patch stamp: 15 merges since v10.2.3 (`git log --first-parent --format=%s v10.2.3..HEAD | grep -c '#'`): a hybrid heat-source feature, hot-water and card-chart fixes for installs without those parts, and corrected user-facing text; the rest is CI and tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4106 Hybrid heat source (R11-OUTSIDE-HYBRID-SOURCE).
+- #4118 "Save as my schedule" and `set_thermal_parameters` store no hot-water key on an install without hot water (R11-D12-apply-schedule-dhw).
+- #4157 The card chart's recorded-past rule is applied by part (R11-D12-card-chart-parts).
+- #4104 User-facing text fixes across the catalogues (R11-SEAM-product-text).
+- #4166 The unload reap (R11-REINTAKE-unload-reap).
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4156, #4143 mutation pins for sysid and snapshots.
+- #4127 churn guard: main absorbs are held for churning PRs.
+- #4177 cloud fires paced against the shared token's rate bucket.
+- #4181 CI queue: a stale pin keeps its red while a code unit at the head is running (#3885).
+- #4176 habluetooth held at 7.1.3 in the pip group bump.
+- #4182 D5 seat s6 re-cut so main's instrument self-tests pass.
+- #4184, #4185, #4186 absorb main's measured self-test reads.
+
+## v10.2.3
+
+**Patch stamp: 14 merges since v10.2.2 (`git log --first-parent --format=%s v10.2.2..HEAD | grep -c '#'`): the external-heat detector reads the wood plant as built; the rest is the supported-installs matrix, mutation pins and toolchain tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4147 Wood plant, part A (R11-D12-wood-plant): the external-heat detector reads the plant as built.
+
+### Documentation
+
+- #4132 Supported installs (R11-DOCS-SUPPORTED-INSTALLS): the supported-installs matrix in the README is derived from the code.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4168 solver seam mutation pins, the last 28 judged survivors (D3, part 3).
+- #4125, #4151, #4150, #4145, #4133, #4129 mutation pins for drift, store, ledger, diagnosis, battery and name_match.
+- #4117 toolchain freshness: a train, launcher or relay started on a checkout behind toolchain/stable is refused.
+- #4119 hotfix case closures.
+- #4158 admit actions/setup-node (part 1 of the #4140 split).
+- #4165 absorb main's measured self-test reads.
+- #4160 record: delivery rows (autofix).
+
 ## v10.2.2
 
 **Patch stamp: 24 merges since v10.2.1 (`git log --first-parent --format=%s v10.2.1..HEAD | grep -c '#'`): heat measured by a flow meter feeds the COP learner; a heat block now holds the supply write through the block; a tank's standing loss is taken against its own room; no space-circuit writer writes while the pump is cooling; the rest is tests and tooling.**

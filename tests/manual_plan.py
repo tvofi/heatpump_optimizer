@@ -336,6 +336,91 @@ def test_channel_semantics(R: Results) -> None:
     # 02:00-03:00 slot's [8, 9, 10, 11]).
 
 
+def _raises_plan_error(call) -> str:
+    """'ManualPlanError', 'none', or the other exception's type name."""
+    try:
+        call()
+    except ManualPlanError:
+        return "ManualPlanError"
+    except Exception as err:  # noqa: BLE001 - named in the check's detail
+        return type(err).__name__
+    return "none"
+
+
+def test_boundaries(R: Results) -> None:
+    """Each edge the parser, expiry and window clamp decide on, from both sides."""
+    R.section("Boundaries: slot shape, adjacency, expiry instant, window edge")
+    ref = START
+    two, three, four = (START + timedelta(hours=h) for h in (2, 3, 4))
+
+    # Slots given as datetime objects (a coordinator restore, a test caller)
+    # are taken as-is, not refused for not being ISO strings.
+    try:
+        objs = parse_channel([{"start": two, "end": three}], ref)
+    except ManualPlanError as err:
+        objs = f"refused: {err}"
+    R.check("datetime slot bounds are accepted unchanged", objs == [(two, three)], f"got {objs!r}")
+
+    # A non-sequence is refused, never iterated: an empty mapping or string
+    # iterates to nothing and would read as "off for the whole period".
+    for label, raw in (("an empty mapping", {}), ("an empty string", ""), ("a number", 5)):
+        got = _raises_plan_error(lambda raw=raw: parse_channel(raw, ref))
+        R.check(f"{label} as a channel is a ManualPlanError", got == "ManualPlanError", f"got {got}")
+
+    # Back-to-back slots share an instant without overlapping.
+    try:
+        adjacent = parse_channel([_slot(3, 4), _slot(2, 3)], ref)
+    except ManualPlanError as err:
+        adjacent = f"refused: {err}"
+    R.check(
+        "back-to-back slots (one ends where the next starts) are accepted",
+        adjacent == [(two, three), (three, four)],
+        f"got {adjacent!r}",
+    )
+
+    # Expiry is inclusive: at the expiry instant the override no longer applies.
+    ov = ManualOverride(space_slots=None, dhw_slots=[], expires_at=four)
+    R.check("is_expired at the expiry instant", ov.is_expired(four) is True)
+    R.check("not expired one second before it", ov.is_expired(four - timedelta(seconds=1)) is False)
+
+    # A single step with no step_length falls back to a 15-minute step.
+    try:
+        one = ov.channel_pins(CHANNEL_DHW, [two])
+    except Exception as err:  # noqa: BLE001 - the regression is a crash
+        one = f"{type(err).__name__}: {err}"
+    R.check("a one-step horizon gets one pin, forced off", one == [0.0], f"got {one!r}")
+
+    # build_override refuses an expiry equal to now; one second later is kept.
+    got = _raises_plan_error(
+        lambda: build_override(dhw_slots=None, space_slots=None, expires_at=ref, now=ref)
+    )
+    R.check("expires_at == now is refused as not in the future", got == "ManualPlanError", f"got {got}")
+    later = build_override(
+        dhw_slots=None, space_slots=None, expires_at=ref + timedelta(seconds=1), now=ref
+    )
+    R.check("expires_at one second after now is kept", later.expires_at == ref + timedelta(seconds=1))
+
+    # An expiry exactly on the window edge is kept as the caller wrote it (its
+    # own offset, which to_dict persists); only one past the edge is clamped.
+    utc_now = datetime(2026, 1, 15, 0, 0, tzinfo=timezone.utc)
+    plus1 = timezone(timedelta(hours=1))
+    edge = (utc_now + timedelta(hours=MANUAL_PLAN_WINDOW_HOURS)).astimezone(plus1)
+    on_edge = build_override(dhw_slots=None, space_slots=None, expires_at=edge, now=utc_now)
+    R.check(
+        "an expiry on the window edge keeps the caller's offset",
+        on_edge.to_dict()["expires_at"] == edge.isoformat(),
+        f"stored {on_edge.to_dict()['expires_at']} for {edge.isoformat()}",
+    )
+    past = build_override(
+        dhw_slots=None, space_slots=None, expires_at=edge + timedelta(seconds=1), now=utc_now
+    )
+    R.check(
+        "an expiry one second past the edge is clamped to the edge",
+        past.expires_at == edge and past.expires_at.utcoffset() == timedelta(0),
+        f"stored {past.expires_at.isoformat()}",
+    )
+
+
 def test_serialization(R: Results) -> None:
     R.section("Serialisation round-trip")
     now = START
@@ -963,7 +1048,6 @@ def test_quiet_window_arms(R: Results) -> None:
     try:
         _refuse_quiet(
             {CONF_QUIET_OFF_WINDOWS: "05:00-07:00"},
-            "apply_schedule_invalid_quiet_windows",
             "", "", "06:00-08:30",
         )
         refused = False
@@ -1694,6 +1778,7 @@ def _run() -> int:
     R = Results("Manual plan override")
     test_parsing(R)
     test_channel_semantics(R)
+    test_boundaries(R)
     test_serialization(R)
     test_pins_change_schedule(R)
     test_off_window_over_pins(R)

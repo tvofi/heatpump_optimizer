@@ -1977,6 +1977,211 @@ R.check(
 )
 
 
+# --- R11-D12-no-indoor-house: the cold rails with no indoor reading ---------
+R.section("R11-D12-no-indoor-house: the cold rails with no indoor reading")
+from plants import _NH_NOW, _NH_ROOMS_COLD, _NH_ROOMS_WARM, _nh_cycle, _nh_plan  # noqa: E402
+
+# The pump arbiter's cold rails (Carry 0): below COLD_RAIL_C an unknown room
+# counts as cold. With neither an indoor reading nor a room quorum the house is
+# house_level's stand-in -- here the plan's own 21.0, equal to its set-point, so
+# a rail reading it as a room sees no deficit. ``ArbiterInputs.house_measured``
+# is that unknown. Matrix: indoor present/absent x room quorum yes/no, at
+# -15 degC outside with a plan at 21.0. On two zones no room quorum measures
+# the house, since the rooms are no floor's. Each cell drives block_cold_lease,
+# boost's space floor and the hot-water lease past its cap from one real cycle.
+from heatpump_optimizer import pump_arbiter as _nh_pa  # noqa: E402
+from heatpump_optimizer import boost as _nh_boost  # noqa: E402
+_NH_ROOMS_NOQUORUM = {"climate.a": 17.0, "climate.b": None, "climate.c": None}
+
+
+def _nh_rails(indoor, rooms, two_zone=False, outdoor=-15.0, plan_c=21.0):
+    c = _nh_cycle(indoor, rooms, two_zone=two_zone, outdoor=outdoor,
+                  plan=_nh_plan([plan_c] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    inp = c.arbiter_inputs()
+    held = _nh_pa.ArbiterState()
+    held.dhw_since = _NH_NOW - timedelta(hours=2)
+    return (inp.house_measured, _nh_pa.block_cold_lease(inp, _NH_NOW),
+            _nh_boost.block_release_reason(c, "space", _NH_NOW, inp), _nh_pa._leased(inp, held, "dhw", _NH_NOW))
+
+
+_nh_rail_cells = {
+    "indoor 22, quorum": _nh_rails(22.0, _NH_ROOMS_COLD),
+    "indoor 22, no quorum": _nh_rails(22.0, _NH_ROOMS_NOQUORUM),
+    "indoor 20, quorum": _nh_rails(20.0, _NH_ROOMS_WARM),
+    "absent, quorum warm": _nh_rails(None, _NH_ROOMS_WARM),
+    "absent, quorum cold": _nh_rails(None, _NH_ROOMS_COLD),
+    "absent, no quorum": _nh_rails(None, _NH_ROOMS_NOQUORUM),
+    "absent, no rooms": _nh_rails(None, None),
+    "two-zone, absent, quorum warm": _nh_rails(None, _NH_ROOMS_WARM, two_zone=True),
+    "two-zone, indoor 22": _nh_rails(22.0, _NH_ROOMS_WARM, two_zone=True),
+}
+R.check(
+    "R11-D12-no-indoor-house: the cold rails read a stand-in house as unknown -- below -10 degC "
+    "the lease hands space heat back, the space block releases cold and the hot-water lease ends; "
+    "an indoor reading (either quorum) and a room quorum stay the room they measure",
+    _nh_rail_cells == {
+        "indoor 22, quorum": (True, False, None, "dhw"),
+        "indoor 22, no quorum": (True, False, None, "dhw"),
+        "indoor 20, quorum": (True, True, _nh_boost.RELEASE_COLD, None),
+        "absent, quorum warm": (True, False, None, "dhw"),
+        "absent, quorum cold": (True, True, _nh_boost.RELEASE_COLD, None),
+        "absent, no quorum": (False, True, _nh_boost.RELEASE_COLD, None),
+        "absent, no rooms": (False, True, _nh_boost.RELEASE_COLD, None),
+        "two-zone, absent, quorum warm": (False, True, _nh_boost.RELEASE_COLD, None),
+        "two-zone, indoor 22": (True, False, None, "dhw"),
+    },
+    str(_nh_rail_cells),
+)
+
+
+# Carry 978065f9 (R11-D12-no-indoor-learners): the duty-switch learner opens
+# an episode only on a space write with target_demand, the room under the plan.
+# A stand-in house is no room: with no indoor reading and no quorum the cycle
+# holds 21.0, and a plan at 22.0 would read that as demand. The room is
+# ``ArbiterInputs.room_c``, as the rails read it.
+def _nh_demand(indoor, rooms, two_zone=False):
+    c = _nh_cycle(indoor, rooms, two_zone=two_zone)
+    c._optimization_result = _nh_plan([22.0] * 8, start=_NH_NOW - timedelta(minutes=15))
+    held = _nh_pa.ArbiterState()
+    held.written["mode"] = (_nh_pa.pump_mode.MODE_HEAT, _NH_NOW)
+    seen, real = [], _nh_pa.duty_switch.note_mode_write
+    _nh_pa.duty_switch.note_mode_write = lambda learner, now, old, mode, ctx: seen.append(ctx.target_demand)
+    try:
+        _nh_pa._report_write(None, _nh_boost.held_for(c), held, c.arbiter_inputs(), "mode", None, _NH_NOW,
+                             _nh_pa.PumpCommand(mode=_nh_pa.pump_mode.MODE_HEAT, dhw_setpoint=None, space_setpoint=30.0))
+    finally:
+        _nh_pa.duty_switch.note_mode_write = real
+    return seen
+
+
+_nh_demands = {
+    "indoor 21": _nh_demand(21.0, None), "indoor 23": _nh_demand(23.0, None),
+    "absent, quorum cold": _nh_demand(None, _NH_ROOMS_COLD), "absent, quorum warm": _nh_demand(None, _NH_ROOMS_WARM),
+    "absent, no quorum": _nh_demand(None, _NH_ROOMS_NOQUORUM), "absent, no rooms": _nh_demand(None, None),
+    "two-zone, absent, quorum cold": _nh_demand(None, _NH_ROOMS_COLD, two_zone=True),
+}
+R.check(
+    "R11-D12-no-indoor-learners: the duty-switch learner's space demand reads a measured room under the "
+    "plan's 22.0 (indoor 21, a cold quorum) and none from a warm one or from the 21.0 stand-in (no "
+    "quorum, no rooms, two zones)",
+    _nh_demands == {
+        "indoor 21": [True], "indoor 23": [False], "absent, quorum cold": [True], "absent, quorum warm": [False],
+        "absent, no quorum": [False], "absent, no rooms": [False], "two-zone, absent, quorum cold": [False],
+    },
+    str(_nh_demands),
+)
+
+
+# arbiter_inputs reads the disinfection memo by attribute (the payment for the
+# house_measured line): True only on a True memo, never on None.
+_nh_dis = _nh_cycle(None, None)
+_nh_memo = {}
+for _nh_m in (None, False, True):
+    _nh_dis._legionella.disinfect.memo = _nh_m
+    _nh_memo[_nh_m] = _nh_dis.arbiter_inputs().disinfecting
+R.check(
+    "R11-D12-no-indoor-house: the arbiter's disinfecting flag is the legionella guard's memo, True only on True",
+    _nh_memo == {None: False, False: False, True: True},
+    str(_nh_memo),
+)
+
+# Boost's room floor (the space block releases at 15.0 + 0.3 degC) at 5 degC
+# outside: a plan at 15.0 is the stand-in with no quorum, not a room at the floor.
+_NH_ROOMS_FLOOR = {"climate.a": 15.0, "climate.b": 15.2}
+_nh_floor = {k: _nh_rails(i, r, outdoor=5.0, plan_c=15.0)[2] for k, i, r in (
+    ("indoor 15", 15.0, _NH_ROOMS_NOQUORUM), ("absent, quorum at the floor", None, _NH_ROOMS_FLOOR),
+    ("absent, no quorum", None, _NH_ROOMS_NOQUORUM))}
+R.check(
+    "R11-D12-no-indoor-house: boost's room floor releases the space block on a measured house at "
+    "the floor (indoor or room quorum), never on the plan's stand-in",
+    _nh_floor == {"indoor 15": _nh_boost.RELEASE_ROOM, "absent, quorum at the floor": _nh_boost.RELEASE_ROOM,
+                  "absent, no quorum": None},
+    str(_nh_floor),
+)
+
+# The merge with main's resume margins (boost.RESUME_ROOM_K, RESUME_OUTDOOR_K):
+# a held-off space block resumes only past each threshold plus its margin, and
+# the stand-in house stays unknown there too. Cells (resume, plain): the room
+# floor 0.2 K above its line (plan 15.5 at 5 degC); the cold lease 0.3 K over a
+# 21.0 plan at -15 degC; and 0.5 K above the cold rail with a warm room.
+def _nh_resume(indoor, rooms, outdoor, plan_c):
+    c = _nh_cycle(indoor, rooms, outdoor=outdoor, plan=_nh_plan([plan_c] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    inp = c.arbiter_inputs()
+    return tuple(_nh_boost.block_release_reason(c, "space", _NH_NOW, inp, resume=r) for r in (True, False))
+
+
+_NH_RAIL_NEAR = _nh_pa.COLD_RAIL_C + 0.5
+_nh_resumes = {
+    "floor, indoor 15.5": _nh_resume(15.5, None, 5.0, 15.5),
+    "floor, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, 5.0, 15.5),
+    "cold, indoor 21.3": _nh_resume(21.3, None, -15.0, 21.0),
+    "cold, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, -15.0, 21.0),
+    "near rail, indoor 23": _nh_resume(23.0, None, _NH_RAIL_NEAR, 21.0),
+    "near rail, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, _NH_RAIL_NEAR, 21.0),
+}
+R.check(
+    "R11-D12-no-indoor-learners x resume margins: a held-off space block's resume test widens a measured "
+    "room's floor and cold lease by their margins, never reads the stand-in as a room at the floor, and "
+    "below the widened rail reads it as unknown (cold)",
+    _nh_resumes == {
+        "floor, indoor 15.5": (_nh_boost.RELEASE_ROOM, None),
+        "floor, absent, no quorum": (None, None),
+        "cold, indoor 21.3": (_nh_boost.RELEASE_COLD, None),
+        "cold, absent, no quorum": (_nh_boost.RELEASE_COLD, _nh_boost.RELEASE_COLD),
+        "near rail, indoor 23": (None, None),
+        "near rail, absent, no quorum": (_nh_boost.RELEASE_COLD, None),
+    },
+    str(_nh_resumes),
+)
+
+
+
+R.section("R11-SEAM-product-text: the diagnose button's refusal carries no worker text (#3798)")
+# The button's twin of the diagnose_interval action's check in
+# tests/features_surface.py. When the worker cannot run the diagnosis, the
+# worker's English goes to the log, never into the refusal: not into a
+# placeholder and not into the English fallback str(err) returns.
+from harness import ha_setup_entry as _dg_setup_entry  # noqa: E402
+from homeassistant.exceptions import HomeAssistantError as _DgHAE  # noqa: E402
+
+import heatpump_optimizer as _dg_integ  # noqa: E402
+from heatpump_optimizer import button as _dg_button  # noqa: E402
+from heatpump_optimizer.coordinator import ProcessWorkerUnavailable as _DgWorkerDown  # noqa: E402
+
+_dg_hass = FakeHass()
+_dg_at = _ca_dt.now().replace(minute=0, second=0, microsecond=0)
+_dg_hass.states.set("sensor.prices", FakeState("0.5", attributes={"raw_today": [
+    {"start": (_dg_at + timedelta(hours=h)).isoformat(), "value": 0.5} for h in range(48)]}))
+_dg_entry = FakeEntry(data={"price_source": "entity", "price_entity": "sensor.prices",
+                            "weather_entity": "weather.home"})
+_asyncio.run(_dg_setup_entry(_dg_integ, _dg_hass, _dg_entry))
+
+
+async def _dg_worker_down():
+    raise _DgWorkerDown("process worker cannot start: dg-planted")
+
+
+_dg_coord = _dg_entry.runtime_data
+_dg_coord.async_diagnose_interval = _dg_worker_down
+try:
+    _asyncio.run(_dg_button.DiagnoseIntervalButton(_dg_coord, _dg_entry).async_press())
+    _dg_err = None
+except Exception as _dg_raised:  # noqa: BLE001 - the refusal IS the measurement
+    _dg_err = _dg_raised
+finally:
+    del _dg_coord.async_diagnose_interval
+R.check(
+    "the diagnose button refuses a worker failure as diagnose_interval_failed with no "
+    "worker text in its placeholders or its English fallback (#3798)",
+    isinstance(_dg_err, _DgHAE)
+    and _dg_err.translation_key == "diagnose_interval_failed"
+    and dict(_dg_err.translation_placeholders or {}) == {"entry_ids": _dg_entry.entry_id}
+    and "dg-planted" not in str(_dg_err),
+    f"raised {type(_dg_err).__name__}: key={getattr(_dg_err, 'translation_key', None)!r} "
+    f"placeholders={getattr(_dg_err, 'translation_placeholders', None)!r} str={str(_dg_err)!r}",
+)
+
+
 R.section("R11-MUTPIN-pump-arbiter: the arbiter's boundaries -- the echo window, the set-point tolerance, the lease's warm room")
 
 

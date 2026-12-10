@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.baseline_load_array CMP_BOUND 19e7fefe",
+  "old": "        if values.size >= n_steps:",
+  "reason": "`values.size > n_steps` differs from `>=` only at values.size == n_steps, where the mutant concatenates `np.full(0, ...)` onto `values`: the same float64 values in the same order. The one difference is that the result is a new array rather than a view of the configured list's array, separable only by a caller writing into the returned array and reading the config back; no caller writes into it (the same argument as the recorded _stash_price_horizon bafde796). Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

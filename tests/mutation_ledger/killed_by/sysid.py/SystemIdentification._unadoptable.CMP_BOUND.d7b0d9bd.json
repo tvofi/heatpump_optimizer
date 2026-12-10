@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._unadoptable CMP_BOUND d7b0d9bd",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        dt = utc_elapsed_seconds(rows[-1].when, rows[-2].when) / 3600.0 if len(rows) > 1 else 0.25",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CMP_BOUND (`if len(rows) >= 1`) fails the `R11-MUTPIN-sysid d7b0d9bd` check of tests/guard_pins.py, which requires one settle row to return None without raising (mutant: IndexError on rows[-2]); NULL mutant survived."
+}

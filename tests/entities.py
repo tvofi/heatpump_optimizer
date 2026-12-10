@@ -5363,9 +5363,6 @@ P6_CONSUMER_MODULES = {
 #: Seed fields the flow's own install legitimately leaves at the constructor
 #: default across solves, each with the reason. Not a place to park a finding.
 P6_SEED_DEFAULTS_DECLARED = {
-    "room_temperature": "no indoor thermometer: tvofi's A3(e) ruling (D8-s2-01, F7.3)",
-    "upper_floor_temperature": "no indoor thermometer: tvofi's A3(e) ruling (D8-s2-01, F7.3)",
-    "lower_floor_temperature": "no indoor thermometer: tvofi's A3(e) ruling (D8-s2-01, F7.3)",
     "buffer_tank_temperature": "the flow's install configures no buffer tank",
     "solar_radiation": "the run's clock is 00:00 UTC in January, where 0 W/m2 is the truth",
 }
@@ -10842,6 +10839,246 @@ for _lang, _code, _texts in (("strings.json", "en", strings), *(
         f"{len(_history)}: " + ", ".join(_history[:6]),
     )
 
+# R11-SEAM-product-text: the shipped copy follows one convention per language
+# and carries what the code fills in. Each rule reads every shipped surface:
+# the catalogues, the card's STRINGS and, for English, services.yaml and the
+# blueprints. Each is shown to fire on a planted defect, so an empty finding
+# list is a reading and not a detector that cannot see.
+import yaml as _pt_yaml  # noqa: E402
+
+
+def _pt_card_tables():
+    """The card's STRINGS, per language, as the browser evaluates them."""
+    src = (ROOT / "www" / "heatpump-optimizer-card.js").read_text(encoding="utf-8")
+    start = src.index("const STRINGS = {")
+    end = src.index("\n};\n", start) + 3
+    # The table is read on stdin, not as a `-e` argument: one argv string is
+    # capped at 128 KiB on Linux (MAX_ARG_STRLEN), and the table is larger.
+    out = subprocess.run(
+        ["node", "-"],
+        input=src[start:end] + "\nprocess.stdout.write(JSON.stringify(STRINGS));",
+        capture_output=True, text=True, check=True,
+    ).stdout
+    return json.loads(out)
+
+
+_PT_CARD = _pt_card_tables()
+
+
+def _pt_leaves(data, prefix=""):
+    if isinstance(data, dict):
+        return [hit for key, value in data.items()
+                for hit in _pt_leaves(value, f"{prefix}.{key}" if prefix else str(key))]
+    if isinstance(data, list):
+        return [hit for i, value in enumerate(data)
+                for hit in _pt_leaves(value, f"{prefix}[{i}]")]
+    return [(prefix, data)] if isinstance(data, str) else []
+
+
+_PT_PLACEHOLDER = re.compile(r"\{(\w+)\}")
+
+
+def _pt_placeholder_drift(source, translated):
+    """Leaves whose {placeholders} differ from the English source's."""
+    theirs = dict(_pt_leaves(translated))
+    return sorted(
+        path for path, text in _pt_leaves(source)
+        if path in theirs
+        and set(_PT_PLACEHOLDER.findall(text)) != set(_PT_PLACEHOLDER.findall(theirs[path]))
+    )
+
+
+for _lang in SHIPPED_LANGS:
+    _pt_drift = _pt_placeholder_drift(strings, files[_lang])
+    R.check(
+        f"{_lang}.json: every text names the same {{placeholders}} as strings.json "
+        "(a renamed or dropped one renders raw or empty)",
+        not _pt_drift,
+        f"{len(_pt_drift)}: {_pt_drift[:6]}",
+    )
+_pt_planted = json.loads(json.dumps(files["de"]))
+_pt_planted["exceptions"]["simulate_plan_no_plan"]["message"] = "{entry_id}"
+R.check(
+    "the placeholder rule reads a renamed placeholder as drift",
+    _pt_placeholder_drift(strings, _pt_planted) == ["exceptions.simulate_plan_no_plan.message"],
+    f"{_pt_placeholder_drift(strings, _pt_planted)}",
+)
+
+# An English label quoted inside a translated text is a label the reader never
+# sees on their own screen: the translation names it in its own words. A label
+# is an entity or step name, a title, a field, a selector option or a state,
+# and every card string; one spelled the same in both languages is its own.
+_PT_LABEL_PATH = re.compile(
+    r"(^|\.)(name|title)$|\.(data|state|options|sections)\.[^.]+(\.name)?$"
+)
+_PT_QUOTED = {"de": re.compile(r"„([^“\n]{1,80})“"), "sv": re.compile(r"\"([^\"\n]{1,80})\"")}
+
+
+def _pt_labels(catalogue, card):
+    return {
+        text.casefold() for path, text in _pt_leaves(catalogue) if _PT_LABEL_PATH.search(path)
+    } | {text.casefold() for text in card.values() if isinstance(text, str)}
+
+
+_PT_EN_LABELS = _pt_labels(strings, _PT_CARD["en"])
+
+
+def _pt_english_left(lang, catalogue):
+    own = _pt_labels(catalogue, _PT_CARD.get(lang, {}))
+    return sorted(
+        f"{path}: {quoted}"
+        for path, text in _pt_leaves(catalogue)
+        for quoted in _PT_QUOTED[lang].findall(text)
+        if quoted.casefold() in _PT_EN_LABELS and quoted.casefold() not in own
+    )
+
+
+for _lang in sorted(_PT_QUOTED):
+    _pt_left = _pt_english_left(_lang, files[_lang])
+    R.check(
+        f"{_lang}.json quotes no English label in place of its own (D6-s6-01)",
+        not _pt_left,
+        f"{len(_pt_left)}: {_pt_left[:6]}",
+    )
+_pt_planted = json.loads(json.dumps(files["de"]))
+_pt_planted["services"]["restore_learned_snapshot"]["description"] += " „Restore learned snapshot“"
+R.check(
+    "the English-label rule reads a quoted English label as left untranslated",
+    len(_pt_english_left("de", _pt_planted)) == 1 and set(_PT_QUOTED) <= set(SHIPPED_LANGS),
+    f"{_pt_english_left('de', _pt_planted)}",
+)
+
+# Titles are sentence case in English and Swedish (Home Assistant's style
+# guide): after the first word only a proper noun or an acronym is capitalised.
+_PT_PROPER = {"Heat", "Pump", "Optimizer", "Home", "Assistant", "Tibber", "Nord",
+              "Pool", "Open", "Meteo", "Modbus", "Nibe"}
+
+
+def _pt_title_case(catalogue):
+    bad = []
+    for path, text in _pt_leaves(catalogue):
+        if not re.search(r"(^|\.)title$", path):
+            continue
+        words = re.findall(r"[^\W\d_][\w'-]*", text)
+        for word in words[1:]:
+            head = word.split("-")[0]
+            if head[:1].isupper() and not head.isupper() and head not in _PT_PROPER:
+                bad.append(f"{path}: {text}")
+                break
+    return sorted(bad)
+
+
+for _lang, _texts in (("strings", strings), ("en", files["en"]), ("sv", files["sv"])):
+    _pt_titles = _pt_title_case(_texts)
+    R.check(
+        f"{_lang}: every title is sentence case (D4-s3-06)",
+        not _pt_titles,
+        f"{len(_pt_titles)}: {_pt_titles[:6]}",
+    )
+R.check(
+    "the sentence-case rule reads a title-case title and passes the proper nouns",
+    _pt_title_case({"title": "Temperature Settings"}) == ["title: Temperature Settings"]
+    and not _pt_title_case({"title": "Heat Pump Optimizer setup (DHW, Nord Pool)"}),
+)
+
+# One quote style per language (D4-s3-07): German writes „…“, English and
+# Swedish the straight quote. A straight quote right after "=" is markup (an
+# HTML attribute in a card string), not copy. Every shipped language needs a
+# rule here, so a new one cannot ship without its own.
+_PT_STYLE_BAD = {
+    "de": re.compile(r"(?<!=)\"[^\"\n]{1,80}\""),
+    "en": re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”"),
+    "sv": re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”"),
+}
+_PT_BARE_C = re.compile(r"\b\d+(?:[.,]\d+)? C\b")
+
+
+def _pt_surfaces(lang):
+    out = [(f"{lang}.json:{p}", t) for p, t in _pt_leaves(files[lang])]
+    out += [(f"card.{lang}:{k}", v) for k, v in _PT_CARD.get(lang, {}).items() if isinstance(v, str)]
+    if lang == "en":
+        out += [(f"strings.json:{p}", t) for p, t in _pt_leaves(strings)]
+        out += [(f"services.yaml:{p}", t)
+                for p, t in _pt_leaves(_pt_yaml.safe_load((ROOT / "services.yaml").read_text()))]
+        for _bp in sorted(Path("blueprints").rglob("*.yaml")):
+            out += [(f"{_bp.name}:{p}", t) for p, t in _pt_leaves(
+                _pt_yaml.load(_bp.read_text(encoding="utf-8"), Loader=_PtBlueprintLoader))]
+    return out
+
+
+class _PtBlueprintLoader(_pt_yaml.SafeLoader):
+    """SafeLoader that reads a blueprint's !input tags as their names."""
+
+
+_PtBlueprintLoader.add_constructor("!input", lambda loader, node: loader.construct_scalar(node))
+
+R.check(
+    "every shipped language has a quote-style rule",
+    set(_PT_STYLE_BAD) == set(SHIPPED_LANGS),
+    f"rules {sorted(_PT_STYLE_BAD)} vs shipped {sorted(SHIPPED_LANGS)}",
+)
+for _lang in SHIPPED_LANGS:
+    _pt_surf = _pt_surfaces(_lang)
+    _pt_style = [f"{w}: {m}" for w, t in _pt_surf for m in _PT_STYLE_BAD[_lang].findall(t)]
+    R.check(
+        f"{_lang}: every quotation uses the language's one quote style (D4-s3-07)",
+        not _pt_style and len(_pt_surf) > 100,
+        f"{len(_pt_style)}: {_pt_style[:6]}",
+    )
+    _pt_c = [f"{w}: {m}" for w, t in _pt_surf for m in _PT_BARE_C.findall(t)]
+    R.check(
+        f"{_lang}: a temperature carries its degree sign (no bare '15 C')",
+        not _pt_c,
+        f"{len(_pt_c)}: {_pt_c[:6]}",
+    )
+R.check(
+    "the quote-style and degree rules fire on the shapes they forbid and pass markup",
+    _PT_STYLE_BAD["de"].search('Nutze "Steuern"') is not None
+    and _PT_STYLE_BAD["de"].search('<span class="cheaper">') is None
+    and _PT_STYLE_BAD["en"].search("use “Control”") is not None
+    and _PT_STYLE_BAD["sv"].search('använd "Styr"') is None
+    and _PT_BARE_C.search("drops 1.5 C") is not None
+    and _PT_BARE_C.search("drops 1.5 °C") is None,
+)
+
+
+# A description placeholder the flow passes must be one its step's text shows:
+# Home Assistant renders only the {names} in the description, so any other is
+# dead weight that reads as if the screen said something (D4-s2-51).
+def _pt_literal_placeholders(tree):
+    found = []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr in ("async_show_form", "async_show_menu")):
+            continue
+        kw = {k.arg: k.value for k in node.keywords}
+        step, holders = kw.get("step_id"), kw.get("description_placeholders")
+        if isinstance(step, ast.Constant) and isinstance(holders, ast.Dict):
+            found += [(step.value, k.value, node.lineno) for k in holders.keys
+                      if isinstance(k, ast.Constant)]
+    return found
+
+
+def _pt_unrendered(found):
+    def shown(step_id):
+        return "".join(
+            json.dumps(strings.get(flow, {}).get("step", {}).get(step_id, {}))
+            for flow in ("config", "options"))
+    return sorted(f"{step}.{name} (config_flow.py:{line})" for step, name, line in found
+                  if "{" + name + "}" not in shown(step))
+
+
+_pt_flow = _pt_literal_placeholders(ast.parse((ROOT / "config_flow.py").read_text()))
+R.check(
+    "every literal description placeholder config_flow passes is shown by its step's text",
+    not _pt_unrendered(_pt_flow) and len(_pt_flow) >= 1,
+    f"{len(_pt_flow)} read; unrendered: {_pt_unrendered(_pt_flow)}",
+)
+R.check(
+    "the placeholder-render rule reads a placeholder no text shows as dead",
+    _pt_unrendered([("user", "tibber_info", 1)]) == ["user.tibber_info (config_flow.py:1)"],
+)
+
 # R11-OWNER-LEGAL-STRINGS (owner order 2026-12-03): the UI speaks in the
 # product's voice, so three legal-risk shapes are pinned per shipped language.
 # (1) The first setup screen carries the experimental, no-warranty, hobby
@@ -11627,6 +11864,21 @@ R.check("null control: the disinfection repair reworded to 'six hours' is one fi
 # word it spells out, as "three" for REFIT_SETTLED_DAYS, which the numbers row above pins). A key or message passed
 # through a parameter of the raising function is read at every call of it, as a pair. A computed message (`str(err)`,
 # `comfort_band.describe(...)`, a caller's `reason`) has no literal of its own to judge; it is counted, not matched.
+# A key built from a code (#3798: f"windows_{reason}", or a conditional of two) is judged as every catalogue key it
+# can name, and a template that names none is a finding; an exception a helper returns for its caller to raise is
+# read like one raised in place.
+def _ut_keys(key, catalogue: dict) -> list[str] | None:
+    if isinstance(key, ast.Constant) and isinstance(key.value, str):
+        return [key.value]
+    if isinstance(key, ast.IfExp):
+        body, orelse = _ut_keys(key.body, catalogue), _ut_keys(key.orelse, catalogue)
+        return None if body is None or orelse is None else body + orelse
+    if isinstance(key, ast.JoinedStr):
+        rx = "".join(_re.escape(v.value) if isinstance(v, ast.Constant) else r"\w+" for v in key.values)
+        return sorted(k for k in catalogue if _re.fullmatch(rx, k)) or None
+    return None
+
+
 def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, list[str]]:
     matched, computed, out = 0, 0, []
     for name, text in sorted(sources.items()):
@@ -11644,12 +11896,13 @@ def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, lis
                             call.args[at] if at < len(call.args) else None)
 
             for node in ast.walk(fn):
-                if not (isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call)):
+                exc = node.exc if isinstance(node, ast.Raise) else node.value if isinstance(node, ast.Return) else None
+                if not isinstance(exc, ast.Call):
                     continue
-                kw = {k.arg: k.value for k in node.exc.keywords}
-                if "translation_key" not in kw:
+                kw = {k.arg: k.value for k in exc.keywords}
+                if "translation_key" not in kw or (isinstance(node, ast.Return) and "translation_domain" not in kw):
                     continue
-                key, msg = kw["translation_key"], node.exc.args[0] if node.exc.args else None
+                key, msg = kw["translation_key"], exc.args[0] if exc.args else None
                 through = any(isinstance(n, ast.Name) and n.id in params for n in (key, msg))
                 sites = [c for c in calls if c.func.id == fn.name] if through else [None]
                 if not sites:
@@ -11657,24 +11910,27 @@ def _ut_fallback_findings(sources: dict, catalogue: dict) -> tuple[int, int, lis
                 for call in sites:
                     k, m = (n if call is None else passed(n, call) for n in (key, msg))
                     where = f"{name}:{node.lineno if call is None else call.lineno}"
-                    if not (isinstance(k, ast.Constant) and isinstance(k.value, str)):
+                    keys = _ut_keys(k, catalogue) if k is not None else None
+                    if keys is None:
                         out.append(f"{where}: the translation key {ast.unparse(k) if k else None} is not a literal")
                         continue
-                    want = (catalogue.get(k.value) or {}).get("message")
-                    if want is None:
-                        out.append(f"{where}: no catalogue message for {k.value}")
-                        continue
-                    if isinstance(m, ast.Constant) and isinstance(m.value, str):
-                        parts = [m.value]
-                    elif isinstance(m, ast.JoinedStr):
-                        parts = [v.value if isinstance(v, ast.Constant) else None for v in m.values]
-                    else:
-                        computed += 1
-                        continue
-                    if _re.fullmatch("".join(".+?" if p is None else _re.escape(p) for p in parts), want, _re.S):
-                        matched += 1
-                    else:
-                        out.append(f"{where}: the fallback {ast.unparse(m)[:90]!r} is not {k.value}'s message {want!r}")
+                    for key_name in keys:
+                        want = (catalogue.get(key_name) or {}).get("message")
+                        if want is None:
+                            out.append(f"{where}: no catalogue message for {key_name}")
+                            continue
+                        if isinstance(m, ast.Constant) and isinstance(m.value, str):
+                            parts = [m.value]
+                        elif isinstance(m, ast.JoinedStr):
+                            parts = [v.value if isinstance(v, ast.Constant) else None for v in m.values]
+                        else:
+                            computed += 1
+                            continue
+                        if _re.fullmatch("".join(".+?" if p is None else _re.escape(p) for p in parts), want, _re.S):
+                            matched += 1
+                        else:
+                            out.append(f"{where}: the fallback {ast.unparse(m)[:90]!r} is not {key_name}'s message "
+                                       f"{want!r}")
     return matched, computed, out
 
 
@@ -11696,6 +11952,12 @@ R.check("null control: the factory reset's merge-base fallback ('nothing was cha
         "a planted message passed through _raise_update_failed are three findings",
         len(_ut_fallback_findings(_ut_planted, _UT_STRINGS["exceptions"])[2]) == 3,
         repr(_ut_fallback_findings(_ut_planted, _UT_STRINGS["exceptions"])[2]))
+
+
+R.check("null control: a key template is every catalogue key it names, and one that names none is unreadable",
+        len(_ut_keys(ast.parse('f"windows_{reason}"', mode="eval").body, _UT_STRINGS["exceptions"]) or []) == 6
+        and _ut_keys(ast.parse('f"nowhere_{reason}"', mode="eval").body, _UT_STRINGS["exceptions"]) is None
+        and _ut_keys(ast.parse('"a" if c else f"b_{x}"', mode="eval").body, {"a": 1}) is None)
 
 
 R.check("simulate_plan is documented", "simulate_plan" in services)
@@ -17085,6 +17347,10 @@ R.check(
     _svc_entry.options.get(const.CONF_DAY_START_HOUR) == 6
     and _svc_entry.options.get(const.CONF_DAY_END_HOUR) == 21,
 )
+# Hot water on for the setpoint checks: apply_topology just turned it off, and
+# an entry with no hot water stores no hot-water key (R11-D12-apply-schedule-dhw).
+_svc_dhw_was = _svc_entry.options.get(const.CONF_DHW_ENABLED)
+_svc_entry.options[const.CONF_DHW_ENABLED] = True
 _svc_call(
     const.SERVICE_APPLY_SCHEDULE,
     {"dhw_setpoint": 52.0, "target_temperature": 20.5},
@@ -17113,6 +17379,7 @@ R.check(
 # Later checks on this entry treat an absent target as "never written".
 _svc_entry.options.pop(const.CONF_DHW_SETPOINT, None)
 _svc_entry.options.pop(const.CONF_TARGET_TEMP, None)
+_svc_entry.options[const.CONF_DHW_ENABLED] = _svc_dhw_was
 
 # R11-LATE-P1-OPTIONS: the deadband check reads the stored half of its pair the
 # way the entry's parse does. A wrong-typed stored setpoint or minimum (written
@@ -17189,8 +17456,11 @@ R.check(
 # failing at 03:00 about a ceiling it never mentioned.
 _pre_hass = FakeHass()
 _seed_prices(_pre_hass)  # #924
+# A hot-water install, as the automation implies: an entry without hot water
+# stores no hot-water key (R11-D12-apply-schedule-dhw).
 _pre_entry = FakeEntry(
-    data={**_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home"}
+    data={**_OFFLINE_PRICES, const.CONF_WEATHER_ENTITY: "weather.home",
+          const.CONF_DHW_ENABLED: True}
 )
 _pre_entry.options = {const.CONF_TARGET_TEMP: 24.0}   # max stays at 23.0
 asyncio.run(ha_setup_entry(integration, _pre_hass, _pre_entry))
@@ -28702,6 +28972,71 @@ R.check(
     f"claiming: {_ptp_claiming}",
 )
 
+# The card's reason labels for the same two codes (carry ce7e3bb7) are held to
+# the same detector: its labels once said "needed now" and "while electricity
+# is cheap", which the classifier decides for neither. The replaced labels
+# are the control.
+_ptp_card_claiming = sorted(
+    f"{lang}.reasons.{key}"
+    for lang, table in _PT_CARD.items()
+    for key, rx in _ptp_claim.items()
+    if rx.search(table[f"reasons.{key}"])
+)
+R.check(
+    "no card dhw_preheat label claims a price and no dhw_window label claims "
+    "the present, in any language",
+    not _ptp_card_claiming and set(_PT_CARD) >= set(SHIPPED_LANGS),
+    f"claiming: {_ptp_card_claiming}",
+)
+R.check(
+    "the claim detector reads every replaced card label as a claim",
+    all(_ptp_claim["dhw_window"].search(s) for s in (
+        "Hot water needed now", "Varmvatten behövs nu", "Warmwasser wird jetzt benötigt"))
+    and all(_ptp_claim["dhw_preheat"].search(s) for s in (
+        "Charging the tank while electricity is cheap", "Laddar tanken medan elen är billig",
+        "Speicher laden, solange Strom günstig ist")),
+)
+
+# The hot water hysteresis help says a charge already under way at the
+# current step is kept. drop_unstartable is driven on a two-step run at the
+# first step, on a tank already above its start temperature. Under way, the
+# run stays; not under way, it goes. So "may already be running", the text this
+# replaced, describes a guess the code does not make (D6-s2-01).
+from heatpump_optimizer.dhw_start import drop_unstartable as _ptp_drop  # noqa: E402
+
+_ptp_run = _ptp_np.array([2.0, 2.0, 0.0])
+_ptp_below = _ptp_np.full(3, 50.0)
+
+
+def _ptp_warm(_plan):
+    return _ptp_np.full(3, 60.0)
+
+
+R.check(
+    "a first-step charge under way is kept on a tank above its start "
+    "temperature, and dropped when none is under way",
+    list(_ptp_drop(_ptp_run, _ptp_below, _ptp_warm, charge_running=True)) == [2.0, 2.0, 0.0]
+    and list(_ptp_drop(_ptp_run, _ptp_below, _ptp_warm, charge_running=False)) == [0.0, 0.0, 0.0],
+)
+_PTP_MAY_RUN = re.compile(r"may already be running|kan redan pågå|schon laufen kann")
+_ptp_hyst = {
+    _p.name: json.loads(_p.read_text(encoding="utf-8"))["options"]["step"]["entities_pump"][
+        "data_description"]["dhw_hysteresis_entity"]
+    for _p in [ROOT / "strings.json", *sorted((ROOT / "translations").glob("*.json"))]
+}
+R.check(
+    "no hysteresis help says a first-step charge only may be running",
+    len(_ptp_hyst) >= 4 and not [n for n, t in _ptp_hyst.items() if _PTP_MAY_RUN.search(t)],
+    f"{[n for n, t in _ptp_hyst.items() if _PTP_MAY_RUN.search(t)]}",
+)
+R.check(
+    "the may-be-running detector reads the three replaced sentences",
+    all(_PTP_MAY_RUN.search(s) for s in (
+        "a charge planned for the current step is kept, as it may already be running",
+        "en laddning som planerats för det aktuella steget behålls, eftersom den kan redan pågå",
+        "eine für den aktuellen Schritt geplante Ladung bleibt, da sie schon laufen kann")),
+)
+
 # (2) set_thermal_parameters' rain multiplier description names two rain
 # rates: the one from which the whole multiplier applies, then the one at or
 # below which none does. Both are read from every shipped text, in that
@@ -32093,6 +32428,10 @@ _SHELL_NOT_A_STEP = {
     ("tests/throwaway_git.py", "self_test"): "sources tests/throwaway_git.sh",
     ("tests/entities.py", "_cir_once_count"): "two lines of tools/coverage/coverage_tree.sh",
     ("tools/audit/judge_batch.py", "run"): "a judge's own command line",
+    # Read since #4172 moved gh_calls.py out of INERT (replan.py imports its
+    # STAMP). Its self-test's `via` probes are one-line gh calls whose logged
+    # parent must read exactly `sh -c`; an errexit flag would change that argv.
+    ("tools/audit/seat/gh_calls.py", "run"): "the gh shim self-test's own probe lines",
 }
 
 
@@ -45244,6 +45583,10 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("coordinator.py", "_command_frequency"): 1, ("disinfection.py", "_write"): 2,
         ("disinfection.py", "release"): 1, ("pump_arbiter.py", "_write"): 1,
         ("pump_arbiter.py", "switch_supply"): 1,
+        # R11-SEAM-product-text (#3798): a diagnosis the user asked for that the
+        # worker could not run, its cause logged instead of spliced into the
+        # translated refusal; one line per press or service call.
+        ("services.py", "handle_diagnose_interval"): 1, ("button.py", "async_press"): 1,
     },
 }
 _R10_LOG_ALLOWED = {k: n for group in _R10_LOG_ALLOWED_BY_REASON.values() for k, n in group.items()}
@@ -46798,6 +47141,128 @@ R.check(
     and _ffz_brg.file_raises(_ffz.MANIFEST, _FFZ_MAN_TEXT, _ffz_down) == []
     and _ffz_brg.file_raises(_ffz.MANIFEST, _FFZ_MAN_TEXT, _FFZ_MAN_TEXT) == [],
     f"rules {_ffz_rules}; {str(_ffz_raises)[:500]}",
+)
+
+
+# R11-MUTPIN-sensor: the entity-state behaviours sensor.py's unpinned GUARD_OFF,
+# CMP_BOUND and RAISE_DEL sites carry, each driven on the input that separates
+# the branch from its fall-through (tests/mutation_ledger/killed_by/sensor.py/).
+_mp_when = datetime(2026, 1, 2, 3, 4, tzinfo=UTC)
+_mp_status = sensor.OptimizationStatusSensor(FakeCoordinator({"optimization_status": "optimal"}), ENTRY)
+_mp_next = sensor.NextOptimizationSensor(FakeCoordinator({"next_optimization": _mp_when}), ENTRY)
+_mp_last = sensor.LastOptimizationSensor(FakeCoordinator({"last_optimization": _mp_when}), ENTRY)
+R.check(
+    "mutpin: the solver status, next and last optimisation sensors publish the payload's own value",
+    _mp_status.native_value == "optimal"
+    and _mp_next.native_value == _mp_when and _mp_last.native_value == _mp_when,
+    f"{_mp_status.native_value!r} {_mp_next.native_value!r} {_mp_last.native_value!r}",
+)
+
+
+def _mp_solar(diagnostics):
+    return sensor.SolarIrradianceSensor(
+        FakeCoordinator({**DATA, "solar_diagnostics": diagnostics}), ENTRY
+    ).extra_state_attributes
+
+
+_mp_solar_attrs, _mp_solar_bare = _mp_solar({"mp_probe": 1}), _mp_solar({})
+R.check(
+    "mutpin: the solar irradiance sensor merges the published solar diagnostics into its attributes, "
+    "and an empty block adds nothing",
+    _mp_solar_attrs.get("mp_probe") == 1 and "mp_probe" not in _mp_solar_bare,
+    f"{_mp_solar_attrs.get('mp_probe')!r}",
+)
+
+
+def _mp_insight(urgency, solar):
+    return sensor.PredictiveInsightSensor(FakeCoordinator({**DATA, "predictive_info": {
+        "pre_heat_urgency": urgency, "solar_reduction_factor": solar,
+    }}), ENTRY).native_value
+
+
+# The two thresholds are strict: 0.8 solar reduction and 0.5 urgency are the
+# last values that read normal; just past each, the other state.
+_mp_insights = (
+    _mp_insight(0, 0.8), _mp_insight(0, 0.79), _mp_insight(0.5, 1.0), _mp_insight(0.9, 1.0),
+)
+R.check(
+    "mutpin: predictive insight reads normal on exactly 0.8 solar reduction and exactly 0.5 urgency, "
+    "solar_anticipation below 0.8 and pre_heating above 0.5",
+    _mp_insights == ("normal", "solar_anticipation", "normal", "pre_heating"),
+    repr(_mp_insights),
+)
+_mp_plan_states = {}
+for _mp_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
+    _mp_key = _mp_cls._plan_key
+    try:
+        _mp_none = _mp_cls(FakeCoordinator(None), ENTRY).native_value
+    except AttributeError as _mp_err:
+        _mp_none = f"raised {_mp_err}"
+    _mp_slot = {"start": "2026-01-01T00:00:00+00:00"}
+    _mp_plan_states[_mp_cls.__name__] = (
+        _mp_none,
+        _mp_cls(FakeCoordinator({_mp_key: {"slots": [_mp_slot], "active_now": True}}), ENTRY).native_value,
+        _mp_cls(FakeCoordinator({_mp_key: {"slots": [_mp_slot, _mp_slot], "active_now": False}}), ENTRY).native_value,
+    )
+R.check(
+    "mutpin: both plan sensors read 'no plan' before the first refresh (data None), 'heating now' on an "
+    "active plan, and the slot count on an inactive one",
+    all(v == ("no plan", "heating now", "2 slots planned") for v in _mp_plan_states.values()),
+    repr(_mp_plan_states),
+)
+_mp_contract = sensor.ContractComparisonSensor(
+    FakeCoordinator({k: v for k, v in DATA.items() if k != "contract_comparison"}), ENTRY
+)
+R.check(
+    "mutpin: the contract comparison sensor without a configured comparison waits for its configuration, "
+    "not for a settled month",
+    _mp_contract._waiting_for == "contract_comparison_configuration",
+    repr(_mp_contract._waiting_for),
+)
+
+
+def _mp_narrative(items):
+    try:
+        return sensor.PlanNarrativeSensor(
+            FakeCoordinator({**DATA, "insight": {"narrative": {"items": items}}}), ENTRY
+        ).native_value
+    except AttributeError as err:
+        return f"raised {err}"
+
+
+_mp_narratives = (
+    _mp_narrative({"reason": "preheat"}), _mp_narrative("preheat"),
+    _mp_narrative(["junk", {"reason": "preheat"}]), _mp_narrative([{"reason": "idle"}]),
+)
+R.check(
+    "mutpin: the plan narrative reads no state from items that are not a list, skips an item that is not "
+    "a mapping, and reads idle on an all-idle list",
+    _mp_narratives == (None, None, "preheat", "idle"),
+    repr(_mp_narratives),
+)
+
+
+# The mixin's contract for a subclass that names no precondition: it fails
+# loud on `available` rather than reading as available with no evidence. A
+# subclass is a reachable input (the mixin is a base every waits-for-evidence
+# sensor builds on); every in-tree one overrides `_waiting_for`.
+class _MpNoWaitingFor(sensor._WaitsForEvidenceMixin, sensor.HeatPumpOptimizerSensorBase):
+    _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
+
+
+try:
+    _mp_bare_available = _MpNoWaitingFor(FakeCoordinator(DATA), ENTRY).available
+except NotImplementedError:
+    _mp_bare_available = "NotImplementedError"
+_mp_wfe_inherit = sorted(
+    c.__name__ for c in _wfe_classes
+    if c._waiting_for is sensor._WaitsForEvidenceMixin._waiting_for
+)
+R.check(
+    "mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, "
+    "and every in-tree subclass overrides it",
+    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 7 and not _mp_wfe_inherit,
+    f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
 )
 
 sys.exit(R.close("ENTITY CHECKS"))

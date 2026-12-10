@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_lm_solve CMP_BOUND 5bc864cc",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not accepted or float(np.max(np.abs(delta))) < 1e-10:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CMP_BOUND (`... <= 1e-10:`) fails the `R11-MUTPIN-sysid 5bc864cc` check of tests/guard_pins.py, which requires a first step of exactly 1e-10 (c found by nextafter search) not to stop the solve (orig cost 8.9e-30, mutant 1.0e-24, bar 1e-26); NULL mutant survived."
+}

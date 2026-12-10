@@ -1,6 +1,6 @@
 """Shared fixture plants of tests/features.py and the seam scripts (R11-ARBITER-PLANT).
 
-Every statement below moved here byte-identical from tests/features.py; each extraction appends its statements in their order there.
+Every statement below moved here byte-identical from tests/features.py or a seam script; each extraction appends its statements in their order there.
 Nothing here runs a check, reads `R`, or patches a production module at import.
 """
 from __future__ import annotations
@@ -845,3 +845,70 @@ def _hsr_opt(cost, clamp, p_min, loss=0.4):
     params.dhw_enabled, params.house_heat_loss_scale = False, loss
     return _hsr_om.HeatPumpOptimizer(
         _HsrTM(params), _hsr_om.OptimizationConfig(clamp_planned_levels=clamp, cycling_cost=cost))
+
+
+# R11-D12-no-indoor-house: the no-indoor coordinator rig, read by the inputs and actuation seams.
+import asyncio as _nh_aio  # noqa: E402
+from harness import FakeEntry as _NhEntry, FakeHass as _NhHass, FakeState as _NhState  # noqa: E402
+from homeassistant.util import dt as _nh_dt  # noqa: E402
+from heatpump_optimizer import coordinator as _nh_cm  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationResult as _NhResult  # noqa: E402
+from heatpump_optimizer.const import CONF_ROOM_TEMPERATURE_ENTITIES as _NH_KEY  # noqa: E402
+
+#: The rig's instant and solve: floor 19.0, day target 21.0 at noon.
+_NH_NOW = datetime(2026, 2, 1, 12, 0, 0, tzinfo=UTC)
+
+
+def _nh_await(c, method):
+    """Run one coordinator coroutine at _NH_NOW; keep what escaped it on ``c._nh_err``."""
+    _nh_dt.freeze(_NH_NOW)
+    c._nh_err = None
+    try:
+        _nh_aio.run(getattr(c, method)())
+    except Exception as err:  # noqa: BLE001
+        c._nh_err = err
+    finally:
+        _nh_dt.freeze(None)
+    return c
+
+
+def _nh_plan(room, upper=(), start=_NH_NOW):
+    """A previous plan carrying room (and floor) trajectories from ``start``."""
+    n = len(room)
+    return _NhResult(
+        power_schedule=[0.0] * n, room_temp_trajectory=list(room), slab_temp_trajectory=list(room),
+        timestamps=[start + timedelta(minutes=15 * i) for i in range(n)], prices=[0.0] * n,
+        predicted_cost=0.0, baseline_cost=0.0, predicted_savings=0.0, savings_percentage=0.0,
+        optimal_setpoints=list(room), status="optimal",
+        upper_temp_trajectory=list(upper), lower_temp_trajectory=list(upper),
+    )
+
+
+
+def _nh_cycle(indoor=None, rooms=None, *, stale=False, two_zone=False, plan=None, outdoor=5.0, **config):
+    """One ``_update_current_state`` at _NH_NOW; ``indoor`` None leaves the slot unmapped."""
+    states = {"sensor.outdoor": _NhState(f"{outdoor}", unit="°C", last_updated=_NH_NOW)}
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", **config}
+    if indoor is not None:
+        cfg["indoor_temp_entity"] = "sensor.indoor"
+        states["sensor.indoor"] = _NhState(
+            f"{indoor}", unit="°C", last_updated=_NH_NOW - timedelta(days=30 if stale else 0))
+    if rooms is not None:
+        cfg[_NH_KEY] = list(rooms)
+        for entity, temp in rooms.items():
+            states[entity] = _NhState("heat", last_updated=_NH_NOW, attributes={
+                "current_temperature": temp, "temperature": 22.0, "hvac_action": "heating"})
+    c = _nh_cm.HeatPumpOptimizerCoordinator(
+        _NhHass(states), _NhEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg}))
+    c._snapshots_loaded = True
+    if two_zone:
+        getattr(c, "_ctx", c)._thermal_params.two_zone_enabled = True
+    c._optimization_result = plan
+    _nh_await(c, "_update_current_state")
+    s = getattr(c, "_ctx", c)._current_state
+    c._nh = (s.room_temperature, s.upper_floor_temperature, c._reading_ok(_nh_cm.CONF_INDOOR_TEMP_ENTITY))
+    return c
+
+
+_NH_ROOMS_COLD = {"climate.a": 17.0, "climate.b": 17.5}
+_NH_ROOMS_WARM = {"climate.a": 22.5, "climate.b": 23.0}
