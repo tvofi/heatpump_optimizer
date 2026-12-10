@@ -29,3 +29,4 @@
 1796935580 HB alive
 1796936246 DONE verdict merge 37293114 pending-ci gate pushed to probe/rev-4211-c5ea7b98 (896c1463)
 1796938505 HB alive
+1796938527 CKPT packet read; claimed_drift driver refuses, comparing hand-resolution snapshot 8643d69cfb76
