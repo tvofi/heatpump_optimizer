@@ -68,7 +68,6 @@ Open groups whose after-edges are all done (or absent); wave-ordered:
 - R11-OUTSIDE-DHW-APPROACH-LEARNER (wave 1, 0 satisfied edge(s))
 - R11-OUTSIDE-DHW-RESTART-HEATING-CUT (wave 1, 0 satisfied edge(s))
 - R11-OUTSIDE-HYBRID-SOURCE-P2 (wave 1, 0 satisfied edge(s))
-- R11-OUTSIDE-HYBRID-SOURCE-P4 (wave 1, 2 satisfied edge(s))
 - R11-OWNER-FLOW-METER-HEAT-P2 (wave 1, 2 satisfied edge(s))
 - R11-OWNER-LANGUAGES (wave 1, 1 satisfied edge(s))
 - R11-PLAN-PAGE-TWO-TAB (wave 1, 0 satisfied edge(s))
