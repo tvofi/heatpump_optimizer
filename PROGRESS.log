@@ -10,3 +10,4 @@
 1796928365 CKPT gate scoped rc=1 (golden strict only; drift rc=0); pin-killed running snapshot a3219b44070d
 1796928442 HB alive
 1796929047 HB alive
+1796929098 DONE returned: handoff 8ffbcd81 (merge of main 2ebc53eb34; features_model.py + structure_budgets.json resolved), body pushed
