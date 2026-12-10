@@ -24,3 +24,4 @@
 1796943033 CKPT entities.py running head+main snapshot f027005e42d7
 1796943728 CKPT entities pass head+main; control run + scoped prepr running snapshot 0a3f3f283167
 1796944086 CKPT prepr scoped: only pr-body closures red unnamed; named; awaiting control run snapshot f64b96c326f7
+1796944743 DONE returned: handoff fbe6faa911, body deb2241ccc; entities.py green head+main, scoped prepr rc 0
