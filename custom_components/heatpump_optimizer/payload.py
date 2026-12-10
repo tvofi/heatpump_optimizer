@@ -743,6 +743,8 @@ class SpaceForecastStep(TypedDict, total=False):
     lower: float | None
     reason: str | None
     pv_surplus: float | None
+    #: ``price`` over the step's planned COP, per kWh of heat (``heat_price``).
+    heat_price: float | None
 
 
 class DhwForecastStep(TypedDict, total=False):
@@ -755,6 +757,7 @@ class DhwForecastStep(TypedDict, total=False):
     dhw_temp_lo: float | None
     dhw_temp_hi: float | None
     reason: str | None
+    heat_price: float | None
 
 
 class SpacePlan(TypedDict, total=False):

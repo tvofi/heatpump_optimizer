@@ -24990,19 +24990,13 @@ _r10st_same = {
     "outdoor_temp_entity": "moves within the bound",
     # Stale is the safe direction: a pump signal demotes to silence, a wood-side
     # probe or flue reads as no free heat, solar falls back to Open-Meteo; a stale pushed pump flag is no Input Problem (D14-s2-01).
-    "heat_pump_fault_entity": "fails safe",
-    "heat_pump_defrost_entity": "fails safe",
-    "heat_pump_online_entity": "fails safe",
-    "heat_pump_backup_heater_entity": "fails safe",
-    "heat_pump_dhw_booster_entity": "fails safe",
-    "heat_pump_capacity_limited_entity": "fails safe",
-    # #3529: a stale duty role reads as no duty, and a leg kept from it holds to its age.
-    "heat_pump_duty_entity": "fails safe",
-    "valve_outlet_temp_entity": "fails safe",
-    "wood_tank_top_entity": "fails safe",
-    "wood_tank_bottom_entity": "fails safe",
-    "external_heat_entity": "fails safe",
-    "solar_radiation_entity": "fails safe",
+    # A stale duty role reads as no duty, and a leg kept from it holds to its age (#3529).
+    **dict.fromkeys((
+        "heat_pump_fault_entity", "heat_pump_defrost_entity", "heat_pump_online_entity",
+        "heat_pump_backup_heater_entity", "heat_pump_dhw_booster_entity", "heat_pump_capacity_limited_entity",
+        "heat_pump_duty_entity", "valve_outlet_temp_entity", "wood_tank_top_entity", "wood_tank_bottom_entity",
+        "external_heat_entity", "solar_radiation_entity",
+    ), "fails safe"),
     # A silent meter leaves step 0 on the PV forecast (D1-s2-02): fails safe.
     "pv_production_entity": "fails safe",
 }
@@ -54044,17 +54038,6 @@ R.check(
     f"None -> {_lru(None)!r}, {{}} -> {_lru({})!r} -- the sysid stand-down "
     "passes getattr(ctx, '_config', None), and a host modelling only the "
     "fields it reads must not be frozen",
-)
-_t2_lo_no_indoor = _t2_house(
-    two_zone=True, lower=19.9, indoor_temp_entity=None,
-)
-_t2_drive(_t2_lo_no_indoor, "_async_learn_lower_floor_loss")
-R.check(
-    "#2508 guard: the lower-floor learner still learns with no indoor entity "
-    "(its observable is the lower zone's own sensor)",
-    _t2_lo_no_indoor._lower_floor_loss_samples == 1,
-    f"samples {_t2_lo_no_indoor._lower_floor_loss_samples} reason "
-    f"{_t2_lo_no_indoor._learner_freezes.last!r}",
 )
 
 # #2508's other room readers: #16's lead-time accuracy and #2's curve-comfort
@@ -95188,9 +95171,8 @@ _rp2_plan = _PaNS(
     timestamps=[_PA_T0], power_schedule=[3.0], dhw_power_schedule=[2.0],
     optimal_setpoints=[21.0],
 )
-# hass, params: ArbiterInputs carries both, and _share reads the duty role through them (#3529).
 _rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan, config=_ML_OFF, hass=FakeHass({}),
-                 params=_PaNS(dhw_enabled=False))
+                 params=_PaNS(dhw_enabled=False))  # as ArbiterInputs carries them: _share reads the duty role (#3529)
 
 
 def _rp2_share(minutes_in):

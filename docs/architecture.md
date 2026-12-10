@@ -155,6 +155,7 @@ custom_components/heatpump_optimizer/
 │                         #   flow, the apply_schedule service and the thermostat
 │
 │   # Prices, tariffs and money
+├── heat_price.py         # Each plan step's price per kWh of heat: price over the planned COP
 ├── price_model.py        # Learned diurnal price shape for the unpublished tail
 ├── price_tiles.py        # The what-if price tiles: a degree held, over 30 days
 ├── driving_grade.py      # The Driving grade's daily fold and the drivers that move it
