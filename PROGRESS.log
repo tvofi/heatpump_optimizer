@@ -9,3 +9,4 @@
 1796890251 DONE verdict pushed: blocked class-open d12 (combi latch via note_pass untested; tank_polls survivor), probe/rev-4224-34a5f84a 73b6aca1
 1796895154 HB alive
 1796895758 HB alive
+1796896116 CKPT review measured: 5/5 line reverts killed, figures reproduced, structure earned; kernels and CI pending snapshot 53914dfc798d
