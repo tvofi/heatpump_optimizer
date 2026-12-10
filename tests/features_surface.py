@@ -3601,6 +3601,43 @@ R.check(
 )
 
 
+R.section("R11-MUTPIN-repairs: the DHW set-point Fix with no value to write")
+# `DhwSetpointRepairFlow.async_step_confirm` writes only when the notice names
+# its entity AND carries a value (or the degC target an older notice holds).
+# A notice naming its entity with neither, or both None, writes nothing and
+# still closes the flow, rather than raising on `float(None)` with the notice
+# left open. The writing row is the check's null control: the same entity
+# with a value is written once, so an empty call list is the guard's reading.
+import asyncio as _rp_aio  # noqa: E402
+
+from heatpump_optimizer import repairs as _rp_repairs  # noqa: E402
+
+
+def _rp_confirm(data):
+    """(service calls, flow result or the exception it raised) for one notice."""
+    flow = _rp_repairs.DhwSetpointRepairFlow()
+    flow.hass = FakeHass({"number.dhw_sp": FakeState("50", unit="\u00b0C")})
+    flow.data = data
+    try:
+        result = _rp_aio.run(flow.async_step_confirm({}))
+    except Exception as exc:  # noqa: BLE001 -- the failure is the reading
+        result = f"{type(exc).__name__}: {exc}"
+    return flow.hass.services.calls, result
+
+
+_rp_novalue = [_rp_confirm({"entity_id": "number.dhw_sp"}),
+               _rp_confirm({"entity_id": "number.dhw_sp", "target": None, "value": None})]
+_rp_written = _rp_confirm({"entity_id": "number.dhw_sp", "target": 55.0, "value": 55.0})
+R.check(
+    "a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow",
+    all(calls == [] and isinstance(res, dict) and res.get("type") == "create_entry"
+        for calls, res in _rp_novalue)
+    and _rp_written[0] == [("number", "set_value", {"entity_id": "number.dhw_sp", "value": 55})]
+    and _rp_written[1].get("type") == "create_entry",
+    f"no value: {_rp_novalue!r}; with a value: {_rp_written!r}",
+)
+
+
 # ---------------------------------------------------------------------------
 # R11-SEAM-product-text: the layout catalog's emitter names, and the buffer
 # named by its modelled role. Two layouts name a floor by an emitter (the

@@ -37628,6 +37628,101 @@ _MUTN_JOB = _workflow_job(_NIGHTLY_YML, "mutation-nightly")
 # request's suite, and a grader after that in the same job is not the base's.
 _COV_JOB = _workflow_job(_TESTS_YML, "coverage-ratchet")
 
+# A worker tree's cached bytecode (R11-MUTATION-TABLE-BASELINE): a same-width
+# mutant written within the second its tree last ran keeps the source's size
+# and whole-second mtime, so CPython validates the stale `.pyc`. The check
+# drives a synthetic tree with every write pinned to one mtime, as on a fast
+# host. It takes both orders the drive takes. An eager baseline then a mutant:
+# a stale original reads the mutant as survived. A lazy baseline after a
+# mutant's restore: a stale mutant reads the baseline red, CI's shard 1. The
+# control writes the same sequences with a bare `write_text` and must read
+# stale, or the check would pass on a host that never caches.
+_PYC_DRIVER = ("import sys\nsys.path.insert(0, '.')\nimport fx\n"
+               "sys.exit(0 if fx.X == 1 else 1)\n")
+
+
+def _pyc_sequence(swap, eager: bool) -> tuple[int, ...]:
+    """Exit codes of (baseline,) mutant, restored baseline on one tree."""
+    def _same_second(_f: Path) -> None:
+        os.utime(_f, (1_700_000_000, 1_700_000_000))
+
+    with tempfile.TemporaryDirectory() as _d:
+        _t = Path(_d)
+        _fx = _t / "fx.py"
+        (_t / "driver.py").write_text(_PYC_DRIVER)
+        _fx.write_text("X = 1\n")
+        _same_second(_fx)
+        _rcs = [_mut.run_script("driver.py", _t, 60).rc] if eager else []
+        with swap(_fx, "X = 2\n"):
+            _same_second(_fx)
+            _rcs.append(_mut.run_script("driver.py", _t, 60).rc)
+        _same_second(_fx)
+        _rcs.append(_mut.run_script("driver.py", _t, 60).rc)
+        return tuple(_rcs)
+
+
+@_contextlib.contextmanager
+def _pyc_bare_swap(path: Path, text: str):
+    original = path.read_text()
+    path.write_text(text)
+    try:
+        yield path
+    finally:
+        path.write_text(original)
+
+
+def _pyc_null_swap(path: Path, text: str):
+    return _mut.null_edit(path.parent, {"file": path.name, "line": 1,
+                                        "new": text.rstrip("\n")})
+
+
+_PYC_GOT = {_o: _pyc_sequence(_mut.source_swapped, _o == "eager")
+            for _o in ("eager", "lazy")}
+_PYC_GOT["null"] = _pyc_sequence(_pyc_null_swap, False)
+# The drive is a closure inside main(), unreachable without a tree and a
+# driver, so its wiring is read from the source. It is the `drive` calling
+# run_script; the pin selftest's fake shares the name. Its mutant write is a
+# `source_swapped` context. Its one other write restores a hidden ledger row
+# (`p`), never a source. verify_eight.py's `worker` mutates early_cutoff.py in
+# reused worktrees that tests/features.py imports from, so it swaps through
+# the same context and writes nothing bare.
+def _pyc_wiring(_f: ast.AST) -> tuple[bool, list[str]]:
+    return (any(isinstance(_c, ast.Call) and "source_swapped" in (
+                    getattr(_c.func, "id", ""), getattr(_c.func, "attr", ""))
+                for _w in ast.walk(_f) if isinstance(_w, ast.With)
+                for _i in _w.items for _c in [_i.context_expr]),
+            sorted(ast.unparse(_c.func) for _c in ast.walk(_f)
+                   if isinstance(_c, ast.Call)
+                   and isinstance(_c.func, ast.Attribute)
+                   and _c.func.attr in ("write_text", "write_bytes")))
+
+
+def _pyc_fns(_src: Path, _name: str, _calls: str) -> list[ast.FunctionDef]:
+    return [_n for _n in ast.walk(ast.parse(_src.read_text()))
+            if isinstance(_n, ast.FunctionDef) and _n.name == _name
+            and any(_calls in (getattr(_c, "id", ""), getattr(_c, "attr", ""))
+                    for _c in ast.walk(_n))]
+
+
+_PYC_WIRING = [_pyc_wiring(_f) for _f in
+               _pyc_fns(Path(_mut.__file__), "drive", "run_script")]
+_PYC_SEAT = [_pyc_wiring(_f) for _f in _pyc_fns(
+    Path("tools/audit/seat/verify_eight.py"), "worker", "run")]
+_PYC_CONTROL = {_o: _pyc_sequence(_pyc_bare_swap, _o == "eager")
+                for _o in ("eager", "lazy")}
+R.check(
+    "a mutant swapped into a worker tree within one mtime second runs as the "
+    "mutant, and the baseline after its restore runs green, in both orders and "
+    "through null_edit, the drive and verify_eight.py's worker swapping "
+    "through it; a bare write of the same sequences reads the cached bytecode",
+    _PYC_GOT == {"eager": (0, 1, 0), "lazy": (1, 0), "null": (1, 0)}
+    and _PYC_CONTROL == {"eager": (0, 0, 0), "lazy": (1, 1)}
+    and _PYC_WIRING == [(True, ["p.write_text"])]
+    and _PYC_SEAT == [(True, [])],
+    f"swapped={_PYC_GOT} bare={_PYC_CONTROL} drive={_PYC_WIRING} "
+    f"seat={_PYC_SEAT}",
+)
+
 # The reach skip (#1930 fold (e)): a mutant x driver pair is not driven when
 # the driver's traced baseline never executed the mutated line. One wrong
 # skip loses a real killer, so what is pinned is every way a row is REFUSED,
@@ -44340,9 +44435,9 @@ R.check(
 )
 
 # P10 (#1658): the replayed day's model kernels, counted by the route they ran
-# on, in three arms (the tree, the process route made unusable, a sysid night
-# armed through its fit). Red at 3dfebc16: the sensor-advisor re-simulated on
-# the loop in every arm and the fit ran there in the third.
+# on, in each arm ``tests/replay.py``'s ``KERNEL_ARMS`` names. Red at 3dfebc16:
+# the sensor-advisor re-simulated on the loop in every arm and the fit ran
+# there in the sysid one.
 for _rp_name, _rp_ok, _rp_detail in _replay.kernel_checks():
     R.check(_rp_name, _rp_ok, _rp_detail)
 
@@ -45956,6 +46051,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
         ("snapshots.py", "best_restore"): 1, ("store.py", "_bound_instants"): 1,
         ("store.py", "_surface_version"): 1, ("tariff.py", "from_dict"): 1,
+        # R11-OWNER-FLOW-METER-HEAT-P2: an options-flow save's pump-probe warning.
+        ("flow_meter.py", "house_meter_page"): 1,
         ("thermal_model.py", "from_config"): 1, ("grid_fee.py", "from_config"): 1,
         ("grid_fee.py", "apply_catalog"): 2, ("frontend.py", "_register_lovelace_resource"): 2,
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
