@@ -4162,6 +4162,8 @@ _CL_CASES = (
     ("entity empty", _CL_ENT, (), None, "fail", "entity_empty", {}, "Price entity is empty"),
     ("entity unavailable", _CL_ENT, (), FakeState("unavailable", attributes={}), "fail", "entity_empty", {},
      "Price entity is empty"),
+    ("entity state, no attributes", _CL_ENT, (), FakeState("1.0", attributes={}), "fail",
+     "entity_no_series", {}, "Price entity published no today/tomorrow series"),
     ("entity no series", _CL_ENT, (), FakeState("1.0", attributes={"unit_of_measurement": "SEK/kWh"}), "fail",
      "entity_no_series", {}, "Price entity published no today/tomorrow series"),
     ("entity no usable row", _CL_ENT, (), FakeState("1.0", attributes={"raw_today": [{"value": "x"}]}), "fail",
