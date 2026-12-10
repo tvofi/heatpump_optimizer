@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from fractions import Fraction
 from datetime import datetime, timedelta
 from typing import Any, NamedTuple
 
@@ -39,8 +40,6 @@ GATE_KEPT = 3
 #: Load bounds: a duration or a tally past these was not written here.
 _MINUTES_MAX = 1440.0
 _TALLY_MAX = 10**9
-#: Survival compared at 0.5 within a float's rounding.
-_EPS = 1e-12
 
 
 class Sample(NamedTuple):
@@ -59,13 +58,13 @@ def km_median(samples: tuple[Sample, ...]) -> float:
     largest kept duration, a lower bound. No sample reads 0.
     """
     times = sorted({s.minutes for s in samples if s.passed})
-    survival = 1.0
+    survival, half = Fraction(1), Fraction(1, 2)  # exact: a count ratio meets 0.5 without rounding
     for i, t in enumerate(times):
         events = sum(1 for s in samples if s.passed and s.minutes == t)
-        survival *= 1.0 - events / sum(1 for s in samples if s.minutes >= t)
-        if survival < 0.5 - _EPS:
+        survival *= 1 - Fraction(events, sum(1 for s in samples if s.minutes >= t))
+        if survival < half:
             return t
-        if abs(survival - 0.5) <= _EPS and i + 1 < len(times):
+        if survival == half and i + 1 < len(times):
             return (t + times[i + 1]) / 2.0
     return max((s.minutes for s in samples), default=0.0)
 
@@ -93,14 +92,13 @@ class Approach:
     def empty(self) -> bool:
         return not (self.samples or self.raised or self.short)
 
-    def book_leg(self, minutes: float, passed: bool, from_stop: bool, served: float) -> bool:
-        """Book one closed leg; whether the record changed (always: a sample or the tally moves)."""
+    def book_leg(self, minutes: float, passed: bool, from_stop: bool, served: float) -> None:
+        """Book one closed leg: a kept sample, or the tally of legs ended short of their minimum."""
         if not passed and minutes < served:
             self.short += 1
-            return True
+            return
         self.samples = (*self.samples, Sample(float(minutes), passed, from_stop))[-WINDOW:]
         self.raised = self.raised or self.minutes > 0.0
-        return True
 
     def stored(self) -> dict[str, Any]:
         return {"samples": [list(s) for s in self.samples], "raised": self.raised, "short": self.short}
@@ -123,7 +121,7 @@ def _tally(value: Any) -> bool:
 
 def _sample(row: Any) -> bool:
     return (isinstance(row, list) and len(row) == 3 and isinstance(row[0], (int, float))
-            and not isinstance(row[0], bool) and math.isfinite(row[0]) and 0.0 <= row[0] <= _MINUTES_MAX
+            and not isinstance(row[0], bool) and math.isfinite(row[0]) and 0.0 < row[0] <= _MINUTES_MAX
             and isinstance(row[1], bool) and isinstance(row[2], bool))
 
 

@@ -4096,16 +4096,19 @@ R.check(
     len(_ap_got.samples) == 4 and _ap_got.short == 2 and all(s.passed for s in _ap_got.samples)
     and all(abs(s.minutes - m) <= 1.0 for s, m in zip(_ap_got.samples, _ap_series))
     and abs(_ap_got.minutes - 10.75) <= 1.0 and _ap_rule.dhw_min == _ap_got.minutes > 10.0
+    and len(_ap_rec.store.saved["dhw_approach"]["samples"]) == 4
     and _ap_base.dhw_min == 10.0,
     f"{_ap_got} {_ap_got.minutes} {_ap_rule} {_ap_base}",
 )
 _ap_table = (_ap.estimate(_AP_PASSES, False), _ap.estimate(_AP_PASSES[:1] + _AP_PASSES[2:], False),
              _ap.estimate((*_AP_PASSES, _AP_S(10.75, False, False)), False),
-             _ap.estimate((*_AP_PASSES[2:], *(_AP_S(10.75, False, False),) * 3), False))
+             _ap.estimate((*_AP_PASSES[2:], *(_AP_S(10.75, False, False),) * 3), False),
+             _ap.estimate((_AP_S(5.0, True, False), _AP_S(6.0, True, False), *(_AP_S(9.0, False, False),) * 2), False))
 R.check(
     "the product-limit median of the design's table: the passes give 10.75 (the midpoint at survival 0.5), without "
-    "15.5 they give 7.0, one leg censored at 10.75 lifts it to 14.5, and two passes beside three such legs give 10.75",
-    _ap_table == (10.75, 7.0, 14.5, 10.75), str(_ap_table),
+    "15.5 they give 7.0, one leg censored at 10.75 lifts it to 14.5, two passes beside three such legs give 10.75; "
+    "survival reaching 0.5 exactly at the last pass reads the largest kept duration, 9",
+    _ap_table == (10.75, 7.0, 14.5, 10.75, 9.0), str(_ap_table),
 )
 
 
@@ -4178,6 +4181,7 @@ _ap_ep = _ap.Episode(_DS_T0, False, 10.0)
 _ap_when = _DS_T0 + timedelta(minutes=3)
 _ap_stamps = {
     "polling, stamped before entry": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 4.0, True), (45.0, 3.5, True)),
+    "polling, stamped at entry": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 3.0, True), (45.0, 3.0, True)),
     "polling, stamped after entry": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 1.0, True), (45.0, 0.0, True)),
     "on-change supply, held": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 40.0, False), (45.0, 0.5, True)),
     "on-change tank falls below a held supply": _ap.passed_minutes(
@@ -4190,7 +4194,8 @@ R.check(
     "later stamp; an "
     "on-change source is current at the tick, so its report or the tank's fall closes there; an unknowable age "
     "or supply at the tank does not close",
-    _ap_stamps == {"polling, stamped before entry": None, "polling, stamped after entry": 3.0,
+    _ap_stamps == {"polling, stamped before entry": None, "polling, stamped at entry": None,
+                   "polling, stamped after entry": 3.0,
                    "on-change supply, held": 3.0, "on-change tank falls below a held supply": 3.0,
                    "age ahead of the clock": None, "supply at the tank": None},
     str(_ap_stamps),
@@ -4307,14 +4312,21 @@ _ap_bad = [_ds_mod.DutySwitchLearner.from_record({**_ap_old, "dhw_approach": bad
     {"samples": [], "short": 0}, {"samples": [[1.0, True]], "raised": False, "short": 0},
     {"samples": [[-1.0, True, False]], "raised": False, "short": 0}, {"samples": [], "raised": 1, "short": 0},
     {"samples": [[float("nan"), True, False]], "raised": False, "short": 0},
-    {"samples": [[1.0, True, False]] * 11, "raised": False, "short": 0}, "x")]
+    {"samples": [[1.0, True, False]] * 11, "raised": False, "short": 0}, "x",
+    {"samples": [[0.0, False, False]], "raised": False, "short": 0},
+    {"samples": [[1440.5, False, False]], "raised": False, "short": 0})]
+_ap_edges = [_ap.Approach.from_stored(doc) for doc in (
+    {"samples": [[1440.0, False, False]], "raised": False, "short": 0},
+    {"samples": [[1.0, True, False]] * 10, "raised": True, "short": 0})]
 R.check(
     "the samples and the raised flag survive the store; a record without the key (every older one) reads empty, "
-    "flag clear, and writes no key; a malformed or out-of-bound key reads empty and keeps the directions",
+    "flag clear, and writes no key; a malformed or out-of-bound key (a 0-min or 1440.5-min leg, 11 samples) reads "
+    "empty and keeps the directions; the bounds themselves (1440 min, 10 samples, a tally of 0) load",
     _ap_back == _ap_full and "dhw_approach" not in _ap_old
     and _ds_mod.DutySwitchLearner.from_record(_ap_old) == _ds_mod.DutySwitchLearner()
-    and all(b == _ap.Approach() for b in _ap_bad),
-    f"{_ap_back.approach} {_ap_bad}",
+    and all(b == _ap.Approach() for b in _ap_bad)
+    and [len(e.samples) for e in _ap_edges] == [1, 10] and _ap_edges[1].raised,
+    f"{_ap_back.approach} {_ap_bad} {_ap_edges}",
 )
 _ap_pub = (_ds_mod.DutySwitchLearner().published(_DS_T0), _ap_full.published(_DS_T0))
 R.check(

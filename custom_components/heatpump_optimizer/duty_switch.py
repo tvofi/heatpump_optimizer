@@ -587,7 +587,8 @@ def _approach_write(rec: _Record, when: datetime, new: Any, entering: bool, ctx:
     if ep is not None and new != pump_mode.MODE_DHW:
         rec.approach_ep, minutes = None, utc_elapsed_seconds(when, ep.at) / 60.0
         if minutes >= 0.0:
-            rec.dirty = rec.learner.approach.book_leg(minutes, False, ep.from_stop, ep.served) or rec.dirty
+            rec.learner.approach.book_leg(minutes, False, ep.from_stop, ep.served)
+            rec.dirty = True
     if (entering and rec.served_dhw_min > 0.0 and not ctx.approach_void() and ctx.supply_c is not None
             and ctx.tank_c is not None and ctx.supply_c < ctx.tank_c):
         rec.approach_ep = dhw_approach.Episode(
@@ -607,7 +608,8 @@ def _approach_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> bool:
     if minutes is None:
         return False
     rec.approach_ep = None
-    return rec.learner.approach.book_leg(minutes, True, ep.from_stop, ep.served)
+    rec.learner.approach.book_leg(minutes, True, ep.from_stop, ep.served)
+    return True
 
 
 def approach_inputs(reader: Any, params: Any) -> dict[str, Any]:
