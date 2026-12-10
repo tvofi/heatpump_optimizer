@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:cop_sample_for RETURN_DEL 717c6150",
+  "killed_by": "tests/features_model.py",
+  "old": "    return CopSample(install.cop_sample(observed_cop if install.cop_sensor else heat_kw, dhw), install.cop_sensor)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
