@@ -209,6 +209,7 @@ def build_rows(roster: dict, plan: dict, snap: dict) -> list:
     """One row per roster group: status, PR, issues, blockers, schedule."""
     G = roster_lib.groups_of(roster)
     PG = plan["groups"]
+    demoted = set((plan.get("generated") or {}).get("demoted_live") or [])
     start0 = plan["generated"]["start"]
     crit = set(plan["critical_path"])
     # `closed` is the roster's own predicate (done stages and `absorbed`): it
@@ -279,10 +280,11 @@ def build_rows(roster: dict, plan: dict, snap: dict) -> list:
             st = "held"
             into = entry.get("absorbed_into")
             label = _stage(entry) + (f" into {short(into)}" if into else "") + sfx
-        elif _stage(entry) in replan.LIVE_STAGES:
+        elif pg.get("live"):  # replan's liveness (groups[g].live): the stage word, or refs and open PRs
             st = "live"
             queued = not pg.get("inherited") and pg["start"] > start0
-            label = _stage(entry) + (", queued for a slot" if queued else "") + sfx
+            word = _stage(entry) if _stage(entry) in replan.LIVE_STAGES else "running (open PR or work ref)"
+            label = word + (", queued for a slot" if queued else "") + sfx
         elif blk and not part:
             st, label = "blocked", "waiting on " + ", ".join(map(short, blk))
         elif part:
@@ -291,6 +293,8 @@ def build_rows(roster: dict, plan: dict, snap: dict) -> list:
                      + (", waiting on " + ", ".join(map(short, blk)) if blk else ""))
         else:
             st, label = "ready", "ready"
+        if g in demoted:
+            label += f", stage word {_stage(entry)} has no ref or PR"
         fixes = set(entry.get("fixes") or [])
         rows.append({
             "g": g, "lane": pg["lane"], "st": st, "label": label, "pr": pr,
@@ -1041,7 +1045,9 @@ def render(roster: dict, roster_src: str, plan: dict, snap: dict,
         "tier_legend": e(", ".join(f"{t} {w}" for t, w in sorted(replan.TIER_LEGEND.items()))),
         "slots": str(slots), "every": str(every),
         "slots_note": e(
-            f"Read from plan.json: {summ['groups_open']} scheduled open groups (the lanes), "
+            ("Running groups are read from refs and open pull requests. "
+             if gen.get("liveness") == "evidence" else "")
+            + f"Read from plan.json: {summ['groups_open']} scheduled open groups (the lanes), "
             f"of the {n_open_rows} the table lists as not merged; the other {n_open_rows - n_sched} "
             f"are held without a schedule. {summ['batches']} "
             f"merge batches, closure {summ['closure']}. The programme is closed only when "
@@ -1920,6 +1926,28 @@ def _self_test() -> int:
                   and "2 more group(s) belong to rounds after 10" in render(far, src, pf_, snap77)
                   and p2["next_round"]["beyond"] == 0 and "more group(s) belong" not in tabbed,
                   pf_["next_round"].get("beyond"))
+            # Liveness is replan's (groups[g].live), not the stage word: a group running by
+            # evidence is live, a demoted stage word is not; the lede names refs only on evidence.
+            pe = json.loads(json.dumps(p0))
+            pe["groups"]["R9-READY"]["live"] = True
+            pe["groups"]["R9-LIVE"]["live"] = False
+            pe["generated"].update(liveness="evidence", demoted_live=["R9-LIVE"])
+            re_ = {r["g"]: r for r in build_rows(roster, pe, snap)}
+            r0 = {r["g"]: r for r in build_rows(roster, p0, snap)}
+            check("a group live by evidence (no live stage word) renders live and running; one "
+                  "whose stage word has no ref or PR renders not live, saying so (null control: "
+                  "the stage-word plan keeps both as before)",
+                  re_["R9-READY"]["st"] == "live" and re_["R9-READY"]["label"].startswith("running (open PR or work ref)")
+                  and re_["R9-LIVE"]["st"] != "live"
+                  and re_["R9-LIVE"]["label"].endswith(", stage word in-progress has no ref or PR")
+                  and r0["R9-READY"]["st"] == "ready" and r0["R9-LIVE"]["st"] == "live"
+                  and r0["R9-LIVE"]["label"].startswith("in-progress"),
+                  {g: (re_[g]["st"], re_[g]["label"], r0[g]["st"], r0[g]["label"]) for g in ("R9-READY", "R9-LIVE")})
+            clause = "Running groups are read from refs and open pull requests."
+            check("the lede names refs and open PRs only on an evidence plan (null control: a "
+                  "stage-word plan's page carries no such clause)",
+                  clause in render(roster, src, pe, snap) and p0["generated"]["liveness"] == "stage word"
+                  and clause not in only, p0["generated"].get("liveness"))
             # Carry 3: a figure on the page equals the rows it counts.
             part_snap = dict(snap, merged_prs=snap["merged_prs"] + [
                 {"number": 24, "title": "R9-HELD: part", "head_ref": "fix/held",
