@@ -32,3 +32,4 @@
 1796937426 DONE verdict pushed: blocked b0eb2eca ci-red (stale gate deferrals; delta clean) at probe/rev-4203-bc33e395 2ef901c6
 1796946389 HB alive
 1796946393 INBOX acked through 1
+1796946402 CKPT classify WAIT pending gate; checks read snapshot 517ca6a0dcdb
