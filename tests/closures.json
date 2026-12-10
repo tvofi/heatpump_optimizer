@@ -2599,6 +2599,7 @@
    "tools/audit/seat/ci_priority.py",
    "tools/audit/seat/ci_rerun.py",
    "tools/audit/seat/cloud_dispatch.py",
+   "tools/audit/seat/gh_calls.py",
    "tools/audit/seat/gh_read.py",
    "tools/audit/seat/gh_read_run.py",
    "tools/audit/seat/handover_prompt.py",
@@ -3794,6 +3795,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
@@ -7646,7 +7648,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 2481.5
   },
   "tests/env_drift.py": {
