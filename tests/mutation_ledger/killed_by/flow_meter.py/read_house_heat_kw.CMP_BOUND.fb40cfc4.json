@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:read_house_heat_kw CMP_BOUND fb40cfc4",
+  "killed_by": "tests/features_model.py",
+  "old": "    if flow.value < MIN_RUN_FLOW_KG_S:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if flow.value <= MIN_RUN_FLOW_KG_S:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
