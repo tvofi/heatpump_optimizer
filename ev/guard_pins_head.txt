@@ -1,0 +1,3 @@
+  ok   R11-MUTPIN-optimizer 3b62d281 empty plan is the idle action
+
+ALL 602 GUARD PIN CHECKS PASSED

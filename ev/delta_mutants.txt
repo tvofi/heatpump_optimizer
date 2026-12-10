@@ -1,0 +1,10 @@
+NULL:
+ALL 602 GUARD PIN CHECKS PASSED
+MUTANT line 9944 0<=idx:
+  FAIL R11-MUTPIN-coordinator 8a040c32 the DHW lead index bounds
+  ok   R11-MUTPIN-coordinator 8a040c32 the room lead index bounds
+1 of 602 GUARD PIN CHECKS FAILED
+MUTANT line 9984 0<=idx:
+  ok   R11-MUTPIN-coordinator 8a040c32 the DHW lead index bounds
+  FAIL R11-MUTPIN-coordinator 8a040c32 the room lead index bounds
+1 of 602 GUARD PIN CHECKS FAILED
