@@ -1,0 +1,10 @@
+review_carry: 78ad8f4d4 -> c101e2d4d  main=origin/main
+  branch-only commits: 6
+  why: c101e2d4d4b564a2e4f3a6e4df0ebeb7fee2e562 leaves the merge-driver file tests/golden/claimed_drift.txt other than main's at a5dbe3d3a, on a head that is no branch tip of origin
+  0a96d571c  Merge origin/main cb2072352a into the #4206 repair
+  c306a4f16  COP sample: the reading that stands for an interval is chosen in flow_meter, not the coordinator
+  3b4adefa1  mutation pins: the COP sample's moved sites, killed by tests/features_model.py
+  fa39494fe  Merge origin/main b35557330c into the #4206 repair
+  bc60d43f7  Merge commit 'fa39494fee6c46fb11a1d0b9b7e86a37547c370c' into fix/r11-budget-combine-4175-4179-4173-4155
+  c101e2d4d  Merge remote-tracking branch 'origin/main' into fix/r11-budget-combine-4175-4179-4173-4155
+review_carry: FRESH-REVIEW
