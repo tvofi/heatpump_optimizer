@@ -1,0 +1,5 @@
+[128/RETURN_DEL] new_real_fails=3 :: KILLED -- FAIL the cut-off is recorded with its reading and threshold  [{'listening': True, 'margin_k': 0.5, '
+
+total 1 killed 1 survivors 0
+{"128 RETURN_DEL": "KILLED -- FAIL the cut-off is recorded with its reading and threshold  [{'listening': True, 'margin_k': 0.5, 'min_on_minutes': 10.0, 'min_off_minutes': 10.0, 'cut_this_cycle': True, 'interval_cut': None, 'count': 1, 'last': {'at': '2026-12-10T04:22:01.322336+00:00', 'room_c': 22.0, 'threshold_c': 21.5, 'switch': 'switch.heat_pump'}, 'last_held': None}]; FAIL the cut reason outranks the unmetered tail freeze, which this install trips  [tail 'unmetered_power' free 'unmetered_power' cut 'unmetered_power']; FAIL a cut interval freezes the learners under the one early_cutoff reason  [free 'unmetered_power' cut 'unmetered_power' next 'unmetered_power']"}
+rc=0

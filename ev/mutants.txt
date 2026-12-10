@@ -1,0 +1,7 @@
+null: seat=[(True, [])] -> check PASSES
+V1 revert to reviewed head: seat=[(False, ['ec.write_text'])] -> check FAILS (killed)
+V2 extra bare write before with: seat=[(True, ['ec.write_text'])] -> check FAILS (killed)
+V3 nullcontext instead of source_swapped: seat=[(False, [])] -> check FAILS (killed)
+V4 worker renamed: seat=[] -> check FAILS (killed)
+V5 run moved outside the with (pass inside): seat=[(True, [])] -> check PASSES
+V5b subprocess.run dedented out of the with (mutant restored before the run): seat=[(True, [])] -> check PASSES (survives)
