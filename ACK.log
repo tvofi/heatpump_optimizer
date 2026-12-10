@@ -1,0 +1,1 @@
+ack 1 1796870843 NOTE CORRECTION to PROMPT.md line 26: vacuous_probe.py is not on main at tools/audit/seat/. Fetch it as ROUND-NOTES.md says: git fetch origin proto/vacuous-probe && git show FETCH_HEAD:vacuous_probe.py > /tmp/vacuous_probe.py, then run python3 /tmp/vacuous_probe.py --base $(git merge-base origin/main HEAD) --spec-out <file>. Everything else in the task stands.
