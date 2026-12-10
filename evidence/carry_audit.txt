@@ -1,0 +1,12 @@
+NOTE body item 733abed6: R11-OUTSIDE-HYBRID-SOURCE-P4: R11-OUTSIDE-HYBRID-SOURCE-P4 resolved on origin/handoff/audit-r11-roster
+NOTE body item 80bfe324: dismissed:M2 reads only the owner's local store, and the design routes its trigger to the designer, not to a fixer
+NOTE body item 7b4e34e1: dismissed:corrected in the tree where it is measured; the design is closed
+NOTE body item 4a51f8cd: dismissed:recorded for the orchestrator's round-end friction count
+NOTE body item 9dbce653: dismissed:recorded for the orchestrator's round-end friction count; the code head is the plain chain on `handoff/r11-owner-wood-cost-saving
+NOTE body item eaba98ed: dismissed:recorded for the orchestrator's round-end friction count; the instrument's `cmd_scripts` reads the argv it is given
+NOTE body item a74d8a6c: dismissed:recorded for the orchestrator's round-end friction count; the code head is the plain chain on `handoff/r11-owner-wood-cost-saving
+NOTE body item d81900db: dismissed:recorded for the orchestrator's round-end friction count; the step ref is the resume point the brief already names
+NOTE body item 7ce1a466: dismissed:recorded for the orchestrator's round-end friction count; the code head is the plain chain on `handoff/r11-owner-wood-cost-saving
+NOTE body item 47c83cfb: dismissed:recorded for the orchestrator's round-end friction count; the code head is on `handoff/r11-owner-wood-cost-saving
+NOTE review 0 item d97e2634: dismissed:re-measured killed at this head in ev/mutant_9893.txt; the body's line number is a merge shift
+CARRY-AUDIT: 11 finding item(s): 11 routed, 0 unrouted, 0 bad destination(s)

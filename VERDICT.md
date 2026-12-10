@@ -1,45 +1,43 @@
-Fix review: blocked efbbad0e09f5efc9de6729406cc9a43186d079c2 ci-red: tests / fast (3.14, 4/4) and governance / instrument-self-tests are red at the head, and both reproduce identically at origin/main 44bcd60824; the PR's own delta is clean
+Fix review: merge b8f7b894cd825115c14cc2a8ee979980d6032c48
 
-bus-nonce: b156732e1645fa064295f9dd3ed0b3ef
+bus-nonce: 2b9cdad37b2e0643c3a4f5abe7991d26
+pending-ci: gate
 
-## Block
-
-`merge_train.py classify efbbad0e0 --pr 4067` exited 1 and printed `RED efbbad0e09f5efc9de6729406cc9a43186d079c2 pending: gate red: none introduced: 2`, with `INTRODUCED Show a planted owner-only canary reaching no public path of the audit pipeline` and `INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures` (`ev/classify.txt`). The live check runs (`ev/check_runs.txt`) also have `tests / fast (3.14, 4/4)` failing. The relay refuses a `merge` over a red (C8), so this head cannot take one. The three reds:
-
-- `tests / fast (3.14, 4/4)`: `tests/guard_pins.py` raised `KeyError: 'Buffer tank: 35 L'` in `_topology_pins` (guard_pins.py:6458). This is main's #4146 topology pin reading the slot label that main's #4196 renamed.
-- `governance / instrument-self-tests`: `python3 -I dev/audit/harnesses/owner_only_channel.py` printed `OWNER-ONLY CHANNEL BROKEN: SCOPES null: the planned shape (...) passes check_scopes`, `RESULT arms=48 failed=1`.
-- `governance / instrument-self-tests`: `tools/audit/check_scopes.py --self-test --repo .` printed `SELF-TEST FAILED (accepted: owned twice False, unowned False; ...)`.
-
-None of the three is this PR's. Each reproduces byte-identically at origin/main 44bcd60824, the merge base, in a separate worktree (`ev/red_repro.txt`). Main's own push run at 44bcd60824 has `gate` `failure` (`ev/main_checks.txt`). This PR's diff touches neither `tests/guard_pins.py`, `topology.py`, `owner_only_channel.py` nor `check_scopes.py`, and its delta is main-merge only. The head needs main repaired and merged in. The review below is otherwise complete: once main is green, a re-review of the new head is its delta only, and this verdict's evidence carries.
-
-This is the ninth fix-review verdict on #4067. It is a later round over the reviewed head da591ca2f02f9cb542bafc4e0ecd398703327813 (packet `## Review scope: delta`). Head measured: efbbad0e09f5efc9de6729406cc9a43186d079c2, the live head per the REST pulls API (`ev/HEAD.txt`).
+Note: stale-figure: the body's `## Mutation proof` PROOF for the wood settlement revert names `coordinator.py:9894`, and main's 1f968557c/b8f7b894c merges moved it to 9893 (main deleted a blank line at coordinator.py:6607); `vacuous_probe.py` therefore prints `C LINE-REVERT UNMEASURED: coordinator.py:9893`. I re-measured that exact spec at this head and it is killed (Evidence), so the line is answered in substance and is paperwork, not a mutation-vacuous block. Carry: dismissed: re-measured killed at this head in ev/mutant_9893.txt; the body's line number is a merge shift
 
 ## Evidence
 
-- RESULT carry: `review_carry.py da591ca2f0 efbbad0e0` printed `FRESH-REVIEW`. The reason it gave is that 7c927f420 resolves `tests/golden/claimed_drift.txt` to something other than the union of its parents or the driver's output. The delta is three merges: 7dde618a5 (`ci: merge main`, bot), 7c927f420 (merges origin/main 44bcd60824) and efbbad0e0 (its tree equals 7c927f420's). No branch-authored commit is added.
-- RESULT merge resolutions (`ev/remerge_diffs.txt`, `git show --remerge-diff`). 7dde618a5 had no hand resolution: `LEDGER-MERGE: resolved` on `tests/structure_budgets.json` and `tests/closures.json`. In 7c927f420 the driver printed `MERGE-CLAIM: refused tests/golden/claimed_drift.txt`, because main's v10.2.5 stamp moved `claims-for:` from 10.2.4 to 10.2.5. The hand resolution keeps main's header, `claims-for: 10.2.5` (equal to `VERSION`), and main's five R11-SEAM-product-text buffer-label claims. It then appends the PR's one `coord_all_features` wood-cost line. No other path needed a hand resolution.
-- RESULT claims: `env_drift.py --all 44bcd60824` printed `CLAIMED coord_all_features: 2 leaves moved`, `NO UNCLAIMED DRIFT: 56 scenario(s)` and `NO STALE FIXTURE: 56`, rc 0 (`ev/env_drift.txt`). Main's four other buffer-label claims are byte-identical to the merge base, so they are inherited from main, not this branch's. The three-dot claim-file diff is the PR's single `coord_all_features` line (`ev/claims_version_diff.txt`). The refused claim merge is therefore resolved correctly: every moved fixture is claimed, and the branch's own claim moved.
-- RESULT PR's own production diff unchanged: the `-U0` +/- lines of the three-dot diff over `custom_components/` and `www/` are byte-identical at da591ca2f0 (base d6da72aa8c) and at this head (base 44bcd60824), 333 lines each (`ev/own_diff_delta.txt` is empty).
-- RESULT widening assessed, not applied. Main's delta touches three files the PR also edits:
-  - `coordinator.py`: main adds `house_level`, room-list stand-ins and the learners' room gating.
-  - `sensor.py`: docstrings of the indoor and upper-floor sensors.
-  - `www/heatpump-optimizer-card.js`: STRINGS keys, setup slot labels and health-input labels.
+- Round: the tenth fix-review verdict on #4067, a later round over the reviewed head efbbad0e09f5efc9de6729406cc9a43186d079c2. The packet's `## Review scope` reads `delta`. The head is b8f7b894cd825115c14cc2a8ee979980d6032c48, the live head per the REST pulls API (`ev/HEAD.txt`).
+- RESULT carry: `review_carry.py efbbad0e0 b8f7b894c` printed `FRESH-REVIEW`. The reason it gave is that 0f790d543 hand-resolves `tests/golden/claimed_drift.txt` (`ev/review_carry.txt`). The delta is three merges of main: 0f790d543, 1f968557c and b8f7b894c. No branch-authored commit is added.
+- RESULT merge resolutions (`ev/remerge_diffs.txt`). In 0f790d543 the driver printed `LEDGER-MERGE: resolved` on `tests/structure_budgets.json` and `tests/closures.json`, and `MERGE-CLAIM: refused tests/golden/claimed_drift.txt`.
+  - Why it refused: main's v10.2.6 stamp emptied the claim list, while the branch still carried main's five inherited R11-SEAM-product-text buffer-label claims.
+  - The hand resolution drops those five and keeps only the PR's own `coord_all_features` wood-cost line, under `claims-for: 10.2.6`, which equals `VERSION`.
+  - 1f968557c and b8f7b894c have no hand resolution.
+- RESULT claims: `env_drift.py --all d30c3c1c4c` at the head printed `CLAIMED coord_all_features: 2 leaves moved`, `NO UNCLAIMED DRIFT: 56 scenario(s)` and `NO STALE FIXTURE: 56`, rc 0 (`ev/env_drift.txt`). The three-dot claim-file diff is that single line (`ev/claims_version_diff.txt`). Every moved fixture is claimed and every claim moved.
+- RESULT PR's own production diff unchanged: the `-U0` +/- lines of the three-dot diff over `custom_components/` and `www/` match byte for byte at efbbad0e0 (base 44bcd60824) and at this head (base d30c3c1c4c), 333 lines each (`ev/own_diff_delta.txt` is empty).
+- RESULT widening assessed, not applied. Main's production delta is:
+  - a deleted blank line at coordinator.py:6607;
+  - the 10.2.6 version strings in `manifest.json` and the card's `CARD_VERSION`;
+  - `duty_legs.py`'s hot-water leg cut (`ev/delta_prod_diff.txt`).
 
-  The PR's hunks are the wood fuel line, the savings sensor attributes, and the card's receipt and wood rows (`_planned_fuel_sek` / `fuel_cost`, `MonthlySavingsSensor`, `receiptHtml`). They share no symbol with main's hunks and merged textually clean. No reviewed code is put at a non-obvious risk CI would not detect, so the scope stays the delta.
-- RESULT vacuous probe (round note): `VACUOUS-PROBE: PASS -- 7 changed production file(s); rule A 0, B 0, C 0 (13 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.txt`).
-- RESULT targeted mutant (mine): I dropped `savings_sek is None or` from `ledger.savings_pct`'s guard in a separate worktree at this head. `tests/features_surface.py` then went red, rc 1, with `TypeError: unsupported operand type(s) for /: 'NoneType' and 'float'`: a row that states no saving reaches the percentage. This is the reason the fix states (`ev/mutant_savings_pct.txt`), and the worktree was removed afterwards. Otherwise the mutation proof is carried from earlier rounds, because no production line of the PR moved.
-- RESULT harness: `PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r11_owner_wood_cost_saving.py` at the head printed `RESULT summary: 0 failed []`, rc 0 (`ev/harness_head.txt`). This is the group's own harness; no separate finder's harness exists for this owner-ruling group.
-- RESULT kernels: `cloud-setup.sh --kernels bash -c 'PYTHONPATH=tests/hastub python3 tests/features_surface.py && PYTHONPATH=tests/hastub python3 tests/features_plan.py'` printed `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`, rc 0 (`ev/kernels_full.txt`; at least `ALL 635 FEATURE CHECKS (surface) PASSED`).
-- RESULT structure: `tests/structure.py` printed `STRUCTURE RATCHET PASSED`, rc 0 (`ev/structure.txt`). The raises against the merge base keep their sizes: `class_excess_loc` 16929 -> 16974 (+45) and `module_excess_loc` 21479 -> 21517 (+38) (`ev/budgets_diff.txt`). These are the same increments as at the reviewed head (+45, +38); only main's base moved. The delta adds no production line, so it creates no new raise payment.
-- VERSION, the manifest, `RELEASE_NOTES.md` and `card_claimed_drift.txt` have no three-dot diff (`ev/claims_version_diff.txt` holds only the claim line).
-- `git merge-tree --write-tree origin/main efbbad0e0` against origin/main 44bcd60824 exited 0 (`ev/merge_tree.txt`). The head is 0 commits behind main.
+  None of these touches the PR's wood fuel line, savings sensor attributes or card receipt rows. No reviewed code is at a non-obvious risk CI would not detect, so the scope stays the delta.
+- RESULT vacuous probe (round note) at this head against d30c3c1c4c: `rule A 0, B 0, C 1 (13 line revert(s), 0 hand-owed)`. The one C line is coordinator.py:9893 (`ev/vacuous_probe.txt`).
+- RESULT targeted mutant (mine): `mutant_run.py --probe --in-place --diff d30c3c1c4c...HEAD --spec <the 9893 LINE_REVERT from --spec-out> --cmd 'python3 tests/features_surface.py'` ran in a separate worktree at the head. It printed `PROOF coordinator.py:9893:LINE_REVERT: killed by tests/features_surface.py, which the diff changed; green on the head and on an inert edit`, rc 0 (`ev/mutant_9893.txt`). Otherwise the mutation proof is carried from earlier rounds, because no production line of the PR moved.
+- RESULT harness: `PYTHONPATH=tests/hastub:custom_components:tests python3 dev/audit/harnesses/r11_owner_wood_cost_saving.py` at the head printed `RESULT summary: 0 failed []`, rc 0 (`ev/harness_head.txt`). This is the group's own harness; no separate finder's harness exists for this owner-ruling group (packet: `Finder's harness: none named`).
+- RESULT kernels: `cloud-setup.sh --kernels bash -c 'PYTHONPATH=tests/hastub python3 tests/features_surface.py'` printed `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`, rc 0 (`ev/kernels.txt`).
+- RESULT structure: `tests/structure.py` printed `STRUCTURE RATCHET PASSED`, rc 0 (`ev/structure.txt`). The raises against the merge base keep their sizes: `class_excess_loc` 16928 -> 16973 (+45) and `module_excess_loc` 21478 -> 21516 (+38) (`ev/budgets_diff.txt`). These are the same increments as at the reviewed heads; the delta adds no production line, so it creates no new raise payment.
+- VERSION, the manifest, `RELEASE_NOTES.md` and `card_claimed_drift.txt` have no three-dot diff (`ev/claims_version_stat.txt`).
+- `git merge-tree --write-tree origin/main b8f7b894c` against origin/main d30c3c1c4c exited 0 (`ev/merge_tree.txt`). The head is 0 commits behind main.
 - `git diff <merge-base>...origin/main -- dev/governance/roles/` is empty, so the contract read is current (`ev/roles_diff.txt`).
-- CI: classify RED (above). The other reds are `budget-raise-gate` (the owner's approval, owed at this head) and `tests / nightly-status`. When classify printed RED, `tests / closures`, `coverage`, `fast (3.14, 3/4)`, `mutation` and `replay` were still in progress (`ev/check_runs.txt`). The owed-reds set is `ev/owed_reds.txt`.
-- Previous verdict's findings: its one finding (review_packet head-read 403, instrument friction) was dismissed paperwork, not code. It recurs this round (below).
-- D12: the delta is main-merge resolutions with no new behaviour, so it reaches no new axis. The matrix stands as reviewed at 900316db8982.
+- Previous verdict's findings, each resolved by main:
+  - The `tests/guard_pins.py` KeyError is fixed by #4210, which is in this head.
+  - The instrument-self-test reds are main's. Their state at this head is read from classify below.
+  - The instrument friction recurs (Findings).
+- D12: the delta is main merges with no new behaviour from this PR, so it reaches no new axis. The matrix stands as reviewed at 900316db8982.
+- CI: `merge_train.py classify b8f7b894c --pr 4067` was polled from 04:39 to 05:10 UTC at 90 s intervals. Every run exited 3 and printed `WAIT b8f7b894cd825115c14cc2a8ee979980d6032c48 pending: gate red: none` (`ev/classify.txt`). At the last REST read (`ev/check_runs.txt`), 13 check runs had succeeded and 13 were queued or in progress. Two had failed:
+  - `budget-raise-gate`: the owner's approval of the `class_excess_loc`/`module_excess_loc` raise, which follows this verdict.
+  - `tests / nightly-status`: outside the owed-reds set, so it is neither answered nor a block. The verdict therefore carries `pending-ci: gate`. The owed-reds set is `ev/owed_reds.txt`. Whether main's instrument-self-test reds recur at this head is left to the relay's CI read.
 
 ## Findings
 
-- Instrument friction, repeated for the fifth round: `review_packet.py render` printed `REFUSE head-ready ... classify unreadable (rc 2): REFUSE head: could not read #4067's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions`. In the same session, a direct `merge_train.py classify` read the head over REST. Carry: dismissed: instrument friction recorded for the orchestrator's round-end friction count; the direct classify read the head
-- Main is red at 44bcd60824: `tests/guard_pins.py` (KeyError 'Buffer tank: 35 L', #4146's pins against #4196's label), `owner_only_channel.py`'s SCOPES null arm and `check_scopes.py --self-test` all fail there. Every open PR merging this main inherits the reds. Carry: dismissed: main's own red, the orchestrator's to repair on main (gate red on main's push run at 44bcd60824); not this PR's diff
-- `merge_train.py classify --pr 4067` labels the two instrument-self-tests steps `INTRODUCED`, but both fail identically at this PR's merge base 44bcd60824. Classify compared them against a baseline that is not main's current tip. Carry: dismissed: instrument friction recorded for the orchestrator's round-end friction count; the reproduction at the merge base is in ev/red_repro.txt
+- Instrument friction, repeated for the sixth round: `review_packet.py render` printed `REFUSE head-ready ... classify unreadable (rc 2): REFUSE head: could not read #4067's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions`. In the same session, a direct `merge_train.py classify` read the head over REST. Carry: dismissed: instrument friction recorded for the orchestrator's round-end friction count; the direct classify read the head
