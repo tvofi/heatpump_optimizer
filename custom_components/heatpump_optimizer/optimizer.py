@@ -2230,6 +2230,47 @@ def _space_only_starts(
     return list(unique.values())
 
 
+def _dhw_space_starts(
+    init_base: np.ndarray,
+    reference_power: np.ndarray,
+    headroom: np.ndarray,
+    prices: np.ndarray,
+    bounds: list[tuple[float, float]],
+    p_max: float,
+    dt: float,
+) -> list[np.ndarray]:
+    """The DHW path's first space multi-start set, after the guess it replaces.
+
+    The guess's energy anchors a bang-bang start, half the headroom, the
+    0.35x low-energy start (R1-D0-01) and the all-off start (D0-s3-02); the
+    reference thermostat's energy anchors the 0.35x and 0.20x seeds the
+    space-only path has (``_space_only_starts``). Without those two the
+    two-zone winter days shipped a basin their own objective scores 0.758
+    and 0.231 above the thermostat-anchored seeds' (D0-s1-01). The smooth
+    guess leaves the set: refined alone it won none of the eight DHW cells
+    of ``dev/audit/harnesses/r11_d0_solver_basins.py`` while every other start
+    won one, so the set grows by one start, not two. Each start is clipped
+    to ``headroom``, the space heating the DHW plan leaves the pump.
+    """
+    def ranked(energy_kwh: float) -> np.ndarray:
+        return np.minimum(_price_ranked_start(prices, energy_kwh, p_max, dt), headroom)
+
+    energy = float(np.sum(np.minimum(init_base, headroom)) * dt)
+    reference_kwh = float(np.sum(np.minimum(reference_power[: len(headroom)], headroom)) * dt)
+    starts = [
+        ranked(energy),
+        headroom * 0.5,
+        ranked(energy * _LOW_ENERGY_START_FRACTION),
+        _lower_bound_start(bounds),
+        ranked(reference_kwh * _LOW_ENERGY_START_FRACTION),
+        ranked(reference_kwh * _DEEP_LOW_ENERGY_START_FRACTION),
+    ]
+    unique: dict[bytes, np.ndarray] = {}
+    for start in starts:
+        unique.setdefault(np.asarray(start, dtype=float).tobytes(), start)
+    return list(unique.values())
+
+
 def _price_ranked_start(
     prices: np.ndarray, energy_kwh: float, p_max: float, dt: float
 ) -> np.ndarray:
@@ -5082,6 +5123,7 @@ class HeatPumpOptimizer:
         h: _Horizon,
         p_max: float,
         init_base: np.ndarray,
+        reference_power: np.ndarray,
         objective: Callable[..., float],
         objective_batch: Callable[..., np.ndarray],
         arm: str = _BOTH,
@@ -5101,34 +5143,15 @@ class HeatPumpOptimizer:
         bounds, objective, objective_batch, _ = scope
         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
         guess = self._seed_pinned_guess(guess, bounds)
-        # A warm start is a genuinely good lead, so keep it first; the
-        # extra structural candidates only matter on the initial solve.
-        # The low-energy seed rides along for the same R1-D0-01 reason as
-        # in the space-only path: without it every candidate anchors to
-        # the same total energy and arbitrage days refine into one basin.
-        starts = [guess]
+        # A warm start is a genuinely good lead and the only start; the
+        # structural set (``_dhw_space_starts``) replaces the guess on the
+        # initial solve.
+        starts = (
+            [guess] if warm_start is not None else
+            _dhw_space_starts(init_base, reference_power, headroom, prices, bounds, p_max, dt)
+        )
         if h.extra_starts:
             starts = list(h.extra_starts) + starts
-        if warm_start is None:
-            energy = float(np.sum(np.minimum(init_base, headroom)) * dt)
-            starts.append(
-                np.minimum(
-                    _price_ranked_start(prices, energy, p_max, dt), headroom
-                )
-            )
-            starts.append(headroom * 0.5)
-            starts.append(
-                np.minimum(
-                    _price_ranked_start(
-                        prices,
-                        energy * _LOW_ENERGY_START_FRACTION,
-                        p_max,
-                        dt,
-                    ),
-                    headroom,
-                )
-            )
-            starts.append(_lower_bound_start(bounds))
         descent = _descent_pair(self, objective, objective_batch)[0]
         try:
             if first:
@@ -5919,6 +5942,13 @@ class HeatPumpOptimizer:
             self._solve_objectives(h)
         )
 
+        # The reference holds the comfort schedule, not the comfort the plan
+        # delivered (#2255): it does not move with the plan, so it is computed
+        # once, here, for the solve's seeds and the baseline cost below.
+        baseline_power, baseline_end = self._compute_baseline_power(
+            weather, initial_state, dt, comfort_targets,
+        )
+
         # Initial guess: space heating inversely proportional to price.
         init_base = p_max * 0.6 * _price_guess_weights(prices)
         for i in range(n_steps):
@@ -5937,6 +5967,7 @@ class HeatPumpOptimizer:
                 h,
                 p_max,
                 init_base,
+                baseline_power,
                 objective if exo is None else partial(objective, buffer_exo_kw=exo),
                 objective_batch if exo is None
                 else partial(objective_batch, buffer_exo_kw=exo),
@@ -5985,11 +6016,7 @@ class HeatPumpOptimizer:
         published_end, achieved_objective = shipped.end, shipped.objective_value
         room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, _ = shipped.walk
 
-        # Baseline cost. The reference holds the comfort schedule, not the comfort the plan
-        # delivered (#2255): the baseline must not move with the plan's start.
-        baseline_power, baseline_end = self._compute_baseline_power(
-            weather, initial_state, dt, comfort_targets,
-        )
+        # Baseline cost, from the reference computed before the solve.
         baseline_dhw, baseline_cost, predicted_cost, dhw_cost = (
             planner._baseline_dhw_economics(
                 outdoor_temps, n_steps, dhw_setpoint,
