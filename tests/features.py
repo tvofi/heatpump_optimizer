@@ -39342,9 +39342,8 @@ class _SysIdHost:
         self._input_health = None
         self._vent_cusum = type("_Vent", (), {"tripped": False})()
         self._away_state = away_mode.AwayState()
-        self._sysid = _SysIdModule.SystemIdentification(
-            _SysIdModule.SysIdConfig()
-        )
+        self._flow_bias = flow_lift.FlowCurveBias()  # the pump's measured heat sysid books: none here
+        self._sysid = _SysIdModule.SystemIdentification(_SysIdModule.SysIdConfig())
         self._sysid.arm(datetime(2026, 1, 5, 2, 0, tzinfo=UTC))
         self._current_action = {"power": 0.0, "heat_pump_on": False}
         self._current_state = ThermalState(
