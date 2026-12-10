@@ -38738,7 +38738,7 @@ def _ss_run(dhw, warm=None, h=None, stub=_ss_stub, obj=_ss_obj):
         _ss_mod._multi_start_minimize = _ss_real
 
 
-_ss_zero, _ss_zero_st, _ss_zero_sc = _ss_run([0.0, 0.0, 0.0], warm=_ss_init)  # warm: a cold solve ranks the all-off plan (D0-s3-02)
+_ss_zero, _ss_zero_st, _ss_zero_sc = _ss_run([0.0, 0.0, 0.0], warm=_ss_init)
 R.check(
     "without DHW the clip is the compressor ceiling, not the solver's 9 kW",
     list(_ss_zero) == [6.0, 6.0, 6.0] and _ss_zero_sc == 18.0,
@@ -38801,14 +38801,13 @@ R.check(
 )
 
 _ss_cold, _, _ = _ss_run([0.0, 0.0, 0.0])
-_ss_cold_starts, _ss_warm, _ss_tie = _ss_calls[0]["starts"] if _ss_calls else [], _ss_run([0.0, 0.0, 0.0], warm=_ss_init)[0], _ss_run(
-    [0.0, 0.0, 0.0], obj=lambda x, dhw=None: 1.0 - 1e-9 if not np.any(x) else 1.0)[0]  # tie: all-off exactly at the margin
+_ss_cold_starts, _ss_warm = _ss_calls[0]["starts"] if _ss_calls else [], _ss_run([0.0, 0.0, 0.0], warm=_ss_init)[0]
 R.check(
-    "the first solve (no warm start) adds the three structural seeds and ranks the all-off plan undescended, shipping it where "
-    "it scores lower by more than the 1e-9 tie margin; the warm re-solve the coil was priced against ranks it not (D0-s3-02)",
-    len(_ss_cold_starts) == 4 and list(_ss_cold) == [0.0] * 3 and list(_ss_warm) == [6.0] * 3 == list(_ss_tie) and not any(
+    "the first solve (no warm start) adds the three structural seeds and neither descends nor ranks the all-off plan, "
+    "which _lowest_arm runs as an arm of its own (D0-s3-02)",
+    len(_ss_cold_starts) == 4 and list(_ss_cold) == [6.0] * 3 == list(_ss_warm) and not any(
         list(s) == [lo for lo, _ in _ss_calls[0]["bounds"]] for s in _ss_cold_starts),
-    f"nstarts={len(_ss_cold_starts)} cold {list(_ss_cold)} warm {list(_ss_warm)} tie {list(_ss_tie)}; 1: gate inverted, 5: all-off descended",
+    f"nstarts={len(_ss_cold_starts)} cold {list(_ss_cold)} warm {list(_ss_warm)}; 1: gate inverted, 5: all-off descended",
 )
 
 _ss_pin_h = _SsNS(

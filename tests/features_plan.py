@@ -3613,7 +3613,10 @@ def _sco_lo_through(arm, first):
     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
     _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
     kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
-    return SimpleNamespace(objective_value={"both": 3.0, "operand": 1.0, "unpriced": 2.0}[arm], arm=arm, kept=kept)
+    return SimpleNamespace(objective_value=_sco_lo_scores[arm], arm=arm, kept=kept)
+
+
+_sco_lo_scores = {"off": 4.0, "both": 3.0, "operand": 1.0, "unpriced": 2.0}
 
 
 _sco_lo = getattr(_sco_om, "_lowest_arm", None)
@@ -3629,12 +3632,28 @@ R.check(
     "fraction, the lowest ships with its own, and an unbranched solve runs the both arm alone "
     "(R11-SEAM-solver-coopt, R11-SEAM-combi-split)",
     _sco_lo is not None
-    and [a for a, *_ in _sco_lo_entries] == ["both", "operand", "unpriced"]
+    and [a for a, *_ in _sco_lo_entries] == ["off", "both", "operand", "unpriced"]
     and all(entry[1:] == ("entry avail", "entry requirement", "entry fraction") for entry in _sco_lo_entries)
     and _sco_lo_branched.arm == "operand"
     and _sco_lo_state == ("avail operand", "requirement operand", "fraction operand")
-    and [a for a, *_ in _sco_lo_seen] == ["both"] and _sco_lo_plain.arm == "both",
+    and [a for a, *_ in _sco_lo_seen] == ["off", "both"] and _sco_lo_plain.arm == "both",
     f"{_sco_lo_entries} {_sco_lo_state} {_sco_lo_seen}",
+)
+# The all-off arm (D0-s3-02) runs first, outside the both arm's ``first`` cache,
+# and ships only where it scores lower than every descended arm by the 1e-9 tie
+# margin: on a tie the descended plan ships, with its own state restored.
+_sco_lo_off = []
+for _sco_lo_scores["off"] in (0.5, 1.0, 1.0 - 2e-9):
+    _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = "entry avail", "entry requirement"
+    _sco_lo_seen.clear()
+    _sco_lo_off.append((_sco_lo(_sco_lo_opt, _sco_lo_through, True).arm, _sco_lo_opt._space_avail,
+                        _sco_lo(_sco_lo_opt, _sco_lo_through, False).arm))
+_sco_lo_scores["off"] = 4.0
+R.check(
+    "the all-off arm ships, with its own state, only where it scores lower than every descended arm by more "
+    "than the 1e-9 tie margin; a tie ships the descended plan (D0-s3-02)",
+    _sco_lo_off == [("off", "avail off", "off"), ("operand", "avail operand", "off"), ("off", "avail off", "off")],
+    f"{_sco_lo_off}",
 )
 # The same on a combi store's solve. The flux exchange inside ``_co_optimize``
 # sets the fraction, so each arm leaves its own; the published fraction and the

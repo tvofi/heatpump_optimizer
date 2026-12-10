@@ -219,6 +219,8 @@ def _charge_runs(opt: HeatPumpOptimizer, running: bool) -> ChargeRuns | None:
 _RELAXED, _UNPRICED = "relaxed", "unpriced"
 #: A stage call's descent arms beside ``_UNPRICED`` (:func:`_relaxed_plans`).
 _BOTH, _OPERAND = "both", "operand"
+#: The all-off arm: every step at its lower bound, never descended (:func:`_lowest_arm`, D0-s3-02).
+_OFF = "off"
 
 
 def _first_solve_branches(opt: HeatPumpOptimizer, space_pins: Any, dhw_pins: Any, repairs_caps: bool) -> bool:
@@ -2150,12 +2152,17 @@ def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> 
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None], Any], branch: bool) -> Any:
     """The both arm ``through`` every stage call and, on a ``branch``, the lower of it
     and each arm alone, ties to the both arm (today's solve), its ``_arm_state``
-    restored (R11-SEAM-solver-coopt): published, at most each arm's alone."""
+    restored (R11-SEAM-solver-coopt): published, at most each arm's alone. The
+    all-off arm runs first, undescended and outside the ``first`` cache, and ships
+    only where it scores lower than every descended arm (D0-s3-02)."""
     entry, first = _arm_state(opt), list[Any]() if branch else None
+    off = through(_OFF, None)
+    _arm_state(opt, entry)
     shipped = through(_BOTH, first)
     for arm in (_OPERAND, _UNPRICED) if first else ():
         _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm, first))
+    shipped = _better_objective(shipped, off)
     _arm_state(opt, shipped.kept)
     return shipped
 
@@ -5112,12 +5119,15 @@ class HeatPumpOptimizer:
         one, the both arm's, gives ``arm``'s plan and that result, no descent.
         """
         dt, prices = h.dt, h.prices
-        guess = init_base if warm_start is None else warm_start
+        guess = init_base if warm_start is None or arm == _OFF else warm_start
         rescope = partial(
             _space_scope, self, h, dhw_plan=dhw_plan, p_max=p_max,
             objective=objective, objective_batch=objective_batch)
         headroom, scope = rescope(guess)
         bounds, objective, objective_batch, _ = scope
+        if arm == _OFF:  # the all-off arm stands undescended at its scope's own objective (D0-s3-02)
+            self._space_avail = scope[3]
+            return (off := _lower_bound_start(bounds)), "optimal", float(objective(off, dhw_plan))
         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
         guess = self._seed_pinned_guess(guess, bounds)
         # A warm start is a good lead, so it goes first; the structural candidates matter only on the initial solve.
@@ -5158,8 +5168,6 @@ class HeatPumpOptimizer:
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
             )
-            if warm_start is None and float(objective(off := _lower_bound_start(bounds), dhw_plan)) < float(shipped[1](power, dhw_plan)) - 1e-9:
-                power, shipped = off, scope  # cold: ranked against the committed plan, not descended from (D0-s3-02)
             # The adopted plan publishes with the vector it was scored with.
             self._space_avail = shipped[3]
             return (
