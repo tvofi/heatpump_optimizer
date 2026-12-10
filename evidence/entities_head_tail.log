@@ -1,0 +1,4 @@
+  ok   mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, and every in-tree subclass overrides it
+
+ALL 2947 ENTITY CHECKS PASSED
+rc=0

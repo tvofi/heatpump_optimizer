@@ -1,0 +1,14 @@
+mutant_run: per-mutant timeout 98s = max(60, 3 x max(tests/config_flow_steps.py recorded 32s, this host's baseline 22.9s))
+SURVIVED NULL
+KILLED <module>_BOOLOP_b667e3db
+KILLED HeatPumpOptimizerConfigFlow._async_save_reconfigure_GUARD_OFF_ea9339f0
+KILLED HeatPumpOptimizerConfigFlow.async_get_options_flow_RETURN_DEL_cadb5e46
+KILLED HeatPumpOptimizerConfigFlow.async_step_reauth_confirm_GUARD_OFF_ed62e636
+KILLED HeatPumpOptimizerConfigFlow.async_step_user_GUARD_OFF_3a5c75bf
+KILLED HeatPumpOptimizerConfigFlow.async_step_user_GUARD_OFF_4c8a7930
+KILLED HeatPumpOptimizerConfigFlow.async_step_user_GUARD_OFF_760201a6
+KILLED _field_marker_RETURN_DEL_384ba4e5
+KILLED _fit_stored_values_RETURN_DEL_600644b0
+KILLED _prefilled_values_BOOLOP_5cbfba7a
+KILLED _records_by_device_RETURN_DEL_a84b352f
+KILLED validate_tibber_token_RETURN_DEL_9a821185
