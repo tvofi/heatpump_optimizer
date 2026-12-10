@@ -5,3 +5,4 @@
 1796870912 HB alive
 1796871045 CKPT verdict drafted, carry_audit rc 0, waiting CI snapshot cc54697bf98b
 1796871516 HB alive
+1796871967 DONE returned merge f6138b17 with pending-ci: gate on probe/rev-4219-826d3e3c (72a17bf2)
