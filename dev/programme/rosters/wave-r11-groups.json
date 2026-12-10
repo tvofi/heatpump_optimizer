@@ -16727,9 +16727,10 @@
    ],
    "brief": "Surface text for installs without a mapped buffer probe: on a single-tank layout a wood install gets no mix credit unless a buffer probe is mapped, and no surface says so; plus the dhw_hysteresis_entity string that still states what the code no longer does. Carried from R11-D12-WOOD-MIX-PROBE-TEXT (#4198 merged) and R11-SEAM-product-text.",
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
-    "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 4): already on main (strings.json:229, :274, :683 buffer_tank_temp_entity names the wood-mix probe, same lines in translations/en.json, sv and de; strings.json:1382 dhw_hysteresis_entity reads a charge under way is kept); commits 914e5b702d and 414c45e11e. No PR."
+    "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 4): already on main (strings.json:229, :274, :683 buffer_tank_temp_entity names the wood-mix probe, same lines in translations/en.json, sv and de; strings.json:1382 dhw_hysteresis_entity reads a charge under way is kept); commits 914e5b702d and 414c45e11e. No PR.",
+    "commit": "414c45e11e"
    }
   },
   {
@@ -16768,9 +16769,10 @@
    ],
    "brief": "carried_over() in the codescan wait reads a carried-over code-scanning job by an absent steps key, while GitHub now lists such jobs with an empty steps list, so settled() never reads them settled and pr-contract fails closed. Carried from R11-HOTFIX-CODESCAN-CARRIED (#4199 merged). A fail-closed required check: own group now, not round-end triage.",
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN routing: its source merged and takes no carry, so the carries get a group of their own"
+    "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 5): fixed by #4199 (e2b49cb85b): tools/ci/codescan_wait.py:108-120 carried_over() reads a completed job started before the attempt as carried over; --self-test 28 checks, 0 failed at origin/main. No PR.",
+    "commit": "e2b49cb85b"
    }
   },
   {
@@ -16854,7 +16856,8 @@
    ],
    "brief": "Design needed first (new-feature-design-first): a hot-water approach time learned per install (design note d3 of the hot-water short-charge group, outside contributor #3529). Carried from R11-OUTSIDE-RUNS-RESIDUE (item 0af54cf3, dismissed by the c3 fixer at handoff/r11-outside-runs-residue-c3 a7d1bacd). Owner ruling 2026-12-09: a group of its own, not closeout cleanup. The dispatch seat mints its designer; no fixer before an approved design review. The design carries a D12 combination matrix and a null control, and uses the contributor's 60 s replay series (tools/replay/export.py) as its evidence.",
    "carry": [
-    "Moved from R11-OUTSIDE-RUNS-RESIDUE (#4180 and handoff/r11-outside-runs-residue-c3 a7d1bacd, item 0af54cf3, recorded dismissed by the c3 fixer) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09: design notes d3 of the hot-water short-charge group, a learned approach time per install. It is a new learner, so a design-first feature proposal and an owner ruling come before any build (new-feature-design-first); owner ruling 2026-12-09: its own group, R11-OUTSIDE-DHW-APPROACH-LEARNER. Re-measure at your merge base."
+    "Moved from R11-OUTSIDE-RUNS-RESIDUE (#4180 and handoff/r11-outside-runs-residue-c3 a7d1bacd, item 0af54cf3, recorded dismissed by the c3 fixer) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09: design notes d3 of the hot-water short-charge group, a learned approach time per install. It is a new learner, so a design-first feature proposal and an owner ruling come before any build (new-feature-design-first); owner ruling 2026-12-09: its own group, R11-OUTSIDE-DHW-APPROACH-LEARNER. Re-measure at your merge base.",
+    "Moved from R11-OUTSIDE-RUNS-RESIDUE carry 3 (0-based at roster origin/handoff/audit-r11-roster, 2026-12-10) by the standing-dispatch seat on the orchestrator's CARRY-ONLY-OPEN routing under mandate 6893738184 (carries route to the live group owning the seam). Still open at origin/main 44bcd60824: no minute-resolution supply/tank/power series exists in the tree (item id 0af54cf3 is absent from main), and the contributor export requested in #3529 comment 7556021224 (owner ruling 2026-12-09 ~15:22Z: the contributor's install records it) has not landed. This group owns the learned approach (design note d3); design note d6 (a hot-water share entered from running heating) touches R11-OUTSIDE-DHW-RESTART-HEATING-CUT, which this group's designer names as an overlap. Build d3 against the series once the export lands; until then the carry stays open and is not a fixer's to fabricate. Text verbatim: see R11-OUTSIDE-RUNS-RESIDUE carry 3 (items 0af54cf3): design notes d3 and d6 need a supply/tank/power series at 60 s or finer through a charge from a stop and through a continuing charge; the owner replay's median gaps are 886, 905 and 1029 s; the supplier is a tools/replay/export.py export from an install sampling those three sensors at 60 s or faster. A field recording is the owner's or the contributor's to provide, not a seat's."
    ],
    "resume": {
     "stage": "not-started",
@@ -16891,9 +16894,7 @@
    "class": "product",
    "size": "S",
    "source": "programme",
-   "issues": [
-    3798
-   ],
+   "issues": [],
    "files": [
     "custom_components/heatpump_optimizer/services.py",
     "custom_components/heatpump_optimizer/strings.json",
@@ -16904,9 +16905,10 @@
    "brief": "Replace each of the 8 sites in services.py that splice str(error) into a user-facing service error with a translation key (translation_domain, translation_key, translation_placeholders), added to strings.json and to en, sv and de; closes the #3798 remainder. Carried from R11-SEAM-product-text (item e1337980). Control: each site raises with a key and no raw exception text; null control: a log line that is not user-facing is not a finding.",
    "group": "R11-SEAM-SERVICE-ERROR-KEYS",
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN routing on the owner's ruling that a carry that is a feature, behaviour change or defect fix gets its own group, never closeout cleanup; overlap admitted (R11-D12-clamped-floor, R11-D12-WOOD-MIX-PROBE-TEXT-P2, R11-D12-BUFFER-LABEL-P2): own group for a carry that is not a tidy-up; shares seams with live groups, owner ruling 2026-12-09"
+    "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 7): done via #4196 (3208b3ea01, 626285ee26). #3798 stays open, re-wired to R11-D12-CAUSE-LANGUAGE-POLICY and R11-SEAM-REASON-TEXT-SPLICE, which carry its remainder; it closes when the second of them merges.",
+    "commit": "626285ee26"
    }
   },
   {
@@ -17022,7 +17024,7 @@
    "wave": 1,
    "kind": "defect",
    "class": "product",
-   "size": "M",
+   "size": "L",
    "source": "outside",
    "issues": [
     3529
@@ -17030,14 +17032,21 @@
    "files": [
     "custom_components/heatpump_optimizer/coordinator.py",
     "custom_components/heatpump_optimizer/optimizer.py",
-    "tests/features_plan.py"
+    "tests/features_plan.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/pump_signals.py",
+    "custom_components/heatpump_optimizer/duty_switch.py"
    ],
    "brief": "A pump-own heating_dhw charge running at a restart (12:51 in the contributor's replay, #3529) is cut by the first plan's heating write, because no input states the duty. Plan-start and actuator-write seam (D16). Carried from R11-OUTSIDE-RUNS-RESIDUE (item 0af54cf3, dismissed by the c3 fixer at a7d1bacd). Finder's harness: the contributor replay.",
    "group": "R11-OUTSIDE-DHW-RESTART-HEATING-CUT",
    "resume": {
     "stage": "not-started",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN routing on the owner's ruling that a carry that is a feature, behaviour change or defect fix gets its own group, never closeout cleanup; overlap admitted (R11-D12-no-indoor-lower-floor, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D0-SOLVER-BASINS-P2, R11-OUTSIDE-DHW-APPROACH-LEARNER, R11-SEAM-store-cells-loaders-P2): own group, owner ruling 2026-12-09"
+    "note": "Re-cut 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 6): size L, option A (an optional actual-duty input role); files widened to config_flow, strings and translations, pump_signals.py and duty_switch.py; harness d3121653ff (#4205) at both ends; designer first; the contributor is asked for the mode-select history through the outside-answer path. | set-size M -> L | set-files files ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py'] -> ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/sv.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/pump_signals.py', 'custom_components/heatpump_optimizer/duty_switch.py']"
    }
   },
   {
@@ -17062,7 +17071,8 @@
    },
    "after": [],
    "carry": [
-    "Re-routed from R11-CLOSEOUT-CLEANUP carry 35 by the orchestrator's CARRY-ONLY-OPEN audit routing, 2026-12-09 (it was dismissed or sat on closeout cleanup, which is for tidy-ups only). Re-measure at your merge base. Text verbatim:\n\nFrom r11-seam-product-text, body item 311a3f2d: `system_identification_not_armed` still fills `{reason}` from `sysid.arm_refusal`'s English text (a fifth splice, outside the eight sites carry e1337980 named). Carry: R11-CLOSEOUT-CLEANUP (items 311a3f2d)"
+    "Re-routed from R11-CLOSEOUT-CLEANUP carry 35 by the orchestrator's CARRY-ONLY-OPEN audit routing, 2026-12-09 (it was dismissed or sat on closeout cleanup, which is for tidy-ups only). Re-measure at your merge base. Text verbatim:\n\nFrom r11-seam-product-text, body item 311a3f2d: `system_identification_not_armed` still fills `{reason}` from `sysid.arm_refusal`'s English text (a fifth splice, outside the eight sites carry e1337980 named). Carry: R11-CLOSEOUT-CLEANUP (items 311a3f2d)",
+    "Moved from R11-SEAM-SERVICE-ERROR-KEYS by the standing-dispatch seat on the orchestrator's ruling under mandate 6893738184 (blocked stops, 2026-12-09T23:50Z, item 7): that group closed as done via #4196 (3208b3ea01, 626285ee26 on main; the services.py splice sites are translated). #3798 (class N-untranslated-splice) stays open, owned by R11-D12-CAUSE-LANGUAGE-POLICY (the update_failed, tibber_auth_failed and tibber_fetch_failed {error} placeholders) and R11-SEAM-REASON-TEXT-SPLICE (system_identification_not_armed {reason}); it closes when the second of those two groups merges. Re-measure at your merge base. Carry: R11-SEAM-SERVICE-ERROR-KEYS (items e1337980)"
    ],
    "wave": 1,
    "group": "R11-SEAM-REASON-TEXT-SPLICE",
@@ -17070,7 +17080,9 @@
    "class": "product",
    "size": "S",
    "source": "programme",
-   "issues": [],
+   "issues": [
+    3798
+   ],
    "files": [
     "custom_components/heatpump_optimizer/sysid.py",
     "custom_components/heatpump_optimizer/strings.json",
@@ -17106,7 +17118,8 @@
    },
    "after": [],
    "carry": [
-    "Re-routed from R11-CLOSEOUT-CLEANUP carry 36 by the orchestrator's CARRY-ONLY-OPEN audit routing, 2026-12-09 (it was dismissed or sat on closeout cleanup, which is for tidy-ups only). Re-measure at your merge base. Text verbatim:\n\nFrom r11-seam-product-text, body item acc2eb62: The coordinator's `update_failed`, `tibber_auth_failed` and `tibber_fetch_failed` still put an English cause (`str(err)`, Tibber's reason) into sv and de messages. Removing it contradicts the `tests/features.py` pin \"a core step raising becomes UpdateFailed, in the entity layer's own language\", which wants the cause in front of the user. Choosing between the two needs a decision this PR cannot take. Carry: R11-CLOSEOUT-CLEANUP (items acc2eb62)"
+    "Re-routed from R11-CLOSEOUT-CLEANUP carry 36 by the orchestrator's CARRY-ONLY-OPEN audit routing, 2026-12-09 (it was dismissed or sat on closeout cleanup, which is for tidy-ups only). Re-measure at your merge base. Text verbatim:\n\nFrom r11-seam-product-text, body item acc2eb62: The coordinator's `update_failed`, `tibber_auth_failed` and `tibber_fetch_failed` still put an English cause (`str(err)`, Tibber's reason) into sv and de messages. Removing it contradicts the `tests/features.py` pin \"a core step raising becomes UpdateFailed, in the entity layer's own language\", which wants the cause in front of the user. Choosing between the two needs a decision this PR cannot take. Carry: R11-CLOSEOUT-CLEANUP (items acc2eb62)",
+    "Moved from R11-SEAM-SERVICE-ERROR-KEYS by the standing-dispatch seat on the orchestrator's ruling under mandate 6893738184 (blocked stops, 2026-12-09T23:50Z, item 7): that group closed as done via #4196 (3208b3ea01, 626285ee26 on main; the services.py splice sites are translated). #3798 (class N-untranslated-splice) stays open, owned by R11-D12-CAUSE-LANGUAGE-POLICY (the update_failed, tibber_auth_failed and tibber_fetch_failed {error} placeholders) and R11-SEAM-REASON-TEXT-SPLICE (system_identification_not_armed {reason}); it closes when the second of those two groups merges. Re-measure at your merge base. Carry: R11-SEAM-SERVICE-ERROR-KEYS (items e1337980)"
    ],
    "wave": 1,
    "group": "R11-D12-CAUSE-LANGUAGE-POLICY",
@@ -17114,7 +17127,9 @@
    "class": "product",
    "size": "M",
    "source": "programme",
-   "issues": [],
+   "issues": [
+    3798
+   ],
    "files": [
     "custom_components/heatpump_optimizer/features.py",
     "custom_components/heatpump_optimizer/strings.json",
