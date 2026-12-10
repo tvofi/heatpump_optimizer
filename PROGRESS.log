@@ -16,3 +16,4 @@
 1796937879 CKPT replay budget raise commit 43fedb5ba6 (cut factor 1.3273, budget 782.7022); stress.py running at head snapshot e17ed725cddc
 1796938223 HB alive
 1796938347 CKPT stress head: 2 cost fails (worst 270x vs 268x, sweep 64.87x vs 52.44x); stress main control running snapshot e7a85d5269e5
+1796938711 CKPT stress same question: main 189.6x/49.63x, head 269.9x/64.87x; recording budget tables main+head snapshot c8f2e4d771ef
