@@ -49,7 +49,15 @@ import mutant_guard  # noqa: E402 -- restores the mutated file on a kill (SIGTER
 
 MUTANTS = [
     ("M0", PAGE, None, None),
-    ("live", PAGE, "elif _stage(entry) in replan.LIVE_STAGES:", "elif False:"),
+    ("live", PAGE, "elif pg.get(\"live\"):", "elif False:"),
+    # R11-PLAN-PAGE-TWO-TAB: liveness is replan's, the lede's refs clause is evidence-only,
+    # and the next round stays off this round's tab and closure (carry 0's null control).
+    ("live-by-stage-word", PAGE, "elif pg.get(\"live\"):", "elif _stage(entry) in replan.LIVE_STAGES:"),
+    ("demoted-suffix", PAGE, "        if g in demoted:\n", "        if False:\n"),
+    ("page-round-exclusion", PAGE, "    roster = roster_lib.round_roster(roster, round_n) if later else roster\n", ""),
+    ("plan-round-exclusion", PLAN, "    plan = build_plan(roster_lib.round_roster(roster, round_n), durations,",
+     "    plan = build_plan(roster, durations,"),
+    ("lede-refs-unconditional", PAGE, "if gen.get(\"liveness\") == \"evidence\" else \"\")", "if True else \"\")"),
     ("blocked", PAGE, "elif blk and not part:", "elif False:"),
     ("hotfix-mark", PAGE, "g not in done and roster_lib.is_hotfix(entry),",
      "g not in done and False,"),
