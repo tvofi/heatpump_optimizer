@@ -1,0 +1,68 @@
+commit 073e24c876a6cd383837aa4ab96e2dd400a59397
+Merge: 421a03bccb 1664b55c46
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Thu Dec 10 03:33:41 2026 +0000
+
+    Merge origin/main 1664b55c into R11-D12-BUFFER-LABEL-P2
+    
+    claimed_drift.txt: the claimnotes driver refused five scenarios (stamp 10.2.6
+    emptied the p1 slot-label claims this branch had rewritten). Kept this
+    branch's five sensor_advisor label claims under claims-for 10.2.6, with a
+    paragraph describing them in place of the stamped p1 one.
+    guard_pins.py: took main's #4210 tank_rows pin, which supersedes this
+    branch's one-line System water heading read.
+
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+remerge CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
+index ea6cff9ceb..9ea0d68396 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -67,20 +67,17 @@
+ # v10.2.6: set_thermal_parameters hot-water refusal and entry_id, install-specific text, plan page capacity. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
+-<<<<<<< tests/golden/claimed_drift.txt (this branch)
+-# R11-SEAM-product-text: a buffer the model does not run as a store (each of
+-# these five installs' default buffer) names its probe's setup slot "System
+-# water temperature", not "Buffer tank temperature" -- the
+-# setup_topology.slots[].label leaf of both plan sensors, text only; no plan
+-# value moves.
++# R11-D12-BUFFER-LABEL-P2: the sensor advisor names the buffer probe's
++# candidate "System water temperature", not "Buffer tank temperature", for a
++# buffer the model does not run as a store (each of these five installs'
++# default buffer) -- the sensor_advisor candidates[*].label leaf, text only;
++# no plan value moves.
+ #
+ coord_all_features  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+ coord_dhw  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+ coord_grid_fee  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+ coord_minimal  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+ coord_two_zone  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+-=======
+->>>>>>> tests/golden/claimed_drift.txt (incoming)
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+ # (option (a)): the move's margin is inside the noise band (objective rel
+ # -1.2171e-03, deterministic on one box), so which runner sees it move is the
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+remerge CONFLICT (content): Merge conflict in tests/guard_pins.py
+index 8848441794..7ef51d5669 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -6465,9 +6465,6 @@ def _topology_pins() -> dict[str, bool]:
+         "a throttling valve is named with its mode and its slots":
+             "  * Mixing valve: manual" in full_text.split("\n")
+             and "none (delivery is not throttled)" not in full_text
+-<<<<<<< 421a03bccb (record: the delivery row for #4211)
+-            and "Mixing valve" in one_sec["System water: 35 L"],
+-=======
+             and "Mixing valve" in (tank_rows(one_sec, "System water") or []),
+         # render_text_summary: the tank heading's `if buf["is_store"]` arm
+         "a buffer run as a store heads Buffer tank, one that is not System water":
+@@ -6476,7 +6473,6 @@ def _topology_pins() -> dict[str, bool]:
+             and tank_rows(one_sec, "Buffer tank") is None
+             and "Mixing valve" in (tank_rows(store_sec, "Buffer tank") or [])
+             and tank_rows(store_sec, "System water") is None,
+->>>>>>> 1664b55c46 (Merge pull request #4210 from tvofi/fix/r11-hotfix-guardpins-buffer-heading)
+         # render_text_summary: `if gap_lines` (873)
+         "a priced sensor gap adds the gap panel; an unpriced one does not":
+             "Sensor-gap cost (empty slots, estimated extra / month)" in priced_text
