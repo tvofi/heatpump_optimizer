@@ -34,3 +34,4 @@
 1796946393 INBOX acked through 1
 1796946402 CKPT classify WAIT pending gate; checks read snapshot 517ca6a0dcdb
 1796946641 CKPT evidence dir prepared; waiting gate-sweep 48674438505 snapshot 9847effe6abc
+1796946997 HB alive
