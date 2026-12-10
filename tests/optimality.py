@@ -953,4 +953,102 @@ R.check("from a 35 C tank the two-zone continuation ships no plan worse than "
         f"shipped {_cont_on:.6f} against {_cont_off:.6f} with the continuation "
         f"removed: the refined start replaced the plain one")
 
+R.section("the DHW path's space multi-start brackets the thermostat and guess anchors (D0-s1-01)")
+# The two-zone DHW solve's first space multi-start (`_solve_space` through
+# `_relaxed_plans`) anchored its bang-bang seeds on the smooth price guess,
+# while the space-only path anchors on the reference thermostat's demand
+# (`_compute_baseline_power`). The challenger is the same call handed, beside
+# production's own starts, the thermostat's schedule, half the headroom and
+# bang-bang at 1.0, _LOW_ENERGY_START_FRACTION and
+# _DEEP_LOW_ENERGY_START_FRACTION of the thermostat's energy and at 1.0 and
+# _LOW_ENERGY_START_FRACTION of the guess's. Before `_dhw_space_starts` took
+# the thermostat's 0.35x and 0.20x seeds, the call shipped 0.758
+# (winter_typical) and 0.231 (winter_moderate) objective units above the plan
+# the challenger reaches, at the merge base 44bcd60824, Haswell. The flat cell
+# is the null control: the thermostat anchors open no basin there, and it
+# passed with them absent. The other cells are the D12 rows the seed set
+# serves, each won by a different start of it, so a start dropped from the set
+# fails the cell it wins.
+import golden as _seed_golden  # noqa: E402
+
+_SEED_WOOD = dict(_seed_golden.SCENARIOS["wood_coil"])
+#: The finder's cells, then the D12 rows the DHW path's seed builder reaches
+#: beyond them, each at winter_typical. A combi store: the space solve sees the
+#: hot-water flux. Priced switch stops: `_relaxed_plans`' second descent cuts
+#: the starts to the unpriced bound. A wood DHW coil behind a mixing valve and
+#: a buffer, its wood-tank sensor read (`_wood_covered_share` scales the
+#: thermostat seeds) and absent (it scales nothing).
+_SEED_CELLS = {
+    "winter_typical": dict(two_zone=True, price_profile="winter_typical"),
+    "winter_moderate": dict(two_zone=True, price_profile="winter_moderate"),
+    "flat": dict(two_zone=True, price_profile="flat"),
+    # Single zone, 48 h, flat prices: the half-headroom start's cell. Without
+    # it this call shipped 0.386 above the plan it reaches.
+    "flat-48h": dict(price_profile="flat", hours=48),
+    "combi": dict(config_overrides={
+        "mixing_valve_mode": "smart_write", "buffer_tank_volume": 504.0,
+        "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0}),
+    "priced-stops": dict(two_zone=True, opt_overrides={
+        "cycling_cost": 0.5, "duty_switch_stop_probability": (0.3, 0.3),
+        "duty_switch_off_seconds": (600.0, 600.0)}),
+    "wood-coil": _SEED_WOOD,
+    "wood-coil-unsensed": dict(_SEED_WOOD, state_overrides=dict(
+        _SEED_WOOD["state_overrides"], wood_tank_temperature=None)),
+}
+
+
+def _seed_race(spec: dict) -> tuple[float, float, int, int]:
+    """(f_prod, f_challenger, production candidates, challenger candidates)."""
+    s = _seed_golden.make(dhw=True, **spec)
+    o = s["optimizer"]
+    first: dict = {}
+    real_base = o._compute_baseline_power
+
+    def rec_ms(objective, candidates, bounds, *a, **kw):
+        res = _cont_real_ms(objective, candidates, bounds, *a, **kw)
+        if "objective" not in first and kw.get("args"):
+            first.update(objective=objective, candidates=list(candidates), bounds=bounds,
+                         kw=dict(kw), x=np.asarray(res.x, float))
+        return res
+
+    def rec_base(*a, **kw):
+        out = real_base(*a, **kw)
+        first.setdefault("reference", np.asarray(out[0], float))
+        return out
+
+    with _kb_mock.patch.object(_kb_mod, "_multi_start_minimize", rec_ms), \
+            _kb_mock.patch.object(o, "_compute_baseline_power", rec_base):
+        o.optimize(inputs=solve_inputs(
+            initial_state=s["state"], prices=s["prices"], outdoor_temps=s["outdoor"],
+            wind_speeds=s["wind"], precipitation=s["rain"], solar_radiation=s["solar"],
+            start_time=_seed_golden.START))
+    args = first["kw"]["args"]
+    lo, hi = (np.array(b, dtype=float) for b in zip(*first["bounds"]))
+    ref = first["reference"][:len(lo)]
+    energy = float(np.sum(np.minimum(ref, hi)) * DT)
+    p_max = o.model.params.max_electrical_power
+    guess_kwh = float(np.sum(first["candidates"][0]) * DT)
+    ranked = [(energy, f) for f in (1.0, _kb_mod._LOW_ENERGY_START_FRACTION,
+                                     _kb_mod._DEEP_LOW_ENERGY_START_FRACTION)]
+    ranked += [(guess_kwh, f) for f in (1.0, _kb_mod._LOW_ENERGY_START_FRACTION)]
+    seeds = [np.clip(ref, lo, hi), hi * 0.5] + [
+        np.clip(_kb_mod._price_ranked_start(s["prices"][:len(lo)], e * f, p_max, DT), lo, hi)
+        for e, f in ranked]
+    cands = first["candidates"] + seeds
+    challenger = _cont_real_ms(first["objective"], cands, first["bounds"], **first["kw"])
+    f_prod = float(first["objective"](first["x"], *args))
+    f_chal = float(first["objective"](np.asarray(challenger.x, float), *args))
+    return f_prod, f_chal, len(first["candidates"]), len(cands)
+
+
+for _seed_p, _seed_spec in _SEED_CELLS.items():
+    _fp, _fc, _nc, _nch = _seed_race(_seed_spec)
+    print(f"RESULT dhw_seed_gap[{_seed_p}] f_prod={_fp:.6f} f_challenger={_fc:.6f} "
+          f"gap={_fp - _fc:+.6f} candidates={_nc} challenger_candidates={_nch}")
+    R.check(f"DHW {_seed_p}: the first space multi-start reaches the plan "
+            f"its anchored seeds reach",
+            _fp - _fc <= 1e-9 * abs(_fp),
+            f"shipped {_fp:.6f}, the same call with the thermostat and guess anchors "
+            f"added reaches {_fc:.6f}: the DHW path's seed set does not hold them")
+
 sys.exit(R.close("OPTIMALITY CHECKS"))
