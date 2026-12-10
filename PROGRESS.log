@@ -21,3 +21,4 @@
 1796878899 CKPT verdict pushed 7ff841a8db on probe/rev-4202-9dead937 snapshot c8cc03b874d1
 1796878905 DONE blocked f7ec56a116 ci-red-inherited: instrument-self-tests red via main 8203fe, green merged with d30c3c1; verdict 7ff841a8db
 1796898667 HB alive
+1796898728 CKPT packet rendered; classify unreadable (GraphQL 403) snapshot ded4d4fbf14b
