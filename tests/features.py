@@ -100719,7 +100719,6 @@ R.check(
 # ``grid`` and ``defaults``). The rule: the default replaces a configured
 # price of zero on a clamped install and nothing else. Nulls: a priced install
 # keeps its price below and above the default, an unclamped one keeps zero.
-import inspect as _hsr_inspect  # noqa: E402
 import re as _hsr_re  # noqa: E402
 
 _hsr_sp = {
