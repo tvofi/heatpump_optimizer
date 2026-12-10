@@ -16729,7 +16729,7 @@
    "resume": {
     "stage": "not-started",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN routing: its source merged and takes no carry, so the carries get a group of their own; overlap admitted (R11-D12-clamped-floor): own group for carries whose source merged; owner ruling 2026-12-09"
+    "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 4): already on main (strings.json:229, :274, :683 buffer_tank_temp_entity names the wood-mix probe, same lines in translations/en.json, sv and de; strings.json:1382 dhw_hysteresis_entity reads a charge under way is kept); commits 914e5b702d and 414c45e11e. No PR."
    }
   },
   {
@@ -16989,9 +16989,10 @@
    "brief": "set_thermal_parameters stores dhw_windows or dhw_tank_volume on a tank-less entry and turns hot water on (#4118 body, item add2e33b). Whether an explicit dhw_tank_volume should configure hot water, or be dropped or refused as apply_schedule now does, is an owner ruling first; then the fix with its null control. Carried from R11-D12-apply-schedule-dhw.",
    "group": "R11-D12-TANKLESS-DHW-PARAMS",
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN routing on the owner's ruling that a carry that is a feature, behaviour change or defect fix gets its own group, never closeout cleanup; overlap admitted (R11-D12-no-indoor-lower-floor, R11-D3-PINS-ok-value, R11-SEAM-SERVICE-ERROR-KEYS): own group for a carry that is not a tidy-up; shares seams with live groups, owner ruling 2026-12-09"
+    "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 3): refuse confirmed; built at 27be863b00 (services.py:899-916 refuses an explicit dhw_tank_volume or dhw_windows on a tank-less entry; the seat null control at the parent shows the gap). No PR.",
+    "commit": "27be863b00"
    }
   },
   {
