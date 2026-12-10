@@ -1,2 +1,17 @@
-body_push: REFUSE head-stale: ## Head does not name the handoff's code sha f70803817fd23ecf2dd63691dfddc6f29b162c0f; it names none
+  ERROR   [pr-body] /root/rca/body2.md: no `## Mutation proof` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] /root/rca/body2.md: no `## Null control` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] /root/rca/body2.md: no `## Figures` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] /root/rca/body2.md: no `## Red checks` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] /root/rca/body2.md: no `## Forward-carry` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] /root/rca/body2.md: no `## Friction` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither.
+  ERROR   [pr-body] /root/rca/body2.md: no `## Contribution licence` section. Add it with a ticked box certifying the three points of docs/CONTRIBUTING.md's licence section and a `Third-party:` line naming each included work and its licence, or none.
+REFUSE pr-body: ERROR   [pr-body] /root/rca/body2.md: no `## Mutation proof` section. Every one is content or an explicit "n/a: <reason>"; a missing heading is neither. (7 error line(s) in all) -- no budget leaf raised over 513331e0b9...f70803817f
+carry ok: CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster fc9b10047e
+preflight ok
+figures ok: FIGURES: no `## Figures` section -- `policy_lint.mjs --pr-body` is the check that refuses that
+figure blocks ok: figure_block verify: 0 stored block marker(s) refused
+ref_privacy ok: ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 206 line(s) added since 513331e0b9f0 judged, 0 refused
+ref_privacy (body) ok: no host identity in the body
+body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
+body_push: REFUSED BODY-LINT
 exit 1
