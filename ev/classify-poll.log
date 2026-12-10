@@ -1,0 +1,9 @@
+04:37:13 rc=3 WAIT 262a3d3e7b820dcf59fbd301b08d8be9b510f390 pending: none red: none introduced: pending (against -: head governance / instrument-self-tests job 148898704310: queued)
+04:38:30 rc=3 WAIT 262a3d3e7b820dcf59fbd301b08d8be9b510f390 pending: none red: none introduced: pending (against -: head governance / instrument-self-tests job 148898704310: queued)
+04:39:47 rc=3 WAIT 262a3d3e7b820dcf59fbd301b08d8be9b510f390 pending: none red: none introduced: pending (against -: head governance / instrument-self-tests job 148898704310: queued)
+04:41:04 rc=3 WAIT 262a3d3e7b820dcf59fbd301b08d8be9b510f390 pending: none red: none introduced: pending (against -: head governance / instrument-self-tests job 148898704310: queued)
+04:42:21 rc=3 WAIT 262a3d3e7b820dcf59fbd301b08d8be9b510f390 pending: none red: none introduced: pending (against -: head governance / instrument-self-tests job 148898704310: queued)
+04:43:38 rc=3 WAIT 262a3d3e7b820dcf59fbd301b08d8be9b510f390 pending: none red: none introduced: pending (against -: head governance / instrument-self-tests job 148898704310: queued)
+04:44:56 rc=3 WAIT 262a3d3e7b820dcf59fbd301b08d8be9b510f390 pending: none red: none introduced: pending (against -: head governance / instrument-self-tests job 148898704310: queued)
+04:46:13 rc=3 WAIT 262a3d3e7b820dcf59fbd301b08d8be9b510f390 pending: none red: none introduced: pending (against -: head governance / instrument-self-tests job 148898704310: queued)
+04:47:32 rc=1 INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures
