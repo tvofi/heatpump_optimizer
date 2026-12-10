@@ -635,6 +635,8 @@ def _kinds_arm() -> None:
         ("day refuses a ten-character value that does not parse",
          dom("day"), "2026-13-45", False),
         ("day refuses a compact date of another length", dom("day"), "20260101", False),
+        ("day refuses a non-padded date strptime reads", dom("day"), "2026-1-5", False),
+        ("day refuses an ISO week date of ten characters", dom("day"), "2026-W01-1", False),
         ("day admits an ISO day", dom("day"), "2026-01-31", True),
         ("month refuses a seven-character value that does not parse",
          dom("month"), "2026-13", False),
