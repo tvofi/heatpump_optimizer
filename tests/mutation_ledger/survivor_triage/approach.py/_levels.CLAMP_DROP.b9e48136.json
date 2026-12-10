@@ -1,6 +1,8 @@
 {
   "anchor": "custom_components/heatpump_optimizer/approach.py:_levels CLAMP_DROP b9e48136",
+  "due": "2027-01-11",
   "old": "        level = max(float(np.median(list(b))), floor_kw)",
+  "owner": "debt:D3-s3",
   "reason": "Survived every check of tests/features_plan.py's approach section (its 15 checks, including the six checks this repair to pull request 3907 added, which kill 25 of the diff's 30 unpinned sites), driven one mutant at a time with a comment-only null control surviving beside it; the clamp `max(median, floor_kw)` is read only by the next line's `level <= (1.0 + tolerance) * floor_kw`, which breaks on every median at or under the floor once tolerance >= 0 and floor_kw >= 0: past that break the level is already above the floor and the clamp is the identity. Every caller passes AGREE_TOLERANCE (0.15) and a floor that is a configured minimum electrical power or the learned floor; entry_levels and ramp_levels refuse a floor at or under 0. The two forms differ only for a negative floor with a negative median under a positive tolerance, which no caller passes: not shown equivalent for that input. Measured at 9983dab637 plus the repair's checks.",
   "verdict": "gap"
 }
