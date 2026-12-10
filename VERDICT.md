@@ -1,22 +1,25 @@
-Fix review: blocked 8c5d6e954213f4910b467aa8dfd9b31c2031905a merge-conflict: docs/automations.md conflicts with origin/main 6ece58f66e, not a claim file; merge main and resolve it by hand
+Fix review: blocked eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec ci-red: required gate red at this head, code run 48518386911's deferred gate (job 149423775842) never re-swept
 
-bus-nonce: 8964f18854440b8897ea9724dda7d769
+bus-nonce: ac4425923ba9243b57401898826da3ad
 
 ## Block
 
-- `git merge-tree --write-tree origin/main 8c5d6e954213f4910b467aa8dfd9b31c2031905a` exits 1 with `CONFLICT (content): Merge conflict in docs/automations.md` at origin/main 6ece58f66ebfe19fca2fc3d76ff3616821c59c79 (ev/merge_tree.txt). No MERGE-CLAIM marker is printed, because this is not one of the two claim files. Under fix-review.md step 13 a conflict outside the claim files belongs to this review, so it blocks.
-- The conflict is one hunk, in the blueprint list: the Notifications and wood-cheaper-window bullets. Main's c5652137bb and 2e85a0ab74 rewrote the Notifications bullet's receipt sentence to say firewood's estimated cost is subtracted (`saving_wood_cost`) or not counted (`saving_includes_wood`). This PR replaced "the wood page's lead time" with "the lead time set on the **Heating system and heat storage** page". A correct resolution keeps both: main's `saving_wood_cost`/`saving_includes_wood` sentence and this PR's page name. Then run `tests/doc_claims.py` on the merged tree, because it pins docs strings.
-- The resolved merge commit is a new head, and its review is that merge's delta (step 12).
+- `merge_train.py classify eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec --pr 4164` exits 1, `RED ... pending: none red: gate`, on five reads from 19:59 to 20:03 UTC (ev/classify.txt). Earlier reads, at 19:56 to 19:58, printed WAIT. A head still red takes no merge verdict (C8), and the relay refuses one over a red.
+- The cause is CI sequencing, not this PR's diff. At this head the code run 48518386911 (attempt 2) has a gate job, 149423775842, that failed at 19:06 with `FAIL run(s) [48622182588] at this head are still being judged; their gate decides` (ev/gate_runs.txt, ev/runs.txt). The gate of edit run 48622182588 then passed at 19:17, with workset `arch-score budget-raise-gate pr-contract` (ev/gate_149436581086.txt). No sweep re-ran the code run's deferred gate afterwards: only `sweep-self` ran, and it skipped (ev/gate_runs.txt, ev/gate_sweep_runs.txt). `latest_runs` keeps the worst gate per suite, so the red stands. Apart from `tests / nightly-status`, which is not in `owed-reds`, every required unit in that code run concluded success. Carry: dismissed: evidence, not a finding
+- Remedy (orchestrator, outside this seat): run `gh api -X POST repos/tvofi/heatpump_optimizer/actions/runs/48518386911/rerun-failed-jobs`, or let the sweep re-run gate 149423775842. Once classify reads GREEN at this head, this review's code findings carry: the delta has none (below). The head does not need to change.
 
 ## Findings
 
-none
+- Follow-up: a deferring gate whose target suite goes green was not re-run by the gate sweep at head eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec: code run 48518386911's gate stayed red for more than 45 minutes after edit run 48622182588's gate passed, which strands a reviewable head at RED. Carry: dismissed: one observed instance, recorded here for the orchestrator's sweep watch, not yet measured as a class
 
 ## Evidence
 
-- RESULT round: round 4 at this PR (merge at e16d1d6c0b, blocked introduced-red and blocked ci-unread at 730c8dffc, and this round). This head 8c5d6e95 is a clean merge of origin/main 12c3eaaad8 into 730c8dffc. `review_carry.py 730c8dffc 8c5d6e954213f4910b467aa8dfd9b31c2031905a` prints CARRY (ev/review_carry.txt). The verdict at 730c8dffc was a block, and a block does not carry, so this round reviews the delta. The delta contains no conflict resolution and only main's own commits. The previous block (ci-unread / instrument-self-tests) was cleared by re-merging main, as that verdict asked. From the fourth round a re-cut is owed (fix-review.md). This round's block is caused by main moving, not by the PR's code.
-- RESULT scope: the three-dot diff has no custom_components/, www/, VERSION or RELEASE_NOTES.md path (ev/pr_files.txt). So the review does not widen, no `--kernels` run is owed, no D12 row applies, and the version is untouched.
+- RESULT round: round 5 at this PR. The prior rounds were merge at e16d1d6c0b, blocked at 730c8dffc, blocked at 730c8dffc again, and blocked merge-conflict at 8c5d6e95. From the fourth round a re-cut is owed (fix-review.md). This round's block is CI state, not code.
+- RESULT scope: delta (`git diff 8c5d6e954213f4910b467aa8dfd9b31c2031905a eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec`). `review_carry.py` prints FRESH-REVIEW because 6c9cae290f is not the automatic merge of its parents (ev/review_carry.txt). eb3ab821b7 has the same tree as 6c9cae290f (3a2905fabe; ev/trees_and_pr_files.txt). The three-dot diff has no custom_components/, www/, VERSION, manifest or RELEASE_NOTES.md path, so the review does not widen, no `--kernels` run is owed and no D12 row applies.
+- RESULT previous finding (merge-conflict in docs/automations.md): resolved. The `--remerge-diff` of 6c9cae290f keeps main's Notifications bullet, with `saving_wood_cost` and `saving_includes_wood`, and this branch's wood-window bullet ("lead time set on the **Heating system and heat storage** page"). That is exactly the resolution the previous verdict asked for, with no other hand edit (ev/remerge_diff_6c9cae29.txt).
+- RESULT merge: `git merge-tree --write-tree origin/main eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec` exits 0 at origin/main a5dbe3d3a0. Only `tests/closures.json` is resolved, by its LEDGER-MERGE driver (ev/merge_tree.txt).
 - RESULT checks at the head (detached worktree): `PYTHONPATH=tests/hastub python3 tests/doc_claims.py` prints `ALL 470 checks PASSED` (ev/doc_claims.txt).
 - RESULT vacuous-probe: `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (ev/vacuous_probe.txt).
-- RESULT CI: `merge_train.py classify 8c5d6e954213f4910b467aa8dfd9b31c2031905a --pr 4164` exits 3 (WAIT, `pending: gate red: none`) on both runs (ev/classify.txt). I did not wait longer because the conflict decides this verdict and any resolution moves the head.
-- Note: review_packet refused `head-ready` only because its classify read uses GraphQL, which returns 403 in this cloud seat. I ran classify directly. Its `structure` refusal is this same merge conflict.
+- RESULT mutation: the delta writes no production line, so there is no mutant to re-run.
+- RESULT owed reds: `gate` is in `merge_train.py owed-reds` (ev/owed_reds.txt). Its red comes from the deferral sequence above, not from a unit this diff turned red. `tests / nightly-status` is red and is not in the set, so it is neither answered nor a block.
+- Note: review_packet refused `head-ready` only because its classify read uses GraphQL, which returns 403 in this cloud seat. classify was run directly. Carry: dismissed: evidence, not a finding

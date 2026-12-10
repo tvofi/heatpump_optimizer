@@ -1,4 +1,25 @@
-WAIT 8c5d6e954213f4910b467aa8dfd9b31c2031905a pending: gate red: none
+19:56:17
+WAIT eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: gate red: none
 rc=3
-WAIT 8c5d6e954213f4910b467aa8dfd9b31c2031905a pending: gate red: none
+19:57:19
+WAIT eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: gate red: none
 rc=3
+19:58:22
+WAIT eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: gate red: none
+rc=3
+19:59:24
+RED eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: none red: gate
+rc=1
+19:59:30
+RED eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: none red: gate
+rc=1
+(polls run by a read-only helper, output copied verbatim)
+20:01:40
+RED eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: none red: gate
+rc=1
+20:02:48
+RED eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: none red: gate
+rc=1
+20:03:56
+RED eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: none red: gate
+rc=1
