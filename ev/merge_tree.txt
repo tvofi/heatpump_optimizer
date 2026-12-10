@@ -1,0 +1,9 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16928 + both deltas = 16972
+  module_excess_loc: 21478 + both deltas = 21515
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+b3ade5675870ad6eb8c2c8573736ab859b43537f
+mt=0
+6ece58f66ebfe19fca2fc3d76ff3616821c59c79

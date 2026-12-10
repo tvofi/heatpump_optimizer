@@ -1,0 +1,205 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 80eec86841..83e556ab6e 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -3976,6 +3976,7 @@ class HeatPumpOptimizer:
+         """Per-zone setpoints implied by a power schedule.
+ 
+         Empty in single-zone mode, where there is only one setpoint series.
++        Both zones map the one power schedule onto [min_temp, max_temp].
+         """
+         if not self.model.params.two_zone_enabled:
+             return [], []
+@@ -3987,9 +3988,7 @@ class HeatPumpOptimizer:
+         for value in power:
+             p_norm = _power_fraction(value, self.model.params)
+             upper.append(round(float(self.config.min_temp + p_norm * span), 1))
+-            lower.append(
+-                round(float(self.config.min_temp + p_norm * (span + 1.0)), 1)
+-            )
++            lower.append(upper[-1])
+         return upper, lower
+ 
+     def _build_result(
+diff --git a/dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py b/dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py
+new file mode 100644
+index 0000000000..7b80d601f8
+--- /dev/null
++++ b/dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py
+@@ -0,0 +1,75 @@
++#!/usr/bin/env python3
++"""D12-p3 lead 4: the two-zone published lower set-point, optimizer.py Optimizer._zone_setpoints
++(lower = min + p_norm*(span + 1.0), upper = min + p_norm*span, span = max_temp - min_temp),
++published as current_action["lower_setpoint"] -> lower_floor_setpoint (entity.zone_setpoint_attributes).
++
++Metric (one line): over_max[arm] = max over the horizon of (lower_setpoint - max_temp) returned by the
++real _zone_setpoints in a real HeatPumpOptimizerCoordinator._async_update_data solve (K, >0 = the
++published lower set-point exceeds the user's configured maximum); gain[arm] = (lower-min)/(upper-min)
++on steps with upper > min; pub_lower/pub_upper = the published current_action values.
++Count key: the values _zone_setpoints returned (wrapped, not re-implemented) and data["current_action"].
++Arms: lower_emitter floor (null: the "slab" store is a screed) vs radiators (store is the radiator loop),
++same plant otherwise: GEN_BASE + presets.derive(BuildingPreset(two_zone=True, lower_emitter=X)),
++two_zone_mode on, lower-floor thermometer mapped.
++Command (repo root): PYTHONPATH=tests/hastub python3 <dir>/lower_setpoint_emitter.py [--max T] [--rooms]
++Perturbation: lower_emitter (floor -> radiators) is the lead's axis; --max moves span (23 -> 25 moves
++gain 1.25 -> 1.167) so the instrument is shown to respond; emitter does not move it.
++"""
++import asyncio, importlib.util, logging, os, sys
++for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
++    os.environ.setdefault(k, "1")
++sys.path[:0] = ["tests", "custom_components"]
++argv = sys.argv[1:]
++def opt(n, d):
++    return float(argv[argv.index(n) + 1]) if n in argv else d
++MAXT, ROOMS = opt("--max", 23.0), "--rooms" in argv
++sys.argv = sys.argv[:1]
++spec = importlib.util.spec_from_file_location("s3surf", "dev/audit/rounds/round11/D12/s3/surfaces.py")
++S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
++from harness import FakeState
++from heatpump_optimizer import const as c, presets, optimizer as opt_mod
++logging.disable(logging.CRITICAL)
++
++CAP = []
++_orig = opt_mod.HeatPumpOptimizer._zone_setpoints if hasattr(opt_mod, "HeatPumpOptimizer") else None
++cls = next(v for v in vars(opt_mod).values() if isinstance(v, type) and "_zone_setpoints" in vars(v))
++_orig = cls._zone_setpoints
++def wrapped(self, power):
++    up, lo = _orig(self, power)
++    CAP.append((self.config.min_temp, self.config.max_temp, list(up), list(lo)))
++    return up, lo
++cls._zone_setpoints = wrapped
++# keep the solve in this interpreter so the wrapper sees it (the worker would re-import the module)
++from heatpump_optimizer import coordinator as cm
++cm._run_in_process = lambda fn, args: fn(*args)
++
++def run(emitter):
++    CAP.clear()
++    derived = presets.derive(presets.BuildingPreset(two_zone=True, lower_emitter=emitter, heated_area_m2=140.0))
++    cfg = {**S.GEN_BASE, **derived, "max_temperature": MAXT, c.CONF_LOWER_EMITTER: emitter,
++           c.CONF_TWO_ZONE_MODE: "on", c.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.lower"}
++    states = {**S.GEN_STATES, "sensor.lower": S.T(20.6)}
++    if ROOMS:
++        cfg[c.CONF_ROOM_TEMPERATURE_ENTITIES] = ["climate.r1", "climate.r2"]
++        for r, t in (("climate.r1", 20.1), ("climate.r2", 20.6)):
++            states[r] = FakeState("heat", attributes={"current_temperature": t, "temperature": 21.0})
++    hass, coord = S.build(cfg, states, entry_id=f"lse_{emitter}_{MAXT}_{ROOMS}")
++    asyncio.run(coord._async_update_data())
++    data = asyncio.run(coord._async_update_data())
++    act = data.get("current_action") or {}
++    mn, mx, up, lo = CAP[-1]
++    over = max(l - mx for l in lo)
++    gains = [(l - mn) / (u - mn) for u, l in zip(up, lo) if u - mn > 0.5]
++    full = sum(1 for u in up if abs(u - mx) < 0.05)
++    return dict(two_zone=data.get("two_zone_enabled"), over=over, gain=(min(gains), max(gains)) if gains else None,
++                full_steps=full, n=len(lo), pub_lower=act.get("lower_setpoint"), pub_upper=act.get("upper_setpoint"),
++                max_lower=max(lo), rpf=derived.get("radiator_power_fraction"), slab_mass=derived["slab_thermal_mass"])
++
++for em in (presets.EMITTER_FLOOR, presets.EMITTER_RADIATORS):
++    r = run(em)
++    print(f"CELL emitter={em} {r}")
++    print(f"RESULT over_max[{em}]={r['over']:.2f} K")
++    print(f"RESULT gain_min[{em}]={r['gain'][0]:.3f} ratio" if r['gain'] else f"RESULT gain_min[{em}]=nan ratio")
++    print(f"RESULT pub_lower[{em}]={r['pub_lower']} degC (pub_upper={r['pub_upper']})")
++    print(f"RESULT full_power_steps[{em}]={r['full_steps']} count of {r['n']}")
++print(f"# max_temp={MAXT} rooms={ROOMS}")
+diff --git a/dev/programme/delivery/4148.md b/dev/programme/delivery/4148.md
+new file mode 100644
+index 0000000000..4625f418db
+--- /dev/null
++++ b/dev/programme/delivery/4148.md
+@@ -0,0 +1 @@
++- [#4148](https://github.com/tvofi/heatpump_optimizer/pull/4148) — **open**, R11-D17-lower-setpoint-max: the lower setpoint maximum behaves as documented (R11-D17-lower-setpoint-max)
+diff --git a/tests/closures.json b/tests/closures.json
+index 2bf32ad2f1..0d4913c2b2 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -4545,6 +4545,7 @@
+    "dev/audit/rounds/round10/D14/sweep_n_no_expiry.py",
+    "dev/audit/rounds/round10/D6/flow_claims.py",
+    "dev/audit/rounds/round10/D8/verify_indep_active_now.py",
++   "dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py",
+    "dev/audit/rounds/round3/D0/arms_decomposition.py",
+    "dev/audit/rounds/round3/D0/budget_slack.py",
+    "dev/audit/rounds/round3/D0/coopt_gate.py",
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+index d69e43e57c..1a48521e44 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -3719,6 +3719,40 @@ R.check(
+     f"{_sco_box}",
+ )
+ 
++R.section("R11-D17-lower-setpoint-max: the published lower-zone set-point stays at or below max_temperature")
++# The published lower-zone set-point was min_temp + p_norm * (span + 1.0), so
++# a full-power step published it 1.0 K above max_temperature. Cells: zones
++# {one, two} x lower emitter {floor, radiators} (radiator_power_fraction 0
++# and 1) x max_temperature {default, raised}, power swept below, across and
++# past the band. Null arms: one zone publishes no zone set-points; the upper
++# spans [min_temp, max_temp].
++_zs_bad = []
++for _zs_two in (False, True):
++    for _zs_frac in (0.0, 1.0):
++        for _zs_max in (_dsp_om.OptimizationConfig().max_temp, _dsp_om.OptimizationConfig().max_temp + 2.0):
++            _zs_cfg = _dsp_om.OptimizationConfig(max_temp=_zs_max)
++            _zs_up, _zs_lo = _dsp_om.HeatPumpOptimizer(
++                _dsp_om.ThermalModel(_dsp_om.ThermalParameters(
++                    min_electrical_power=1.0, max_electrical_power=6.0,
++                    two_zone_enabled=_zs_two, radiator_power_fraction=_zs_frac,
++                )),
++                _zs_cfg,
++            )._zone_setpoints(np.linspace(0.0, 7.0, 15))
++            _zs_ok = (
++                (_zs_up, _zs_lo) == ([], []) if not _zs_two else
++                max(_zs_lo) == _zs_max
++                and min(_zs_lo) == _zs_cfg.min_temp
++                and (_zs_up[0], _zs_up[-1]) == (_zs_cfg.min_temp, _zs_max)
++            )
++            if not _zs_ok:
++                _zs_bad.append((_zs_two, _zs_frac, _zs_max, _zs_up, _zs_lo))
++R.check(
++    "R11-D17-lower-setpoint-max: the published lower-zone set-point never "
++    "exceeds max_temperature and reaches it at full power; one zone publishes none",
++    not _zs_bad,
++    f"{_zs_bad}",
++)
++
+ R.section("D14-s3-02: the solve an unload cancels, and the forecast both solve builds hand the solve")
+ # The fixture is this script's own: a coordinator whose refresh reaches the
+ # solve, with prices and weather for 48 h from the last whole hour.
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+index 8a8028c184..08ca7b21e0 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -67,6 +67,9 @@
+ # v10.2.6: set_thermal_parameters hot-water refusal and entry_id, install-specific text, plan page capacity. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
++valve_storage_flat_prices # R11-D17-lower-setpoint-max: _zone_setpoints maps the lower zone onto [min_temp, max_temp] as the upper, no longer over span + 1.0, so every lower_setpoints leaf with planned power above the band's floor moves DOWN (toward upper_setpoints, never above max_temp); no other leaf moves (the plan, power and upper_setpoints byte-identical to the merge base, env_drift.py --all).
++valve_storage_low_target # R11-D17-lower-setpoint-max: _zone_setpoints maps the lower zone onto [min_temp, max_temp] as the upper, no longer over span + 1.0, so every lower_setpoints leaf with planned power above the band's floor moves DOWN (toward upper_setpoints, never above max_temp); no other leaf moves (the plan, power and upper_setpoints byte-identical to the merge base, env_drift.py --all).
++valve_storage_small_tank # R11-D17-lower-setpoint-max: _zone_setpoints maps the lower zone onto [min_temp, max_temp] as the upper, no longer over span + 1.0, so every lower_setpoints leaf with planned power above the band's floor moves DOWN (toward upper_setpoints, never above max_temp); no other leaf moves (the plan, power and upper_setpoints byte-identical to the merge base, env_drift.py --all).
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+ # (option (a)): the move's margin is inside the noise band (objective rel
+ # -1.2171e-03, deterministic on one box), so which runner sees it move is the
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index befb836a63..e2c9219e53 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16928,
++ "class_excess_loc": 16927,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -16,9 +16,9 @@
+  "max_method_loc": 373,
+  "methods_over_150": 14,
+  "methods_over_200": 6,
+- "module_excess_loc": 21478,
++ "module_excess_loc": 21477,
+  "name_kept_members": 38,
+- "recorded_at": "d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4",
++ "recorded_at": "12c3eaaad88b7e2aff3611950c2d1221aa88ada9",
+  "seam_cut_total": 414,
+  "unloaded_package_imports": 0
+ }

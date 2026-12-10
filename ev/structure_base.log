@@ -1,0 +1,4 @@
+RESULT class_excess_loc=16928 count
+RESULT module_excess_loc=21478 count
+  ok   class_excess_loc 16928 <= 16928
+  ok   module_excess_loc 21478 <= 21478
