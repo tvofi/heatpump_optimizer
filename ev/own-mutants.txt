@@ -1,0 +1,27 @@
+== s/except (ProcessLookupError, PermissionError):  # empty/except ProcessLookupError:  # empty/
+-    except (ProcessLookupError, PermissionError):  # empty, or unsignalable: macOS EPERM
++    except ProcessLookupError:  # empty, or unsignalable: macOS EPERM
+-        "beatd", "    except (ProcessLookupError, PermissionError):  # empty, or unsignalable",
++        "beatd", "    except ProcessLookupError:  # empty, or unsignalable",
+FAIL (3e) an EPERM group probe ends the instance with PASS and the loop runs it again
+ok   (3e) null: an ESRCH group probe does the same
+FAIL anchor m3e_kill_group_eperm_uncaught occurs once in production, changes it, names a check of (3e)
+beatd self-test: 3 checks, 2 failed
+== s/except (ProcessLookupError, PermissionError):  # empty/except PermissionError:  # empty/
+-    except (ProcessLookupError, PermissionError):  # empty, or unsignalable: macOS EPERM
++    except PermissionError:  # empty, or unsignalable: macOS EPERM
+-        "beatd", "    except (ProcessLookupError, PermissionError):  # empty, or unsignalable",
++        "beatd", "    except PermissionError:  # empty, or unsignalable",
+ok   (3e) an EPERM group probe ends the instance with PASS and the loop runs it again
+FAIL (3e) null: an ESRCH group probe does the same
+ok   anchor m3e_kill_group_eperm_uncaught occurs once in production, changes it, names a check of (3e)
+beatd self-test: 3 checks, 1 failed
+== s/except (ProcessLookupError, PermissionError):  # empty/except ():  # empty/
+-    except (ProcessLookupError, PermissionError):  # empty, or unsignalable: macOS EPERM
++    except ():  # empty, or unsignalable: macOS EPERM
+-        "beatd", "    except (ProcessLookupError, PermissionError):  # empty, or unsignalable",
++        "beatd", "    except ():  # empty, or unsignalable",
+FAIL (3e) an EPERM group probe ends the instance with PASS and the loop runs it again
+FAIL (3e) null: an ESRCH group probe does the same
+ok   anchor m3e_kill_group_eperm_uncaught occurs once in production, changes it, names a check of (3e)
+beatd self-test: 3 checks, 2 failed

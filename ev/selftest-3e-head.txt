@@ -1,0 +1,9 @@
+ok   (3e) an EPERM group probe ends the instance with PASS and the loop runs it again
+ok   (3e) null: an ESRCH group probe does the same
+ok   anchor m3e_kill_group_eperm_uncaught occurs once in production, changes it, names a check of (3e)
+ok   mutant m3e_kill_group_eperm_uncaught turns (3e) 'an EPERM group probe ends the instance with PASS and the loop runs it again' red
+beatd self-test: 4 checks, 0 failed
+
+real	0m11.381s
+user	0m0.162s
+sys	0m0.033s
