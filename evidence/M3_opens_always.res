@@ -1,0 +1,1 @@
+M3_opens_always rc=1   FAIL #3529 (note r2): a Heating to DHW write keeping a charge observed under way opens no learner episode; null control, the same write for a planned hot-water step opens one  [{'kept from the role'|1 of 181 FEATURE CHECKS (PLAN SEAM) FAILED|
