@@ -1125,6 +1125,7 @@
           "heat_pump_cop_partload_derate": "Varmepumpens tab af COP ved maks. effekt",
           "heat_pump_cop_map": "Varmepumpens ydelseskort (COP)",
           "heat_pump_cop_map_includes_defrost": "Kortets værdier inkluderer afrimning",
+          "cop_learning_enabled": "Lær COP-korrektionen fra målinger",
           "after_save": "Efter gem"
         },
         "data_description": {
@@ -1139,6 +1140,7 @@
           "heat_pump_cop_partload_derate": "Den andel af effektiviteten, der tabes ved at køre på maks. effekt frem for min. effekt, som en brøkdel (0,1 = 10 %). Større varmestrømme kræver større temperaturforskelle over varmevekslerne. 0 lader effekten ude af COP; typiske luft/vand-enheder taber 0,05 til 0,15. En varmemåler er ikke nødvendig. Hold den under bånd / (bånd + maks. effekt), hvor bånd er maks. minus min. effekt, ellers ville varmen falde, når effekten stiger.",
           "heat_pump_cop_map": "Valgfrit. Erstatter den nominelle COP-kurve med din varmepumpes egne tal. Første linje: udetemperaturer i °C. Derefter én linje pr. fremløbstemperatur: fremløbs-°C, derefter COP ved hver udetemperatur. Adskil med mellemrum, tabulatorer eller semikolon. Tomt bruger den nominelle COP. Hvis kortet ændres, genstartes den indlærte COP-korrektion.",
           "heat_pump_cop_map_includes_defrost": "Til, når tallene allerede indeholder afrimningstab, som EN 14511-tabeller og målte tal gør; så anvendes det indlærte afrimningstab ikke oven i. Fra for en tabel i stationær tilstand.",
+          "cop_learning_enabled": "Slået til som standard: den COP, planen bruger, korrigeres med en faktor, der læres fra effektmåleren, en varmemåler eller en COP-sensor. Slået fra læres intet, og planen bruger dit kort eller den nominelle COP ved den indstillede COP-skala; slås den til igen, begynder læringen forfra.",
           "after_save": "Gem skriver straks igennem; dette vælger, hvor dialogen går hen bagefter."
         }
       },
@@ -1301,6 +1303,9 @@
               "heat_pump_power_source": "Effektmåler for varmepumpen: måler eller estimat",
               "heat_pump_thermal_power_source": "Termisk effektmåler for varmepumpen: måler eller estimat",
               "heat_meter_sees_dhw": "Varmemåling (måler eller flowsensor) omfatter varmt vand",
+              "heat_pump_cop_entity": "COP-sensor for varmepumpen (valgfri)",
+              "heat_pump_cop_source": "COP-sensor for varmepumpen: måler eller estimat",
+              "heat_pump_cop_sees_dhw": "COP-sensoren dækker varmt vand",
               "house_power_entity": "Effektmåler for hele huset (valgfri)"
             },
             "data_description": {
@@ -1311,6 +1316,9 @@
               "heat_pump_power_source": "Om effektmåleren er en rigtig måler eller et tal, som pumpen eller dens integration estimerer, f.eks. en \"Estimated Power Draw\"-sensor. Alle lærende træner på begge; kun målt varme over målt effekt vises og bedømmes som en målt COP. Auto læser en entitet, hvis id indeholder \"estimat\", som et estimat.",
               "heat_pump_thermal_power_source": "Om den termiske effektmåler er en rigtig varmemåler eller et tal, som pumpen eller dens integration estimerer, f.eks. en \"Estimated Heating Output\"-sensor. Et estimat træner de lærende, men giver aldrig en målt COP. Auto læser en entitet, hvis id indeholder \"estimat\", som et estimat.",
               "heat_meter_sees_dhw": "Slå kun til, hvis varmemålingen også måler den varme, der sendes til varmtvandsbeholderen: varmeenergimåleren, ellers den termiske effektmåler, ellers vandflowsensoren, placeret foran omskifterventilen. Slået fra registrerer kørsler med varmt vand ingen målt COP.",
+              "heat_pump_cop_entity": "En sensor med varmepumpens øjeblikkelige COP, for eksempel en hjælper, der dividerer en varmemålers aflæsning med en effektmålers. Den skal være COP lige nu, ikke et døgn- eller akkumuleret tal. Når den er sat, er den den eneste kilde, som den lærte COP-korrektion og helbredsovervågningen læser, foran enhver varmemåler; aflæsninger uden for 0,5 til 10 ignoreres. Kræver varmepumpens effektmåler eller en varmeenergimåler.",
+              "heat_pump_cop_source": "Om COP-sensoren beregnes fra rigtige målere eller er pumpens eget estimat. Et estimat træner stadig COP-korrektionen, men bedømmes ikke som en målt COP. Auto læser en entitet, hvis id indeholder \"estimat\", som et estimat.",
+              "heat_pump_cop_sees_dhw": "Slå kun til, hvis COP-sensorens tal også dækker varmtvandskørsler. Slået fra registrerer varmtvandskørsler ingen målt COP. Ikke angivet følger den varmeaflæsningens varmtvandsindstilling.",
               "house_power_entity": "Samlet forbrug ved måleren. En effekttarif afregnes på hele huset, ikke på varmepumpen alene, så uden denne er den spids, optimeringen undgår, kun en del af den virkelige."
             }
           },
@@ -1703,6 +1711,7 @@
       "dhw_window_too_short": "Et tidsrum for varmt vand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum kan falde mellem to trin og aldrig træde i kraft.",
       "freq_control_needs_number": "Styr skriver frekvensen gennem en number-entitet. Vælg en, eller behold tilstanden på observer: en frekvenssensor alene kan kun observeres.",
       "flow_meter_needs_probes": "En vandflowsensor kræver både varmepumpens sensor for fremløbstemperatur og for returtemperatur, på det samme vand. Sæt dem på varmepumpesiden, eller ryd flowsensoren.",
+      "cop_entity_needs_power": "En COP-sensor kræver varmepumpens effektmåler eller en varmeenergimåler til at vægte sine aflæsninger. Angiv en, eller ryd COP-sensoren.",
       "house_flow_meter_needs_probes": "En flowsensor for huskredsen kræver både huskredsens sensor for fremløbstemperatur og for returtemperatur, på det samme vand. Sæt dem, eller ryd flowsensoren for huskredsen.",
       "house_flow_meter_direct_slab": "En flowsensor for huskredsen kan ikke bruges, hvor gulvet tager tankvand forbi ventilen: kun radiatorernes vand ville passere den. Ryd flowsensoren for huskredsen.",
       "silent_mode_window_too_short": "Et tidsrum for lydsvag tilstand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum kan falde mellem to trin og aldrig træde i kraft.",
