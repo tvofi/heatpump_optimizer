@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 879, in save_held
+  File "/tmp/wt/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/root/wt/tests/features_surface.py", line 498, in async_save
+  File "/tmp/wt/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -971,6 +971,9 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
+-- R11-MUTPIN-repairs: the DHW set-point Fix with no value to write
+  ok   a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow
+
 -- R11-SEAM-product-text: layout and buffer text name what is configured
   ok   layout catalog: each emitter-named layout is named by the answers (96 rows)
   ok   layout catalog: a contradicted layout's text names no emitter
@@ -979,7 +982,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   slot names: the functions reading a slot title from _SLOTS are the census's
   ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
 
-ALL 637 FEATURE CHECKS (surface) PASSED
+ALL 638 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Feature modules: the surface seam ===
@@ -1007,9 +1010,9 @@ cloud-setup kernels: SkylakeX exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 879, in save_held
+  File "/tmp/wt/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/root/wt/tests/features_surface.py", line 498, in async_save
+  File "/tmp/wt/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -1954,6 +1957,9 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
+-- R11-MUTPIN-repairs: the DHW set-point Fix with no value to write
+  ok   a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow
+
 -- R11-SEAM-product-text: layout and buffer text name what is configured
   ok   layout catalog: each emitter-named layout is named by the answers (96 rows)
   ok   layout catalog: a contradicted layout's text names no emitter
@@ -1962,7 +1968,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   slot names: the functions reading a slot title from _SLOTS are the census's
   ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
 
-ALL 637 FEATURE CHECKS (surface) PASSED
+ALL 638 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Feature modules: the surface seam ===
@@ -1990,9 +1996,9 @@ cloud-setup kernels: Haswell exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 879, in save_held
+  File "/tmp/wt/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/root/wt/tests/features_surface.py", line 498, in async_save
+  File "/tmp/wt/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -2937,6 +2943,9 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
+-- R11-MUTPIN-repairs: the DHW set-point Fix with no value to write
+  ok   a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow
+
 -- R11-SEAM-product-text: layout and buffer text name what is configured
   ok   layout catalog: each emitter-named layout is named by the answers (96 rows)
   ok   layout catalog: a contradicted layout's text names no emitter
@@ -2945,7 +2954,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   slot names: the functions reading a slot title from _SLOTS are the census's
   ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
 
-ALL 637 FEATURE CHECKS (surface) PASSED
+ALL 638 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Feature modules: the surface seam ===
@@ -2973,9 +2982,9 @@ cloud-setup kernels: Sandybridge exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/root/wt/custom_components/heatpump_optimizer/store.py", line 879, in save_held
+  File "/tmp/wt/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/root/wt/tests/features_surface.py", line 498, in async_save
+  File "/tmp/wt/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -3920,6 +3929,9 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
+-- R11-MUTPIN-repairs: the DHW set-point Fix with no value to write
+  ok   a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow
+
 -- R11-SEAM-product-text: layout and buffer text name what is configured
   ok   layout catalog: each emitter-named layout is named by the answers (96 rows)
   ok   layout catalog: a contradicted layout's text names no emitter
@@ -3928,7 +3940,7 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   slot names: the functions reading a slot title from _SLOTS are the census's
   ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
 
-ALL 637 FEATURE CHECKS (surface) PASSED
+ALL 638 FEATURE CHECKS (surface) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
 rc=0

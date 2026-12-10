@@ -1,5 +1,0 @@
-2026-12-10T18:41:43.0886559Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
-2026-12-10T18:41:43.1082029Z Removing includeIf entries pointing to credentials config files
-2026-12-10T18:41:43.1086773Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
-2026-12-10T18:41:43.1108689Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
-2026-12-10T18:41:43.1424186Z Cleaning up orphan processes
