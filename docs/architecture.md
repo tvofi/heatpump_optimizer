@@ -176,6 +176,8 @@ custom_components/heatpump_optimizer/
 ├── dhw_draws.py          # Learned per-window draw quantiles, including heavy days
 ├── dhw_learning.py       # The hot-water learner: hourly draw profile, day types,
 │                         #   standby rate, and the stores that persist them
+├── dhw_approach.py       # Learned minutes from a hot-water entry to supply
+│                         #   above the tank; raises the hot-water leg minimum
 │
 │   # Plumbing and layout
 ├── mixing_valve.py       # The valve that lets a buffer tank actually store heat
