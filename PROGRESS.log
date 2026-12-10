@@ -16,3 +16,4 @@
 1796889520 CKPT carry+selftests+probe done; waiting CI snapshot 019c0d1f78c0
 1796889875 HB alive
 1796890479 HB alive
+1796890857 DONE verdict merge 4d39fb6ac3 pending-ci: gate pushed to probe/rev-4218-babb9a03 a1ade19f78
