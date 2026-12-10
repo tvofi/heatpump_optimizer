@@ -757,6 +757,7 @@
    "custom_components/heatpump_optimizer/tariff.py",
    "custom_components/heatpump_optimizer/thermal_model.py",
    "custom_components/heatpump_optimizer/topology.py",
+   "custom_components/heatpump_optimizer/translations/en.json",
    "custom_components/heatpump_optimizer/valve_store.py",
    "custom_components/heatpump_optimizer/wear.py",
    "custom_components/heatpump_optimizer/whatif.py",
@@ -2600,6 +2601,7 @@
    "tools/audit/seat/ci_priority.py",
    "tools/audit/seat/ci_rerun.py",
    "tools/audit/seat/cloud_dispatch.py",
+   "tools/audit/seat/gh_calls.py",
    "tools/audit/seat/gh_read.py",
    "tools/audit/seat/gh_read_run.py",
    "tools/audit/seat/handover_prompt.py",
@@ -3200,6 +3202,7 @@
    "custom_components/heatpump_optimizer/tariff.py",
    "custom_components/heatpump_optimizer/thermal_model.py",
    "custom_components/heatpump_optimizer/topology.py",
+   "custom_components/heatpump_optimizer/translations/en.json",
    "custom_components/heatpump_optimizer/valve_store.py",
    "custom_components/heatpump_optimizer/wear.py",
    "custom_components/heatpump_optimizer/whatif.py",
@@ -3786,6 +3789,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
@@ -4928,6 +4932,7 @@
    "custom_components/heatpump_optimizer/tariff.py",
    "custom_components/heatpump_optimizer/thermal_model.py",
    "custom_components/heatpump_optimizer/topology.py",
+   "custom_components/heatpump_optimizer/translations/en.json",
    "custom_components/heatpump_optimizer/valve_store.py",
    "custom_components/heatpump_optimizer/wear.py",
    "custom_components/heatpump_optimizer/whatif.py",
@@ -7598,7 +7603,7 @@
   },
   "tests/boost_duration.py": {
    "rc": 0,
-   "seconds": 7.1
+   "seconds": 1.4
   },
   "tests/card.mjs": {
    "rc": 0,
@@ -7626,7 +7631,7 @@
   },
   "tests/doc_claims.py": {
    "rc": 0,
-   "seconds": 26.0
+   "seconds": 212.3
   },
   "tests/dst_checks.py": {
    "rc": 0,
@@ -7637,7 +7642,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 2481.5
   },
   "tests/env_drift.py": {
@@ -7650,7 +7655,7 @@
   },
   "tests/features_actuation.py": {
    "rc": 0,
-   "seconds": 2.3
+   "seconds": 5.6
   },
   "tests/features_inputs.py": {
    "rc": 0,
@@ -7682,7 +7687,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 10.1
+   "seconds": 24.0
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7714,7 +7719,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 0.8
+   "seconds": 2.1
   },
   "tests/solar_alignment.py": {
    "rc": 0,
@@ -7722,7 +7727,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 765.3
+   "seconds": 1540.0
   },
   "tests/structure.py": {
    "rc": 0,
@@ -7730,7 +7735,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.3
+   "seconds": 0.7
   },
   "tests/validate.py": {
    "rc": 0,
