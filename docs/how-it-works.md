@@ -954,9 +954,15 @@ for water the pump never made — and cannot eat the buffer's
 safe-temperature headroom, so the plan keeps charging cheap hours right through
 a burn. Heat still in the wood tank at day's end counts in the thermal-battery
 view, up to 95 °C. The savings reference has no wood at all, so wood's heat
-counts in the saving and firewood's cost is not counted; the savings page, the
-Plan Monthly Savings sensor and the notifications blueprint's monthly receipt
-say so where wood is configured. The reference is scaled to the meter, and on a
+counts in the saving, so with wood configured the saving subtracts an estimated
+firewood cost: the wood heat the model attributes to the fire times the
+configured firewood price per kWh of useful heat (from price per m³, wood type,
+packing and furnace efficiency). It is labelled estimated because burned
+firewood is not measured. Where the firewood price or the sensors the estimate
+needs (valve outlet temperature and wood-tank top temperature) are missing, the
+cost is not counted, and a month in which wood heated without a usable estimate
+states no saving. The savings page, the Plan Monthly Savings sensor and the
+notifications blueprint's monthly receipt say which applies. The reference is scaled to the meter, and on a
 wood house only over the intervals wood did not heat, so a meter that falls
 under the plan during a fire cannot cancel wood's heat; where too few such
 intervals were metered, the whole month's scale applies and only raises it. A fire the plan did not foresee moves
