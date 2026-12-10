@@ -521,9 +521,13 @@ COST_DETECTION = 2.0
 #: factor, the owner draws span 361.9-480.5, one budget holds them, and sqrt(2)
 #: x their geometric midpoint is 589.7 (floor 294.8). ``loop_cpu_ratio`` the
 #: rule leaves at 0.2154.
+#: Owner ``cpu_ratio`` re-derived by the same rule for b392e366cd, the second
+#: cut: the two-zone DHW path's first space solve runs seven starts, not five
+#: (D0-s1-01). That span projected by the cut's factor is 480.4-637.8, and
+#: sqrt(2) x its geometric midpoint is 782.7.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
-    "owner-2026-10-30-away.json": {"cpu_ratio": 589.6842, "peak_kib": 3740.0,
+    "owner-2026-10-30-away.json": {"cpu_ratio": 782.7022, "peak_kib": 3740.0,
                                    "loop_cpu_ratio": 0.2154},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
@@ -608,6 +612,16 @@ COST_CUTS: tuple[dict, ...] = (
                   "(_relaxed_plans returned one plan in all 58 calls of one replay). "
                   "The factor is CI's, as 17bb738485's is; no interleaved box arm: "
                   "the owner replay costs about 12 CPU-minutes a run"},
+    {"commit": "b392e366cd", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+      "from": "2026-12-10T01:06:09Z", "factor": 1.3273,
+      # The commit's own time: no CI draw carries it before its pull request.
+      # The factor is one 4-core Linux box's, sequential and loaded pairs:
+      # the geometric midpoint of the head's draws (854.838, 888.5842) over
+      # main a5dbe3d3a0's (664.2844, 649.0441). CI's own is not yet drawn.
+      "evidence": "the owner install is two-zone with DHW, so every initial space solve "
+                  "of the DHW path refines two more starts (_dhw_space_starts: the "
+                  "reference thermostat's energy at 0.35x and 0.20x); warm solves keep "
+                  "one start. A code cost, not a runner's: the box bounds it as CI would"},
 )
 #: A class border is a gap of at least this between two consecutive job
 #: rulers. On the draws of ``COST_DRAWS`` the largest step the rule leaves
