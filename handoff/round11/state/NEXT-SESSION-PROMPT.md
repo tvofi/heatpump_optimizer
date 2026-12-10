@@ -14,7 +14,7 @@ git show origin/handoff/audit-r11-roster:dev/programme/rosters/wave-r11-groups.j
 
 Worktrees in flight (a crashed seat restarts from its branch and note, never from scratch):
 - R11-SEAM-docs (stage in-progress, branch `handoff/r11-seam-docs`): `git fetch origin handoff/r11-seam-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-OWNER-LANGUAGES (stage review, branch `handoff/r11-owner-languages`): `git fetch origin handoff/r11-owner-languages && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OWNER-LANGUAGES (stage carries-open, branch `handoff/r11-owner-languages`): `git fetch origin handoff/r11-owner-languages && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECUT-dhw-charge-heat (stage in-progress, branch `fix/r11-recut-dhw-charge-heat`): `git fetch origin fix/r11-recut-dhw-charge-heat && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-tank-ambient-entity (stage in-progress): no branch pushed yet, so nothing to fetch
@@ -33,9 +33,9 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-DHW-RESTART-HEATING-CUT (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-SEAM-REASON-TEXT-SPLICE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-CAUSE-LANGUAGE-POLICY (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-MUTPIN-silent-mode (stage planned, branch `fix/r11-mutpin-silent-mode`): `git fetch origin fix/r11-mutpin-silent-mode && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-MUTPIN-config-flow (stage planned, branch `fix/r11-mutpin-config-flow`): `git fetch origin fix/r11-mutpin-config-flow && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-MUTPIN-comfort-band (stage planned, branch `fix/r11-mutpin-comfort-band`): `git fetch origin fix/r11-mutpin-comfort-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-MUTPIN-silent-mode (stage in-progress, branch `fix/r11-mutpin-silent-mode`): `git fetch origin fix/r11-mutpin-silent-mode && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-MUTPIN-config-flow (stage carries-open, branch `fix/r11-mutpin-config-flow`): `git fetch origin fix/r11-mutpin-config-flow && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-MUTPIN-comfort-band (stage in-progress, branch `fix/r11-mutpin-comfort-band`): `git fetch origin fix/r11-mutpin-comfort-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
 Ready next (after-edges satisfied; nothing open constrains them): R11-CI-NIGHTLY-HA-TYPED, R11-CI-SELFTEST-TIMEOUT, R11-D12-BUFFER-LABEL-P2, R11-D12-CAUSE-LANGUAGE-POLICY, R11-D12-METER-STANDBY-RESIDUAL, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-D3-PINS-ok-value, R11-D4-WHATIF-REFUSED-TEXT, R11-DX0-OWNER-ACTS, R11-MUTATION-SURVIVOR-ROUTING, R11-MUTPIN-comfort-band, R11-MUTPIN-config-flow, R11-MUTPIN-silent-mode, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-APPROACH-LEARNER, R11-OUTSIDE-DHW-RESTART-HEATING-CUT, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-SEAM-REASON-TEXT-SPLICE, R11-SEAM-docs, R11-SEAM-store-cells-loaders-P2, R11-TRAIN-THROUGHPUT-P2
 
