@@ -4,3 +4,4 @@
 1796884508 HB alive
 1796884824 CKPT mutants: 8 targeted, all killed (m6 by finite_boundary); barrier null control red; kernels+env_drift running snapshot 05b348907708
 1796885113 HB alive
+1796885778 DONE verdict merge 659b70e5 pending-ci gate pushed to probe/rev-4222-f0325c7b (199ef256)
