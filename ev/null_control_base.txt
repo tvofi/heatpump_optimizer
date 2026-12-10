@@ -1,0 +1,2 @@
+NULL base-production under head tests rc=1 ::   FAIL every cause arm_refusal answers is reached from real inputs, and is the key the census names (precondition: the census drives each of ARM_REFUSAL_KEYS); the switch off answers the keyed 'disabl
+AttributeError: module 'heatpump_optimizer.sysid' has no attribute '_ARM_CAUSE_TEXT'

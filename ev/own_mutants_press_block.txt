@@ -1,0 +1,3 @@
+HEAD press block rc=0 :: ALL 4 FEATURES BLOCK PASSED 
+MUTANT button-revert-to-splice rc=1 ::   FAIL a refused system-identification press raises a translated refusal; an armed one returns (D10-s1-02)  [option off -> ('ServiceValidationError', 'system_identification_disabled') phase 'idle'; ran just now -> ('ServiceValidationError', 'system_i
+MUTANT button-drop-values rc=1 ::   FAIL a refused system-identification press raises a translated refusal; an armed one returns (D10-s1-02)  [option off -> ('ServiceValidationError', 'system_identification_disabled') phase 'idle'; ran just now -> ('ServiceValidationError', 'system_i
