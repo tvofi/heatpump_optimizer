@@ -93,6 +93,7 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa:
 from heatpump_optimizer import coordinator as _coord_mod  # noqa: E402
 from heatpump_optimizer import store as _store  # noqa: E402
 from heatpump_optimizer import price_tiles as _price_tiles_mod  # noqa: E402
+from heatpump_optimizer import price_model as _price_model  # noqa: E402
 from heatpump_optimizer.store import QuarantiningStore, _sanitize  # noqa: E402
 from homeassistant.util import dt as _dt_util  # noqa: E402
 from homeassistant.helpers import storage as _storage  # noqa: E402
@@ -2519,6 +2520,15 @@ _A6_ABSENT = {
 }
 
 
+#: Days that parse as a date but are not the ISO day the writer stores, each
+#: sorting after every real day: non-padded, and an ISO week date, which
+#: ``date.fromisoformat`` reads from Python 3.11.
+_A6_LOOSE_DAYS = ["2026-1-5", "2026-W01-1"]
+#: A seen-set at its retention.
+_A6_FULL_DAYS = [(_dt.date(2025, 1, 1) + _dt.timedelta(days=i)).isoformat()
+                 for i in range(_price_model.DAYS_SEEN_RETENTION)]
+
+
 def _a6_kept_arm(seeds, savers) -> dict:
     """Each loader R11-SEAM-store-cells-loaders-P2 changed, through the real
     loader and saver. A present row plants one bad leaf in a populated
@@ -2566,6 +2576,13 @@ def _a6_kept_arm(seeds, savers) -> dict:
             (lambda after: [after["days_seen"], after["quarter_days_seen"]])(back("price_model", lambda m: (
                 m["days_seen"].append("x"), m["quarter_days_seen"].append(2)))),
             [seeds["price_model"]["days_seen"], seeds["price_model"]["quarter_days_seen"]]),
+        "price model: a day the store's day domain refuses is dropped alone from either seen-set": (
+            (lambda after: [after["days_seen"], after["quarter_days_seen"]])(back("price_model", lambda m: (
+                m["days_seen"].extend(_A6_LOOSE_DAYS), m["quarter_days_seen"].extend(_A6_LOOSE_DAYS)))),
+            [seeds["price_model"]["days_seen"], seeds["price_model"]["quarter_days_seen"]]),
+        "price model: a refused day evicts no real day from a full seen-set": (
+            back("price_model", lambda m: m.update(days_seen=_A6_FULL_DAYS + _A6_LOOSE_DAYS))["days_seen"],
+            _A6_FULL_DAYS),
         "comfort: an estimator reset keeps the history and its clock": (back("accuracy", lambda m: m["comfort"].update(
             evidence="x"))["comfort"], reset),
         "comfort: a bad history row is dropped alone": (back("accuracy", lambda m: m["comfort"]["history"].append(
