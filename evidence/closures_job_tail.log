@@ -1,0 +1,80 @@
+2026-12-10T21:56:17.4974593Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-10T21:56:17.4974820Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-10T21:56:17.4975016Z ##[endgroup]
+2026-12-10T21:56:17.6218517Z With the provided path, there will be 85 files uploaded
+2026-12-10T21:56:17.6222859Z Artifact name is valid!
+2026-12-10T21:56:17.6223182Z Root directory input is valid!
+2026-12-10T21:56:17.9885329Z Uploading artifact: closure-recordings.zip
+2026-12-10T21:56:17.9910518Z Beginning upload of artifact content to blob storage
+2026-12-10T21:56:18.6915425Z Uploaded bytes 519799
+2026-12-10T21:56:18.7659286Z Finished uploading artifact content to blob storage!
+2026-12-10T21:56:18.7659995Z SHA256 digest of uploaded artifact is 3ac68d80b4533c1470ced757fc8d8ef7f22b7ff53df01d688bc9a424b1452ac4
+2026-12-10T21:56:18.7660476Z Finalizing artifact upload
+2026-12-10T21:56:19.3068352Z Artifact closure-recordings successfully finalized. Artifact ID 16461880168
+2026-12-10T21:56:19.3069120Z Artifact closure-recordings has been successfully uploaded! Final size is 519799 bytes. Artifact ID is 16461880168
+2026-12-10T21:56:19.3071293Z Artifact download URL: https://github.com/tvofi/heatpump_optimizer/actions/runs/48638502869/artifacts/16461880168
+2026-12-10T21:56:19.3225432Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T21:56:19.3225862Z with:
+2026-12-10T21:56:19.3226076Z   name: ci-metrics-closures
+2026-12-10T21:56:19.3226386Z   path: /home/runner/work/_temp/ci-metrics-closures.tsv
+2026-12-10T21:56:19.3226716Z   if-no-files-found: ignore
+2026-12-10T21:56:19.3226959Z   retention-days: 7
+2026-12-10T21:56:19.3227178Z   compression-level: 6
+2026-12-10T21:56:19.3227419Z   overwrite: false
+2026-12-10T21:56:19.3227649Z   include-hidden-files: false
+2026-12-10T21:56:19.3227897Z   archive: true
+2026-12-10T21:56:19.3228107Z env:
+2026-12-10T21:56:19.3228310Z   DOCS_ONLY_FAST: false
+2026-12-10T21:56:19.3228536Z   MACHINERY_IDLE: false
+2026-12-10T21:56:19.3228838Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-10T21:56:19.3229261Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+2026-12-10T21:56:19.3229686Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-10T21:56:19.3230092Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-10T21:56:19.3230470Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+2026-12-10T21:56:19.3230863Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+2026-12-10T21:56:19.3231186Z ##[endgroup]
+2026-12-10T21:56:19.4140500Z With the provided path, there will be 1 file uploaded
+2026-12-10T21:56:19.4143837Z Artifact name is valid!
+2026-12-10T21:56:19.4144301Z Root directory input is valid!
+2026-12-10T21:56:19.7936549Z Uploading artifact: ci-metrics-closures.zip
+2026-12-10T21:56:19.7959506Z Beginning upload of artifact content to blob storage
+2026-12-10T21:56:20.1292209Z Uploaded bytes 543
+2026-12-10T21:56:20.2134797Z Finished uploading artifact content to blob storage!
+2026-12-10T21:56:20.2135575Z SHA256 digest of uploaded artifact is 8b147317a0ca3c8e2775ef4fc330cd52d1d630ebe5270eb95d8726b07c7775fe
+2026-12-10T21:56:20.2136096Z Finalizing artifact upload
+2026-12-10T21:56:20.7614418Z Artifact ci-metrics-closures successfully finalized. Artifact ID 16460461134
+2026-12-10T21:56:20.7615177Z Artifact ci-metrics-closures has been successfully uploaded! Final size is 543 bytes. Artifact ID is 16460461134
+2026-12-10T21:56:20.7617420Z Artifact download URL: https://github.com/tvofi/heatpump_optimizer/actions/runs/48638502869/artifacts/16460461134
+2026-12-10T21:56:20.7790079Z Post job cleanup.
+2026-12-10T21:56:20.8406494Z [command]/usr/bin/git version
+2026-12-10T21:56:20.8440116Z git version 2.56.1
+2026-12-10T21:56:20.8462525Z Temporarily overriding HOME='/home/runner/work/_temp/456faf6d-0a37-449a-b696-3792a608744f' before making global git config changes
+2026-12-10T21:56:20.8463359Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T21:56:20.8466333Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-10T21:56:20.8495199Z Removing SSH command configuration
+2026-12-10T21:56:20.8499425Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T21:56:20.8556969Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T21:56:20.8818018Z Removing HTTP extra header
+2026-12-10T21:56:20.8822410Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T21:56:20.8855154Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T21:56:20.9119398Z Removing includeIf entries pointing to credentials config files
+2026-12-10T21:56:20.9125462Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T21:56:20.9150067Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-10T21:56:20.9150609Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-10T21:56:20.9150967Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T21:56:20.9151238Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T21:56:20.9157507Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-10T21:56:20.9179927Z /home/runner/work/_temp/git-credentials-1823aefb-1499-4379-bdb8-3fb7efece02f.config
+2026-12-10T21:56:20.9188503Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-1823aefb\-1499\-4379\-bdb8\-3fb7efece02f\.config
+2026-12-10T21:56:20.9229225Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-10T21:56:20.9252641Z /home/runner/work/_temp/git-credentials-1823aefb-1499-4379-bdb8-3fb7efece02f.config
+2026-12-10T21:56:20.9260118Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-1823aefb\-1499\-4379\-bdb8\-3fb7efece02f\.config
+2026-12-10T21:56:20.9290632Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T21:56:20.9312156Z /github/runner_temp/git-credentials-1823aefb-1499-4379-bdb8-3fb7efece02f.config
+2026-12-10T21:56:20.9317673Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-1823aefb\-1499\-4379\-bdb8\-3fb7efece02f\.config
+2026-12-10T21:56:20.9347730Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T21:56:20.9367905Z /github/runner_temp/git-credentials-1823aefb-1499-4379-bdb8-3fb7efece02f.config
+2026-12-10T21:56:20.9374038Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-1823aefb\-1499\-4379\-bdb8\-3fb7efece02f\.config
+2026-12-10T21:56:20.9403917Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T21:56:20.9659984Z Removing credentials config '/home/runner/work/_temp/git-credentials-1823aefb-1499-4379-bdb8-3fb7efece02f.config'
+2026-12-10T21:56:20.9801024Z Cleaning up orphan processes

@@ -21,7 +21,8 @@
   ok   T11, the options: absent reads 10 (DEFAULT_MODE_LEG_MIN_MINUTES); 0 and 15 are kept, and 15.5, -1, text, None and NaN read the default; both rows sit on the entities_pump page with default 10 and bounds 0..LEG_MIN_MAX_MINUTES, labelled and described in strings.json and the three translations; N = 13 and M = 12 reach both the solve's rule and the arbiter's
   ok   the leg the pump is in reaches the solve as step 0's left neighbour and the arbiter reads it back: a pump in hot water joins step 0's 6-min hot-water leg to it (unchanged); null control, a pump in heating lengthens it
   ok   the solve's leg rule (optimizer._leg_rule) joins step 0's 6-min hot-water leg to a pump in hot water; null control, a pump in heating lengthens it to 10
-  ok   #3805 (Bankaifan): a split step's hot-water leg entered from an idle step is served dhw_min (10), not the 5 min an idle step's mode time made of it; null control, a leg continuing a charge keeps 5; control, no earlier hot water lengthens it either way; a hot-water share after heating in its own step, an idle step right of it, keeps today's 5 (the exit side is not cut)
+  ok   #3805 (Bankaifan): a split step's hot-water leg entered from an idle step is served dhw_min (10), not the 5 min an idle step's mode time made of it; null control, a leg continuing a charge keeps 5; control, no earlier hot water lengthens it either way
+  ok   carry 0af54cf3 (Bankaifan's recording): a hot-water share after heating in its own step, an idle step right of it, is served dhw_min (10), not the 5 min the idle step's mode time made of it, also with hot water again after the stop and at step 0 from running heating; controls, heating after it, or the plan's end with nothing known right of it, lengthen it by the 5 min it lacks either way; null control, a charge continuing into the next step keeps 5; hot water first after heating (its exit is the step's own heating leg) keeps today's 10 at both
   ok   #3805 (Bankaifan): R2 still reads a heating run an idle step continues: a 9-min space-first leg after heating and an idle step, hot water on both sides, is kept at N = 10
   ok   #3805 (Bankaifan): step 0's hot-water leg of a plan starting stopped in hot water is lengthened to 10; null control, a running hot-water leg joins it and keeps 5
   ok   #3805 (Bankaifan): a pump in hot water whose compressor reads settled stopped as the solve starts prices and serves one rule (optimizer._leg_rule == duty_switch.leg_rule, both from one planner_fields write), so the arbiter serves step 0's lengthened 10-min hot-water leg at 00:06; null control, a running, unknown or pending class reads not stopped and serves heating at 00:06 after today's 5-min leg
@@ -61,7 +62,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T23:15:43.149961+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-10T21:58:41.473989+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -160,6 +161,15 @@ No electricity price data available; skipping optimization until prices can be f
   ok   #3795 null: exactly a window of days is kept whole, folded or loaded
   ok   #3795: a full list the previous release stored loads whole
 
+-- firewood's estimated cost against the planned saving (R11-OWNER-WOOD-COST-SAVING)
+  ok   planned fuel lists only a priced, registered supplier: no price, a None price or an unregistered source plan none
+  ok   space-only solve: a priced fire lowers the planned saving by price x the burn's kWh, and doubling the price doubles the drop
+  ok   space-only solve: the firewood price moves no plan: schedules and objective equal the unpriced solve's
+  ok   space-only solve: no price, or a price with no fire forecast, keeps the saving bit for bit
+  ok   hot-water joint solve: a priced fire lowers the planned saving by price x the burn's kWh, and doubling the price doubles the drop
+  ok   hot-water joint solve: the firewood price moves no plan: schedules and objective equal the unpriced solve's
+  ok   hot-water joint solve: no price, or a price with no fire forecast, keeps the saving bit for bit
+
 -- The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)
   ok   the descent's softplus width is the design's 0.002 kW: on each of four BLAS kernels it cuts shoulder/tariff+pv+cycle's committed evaluations to at most 0.76x the hard hinge's, where 0.0005 kW leaves 1.10x on one; a wider one moves more plans further
   ok   the descent's threshold excess is the hard hinge but for at most hinge_kw * ln 2, reached at the threshold
@@ -199,4 +209,39 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
   ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
 
-1 of 165 FEATURE CHECKS (PLAN SEAM) FAILED
+-- the plan publishes each step's heat price: its price over the COP it planned (#4167)
+  ok   each published space COP is the first COP the simulator prices that step at, under every COP source, a valve, two zones and a humidity forecast (#4167)
+  ok   a humidity forecast moves the published space COP only through a learned defrost derate: with one it differs from the nameplate law, without one it equals it (#4201 verdict 56ec2387; null control)
+  ok   the COP source moves the published COP: map, learned scale and flow-priced valve each differ from the nameplate law (#4167 perturbation)
+  heat price sub-steps: n_sub=13, max |first - mean| COP=0.1542
+  ok   with sub-steps the published COP is the first sub-step's (#4167)
+  ok   the published hot-water COP is the planner's own profile at the published tank trajectory (#4167)
+  ok   no hot-water channel publishes no hot-water COP; a combi store publishes none either (#4167)
+  ok   a throttled plan without a tank trajectory publishes no space COP, never a guessed flow (#4167)
+  ok   a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)
+  ok   heat price: price over COP to 3 decimals, sign kept; None on a missing price, a non-finite or non-positive COP, and past either list (#4167)
+  ok   while the pump reads cooling every heat price is None (#4167)
+  ok   each space and hot-water forecast row carries price over that channel's planned COP (#4167)
+  ok   past a short price_known or pv_surplus list a row reads known and no surplus, never an error (#4167 views fold)
+  ok   without a hot-water channel the hot-water rows' heat price is None and the space rows' is valued (#4167)
+  ok   while the pump's mode reads cooling, no published row carries a heat price; heating mode does (#4167)
+  ok   a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)
+  ok   a step PV surplus covers carries the import price over its COP, not the export price (#4167)
+  ok   a negative price gives a negative heat price (#4167)
+  ok   a row's heat price divides the plan's unrounded price, not the row's rounded one (#4201 price_rounded_view)
+
+-- D12: the published COPs over every supported install crossed with each optional COP input (#4201)
+  ok   census precondition: every supported-install axis, control level and invariant either moves a ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)
+  D12 heat-price matrix: 5 install axes -> 32 installs x 5 COP sources x 2 derates x 3 humidities = 960 cells
+  ok   in every cell each published space COP is the first COP the simulator prices that step at (#4201)
+  ok   D12 row: humidity (ambient or forecast, against absent) moves the space COP iff a learned derate is read (not under a map declaring defrost) (#4201)
+  ok   D12 row: a learned derate moves the space COP iff humidity is present and the law reads it (#4201)
+  ok   D12 row: each COP source moves the space COP from the nameplate law; the curve lift only off a valve, whose tank is the flow (#4201)
+  ok   D12 row: a throttling valve moves the space COP (#4201)
+  ok   D12 row: humidity moves the hot-water COP iff a learned derate is read (#4201)
+  ok   D12 row: a map or scale moves the hot-water COP; the curve lift does not, the tank is its flow (#4201)
+  ok   D12 row: null control: a buffer tank, wood, two zones or a hot-water tank never moves the space COP (#4201)
+  ok   D12 row: the planned tank temperature moves the space COP iff a throttling valve makes it the flow (#4201)
+  ok   D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)
+
+1 of 202 FEATURE CHECKS (PLAN SEAM) FAILED
