@@ -343,11 +343,12 @@ audited.
 ### Language and currency
 
 Every string the card draws lives in one table inside the card file, in English,
-Swedish and German — the same keys in every language, with no translated entry
+Swedish, German, Finnish, Norwegian Bokmål and Danish — the same keys in every language, with no translated entry
 missing.
 The active
 language follows `hass.language`, so `sv-SE` selects Swedish, `de-DE` (or
-`de-AT`, `de-CH`) selects German, and any language
+`de-AT`, `de-CH`) selects German, `fi-FI` Finnish, `nb-NO` Norwegian Bokmål,
+`da-DK` Danish, and any language
 without a dictionary renders in English; a key missing from a translation falls
 back to its English text rather than to a blank. Switching the Home Assistant
 language re-renders the card without a reload. Times in axis labels and slot
