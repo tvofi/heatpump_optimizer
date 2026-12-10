@@ -16687,9 +16687,10 @@
    ],
    "brief": "Open solver-optimality carries of R11-D0-SOLVER-BASINS (#4197 merged): D0-s1-01 at the five-start set of main, the flat-fee finding (the fee solve finds a lower-objective basin than the no-fee solve), the warm residual and the non-monotone stage, the two-descent solve scoring above one arm alone, and the stress.py budget ruling (pending the owner).",
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN routing: its source merged and takes no carry, so the carries get a group of their own; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4): own group for carries whose source merged; owner ruling 2026-12-09"
+    "note": "Closed 2026-12-10 on the orchestrator ruling (B) under mandate 6893738184 (DECIDED 03:11Z): D0-s1-01 stays an accepted residual at main five-start DHW seed set. Measured at handoff-body/r11-d0-solver-basins-p2 93785e8e (head da351f75): seven starts close the gap (winter_typical 88.534453 -> 87.776365, winter_moderate 107.087218 -> 106.856303) but need the owner-away replay cpu_ratio 589.68 -> 1022.81 and break the flat-fee null control on Nehalem; no raise, null control untouched, no PR.",
+    "commit": "30fe9f9428"
    }
   },
   {
