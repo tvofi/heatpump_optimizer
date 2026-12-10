@@ -1,0 +1,3 @@
+FAIL (3e) null: an ESRCH group probe does the same
+ok   anchor m3e_kill_group_eperm_uncaught occurs once in production, changes it, names a check of (3e)
+beatd self-test: 3 checks, 2 failed
