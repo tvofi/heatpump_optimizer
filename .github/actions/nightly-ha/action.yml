@@ -11,10 +11,26 @@ inputs:
       The Home Assistant image tag (the caller's matrix arm), or `floor` for
       the release hacs.json declares as the minimum.
     required: true
+  resolve-only:
+    description: >-
+      `true` resolves the image's tag and Home Assistant version and stops:
+      nightly.yml's change gate keys a night on the version `stable` resolves
+      to here, so the gate and the lane share this one resolver.
+    default: "false"
+outputs:
+  tag:
+    description: The image tag the arm runs.
+    value: ${{ steps.tag.outputs.tag }}
+  version:
+    description: >-
+      The Home Assistant version that tag carries (the image's io.hass.version
+      label), empty when it could not be read.
+    value: ${{ steps.tag.outputs.version }}
 runs:
   using: composite
   steps:
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      if: inputs.resolve-only != 'true'
       with:
         python-version: "3.13"
         cache: pip
@@ -37,6 +53,7 @@ runs:
     # Plus py-spy (#1758), which the driver stages into the A15 heartbeat
     # container: the Home Assistant image ships none.
     - name: Install pinned test dependencies
+      if: inputs.resolve-only != 'true'
       shell: bash
       run: >-
         pip install --require-hashes
@@ -54,20 +71,35 @@ runs:
         IMAGE: ${{ inputs.image }}
       run: |
         if [ "$IMAGE" = floor ]; then
-          tag=$(python -c 'import json; print(json.load(open("hacs.json"))["homeassistant"])')
+          tag=$(python3 -c 'import json; print(json.load(open("hacs.json"))["homeassistant"])')
+          version=$tag
         else
-          tag=$IMAGE
+          # A moving tag is pinned to the release it carries now, so the run
+          # tests the version the change gate recorded; unreadable, the arm
+          # runs the moving tag and the gate reads the version as unresolved.
+          version=$(docker buildx imagetools inspect \
+            "homeassistant/home-assistant:$IMAGE" --format '{{json .Image}}' \
+            2>/dev/null | python3 -c '
+        import json, sys
+        img = json.load(sys.stdin)
+        img = img.get("linux/amd64", img) if "config" not in img else img
+        print((img.get("config") or {}).get("Labels", {}).get("io.hass.version", ""))
+        ' 2>/dev/null || true)
+          tag=${version:-$IMAGE}
         fi
         echo "tag=$tag" >> "$GITHUB_OUTPUT"
-        echo "Home Assistant image for the $IMAGE arm: $tag"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        echo "Home Assistant image for the $IMAGE arm: $tag (version ${version:-unresolved})"
 
     # Its own step so a registry failure is an unmistakable red here,
     # rather than a timeout somewhere inside the lane.
     - name: Pull the Home Assistant image
+      if: inputs.resolve-only != 'true'
       shell: bash
       run: docker pull "homeassistant/home-assistant:${{ steps.tag.outputs.tag }}"
 
     - name: Run the integration inside Home Assistant
+      if: inputs.resolve-only != 'true'
       shell: bash
       run: |
         python tests/nightly_ha.py \
@@ -80,7 +112,7 @@ runs:
     # red within a night. After the lane, and whatever it concluded, so
     # neither hides the other.
     - name: Verify the floor-names snapshot in Home Assistant itself
-      if: ${{ !cancelled() && inputs.image == 'floor' }}
+      if: ${{ !cancelled() && inputs.image == 'floor' && inputs.resolve-only != 'true' }}
       shell: bash
       run: >-
         python tests/ha_floor.py verify
