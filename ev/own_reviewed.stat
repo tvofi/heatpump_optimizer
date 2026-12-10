@@ -1,0 +1,27 @@
+ .../heatpump_optimizer/config_flow.py              |  2 +-
+ .../heatpump_optimizer/coordinator.py              |  4 +-
+ custom_components/heatpump_optimizer/heat_curve.py | 12 +++++
+ dev/audit/config/supported_installs.json           |  2 +
+ .../D12-survey-p3/curve_learner_no_surface.py      | 58 +++++++++++++++++++++
+ dev/audit/rounds/round4/D6/claims.json             |  4 +-
+ dev/audit/rounds/round4/D6/claims.md               |  2 +-
+ dev/programme/delivery/4159.md                     |  1 +
+ docs/configuration.md                              |  2 +-
+ docs/setup.md                                      | 19 ++++---
+ tests/closures.json                                |  1 +
+ tests/config_flow_steps.py                         |  6 ++-
+ tests/features.py                                  | 18 +++----
+ tests/features_inputs.py                           |  2 +-
+ tests/features_model.py                            | 59 +++++++++++++++++++++-
+ tests/finite_boundary.py                           |  2 +
+ tests/golden/claimed_drift.txt                     |  1 +
+ tests/golden/config_flow.json                      |  6 ---
+ tests/guard_pins.py                                |  2 +-
+ ...dinator._load_t4b_learners.BOOLOP.50196f7f.json |  6 +++
+ ...ator._load_t4b_learners.GUARD_OFF.50196f7f.json |  6 +++
+ ...ator._load_t4b_learners.GUARD_OFF.aac9118d.json |  6 ---
+ ...nator._track_curve_comfort.BOOLOP.c2af9965.json |  6 +++
+ ...or._track_curve_comfort.GUARD_OFF.8cec65d2.json |  6 ---
+ ...or._track_curve_comfort.GUARD_OFF.c2af9965.json |  6 +++
+ .../commanded.RETURN_DEL.3c698dcc.json             |  6 +++
+ 26 files changed, 198 insertions(+), 47 deletions(-)
