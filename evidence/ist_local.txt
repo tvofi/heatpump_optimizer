@@ -1,0 +1,17 @@
+== wt
+FAIL SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes -- oc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+RESULT arms=48 failed=1
+FAIL D1 mode=cells seats=3 universe=116 [s1:116f/84358loc, s2:116f/84358loc, s3:116f/84358loc]
+FAIL D2 mode=cells seats=3 universe=116 [s1:116f/84358loc, s2:116f/84358loc, s3:116f/84358loc]
+SELF-TEST FAILED (accepted: owned twice False, unowned False; coverage arms {'null control: the live D16 and D17 pass': True, 'a D16 block owned by two seats is refused': True, 'a D17 seat emptied lea
+== base
+FAIL SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes -- oc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+RESULT arms=48 failed=1
+FAIL D1 mode=cells seats=3 universe=116 [s1:116f/84358loc, s2:116f/84358loc, s3:116f/84358loc]
+FAIL D2 mode=cells seats=3 universe=116 [s1:116f/84358loc, s2:116f/84358loc, s3:116f/84358loc]
+SELF-TEST FAILED (accepted: owned twice False, unowned False; coverage arms {'null control: the live D16 and D17 pass': True, 'a D16 block owned by two seats is refused': True, 'a D17 seat emptied lea
+== main d30c3c1
+RESULT arms=48 failed=0
+FAIL D1 mode=cells seats=3 universe=116 [s1:116f/84362loc, s2:116f/84362loc, s3:116f/84362loc]
+FAIL D2 mode=cells seats=3 universe=116 [s1:116f/84362loc, s2:116f/84362loc, s3:116f/84362loc]
+SELF-TEST passed (every perturbed scope refused)
