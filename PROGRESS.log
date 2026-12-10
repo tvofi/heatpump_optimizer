@@ -15,3 +15,4 @@
 1796866829 DONE returned blocked ci-red on efbbad0e0: three reds all inherited from main 44bcd60824; delta clean
 1796877145 HB alive
 1796877484 CKPT setup, packet, carry, merge-tree, own-diff unchanged; env_drift running snapshot a6c942ee2658
+1796877651 CKPT env_drift, structure, harness, 9893 revert killed; waiting kernels+classify snapshot 9238d652ad66
