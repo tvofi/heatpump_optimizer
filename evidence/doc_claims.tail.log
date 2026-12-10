@@ -1,0 +1,230 @@
+e, or a reasoned exemption that still names one
+       (546 surface(s), 545 homed, 1 exempt: python3 tests/doc_claims.py --surfaces lists them)
+  ok   red fixture: a service planted in services.yaml with no home is the one finding
+  ok   red fixture: a Default cell that disagrees with the shipped default (away_dhw_min_temperature) is a finding
+  ok   red fixture: an exemption naming a surface no longer enumerated is a finding
+  ok   red fixture: a one-word exemption reason is a finding
+  ok   null control: the delta of a surface list against itself is three empty sections
+  ok   red fixture: a changed default is exactly one CHANGED line, nothing LANDED or REMOVED
+  ok   red fixture: an added key is LANDED and a dropped key is REMOVED
+
+-- the power-feedback loop's figures and controller facts (R10-WATER-SETPOINT-FEEDBACK Carry 8)
+  ok   configuration.md still has '- **Power feedback (' (anchor)
+  ok   configuration.md still has '- The integration that exposes the controller must poll' (anchor)
+  ok   configuration.md still has 'A controller that starts heating only once' (anchor)
+  ok   the loop's start hold is the constant's: 'first 5 minutes of a run'
+  ok   the loop's rate is the constant's: '0.2 K per minute'
+  ok   the loop's window is the constant's: 'averaged over 3 minutes'
+  ok   the loop's deadband is the constant's: 'within 10 % of the planned level'
+  ok   the loop's lower bound is the constant's: 'no lower than 0.3 K below the inlet'
+  ok   the polling precondition cites the contributor's answers
+  ok   the polling precondition states 600 s, restart
+  ok   the start condition cites the contributor's answers
+  ok   the start condition states 10107, 0.5 K
+  ok   the loop's preconditions cites the contributor's answers
+  ok   the loop's preconditions states 10104, 10103, 0.5 K
+  ok   no start condition is stated as a 2 K Luxtronik default
+  ok   pump_arbiter still comments FEEDBACK_DOWN_K (anchor)
+  ok   the assumed minimum hysteresis behind FEEDBACK_DOWN_K cites the contributor's answers
+  ok   the inferred clamp bounds (_clamp_cut) cite the contributor's answers and name both inputs
+
+-- Late user-docs delta: corrected sentences match the code that decides them
+  ok   docs/configuration.md cycle: the sentence states what the code decides
+  ok   the cycle check refuses the pre-fix sentence (null control)
+  ok   docs/configuration.md wood: the sentence states what the code decides
+  ok   the wood check refuses the pre-fix sentence (null control)
+  ok   docs/configuration.md bias: the sentence states what the code decides
+  ok   the bias check refuses the pre-fix sentence (null control)
+  ok   docs/configuration.md split: the sentence states what the code decides
+  ok   the split check refuses the pre-fix sentence (null control)
+  ok   docs/configuration.md fee: the sentence states what the code decides
+  ok   the fee check refuses the pre-fix sentence (null control)
+  ok   docs/configuration.md switch_price: the sentence states what the code decides
+  ok   the switch_price check refuses the pre-fix sentence (null control)
+  ok   docs/setup.md wood tank bottom sensor: one-probe readings as the code decides
+  ok   docs/setup.md and docs/configuration.md no longer say both wood probes are needed
+
+-- flow help text vs the code it describes (R10-CONFIG-FLOW-TEXT-VERIFY)
+  ok   every quoted figure in the flow help (19 pins) is its constant's value
+  ok   null: a pump-duty text quoting 60 minutes for the 90-minute lease is found
+  ok   the arbiter's written slots are derived (anchor: mode, both set-points)
+  ok   no flow help says a slot the arbiter writes is never written, unless it names Control
+  ok   null: the other group's sentence is found once it is not exempted
+  ok   null: the pre-fix space set-point unit sentence is found
+
+-- reader text against the code that produces it (R10-DOCS-STRINGS-RESIDUE carries 5 to 13)
+  ok   no reader doc or string file keeps a corrected sentence's old wording
+  ok   solve_bands lowers min_temp by OPEN_WINDOW_RELAX_C and leaves target_temp
+  ok   solve_bands never takes min_temp below ECONOMY_ABSOLUTE_FLOOR
+  ok   configuration.md's open-window row says the coldest accepted temperature drops by 1 °C, never below 15 °C
+  ok   the open-window option text says by 1 °C, never below 15 °C
+  ok   EntryConfig.fuse_kw answers None at main fuse 0, and a capacity at 16 A (control)
+  ok   configuration.md's main-fuse row says the headroom sensor follows the capacity-tariff peak
+  ok   the main-fuse option text says the headroom sensor follows the capacity-tariff peak
+  ok   the coordinator replaces production[0] alone, capped at peak_kw (anchor)
+  ok   configuration.md says only the current step is replaced, capped at the installed capacity
+  ok   the PV sensor option text says only the current step is replaced, capped at the installed capacity
+  ok   the coordinator's DeviceInfo names the device by a literal (anchor)
+  ok   setup.md says entities use the fixed device name 'Heat Pump Optimizer'
+  ok   configuration.md says entities use the fixed device name 'Heat Pump Optimizer'
+  ok   the name option text says entities use the fixed device name 'Heat Pump Optimizer'
+  ok   observe_spot_and_settle_savings prices the settlement at spot + fee_per_kwh (anchor)
+  ok   dashboard-card.md says both sides are priced at spot plus the per-kWh grid fee
+  ok   _ADVISOR_DUTY_FRACTION is a fraction the page can name
+  ok   dashboard-card.md names the measured mean power, else the configured maximum's fraction
+  ok   dashboard-card.md's Health picture waits for the first month with a booked saving
+  ok   strings.json: every options-menu entry names its page by the page's title (26 pairs)
+  ok   en.json: every options-menu entry names its page by the page's title (26 pairs)
+  ok   de.json: every options-menu entry names its page by the page's title (26 pairs)
+  ok   sv.json: every options-menu entry names its page by the page's title (26 pairs)
+  ok   Carry 5: the old wording, put back, is refused (null control)
+  ok   Carry 6: the old wording, put back, is refused (null control)
+  ok   Carry 7: the old wording, put back, is refused (null control)
+  ok   Carry 8: the old wording, put back, is refused (null control)
+  ok   Carry 9: the old wording, put back, is refused (null control)
+  ok   Carry 10: the old wording, put back, is refused (null control)
+  ok   Carry 11: the old wording, put back, is refused (null control)
+  ok   a de grid page titled apart from its menu entry is refused (null control)
+
+-- R11-D12-WOOD-MIX-PROBE-TEXT: the wood mix's buffer-probe role is named at setup
+  ok   R11-D12-WOOD-MIX-PROBE-TEXT: the buffer-probe and valve-outlet descriptions name the buffer probe as the wood mix's cold side off the two-tank model, in strings.json and every shipped catalogue
+
+-- the user pages describe the integration as it is, with no change history (R10-USER-DOCS-FINAL)
+  ok   the seven user pages are there (anchor)
+  ok   no user page carries a history phrase outside a reasoned exemption
+  ok   red fixture: 'This mode is new in v9.' is exactly one finding
+  ok   red fixture: 'The card previously showed the price.' is exactly one finding
+  ok   red fixture: 'Earlier versions sized the dialog from a guess.' is exactly one finding
+  ok   red fixture: 'Older releases kept the slab warm.' is exactly one finding
+  ok   red fixture: 'It reads both ids, for integration versions older than the move.' is exactly one finding
+  ok   red fixture: 'An install upgraded from the first layout keeps its ids.' is exactly one finding
+  ok   red fixture: 'A learned derate survives the upgrade.' is exactly one finding
+  ok   red fixture: 'Its upper clamp is now 1.0 rather than 1.05.' is exactly one finding
+  ok   red fixture: 'The new floor was a breaking change.' is exactly one finding
+  ok   red fixture: 'The card reads both ids before 2.6.1 too.' is exactly one finding
+  ok   red fixture: 'The weather forecast, the previous behaviour and still the default.' is exactly one finding
+  ok   red fixture: 'Installs that stored the previous default strings keep them.' is exactly one finding
+  ok   red fixture: 'The card tries the old suffix after the current one.' is exactly one finding
+  ok   red fixture: 'Older integrations publish none of them.' is exactly one finding
+  ok   red fixture: 'An install that kept older registry ids is covered.' is exactly one finding
+  ok   red fixture: 'The term silently evaluated to zero for many installs.' is exactly one finding
+  ok   red fixture: 'Before this was shared, the simulation charged the buffer.' is exactly one finding
+  ok   red fixture: 'Some labels read SEK, which is the historical default.' is exactly one finding
+  ok   red fixture: 'The fit degrades to the historical two-column form.' is exactly one finding
+  ok   red fixture: '| Heat pump operating mode | none | Read only, exactly as before. |' is exactly one finding
+  ok   null control: the widened terms' current-behaviour neighbours ("back to now rather than", "the older hourly clock", "an upgrade seems", a calendar month "2026.11", a decimal "0.55") are not findings
+  ok   null control: bare "previous", "old" and "older" in their current sense ("the previous answer", "the previous one", "the old plan stands", "an older Home Assistant", "older than three solve cycles", "silently keeping") are not findings
+  ok   null control: "previous day", a purpose-sense "is used to", "Refused together", a code span and a link anchor are not findings
+  ok   red fixture: a history-sense "used to" is a finding
+  ok   red fixture: an exemption that matches no fragment is a finding
+  ok   the code's combi split sentence carries the claim the docs repeat (anchor)
+  ok   README's three hot-water rows say which split they show on a combi tank (Carry 10)
+  ok   and a space figure's row does not (Carry 10 null)
+  ok   configuration.md's combi option names the three figures and their dhw_split (Carry 10)
+  ok   the HA-free claim set is derived and non-empty (anchor: grid_fee states it)
+  ok   the own-import-free set is derived (anchors: grid_fee in it, accuracy out)
+  ok   null control: a module importing Home Assistant itself fails under the refusal
+  ok   comfort_band.py says comfort_band is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   device_prefill.py says device_prefill is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   diagnosis.py says diagnosis is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   disinfection.py says disinfection is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   flow_lift.py says flow_lift is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   flow_meter.py says flow_meter is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   freq_control.py says freq_control is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   grid_fee.py says grid_fee is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   heat_energy.py says heat_energy is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   inputs.py says inputs is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   ledger.py says ledger is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   mixing_valve.py says mixing_valve is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   modbus_prefill.py says modbus_prefill is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   name_match.py says name_match is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   narrative.py says narrative is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   prefill_offer.py says prefill_offer is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   quick_setup.py says quick_setup is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   quiet_windows.py says quiet_windows is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   silent_mode.py says silent_mode is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   slab_seed.py says slab_seed is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   slot_drivers.py says slot_drivers is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   topology.py says topology is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   wear.py says wear is free of Home Assistant imports, and it imports without it (D5-s3-01)
+  ok   a module importing no Home Assistant itself imports without it, but for ADR-002's named glue-reached set (D7-s1-06)
+  ok   every entry of ADR-002's glue-reached set still needs Home Assistant (a cleared entry leaves the set)
+  RESULT base=44bcd608243a files=223 long_units_base=2271 long_units_head=2271
+  ok   comment ratchet self-test (40-word rule, per-file and total compares, --text-only arms)
+  ok   no tests/ or production comment or docstring gains a sentence over 40 words (comment ratchet)
+
+-- fault-slot help and Fault alarm rows carry the fault hold (R11-OWNER-FAULT-HOLD)
+  ok   every fault-slot help without the option beside it, and every Fault alarm row, names Fault hold and its 10 minutes
+  ok   null: the same texts read against a hold one minute longer are all found
+
+-- docs/setup.md's supported-installs table vs the code's gates (R11-DOCS-SUPPORTED-INSTALLS)
+  ok   docs/setup.md's block is the generator's output, line by line
+  ok   a page with no block is red (anchor)
+  ok   one flipped cell is red (null control)
+  ok   a production gate flipped moves the generated block (null control)
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Heat-curve entity number.curve_offset is unavailable: not written
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   the null-control row: a plan is published on every install --installs prints
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+Optimization failed: planted solve failure
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/4ba731cb-291c-5d13-936b-5c1fa74e56af/scratchpad/wt/custom_components/heatpump_optimizer/coordinator.py", line 6264, in async_run_optimization
+    record = self._solve_record(solve_now, horizon)
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/4ba731cb-291c-5d13-936b-5c1fa74e56af/scratchpad/wt/tests/doc_claims.py", line 5749, in <lambda>
+    coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+                                          ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/4ba731cb-291c-5d13-936b-5c1fa74e56af/scratchpad/wt/tests/doc_claims.py", line 5749, in <genexpr>
+    coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
+RuntimeError: planted solve failure
+  ok   the observable reads false when the solve raises (its null control)
+  ok   every options-field gate is a row's or a declared not-user-facing one
+  ok   a new gated field no row names is red (null control)
+  ok   every row's gate is still referenced in its owning module
+  ok   a gate its module no longer references is red (null control)
+  ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
+
+ALL 462 checks PASSED
