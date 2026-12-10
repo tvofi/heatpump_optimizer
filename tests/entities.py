@@ -37632,30 +37632,44 @@ _PYC_GOT["null"] = _pyc_sequence(_pyc_null_swap, False)
 # driver, so its wiring is read from the source. It is the `drive` calling
 # run_script; the pin selftest's fake shares the name. Its mutant write is a
 # `source_swapped` context. Its one other write restores a hidden ledger row
-# (`p`), never a source.
-_PYC_DRIVE = [_n for _n in ast.walk(ast.parse(Path(_mut.__file__).read_text()))
-              if isinstance(_n, ast.FunctionDef) and _n.name == "drive"
-              and any(getattr(_c, "id", "") == "run_script"
-                      for _c in ast.walk(_n))]
-_PYC_WIRING = [
-    (any(isinstance(_c, ast.Call) and getattr(_c.func, "id", "") ==
-         "source_swapped" for _w in ast.walk(_f) if isinstance(_w, ast.With)
-         for _i in _w.items for _c in [_i.context_expr]),
-     sorted(ast.unparse(_c.func) for _c in ast.walk(_f)
-            if isinstance(_c, ast.Call) and isinstance(_c.func, ast.Attribute)
-            and _c.func.attr in ("write_text", "write_bytes")))
-    for _f in _PYC_DRIVE]
+# (`p`), never a source. verify_eight.py's `worker` mutates early_cutoff.py in
+# reused worktrees that tests/features.py imports from, so it swaps through
+# the same context and writes nothing bare.
+def _pyc_wiring(_f: ast.AST) -> tuple[bool, list[str]]:
+    return (any(isinstance(_c, ast.Call) and "source_swapped" in (
+                    getattr(_c.func, "id", ""), getattr(_c.func, "attr", ""))
+                for _w in ast.walk(_f) if isinstance(_w, ast.With)
+                for _i in _w.items for _c in [_i.context_expr]),
+            sorted(ast.unparse(_c.func) for _c in ast.walk(_f)
+                   if isinstance(_c, ast.Call)
+                   and isinstance(_c.func, ast.Attribute)
+                   and _c.func.attr in ("write_text", "write_bytes")))
+
+
+def _pyc_fns(_src: Path, _name: str, _calls: str) -> list[ast.FunctionDef]:
+    return [_n for _n in ast.walk(ast.parse(_src.read_text()))
+            if isinstance(_n, ast.FunctionDef) and _n.name == _name
+            and any(_calls in (getattr(_c, "id", ""), getattr(_c, "attr", ""))
+                    for _c in ast.walk(_n))]
+
+
+_PYC_WIRING = [_pyc_wiring(_f) for _f in
+               _pyc_fns(Path(_mut.__file__), "drive", "run_script")]
+_PYC_SEAT = [_pyc_wiring(_f) for _f in _pyc_fns(
+    Path("tools/audit/seat/verify_eight.py"), "worker", "run")]
 _PYC_CONTROL = {_o: _pyc_sequence(_pyc_bare_swap, _o == "eager")
                 for _o in ("eager", "lazy")}
 R.check(
     "a mutant swapped into a worker tree within one mtime second runs as the "
     "mutant, and the baseline after its restore runs green, in both orders and "
-    "through null_edit, the drive swapping through it; "
-    "a bare write of the same sequences reads the cached bytecode",
+    "through null_edit, the drive and verify_eight.py's worker swapping "
+    "through it; a bare write of the same sequences reads the cached bytecode",
     _PYC_GOT == {"eager": (0, 1, 0), "lazy": (1, 0), "null": (1, 0)}
     and _PYC_CONTROL == {"eager": (0, 0, 0), "lazy": (1, 1)}
-    and _PYC_WIRING == [(True, ["p.write_text"])],
-    f"swapped={_PYC_GOT} bare={_PYC_CONTROL} drive={_PYC_WIRING}",
+    and _PYC_WIRING == [(True, ["p.write_text"])]
+    and _PYC_SEAT == [(True, [])],
+    f"swapped={_PYC_GOT} bare={_PYC_CONTROL} drive={_PYC_WIRING} "
+    f"seat={_PYC_SEAT}",
 )
 
 # The reach skip (#1930 fold (e)): a mutant x driver pair is not driven when
