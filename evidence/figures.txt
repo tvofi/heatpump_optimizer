@@ -1,7 +1,0 @@
-@d47ec50b:
-ALL 578 FEATURE CHECKS (surface) PASSED
-@cbf8a124:
-  FAIL  every card language is key-for-key with en and keeps en's placeholders
-  FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
-@head:
-  MODE: SCOPED -- 31 script(s) run, 9 scoped out.

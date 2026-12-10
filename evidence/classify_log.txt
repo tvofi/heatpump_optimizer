@@ -1,0 +1,14 @@
+23:34:02 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:35:18 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:36:35 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:37:52 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:39:10 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:40:27 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:41:44 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:43:01 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:44:19 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:45:36 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:46:53 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:48:11 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:49:28 rc=3 WAIT 15636000e0deb6d1c7da04ead8a602654200fc7e pending: gate red: none
+23:50:47 rc=1 INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures
