@@ -78,6 +78,14 @@ coord_dhw  # buffer slot label, Buffer tank temperature -> System water temperat
 coord_grid_fee  # buffer slot label, Buffer tank temperature -> System water temperature
 coord_minimal  # buffer slot label, Buffer tank temperature -> System water temperature
 coord_two_zone  # buffer slot label, Buffer tank temperature -> System water temperature
+#
+# R11-D0-SOLVER-BASINS-P2 (D0-s1-01): the DHW path's first space solve seeds on
+# the reference thermostat's energy (0.35x, 0.20x) in place of the smooth guess,
+# so these installs' plans reach another basin. Objective at merge base -> head:
+#
+away_setback  # DHW first-solve seeds; objective 90.746806 -> 90.494591, down
+confidence_margins  # DHW first-solve seeds; objective 77.193472 -> 77.193472 to 6 dp, last-digit schedule moves
+mild_windy_rain  # DHW first-solve seeds; objective 29.904430 -> 29.900871, down
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
