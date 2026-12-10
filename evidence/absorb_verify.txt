@@ -1,0 +1,5 @@
+head: a57e5e92706c39a611ed3983e3b7020db09e9929
+base: 12c3eaaad88b7e2aff3611950c2d1221aa88ada9
+$ python3 -I tools/audit/seat/selftest_absorb.py verify --repo-dir . --head a57e5e92706c39a611ed3983e3b7020db09e9929
+SELFTEST-ABSORB VERIFY-REFUSED regeneration at 12c3eaaad88b absorbs nothing: SELFTEST-ABSORB UNREADABLE no selftest-closures artifact in run(s) 48432464983
+rc=1
