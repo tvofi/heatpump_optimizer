@@ -140,9 +140,14 @@ def cases(bj) -> dict[str, bool]:
         return bj.Ctx(s, root, run=fake, free_gib=free, now=now), fake
 
     def files(ctx):
+        """Every file under the digest but plan-beat's saved liveness reads (state/plan-beat/)."""
         d = ctx.digest
-        return {p.relative_to(d).as_posix(): p.read_bytes() for p in d.rglob("*") if p.is_file()} \
-            if d.exists() else {}
+        return {k: p.read_bytes() for p in d.rglob("*") if p.is_file()
+                and not (k := p.relative_to(d).as_posix()).startswith("state/plan-beat/")} if d.exists() else {}
+
+    def call(f, tool):
+        """The first argv the fake ran for tool (a basename), or []."""
+        return next((x for x in f.calls if any(Path(a).name == tool for a in x)), [])
 
     def digest(ctx):
         return bj.read(ctx.digest / "digest.txt")
@@ -360,14 +365,19 @@ def cases(bj) -> dict[str, bool]:
     res["plan-beat: a replan failure is PLAN UNAVAILABLE and publishes nothing"] = (
         "PLAN UNAVAILABLE replan rc=2" in digest(c) and f.ran("state_docs.py") == 0)
 
+    c, f = fresh(answers={"replan.py": (2, "", "refused: no round\n"), "gh": (1, "", "no network\n")})
+    bj.plan_beat(c)
+    res["plan-beat: a replan failure still says which liveness read failed"] = digest(c) == (
+        "plan-beat: PLAN UNAVAILABLE replan rc=2: refused: no round\n"
+        "plan-beat: liveness by stage word: gh pr list rc=1: no network\n")
     c, f = fresh(answers={"state_docs.py": (2, "", "state_docs: refused: dirty mirror REFUSED\n")})
     bj.plan_beat(c)
     res["plan-beat: state_docs rc 2 is REFUSED, not PLAN UNAVAILABLE"] = digest(c).startswith("plan-beat: REFUSED rc=2")
-    sd = f.calls[1]
+    sd = call(f, "state_docs.py")
     res["plan-beat: state_docs is handed the mirror and the plan"] = (
-        arg(sd, "--mirror") == str(c.state / "mirror") and arg(sd, "--plan") == arg(f.calls[0], "--out")
+        arg(sd, "--mirror") == str(c.state / "mirror") and arg(sd, "--plan") == arg(call(f, "replan.py"), "--out")
         and "--push" in sd)
-    a = f.calls[0]
+    a = call(f, "replan.py")
     res["plan-beat: replan is handed the plan, slots and seats"] = (
         arg(a, "--out") == str(c.state.parent / "p.json") or arg(a, "--out").endswith("p.json")) and (
         arg(a, "--slots") == "10" and arg(a, "--seats") == "99")
@@ -376,24 +386,37 @@ def cases(bj) -> dict[str, bool]:
                           "state_mirror": str(root / "pcm"), "plan_coordinator_cap": 3})
     bj.plan_beat(c)
     res["plan-beat: the overlay's plan_coordinator_cap is handed to replan as --coordinator-cap"] = (
-        arg(f.calls[0], "--coordinator-cap") == "3")
-    res["plan-beat null: no evidence files leaves replan on the stage word"] = (
-        "--live-refs" not in a and "--in-flight" not in a)
+        arg(call(f, "replan.py"), "--coordinator-cap") == "3")
+    pb, a = c.digest / "state" / "plan-beat", call(f, "replan.py")
+    res["plan-beat: with no overlay keys the beat's own ref listing and open PRs reach replan"] = (
+        arg(a, "--live-refs") == str(pb / "refs.txt") and arg(a, "--in-flight") == str(pb / "inflight.json")
+        and any(x[:3] == ["git", "-C", str(root)] and x[3:] == ["ls-remote", "--heads", "origin"] for x in f.calls)
+        and any(x[:3] == ["gh", "pr", "list"] and arg(x, "--json") == "number,headRefOid,headRefName,isDraft"
+                and arg(x, "--repo") == "o/r" for x in f.calls))
+    for tool, label, flag in (("gh", "gh pr list", "--in-flight"), ("git", "ls-remote", "--live-refs")):
+        c, f = fresh(answers={tool: (1, "", "boom\nno network\n")})
+        bj.plan_beat(c)
+        r = call(f, "replan.py")
+        other = "--live-refs" if flag == "--in-flight" else "--in-flight"
+        res[f"plan-beat: a failed {label} drops {flag}, keeps {other} and says liveness by stage word"] = (
+            flag not in r and other in r and f.ran("state_docs.py") == 1
+            and f"plan-beat: liveness by stage word: {label} rc=1: no network\n" in digest(c))
     c, f = fresh(overlay={"repo": "o/r", "plan_json": str(root / "pe.json"), "plan_slots": 10, "plan_seats": 99,
                           "state_mirror": str(root / "pem"), "plan_live_refs": "/x/refs.txt",
                           "plan_in_flight": "/x/prs.json"})
     bj.plan_beat(c)
     res["plan-beat: the overlay's ref listing and in-flight PRs reach replan (liveness by evidence)"] = (
-        arg(f.calls[0], "--live-refs") == "/x/refs.txt" and arg(f.calls[0], "--in-flight") == "/x/prs.json")
+        arg(call(f, "replan.py"), "--live-refs") == "/x/refs.txt" and arg(call(f, "replan.py"), "--in-flight") == "/x/prs.json"
+        and not any(x[:3] == ["gh", "pr", "list"] or "ls-remote" in x for x in f.calls))
     c, f = fresh(answers={"state_docs.py": (0, "pushed handoff/audit-r10-plan at abc\n", "")})
     bj.plan_beat(c)
-    gh = [x for x in f.calls if x[0] == "gh"]
+    gh = [x for x in f.calls if x[:2] == ["gh", "workflow"]]
     res["plan-beat: a state push that landed dispatches the Pages deploy on main, once"] = (
         not files(c) and len(gh) == 1 and gh[0][1:4] == ["workflow", "run", "pages.yml"]
         and arg(gh[0], "--ref") == "main" and arg(gh[0], "--repo") == "o/r")
     c, f = fresh(answers={"state_docs.py": (0, "already current: handoff/audit-r10-plan at abc carries it\n", "")})
     bj.plan_beat(c)
-    res["plan-beat null: an already-current state ref dispatches nothing"] = not any(x[0] == "gh" for x in f.calls)
+    res["plan-beat null: an already-current state ref dispatches nothing"] = not any(x[:2] == ["gh", "workflow"] for x in f.calls)
     c, f = fresh(answers={"state_docs.py": (0, "pushed handoff/audit-r10-plan at abc\n", ""),
                           "gh": (1, "", "HTTP 403: Resource not accessible\n")})
     bj.plan_beat(c)
@@ -636,7 +659,7 @@ def cases(bj) -> dict[str, bool]:
         return ans
     c, f = fresh(answers={"state_docs.py": page_rc(0, "pushed handoff/audit-r10-plan at abc\n", "", "<p>moved</p>")})
     bj.plan_beat(c)
-    gh = [x for x in f.calls if x[0] == "gh"]
+    gh = [x for x in f.calls if x[:2] == ["gh", "workflow"]]
     res["plan-beat: a moved page whose push landed is PLAN MOVED and still dispatches Pages, once"] = (
         digest(c).startswith("plan-beat: PLAN MOVED") and len(gh) == 1 and gh[0][1:4] == ["workflow", "run", "pages.yml"])
     c, f = fresh(answers={"state_docs.py": page_rc(1, "", "state_docs: PLAN.html UNAVAILABLE: stale plan\n", "<p>x</p>")})
@@ -666,6 +689,13 @@ def cases(bj) -> dict[str, bool]:
     st = c.digest / "state" / "gantt"
     res["gantt: a GANTT-SLIP line reaches the digest, and nothing else sweep_gantt prints"] = (
         pre and digest(c) == bj.norm(slip) + "\n")
+    base_record = digest(c)
+    stale = "GANTT-ACK-STALE CLOSURE accept carries no value=: not honoured"
+    c, f = fresh(overlay=gov, answers={"git": git_g, "gh": (0, "[]", ""),
+                                       "sweep_gantt.py": (0, "noise\n" + slip + "\n" + stale + "\n", "")})
+    bj.gantt(c)
+    res["gantt: a GANTT-ACK-STALE line reaches the digest beside the slip, and nothing else"] = (
+        digest(c) == base_record + bj.norm(stale) + "\n")
     res["gantt: sweep_gantt is handed the plan, acks, roster, open PRs, live handoff rows and the fire ledger"] = (
         arg(g, "--plan") == "/p.json" and arg(g, "--acks") == "/acks.txt"
         and bj.read(Path(arg(g, "--roster") or "/x")) == '{"groups": []}'
@@ -1366,7 +1396,17 @@ MUTANTS = {
                              "plan-beat: state_docs rc 2 is REFUSED, not PLAN UNAVAILABLE"),
     "plan_replan_args_dropped": ('"--out", plan, "--slots", slots, "--seats", seats,\n                        *cap, *evidence)', '"--out", plan,\n                        *cap, *evidence)',
                                  "plan-beat: replan is handed the plan, slots and seats"),
-    "plan_evidence_dropped": ('            evidence += [flag, str(ctx.overlay[key])]', '            pass',
+    "plan_replan_fail_liveness_dropped": (': {last}", *liveness])', ': {last}"])',
+                                          "plan-beat: a replan failure still says which liveness read failed"),
+    "plan_own_reads_dropped": ("        flags += [flag, str(d / name)]\n", "",
+                               "plan-beat: with no overlay keys the beat's own ref listing and open PRs reach replan"),
+    "plan_failed_read_passed": ("            continue\n        atomic(d / name, out)", "        atomic(d / name, out)",
+                                "plan-beat: a failed gh pr list drops --in-flight, keeps --live-refs and says liveness by stage word"),
+    "plan_liveness_line_dropped": ("    write_job(ctx, \"plan-beat\", lines + liveness)", "    write_job(ctx, \"plan-beat\", lines)",
+                                   "plan-beat: a failed ls-remote drops --live-refs, keeps --in-flight and says liveness by stage word"),
+    "plan_overlay_read_anyway": ("            flags += [flag, str(ctx.overlay[key])]\n            continue\n", "            flags += [flag, str(ctx.overlay[key])]\n",
+                                 "plan-beat: the overlay's ref listing and in-flight PRs reach replan (liveness by evidence)"),
+    "plan_evidence_dropped": ('            flags += [flag, str(ctx.overlay[key])]', '            pass',
                               "plan-beat: the overlay's ref listing and in-flight PRs reach replan (liveness by evidence)"),
     "pulse_unreadable_ignored": ("    if rc not in (0, 1, 2) or not out:", "    if not out:",
                                  "pulse: an rc outside 0-2 is UNREADABLE, whatever it printed"),
@@ -1421,6 +1461,8 @@ MUTANTS = {
                            "plan-beat: a changed PLAN.html is PLAN MOVED once; an unchanged one is no line"),
     "plan_moved_every_pass": ('        ctx.remember("plan-page.json", sha, "")\n', "",
                               "plan-beat: a changed PLAN.html is PLAN MOVED once; an unchanged one is no line"),
+    "gantt_stale_filtered": ('r"^GANTT-(?:SLIP|BASELINE|ACK-STALE) "', 'r"^GANTT-(?:SLIP|BASELINE) "',
+                             "gantt: a GANTT-ACK-STALE line reaches the digest beside the slip, and nothing else"),
     "gantt_filter_dropped": ('write_job(ctx, "gantt", [ln for ln in out.splitlines() if re.match(',
                              'write_job(ctx, "gantt", [ln for ln in out.splitlines() if True or re.match(',
                              "gantt: a GANTT-SLIP line reaches the digest, and nothing else sweep_gantt prints"),
