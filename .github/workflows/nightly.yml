@@ -53,6 +53,70 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The change gate (owner order, tvofi 2026-12-05): a night runs a lane only
+  # when something it can break on moved since that lane's last green run.
+  # It keys the night on main's sha and the Home Assistant release the
+  # `stable` arm resolves to -- through the lane's own composite action, the
+  # one resolver -- and tools/ci/nightly_gate.py decides per lane from the
+  # last green night's record: both keys equal skips every lane
+  # (`NIGHTLY UNCHANGED`), an HA-only move runs the stable arm alone, a main
+  # move runs the lanes whose input closures the diff meets. No record, an
+  # unreadable one, or a last sha off main's ancestry runs every lane. A
+  # dispatch (lanes=all) or the repository variable NIGHTLY_GATE=off forces a
+  # full run. Each skipped lane's satisfying run is published as the job's
+  # `NIGHTLY GATE` notice, which tests/nightly_status.py reads back.
+  #
+  # The record is the actions/cache entry `nightly-gate-<run id>` (restored by
+  # prefix, newest first; a cache unread for 7 days is evicted, and an evicted
+  # or absent one runs every lane), written only by nightly-gate-record below,
+  # on a run whose lanes all concluded green or were skipped here.
+  nightly-gate:
+    if: github.event_name != 'push' && inputs.lanes != 'beat'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mutation_nightly: ${{ steps.decide.outputs.mutation_nightly }}
+      mutation_ledger: ${{ steps.decide.outputs.mutation_ledger }}
+      slow: ${{ steps.decide.outputs.slow }}
+      ha: ${{ steps.decide.outputs.ha }}
+      ha_images: ${{ steps.decide.outputs.ha_images }}
+      ha_version: ${{ steps.ha.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Restore the last green night's record
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/nightly-gate
+          key: nightly-gate-${{ github.run_id }}
+          restore-keys: nightly-gate-
+
+      - name: Resolve the Home Assistant release the stable arm runs
+        id: ha
+        uses: ./.github/actions/nightly-ha
+        with:
+          image: stable
+          resolve-only: "true"
+
+      - name: Decide the lanes
+        id: decide
+        env:
+          FORCED: ${{ github.event_name != 'schedule' || vars.NIGHTLY_GATE == 'off' }}
+          HA_VERSION: ${{ steps.ha.outputs.version }}
+        run: |
+          python3 tools/ci/nightly_gate.py decide \
+            --record "$RUNNER_TEMP/nightly-gate/record.json" \
+            --sha "$GITHUB_SHA" --ha "$HA_VERSION" \
+            $([ "$FORCED" = true ] && echo --forced) \
+            --github-output "$GITHUB_OUTPUT" | tee "$RUNNER_TEMP/gate.txt"
+          grep '^satisfied=' "$GITHUB_OUTPUT" | tail -1 | cut -d= -f2- \
+            | sed 's/^/::notice title=NIGHTLY GATE::/'
+          { echo '### nightly-gate'; echo '```'; cat "$RUNNER_TEMP/gate.txt"; echo '```'; } \
+            >> "$GITHUB_STEP_SUMMARY"
+
   # The same instrument over the whole package, which only the nightly can
   # afford. A pull request cannot see this lane at all, so it is registered in
   # `tests/nightly_status.py`'s REQUIRED_LANES and `tests/entities.py` derives
@@ -63,7 +127,10 @@ jobs:
   # of one pool, so two half-runs would each judge their own half against a
   # cap measured over the whole.
   mutation-nightly:
-    if: github.event_name != 'push' && inputs.lanes != 'beat'
+    needs: [nightly-gate]
+    if: >-
+      github.event_name != 'push' && inputs.lanes != 'beat'
+      && needs.nightly-gate.outputs.mutation_nightly == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     steps:
@@ -181,14 +248,95 @@ jobs:
   # disjoint; the seed is printed in each DRAIN SHARD header, so a night's
   # draw replays as before.
   #
-  # --budget-minutes 270, mutation-nightly's sizing under the same 330-minute
-  # timeout (R10-HOTFIX-NIGHTLY-PIN-THROUGHPUT): at 240, 185 of the 320 sites
-  # run 42139479636 drew were never started, while its longest shard ended
-  # 225 minutes into its 330 (nightly_drain_breakdown.py; the jobs API's
-  # started_at and completed_at). The 60 minutes left cover the runs in
-  # flight, each under its scaled timeout.
+  # The 330-minute timeout over a 200-minute budget covers the runs in
+  # flight, each under its scaled timeout; a shard with no plan pays its own
+  # baselines out of those 200, as every shard did before the plan.
+  #
+  # THE PLAN (owner order, 2026-12-02). Each shard ran every driver's baseline
+  # and the null control before its first mutant -- 69 of its 270 minutes on
+  # run 47457229117 -- and drew 80 sites, of which 51 to 55 of the night's 320
+  # were evaluated on runs 47457229117 and 47242562693
+  # (dev/audit/harnesses/nightly_drain_breakdown.py). mutation-ledger-plan
+  # now pays those runs once and deals the night's whole anchors to the four
+  # shards by the sweep drive_pool charges (`plan_slices`), within each
+  # shard's 200 minutes on 4 workers; a shard with the plan starts driving at
+  # once. Four, not more: the runner minutes stay where they were, and each
+  # further shard spends its setup and its last admission's slack out of the
+  # same total. A missing or failed plan leaves each shard drawing and
+  # baselining exactly as before (`load_plan`).
+  mutation-ledger-plan:
+    needs: [nightly-gate]
+    if: >-
+      github.ref == 'refs/heads/main' && github.event_name != 'push' && inputs.lanes != 'beat'
+      && needs.nightly-gate.outputs.mutation_ledger == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tests/requirements-*.txt
+
+      - name: Install pinned test dependencies
+        run: >-
+          pip install --require-hashes
+          --build-constraint tests/requirements-build.txt
+          -r tests/requirements-ci.txt
+
+      - name: Restore the prior pool measurement
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/pool-seed
+          key: pool-seconds-${{ github.run_id }}
+          restore-keys: pool-seconds-
+
+      - name: Baseline every drain driver once and deal the shards
+        run: |
+          set -o pipefail
+          python3 tests/mutation_table.py \
+            --scope full --make-plan "$RUNNER_TEMP/drain-plan" --shards 4 \
+            --jobs 4 --seed "${{ github.run_id }}" --budget-minutes 200 \
+            --pool-seconds "$RUNNER_TEMP/pool-seed/pool_seconds.json" \
+            | tee "$RUNNER_TEMP/drain-plan.txt"
+          { echo '### mutation-ledger-plan'; echo '```'
+            grep -E '^DRAIN PLAN' "$RUNNER_TEMP/drain-plan.txt" || true; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # This job measured every driver's pool cost, so it carries the seed
+      # forward (RCA-1565), whatever the plan concluded.
+      - name: Save the pool measurement for the next nightly
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/pool-seed"
+          cp "$RUNNER_TEMP/drain-plan/pool_seconds.json" \
+             "$RUNNER_TEMP/pool-seed/pool_seconds.json" 2>/dev/null \
+            && echo "staged the pool measurement for the cache" \
+            || echo "no pool_seconds.json measured this run; the prior seed stays"
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always()
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/pool-seed
+          key: pool-seconds-${{ github.run_id }}
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: drain-plan
+          path: ${{ runner.temp }}/drain-plan/plan.json
+          if-no-files-found: ignore
+
   mutation-ledger:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'push' && inputs.lanes != 'beat'
+    needs: [nightly-gate, mutation-ledger-plan]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'push'
+      && inputs.lanes != 'beat' && needs.nightly-gate.outputs.mutation_ledger == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 330
     strategy:
@@ -226,6 +374,14 @@ jobs:
           key: pool-seconds-${{ github.run_id }}
           restore-keys: pool-seconds-
 
+      - name: Download the night's drain plan
+        id: plan
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: drain-plan
+          path: ${{ runner.temp }}/drain-plan
+
       # Survivors are listed for a human verdict, never triaged here
       # (ci-autofix.md); the step is green on them, and red only when the
       # run itself refused or crashed, which leaves no status behind.
@@ -237,7 +393,8 @@ jobs:
           python3 tests/mutation_table.py \
             --scope full --drain "$out" --shard ${{ matrix.shard }}/4 \
             --max 80 --jobs 4 \
-            --seed "${{ github.run_id }}" --budget-minutes 270 \
+            --seed "${{ github.run_id }}" --budget-minutes 200 \
+            --plan "$RUNNER_TEMP/drain-plan/plan.json" \
             --pool-seconds "$RUNNER_TEMP/pool-seed/pool_seconds.json" \
             | tee "$RUNNER_TEMP/mutation-ledger.txt"
           test -s "$out/status"
@@ -265,7 +422,7 @@ jobs:
       # second saver would collide): shard 1's file is its own measurement
       # merged over the prior seed, which every shard restored alike.
       - name: Save the pool measurement for the next nightly
-        if: always() && matrix.shard == 1
+        if: always() && matrix.shard == 1 && steps.plan.outcome != 'success'
         run: |
           mkdir -p "$RUNNER_TEMP/pool-seed"
           cp "$RUNNER_TEMP/mutation-ledger/pool_seconds.json" \
@@ -274,7 +431,7 @@ jobs:
             || echo "no pool_seconds.json measured this run; the prior seed stays"
 
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: always() && matrix.shard == 1
+        if: always() && matrix.shard == 1 && steps.plan.outcome != 'success'
         # Fail-soft: a cache key is immutable, so a RE-RUN of this job (same
         # run_id) would collide on the key. The seed is a bound cover, not a
         # verdict -- a missed save only means the next nightly restores an older
@@ -480,7 +637,10 @@ jobs:
             "$(date -u +%F)"
 
   slow:
-    if: github.event_name != 'push' && inputs.lanes != 'beat'
+    needs: [nightly-gate]
+    if: >-
+      github.event_name != 'push' && inputs.lanes != 'beat'
+      && needs.nightly-gate.outputs.slow == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
@@ -587,7 +747,10 @@ jobs:
   # the two cannot drift. tests.yml's own comment on that job carries the
   # lane's history (#511, #2056, #533). Not a required context.
   nightly-ha:
-    if: github.event_name != 'push' && inputs.lanes != 'beat'
+    needs: [nightly-gate]
+    if: >-
+      github.event_name != 'push' && inputs.lanes != 'beat'
+      && needs.nightly-gate.outputs.ha == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     # Unrequired, and on a pull request its verdict is about the pull
@@ -602,14 +765,84 @@ jobs:
       matrix:
         # The floor the integration supports (#514), and whatever is current.
         # `floor` is resolved by the composite action from hacs.json, so the
-        # lane follows the declared floor rather than a second literal.
-        image: ["floor", "stable"]
+        # lane follows the declared floor rather than a second literal. The
+        # change gate names the arms tonight's inputs reach (both unless one
+        # is unchanged since its last green run).
+        image: ${{ fromJSON(needs.nightly-gate.outputs.ha_images) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: ./.github/actions/nightly-ha
         with:
           image: ${{ matrix.image }}
+
+  # Writes the change gate's record for the next night (nightly-gate above),
+  # only when every lane concluded green or was skipped by the gate, so a red
+  # lane is never recorded and the next night reruns it. A lane that ran now
+  # rests on this run; a skipped one keeps its last green run.
+  nightly-gate-record:
+    needs: [nightly-gate, mutation-nightly, mutation-ledger-plan,
+            mutation-ledger, mutation-ledger-push, slow, nightly-ha]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'push'
+      && inputs.lanes != 'beat'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Restore the last green night's record
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/nightly-gate
+          key: nightly-gate-${{ github.run_id }}
+          restore-keys: nightly-gate-
+
+      - name: Record the lanes this run proved green
+        id: record
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          HA_VERSION: ${{ needs.nightly-gate.outputs.ha_version }}
+          HA_IMAGES: ${{ needs.nightly-gate.outputs.ha_images }}
+        run: |
+          ran=$(python3 - <<'PY'
+          import json, os
+          needs = json.loads(os.environ["NEEDS"])
+          res = {k: v.get("result") for k, v in needs.items()}
+          if any(r not in ("success", "skipped") for r in res.values()):
+              print("RED")
+          else:
+              lanes = [k for k in ("mutation-nightly", "slow") if res[k] == "success"]
+              if res["mutation-ledger"] == "success" and res["mutation-ledger-push"] == "success":
+                  lanes.append("mutation-ledger")
+              if res["nightly-ha"] == "success":
+                  lanes += [f"nightly-ha ({a})" for a in json.loads(os.environ["HA_IMAGES"] or "[]")]
+              print(" ".join(json.dumps(x) for x in lanes))
+          PY
+          )
+          if [ "$ran" = RED ]; then
+            echo "a lane did not conclude green: no record written; the next night reruns it" \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          eval "set -- $ran"
+          python3 tools/ci/nightly_gate.py record \
+            --record "$RUNNER_TEMP/nightly-gate/record.json" \
+            --out "$RUNNER_TEMP/nightly-gate-new/record.json" \
+            --sha "$GITHUB_SHA" --ha "$HA_VERSION" --run "$GITHUB_RUN_ID" --ran "$@" \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "save=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: steps.record.outputs.save == 'true'
+        # A re-run of this job collides on the run's key: the record it would
+        # write is the one already saved, so a missed save is never a wrong one.
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/nightly-gate-new
+          key: nightly-gate-${{ github.run_id }}
 
   # record-autofix — the record beat for rowless merges, mechanical (R9-FR-10,
   # issue #1952, owner-approved 2026-10-04). `record` (governance.yml) reddens

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_legs.py:_mode_runs CLAMP_DROP 7b1c7c69",
+  "killed_by": "tests/features_plan.py",
+  "old": "    cut_end = np.minimum(e_idx, next_stop - 1)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`cut_end = (e_idx)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

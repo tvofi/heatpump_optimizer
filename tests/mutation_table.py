@@ -835,6 +835,31 @@ def ratchet_refusal(base_count: int | None, unpinned: list[dict]) -> int | None:
     return 1 if len(unpinned) > base_count else None
 
 
+# The one-way total (carry of 2026-12-05): the stock's unpinned total is also
+# a committed cap in tests/mutation_budgets.json that may only fall. The
+# base-relative ratchet above refuses growth against the merge base; this cap
+# keeps what the pin-down batches and the drain pushes drained from coming
+# back across merges, and `--record-total` writes it down, never up.
+TOTAL_CAP = "max_unpinned_sites"
+
+
+def total_cap_refusal(budgets: dict, unpinned: list[dict],
+                      base_cap: int | None = None) -> str | None:
+    """Why this head breaks the total cap, or None.
+
+    Refused: a missing or non-integer cap (a removed cap is no cap), more
+    unpinned sites than it allows, or a cap above the base's."""
+    cap = budgets.get(TOTAL_CAP)
+    if isinstance(cap, bool) or not isinstance(cap, int) or cap < 0:
+        return f"{TOTAL_CAP}={cap!r} is not a count of sites"
+    if base_cap is not None and cap > base_cap:
+        return f"{TOTAL_CAP} rose from {base_cap} at the base to {cap}: it may only fall"
+    if len(unpinned) > cap:
+        return (f"{len(unpinned)} unpinned site(s) against {TOTAL_CAP}={cap}: "
+                f"pin or triage the excess")
+    return None
+
+
 def ratchet_base(scope: str, base: str) -> str | None:
     """The ref the ratchet compares against: the gate's, or HEAD^1 at HEAD.
 
@@ -1825,6 +1850,20 @@ def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
     anchors round-robin, so the n shards are disjoint and their union is the
     unsharded slice at that cap -- one seed's walk of the stock, in n runners.
     """
+    if shard is not None:
+        cap *= shard[1]
+    pool: list[dict] = []
+    for group in drain_order(unpinned, closures, allow, seed, survived):
+        if len(pool) + len(group) <= cap:
+            pool.extend(group)
+    return pool if shard is None else pin_shard(pool, *shard)
+
+
+def drain_order(unpinned: list[dict], closures: dict, allow: list[str],
+                seed: int, survived: dict | None = None) -> list[list[dict]]:
+    """The stock's drivable anchors in the order a drain walks them: each
+    whole anchor's sites carrying its `drivers`, ordered by a hash of (seed,
+    anchor), an anchor the survivor record holds on its `old` text last."""
     by_anchor: dict[str, list[dict]] = {}
     for s in unpinned:
         by_anchor.setdefault(s["anchor"], []).append(s)
@@ -1837,16 +1876,94 @@ def drain_pool(unpinned: list[dict], closures: dict, allow: list[str],
 
     order = sorted(by_anchor, key=lambda a: (measured(a), hashlib.sha1(
         f"{seed}:{a}".encode()).hexdigest()))
-    if shard is not None:
-        cap *= shard[1]
-    pool: list[dict] = []
+    out = []
     for anchor in order:
         group = by_anchor[anchor]
         drivers = drivers_for(group[0]["file"], closures, allow)
-        if not drivers or len(pool) + len(group) > cap:
+        if drivers:
+            out.append([dict(s, drivers=drivers) for s in group])
+    return out
+
+
+# The night's drain plan (owner order, 2026-12-02). Each shard used to run
+# every driver's baseline and null control before its first mutant -- about
+# 69 of its 270 minutes on run 47457229117 -- and drew --max sites a shard, of
+# which about one in six was evaluated. One `--make-plan` runner now pays the
+# baselines once and deals the night's anchors by their measured cost; a shard
+# given `--plan` drives its slice against those baselines. No plan, or one for
+# another head, and a shard draws and baselines exactly as before.
+PLAN_NAME = "plan.json"
+
+
+def anchor_cost(group: list[dict], seconds: dict[str, float],
+                reaches: dict[str, dict | None]) -> float:
+    """What `drive_pool` charges an anchor at admission: every site's sweep
+    over its shared drivers at `seconds`, less each pair its traced baseline
+    shows cannot kill (`reach_skip`, drive_pool's `free`)."""
+    return sum(seconds.get(s, 0.0) for m in group for s in m["drivers"]
+               if s not in EXCLUSIVE
+               and not (reaches.get(s) and reach_skip(reaches[s], m)))
+
+
+def plan_slices(groups: list[list[dict]], shards: int, capacity_s: float,
+                longest_s: float, seconds: dict[str, float],
+                reaches: dict[str, dict | None]
+                ) -> tuple[list[list[str]], list[float]]:
+    """Deal whole anchors, in drain order, to the least-loaded of `shards`
+    while its load stays within `capacity_s` (one shard's budget times its
+    workers, drive_pool's `overruns` spread). An anchor that fits no shard, or
+    holds a run longer than `longest_s` (the budget, which no worker splits),
+    is left for a later night. Returns each shard's anchors and charged
+    seconds."""
+    slices: list[list[str]] = [[] for _ in range(shards)]
+    loads = [0.0] * shards
+    for group in groups:
+        cost = anchor_cost(group, seconds, reaches)
+        runs = [seconds.get(s, 0.0) for s in group[0]["drivers"]]
+        k = min(range(shards), key=loads.__getitem__)
+        if loads[k] + cost > capacity_s or max(runs, default=0.0) > longest_s:
             continue
-        pool.extend(dict(s, drivers=drivers) for s in group)
-    return pool if shard is None else pin_shard(pool, *shard)
+        slices[k].append(group[0]["anchor"])
+        loads[k] += cost
+    return slices, loads
+
+
+def write_plan(out: Path, head: str, slices: list[list[str]],
+               loads: list[float], baseline: dict[str, "ScriptRun"],
+               reaches: dict[str, dict | None]) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / PLAN_NAME).write_text(json.dumps({
+        "head": head, "slices": slices, "cost_s": [round(c) for c in loads],
+        "baselines": {s: [r.rc, r.failed, round(r.seconds, 1)]
+                      for s, r in sorted(baseline.items())},
+        "reaches": reaches}, sort_keys=True) + "\n")
+
+
+def load_plan(path: str | None, head: str,
+              shard: tuple[int, int] | None) -> tuple[dict | None, str]:
+    """(plan, "") for a plan of this head cut into this shard count, else
+    (None, why): the shard then draws and baselines as with no plan."""
+    if not path or shard is None:
+        return None, "no --plan"
+    try:
+        plan = json.loads(Path(path).read_text())
+        ok = (plan["head"] == head and len(plan["slices"]) == shard[1]
+              and isinstance(plan["baselines"], dict)
+              and isinstance(plan["reaches"], dict))
+    except (OSError, ValueError, KeyError, TypeError):
+        return None, f"{path} is absent or unreadable"
+    if not ok:
+        return None, (f"{path} is for head {str(plan.get('head'))[:10]} in "
+                      f"{len(plan.get('slices') or [])} shard(s), not this "
+                      f"head in {shard[1]}")
+    return plan, ""
+
+
+def plan_pool(plan: dict, k: int, groups: list[list[dict]]) -> list[dict]:
+    """Shard `k`'s sites, in the plan's order; an anchor the stock no longer
+    holds unpinned on this tree is simply absent."""
+    by_anchor = {g[0]["anchor"]: g for g in groups}
+    return [m for a in plan["slices"][k - 1] for m in by_anchor.get(a, [])]
 
 
 def write_drain(out: Path, entries: dict, head: str,
@@ -4159,6 +4276,19 @@ def main(argv: list[str] | None = None) -> int:
                          "write what it killed to OUT_DIR for "
                          "mutation-ledger-push; the ledger here is untouched "
                          "and survivors are listed in OUT_DIR/survivors.txt")
+    ap.add_argument("--make-plan", metavar="OUT_DIR",
+                    help="with --scope full, --shards and --budget-minutes: "
+                         "run every drain driver's traced baseline and the "
+                         "null control once, then deal the night's anchors "
+                         "to the shards by measured cost (plan_slices) and "
+                         "write OUT_DIR/plan.json for each shard's --plan")
+    ap.add_argument("--shards", type=int, metavar="N",
+                    help="with --make-plan: how many shards the plan deals")
+    ap.add_argument("--plan", metavar="PATH",
+                    help="with --drain and --shard: drive the slice a "
+                         "--make-plan of this head dealt this shard, against "
+                         "its baselines; absent or for another head, the "
+                         "shard draws and baselines as without it")
     ap.add_argument("--pool-seconds", metavar="PATH",
                     help="a prior nightly's persisted pool measurement "
                          "(pool_seconds), read to seed each driver's bound from "
@@ -4181,6 +4311,10 @@ def main(argv: list[str] | None = None) -> int:
                          "nothing, and drives a triaged or pinned site too -- "
                          "the step a human takes on that report, which "
                          "--pin-killed (diff-added sites only) cannot")
+    ap.add_argument("--record-total", action="store_true",
+                    help=f"write the unpinned total as {TOTAL_CAP} in "
+                         "tests/mutation_budgets.json and exit; refuses a "
+                         "raise (total_cap_refusal)")
     ap.add_argument("--normalize", action="store_true",
                     help="rewrite the ledger into its canonical form -- "
                          "content-anchored keys, sorted maps, no committed "
@@ -4234,10 +4368,20 @@ def main(argv: list[str] | None = None) -> int:
     except ValueError as exc:
         print(f"--shard {args.shard}: {exc}")
         return 2
+    if args.make_plan and (args.scope != "full" or not args.shards
+                           or args.budget_minutes is None or args.drain
+                           or args.pin_killed):
+        print("--make-plan plans the --drain shards: use it with --scope "
+              "full, --shards and --budget-minutes, without --drain")
+        return 2
+    if args.plan and not (args.drain and args.shard):
+        print("--plan is one shard's slice: use it with --drain and --shard")
+        return 2
     if args.record and args.budget_minutes is not None:
         print("--record sets a cap from a whole pool: not with --budget-minutes")
         return 2
-    deadline = (None if args.budget_minutes is None
+    # --make-plan's budget is the shards' it plans for, not its own clock.
+    deadline = (None if args.budget_minutes is None or args.make_plan
                 else time.monotonic() + 60 * args.budget_minutes)
     if args.carry_rows:
         carried, clash = carry_rows(*args.carry_rows)
@@ -4337,7 +4481,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     added = added_unpinned(unpinned, base_sites or [], diff_sides(rbase))
     if ((ratchet_refusal(base_count, unpinned) == 1 or added)
-            and not (args.pin_killed or args.drain or args.anchor)):
+            and not (args.pin_killed or args.drain or args.anchor
+                     or args.make_plan)):
         for k, s in added_keys(added):
             print(f"    ADDED UNPINNED {k}: {s['old'].strip()[:72]}")
         print(f"MUTATION TABLE REFUSED -- {len(unpinned)} unpinned site(s) "
@@ -4351,6 +4496,28 @@ def main(argv: list[str] | None = None) -> int:
               f"records every one a driver kills.")
         for s in sorted(unpinned, key=lambda m: (m["file"], m["line"]))[:20]:
             print(f"    {triage_key(s)}: {s['old'].strip()[:72]}")
+        return 1
+    base_caps = load_budgets_at(rbase) if rbase else None
+    over = total_cap_refusal(budgets, unpinned,
+                             base_caps.get(TOTAL_CAP) if base_caps else None)
+    if args.record_total:
+        # A first record (no cap yet) or a fall is written; anything else
+        # the cap refuses is refused here too.
+        if (over and TOTAL_CAP in budgets
+                and not over.startswith(f"{len(unpinned)} unpinned")):
+            print(f"RECORD TOTAL REFUSED -- {over}")
+            return 1
+        if isinstance(budgets.get(TOTAL_CAP), int) and len(unpinned) > budgets[TOTAL_CAP]:
+            print(f"RECORD TOTAL REFUSED -- {len(unpinned)} would raise "
+                  f"{TOTAL_CAP}={budgets[TOTAL_CAP]}; it may only fall")
+            return 1
+        budgets[TOTAL_CAP] = len(unpinned)
+        write_budgets(budgets)
+        print(f"RECORDED {TOTAL_CAP}={len(unpinned)}")
+        return 0
+    if over and not (args.pin_killed or args.drain or args.anchor
+                     or args.make_plan):
+        print(f"MUTATION TABLE REFUSED -- {over}")
         return 1
     print(f"  {len(unpinned)} unpinned site(s) of {len(sites)} candidate "
           f"sites, {base_count} at the ratchet base {rbase}; the ledger agrees "
@@ -4383,6 +4550,7 @@ def main(argv: list[str] | None = None) -> int:
             if why_skip:
                 allow.remove(s)
                 print(f"  SKIP {s} ({why_skip})")
+    plan = None
     if args.pin_killed:
         pin_head = _rev(ROOT, "HEAD") or ""
         if args.scope == "changed":
@@ -4430,16 +4598,37 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         files = [ROOT / pool[0]["file"]]
         print(f"ANCHOR -- {len(pool)} site(s) of {args.anchor}")
+    elif args.make_plan:
+        pool = [m for g in drain_order(unpinned, closures, allow, args.seed,
+                                       load_survivors()) for m in g]
+        whole = pool
+        print(f"DRAIN PLAN -- {len(pool)} drivable of {len(unpinned)} "
+              f"unpinned site(s) under --seed {args.seed}, for {args.shards} "
+              f"shard(s) of {args.budget_minutes:g} minutes")
+        if not pool:
+            print("\nDRAIN PLAN: nothing drivable; no plan written")
+            return 0
     elif args.drain:
         shard = parse_shard(args.shard)
         # The null control is the night's, drawn from the whole slice as in
         # --pin-killed: a shard whose files hold no whole-line comment is not
         # refused for a run-level artifact.
         survived = load_survivors()
-        whole = drain_pool(unpinned, closures, allow, args.seed,
-                           args.max * (shard[1] if shard else 1), survived=survived)
-        pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard,
-                          survived=survived)
+        plan, why = load_plan(args.plan, _rev(ROOT, "HEAD") or "", shard)
+        if plan is not None:
+            pool = whole = plan_pool(plan, shard[0], drain_order(
+                unpinned, closures, allow, args.seed, survived))
+            print(f"  plan: {len(pool)} site(s) dealt this shard, at "
+                  f"{plan['cost_s'][shard[0] - 1]} s of charged sweep; "
+                  f"baselines and null control from the plan")
+        else:
+            if args.plan:
+                print(f"  plan: not used ({why}); drawing as without one")
+            whole = drain_pool(unpinned, closures, allow, args.seed,
+                               args.max * (shard[1] if shard else 1),
+                               survived=survived)
+            pool = drain_pool(unpinned, closures, allow, args.seed, args.max,
+                              shard, survived=survived)
         print(f"DRAIN{f' SHARD {args.shard}' if shard else ''} -- {len(pool)} "
               f"of {len(unpinned)} unpinned site(s), whole anchors under "
               f"--seed {args.seed}, to drive; {len(survived)} recorded "
@@ -4455,7 +4644,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     rng = random.Random(args.seed)
-    if not (args.pin_killed or args.drain or args.anchor):
+    if not (args.pin_killed or args.drain or args.anchor or args.make_plan):
         # A pull request draws only from the lines it wrote (`changed_lines`).
         touched = changed_lines(args.base) if args.scope == "changed" else None
         # The costly-pin cap binds the PR lane, whose lazy settles it bounds;
@@ -4495,13 +4684,16 @@ def main(argv: list[str] | None = None) -> int:
     # trees (`drive_baselines`), so it is never a process beside them, and its
     # stress.py run is EXCLUSIVE like any other (#1565).
     null = null_for(whole)
-    if null is None:
+    if plan is not None:
+        print("  null control: run by the plan's runner over every driver")
+    elif null is None:
         print("\nMUTATION TABLE REFUSED -- no full-line comment in any file "
               "in the pool, so the run has no null control and no verdict "
               "can be told apart from a driver reacting to the diff itself")
         return 1
-    print(f"  null control: {triage_key(null)}, a comment-only edit every "
-          f"driver in play must let survive")
+    else:
+        print(f"  null control: {triage_key(null)}, a comment-only edit every "
+              f"driver in play must let survive")
 
     work = Path(tempfile.mkdtemp(prefix="mutation-table-"))
     made: list[Path] = []
@@ -4566,19 +4758,39 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {s}: baseline and null control deferred until a mutant "
                   f"run of it is red")
         null_runs: dict[str, ScriptRun] = {}
-        baseline = drive_baselines([s for s in needed
-                                    if s not in deferred and s not in lazy],
-                                   jobs, run_baseline,
-                                   null_run=run_null, null_out=null_runs)
-        verdict = baseline_refusal(baseline, args.scope)
-        if verdict is not None:
-            return verdict
-        refusal = null_control_refusal(
-            triage_key(null), null_control_verdict(null_runs, baseline))
-        if refusal:
-            print(refusal)
-            return 1
-        print(f"  null control {triage_key(null)} survived every driver")
+        if plan is not None:
+            # The plan's runner refused or wrote these on this very head.
+            baseline = {s: ScriptRun(*plan["baselines"][s]) for s in needed}
+            reaches.update((s, plan["reaches"].get(s)) for s in needed)
+            own_s.update((s, r.seconds) for s, r in baseline.items())
+        else:
+            baseline = drive_baselines([s for s in needed
+                                        if s not in deferred and s not in lazy],
+                                       jobs, run_baseline,
+                                       null_run=run_null, null_out=null_runs)
+            verdict = baseline_refusal(baseline, args.scope)
+            if verdict is not None:
+                return verdict
+            refusal = null_control_refusal(
+                triage_key(null), null_control_verdict(null_runs, baseline))
+            if refusal:
+                print(refusal)
+                return 1
+            print(f"  null control {triage_key(null)} survived every driver")
+        if args.make_plan:
+            groups = drain_order(unpinned, closures, allow, args.seed,
+                                 load_survivors())
+            slices, loads = plan_slices(
+                groups, args.shards, 60 * args.budget_minutes * jobs,
+                60 * args.budget_minutes, own_s, reaches)
+            write_plan(Path(args.make_plan), _rev(ROOT, "HEAD") or "",
+                       slices, loads, baseline, reaches)
+            for k, (sl, c) in enumerate(zip(slices, loads), 1):
+                print(f"DRAIN PLAN SHARD {k}/{args.shards} -- "
+                      f"{sum(len(g) for g in groups if g[0]['anchor'] in sl)}"
+                      f" site(s) in {len(sl)} anchor(s), {c:.0f} s of "
+                      f"charged sweep of {60 * args.budget_minutes * jobs:.0f}")
+            return 0
 
         def settle_on(w: int, s: str) -> int | None:
             """A deferred or lazy driver's baseline and null run on tree `w`."""
@@ -4716,10 +4928,11 @@ def main(argv: list[str] | None = None) -> int:
         # nightly restores (the `mutation-ledger` artifact carries a copy too).
         # A write that fails must not mask the run's own verdict, so it is
         # warned, not raised.
-        if args.drain:
+        if args.drain or args.make_plan:
             try:
                 write_pool_seconds({**prior_pool, **measured_pool},
-                                   Path(args.drain) / POOL_SECONDS_NAME,
+                                   Path(args.drain or args.make_plan)
+                                   / POOL_SECONDS_NAME,
                                    _rev(ROOT, "HEAD") or "")
             except OSError as exc:
                 print(f"  pool_seconds: not persisted ({exc})", file=sys.stderr)
