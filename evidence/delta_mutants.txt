@@ -1,0 +1,6 @@
+NULL-fs rc=0 SURVIVED ::     raise OSError("disk full") OSError: disk full ALL 616 FEATURE CHECKS (surface) PASSED 
+repairs-BOOLOP-e2b4d39d rc=1 KILLED ::     raise OSError("disk full") OSError: disk full   FAIL a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow  [no value: [([], "TypeError: float() argument must be a string or a real number, not 'NoneType'"), ([], "TypeError: float() argument must be a string 
+NULL-gp rc=0 SURVIVED :: ALL 601 GUARD PIN CHECKS PASSED 
+room-8a040c32-le0 rc=1 KILLED ::   FAIL R11-MUTPIN-coordinator 8a040c32 the room lead index bounds 1 of 601 GUARD PIN CHECKS FAILED 
+room-8a040c32-lelen rc=1 KILLED ::   FAIL R11-D3-PINS-fabric d915157f short trajectory files no lead   FAIL R11-MUTPIN-coordinator 8a040c32 the room lead index bounds 2 of 601 GUARD PIN CHECKS FAILED 
+topo-ifvalve-GUARD_OFF rc=1 KILLED ::   FAIL R11-MUTPIN-topology a valve target with no entity shows its manual setpoint   FAIL R11-MUTPIN-topology a throttling valve is named with its mode and its slots 2 of 601 GUARD PIN CHECKS FAILED 

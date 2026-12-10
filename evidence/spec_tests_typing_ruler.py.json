@@ -1,8 +1,0 @@
-[
- {
-  "name": "9554:GUARD_OFF:84888766:if False:",
-  "file": "custom_components/heatpump_optimizer/coordinator.py",
-  "old": "        entity_id = config.production_entity\n        if not entity_id:",
-  "new": "        entity_id = config.production_entity\n        if False:"
- }
-]

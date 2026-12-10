@@ -1,4 +1,0 @@
-mutant_run: per-mutant timeout 300s (given)
-SURVIVED NULL
-KILLED 9554:GUARD_OFF:84888766:if False:
-ALLDONE
