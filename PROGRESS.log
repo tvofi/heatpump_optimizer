@@ -7,3 +7,4 @@
 1796864176 DONE returned blocked ci-red at 421a03bc: verdict 30efcfbf on probe/rev-4211-5dc0b738; diff review clean, reds are main's
 1796877246 HB alive
 1796877325 CKPT packet read; delta = two main merges, own diff differs only in claimed_drift resolution and guard_pins (took main #4210) snapshot c66b20d04fef
+1796877822 CKPT cheap checks + mutants done at head; kernels running; polling classify snapshot af3bc10e1fe6
