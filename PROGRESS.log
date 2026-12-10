@@ -18,3 +18,4 @@
 1796903191 DONE returned: Fix review: merge 78ad8f4d40 pending-ci: gate; probe/rev-4206-9a372ad4 = 2fe49070c3
 1796933982 HB alive
 1796934234 CKPT mutants M1-M4 killed, vacuous probe PASS snapshot 770e07236bb6
+1796934250 CKPT setup done, packet rendered snapshot 52a1c0212910
