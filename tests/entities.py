@@ -24433,9 +24433,17 @@ R.check(
 # the resolved tag, never the raw input.
 _NHA_FLOOR = [s for s in _NHA_STEPS if "tests/ha_floor.py verify" in s]
 _NHA_RESOLVE = [s for s in _NHA_STEPS if "id: tag\n" in s]
+_ng_spec = _cig_util.spec_from_file_location("nightly_gate", "tools/ci/nightly_gate.py")
+_ng = _cig_util.module_from_spec(_ng_spec)
+_ng_spec.loader.exec_module(_ng)
+# nightly.yml's arms are the change gate's `ha_images`, which a forced night
+# (every arm owed) reads as both.
 _NHA_MATRICES = [
-    _j.split("image: [", 1)[-1].split("]", 1)[0]
-    for _j in (_NHA_JOB, _workflow_job(_NIGHTLY_YML, "nightly-ha"))
+    _NHA_JOB.split("image: [", 1)[-1].split("]", 1)[0],
+    json.loads(_ng.outputs({_l: (True, "") for _l in _ng.LANES}, None, False, "s", "v")
+               ["ha_images"])
+    if "image: ${{ fromJSON(needs.nightly-gate.outputs.ha_images) }}"
+    in _workflow_job(_NIGHTLY_YML, "nightly-ha") else None,
 ]
 R.check(
     "nightly-ha re-asks the floor-names snapshot in the floor's own image",
@@ -24447,7 +24455,7 @@ R.check(
 R.check(
     "both nightly-ha matrices run exactly the floor and the latest stable, and "
     "the floor arm's tag is the one hacs.json declares, read by the action",
-    _NHA_MATRICES == ['"floor", "stable"', '"floor", "stable"']
+    _NHA_MATRICES == ['"floor", "stable"', ["floor", "stable"]]
     and len(_NHA_RESOLVE) == 1
     and 'json.load(open("hacs.json"))["homeassistant"]' in _NHA_RESOLVE[0]
     and '"$IMAGE" = floor' in _NHA_RESOLVE[0]
@@ -30059,6 +30067,12 @@ R.check(
 # of being watched by nobody -- which is the silence #533 is about, one level
 # further out. tests.yml carries no schedule at all, so none of its jobs can be
 # one (its nightly-ha arm runs on the pull request that changes its driver).
+def _ns_gate_open(body: str) -> "dict[str, str]":
+    # The change gate's outputs read as a night whose inputs all moved: the
+    # derivation asks which jobs the schedule CAN run, as before the gate.
+    return {_o: "true" for _o in re.findall(r"needs\.[\w-]+\.outputs\.\w+", body)}
+
+
 def _ns_nightly_lanes(text: str) -> "list[str]":
     _body = text.split("\njobs:", 1)[1]
     _ids = re.findall(r"^  ([A-Za-z][\w-]*):$", _body, re.M)
@@ -30067,7 +30081,8 @@ def _ns_nightly_lanes(text: str) -> "list[str]":
     def _runs(_n, _ev):
         _ctx = {"github.event_name": _ev, "github.ref": "refs/heads/main",
                 "inputs.lanes": "all",
-                **{f"needs.{_m}.result": _v for _m, _v in _ok.items()}}
+                **{f"needs.{_m}.result": _v for _m, _v in _ok.items()},
+                **_ns_gate_open(_body)}
         return _gh_eval(_gh_if(_workflow_job(_body, _n)), _ctx)
     return sorted(_n for _n in _ids if _runs(_n, "schedule") and not _runs(_n, "push"))
 
@@ -30088,8 +30103,8 @@ R.check(
 # The derivation's null control: a lane whose `if:` admits the push too (the
 # record beat's shape) is not a nightly lane, and one added on the schedule is.
 _NS_PLANT = _NIGHTLY_YML.replace(
-    "\n  slow:\n    if: github.event_name != 'push' && inputs.lanes != 'beat'\n",
-    "\n  slow:\n    if: github.event_name != 'pull_request'\n", 1) + (
+    "\n  slow:\n    needs: [nightly-gate]\n    if: >-\n      github.event_name != 'push' && inputs.lanes != 'beat'\n",
+    "\n  slow:\n    needs: [nightly-gate]\n    if: >-\n      github.event_name != 'pull_request'\n", 1) + (
     "\n  planted-lane:\n    if: github.event_name == 'schedule'\n    runs-on: x\n")
 R.check(
     "and the derivation drops a lane that also runs on push and adds one that runs on the schedule (null control)",
@@ -30105,7 +30120,7 @@ def _nightly_runs_on(_text: str, _ev: str, _lanes: str) -> "dict[str, bool]":
     _body = _text.split("\njobs:", 1)[1]
     _ids = re.findall(r"^  ([A-Za-z][\w-]*):$", _body, re.M)
     _ctx = {"github.event_name": _ev, "github.ref": "refs/heads/main", "inputs.lanes": _lanes,
-            **{f"needs.{_m}.result": "success" for _m in _ids}}
+            **{f"needs.{_m}.result": "success" for _m in _ids}, **_ns_gate_open(_body)}
     return {_n: _gh_eval(_gh_if(_workflow_job(_body, _n)), _ctx) for _n in _ids}
 
 
@@ -30157,6 +30172,9 @@ _NS_LIVE = [_ns_job("nightly-ha (stable)", "success"),
             _ns_job("mutation-nightly", "success"),
             _ns_job("mutation-ledger", "success"),
             _ns_job("mutation-ledger-push", "success"),
+            _ns_job("mutation-ledger-plan", "success"),
+            _ns_job("nightly-gate", "success"),
+            _ns_job("nightly-gate-record", "success"),
             _ns_job("fast", "skipped")]
 _NS_LAST_NIGHT = _ns_run(1, "2026-09-10T02:17:00Z")
 _NS_CASES = {
@@ -37803,13 +37821,266 @@ R.check(
 )
 
 
+# The nightly change gate (owner order, tvofi 2026-12-05), through its own
+# decision function and the tree's measured lane closures (`all_paths`), never
+# a restated rule. Null controls: an unchanged night runs nothing and says so;
+# an HA-only bump runs the stable arm alone; a docs-only move runs no lane. A
+# move inside one closure runs that lane; the workflow itself reaches every
+# lane; no record, a last sha off main's ancestry, or a forced run (the gate
+# disabled) runs every lane. The reporter half: a lane the gate skipped is
+# satisfied only by the recorded run showing that job green at that sha.
+# The case table is INERT, so these rows read the tree's closures with an
+# empty one; `lane_paths`' own check below drives a case table.
+try:
+    _NG_PATHS = _ng.all_paths(cases={})
+    _NG_REC = {"sha": "a" * 40, "ha": "2026.12.0",
+               "lanes": {_l: {"sha": "a" * 40, "run": "7"} for _l in _ng.LANES}}
+
+    def _ng_runs(record, sha="b" * 40, ha="2026.12.0", changed=(), forced=False):
+        _d, _u = _ng.decide(record, sha, ha, lambda _b: None if changed is None else list(changed),
+                            _NG_PATHS, forced)
+        return sorted(_l for _l, (_go, _) in _d.items() if _go), _u
+    _NG_ALL = sorted(_ng.LANES)
+    _ng_same = _ng.decide(_NG_REC, "a" * 40, "2026.12.0", lambda _b: [], _NG_PATHS)
+    _ng_out = _ng.outputs(_ng_same[0], _NG_REC, _ng_same[1], "a" * 40, "2026.12.0")
+    _NG_GOT = [
+        _ng_runs(_NG_REC, sha="a" * 40) == ([], True)
+        and _ng_out["summary"] == f"NIGHTLY UNCHANGED sha={'a' * 40} ha=2026.12.0"
+        and _ng_out["ha_images"] == "[]" and json.loads(_ng_out["satisfied"])["slow"]["run"] == "7",
+        _ng_runs(_NG_REC, sha="a" * 40, ha="2027.1.0") == (["nightly-ha (stable)"], False),
+        _ng_runs(_NG_REC, changed=["docs/design/2026-09-05-away-plan-toggle/design.md",
+                                   "ROADMAP.md"]) == ([], False),
+        # Every tracked path slow or nightly-ha reads, a mutation driver reads
+        # too (measured), so the one-lane probes are files no recording has yet.
+        _ng_runs(_NG_REC, changed=["tests/replay/new_case.json"]) == (["slow"], False),
+        _ng_runs(_NG_REC, changed=[".github/actions/nightly-ha/new.sh"])
+        == (["nightly-ha (floor)", "nightly-ha (stable)"], False),
+        _ng_runs(_NG_REC, changed=["tests/mutation_table.py"]) == (["mutation-ledger", "mutation-nightly"], False),
+        _ng_runs(_NG_REC, changed=[".github/workflows/nightly.yml"]) == (_NG_ALL, False),
+        _ng_runs(None) == (_NG_ALL, False) and _ng_runs({"bad": 1}) == (_NG_ALL, False),
+        _ng_runs(_NG_REC, changed=None) == (_NG_ALL, False),
+        _ng_runs(_NG_REC, sha="a" * 40, forced=True) == (_NG_ALL, False),
+        _ng.new_record(_NG_REC, "b" * 40, "2026.12.0", "9", ["slow"])["lanes"]["slow"]
+        == {"sha": "b" * 40, "run": "9"}
+        and _ng.new_record(_NG_REC, "b" * 40, "2026.12.0", "9", ["slow"])["lanes"]["mutation-ledger"]
+        == {"sha": "a" * 40, "run": "7"},
+    ]
+    _ng_notice = {"slow": {"sha": "a" * 40, "run": "7", "job": "slow"}}
+    _ng_jobs = [*(_j for _j in _NS_LIVE if _j["name"] != "slow"), _ns_job("slow", "skipped")]
+    _ng_run7 = {"head_sha": "a" * 40}
+    _NG_REPORT = [
+        _nstatus.gate_satisfied(_ng_notice, {"7": (_ng_run7, [_ns_job("slow", "success")])}),
+        _nstatus.gate_satisfied(_ng_notice, {"7": (_ng_run7, [_ns_job("slow", "failure")])}),
+        _nstatus.gate_satisfied(_ng_notice, {"7": ({"head_sha": "c" * 40}, [_ns_job("slow", "success")])}),
+        _nstatus.gate_satisfied(_ng_notice, {}),
+        _nstatus.gate_notice([{"title": "NIGHTLY GATE", "message": json.dumps(_ng_notice)}]) == _ng_notice,
+        _nstatus.verdict(_NS_LAST_NIGHT, None, _ng_jobs, _NS_NOW, satisfied={"slow": "run 7"})[0],
+        _nstatus.verdict(_NS_LAST_NIGHT, None, _ng_jobs, _NS_NOW)[0],
+    ]
+except Exception as _ng_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_GOT = _NG_REPORT = [f"{type(_ng_exc).__name__}: {_ng_exc}"]
+R.check(
+    "the nightly gate runs a lane only when its inputs moved, and fails open to running",
+    _NG_GOT == [True] * 11,
+    "(unchanged, HA-only, docs-only, a replay case -> slow, the action -> HA arms, mutation_table -> "
+    "mutation lanes, workflow -> all, no record, off ancestry, forced, record carries "
+    f"skipped lanes) -> {_NG_GOT}",
+)
+# The gate's own inputs and outputs. The first is a lane's measured closure (a
+# script's recorded closure, its case closures' indexed files, `drivers_of`'s
+# scripts). The rest are git's answer in a scratch repository (an ancestor's
+# diff, and None off the ancestry), the step outputs, and the two subcommands
+# end to end.
+try:
+    _ng_decl = {"common": ["g"], "lanes": {"x": {"drivers_of": ["custom_components/*"],
+                                                 "scripts": ["tests/c.py"], "paths": ["h"]}}}
+    _ng_cl = {"closures": {"tests/a.py": ["custom_components/p.py", "q"], "tests/b.py": ["r"],
+                           "tests/c.py": ["s"]}}
+    _ng_cc = {"files": ["f0", "f1", "f2"],
+              "scripts": {"tests/a.py": {"header": [0], "spans": {"c": [2, 9, -1]}}}}
+    with _tempfile.TemporaryDirectory() as _ng_td:
+        _ng_env = throwaway_git_init(_ng_td, "-q")
+        _ng_g = lambda *a: subprocess.run(  # noqa: E731
+            ["git", *a], cwd=_ng_td, env=_ng_env, capture_output=True, text=True).stdout.strip()
+        Path(_ng_td, "a").write_text("1")
+        _ng_g("add", "a"), _ng_g("commit", "-qm", "a")
+        _ng_c1 = _ng_g("rev-parse", "HEAD")
+        Path(_ng_td, "b").write_text("2")
+        _ng_g("add", "b"), _ng_g("commit", "-qm", "b")
+        _ng_c2 = _ng_g("rev-parse", "HEAD")
+        _ng_git = [_ng.git_changed(_ng_c1, _ng_c2, Path(_ng_td)),
+                   _ng.git_changed(_ng_c2, _ng_c1, Path(_ng_td)),
+                   _ng.git_changed("f" * 40, _ng_c2, Path(_ng_td))]
+        Path(_ng_td, "l.json").write_text("[1]")
+        _ng_rec_out = Path(_ng_td, "o", "p", "r.json")
+        _ng_main_rc = _ng.main(["record", "--record", str(Path(_ng_td, "none")),
+                                "--out", str(_ng_rec_out), "--sha", "s", "--ha", "v",
+                                "--run", "5", "--ran", "slow", "nightly-ha (stable)"])
+        _ng_gho = Path(_ng_td, "gho")
+        # As the workflow runs it: a script, so its entry point is read too.
+        _ng_dec_rc = subprocess.run(
+            [sys.executable, "tools/ci/nightly_gate.py", "decide", "--record",
+             str(_ng_rec_out), "--sha", "s", "--ha", "v", "--forced",
+             "--github-output", str(_ng_gho)], capture_output=True).returncode
+        # ... and forced, it opens no lane table: the case table is INERT, and
+        # the child above reading it put all of tests/ in this script's reach.
+        _ng_ap, _ng.all_paths = _ng.all_paths, lambda *_a, **_k: 1 / 0
+        try:
+            _ng_forced_rc = _ng.main(["decide", "--record", str(_ng_rec_out),
+                                      "--sha", "s", "--forced"])
+        finally:
+            _ng.all_paths = _ng_ap
+        _ng_io = [_ng.read_json(Path(_ng_td, "l.json")), _ng.read_json(Path(_ng_td, "none")),
+                  (_ng_main_rc, _ng_dec_rc), _ng.read_json(_ng_rec_out),
+                  dict(_l.split("=", 1) for _l in _ng_gho.read_text().splitlines())]
+    _ng_half = {_l: (_l != "slow", "") for _l in _ng.LANES}
+    _NG_IO = [
+        _ng.lane_paths("x", _ng_cl, _ng_cc, _ng_decl)
+        == ({"tests/a.py", "custom_components/p.py", "q", "f0", "f2", "tests/c.py", "s"},
+            ["g", "h"]),
+        _ng_git == [["b"], None, None],
+        _ng_io[:3] == [None, None, (0, 0)],
+        _ng_io[3] == {"sha": "s", "ha": "v", "lanes": {"slow": {"sha": "s", "run": "5"},
+                                                         "nightly-ha (stable)": {"sha": "s", "run": "5"}}},
+        {_k: _v for _k, _v in _ng_io[4].items() if _k != "summary"}
+        == {"mutation_nightly": "true", "mutation_ledger": "true", "slow": "true", "ha": "true",
+            "ha_images": '["floor", "stable"]', "unchanged": "false", "satisfied": "{}"},
+        _ng.outputs(_ng_half, _NG_REC, False, "b", "v")
+        == {"mutation_nightly": "true", "mutation_ledger": "true", "slow": "false", "ha": "true",
+            "ha_images": '["floor", "stable"]', "unchanged": "false",
+            "summary": "NIGHTLY GATE mutation-nightly=run mutation-ledger=run slow=skip "
+                       "nightly-ha (stable)=run nightly-ha (floor)=run mutation-ledger-plan=run "
+                       "mutation-ledger-push=run",
+            "satisfied": json.dumps({"slow": {"job": "slow", "run": "7", "sha": "a" * 40}},
+                                    sort_keys=True)},
+        _ng.new_record(_NG_REC, "b", "2027.1.0", "9", [])["ha"] == ""
+        and _ng.new_record(_NG_REC, "b", "2026.12.0", "9", [])["ha"] == "2026.12.0",
+        _ng_forced_rc == 0,
+    ]
+except Exception as _ng_io_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_IO = [f"{type(_ng_io_exc).__name__}: {_ng_io_exc}"]
+R.check(
+    "the nightly gate's closures, git reads, outputs and subcommands",
+    _NG_IO == [True] * 8,
+    "(lane_paths, git_changed ancestor/reverse/unknown, read_json + record rc, record file, "
+    "forced decide outputs, a skip's outputs and notice, ha kept only when proven, "
+    f"forced decide reads no lane table) -> {_NG_IO}",
+)
+R.check(
+    "nightly-status reads a gate-skipped lane as satisfied only by its recorded green run",
+    _NG_REPORT == [{"slow": "run 7 at aaaaaaa"}, {}, {}, {}, True, "PASSED", "ABSENT"],
+    f"(green, red, other sha, unread, notice parsed, verdict satisfied, verdict bare) -> {_NG_REPORT}",
+)
+# Every input a lane's own jobs read reaches that lane (R11-CI-MUTATION-BUDGET
+# review, 2026-12-06: tools/replay/export.py, which tests/replay.py imports, ran
+# no lane). The enumeration is the gate's own (`job_reads`): the scripts each
+# lane's jobs run, named in nightly.yml and the composite actions those jobs use,
+# followed through their imports and path literals. Each path it returns, moved
+# alone, must run that lane. The review's seams are named, so a derivation that
+# loses them is red here too; a docs path is the control that runs nothing. The
+# exact-closure probe is a slow input no lane's glob matches, so `touches`
+# dropping its exact operand is red.
+try:
+    _ng_ix = _ng.TreeIndex(_ng.tracked_files())  # one scan of the tree for all five lanes
+    _NG_READS = {_l: _ng.job_reads(_l, _ng_ix) for _l in _ng.LANES}
+    _NG_UNREACHED = sorted(f"{_l}: {_p}" for _l, (_fs, _gs) in _NG_READS.items()
+                           for _p in sorted(_fs) if _l not in _ng_runs(_NG_REC, changed=[_p])[0])
+    _NG_SEAMS = ["tools/replay/export.py", "tools/replay/synthesize.py", "tools/replay/cut_day.py",
+                 "tests/nightly_ha.py", "tests/replay_cost_draws.tsv", ".github/workflows/tests.yml",
+                 "tests/rolling.py", "tests/replay.py",
+                 # a file added to a directory tests/replay.py reads whole: no declared glob names it
+                 "tools/replay/new_module.py"]
+    _NG_SEAM_MISS = [_p for _p in _NG_SEAMS if "slow" not in _ng_runs(_NG_REC, changed=[_p])[0]]
+    _NG_GLOBS = [_g for _l in _ng.LANES for _g in _NG_PATHS[_l][1]]
+    _NG_EXACT_ONLY = sorted(_p for _p in _NG_PATHS["slow"][0]
+                            if not any(_ng.fnmatch.fnmatch(_p, _g) for _g in _NG_GLOBS))
+    _NG_ENUM = [
+        _NG_UNREACHED,
+        _NG_SEAM_MISS,
+        bool(_NG_READS["slow"][0]) and bool(_NG_READS["nightly-ha (stable)"][0]),
+        bool(_NG_EXACT_ONLY) and "slow" in _ng_runs(_NG_REC, changed=_NG_EXACT_ONLY[:1])[0],
+        _ng_runs(_NG_REC, changed=["docs/README.md"]) == ([], False),
+    ]
+except Exception as _ng_enum_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_ENUM = [f"{type(_ng_enum_exc).__name__}: {_ng_enum_exc}"]
+R.check(
+    "every path a nightly lane's own jobs read runs that lane when it moves alone",
+    _NG_ENUM == [[], [], True, True, True],
+    "(paths the lanes' jobs read that run no such lane, the review's seams that skip slow, "
+    f"slow and HA reads derived, an exact-only slow input runs slow, docs run nothing) -> {_NG_ENUM}",
+)
+# Each derivation rule `job_reads` applies, on a tree built here. A rule the
+# repository's lanes do not need at this head is still exercised. The rules:
+# an inline `sys.path` insert plus import; a measured script's closure, not
+# scanned; `import a.b`, `from a import b` and `import_module("a.b")`; and
+# `from .. import c` resolved from the importer's own directory, where no
+# scanned module's directory holds `c`. Then the literals: a `/` chain, a path
+# handed to `open`, the tail of a tracked path, a bare file name beside a
+# scanned module, and a directory of files, read as its glob and searched for
+# imports. A lane whose job the workflow lacks is refused. The tree index scans
+# each module once however many lanes ask; the gate job and this file both
+# derive all five.
+try:
+    with _tempfile.TemporaryDirectory() as _ngd_td:
+        _ngd_files = {
+            "run.py": 'from pathlib import Path\nROOT = Path(__file__).parent\n'
+                      'A = ROOT / "data" / "a.json"\nB = open("cfg/b.txt")\nC = ROOT / "cases"\n'
+                      'D = open("deep/conf.yaml")\nE = ROOT / "lib2"\nimport helper2\n'
+                      'from pkg.deep import x\n',
+            "pkg/deep/x.py": 'import other.mod_a\nfrom .. import up\nN = open("near.txt")\n'
+                             'import importlib\nD = importlib.import_module("dyn.mod")\n',
+            "other/mod_a.py": "", "dyn/mod.py": "", "pkg/up.py": "", "pkg/deep/near.txt": "", "lib2/helper2.py": "",
+            "etc/deep/conf.yaml": "",
+            "m.py": 'import never_followed\n', "m_dep.txt": "", "lib/helper.py": "",
+            "data/a.json": "", "cfg/b.txt": "", "cases/one.json": "", "unread.txt": "",
+        }
+        for _ngd_rel, _ngd_body in _ngd_files.items():
+            Path(_ngd_td, _ngd_rel).parent.mkdir(parents=True, exist_ok=True)
+            Path(_ngd_td, _ngd_rel).write_text(_ngd_body)
+        _ngd_flow = ("jobs:\n  slow:\n    steps:\n      - run: python3 run.py && python3 m.py\n"
+                     "      - run: python3 -c \"import sys; sys.path.insert(0, 'lib'); import helper\"\n"
+                     "  other:\n    steps: []\n")
+        _ngd_ix = _ng.TreeIndex(set(_ngd_files), Path(_ngd_td))
+        _ngd_real_literals, _ngd_scans = _ng._literals, []
+        _ng._literals = lambda _t: (_ngd_scans.append(1), _ngd_real_literals(_t))[1]
+        try:
+            _ngd_got = [_ng.job_reads("slow", _ngd_ix, workflow=_ngd_flow,
+                                      measured={"m.py": ["m_dep.txt"]})
+                        for _ in range(2)]
+        finally:
+            _ng._literals = _ngd_real_literals
+        try:
+            _ngd_no_job = _ng.job_reads("mutation-nightly", _ngd_ix, workflow=_ngd_flow,
+                                        measured={})
+        except ValueError as _ngd_ve:
+            _ngd_no_job = f"ValueError: {_ngd_ve}"
+    _NG_DERIVE = [
+        _ngd_got[0] == ({"run.py", "m.py", "m_dep.txt", "lib/helper.py", "data/a.json", "cfg/b.txt",
+                         "etc/deep/conf.yaml", "lib2/helper2.py", "pkg/deep/x.py", "other/mod_a.py",
+                         "dyn/mod.py",
+                         "pkg/up.py", "pkg/deep/near.txt"},
+                        ["cases/*", "lib2/*"]),
+        _ngd_got[1] == _ngd_got[0],
+        len(_ngd_scans),
+        str(_ngd_no_job).startswith("ValueError: ") and "mutation-nightly" in str(_ngd_no_job),
+        _ngd_got[0],
+    ]
+except Exception as _ngd_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _NG_DERIVE = [f"{type(_ngd_exc).__name__}: {_ngd_exc}"]
+R.check(
+    "the gate's read derivation follows each rule it states, scanning each module once per tree",
+    _NG_DERIVE[:4] == [True, True, 7, True],
+    "(every rule's read derived; the same on a second lane; modules scanned for both; "
+    f"a lane with no job refused; the reads) -> {_NG_DERIVE}",
+)
+
 # The mutation budget's `reason` is a claim about the tree like any other, and
 # the one it carried was falsifiable: both caps were said to wait on a
 # full-package run that "cannot happen until `mutation-nightly` is on main",
 # while `.github/workflows/tests.yml` defines that job and `tests/nightly_status.py`
-# requires it (#1136). A reason must not DEFER on a lane's EXISTENCE, because
-# `REQUIRED_LANES` is exactly the set the workflow defines -- the check above
-# pins that equality -- so a reason waiting for one of them to arrive is false
+# requires it (#1136). A reason must not DEFER on a lane's EXISTENCE:
+# `REQUIRED_LANES` is exactly the set the workflow defines, and the check above
+# the change gate's pins that equality. So a reason waiting for one of them to arrive is false
 # however it is worded, and `last_measured` is the record that is owed instead.
 #
 # Key: (a lane in `REQUIRED_LANES` named in a deferral clause -- "until
@@ -39537,6 +39808,93 @@ R.check(
     f"pin-merge writes none) -> {_SH_GOT}",
 )
 
+# The one-way total (carry of 2026-12-05): the committed max_unpinned_sites
+# holds at this head and refuses one unpinned site past it, a cap raised
+# above the base's, and a removed cap. Main's pins lower the count below the
+# cap between records, so growth is measured from the cap, never from the
+# count, which equals the cap only at the head that recorded it.
+try:
+    _TC_B = _mut.load_budgets()
+    _TC_UN = _mut.unpinned_sites(_TC_B, _mut.inventory())
+    _TC_CAP = _TC_B[_mut.TOTAL_CAP]
+    _TC_PAST = [_dp_site(f"p.py:g CLAMP_DROP t{i}", "p.py", 1 + i)
+                for i in range(_TC_CAP - len(_TC_UN) + 1)]
+    _TC_GOT = [
+        _mut.total_cap_refusal(_TC_B, _TC_UN, _TC_CAP),
+        bool(_mut.total_cap_refusal(_TC_B, [*_TC_UN, *_TC_PAST])),
+        bool(_mut.total_cap_refusal({**_TC_B, _mut.TOTAL_CAP: _TC_CAP + 1}, _TC_UN, _TC_CAP)),
+        bool(_mut.total_cap_refusal({k: v for k, v in _TC_B.items() if k != _mut.TOTAL_CAP}, _TC_UN)),
+    ]
+except Exception as _tc_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _TC_GOT = [f"{type(_tc_exc).__name__}: {_tc_exc}"]
+R.check(
+    "the unpinned total may only fall: the recorded cap holds at this head and refuses growth",
+    _TC_GOT == [None, True, True, True],
+    f"(head passes, one more site, cap raised, cap removed) -> {_TC_GOT}",
+)
+
+# The drain plan (R11-CI-MUTATION-BUDGET): one runner pays the baselines and
+# deals the night's whole anchors to the shards by the sweep `drive_pool`
+# charges at admission, so a shard draws what its budget can drive. Six
+# one-site anchors of 4 s each (two drivers, 2 s a run) over two shards of
+# 10 s: each shard takes two (8 s), the fifth and sixth fit neither, and the
+# deal alternates. A traced reach that never ran one site's line takes that
+# driver's run off the charge (`reach_skip`, drive_pool's `free`), so a third
+# anchor fits; a run longer than the budget fits no shard however empty. A
+# plan of another head or shard count is refused, so the shard falls back to
+# `drain_pool` -- the null control: no plan, main's draw.
+_PL_CL = {"tests/x.py": ["p.py"], "tests/y.py": ["p.py"]}
+_PL_UN = [_dp_site(f"p.py:g CLAMP_DROP c{i}", "p.py", 60 + i) for i in range(6)]
+try:
+    _PL_GROUPS = _mut.drain_order(_PL_UN, _PL_CL, ["tests/x.py", "tests/y.py"], 3)
+    _PL_SEC = {"tests/x.py": 2.0, "tests/y.py": 2.0}
+    _pl_sl, _pl_ld = _mut.plan_slices(_PL_GROUPS, 2, 10.0, 5.0, _PL_SEC, {})
+    _PL_ORDER = [g[0]["anchor"] for g in _PL_GROUPS]
+    _PL_SAVED_EX = dict(_mut._EXECUTABLE)
+    _mut._EXECUTABLE["p.py"] = set(range(60, 66))
+    _PL_REACH = {"rc": 0, "foreign": [], "untraced": [], "reads": [],
+                 "processes": {"started": 1, "recorded": 1},
+                 "hits": {"p.py": [60 + i for i in range(6)
+                                   if f"c{i}" != _PL_ORDER[0].split()[-1]]}}
+    _pl_rsl, _pl_rld = _mut.plan_slices(_PL_GROUPS, 2, 10.0, 5.0, _PL_SEC,
+                                        {"tests/y.py": _PL_REACH})
+    _mut._EXECUTABLE.clear()
+    _mut._EXECUTABLE.update(_PL_SAVED_EX)
+    _pl_long = _mut.plan_slices(_PL_GROUPS, 2, 100.0, 1.5, _PL_SEC, {})
+    with _tempfile.TemporaryDirectory() as _pl_td:
+        _mut.write_plan(Path(_pl_td), "h" * 40, _pl_sl, _pl_ld,
+                        {"tests/x.py": _mut.ScriptRun(0, 0, 2.04)}, {"tests/x.py": None})
+        _pl_path = str(Path(_pl_td) / _mut.PLAN_NAME)
+        _pl_ok, _ = _mut.load_plan(_pl_path, "h" * 40, (2, 2))
+        _PL_REFUSED = [_mut.load_plan(_pl_path, "g" * 40, (2, 2))[0],
+                       _mut.load_plan(_pl_path, "h" * 40, (1, 3))[0],
+                       _mut.load_plan(str(Path(_pl_td) / "none"), "h" * 40, (1, 2))[0],
+                       _mut.load_plan(None, "h" * 40, (1, 2))[0]]
+    _PL_GOT = [
+        _pl_sl == [_PL_ORDER[0:4:2], _PL_ORDER[1:4:2]] and _pl_ld == [8.0, 8.0],
+        sum(map(len, _pl_rsl)) == 5 and _pl_rld == [10.0, 8.0],
+        _pl_long[0] == [[], []],
+        [m["anchor"] for m in _mut.plan_pool(_pl_ok, 2, _PL_GROUPS[1:])] == _PL_ORDER[1:4:2],
+        _pl_ok["baselines"] == {"tests/x.py": [0, 0, 2.0]}
+        and _mut.ScriptRun(*_pl_ok["baselines"]["tests/x.py"]).seconds == 2.0,
+        _PL_REFUSED == [None, None, None, None],
+        _mut.anchor_cost([dict(_PL_UN[0], drivers=["tests/stress.py", "tests/x.py"])],
+                         {"tests/stress.py": 100.0, "tests/x.py": 2.0}, {}) == 2.0,
+        [m["anchor"] for g in _mut.drain_order(_PL_UN, _PL_CL, ["tests/x.py"], 3) for m in g]
+        == [m["anchor"] for m in _mut.drain_pool(_PL_UN, _PL_CL, ["tests/x.py"], 3, 99)],
+    ]
+except Exception as _pl_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _PL_GOT = [f"{type(_pl_exc).__name__}: {_pl_exc}"]
+R.check(
+    "the drain plan deals whole anchors by their charged sweep under each shard's budget; "
+    "a plan of another head or shard count is refused (the draw falls back to drain_pool)",
+    _PL_GOT == [True] * 8,
+    "(balanced deal at 8 s of 10, reach-skipped run frees a third anchor, a run over "
+    "the budget fits nowhere, shard 2's sites in order, baselines round-trip, "
+    f"stale/absent plans refused, an EXCLUSIVE driver uncharged, drain_order is drain_pool's "
+    f"walk) -> {_PL_GOT}",
+)
+
 # The push half. On the measured head every pin applies once and a second
 # apply writes nothing; on a main that moved, a pin lands while its killer's
 # closure still holds the mutated module and its line is unchanged, whatever
@@ -39705,11 +40063,12 @@ R.check(
 _dr_at = _MUT_BODY.find("    if args.drain:\n        head = ")
 R.check(
     "--drain is wired: its slice from drain_pool, its pins written out, the ledger here untouched",
-    "pool = drain_pool(unpinned, closures, allow, args.seed, args.max, shard,\n" in _MUT_BODY
+    "pool = drain_pool(unpinned, closures, allow, args.seed, args.max,\n" in _MUT_BODY
+    and "plan, why = load_plan(args.plan, _rev(ROOT, \"HEAD\") or \"\", shard)" in _MUT_BODY
     and "status = write_drain(Path(args.drain), entries, head, survivors,\n" in _MUT_BODY
     and 'how="--drain"' in _MUT_BODY
     and 0 < _dr_at < _MUT_BODY.find("        budgets.setdefault(\"killed_by\", {}).update(entries)")
-    and "and not (args.pin_killed or args.drain or args.anchor)):" in _MUT_BODY,
+    and "and not (args.pin_killed or args.drain or args.anchor\n" in _MUT_BODY,
     f"drain branch at {_dr_at}",
 )
 
@@ -39722,7 +40081,8 @@ _ml_push = _workflow_job(_NIGHTLY_YML, "mutation-ledger-push")
 _ML_MISSING = [w for w, job in (
     ('--scope full --drain "$out" --shard ${{ matrix.shard }}/4', _ml_meas),
     ("--max 80 --jobs 4", _ml_meas),
-    ("--budget-minutes 270", _ml_meas),
+    ("--budget-minutes 200", _ml_meas),
+    ('--plan "$RUNNER_TEMP/drain-plan/plan.json"', _ml_meas),
     ("shard: [1, 2, 3, 4]", _ml_meas),
     ("pattern: mutation-ledger-*", _ml_push),
     ("m.merge_pin_shards(sys.argv[1], sys.argv[2])", _ml_push),
@@ -39763,7 +40123,8 @@ _REACH: list = []
 try:
     for _rv in _NIGHTLY_EVENTS:
         for _rr in ("refs/heads/main", "refs/heads/fix/x"):
-            _rx = {"github.event_name": _rv, "github.ref": _rr, "inputs.lanes": "all"}
+            _rx = {"github.event_name": _rv, "github.ref": _rr, "inputs.lanes": "all",
+                   **_ns_gate_open(_NIGHTLY_YML)}
             _r_meas = _gh_eval(_gh_if(_ml_meas), _rx)
             _r_push = _gh_eval(_gh_if(_ml_push), {
                 **_rx, "needs.mutation-ledger.result": "success" if _r_meas else "skipped"})
@@ -39813,7 +40174,8 @@ try:
                                        "needs.closure-scope.outputs.nightly_ha": _nf})
             # nightly.yml lists push, schedule and dispatch alone.
             _ngot_n = _nv in _NIGHTLY_EVENTS and _gh_eval(
-                _NHA_NIGHT_IF, {"github.event_name": _nv, "inputs.lanes": "all"})
+                _NHA_NIGHT_IF, {"github.event_name": _nv, "inputs.lanes": "all",
+                                **_ns_gate_open(_NIGHTLY_YML)})
             _nwant = _nv == "pull_request" and _nf == "true"
             _nwant_n = _nv in ("schedule", "workflow_dispatch")
             if (_ngot, _ngot_n) != (_nwant, _nwant_n):
@@ -42235,7 +42597,8 @@ R.check(
 # pull request's pin step only to a base program that has the flag.
 _MUT_BW_MISSING = [(j, w) for j, w in (
     ("mutation-nightly", "--budget-minutes 270"),
-    ("mutation-ledger", "--budget-minutes 270"),
+    ("mutation-ledger", "--budget-minutes 200"),
+    ("mutation-ledger-plan", "--budget-minutes 200"),
     ("mutation-pins", "&& budget=(--budget-minutes 260)"),
     ("mutation-pins", '"${budget[@]}" "${shard[@]}" 2>&1 | tee "$RUNNER_TEMP/pin-run.txt"'),
     # The budget's ceilings, derived 2026-10-09 from the draw_range-class
@@ -47148,6 +47511,128 @@ R.check(
     and _ffz_brg.file_raises(_ffz.MANIFEST, _FFZ_MAN_TEXT, _ffz_down) == []
     and _ffz_brg.file_raises(_ffz.MANIFEST, _FFZ_MAN_TEXT, _FFZ_MAN_TEXT) == [],
     f"rules {_ffz_rules}; {str(_ffz_raises)[:500]}",
+)
+
+
+# R11-MUTPIN-sensor: the entity-state behaviours sensor.py's unpinned GUARD_OFF,
+# CMP_BOUND and RAISE_DEL sites carry, each driven on the input that separates
+# the branch from its fall-through (tests/mutation_ledger/killed_by/sensor.py/).
+_mp_when = datetime(2026, 1, 2, 3, 4, tzinfo=UTC)
+_mp_status = sensor.OptimizationStatusSensor(FakeCoordinator({"optimization_status": "optimal"}), ENTRY)
+_mp_next = sensor.NextOptimizationSensor(FakeCoordinator({"next_optimization": _mp_when}), ENTRY)
+_mp_last = sensor.LastOptimizationSensor(FakeCoordinator({"last_optimization": _mp_when}), ENTRY)
+R.check(
+    "mutpin: the solver status, next and last optimisation sensors publish the payload's own value",
+    _mp_status.native_value == "optimal"
+    and _mp_next.native_value == _mp_when and _mp_last.native_value == _mp_when,
+    f"{_mp_status.native_value!r} {_mp_next.native_value!r} {_mp_last.native_value!r}",
+)
+
+
+def _mp_solar(diagnostics):
+    return sensor.SolarIrradianceSensor(
+        FakeCoordinator({**DATA, "solar_diagnostics": diagnostics}), ENTRY
+    ).extra_state_attributes
+
+
+_mp_solar_attrs, _mp_solar_bare = _mp_solar({"mp_probe": 1}), _mp_solar({})
+R.check(
+    "mutpin: the solar irradiance sensor merges the published solar diagnostics into its attributes, "
+    "and an empty block adds nothing",
+    _mp_solar_attrs.get("mp_probe") == 1 and "mp_probe" not in _mp_solar_bare,
+    f"{_mp_solar_attrs.get('mp_probe')!r}",
+)
+
+
+def _mp_insight(urgency, solar):
+    return sensor.PredictiveInsightSensor(FakeCoordinator({**DATA, "predictive_info": {
+        "pre_heat_urgency": urgency, "solar_reduction_factor": solar,
+    }}), ENTRY).native_value
+
+
+# The two thresholds are strict: 0.8 solar reduction and 0.5 urgency are the
+# last values that read normal; just past each, the other state.
+_mp_insights = (
+    _mp_insight(0, 0.8), _mp_insight(0, 0.79), _mp_insight(0.5, 1.0), _mp_insight(0.9, 1.0),
+)
+R.check(
+    "mutpin: predictive insight reads normal on exactly 0.8 solar reduction and exactly 0.5 urgency, "
+    "solar_anticipation below 0.8 and pre_heating above 0.5",
+    _mp_insights == ("normal", "solar_anticipation", "normal", "pre_heating"),
+    repr(_mp_insights),
+)
+_mp_plan_states = {}
+for _mp_cls in (sensor.SpaceHeatingPlanSensor, sensor.DHWHeatingPlanSensor):
+    _mp_key = _mp_cls._plan_key
+    try:
+        _mp_none = _mp_cls(FakeCoordinator(None), ENTRY).native_value
+    except AttributeError as _mp_err:
+        _mp_none = f"raised {_mp_err}"
+    _mp_slot = {"start": "2026-01-01T00:00:00+00:00"}
+    _mp_plan_states[_mp_cls.__name__] = (
+        _mp_none,
+        _mp_cls(FakeCoordinator({_mp_key: {"slots": [_mp_slot], "active_now": True}}), ENTRY).native_value,
+        _mp_cls(FakeCoordinator({_mp_key: {"slots": [_mp_slot, _mp_slot], "active_now": False}}), ENTRY).native_value,
+    )
+R.check(
+    "mutpin: both plan sensors read 'no plan' before the first refresh (data None), 'heating now' on an "
+    "active plan, and the slot count on an inactive one",
+    all(v == ("no plan", "heating now", "2 slots planned") for v in _mp_plan_states.values()),
+    repr(_mp_plan_states),
+)
+_mp_contract = sensor.ContractComparisonSensor(
+    FakeCoordinator({k: v for k, v in DATA.items() if k != "contract_comparison"}), ENTRY
+)
+R.check(
+    "mutpin: the contract comparison sensor without a configured comparison waits for its configuration, "
+    "not for a settled month",
+    _mp_contract._waiting_for == "contract_comparison_configuration",
+    repr(_mp_contract._waiting_for),
+)
+
+
+def _mp_narrative(items):
+    try:
+        return sensor.PlanNarrativeSensor(
+            FakeCoordinator({**DATA, "insight": {"narrative": {"items": items}}}), ENTRY
+        ).native_value
+    except AttributeError as err:
+        return f"raised {err}"
+
+
+_mp_narratives = (
+    _mp_narrative({"reason": "preheat"}), _mp_narrative("preheat"),
+    _mp_narrative(["junk", {"reason": "preheat"}]), _mp_narrative([{"reason": "idle"}]),
+)
+R.check(
+    "mutpin: the plan narrative reads no state from items that are not a list, skips an item that is not "
+    "a mapping, and reads idle on an all-idle list",
+    _mp_narratives == (None, None, "preheat", "idle"),
+    repr(_mp_narratives),
+)
+
+
+# The mixin's contract for a subclass that names no precondition: it fails
+# loud on `available` rather than reading as available with no evidence. A
+# subclass is a reachable input (the mixin is a base every waits-for-evidence
+# sensor builds on); every in-tree one overrides `_waiting_for`.
+class _MpNoWaitingFor(sensor._WaitsForEvidenceMixin, sensor.HeatPumpOptimizerSensorBase):
+    _key, _attr_translation_key = "mp_no_waiting_for", "plan_narrative"
+
+
+try:
+    _mp_bare_available = _MpNoWaitingFor(FakeCoordinator(DATA), ENTRY).available
+except NotImplementedError:
+    _mp_bare_available = "NotImplementedError"
+_mp_wfe_inherit = sorted(
+    c.__name__ for c in _wfe_classes
+    if c._waiting_for is sensor._WaitsForEvidenceMixin._waiting_for
+)
+R.check(
+    "mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, "
+    "and every in-tree subclass overrides it",
+    _mp_bare_available == "NotImplementedError" and len(_wfe_classes) >= 7 and not _mp_wfe_inherit,
+    f"{_mp_bare_available!r}; inherit the mixin's: {_mp_wfe_inherit}",
 )
 
 sys.exit(R.close("ENTITY CHECKS"))

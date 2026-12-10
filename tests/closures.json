@@ -2633,6 +2633,8 @@
    "tools/ci/codescan_wait.py",
    "tools/ci/gate.py",
    "tools/ci/ghapi.py",
+   "tools/ci/nightly_gate.py",
+   "tools/ci/nightly_lanes.json",
    "tools/ci/prelude.py",
    "tools/ci/ruleset_cutover.py",
    "tools/ci/selftest_scope.py",
@@ -3785,6 +3787,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
@@ -5916,6 +5919,7 @@
    "dev/audit/harnesses/d907_kernel_band.py",
    "dev/audit/harnesses/dependabot_stale_hash.py",
    "dev/audit/harnesses/dhw_entry_from_stop.py",
+   "dev/audit/harnesses/dhw_short_charge.py",
    "dev/audit/harnesses/drain_admission_probe.py",
    "dev/audit/harnesses/draw_map_linearity.py",
    "dev/audit/harnesses/draw_map_rows.py",
@@ -6207,6 +6211,7 @@
    "dev/audit/harnesses/r11_cop_map.py",
    "dev/audit/harnesses/r11_cycle_p2_mutants.py",
    "dev/audit/harnesses/r11_d0_solver_basins.py",
+   "dev/audit/harnesses/r11_d12_idle_floor.py",
    "dev/audit/harnesses/r11_dead_state_mutants.sh",
    "dev/audit/harnesses/r11_denominator_planted.py",
    "dev/audit/harnesses/r11_dhw_seeds_sweep.py",
@@ -6227,6 +6232,8 @@
    "dev/audit/harnesses/r11_kernel_step_agree.py",
    "dev/audit/harnesses/r11_main_cancel_mutants.py",
    "dev/audit/harnesses/r11_money_currency_precedence.py",
+   "dev/audit/harnesses/r11_nightly_gate_block.py",
+   "dev/audit/harnesses/r11_nightly_gate_replay.py",
    "dev/audit/harnesses/r11_no_indoor_learners.py",
    "dev/audit/harnesses/r11_outside_3849_unlatched_price.py",
    "dev/audit/harnesses/r11_outside_hybrid_source.py",
@@ -7597,7 +7604,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 17.7
+   "seconds": 18.0
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
