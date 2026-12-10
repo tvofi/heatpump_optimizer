@@ -1,0 +1,1 @@
+1 1796883517 NOTE Before handoff: run `python3 tests/mutation_table.py --pin-killed --base origin/main` and the 40-word sentence check on tests/features_plan.py (tests/doc_claims.py comment ratchet), and commit what they pin or shorten. First-pass fixer yield is 0.58 against the 0.6 bar; the top blocked class is unpinned killed mutants and over-long features_plan sentences.
