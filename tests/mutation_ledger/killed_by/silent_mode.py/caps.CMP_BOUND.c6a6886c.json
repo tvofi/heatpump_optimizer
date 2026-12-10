@@ -1,6 +1,6 @@
 {
   "anchor": "custom_components/heatpump_optimizer/silent_mode.py:caps CMP_BOUND c6a6886c",
-  "killed_by": "tests/features.py",
+  "killed_by": "tests/features_plan.py",
   "old": "    if fraction >= 1.0 or p_max <= 0.0 or n_steps <= 0:",
-  "reason": "Pinned by hand (R11-MUTPIN-silent-mode): each moved bound (`fraction > 1.0`, `p_max < 0.0`, `n_steps < 0`) builds the step grid on its boundary case, where the guard returns first. Proof: tools/audit/seat/mutant_run.py --spec over features_block.py's #1067 W1067-G4 block: NULL survived; alive at the merge base a5dbe3d3a0, killed at the head by the check 'on each bound of the first guard caps returns None before building the step grid', which spies on utc_step_starts."
+  "reason": "Pinned by hand (R11-MUTPIN-silent-mode): each moved bound (`fraction > 1.0`, `p_max < 0.0`, `n_steps < 0`) builds the step grid on its boundary case, where the guard returns first. Proof: tools/audit/seat/mutant_run.py --probe with tests/features_plan.py as the killing command: killed by its check 'on each bound of the first guard caps returns None before building the step grid' (section R11-MUTPIN-silent-mode), which spies on utc_step_starts; the same check passes unmutated."
 }
