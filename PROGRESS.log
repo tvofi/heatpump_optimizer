@@ -33,3 +33,4 @@
 1796941996 CKPT delta checked: own diff identical, freeze resolution verified, selftests local snapshot a5398574e896
 1796942302 HB alive
 1796942907 HB alive
+1796943487 DONE returned: Fix review: merge 47716580 (pending-ci: gate) on probe/rev-4208-e27a8bf6 c2b8e739
