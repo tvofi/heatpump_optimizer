@@ -1,0 +1,17 @@
+MERGE-CLAIM: refused tests/golden/claimed_drift.txt
+CONFLICTING CLAIMS: both sides rewrote the same scenario's claims
+  coord_all_features: this branch (deleted); the merge brings in ['sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)']
+A claim excuses one release's golden diff and is written for
+that diff alone, and a may-drift line exempts its fixture, so no
+rule says which of two lines is meant. Every other scenario and
+fixture merges per side. Resolve these by hand: keep the lines
+that describe THIS branch's diff and delete the rest.
+2fad4fa134f16d2d4493681c6443f6a88c95c9f0
+100644 d7b2b717858880f71e3e3b90be47f6776fbbd4d4 1	tests/golden/claimed_drift.txt
+100644 f82c340f5313afb5a5231d538516a4ec34a40aed 2	tests/golden/claimed_drift.txt
+100644 ce2dbf53f01617634600a1bcf492389ce34c29f4 3	tests/golden/claimed_drift.txt
+
+Auto-merging tests/features_surface.py
+Auto-merging tests/golden/claimed_drift.txt
+CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
+rc=1
