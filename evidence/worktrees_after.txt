@@ -1,0 +1,2 @@
+/home/user/heatpump_optimizer  d30c3c1c4c (detached HEAD)
+/root/rev/wt                   a7cb467184 (detached HEAD)
