@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:house_meter_refusal BOOLOP b27b7d00",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    if not any(k in page and page[k] != current.get(k) for k in HOUSE_HEAT_KEYS) or not saved.get(flow):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if not any(k in page or page[k] != current.get(k) for k in HOUSE_HEAT_KEYS) or not saved.get(flow):`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}
