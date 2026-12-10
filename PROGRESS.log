@@ -18,5 +18,7 @@
 1796937955 HB alive
 1796937970 CKPT gate+golden drift green at 97f376f; prepr scoped running snapshot 6cd9f7b224f2
 1796938509 CKPT re-deriving entities.py closure (UNDER-SCOPED verify_eight.py) snapshot 2dee03336fa1
-1796942830 CKPT earlier fire yields to the 22:45Z re-fire; body draft + findings at handoff-wip/r11-d12-meter-standby-residual-4226-entities-body 606f9cdf63 snapshot 3c7db722d757
-1796942834 DONE yielded to re-fire; fix 97f376f630 is fbe6faa911's first parent; findings on -body ref
+1796942738 INIT r11-d12-meter-standby-residual-4226-entities
+1796942781 CKPT merged origin/main 187d6b2; lines cap 106370; running entities.py head+main snapshot 65aae4beb576
+1796942786 INBOX acked through 1
+1796943033 CKPT entities.py running head+main snapshot f027005e42d7
