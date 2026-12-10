@@ -7,3 +7,4 @@
 1796863628 CKPT delta reviewed; resolution rows verified; waiting CI snapshot 98247b8eab7e
 1796864638 DONE verdict merge 88e8d1c6 pushed to probe/rev-4130-ba4a6d35 (pending-ci: gate)
 1796891775 HB alive
+1796891856 CKPT packet rendered; delta = one clean main merge, own diff identical snapshot f35c751c9fbf
