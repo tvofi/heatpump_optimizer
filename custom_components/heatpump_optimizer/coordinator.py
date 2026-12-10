@@ -10204,7 +10204,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             fixed_cost = kwh * fixed_price
             costs["fixed"] = fixed_cost
             out["fixed_sek"] = round(fixed_cost, 2)
-        if kwh > 0 and len(costs) > 1:
+        if len(costs) > 1:
             out["cheapest"] = min(costs, key=lambda name: costs[name])
         return out
 
