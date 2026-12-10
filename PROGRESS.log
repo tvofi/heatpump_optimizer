@@ -5,3 +5,4 @@
 1796925634 CKPT checks green except entities pending; prepr scoped starting snapshot ce8623f0241c
 1796925699 HB alive
 1796926304 HB alive
+1796926591 DONE handoff f9fcc5abe5: merged main 2ebc53eb, resolved claimed_drift.txt + structure_budgets.json; scoped prepr clean
