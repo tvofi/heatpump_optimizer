@@ -1,0 +1,2 @@
+2026-12-10T00:13:10.2953435Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-12-10T00:13:13.0118398Z FAIL run(s) [48434205819] at this head are still being judged; their gate decides
