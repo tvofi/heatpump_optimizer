@@ -81,7 +81,7 @@ def stored_book(day: Any, admit: Callable[[dict[str, Any]], bool]) -> dict[str, 
     if not isinstance(day, Mapping):
         return None
 
-    def record(keys: tuple[str, ...], absent: dict[str, float] | None) -> dict[str, float] | None:
+    def record(keys: tuple[str, ...], absent: dict[str, float]) -> dict[str, float]:
         try:
             part = {key: float(day.get(key, 0.0)) for key in keys}
         except (TypeError, ValueError, OverflowError):
@@ -91,7 +91,7 @@ def stored_book(day: Any, admit: Callable[[dict[str, Any]], bool]) -> dict[str, 
     streak = record(("free_streak",), {"free_streak": 0.0})
     if "day" not in day or not admit(stamp := {"day": str(day["day"])}):
         return streak
-    energy = record(("kwh", "sek"), None)
+    energy = record(("kwh", "sek"), {})  # empty: unreadable
     return {
         **stamp, **(energy or {"kwh": 0.0, "sek": 0.0}),
         **record(("spot_sum", "spot_h"), {"spot_sum": 0.0, "spot_h": 0.0}),
