@@ -1,0 +1,14 @@
+424,429c424,429
+< - "class_excess_loc": 16928,
+< + "class_excess_loc": 16929,
+< - "max_class_loc": 7587,
+< + "max_class_loc": 7582,
+< - "module_excess_loc": 21478,
+< + "module_excess_loc": 21493,
+---
+> - "class_excess_loc": 16983,
+> + "class_excess_loc": 16984,
+> - "max_class_loc": 7582,
+> + "max_class_loc": 7577,
+> - "module_excess_loc": 21557,
+> + "module_excess_loc": 21572,

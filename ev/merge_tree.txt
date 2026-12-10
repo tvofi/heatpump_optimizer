@@ -1,0 +1,17 @@
+merge-tree a2453ea7 x 3fe682eb (head's main parent):
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16928 + both deltas = 16984
+  module_excess_loc: 21478 + both deltas = 21572
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/features_inputs.py: merged as a set (132 entries)
+  re-run the gate that owns this file before pushing
+rc=0 3bf826c6ed95704904ba9c90a6e033c5f8ea782f
+head tree: e01a9a31f6dade811ef842c1f8bb62a31300f246
+ tests/structure_budgets.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+merge-tree origin/main (3fe682eb283976047bcb9c9900f2a87886bb389a) x head:
+e01a9a31f6dade811ef842c1f8bb62a31300f246
+rc=0
