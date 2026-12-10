@@ -1,0 +1,20 @@
+[
+ {
+  "name": "config_flow.py:1930:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    _F(\"grid_connection\", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=power_guard.has_lever),",
+  "new": "    _F(\"grid_connection\", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool),"
+ },
+ {
+  "name": "config_flow.py:1931:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    _F(\"grid_connection\", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True), when=power_guard.has_lever),",
+  "new": "    _F(\"grid_connection\", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True)),"
+ },
+ {
+  "name": "config_flow.py:3531:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "            errors = errors or _written_entity_collision(merged) or needs_probes(cleaned, current) or cop_entity_needs_power(cleaned, current)",
+  "new": "            errors = errors or _written_entity_collision(merged) or needs_probes(cleaned, current)"
+ }
+]
