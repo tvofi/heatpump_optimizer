@@ -112,30 +112,8 @@ HACS before it, or a manual install; see the
 
 The first two screens are the only required answers in the whole flow. After
 them, the flow asks how you want to finish, and each of the three answers
-still ends with a working entry. The whole flow, as the integration walks it:
-
-```mermaid
-flowchart TD
-    A["1 · Basics<br/>name, price source (Tibber token or price entity),<br/>weather entity"] --> B["2 · Optional sensors<br/>temperatures, on/off switch, solar,<br/>tank probes, pump signals"]
-    B --> M{"3 · Finish setup now? A menu:<br/>Quick setup (recommended) ·<br/>Continue setup · Finish setup now"}
-    B -. "only if another entry turned the pre-fill<br/>offer on and a device qualifies" .-> P0["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
-    P0 --> M
-    M -- "Quick setup (recommended)" --> Q["Quick setup<br/>five house toggles and<br/>the building questionnaire"]
-    Q --> P["Heat pump entities<br/>read from a device<br/>(leave the pick empty to skip)"]
-    P -- "back to the menu,<br/>without Quick setup" --> M
-    M -- "Finish setup now" --> R["Review and confirm<br/>(read-only summary)"]
-    M -- "Continue setup" --> T["4 · Temperatures<br/>target, band, day and night comfort,<br/>day hours"]
-    T --> C{"5 · How do you want to<br/>describe your building?"}
-    C -- "Describe my building<br/>(recommended)" --> E["Questionnaire<br/>structure, era, foundation,<br/>heated area, emitters"]
-    E --> F["Heat pump basics<br/>nominal COP,<br/>max power, min power"]
-    C -- "Enter thermal values<br/>directly" --> G["Thermal model<br/>masses, loss coefficient,<br/>COP, power limits"]
-    G --> H["Two-zone and solar<br/>per-floor masses, buffer tank,<br/>windows, orientation"]
-    F --> I["6 · Hot water<br/>tank, setpoint, time frames,<br/>anti-legionella"]
-    H --> I
-    I --> K["7 · Weather sensitivity<br/>wind and rain"]
-    K --> R
-    R --> J(["Confirming creates the entry:<br/>the first plan is solved within<br/>one optimization interval"])
-```
+still ends with a working entry. The whole flow, as the integration walks it,
+is drawn under the [README's Quick start](../README.md#quick-start--the-first-30-minutes).
 
 Every route ends on the same read-only review screen, and confirming there is
 what creates the entry.
@@ -189,8 +167,8 @@ Two things worth knowing about this menu:
 - **It belongs to adding a new entry, and Quick setup also to changing one.**
   The menu itself appears only while setting the integration up, but the
   Quick setup questions are also reachable afterwards: open the integration
-  and choose **Configure**, where **Quick setup** is the last entry on the
-  first menu. It asks the same questions over the entry's existing settings,
+  and choose **Configure**, where **Quick setup** is the last of the eight
+  pages on the first menu, just above **Advanced settings**. It asks the same questions over the entry's existing settings,
   each pre-filled with the entry's own recorded answer: change an answer and
   submit, and the thermal model is re-derived from the questionnaire;
   submit without changing anything and nothing is written. The device
@@ -219,7 +197,7 @@ sensible value you can refine later in Options.
 | Buffer tank | off | A tank between the heat pump and the heating circuits, large enough to store heat. "Yes" records a store-sized tank (500 litres; the shipped default of 35 litres models a small hydraulic separator, which cannot store a night's heat). The tank is only treated as a store — holding cheap heat and releasing it during expensive hours — if your heating system page also has a throttling mixing valve. |
 | Hot water tank | **on** | A tank the heat pump keeps full of domestic hot water. Leave it on if your heat pump makes hot water; turning it off removes hot water from the plan entirely. |
 | Wood furnace | off | A wood furnace heating the same water loop. The optimizer factors its heat in and stands the pump down while the fire is lit. |
-| Wood buffer tank | off | A second tank the wood furnace heats, separate from the heat pump's buffer. "Yes" records the tank's volume — and together with a throttling mixing valve, the two probes below it switch the two-tank physics on. |
+| Wood buffer tank | off | A second tank the wood furnace heats, separate from the heat pump's buffer. "Yes" records the tank's volume — and with a throttling mixing valve and the two-zone model, either probe below it switches the two-tank physics on. |
 
 The two probe pickers under the wood questions are the wood buffer's own
 gate — the volume alone changes nothing the model reads:

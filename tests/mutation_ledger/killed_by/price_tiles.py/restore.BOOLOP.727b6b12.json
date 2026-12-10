@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_tiles.py:restore BOOLOP 727b6b12",
+  "killed_by": "tests/features.py",
+  "old": "        kept = {k: v for k, v in tile.items() if k not in (\"days\", \"overrides\") and admit(name, {k: v})}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`kept = {k: v for k, v in tile.items() if k not in (\"days\", \"overrides\") or admit(name, {k: v})}`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}
