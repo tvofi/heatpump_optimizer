@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:is_plan_idle_reading CMP_BOUND 1321b815",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        and IDLE_MARGIN * drawn_kw < min_kw",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and IDLE_MARGIN * drawn_kw <= min_kw`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
+}
