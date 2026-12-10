@@ -12,3 +12,5 @@
 1796863030 CKPT design pushed f3d7bce504 snapshot 6b031cd9de54
 1796863035 DONE design returned at design/r11-outside-dhw-restart-heating-cut f3d7bce504
 1796864541 HB alive
+1796864543 CKPT read verdict d5e8a2f5 and prior design f3d7bce5 snapshot 4dfc1f674e83
+1796864546 INBOX acked through 5
