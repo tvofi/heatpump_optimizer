@@ -6386,6 +6386,487 @@ def _sidE_pins() -> dict[str, bool]:
     return {name: _sidD_safe(fn) for name, fn in table}
 
 
+# >>> R11-MUTPIN-coordinator
+# Killing checks for coordinator.py's unpinned mutation sites (R11-MUTPIN-coordinator; design at
+# 3184a6fdc8). Each pin names the ledger anchor's hash it kills and holds a null arm off the boundary.
+# It drives the coordinator method: a live coordinator, or the unbound method on a host carrying only
+# what that method reads. tests/mutation_ledger/killed_by/ holds each row; a line carrying two
+# mutants shares one anchor, and its pin kills both.
+_MPC = coordinator_mod.HeatPumpOptimizerCoordinator
+_MPC_T0 = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+
+
+def _mpc_coord(states=None, **extra):
+    return _lrn_coord({**_LRN_ROOMS, **(states or {})}, **extra)
+
+
+def _mpc_mixed(inlet, flow=8.0):
+    """_dhw_mixed_water for a 55 C separate tank refilled at ``inlet`` C, the shower at ``flow`` L/min."""
+    host = SimpleNamespace(_thermal_params=ThermalParameters(dhw_enabled=True, dhw_inlet_current=inlet),
+                           _current_state=SimpleNamespace(dhw_temperature=55.0),
+                           _config=SimpleNamespace(shower_flow_lpm=flow))
+    return _MPC._dhw_mixed_water(host)
+
+
+def _pin_mpc_5e696d34():
+    """_dhw_mixed_water: an inlet exactly 1 K under the 40 C mix still answers in litres; 0.5 K under is refused (5e696d34)."""
+    return _mpc_mixed(39.0).get("litres_40c", 0.0) > 0.0 and _mpc_mixed(39.5) == {}
+
+
+def _pin_mpc_8c38caee():
+    """_dhw_mixed_water: no shower flow configured gives litres and no shower minutes; 8 L/min gives both (8c38caee)."""
+    none, some = _mpc_mixed(10.0, 0.0), _mpc_mixed(10.0, 8.0)
+    return ("shower_minutes" not in none and none["litres_40c"] == some["litres_40c"]
+            and some["shower_minutes"] > 0.0)
+
+
+def _mpc_space_tick(step_minutes):
+    """One _async_drive_pumps tick 1.25 h into a plan heating every step but its last, the optimisation
+    step ``step_minutes``; the space-pump service calls it made."""
+    states = {"switch.space": FakeState("off"), "sensor.indoor": FakeState("21.4"), "sensor.outdoor": FakeState("5.0")}
+    coord = _crp_coord(states, space_circulation_pump_entity="switch.space")
+    coord._plan_is_stale = lambda: False
+    coord._ctx.publish_config(coord, time_step_minutes=step_minutes)
+    try:
+        dt_util.freeze(_MPC_T0)
+        coord._optimization_result = SimpleNamespace(
+            timestamps=[dt_util.now()], power_schedule=[2.0] * 7 + [0.0], dhw_power_schedule=[])
+        dt_util.freeze(_MPC_T0 + timedelta(hours=1.25))
+        coord._current_state = replace(coord._current_state, room_temperature=21.4, outdoor_temperature=5.0)
+        asyncio.run(coord._async_drive_pumps())
+    finally:
+        dt_util.freeze(None)
+    return _act_calls(coord)
+
+
+def _pin_mpc_ac0a742d():
+    """_async_drive_pumps: a zero-length optimisation step walks the plan at the 1e-6 h floor, onto its idle
+    last step, and commands the pump off; a 15-minute step walks to heated step 5 and on (ac0a742d)."""
+    return _mpc_space_tick(0.0) == [("turn_off", "switch.space")] and _mpc_space_tick(15.0) == [("turn_on", "switch.space")]
+
+
+def _mpc_rise(cop, tank, capacity=0.5):
+    """_max_pump_rise for a 2 kW pump whose model COP reads ``cop``, into a ``tank`` of ``capacity`` kWh/K."""
+    params = SimpleNamespace(max_electrical_power=2.0, buffer_tank_thermal_mass=capacity,
+                             dhw_store=SimpleNamespace(capacity_kwh_per_c=capacity))
+    host = SimpleNamespace(_thermal_params=params, _current_state=SimpleNamespace(outdoor_temperature=0.0),
+                           _thermal_model=SimpleNamespace(compute_cop=lambda outdoor: cop))
+    return _MPC._max_pump_rise(host, tank)
+
+
+def _pin_mpc_d7363c5c():
+    """_max_pump_rise: a model COP under 1 rises as fast as COP 1, never slower; COP 2 rises twice as fast (d7363c5c)."""
+    return all(_mpc_rise(0.5, t) == _mpc_rise(1.0, t) and _mpc_rise(2.0, t) == 2.0 * _mpc_rise(1.0, t)
+               for t in ("dhw", "buffer"))
+
+
+def _pin_mpc_9f0fd699():
+    """_max_pump_rise: a tank of exactly 1e-6 kWh/K has no rise; 2e-6 has one, DHW tank and buffer alike (9f0fd699)."""
+    return all(_mpc_rise(3.0, t, 1e-6) is None and _mpc_rise(3.0, t, 2e-6) is not None for t in ("dhw", "buffer"))
+
+
+def _mpc_extheat_forecast(values):
+    c = _mpc_coord()
+    c._external_heat = SimpleNamespace(forecast_free_heat=lambda n, dt_h, tank_modelled: list(values)[:n])
+    with mock.patch.object(coordinator_mod.extheat, "blocking", lambda *a, **k: True):
+        out = c._external_heat_forecast(4)
+    return None if out is None else [float(v) for v in out]
+
+
+def _pin_mpc_e55af298():
+    """_external_heat_forecast: an all-zero free-heat forecast is no forecast; one 1.5 kW step is passed whole (e55af298)."""
+    return _mpc_extheat_forecast([0.0] * 4) is None and _mpc_extheat_forecast([0.0, 1.5, 0.0, 0.0]) == [0.0, 1.5, 0.0, 0.0]
+
+
+def _mpc_cop_fold(modelled_cop):
+    return _mpc_coord()._fold_cop_evidence(3.0, 1.0, None, (modelled_cop, False, None))
+
+
+def _pin_mpc_6deb0603():
+    """_fold_cop_evidence: a modelled COP of exactly 0.1, or 0.05, is refused as modelled; 0.11 is judged on (6deb0603)."""
+    refused = coordinator_mod.COP_REFUSED_MODELLED
+    return _mpc_cop_fold(0.1) == refused and _mpc_cop_fold(0.05) == refused and _mpc_cop_fold(0.11) != refused
+
+
+def _mpc_house_fed(room1):
+    """_async_learn_house_heat_loss over a 30-minute interval ending at ``room1``; the residuals the
+    open-window detector was fed."""
+    c, fed = _mpc_coord(), []
+    c._vent_cusum = SimpleNamespace(update=lambda now, r, ex: fed.append(r) and False, tripped=False, stat=0.0,
+                                    release_if_starved=lambda *a: False)
+    base = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                        slab_temperature=27.0, outdoor_temperature=-5.0, solar_radiation=0.0)
+    c._last_house_sample = base
+    c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+    c._current_state = replace(base, room_temperature=room1, upper_floor_temperature=room1)
+    c._current_action = {"power": 2.0}
+    asyncio.run(c._async_learn_house_heat_loss(c._close_fabric_interval()))
+    return fed
+
+
+def _pin_mpc_16fff8db_house():
+    """_async_learn_house_heat_loss: a NaN residual is never fed to the open-window detector; a finite one is (16fff8db)."""
+    finite = _mpc_house_fed(20.6)
+    return _mpc_house_fed(float("nan")) == [] and len(finite) == 1 and math.isfinite(finite[0])
+
+
+def _mpc_lower_logged(lower1):
+    """_async_learn_lower_floor_loss on a two-zone house over a 30-minute interval ending with the lower
+    floor at ``lower1``; the levels of its "too large to be a heat loss error" records."""
+    c = _mpc_coord({"sensor.lower": FakeState("20.0", unit="°C")}, upper_floor_thermal_mass=3.0,
+                   lower_floor_thermal_mass=8.0, lower_floor_temp_entity="sensor.lower")
+    base = ThermalState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=21.0,
+                        slab_temperature=27.0, outdoor_temperature=-5.0, solar_radiation=0.0)
+    c._last_house_sample = base
+    c._last_house_sample_time = dt_util.now() - timedelta(hours=0.5)
+    c._current_state = replace(base, lower_floor_temperature=lower1)
+    c._current_action = {"power": 2.0}
+    interval = c._close_fabric_interval()
+    return _lrn_logged("too large to be a heat loss error",
+                       lambda: asyncio.run(c._async_learn_lower_floor_loss(interval)))
+
+
+def _pin_mpc_16fff8db_lower():
+    """_async_learn_lower_floor_loss: a NaN residual is dropped silently, never reported as an oversized one;
+    a 10 K residual is reported (16fff8db)."""
+    return _mpc_lower_logged(float("nan")) == [] and _mpc_lower_logged(11.0) == ["DEBUG"]
+
+
+def _mpc_forecast_humidity(rh):
+    """_forecast_arrays' humidity with Open-Meteo reporting ``rh`` % for every step."""
+    c = _mpc_coord()
+    c._price_series = lambda n, midnight, offset: (np.full(n, 1.0), np.ones(n, dtype=bool), np.zeros(n))
+    c._weather_series = lambda n, midnight, offset: ([0.0] * n, [0.0] * n, [0.0] * n, [0.0] * n, [80.0] * n)
+    c._apply_open_meteo = lambda solar, n, midnight, offset: solar
+    c._open_meteo = SimpleNamespace(available=True, humidity_for=lambda start, step: rh,
+                                    snowfall_for=lambda start, step: None)
+    return c._forecast_arrays(_MPC_T0).humidity
+
+
+def _pin_mpc_12b3aee4():
+    """_forecast_arrays: an Open-Meteo humidity of 120 % lands as 100 %; 90 % lands as itself (12b3aee4)."""
+    return bool(np.all(_mpc_forecast_humidity(120.0) == 100.0)) and bool(np.all(_mpc_forecast_humidity(90.0) == 90.0))
+
+
+def _mpc_ecl110_published(displace):
+    """async_publish_ecl110_command(``displace``): the displace it publishes and the one it records."""
+    c, sent = _mpc_coord(), []
+
+    async def publish(hass, entry, config, displace_int, legacy, **kw):
+        sent.append(displace_int)
+        return True
+
+    with mock.patch.object(coordinator_mod.heat_curve, "publish", publish):
+        asyncio.run(c.async_publish_ecl110_command(displace, True))
+    return sent, c._ecl110_current_displace, (c._ecl110_displace_min, c._ecl110_displace_max)
+
+
+def _pin_mpc_f237d800():
+    """async_publish_ecl110_command: a displace past the configured bounds publishes the bound; one inside is
+    published as asked (f237d800)."""
+    sent_hi, held_hi, (lo, hi) = _mpc_ecl110_published(1000.0)
+    sent_lo, _, _ = _mpc_ecl110_published(-1000.0)
+    sent_in, _, _ = _mpc_ecl110_published(float(int(lo + hi) // 2))
+    return (sent_hi == [int(round(hi))] and held_hi == float(int(round(hi))) and sent_lo == [int(round(lo))]
+            and sent_in == [int(lo + hi) // 2])
+
+
+class _MpcUpstreamStates:
+    """``hass.states`` keeping Home Assistant's ``StateMachine.get``: a miss retries ``entity_id.lower()``, so
+    ``get(None)`` raises (tests/ha_contract.py "StateMachine.get(None) raises"), where FakeStates returns None."""
+
+    def __init__(self, states):
+        self._states = states
+
+    def get(self, entity_id):
+        return self._states.get(entity_id) or self._states.get(entity_id.lower())
+
+
+def _mpc_valve_calls(write_entity):
+    """_command_valve_target in smart_write mode with ``write_entity`` as the valve's write entity, over
+    upstream-shaped states; the service calls it made."""
+    extra = {"mixing_valve_mode": "smart_write", "mixing_valve_target": 30.0}
+    states = {}
+    if write_entity:
+        extra["mixing_valve_write_entity"] = write_entity
+        states[write_entity] = FakeState("25.0")
+    c = _mpc_coord(states, **extra)
+    c._mode = coordinator_mod.MODE_AUTO
+    c.hass.states = _MpcUpstreamStates(c.hass.states._states)
+    asyncio.run(c._command_valve_target())
+    return list(c.hass.services.calls)
+
+
+def _pin_mpc_84888766_valve():
+    """_command_valve_target: smart_write with no valve write entity reads no state and calls no service; with one it
+    writes (84888766)."""
+    return _mpc_valve_calls(None) == [] and len(_mpc_valve_calls("number.valve_target")) == 1
+
+
+def _pin_mpc_dd098db5():
+    """month_channel_totals: an empty month is no figure, never (0, 0); a booked one reads its kWh and cost (dd098db5)."""
+    def totals(entry):
+        host = SimpleNamespace(_ledger=SimpleNamespace(line=lambda month, line: entry))
+        return _MPC.month_channel_totals(host, "space")
+    return totals({}) is None and totals(None) is None and totals({"kwh": 2.0, "sek": 3.5}) == (2.0, 3.5)
+
+
+def _mpc_power_folds(spacing_s):
+    """_on_power_event with a capacity tariff on and the previous fold ``spacing_s`` seconds back; the
+    dt_hours the peak tracker was handed."""
+    c, folds = _mpc_coord(), []
+    c._capacity_tariff = lambda: SimpleNamespace(enabled=True, window_minutes=60)
+    c._fuse_kw = lambda: None
+    c._peak_guard = SimpleNamespace(throttled=lambda now: False, update=lambda *a, **k: False, suppressing=False)
+    c._peak_tracker = SimpleNamespace(
+        observe=lambda now, kw, tariff, dt_hours=None: folds.append(dt_hours),
+        window_snapshot=lambda now, tariff: ("2026-01-15T12", 1.0, 10.0, 1.0), threshold_kw=lambda tariff: 5.0)
+    try:
+        dt_util.freeze(_MPC_T0)
+        c._guard_last_fold = _MPC_T0 - timedelta(seconds=spacing_s)
+        c._on_power_event(SimpleNamespace(data={"new_state": FakeState("2.0", unit="kW")}))
+    finally:
+        dt_util.freeze(None)
+    return folds
+
+
+def _pin_mpc_ff55e496():
+    """_on_power_event: two samples at one instant fold with no spacing, two exactly 15 minutes apart fold
+    0.25 h, one beyond folds none, 10 minutes folds its own spacing (ff55e496)."""
+    return (_mpc_power_folds(0.0) == [None] and _mpc_power_folds(900.0) == [0.25]
+            and _mpc_power_folds(901.0) == [None] and _mpc_power_folds(600.0) == [600.0 / 3600.0])
+
+
+def _mpc_floor_hold(tank_c):
+    host = SimpleNamespace(
+        _thermal_params=SimpleNamespace(dhw_enabled=True, dhw_min_temp=45.0, two_zone_enabled=False),
+        _current_state=SimpleNamespace(dhw_temperature=tank_c, room_temperature=21.0),
+        _opt_config=SimpleNamespace(min_temp=19.0))
+    return _MPC._guard_floor_hold(host)
+
+
+def _pin_mpc_4b51e9f6():
+    """_guard_floor_hold: a tank exactly at the DHW minimum with warm rooms is no floor hold; 0.1 K under is (4b51e9f6)."""
+    return _mpc_floor_hold(45.0) is False and _mpc_floor_hold(44.9) is True
+
+
+def _mpc_outage_hold(seconds_left):
+    """_outage_dhw_hold ``seconds_left`` before the hold ends, a warm tank."""
+    host = SimpleNamespace(
+        _outage_dhw_until=_MPC_T0 + timedelta(seconds=seconds_left),
+        _thermal_params=SimpleNamespace(dhw_min_temp=45.0, dhw_enabled=True),
+        _current_state=SimpleNamespace(dhw_temperature=55.0))
+    return _MPC._outage_dhw_hold(host, _MPC_T0)
+
+
+def _pin_mpc_936e7a6e():
+    """_outage_dhw_hold: at the hold's end instant hot water is no longer held; 1 s before it still is (936e7a6e)."""
+    return _mpc_outage_hold(0.0) is False and _mpc_outage_hold(1.0) is True
+
+
+def _mpc_margins(step_minutes):
+    host = SimpleNamespace(_config=SimpleNamespace(confidence_margins_enabled=True),
+                           _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
+                           _accuracy=SimpleNamespace(trust=lambda: 0.0, sigma=lambda lead_h: 0.1 * lead_h))
+    return [float(v) for v in _MPC._confidence_margins(host, 3)]
+
+
+def _pin_mpc_38072755_margins():
+    """_confidence_margins: a half-minute step reads the leads the 1-minute floor gives; a 2-minute step
+    reads longer ones (38072755)."""
+    return _mpc_margins(0.5) == _mpc_margins(1.0) and _mpc_margins(2.0) != _mpc_margins(1.0)
+
+
+def _mpc_aperture(capacity=1.0, dt_h=0.25, gain=2.0, seed=None, alpha=None):
+    """_fold_solar_aperture over one 500 W/m2 step; the moments it leaves."""
+    m = {"n": 0.0, "mx": 0.0, "my": 0.0, "cov": 0.0, "var": 0.0, "scale": 1.0, **(seed or {})}
+    host = SimpleNamespace(_config=SimpleNamespace(solar_aperture_learning_enabled=True), _thermal_params=None,
+                           _thermal_model=SimpleNamespace(compute_solar_gain=lambda irradiance: gain),
+                           _solar_aperture=m)
+    patches = [mock.patch.object(coordinator_mod, "_zone_capacity", lambda params: capacity)]
+    if alpha is not None:
+        patches.append(mock.patch.object(coordinator_mod, "SOLAR_APERTURE_ALPHA", alpha))
+    with contextlib.ExitStack() as stack:
+        for p in patches:
+            stack.enter_context(p)
+        _MPC._fold_solar_aperture(host, SimpleNamespace(solar_radiation=500.0), 0.3, dt_h)
+    return m
+
+
+def _pin_mpc_aba82b00():
+    """_fold_solar_aperture: a zone capacity of exactly 1e-6, or an interval of exactly 1e-6 h, folds nothing;
+    2e-6 of either folds one sample (aba82b00)."""
+    return (_mpc_aperture(capacity=1e-6)["n"] == 0.0 and _mpc_aperture(dt_h=1e-6)["n"] == 0.0
+            and _mpc_aperture(capacity=2e-6)["n"] == 1.0 and _mpc_aperture(dt_h=2e-6)["n"] == 1.0)
+
+
+def _pin_mpc_97281aaf():
+    """_fold_solar_aperture: a modelled solar gain of exactly 1e-6 kW folds nothing; 2e-6 folds one sample (97281aaf)."""
+    return _mpc_aperture(gain=1e-6)["n"] == 0.0 and _mpc_aperture(gain=2e-6)["n"] == 1.0
+
+
+def _pin_mpc_13bad77a():
+    """_fold_solar_aperture: the sample that brings the count to exactly SOLAR_APERTURE_MIN_SAMPLES moves the scale,
+    the one before does not; a variance of exactly 1e-6 moves nothing, 2e-6 does (13bad77a)."""
+    n = float(coordinator_mod.SOLAR_APERTURE_MIN_SAMPLES)
+    spread = {"var": 1.0, "cov": 0.2, "mx": 1.0, "my": 0.0}
+    at_min = _mpc_aperture(seed={"n": n - 1.0, **spread})["scale"]
+    below = _mpc_aperture(seed={"n": n - 2.0, **spread})["scale"]
+    still = {"n": n, "cov": 0.5, "mx": 2.0, "my": 0.0}
+    at_var = _mpc_aperture(seed={**still, "var": 1e-6}, alpha=0.0)["scale"]
+    over_var = _mpc_aperture(seed={**still, "var": 2e-6}, alpha=0.0)["scale"]
+    return at_min != 1.0 and below == 1.0 and at_var == 1.0 and over_var != 1.0
+
+
+def _mpc_dhw_leads(dt_h, trajectory):
+    """_file_dhw_lead_predictions with a measured tank; the (lead, temperature) promises filed."""
+    filed = []
+    host = SimpleNamespace(_dhw_probe_temperature=lambda: 50.0,
+                           _dhw_accuracy=SimpleNamespace(note_lead_prediction=lambda when, lead, v: filed.append((lead, v))))
+    _MPC._file_dhw_lead_predictions(host, SimpleNamespace(dhw_temp_trajectory=list(trajectory)), _MPC_T0, dt_h)
+    return filed
+
+
+def _pin_mpc_8a040c32_dhw():
+    """_file_dhw_lead_predictions: at 3 h steps the 1 h lead rounds to index 0 and is not filed; a trajectory of
+    exactly 6 points files no 6 h lead (8a040c32)."""
+    ramp = [50.0 + i for i in range(20)]
+    return (_mpc_dhw_leads(3.0, ramp) == [(3.0, 51.0), (6.0, 52.0), (12.0, 54.0), (24.0, 58.0)]
+            and _mpc_dhw_leads(1.0, ramp[:6]) == [(1.0, 51.0), (3.0, 53.0)]
+            and _mpc_dhw_leads(1.0, ramp[:7])[-1] == (6.0, 56.0))
+
+
+class _MpcHost(SimpleNamespace):
+    """A SimpleNamespace a WeakKeyDictionary accepts: rooms.whole_since keys its side table on the host."""
+
+    __hash__ = object.__hash__
+
+
+def _mpc_room_leads(step_minutes, trajectory, two_zone=False):
+    """_file_lead_predictions in auto mode; the (lead, temperature) promises filed and the zone flag read."""
+    filed, zones = [], []
+
+    def sensor_trajectory(flag):
+        zones.append(flag)
+        return list(trajectory)
+
+    host = _MpcHost(
+        _mode=coordinator_mod.MODE_AUTO, _sysid=SimpleNamespace(active=False),
+        # A configured indoor sensor: learner_room_unread answers None, so no partial-room freeze withholds a lead.
+        _config={coordinator_mod.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"},
+        _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
+        _thermal_params=SimpleNamespace(two_zone_enabled=two_zone),
+        _file_dhw_lead_predictions=lambda result, when, dt_h: None,
+        _accuracy=SimpleNamespace(draw=None, note_promise=lambda *a: None,
+                                  note_lead_prediction=lambda when, lead, v: filed.append((lead, v))))
+    result = SimpleNamespace(sensor_trajectory=sensor_trajectory, power_schedule=[], dhw_power_schedule=[], prices=[])
+    _MPC._file_lead_predictions(host, result, _MPC_T0)
+    return filed, zones
+
+
+def _pin_mpc_8a040c32_room():
+    """_file_lead_predictions: at a 180-minute step the 1 h lead rounds to index 0 and is not filed; a 6-point
+    trajectory files no 6 h lead; one- and two-zone alike (8a040c32)."""
+    ramp = [20.0 + 0.1 * i for i in range(20)]
+    ok = True
+    for two_zone in (False, True):
+        wide, zones = _mpc_room_leads(180.0, ramp, two_zone)
+        short, _ = _mpc_room_leads(60.0, ramp[:6], two_zone)
+        ok = ok and zones == [two_zone] and [lead for lead, _ in wide] == [3.0, 6.0, 12.0, 24.0] and (
+            [lead for lead, _ in short] == [1.0, 3.0])
+    return ok and [lead for lead, _ in _mpc_room_leads(60.0, ramp[:7])[0]] == [1.0, 3.0, 6.0]
+
+
+def _mpc_next_room(step_minutes, interval_minutes, trajectory):
+    """_predicted_next_room_temp in auto mode on a plan whose room trajectory is ``trajectory``."""
+    result = SimpleNamespace(room_temp_trajectory=list(trajectory), sensor_trajectory=lambda two_zone: list(trajectory))
+    host = SimpleNamespace(_mode=coordinator_mod.MODE_AUTO, _optimization_result=result,
+                           _config=SimpleNamespace(optimization_interval=interval_minutes),
+                           _opt_config=SimpleNamespace(time_step_minutes=step_minutes),
+                           _thermal_params=SimpleNamespace(two_zone_enabled=False))
+    with mock.patch.object(coordinator_mod.boost, "space_boost_active", lambda coord: False):
+        return _MPC._predicted_next_room_temp(host)
+
+
+def _pin_mpc_278a1cc1():
+    """_predicted_next_room_temp: a half-minute step reads the index the 1-minute floor gives; a 2-minute step
+    reads an earlier one (278a1cc1)."""
+    ramp = [20.0, 21.0, 22.0, 23.0, 24.0, 25.0]
+    return _mpc_next_room(0.5, 2.0, ramp) == _mpc_next_room(1.0, 2.0, ramp) == 22.0 and _mpc_next_room(2.0, 2.0, ramp) == 21.0
+
+
+def _pin_mpc_30397d3b():
+    """_predicted_next_room_temp: a trajectory shorter than the interval reads its last point; a longer one reads
+    the interval's (30397d3b)."""
+    return _mpc_next_room(15.0, 30.0, [20.0, 21.0]) == 21.0 and _mpc_next_room(15.0, 30.0, [20.0, 21.0, 22.0]) == 22.0
+
+
+def _mpc_contract(fixed_price):
+    """_contract_comparison over a 100 kWh month at 120 SEK spot, no mean spot recorded."""
+    c = _mpc_coord(contract_fixed_price=fixed_price)
+    c._ledger = SimpleNamespace(metered_energy=lambda month: {"kwh": 100.0, "sek": 120.0},
+                                line=lambda month, line: {"kwh": 0.0, "sek": 0.0},
+                                meta_mean=lambda month, key: None)
+    return c._contract_comparison("2026-01")
+
+
+def _pin_mpc_contract_cheapest():
+    """_contract_comparison: with hourly spot the only contract priced nothing is named cheapest; a fixed price
+    beside it names the cheaper (the line's CMP_BOUND site)."""
+    return "cheapest" not in _mpc_contract(0.0) and _mpc_contract(1.0)["cheapest"] == "fixed" and (
+        _mpc_contract(2.0)["cheapest"] == "hourly_spot")
+
+
+def _mpc_roll_saves(months, when):
+    host = SimpleNamespace(_capacity_tariff=lambda: SimpleNamespace(enabled=False),
+                           _ledger=SimpleNamespace(months=dict(months)), _month_reports={},
+                           _freeze_month_report=lambda month: {"month": month})
+    saves = []
+    host._schedule_ledger_save = lambda: saves.append(1)
+    _MPC._roll_month(host, when)
+    return len(saves), sorted(host._month_reports)
+
+
+def _pin_mpc_1e0eb2cb():
+    """_roll_month: a roll that closes no month schedules no ledger save; one that freezes January saves once (1e0eb2cb)."""
+    jan = {"2026-01": {}}
+    return (_mpc_roll_saves(jan, datetime(2026, 1, 20, tzinfo=timezone.utc)) == (0, [])
+            and _mpc_roll_saves(jan, datetime(2026, 2, 2, tzinfo=timezone.utc)) == (1, ["2026-01"]))
+
+
+def _mpc_pins() -> dict[str, bool]:
+    table = [
+        ("5e696d34 an inlet 1 K under the mix still answers", _pin_mpc_5e696d34),
+        ("8c38caee no shower flow gives no shower minutes", _pin_mpc_8c38caee),
+        ("ac0a742d a zero-length step walks the plan at the floor", _pin_mpc_ac0a742d),
+        ("d7363c5c a COP under 1 rises as COP 1", _pin_mpc_d7363c5c),
+        ("9f0fd699 a 1e-6 kWh/K tank has no rise", _pin_mpc_9f0fd699),
+        ("e55af298 an all-zero free-heat forecast is none", _pin_mpc_e55af298),
+        ("6deb0603 a modelled COP at or under 0.1 is refused", _pin_mpc_6deb0603),
+        ("16fff8db a NaN house residual feeds no detector", _pin_mpc_16fff8db_house),
+        ("16fff8db a NaN lower-floor residual is not oversized", _pin_mpc_16fff8db_lower),
+        ("12b3aee4 Open-Meteo humidity is clipped to 100 %", _pin_mpc_12b3aee4),
+        ("f237d800 the ECL110 displace is clamped to its bounds", _pin_mpc_f237d800),
+        ("84888766 smart_write without a write entity writes nothing", _pin_mpc_84888766_valve),
+        ("dd098db5 an empty month has no channel totals", _pin_mpc_dd098db5),
+        ("ff55e496 the power fold's spacing bounds", _pin_mpc_ff55e496),
+        ("4b51e9f6 a tank at the DHW minimum is no floor hold", _pin_mpc_4b51e9f6),
+        ("936e7a6e the outage hold ends at its end instant", _pin_mpc_936e7a6e),
+        ("38072755 the confidence margins floor the step at 1 min", _pin_mpc_38072755_margins),
+        ("aba82b00 a 1e-6 capacity or interval folds no aperture", _pin_mpc_aba82b00),
+        ("97281aaf a 1e-6 kW solar gain folds no aperture", _pin_mpc_97281aaf),
+        ("13bad77a the aperture step's sample and variance bounds", _pin_mpc_13bad77a),
+        ("8a040c32 the DHW lead index bounds", _pin_mpc_8a040c32_dhw),
+        ("8a040c32 the room lead index bounds", _pin_mpc_8a040c32_room),
+        ("278a1cc1 the next-room read floors the step at 1 min", _pin_mpc_278a1cc1),
+        ("30397d3b a short trajectory reads its last point", _pin_mpc_30397d3b),
+        ("contract one priced contract names no cheapest", _pin_mpc_contract_cheapest),
+        ("1e0eb2cb a roll closing nothing saves nothing", _pin_mpc_1e0eb2cb),
+    ]
+    return {name: _sidD_safe(fn) for name, fn in table}
+# <<< R11-MUTPIN-coordinator
+
+
 def _summary_sections(text: str) -> dict[str, list[str]]:
     """``render_text_summary``'s fenced body, one heading -> its slot labels."""
     body = text.removeprefix("```\n").removesuffix("\n```")
@@ -7550,6 +8031,8 @@ def main() -> int:
         R.check(f"R11-D3-mutant-survivors {name}", ok)
     for name, ok in _sidE_pins().items():
         R.check(f"R11-RECUT-sysid {name}", ok)
+    for name, ok in _mpc_pins().items():
+        R.check(f"R11-MUTPIN-coordinator {name}", ok)
     for name, ok in _sidM_pins().items():
         R.check(f"R11-MUTPIN-sysid {name}", ok)
     for name, ok in _lgm_pins().items():

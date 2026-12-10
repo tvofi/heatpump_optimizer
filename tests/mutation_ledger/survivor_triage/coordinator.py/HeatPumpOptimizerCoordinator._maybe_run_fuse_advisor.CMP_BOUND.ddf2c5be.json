@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor CMP_BOUND ddf2c5be",
+  "old": "        if breach > 0.0 and base_cold is not None and sim_cold is not None:",
+  "reason": "Equivalent (CMP_BOUND, `breach > 0.0` to `>=`). The arms differ only at breach == 0.0, where the mutant assigns max(0.0, min(0.0, d)) with d = base_cold - sim_cold: 0.0 for every finite or infinite d, and for a NaN d too (min(0.0, nan) keeps its first argument, as no comparison holds). breach is float(simulated.get('power_cap_breach_c') or 0.0), so a -0.0 is replaced by 0.0 before the guard, and the advisor dict is built from the same 0.0. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}
