@@ -635,6 +635,8 @@ def _kinds_arm() -> None:
         ("day refuses a ten-character value that does not parse",
          dom("day"), "2026-13-45", False),
         ("day refuses a compact date of another length", dom("day"), "20260101", False),
+        ("day refuses a non-padded date strptime reads", dom("day"), "2026-1-5", False),
+        ("day refuses an ISO week date of ten characters", dom("day"), "2026-W01-1", False),
         ("day admits an ISO day", dom("day"), "2026-01-31", True),
         ("month refuses a seven-character value that does not parse",
          dom("month"), "2026-13", False),
@@ -653,6 +655,33 @@ def _kinds_arm() -> None:
         if _store.in_domain(domain, value, (label, domain, value, want) in keys) is not want
     ]
     R.check("each kind's shape and parse conjuncts decide alone", not bad, f"{bad}")
+
+    # The day rule's domain (R11-SEAM-store-cells-loaders-P2 block): a generated
+    # corpus of every day 2000..2030 as the writer stores it (date.isoformat),
+    # and of each seventh day spelt every other way a parse may read it. The
+    # rule admits a value exactly when it is a writer's day.
+    writer, day = set(), _dt.date(2000, 1, 1)
+    while day.year < 2031:
+        writer.add(day.isoformat())
+        day += _dt.timedelta(days=1)
+    corpus = sorted(writer)
+    for text in corpus[::7]:
+        y, m, d = text.split("-")
+        when = _dt.date.fromisoformat(text)
+        iy, iw, wd = when.isocalendar()
+        corpus += [f"{y}-{int(m)}-{int(d)}", f"{y}-{m}-{int(d)}", f"{y}-{int(m)}-{d}", f"{y}{m}{d}",
+                   f"{y}/{m}/{d}", f" {text}", f"{text} ", f"{text}T00:00", f"+{text}", f"{text}\n",
+                   f"{iy}-W{iw:02d}-{wd}", f"{iy}W{iw:02d}{wd}", f"{y}-{when.timetuple().tm_yday:03d}",
+                   "".join(chr(0xFF10 + int(c)) if c.isdigit() else c for c in text)]
+    corpus += ["", "x", "2026-02-30", None, 2, True, b"2026-01-01", ["2026-01-01"]]
+    day_rule = _price_model.is_iso_day
+    wrong = [v for v in corpus if day_rule(v) != (isinstance(v, str) and v in writer)]
+    shared = [v for v in corpus if _store.in_domain(dom("day"), v) != (v is not None and v != "" and day_rule(v))]
+    print(f"RESULT day_rule_corpus={len(corpus)} count")
+    R.check(
+        "the day rule admits exactly the writer's days, and the store's day domain is that rule",
+        len(writer) == 11323 and not wrong and not shared, f"wrong={wrong[:5]} shared={shared[:5]}",
+    )
 
     # The debug row's accuracy-sample declarations are the sample's own fields,
     # read off the production row (AccuracySample.as_dict), never another
@@ -2772,7 +2801,7 @@ def _domain_arm() -> None:
         "a bad leaf in a populated store subtree costs only its own record through the real "
         "loader: a ledger line or mean, a receipt field, a day-book pair, a tile override, a "
         "seen day, the comfort estimator or a history row, the away flag (R11-SEAM-store-cells P2)",
-        len(kept["present"]) == 14 and not wrong,
+        len(kept["present"]) == 16 and not wrong,
         f"wrong={wrong}",
     )
     print(f"  KEPT_ABSENT {kept['absent']}")

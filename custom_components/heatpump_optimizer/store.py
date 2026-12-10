@@ -56,7 +56,7 @@ from .flow_lift import FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C
 from .freq_control import FREQ_DECILES, FREQ_MAX_KW_PER_HZ
 from .ledger import BILLED_LINES, migrate_ledger_v1
 from .price_model import (
-    QUARTER_FACTOR_MAX, QUARTER_FACTOR_MIN, RESIDUAL_VAR_MAX, SHAPE_MAX, SHAPE_MIN,
+    QUARTER_FACTOR_MAX, QUARTER_FACTOR_MIN, RESIDUAL_VAR_MAX, SHAPE_MAX, SHAPE_MIN, is_iso_day,
 )
 from .issues import create_issue
 from .log_latch import log_held
@@ -252,7 +252,7 @@ _KINDS: dict[str, Any] = {
     "text": lambda v, d: isinstance(v, str),
     "choice": lambda v, d: any(v == m and isinstance(v, bool) == isinstance(m, bool) for m in d.choices),
     "instant": lambda v, d: _parses(v, datetime.fromisoformat, 16) and v[10] in "T ",
-    "day": lambda v, d: len(str(v)) == 10 and _parses(v, date.fromisoformat, 10),
+    "day": lambda v, d: is_iso_day(v),
     "month": lambda v, d: len(str(v)) == 7 and _parses(f"{v}-01", date.fromisoformat, 10),
 }
 
