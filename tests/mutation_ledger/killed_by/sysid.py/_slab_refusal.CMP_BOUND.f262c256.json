@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_refusal CMP_BOUND f262c256",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if ua <= 1e-6 or room_cap <= 1e-6:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): both CMP_BOUND mutants (`ua < 1e-6`, `room_cap < 1e-6`) fails the `R11-MUTPIN-sysid f262c256` check of tests/guard_pins.py, which requires a UA and a room mass exactly at 1e-6 to be refused as implausible signs; NULL mutant survived."
+}

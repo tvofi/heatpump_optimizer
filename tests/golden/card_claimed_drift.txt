@@ -19,9 +19,9 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.2.2
+# claims-for: 10.2.5
 #
-# v10.2.2: Flow-meter heat, heat-block hold, tank ambient, cooling writers. The stamp empties the list; the
+# v10.2.5: Fixes for installs without indoor learners, DHW-path seeds and card charge slots. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 
@@ -829,3 +829,9 @@
 # (sv "Värmer hus+varmvatten") where it read "Heating now" ("Värmer nu");
 # no other text, attribute or stylesheet line moves. The fixtures publish no
 # External Heat Source sensor, so the external heat state renders in none.
+
+# R11-D12-apply-schedule-dhw: an install whose setup_topology says dhw false
+# draws no hot-water slot lane, so the editing chart's lane strip
+# (renderChart's laneCount) holds one lane fewer and the plot panels above it
+# re-flow taller. These two states are the ones whose topology publishes dhw
+# false under an editing chart; card_drift reports every other state identical.

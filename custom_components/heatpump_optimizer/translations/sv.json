@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "Värmepumpsoptimering - Konfiguration",
+        "title": "Värmepumpsoptimering – konfiguration",
         "description": "Välj priskälla och väderprognos. Tibber-token krävs bara när priserna kommer från Tibber. Valfria sensorer kommer på nästa skärm. Detta är experimentell programvara och ett privat hobbyprojekt som tillhandahålls i befintligt skick utan någon garanti av något slag; all användning sker helt på egen risk.",
         "data": {
           "name": "Namn på den här integrationen",
@@ -84,7 +84,7 @@
         }
       },
       "thermal": {
-        "title": "Termisk modell & Optimering",
+        "title": "Termisk modell & optimering",
         "description": "Konfigurera husets termiska egenskaper och värmepump. Standardvärdena fungerar för ett typiskt välisolerat skandinaviskt hus med golvvärme i platta. Justera vid behov.",
         "data": {
           "house_thermal_mass": "Husets termiska massa (kWh/°C)",
@@ -112,7 +112,7 @@
         }
       },
       "zones": {
-        "title": "Tvåzons- & Solkonfiguration",
+        "title": "Tvåzons- & solkonfiguration",
         "description": "Valfritt: Konfigurera tvåzonsuppvärmning (övervåning radiatorer + nedervåning golvvärme) och parametrar för solvärme. Lämna standardvärden om du inte behöver tvåzonsmodellen.",
         "data": {
           "upper_floor_thermal_mass": "Övervåning termisk massa (kWh/°C)",
@@ -207,7 +207,7 @@
           "solar_radiation_entity": "Solinstrålningsgivare",
           "solar_forecast_source": "Källa för solinstrålning",
           "solar_location": "Plats för solinstrålning",
-          "floor_return_temp_entity": "Givare för golvvärmens returtemperatur",
+          "floor_return_temp_entity": "Givare för golv- eller radiatorkretsens returtemperatur",
           "lower_floor_temp_entity": "Givare för temperaturen på nedre plan",
           "dhw_temp_entity": "Givare för varmvattenberedarens temperatur",
           "buffer_tank_temp_entity": "Temperaturgivare för buffertank",
@@ -223,10 +223,10 @@
           "solar_radiation_entity": "Valfritt. Solinstrålning i W/m² uppmätt vid ditt hus. Den talar om för optimeringen hur mycket solvärme huset får just nu, vilket används för aktuellt tillstånd och för inlärning. Väntad sol senare på dagen kommer från Källa för solinstrålning, inte från den här givaren.",
           "solar_forecast_source": "Var solinstrålningen ska hämtas ifrån. \"Väderentitet\" använder din väderintegration, som ofta inte publicerar solinstrålning alls. \"Open-Meteo\" hämtar en kostnadsfri prognos för platsen nedan; inget konto behövs.",
           "solar_location": "Koordinat som används för Open-Meteos solinstrålningsprognos. Utgår från Home Assistants hemposition. Används bara när källan är Open-Meteo.",
-          "floor_return_temp_entity": "Valfri. En givare i själva golvslingan: vattnet som kommer tillbaka från golvslingorna, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme plattan håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än golvet, och planen skulle tro att plattan redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i golvslingan.",
+          "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i den kretsen.",
           "lower_floor_temp_entity": "Valfritt, endast tvåzonsläge. En riktig givare på nedre plan. Utan en sådan planeras och ritas nedre plan efter vad rumsgivaren visar, så ett nedre plan som är varmare eller kallare än övre plan syns inte.",
           "dhw_temp_entity": "Valfritt men rekommenderas. Beredarens verkliga temperatur. Gör också att en manuell varmvattenkörning nollställer legionellatimern.",
-          "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet.",
+          "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet. Med vedpanna och utan tvåtanksmodellen är givaren också värmepumpssidan i vedblandningen: utan den ger en brasa ingen avräkning i planen, om inte bufferten är en kombitank vars varmvattengivare ger ett värde.",
           "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
           "heat_pump_defrost_entity": "Valfritt. På medan pumpen vänder cykeln för att smälta bort frost från utomhusbatteriet. Elen som köps under en avfrostning går till batteriet i stället för in i huset. Tänk på att många pumpar bara avfrågas med några minuters mellanrum, så korta avfrostningar missas helt: det här är ett stickprov på avfrostning, inte ett tidtagarur.",
           "heat_pump_online_entity": "Valfritt, men varmt rekommenderat för en molnansluten pump. På medan pumpen faktiskt går att nå. En molnintegration kan fortsätta publicera sina senast kända värden medan pumpen själv har tappat nätverket, vilket får alla andra givare att se alldeles färska ut. Det här är den enda signal som avslöjar det. Vid lokal anslutning (LAN) blir givarna otillgängliga av sig själva och fältet tillför då lite.",
@@ -262,7 +262,7 @@
             "data": {
               "buffer_tank_temp_entity": "Temperaturgivare för buffertank",
               "dhw_temp_entity": "Givare för varmvattenberedarens temperatur",
-              "floor_return_temp_entity": "Givare för golvvärmens returtemperatur",
+              "floor_return_temp_entity": "Givare för golv- eller radiatorkretsens returtemperatur",
               "heat_pump_defrost_entity": "Avfrostning",
               "heat_pump_fault_entity": "Felindikering",
               "heat_pump_mode_entity": "Värmepumpens driftläge",
@@ -271,9 +271,9 @@
               "lower_floor_temp_entity": "Givare för temperaturen på nedre plan"
             },
             "data_description": {
-              "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet.",
+              "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet. Med vedpanna och utan tvåtanksmodellen är givaren också värmepumpssidan i vedblandningen: utan den ger en brasa ingen avräkning i planen, om inte bufferten är en kombitank vars varmvattengivare ger ett värde.",
               "dhw_temp_entity": "Valfritt men rekommenderas. Beredarens verkliga temperatur. Gör också att en manuell varmvattenkörning nollställer legionellatimern.",
-              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan: vattnet som kommer tillbaka från golvslingorna, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme plattan håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än golvet, och planen skulle tro att plattan redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i golvslingan.",
+              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i den kretsen.",
               "heat_pump_defrost_entity": "Valfritt. På medan pumpen vänder cykeln för att smälta bort frost från utomhusbatteriet. Elen som köps under en avfrostning går till batteriet i stället för in i huset. Tänk på att många pumpar bara avfrågas med några minuters mellanrum, så korta avfrostningar missas helt: det här är ett stickprov på avfrostning, inte ett tidtagarur.",
               "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Optimeringen pausar sin inlärning medan den är på. Utan en feltextentitet sparas varje fels start och slut för Ladda ned diagnostik, med en numerisk avläsnings kod i hex. Med Felpaus på (standard) pausar ett fel som varit på i 10 minuter också styrningen av pumpen tills det går över.",
               "heat_pump_mode_entity": "Valfritt. Pumpens eget lägesval - kyla, värme, varmvatten eller en kombination av två. Läses bara av, om inte Styrning av pumpens uppgift står på Styrning. En pump som står i kylläge eller enbart varmvatten kan inte värma huset, och en som står i enbart värmeläge kan inte göra varmvatten. Utan det här kan planen alltså lova värme som pumpen just då inte kan leverera. Lämnas fältet tomt antar optimeringen att pumpen klarar allt.",
@@ -415,6 +415,9 @@
     "no_loaded_config_entry": {
       "message": "Ingen inläst konfigurationspost för Heat Pump Optimizer motsvarade det här anropet"
     },
+    "set_thermal_params_no_hot_water": {
+      "message": "Inget varmvatten är konfigurerat för {entry_ids}: {keys} skulle konfigurera en tank som inte finns; slå på varmvatten först, eller ange entry_id för att välja en post som har varmvatten"
+    },
     "set_thermal_params_dhw_min_no_deadband": {
       "message": "Ett varmvattenminimum på {minimum} °C lämnar inget arbetsband under börvärdet {setpoint} °C; det måste vara högst {ceiling} °C"
     },
@@ -433,8 +436,23 @@
     "apply_topology_unsupported": {
       "message": "Det här systemet kan inte använda layouten \"{layout}\": den kräver {requirement}"
     },
-    "apply_schedule_invalid_dhw_windows": {
-      "message": "Ogiltiga varmvattentider \"{windows}\": {error}"
+    "windows_invalid_time": {
+      "message": "Ogiltigt tidsfönster: \"{token}\" är inte en tid (skriv HH:MM)"
+    },
+    "windows_invalid_minute": {
+      "message": "Ogiltigt tidsfönster: minuterna i \"{token}\" är 60 eller fler"
+    },
+    "windows_invalid_hour": {
+      "message": "Ogiltigt tidsfönster: \"{token}\" är senare än 24:00"
+    },
+    "windows_selector_without_range": {
+      "message": "Ogiltigt tidsfönster: dagarna \"{token}\" följs inte av något tidsintervall (till exempel weekdays 06:00-08:30)"
+    },
+    "windows_invalid_range": {
+      "message": "Ogiltigt tidsfönster: \"{token}\" är inte ett intervall (skriv HH:MM-HH:MM)"
+    },
+    "windows_empty_range": {
+      "message": "Ogiltigt tidsfönster: \"{token}\" börjar och slutar på samma tid"
     },
     "apply_schedule_comfort_band_violation": {
       "message": "{violations}"
@@ -460,8 +478,26 @@
     "boost_no_hot_water": {
       "message": "Inget varmvatten är konfigurerat för {entry_ids}: det finns ingen tank att boosta"
     },
-    "manual_plan_invalid_slots": {
-      "message": "{error}"
+    "manual_plan_slots_not_a_list": {
+      "message": "En kanals pass måste vara en lista med pass, vart och ett med start och slut, eller utelämnas"
+    },
+    "manual_plan_invalid_slot": {
+      "message": "Varje pass behöver en start och ett slut; fick {slot}"
+    },
+    "manual_plan_invalid_datetime": {
+      "message": "\"{value}\" är inte en datumtid i ISO 8601-format"
+    },
+    "manual_plan_end_not_after_start": {
+      "message": "Ett pass slutar {end}, vilket inte är efter dess start {start}"
+    },
+    "manual_plan_slots_overlap": {
+      "message": "Två pass överlappar: {start} till {end}, och det som börjar {next_start}"
+    },
+    "manual_plan_expiry_not_future": {
+      "message": "Utgångstiden {expires_at} ligger inte i framtiden"
+    },
+    "manual_plan_slot_beyond_window": {
+      "message": "Ett pass börjar {start}, bortom den manuella planens fönster ({hours} timmar från nu)"
     },
     "set_temperature_comfort_band_violation": {
       "message": "{violations}"
@@ -481,11 +517,14 @@
     "simulate_plan_no_prices": {
       "message": "Simuleringen kunde inte köras för {entry_ids}: det fanns färre än fyra elprissteg tillgängliga"
     },
-    "simulate_plan_invalid_windows": {
-      "message": "Ogiltiga varmvattentider \"{windows}\": {error}"
+    "simulate_plan_invalid_wood_slots": {
+      "message": "Simuleringen kunde inte köras för {entry_ids}: vedpassen måste vara en lista med eldningar, var och en med start, ett senare slut och en mängd ved i liter"
+    },
+    "simulate_plan_wood_fuel_not_ready": {
+      "message": "Simuleringen kunde inte köras för {entry_ids}: vedinställningarna (sort, stapling, ett pris och en verkningsgrad på 10 till 95 %) är inte kompletta"
     },
     "diagnose_interval_failed": {
-      "message": "Intervalldiagnosen kunde inte köras för {entry_ids}: {error}"
+      "message": "Intervalldiagnosen kunde inte köras för {entry_ids}"
     },
     "system_identification_disabled": {
       "message": "Systemidentifiering är avstängd för {entry_ids}: slå på \"Tillåt ett engångsförsök för att mäta huset\" i alternativen för att aktivera den"
@@ -494,16 +533,13 @@
       "message": "Systemidentifiering aktiverades inte för {entry_ids}: {reason}"
     },
     "simulate_plan_failed": {
-      "message": "Simuleringen kunde inte köras för {entry_ids}: {error}"
+      "message": "Simuleringen kunde inte köras för {entry_ids}"
     },
     "restore_learned_snapshot_no_snapshot": {
       "message": "Ingen inlärd ögonblicksbild uppfyller kraven för återställning för {entry_ids}: en ögonblicksbild kräver friska indata och noggrannhet inom bandet när den togs"
     },
     "restore_learned_snapshot_no_refit": {
       "message": "Ingen omanpassning av värmeförlusten finns att godta för {entry_ids}: den kräver ett aktivt driftlarm och tre lugna dagar med underlag"
-    },
-    "set_thermal_params_invalid_dhw_windows": {
-      "message": "Ogiltiga varmvattentider \"{windows}\": {error}"
     },
     "process_worker_timeout": {
       "message": "Optimeringsprocessen svarade inte inom {minutes} minuter och startades om; den senaste planen gäller fortfarande"
@@ -523,17 +559,11 @@
     "debug_collect_inactive": {
       "message": "Ingen felsökningsinsamling pågår för konfigurationsposten \"{entry_id}\" för Heat Pump Optimizer"
     },
-    "apply_schedule_invalid_quiet_windows": {
-      "message": "Ogiltiga tysta fönster: {error}"
+    "quiet_windows_overlap_hot_water": {
+      "message": "Överlappande tysta fönster: av-fönstret {window} överlappar varmvattenfönstret {other} på {day}"
     },
-    "set_thermal_params_invalid_quiet_windows": {
-      "message": "Ogiltiga tysta fönster: {error}"
-    },
-    "simulate_plan_invalid_quiet_windows": {
-      "message": "Ogiltiga tysta fönster: {error}"
-    },
-    "quiet_windows_overlap": {
-      "message": "Överlappande tysta fönster: {overlap}"
+    "quiet_windows_overlap_silent": {
+      "message": "Överlappande tysta fönster: av-fönstret {window} överlappar det tysta fönstret {other} på {day}"
     }
   },
   "options": {
@@ -645,14 +675,14 @@
             "data": {
               "buffer_tank_temp_entity": "Temperaturgivare för buffertank",
               "dhw_temp_entity": "Givare för varmvattenberedarens temperatur",
-              "floor_return_temp_entity": "Givare för golvvärmens returtemperatur",
+              "floor_return_temp_entity": "Givare för golv- eller radiatorkretsens returtemperatur",
               "heat_pump_switch_entity": "Strömbrytare för värmepumpen",
               "lower_floor_temp_entity": "Givare för temperaturen på nedre plan"
             },
             "data_description": {
-              "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet.",
+              "buffer_tank_temp_entity": "Valfritt. När den anges lär sig integrationen hur snabbt buffertanken svalnar i stället för att förlita sig på det konfigurerade värdet. Med vedpanna och utan tvåtanksmodellen är givaren också värmepumpssidan i vedblandningen: utan den ger en brasa ingen avräkning i planen, om inte bufferten är en kombitank vars varmvattengivare ger ett värde.",
               "dhw_temp_entity": "Valfritt men rekommenderas. Beredarens verkliga temperatur. Gör också att en manuell varmvattenkörning nollställer legionellatimern.",
-              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan: vattnet som kommer tillbaka från golvslingorna, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme plattan håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än golvet, och planen skulle tro att plattan redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i golvslingan.",
+              "floor_return_temp_entity": "Valfri. En givare i själva golvslingan (på en nedervåning med radiatorer, i radiatorkretsen): vattnet som kommer tillbaka från den kretsen, efter ackumulatortank eller shuntventil. Den används för att uppskatta hur mycket värme den kretsen håller. Använd inte värmepumpens egen returgivare: i en anläggning med ackumulatortank mäter den värmepumpens krets, långt varmare än den kretsen, och planen skulle tro att den redan är full och inte planera någon värme. Ett värde mer än 12 K över rummet ignoreras och ger ett reparationsmeddelande. Lämna tomt om det inte finns någon givare i den kretsen.",
               "heat_pump_switch_entity": "Valfritt. En strömbrytare som används för att stänga av värmepumpen under dyra timmar.",
               "lower_floor_temp_entity": "Valfritt, endast tvåzonsläge. En riktig givare på nedre plan. Utan en sådan planeras och ritas nedre plan efter vad rumsgivaren visar, så ett nedre plan som är varmare eller kallare än övre plan syns inte."
             }
@@ -911,7 +941,7 @@
               "external_heat_detection_enabled": "Upptäcker att tankarna blir varmare utan att värmepumpen går. Under tiden hålls planerad eldriven varmvattenberedning tillbaka — att betala för att värma vatten som redan värms gratis är det dyraste misstag som finns.",
               "external_heat_entity": "Har du en rökgastermostat eller en brytare på pannan, använd den. Den litas på framför den automatiska upptäckten åt båda hållen — den kan säga att en eld brinner, och den kan säga att den inte gör det. En brytare eller ett hjälpobjekt litas på tills du ändrar det. En rökgasgivare som rapporterar en temperatur litas på i en timme efter sin senaste rapport: en givare som fastnat på ett högt värde med tomt batteri skulle annars hålla tillbaka värmen i all evighet.",
               "external_heat_min_rise": "Höj om normal drift utlöser den. Att missa en brasa kostar en onödig uppvärmningscykel; att felaktigt anta en kan lämna dig utan varmvatten.",
-              "valve_outlet_temp_entity": "Temperaturen på det blandade flödet som lämnar ventilen som blandar ved- och värmepumpsvatten. Tillsammans med tankgivarna talar den om hur stor del av uppvärmningen en brasa täcker just nu, så att elvärmen kan stå tillbaka lika mycket i stället för allt eller inget.",
+              "valve_outlet_temp_entity": "Temperaturen på det blandade flödet som lämnar ventilen som blandar ved- och värmepumpsvatten. Tillsammans med tankgivarna talar den om hur stor del av uppvärmningen en brasa täcker just nu, så att elvärmen kan stå tillbaka lika mycket i stället för allt eller inget. Utan tvåtanksmodellen läses blandningens värmepumpssida från buffertankens temperaturgivare: saknas den ger en brasa ingen avräkning, om inte en kombitanks varmvattengivare ger ett värde.",
               "wood_furnace_efficiency": "Andel av vedens energi som når tanken, i procent.",
               "wood_lighting_lead_minutes": "Hur långt innan ett fönster där ved är billigare än värmepumpen pannan ska tändas, så att den är förbi uppeldningen och laddar tanken när fönstret börjar. Styr tändfönstret på sensorn Ved billigare än värmepump.",
               "wood_furnace_enabled": "Av döljer vedgivare, detektering och bränslepris; sparade värden ligger kvar. En ensam volym på 500 L slår inte på detta.",
@@ -1297,7 +1327,7 @@
             "data_description": {
               "compressor_freq_entity": "En number-entitet som exponerar kompressorfrekvensen, oftast från en Modbus- eller ESPHome-integration. Med den konfigurerad lär sig optimeraren en kW-per-Hz-karta och rekommenderar en frekvens — enbart observation tills du uttryckligen byter läget nedan till styrning.",
               "compressor_freq_sensor": "En sensor som bär kompressorns FAKTISKA frekvens, om din integration exponerar en separat. Många number-entiteter är börvärdesregister som bara ekar det senast skrivna värdet — läst från ett eko kan väktaren aldrig se någon avvikelse och den inlärda kartan följer börvärdet i stället för maskinen. Lämna tomt bara om number-entitetens tillstånd verkligen följer den riktiga frekvensen. Utan en number-entitet räcker den här sensorn ensam för att observera; styrning kräver number-entiteten.",
-              "flow_meter_entity": "En givare för vattenflödet i värmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samma vatten som värmepumpens framlednings- och returgivare, som den behöver, före varje shuntventil och vedtank. Med växelventil: placera den efter ventilen på värmesidan (rekommenderas: den ser aldrig varmvatten), eller före den och slå på ”omfattar varmvatten”. Den ger den uppmätta värmen pumpen levererar, bredvid varje effekt- eller frekvenssignal; en värmemängdsmätare eller värmeeffektmätare går före.",
+              "flow_meter_entity": "En givare för vattenflödet i värmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samma vatten som värmepumpens framlednings- och returgivare, som den behöver, före varje shuntventil och vedtank. Med växelventil: placera den efter ventilen på värmesidan (rekommenderas: den ser aldrig varmvatten), eller före den och slå på \"omfattar varmvatten\". Den ger den uppmätta värmen pumpen levererar, bredvid varje effekt- eller frekvenssignal; en värmemängdsmätare eller värmeeffektmätare går före.",
               "freq_control_mode": "Observera lär sig och rekommenderar men skriver aldrig. Byt till styrning först när du har validerat entiteten mot din verkliga hårdvara: skrivningar går via number.set_value, högst en per fem minuter, begränsade till entitetens eget intervall, och en rapporterad frekvens som avviker från den kommenderade i tre cykler ställer ner styrningen till observation igen. Styrning kräver number-entiteten.",
               "compressor_freq_min_hz": "Kompressorns frekvensintervall, som används när bara sensorn är konfigurerad eller när number-entiteten inte publicerar sitt eget minimum och maximum. Den inlärda kartan delas upp över det här intervallet.",
               "compressor_freq_max_hz": "Intervallets övre gräns. En number-entitets eget maximum går alltid före det här."
@@ -1349,7 +1379,7 @@
           "mode_leg_heat_min_minutes": "Pumpen stannar i värmedrift minst så här länge mellan två varmvattenkörningar; en kortare värmeperiod körs som varmvatten i stället. Varje byte till varmvatten kan på vissa installationer lösa ut pumpens eget skydd. 0 stänger av detta.",
           "mode_leg_dhw_min_minutes": "En varmvattenkörning är minst så här lång; en kortare förlängs. 0 stänger av detta.",
           "space_hysteresis_entity": "Valfritt. En sensor eller ett tal med pumpens egen starthysteres för uppvärmning som temperaturskillnad i K (°C läses likadant, °F räknas om; 0 till 20 K): dess styrning börjar värma först när målet ligger så mycket över vattnet. För ett framlednings- eller returbörvärde blir lyftet över det uppmätta vattnet på den lägsta planerade nivån då aldrig mindre, så ett planerat värmesteg är ett som pumpen startar. En styrning som bara publicerar själva startgränsen (till exempel en Luxtroniks Demand border, ingång 10107) behöver en mallsensor av returmålet minus den gränsen. Lämnas fältet tomt eller oläsbart gäller det konfigurerade lyftet.",
-          "dhw_hysteresis_entity": "Valfritt. En sensor eller ett tal med pumpens egen starthysteres för varmvatten som temperaturskillnad i K (°C läses likadant, °F räknas om; 0 till 20 K): pumpen startar en laddning först när tanken ligger under varmvattenbörvärdet minus detta. Planen lägger då ingen laddning på en varmare tank (en laddning som planerats för det aktuella steget behålls, eftersom den kan redan pågå; en desinfektionsladdning bedöms mot desinfektionstemperaturen), och pumploggen märker ett vilande varmvattensteg på en sådan tank not-startable i stället för idle-instead. Ett varmvattenminimum över den starttemperaturen kan pumpen inte hålla och ger en varning. Lämnas fältet tomt, oläsbart eller 0 antas varje planerad laddning starta.",
+          "dhw_hysteresis_entity": "Valfritt. En sensor eller ett tal med pumpens egen starthysteres för varmvatten som temperaturskillnad i K (°C läses likadant, °F räknas om; 0 till 20 K): pumpen startar en laddning först när tanken ligger under varmvattenbörvärdet minus detta. Planen lägger då ingen laddning på en varmare tank (en laddning som redan pågår i det aktuella steget behålls; en desinfektionsladdning bedöms mot desinfektionstemperaturen), och pumploggen märker ett vilande varmvattensteg på en sådan tank not-startable i stället för idle-instead. Ett varmvattenminimum över den starttemperaturen kan pumpen inte hålla och ger en varning. Lämnas fältet tomt, oläsbart eller 0 antas varje planerad laddning starta.",
           "heat_pump_defrost_entity": "Valfritt. På medan pumpen vänder cykeln för att smälta bort frost från utomhusbatteriet. Elen som köps under en avfrostning går till batteriet i stället för in i huset. Tänk på att många pumpar bara avfrågas med några minuters mellanrum, så korta avfrostningar missas helt: det här är ett stickprov på avfrostning, inte ett tidtagarur.",
           "heat_pump_online_entity": "Valfritt, men varmt rekommenderat för en molnansluten pump. På medan pumpen faktiskt går att nå. En molnintegration kan fortsätta publicera sina senast kända värden medan pumpen själv har tappat nätverket, vilket får alla andra givare att se alldeles färska ut. Det här är den enda signal som avslöjar det. Vid lokal anslutning (LAN) blir givarna otillgängliga av sig själva och fältet tillför då lite.",
           "heat_pump_fault_entity": "Valfritt. På medan pumpen larmar om ett fel. Optimeringen pausar sin inlärning medan den är på. Utan en feltextentitet sparas varje fels start och slut för Ladda ned diagnostik, med en numerisk avläsnings kod i hex.",
@@ -1358,7 +1388,7 @@
           "heat_pump_backup_heater_entity": "Valfritt. På medan pumpens egen elpatron går i värmekretsen. Resistiva kilowatt på mätaren betyder inte att kompressorn är ineffektiv, så medan detta är på slutar optimeringen läsa mätaren som ett mått på verkningsgrad. Värmen räknas fortfarande: det är verklig värme in i huset, och husets inlärning fortsätter. Framför allt användbart om din pump inte publicerar någon effektmätare alls, för då finns det annars inget sätt att märka patronen.",
           "heat_pump_dhw_booster_entity": "Valfritt. På medan elpatronen i varmvattenberedaren går. Hanteras på samma sätt som elpatronen för värme ovan, och varje gång den slår till noteras det dessutom som en varmvattenräddning - om de återkommer, och du har slagit på återkopplingen för elpatron, börjar planen värma beredaren något tidigare i stället för att betala resistiva priser för mellanskillnaden.",
           "heat_pump_capacity_limited_entity": "Valfritt. På medan pumpen går med sänkt kompressorvarvtal, vilket de flesta aggregat kallar nattläge eller tystläge. Vad pumpen drar och levererar då är inte vad den skulle göra obegränsad, så optimeringen slutar lära sig verkningsgrad och kapacitet av de intervallen. Den fortsätter använda den uppmätta effekten för kostnad och energiredovisning, eftersom en varvtalsbegränsad kompressor ändå drar exakt det mätaren säger.",
-          "heat_pump_supply_temp_entity": "Valfritt. Vattentemperaturen pumpen skickar ut till värmesystemet. Optimeringen läser av den och lär sig hur långt din anläggning ligger från modellens egen framledningskurva, till exempel en kurva som är brantare inställd än modellens. På egen hand registreras avvikelsen bara. Den påverkar planer och kostnader endast när \"Prissätt framledningstemperaturens lyft\" på sidan för värmesystemet är på; annars tar den inlärda verkningsgraden fortfarande upp det extra arbetet med att trycka ut varmare vatten. Mest användbart på en anläggning utan ackumulatortank, där pumpen matar radiatorerna eller golvslingorna direkt.",
+          "heat_pump_supply_temp_entity": "Valfritt. Vattentemperaturen pumpen skickar ut till värmesystemet. Optimeringen läser av den och lär sig hur långt din anläggning ligger från modellens egen framledningskurva, till exempel en kurva som är brantare inställd än modellens. På egen hand registreras avvikelsen bara. Den påverkar planer och kostnader endast när \"Prissätt framledningstemperaturens lyft (ingen shuntventil)\" på sidan för värmesystemet är på; annars tar den inlärda verkningsgraden fortfarande upp det extra arbetet med att trycka ut varmare vatten. Mest användbart på en anläggning utan ackumulatortank, där pumpen matar radiatorerna eller golvslingorna direkt.",
           "heat_pump_return_temp_entity": "Valfritt. Vattentemperaturen som kommer tillbaka till pumpen. Tänk på vilket rör det gäller: det är pumpens egen retur. På en anläggning där pumpen matar golvslingorna direkt är det också golvets retur, och kan vara samma givare som du redan valt för golvets returtemperatur. Bakom en ackumulatortank eller en shuntventil är det helt annat vatten, och att lägga pumpens retur i fältet för golvets retur ger en felaktig uppskattning av betongplattans temperatur.",
           "after_save": "Sparandet slår igenom direkt; detta val avgör vart dialogen går näst."
         }
@@ -1865,8 +1895,8 @@
         "tank_in_tank": "Tank-i-tank",
         "external_station": "Färskvattenmodul på ackumulatortanken",
         "custom": "Egen"
-        }
-      },
+      }
+    },
     "heat_curve_target_kind": {
       "options": {
         "offset": "Förskjutning (0 är neutral, flyktig)",
@@ -1909,7 +1939,7 @@
     },
     "pump_mode_unreadable": {
       "title": "Värmepumpens driftlägesenhet rapporterar inte",
-      "description": "Enheten du valt för värmepumpens driftläge har inte gått att läsa på över {hours} timmar. Det senaste läget den rapporterade var ”{mode}”, och fram tills nu har planen fortfarande hållits till vad det läget klarar. Så är det inte längre: ett driftläge som ingen kunnat läsa på timmar säger inget om vad pumpen gör, och att fortsätta stänga av värme eller varmvatten utifrån det vore att låta dig frysa på en död givares ord. Planen utgår återigen från att pumpen klarar allt, precis som innan du konfigurerade enheten. Kontrollera att enheten fortfarande finns och är tillgänglig, eller töm fältet om du inte vill använda den. Meddelandet försvinner så snart enheten rapporterar igen."
+      "description": "Enheten du valt för värmepumpens driftläge har inte gått att läsa på över {hours} timmar. Det senaste läget den rapporterade var \"{mode}\", och fram tills nu har planen fortfarande hållits till vad det läget klarar. Så är det inte längre: ett driftläge som ingen kunnat läsa på timmar säger inget om vad pumpen gör, och att fortsätta stänga av värme eller varmvatten utifrån det vore att låta dig frysa på en död givares ord. Planen utgår återigen från att pumpen klarar allt, precis som innan du konfigurerade enheten. Kontrollera att enheten fortfarande finns och är tillgänglig, eller töm fältet om du inte vill använda den. Meddelandet försvinner så snart enheten rapporterar igen."
     },
     "dhw_disinfection_switch_lost": {
       "title": "Pumpens desinfektionsbrytare kan fortfarande vara på",
@@ -1965,7 +1995,7 @@
     },
     "lower_floor_modelled": {
       "title": "Temperaturen på nedre plan är modellerad, inte uppmätt",
-      "description": "Tvåzonsplanering är på och ingen givare för nedre plan är konfigurerad, så nedre zonen utgår från rumsgivaren och räknas därefter fram av den termiska modellen — kurvan “Nedre plan (modellerad)” i plandiagrammet. Så måste zonen planeras utan givare, och det är inget returgivaren kan bidra med: returvattnet ligger 3–9 K över rummet det värmer, så det används till uppskattningen av plattan, vilket är det som det verkligen är ett mått på. Det en modellerad zon inte kan göra är att korrigera sig själv, så under en lång köldperiod kan den glida ifrån det verkliga nedre planet. Ange “Givare för temperaturen på nedre plan” under zonalternativen så sluts den kretsen; då försvinner meddelandet."
+      "description": "Tvåzonsplanering är på och ingen givare för nedre plan är konfigurerad, så nedre zonen utgår från rumsgivaren och räknas därefter fram av den termiska modellen — kurvan \"Nedre plan (modellerad)\" i plandiagrammet. Så måste zonen planeras utan givare, och det är inget returgivaren kan bidra med: returvattnet ligger 3–9 K över rummet det värmer, så det används till uppskattningen av plattan, vilket är det som det verkligen är ett mått på. Det en modellerad zon inte kan göra är att korrigera sig själv, så under en lång köldperiod kan den glida ifrån det verkliga nedre planet. Ange \"Givare för temperaturen på nedre plan\" under zonalternativen så sluts den kretsen; då försvinner meddelandet."
     },
     "valve_target_above_comfort": {
       "title": "Ventilens börvärde över komfortintervallet",
@@ -1997,11 +2027,11 @@
     },
     "pump_mode_cooling": {
       "title": "Värmepumpens läge visar kyla medan planen begär värme",
-      "description": "Värmepumpens driftläge visar ”{mode}”, och planen eller en boost begär värme av pumpen. Kyla lämnas åt dig: så länge läget visar kyla slår optimeraren varken på eller av pumpen och ändrar varken dess läge eller börvärden, så pumpen värmer inte huset. Om den ska värma, välj ett värmeläge på pumpen eller i dess app; ett strömavbrott, en återanslutning eller en felåterställning kan lämna pumpen i kylläge. Meddelandet försvinner så snart läget inte längre visar kyla."
+      "description": "Värmepumpens driftläge visar \"{mode}\", och planen eller en boost begär värme av pumpen. Kyla lämnas åt dig: så länge läget visar kyla slår optimeraren varken på eller av pumpen och ändrar varken dess läge eller börvärden, så pumpen värmer inte huset. Om den ska värma, välj ett värmeläge på pumpen eller i dess app; ett strömavbrott, en återanslutning eller en felåterställning kan lämna pumpen i kylläge. Meddelandet försvinner så snart läget inte längre visar kyla."
     },
     "pump_mode_cooling_kept": {
       "title": "Värmepumpen stannar i kylläge efter att optimeraren skrivit ett värmeläge",
-      "description": "Ingen kylkrets är på, så optimeraren skrev ett värmeläge till pumpen, men dess driftläge visar fortfarande ”{mode}”, och så länge det gör det värmer pumpen inte huset. Optimeraren skriver det igen var 5:e minut. Kontrollera att pumpen tar emot lägesändringar från Home Assistant, eller välj ett värmeläge på pumpen eller i dess app. Meddelandet försvinner så snart läget inte längre visar kyla."
+      "description": "Ingen kylkrets är på, så optimeraren skrev ett värmeläge till pumpen, men dess driftläge visar fortfarande \"{mode}\", och så länge det gör det värmer pumpen inte huset. Optimeraren skriver det igen var 5:e minut. Kontrollera att pumpen tar emot lägesändringar från Home Assistant, eller välj ett värmeläge på pumpen eller i dess app. Meddelandet försvinner så snart läget inte längre visar kyla."
     },
     "pump_write_ignored": {
       "title": "Värmepumpen behåller inte en inställning som optimeraren skrev",
@@ -2588,6 +2618,10 @@
         "silent_mode_power_fraction": {
           "name": "Tyst effektfaktor",
           "description": "Andelen av märkeffekten som värmepumpen behåller inom ett tyst fönster, 0,6 till 1,0 (ett lägre värde höjs till 0,6); ett uppmätt tystlägestak, där pumpen har ett, används i stället. 1,0 begränsar inget."
+        },
+        "entry_id": {
+          "name": "Konfigurationspost",
+          "description": "Begränsa ändringen till en värmepump. Utelämna för att gälla alla."
         }
       }
     },

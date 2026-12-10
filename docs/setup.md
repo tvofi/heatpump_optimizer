@@ -299,7 +299,7 @@ Two details worth knowing:
 **Continue setup** walks the original pages. The first asks for the
 temperatures:
 
-![The Temperature Settings page: seven sliders for target, minimum, maximum, day and night comfort, and the day's hours](img/setup/07-wizard-temperatures.png)
+![The Temperature settings page: seven sliders for target, minimum, maximum, day and night comfort, and the day's hours](img/setup/07-wizard-temperatures.png)
 
 *The gap between the comfort temperatures and the minimum is what makes savings possible:
 the wider it is, the more the house can coast through expensive hours.*

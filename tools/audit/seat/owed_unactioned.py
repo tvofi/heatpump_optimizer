@@ -2,7 +2,7 @@
 """Say which tick OWED lines have outlived a sweep with no live acknowledgement.
 
     python3 -I tools/audit/seat/owed_unactioned.py --tick <tick.txt> --state <state.json> \
-        [--acks <file>]... [--after 2] [--max-board-min 20] [--now <ISO>] [--no-write]
+        [--acks <file>]... [--churn <digest/jobs/churn>] [--after 2] [--max-board-min 20] [--now <ISO>] [--no-write]
     python3 -I tools/audit/seat/owed_unactioned.py --self-test
 
 WHY THIS EXISTS (dev/audit/rca/R10-RCA-OWED-UNACTIONED.md). The tick prints its
@@ -37,6 +37,17 @@ acknowledgement, and logging the tool's output acknowledges nothing. An acknowle
 most 12, the owner's OWNER FLAG threshold), so a handled line comes back and the
 handling is checked again. Free text in a queue file is not an acknowledgement.
 
+THE CHURN LEVEL (`--churn`, R11-CHURN-GUARD). The beat's churn row writes every flagged open
+pull request's `CHURN[-CP] #<n> <head8> ep=<k> ...` line (churn_guard.py) to its level file; each
+keys `churn:#<n>` with the id `<head8>.ep<k>`, counted per sweep as board lines are, and is
+acknowledged, exactly and never by prefix, by
+
+    DISPOSED CHURN <UTC ISO> #<n> <head8> ep=<k> [ttl=<hours>] <action taken; what it waits on>
+
+under OWED-ACK's rules, so a new head or a new episode re-raises. A missing level file is no
+flagged pull request; a `churn: UNREADABLE` level keys `churn:unreadable` (no id), owed until
+the row reads again; a line it cannot key is exit 2.
+
 EXIT. 0: no owed key is unactioned. 1: the UNACTIONED block, oldest first, each
 with a ready OWED-ACK line to fill in -- the sweep is not done. 2: cannot say --
 no tick file, no provenance line, a board older than --max-board-min, an owed
@@ -61,6 +72,8 @@ REF = re.compile(r"\b(?:refs/heads/)?(?:handoff-body|handoff|design)/(\S+)")
 # echo is not an acknowledgement, and a reason still holding a `<placeholder>` is refused.
 ACK = re.compile(r"^\s*(?:[-*]\s+)?OWED-ACK (\S+) (\S+) (\S+)(?: ttl=(\S+))? +(\S.*)$")
 PLACEHOLDER = re.compile(r"<[^<>]*>")
+CHURN = re.compile(r"^CHURN(?:-CP)? (#\d+) ([0-9a-f]{8}) ep=(\d+) ")
+DISPOSED = re.compile(r"^\s*(?:[-*]\s+)?DISPOSED CHURN (\S+) (#\d+) ([0-9a-f]{8}) ep=(\d+)(?: ttl=(\S+))? +(\S.*)$")
 ID_FLOOR = 7  # an id shorter than this covers a sha only by being the whole id
 TTL_DEFAULT, TTL_MAX = 1.0, 12.0
 
@@ -127,6 +140,25 @@ def key_of(line: str) -> "tuple[str, list[str]]":
     raise Unreadable(f"an owed line names no topic or pull request: {line[:120]}")
 
 
+def churn_keys(text: str) -> dict:
+    """{`churn:#<n>`: {"shas": [<head8>.ep<k>], "lines": [...]}} of the churn row's level."""
+    keys: dict = {}
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        m = CHURN.match(line)
+        if m:
+            k, ids = f"churn:{m.group(1)}", [f"{m.group(2)}.ep{m.group(3)}"]
+        elif line.startswith("churn: UNREADABLE"):
+            k, ids = "churn:unreadable", []
+        else:
+            raise Unreadable(f"a churn line it cannot key: {line[:120]}")
+        e = keys.setdefault(k, {"shas": [], "lines": []})
+        e["shas"] += [i for i in ids if i not in e["shas"]]
+        e["lines"].append(line)
+    return keys
+
+
 def board(text: str) -> "tuple[dt.datetime, dict]":
     lines = text.splitlines()
     m = BOARD.match(lines[0]) if lines else None
@@ -147,11 +179,15 @@ def acks(texts: list, now: dt.datetime) -> "tuple[dict, list[str]]":
     live, refused = {}, []
     for name, text in texts:
         for n, line in enumerate(text.splitlines(), 1):
-            if "OWED-ACK" not in line:
+            if "OWED-ACK" not in line and "DISPOSED CHURN" not in line:
                 continue
-            m = ACK.search(line)
+            disposed = "OWED-ACK" not in line
+            m = _Disposed.of(DISPOSED.search(line)) if disposed else ACK.search(line)
             why = None
-            if not m:
+            if not m and disposed:
+                why = ("not a line of its own: `DISPOSED CHURN <UTC ISO> #<n> <head8> ep=<k> [ttl=<h>] "
+                       "<action>`")
+            elif not m:
                 why = ("not a line of its own: `OWED-ACK <UTC ISO> <key> <id> [ttl=<h>] <reason>` "
                        "(the tool's own `ack:` echo is not one)")
             elif PLACEHOLDER.search(m.group(5)):
@@ -175,10 +211,25 @@ def acks(texts: list, now: dt.datetime) -> "tuple[dict, list[str]]":
     return live, refused
 
 
+class _Disposed:
+    """A DISPOSED CHURN match in ACK's group shape: (stamp, churn:#<n>, <head8>.ep<k>, ttl, reason)."""
+
+    def __init__(self, d):
+        self.parts = (None, d.group(1), f"churn:{d.group(2)}", f"{d.group(3)}.ep{d.group(4)}", d.group(5), d.group(6))
+
+    @classmethod
+    def of(cls, d):
+        return cls(d) if d else None
+
+    def group(self, i):
+        return self.parts[i]
+
+
 def run(tick: str, state_path: str, ack_texts: list, now: dt.datetime, after: int,
-        max_board_min: float, write: bool, out) -> int:
+        max_board_min: float, write: bool, out, churn: str = "") -> int:
     try:
         when, keys = board(tick)
+        keys.update(churn_keys(churn))
     except (Unreadable, ValueError) as e:
         out(f"UNREADABLE: {e}")
         return 2
@@ -225,7 +276,8 @@ def run(tick: str, state_path: str, ack_texts: list, now: dt.datetime, after: in
     for k, s in sorted(seen.items(), key=lambda kv: (kv[1]["first"], kv[0])):
         ids = keys[k]["shas"]
         cover = [a for a in live.get(k, []) if (a[0] == "-" and not ids) or any(
-            x == a[0] or (len(a[0]) >= ID_FLOOR and (x.startswith(a[0]) or a[0].startswith(x)))
+            x == a[0] or (not k.startswith("churn:") and len(a[0]) >= ID_FLOOR
+                          and (x.startswith(a[0]) or a[0].startswith(x)))
             for x in ids)]
         if cover:
             acked.append((k, max(cover, key=lambda a: a[1])))
@@ -244,7 +296,11 @@ def run(tick: str, state_path: str, ack_texts: list, now: dt.datetime, after: in
         for line in keys[k]["lines"]:
             out(f"      {line[:200]}")
         sha = keys[k]["shas"][0] if keys[k]["shas"] else "-"
-        out(f"      ack: OWED-ACK <UTC> {k} {sha} ttl=1 <next action, by whom; what it waits on>")
+        if k.startswith("churn:#"):
+            h8, ep = sha.split(".ep")
+            out(f"      ack: DISPOSED CHURN <UTC> {k[len('churn:'):]} {h8} ep={ep} ttl=1 <action taken; what it waits on>")
+        else:
+            out(f"      ack: OWED-ACK <UTC> {k} {sha} ttl=1 <next action, by whom; what it waits on>")
     return 1
 
 
@@ -275,11 +331,11 @@ def self_test() -> int:
              "9328902275ba97b94d71f1778cf23f1eb2df031c Fix review: blocked")
 
     with tempfile.TemporaryDirectory() as d:
-        def go(text, acks_=(), now=None, state="s.json", after=2, write=True):
+        def go(text, acks_=(), now=None, state="s.json", after=2, write=True, churn=""):
             lines: list = []
             rc = run(text, os.path.join(d, state), [("acks", a) for a in acks_],
                      now or utc(BOARD.match(text).group(1)) + dt.timedelta(minutes=1),
-                     after, 20, write, lines.append)
+                     after, 20, write, lines.append, churn)
             return rc, "\n".join(lines)
 
         # keying: one obligation per topic or pull request, whatever the line's shape
@@ -451,6 +507,37 @@ def self_test() -> int:
         check("null control: a board without the levels keys as before", set(board(
             tick(t0, beatd, held, disp, review, event))[1]) == {"r10-orch-beatd", "triage-s7-batch49",
                                                                  "#2896", "#2920"})
+        # R11-CHURN-GUARD: the churn row's level, keyed churn:#<n> on <head8>.ep<k>
+        cl = "CHURN-CP #3907 9a1622a9 ep=1 score=45 MAIN-ABSORB RR,LV B72=1 B24=0 H72=13 RR=3 LV=909299b6 hold-owed"
+        c0 = t0 + dt.timedelta(hours=8)
+        _, kc = board(tick(c0))
+        kc.update(churn_keys(cl + "\nCHURN #4099 3094bcb7 ep=12 score=0 REVIEW-BLOCK B24 B72=2 B24=2:x H72=3 RR=0 LV=-\n"))
+        check("churn: a CHURN-CP and a CHURN line key churn:#<n> on <head8>.ep<k>",
+              kc == {"churn:#3907": {"shas": ["9a1622a9.ep1"], "lines": [cl]},
+                     "churn:#4099": {"shas": ["3094bcb7.ep12"], "lines": [kc["churn:#4099"]["lines"][0]]}})
+        go(tick(c0), state="ch.json", churn=cl)
+        rcc, oc = go(tick(c0 + dt.timedelta(minutes=10)), state="ch.json", churn=cl)
+        check("churn: unactioned on the second sweep, with a ready DISPOSED CHURN line",
+              rcc == 1 and "churn:#3907  sweeps=2" in oc
+              and "ack: DISPOSED CHURN <UTC> #3907 9a1622a9 ep=1 ttl=1 " in oc)
+        disp = [f"DISPOSED CHURN {(c0 + dt.timedelta(minutes=15)).isoformat()} #3907 9a1622a9 ep=1 ttl=2 "
+                "held in cloud-handoff-hold; the train fronts it at its merge verdict"]
+        rcd, od = go(tick(c0 + dt.timedelta(minutes=20)), disp, state="ch.json", churn=cl)
+        check("churn: a DISPOSED CHURN line covers its (#n, head8, ep)", rcd == 0 and "1 acknowledged" in od)
+        for what, moved in (("a new head", cl.replace("9a1622a9", "7cd654bd")),
+                            ("a new episode", cl.replace("ep=1 ", "ep=2 ")),
+                            ("an episode the old id prefixes", cl.replace("ep=1 ", "ep=12 "))):
+            rce, _ = go(tick(c0 + dt.timedelta(minutes=30)), disp, state=f"ch-{what}.json", after=1, churn=moved)
+            check(f"churn: {what} re-raises past the disposition", rce == 1)
+        echo = ["      ack: DISPOSED CHURN 2026-10-29T01:00:00Z #3907 9a1622a9 ep=1 ttl=1 a real action"]
+        rcf, of_ = go(tick(c0 + dt.timedelta(minutes=30)), echo, state="ch-echo.json", after=1, churn=cl)
+        check("churn: the tool's indented echo of a disposition is refused and covers nothing",
+              rcf == 1 and "REFUSED ack" in of_)
+        rcu, ou = go(tick(c0), state="ch-un.json", after=1, churn="churn: UNREADABLE fetch: refused\n")
+        check("churn: an UNREADABLE level is owed as churn:unreadable", rcu == 1 and "churn:unreadable  sweeps=1" in ou)
+        check("churn: a level line it cannot key is exit 2",
+              go(tick(c0), state="ch-bad.json", churn="CHURN #x nothing\n")[0] == 2)
+        check("churn null: no level keys as before", board(tick(c0))[1] == {} and go(tick(c0), state="ch-0.json")[0] == 0)
         with open(os.path.join(d, "entry.json"), "w", encoding="utf-8") as fh:
             json.dump({"board": None, "keys": {"r10-orch-beatd": {"sweeps": 2}}}, fh)
         check("a malformed state entry: exit 2", go(tick(t0, beatd), state="entry.json")[0] == 2)
@@ -464,6 +551,7 @@ def main(argv: list) -> int:
     ap.add_argument("--tick")
     ap.add_argument("--state")
     ap.add_argument("--acks", action="append", default=[])
+    ap.add_argument("--churn", help="the beat churn row's level file (digest/jobs/churn)")
     ap.add_argument("--after", type=int, default=2)
     ap.add_argument("--max-board-min", type=float, default=20.0)
     ap.add_argument("--now")
@@ -481,11 +569,15 @@ def main(argv: list) -> int:
         for p in a.acks:
             with open(p, encoding="utf-8", errors="replace") as fh:
                 texts.append((os.path.basename(p), fh.read()))
+        churn = ""
+        if a.churn and os.path.exists(a.churn):  # the row writes no file until it flags a pull request
+            with open(a.churn, encoding="utf-8", errors="replace") as fh:
+                churn = fh.read()
     except OSError as e:
         print(f"UNREADABLE: {e}")
         return 2
     now = utc(a.now) if a.now else dt.datetime.now(dt.timezone.utc)
-    return run(tick, a.state, texts, now, a.after, a.max_board_min, not a.no_write, print)
+    return run(tick, a.state, texts, now, a.after, a.max_board_min, not a.no_write, print, churn)
 
 
 if __name__ == "__main__":

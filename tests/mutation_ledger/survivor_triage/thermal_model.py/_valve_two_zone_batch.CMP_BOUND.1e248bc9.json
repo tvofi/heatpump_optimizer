@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_batch CMP_BOUND 1e248bc9",
+  "old": "    cond_scale = (drawn > delivered) & (delivered > 0.0)",
+  "reason": "Equivalent, both mutants of the line. `drawn >= delivered` adds only drawn == delivered, where `scale` is delivered / drawn = 1.0 exactly (x / x is 1.0 for any finite non-zero float), so q * 1.0 is unchanged. `delivered >= 0.0` adds only delivered == 0, where `scale` is 0 / drawn = 0.0 (drawn > 0 in the selected arm) and `zero` is 0.0 already, so the product is 0.0 either way. The bound sits in `_valve_two_zone_batch`, lifted out of `simulate_trajectory_batch` unchanged by R11-OUTSIDE-HYBRID-SOURCE (#4001, Markus8510), which re-keyed the site; mutation-autofix reported it alive at eaaca4829d (run 47525773240), and a hand drive against tests/features_model.py left it alive at 759b97a991.",
+  "verdict": "equivalent"
+}

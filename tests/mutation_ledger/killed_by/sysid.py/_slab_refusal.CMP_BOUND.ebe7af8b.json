@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_slab_refusal CMP_BOUND ebe7af8b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if not (-0.5 <= gains_kw <= 2.0):",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): both CMP_BOUND mutants (`-0.5 < gains_kw`, `gains_kw < 2.0`) fails the `R11-MUTPIN-sysid ebe7af8b` check of tests/guard_pins.py, which requires gains of exactly -0.5 and 2.0 kW to be accepted; NULL mutant survived."
+}

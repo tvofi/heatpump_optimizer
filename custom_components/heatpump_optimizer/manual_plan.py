@@ -58,8 +58,16 @@ class ManualPlanError(ValueError):
 
     A plain ``ValueError`` subclass on purpose: this module stays Home
     Assistant-free, so the service layer is what turns this into the
-    ``ServiceValidationError`` the user actually sees.
+    ``ServiceValidationError`` the user actually sees: the
+    ``manual_plan_<reason>`` translation key, filled from ``placeholders``,
+    which hold only the caller's own values. The message is the English log
+    line.
     """
+
+    def __init__(self, message: str, *, reason: str, **placeholders: str) -> None:
+        super().__init__(message)
+        self.reason = reason
+        self.placeholders = placeholders
 
 
 def _instant(when: datetime) -> float:
@@ -91,11 +99,17 @@ def _parse_dt(value: Any, reference: datetime) -> datetime:
     if isinstance(value, datetime):
         return _coerce_awareness(value, reference)
     if not isinstance(value, str):
-        raise ManualPlanError(f"expected an ISO 8601 datetime, got {value!r}")
+        raise ManualPlanError(
+            f"expected an ISO 8601 datetime, got {value!r}",
+            reason="invalid_datetime", value=str(value),
+        )
     try:
         parsed = datetime.fromisoformat(value)
     except ValueError as err:
-        raise ManualPlanError(f"could not parse datetime {value!r}: {err}") from err
+        raise ManualPlanError(
+            f"could not parse datetime {value!r}: {err}",
+            reason="invalid_datetime", value=value,
+        ) from err
     return _coerce_awareness(parsed, reference)
 
 
@@ -113,20 +127,23 @@ def parse_channel(raw: Any, reference: datetime) -> list[Slot] | None:
         return None
     if not isinstance(raw, (list, tuple)):
         raise ManualPlanError(
-            "slots must be a list of {start, end} objects or omitted entirely"
+            "slots must be a list of {start, end} objects or omitted entirely",
+            reason="slots_not_a_list",
         )
 
     slots: list[Slot] = []
     for item in raw:
         if not isinstance(item, dict) or "start" not in item or "end" not in item:
             raise ManualPlanError(
-                f"each slot must be an object with 'start' and 'end', got {item!r}"
+                f"each slot must be an object with 'start' and 'end', got {item!r}",
+                reason="invalid_slot", slot=repr(item),
             )
         start = _parse_dt(item["start"], reference)
         end = _parse_dt(item["end"], reference)
         if end <= start:
             raise ManualPlanError(
-                f"slot end {item['end']!r} is not after its start {item['start']!r}"
+                f"slot end {item['end']!r} is not after its start {item['start']!r}",
+                reason="end_not_after_start", start=str(item["start"]), end=str(item["end"]),
             )
         slots.append((start, end))
 
@@ -136,7 +153,9 @@ def parse_channel(raw: Any, reference: datetime) -> list[Slot] | None:
             raise ManualPlanError(
                 "slots overlap: "
                 f"{prev_start.isoformat()}–{prev_end.isoformat()} and "
-                f"{next_start.isoformat()} onwards"
+                f"{next_start.isoformat()} onwards",
+                reason="slots_overlap", start=prev_start.isoformat(),
+                end=prev_end.isoformat(), next_start=next_start.isoformat(),
             )
     return slots
 
@@ -249,11 +268,15 @@ class ManualOverride:
         """
         raw_expiry = data.get("expires_at")
         if not isinstance(raw_expiry, str):
-            raise ManualPlanError("stored override has no expiry")
+            raise ManualPlanError(
+                "stored override has no expiry", reason="invalid_datetime", value=str(raw_expiry)
+            )
         try:
             expires_at = datetime.fromisoformat(raw_expiry)
         except ValueError as err:
-            raise ManualPlanError(f"bad stored expiry {raw_expiry!r}") from err
+            raise ManualPlanError(
+                f"bad stored expiry {raw_expiry!r}", reason="invalid_datetime", value=raw_expiry
+            ) from err
 
         space_slots = parse_channel(data.get("space_slots"), expires_at)
         dhw_slots = parse_channel(data.get("dhw_slots"), expires_at)
@@ -294,7 +317,8 @@ def build_override(
     expires_ref = _coerce_awareness(expires_at, now)
     if _instant(expires_ref) <= _instant(now):
         raise ManualPlanError(
-            f"expires_at {expires_at.isoformat()} is not in the future"
+            f"expires_at {expires_at.isoformat()} is not in the future",
+            reason="expiry_not_future", expires_at=expires_at.isoformat(),
         )
     # D1-s2-54 (round 9): the expiry is clamped to the manual-plan window
     # here, at the one constructor every apply goes through, so no override
@@ -317,7 +341,9 @@ def build_override(
             raise ManualPlanError(
                 f"{_channel} slot at {_slots[-1][0].isoformat()} starts "
                 f"beyond the manual-plan window "
-                f"({MANUAL_PLAN_WINDOW_HOURS} hours from now)"
+                f"({MANUAL_PLAN_WINDOW_HOURS} hours from now)",
+                reason="slot_beyond_window", start=_slots[-1][0].isoformat(),
+                hours=str(MANUAL_PLAN_WINDOW_HOURS),
             )
     return ManualOverride(
         space_slots=space,

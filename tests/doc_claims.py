@@ -51,6 +51,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import collections
+import fnmatch
 import itertools
 import json
 import os
@@ -1696,8 +1697,26 @@ def exception_raise_census(
                 if key is None:
                     missing.append(f"{where} {callee}() names no key")
             if key is not None:
-                keys.add(key.value if isinstance(key, ast.Constant) else f"<{where}>")
+                keys |= _key_shapes(key, where)
     return total, missing, keys
+
+
+def _key_shapes(key: ast.AST, where: str) -> set[str]:
+    """The keys a ``translation_key`` argument can name: a literal, either arm
+    of a conditional, or an f-string as a glob (``f"windows_{r}"`` reads
+    ``windows_*``). Any other expression is ``<where>``, which no catalogue has."""
+    if isinstance(key, ast.Constant) and isinstance(key.value, str):
+        return {key.value}
+    if isinstance(key, ast.IfExp):
+        return _key_shapes(key.body, where) | _key_shapes(key.orelse, where)
+    if isinstance(key, ast.JoinedStr):
+        return {"".join(v.value if isinstance(v, ast.Constant) else "*" for v in key.values)}
+    return {f"<{where}>"}
+
+
+def _absent_keys(keys: set[str], catalogue: set[str]) -> list[str]:
+    """The raised keys a catalogue lacks; a glob is absent when it matches none."""
+    return sorted(k for k in keys if not (fnmatch.filter(catalogue, k) if "*" in k else k in catalogue))
 
 
 # Self-test fixtures: synthetic modules with every defect shape the censuses
@@ -1791,6 +1810,8 @@ def sites():
     raise ServiceValidationError(translation_domain=DOMAIN, translation_key="a")
     raise exceptions.UpdateFailed(translation_domain=DOMAIN, translation_key="b")
     _raise_helper("c", "m")
+    raise ServiceValidationError(translation_domain=DOMAIN, translation_key=f"d_{x}")
+    raise ServiceValidationError(translation_domain=DOMAIN, translation_key="e" if x else "f")
     raise ValueError("not in the family")
 """
 
@@ -1825,8 +1846,14 @@ def check_census_self_test() -> None:
     )
     R.check(
         "the exception census passes a translated module (null control)",
-        exception_raise_census(_fixture(_RAISE_CLEAN)) == (3, [], {"a", "b", "c"}),
+        exception_raise_census(_fixture(_RAISE_CLEAN)) == (5, [], {"a", "b", "c", "d_*", "e", "f"}),
         repr(exception_raise_census(_fixture(_RAISE_CLEAN))),
+    )
+    R.check(
+        "a raised f-string key is present only when the catalogue has a key it matches "
+        "(null control: d_x matches d_*, an absent literal and an unread <where> do not)",
+        _absent_keys({"d_*", "e", "<m.py:9>"}, {"d_x", "e"}) == ["<m.py:9>"]
+        and _absent_keys({"d_*", "e"}, {"dx", "f"}) == ["d_*", "e"],
     )
 
 
@@ -1870,7 +1897,7 @@ def check_quality_scale() -> None:
         ("translations/en.json", PKG / "translations" / "en.json"),
         *((f"translations/{l}.json", PKG / "translations" / f"{l}.json") for l in TRANSLATED_LANGS),
     ):
-        absent = sorted(keys - _exception_keys(path))
+        absent = _absent_keys(keys, _exception_keys(path))
         R.check(f"{label} has an exceptions entry for every raised key", not absent, repr(absent))
 
 
@@ -5037,6 +5064,50 @@ def menu_title_mismatches(strings: dict) -> tuple[int, list[str]]:
     return pairs, bad
 
 
+#: R11-D12-WOOD-MIX-PROBE-TEXT (design W5): per language, its two-tank-model term, wood term and buffer-tank term.
+_WOOD_MIX_TERMS = {"en": ("two-tank model", "wood", "buffer tank"), "sv": ("tvåtanksmodellen", "ved", "buffertank"),
+                   "de": ("Zwei-Speicher-Modell", "Holz", "Pufferspeicher")}
+
+
+def _json_dicts(node):
+    if isinstance(node, dict):
+        yield node
+        for v in node.values():
+            yield from _json_dicts(v)
+
+
+def wood_mix_probe_text_gaps(rel: str, cat: dict) -> list:
+    """The (catalogue, defect) pairs one catalogue leaves open (R11-D12-WOOD-MIX-PROBE-TEXT)."""
+    lang = "en" if rel == "strings.json" else rel.rsplit("/", 1)[1].removesuffix(".json")
+    terms = _WOOD_MIX_TERMS.get(lang)
+    descs = {key: [n["data_description"][key].casefold() for n in _json_dicts(cat)
+                   if isinstance(n.get("data_description"), dict) and key in n["data_description"]]
+             for key in ("buffer_tank_temp_entity", "valve_outlet_temp_entity")}
+    two, wood, buf = (t.casefold() for t in terms or ("", "", ""))
+    return [(rel, what) for what, ok in (
+        ("no terms for language %r" % lang, terms is not None),
+        ("a description key missing", all(descs.values())),
+        ("buffer description silent on the wood mix off the two-tank model",
+         terms is not None and all(two in d and wood in d for d in descs["buffer_tank_temp_entity"])),
+        ("valve-outlet description does not name the buffer probe off the two-tank model",
+         terms is not None and all(two in d and buf in d for d in descs["valve_outlet_temp_entity"]))) if not ok]
+
+
+def check_wood_mix_probe_text() -> None:
+    """Off the two-tank model a wood install's mix credit needs the buffer probe (or a combi tank's hot-water probe).
+
+    The behaviour is pinned by tests/features.py's R11-D12-wood-hp-tank-probe matrix (every non-two-tank cell with no
+    buffer probe reads hp_tank_temp None: no free heat, no wood energy); this pins that both setup descriptions say so,
+    in strings.json and every shipped catalogue, matched case-blind. A shipped language missing from the table fails.
+    """
+    R.section("R11-D12-WOOD-MIX-PROBE-TEXT: the wood mix's buffer-probe role is named at setup")
+    off = [bad for rel in ("strings.json", *SHIPPED_CATALOGUES)
+           for bad in wood_mix_probe_text_gaps(rel, json.loads((PKG / rel).read_text("utf-8")))]
+    R.check("R11-D12-WOOD-MIX-PROBE-TEXT: the buffer-probe and valve-outlet descriptions name the buffer probe as the wood "
+            "mix's cold side off the two-tank model, in strings.json and every shipped catalogue",
+            len(SHIPPED_CATALOGUES) >= 3 and not off, "catalogues=%r off=%r" % (SHIPPED_CATALOGUES, off))
+
+
 def check_docs_strings_residue() -> None:
     R.section("reader text against the code that produces it (R10-DOCS-STRINGS-RESIDUE carries 5 to 13)")
     import inspect
@@ -5802,6 +5873,7 @@ def main() -> int:
     check_late_delta_claims()
     check_flow_text_claims()
     check_docs_strings_residue()
+    check_wood_mix_probe_text()
     check_stateless()
     check_combi_dhw_split()
     check_ha_free_imports()

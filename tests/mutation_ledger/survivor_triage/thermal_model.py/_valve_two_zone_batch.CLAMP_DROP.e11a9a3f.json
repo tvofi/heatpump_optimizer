@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_batch CLAMP_DROP e11a9a3f",
+  "old": "            drawn, np.maximum(available, 0.0)",
+  "reason": "Equivalent: with the clamp dropped, a negative `available` makes `delivered` negative instead of 0. Both values read the same through every use: `cond_scale` needs `delivered > 0.0` (False for either), and `zero` is 0.0 for `delivered <= 0.0` (True for either), so `q_rad` and `q_floor` are zeroed alike; `delivered` is not returned. The bound sits in `_valve_two_zone_batch`, lifted out of `simulate_trajectory_batch` unchanged by R11-OUTSIDE-HYBRID-SOURCE (#4001, Markus8510), which re-keyed the site; mutation-autofix reported it alive at eaaca4829d (run 47525773240), and a hand drive against tests/features_model.py left it alive at 759b97a991.",
+  "verdict": "equivalent"
+}

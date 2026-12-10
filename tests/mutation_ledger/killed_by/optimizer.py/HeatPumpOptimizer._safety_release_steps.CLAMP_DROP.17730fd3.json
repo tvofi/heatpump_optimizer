@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CLAMP_DROP 17730fd3",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            for i in range(min(len(result.dhw_power_schedule), len(req))):",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CLAMP_DROP (`for i in range((len(result.dhw_power_schedule))):`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 17730fd3 short tank requirement read on the overlap'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

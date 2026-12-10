@@ -17,8 +17,9 @@ model=M seat=S` (`header`; `-` for a field that does not apply) into the seat's
 first message, at a line's start or after a space. `collect` reads it from the
 first user message of each transcript, and from no later one. The paths that
 write it: every cloud seat is fired with a `cloud_dispatch.render` event, and
-`render` ends that event's first line with the key, the stub `publish_seat`
-fires included. Residue, by category: a local seat spawned by a host session's
+`render` ends that event's seat line, the first after cloud_dispatch.SEAT_MARKER
+(the role's constant block comes first, R11-PROMPT-CACHE), with the key, the stub
+`publish_seat` fires included. Residue, by category: a local seat spawned by a host session's
 Agent tool, whose first message the spawning session writes and no rule keys;
 its row is `seat=-`, and check_scopes --round prints its refusal unread while
 the graded window holds one (`ledger_unread`).

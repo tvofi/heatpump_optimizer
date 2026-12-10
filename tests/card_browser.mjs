@@ -49,6 +49,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 import {
   DEFAULT_SPACE, DEFAULT_DHW, HOUR, planStates, setupSensorStates, qaTopologies, withActuals, layoutCatalogTopo,
+  namesSlotTarget,
 } from "./card_rig.mjs";
 
 
@@ -2341,7 +2342,7 @@ try {
     targets.tile.length === 0,
     targets.tile.slice(0, 4).map((t) => `${t.cls} ${t.w.toFixed(1)}x${t.h.toFixed(1)}`).join(", "));
   const tooSmall = targets.dialog.filter((t) => Math.min(t.w, t.h) < 24 - 0.05);
-  const dialogSlots = targets.dialog.filter((t) => /slot-hit/.test(t.cls || ""));
+  const dialogSlots = targets.dialog.filter((t) => namesSlotTarget(t.cls));
   check("the dialog really offers editable slot targets to measure",
     dialogSlots.length > 0,
     `${targets.dialog.length} target(s), ${dialogSlots.length} of them slots`);
@@ -2785,16 +2786,27 @@ try {
     const inks = [...svg.querySelectorAll("rect.slot")].map((e) => ({
       x1: num(e, "x"), x2: num(e, "x") + num(e, "width"), y: num(e, "y"),
     }));
+    // A target's own runs (R11-REINTAKE-card-slot-floor: a boxed-in slot
+    // shares one): `data-members`, else `data-index`, each run's ink found by
+    // its start handle, which sits on the ink's left edge.
+    const starts = [...svg.querySelectorAll("rect.slot-handle")].filter((h) => h.dataset.edge === "start");
     const out = [];
     for (const hit of svg.querySelectorAll("rect.slot-hit")) {
       const b = hit.getBoundingClientRect();
       const hx1 = num(hit, "x"), hx2 = hx1 + num(hit, "width"), hy = num(hit, "y");
-      const mine = inks.find((i) => i.y === hy && i.x1 >= hx1 - 0.01 && i.x2 <= hx2 + 0.01);
+      const runs = (hit.dataset.members || hit.dataset.index).split(" ");
+      const ownX = starts.filter((h) => h.dataset.channel === hit.dataset.channel && runs.includes(h.dataset.index))
+        .map((h) => num(h, "x"));
+      const isOwn = (i) => i.y === hy && ownX.some((x) => Math.abs(x - i.x1) < 0.01);
+      const own = inks.filter(isOwn);
+      const mine = own.length
+        ? { x1: Math.min(...own.map((i) => i.x1)), x2: Math.max(...own.map((i) => i.x2)) }
+        : null;
       let limitL = -Infinity, limitR = Infinity;
       let covers = 0;
       for (const ink of inks) {
         if (ink.y !== hy) continue;
-        if (mine && ink.x1 === mine.x1 && ink.x2 === mine.x2) continue;
+        if (isOwn(ink)) continue;
         // The invariant: a target may never cover another slot's ink.
         if (hx1 < ink.x2 - 0.01 && hx2 > ink.x1 + 0.01) covers += 1;
         if (mine && ink.x2 <= mine.x1) limitL = Math.max(limitL, ink.x2);

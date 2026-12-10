@@ -63,7 +63,7 @@ install with no entry yet has it off, so this never fires on first setup.)
 Every route ends on the same read-only review screen, and confirming there is
 what actually creates the entry.
 
-### 1 · Basics — Heat Pump Optimizer Setup
+### 1 · Basics — Heat Pump Optimizer setup
 
 Where the prices, the forecast and your own measurements come from. The token
 is checked against Tibber before the flow continues, and a network failure is
@@ -89,7 +89,7 @@ Every picker on this second screen is optional; skip any you do not have. Withou
 | Solar radiation sensor | none | Irradiance in W/m², the sun on the house now, which the learners read. The plan's later steps take the sun from the weather forecast; the sensor's reading stands in for the whole horizon only when no forecast is available. |
 | Solar irradiance source | Weather entity | `Weather entity` reads irradiance from your weather integration, which often does not publish any. `Open-Meteo` fetches a free forecast for the location below; no account needed. |
 | Solar irradiance location | your Home Assistant home location | The coordinate Open-Meteo is asked about. Only used when the source is Open-Meteo. |
-| Floor heating return temperature sensor | none | Water coming back from the floor loops. Used to gauge how much heat the slab is holding. |
+| Floor or radiator loop return temperature sensor | none | Water coming back from the floor loops (on a lower floor heated by radiators, from the radiator loop). Used to gauge how much heat that loop is holding. |
 | Lower floor temperature sensor | none | Two-zone houses only. Without it the lower zone is modelled from the main room sensor and labelled as modelled on the plan chart; a repair notice says so. |
 | Hot water tank temperature sensor | none | Recommended. Lets a manual hot-water boost reset the anti-legionella timer, and unlocks the learned draw quantiles. Without one, a disinfection cycle the plan commands resets the countdown but is recorded as an *attempt* rather than a verified cycle, and a note in Repairs says the cycle cannot be verified. |
 | Buffer tank temperature sensor | none | When set, the tank's cooling rate is learned instead of assumed. |
@@ -164,7 +164,7 @@ empty skips the screen. Where each suggestion comes from is listed under
 | Fault text | read from the device | Suggested only while the slot is empty, as a one-entity list: the Tuya integration's *Fault Description*. A GCHV package's four alarm sensors are not suggested; pick them on **Heat pump telemetry**. |
 | After saving | Menu | The options page's own navigation control, shown on this form too; setup continues to the finish menu whatever it says. |
 
-### 4 · Temperature Settings
+### 4 · Temperature settings
 
 The gap between your target and your minimum is what makes savings possible:
 the wider it is, the further the house may coast through an expensive hour.
@@ -225,7 +225,7 @@ on, and a fresh install should not be given a two-zone model it did not ask
 for. If your house does have two independently modelled floors, turn it on
 afterwards on **Advanced settings → Thermal model (expert)**.
 
-#### Thermal Model & Optimization
+#### Thermal model & optimization
 
 **Enter thermal values directly** opens this screen. It is for someone holding a real energy
 declaration, and asks the model's own numbers:
@@ -244,7 +244,7 @@ declaration, and asks the model's own numbers:
 | How hard to chase low prices | 1.0 | 0.1–10, 0.1 steps | Higher moves more heating into cheap hours, at the cost of more temperature swing. |
 | How strictly to hold the temperature | 5.0 | 0.1–20, 0.1 steps | The counterweight. Around 5 lets the house drift freely inside your allowed range; 10 keeps it noticeably closer to target; 20 or more behaves like an ordinary thermostat. |
 
-#### Two-Zone & Solar Configuration
+#### Two-zone & solar configuration
 
 The direct path continues on the two-zone and solar screen:
 
@@ -267,7 +267,7 @@ The tick box at the top decides the two-zone model; the zone fields only apply
 while it is on. The questionnaire path skips this screen, so a fresh install
 is single-zone until you turn two-zone on.
 
-### 6 · Hot water — Domestic Hot Water (DHW) Configuration
+### 6 · Hot water — Domestic hot water (DHW) configuration
 
 Tell the optimizer when you actually need hot water. It then aims to have
 a usable tank temperature ready during those periods and heats in the cheapest hours
@@ -294,7 +294,7 @@ Per-weekday windows are an options-page feature (see
 single field takes the same grammar, including day selectors such as
 `weekdays 06:00-08:30, weekend 08:00-09:30`.
 
-### 7 · Weather Sensitivity Parameters
+### 7 · Weather sensitivity parameters
 
 | Setting | Default | Range | What it means |
 |---|---|---|---|
@@ -377,7 +377,7 @@ slots are shown as empty on purpose — the point is to reveal what is missing.
 ### Comfort and temperatures
 
 The seven weekday fields are those of the
-[Temperature Settings](#4--temperature-settings) screen, with the same
+[Temperature settings](#4--temperature-settings) screen, with the same
 defaults, ranges and cross-checks. The weekend and holiday schedules live here
 too, and each of their fields starts as a copy of the weekday value it mirrors;
 leave every one at that default and weekends and holidays simply follow the
@@ -626,7 +626,7 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 | Outdoor temperature sensor | the setup value | a temperature sensor | As on Optional sensors. |
 | Hot water tank temperature sensor | the setup value | a temperature sensor | As on Optional sensors. |
 | Buffer tank temperature sensor | the setup value | a temperature sensor | As on Optional sensors. |
-| Floor heating return temperature sensor | the setup value | a temperature sensor | As on Optional sensors. |
+| Floor or radiator loop return temperature sensor | the setup value | a temperature sensor | As on Optional sensors. |
 | Lower floor temperature sensor | the setup value | a temperature sensor | As on Optional sensors. Two-zone houses only. |
 | Heat pump on/off switch | the setup value | a `switch` | As on Optional sensors. |
 | Space-heating set-point entity | none | `number` / `input_number` / `climate` | Optional. Used to notice when the entity cannot be read. Written only with **Pump duty control** at Control, and then with the plan's own number, or during a space boost or Boost mode on a flow or return set-point the entity's own maximum (see below), never a recommended optimum. |
@@ -687,10 +687,10 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 **The return slot is the pump loop's return, not necessarily the floor's.**
 If the pump feeds your floor loops directly, with no buffer tank and no mixing
 valve in between, the two are the same water and the same sensor may go in both
-this field and *Floor heating return temperature sensor* on the sensors page. Behind a buffer
+this field and *Floor or radiator loop return temperature sensor* on the sensors page. Behind a buffer
 tank or a mixing valve they are **different water**: the pump's return comes
 back from the tank, the floor's from the slab, and they can differ by ten
-degrees or more. *Floor heating return temperature sensor* is what the optimizer estimates
+degrees or more. *Floor or radiator loop return temperature sensor* is what the optimizer estimates
 your slab temperature from, so filling it with the pump's return on such a
 system tells it the slab is far hotter or colder than it is, and it will
 under- or over-heat the lower floor accordingly.
@@ -1013,8 +1013,8 @@ writes, at every 15-minute plan step:
   this, so the plan places no charge on a warmer tank and buys what the hot
   water minimum still needs at a step the pump will start; the step's target is
   the disinfection temperature on a disinfection step and the hot water
-  set-point on any other. A charge planned for the current step is kept, as it
-  may already be running. A hot water minimum above the start temperature
+  set-point on any other. A charge already under way at the current step is
+  kept. A hot water minimum above the start temperature
   cannot be held by such a pump: the plan shows the tank under it and a repair
   notice says so. *Heating start hysteresis* (K): on a flow or return set-point
   the lift over the measured water at the lowest planned level is never below
@@ -1484,16 +1484,15 @@ feeding the buffer tank — its heat is folded in rather than stored separately.
 
 ## Services
 
-16 services are registered under the `heatpump_optimizer` domain. The eleven
+16 services are registered under the `heatpump_optimizer` domain. The twelve
 that act on a specific config entry also accept an `entry_id`: optional on
-ten, where omitting it applies the call to every loaded entry, which is what a
-single-heat-pump install wants, and required on `factory_reset`. Of those eleven,
-`assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect` and
-`factory_reset` write configuration back into the entry —
+eleven, where omitting it applies the call to every loaded entry, which is what a
+single-heat-pump install wants, and required on `factory_reset`. Of those twelve,
+`assign_entity`, `apply_topology`, `apply_schedule`, `debug_collect`,
+`factory_reset` and `set_thermal_parameters` write configuration back into the entry —
 `debug_collect`'s start turns the collection option on, which reloads the
 entry — and the other six act on the running coordinator. `run_optimization`,
-`set_away`, `set_mode`, `set_thermal_parameters` and `simulate_plan` always act
-on every loaded entry.
+`set_away`, `set_mode` and `simulate_plan` always act on every loaded entry.
 
 Eight services need an administrator: `set_thermal_parameters`,
 `apply_schedule`, `apply_topology`, `assign_entity`, `factory_reset`,
@@ -1513,7 +1512,7 @@ or is not loaded — fails with a validation error rather than doing nothing.
 | `run_optimization` | none | — |
 | `set_away` | `active`, `return_time` (at least one required) | — |
 | `set_mode` | `mode` (required) | — |
-| `set_thermal_parameters` | 31 optional model fields | — |
+| `set_thermal_parameters` | 31 optional model fields + `entry_id` | — |
 | `simulate_plan` | 19 optional comfort, wood and quiet-window fields | always |
 | `apply_schedule` | 10 optional schedule fields + `entry_id` | optional |
 | `assign_entity` | `key`, `entity_id` (both required) + `manual_setpoint`, `entry_id` | optional |
@@ -1558,10 +1557,13 @@ heating, cooling and hot water for `duration` minutes, `extend` adds to it and
 `active` false clears it, as the card's block panel does; a single channel's
 block takes no length and is its switch's two hours.
 
-**`set_thermal_parameters`** writes model parameters at runtime. All 31 fields
-are optional and anything omitted is left alone. Unparseable `dhw_windows`
+**`set_thermal_parameters`** writes model parameters at runtime. All 31 model
+fields are optional and anything omitted is left alone; `entry_id` names the
+entry, and omitting it applies the call to every loaded entry. Unparseable `dhw_windows`
 frames are rejected — the call refuses rather than silently keeping the old
-windows. The three quiet-window fields (`quiet_silent_windows`,
+windows. On an entry with no hot water, `dhw_windows` and `dhw_tank_volume`
+are validated but not stored, so the call never switches hot water on; that is
+`apply_topology`'s `dhw` field. The three quiet-window fields (`quiet_silent_windows`,
 `quiet_off_windows`, `silent_mode_power_fraction`) are configuration rather
 than physics: they are stored and take effect on the next solve, with the
 same overlap refusals `apply_schedule` applies. The ranges below are the
@@ -1613,6 +1615,9 @@ windows are parsed and canonicalised before storing, and a day window that
 would never open is rejected — checked against the values that *would* be
 stored, not only against the ones in the call. A `silent_mode_power_fraction`
 of 1.0 replaces a stored lower fraction; leave the field out to keep it.
+On an entry with no hot water, `dhw_windows`, `dhw_min_temperature` and
+`dhw_setpoint` are validated but not stored, so a schedule never switches hot
+water on; that is `apply_topology`'s `dhw` field.
 
 **`assign_entity`** assigns or clears one optional sensor slot: `key` is one of
 the 21 assignable configuration keys (`outdoor_temp_entity`,

@@ -266,11 +266,15 @@ class DiagnoseIntervalButton(_OptimizerButtonBase):
         try:
             await self.coordinator.async_diagnose_interval()
         except ProcessWorkerUnavailable as err:
+            # The worker's own text is for the log, not the user's language.
+            _LOGGER.warning(
+                "The interval diagnosis could not run for %s: %s", self._entry.entry_id, err
+            )
             raise HomeAssistantError(
-                f"The interval diagnosis could not run for {self._entry.entry_id}: {err}",
+                f"The interval diagnosis could not run for {self._entry.entry_id}",
                 translation_domain=DOMAIN,
                 translation_key="diagnose_interval_failed",
-                translation_placeholders={"entry_ids": self._entry.entry_id, "error": str(err)},
+                translation_placeholders={"entry_ids": self._entry.entry_id},
             ) from err
 
 

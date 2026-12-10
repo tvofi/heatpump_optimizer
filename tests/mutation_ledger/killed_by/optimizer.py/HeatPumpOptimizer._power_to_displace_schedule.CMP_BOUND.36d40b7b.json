@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._power_to_displace_schedule CMP_BOUND 36d40b7b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            out_t = outdoor_temps[i] if i < len(outdoor_temps) else outdoor_temps[-1]",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CMP_BOUND (`out_t = outdoor_temps[i] if i <= len(outdoor_temps) else outdoor_temps[-1]`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 36d40b7b short outdoor series holds its last'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

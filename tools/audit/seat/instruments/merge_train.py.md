@@ -52,7 +52,8 @@
   bus.sh's post loads the train the moment it posts a merge verdict
   (`merge_train.py add --auto`, with `HPO_BUS_TRAIN_STATE` set);
   `sweep` is the slow backstop (`tick_loop.sh --sweep`, every 1800 s by
-  default): unless the ledger holds an open train-stop, it `add`s each head
+  default): unless the ledger holds an open train-stop (`open_train_stops`, the
+  one read of that rule, which `churn_guard.py`'s front add also calls), it `add`s each head
   `queue` admits that no sweep added at that head, into the live train's
   next batch or a bare `train.sh` launch it starts when none is live, never
   a second.
@@ -214,3 +215,12 @@
   `INFRA-RERUN <context> run <id> attempt 1`, never before the printed
   `reset_epoch` (else an hour after the last such job), and until then
   `INFRA-RED ... re-run due at <time>` with the red standing (V142).
+- After a merge the train spools the bookkeeping (`postmerge.py --defer --queue-state Q`,
+  Q = `$HPO_STATE_DIR`, never `--state-dir`), logs `#<pr> postmerge SPOOLED` and starts a
+  detached `postmerge.py drain` (stdin closed, output to `Q/postmerge.drain.log`, its own
+  session), so the next entry never waits on the roster write; a spool refusal runs the
+  synchronous form as before. A batch's serial pre-approvals (P628) run right after the
+  first proof push, beside the proof's jobs, once per batch (with no proof, before the
+  return to the merges). A proof wait's one-job pulse takes its p50/max from the check runs
+  of the last six completed proof runs, read once per wait; `TRAIN HOLD` is logged when the
+  hold is created or taken over, and a failed write is logged, never a silent refresh.

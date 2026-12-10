@@ -4,8 +4,9 @@
   of every seat, apart, keyed by group, role, dimension, model and seat
   (R11-PRE-TOKEN-LEDGER; the process convergence audit d5d7ff81, section 6 row
   a4). Its rules and null controls are the script's docstring; the commands are:
-  - **The key a dispatch writes** (`cloud_dispatch.render` ends the first line of
-    every cloud event with it, the published stub included; a local spawn writes
+  - **The key a dispatch writes** (`cloud_dispatch.render` ends the seat line, the
+    first after the role's constant block and its `SEAT_MARKER` line, of every cloud
+    event with it, the published stub included; a local spawn writes
     it as its brief's first line, which no rule checks, so an unkeyed spawn's row
     is `seat=-` and `check_scopes.py --round` prints its refusal unread):
 

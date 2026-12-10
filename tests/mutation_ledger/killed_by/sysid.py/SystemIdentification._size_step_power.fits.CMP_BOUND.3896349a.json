@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._size_step_power.fits CMP_BOUND 3896349a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            return peak <= bound and final <= bound",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): both CMP_BOUND mutants (`peak < bound`, `final < bound`) fails the `R11-MUTPIN-sysid 3896349a` check of tests/guard_pins.py, which requires a predicted (bound, bound) excursion (predictor patched to max_excursion_c) to admit the full 6.0 kW; NULL mutant survived."
+}
