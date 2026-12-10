@@ -1,0 +1,7 @@
+149437859879 sweep-self completed skipped 2026-12-10T19:17:16Z 2026-12-10T19:17:16Z https://github.com/tvofi/heatpump_optimizer/actions/runs/48622182588/job/149437859879
+149436581086 gate completed success 2026-12-10T19:16:18Z 2026-12-10T19:17:15Z https://github.com/tvofi/heatpump_optimizer/actions/runs/48622182588/job/149436581086
+149430157740 sweep-self completed skipped 2026-12-10T19:06:23Z 2026-12-10T19:06:23Z https://github.com/tvofi/heatpump_optimizer/actions/runs/48518386911/job/149430157740
+149423874443 tests / nightly-status completed failure 2026-12-10T11:05:05Z 2026-12-10T11:05:19Z https://github.com/tvofi/heatpump_optimizer/actions/runs/48518386911/job/149423874443
+149423775842 gate completed failure 2026-12-10T19:05:11Z 2026-12-10T19:06:22Z https://github.com/tvofi/heatpump_optimizer/actions/runs/48518386911/job/149423775842
+149115145777 sweep-self completed skipped 2026-12-10T11:29:39Z 2026-12-10T11:29:39Z https://github.com/tvofi/heatpump_optimizer/actions/runs/48518384099/job/149115145777
+149094855999 gate completed failure 2026-12-10T11:28:41Z 2026-12-10T11:29:39Z https://github.com/tvofi/heatpump_optimizer/actions/runs/48518384099/job/149094855999

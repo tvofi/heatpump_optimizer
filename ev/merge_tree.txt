@@ -1,0 +1,12 @@
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/doc_claims.py: merged as a set (325 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1710 entries)
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.md
+  dev/audit/rounds/round4/D6/claims.md: merged by tools/merge/d6_register.py merge_md
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.json
+  dev/audit/rounds/round4/D6/claims.json: merged by tools/merge/d6_register.py merge_json
+  re-run the gate that owns this file before pushing
+5d999966cf8d79de609de575220df3c3406974c0
+merge-tree rc=0 origin/main=a5dbe3d3a034ea81adbedcbfd967bed407465dd1
