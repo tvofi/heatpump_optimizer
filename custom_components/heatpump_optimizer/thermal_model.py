@@ -36,6 +36,7 @@ import logging
 import math
 from collections.abc import Mapping
 from dataclasses import astuple, dataclass, field, replace
+from functools import partial
 from typing import Any, cast
 
 import numpy as np
@@ -44,8 +45,9 @@ from . import const
 from . import cop_law
 from . import mixing_valve
 from .valve_store import (
-    SecondSource, SourceStep, buffer_capacity, lift_delivery, single_valve_rates,
-    source_lifts, source_steps, source_track, two_tank_active, two_zone_lift, valve_flow_set,
+    MeteredStep, SecondSource, SourceStep, buffer_capacity, lift_delivery, metered_step, single_valve_rates,
+    source_lifts, source_steps, source_track, two_tank_active, two_zone_flow_set, two_zone_lift,
+    two_zone_uas, valve_flow_set,
     valve_ua,
 )
 from .mixing_valve import MODE_NONE as MIXING_VALVE_MODE_NONE
@@ -2267,8 +2269,7 @@ def combi_space_net_kw(
 
 def _valve_two_zone_delivery(
     p: ThermalParameters, state: ThermalState, thermal_power: float, ext: float,
-    q_buf_loss: float, valve_target: float | None, outdoor_temp: float,
-    zone_loss: tuple[float, float], dt_hours: float, two_tank: bool,
+    q_buf_loss: float, flow_set: float, dt_hours: float, two_tank: bool, *, emitter_factor: float = 1.0,
 ) -> tuple[float, float, float, float, float]:
     """What the two-zone emitters get from the store behind a valve:
     ``(q_rad, q_floor, wood_draw, q_wood_loss, C_w)``, the last three for the
@@ -2279,28 +2280,19 @@ def _valve_two_zone_delivery(
     store cost it. The caller owns the tank state; nothing here writes back,
     and the step's own ``state`` travels as it is -- unpacking its four
     temperatures into parameters would put this signature over the
-    ten-parameter guard for a record the caller already holds.
+    ten-parameter guard for a record the caller already holds. ``flow_set``
+    is the curve the valve holds (``valve_store.two_zone_flow_set``).
     """
     T_upper = state.upper_floor_temperature
     T_slab = state.slab_temperature
     T_buf = state.buffer_tank_temperature
     wood_temp = state.wood_tank_temperature
-    rad_fraction = p.radiator_power_fraction
     c_buf = buffer_capacity(p)
     # The emitter UA is backed out of the nameplate output at a design
     # flow-to-zone difference, so when the valve saturates wide open (tank at
     # or below the curve) this reproduces the delivery the unthrottled branch
     # would give at the design point rather than inventing a new balance.
-    design_power = p.max_electrical_power * p.cop_nominal_floored
-    design_dt = p.emitter_design_delta_t_floored
-    ua_rad = rad_fraction * design_power / design_dt
-    ua_floor = (1.0 - rad_fraction) * design_power / design_dt
-
-    # The plan lowers the curve between charging and the price peak
-    # so the tank keeps its heat for when it is worth most, which a
-    # fixed target physically cannot do.
-    flow_set = valve_flow_set(
-        p, valve_target, outdoor_temp, zone_loss[0], ua_rad + ua_floor, zone_loss[1])
+    ua_rad, ua_floor = two_zone_uas(p)
     # The valve mixes return water into the flow, so the emitters see
     # the curve temperature, never raw tank water -- that is what makes
     # stored heat leave at house-demand rate instead of dumping within
@@ -2315,7 +2307,7 @@ def _valve_two_zone_delivery(
     t_mix = min(supply_temp, flow_set)
     q_rad_from_buf = mixing_valve.emitter_delivery(
         mix_temp=t_mix, zone_temp=T_upper, ua=ua_rad
-    )
+    ) * emitter_factor
     # In the valve_upper_direct_slab layout (v3.16.0) only the
     # radiator circuit sits behind the valve; the slab drinks raw
     # tank water, so its delivery follows the tank temperature with
@@ -2327,7 +2319,7 @@ def _valve_two_zone_delivery(
         mix_temp=(T_buf if p.slab_fed_direct else t_mix),
         zone_temp=T_slab,
         ua=ua_floor,
-    )
+    ) * emitter_factor
 
     # ...and the tank cannot deliver heat it does not have. Capping the
     # emitters at the curve made the discharge physical for any tank big
@@ -3125,6 +3117,11 @@ class ThermalModel:
     #: The priced second source's heat this step, kW, sub-step averaged like
     #: the refused ledgers (R11-OUTSIDE-HYBRID-SOURCE, #4001, Markus8510).
     _step_source_kw: float = 0.0
+    #: The house meter's emitter node (``valve_store.metered_step``): the valve
+    #: laws' factor, the emitters' kWh this step, the last metered step.
+    _emitter_factor: float = 1.0
+    _step_emitter_kwh: float = 0.0
+    _step_house: MeteredStep = MeteredStep()
 
     def __init__(self, params: ThermalParameters) -> None:
         """Initialize the thermal model."""
@@ -3723,9 +3720,10 @@ class ThermalModel:
         if throttled:
             q_slab, dT_buf, refused, source_kw = single_valve_rates(
                 p, new_buf, state.slab_temperature, thermal_power + buffer_exo_kw,
-                outdoor_temp, u_eff, valve_target, dt_hours, source,
+                outdoor_temp, u_eff, valve_target, dt_hours, source, emitter_factor=self._emitter_factor,
             )
             thermal_power, new_buf = float(q_slab), float(new_buf + dT_buf * dt_hours)
+            self._step_emitter_kwh += thermal_power * dt_hours
             self._step_buffer_refused = float(refused)
             self._step_source_kw = float(source_kw)
 
@@ -3841,15 +3839,17 @@ class ThermalModel:
         # A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-SOURCE).
         src_rad = src_floor = 0.0
         if throttled:
+            flow_set = two_zone_flow_set(p, valve_target, outdoor_temp, (u_upper, u_lower))
             (q_rad_from_buf, q_floor_from_buf, wood_draw, q_wood_loss,
              C_w) = _valve_two_zone_delivery(
-                p, state, thermal_power, ext, q_buf_loss, valve_target,
-                outdoor_temp, (u_upper, u_lower), dt_hours, two_tank,
+                p, state, thermal_power, ext, q_buf_loss, flow_set, dt_hours, two_tank,
+                emitter_factor=self._emitter_factor,
             )
             if source is not None:
                 q_rad_from_buf, q_floor_from_buf, src_rad, src_floor = lift_delivery(
                     p, state, (q_rad_from_buf, q_floor_from_buf), thermal_power, q_buf_loss,
-                    valve_target, outdoor_temp, (u_upper, u_lower), dt_hours, source)
+                    flow_set, dt_hours, source, emitter_factor=self._emitter_factor)
+            self._step_emitter_kwh += (q_rad_from_buf + q_floor_from_buf + src_rad + src_floor) * dt_hours
         else:
             # No valve: whatever the pump makes reaches the emitters. These two
             # sum to `thermal_power` identically, so the tank is a pass-through
@@ -3957,6 +3957,7 @@ class ThermalModel:
         measured_heat_kw: float | None = None,
         buffer_exo_kw: float = 0.0,
         source: SourceStep | None = None,
+        house_heat_kw: float | None = None,
     ) -> ThermalState:
         """Simulate one time step (dispatches to single or two-zone).
 
@@ -3982,13 +3983,22 @@ class ThermalModel:
         ``WeatherSeries.second_source``'s step (``valve_store.SourceStep``):
         a priced source in series on a valve's flow, its heat booked on
         ``_step_source_kw``; ``None`` or no capacity is the step without one.
+        ``house_heat_kw`` is the house circuit's metered heat for an elapsed
+        interval (``flow_meter.read_house_heat_kw``), the emitters' delivery
+        on a valved step (``valve_store.metered_step``); ``None`` is today's.
         """
+        if house_heat_kw is not None:
+            return metered_step(self, house_heat_kw, dt_hours, partial(
+                self.simulate_step, state, electrical_power, outdoor_temp, wind_speed, precipitation,
+                solar_radiation, dt_hours, external_heat_kw, valve_target, humidity, hour_of_day,
+                measured_heat_kw, buffer_exo_kw, source))
         # Only a throttled step books the buffer cap, so the scratch would
         # otherwise carry a stale value from an earlier step. The wood
         # ledger likewise: only the two-zone step can book it.
         self._step_buffer_refused = 0.0
         self._step_wood_refused = 0.0
         self._step_source_kw = 0.0
+        self._step_emitter_kwh = 0.0
         # Explicit-Euler stability: with u·dt/C past ~2 the update
         # overshoots equilibrium and oscillates divergently. The parameter
         # boundary floors the masses, but a floored mass against a large

@@ -867,7 +867,7 @@ from heatpump_optimizer.thermal_model import InstallCapability as _InCap  # noqa
 
 
 class _InBias:
-    def observe_temps(self, supply, heat_output_kw=None):
+    def observe_temps(self, supply, heat_output_kw=None, house_heat_kw=None):
         self.seen = (supply, heat_output_kw)
 
 

@@ -12,6 +12,8 @@ runners in one directory would be worse than a small amount of duplication.
 """
 from __future__ import annotations
 
+import asyncio
+import inspect
 import os
 import sys
 from datetime import datetime, timedelta, timezone
@@ -27,6 +29,7 @@ sys.path.insert(0, os.path.join(_ROOT, "tests"))
 sys.path.insert(0, os.path.join(_ROOT, "custom_components"))
 
 from homeassistant.config_entries import ConfigEntryState
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 
 UTC = timezone.utc
 
@@ -630,25 +633,56 @@ async def ha_setup_entry(integration, hass, entry) -> bool:
     if entry not in hass.config_entries.entries:
         hass.config_entries.entries.append(entry)
     entry.state = ConfigEntryState.SETUP_IN_PROGRESS
-    ok = await integration.async_setup_entry(hass, entry)
+    try:
+        ok = await integration.async_setup_entry(hass, entry)
+    except (ConfigEntryNotReady, ConfigEntryAuthFailed) as err:
+        # ``ConfigEntry.async_setup`` catches both, sets the state and runs
+        # ``_async_process_on_unload`` before the retry or the reauth flow, so
+        # a failed attempt's registrations never reach the next one (D1-s1-02).
+        # Re-raised: the manager's retry is not modelled, and a test asserts
+        # on the exception.
+        entry.state = (ConfigEntryState.SETUP_RETRY
+                       if isinstance(err, ConfigEntryNotReady)
+                       else ConfigEntryState.SETUP_ERROR)
+        await _process_on_unload(entry)
+        raise
     entry.state = ConfigEntryState.LOADED if ok else ConfigEntryState.SETUP_ERROR
     return ok
+
+
+async def _process_on_unload(entry) -> None:
+    """``ConfigEntry._async_process_on_unload``: pop each ``async_on_unload``
+    callback LIFO, schedule an awaitable it returns as an eager task, and await
+    those tasks before returning. Upstream bounds the wait at 10 s and logs a
+    failure; this raises it, which no passing upstream unload can trip."""
+    on_unload = getattr(entry, "_on_unload", None)
+    loop = asyncio.get_running_loop()
+    tasks = []
+    while on_unload:
+        job = on_unload.pop()()
+        if job is not None and inspect.isawaitable(job):
+            # ``loop=`` as ``homeassistant.util.async_.create_eager_task``
+            # passes it: on 3.13 an eager ``Task`` built without one reads
+            # ``None.is_running()`` and raises (the coverage lane's floor).
+            tasks.append(asyncio.Task(job, loop=loop, eager_start=True)
+                         if inspect.iscoroutine(job) else asyncio.ensure_future(job))
+    if tasks:
+        await asyncio.gather(*tasks)
 
 
 async def ha_unload_entry(integration, hass, entry) -> bool:
     """Unload an entry the way ``ConfigEntry.async_unload`` does (2024.6+).
 
-    On success the manager runs the ``async_on_unload`` callbacks, deletes
-    ``runtime_data`` and sets the state back to NOT_LOADED -- so a test that
-    reads ``entry.runtime_data`` after an unload gets the AttributeError a
-    stale reader would get in Home Assistant, not yesterday's coordinator.
+    On success the manager runs the ``async_on_unload`` callbacks in its order
+    (``_process_on_unload``: last registered first, a returned coroutine
+    awaited). It then deletes ``runtime_data`` and sets the state back to
+    NOT_LOADED. A test that reads ``entry.runtime_data`` after an unload so gets
+    the AttributeError a stale reader would get in Home Assistant, not
+    yesterday's coordinator.
     """
     ok = await integration.async_unload_entry(hass, entry)
     if ok:
-        for callback in list(getattr(entry, "_on_unload", ())):
-            callback()
-        if hasattr(entry, "_on_unload"):
-            entry._on_unload.clear()
+        await _process_on_unload(entry)
         if hasattr(entry, "runtime_data"):
             delattr(entry, "runtime_data")
         entry.state = ConfigEntryState.NOT_LOADED

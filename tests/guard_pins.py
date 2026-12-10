@@ -1228,7 +1228,7 @@ def _valve_batch_params_pins() -> dict[str, bool]:
                          buffer_tank_temperature=T_buf, wood_tank_temperature=30.0)
         try:
             return tmod._valve_two_zone_delivery(
-                p, s, 0.0, 0.0, loss, None, 5.0, (0.2, 0.2), dt, two)
+                p, s, 0.0, 0.0, loss, tmod.two_zone_flow_set(p, None, 5.0, (0.2, 0.2)), dt, two)
         except ZeroDivisionError:
             return (float("nan"),) * 5
 
@@ -3056,7 +3056,7 @@ def _sidD_sid(prior=None, n_settle=2, n_step=8, n_relax=12, dt=0.5, dts=None,
     powers = np.array([0.5] * n_settle + [4.0] * n_step + [0.0] * n_relax, float)
     dt_arr = np.full(n - 1, dt) if dts is None else np.asarray(dts, float)
     outd = np.zeros(n)
-    rooms = np.asarray(sysid_mod._simulate_slab_path(ua0, cr0, g, ms, ks, 20.0, outd[:-1],
+    rooms = np.asarray(sysid_mod._simulate_slab_path(ua0, cr0, g, (ms, ks), 20.0, outd[:-1],
                                                  powers[:-1], dt_arr, None), float)
     phases = ([sysid_mod.PHASE_SETTLING] * n_settle + [sysid_mod.PHASE_STEP] * n_step
               + [sysid_mod.PHASE_RELAX] * n_relax)
@@ -6090,8 +6090,9 @@ def _msv_valve_delivery(q_buf_loss, ext):
     import heatpump_optimizer.thermal_model as tm
     state = tm.ThermalState(upper_floor_temperature=20.5, slab_temperature=20.0,
                             buffer_tank_temperature=30.0, wood_tank_temperature=20.0)
-    out = tm._valve_two_zone_delivery(tm.ThermalParameters(), state, 0.0, ext, q_buf_loss, None, 0.0,
-                                      (1.0, 1.0), 0.25, True)
+    p = tm.ThermalParameters()
+    out = tm._valve_two_zone_delivery(p, state, 0.0, ext, q_buf_loss, tm.two_zone_flow_set(p, None, 0.0, (1.0, 1.0)),
+                                      0.25, True)
     return out[0], out[1]
 
 
