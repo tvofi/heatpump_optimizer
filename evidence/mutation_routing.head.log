@@ -1,7 +1,0 @@
-MUTATION ROUTING @2026-12-10: 217 open, 217 routed, 0 unrouted (0 past 3 d), 69 gap, 3 gap unowned, 0 gap past due
-    - custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge._joins CMP_BOUND 98274c5c: gap verdict: no owner -- an accepted gap names who owes its killing check
-    - custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge._joins CMP_BOUND 98274c5c: gap verdict with due None, not a YYYY-MM-DD date -- an accepted gap is time-boxed
-    - custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge.step CMP_BOUND 69f247d5: gap verdict: no owner -- an accepted gap names who owes its killing check
-    - custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge.step CMP_BOUND 69f247d5: gap verdict with due None, not a YYYY-MM-DD date -- an accepted gap is time-boxed
-    - custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge.step CMP_BOUND 79f82f21: gap verdict: no owner -- an accepted gap names who owes its killing check
-    - custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge.step CMP_BOUND 79f82f21: gap verdict with due None, not a YYYY-MM-DD date -- an accepted gap is time-boxed
