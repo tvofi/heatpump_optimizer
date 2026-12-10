@@ -14,3 +14,4 @@
 1796865313 HB alive
 1796865918 HB alive
 1796866567 CKPT fix + failing test committed locally; structure paid snapshot b012516124e5
+1796867015 CKPT fix green at head (93/93), red at base (2/93); wip pushed; golden drift running snapshot c33c33e765ba
