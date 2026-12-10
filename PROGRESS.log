@@ -1,2 +1,3 @@
 1796933377 INIT r11-d0-solver-basins-p2-optc
 1796933387 HB alive
+1796933560 CKPT merged origin/main into da351f75; reproduced Nehalem null-control red; seed 5 (ref 0.35x) wins the fee solve on Nehalem snapshot 434f1cdd6786
