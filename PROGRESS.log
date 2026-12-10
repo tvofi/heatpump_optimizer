@@ -2,3 +2,4 @@
 1796883904 HB alive
 1796883972 CKPT setup done, packet rendered, classify WAIT, poller started snapshot d3093258d4e8
 1796884508 HB alive
+1796884824 CKPT mutants: 8 targeted, all killed (m6 by finite_boundary); barrier null control red; kernels+env_drift running snapshot 05b348907708
