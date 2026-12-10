@@ -14,3 +14,4 @@
 1796936893 HB alive
 1796937498 HB alive
 1796938051 CKPT second main merge e3f5e45; gate rerun in progress snapshot d45f07453985
+1796939144 DONE handed off e3f5e45023; body 4b877f5166; closures red inherited from main (verify_eight INERT), question in body
