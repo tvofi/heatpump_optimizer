@@ -1739,7 +1739,6 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # So the domain list comes from ``topology.FLAG_DOMAINS`` directly, which
     # is the same tuple the card slots' flags are built from.
     _F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
-    # The duty the pump serves this minute (#3529): a status word, so the mode slot's domains.
     _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(["sensor", "select", "input_select"])),
     _F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
     _F("entities_pump", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),

@@ -4016,7 +4016,7 @@ R.check(
 # Outside report #3529 (Bankaifan): a charge the pump began on its own after a
 # restart was cut by the first plan's heating write. Design 073fa554da: an
 # optional actual-duty role. Times are the contributor's replay in UTC.
-from dataclasses import dataclass as _rc_dataclass, replace as _rc_replace  # noqa: E402
+from dataclasses import dataclass as _rc_dataclass  # noqa: E402
 
 from heatpump_optimizer import pump_mode as _rc_pm, pump_signals as _rc_ps  # noqa: E402
 from heatpump_optimizer.inputs import InputReader as _RcReader  # noqa: E402
@@ -4219,7 +4219,8 @@ _rc_reads = {
     "hot_water": (_rc_sig.duty, _rc_sig.duty_since),
     "no_request": _rc_read("no_request")[0].duty, "unknown word": _rc_read("cooling")[0].duty,
     "stale": _rc_read("hot_water", stamp=_rc_t("11:00:00"), reported=_rc_t("11:00:00"))[0].duty, "unmapped": _rc_read("hot_water", config={})[0].duty,
-    "gate on": _rc_ps.observed_duty(_rc_sig, True), "m9 gate off": _rc_ps.observed_duty(_rc_sig, False),
+    "gate on": _rc_ps.observed_duty(_rc_sig.duty, _rc_sig.duty_since, True),
+    "m9 gate off": _rc_ps.observed_duty(_rc_sig.duty, _rc_sig.duty_since, False),
 }
 _rc_unknown = [d["problem"] for d in _rc_read("cooling")[1].health.details()]
 R.check(
@@ -4240,10 +4241,26 @@ R.check(
                   "standby": "idle", "cooling": None, "": None, None: None},
     str(_rc_words),
 )
-_rc_inp_m9 = _rc_replace(_rc_inp(_DS_OPTS), observed_duty=None)
+def _rc_share(duty_state, dhw_enabled, config_key=True):
+    """``_share`` at the wall clock (the arbiter's reader has no other), the role reading since 2 min ago."""
+    now = _sa_dt.utcnow()
+    arb = _DsArb({**_ML_ON, **({"heat_pump_duty_entity": "sensor.op"} if config_key else {})})
+    arb.hass = FakeHass({"select.pump_mode": FakeState("Heating + DHW", attributes={"options": list(_DS_OPTS)}),
+                         "sensor.freq": FakeState("40"),
+                         "sensor.op": FakeState(duty_state, last_updated=now - timedelta(minutes=2), last_reported=now)})
+    arb.plan = SimpleNamespace(timestamps=[now - timedelta(minutes=5), now + timedelta(minutes=10)],
+                               power_schedule=[1.5, 1.5], dhw_power_schedule=[0.0, 0.0], optimal_setpoints=[21.0] * 2)
+    arb.params.dhw_enabled = dhw_enabled
+    return _sa_pa._share(arb, arb.arbiter_inputs(), "space", now)
+
+
+_rc_shares = {"hot water": _rc_share("hot_water", True), "m9 no hot water planned": _rc_share("hot_water", False),
+              "unmapped": _rc_share("hot_water", True, config_key=False), "idle": _rc_share("no_request", True)}
 R.check(
-    "#3529: the arbiter's inputs carry no observed duty unless the coordinator hands one (default None)",
-    _rc_inp(_DS_OPTS).observed_duty is None and _rc_inp_m9.observed_duty is None,
+    "#3529: the arbiter's share reads the role each pass and keeps a 2-min-old charge against a heating step; "
+    "null controls, m9 (no hot water planned), unmapped or idle serve heating",
+    _rc_shares == {"hot water": "dhw", "m9 no hot water planned": "space", "unmapped": "space", "idle": "space"},
+    str(_rc_shares),
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
