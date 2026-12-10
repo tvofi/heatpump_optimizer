@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_float_list BOOLOP ce59168f",
+  "killed_by": "tests/plan_view.py",
+  "old": "    return [float(v) for v in values] if values is not None and keep else []",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return [float(v) for v in values] if values is not None or keep else []`) took tests/plan_view.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -13,10 +13,12 @@
   reported nor marked `UNRUN` and pending, a refusal by a worktree on no origin
   ref pending under one `CASCADE` line, `hold <tree-path> <op>` released once
   main carries the path and `HOLD-STALE` after 24 h), `postmerge-drain` (one `postmerge.py drain --queue-state S` pass over the merges the train spooled, a no-op while the train's own drain holds the lock: its `postmerge-drain: BACKLOG`, `OWED` and `UNREADABLE` lines, the rest of its output appended to `S/postmerge.drain.log`), `plan-beat` (`replan.py`
-  then `state_docs.py --push --mirror --plan`, `PLAN MOVED` when the
+  with `--live-refs` and `--in-flight` from its own `git ls-remote` and `gh pr list`
+  reads, the overlay's `plan_live_refs`/`plan_in_flight` overriding each, a failed
+  read one `plan-beat: liveness by stage word` line, then `state_docs.py --push --mirror --plan`, `PLAN MOVED` when the
   mirrored `PLAN.html` changed, and a `pages.yml` dispatch after a state push that
-  landed, so `plan_public.py` republishes the public page), `gantt` (`sweep_gantt.py`'s `GANTT-SLIP` and
-  `GANTT-BASELINE` lines), `verdict-audit` (`verdict_audit.py`'s `UNHELD`
+  landed, so `plan_public.py` republishes the public page), `gantt` (`sweep_gantt.py`'s `GANTT-SLIP`,
+  `GANTT-BASELINE` and `GANTT-ACK-STALE` lines), `verdict-audit` (`verdict_audit.py`'s `UNHELD`
   lines), `pulse` (into `S/beatd/pulse.txt`), `cancel-sweep`,
   `disk` (`worktree_gc.sh` under the floor), `opener` (one `open_driver.py
   --board` pass, its refusals and `STUCK` forwarded) `head-watch`
