@@ -17680,6 +17680,47 @@
     "pr": null
    },
    "carry": []
+  },
+  {
+   "lane": "C",
+   "severity": "medium",
+   "fixes": [],
+   "findings": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "architect_note": "",
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "after": [],
+   "carry": [],
+   "wave": 1,
+   "group": "R11-MUTATION-INSTRUMENT-FIDELITY",
+   "kind": "instrument",
+   "class": "instrument",
+   "size": "M",
+   "source": "programme",
+   "issues": [],
+   "files": [
+    "tests/mutation_table.py",
+    "tools/audit/seat/mutant_run.py",
+    "tools/pr/ci_predict.py"
+   ],
+   "brief": "Instrument carries from R11-MUTATION-SURVIVOR-ROUTING (merged as #4130 at a5dbe3d3a0), for the round-end instrument triage: mutation_table.py's per-anchor dispositions on shared anchors (one ledger row per anchor, so an equivalent mutant beside a live kill prints PIN NOT REPRODUCED; still per-anchor at a5dbe3d3a0's ledger_key/pinned_script), the CONST operator's _NUM pattern producing non-compiling mutants on exponent/hex/binary literals, the drain push not re-recording max_unpinned_sites, survivor rows possibly recorded as stale-bytecode false survivors (re-drive at a head carrying source_swapped), mutant_run.py --probe unable to measure a tests/entities.py kill in its git-archive copy, prepr's ci-predict not running features_freeze.tree_refusals, the ~35-minute tests/entities.py --single recording cost, and the D14 mutation-vacuous bottleneck re-measure. Each carry below is verbatim; re-measure at your merge base.",
+   "resume": {
+    "stage": "deferred",
+    "branch": null,
+    "note": "cut 2026-12-10 by standing-dispatch on the orchestrator's CARRY-ONLY-OPEN order for R11-MUTATION-SURVIVOR-ROUTING; deferred to the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round"
+   }
   }
  ]
 }
