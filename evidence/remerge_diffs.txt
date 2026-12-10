@@ -1,50 +1,31 @@
-=== remerge-diff f1c73a52f
-LEDGER-MERGE: resolved tests/structure_budgets.json
-  module_excess_loc: 21483 + both deltas = 21519
-  re-run the gate that owns this file before pushing
-MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
-LEDGER-MERGE: resolved tests/closures.json
-  inert_reads.tests/harness_headers.py: merged as a set (1691 entries)
-  re-run the gate that owns this file before pushing
-f1c73a52f19a05016e8bafe8efdede3d0eba4569 39b8026443271b569dc1e2ae2bd12d6cf793aad4 436c55a4913155fc251a3926521774a4dda3fc29 ci: merge main
-=== remerge-diff a420f1ef8
-LEDGER-MERGE: resolved tests/closures.json
-  inert_reads.tests/harness_headers.py: merged as a set (1692 entries)
-  re-run the gate that owns this file before pushing
-a420f1ef83c69569ef6bb46c833e32bf0a9052b7 f1c73a52f19a05016e8bafe8efdede3d0eba4569 14c9247afee4d13e9444d694b70cf3480c39948b Merge origin/main into fix/r11-owner-wood-cost-saving
+=== remerge 7dde618a53
+7dde618a53fb08538ba4a37cfb91b101f902c4b5 ci: merge main
+=== remerge 7c927f4209
+7c927f420938d68ecfef94d6847f25d542b0fc29 Merge remote-tracking branch 'origin/main' into work4067
 
-diff --git a/tests/features_surface.py b/tests/features_surface.py
-remerge CONFLICT (content): Merge conflict in tests/features_surface.py
-index da7f869182..8e1c9f97a4 100644
---- a/tests/features_surface.py
-+++ b/tests/features_surface.py
-@@ -2176,7 +2176,6 @@ for _ad_label, _ad_shape in _ad_shapes.items():
-             f"{_ad_label}, {'with' if _ad_with_sensors else 'without'} optional sensors", _ad_data))
- 
- 
--<<<<<<< f1c73a52f1 (ci: merge main)
- R.section("firewood's estimated cost against the metered saving (R11-OWNER-WOOD-COST-SAVING)")
- # Owner ruling 2026-12-02: the settlement books each heated interval's wood
- # fuel as a per-source fuel line (``wood_fuel.wood_settlement``: the
-@@ -2535,7 +2534,8 @@ R.check(
-     _wc_ledger.savings_pct(0.01, 1.0) is None and _wc_ledger.savings_pct(0.0101, 1.0) is not None,
-     repr((_wc_ledger.savings_pct(0.01, 1.0), _wc_ledger.savings_pct(0.0101, 1.0))),
- )
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+remerge CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
+index 64fa44e3f3..ae3738cf6d 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -67,9 +67,6 @@
+ # v10.2.5: Fixes for installs without indoor learners, DHW-path seeds and card charge slots. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
+-<<<<<<< tests/golden/claimed_drift.txt (this branch)
+-coord_all_features # R11-OWNER-WOOD-COST-SAVING (owner ruling 2026-12-02): the fixture configures wood with no firewood price, so wood_fuel.saving_wood_cost reads "not_counted": the monthly_savings sensor gains saving_wood_cost "not_counted" and the payload gains wood_fuel_sek_per_kwh null. Both leaves are new, ADDED at this head, float-free, and inserted by hand into the committed file (a --record here rewrites solver value leaves this host computes differently, so none is re-recorded); no existing value moves and savings_months stays empty. No other fixture configures wood on the coordinator, so every other fixture is byte-identical to the merge base.
 -=======
-+
-+
- # ---------------------------------------------------------------------------
- # R11-MUTPIN-narrative: the narrative's two bounds, the noise floor of a
- # zero-energy line and a price list shorter than the schedule
-@@ -2591,7 +2591,6 @@ R.check(
-     f"{_nr_price_got}",
- )
- 
-->>>>>>> 14c9247afe (Merge pull request #4169 from tvofi/fix/r11-reintake-card-slot-floor)
- 
- # ---------------------------------------------------------------------------
- # R11-MUTPIN-snapshots: the snapshot ring's edges
-=== remerge-diff 586073630
-586073630477b2fa1c977366899d80245d355dd2 f1c73a52f19a05016e8bafe8efdede3d0eba4569 a420f1ef83c69569ef6bb46c833e32bf0a9052b7 Merge commit 'a420f1ef83c69569ef6bb46c833e32bf0a9052b7' into fix/r11-owner-wood-cost-saving
-=== remerge-diff da591ca2f
-da591ca2f02f9cb542bafc4e0ecd398703327813 586073630477b2fa1c977366899d80245d355dd2 d6da72aa8cd948f5033e91d65ad52e43b4f6c1d4 Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+ # R11-SEAM-product-text: a buffer the model does not run as a store (each of
+ # these five installs' default buffer) names its probe's setup slot "System
+ # water temperature", not "Buffer tank temperature" -- the
+@@ -81,7 +78,7 @@ coord_dhw  # buffer slot label, Buffer tank temperature -> System water temperat
+ coord_grid_fee  # buffer slot label, Buffer tank temperature -> System water temperature
+ coord_minimal  # buffer slot label, Buffer tank temperature -> System water temperature
+ coord_two_zone  # buffer slot label, Buffer tank temperature -> System water temperature
+->>>>>>> tests/golden/claimed_drift.txt (incoming)
++coord_all_features # R11-OWNER-WOOD-COST-SAVING (owner ruling 2026-12-02): the fixture configures wood with no firewood price, so wood_fuel.saving_wood_cost reads "not_counted": the monthly_savings sensor gains saving_wood_cost "not_counted" and the payload gains wood_fuel_sek_per_kwh null. Both leaves are new, ADDED at this head, float-free, and inserted by hand into the committed file (a --record here rewrites solver value leaves this host computes differently, so none is re-recorded); no existing value moves and savings_months stays empty. No other fixture configures wood on the coordinator, so every other fixture is byte-identical to the merge base.
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+ # (option (a)): the move's margin is inside the noise band (objective rel
+ # -1.2171e-03, deterministic on one box), so which runner sees it move is the
+=== remerge efbbad0e09f5
+efbbad0e09f5efc9de6729406cc9a43186d079c2 Merge commit '7c927f420938d68ecfef94d6847f25d542b0fc29' into fix/r11-owner-wood-cost-saving

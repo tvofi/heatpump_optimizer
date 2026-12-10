@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/claude-0/wt4067/custom_components/heatpump_optimizer/store.py", line 879, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/tmp/claude-0/wt4067/tests/features_surface.py", line 498, in async_save
+  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -35,7 +35,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/claude-0/wt4067/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/home/user/heatpump_optimizer/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -857,6 +857,8 @@ No electricity price data available; skipping optimization until prices can be f
 -- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
   ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
   ok   a step past the end of the price list counts its energy and hours at a zero price
+  ok   mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero current price to the contract, and a zero contract to the nominal fallback, which prices a kWh as a 1.0 contract does
+  ok   mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so half-idle reads fewer outdoor hours than always-on
 
 -- The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)
   ok   the ring keeps the last eight weekly snapshots, taken or loaded
@@ -881,20 +883,45 @@ No electricity price data available; skipping optimization until prices can be f
   ok   apply_schedule over two entries, one with hot water and one without: each stores its own
 
 -- set_thermal_parameters on an install with no hot water (carry 0)
-  ok   set_thermal_parameters, hot water absent by presence, house_thermal_mass alone: stored (the null arm)
-  ok   set_thermal_parameters, hot water absent by presence, dhw_windows alone: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_windows beside house_thermal_mass: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume alone: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume beside house_thermal_mass: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, house_thermal_mass alone: stored (the null arm)
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows alone: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows beside house_thermal_mass: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume alone: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume beside house_thermal_mass: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water as a tank, dhw_windows: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: stored as sent (the null control)
+  ok   set_thermal_parameters, hot water absent by presence, house_thermal_mass alone: accepted and stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, house_thermal_mass alone: accepted and stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters over one tank entry, no entry_id, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, no entry_id, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, house_thermal_mass: stored on e0, e1 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, house_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, house_thermal_mass: refused (set_thermal_params_house_field_two_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, upper_floor_thermal_mass: refused (set_thermal_params_zone_field_one_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e1, upper_floor_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters, hot water as a tank, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: accepted and stored as sent (the null control)
 
 -- R11-SEAM-product-text: a refusal carries no English text (#3798)
   ok   every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise passes (#3798)
@@ -922,6 +949,13 @@ No electricity price data available; skipping optimization until prices can be f
   ok   simulate_plan refuses quiet_silent_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
   ok   simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
   ok   apply_manual_plan refuses a slot ending before it starts with its rule's own key, filled with the slot's own times (#3798)
+  ok   apply_schedule dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_schedule quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   simulate_plan dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_manual_plan space_slots: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   a refusal's fallback for an unknown key or an unfilled placeholder is the key itself
   ok   apply_manual_plan refuses a slot with no end as manual_plan_invalid_slot, filled with the call's own values (#3798)
   ok   apply_manual_plan refuses an unparseable start as manual_plan_invalid_datetime, filled with the call's own values (#3798)
   ok   apply_manual_plan refuses a start that is not text as manual_plan_invalid_datetime, filled with the call's own values (#3798)
@@ -940,7 +974,13 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
-ALL 597 FEATURE CHECKS (surface) PASSED
+-- R11-SEAM-product-text: layout and buffer text name what is configured
+  ok   layout catalog: each emitter-named layout is named by the answers (96 rows)
+  ok   layout catalog: a contradicted layout's text names no emitter
+  ok   layout catalog: agreeing or absent answers keep the catalog byte-identical
+  ok   buffer: the slot and the summary heading name the buffer by its modelled role (24 rows, both store answers reached)
+
+ALL 635 FEATURE CHECKS (surface) PASSED
 
 === Feature modules: the plan seam ===
 
@@ -1004,7 +1044,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T15:27:43.400417+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-10T00:52:40.551552+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -1176,9 +1216,9 @@ cloud-setup kernels: SkylakeX exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/claude-0/wt4067/custom_components/heatpump_optimizer/store.py", line 879, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/tmp/claude-0/wt4067/tests/features_surface.py", line 498, in async_save
+  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -1187,7 +1227,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/claude-0/wt4067/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/home/user/heatpump_optimizer/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -2009,6 +2049,8 @@ No electricity price data available; skipping optimization until prices can be f
 -- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
   ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
   ok   a step past the end of the price list counts its energy and hours at a zero price
+  ok   mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero current price to the contract, and a zero contract to the nominal fallback, which prices a kWh as a 1.0 contract does
+  ok   mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so half-idle reads fewer outdoor hours than always-on
 
 -- The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)
   ok   the ring keeps the last eight weekly snapshots, taken or loaded
@@ -2033,20 +2075,45 @@ No electricity price data available; skipping optimization until prices can be f
   ok   apply_schedule over two entries, one with hot water and one without: each stores its own
 
 -- set_thermal_parameters on an install with no hot water (carry 0)
-  ok   set_thermal_parameters, hot water absent by presence, house_thermal_mass alone: stored (the null arm)
-  ok   set_thermal_parameters, hot water absent by presence, dhw_windows alone: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_windows beside house_thermal_mass: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume alone: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume beside house_thermal_mass: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, house_thermal_mass alone: stored (the null arm)
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows alone: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows beside house_thermal_mass: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume alone: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume beside house_thermal_mass: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water as a tank, dhw_windows: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: stored as sent (the null control)
+  ok   set_thermal_parameters, hot water absent by presence, house_thermal_mass alone: accepted and stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, house_thermal_mass alone: accepted and stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters over one tank entry, no entry_id, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, no entry_id, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, house_thermal_mass: stored on e0, e1 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, house_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, house_thermal_mass: refused (set_thermal_params_house_field_two_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, upper_floor_thermal_mass: refused (set_thermal_params_zone_field_one_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e1, upper_floor_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters, hot water as a tank, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: accepted and stored as sent (the null control)
 
 -- R11-SEAM-product-text: a refusal carries no English text (#3798)
   ok   every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise passes (#3798)
@@ -2074,6 +2141,13 @@ No electricity price data available; skipping optimization until prices can be f
   ok   simulate_plan refuses quiet_silent_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
   ok   simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
   ok   apply_manual_plan refuses a slot ending before it starts with its rule's own key, filled with the slot's own times (#3798)
+  ok   apply_schedule dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_schedule quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   simulate_plan dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_manual_plan space_slots: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   a refusal's fallback for an unknown key or an unfilled placeholder is the key itself
   ok   apply_manual_plan refuses a slot with no end as manual_plan_invalid_slot, filled with the call's own values (#3798)
   ok   apply_manual_plan refuses an unparseable start as manual_plan_invalid_datetime, filled with the call's own values (#3798)
   ok   apply_manual_plan refuses a start that is not text as manual_plan_invalid_datetime, filled with the call's own values (#3798)
@@ -2092,7 +2166,13 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
-ALL 597 FEATURE CHECKS (surface) PASSED
+-- R11-SEAM-product-text: layout and buffer text name what is configured
+  ok   layout catalog: each emitter-named layout is named by the answers (96 rows)
+  ok   layout catalog: a contradicted layout's text names no emitter
+  ok   layout catalog: agreeing or absent answers keep the catalog byte-identical
+  ok   buffer: the slot and the summary heading name the buffer by its modelled role (24 rows, both store answers reached)
+
+ALL 635 FEATURE CHECKS (surface) PASSED
 
 === Feature modules: the plan seam ===
 
@@ -2156,7 +2236,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T15:30:23.199762+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-10T00:54:58.790020+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -2328,9 +2408,9 @@ cloud-setup kernels: Haswell exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/claude-0/wt4067/custom_components/heatpump_optimizer/store.py", line 879, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/tmp/claude-0/wt4067/tests/features_surface.py", line 498, in async_save
+  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -2339,7 +2419,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/claude-0/wt4067/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/home/user/heatpump_optimizer/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -3161,6 +3241,8 @@ No electricity price data available; skipping optimization until prices can be f
 -- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
   ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
   ok   a step past the end of the price list counts its energy and hours at a zero price
+  ok   mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero current price to the contract, and a zero contract to the nominal fallback, which prices a kWh as a 1.0 contract does
+  ok   mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so half-idle reads fewer outdoor hours than always-on
 
 -- The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)
   ok   the ring keeps the last eight weekly snapshots, taken or loaded
@@ -3185,20 +3267,45 @@ No electricity price data available; skipping optimization until prices can be f
   ok   apply_schedule over two entries, one with hot water and one without: each stores its own
 
 -- set_thermal_parameters on an install with no hot water (carry 0)
-  ok   set_thermal_parameters, hot water absent by presence, house_thermal_mass alone: stored (the null arm)
-  ok   set_thermal_parameters, hot water absent by presence, dhw_windows alone: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_windows beside house_thermal_mass: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume alone: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume beside house_thermal_mass: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, house_thermal_mass alone: stored (the null arm)
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows alone: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows beside house_thermal_mass: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume alone: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume beside house_thermal_mass: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water as a tank, dhw_windows: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: stored as sent (the null control)
+  ok   set_thermal_parameters, hot water absent by presence, house_thermal_mass alone: accepted and stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, house_thermal_mass alone: accepted and stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters over one tank entry, no entry_id, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, no entry_id, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, house_thermal_mass: stored on e0, e1 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, house_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, house_thermal_mass: refused (set_thermal_params_house_field_two_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, upper_floor_thermal_mass: refused (set_thermal_params_zone_field_one_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e1, upper_floor_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters, hot water as a tank, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: accepted and stored as sent (the null control)
 
 -- R11-SEAM-product-text: a refusal carries no English text (#3798)
   ok   every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise passes (#3798)
@@ -3226,6 +3333,13 @@ No electricity price data available; skipping optimization until prices can be f
   ok   simulate_plan refuses quiet_silent_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
   ok   simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
   ok   apply_manual_plan refuses a slot ending before it starts with its rule's own key, filled with the slot's own times (#3798)
+  ok   apply_schedule dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_schedule quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   simulate_plan dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_manual_plan space_slots: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   a refusal's fallback for an unknown key or an unfilled placeholder is the key itself
   ok   apply_manual_plan refuses a slot with no end as manual_plan_invalid_slot, filled with the call's own values (#3798)
   ok   apply_manual_plan refuses an unparseable start as manual_plan_invalid_datetime, filled with the call's own values (#3798)
   ok   apply_manual_plan refuses a start that is not text as manual_plan_invalid_datetime, filled with the call's own values (#3798)
@@ -3244,7 +3358,13 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
-ALL 597 FEATURE CHECKS (surface) PASSED
+-- R11-SEAM-product-text: layout and buffer text name what is configured
+  ok   layout catalog: each emitter-named layout is named by the answers (96 rows)
+  ok   layout catalog: a contradicted layout's text names no emitter
+  ok   layout catalog: agreeing or absent answers keep the catalog byte-identical
+  ok   buffer: the slot and the summary heading name the buffer by its modelled role (24 rows, both store answers reached)
+
+ALL 635 FEATURE CHECKS (surface) PASSED
 
 === Feature modules: the plan seam ===
 
@@ -3308,7 +3428,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T15:33:05.102118+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-10T00:57:12.377254+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -3480,9 +3600,9 @@ cloud-setup kernels: Sandybridge exit 0
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/claude-0/wt4067/custom_components/heatpump_optimizer/store.py", line 879, in save_held
+  File "/home/user/heatpump_optimizer/custom_components/heatpump_optimizer/store.py", line 879, in save_held
     await save()
-  File "/tmp/claude-0/wt4067/tests/features_surface.py", line 498, in async_save
+  File "/home/user/heatpump_optimizer/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -3491,7 +3611,7 @@ heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this on
   ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
   ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
-/tmp/claude-0/wt4067/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
+/home/user/heatpump_optimizer/tests/harness.py:649: RuntimeWarning: coroutine 'HeatPumpOptimizerCoordinator.async_shutdown' was never awaited
   callback()
 RuntimeWarning: Enable tracemalloc to get the object allocation traceback
 No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
@@ -4313,6 +4433,8 @@ No electricity price data available; skipping optimization until prices can be f
 -- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
   ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
   ok   a step past the end of the price list counts its energy and hours at a zero price
+  ok   mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero current price to the contract, and a zero contract to the nominal fallback, which prices a kWh as a 1.0 contract does
+  ok   mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so half-idle reads fewer outdoor hours than always-on
 
 -- The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)
   ok   the ring keeps the last eight weekly snapshots, taken or loaded
@@ -4337,20 +4459,45 @@ No electricity price data available; skipping optimization until prices can be f
   ok   apply_schedule over two entries, one with hot water and one without: each stores its own
 
 -- set_thermal_parameters on an install with no hot water (carry 0)
-  ok   set_thermal_parameters, hot water absent by presence, house_thermal_mass alone: stored (the null arm)
-  ok   set_thermal_parameters, hot water absent by presence, dhw_windows alone: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_windows beside house_thermal_mass: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume alone: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume beside house_thermal_mass: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, house_thermal_mass alone: stored (the null arm)
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows alone: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows beside house_thermal_mass: dhw_windows not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume alone: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume beside house_thermal_mass: dhw_tank_volume not stored, hot water still off
-  ok   set_thermal_parameters, hot water as a tank, dhw_windows: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: stored as sent (the null control)
-  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: stored as sent (the null control)
+  ok   set_thermal_parameters, hot water absent by presence, house_thermal_mass alone: accepted and stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, house_thermal_mass alone: accepted and stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters over one tank entry, no entry_id, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, no entry_id, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, house_thermal_mass: stored on e0, e1 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, house_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, house_thermal_mass: refused (set_thermal_params_house_field_two_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, upper_floor_thermal_mass: refused (set_thermal_params_zone_field_one_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e1, upper_floor_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters, hot water as a tank, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: accepted and stored as sent (the null control)
 
 -- R11-SEAM-product-text: a refusal carries no English text (#3798)
   ok   every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise passes (#3798)
@@ -4378,6 +4525,13 @@ No electricity price data available; skipping optimization until prices can be f
   ok   simulate_plan refuses quiet_silent_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
   ok   simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
   ok   apply_manual_plan refuses a slot ending before it starts with its rule's own key, filled with the slot's own times (#3798)
+  ok   apply_schedule dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_schedule quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   simulate_plan dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_manual_plan space_slots: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   a refusal's fallback for an unknown key or an unfilled placeholder is the key itself
   ok   apply_manual_plan refuses a slot with no end as manual_plan_invalid_slot, filled with the call's own values (#3798)
   ok   apply_manual_plan refuses an unparseable start as manual_plan_invalid_datetime, filled with the call's own values (#3798)
   ok   apply_manual_plan refuses a start that is not text as manual_plan_invalid_datetime, filled with the call's own values (#3798)
@@ -4396,7 +4550,13 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a best score exactly on the threshold suggests
   ok   a lead over the runner-up exactly the margin suggests
 
-ALL 597 FEATURE CHECKS (surface) PASSED
+-- R11-SEAM-product-text: layout and buffer text name what is configured
+  ok   layout catalog: each emitter-named layout is named by the answers (96 rows)
+  ok   layout catalog: a contradicted layout's text names no emitter
+  ok   layout catalog: agreeing or absent answers keep the catalog byte-identical
+  ok   buffer: the slot and the summary heading name the buffer by its modelled role (24 rows, both store answers reached)
+
+ALL 635 FEATURE CHECKS (surface) PASSED
 
 === Feature modules: the plan seam ===
 
@@ -4460,7 +4620,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-09T15:35:53.272912+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-10T00:59:22.757300+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes

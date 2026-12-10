@@ -1,2 +1,4 @@
-APPROVAL-OWED da591ca2f02f9cb542bafc4e0ecd398703327813 2 budget raise(s), first tests/structure_budgets.json: class_excess_loc: 16930 -> 16975 (a cap went up): a raise is the owner's (0013): tvofi's approval is on 39b802644327, not this head da591ca2f02f: an approval covers only the commit it was given on
-rc=4
+RED efbbad0e09f5efc9de6729406cc9a43186d079c2 pending: gate red: none introduced: 2
+INTRODUCED Show a planted owner-only canary reaching no public path of the audit pipeline
+INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures
+rc=1
