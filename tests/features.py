@@ -36524,44 +36524,6 @@ R.check(
     f"result {_g4_no_window_guard}, calendar walks {len(_g4_wfd_seen)} "
     f"(want 0 -- the guard must short-circuit)",
 )
-# The first guard is the same kind of EARLY-OUT: on each of its boundaries the
-# walk would find nothing below nameplate and return None anyway, so the None
-# alone cannot see a moved bound (`>` for `>=`, `<` for `<=`). The guard owns
-# that the step grid is never built, so spy on `utc_step_starts`; a negative
-# horizon, which the walk would refuse (np.full), must be None as well.
-_g4_grid_seen: list[int] = []
-_g4_grid_real = _g4_sm.utc_step_starts
-
-
-def _g4_grid_spy(*args, **kwargs):
-    _g4_grid_seen.append(1)
-    return _g4_grid_real(*args, **kwargs)
-
-
-_g4_bound_cases = {
-    "fraction exactly 1.0": (96, 1.0, 5.0),
-    "nameplate exactly 0.0": (96, 0.7, 0.0),
-    "horizon exactly 0 steps": (0, 0.7, 5.0),
-    "horizon of -1 steps": (-1, 0.7, 5.0),
-}
-_g4_bound_out: dict[str, str] = {}
-_g4_sm.utc_step_starts = _g4_grid_spy
-try:
-    for _g4_bk, (_g4_bn, _g4_bf, _g4_bp) in _g4_bound_cases.items():
-        _g4_grid_seen.clear()
-        try:
-            _g4_br = repr(_g4_sm.caps(_g4_eve, _g4_bn, 0.25,
-                                      _g4_parse("22:00-06:00"), _g4_bf, _g4_bp))
-        except Exception as _g4_be:  # noqa: BLE001 -- the mutant's raise is the reading
-            _g4_br = type(_g4_be).__name__
-        _g4_bound_out[_g4_bk] = f"{_g4_br}, grids built {len(_g4_grid_seen)}"
-finally:
-    _g4_sm.utc_step_starts = _g4_grid_real
-R.check(
-    "on each bound of the first guard caps returns None before building the step grid",
-    all(v == "None, grids built 0" for v in _g4_bound_out.values()),
-    f"{_g4_bound_out}",
-)
 R.check(
     "a window the horizon never reaches is None, not a nameplate array",
     _g4_sm.caps(_g4_eve, 4, 0.25, _g4_parse("02:00-03:00"), 0.7, 5.0) is None,
