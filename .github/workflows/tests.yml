@@ -1523,7 +1523,9 @@ jobs:
       && github.event_name == 'pull_request'
       && needs.closure-scope.outputs.replay == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # 77: tests/replay.py's headroom control at the owner budget the seven-start
+    # cut (b392e366cd) re-derives, on the slowest runner on record.
+    timeout-minutes: 77
     env:
       HPO_JOB_GRADES: nothing
     steps:

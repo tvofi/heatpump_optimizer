@@ -527,7 +527,7 @@ COST_DETECTION = 2.0
 #: sqrt(2) x its geometric midpoint is 782.7.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
-    "owner-2026-10-30-away.json": {"cpu_ratio": 782.7022, "peak_kib": 3740.0,
+    "owner-2026-10-30-away.json": {"cpu_ratio": 782.6878, "peak_kib": 3740.0,
                                    "loop_cpu_ratio": 0.2154},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
