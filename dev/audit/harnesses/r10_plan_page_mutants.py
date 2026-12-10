@@ -55,6 +55,7 @@ MUTANTS = [
     ("live-by-stage-word", PAGE, "elif pg.get(\"live\"):", "elif _stage(entry) in replan.LIVE_STAGES:"),
     ("demoted-suffix", PAGE, "        if g in demoted:\n", "        if False:\n"),
     ("page-round-exclusion", PAGE, "    roster = roster_lib.round_roster(roster, round_n) if later else roster\n", ""),
+    ("page-round-issues", PAGE, "    if theirs - mine:\n", "    if False:\n"),
     ("plan-round-exclusion", PLAN, "    plan = build_plan(roster_lib.round_roster(roster, round_n), durations,",
      "    plan = build_plan(roster, durations,"),
     ("lede-refs-unconditional", PAGE, "if gen.get(\"liveness\") == \"evidence\" else \"\")", "if True else \"\")"),
