@@ -1,0 +1,6 @@
+$ python3 tools/audit/seat/review_carry.py 13ead2cb94a44866507366b886ec07976e6ca74c 0c10be5483d8a03fa90cb86e579ed1f6a758b08c
+review_carry: 13ead2cb9 -> 0c10be548  main=origin/main
+  branch-only commits: 1
+  why: 0 of 1 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
+  0c10be548  Merge remote-tracking branch 'origin/main' into fix/r11-owner-languages
+review_carry: CARRY

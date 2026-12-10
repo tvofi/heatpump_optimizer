@@ -1,0 +1,17 @@
+$ git merge-tree --write-tree 13ead2cb94a44866507366b886ec07976e6ca74c 6ece58f66ebfe19fca2fc3d76ff3616821c59c79
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/entities.py: merged as a set (640 entries)
+  closures.tests/features_surface.py: merged as a set (161 entries)
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.md
+  dev/audit/rounds/round4/D6/claims.md: merged by tools/merge/d6_register.py merge_md
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.json
+  dev/audit/rounds/round4/D6/claims.json: merged by tools/merge/d6_register.py merge_json
+  re-run the gate that owns this file before pushing
+b1b1d6460afa8bb43a2f6e1ed17dbc2a9e61320b
+exit=0
+head tree: b1b1d6460afa8bb43a2f6e1ed17dbc2a9e61320b
+
+$ diff numstat(merge-base(origin/main,13ead2cb94a44866507366b886ec07976e6ca74c)..13ead2cb94a44866507366b886ec07976e6ca74c) vs numstat(6ece58f..0c10be5483d8a03fa90cb86e579ed1f6a758b08c)
+NUMSTAT-IDENTICAL
