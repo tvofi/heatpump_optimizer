@@ -20,3 +20,4 @@ Round-1 point 1 (D12) is closed. Section 4 now has a row for each combi preset (
 - The sliding window can lower the estimate on its own: evicting a long pass lowers the KM median. This is the intended adaptation, and it is not covered by the item-6 property, which covers adding only. The attribute's doc and the tests should say so, so that the invariant is not read as monotone over time. Carry: R11-OUTSIDE-DHW-APPROACH-LEARNER (item r5)
 
 Seat tokens: the harness reports none for this seat.
+1 1796863435 NOTE Before handoff: run `python3 tests/mutation_table.py --pin-killed --base origin/main` and the 40-word sentence check on tests/features_plan.py (tests/doc_claims.py comment ratchet), and commit what they pin or shorten. First-pass fixer yield is 0.58 against the 0.6 bar; the top blocked class is unpinned killed mutants and over-long features_plan sentences.
