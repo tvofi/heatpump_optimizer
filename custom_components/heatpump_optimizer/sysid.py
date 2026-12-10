@@ -283,14 +283,17 @@ def _valve_regulates(
 
 
 def _valve_drive(
-    model: ThermalModel, state: ThermalState, q: float, outdoor: float, dt: float
+    model: ThermalModel, state: ThermalState, q: float, outdoor: float, dt: float,
+    measured: bool = False,
 ) -> ThermalState:
     """One step of recorded thermal power ``q`` into the candidate plant.
 
     ``q`` is electrical power times the coordinator's ``compute_cop(outdoor)``.
     Behind a throttling valve the pump charges the tank, whose temperature is
     the flow and costs COP, so ``q`` is turned back into electrical power and
-    the plant prices the lift itself (#1524).
+    the plant prices the lift itself (#1524). A ``measured`` ``q`` is the
+    pump's metered heat, which already carries the lift: it charges the tank
+    as it is.
     """
     if not is_throttling(model.params.mixing_valve_mode):
         return model.simulate_step(
@@ -299,7 +302,7 @@ def _valve_drive(
         )
     return model.simulate_step(
         state, electrical_power=q / model.compute_cop(outdoor),
-        outdoor_temp=outdoor, dt_hours=dt,
+        outdoor_temp=outdoor, dt_hours=dt, measured_heat_kw=q if measured else None,
     )
 
 
@@ -451,6 +454,8 @@ class SysIdSample:
     ``when`` -- the override the same ``step`` call returns governs it -- not
     a metered draw: the meter's reading of that interval closes it a cycle
     later, and reaches ``draw_range.fold`` (R10-CEILING-PROBE item 10).
+    ``measured`` marks a ``power_kw`` overwritten by the pump's measured heat
+    of that interval (``SystemIdentification.step``'s ``measured_heat_kw``).
     """
 
     when: datetime
@@ -458,6 +463,7 @@ class SysIdSample:
     outdoor_temp: float
     power_kw: float
     phase: str
+    measured: bool = False
 
 
 @dataclass
@@ -744,13 +750,13 @@ def _simulate_slab_path(
     ua: float,
     room_cap: float,
     gains: float,
-    slab_mass: float,
-    slab_transfer: float,
+    slab_pair: tuple[float, float],
     first_room_c: float,
     outdoor_c: np.ndarray,
     thermal_kw: np.ndarray,
     dt_hours: np.ndarray,
     two_zone: ThermalParameters | None = None,
+    measured: np.ndarray | None = None,
 ) -> np.ndarray:
     """Roll a candidate two-state plant over the recorded thermal power.
 
@@ -765,15 +771,17 @@ def _simulate_slab_path(
     ``two_zone`` is the declared two-zone plant (#1524): the candidate is
     then that plant with its zones' heat loss scaled to total ``ua`` and
     their masses to total ``room_cap``, observed through the upper zone the
-    coordinator's indoor reading is, with the lower zone hidden.
+    coordinator's indoor reading is, with the lower zone hidden. ``measured``
+    flags the entries of ``thermal_kw`` that are metered heat (:func:`_valve_drive`).
     """
-    model = _candidate_model(ua, room_cap, gains, slab_mass, slab_transfer, two_zone)
+    model = _candidate_model(ua, room_cap, gains, *slab_pair, two_zone)
     state = _held_state(model, first_room_c, float(outdoor_c[0]))
     rooms = [state.upper_floor_temperature]
-    for q, out, dt in zip(thermal_kw, outdoor_c, dt_hours):
+    flags = np.zeros(len(thermal_kw), dtype=bool) if measured is None else measured
+    for q, out, dt, flag in zip(thermal_kw, outdoor_c, dt_hours, flags):
         n_sub = max(1, int(np.ceil(float(dt) / SYSID_ROLLOUT_STEP_HOURS - 1e-9)))
         for _ in range(n_sub):
-            state = _valve_drive(model, state, float(q), float(out), float(dt) / n_sub)
+            state = _valve_drive(model, state, float(q), float(out), float(dt) / n_sub, bool(flag))
         rooms.append(state.upper_floor_temperature)
     return np.asarray(rooms)
 
@@ -873,7 +881,7 @@ def _lm_solve(
 
 def _slab_series(
     usable: list[SysIdSample],
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray] | None:
     """The recorded series the two-state rollout needs, or None.
 
     ``None`` means fewer than five usable intervals — the one-state fit's
@@ -882,6 +890,7 @@ def _slab_series(
     rooms = np.asarray([s.room_temp for s in usable], dtype=float)
     outdoors = np.asarray([s.outdoor_temp for s in usable], dtype=float)
     powers = np.asarray([s.power_kw for s in usable], dtype=float)
+    measured = np.asarray([s.measured for s in usable], dtype=bool)
     dts = np.asarray(
         [
             utc_elapsed_seconds(b.when, a.when) / 3600.0
@@ -891,7 +900,7 @@ def _slab_series(
     )
     if len(dts) < 5:
         return None
-    return rooms, outdoors, powers, dts
+    return rooms, outdoors, powers, dts, measured
 
 
 def _slab_refusal(
@@ -961,6 +970,7 @@ def _path_error(
     outdoors: np.ndarray,
     powers: np.ndarray,
     dts: np.ndarray,
+    measured: np.ndarray,
     slab_pair: tuple[float, float],
     two_zone: ThermalParameters | None,
 ) -> _PathError:
@@ -972,8 +982,8 @@ def _path_error(
     def error(x: np.ndarray) -> np.ndarray:
         predicted = _simulate_slab_path(
             float(np.exp(x[0])), float(np.exp(x[1])), float(x[2]),
-            slab_pair[0], slab_pair[1], float(rooms[0]),
-            outdoors[:-1], powers[:-1], dts, two_zone,
+            slab_pair, float(rooms[0]),
+            outdoors[:-1], powers[:-1], dts, two_zone, measured[:-1],
         )
         return np.asarray(predicted[1:] - rooms[1:])
 
@@ -981,7 +991,7 @@ def _path_error(
 
 
 def _told_path_error(
-    series: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
+    series: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray],
     slab_pair: tuple[float, float],
     two_zone: ThermalParameters | None,
 ) -> Callable[[float, float], _PathError]:
@@ -1239,9 +1249,10 @@ def _declared_night_halfwidth(
     powers = np.array([hold] * settle_rows + [step_kw] * n_step + [0.0] * n_relax)
     outdoors, dts = np.full(powers.size + 1, outdoor), np.full(powers.size, dt)
     rooms = _simulate_slab_path(
-        ua0, cr0, g, *slab_pair, baseline, outdoors[:-1], powers, dts, two_zone
+        ua0, cr0, g, slab_pair, baseline, outdoors[:-1], powers, dts, two_zone
     )
-    told = _told_path_error((rooms, outdoors, np.append(powers, 0.0), dts), slab_pair, two_zone)
+    told = _told_path_error(
+        (rooms, outdoors, np.append(powers, 0.0), dts, np.zeros(powers.size + 1, dtype=bool)), slab_pair, two_zone)
     x0 = np.array([np.log(max(ua0, 1e-3)), np.log(max(cr0, 1e-2)), g])
     w = SLAB_INTERCEPT_PRIOR_SD_KW
     return float(np.hypot(
@@ -1749,8 +1760,11 @@ def step_detached(
     D9-s1-03 (P10): a step can size the injection, price the night on the
     declared plant and fit the finished experiment, which is CPU work the
     event loop must not carry. The coordinator ships a copy to the process
-    worker and takes back the advanced state and the override.
+    worker and takes back the advanced state and the override. A
+    ``measured_heat_kw`` in ``kwargs`` is booked first, over its ``interval_start``
+    to the step's ``now`` (:meth:`SystemIdentification.book_measured`).
     """
+    experiment.book_measured(kwargs.pop("measured_heat_kw", None), kwargs.pop("interval_start", None), kwargs.get("now"))
     override = experiment.step(**kwargs)
     return vars(experiment), override
 
@@ -2168,6 +2182,16 @@ class SystemIdentification:
             return 0.0
 
         return None
+
+    def book_measured(self, heat_kw: float | None, start: datetime | None, end: datetime | None) -> None:
+        """The measured heat of the interval ``start`` to ``end`` closing now
+        (``coordinator._interval_measured_heat_kw``), over the estimate on the last sample, which
+        the fit pairs with the rate to the one the next :meth:`step` appends. A last sample over half
+        that interval, the cycle in force, from ``start`` began another (a skipped step): it, a relax
+        sample, an empty series, an ``end`` not past ``start`` and any ``None`` keep the estimate."""
+        if heat_kw is not None and start is not None and end is not None and end > start and self.samples and (
+                last := self.samples[-1]).phase in (PHASE_SETTLING, PHASE_STEP) and abs(last.when - start) * 2 <= end - start:
+            self.samples[-1] = replace(last, power_kw=heat_kw, measured=True)
 
     def _end_step(self, now: datetime) -> None:
         """A fit relaxes; a probe or a sweep ends, and the plan resumes after this interval."""
@@ -2661,7 +2685,7 @@ class SystemIdentification:
             return SysIdResult(
                 completed=False, reason="not enough usable intervals"
             )
-        rooms, _, _, dts = series
+        rooms, _, _, dts, _ = series
         slab_mass, slab_transfer = self._slab_pair
         ua0, cr0 = self._slab_prior
         if bool(np.any((dts <= 1e-3) | (dts > 2.0))):
