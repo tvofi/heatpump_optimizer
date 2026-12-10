@@ -74336,8 +74336,8 @@ R.check(
 # reads. The null arm is the two thresholds disagreeing on purpose -- the same
 # 0.15 kW step the plan books as running is below what a meter sample proves,
 # which is the whole reason one formula could not answer both.
-_f24_meter = _f24_NS(
-    thermal=_f24_NS(params=_f24_NS(min_electrical_power=0.4))
+_f24_meter = _f24_NS(  # no running-draw window: ``ArbiterInputs.draw``'s default
+    draw=None, thermal=_f24_NS(params=_f24_NS(min_electrical_power=0.4))
 )
 R.check(
     "R9-F2.4 P2 (null arm): the meter's threshold is unchanged -- half the "
