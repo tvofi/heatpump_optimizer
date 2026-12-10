@@ -2548,6 +2548,8 @@ def _a6_kept_arm(seeds, savers) -> dict:
         "receipt: a bad comparison costs the comparison": (back("ledger", lambda m: m["month_reports"]["2025-12"][
             "contract_comparison"].update(kwh="x"))["month_reports"].get("2025-12"),
             without(report, "contract_comparison")),
+        "receipt: a stored receipt that is no mapping is dropped alone": (back("ledger", lambda m: m[
+            "month_reports"].update({"2025-11": [1]}))["month_reports"], led["month_reports"]),
         "receipt: a bad reconciling line drops the receipt": (back("ledger", lambda m: m["month_reports"]["2025-12"][
             "lines"]["spot"].update(kwh="x"))["month_reports"].get("2025-12"), None),
         "book: a bad energy cell zeroes its pair, and the cheap share it splits goes with it": (back(
@@ -2753,7 +2755,7 @@ def _domain_arm() -> None:
         "a bad leaf in a populated store subtree costs only its own record through the real "
         "loader: a ledger line or mean, a receipt field, a day-book pair, a tile override, a "
         "seen day, the comfort estimator or a history row, the away flag (R11-SEAM-store-cells P2)",
-        len(kept["present"]) == 13 and not wrong,
+        len(kept["present"]) == 14 and not wrong,
         f"wrong={wrong}",
     )
     print(f"  KEPT_ABSENT {kept['absent']}")
