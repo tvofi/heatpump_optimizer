@@ -12787,17 +12787,23 @@
     "tools/audit/seat/round_metrics.py",
     "tools/audit/seat/scorecard.py",
     "tools/audit/seat/scorecard_selftest.py",
-    "tools/audit/seat/topic_grammar.py"
+    "tools/audit/seat/topic_grammar.py",
+    "tools/ci/gate.py",
+    "tools/ci/ghapi.py",
+    "tools/ci/prelude.py",
+    "tools/ci/shards.py"
    ],
    "probes": [
     ".",
     "dev/governance/dimensions/D8.md",
     "tools",
     "tools/audit",
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/ci"
    ],
    "dirs": [
-    "tools/audit/seat"
+    "tools/audit/seat",
+    "tools/ci"
    ],
    "index": false,
    "objects": false,
@@ -12841,7 +12847,7 @@
    "git": []
   },
   "self-tests-outside-seat": {
-   "run_sha": "62e1388a4dfcf2988d1468e21d4fe02aa9bcb38b2ad0eef5962ed7f0462bc153",
+   "run_sha": "72989b76e143996c8a9e090f7aa9c9e0cb2519fe685c6723c49a812c92114ca4",
    "files": [
     ".claude/hooks/**",
     ".claude/rules/**",

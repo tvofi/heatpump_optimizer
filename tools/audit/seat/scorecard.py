@@ -27,6 +27,14 @@ THE LINES (rule, then the null control the self-test holds it to):
            counts green here and red in A_run.
   A_run    share of the same runs whose run conclusion is success.
            NULL: the same run counts red.
+  A_prod   share of the same runs whose PRODUCT verdict is green, and A_mach of those whose
+  A_mach   MACHINERY is: `tools/ci/gate.py` `status`, loaded by path, over the run's cached
+           listing, each job at its latest attempt, under the push class (R11-CARRY-TOOLCHAIN
+           part B). A run concluded success is green in both without a listing (the shortcut
+           equals the function on its listing, a skipped instrument-self-tests included); a run
+           with no listing, or whose verdict is unread, is `unread`, reported and not guessed.
+           NULL: a success window prints 100% in both; a run red only in a machinery job
+           counts green in A_prod and red in A_mach.
   Y_rev    over the last 50 pull requests by first verdict (the earliest verdict by `t`,
            whatever the order of verdicts.json): share whose first verdict is `merge`.
            NULL: a bus of merge verdicts only prints 100%.
@@ -74,6 +82,7 @@ import argparse
 import ast
 import collections
 import csv
+import importlib.util
 import io
 import json
 import re
@@ -86,6 +95,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # -I drops the script'
 import round_metrics  # noqa: E402
 
 WINDOW_RUNS = 20
+#: The one rule splitting a run's jobs into PRODUCT and MACHINERY (tools/ci is no package).
+GATE_PY = Path(__file__).resolve().parent.parent.parent / "ci" / "gate.py"  # never raises in a temp copy
+GREEN, UNREAD = "green", "unread"  # gate.py's own words, which `status` returns
 WINDOW_PRS = 50
 WINDOW_MERGES = 50
 WINDOW_CANCEL = 50
@@ -112,8 +124,13 @@ def load_family(text: str) -> list:
     return ast.literal_eval(text[i:j].split("=", 1)[1].strip())
 
 
-def line_a(runs: list, gate: dict) -> list[str]:
-    ok = [r for r in sorted(runs, key=lambda r: r["t"]) if r["c"] in ("success", "failure")][-WINDOW_RUNS:]
+def concluded(runs: list) -> list:
+    """A's window: the last WINDOW_RUNS main runs concluded success or failure, oldest first."""
+    return [r for r in sorted(runs, key=lambda r: r["t"]) if r["c"] in ("success", "failure")][-WINDOW_RUNS:]
+
+
+def line_a(ok: list, gate: dict) -> list[str]:
+    """A_gate and A_run over A's window `ok` (`concluded`)."""
     if not ok:
         return ["A_gate  unread (no concluded main run)", "A_run   unread (no concluded main run)"]
     g = collections.Counter("success" if r["c"] == "success" else gate.get(r["id"], "unread") for r in ok)
@@ -122,6 +139,49 @@ def line_a(runs: list, gate: dict) -> list[str]:
     gate_part = f"{g['success']}/{read} read = {pct(g['success'], read)}" if read else "0/0 read"
     return [f"A_gate  {gate_part}  (unread {g['unread']} of {len(ok)}; window {ok[0]['t']} .. {ok[-1]['t']})",
             f"A_run   {run_ok}/{len(ok)} = {pct(run_ok, len(ok))}"]
+
+
+def load_gate(path: Path = GATE_PY):
+    """`tools/ci/gate.py` loaded by path, or None when it does not load (its pair lines print unread)."""
+    try:
+        spec = importlib.util.spec_from_file_location("ci_gate", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    except (OSError, ImportError, SyntaxError, AttributeError):  # AttributeError: no spec for the path
+        return None
+    return mod
+
+
+def latest_jobs(doc: dict) -> dict:
+    """A cached listing (every attempt) as `status`'s input: each job name at its latest attempt,
+    (status, conclusion). The cache keeps no status: a job with no conclusion is unfinished."""
+    best = {j["name"]: j for j in sorted(doc["jobs"], key=lambda j: j.get("run_attempt") or 0)}  # the latest wins
+    return {n: ("completed" if j.get("conclusion") else "in_progress", j.get("conclusion")) for n, j in best.items()}
+
+
+def run_pairs(d: Path, status) -> dict:
+    """Run id -> (PRODUCT, MACHINERY) of its cached listing; runs.json holds main's push runs."""
+    out: dict = {}
+    for f in sorted((d / "jobs").glob("jobs_*.json")) if (d / "jobs").is_dir() else []:
+        try:
+            out[int(f.stem.split("_")[1])] = status(latest_jobs(json.loads(f.read_text())), "push")
+        except (OSError, TypeError, KeyError, IndexError, ValueError):
+            continue
+    return out
+
+
+def line_prod(ok: list, pairs: dict | None) -> list[str]:
+    """A_prod and A_mach over A's window `ok` (`concluded`), from `run_pairs`' pairs (None: no gate.py)."""
+    if pairs is None or not ok:
+        why = "tools/ci/gate.py does not load" if pairs is None else "no concluded main run"
+        return [f"A_prod  unread ({why})", f"A_mach  unread ({why})"]
+    out = []
+    for i, name in enumerate(("A_prod", "A_mach")):
+        v = collections.Counter(GREEN if r["c"] == "success" else pairs.get(r["id"], (UNREAD, UNREAD))[i] for r in ok)
+        read = len(ok) - v[UNREAD]
+        out.append(f"{name}  {v[GREEN]}/{read} read = {pct(v[GREEN], read)}  (unread {v[UNREAD]} of {len(ok)})"
+                   if read else f"{name}  0/0 read  (unread {v[UNREAD]} of {len(ok)})")
+    return out
 
 
 def line_review(verdicts: list, fam: list | None) -> list[str]:
@@ -248,7 +308,8 @@ def rd(path: Path):
         return None
 
 
-def report(d: Path, train_log: Path, repo: Path | None, record: Path | None, run=sh_out, now: float | None = None) -> list[str]:
+def report(d: Path, train_log: Path, repo: Path | None, record: Path | None, run=sh_out, now: float | None = None,
+           gate_py: Path = GATE_PY) -> list[str]:
     out: list[str] = []
     now = time.time() if now is None else now
 
@@ -261,7 +322,11 @@ def report(d: Path, train_log: Path, repo: Path | None, record: Path | None, run
 
     runs = load("runs.json")
     gate = round_metrics.gate_conclusions(d)
-    out += line_a(runs, gate) if runs else ["A_gate  unread (runs.json)", "A_run   unread (runs.json)"]
+    ok = concluded(runs) if runs else None
+    out += line_a(ok, gate) if runs else ["A_gate  unread (runs.json)", "A_run   unread (runs.json)"]
+    ci = load_gate(gate_py)
+    out += (line_prod(ok, run_pairs(d, ci.status) if ci else None) if runs
+            else ["A_prod  unread (runs.json)", "A_mach  unread (runs.json)"])
     v = load("verdicts.json")
     ytxt = rd(d.parent / "study" / "work" / "yield.py")
     try:
@@ -294,7 +359,7 @@ def line_round(d: Path, repo: Path | None, now: float) -> list[str]:
 def main(argv: list[str]) -> int:
     if argv[:1] == ["--self-test"]:
         import scorecard_selftest
-        return scorecard_selftest.run(Path(__file__), mutants="--no-mutants" not in argv)
+        return scorecard_selftest.run(Path(__file__), GATE_PY, mutants="--no-mutants" not in argv)
     ap = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     ap.add_argument("cmd", choices=["report"])
     ap.add_argument("--dir", required=True, type=Path)
