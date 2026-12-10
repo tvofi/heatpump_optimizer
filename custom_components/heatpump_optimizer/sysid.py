@@ -1742,10 +1742,10 @@ def step_detached(
     declared plant and fit the finished experiment, which is CPU work the
     event loop must not carry. The coordinator ships a copy to the process
     worker and takes back the advanced state and the override. A
-    ``measured_heat_kw`` in ``kwargs`` is booked first, against its
-    ``interval_start`` (:meth:`SystemIdentification.book_measured`).
+    ``measured_heat_kw`` in ``kwargs`` is booked first, over its ``interval_start``
+    to the step's ``now`` (:meth:`SystemIdentification.book_measured`).
     """
-    experiment.book_measured(kwargs.pop("measured_heat_kw", None), kwargs.pop("interval_start", None))
+    experiment.book_measured(kwargs.pop("measured_heat_kw", None), kwargs.pop("interval_start", None), kwargs.get("now"))
     override = experiment.step(**kwargs)
     return vars(experiment), override
 
@@ -2164,14 +2164,14 @@ class SystemIdentification:
 
         return None
 
-    def book_measured(self, heat_kw: float | None, start: datetime | None) -> None:
-        """The measured heat of the interval closing now, begun at ``start``
-        (``coordinator._interval_measured_heat_kw``), over the estimate on the last sample,
-        which the fit pairs with the rate to the one the next :meth:`step` appends. A last
-        sample over half a cycle from ``start`` (a skipped step) began another interval:
-        it, a relax sample, an empty series, no ``start`` and ``None`` keep the estimate."""
-        if heat_kw is not None and start is not None and self.samples and (last := self.samples[-1]).phase in (
-                PHASE_SETTLING, PHASE_STEP) and abs((last.when - start).total_seconds()) <= CYCLE_HOURS * 1800.0:
+    def book_measured(self, heat_kw: float | None, start: datetime | None, end: datetime | None) -> None:
+        """The measured heat of the interval ``start`` to ``end`` closing now
+        (``coordinator._interval_measured_heat_kw``), over the estimate on the last sample, which
+        the fit pairs with the rate to the one the next :meth:`step` appends. A last sample over half
+        that interval, the cycle in force, from ``start`` began another (a skipped step): it, a relax
+        sample, an empty series, an ``end`` not past ``start`` and any ``None`` keep the estimate."""
+        if heat_kw is not None and start is not None and end is not None and end > start and self.samples and (
+                last := self.samples[-1]).phase in (PHASE_SETTLING, PHASE_STEP) and abs(last.when - start) * 2 <= end - start:
             self.samples[-1] = replace(last, power_kw=heat_kw, measured=True)
 
     def _end_step(self, now: datetime) -> None:

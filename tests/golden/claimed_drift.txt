@@ -62,22 +62,11 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.2.5
+# claims-for: 10.2.6
 #
-# v10.2.5: Fixes for installs without indoor learners, DHW-path seeds and card charge slots. The stamp empties the list; the
+# v10.2.6: set_thermal_parameters hot-water refusal and entry_id, install-specific text, plan page capacity. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-# R11-SEAM-product-text: a buffer the model does not run as a store (each of
-# these five installs' default buffer) names its probe's setup slot "System
-# water temperature", not "Buffer tank temperature" -- the
-# setup_topology.slots[].label leaf of both plan sensors, text only; no plan
-# value moves.
-#
-coord_all_features  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_dhw  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_grid_fee  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_minimal  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_two_zone  # buffer slot label, Buffer tank temperature -> System water temperature
 config_flow # R11-OWNER-FLOW-METER-HEAT-P2: the metering page's compressor section gains the house circuit's flow sensor and supply and return probes (EntitySelectors, _STORED), so the seed and the seeded and plain renders each gain three fields; every moved leaf is "present on one side only", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture sets the keys, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel

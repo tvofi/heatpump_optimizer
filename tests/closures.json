@@ -3787,6 +3787,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
@@ -7595,7 +7596,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 17.7
+   "seconds": 18.0
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
