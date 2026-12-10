@@ -2232,6 +2232,37 @@ R.check(
 )
 
 
+# R11-MUTPIN-sensor: the Sensor-Gap Advisor's price resolution and probe duty,
+# called directly (tests/mutation_ledger/killed_by/sensor.py/). Each arm is the
+# input that separates one fallback step from the next.
+from heatpump_optimizer import sensor as _mp_sensor  # noqa: E402
+
+_mp_rate = _mp_sensor._gap_energy_rate
+_mp_rates = {
+    "nothing published, no contract": _mp_rate({}, {}),
+    "nothing published, contract 1.0": _mp_rate({}, {"contract_fixed_price": 1.0}),
+    "recent 0.0, current 5.0": _mp_rate({"recent_kwh_price": 0.0, "current_price": 5.0}, {}),
+    "recent None, current 0.0, contract 3.0": _mp_rate({"current_price": 0.0}, {"contract_fixed_price": 3.0}),
+}
+R.check(
+    "mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero "
+    "current price to the contract, and a zero contract to the nominal fallback, which prices a kWh as "
+    "a 1.0 contract does",
+    _mp_rates["nothing published, no contract"] == _mp_rates["nothing published, contract 1.0"] > 0.0
+    and _mp_rates["recent 0.0, current 5.0"] == 5.0
+    and _mp_rates["recent None, current 0.0, contract 3.0"] == 3.0,
+    repr(_mp_rates),
+)
+_mp_half = _mp_sensor._gap_probe_terms({}, [0.0, 2.0], [], 1.0)["outdoor_hours"]
+_mp_full = _mp_sensor._gap_probe_terms({}, [2.0, 2.0], [], 1.0)["outdoor_hours"]
+R.check(
+    "mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so "
+    "half-idle reads fewer outdoor hours than always-on",
+    0.0 < _mp_half < _mp_full,
+    f"{_mp_half} {_mp_full}",
+)
+
+
 # ---------------------------------------------------------------------------
 # R11-MUTPIN-snapshots: the snapshot ring's edges
 # ---------------------------------------------------------------------------
