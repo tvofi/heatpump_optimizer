@@ -4,3 +4,4 @@
 1796946171 CKPT coordinator:3582 LINE_REVERT PROOF re-run at merged head snapshot 0dadaf8ae267
 1796946333 HB alive
 1796946880 HB alive
+1796946899 CKPT entities 3073 pass, vacuous probe PASS; scoped gate re-running after container restart snapshot 742c5c84d4a2
