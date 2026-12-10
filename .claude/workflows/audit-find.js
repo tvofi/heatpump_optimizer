@@ -125,7 +125,8 @@ const seatsFromScopes = (table, dim) => {
 // sits alone (dev/audit/README.md, "Resource rules on the audit box"): D4-s1
 // drives the card and D4-s3 renders it for the visual and accessibility pass.
 // The leads seat runs after the fan-out, on the box named by LEADS_BOX.
-// B11-B13 hold the D5 and D6 ledger seats past the third (scopes.json `ledger`);
+// B11-B13 hold the D5 and D6 ledger seats past the third (scopes.json `ledger`),
+// the D6 translation seats on B12, the box with no heavy seat;
 // B11 and B13 also the D16 and D17 seats, each driving cycles on a real loop.
 const BOXES = {
   B1: { heavy: ['D0-s1', 'D3-s1', 'D9-s1'], light: ['D5-s1', 'D6-s1', 'D10-s1'] },
@@ -139,7 +140,7 @@ const BOXES = {
   B9: { heavy: [], light: ['D4-s1'] },
   B10: { heavy: [], light: ['D4-s3'] },
   B11: { heavy: ['D16-s1', 'D16-s2', 'D16-s3'], light: ['D5-s4', 'D5-s5', 'D5-s6'] },
-  B12: { heavy: [], light: ['D5-s7', 'D5-s8', 'D5-s9', 'D5-s10'] },
+  B12: { heavy: [], light: ['D5-s7', 'D5-s8', 'D5-s9', 'D5-s10', 'D6-s8', 'D6-s9', 'D6-s10', 'D6-s11'] },
   B13: { heavy: ['D17-s1', 'D17-s2', 'D17-s3'], light: ['D6-s4', 'D6-s5', 'D6-s6', 'D6-s7'] },
 }
 const CHROMIUM = new Set(['D4-s1', 'D4-s3'])
