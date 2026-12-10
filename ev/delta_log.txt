@@ -1,0 +1,160 @@
+fa44aa5f54 897b9d9977 2141475419 tvofi Merge commit '21414754198d1410e65388a021ad769061fdb363' into fix/r11-outside-hybrid-source-p2
+2141475419 de86d36831 hpo-fixer Merge resolution: the fuel mapping's comment names the priced source beside it
+de86d36831 897b9d9977 6ece58f66e hpo-fixer Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p2
+6ece58f66e 12c3eaaad8 b8f7b894cd tvofi Merge pull request #4067 from tvofi/fix/r11-owner-wood-cost-saving
+897b9d9977 f7ec56a116 12c3eaaad8 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p2
+12c3eaaad8 a70a1db678 5bdfed3400 tvofi Merge pull request #4138 from tvofi/fix/r11-ci-mutation-budget-pr
+a70a1db678 d30c3c1c4c 42a18038fb tvofi Merge pull request #4195 from tvofi/fix/r11-d12-idle-floor
+b8f7b894cd 1f968557ce d30c3c1c4c tvofi Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+1f968557ce efbbad0e09 0f790d5438 tvofi Merge commit '0f790d5438fbafdf67ee493ef16f7fc20ba7fccc' into fix/r11-owner-wood-cost-saving
+d30c3c1c4c 1664b55c46 f844ed5317 tvofi Merge pull request #4209 from tvofi/fix/r11-hotfix-d5-s10-recut-pr
+0f790d5438 efbbad0e09 1664b55c46 hpo-fixer Merge origin/main into R11-OWNER-WOOD-COST-SAVING
+1664b55c46 30fe9f9428 d4d424e764 tvofi Merge pull request #4210 from tvofi/fix/r11-hotfix-guardpins-buffer-heading
+30fe9f9428 025e1231ea 0c29af0225 tvofi Merge pull request #4207 from tvofi/record/autofix
+025e1231ea 8203feae05 9ef50ff9e7 tvofi Merge pull request #4205 from tvofi/fix/r11-outside-runs-residue-c3
+efbbad0e09 7dde618a53 7c927f4209 tvofi Merge commit '7c927f420938d68ecfef94d6847f25d542b0fc29' into fix/r11-owner-wood-cost-saving
+7c927f4209 7dde618a53 44bcd60824 hpo-fixer Merge remote-tracking branch 'origin/main' into work4067
+d4d424e764 47976162df tvofi record: the delivery row for #4210
+47976162df 4ba86c8060 44bcd60824 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-hotfix-guardpins-buffer-heading
+f844ed5317 c1a4f2e18e tvofi record: the delivery row for #4209
+4ba86c8060 2c2d7a2dc3 hpo-fixer guard_pins: read the System water heading for a non-store buffer
+c1a4f2e18e 2c2d7a2dc3 tvofi audit: re-cut D5 seat s10, moving dev/audit/harnesses/** to s2 (hotfix)
+0c29af0225 ec2572bae9 hpo-author[bot] ci: record delivery rows
+ec2572bae9 84b68dc994 hpo-author[bot] ci: record delivery rows
+42a18038fb 2486e7c406 037b184326 github-actions[bot] ci: merge main
+9ef50ff9e7 c64b5535e4 542b28cf67 tvofi Merge commit '542b28cf67fd201322e5f82aa9aef4a6de335f3e' into fix/r11-outside-runs-residue-c3
+542b28cf67 b555581978 hpo-fixer mutation ledger: pin duty_legs.py:188 CLAMP_DROP, killed by tests/features_plan.py
+b555581978 c64b5535e4 hpo-fixer duty_legs: split R1's docstring sentence under the 40-word comment ratchet
+c64b5535e4 c509220579 tvofi record: the delivery row for #4205
+c509220579 a7d1bacd4a 53a7d0b2c4 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-outside-runs-residue-c3
+a7d1bacd4a 591c2842f7 hpo-fixer duty legs test: the plan's end is no stop, a space-first last share is lengthened by what it lacks (kills the no-stop sentinel mutants; carry 0af54cf3)
+7dde618a53 da591ca2f0 02e8a1e9ae github-actions[bot] ci: merge main
+5bdfed3400 aab3c0ca89 02e8a1e9ae github-actions[bot] ci: merge main
+591c2842f7 23f9ad1742 hpo-fixer closures: harness_headers reads the new dhw_short_charge harness (ci_predict --apply-inert; carry 0af54cf3)
+23f9ad1742 d3121653ff hpo-fixer duty legs: drop the cut end's floor at the slot, which no read reaches (R1 reads split steps only; carry 0af54cf3)
+d3121653ff 392b9e7f9f hpo-fixer duty legs: R1 cuts a hot-water run at its exit into an idle step too (carry 0af54cf3, d6)
+392b9e7f9f d6da72aa8c hpo-fixer duty legs: pin a hot-water share entered from running heating and ended by a stop (carry 0af54cf3)
+da591ca2f0 5860736304 d6da72aa8c tvofi Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+5860736304 f1c73a52f1 a420f1ef83 tvofi Merge commit 'a420f1ef83c69569ef6bb46c833e32bf0a9052b7' into fix/r11-owner-wood-cost-saving
+2486e7c406 5d3fe577df bc7d3ead59 tvofi Merge commit 'bc7d3ead59d29c542e7abf9f9bed0f036f6ad9f4' into fix/r11-d12-idle-floor
+bc7d3ead59 5d3fe577df hpo-fixer test(draw_range): pin the coordinator's plan_idle decision on the heat-curve surface and over its whole input domain
+aab3c0ca89 7f164b6dcb e6d75d77a8 tvofi Merge commit 'e6d75d77a81ace7b7262b0d697c2e49dc44bc0cb' into fix/r11-ci-mutation-budget-pr
+a420f1ef83 f1c73a52f1 14c9247afe hpo-fixer Merge origin/main into fix/r11-owner-wood-cost-saving
+f1c73a52f1 39b8026443 436c55a491 github-actions[bot] ci: merge main
+e6d75d77a8 7f164b6dcb hpo-fixer mutation_budgets: re-record max_unpinned_sites 945 -> 779 at the head's measured total
+5d3fe577df b899376e31 github-actions[bot] ci: pin killed mutants
+b899376e31 4c3fba4928 tvofi record: the delivery row for #4195
+4c3fba4928 f225ec452a fadeb8cda1 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-d12-idle-floor
+7f164b6dcb 2a462a0a63 0f62c9d2cc tvofi Merge remote-tracking branch 'origin/main' into fix/r11-ci-mutation-budget-pr
+2a462a0a63 cd3eb9620d 0b88a0110b tvofi Merge commit '0b88a0110bc0da887296c1b27880b936f8e2d122' into fix/r11-ci-mutation-budget-pr
+0b88a0110b cd3eb9620d 2d1d24a48c hpo-fixer Merge origin/main (2d1d24a48c) into fix/r11-ci-mutation-budget-pr
+39b8026443 58ad8fb508 c9ec8f16b5 github-actions[bot] ci: merge main
+58ad8fb508 19884a8188 e55e4ede18 tvofi Merge origin/main (e55e4ede) into fix/r11-owner-wood-cost-saving
+19884a8188 4cd7402b98 16a2613e1d tvofi Merge commit '16a2613e1d2d727ab388d99f24f09a19e090baa3' into fix/r11-owner-wood-cost-saving
+16a2613e1d 4cd7402b98 004cfc9296 tvofi Merge origin/main (004cfc92) into fix/r11-owner-wood-cost-saving
+cd3eb9620d 3f6eb57f4c f27593f336 tvofi Merge commit 'f27593f3366e63adacbfcae8f9cb3d37b9b8c761' into fix/r11-ci-mutation-budget-pr
+f27593f336 3f6eb57f4c bd8cfa6d12 tvofi Merge origin/main (bd8cfa6d) into fix/r11-ci-mutation-budget-pr
+4cd7402b98 921de10a28 4711cb92c1 tvofi Merge commit '4711cb92c1d562c99275506afe733839b0779dbb' into fix/r11-owner-wood-cost-saving
+4711cb92c1 921de10a28 356e7dca8c tvofi Merge remote-tracking branch 'origin/main' into HEAD
+3f6eb57f4c ad1f84e724 c30f7b682b tvofi Merge commit 'c30f7b682b2923cfc01f6b97f8e4d1d56c304511' into fix/r11-ci-mutation-budget-pr
+c30f7b682b ad1f84e724 hpo-fixer audit: re-cut D5's s6/s8 cells so every seat is within ledger.max_units
+921de10a28 379bb1f2ff 0dca3ae40a tvofi Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+ad1f84e724 15036d6767 f5539dce86 tvofi Merge commit 'f5539dce86d5c1880b942d07f42931b014e1f7b0' into fix/r11-ci-mutation-budget-pr
+379bb1f2ff 1409a8ae4c 176712a655 github-actions[bot] ci: merge main
+f5539dce86 56ff3b4436 hpo-fixer test: split the derivation check's comment under the comment ratchet's 40 words
+56ff3b4436 0a74a2a874 hpo-fixer mutation: re-record max_unpinned_sites 982 -> 945 at the head's total after merging origin/main f119b8260f
+f225ec452a 1989fa9394 hpo-fixer R11-D12-idle-floor: carry the surface on Span and the decided idle reading into the window arm, so no signature passes ten parameters
+1989fa9394 b8bc49a51e hpo-fixer R11-D12-idle-floor: the plan's idle rule asks whether the step runs; pin fold's default route
+b8bc49a51e 8b82f6f841 hpo-fixer R11-D12-idle-floor: classify the harness, drop the two pins of the edited idle-arm line
+0a74a2a874 da25ed7409 hpo-fixer fix: job_reads and static_reads take their index and table; pin relative and import_module reads
+8b82f6f841 f119b8260f hpo-fixer R11-D12-idle-floor: learn the idle draw on every surface no flow set-point drives
+da25ed7409 3ab3592dd9 hpo-fixer fix: job_reads takes one TreeIndex; pin the import, tail and root rules
+3ab3592dd9 82f014faea f119b8260f hpo-fixer Merge remote-tracking branch 'origin/main' into work
+82f014faea 6ae32eae7b 36e7593856 hpo-fixer Merge red2's code head 36e7593856 (handoff/r11-ci-mutation-budget-4138-red2) into red3
+6ae32eae7b 3b54adffb2 hpo-fixer fix: the nightly gate derives what each lane's own jobs read
+3b54adffb2 15036d6767 tvofi test: every path a nightly lane's own jobs read runs that lane (red: no enumeration yet)
+36e7593856 5b9da82a1d hpo-fixer closures: drop tests/case_closures.json from tests/entities.py's inert reads
+1409a8ae4c 6371f5331f 78efa66b59 github-actions[bot] ci: merge main
+5b9da82a1d b279c4de62 hpo-fixer fix: a forced nightly-gate decide reads no lane table
+b279c4de62 15036d6767 50280679d7 hpo-fixer Merge remote-tracking branch 'origin/main' into red2
+15036d6767 0d500d78d3 e76dfa03ef tvofi Merge commit 'e76dfa03ef9ba2e4f5ae8bbd35755c8bf375ce0e' into fix/r11-ci-mutation-budget-pr
+6371f5331f 900316db89 5e31b97e31 github-actions[bot] ci: merge main
+e76dfa03ef 643e3a02a9 7aae7ce57b hpo-fixer Merge #4123's head 7aae7ce57b, tree unchanged, so handoff/r11-ci-mutation-budget fast-forwards
+0d500d78d3 15b944bbe1 7aae7ce57b tvofi Merge commit '7aae7ce57be12ec502a2c1c1ee7284d187cae94b' into fix/r11-ci-mutation-budget-pr
+643e3a02a9 1c3021a9a4 hpo-fixer tests: re-record tests/entities.py's closure on Linux (derive_closures.sh --single)
+1c3021a9a4 bc7cf1c72a hpo-fixer fix: the gate check reads no INERT case table in-process
+bc7cf1c72a a04eb07f68 hpo-fixer fix: the unpinned-total check measures growth from the recorded cap
+a04eb07f68 15b944bbe1 0718b3c629 hpo-fixer Merge remote-tracking branch 'origin/main' into fix/r11-ci-mutation-budget-pr
+15b944bbe1 d9cd5e89fe tvofi record: the delivery row for #4138
+d9cd5e89fe 0af20a8dd2 c6e70c0b9c tvofi Merge remote-tracking branch 'origin/main' into fix/r11-ci-mutation-budget-pr
+7aae7ce57b 341cbe5821 0af20a8dd2 tvofi Merge commit '0af20a8dd25f766c61066eaf369040d4a8ccaf32' into fix/r11-ci-mutation-budget
+0af20a8dd2 341cbe5821 hpo-fixer fix: split three comment sentences over 40 words
+900316db89 f5dd5c3daf f6ac703681 github-actions[bot] ci: merge main
+341cbe5821 835163a0c2 tvofi record: the delivery row for #4123
+835163a0c2 6a9531af7f 3f27f27d60 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-ci-mutation-budget
+f5dd5c3daf ae663b90e2 0ac5147ba4 tvofi Merge commit '0ac5147ba4c03d6b3cb5f0669b4d938f8a49b406' into fix/r11-owner-wood-cost-saving
+ae663b90e2 18a499c9f1 3f27f27d60 github-actions[bot] ci: merge main
+6a9531af7f 5ee0049675 hpo-fixer entities: the gate's scratch repository is built by throwaway_git_init
+5ee0049675 4c6baba9f2 hpo-fixer closures: record r11_nightly_gate_replay.py among harness_headers.py's inert reads
+4c6baba9f2 29d97b6c88 hpo-fixer entities, ci-autofix: the checks read the planned drain and the gated lanes; the policy sentence fits its cap
+29d97b6c88 6f81969542 hpo-fixer closures: record r11_nightly_gate_block.py among harness_headers.py's inert reads
+6f81969542 7e8a99b85b hpo-fixer entities: an EXCLUSIVE driver is never charged to a plan's anchor; harness runs the drain block too
+7e8a99b85b 9f40e9e1fe hpo-fixer entities: pin the gate subcommands' exit codes and nested record path
+9f40e9e1fe b7e11d9824 hpo-fixer entities: read the gate's record back through read_json and run its entry point as the workflow does
+b7e11d9824 4de370a098 hpo-fixer entities: pin the nightly gate's closures, git reads, outputs and subcommands
+4de370a098 8690937111 hpo-fixer harnesses: run the nightly-gate, drain-plan and total-cap checks of entities.py alone
+8690937111 0e9dd7dc02 hpo-fixer mutation ledger: the unpinned total is a committed cap that may only fall; the handoff owes its pins
+0e9dd7dc02 a24f55952e hpo-fixer nightly: a change gate runs a lane only when its inputs moved since its last green run
+a24f55952e 004f30d3f5 hpo-fixer mutation_table: a drain plan pays the baselines once and deals the night's anchors by measured cost
+0ac5147ba4 95bb9fd74a hpo-fixer Re-pin the two _fuel_columns sites the wood rename moved
+95bb9fd74a fa3a47e0fd hpo-fixer Read two old wood-calibration checks as the wood-removed row they now are
+fa3a47e0fd 7c6b27bf02 hpo-fixer Land the wood-removed domain probe as the group harness's removed arm
+7c6b27bf02 08e382e5ee hpo-fixer Split the wood-month docstring and check comment under the 40-word comment ratchet
+08e382e5ee 51b5c05c08 hpo-fixer Pin each wood mark of a month's record on a mid-month month read after wood is removed
+51b5c05c08 18a499c9f1 hpo-fixer Read a wood month's row from its own record once wood is removed
+18a499c9f1 2ca923d55d 004f30d3f5 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+2ca923d55d 58280d6ead 4b85afecc9 tvofi Merge commit '4b85afecc9483b0324be2fdaed4cb9ece53fc150' into fix/r11-owner-wood-cost-saving
+4b85afecc9 8ecf274f43 96ddd13eff hpo-fixer Merge origin/main 96ddd13eff into R11-OWNER-WOOD-COST-SAVING
+8ecf274f43 58280d6ead hpo-fixer Key the browser lane's wood-note fixtures on each row's saving_wood_cost
+58280d6ead 2b35061372 7eec6bb935 tvofi Merge origin/main 7eec6bb935 into R11-OWNER-WOOD-COST-SAVING
+2b35061372 f0279f4666 hpo-fixer Say on the card page that a withheld wood month is badged and labelled by its own row
+f0279f4666 214fcee22c hpo-fixer Split the receipt-label check's comment under the 40-word ratchet
+214fcee22c c5652137bb hpo-fixer Pin the firewood price's tank-top term on a bottom-probe-only house
+c5652137bb 7c412fc19c hpo-fixer Label a wood month's saving by its own ledger row on the receipt event and the card
+7c412fc19c 9822eebb88 efbd2d06d1 tvofi Merge commit 'efbd2d06d1e234aece11c8f24e80c2d9b839a9df' into fix/r11-owner-wood-cost-saving
+efbd2d06d1 9822eebb88 37086c73d8 tvofi Merge origin/main into fix/r11-owner-wood-cost-saving: claims restated under 10.2.0, entities.py egb3 sources unioned
+9822eebb88 c83910a5dc 86fe6ee5e1 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+c83910a5dc 1646741c6d 920243cad9 tvofi Merge commit '920243cad9edfacc44449120dbb0534f1bc97bd0' into fix/r11-owner-wood-cost-saving
+920243cad9 1646741c6d 3a02542a12 tvofi Merge origin/main into fix/r11-owner-wood-cost-saving
+1646741c6d edbd6ac42c 53ff7caacb github-actions[bot] ci: merge main
+edbd6ac42c a853c72bfa 53923146b8 github-actions[bot] ci: merge main
+a853c72bfa 85222b2a69 fa702d9568 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+85222b2a69 103751f5df 795b2fe72a tvofi Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+103751f5df 72fcdd6784 b13c6c2b1d tvofi Merge commit 'b13c6c2b1d14df1d2ba4b4491f9c723f3fc854c3' into fix/r11-owner-wood-cost-saving
+b13c6c2b1d 6ed50415ca tvofi structure: class_excess_loc 17091 -> 17090 re-recorded after the origin/main merge; main's own change moved the row by -1, recorded_at 6c57eb2ee620 (R11-OWNER-WOOD-COST-SAVING)
+6ed50415ca dd9816da70 6c57eb2ee6 tvofi Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+dd9816da70 2b2dad0cbd 72fcdd6784 tvofi Merge fix/r11-owner-wood-cost-saving (72fcdd6784, the autofix pin commit) into the handoff: the seven add/add pin records keep the handoff's driver; _finite.BOOLOP.dab48928 and _book_fuel.GUARD_OFF.391611c2 are dropped, their old text names _finite, which this head deletes (R11-OWNER-WOOD-COST-SAVING)
+72fcdd6784 ec85b3445c github-actions[bot] ci: pin killed mutants
+2b2dad0cbd 52ac6a77fc hpo-fixer Pin the diff's 21 mutation sites: 18 killed by the seam drivers, and three checks for the survivors (a half-finite fuel entry, the no-wood price key, savings_pct's 0.01 bound) (R11-OWNER-WOOD-COST-SAVING)
+52ac6a77fc b5c55d2048 hpo-fixer Drop the grid fee line's BOOLOP pin: finite_float now owns that coercion and the line has no boolean operator (R11-OWNER-WOOD-COST-SAVING)
+b5c55d2048 7c7971c39f hpo-fixer ledger: the grid fee and the fuel line read finite_float, the module's one coercion, and _finite's copy of it is deleted; class_excess_loc 17092 -> 17091 re-recorded (R11-OWNER-WOOD-COST-SAVING)
+7c7971c39f 1770cd9de8 hpo-fixer features_surface: the wood floor's comment in sentences under 40 words (R11-OWNER-WOOD-COST-SAVING)
+ec85b3445c 1770cd9de8 e648b60aae tvofi Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+1770cd9de8 3e6c14d41e tvofi record: the delivery row for #4067
+3e6c14d41e 89ea39b7f1 180261f94a tvofi Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving
+89ea39b7f1 5d99579895 hpo-fixer Pin the fuel basis stamp's value (R11-OWNER-WOOD-COST-SAVING)
+5d99579895 efe88ff059 hpo-fixer Re-record class_excess_loc 17086 -> 17092 for the firewood line's detector term and pre-line month basis (R11-OWNER-WOOD-COST-SAVING)
+efe88ff059 cd533dd282 hpo-fixer Pin the detector term with a coil house, and the wood floor's grid in the surface seam (R11-OWNER-WOOD-COST-SAVING)
+cd533dd282 584562f18d hpo-fixer Old wood-calibration checks carry a wood snapshot; one docstring sentence split under the comment ratchet (R11-OWNER-WOOD-COST-SAVING)
+584562f18d afd3f4ff7e hpo-fixer Detector off is never estimated, and a wood month booked before its fuel line states no saving (R11-OWNER-WOOD-COST-SAVING)
+afd3f4ff7e 3cf875ccff 69c36b4448 hpo-fixer Merge remote-tracking branch 'origin/main' into wip-wood
+3cf875ccff 927a6a4d81 hpo-fixer Pin which suppliers planned fuel lists (R11-OWNER-WOOD-COST-SAVING)
+927a6a4d81 e71b211912 hpo-fixer Repair the scoped gate's reds: UX-4 reads the optional receipt key, five mypy errors typed away, four long sentences split, the D5 wood-doc header re-measured (R11-OWNER-WOOD-COST-SAVING)
+e71b211912 449220baf7 hpo-fixer Pin the coordinator's fuel wiring and the ledger's uncovered-interval and rounding behaviour (R11-OWNER-WOOD-COST-SAVING)
+449220baf7 bdc22e3a07 hpo-fixer Classify the wood-cost harness as an inert read and drop savings_pct's two stale mutation pins (R11-OWNER-WOOD-COST-SAVING)
+bdc22e3a07 a9311f1bfe hpo-fixer Raise class_excess_loc, max_class_loc and module_excess_loc for firewood's fuel interface (R11-OWNER-WOOD-COST-SAVING)
+a9311f1bfe 2e85a0ab74 hpo-fixer Pin the receipt's fired data: saving_wood_cost only where set (R11-OWNER-WOOD-COST-SAVING)
+2e85a0ab74 0a25a5932e hpo-fixer Card, receipt blueprint and docs state firewood's estimated cost; pay the complexity the fuel interface added (R11-OWNER-WOOD-COST-SAVING)
+0a25a5932e 9d27bc0d7d hpo-fixer Claim coord_all_features' two added wood keys and land the group's harness (R11-OWNER-WOOD-COST-SAVING)
+9d27bc0d7d f8ca60f74f hpo-fixer Subtract firewood's estimated cost from the saving through a per-source fuel interface (R11-OWNER-WOOD-COST-SAVING)
+f8ca60f74f a403cf39e2 hpo-fixer BLOCKED: hybrid part 4 is not merged; design section 7 routes the order to the orchestrator (R11-OWNER-WOOD-COST-SAVING)

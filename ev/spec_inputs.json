@@ -1,0 +1,14 @@
+[
+ {
+  "name": "coordinator.py:5129:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            return extheat.reading_of(probe.value, probe.unit)",
+  "new": "            return probe.value > 30.0"
+ },
+ {
+  "name": "inputs.py:1233:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/inputs.py",
+  "old": "        if not plausible_c(key, value, reading.unit):",
+  "new": "        if not plausible_c(key, value):"
+ }
+]

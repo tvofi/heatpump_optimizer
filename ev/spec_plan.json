@@ -1,0 +1,38 @@
+[
+ {
+  "name": "optimizer.py:3806:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        return np.asarray(\n            energy\n            + penalty",
+  "new": "        return np.asarray(\n            energy_cost_of(grid_power) * weight\n            + penalty"
+ },
+ {
+  "name": "optimizer.py:5585:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw = (",
+  "new": "            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, _ = ("
+ },
+ {
+  "name": "optimizer.py:5807:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            source_kw,",
+  "new": "            _,"
+ },
+ {
+  "name": "optimizer.py:6058:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk",
+  "new": "        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, _ = shipped.walk"
+ },
+ {
+  "name": "M10_priced_no_sign",
+  "file": "custom_components/heatpump_optimizer/valve_store.py",
+  "old": "    priced = np.isfinite(cost) & (cost >= 0.0)",
+  "new": "    priced = np.isfinite(cost)"
+ },
+ {
+  "name": "M12_clip_dropped",
+  "file": "custom_components/heatpump_optimizer/valve_store.py",
+  "old": "    cap = np.clip(np.asarray(series.capacity_kw, dtype=float), 0.0, None)[:n_steps]",
+  "new": "    cap = np.asarray(series.capacity_kw, dtype=float)[:n_steps]"
+ }
+]

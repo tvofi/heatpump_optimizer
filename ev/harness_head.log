@@ -1,0 +1,45 @@
+curve 28.071 C, slab 22.0 C, design flow-to-zone 15.0 K
+share tank 22.0: kernel -2.000000 water -2.000000 diff +1.11e-15
+share tank 24.0: kernel -1.011765 water -1.011765 diff +6.66e-16
+share tank 26.0: kernel -0.023529 water -0.023529 diff -6.94e-18
+share tank 28.0: kernel +0.964706 water +0.964706 diff -5.55e-16
+share tank 30.0: kernel +1.000000 water +1.000000 diff -6.66e-16
+share tank 32.0: kernel +1.000000 water +1.000000 diff -6.66e-16
+share tank 34.0: kernel +1.000000 water +1.000000 diff -6.66e-16
+share tank 36.0: kernel +1.000000 water +1.000000 diff -6.66e-16
+share tank 38.0: kernel +1.000000 water +1.000000 diff -6.66e-16
+share tank 40.0: kernel +1.000000 water +1.000000 diff -6.66e-16
+share tank 42.0: kernel +1.000000 water +1.000000 diff -6.66e-16
+spread  3.0 K: kernel -0.705882 water -0.705882
+spread  5.0 K: kernel -0.023529 water -0.023529
+spread 10.0 K: kernel +0.488235 water +0.488235
+hold None: kernel +1.000000 water +1.000000
+hold 45.0: kernel +0.736181 water +0.736181
+hold 55.0: kernel +0.481908 water +0.481908
+null single: max|zero - none| scalar 0.0e+00 batch 0.0e+00; source track none=None zero sum 0.0; hot 0.000000 kW
+cap single  inf: source  17.693 kWh, max 4.132 kW, room 20.637 C
+cap single  2.0: source  17.208 kWh, max 2.000 kW, room 20.610 C
+cap single  1.0: source  15.734 kWh, max 1.000 kW, room 20.525 C
+cap single  0.5: source  11.748 kWh, max 0.500 kW, room 20.273 C
+cap single  0.2: source   4.700 kWh, max 0.200 kW, room 19.937 C
+cap single none: room 19.759 C
+null two-zone: max|zero - none| scalar 0.0e+00 batch 0.0e+00; source track none=None zero sum 0.0; hot 0.000000 kW
+cap two-zone  inf: source  31.751 kWh, max 2.552 kW, room 20.929 C
+cap two-zone  2.0: source  31.694 kWh, max 2.000 kW, room 20.927 C
+cap two-zone  1.0: source  22.500 kWh, max 1.000 kW, room 20.370 C
+cap two-zone  0.5: source  11.250 kWh, max 0.500 kW, room 19.654 C
+cap two-zone  0.2: source   4.500 kWh, max 0.200 kW, room 19.225 C
+cap two-zone none: room 19.044 C
+priced single  off: plan    28.721 never 11564.428 rule   147.406 plan<=never True plan<=rule True; pump  41.88 kWh source   0.00 kWh
+priced single  0.0: plan     2.626 never     2.626 rule     2.626 plan<=never True plan<=rule True; pump   0.00 kWh source 105.03 kWh
+priced single  0.1: plan    16.844 never    17.170 rule    17.092 plan<=never True plan<=rule True; pump  10.71 kWh source  79.17 kWh
+priced single  0.3: plan    33.025 never    45.664 rule    35.135 plan<=never True plan<=rule True; pump  41.96 kWh source  36.85 kWh
+priced single  1.0: plan    40.583 never   119.184 rule   147.406 plan<=never True plan<=rule True; pump  64.24 kWh source   0.00 kWh
+priced single  3.0: plan    44.270 never   329.241 rule   147.406 plan<=never True plan<=rule True; pump  69.76 kWh source   0.00 kWh
+priced two-zone  off: plan    39.760 never 45605.398 rule   149.207 plan<=never True plan<=rule True; pump  56.63 kWh source   0.00 kWh
+priced two-zone  0.0: plan     4.678 never     4.678 rule     4.678 plan<=never True plan<=rule True; pump   0.00 kWh source 119.08 kWh
+priced two-zone  0.1: plan    20.394 never    20.724 rule    20.707 plan<=never True plan<=rule True; pump  10.44 kWh source  94.02 kWh
+priced two-zone  0.3: plan    39.724 never    52.391 rule    41.606 plan<=never True plan<=rule True; pump  41.91 kWh source  50.51 kWh
+priced two-zone  1.0: plan    51.005 never   135.747 rule   149.207 plan<=never True plan<=rule True; pump  71.46 kWh source   0.00 kWh
+priced two-zone  3.0: plan    54.628 never   373.906 rule   149.207 plan<=never True plan<=rule True; pump  68.27 kWh source   0.00 kWh
+rc=0
