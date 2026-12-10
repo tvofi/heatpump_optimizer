@@ -1,0 +1,7 @@
+560,561c560,562
+< +
+<  sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
+---
+>  
+>  # ===========================================================================
+>  R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's meter at the emitter node")
