@@ -1,0 +1,9 @@
+== finder at head
+CELL nosurf	bias_k=0.0	writes_with_bias=[]	writes_bias_zeroed=[]	applied_k=0.0
+CELL offset	bias_k=-1.4	writes_with_bias=[('number', 'set_value', -1)]	writes_bias_zeroed=[('number', 'set_value', 0)]	applied_k=-1
+CELL nosurf_rooms	bias_k=0.0	writes_with_bias=[]	writes_bias_zeroed=[]	applied_k=0.0
+RESULT learned_unapplied_arms=0 count (learning_off=False)
+RESULT null_offset_applied_k=-1 value
+== finder at head --learning-off
+RESULT learned_unapplied_arms=0 count (learning_off=True)
+RESULT null_offset_applied_k=0 value
