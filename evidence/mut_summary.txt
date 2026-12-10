@@ -1,0 +1,8 @@
+C5130 custom_components/heatpump_optimizer/coordinator.py:5130 test=tests/features_inputs.py rc=1
+O3814 custom_components/heatpump_optimizer/optimizer.py:3814 test=tests/features_plan.py rc=0
+--- rerun (first O runs invalid: mutant not applied)
+O3814 custom_components/heatpump_optimizer/optimizer.py:3814 test=tests/features_plan.py rc=1
+O5578 custom_components/heatpump_optimizer/optimizer.py:5578 test=tests/features_plan.py rc=1
+O5800 custom_components/heatpump_optimizer/optimizer.py:5800 test=tests/features_plan.py rc=1
+O6051 custom_components/heatpump_optimizer/optimizer.py:6051 test=tests/features_plan.py rc=1
+DONE

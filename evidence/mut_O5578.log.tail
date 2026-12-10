@@ -1,0 +1,40 @@
+  ok   the scheduled build and the what-if hand their solves the horizon's forecast series
+
+-- R11-MUTPIN-battery: the virtual battery's empty-store guards and the slab ceiling's clamp
+  ok   a battery with no standing loss reports no autonomy rather than dividing by zero, single- or two-zone (hours_of_autonomy's rate guard)
+  ok   and a tank store losing heat in summer still reports a finite autonomy
+  ok   a battery with no usable span reports a state of charge of 0 though it holds heat, single- or two-zone (VirtualBattery.soc's span guard)
+  ok   and the same house with a comfort band reports a charge between 0 and 1
+  ok   a store AT the tolerances reads empty: span 1e-9 kWh is SOC 0 for the store and the battery, stored 1e-9 kWh is a round trip of 0, and a 1e-6 kW loss is no autonomy
+  ok   and one at twice each is not: a full store, a whole round trip, an autonomy
+  ok   the slab's reported ceiling is clamped to the plant's rating, single- or two-zone (battery.build's slab clamp)
+
+-- R11-OUTSIDE-RUNS-RESIDUE: the commit stage re-solves only what can move, and revalues nothing
+  ok   a candidate whose runs box fixes every level is not re-solved: on a fixed-speed install's two candidates no L-BFGS-B run starts and the stage has nothing to add (None)
+  ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
+  ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
+
+-- R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source in the objective
+Traceback (most recent call last):
+  File "/root/wtm/tests/features_plan.py", line 4173, in <module>
+    _hs_free = _hs_solve(0.0)
+  File "/root/wtm/tests/features_plan.py", line 4167, in _hs_solve
+    return _hs_opt().optimize(inputs=_dsp_om.SolveInputs(
+           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        state=_hs_state(), forecast=_hs_series(cost, cap),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        start_time=datetime(2026, 1, 10, tzinfo=UTC)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/wtm/custom_components/heatpump_optimizer/optimizer.py", line 4743, in optimize
+    result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
+        self, space_pins, dhw_pins, repair_caps is not None))
+  File "/root/wtm/custom_components/heatpump_optimizer/optimizer.py", line 4736, in _solve
+    return self._optimize_space_only(horizon)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/root/wtm/custom_components/heatpump_optimizer/optimizer.py", line 5804, in _optimize_space_only
+    achieved_objective = float(objective(optimal_power))
+                               ~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/root/wtm/custom_components/heatpump_optimizer/optimizer.py", line 5596, in objective
+    energy_cost = energy_cost + fuel_cost_of(source_kw) * self.config.price_weight
+                                             ^^^^^^^^^
+NameError: name 'source_kw' is not defined

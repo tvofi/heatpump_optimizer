@@ -1,0 +1,44 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17002 + both deltas = 17000
+  module_excess_loc: 21568 + both deltas = 21610
+  re-run the gate that owns this file before pushing
+commit 77983ad6c91743b7df099189d615c18172950e7a
+Merge: f5915d2e52 513331e0b9
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Thu Dec 10 19:27:09 2026 +0000
+
+    Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p2
+    
+    # Conflicts:
+    #       tests/features_plan.py
+
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+remerge CONFLICT (content): Merge conflict in tests/features_plan.py
+index fdc703d771..a9246254cd 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -4122,7 +4122,6 @@ R.check(
+     f"_best_runs {_orr_best_calls}, re-solve None {_orr_rr_none}",
+ )
+ 
+-<<<<<<< f5915d2e52 (ci: merge main)
+ R.section("R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source in the objective")
+ # -- R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source
+ # inside the objective. A source with a cost prices its heat in both objective
+@@ -4364,7 +4363,7 @@ R.check(
+     _hs_sp.run(["git", "grep", "-n", "second_source", "--",
+                 "custom_components/heatpump_optimizer/dhw_planner.py"],
+                capture_output=True, text=True).stdout == "",
+-=======
++)
+ 
+ # --- heat price per plan step (#4167, requested by rasenschachmatt) -----------
+ R.section("the plan publishes each step's heat price: its price over the COP it planned (#4167)")
+@@ -4704,7 +4703,6 @@ R.check(
+     "D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)",
+     all((len(c[2]) == _hpx_n) == bool(k[0][_hpx_ax["dhw"]]) for k, c in _hpx_cells.items()),
+     "",
+->>>>>>> 513331e0b9 (Merge pull request #4212 from tvofi/fix/r11-rca-instrument-selftest-hermetic-caps-pr)
+ )
+ 
+ sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

@@ -1,9 +1,7 @@
-review_carry: f7ec56a11 -> f5915d2e5  main=origin/main
-  branch-only commits: 5
-  why: de86d368315ee9604dd1bb5e0a17286f24866823 is not the automatic merge of its parents
-  897b9d997  Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p2
-  de86d3683  Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p2
-  214147541  Merge resolution: the fuel mapping's comment names the priced source beside it
-  fa44aa5f5  Merge commit '21414754198d1410e65388a021ad769061fdb363' into fix/r11-outside-hybrid-source-p2
-  f5915d2e5  ci: merge main
+review_carry: f5915d2e5 -> dcce82f30  main=origin/main
+  branch-only commits: 3
+  why: 77983ad6c91743b7df099189d615c18172950e7a is not the automatic merge of its parents
+  77983ad6c  Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p2
+  7f8d1d890  Merge commit '77983ad6c91743b7df099189d615c18172950e7a' into fix/r11-outside-hybrid-source-p2
+  dcce82f30  Merge remote-tracking branch 'origin/main' into fix/r11-outside-hybrid-source-p2
 review_carry: FRESH-REVIEW

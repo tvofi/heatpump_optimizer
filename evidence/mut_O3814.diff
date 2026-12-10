@@ -1,0 +1,14 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 7edae9b348..00f74cc393 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -3811,7 +3811,7 @@ class HeatPumpOptimizer:
+         # ``np.asarray`` on the sum is a no-op view: it types the value
+         # without touching a bit of it.
+         return np.asarray(
+-            energy
++            energy_cost_of(grid_power) * weight
+             + penalty
+             + comfort_cost
+             + level_cost * weight

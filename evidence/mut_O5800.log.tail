@@ -1,0 +1,40 @@
+  ok   combi: the committed build ships where its store falls exactly the slack further under the requirement than the plan the rounds settled on, and that plan ships where the slack is a float short
+  ok   the store program keeps a charge that ends exactly on its charge bound (the ceiling less the margin, plus the tolerance) in its cell: on 5-minute steps a floor-level charge onto step 0's bound starts the plan at step 0, where the fill to the ceiling sits under the floor; a ceiling one float lower moves the start off step 0
+  ok   the store program's ceiling is the higher of the maximum and the uncommitted plan's own walk: a plan charging steps 0-2 at the run power past a 55 degC maximum ships exactly that plan
+  ok   commit_charges ships the plan given, unwalked and with the store program unasked, for a store with no capacity and for a plan that charges nowhere; the same rig with a plan that charges walks it and asks
+  ok   a solve that prices a stop commits both descents and ships the lower: on the duty-cycle days at 2 and -1 degC every commit call scores one committed plan per descent and ships the one that scores lowest
+  ok   and the choice is live: on some commit call the unpriced descent's committed plan scores below the operand's, so shipping the first descent's plan would ship the higher
+
+-- R11-OUTSIDE-START-APPROACH: a run's first steps draw what the pump draws (Bankaifan, comment 6944433306 on #3670)
+  ok   approach learner: zero evidence and two runs (bins under MIN_COUNT) read no approach; five series-D runs read an entry whose energy over the floor is series D's within one bin, and series H's ramp
+  ok   approach learner folds nothing from a frozen, a distorted or a defrost interval, nor an entry asked above the floor (a higher ask draws more by asking more)
+  ok   a stored approach round-trips, a bad cell costs only that cell, and a changed configured range drops it
+  ok   after a gap the live run's age is unknown and no entry sample is folded across it
+  ok   approach learner boundaries: three runs read a profile; an ask at the tolerance's edge is an entry sample; a draw at standby is no ramp sample; an interval one interval after the last is no gap; a gap in a live run reads its age unknown; the last covered bin is inside and the next is not
+  ok   the first pause interval after a space run folds a ramp sample and no idle reading; after a pause (null control) the same interval is an idle reading and no ramp sample
+  ok   runs.received: a 15-minute run from off takes the mean of the first three bins, the pause after it the ramp's share; unknown age books nothing; no approach is the shipped array itself
+  ok   a charge before a space run leaves the run an entry while the combined draw starts once
+  ok   runs.received of a batch is the one-row answer per row, bit for bit, the live age continued at step 0
+  ok   approach clock: a stamp one float step before a bin's edge reads into that bin; the age at the entry instant is 0.0; a stored live run without its entry stamp reads not running
+  ok   approach profile: the entry spans two hours and the ramp fifteen minutes, a bin keeps its latest nine samples, a stored 0.0 cell is kept and a negative one dropped
+  ok   approach levels: a bin at the tolerance's edge ends the entry and the ramp (null: one above reads a level each); a zero floor and no profile read none
+  ok   a charge right after a space run folds no ramp sample; the same interval asking nothing does
+  ok   runs.received: an entry with no ramp is read; a level above the entry's stays shipped; a step at the running rule's draw is no entry (null: above it is); a step whose hot water fills p_max stays shipped; an entry bin under the level adds no energy
+  ok   solve_approach: none without a window or under another configured range (null: its own reads one); an entry with no ramp learned is read; an empty or absent published schedule is returned as it is
+  ok   the true objective's received draw is runs.received of the shipped plan; a descent and no approach receive the shipped array itself
+Traceback (most recent call last):
+  File "/root/wtm/tests/features_plan.py", line 2858, in <module>
+    _sa_s1, _sa_s0 = _sa_solve(_sa_ra, _sa_p, **_sa_kw), _sa_solve(None, _sa_p, **_sa_kw)
+                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/wtm/tests/features_plan.py", line 2813, in _sa_solve
+    result = opt.optimize(inputs=_sa_dc.replace(inputs, approach=approach))
+  File "/root/wtm/custom_components/heatpump_optimizer/optimizer.py", line 4743, in optimize
+    result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
+        self, space_pins, dhw_pins, repair_caps is not None))
+  File "/root/wtm/custom_components/heatpump_optimizer/optimizer.py", line 4736, in _solve
+    return self._optimize_space_only(horizon)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/root/wtm/custom_components/heatpump_optimizer/optimizer.py", line 5845, in _optimize_space_only
+    source_kw=source_kw,
+              ^^^^^^^^^
+NameError: name 'source_kw' is not defined

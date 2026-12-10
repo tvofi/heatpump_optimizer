@@ -1,0 +1,14 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 7edae9b348..19eae5aa7f 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -6048,7 +6048,7 @@ class HeatPumpOptimizer:
+         shipped = _lowest_arm(self, arm_through, h.branch_descents)
+         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
+         published_end, achieved_objective = shipped.end, shipped.objective_value
+-        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk
++        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, _ = shipped.walk
+ 
+         # Baseline cost. The reference holds the comfort schedule, not the comfort the plan
+         # delivered (#2255): the baseline must not move with the plan's start.

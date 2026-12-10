@@ -1,30 +1,31 @@
-Fix review: blocked f5915d2e5271a24b86e3adce2a1c6e7bd562e974 merge-conflict: tests/features_plan.py conflicts with origin/main 5b73022563
+Fix review: merge dcce82f306244108539711507f4c42ef06012ddc
 
-bus-nonce: e5dc32bbc32ad5fd5e0b89e86969e388
+bus-nonce: bdec2d39e3cb63ac00ba5412532b69f2
+pending-ci: gate
 
-## Block
+## Scope
 
-- `git merge-tree --write-tree origin/main f5915d2e52` exits 1 with `CONFLICT (content): Merge conflict in tests/features_plan.py`, and the PR reads `mergeable_state: dirty` (origin/main 5b7302256300126daa30a94ed99f67cf615c8861, `ev/merge_tree.txt`). The conflicting file is neither claim file, and no `MERGE-CLAIM:` marker prints. Step 13 puts this conflict with this seat. Both sides add a section in the same place, just before the file's closing `sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))`. Main adds the #4167 heat-price section and its D12 matrix (#4201). The head adds `R11-OUTSIDE-HYBRID-SOURCE-P2 part 2` (`ev/conflict_hunks.txt`). The resolution probably keeps both sections, but it is a hand merge of a value-pinning test file, so it must be re-run, not assumed.
-- `merge_train.py classify f5915d2e52 --pr 4202` reads `RED ... pending: none red: gate`, rc 1 (`ev/classify.txt`). C8 refuses a merge verdict at a red head in any case. The owed reds behind `gate` are listed in `## Evidence`.
-- Remedy: merge origin/main into the branch, resolve `tests/features_plan.py` by keeping both sections, and run `tests/features_plan.py` on the result. `tests/structure_budgets.json` resolves by its ledger driver to class_excess_loc 17000 and module_excess_loc 21610 (`LEDGER-MERGE: resolved`, `ev/merge_tree.txt`). Re-check the budget raise against main's new figures. Then name `tests / closures` in `## Red checks`. That change is in the PR's own diff, so the next round is fresh, not a carry.
-
-## Findings
-
-- This is round 4 over this PR (rounds 1–3 blocked; round 3's verdict was at f7ec56a116). fix-review.md says a re-cut is owed from the fourth round. Rounds 2 and 3 blocked on reds inherited from main, and this round blocks on a conflict with main, not on the PR's code, so the orchestrator decides whether a re-cut applies. Carry: dismissed: a routing decision for the orchestrator, not a defect of this pull request
+Round 5 over this PR. It is a delta review over f5915d2e52, whose round-4 verdict blocked on a `tests/features_plan.py` conflict with main. `review_carry.py f5915d2e52 dcce82f306` prints `FRESH-REVIEW`, because 77983ad6c9 is a hand merge (`ev/review_carry.txt`). The delta has three parts: 77983ad6c9 (main 513331e0b9 merged by hand), 7f8d1d8902 (that head merged in), and dcce82f306 (main 3fe682eb28 merged automatically). Contract currency: `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty.
 
 ## Evidence
 
-- Scope: this is a delta review over f7ec56a116. `review_carry.py f7ec56a116 f5915d2e52` prints `FRESH-REVIEW`, because hpo-fixer's commit 2141475419 changes the PR's own diff (`ev/review_carry.txt`). The only production change in that delta is a comment in `custom_components/heatpump_optimizer/optimizer.py` (the `ForecastSeries.fuel_sek_per_kwh` comment block, -5/+4, `ev/resolution_2141475419.diff`). Comparing the three-dot `custom_components/` and `tests/features_plan.py` diffs at f7ec56a116 and at the head shows only that comment change. Everything else in the delta is main's own merges (#4067, #4163, #4200, #4215, #4217, #4218) and the bot's `ci: merge main`. Because of the conflict above, the head will move again. I therefore did not widen the review to how #4067's `fuel_sek_per_kwh` saving interacts with this PR's `source_cost`. The next round, at the resolved head, owns that check.
-- Round 3's only block was the instrument-self-tests red inherited from main. It is resolved: `governance / instrument-self-tests` is success at this head (`ev/check_runs.txt`).
-- Contract currency: `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty.
-- These reds at the head are in the owed set (`ev/owed_reds.txt`):
-  - `tests / closures` (job 149401642215) is `UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list: tools/audit/seat/verify_eight.py` (`ev/closures_149401642215_tail.txt`). That is the ci-autofix class, answered by naming it. `tests / closures-autofix` (149401643673) is also red, so the repair has not landed.
-  - `pr-contract` (149401647661) refuses the body because `check tests / closures is red and ## Red checks does not name it` (`ev/pr_contract_149401647661_tail.txt`). That is paperwork, and it clears once the body names the red.
-  - `budget-raise-gate` is the raise's approval, which follows a verdict.
-  - `gate` is the aggregate of the reds above.
-- These reds are outside the owed set and block nothing:
-  - `tests / replay` (149401642291) is `FAIL owner-2026-10-30-away.json: cycle_cost [cpu_ratio 604.5 over its budget 589.7]`, a CPU-ratio timing budget on the runner (`ev/replay_149401642291_tail.txt`).
-  - `tests / nightly-status` is red.
-- Not run this round, because the head must move: the mutation re-proof, vacuous_probe, and the null control. Round 3's figures at f7ec56a116 (M10/M12 killed by `tests/features_plan.py`, vacuous_probe PASS) stand for code the delta did not touch, and the merge resolution must re-prove them.
-- Finder's harness: none (outside request #4001), as in rounds 1–3.
-- Comms: seat_comms init printed `resumed dcdc3e11bbbb`. No inbox command arrived during this review.
+- Round 4's block is resolved. `git show --remerge-diff 77983ad6c9 -- tests/features_plan.py` keeps both sections: the PR's `R11-OUTSIDE-HYBRID-SOURCE-P2 part 2` and main's #4167 heat-price section with its #4201 D12 rows. The resolution only removes the conflict markers and closes the PR section's `R.check(` with `)` (`ev/resolution_77983ad6c9.diff`). No other file conflicted. `tests/structure_budgets.json` merged through LEDGER-MERGE (`resolved`).
+- Merge with main: `git merge-tree --write-tree origin/main dcce82f306` exits 0 at origin/main 3fe682eb28, which is the head's own merge base (`ev/merge_tree.txt`).
+- At the head, Haswell: `tests/features_plan.py` prints `ALL 211 FEATURE CHECKS (PLAN SEAM) PASSED` (`ev/features_plan.txt`), and `tests/features_inputs.py` prints `ALL 57 FEATURE CHECKS (inputs) PASSED` (`ev/features_inputs.txt`). Across the kernels, `cloud-setup.sh --kernels python3 tests/features_plan.py` gives: `cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`, each printing `ALL 211 FEATURE CHECKS (PLAN SEAM) PASSED` (`ev/kernels_plan.tail`).
+- Mutation re-proof at the head (step 1). I ran my own line reverts on a detached worktree, each line restored to its merge-base text, under the body's killing scripts (`ev/mut_*.diff`, `ev/mut_*.log.tail`, `ev/mut_summary.txt`):
+  - `coordinator.py:5130` (`return probe.value > 30.0`) is killed by `tests/features_inputs.py`, 3 of 57 failing. All three are the part E unit-reading checks: power above 100 W, unitless 0/1, and degC/degF/energy.
+  - `optimizer.py:3814`: the batched objective without the source's fuel is killed by `tests/features_plan.py`, 3 of 211 failing. One is the part 2 "fuel priced inside the objective" check. One is "the fuel is never in predicted_cost". The third is the batch twin equalling the scalar objective (`[scalar 11.165... batch 6.202...]`). These fail for the reason the fix states.
+  - `optimizer.py:5578`, `:5800` and `:6051` (the walk's `source_kw` unpacked back to `_`) are each killed by `tests/features_plan.py`.
+  - The disclosure for the table above: my first pass at the four optimizer reverts never applied, because a sed typo left the diff empty, and they "survived" on the unmutated tree. I discarded those four lines (marked in `ev/mut_summary.txt`) and re-ran them with the diffs shown.
+- `vacuous_probe.py` at the head exits 1 with rule C `LINE-REVERT UNMEASURED` for those same five lines, at `coordinator.py:5130` and `optimizer.py:3814/5578/5800/6051` (`ev/vacuous_probe.txt`). The body records them at pre-merge line numbers (5124, 3783, 5559, 5781, 6030), and its `## Head` lists 3814/5578/5800/6051 in prose, which the probe does not match. Main's merges moved the lines; the code did not change. Each of the five is measured killed above, so the probe's lines are answered by measurement and do not make the PR vacuous. Rule A 0, rule B 0.
+- Production delta (step 12 widening): the only production change since the reviewed head is main's own code. Round 4 deferred one check to this round: how #4067's `fuel_sek_per_kwh` saving interacts with this PR's `source_cost`. At the head, `_planned_fuel_sek` keys only `WOOD_SOURCE` to `external_heat_kw`. The priced source's fuel is reported only in `source_fuel_cost`, outside `predicted_cost` and the saving. The coordinator builds no `ForecastSeries.second_source` (its only `series(...)` call passes `external_heat_kw` and the wood fuel map, `coordinator.py:1621`/`:6187`), so no production install reaches the source. There is no double-count and no reachable path today. The body routes the saving plug-in to P4 (its `## Forward-carry`, `Carry: R11-OUTSIDE-HYBRID-SOURCE-P4`).
+- Structure: `tests/structure.py` at the head prints `STRUCTURE RATCHET PASSED`, with class_excess_loc 16998 <= 16998 and module_excess_loc 21608 <= 21608 (`ev/structure.txt`). The raise sits at exactly the measured figure, with no slack. It is the PR's own raise summed with main's deltas by LEDGER-MERGE, under mandate 6893738184 as judged in earlier rounds.
+- Untouched (step 5, step 4): `VERSION`, `manifest.json`, `RELEASE_NOTES.md`, `tests/golden/claimed_drift.txt` and `tests/golden/card_claimed_drift.txt` show no three-dot diff against the merge base. No fixture was moved or claimed.
+- D12: the body's 24-row part 2 matrix and its part E unit matrix are unchanged by this delta. They pass inside the 211 and 57 above.
+- CI: `merge_train.py classify dcce82f306 --pr 4202` read `WAIT dcce82f306244108539711507f4c42ef06012ddc pending: gate red: none` (rc 3) at every poll from 21:08 to 21:34Z, about 27 minutes. At 21:35Z the `tests / fast`, `closures`, `replay`, `typing` and `coverage` jobs were still queued, and `mutation` and `instrument-self-tests` were in progress. The review is complete, so this verdict carries `pending-ci: gate` and the relay posts it only once CI is green at this head (`ev/classify.log`, `ev/check_runs.txt`). Owed set: `ev/owed_reds.txt`. `budget-raise-gate` is red by design until the raise is approved at this head; it is named in the body's `## Red checks`.
+- Finder's harness: none (outside request #4001), as in rounds 1–4.
+- Comms: seat_comms init printed `resumed 20e3ac9982c1`. No inbox command arrived.
+
+## Findings
+
+- This is round 5 over this PR. fix-review.md owes a re-cut from the fourth round. Rounds 2–4 blocked on main's reds and main's conflict, not on this PR's code, and this round's measurements pass. The orchestrator decides whether a re-cut applies. Carry: dismissed: a routing decision for the orchestrator, not a defect of this pull request
