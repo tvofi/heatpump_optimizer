@@ -18,3 +18,4 @@
 1796902033 HB alive
 1796902593 DONE returned: Fix review: merge 6970ff14 (pending-ci: gate) on probe/rev-4208-1912df63 @ 69a38b95
 1796928844 HB alive
+1796928939 CKPT delta read: 4 merges, one hand resolution in tests/features_model.py (union, markers removed); own diff unchanged but one blank line snapshot fd564d182cac
