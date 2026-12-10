@@ -2613,6 +2613,7 @@
    "tools/audit/seat/ci_priority.py",
    "tools/audit/seat/ci_rerun.py",
    "tools/audit/seat/cloud_dispatch.py",
+   "tools/audit/seat/gh_calls.py",
    "tools/audit/seat/gh_read.py",
    "tools/audit/seat/gh_read_run.py",
    "tools/audit/seat/handover_prompt.py",
@@ -3808,6 +3809,7 @@
    "tests/hastub/homeassistant/components/mqtt.py",
    "tests/hastub/homeassistant/components/recorder/__init__.py",
    "tests/hastub/homeassistant/components/recorder/history.py",
+   "tests/hastub/homeassistant/components/sensor.py",
    "tests/hastub/homeassistant/config_entries.py",
    "tests/hastub/homeassistant/const.py",
    "tests/hastub/homeassistant/core.py",
@@ -5952,6 +5954,7 @@
    "dev/audit/harnesses/d907_kernel_band.py",
    "dev/audit/harnesses/dependabot_stale_hash.py",
    "dev/audit/harnesses/dhw_entry_from_stop.py",
+   "dev/audit/harnesses/dhw_short_charge.py",
    "dev/audit/harnesses/drain_admission_probe.py",
    "dev/audit/harnesses/draw_map_linearity.py",
    "dev/audit/harnesses/draw_map_rows.py",
@@ -7626,7 +7629,7 @@
   },
   "tests/block_duty.py": {
    "rc": 0,
-   "seconds": 17.7
+   "seconds": 18.0
   },
   "tests/boost_drift_replay.py": {
    "rc": 0,
