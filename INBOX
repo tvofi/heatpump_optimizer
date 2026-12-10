@@ -55,3 +55,4 @@ Seat token count: not reported by this harness.
 
 Owner decision (A/B/C) is ruled. Quote verbatim in the design note (r3) and in the design review r3 verdict:
 "Ruling (orchestrator under mandate 6893738184, 2026-12-10T01:24Z, owner may reverse before merge): Option A. update_failed, solve_worker_fallback and the tibber_fetch_failed fallback carry a 'technical detail' mark on the untranslated cause text; tibber_auth_failed takes {status}. The en text changes accordingly, and sv/de templates follow the same shape. Options B and C are not taken."
+1 1796869111 NOTE Before handoff: run `python3 tests/mutation_table.py --pin-killed --base origin/main` and the 40-word sentence check on tests/features_plan.py (tests/doc_claims.py comment ratchet), and commit what they pin or shorten. First-pass fixer yield is 0.58 against the 0.6 bar; the top blocked class is unpinned killed mutants and over-long features_plan sentences.
