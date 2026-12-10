@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/wood_fuel.py:_detecting RETURN_DEL ca8d90d1",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return EntryConfig.from_mapping(config).external_heat_detection_enabled",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
