@@ -3161,6 +3161,7 @@ async def entity_clear_survives_the_flow_manager():
     )
 
     not_presented: dict[str, list[str]] = {}
+    _HOUSE_PROBES = (const.CONF_HOUSE_SUPPLY_TEMP_ENTITY, const.CONF_HOUSE_RETURN_TEMP_ENTITY)
     for step in pages:
         keys = [row.key for row in rows if row.step == step]
         seed = {row.key: _stored_seed(row, row.key) for row in rows if row.step == step}
@@ -3191,6 +3192,39 @@ async def entity_clear_survives_the_flow_manager():
                 f"stored {seed[key]!r}, untouched save produced "
                 f"{entry.options.get(key)!r}",
             )
+
+            if key in _HOUSE_PROBES:
+                # R11-OWNER-FLOW-METER-HEAT-P2: a house probe cleared while the
+                # seed keeps the house flow sensor is the save rule's refusal
+                # (flow_meter.house_meter_refusal), so the stored probe stays;
+                # clearing the flow sensor with it saves the clear.
+                flow, entry, _ = fresh_options(pre_options=seed)
+                shown = await getattr(flow, f"async_step_{step}")(None)
+                schema = shown["data_schema"]
+                refused = await getattr(flow, f"async_step_{step}")(schema(_nested_drop(_untouched_post(schema), key)))
+                check(
+                    f"opt_{step}",
+                    "error",
+                    f"clearing {key} while the house flow sensor stays set is refused and keeps it",
+                    (refused.get("errors") or {}).get("base") == "house_flow_meter_needs_probes"
+                    and entry.options.get(key) == seed[key],
+                    f"errors={refused.get('errors')} stored {entry.options.get(key)!r}",
+                )
+                both = _nested_drop(_nested_drop(_untouched_post(schema), key), const.CONF_HOUSE_FLOW_METER_ENTITY)
+                await recover(flow, step, {**both, **SAVE_CLOSE})
+                flow, entry, _ = fresh_options(pre_options=seed)
+                shown = await getattr(flow, f"async_step_{step}")(None)
+                schema = shown["data_schema"]
+                await getattr(flow, f"async_step_{step}")(schema(
+                    _nested_drop(_nested_drop(_untouched_post(schema), key), const.CONF_HOUSE_FLOW_METER_ENTITY)))
+                check(
+                    f"opt_{step}",
+                    "happy",
+                    f"clearing {key} with the house flow sensor clears both",
+                    entry.options.get(key) is None and entry.options.get(const.CONF_HOUSE_FLOW_METER_ENTITY) is None,
+                    f"stored {entry.options.get(key)!r} flow {entry.options.get(const.CONF_HOUSE_FLOW_METER_ENTITY)!r}",
+                )
+                continue
 
             # The browser's post for the same form with THIS picker cleared,
             # then the manager's own validation of it.
@@ -4336,6 +4370,23 @@ async def residual_statement_branches():
         f"errors={refused.get('errors')} refused={refused_options!r} saved={str(saved)[:200]}",
     )
     await recover(refused_flow, "entities_metering", dict(SAVE_CLOSE))
+    # R11-OWNER-FLOW-METER-HEAT-P2 (f): behind a valve the house probes pre-fill
+    # from the valve outlet and the floor return; the browser posts the pre-fill
+    # back untouched, and without a house flow sensor neither is stored.
+    _hs, _hr = const.CONF_HOUSE_SUPPLY_TEMP_ENTITY, const.CONF_HOUSE_RETURN_TEMP_ENTITY
+    flow, entry, _ = fresh_options({const.CONF_MIXING_VALVE_MODE: "manual",
+                                    const.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.vout",
+                                    const.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret"})
+    shown = await flow.async_step_entities_metering(None)
+    pre = (suggested_value(shown, _hs), suggested_value(shown, _hr))
+    await flow.async_step_entities_metering(shown["data_schema"](_untouched_post(shown["data_schema"])))
+    check(
+        "opt_entities_metering",
+        "happy",
+        "the house probes pre-fill from the valve outlet and floor return; an untouched save stores neither",
+        pre == ("sensor.vout", "sensor.fret") and _hs not in entry.options and _hr not in entry.options,
+        f"pre={pre} stored={entry.options.get(_hs)!r}/{entry.options.get(_hr)!r}",
+    )
     flow, entry, _ = fresh_options()
     await flow.async_step_entities_metering(None)
     result = await submit(
@@ -6001,6 +6052,19 @@ _NOOP_CONTEXT = {
     const.CONF_FLOW_METER_ENTITY: {
         const.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.hp_supply",
         const.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.hp_return",
+    },
+    # The house circuit's meter is read only with all three of its keys.
+    const.CONF_HOUSE_FLOW_METER_ENTITY: {
+        const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: "sensor.house_supply",
+        const.CONF_HOUSE_RETURN_TEMP_ENTITY: "sensor.house_return",
+    },
+    const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: {
+        const.CONF_HOUSE_FLOW_METER_ENTITY: "sensor.house_flow",
+        const.CONF_HOUSE_RETURN_TEMP_ENTITY: "sensor.house_return",
+    },
+    const.CONF_HOUSE_RETURN_TEMP_ENTITY: {
+        const.CONF_HOUSE_FLOW_METER_ENTITY: "sensor.house_flow",
+        const.CONF_HOUSE_SUPPLY_TEMP_ENTITY: "sensor.house_supply",
     },
     const.CONF_MIXING_VALVE_WRITE_TARGET_KIND: {
         const.CONF_MIXING_VALVE_MODE: "smart_write",

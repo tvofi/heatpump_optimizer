@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:metered_step CMP_BOUND 40f9efc0",
+  "killed_by": "tests/features_model.py",
+  "old": "        model._step_house = MeteredStep(house_kw, house_kw > 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`model._step_house = MeteredStep(house_kw, house_kw >= 0.0)`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
