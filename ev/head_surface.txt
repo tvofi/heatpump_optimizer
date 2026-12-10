@@ -1,0 +1,3 @@
+  ok   a radiator lower zone names the loop probe 'Radiator loop return'; an underfloor or upper-zone answer, or one zone, relabels nothing (null control)
+
+ALL 639 FEATURE CHECKS (surface) PASSED

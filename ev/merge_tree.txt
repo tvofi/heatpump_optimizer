@@ -1,0 +1,8 @@
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/arch_score_head.py: merged as a set (163 entries)
+  closures.tests/doc_claims.py: merged as a set (329 entries)
+  closures.tests/entities.py: merged as a set (641 entries)
+  closures.tests/features_surface.py: merged as a set (162 entries)
+  re-run the gate that owns this file before pushing
+73ed1470e0646cc66e9417383658b7e7ee2265e4
+rc=0 origin/main=2ebc53eb34cc58fa336d21eba1bacce5fcd34176

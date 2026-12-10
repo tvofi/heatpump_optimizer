@@ -1,0 +1,15 @@
+fi valve label removed: rc=1   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)   | 2 of 639 FEATURE CHECKS (surface) FAILED
+fi shunt label removed: rc=1   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)   | 2 of 639 FEATURE CHECKS (surface) FAILED
+fi valve description removed: rc=1   FAIL layout catalog: every language's label, description and requirement is translated   | 1 of 639 FEATURE CHECKS (surface) FAILED
+fi shunt note removed: rc=1   FAIL layout catalog: every language's label, description and requirement is translated   | 1 of 639 FEATURE CHECKS (surface) FAILED
+fi requirement removed: rc=1   FAIL layout catalog: every language's label, description and requirement is translated   | 1 of 639 FEATURE CHECKS (surface) FAILED
+nb valve label removed: rc=1   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)   | 2 of 639 FEATURE CHECKS (surface) FAILED
+nb shunt label removed: rc=1   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)   | 2 of 639 FEATURE CHECKS (surface) FAILED
+nb valve description removed: rc=1   FAIL layout catalog: every language's label, description and requirement is translated   | 1 of 639 FEATURE CHECKS (surface) FAILED
+nb shunt note removed: rc=1   FAIL layout catalog: every language's label, description and requirement is translated   | 1 of 639 FEATURE CHECKS (surface) FAILED
+nb requirement removed: rc=1   FAIL layout catalog: every language's label, description and requirement is translated   | 1 of 639 FEATURE CHECKS (surface) FAILED
+da valve label removed: rc=1   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)   | 2 of 639 FEATURE CHECKS (surface) FAILED
+da shunt label removed: rc=1   FAIL layout catalog: each emitter-named layout is named by the answers (192 rows)   | 2 of 639 FEATURE CHECKS (surface) FAILED
+da valve description removed: rc=1   FAIL layout catalog: every language's label, description and requirement is translated   | 1 of 639 FEATURE CHECKS (surface) FAILED
+da shunt note removed: rc=1   FAIL layout catalog: every language's label, description and requirement is translated   | 1 of 639 FEATURE CHECKS (surface) FAILED
+da requirement removed: rc=1   FAIL layout catalog: every language's label, description and requirement is translated   | 1 of 639 FEATURE CHECKS (surface) FAILED

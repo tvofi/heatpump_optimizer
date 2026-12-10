@@ -1,0 +1,7 @@
+merged tree: 9603adbbd4954265fb672b597dbc12167c26cf82 parents f362b91942eb3423ae51048ec2b73bdab21a69a1 2ebc53eb34cc58fa336d21eba1bacce5fcd34176
+b046055a58 Merge remote-tracking branch 'origin/main' into fix/r11-owner-flow-meter-heat-p2
+a1ebaf5778 R11-OWNER-FLOW-METER-HEAT-P2: the house meter's reader and replay wiring (d), its slots (f), sysid's measured heat (g)
+     FAIL  every card language is key-for-key with en and keeps en's placeholders
+     FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+   2 CARD CHECK(S) FAILED
+           sv,de,fi,nb,da: fi: missing health.input_house_flow_meter_entity; fi: missing health.input_house_supply_temp_entity; fi: missing health.input_house_return_temp_entity; nb: missing health.input_house_flow_meter_entity; nb: missing health.input_house_supply_temp_entity; nb: missing health.input_house_return_temp_entity

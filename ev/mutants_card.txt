@@ -1,0 +1,8 @@
+line 2845 deleted [    "savings.wood_not_counted": "polttopuuta ]:
+     FAIL  every card language is key-for-key with en and keeps en's placeholders
+     FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+   2 CARD CHECK(S) FAILED
+line 3546 deleted [    "savings.wood_estimated": "Besparelsen tr]:
+     FAIL  every card language is key-for-key with en and keeps en's placeholders
+     FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+   2 CARD CHECK(S) FAILED

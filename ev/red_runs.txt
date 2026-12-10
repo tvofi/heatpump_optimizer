@@ -1,0 +1,4 @@
+149365625723 tests / fast (3.14, 2/4) https://github.com/tvofi/heatpump_optimizer/actions/runs/48603693103/job/149365625723
+149365625614 tests / fast (3.14, 4/4) https://github.com/tvofi/heatpump_optimizer/actions/runs/48603693103/job/149365625614
+149362345326 gate https://github.com/tvofi/heatpump_optimizer/actions/runs/48603706737/job/149362345326
+149359176271 tests / nightly-status https://github.com/tvofi/heatpump_optimizer/actions/runs/48603693103/job/149359176271
