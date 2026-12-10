@@ -27,3 +27,4 @@
 1796880436 HB alive
 1796880440 INBOX acked through 5
 1796881044 HB alive
+1796881597 DONE handoff dca0c2d314: 35/35 reverts killed-by per line, heat_energy:497 deleted, probe PASS C 0, prepr rc=0
