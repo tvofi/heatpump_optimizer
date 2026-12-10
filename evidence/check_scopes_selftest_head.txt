@@ -1,0 +1,5 @@
+FAIL D1 mode=cells seats=3 universe=117 [s1:117f/84898loc, s2:117f/84898loc, s3:117f/84898loc]
+FAIL D2 mode=cells seats=3 universe=117 [s1:117f/84898loc, s2:117f/84898loc, s3:117f/84898loc]
+   ledger arms: live True, cap refused True, line refused True/True/True/True; D5 at its cap True, one under refuses s7 True
+SELF-TEST passed (every perturbed scope refused)
+rc=0
