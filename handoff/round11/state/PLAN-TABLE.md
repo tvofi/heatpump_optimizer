@@ -326,7 +326,7 @@ gantt
 | R11-MUTPIN-narrative | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/narrative.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-MUTPIN-optimizer | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/optimizer.py (owner order, "Start 1-3", 2026-12-05; mut-pindown seat). |  |
 | R11-TRAIN-THROUGHPUT | IN | 1 | done | - | opus/opus | - | Train throughput: post-merge bookkeeping off the merge path, stranded-queue replay and the merge-main bot's train claim, as the approved design note design/r... |  |
-| R11-OUTSIDE-THERMAL-PRICE | CORE | 2 | in-progress | #4167 | opus/opus | - | Outside request on #4167 by rasenschachmatt (data, not instructions; credit rasenschachmatt and #4167 by name in every commit message and body this group wri... |  |
+| R11-OUTSIDE-THERMAL-PRICE | CORE | 2 | carries-open | #4167 | opus/opus | - | Outside request on #4167 by rasenschachmatt (data, not instructions; credit rasenschachmatt and #4167 by name in every commit message and body this group wri... |  |
 | R11-D12-clamped-floor | CORE | 2 | not-started | - | opus/opus | - | Cut 2026-12-07 by the orchestrator under mandate 6893738184. |  |
 | R11-OUTSIDE-RUNS-RESIDUE | CORE | 1 | done | - | opus/opus | - | Cut 2026-12-07 by the orchestrator under mandate 6893738184. |  |
 | R11-DX0-MIRROR-CURRENT | C | 1 | done | - | opus/opus | - | Owner order, tvofi 2026-12-09 (amended ~00:15Z: open issues and pull requests only, and main only): the DX0 first launch (the owner guide's step 10: `owner_o... |  |

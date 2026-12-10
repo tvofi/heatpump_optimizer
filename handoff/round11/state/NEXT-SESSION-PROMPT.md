@@ -24,7 +24,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-D12-clamped-caps (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-curve-learner-surface (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D17-lower-setpoint-max (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-OUTSIDE-THERMAL-PRICE (stage in-progress, branch `fix/r11-outside-thermal-price`): `git fetch origin fix/r11-outside-thermal-price && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OUTSIDE-THERMAL-PRICE (stage carries-open, branch `fix/r11-outside-thermal-price`): `git fetch origin fix/r11-outside-thermal-price && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-HYBRID-SOURCE-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-METER-STANDBY-RESIDUAL (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-NIGHTLY-COLD-RANK (stage in-progress, branch `fix/r11-nightly-slow-lane`): `git fetch origin fix/r11-nightly-slow-lane && git worktree add --detach $SEAT/wt FETCH_HEAD`
