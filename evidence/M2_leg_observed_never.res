@@ -1,1 +1,0 @@
-M2_leg_observed_never rc=1   FAIL #3529 m1b (Bankaifan): DHW only is written at 11:54:13 for the charge observed since 11:51:45, and Heating at the first pass after the sensor left hot water  [[('11:54:13', 'dhw', 'DHW', '11:51|1 of 181 FEATURE CHECKS (PLAN SEAM) FAILED|

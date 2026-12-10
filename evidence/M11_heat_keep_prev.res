@@ -1,1 +1,0 @@
-M11_heat_keep_prev rc=1   FAIL #3529 m3/m8: observed heating has no mode before it and keeps 0 min, so a 15-min hot-water step is entered and an 8-min rest is not; a start ahead of now, or dhw_min 0, keeps nothing  [{'long h|1 of 181 FEATURE CHECKS (PLAN SEAM) FAILED|

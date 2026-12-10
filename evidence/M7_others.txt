@@ -1,0 +1,4 @@
+features_actuation rc=0 ALL 124 FEATURE CHECKS (ACTUATION SEAM) PASSED
+block_duty rc=0 ALL 249 BLOCK DUTY CHECKS PASSED
+features_surface rc=0 ALL 635 FEATURE CHECKS (surface) PASSED
+features (tests/features.py, frozen) still running when the verdict was cut; last line:   ok   the settle-up's reference end carries the plan's wood side: heat wood left is no store to settle

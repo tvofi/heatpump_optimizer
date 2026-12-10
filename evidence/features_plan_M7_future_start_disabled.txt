@@ -62,7 +62,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-10T07:24:32.862671+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-10T09:07:30.965203+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -161,6 +161,15 @@ No electricity price data available; skipping optimization until prices can be f
   ok   #3795 null: exactly a window of days is kept whole, folded or loaded
   ok   #3795: a full list the previous release stored loads whole
 
+-- firewood's estimated cost against the planned saving (R11-OWNER-WOOD-COST-SAVING)
+  ok   planned fuel lists only a priced, registered supplier: no price, a None price or an unregistered source plan none
+  ok   space-only solve: a priced fire lowers the planned saving by price x the burn's kWh, and doubling the price doubles the drop
+  ok   space-only solve: the firewood price moves no plan: schedules and objective equal the unpriced solve's
+  ok   space-only solve: no price, or a price with no fire forecast, keeps the saving bit for bit
+  ok   hot-water joint solve: a priced fire lowers the planned saving by price x the burn's kWh, and doubling the price doubles the drop
+  ok   hot-water joint solve: the firewood price moves no plan: schedules and objective equal the unpriced solve's
+  ok   hot-water joint solve: no price, or a price with no fire forecast, keeps the saving bit for bit
+
 -- The descent's capacity threshold (R11-HOTFIX-SOLVE-COST)
   ok   the descent's softplus width is the design's 0.002 kW: on each of four BLAS kernels it cuts shoulder/tariff+pv+cycle's committed evaluations to at most 0.76x the hard hinge's, where 0.0005 kW leaves 1.10x on one; a wider one moves more plans further
   ok   the descent's threshold excess is the hard hinge but for at most hinge_kw * ln 2, reached at the threshold
@@ -201,7 +210,6 @@ No electricity price data available; skipping optimization until prices can be f
   ok   #3529 m0/m4 null control: unmapped, or a pump reading idle, the step's heating passes at 11:54:13 as at the base
   ok   #3529 m2/m5/s4: a leg kept from the role holds through a defrost or no reading, ends on space or idle, and at dhw_min under hot water; a leg the plan wrote keeps today's rule
   ok   #3529 m3/m8: observed heating has no mode before it and keeps 0 min, so a 15-min hot-water step is entered and an 8-min rest is not; a start ahead of now, or dhw_min 0, keeps nothing
-REVIEWER-PROBE {'future heating vs short hot water': 'dhw', 'past heating vs short hot water': 'space', 'no observation vs short hot water': 'dhw'}
   ok   #3529 m5/s1: a planned hot-water step under an observed charge is the plan's leg, stamped at its write and not marked as kept from the role
   ok   #3529 (note r2): a Heating to DHW write keeping a charge observed under way opens no learner episode; null control, the same write for a planned hot-water step opens one
   ok   #3529: a mode write whose caller names no origin opens its episode as before the role existed
@@ -217,5 +225,4 @@ No electricity price data available; skipping optimization until prices can be f
   ok   #3529: the role's vocabulary folds case and separators; cooling, an empty state and None name no duty
   ok   #3529: the arbiter's share reads the role each pass and keeps a 2-min-old charge against a heating step; null controls, m9 (no hot water planned, or params that do not say), unmapped or idle serve heating
 
-ALL 181 FEATURE CHECKS (PLAN SEAM) PASSED
-rc=0
+ALL 188 FEATURE CHECKS (PLAN SEAM) PASSED
