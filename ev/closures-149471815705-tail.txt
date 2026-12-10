@@ -1,0 +1,4 @@
+17881:2026-12-10T20:26:30.5777722Z UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list:
+17882-2026-12-10T20:26:30.5778489Z     tools/audit/seat/verify_eight.py
+17883-2026-12-10T20:26:30.5779112Z note: tests/entities.py lists 2 file(s) this run did not touch (safe: over-scoped)
+17884-2026-12-10T20:26:30.5779815Z note: tests/harness_headers.py lists 3 file(s) this run did not touch (safe: over-scoped)
