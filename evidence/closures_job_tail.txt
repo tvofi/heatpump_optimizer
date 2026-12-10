@@ -1,32 +1,19 @@
-2026-12-10T13:59:48.9800761Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
-2026-12-10T13:59:48.9801005Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
-2026-12-10T13:59:48.9801220Z   PYTHONPATH: tests/hastub
-2026-12-10T13:59:48.9801370Z   SCOPE_CASE: scoped
-2026-12-10T13:59:48.9801521Z ##[endgroup]
-2026-12-10T13:59:49.1929715Z note: tests/arch_score_head.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1930423Z note: tests/block_duty.py lists 2 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1931076Z note: tests/boost_drift_replay.py lists 4 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1937543Z note: tests/card.mjs lists 121 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1938375Z note: tests/card_drift.mjs lists 133 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1938956Z note: tests/debug_collect.py lists 4 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1939662Z note: tests/deployment_shape.py lists 2 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1940320Z UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list:
-2026-12-10T13:59:49.1940777Z     tools/audit/seat/verify_eight.py
-2026-12-10T13:59:49.1941238Z note: tests/entities.py lists 3 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1941808Z note: tests/env_drift.py lists 228 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1942404Z note: tests/features_surface.py lists 1 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1942999Z note: tests/finite_boundary.py lists 2 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1943552Z note: tests/golden.py lists 188 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1944087Z note: tests/guard_pins.py lists 3 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1944649Z note: tests/harness_headers.py lists 3 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1945593Z note: tests/manual_plan.py lists 3 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1946193Z note: tests/plan_view.py lists 4 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1946929Z note: tests/solar_alignment.py lists 4 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1947482Z note: tests/stress.py lists 6 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1948039Z note: tests/wood_advisor.py lists 4 file(s) this run did not touch (safe: over-scoped)
-2026-12-10T13:59:49.1948322Z 
-2026-12-10T13:59:49.1948510Z 1 closure(s) are stale. Re-derive the named script:
-2026-12-10T13:59:49.1948873Z     ./tests/derive_closures.sh --single <script>
-2026-12-10T13:59:49.1949279Z and commit tests/closures.json. A full derive_closures.sh off
-2026-12-10T13:59:49.1949762Z Linux replaces node-lane recordings; --single cannot shrink them.
-2026-12-10T13:59:49.2045409Z ##[error]Process completed with exit code 1.
+2026-12-10T20:22:07.3818828Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T20:23:21.0670218Z  * [new branch]            design-verdict/R11-OWNER-MODE-LEGS -> origin/design-verdict/R11-OWNER-MODE-LEGS
+2026-12-10T20:23:21.0801043Z  * [new branch]            design/R11-OWNER-MODE-LEGS  -> origin/design/R11-OWNER-MODE-LEGS
+2026-12-10T21:33:17.6252515Z [36;1m# base's closure.py, and reddens where this one printed UNDER-SCOPED[0m
+2026-12-10T21:33:17.9739292Z UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list:
+2026-12-10T21:33:17.9742403Z UNDER-SCOPED: tests/features_cycle.py really reads 1 file(s) the committed closure does not list:
+2515Z [36;1m# base's closure.py, and reddens where this one printed UNDER-SCOPED[0m
+2915Z [36;1m# and that one did not (#1846).[0m
+3205Z [36;1mset -o pipefail[0m
+3472Z [36;1mif [ "$SCOPE_CASE" = "scoped" ]; then[0m
+
+9292Z UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list:
+9965Z     tools/audit/seat/verify_eight.py
+0626Z note: tests/entities.py lists 3 file(s) this run did not touch (safe: over-scoped)
+1465Z note: tests/env_drift.py lists 229 file(s) this run did not touch (safe: over-scoped)
+2403Z UNDER-SCOPED: tests/features_cycle.py really reads 1 file(s) the committed closure does not list:
+3142Z     custom_components/heatpump_optimizer/heat_price.py
+4042Z note: tests/features_surface.py lists 1 file(s) this run did not touch (safe: over-scoped)
+5180Z note: tests/finite_boundary.py lists 2 file(s) this run did not touch (safe: over-scoped)
