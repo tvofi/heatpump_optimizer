@@ -6,3 +6,4 @@
 1796938202 HB alive
 1796938807 HB alive
 1796939227 DONE returned: handoff 67a42787fb, body f685c8a13f
+1796939258 DONE returned: handoff 67a42787fb, body f685c8a13f; step-ref delete refused HTTP 403
