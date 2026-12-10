@@ -321,6 +321,33 @@ def cases(bj) -> dict[str, bool]:
     res["class_wait_s null control: a table at 60 beside a class row at 900 fails the pin"] = not (
         60 >= longest({"jobs": [{"class": "orch-checkout", "timeout_s": 900}]}))
 
+    # postmerge-drain: one postmerge.py drain pass, its board lines relayed
+    c, f = fresh(answers={"postmerge.py": (0, "drain x\n#7 done 1-7.json\n", "")})
+    bj.postmerge_drain(c)
+    res["postmerge-drain null: no spool directory runs nothing and writes nothing"] = not files(c) and not f.calls
+    (c.state / "postmerge.spool").mkdir()
+    bj.postmerge_drain(c)
+    a = f.calls[0] if f.calls else []
+    res["postmerge-drain null: a drain with no board line writes no digest line, its output to the drain log"] = (
+        f.ran("postmerge.py") == 1 and a[-3:] == ["drain", "--queue-state", str(c.state)] and digest(c) == ""
+        and "#7 done 1-7.json" in bj.read(c.state / "postmerge.drain.log"))
+    board_out = ("drain x\npostmerge-drain: BACKLOG 3 oldest 14m; last sync: roster_sync rc 3: ERROR [G-1]\n"
+                 "postmerge-drain: OWED #61 cccccccc carry: #61 R10-G2 text\n")
+    c, f = fresh(answers={"postmerge.py": (0, board_out, "")})
+    (c.state / "postmerge.spool").mkdir()
+    pre = "BACKLOG" not in digest(c)
+    bj.postmerge_drain(c)
+    res["postmerge-drain: the drain's BACKLOG and OWED lines reach the digest, nothing else"] = pre and digest(c) == (
+        "postmerge-drain: BACKLOG 3 oldest <age>; last sync: roster_sync rc 3: ERROR [G-1]\n"
+        "postmerge-drain: OWED #61 cccccccc carry: #61 R10-G2 text\n")
+    c, f = fresh(answers={"postmerge.py": (1, "", "Traceback\nboom\n")})
+    (c.state / "postmerge.spool").mkdir()
+    bj.postmerge_drain(c)
+    res["postmerge-drain: a drain that fails says so in the digest"] = digest(c) == "postmerge-drain: UNREADABLE rc=1: boom\n"
+    prow = [j for j in json.loads((HERE / "beatd.jobs.json").read_text())["jobs"] if j["name"] == "postmerge-drain"]
+    res["postmerge-drain: the row is classless (its 1800 s timeout raises no class job's wait)"] = (
+        len(prow) == 1 and prow[0]["class"] is None and prow[0]["interval_s"] == 120)
+
     # plan-beat
     c, f = fresh()
     bj.plan_beat(c)
@@ -1484,6 +1511,9 @@ MUTANTS = {
                                   "darwin-selftest: a new cycle starts with an empty red list after a cycle that had REDs"),
     "no_per_run_remember": ('            ctx.remember("darwin-selftest.json", mem)  # after every run: a killed pass keeps what it ran\n', "",
                             "darwin-selftest: a pass killed partway keeps the runs it finished"),
+    "postmerge_relay_all": ('lines = [ln for ln in out.splitlines() if ln.startswith("postmerge-drain: ")]  # mut:pmrelay',
+                            'lines = [ln for ln in out.splitlines() if ln]  # mut:pmrelay',
+                            "postmerge-drain: the drain's BACKLOG and OWED lines reach the digest, nothing else"),
     "darwin_lease_not_released": ('        ctx.run([*gate, "slot-release"', '        (lambda *a: None)([*gate, "slot-release"',
                                   "darwin-selftest: the heavy slot is held around a detached worktree the row makes and removes"),
 }

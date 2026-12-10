@@ -6098,6 +6098,57 @@ const restartStates = (patch = {}) => {
       setupPage({ ...base, zone_emitters: { upper_zone: null, lower_zone: null } }));
 }
 
+// --- Scenario: the health page and the layout editor name a probe and a
+// place by what the setup description publishes (R11-SEAM-product-text). The
+// floor-loop return probe is named by the lower answer (`zone_emitters`), as
+// the diagram's slot is; a buffer the model does not run as a store is the
+// system's water, as its box is titled. Null control: no answer, or a store,
+// reads the options flow's label and the place's own name.
+{
+  const healthInputLabel = fn("healthInputLabel");
+  const placeLabel = fn("placeLabel");
+  const edgeLabel = fn("edgeLabel");
+  const STR = fn("STRINGS");
+  const key = "floor_return_temp_entity";
+  const rows = [];
+  for (const lower of ["floor", "radiators", null, "steam"]) {
+    for (const topo of [{ zone_emitters: { upper_zone: null, lower_zone: lower } }, null]) {
+      const want = topo && lower === "radiators" ? "Radiator loop return temperature sensor"
+        : topo && lower === "floor" ? "Floor heating return temperature sensor"
+          : STR.en[`health.input_${key}`];
+      const got = healthInputLabel(key, topo);
+      if (got !== want) rows.push(`${lower}/${!!topo}: ${got}`);
+    }
+  }
+  check("the floor-loop return probe's health label is named by the lower answer (8 rows)",
+    rows.length === 0, rows.join("; "));
+  check("an input the role table does not name keeps its own label",
+    healthInputLabel("buffer_tank_temp_entity", { zone_emitters: { lower_zone: "radiators" } })
+      === STR.en["health.input_buffer_tank_temp_entity"]);
+  const sysTopo = { buffer: { volume_l: 35, is_store: false, max_temp: 70 } };
+  check("a buffer that is not a store names its probe the system water on the health page; a store keeps the options flow's label",
+    healthInputLabel("buffer_tank_temp_entity", sysTopo) === "System water temperature sensor"
+      && healthInputLabel("buffer_tank_temp_entity", { buffer: { ...sysTopo.buffer, is_store: true } })
+        === STR.en["health.input_buffer_tank_temp_entity"]
+      && healthInputLabel("buffer_tank_temp_entity", null) === STR.en["health.input_buffer_tank_temp_entity"],
+    healthInputLabel("buffer_tank_temp_entity", sysTopo));
+  const variants = ["health.input_floor_return_temp_entity_floor",
+    "health.input_floor_return_temp_entity_radiators",
+    "health.input_buffer_tank_temp_entity_system_water"];
+  check("each role label exists in every language the card carries",
+    Object.keys(STR).every((lang) => variants.every((k) => typeof STR[lang][k] === "string")),
+    Object.keys(STR).join(","));
+  const sys = { buffer: { volume_l: 35, is_store: false, max_temp: 70 } };
+  const store = { buffer: { volume_l: 750, is_store: true, max_temp: 70 } };
+  check("a buffer that is not a store is named the system water in the layout editor",
+    placeLabel("buffer_tank", sys) === STR.en["setup.box_system_water"]
+      && edgeLabel("heat_pump>buffer_tank", sys) === `Heat pump → ${STR.en["setup.box_system_water"]}`,
+    edgeLabel("heat_pump>buffer_tank", sys));
+  check("a store, or a description without a buffer, keeps the place's own name (null control)",
+    [store, null, {}].every((t) => placeLabel("buffer_tank", t) === STR.en["places.buffer_tank"])
+      && placeLabel("heat_pump", sys) === STR.en["places.heat_pump"]);
+}
+
 // --- Scenario: the Outside box and the plan's real irradiance (T3b) --------
 // With no radiation sensor configured the plan still runs on Open-Meteo or
 // weather-derived irradiance every cycle; the setup diagram used to call
