@@ -8,3 +8,4 @@
 1796868282 HB alive
 1796868558 CKPT mutation_table --pin-killed running snapshot f3e1dfb4eb31
 1796868886 HB alive
+1796869338 CKPT merged bot head + origin/main; entities rerun snapshot f71ac48eba2b
