@@ -4,3 +4,4 @@
 1796863362 CKPT note read; table re-measured 80 at base; checking D12 rows and sibling designs snapshot 96951a056c67
 1796863371 HB alive
 1796863477 DONE Design review: revise e1973c0280 class-open (D12 matrix misses thermal flow_bias, measured_cop, cop_baseline 4, capacity_envelope gate)
+1796865018 HB alive
