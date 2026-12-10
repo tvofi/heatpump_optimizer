@@ -21,3 +21,4 @@
 1796942708 INBOX acked through 1
 1796942786 CKPT NOTE 1 read: head moved to 8d9c0cb2; checking carry snapshot 686052ad7cb7
 1796943425 HB alive
+1796943577 DONE verdict merge 4ae5f6d3 (carries to 8d9c0cb2), pending-ci; pushed probe/rev-4223-6344fe97 1d6fee9c
