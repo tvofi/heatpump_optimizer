@@ -13,3 +13,4 @@
 1796937695 HB alive
 1796937912 CKPT mutants killed; waiting CI/kernels snapshot 619a2c1fb32c
 1796938300 HB alive
+1796938863 DONE verdict merge 782feace pending-ci gate; probe/rev-4221-2f532c00 at 9397d75b
