@@ -6,3 +6,4 @@
 1796927109 HB alive
 1796927667 CKPT stress alone within budget head+main; prepr rc=0; handing off snapshot baa62a81cba1
 1796927713 HB alive
+1796927748 DONE returned: handoff eb3ab821 unchanged; stress alone within budget at head and main
