@@ -422,7 +422,7 @@
      "files": [
       "tools/audit/seat/{p,q,r,s,t,u,v,w,x,y,z}*",
       "tools/audit/*",
-      "tools/{ci,coverage,devices,merge,release,replay,site}/**"
+      "tools/{ci,coverage,devices,merge,replay,site}/**"
      ],
      "steps": [
       "M1",
@@ -450,7 +450,8 @@
      "files": [
       "tests/{a,b,c,d,fi,fr}*",
       "tests/features_*",
-      "tools/audit/{archscore,round4}/**"
+      "tools/audit/{archscore,round4}/**",
+      "tools/release/**"
      ],
      "steps": [
       "M1",
