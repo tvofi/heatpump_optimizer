@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:_leased CMP_BOUND 32ebc689",
-  "killed_by": "tests/features_actuation.py",
-  "old": "    warm = room is not None and planned is not None and float(room) >= float(planned)",
-  "reason": "Pinned by R11-MUTPIN-pump-arbiter: CMP_BOUND (`warm = room is not None and planned is not None and float(room) > float(planned)`) fails tests/features_actuation.py's check \"a room exactly at the plan's temperature keeps the DHW-only lease past it; one 0.1 K below is handed Heating + DHW\" (mutant_run.py --spec: KILLED at the head, SURVIVED at the merge base, NULL survived both)."
-}

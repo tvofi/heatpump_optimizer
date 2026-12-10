@@ -1,6 +1,8 @@
 {
   "anchor": "custom_components/heatpump_optimizer/runs.py:_mean_excess CMP_BOUND c3a928c9",
+  "due": "2027-01-11",
   "old": "        if overlap > 0.0:",
+  "owner": "debt:D3-s3",
   "reason": "Survived every check of tests/features_plan.py's approach section (its 15 checks, including the six checks this repair to pull request 3907 added, which kill 25 of the diff's 30 unpinned sites), driven one mutant at a time with a comment-only null control surviving beside it; `overlap >= 0.0` admits only overlap == 0.0 beyond `> 0.0`, which adds max(level - shipped, 0) * 0.0: 0.0 for every finite level and shipped value. The levels are bin medians of metered draws, stored cells filtered finite (approach._stored_bins); a non-finite live sample would make the product NaN, not shown unreachable. Measured at 9983dab637 plus the repair's checks.",
   "verdict": "gap"
 }

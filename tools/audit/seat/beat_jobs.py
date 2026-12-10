@@ -57,8 +57,18 @@ ROWS (the job table's `interval_s` in brackets):
                      orchestrator's to provision; the pass takes roster_lib's
                      writer lease once and starts no single op past
                      ROSTER_PASS_BUDGET_S.
-  plan-beat [1800]   replan.py `--out`, then state_docs.py `--push --mirror
-                     --plan`; `plan-beat: PLAN UNAVAILABLE` on a replan failure
+  postmerge-drain [120] one `postmerge.py drain --queue-state S` (the merges the
+                     train spooled under `S/postmerge.spool/`; a drain the train
+                     started holds the lock and this pass is a no-op): its
+                     `postmerge-drain: BACKLOG ...`, `OWED ...` and `UNREADABLE ...`
+                     lines to the digest, its other output appended to
+                     `S/postmerge.drain.log`; `postmerge-drain: UNREADABLE rc=<n>`
+                     when it fails. No spool directory: nothing runs.
+  plan-beat [1800]   replan.py `--out --live-refs --in-flight` (its own `git
+                     ls-remote` and `gh pr list` reads, or the overlay's files;
+                     a failed read is `plan-beat: liveness by stage word: ...`
+                     and replan runs without that flag), then state_docs.py
+                     `--push --mirror --plan`; `plan-beat: PLAN UNAVAILABLE` on a replan failure
                      or state_docs rc 1, `plan-beat: REFUSED` on its rc 2; on
                      success `plan-beat: PLAN MOVED` when the mirrored PLAN.html
                      differs from the last pass's (a republish is owed). A
@@ -70,7 +80,8 @@ ROWS (the job table's `interval_s` in brackets):
                      `state/gantt/`, the `gantt_acks` file, the roster at
                      `gantt_roster` (`<branch>:<path>`), the open pull requests,
                      the handoff tips (fetched to `refs/gantt/`) and the
-                     overlay's `fire_ledger`; its GANTT-SLIP and GANTT-BASELINE lines.
+                     overlay's `fire_ledger`; its GANTT-SLIP, GANTT-BASELINE and
+                     GANTT-ACK-STALE lines.
   verdict-audit [1800] verdict_audit.py `--repo` (+ `fire_ledger`, `train_glob`,
                      `unheld_skip`); its UNHELD lines.
   pulse [300]        pulse.py into `S/beatd/pulse.txt`; its STOPPED and
@@ -200,7 +211,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-ROWS = ("tick-digest", "owed-check", "roster-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
+ROWS = ("tick-digest", "owed-check", "roster-drain", "postmerge-drain", "plan-beat", "gantt", "verdict-audit", "pulse",
         "cancel-sweep", "disk", "opener", "loop-cwd", "head-watch", "audit-dispatch", "outside-intake", "cp-owed", "churn", "bottleneck",
         "scorecard", "ci-attempt", "toolchain-promote", "darwin-selftest", "selftest-absorb")
 #: roster-drain starts no op past this many seconds into a pass; the rest wait for the next pass. At
@@ -428,6 +439,22 @@ def roster_drain(ctx: Ctx) -> None:
         write_job(ctx, "roster-drain", lines)  # an idle pass keeps the last drain's lines
 
 
+def postmerge_drain(ctx: Ctx) -> None:
+    """The backstop of the merges the train spooled: one postmerge.py drain pass
+    (that module owns the spool, the lock, the sync and the board lines)."""
+    if not (ctx.state / "postmerge.spool").is_dir():
+        return write_job(ctx, "postmerge-drain", [])
+    rc, out, err = ctx.py("tools/audit/seat/postmerge.py", "drain", "--queue-state", str(ctx.state))
+    lines = [ln for ln in out.splitlines() if ln.startswith("postmerge-drain: ")]  # mut:pmrelay
+    rest = [ln for ln in (out + err).splitlines() if ln and not ln.startswith("postmerge-drain: ")]
+    if rest:
+        with open(ctx.state / "postmerge.drain.log", "a") as fh:
+            fh.write("".join(f"{ln}\n" for ln in [f"beat {utc(ctx.now)}", *rest]))
+    if rc != 0:
+        lines.append(f"postmerge-drain: UNREADABLE rc={rc}: {(err.strip().splitlines() or [''])[-1][:300]}")
+    write_job(ctx, "postmerge-drain", lines)
+
+
 def plan_beat(ctx: Ctx) -> None:
     got = ctx.need("plan-beat", "plan_json", "plan_slots", "plan_seats", "state_mirror", "repo")
     if got is None:
@@ -435,17 +462,12 @@ def plan_beat(ctx: Ctx) -> None:
     plan, slots, seats, mirror, repo = got
     # the overlay's plan_coordinator_cap rides to replan.py; absent, replan's own default stands
     cap = ["--coordinator-cap", str(ctx.overlay["plan_coordinator_cap"])] if ctx.overlay.get("plan_coordinator_cap") else []
-    # Liveness by evidence, not the stage word (a stage-word read priced running
-    # groups as not started): the overlay's saved ref listing and in-flight PRs.
-    evidence: list = []
-    for key, flag in (("plan_live_refs", "--live-refs"), ("plan_in_flight", "--in-flight")):
-        if ctx.overlay.get(key):
-            evidence += [flag, str(ctx.overlay[key])]
+    evidence, liveness = plan_evidence(ctx, repo)
     rc, _, err = ctx.py("tools/plan/replan.py", "--out", plan, "--slots", slots, "--seats", seats,
                         *cap, *evidence)
     if rc != 0:
         last = (err.strip().splitlines() or [""])[-1]
-        return write_job(ctx, "plan-beat", [f"plan-beat: PLAN UNAVAILABLE replan rc={rc}: {last}"])
+        return write_job(ctx, "plan-beat", [f"plan-beat: PLAN UNAVAILABLE replan rc={rc}: {last}", *liveness])
     # the train log feeds the page's skip-share and train-skips table (UNAVAILABLE without it)
     train = ["--train-log", str(ctx.overlay["train_log"])] if ctx.overlay.get("train_log") else []
     rc, out, err = ctx.py("tools/audit/seat/state_docs.py", "--push", "--mirror", mirror, "--plan", plan, *train)
@@ -467,11 +489,37 @@ def plan_beat(ctx: Ctx) -> None:
                                ctx.repo, ctx.env)
         if drc != 0:
             lines.append(f"plan-beat: PAGES NOT DISPATCHED rc={drc}: {(derr.strip().splitlines() or [''])[-1]}")
-    write_job(ctx, "plan-beat", lines)
+    write_job(ctx, "plan-beat", lines + liveness)
+
+
+def plan_evidence(ctx: Ctx, repo: str) -> tuple[list, list]:
+    """(replan's liveness flags, one line per failed read). Liveness by evidence, not the
+    stage word (a stage-word read priced running groups as not started): the beat's own
+    ref listing and open pull requests, saved under state/plan-beat/; an overlay key
+    (`plan_live_refs`, `plan_in_flight`) overrides its read. A failed read leaves replan
+    without that flag and says so."""
+    d = ctx.digest / "state" / "plan-beat"
+    reads = (("plan_live_refs", "--live-refs", "refs.txt", "ls-remote",
+              ["git", "-C", str(ctx.repo), "ls-remote", "--heads", "origin"]),
+             ("plan_in_flight", "--in-flight", "inflight.json", "gh pr list",
+              ["gh", "pr", "list", "--repo", repo, "--state", "open", "--limit", "100",
+               "--json", "number,headRefOid,headRefName,isDraft"]))
+    flags, lines = [], []
+    for key, flag, name, label, argv in reads:
+        if ctx.overlay.get(key):
+            flags += [flag, str(ctx.overlay[key])]
+            continue
+        rc, out, err = ctx.run(argv, ctx.repo, ctx.env)
+        if rc != 0:
+            lines.append(f"plan-beat: liveness by stage word: {label} rc={rc}: {(err.strip().splitlines() or [''])[-1]}")
+            continue
+        atomic(d / name, out)
+        flags += [flag, str(d / name)]
+    return flags, lines
 
 
 def gantt(ctx: Ctx) -> None:
-    """sweep_gantt.py against the plan plan-beat wrote; its GANTT-SLIP and GANTT-BASELINE lines."""
+    """sweep_gantt.py against the plan plan-beat wrote; its GANTT-SLIP, GANTT-BASELINE and GANTT-ACK-STALE lines."""
     got = ctx.need("gantt", "repo", "plan_json", "gantt_roster", "gantt_acks")
     if got is None:
         return
@@ -504,7 +552,7 @@ def gantt(ctx: Ctx) -> None:
                           "--handoff-rows", str(d / "handoff-rows.tsv"), "--fired", str(d / "fired.txt"))
     if rc != 0:
         return write_job(ctx, "gantt", [f"gantt: UNREADABLE sweep_gantt rc={rc}: {(err.strip().splitlines() or [''])[-1]}"])
-    write_job(ctx, "gantt", [ln for ln in out.splitlines() if re.match(r"^GANTT-(?:SLIP|BASELINE) ", ln)])
+    write_job(ctx, "gantt", [ln for ln in out.splitlines() if re.match(r"^GANTT-(?:SLIP|BASELINE|ACK-STALE) ", ln)])
 
 
 def verdict_audit(ctx: Ctx) -> None:
@@ -882,6 +930,7 @@ def selftest_absorb(ctx: Ctx) -> None:
 
 
 RUN = {"tick-digest": tick_digest, "owed-check": owed_check, "roster-drain": roster_drain,
+       "postmerge-drain": postmerge_drain,
        "plan-beat": plan_beat, "gantt": gantt, "verdict-audit": verdict_audit, "pulse": pulse, "cancel-sweep": cancel_sweep, "disk": disk,
        "opener": opener, "loop-cwd": loop_cwd, "head-watch": head_watch, "audit-dispatch": audit_dispatch,
        "outside-intake": outside_intake, "cp-owed": cp_owed, "churn": churn, "bottleneck": bottleneck, "scorecard": scorecard,

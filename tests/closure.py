@@ -292,7 +292,8 @@ INERT = (
     # `drain_pool`, in the nightly `mutation-ledger` lane, reads it, and
     # `mutation-ledger-push` rewrites it on main. No gate script reads it; the
     # functions that read and write it are pinned in tests/entities.py on
-    # temporary files. An unreadable record draws as no record.
+    # temporary files. An unreadable record draws as no record. INERT_EXCEPT
+    # overrides this entry: tests/entities.py grades the record's routing.
     "tests/mutation_survivors.json",
     # The private-advisory pointer (#801). GitHub renders it; no gate script
     # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root
@@ -656,6 +657,11 @@ INERT_EXCEPT = (
     # owed_unactioned's reader (the cap line, the design-review line), so that self-test reads it;
     # ci_predict's self-test-reads arm names it UNDER-SCOPED. Same route as owed_watch.py.
     "tools/audit/seat/owed_unactioned.py",
+    # R11-HOTFIX-CLOSURES-VERIFY-EIGHT: tests/entities.py parses verify_eight.py's `worker`
+    # to pin that it mutates early_cutoff.py only through source_swapped (0cd09e404c), so
+    # every run reads it. inert_reads alone left it UNDER-SCOPED: `check` compares a
+    # recording against the closure list only. Same route as owed_watch.py.
+    "tools/audit/seat/verify_eight.py",
     # R11-INSTR-head-readiness part E: the tick imports open_driver.py at load (`odrv`), so that
     # self-test reads it; ci_predict's self-test-reads arm names it UNDER-SCOPED, at the merge base
     # too. Same route as owed_watch.py.
@@ -710,6 +716,12 @@ INERT_EXCEPT = (
     # R11-PRE-PLAN-RENDER: plan_page.py imports the round's phases section, so
     # the same self-test opens it; it joins the recorded closure beside it.
     "tools/audit/seat/plan_phases.py",
+    # R11-PLAN-CAPACITY-PAUSES: replan.py (a recorded read above) imports gh_calls'
+    # ISO-instant grammar, so tests/entities.py's load of it opens this file. CI's
+    # closures job 146495441906 on #4172 was UNDER-SCOPED on it and closures-autofix
+    # ended skip-merge-failed (INERT and read). Same route as topic_grammar.py:
+    # tools/audit/seat/ stays INERT, this file joins the recorded closure.
+    "tools/audit/seat/gh_calls.py",
     # R10-TICK-LEVELS P2: roster_sync.py (already a recorded read above) imports
     # the topic grammar's one owner in-process, so tests/entities.py's load of it
     # opens this file. CI's closures job 128825445404 was UNDER-SCOPED on it and
@@ -814,14 +826,12 @@ INERT_EXCEPT = (
     "docs/img/brand/coffee.svg",
     # R10-README-GRAPHICS: the Marketplace arm of tests/doc_claims.py opens the manifest and hashes each mermaid
     # figure it names, light and dark, to refuse a block or a PNG that moved without the other. Same route as coffee.svg above:
-    # the docs/ prefix stays INERT, and the eight files move to doc_claims.py's recorded closure.
+    # the docs/ prefix stays INERT, and the six files move to doc_claims.py's recorded closure.
     "docs/img/readme/mermaid_figures.json",
     "docs/img/readme/mermaid-how-the-pieces-fit.png",
     "docs/img/readme/mermaid-setup-flow.png",
-    "docs/img/readme/mermaid-one-interval.png",
     "docs/img/readme/mermaid-how-the-pieces-fit-dark.png",
     "docs/img/readme/mermaid-setup-flow-dark.png",
-    "docs/img/readme/mermaid-one-interval-dark.png",
     "docs/img/readme/how-it-works-dark.png",
     "dev/programme/rosters/wave-r10-groups.json",
     # R10-ARCH-DOCS-WIRING: the card-figure arm opens the page-figure record and
@@ -1132,6 +1142,16 @@ INERT_EXCEPT = (
     # and runs its `tree_refusals` over tests/features.py, so an edit to the
     # seam rule or the refusals selects it.
     "dev/audit/harnesses/features_freeze.py",
+    # R11-MUTATION-SURVIVOR-ROUTING: tests/entities.py now reads the committed
+    # survivor register and, through the routing grade, these two tools/audit/
+    # scripts. Closures job 145952155874 was INERT READS UNDER-APPROXIMATED on
+    # all three, and
+    # closures-autofix ended skip-merge-failed. Same route as
+    # orchestrator_tick.py: the prefixes stay INERT, the files join the
+    # recorded closure, so an edit to any of them selects tests/entities.py.
+    "tests/mutation_survivors.json",
+    "tools/audit/check_scopes.py",
+    "tools/audit/enumerate.py",
 )
 
 

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 60d71c27",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    if i < len(temp_min_bounds)",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CMP_BOUND (`if i <= len(temp_min_bounds)`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 60d71c27 short floors hold their last'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

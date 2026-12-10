@@ -1091,7 +1091,10 @@
   "heat_pump_switch_entity": "sensor.seed_heat_pump_switch_entity",
   "heat_pump_thermal_power_entity": "sensor.seed_heat_pump_thermal_power_entity",
   "holiday_calendar_entity": "sensor.seed_holiday_calendar_entity",
+  "house_flow_meter_entity": "sensor.seed_house_flow_meter_entity",
   "house_power_entity": "sensor.seed_house_power_entity",
+  "house_return_temp_entity": "sensor.seed_house_return_temp_entity",
+  "house_supply_temp_entity": "sensor.seed_house_supply_temp_entity",
   "immersion_feedback_enabled": true,
   "indoor_humidity_entity": "sensor.seed_indoor_humidity_entity",
   "indoor_temp_entity": "sensor.seed_indoor_temp_entity",
@@ -2239,6 +2242,30 @@
       "default": "'observe'",
       "required": "Optional",
       "selector": "SelectSelector"
+     },
+     "house_flow_meter_entity": {
+      "config": {
+       "filter": "[{'domain': ['sensor']}]"
+      },
+      "default": "'sensor.seed_house_flow_meter_entity'",
+      "required": "Optional",
+      "selector": "EntitySelector"
+     },
+     "house_return_temp_entity": {
+      "config": {
+       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+      },
+      "default": "'sensor.seed_house_return_temp_entity'",
+      "required": "Optional",
+      "selector": "EntitySelector"
+     },
+     "house_supply_temp_entity": {
+      "config": {
+       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+      },
+      "default": "'sensor.seed_house_supply_temp_entity'",
+      "required": "Optional",
+      "selector": "EntitySelector"
      }
     },
     "required": "str",
@@ -5076,6 +5103,30 @@
      "default": "'observe'",
      "required": "Optional",
      "selector": "SelectSelector"
+    },
+    "house_flow_meter_entity": {
+     "config": {
+      "filter": "[{'domain': ['sensor']}]"
+     },
+     "default": null,
+     "required": "Optional",
+     "selector": "EntitySelector"
+    },
+    "house_return_temp_entity": {
+     "config": {
+      "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+     },
+     "default": null,
+     "required": "Optional",
+     "selector": "EntitySelector"
+    },
+    "house_supply_temp_entity": {
+     "config": {
+      "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+     },
+     "default": null,
+     "required": "Optional",
+     "selector": "EntitySelector"
     }
    },
    "required": "str",

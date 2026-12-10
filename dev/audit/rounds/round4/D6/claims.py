@@ -469,8 +469,9 @@ eq("C17", "README.md:## Services", "the Services table names exactly services.ya
    sorted(m.group(1) for m in re.finditer(r"^\| `([a-z_]+)` \|",
           re.search(r"^## Services\n(.*?)(?=^## )", README, re.M | re.S).group(1), re.M)),
    sorted(SERVICES_YAML))
-eq("C18", "README.md + docs/configuration.md", "set_thermal_parameters takes 31 fields",
-   CMD, 31, len(schema_keys(SCHEMAS["set_thermal_parameters"])))
+eq("C18", "README.md + docs/configuration.md",
+   "set_thermal_parameters takes 31 model fields plus entry_id",
+   CMD, 31, len(schema_keys(SCHEMAS["set_thermal_parameters"]) - {"entry_id"}))
 eq("C19", "docs/configuration.md", "simulate_plan takes 19 optional fields", CMD,
    19, len(schema_keys(SCHEMAS["simulate_plan"])))
 # Same shape as C28: the documented side is the sentence, not a literal 7
@@ -1270,8 +1271,10 @@ claim("C112", "strings.json + translations/*.json",
                str({k: len(v) for k, v in _missing.items()}))
       + f", extra={ {k: len(v) for k, v in _extra.items()} }",
       "true" if not any(_missing.values()) and not any(_extra.values()) else "false")
-eq("C113", "README.md", "entity names are translated into English, Swedish and German", CMD,
-   ["de", "en", "sv"], sorted(TRANS))
+eq("C113", "README.md",
+   "entity names are translated into 6 languages (English, Swedish, German, "
+   "Finnish, Norwegian Bokmål and Danish)", CMD,
+   ["da", "de", "en", "fi", "nb", "sv"], sorted(TRANS))
 # The climate entity deliberately carries no translation key: with
 # ``_attr_has_entity_name`` and ``_attr_name = None`` it takes the device name.
 _untranslated = sorted(

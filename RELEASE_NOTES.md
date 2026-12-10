@@ -1,3 +1,110 @@
+## v10.3.0
+
+**Minor stamp: 21 merges since v10.2.6: the card's plan chart can show the price of a kWh of heat per step (outside request #4167), an optional house-circuit flow meter, firewood's cost subtracted from the saving, and fixes for idle-draw learning and installs without indoor readings; the rest is plan page, CI and tooling.**
+
+No action is needed to update. The new heat-price series is hidden by default; the house-circuit meter is optional.
+
+### Integration changes
+
+- #4201 The solver publishes the COP it priced each step at, and the plan views add a `heat_price` per space and hot-water step (price divided by that COP; empty while the pump is cooling). The card draws two hidden-by-default series, `heat_space` and `heat_dhw`, on the price axis (R11-OUTSIDE-THERMAL-PRICE, closes #4167).
+- #4200 An optional house-circuit flow meter is read at the replay's emitter node, with three options-flow slots, and system identification books the pump's measured heat per sample (R11-OWNER-FLOW-METER-HEAT-P2).
+- #4067 Firewood's cost is subtracted from the planned and monthly saving at the configured firewood price, labelled estimated; a per-source fuel interface carries it, with wood as its first supplier (R11-OWNER-WOOD-COST-SAVING).
+- #4195 On a control surface no flow set-point drives, an interval the plan left idle teaches the idle draw, so standby consumption is no longer booked as space draw (R11-D12-idle-floor).
+- #4120 With no fresh indoor reading, the room temperature is no longer seeded with the 21.0 default (R11-D12-no-indoor-house).
+- #4205 A hot-water share entered from running heating that an idle step ends is treated as a cut-short charge in the minimum-run rule (R11-OUTSIDE-RUNS-RESIDUE carry 3).
+- #4153 Mutation pins for the coordinator and repairs survivors (R11-MUTPIN-coordinator, R11-MUTPIN-repairs).
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4220 plan page: Gantt accepts a lapse after its slip; plan beat and page read liveness.
+- #4213 the round-11 fold-in triage record.
+- #4214 CI absorbs main's measured self-test reads.
+- #4163 the test-barriers reintake.
+- #4215 beatd's group kill survives a PermissionError.
+- #4218 mutation table baseline.
+- #4217 fixer and fix-review read the prehandoff check lines.
+- #4138 the nightly mutation drain is planned once and nightly lanes gate on moved inputs.
+- #4209 audit scope recut for dev/audit/harnesses.
+- #4210 guard_pins reads the System water heading for a non-store buffer.
+- #4193 internal mirror update.
+- #4207, #4225, #4228 record: delivery rows.
+
+## v10.2.6
+
+**Patch stamp: 12 merges since v10.2.5: `set_thermal_parameters` refuses hot-water keys on an install without hot water and takes an optional `entry_id`, setup and health text follows the install's layout, and two catalogue descriptions name the wood-mix probe; the rest is the plan page, CI and tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4194 `set_thermal_parameters` refuses `dhw_windows` or `dhw_tank_volume` when an entry the call reaches has no hot water, before anything is written; the service takes an optional `entry_id`, as `set_boost` and `apply_schedule` do (R11-D12-apply-schedule-dhw, part 2).
+- #4196 User-facing text matches the code: the window refusals fall back to the catalogue English, an install without a store buffer names it "System water", two catalog layouts take positional wording when the install's floor answer contradicts the emitter named, and the health page names the floor-loop return probe by the lower-zone answer (R11-SEAM-product-text).
+- #4198 The `buffer_tank_temp_entity` and `valve_outlet_temp_entity` descriptions name the buffer probe as the heat-pump side of the wood mix without the two-tank model, in strings.json, en, sv and de (R11-D12-WOOD-MIX-PROBE-TEXT).
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4146, #4149 mutation pins for the topology and sensor survivors.
+- #4172 plan page: capacity pauses, capacity-aware replan and cost recalibration.
+- #4178 train throughput, part 1: post-merge bookkeeping off the merge path, proof push before pre-approval.
+- #4197 solver basins: the per-seed basin harness; no production line changes.
+- #4199 `codescan_wait` reads an earlier-attempt codeql job as carried over.
+- #4110, #4204, #4207 record: delivery rows.
+
+## v10.2.5
+
+**Patch stamp: 13 merges since v10.2.4: fixes for installs without indoor learners, the DHW-path space solve and the card's charge slots, and a store seam move; the rest is CI and tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4136 Installs without indoor learners (R11 D12 no-indoor learners).
+- #4174 The DHW-path space solve seeds are anchored on thermostat demand.
+- #4169 The card's charge slots are floored on the re-intake seeds.
+- #4170 The store's cell loaders move into their own seam.
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4161, #4162, #4189 mutation pins for the narrative, manual_plan and optimizer survivors.
+- #4180 a cheaper runs commit stage and the carries it leaves.
+- #4187 prompt-cache ordering for cloud fires.
+- #4188 CI ratchet hotfix (D09).
+- #4190 toolchain freshness, part 2.
+- #4191 CI rate budget, part 2.
+- #4171 record: delivery rows (autofix).
+
+## v10.2.4
+
+**Patch stamp: 15 merges since v10.2.3 (`git log --first-parent --format=%s v10.2.3..HEAD | grep -c '#'`): a hybrid heat-source feature, hot-water and card-chart fixes for installs without those parts, and corrected user-facing text; the rest is CI and tooling.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4106 Hybrid heat source (R11-OUTSIDE-HYBRID-SOURCE).
+- #4118 "Save as my schedule" and `set_thermal_parameters` store no hot-water key on an install without hot water (R11-D12-apply-schedule-dhw).
+- #4157 The card chart's recorded-past rule is applied by part (R11-D12-card-chart-parts).
+- #4104 User-facing text fixes across the catalogues (R11-SEAM-product-text).
+- #4166 The unload reap (R11-REINTAKE-unload-reap).
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4156, #4143 mutation pins for sysid and snapshots.
+- #4127 churn guard: main absorbs are held for churning PRs.
+- #4177 cloud fires paced against the shared token's rate bucket.
+- #4181 CI queue: a stale pin keeps its red while a code unit at the head is running (#3885).
+- #4176 habluetooth held at 7.1.3 in the pip group bump.
+- #4182 D5 seat s6 re-cut so main's instrument self-tests pass.
+- #4184, #4185, #4186 absorb main's measured self-test reads.
+
 ## v10.2.3
 
 **Patch stamp: 14 merges since v10.2.2 (`git log --first-parent --format=%s v10.2.2..HEAD | grep -c '#'`): the external-heat detector reads the wood plant as built; the rest is the supported-installs matrix, mutation pins and toolchain tooling.**

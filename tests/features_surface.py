@@ -2176,6 +2176,452 @@ for _ad_label, _ad_shape in _ad_shapes.items():
             f"{_ad_label}, {'with' if _ad_with_sensors else 'without'} optional sensors", _ad_data))
 
 
+R.section("firewood's estimated cost against the metered saving (R11-OWNER-WOOD-COST-SAVING)")
+# Owner ruling 2026-12-02: the settlement books each heated interval's wood
+# fuel as a per-source fuel line (``wood_fuel.wood_settlement``: the
+# detector's free heat and the price, from one read). ``savings_months``
+# subtracts it unscaled. An interval wood heated with no estimate books
+# unpriced hours, and such a month states no saving. Null: a house without
+# wood books no fuel line and its rows carry neither new key.
+from heatpump_optimizer import const as _wc_const  # noqa: E402
+from heatpump_optimizer import ledger as _wc_ledger  # noqa: E402
+from heatpump_optimizer import notifier as _wc_notifier  # noqa: E402
+from heatpump_optimizer import wood_fuel as _wc_wf  # noqa: E402
+
+_WC_WOOD_CFG = {
+    _wc_const.CONF_WOOD_FURNACE_ENABLED: True,
+    _wc_const.CONF_WOOD_TANK_TOP_ENTITY: "sensor.wood_top",
+    _wc_const.CONF_EXTERNAL_HEAT_ENABLED: True,
+    _wc_const.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.valve_outlet",
+    _wc_const.CONF_WOOD_TYPE: "birch",
+    _wc_const.CONF_WOOD_PACKING: "packed",
+    _wc_const.CONF_WOOD_PRICE_SEK_M3: 600.0,
+    _wc_const.CONF_WOOD_FURNACE_EFFICIENCY: 80.0,
+}
+_WC_PRICE = _wc_wf.wood_sek_per_kwh(600.0, "birch", "packed", 80.0)
+_WC_NO_SENSOR = {k: v for k, v in _WC_WOOD_CFG.items() if k != _wc_const.CONF_VALVE_OUTLET_TEMP_ENTITY}
+_WC_NO_PRICE = {k: v for k, v in _WC_WOOD_CFG.items() if k != _wc_const.CONF_WOOD_PRICE_SEK_M3}
+# Only the bottom probe: wood_fuel_ready takes either probe, so the price's own top-probe term is what refuses.
+_WC_NO_TOP = {**{k: v for k, v in _WC_WOOD_CFG.items() if k != _wc_const.CONF_WOOD_TANK_TOP_ENTITY},
+              _wc_const.CONF_WOOD_TANK_BOTTOM_ENTITY: "sensor.wood_bottom"}
+_wc_settle_cases = (
+    _wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0),
+    _wc_wf.wood_settlement(_WC_WOOD_CFG, False, 3.0),
+    _wc_wf.wood_settlement(_WC_NO_SENSOR, True, 3.0),
+    _wc_wf.wood_settlement(_WC_NO_PRICE, True, 3.0),
+    _wc_wf.wood_settlement({}, True, 3.0),
+)
+R.check(
+    "the settlement snapshot books a heated interval's free heat at the firewood price, "
+    "unpriced without the price or the valve outlet probe, nothing unheated, and no wood key without wood",
+    _wc_settle_cases == (
+        {"wood_heated": True, "fuel": {"wood": [3.0, _WC_PRICE]}},
+        {"wood_heated": False},
+        {"wood_heated": True, "fuel": {"wood": [None, None]}},
+        {"wood_heated": True, "fuel": {"wood": [None, None]}},
+        {"wood_heated": None},
+    ),
+    repr(_wc_settle_cases),
+)
+R.check(
+    "the firewood price needs the wood-tank top probe: with only the bottom probe no price is in force, "
+    "though the fuel setup is ready; with the top probe the price is",
+    _wc_wf.wood_fuel_sek_per_kwh(_WC_NO_TOP) is None and _wc_wf.wood_fuel_ready(_WC_NO_TOP)
+    and _wc_wf.wood_fuel_sek_per_kwh(_WC_WOOD_CFG) == _WC_PRICE,
+    repr((_wc_wf.wood_fuel_sek_per_kwh(_WC_NO_TOP), _wc_wf.wood_fuel_sek_per_kwh(_WC_WOOD_CFG))),
+)
+R.check(
+    "saving_wood_cost: estimated with a price, not_counted without, None without wood",
+    (_wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: 0.4}),
+     _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: None}),
+     _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": False}, _wc_wf.WOOD_FUEL_PRICE_KEY: 0.4}),
+     _wc_wf.saving_wood_cost({})) == ("estimated", "not_counted", None, None),
+)
+
+
+def _wc_month(snapshot: dict | None, *, wood: bool, intervals: int = 400) -> list:
+    """A closed January of ``intervals`` quarter-hours, each settled with the
+    plan at 1.6 kW, the reference at 2.0 kW, 0.4 metered kWh and
+    ``snapshot``'s wood keys; its rows read in February."""
+    led = _wc_ledger.MonthlyLedger()
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    for i in range(intervals):
+        pending = {"power": 1.6, "baseline_kw": 2.0, **(snapshot or {})}
+        led.observe_spot_and_settle_savings(start + timedelta(minutes=15 * i), 1.0, pending, 0.4, 0.25)
+    return led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc), wood_configured=wood)
+
+
+_wc_bare = _wc_month(None, wood=False)
+_wc_unheated = _wc_month({"wood_heated": None}, wood=False)
+_wc_priced = _wc_month(_wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0), wood=True)
+_wc_double = _wc_month({"wood_heated": True, "fuel": {"wood": [3.0, 2 * _WC_PRICE]}}, wood=True)
+_wc_free = _wc_month({"wood_heated": True, "fuel": {"wood": [3.0, 0.0]}}, wood=True)
+_wc_unpriced = _wc_month(_wc_wf.wood_settlement(_WC_NO_SENSOR, True, 3.0), wood=True)
+_wc_fuel_kwh = 400 * 3.0 * 0.25
+R.check(
+    "a wood month's saving is reduced by its wood line, the sum of free heat x dt x price over its intervals, "
+    "linear in the price",
+    abs((_wc_free[0]["savings_sek"] - _wc_priced[0]["savings_sek"]) - round(_wc_fuel_kwh * _WC_PRICE, 2)) <= 0.011
+    and abs((_wc_free[0]["savings_sek"] - _wc_double[0]["savings_sek"])
+            - 2 * (_wc_free[0]["savings_sek"] - _wc_priced[0]["savings_sek"])) <= 0.011
+    and _wc_priced[0]["fuel_sek"] == {"wood": round(_wc_fuel_kwh * _WC_PRICE, 2)}
+    and _wc_priced[0]["saving_wood_cost"] == "estimated",
+    repr((_wc_free[0], _wc_priced[0])),
+)
+R.check(
+    "a month wood heated without an estimate states no saving and says firewood's cost is not counted",
+    _wc_unpriced[0]["savings_sek"] is None and _wc_unpriced[0]["savings_pct"] is None
+    and _wc_unpriced[0]["saving_wood_cost"] == "not_counted" and "fuel_sek" not in _wc_unpriced[0]
+    and _wc_unpriced[0]["baseline_sek"] == _wc_free[0]["baseline_sek"],
+    repr(_wc_unpriced[0]),
+)
+
+
+def _wc_receipt(rows: list, wood: dict) -> dict:
+    """The monthly receipt event's data for January's ``rows`` and ``wood``'s payload keys."""
+    data = {"insight": {"monthly_report": {"month": "2026-01", "total_sek": 10.0}},
+            "savings_months": rows, "currency": "SEK", **wood}
+    return _wc_notifier._monthly_receipt(data)["receipt"].data
+
+
+# The receipt's label is its month row's (ledger _fuel_columns), never the price
+# in force when it fires (review block on 7c412fc19c87). A priced month is read
+# once the price is gone. A month booked before the fuel line is read once a
+# price is in force. Each row is read under both payloads. The nulls are the
+# payload that agrees with the row, and a house without wood.
+_WC_PAYLOADS = ({"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: _WC_PRICE},
+                {"wood_fuel": {"show_whatif": True}, _wc_wf.WOOD_FUEL_PRICE_KEY: None})
+_wc_pre_line = _wc_month(None, wood=True)
+_wc_events = tuple(
+    tuple(_wc_receipt(rows, wood).get("saving_wood_cost", "ABSENT") for wood in (*_WC_PAYLOADS, {}))
+    + (rows[0].get("saving_wood_cost", "ABSENT"), _wc_receipt(rows, _WC_PAYLOADS[0])["saving_sek"])
+    for rows in (_wc_priced, _wc_pre_line, _wc_bare))
+R.check(
+    "the receipt event's saving_wood_cost is its month row's whatever price is in force when it fires: estimated "
+    "beside a saving that subtracted firewood, not_counted beside a withheld one, absent without wood; "
+    "an optional key of the fired data",
+    _wc_events == (
+        ("estimated",) * 4 + (_wc_priced[0]["savings_sek"],),
+        ("not_counted",) * 4 + (None,),
+        ("ABSENT",) * 4 + (_wc_bare[0]["savings_sek"],),
+    )
+    and _wc_priced[0]["savings_sek"] is not None
+    and "saving_wood_cost" in _wc_notifier.OPTIONAL_EVENT_DATA
+    and "saving_wood_cost" in _wc_notifier.EVENT_DATA[_wc_notifier.EVENT_MONTHLY_RECEIPT],
+    repr(_wc_events),
+)
+_wc_fired = tuple(
+    _wc_notifier._event_data(_wc_notifier.EVENT_MONTHLY_RECEIPT, _wc_receipt(rows, wood))
+    for rows, wood in ((_wc_bare, {}), (_wc_priced, _WC_PAYLOADS[0])))
+R.check(
+    "the fired receipt carries every listed key, null where unset, but saving_wood_cost only where set",
+    "saving_wood_cost" not in _wc_fired[0] and _wc_fired[1]["saving_wood_cost"] == "estimated"
+    and "entry_id" in _wc_fired[0] and _wc_fired[0]["entry_id"] is None
+    and set(_wc_fired[1]) == set(_wc_notifier.EVENT_DATA[_wc_notifier.EVENT_MONTHLY_RECEIPT]),
+    repr(_wc_fired),
+)
+_wc_uncovered = _wc_ledger.MonthlyLedger()
+_wc_uncovered.observe_spot_and_settle_savings(
+    datetime(2026, 1, 3, tzinfo=timezone.utc), 1.0,
+    {"power": 1.6, "baseline_kw": None, **_wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0)}, 0.4, 0.25)
+R.check(
+    "an interval no plan covered books no fuel line, as it books no saving; the row's saving is in whole cents",
+    not any(name.startswith(_wc_ledger.FUEL_LINE_PREFIX) for name in _wc_uncovered.month_summary("2026-01"))
+    and _wc_priced[0]["savings_sek"] == round(_wc_priced[0]["savings_sek"], 2)
+    and _wc_priced[0]["savings_sek"] != round(_wc_priced[0]["savings_sek"], 1),
+    repr((_wc_uncovered.month_summary("2026-01"), _wc_priced[0]["savings_sek"])),
+)
+
+
+def _wc_coord(wood: bool):
+    """A coordinator with wood fully priced and a burning fire (detector at 3 kW), or none."""
+    from heatpump_optimizer.plan_step import plan_step_start
+    from homeassistant.util import dt as _wc_dt
+
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", **(_WC_WOOD_CFG if wood else {})}
+    coord = Coord(FakeHass(), FakeEntry(data=cfg))
+    coord._external_heat.state.active, coord._external_heat.state.free_heat_kw = True, 3.0
+    coord._current_action = {"power": 1.0, "dhw_power": 0.0}
+    coord._record_accuracy()
+    now = plan_step_start(_wc_dt.now())
+    record = coord._solve_record(now, coord._forecast_arrays(now))
+    return coord._pending_prediction, record.inputs.forecast.fuel_sek_per_kwh
+
+
+(_wc_snap, _wc_series), (_wc_snap0, _wc_series0) = _wc_coord(True), _wc_coord(False)
+R.check(
+    "the coordinator hands the solve the firewood price and books the snapshot's fuel from the detector; "
+    "without wood the price is None and the snapshot has no fuel",
+    _wc_series == {"wood": _WC_PRICE} and _wc_snap.get("wood_heated") is True
+    and _wc_snap.get("fuel") == {"wood": [3.0, _WC_PRICE]}
+    and _wc_series0 == {"wood": None} and _wc_snap0.get("wood_heated") is None and "fuel" not in _wc_snap0,
+    repr((_wc_series, _wc_snap.get("fuel"), _wc_series0, _wc_snap0.get("wood_heated"))),
+)
+R.check(
+    "a house without wood keeps its rows bit for bit: no fuel line, no fuel_sek, no saving_wood_cost",
+    _wc_bare == _wc_unheated and "fuel_sek" not in _wc_bare[0] and "saving_wood_cost" not in _wc_bare[0]
+    and _wc_bare[0]["savings_sek"] is not None,
+    repr(_wc_bare[0]),
+)
+# Design verdict note w9: with the detector off free_heat_kw never leaves 0, so
+# wood with a price is never estimated: every interval books unpriced hours and
+# the row states no saving. A coil keeps wood_fuel_ready true with detection
+# off, so only the detector term refuses. Null: the same house detecting.
+_WC_NO_DETECT = {**_WC_WOOD_CFG, _wc_const.CONF_EXTERNAL_HEAT_ENABLED: False,
+                 _wc_const.CONF_DHW_WOOD_COIL_ENABLED: True}
+_wc_off = _wc_month(_wc_wf.wood_settlement(_WC_NO_DETECT, False, 0.0), wood=True)
+_wc_on_cold = _wc_month(_wc_wf.wood_settlement(_WC_WOOD_CFG, False, 0.0), wood=True)
+R.check(
+    "wood with a price, a coil and the detector off is never estimated: no price in force, every interval unpriced, "
+    "no saving stated; with the detector on and no fire the saving stands, estimated",
+    _wc_wf.wood_fuel_sek_per_kwh(_WC_NO_DETECT) is None
+    and _wc_wf.saving_wood_cost({"wood_fuel": {"show_whatif": True}, **_wc_wf.wood_fuel_price(_WC_NO_DETECT)})
+    == "not_counted"
+    and _wc_off[0]["saving_wood_cost"] == "not_counted" and _wc_off[0]["savings_sek"] is None
+    and _wc_on_cold[0]["saving_wood_cost"] == "estimated" and _wc_on_cold[0]["savings_sek"] is not None,
+    repr((_wc_off[0], _wc_on_cold[0])),
+)
+# A wood house's month booked before its fuel line existed (no wood keys in its
+# snapshots, so no FUEL_BASIS_META) charged no firewood: it states no saving
+# rather than reading estimated. Null: the same month on a house without wood.
+_wc_old_wood, _wc_old_plain = _wc_month(None, wood=True), _wc_month(None, wood=False)
+R.check(
+    "a wood house's month booked before the fuel line states no saving and says not_counted; without wood "
+    "the same month keeps its saving and gains no wood key",
+    _wc_old_wood[0]["saving_wood_cost"] == "not_counted" and _wc_old_wood[0]["savings_sek"] is None
+    and _wc_old_plain[0]["savings_sek"] is not None and "saving_wood_cost" not in _wc_old_plain[0],
+    repr((_wc_old_wood[0], _wc_old_plain[0])),
+)
+_wc_basis_led = _wc_ledger.MonthlyLedger()
+_wc_basis_led.observe_spot_and_settle_savings(datetime(2026, 1, 9, tzinfo=timezone.utc), 1.0,
+                                              {"baseline_kw": 2.0, "power": 1.0, "wood_heated": False}, 1.0, 1.0)
+R.check(
+    "the fuel basis is one fold on the month's first booking, as the reference basis is",
+    _wc_basis_led.months["2026-01"]["meta"].get(_wc_ledger.FUEL_BASIS_META) == {"sum": 1.0, "count": 1},
+    repr(_wc_basis_led.months["2026-01"]["meta"]),
+)
+# Wood configured mid-month: the month's first bookings carried no wood keys, so
+# its later wood bookings stamp no fuel basis and the month states no saving.
+# Null: the same bookings with wood keys from the first.
+_wc_mid = (_wc_ledger.MonthlyLedger(), _wc_ledger.MonthlyLedger())
+for _i in range(400):
+    for _led, _late in zip(_wc_mid, (True, False)):
+        _snap = {} if _late and _i < 200 else _wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0)
+        _led.observe_spot_and_settle_savings(datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=15 * _i),
+                                             1.0, {"power": 1.6, "baseline_kw": 2.0, **_snap}, 0.4, 0.25)
+_wc_mid_rows = tuple(led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc), wood_configured=True)[0]
+                     for led in _wc_mid)
+R.check(
+    "a month whose wood was configured after its first booking stamps no fuel basis and states no saving; "
+    "booked with wood from the first, the same month is estimated",
+    _wc_ledger.FUEL_BASIS_META not in _wc_mid[0].months["2026-01"]["meta"]
+    and _wc_mid_rows[0]["saving_wood_cost"] == "not_counted" and _wc_mid_rows[0]["savings_sek"] is None
+    and _wc_mid_rows[1]["saving_wood_cost"] == "estimated" and _wc_mid_rows[1]["savings_sek"] is not None,
+    repr(_wc_mid_rows),
+)
+# D12 row, wood removed after months were booked with it (review block on
+# 18a499c9f19c): a month's wood is its own record's, never the config in force
+# when it is read. The months: priced, unpriced, fireless and detector-off, and
+# mid-month ones marked by a fuel line, a wood-free pair or unpriced hours.
+# Each reads the same row with wood removed: label, fuel, saving and
+# calibration alike, and so does its receipt event. The floor month's meter
+# reads under its plan, so a meter basis would move its figures. Null: no wood
+# record, no label.
+def _wc_rows_led(led) -> tuple:
+    return tuple(led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc), wood_configured=w)[0]
+                 for w in (True, False))
+
+
+_wc_gone_floor = _wc_ledger.MonthlyLedger()
+for _hour in range(24):
+    _wc_gone_floor.observe_spot_and_settle_savings(datetime(2026, 1, 9, _hour, tzinfo=timezone.utc), 1.0,
+                                                   {"baseline_kw": 2.0, "power": 1.0, "wood_heated": True}, 0.8, 1.0)
+def _wc_mid_led(snapshot: dict):
+    """January booked plain for its first 200 quarter-hours, then with ``snapshot``:
+    wood configured mid-month, so no fuel basis, only the later bookings' marks."""
+    led = _wc_ledger.MonthlyLedger()
+    for i in range(400):
+        led.observe_spot_and_settle_savings(datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=15 * i),
+                                            1.0, {"power": 1.6, "baseline_kw": 2.0, **(snapshot if i >= 200 else {})},
+                                            0.4, 0.25)
+    return led
+
+
+_wc_gone = {
+    "mid_fireless": _wc_rows_led(_wc_mid_led(_wc_wf.wood_settlement(_WC_WOOD_CFG, False, 0.0))),
+    "mid_unpriced": _wc_rows_led(_wc_mid_led(_wc_wf.wood_settlement(_WC_NO_SENSOR, True, 3.0))),
+    "priced": (_wc_priced[0], _wc_month(_wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0), wood=False)[0]),
+    "unpriced": (_wc_unpriced[0], _wc_month(_wc_wf.wood_settlement(_WC_NO_SENSOR, True, 3.0), wood=False)[0]),
+    "fireless": (_wc_on_cold[0], _wc_month(_wc_wf.wood_settlement(_WC_WOOD_CFG, False, 0.0), wood=False)[0]),
+    "detector_off": (_wc_off[0], _wc_month(_wc_wf.wood_settlement(_WC_NO_DETECT, False, 0.0), wood=False)[0]),
+    "mid_month": _wc_rows_led(_wc_mid[0]),
+    "floor": _wc_rows_led(_wc_gone_floor),
+}
+R.check(
+    "a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration "
+    "are its own record's; a month with no wood record carries no label without wood",
+    all(kept == gone and "saving_wood_cost" in gone for kept, gone in _wc_gone.values())
+    and _wc_gone["priced"][1]["saving_wood_cost"] == "estimated" and "wood" in _wc_gone["priced"][1]["fuel_sek"]
+    and _wc_gone["unpriced"][1]["saving_wood_cost"] == "not_counted"
+    and all(_wc_gone[name][1]["savings_sek"] is None for name in ("mid_fireless", "mid_unpriced", "mid_month"))
+    and _wc_gone["unpriced"][1]["savings_sek"] is None
+    and _wc_gone["floor"][1]["calibration_basis"] == "wood_floor"
+    and _wc_gone["floor"][1]["meter_calibration"] == 1.0
+    and tuple(_wc_receipt([_wc_gone[name][1]], {}).get("saving_wood_cost") for name in ("priced", "unpriced"))
+    == ("estimated", "not_counted")
+    and "saving_wood_cost" not in _wc_old_plain[0],
+    repr(_wc_gone),
+)
+# The open month is an estimate: its fuel scales by coverage_factor, as its two
+# columns do, so the saving subtracts the scaled fuel. Read mid-month the factor
+# is not 1, which every closed-month check above leaves unread.
+_wc_open_led = _wc_ledger.MonthlyLedger()
+for _i in range(400):
+    _wc_open_led.observe_spot_and_settle_savings(
+        datetime(2026, 1, 1, tzinfo=timezone.utc) + timedelta(minutes=15 * _i), 1.0,
+        {"power": 1.6, "baseline_kw": 2.0, **_wc_wf.wood_settlement(_WC_WOOD_CFG, True, 3.0)}, 0.4, 0.25)
+_wc_open_now = datetime(2026, 1, 5, 4, tzinfo=timezone.utc)
+_wc_open_factor = _wc_ledger.coverage_factor(_wc_open_led.months["2026-01"]["meta"], _wc_open_now)
+_wc_open_row = _wc_open_led.savings_months(_wc_open_now, wood_configured=True)[0]
+_wc_open_fuel = _wc_open_led.line("2026-01", _wc_ledger.FUEL_LINE_PREFIX + "wood")["sek"]
+R.check(
+    "the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that",
+    _wc_open_row["estimated"] and _wc_open_factor is not None and abs(_wc_open_factor - 1.0) > 0.5
+    and _wc_open_row["fuel_sek"] == {"wood": round(_wc_open_fuel * _wc_open_factor, 2)}
+    and abs(_wc_open_row["savings_sek"] - (_wc_open_row["baseline_sek"] - _wc_open_row["actual_sek"]
+                                           - _wc_open_fuel * _wc_open_factor)) <= 0.011,
+    repr((_wc_open_factor, _wc_open_fuel, _wc_open_row)),
+)
+# The wood floor (design section 5, arm M1): every interval wood-heated, so
+# the calibration takes the floor branch. Over b x u x o it is never further
+# from the pump's power-level error b than the uncalibrated 1.0 where o <= u.
+# Nor is it further than the raw meter where the net displacement u - o >= |b - 1|.
+# The design's "u >= |b - 1|" omits o, and b=0.8, u=0.2, o=0.2 refutes it.
+def _wc_floor(b, u, o):
+    led = _wc_ledger.MonthlyLedger()
+    for hour in range(24):
+        led.observe_spot_and_settle_savings(datetime(2026, 1, 9, hour, tzinfo=timezone.utc), 1.0,
+                                            {"baseline_kw": 2.0, "power": 1.0, "wood_heated": True}, b - u + o, 1.0)
+    return led.savings_months(datetime(2026, 2, 10, tzinfo=timezone.utc), wood_configured=True)[0]["meter_calibration"]
+
+
+_wc_floor_rows = [(b, u, o, _wc_floor(b, u, o)) for b in (0.8, 1.0, 1.2) for u in (0.0, 0.2) for o in (0.0, 0.2)]
+R.check(
+    "the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter "
+    "where u - o >= |b - 1|",
+    all(abs(c - b) <= abs(1.0 - b) + 1e-12 for b, u, o, c in _wc_floor_rows if o <= u)
+    and all(abs(c - b) <= abs(u - o) + 1e-12 for b, u, o, c in _wc_floor_rows if u - o >= abs(b - 1.0) - 1e-12),
+    repr(_wc_floor_rows),
+)
+_wc_half = _wc_ledger.MonthlyLedger()
+for _wc_entry in ([2.0, None], [None, 0.4]):
+    _wc_half.observe_spot_and_settle_savings(datetime(2026, 1, 9, tzinfo=timezone.utc), 1.0, {
+        "baseline_kw": 2.0, "power": 1.0, "wood_heated": True, "fuel": {"wood": _wc_entry}}, 1.0, 1.0)
+R.check(
+    "a fuel entry with only one of kW and price finite books no fuel line, only unpriced hours",
+    not any(name.startswith(_wc_ledger.FUEL_LINE_PREFIX) for name in _wc_half.months["2026-01"]["lines"])
+    and _wc_half.meta_mean("2026-01", "wood" + _wc_ledger.UNPRICED_META_SUFFIX) is not None,
+    repr(_wc_half.months["2026-01"]),
+)
+R.check(
+    "a house without wood publishes no firewood price key, and a wood house publishes it",
+    not _wc_wf.wood_furnace_on({}) and _wc_wf.wood_fuel_price({}) == {}
+    and _wc_wf.wood_fuel_price(_WC_WOOD_CFG) == {"wood_fuel_sek_per_kwh": _wc_wf.wood_fuel_sek_per_kwh(_WC_WOOD_CFG)},
+    repr((_wc_wf.wood_fuel_price({}), _wc_wf.wood_fuel_price(_WC_WOOD_CFG))),
+)
+R.check(
+    "savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above",
+    _wc_ledger.savings_pct(0.01, 1.0) is None and _wc_ledger.savings_pct(0.0101, 1.0) is not None,
+    repr((_wc_ledger.savings_pct(0.01, 1.0), _wc_ledger.savings_pct(0.0101, 1.0))),
+)
+
+
+# ---------------------------------------------------------------------------
+# R11-MUTPIN-narrative: the narrative's two bounds, the noise floor of a
+# zero-energy line and a price list shorter than the schedule
+# ---------------------------------------------------------------------------
+R.section("R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps")
+from heatpump_optimizer import narrative as _nr_mod  # noqa: E402
+
+# The floor is strict: a reason that drew exactly 0.05 kWh is a line, one that
+# drew less is noise, and a zero-energy reason stays at zero kWh. Rows on the
+# space channel alone, the hot-water channel alone, and both.
+_NR_FLOOR_ROWS = [
+    # (row, space channel, hot-water channel, want {reason: kwh})
+    ("space only", {"powers": [0.05, 0.04, 0.0], "prices": [1.0, 1.0, 1.0],
+                    "reasons": ["cheap_price", "comfort_floor", "idle"]},
+     {}, {"cheap_price": 0.05, "idle": 0.0}),
+    ("hot water only", {}, {"powers": [0.05, 0.04, 0.0], "prices": [1.0, 1.0, 1.0],
+                            "reasons": ["dhw_preheat", "comfort_floor", "pump_mode"]},
+     {"dhw_preheat": 0.05, "pump_mode": 0.0}),
+    ("both, the floor reached only by the sum", {"powers": [0.03], "prices": [1.0], "reasons": ["cheap_price"]},
+     {"powers": [0.02], "prices": [1.0], "reasons": ["cheap_price"]}, {"cheap_price": 0.05}),
+]
+_nr_floor_got = {
+    _nr_row: {i["reason"]: i["kwh"] for i in _nr_mod.build(_nr_space, _nr_dhw, 1.0)}
+    for _nr_row, _nr_space, _nr_dhw, _ in _NR_FLOOR_ROWS
+}
+R.check(
+    "the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, "
+    "on either channel and on their sum; a zero-energy reason stays at 0 kWh",
+    all(_nr_floor_got[_nr_row] == _nr_want for _nr_row, _, _, _nr_want in _NR_FLOOR_ROWS),
+    f"{_nr_floor_got}",
+)
+
+# A step past the end of the price list is priced at zero, never read out of
+# range: its energy and hours still count, so the narrative's totals cover the
+# whole schedule.
+_NR_PRICE_ROWS = [
+    # (row, prices, want (kwh, sek, hours))
+    ("as many prices as steps (null control)", [2.0, 3.0], (2.0, 5.0, 2.0)),
+    ("one price short", [2.0], (2.0, 2.0, 2.0)),
+    ("no prices", [], (2.0, 0.0, 2.0)),
+]
+_nr_price_got = {}
+for _nr_row, _nr_prices, _ in _NR_PRICE_ROWS:
+    try:
+        _nr_items = _nr_mod.build(
+            {"powers": [1.0, 1.0], "prices": _nr_prices, "reasons": ["cheap_price"] * 2}, {}, 1.0)
+        _nr_price_got[_nr_row] = tuple(_nr_items[0][k] for k in ("kwh", "sek", "hours"))
+    except Exception as _nr_err:  # noqa: BLE001 -- the failure is the reading
+        _nr_price_got[_nr_row] = f"{type(_nr_err).__name__}: {_nr_err}"
+R.check(
+    "a step past the end of the price list counts its energy and hours at a zero price",
+    all(_nr_price_got[_nr_row] == _nr_want for _nr_row, _, _nr_want in _NR_PRICE_ROWS),
+    f"{_nr_price_got}",
+)
+
+
+# R11-MUTPIN-sensor: the Sensor-Gap Advisor's price resolution and probe duty,
+# called directly (tests/mutation_ledger/killed_by/sensor.py/). Each arm is the
+# input that separates one fallback step from the next.
+from heatpump_optimizer import sensor as _mp_sensor  # noqa: E402
+
+_mp_rate = _mp_sensor._gap_energy_rate
+_mp_rates = {
+    "nothing published, no contract": _mp_rate({}, {}),
+    "nothing published, contract 1.0": _mp_rate({}, {"contract_fixed_price": 1.0}),
+    "recent 0.0, current 5.0": _mp_rate({"recent_kwh_price": 0.0, "current_price": 5.0}, {}),
+    "recent None, current 0.0, contract 3.0": _mp_rate({"current_price": 0.0}, {"contract_fixed_price": 3.0}),
+}
+R.check(
+    "mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero "
+    "current price to the contract, and a zero contract to the nominal fallback, which prices a kWh as "
+    "a 1.0 contract does",
+    _mp_rates["nothing published, no contract"] == _mp_rates["nothing published, contract 1.0"] > 0.0
+    and _mp_rates["recent 0.0, current 5.0"] == 5.0
+    and _mp_rates["recent None, current 0.0, contract 3.0"] == 3.0,
+    repr(_mp_rates),
+)
+_mp_half = _mp_sensor._gap_probe_terms({}, [0.0, 2.0], [], 1.0)["outdoor_hours"]
+_mp_full = _mp_sensor._gap_probe_terms({}, [2.0, 2.0], [], 1.0)["outdoor_hours"]
+R.check(
+    "mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so "
+    "half-idle reads fewer outdoor hours than always-on",
+    0.0 < _mp_half < _mp_full,
+    f"{_mp_half} {_mp_full}",
+)
+
 
 # ---------------------------------------------------------------------------
 # R11-MUTPIN-snapshots: the snapshot ring's edges
@@ -2381,17 +2827,19 @@ R.check(
 )
 
 # ---------------------------------------------------------------------------
-# Carry 0 of R11-D12-apply-schedule-dhw: set_thermal_parameters stored
-# `dhw_windows` or `dhw_tank_volume` on an install with no hot water, and both
-# are presence keys, so the call switched hot water on. On such an entry the
-# service now drops them, as apply_schedule drops its hot-water keys; the call
-# is still validated as sent. Matrix: hot water absent (by presence, by the
-# switch) or present (a tank, a combi store) x each key, alone and beside a
-# physics field. Null control: `house_thermal_mass` persists everywhere, and a
-# hot-water entry stores both keys as before.
+# Carry 0 of R11-D12-apply-schedule-dhw (p2, orchestrator ruling under mandate
+# 6893738184): set_thermal_parameters stored `dhw_windows` or `dhw_tank_volume`
+# on an install with no hot water, and both are presence keys, so the call
+# switched hot water on. Such a call is now refused before anything is written,
+# by the one tank-less check set_boost's hot-water channel runs. Matrix: hot
+# water absent (by presence, by the switch) or present (a tank, a combi store)
+# x each key, alone and beside a physics field, plus one call over a tank entry
+# and a tank-less one. Null controls: a tank-less entry without either key
+# stores its fields, and a hot-water entry stores both keys as before.
 # ---------------------------------------------------------------------------
 R.section("set_thermal_parameters on an install with no hot water (carry 0)")
 from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _StpCoord  # noqa: E402
+from homeassistant.exceptions import ServiceValidationError as _StpRefused  # noqa: E402
 
 _STP_KEYS = {"dhw_windows": "05:00-06:00", "dhw_tank_volume": 150.0}
 
@@ -2400,55 +2848,146 @@ async def _stp_no_refresh():
     return None
 
 
-def _stp_call(data, payload):
-    """Run the real handler over one loaded coordinator; (options, coordinator)."""
+def _stp_call(entries, payload):
+    """Run the real handler over loaded coordinators; (each options, entries, refusal).
+
+    The payload passes the service's own schema first, as Home Assistant
+    validates it before the handler runs.
+    """
     hass = FakeHass()
-    entry = FakeEntry(data={**_AS_BASE, **data}, entry_id="e0")
-    coord = _StpCoord(hass, entry)
-    coord.async_request_refresh = _stp_no_refresh  # the write is the subject, not the solve
-    entry.runtime_data = coord
-    entry.state = _AsState.LOADED
-    hass.config_entries.entries.append(entry)
-    _as_asyncio.run(_as_services.handle_set_thermal_params(
-        hass, _AsCall("heatpump_optimizer", "set_thermal_parameters", dict(payload))))
-    return dict(entry.options), entry
+    made = []
+    for i, data in enumerate(entries):
+        entry = FakeEntry(data={**_AS_BASE, **data}, entry_id=f"e{i}")
+        coord = _StpCoord(hass, entry)
+        coord.async_request_refresh = _stp_no_refresh  # the write is the subject, not the solve
+        entry.runtime_data = coord
+        entry.state = _AsState.LOADED
+        hass.config_entries.entries.append(entry)
+        made.append(entry)
+    refused = None
+    try:
+        _as_asyncio.run(_as_services.handle_set_thermal_params(
+            hass, _AsCall("heatpump_optimizer", "set_thermal_parameters",
+                          dict(_as_services.SERVICE_SCHEMA_SET_THERMAL_PARAMS(dict(payload))))))
+    except _StpRefused as err:
+        refused = err
+    return [dict(e.options) for e in made], made, refused
+
+
+def _stp_off(entry):
+    """Hot water off by the stored config and by the coordinator's own reading."""
+    return (not _as_services.dhw_enabled_from_config({**entry.data, **entry.options})
+            and not entry.runtime_data.thermal_params.dhw_enabled)
 
 
 for _stp_name, _stp_data in _AS_ABSENT.items():
-    _stp_opts, _ = _stp_call(_stp_data, {"house_thermal_mass": 12.0})
+    (_stp_opts,), _, _stp_err = _stp_call([_stp_data], {"house_thermal_mass": 12.0})
     R.check(
-        f"set_thermal_parameters, hot water {_stp_name}, house_thermal_mass alone: stored "
-        "(the null arm)",
-        _stp_opts.get("house_thermal_mass") == 12.0, f"stored {_stp_opts}",
+        f"set_thermal_parameters, hot water {_stp_name}, house_thermal_mass alone: accepted "
+        "and stored (the null arm)",
+        _stp_err is None and _stp_opts.get("house_thermal_mass") == 12.0,
+        f"stored {_stp_opts}, refused {_stp_err!r}",
     )
     for _stp_key, _stp_val in _STP_KEYS.items():
         for _stp_pname, _stp_payload in (
             ("alone", {_stp_key: _stp_val}),
             ("beside house_thermal_mass", {_stp_key: _stp_val, "house_thermal_mass": 12.0}),
         ):
-            _stp_opts, _stp_entry = _stp_call(_stp_data, _stp_payload)
-            _stp_kept = {k: v for k, v in _stp_payload.items() if k != _stp_key}
+            (_stp_opts,), (_stp_entry,), _stp_err = _stp_call([_stp_data], _stp_payload)
             R.check(
                 f"set_thermal_parameters, hot water {_stp_name}, {_stp_key} {_stp_pname}: "
-                f"{_stp_key} not stored, hot water still off",
-                _stp_key not in _stp_opts
-                and all(_stp_opts.get(k) == v for k, v in _stp_kept.items())
-                and not _as_services.dhw_enabled_from_config(
-                    {**_stp_entry.data, **_stp_entry.options}),
-                f"stored {_stp_opts}",
+                "refused, nothing stored, hot water still off",
+                _stp_err is not None
+                and _stp_err.translation_key == "set_thermal_params_no_hot_water"
+                and _stp_err.translation_placeholders == {"entry_ids": "e0", "keys": _stp_key}
+                and _stp_opts == {} and _stp_off(_stp_entry),
+                f"stored {_stp_opts}, refused {_stp_err!r}",
             )
+
+# The D12 routing matrix (fix-review block on aa303136): install (one tank entry,
+# one tank-less entry, both) x the call's entry_id (none, each entry) x the key
+# (each presence key, a key that is not hot water). Without entry_id the call
+# reaches every loaded entry. It is refused whole when a reached entry has no
+# hot water. With entry_id it reaches that entry alone, so a mixed install can
+# set its tank entry's keys. Each row: (install, its entries, entry_id, the ids
+# reached, the reached ids without hot water). The single-entry rows without
+# entry_id are the null control.
+_STP_TANK, _STP_BARE = _AS_PRESENT["tank"], {}
+_STP_ROUTES = (
+    ("one tank entry", [_STP_TANK], None, ("e0",), ""),
+    ("one tank entry", [_STP_TANK], "e0", ("e0",), ""),
+    ("one tank-less entry", [_STP_BARE], None, ("e0",), "e0"),
+    ("one tank-less entry", [_STP_BARE], "e0", ("e0",), "e0"),
+    ("a tank entry and a tank-less one", [_STP_TANK, _STP_BARE], None, ("e0", "e1"), "e1"),
+    ("a tank entry and a tank-less one", [_STP_TANK, _STP_BARE], "e0", ("e0",), ""),
+    ("a tank entry and a tank-less one", [_STP_TANK, _STP_BARE], "e1", ("e1",), "e1"),
+)
+for _stp_name, _stp_entries, _stp_target, _stp_reached, _stp_bare_ids in _STP_ROUTES:
+    _stp_route = f"entry_id {_stp_target}" if _stp_target else "no entry_id"
+    for _stp_key, _stp_val in (*_STP_KEYS.items(), ("house_thermal_mass", 12.0)):
+        _stp_payload = {_stp_key: _stp_val, **({"entry_id": _stp_target} if _stp_target else {})}
+        _stp_all, _stp_made, _stp_err = _stp_call(_stp_entries, _stp_payload)
+        _stp_refuse = _stp_key in _STP_KEYS and bool(_stp_bare_ids)
+        if _stp_refuse:
+            _stp_ok = (
+                _stp_err is not None
+                and _stp_err.translation_key == "set_thermal_params_no_hot_water"
+                and _stp_err.translation_placeholders == {"entry_ids": _stp_bare_ids,
+                                                          "keys": _stp_key}
+                and all(o == {} for o in _stp_all)
+                and all(_stp_off(e) for e, d in zip(_stp_made, _stp_entries) if d is _STP_BARE))
+        else:
+            _stp_ok = _stp_err is None and all(
+                (o.get(_stp_key) == _stp_val and "entry_id" not in o)
+                if e.entry_id in _stp_reached else o == {}
+                for o, e in zip(_stp_all, _stp_made))
+        R.check(
+            f"set_thermal_parameters over {_stp_name}, {_stp_route}, {_stp_key}: "
+            + (f"refused naming {_stp_bare_ids}, nothing stored on any entry" if _stp_refuse
+               else f"stored on {', '.join(_stp_reached)} only"),
+            _stp_ok,
+            f"stored {_stp_all}, refused {_stp_err!r}",
+        )
+
+# The zone refusals judge the entries the call reaches, as the hot-water one
+# does. A one-zone entry beside a two-zone one takes house_thermal_mass when the
+# call names it. The two-zone one takes a floor's mass when named. A call
+# reaching both is still refused, as before entry_id existed.
+_STP_ONE, _STP_TWO = {"two_zone_mode": "off"}, {"upper_floor_thermal_mass": 3.0,
+                                                 "lower_floor_thermal_mass": 4.5}
+for _stp_key, _stp_target, _stp_reached, _stp_why in (
+    ("house_thermal_mass", None, (), "set_thermal_params_house_field_two_zone"),
+    ("house_thermal_mass", "e0", ("e0",), None),
+    ("upper_floor_thermal_mass", None, (), "set_thermal_params_zone_field_one_zone"),
+    ("upper_floor_thermal_mass", "e1", ("e1",), None),
+):
+    _stp_payload = {_stp_key: 7.0, **({"entry_id": _stp_target} if _stp_target else {})}
+    _stp_all, _stp_made, _stp_err = _stp_call([_STP_ONE, _STP_TWO], _stp_payload)
+    R.check(
+        f"set_thermal_parameters over a one-zone entry and a two-zone one, "
+        f"{f'entry_id {_stp_target}' if _stp_target else 'no entry_id'}, {_stp_key}: "
+        + (f"refused ({_stp_why}), nothing stored" if _stp_why
+           else f"stored on {_stp_target} only"),
+        (_stp_err is not None and _stp_err.translation_key == _stp_why
+         and all(o == {} for o in _stp_all)) if _stp_why else
+        (_stp_err is None and all(
+            (o.get(_stp_key) == 7.0) if e.entry_id in _stp_reached else o == {}
+            for o, e in zip(_stp_all, _stp_made))),
+        f"stored {_stp_all}, refused {_stp_err!r}",
+    )
 
 for _stp_name, _stp_data in _AS_PRESENT.items():
     for _stp_key, _stp_val in _STP_KEYS.items():
-        _stp_opts, _stp_entry = _stp_call(_stp_data, {_stp_key: _stp_val, "house_thermal_mass": 12.0})
+        (_stp_opts,), (_stp_entry,), _stp_err = _stp_call(
+            [_stp_data], {_stp_key: _stp_val, "house_thermal_mass": 12.0})
         R.check(
-            f"set_thermal_parameters, hot water as a {_stp_name}, {_stp_key}: stored as sent "
-            "(the null control)",
-            _stp_opts.get(_stp_key) == _stp_val and _stp_opts.get("house_thermal_mass") == 12.0
+            f"set_thermal_parameters, hot water as a {_stp_name}, {_stp_key}: accepted and "
+            "stored as sent (the null control)",
+            _stp_err is None
+            and _stp_opts.get(_stp_key) == _stp_val and _stp_opts.get("house_thermal_mass") == 12.0
             and _as_services.dhw_enabled_from_config({**_stp_entry.data, **_stp_entry.options}),
-            f"stored {_stp_opts}",
+            f"stored {_stp_opts}, refused {_stp_err!r}",
         )
-
 
 
 R.section("R11-SEAM-product-text: a refusal carries no English text (#3798)")
@@ -2715,6 +3254,53 @@ R.check(
     "key, filled with the slot's own times (#3798)",
     _tk_got == _tk_want, f"got {_tk_got!r} want {_tk_want!r}",
 )
+# The untranslated fallback of each of those refusals (#3798 remainder,
+# R11-SEAM-product-text): the message an install without the translation, or
+# a log, reads. It is the key's catalogue English filled from the key's own
+# fields, never the exception's English: every route the services take to a
+# window or manual-plan refusal is driven, and each message is compared whole. Null control: the exception's
+# own text, which the base spliced in, is named in each row's detail.
+def _tk_fallback(service, data):
+    try:
+        _fl_aio.run(_tk_hass.services.async_call(
+            "heatpump_optimizer", service, data, blocking=True, return_response=True))
+    except _AdHomeAssistantError as err:
+        return err.translation_key, err.args[0] if err.args else None, str(err.__cause__ or "")
+    return None, None, ""
+
+
+for _tk_service, _tk_data, _tk_want in (
+    ("apply_schedule", {"dhw_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("apply_schedule", {"quiet_off_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("set_thermal_parameters", {"dhw_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("set_thermal_parameters", {"quiet_off_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("simulate_plan", {"dhw_windows": "25-99"}, 'Invalid time window: "25" is later than 24:00'),
+    ("apply_manual_plan", {
+        "expires_at": "2031-01-01T00:00:00",
+        "space_slots": [{"start": "2030-06-01T10:00:00", "end": "2030-06-01T09:00:00"}]},
+     "A slot ends at 2030-06-01T09:00:00, which is not after its start at 2030-06-01T10:00:00"),
+):
+    _tk_key, _tk_msg, _tk_cause = _tk_fallback(_tk_service, _tk_data)
+    R.check(
+        f"{_tk_service} {sorted(_tk_data)[-1]}: the refusal's untranslated fallback is "
+        "built from its key's fields, not the exception's English (#3798)",
+        _tk_key is not None and _tk_msg == _tk_want
+        and not (_tk_cause and _tk_cause in _tk_msg),
+        f"key={_tk_key!r} message={_tk_msg!r} cause={_tk_cause!r}",
+    )
+# The catalogue fill's own edges: a key the catalogue lacks, or a placeholder
+# its message names and the caller does not fill, leaves the key, never a
+# raise inside a raise. Null control: a full fill reads the catalogue's text.
+from heatpump_optimizer import services as _tk_services  # noqa: E402
+
+R.check(
+    "a refusal's fallback for an unknown key or an unfilled placeholder is the key itself",
+    _tk_services._english("windows_no_such_rule", {"token": "x"}) == "windows_no_such_rule"
+    and _tk_services._english("windows_invalid_hour", {}) == "windows_invalid_hour"
+    and _tk_services._english("windows_invalid_hour", {"token": "25"})
+    == 'Invalid time window: "25" is later than 24:00',
+    _tk_services._english("windows_invalid_hour", {}),
+)
 # Every other manual-plan rule the service reaches, each read for its key and
 # for the values it fills, against the call's own input. The slot times carry
 # an explicit offset, so the parsed slot's isoformat() is the caller's string.
@@ -2887,6 +3473,316 @@ R.check(
     [(hit.entity_id, hit.score, hit.runner_up) for hit in _nmp_on_margin]
     == [("sensor.pump_alpha", 0.75, 0.5)],
     f"{_nmp_on_margin}",
+)
+
+
+R.section("R11-MUTPIN-repairs: the DHW set-point Fix with no value to write")
+# `DhwSetpointRepairFlow.async_step_confirm` writes only when the notice names
+# its entity AND carries a value (or the degC target an older notice holds).
+# A notice naming its entity with neither, or both None, writes nothing and
+# still closes the flow, rather than raising on `float(None)` with the notice
+# left open. The writing row is the check's null control: the same entity
+# with a value is written once, so an empty call list is the guard's reading.
+import asyncio as _rp_aio  # noqa: E402
+
+from heatpump_optimizer import repairs as _rp_repairs  # noqa: E402
+
+
+def _rp_confirm(data):
+    """(service calls, flow result or the exception it raised) for one notice."""
+    flow = _rp_repairs.DhwSetpointRepairFlow()
+    flow.hass = FakeHass({"number.dhw_sp": FakeState("50", unit="\u00b0C")})
+    flow.data = data
+    try:
+        result = _rp_aio.run(flow.async_step_confirm({}))
+    except Exception as exc:  # noqa: BLE001 -- the failure is the reading
+        result = f"{type(exc).__name__}: {exc}"
+    return flow.hass.services.calls, result
+
+
+_rp_novalue = [_rp_confirm({"entity_id": "number.dhw_sp"}),
+               _rp_confirm({"entity_id": "number.dhw_sp", "target": None, "value": None})]
+_rp_written = _rp_confirm({"entity_id": "number.dhw_sp", "target": 55.0, "value": 55.0})
+R.check(
+    "a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow",
+    all(calls == [] and isinstance(res, dict) and res.get("type") == "create_entry"
+        for calls, res in _rp_novalue)
+    and _rp_written[0] == [("number", "set_value", {"entity_id": "number.dhw_sp", "value": 55})]
+    and _rp_written[1].get("type") == "create_entry",
+    f"no value: {_rp_novalue!r}; with a value: {_rp_written!r}",
+)
+
+
+# ---------------------------------------------------------------------------
+# R11-SEAM-product-text: the layout catalog's emitter names, and the buffer
+# named by its modelled role. Two layouts name a floor by an emitter (the
+# valve's floor "the radiators", the other "the slab"); an install whose
+# answer for that floor says otherwise reads the positional text, as the
+# card's zone boxes do. Null control: an answer that agrees, or none, keeps
+# the catalog byte-identical to the one an install with no answers gets.
+# ---------------------------------------------------------------------------
+R.section("R11-SEAM-product-text: layout and buffer text name what is configured")
+
+from heatpump_optimizer import const as _pt_const  # noqa: E402
+from heatpump_optimizer import topology as _pt_topo  # noqa: E402
+
+# Zones x upper answer x lower answer, each an emitter, not given, or invalid.
+_pt_answers = (*_pt_topo.EMITTERS, None, "steam")
+_pt_cases = [(two, up, lo) for two in (False, True) for up in _pt_answers for lo in _pt_answers]
+
+_pt_layout_want = {
+    "en": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Valve on the radiators, slab fed direct",
+            "Valve on the upper floor, lower floor fed direct"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separate slab shunt", "Separate lower floor shunt"),
+    },
+    "sv": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil på elementen, plattan matas direkt",
+            "Ventil på övervåningen, nedervåningen matas direkt"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat plattshunt", "Separat shunt för nedervåningen"),
+    },
+    "de": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil am Heizkörperkreis, Estrich direkt versorgt",
+            "Ventil am Obergeschoss, Untergeschoss direkt versorgt"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: (
+            "Separate Estrich-Beimischung", "Separate Beimischung im Untergeschoss"),
+    },
+    "fi": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Venttiili pattereilla, laatta syötetään suoraan",
+            "Venttiili yläkerrassa, alakerta syötetään suoraan"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Erillinen laatan shuntti", "Erillinen alakerran shuntti"),
+    },
+    "nb": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil på radiatorene, platen mates direkte",
+            "Ventil i øvre etasje, nedre etasje mates direkte"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat platesjunt", "Separat shunt for nedre etasje"),
+    },
+    "da": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil på radiatorerne, pladen fødes direkte",
+            "Ventil på øverste etage, nederste etage fødes direkte"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat pladeshunt", "Separat shunt til nederste etage"),
+    },
+}
+
+
+def _pt_catalog(two, up, lo, language):
+    cfg = {"two_zone_mode": "on" if two else "off", "mixing_valve_mode": "manual"}
+    if up is not None:
+        cfg[_pt_const.CONF_UPPER_EMITTER] = up
+    if lo is not None:
+        cfg[_pt_const.CONF_LOWER_EMITTER] = lo
+    return _pt_topo.describe_setup(cfg, language)["catalog"]
+
+
+def _pt_contradicts(up, lo):
+    return up == "floor" or lo == "radiators"
+
+
+_pt_rows = {
+    (two, up, lo, lang): _pt_catalog(two, up, lo, lang)
+    for (two, up, lo) in _pt_cases for lang in _pt_layout_want
+}
+_pt_bad = [
+    (k, e["key"], e["label"])
+    for k, cat in _pt_rows.items() for e in cat
+    if e["key"] in _pt_layout_want[k[3]]
+    and e["label"] != _pt_layout_want[k[3]][e["key"]][_pt_contradicts(k[1], k[2])]
+]
+R.check(
+    f"layout catalog: each emitter-named layout is named by the answers ({len(_pt_rows)} rows)",
+    len(_pt_rows) == 192 and not _pt_bad, str(_pt_bad[:4]),
+)
+# The positional text replaces the whole entry's prose, description and
+# requirement included: no "slab" or "radiator" word is left in it.
+_pt_words = ("slab", "radiator", "platt", "element", "Estrich", "Heizkörper",
+             "patter", "laat", "plate", "plade")
+_pt_left = [
+    (k, e["key"], f) for k, cat in _pt_rows.items() if _pt_contradicts(k[1], k[2])
+    for e in cat if e["key"] in _pt_layout_want[k[3]]
+    for f in ("label", "description", "requirement") if any(w in e[f] for w in _pt_words)
+]
+R.check("layout catalog: a contradicted layout's text names no emitter", not _pt_left, str(_pt_left[:4]))
+# Every catalog field outside English reads the language's own text: a
+# missing table entry falls back to English, which this check refuses.
+_pt_english = [
+    (k, e["key"], f) for k, cat in _pt_rows.items() if k[3] != "en"
+    for e, en in zip(cat, _pt_rows[(*k[:3], "en")])
+    for f in ("label", "description", "requirement") if e[f] == en[f]
+]
+R.check("layout catalog: every language's label, description and requirement is translated",
+        not _pt_english, str(_pt_english[:4]))
+# Null control: rows whose answers agree (or are not given) carry the catalog
+# of an install with no answers at all, every field byte-identical.
+_pt_null = [k for k, cat in _pt_rows.items()
+            if not _pt_contradicts(k[1], k[2]) and cat != _pt_catalog(k[0], None, None, k[3])]
+R.check("layout catalog: agreeing or absent answers keep the catalog byte-identical",
+        not _pt_null, str(_pt_null[:4]))
+
+
+# The buffer: a buffer the model does not run as a store is the system's
+# water (the card's box, R11 D12 G6). Its probe's slot and the config flow's
+# summary heading say so. A store keeps "Buffer tank", or "Heat pump tank"
+# beside a modelled wood store. The matrix: store or not x valve or not x one
+# or two modelled tanks x language.
+_pt_buf_want = {
+    "en": ("System water temperature", "Buffer tank temperature", "System water",
+           "Buffer tank", "Heat pump tank"),
+    "sv": ("Systemvattnets temperatur", "Buffertankens temperatur", "Systemvatten",
+           "Buffertank", "Värmepumpstank"),
+    "de": ("Systemwassertemperatur", "Pufferspeichertemperatur", "Systemwasser",
+           "Pufferspeicher", "Wärmepumpenspeicher"),
+}
+_pt_buf_bad = []
+_pt_buf_n = 0
+_pt_stores = set()
+for _pt_vol in (20.0, 750.0):
+    for _pt_valve in ("none", "manual"):
+        for _pt_lang, _pt_w in _pt_buf_want.items():
+            _pt_d = _pt_topo.describe_setup(
+                {"buffer_tank_volume": _pt_vol, "mixing_valve_mode": _pt_valve}, _pt_lang)
+            _pt_store = _pt_d["buffer"]["is_store"]
+            _pt_stores.add((_pt_valve, _pt_store))
+            _pt_slot = [s["label"] for s in _pt_d["slots"]
+                        if s["key"] == _pt_const.CONF_BUFFER_TANK_TEMP_ENTITY]
+            if _pt_slot != [_pt_w[0] if not _pt_store else _pt_w[1]]:
+                _pt_buf_bad.append(("slot", _pt_vol, _pt_valve, _pt_lang, _pt_slot))
+            for _pt_two in (False, True):
+                _pt_buf_n += 1
+                _pt_text = _pt_topo.render_text_summary({**_pt_d, "two_tank_modelled": _pt_two})
+                _pt_head = _pt_w[2] if not _pt_store else _pt_w[4 if _pt_two else 3]
+                if f"\n{_pt_head}: {_pt_vol:.0f} L" not in _pt_text:
+                    _pt_buf_bad.append(("summary", _pt_vol, _pt_valve, _pt_lang, _pt_two))
+R.check(
+    f"buffer: the slot and the summary heading name the buffer by its modelled role "
+    f"({_pt_buf_n} rows, both store answers reached)",
+    _pt_buf_n == 24 and not _pt_buf_bad and {st for _, st in _pt_stores} == {False, True},
+    f"{_pt_buf_bad[:4]} stores={sorted(_pt_stores)}",
+)
+
+
+R.section("Setup text in every language over the D12 setup rows (R11-OWNER-LANGUAGES)")
+
+from heatpump_optimizer import topology as _d12_topo  # noqa: E402
+
+# The full install every row below drops one axis from.
+_d12_full = {
+    "indoor_temp_entity": "sensor.indoor",
+    "outdoor_temp_entity": "sensor.outdoor",
+    "upper_floor_thermal_mass": 3.0,
+    "lower_floor_thermal_mass": 4.5,
+    "dhw_tank_volume": 200.0,
+    "mixing_valve_mode": "manual",
+    "buffer_tank_volume": 750.0,
+    "wood_tank_top_entity": "sensor.wood_top",
+}
+# The summary's English headings; none may survive on a translated install.
+_d12_en_headings = ("not configured", "House:", "Heat pump", "Buffer tank", "Mixing valve",
+                    "Hot water tank", "Outside", "Wood furnace tank")
+# R11-OWNER-LANGUAGES, the D12 combination matrix. Each axis the setup text
+# reaches (buffer, DHW, wood, mixing valve, zones, the optional outdoor probe)
+# is dropped one at a time from the full install. The minimal install
+# stands for all of them absent. Two axes add text rather than drop it: the
+# emitter answers and the hot-water coil in the wood tank. A radiator lower
+# zone relabels the floor-loop return probe "Radiator loop return". The
+# single-zone house reads the lower answer but draws no loop probe, and an
+# underfloor or upper-zone answer relabels nothing. The external-heat flag is
+# unreached: the setup description reads no such key, so dropping it moves
+# nothing. Per row and per language the translation changes only words: the
+# same slots, places, entities and inferred plant as English, every slot
+# label translated, no English heading. Nor may it keep any English source
+# phrase of the translation tables that the English summary carries.
+_d12_rows = {
+    "full": _d12_full,
+    "no buffer": {**_d12_full, "buffer_tank_volume": 0.0},
+    "no DHW": {**_d12_full, "dhw_enabled": False},
+    "no wood": {**_d12_full, "wood_furnace_enabled": False},
+    "no mixing valve": {k: v for k, v in _d12_full.items() if k != "mixing_valve_mode"},
+    "one zone": {k: v for k, v in _d12_full.items()
+                 if k not in ("upper_floor_thermal_mass", "lower_floor_thermal_mass")},
+    "no outdoor probe": {k: v for k, v in _d12_full.items() if k != "outdoor_temp_entity"},
+    "minimal": {"indoor_temp_entity": "sensor.i"},
+    "lower radiators": {**_d12_full, "lower_floor_emitter": "radiators"},
+    "lower underfloor": {**_d12_full, "lower_floor_emitter": "floor"},
+    "upper radiators": {**_d12_full, "upper_floor_emitter": "radiators"},
+    "one zone, radiators": {**{k: v for k, v in _d12_full.items()
+                               if k not in ("upper_floor_thermal_mass",
+                                            "lower_floor_thermal_mass")},
+                            "lower_floor_emitter": "radiators"},
+    "DHW coil in wood tank": {**_d12_full, "dhw_wood_coil_enabled": True},
+}
+# The emitter rows that must relabel nothing, each against the row whose
+# English text it must equal (null control).
+_d12_null_rows = {"lower underfloor": "full", "upper radiators": "full",
+                  "one zone, radiators": "one zone"}
+# Every English source phrase the translation tables carry.
+_d12_sources = set().union(*(set(t) for t in _d12_topo._TRANSLATIONS.values()))
+
+
+def _d12_shape(setup):
+    return (
+        [(s["key"], s["place"], s["entity"]) for s in setup["slots"]],
+        setup["two_zone"], setup["dhw"], setup["buffer"]["is_store"], setup["wood"]["present"],
+    )
+
+
+_d12_en_text = {_row: _d12_topo.render_text_summary(_d12_topo.describe_setup(_cfg))
+                for _row, _cfg in _d12_rows.items()}
+_d12_bad = []
+for _row, _cfg in _d12_rows.items():
+    _en_row = _d12_topo.describe_setup(_cfg)
+    _en_row_labels = {s["key"]: s["label"] for s in _en_row["slots"]}
+    for _tr_lang in _d12_topo._TRANSLATIONS:
+        _tr_row = _d12_topo.describe_setup(_cfg, _tr_lang)
+        _tr_row_text = _d12_topo.render_text_summary(_tr_row)
+        if _d12_shape(_tr_row) != _d12_shape(_en_row):
+            _d12_bad.append(f"{_row}/{_tr_lang}: plant differs from English")
+        _same = [s["key"] for s in _tr_row["slots"] if s["label"] == _en_row_labels[s["key"]]]
+        if _same:
+            _d12_bad.append(f"{_row}/{_tr_lang}: English labels {_same}")
+        if any(w in _tr_row_text for w in _d12_en_headings):
+            _d12_bad.append(f"{_row}/{_tr_lang}: English heading in the summary")
+        _en_left = sorted(k for k in _d12_sources
+                          if k in _d12_en_text[_row] and k in _tr_row_text)
+        if _en_left:
+            _d12_bad.append(f"{_row}/{_tr_lang}: English phrases {_en_left[:3]}")
+R.check(
+    "every D12 setup row reads the same plant in every language, with every slot "
+    "label and summary heading translated",
+    not _d12_bad and len(_d12_topo._TRANSLATIONS) >= 5,
+    "; ".join(_d12_bad[:8]),
+)
+# Perturbation: each dropped or added axis moves the row it reaches away from
+# the full install, so the matrix cannot pass by comparing one plant over and
+# over; the null emitter rows instead read exactly as the row they extend.
+_d12_moved = {r for r in _d12_rows if r != "full" and r not in _d12_null_rows}
+R.check(
+    "and each dropped or added axis moves the English text its row describes "
+    "(perturbation)",
+    all(_d12_en_text[r] != _d12_en_text["full"] for r in _d12_moved),
+    sorted(r for r in _d12_moved if _d12_en_text[r] == _d12_en_text["full"]),
+)
+_d12_return_label = {
+    _row: {s["key"]: s["label"] for s in _d12_topo.describe_setup(_d12_rows[_row])["slots"]}
+    .get("floor_return_temp_entity")
+    for _row in ("full", "lower radiators", "lower underfloor", "upper radiators",
+                 "one zone, radiators")
+}
+R.check(
+    "a radiator lower zone names the loop probe 'Radiator loop return'; an "
+    "underfloor or upper-zone answer, or one zone, relabels nothing (null control)",
+    _d12_return_label == {"full": "Floor loop return",
+                          "lower radiators": "Radiator loop return",
+                          "lower underfloor": "Floor loop return",
+                          "upper radiators": "Floor loop return",
+                          "one zone, radiators": None}
+    and all(_d12_en_text[r] == _d12_en_text[base] for r, base in _d12_null_rows.items()),
+    _d12_return_label,
 )
 
 

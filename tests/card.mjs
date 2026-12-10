@@ -8,7 +8,7 @@ import { makeCardContext, CLAIM_FILE, parseClaims, claimVersionError, frozenDate
          justifiesSolverClaim, justifiesCardClaim, movesClaimable,
          threeDotFiles, claimsAreThisBranchs, sameClaimMap, judgeCardClaims,
          historyApi, historyFixture, HISTORY_IDS, flushHistory, AD_PRONE_NAME, cardNames,
-         withActuals, realisticHistory, haStamp, HA_HISTORY_ROW_KEYS } from "./card_rig.mjs";
+         withActuals, realisticHistory, haStamp, HA_HISTORY_ROW_KEYS, namesSlotTarget } from "./card_rig.mjs";
 
 // Plan payload written by tests/plan_view.py earlier in the run. The path is
 // argv[2], or HPO_PLANDATA, or a default derived from this checkout's tests/
@@ -418,6 +418,15 @@ function check(name, cond, detail) {
   const tables = JSON.parse(JSON.stringify(fn("STRINGS")));
   const langs = Object.keys(tables).filter((l) => l !== "en");
   const bad = parity(tables);
+  // The card speaks every language the integration ships: the translations/
+  // files, which tests/harness.py's SHIPPED_LANGS reads. A language the
+  // integration gains without card words fails here, and so does one the card
+  // gains alone. The per-word checks below read only the card's own languages.
+  const shipped = fs.readdirSync("custom_components/heatpump_optimizer/translations")
+    .filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
+  check("the card carries a dictionary for every language the integration ships, and no other",
+    shipped.length >= 6 && JSON.stringify(Object.keys(tables).sort()) === JSON.stringify(shipped),
+    `card ${Object.keys(tables).sort().join(",")} vs translations ${shipped.join(",")}`);
   check("every card language is key-for-key with en and keeps en's placeholders",
     langs.length >= 2 && bad.length === 0, `${langs.join(",")}: ${bad.slice(0, 6).join("; ")}`);
   // Null controls: a planted missing key, dropped placeholder and extra key in
@@ -2098,6 +2107,237 @@ const editable = () => {
   }
 }
 
+// R11-REINTAKE-card-slot-floor: every press on a target routes to the runs it
+// stands for, never to whatever lies under the pointer's time. A grown
+// target's margin is off its ink, so the time alone used to offer Add.
+{
+  drag.manual.reset();
+  drag._render();
+  const runs = drag.manual.draft().dhw;
+  const [lo] = drag.manual.bounds();
+  const free = runs.map((r, i) => i).filter((i) => runs[i].end > lo && runs[i].start >= lo);
+  check("there are two editable hot water slots to share a target", free.length >= 2, String(free.length));
+  const indexAt = (t) => runs.findIndex((r) => t >= r.start && t < r.end);
+  const i = free[0], j = free[1];
+  const offInk = [runs[i].start - 60000, runs[i].end + 60000].find((t) => t >= lo && indexAt(t) < 0);
+  check("a time in the target's margin is off every ink", offInk !== undefined);
+  const menuText = () => {
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    return m ? collect(m).join("") : "";
+  };
+  if (offInk !== undefined) {
+    const one = { dataset: { channel: "dhw", index: String(i) } };
+    fire(svgOf(drag), "pointerdown", evAt(offInk, one));
+    fire(svgOf(drag), "pointerup", {});
+    check("a tap in a slot target's margin offers to remove that slot",
+      /Remove this hot water slot/.test(menuText()), menuText());
+    drag.lanes.closeMenu();
+    fire(svgOf(drag), "contextmenu", evAt(offInk, one));
+    check("a right-click in a slot target's margin offers to remove that slot",
+      /Remove this hot water slot/.test(menuText()), menuText());
+    drag.lanes.closeMenu();
+  }
+  const pair = { dataset: { channel: "dhw", index: String(i), members: `${i} ${j}` } };
+  const rowsOf = () => {
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    return m ? [...m.querySelectorAll("button")].map((b) => `${b.dataset.act}:${b.dataset.index}`) : [];
+  };
+  fire(svgOf(drag), "contextmenu", evAt(runs[i].start + 60000, pair));
+  check("a right-click on a shared target lists one remove row per member",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  check("and labels each row by its time",
+    /Remove the hot water slot \d\d:\d\d[^–<]*–\d\d:\d\d/.test(menuText()), menuText());
+  const before = drag.manual.draft().dhw.map((r) => `${r.start}-${r.end}`);
+  const menu = drag.shadowRoot.querySelector(".slot-menu");
+  if (menu) {
+    fire(menu, "click", { target: { dataset: { act: "remove", index: String(j) } }, stopPropagation() {} });
+    const after = drag.manual.draft().dhw.map((r) => `${r.start}-${r.end}`);
+    check("choosing a member's row removes that member and no other",
+      after.length === before.length - 1 && !after.includes(before[j]) && after.includes(before[i]),
+      JSON.stringify(after));
+  }
+  // A drag on a shared target moves the member whose ink is nearest the press.
+  drag.manual.reset();
+  drag._render();
+  const was = drag.manual.draft().dhw.map((r) => ({ ...r }));
+  fire(svgOf(drag), "pointerdown", evAt(was[j].start + 60000, pair));
+  fire(svgOf(drag), "pointermove", evAt(was[j].start + 60000 + HOUR, pair));
+  const moved = drag.manual.draft().dhw;
+  check("dragging a shared target moves the member under the press, not its first",
+    moved.some((r) => r.start === was[j].start + HOUR && r.end === was[j].end + HOUR) &&
+      moved.some((r) => r.start === was[i].start && r.end === was[i].end),
+    JSON.stringify(moved.map((r) => [r.start, r.end])));
+  fire(svgOf(drag), "pointerup", {});
+  drag.lanes.closeMenu();
+  drag.manual.reset();
+  drag._render();
+  fire(svgOf(drag), "pointerdown", evAt(runs[i].start + 60000, pair));
+  fire(svgOf(drag), "pointerup", {});
+  check("a tap on a shared target lists one remove row per member",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  drag.lanes.closeMenu();
+
+  // Delete on a shared target cannot know which slot is meant: it opens the
+  // chooser with focus and removes nothing.
+  const svg = svgOf(drag);
+  const n = drag.manual.draft().dhw.length;
+  svg._listeners.keydown.forEach((f) => f({ key: "Delete", target: pair, preventDefault() {}, stopPropagation() {} }));
+  check("Delete on a shared target removes nothing",
+    drag.manual.draft().dhw.length === n, `${n} -> ${drag.manual.draft().dhw.length}`);
+  check("and opens the member chooser",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  check("with focus on its first row",
+    !!document.activeElement && document.activeElement.tagName === "BUTTON" &&
+      (document.activeElement.dataset || {}).index === String(i));
+  drag.lanes.closeMenu();
+  svg._listeners.keydown.forEach((f) => f({ key: "Enter", target: pair, preventDefault() {}, stopPropagation() {} }));
+  check("Enter on a shared target opens the same member chooser",
+    JSON.stringify(rowsOf()) === JSON.stringify([`remove:${i}`, `remove:${j}`]), JSON.stringify(rowsOf()));
+  drag.lanes.closeMenu();
+
+  // The renderer: under a floor wider than the free slots' space, they share
+  // one target, emitted at its first member, and focus comes back to it for
+  // any member (restoreFocus).
+  // The dialog's chart is the editor; the inline tile's lanes take no press.
+  const editorSvg = () => { const all = chartSvgs(drag.shadowRoot); return all[all.length - 1]; };
+  const svgIndex = chartSvgs(drag.shadowRoot).indexOf(editorSvg());
+  // A second editable heating slot, so the space lane has a crowd too.
+  {
+    const sp = drag.manual.draft().space;
+    const [, hiB] = drag.manual.bounds();
+    const clear = (t) => !sp.some((r) => r.start < t + 2 * HOUR && r.end > t - HOUR);
+    let t = lo + HOUR;
+    while (t < hiB - 2 * HOUR && !clear(t)) t += 15 * 60000;
+    drag.lanes.commitRuns("space", fn("SlotModel").add(sp, t, 15 * 60000, drag.manual.bounds()));
+  }
+  const geomAt = drag.geomAt;
+  drag.geomAt = (k) => ({ ...geomAt.call(drag, k), minTargetX: 900 });
+  drag.lanes.refreshLanes();
+  drag.geomAt = geomAt;
+  const shared = [...editorSvg().querySelectorAll(".slot-hit")]
+    .filter((e) => e.dataset.channel === "dhw" && e.dataset.members);
+  check("a crowded lane draws one shared target carrying its members",
+    shared.length === 1 && shared[0].dataset.members.split(" ").length === free.length &&
+      shared[0].dataset.index === String(i),
+    JSON.stringify(shared.map((e) => e.dataset.members)));
+  check("whose spoken label offers the choice",
+    shared.length === 1 && /Press Enter or Delete to choose a slot/.test(shared[0].getAttribute("aria-label")));
+  if (shared.length === 1) {
+    drag.lanes.restoreFocus("dhw", j, svgIndex);
+    check("restoring focus to a non-first member lands on its shared target",
+      document.activeElement === shared[0],
+      document.activeElement && `${document.activeElement.tagName} ${document.activeElement.className}`);
+  }
+  // D12 row "space lane dense": the same pass on the heating channel, and its
+  // own remove-row sentence.
+  const spaceShared = [...editorSvg().querySelectorAll(".slot-hit")]
+    .filter((e) => e.dataset.channel === "space" && e.dataset.members);
+  const spaceFree = drag.manual.draft().space.filter((r) => r.end > lo && r.start >= lo).length;
+  check("the heating lane shares a target the same way when crowded",
+    spaceFree >= 2 && spaceShared.length === 1 && spaceShared[0].dataset.members.split(" ").length === spaceFree,
+    `${spaceFree} free; ${JSON.stringify(spaceShared.map((e) => e.dataset.members))}`);
+  if (spaceShared.length === 1) {
+    fire(svgOf(drag), "contextmenu", evAt(drag.manual.draft().space[Number(spaceShared[0].dataset.index)].start,
+      { dataset: { ...spaceShared[0].dataset } }));
+    check("and its chooser reads the heating-slot sentence per member",
+      /Remove the heating slot \d\d:\d\d[^–<]*–\d\d:\d\d/.test(menuText()) &&
+        rowsOf().length === spaceFree, menuText());
+    drag.lanes.closeMenu();
+  }
+  const noShare = drag.lanes.laneGroupInner(drag.geomAt(svgIndex));
+  check("at the recorded floor no target carries data-members (singleton markup)",
+    /class="slot-hit"/.test(noShare) && !/data-members/.test(noShare));
+  const readOnly = drag.lanes.laneGroupInner({ ...drag.geomAt(svgIndex), minTargetX: 900, interactive: false });
+  check("a read-only chart (what_if off) draws no target, shared or not",
+    !namesSlotTarget(readOnly));
+  drag.manual.reset();
+  drag._render();
+}
+
+// openMenu reads the draft and the clock at the press, not at the render
+// that drew the target. A member whose end has since passed the edit floor
+// is left out; a member index the draft no longer holds is left out and
+// does not throw. Both are the difference between the line and the mutant
+// that drops that conjunct (M9 the floor, M11 and M12 the existence guard).
+{
+  drag.manual.reset();
+  drag._render();
+  const step = 15 * 60000;
+  const snap = (ms) => Math.round(ms / step) * step;
+  const [lo] = drag.manual.bounds();
+  const grid = snap(lo);
+  const dyingEnd = grid + 2 * step;
+  const dying = { start: dyingEnd - step, end: dyingEnd };
+  const live = { start: dyingEnd, end: dyingEnd + 4 * step };
+  drag.manual.set("dhw", [dying, live]);
+  const pair = { dataset: { channel: "dhw", index: "0", members: "0 1" } };
+  const rowsOf = () => {
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    return m ? [...m.querySelectorAll("button")].map((b) => `${b.dataset.act}:${b.dataset.index}`) : [];
+  };
+  const press = (at) => {
+    let threw = null;
+    try {
+      fire(svgOf(drag), "contextmenu", evAt(at, pair));
+    } catch (e) {
+      threw = e;
+    }
+    return { threw, rows: rowsOf() };
+  };
+  const at = live.start + 60000;
+  const before = press(at);
+  check("before the floor moves, a shared target lists both of its members",
+    !before.threw && JSON.stringify(before.rows) === JSON.stringify(["remove:0", "remove:1"]),
+    `${before.threw || ""} ${JSON.stringify(before.rows)}`);
+  drag.lanes.closeMenu();
+  const prevDate = ctx.Date;
+  ctx.Date = frozenDateClass(RealDate, dyingEnd);
+  let after = { threw: "date not restored", rows: [] };
+  try {
+    const [lo1] = drag.manual.bounds();
+    check("the edit floor now sits on the earlier member's end",
+      lo1 === dyingEnd, `${lo} -> ${lo1}, dying ends ${dyingEnd}`);
+    after = press(at);
+  } finally {
+    ctx.Date = prevDate;
+  }
+  check("a member whose end passed between render and the press is left out of the chooser",
+    !after.threw && JSON.stringify(after.rows) === JSON.stringify(["remove:1"]),
+    `${after.threw || ""} ${JSON.stringify(after.rows)}`);
+  drag.lanes.closeMenu();
+
+  // The same target, then the draft loses index 1 with no redraw. Index 1 is
+  // members[0], so both the editable-guard and the row filter see a hole.
+  const kept = { start: grid + step, end: grid + 3 * step };
+  const extra = { start: grid + 4 * step, end: grid + 6 * step };
+  drag.manual.set("dhw", [kept, extra]);
+  const stale = { dataset: { channel: "dhw", index: "1", members: "1 0" } };
+  const pressStale = () => {
+    let threw = null;
+    try {
+      fire(svgOf(drag), "contextmenu", evAt(kept.start + 60000, stale));
+    } catch (e) {
+      threw = e;
+    }
+    const m = drag.shadowRoot.querySelector(".slot-menu");
+    const rows = m ? [...m.querySelectorAll("button")].map((b) => `${b.dataset.act}:${b.dataset.index}`) : [];
+    return { threw, rows };
+  };
+  const both = pressStale();
+  check("a target naming two runs the draft holds lists both",
+    !both.threw && JSON.stringify(both.rows) === JSON.stringify(["remove:1", "remove:0"]),
+    `${both.threw || ""} ${JSON.stringify(both.rows)}`);
+  drag.lanes.closeMenu();
+  drag.manual.set("dhw", [kept]);
+  const gone = pressStale();
+  check("a member index the draft no longer holds is left out of the chooser",
+    !gone.threw && JSON.stringify(gone.rows) === JSON.stringify(["remove:0"]),
+    `${gone.threw || ""} ${JSON.stringify(gone.rows)}`);
+  drag.lanes.closeMenu();
+  drag.manual.reset();
+  drag._render();
+}
+
 // D4-s1-02: the slot-menu used to be placed at the raw tap point, unclamped
 // -- opened near the right edge or the bottom of a short chart it spilled
 // past its own chart and past the viewport. `offsetWidth`/`offsetHeight` are
@@ -3222,13 +3462,23 @@ check("the hand-scheduled reason has a label",
     /Covers spot energy, grid energy fee, capacity charge\. The savings figure compares only the spot price and the per-kWh grid fee\./.test(rcpPage));
   check("UX-6: the saving against a thermostat is the month's own row",
     /Saved 148\.00 SEK \(19 %\) against a plain thermostat/.test(rcpPage));
-  // R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04): the reference has no wood, so
-  // on a house with wood configured the receipt's saving states, beside the
-  // figure, that it includes wood's heat and not firewood's cost, in en and sv.
-  // The null control is the page above: no wood configured, no disclaimer.
-  const rcpWood = (lang) => {
+  // R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04; amended 2026-12-02): the
+  // reference has no wood, so on a house with wood configured the saving
+  // subtracts an estimated firewood cost, labelled estimated; a month whose
+  // cost is not counted states no saving, is badged, and says why. Each label
+  // is the month row's own: the sensor's attribute, which follows the price in
+  // force now, is set to the other label and must not move a note. The null
+  // control is the page above: no wood, no note and no badge.
+  // removed: wood taken out of the config after the month was booked, so the
+  // sensor carries no label and the plan no wood view; only the row does.
+  const rcpWood = (lang, rowCost, removed = false) => {
     const st = JSON.parse(JSON.stringify(rcpStates));
-    st[DEFAULT_SPACE].attributes.wood_fuel = { ready: true, cheaper: false, show_whatif: true, slots: [] };
+    const sav = st["sensor.heat_pump_optimizer_monthly_savings"].attributes;
+    sav.saving_wood_cost = rowCost === "estimated" ? "not_counted" : "estimated";
+    Object.assign(sav.savings_months[0], { saving_wood_cost: rowCost },
+      rowCost === "not_counted" ? { savings_sek: null, savings_pct: null } : {});
+    if (removed) delete sav.saving_wood_cost;
+    else st[DEFAULT_SPACE].attributes.wood_fuel = { ready: true, cheaper: false, show_whatif: true, slots: [] };
     const c = build(st);
     c.hass = { states: st, language: lang };
     c._onCardClick({});
@@ -3236,12 +3486,36 @@ check("the hand-scheduled reason has a label",
     c._render();
     return collect(c.shadowRoot).join("\n");
   };
-  const rcpWoodNote = (page) => (page.match(/receipt-wood-note">([^<]*)/) || [])[1] || "";
-  check("the receipt's saving on a wood house says it includes wood's heat, not firewood's cost (en, sv); none without wood",
-    rcpWoodNote(rcpWood("en")) === "The saving includes heat from wood. Firewood's cost is not counted." &&
-    rcpWoodNote(rcpWood("sv-SE")) === "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte." &&
-    !/receipt-wood-note/.test(rcpPage),
-    `${rcpWoodNote(rcpWood("en"))} | ${rcpWoodNote(rcpWood("sv-SE"))}`);
+  const rcpWoodNotes = (page) => [
+    (page.match(/receipt-wood-note">([^<]*)/) || [])[1] || "",
+    (page.match(/savings-wood-note"[^>]*>([^<]*)/) || [])[1] || "",
+    (page.match(/savings-wood">([^<]*)/) || [])[1] || "",
+  ];
+  const woodNoteEn = "The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.";
+  const woodNoteSv = "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte: dess pris eller givarna som uppskattar den saknas.";
+  const woodEstEn = "The saving subtracts an estimated firewood cost.";
+  const woodEstSv = "Sparandet drar av en uppskattad vedkostnad.";
+  const rcpWoodUnEn = rcpWoodNotes(rcpWood("en", "not_counted"));
+  const rcpWoodUnSv = rcpWoodNotes(rcpWood("sv-SE", "not_counted"));
+  check("a wood month whose firewood cost is not counted states no saving, is badged, and says why on the receipt and the table (en, sv), by its own row",
+    rcpWoodUnEn.join("|") === `${woodNoteEn}|${woodNoteEn}|firewood not counted` &&
+    rcpWoodUnSv.join("|") === `${woodNoteSv}|${woodNoteSv}|ved ej räknad` &&
+    !/Saved [0-9.]+ SEK/.test(rcpWood("en", "not_counted")),
+    `${rcpWoodUnEn.join("|")} || ${rcpWoodUnSv.join("|")}`);
+  const rcpWoodEstEn = rcpWoodNotes(rcpWood("en", "estimated"));
+  const rcpWoodEstSv = rcpWoodNotes(rcpWood("sv-SE", "estimated"));
+  check("a wood month with an estimated cost says on the receipt and the table that it is subtracted and estimated (en, sv), unbadged, by its own row",
+    rcpWoodEstEn.join("|") === `${woodEstEn}|${woodEstEn}|` &&
+    rcpWoodEstSv.join("|") === `${woodEstSv}|${woodEstSv}|` &&
+    /Saved 148\.00 SEK/.test(rcpWood("en", "estimated")),
+    `${rcpWoodEstEn.join("|")} || ${rcpWoodEstSv.join("|")}`);
+  check("no wood note and no wood badge without wood",
+    rcpWoodNotes(rcpPage).join("") === "");
+  const rcpWoodGone = ["not_counted", "estimated"].map((cost) => rcpWoodNotes(rcpWood("en", cost, true)).join("|"));
+  check("a month booked with wood keeps its note and badge once wood is removed from the config, by its own row",
+    rcpWoodGone[0] === rcpWoodUnEn.join("|") && rcpWoodGone[1] === rcpWoodEstEn.join("|") &&
+    /Saved 148\.00 SEK/.test(rcpWood("en", "estimated", true)) && !/Saved [0-9.]+ SEK/.test(rcpWood("en", "not_counted", true)),
+    rcpWoodGone.join(" || "));
   // R10-SAV-METER-FLOOR: a month whose booked reference fell under the meter
   // floor states no saving; the receipt and the table say why, in en and sv.
   // The null control is the page above: no row under the floor, no note.
@@ -5833,6 +6107,57 @@ const restartStates = (patch = {}) => {
       setupPage({ ...base, zone_emitters: { upper_zone: null, lower_zone: null } }));
 }
 
+// --- Scenario: the health page and the layout editor name a probe and a
+// place by what the setup description publishes (R11-SEAM-product-text). The
+// floor-loop return probe is named by the lower answer (`zone_emitters`), as
+// the diagram's slot is; a buffer the model does not run as a store is the
+// system's water, as its box is titled. Null control: no answer, or a store,
+// reads the options flow's label and the place's own name.
+{
+  const healthInputLabel = fn("healthInputLabel");
+  const placeLabel = fn("placeLabel");
+  const edgeLabel = fn("edgeLabel");
+  const STR = fn("STRINGS");
+  const key = "floor_return_temp_entity";
+  const rows = [];
+  for (const lower of ["floor", "radiators", null, "steam"]) {
+    for (const topo of [{ zone_emitters: { upper_zone: null, lower_zone: lower } }, null]) {
+      const want = topo && lower === "radiators" ? "Radiator loop return temperature sensor"
+        : topo && lower === "floor" ? "Floor heating return temperature sensor"
+          : STR.en[`health.input_${key}`];
+      const got = healthInputLabel(key, topo);
+      if (got !== want) rows.push(`${lower}/${!!topo}: ${got}`);
+    }
+  }
+  check("the floor-loop return probe's health label is named by the lower answer (8 rows)",
+    rows.length === 0, rows.join("; "));
+  check("an input the role table does not name keeps its own label",
+    healthInputLabel("buffer_tank_temp_entity", { zone_emitters: { lower_zone: "radiators" } })
+      === STR.en["health.input_buffer_tank_temp_entity"]);
+  const sysTopo = { buffer: { volume_l: 35, is_store: false, max_temp: 70 } };
+  check("a buffer that is not a store names its probe the system water on the health page; a store keeps the options flow's label",
+    healthInputLabel("buffer_tank_temp_entity", sysTopo) === "System water temperature sensor"
+      && healthInputLabel("buffer_tank_temp_entity", { buffer: { ...sysTopo.buffer, is_store: true } })
+        === STR.en["health.input_buffer_tank_temp_entity"]
+      && healthInputLabel("buffer_tank_temp_entity", null) === STR.en["health.input_buffer_tank_temp_entity"],
+    healthInputLabel("buffer_tank_temp_entity", sysTopo));
+  const variants = ["health.input_floor_return_temp_entity_floor",
+    "health.input_floor_return_temp_entity_radiators",
+    "health.input_buffer_tank_temp_entity_system_water"];
+  check("each role label exists in every language the card carries",
+    Object.keys(STR).every((lang) => variants.every((k) => typeof STR[lang][k] === "string")),
+    Object.keys(STR).join(","));
+  const sys = { buffer: { volume_l: 35, is_store: false, max_temp: 70 } };
+  const store = { buffer: { volume_l: 750, is_store: true, max_temp: 70 } };
+  check("a buffer that is not a store is named the system water in the layout editor",
+    placeLabel("buffer_tank", sys) === STR.en["setup.box_system_water"]
+      && edgeLabel("heat_pump>buffer_tank", sys) === `Heat pump → ${STR.en["setup.box_system_water"]}`,
+    edgeLabel("heat_pump>buffer_tank", sys));
+  check("a store, or a description without a buffer, keeps the place's own name (null control)",
+    [store, null, {}].every((t) => placeLabel("buffer_tank", t) === STR.en["places.buffer_tank"])
+      && placeLabel("heat_pump", sys) === STR.en["places.heat_pump"]);
+}
+
 // --- Scenario: the Outside box and the plan's real irradiance (T3b) --------
 // With no radiation sensor configured the plan still runs on Open-Meteo or
 // weather-derived irradiance every cycle; the setup diagram used to call
@@ -8396,9 +8721,10 @@ const slotHit = (card, key) => {
     zlegend);
   // Every other series keeps exactly one chip too, so the count above is not
   // passing because the legend lost entries wholesale. Eight since the
-  // history pan added the actioned-power series its own chip.
+  // history pan added the actioned-power series its own chip; ten since the
+  // heat price added one per channel (#4167), both carried by the fixture plan.
   check("the legend still carries one chip per series",
-    (zlegend.match(/<button[^>]*data-key=/g) || []).length === 8, zlegend);
+    (zlegend.match(/<button[^>]*data-key=/g) || []).length === 10, zlegend);
   check("the one chip still says what else rides on its line",
     /also drawn: Upper floor, Lower floor/.test(zlegend), zlegend);
 
@@ -11348,7 +11674,7 @@ const STOCK_THEMES = {
   check("the actioned series has a legend chip",
     /data-key="actioned"/.test(actionDump));
   check("the legend offers exactly one chip per series",
-    (actionDump.match(/class="chip/g) || []).length === 8);
+    (actionDump.match(/class="chip/g) || []).length === 10);
 
   // Laziness: only the chunks the visible window entered are fetched, one
   // call pair each (the lean numeric set; the attribute-carrying action).
@@ -12666,6 +12992,67 @@ check("without an indoor reading the corner now label is absent",
 }
 
 {
+  // R11-REINTAKE-card-slot-floor (D4-criteria F1): a slot whose space between
+  // its neighbours' inks is under the floor shares one target with a free
+  // neighbour instead of covering foreign ink. Membership is pinned, not only
+  // bounds: which slots share is what a press then offers.
+  const slotHitGroups = fn("slotHitGroups");
+  const ids = (gs) => JSON.stringify(gs.map((g) => g.members));
+  const audit = (name, spans, plotL, plotR, minTarget, locked, want) => {
+    const drawn = spans.map(([x1, x2]) => ({ x1, x2, shown: true }));
+    const free = (d) => !locked.includes(drawn.indexOf(d));
+    const gs = slotHitGroups(drawn, plotL, plotR, minTarget, free);
+    check(`slotHitGroups ${name}: members ${want}`, ids(gs) === want, ids(gs));
+    const seen = gs.flatMap((g) => g.members).sort((a, b) => a - b);
+    check(`slotHitGroups ${name}: every shown run is in exactly one target`,
+      JSON.stringify(seen) === JSON.stringify(drawn.map((d, i) => i)), JSON.stringify(seen));
+    const foreign = gs.filter((g) => drawn.some((d, i) => !g.members.includes(i) &&
+      g.left < d.x2 - 1e-9 && g.right > d.x1 + 1e-9));
+    check(`slotHitGroups ${name}: no target covers a non-member's ink`, foreign.length === 0, ids(foreign));
+    const own = gs.every((g) => g.members.every((i) => g.left <= drawn[i].x1 + 1e-9 && g.right >= drawn[i].x2 - 1e-9));
+    check(`slotHitGroups ${name}: every target covers each member's ink`, own);
+    return gs;
+  };
+  // BLOCKED.md's shared_steps dhw lane at 375 px under a coarse pointer
+  // (handoff-wip ff2ba28d): 321 px across 900 units, a 44.5 px floor, inks
+  // A-E; C sat at 41.04 px between B's and D's inks.
+  const px = 321 / 900, floor = 44.5 / px;
+  const geo375 = [[102.52, 110.77], [374.88, 399.64], [440.91, 449.16], [515.19, 589.47], [639.0, 672.01]];
+  const atFloor = (gs, lockedIdx = []) => gs.filter((g) => !g.members.some((m) => lockedIdx.includes(m)))
+    .every((g) => g.right - g.left >= floor - 1e-6);
+  const g375 = audit("375 coarse", geo375, 77.76, 870.1, floor, [], "[[0],[1,2],[3],[4]]");
+  check("slotHitGroups 375 coarse: every target reaches the 44.5 px floor", atFloor(g375),
+    g375.map((g) => ((g.right - g.left) * px).toFixed(2)).join(" "));
+  // The mirror (x -> 900 - x): the pair is C,D in its own left-to-right
+  // order, and float residue after a merge must not merge B into it.
+  const mirror = geo375.map(([a, b]) => [900 - b, 900 - a]).reverse();
+  const gm = audit("375 coarse mirrored", mirror, 900 - 870.1, 900 - 77.76, floor, [], "[[0],[1],[2,3],[4]]");
+  check("slotHitGroups 375 coarse mirrored: every target reaches the floor", atFloor(gm),
+    gm.map((g) => ((g.right - g.left) * px).toFixed(2)).join(" "));
+  // The P9 crowds above, at the fine floor (24 px + slack in units of 1 px).
+  const boxed = [[100, 103], [113, 116], [126, 129]];
+  audit("boxed_in", boxed, 0, 400, 24.5, [], "[[0,1],[2]]");
+  audit("pair_close", [[100, 103], [108, 111]], 0, 400, 24.5, [], "[[0],[1]]");
+  audit("shared_steps_like", [[50, 54], [60, 64], [70, 74], [80, 84], [90, 94]], 0, 400, 24.5, [], "[[0,1,2,3],[4]]");
+  // A locked run never joins: its free neighbour merges to the free side.
+  audit("boxed_in, run 0 locked", boxed, 0, 400, 24.5, [0], "[[0],[1,2]]");
+  // Between two locked runs no merge is possible: the residual is reported
+  // at its real width, not grown over locked ink.
+  const res = audit("boxed_in, runs 0 and 2 locked", boxed, 0, 400, 24.5, [0, 2], "[[0],[1],[2]]");
+  check("slotHitGroups boxed in by locked runs: the residual target stays at 23 units",
+    Math.abs(res[1].right - res[1].left - 23) < 1e-9, String(res[1].right - res[1].left));
+  // D12 rows: an empty lane (DHW absent) has no targets; a read-only chart
+  // (what_if off) grows nothing and shares nothing.
+  check("slotHitGroups: an empty lane has no targets", slotHitGroups([], 0, 400, 24.5, () => true).length === 0);
+  check("slotHitGroups: a lane with nothing editable shares no target",
+    ids(slotHitGroups(boxed.map(([x1, x2]) => ({ x1, x2, shown: true })), 0, 400, 24.5, () => false)) === "[[0],[1],[2]]");
+  const targetMembers = fn("targetMembers");
+  check("targetMembers: a shared target's members, a slot's own index, a lane's null",
+    JSON.stringify([targetMembers({ index: "3", members: "3 4" }), targetMembers({ index: "2" }),
+      targetMembers({ channel: "dhw" })]) === "[[3,4],[2],null]");
+}
+
+{
   // R9-UI-3 (#1791 D1, D2b): the header's status pill, the four stat tiles,
   // and the --hpo- token layer the card's colours now resolve through.
   const INDOOR_ID = "sensor.heat_pump_optimizer_indoor_temperature_optimizer";
@@ -13262,7 +13649,10 @@ check("without an indoor reading the corner now label is absent",
     // owning page's (never the quick_setup / modbus_prefill shortcuts), and
     // the card's label is it less the language's optional marker.
     const SHORTCUT = new Set(["quick_setup", "modbus_prefill"]);
-    const STRIP = { en: [" (optional)"], sv: [" (valfri)", " (valfritt)"], de: [" (optional)"] };
+    const STRIP = {
+      en: [" (optional)"], sv: [" (valfri)", " (valfritt)"], de: [" (optional)"],
+      fi: [" (valinnainen)"], nb: [" (valgfri)", " (valgfritt)"], da: [" (valgfri)", " (valgfrit)"],
+    };
     const FILES = { en: "custom_components/heatpump_optimizer/strings.json" };
     const tbl = fn("STRINGS");
     for (const lang of Object.keys(tbl)) if (lang !== "en") FILES[lang] = `custom_components/heatpump_optimizer/translations/${lang}.json`;
@@ -13356,7 +13746,10 @@ check("without an indoor reading the corner now label is absent",
         },
       });
       const esc = fn("esc");
-      const NO_DATA = { en: /with no samples|dash means/, sv: /utan mätningar|streck betyder/, de: /ohne Messwerte|Strich bedeutet/ };
+      const NO_DATA = {
+      en: /with no samples|dash means/, sv: /utan mätningar|streck betyder/, de: /ohne Messwerte|Strich bedeutet/,
+      fi: /ilman näytteitä|viiva tarkoittaa/i, nb: /uten målinger|strek betyr/, da: /uden målinger|streg betyder/,
+    };
       check("hover spec: every card language names its no-data wording",
         Object.keys(fn("STRINGS")).every((lang) => NO_DATA[lang]), Object.keys(NO_DATA).join(","));
       for (const [lang, noData] of Object.entries(NO_DATA)) {
@@ -14655,7 +15048,10 @@ check("without an indoor reading the corner now label is absent",
   // driven with a valid hot-water window and an invalid quiet one: each must
   // print the error and call no service. A handler that checked hot-water
   // windows only would let the quiet one through.
-  const hotWord = { en: /hot water/i, sv: /varmvatten/i, de: /warmwasser/i };
+  const hotWord = {
+  en: /hot water/i, sv: /varmvatten/i, de: /warmwasser/i,
+  fi: /lämmin vesi|lämpimän veden|käyttöve/i, nb: /varmtvann/i, da: /varmt vand|varmtvand/i,
+};
   check("user text: the invalid-window error names no channel, in every card language",
     langs.every((l) => hotWord[l]) && langs.every((l) => !hotWord[l].test(tbl[l]["errors.invalid_window_time"])),
     langs.map((l) => `${l}: ${tbl[l]["errors.invalid_window_time"]}`).join(" | "));
@@ -15093,6 +15489,138 @@ check("without an indoor reading the corner now label is absent",
     check("block: every new key is in en, sv and de",
       ["en", "sv", "de"].every((l) => blockKeys.every((k) => typeof tables[l][k] === "string")), blockKeys.join(","));
   }
+}
+
+// --- the heat price series (#4167, requested by rasenschachmatt) ------------
+// Price over the COP the plan priced each step's heat at, one series per
+// channel, published per forecast row as `heat_price`; hidden until asked for.
+{
+  const clearStore = () => { for (const k of Object.keys(store)) delete store[k]; };
+  const defs = vm.runInContext("SERIES_DEFS", ctx);
+  const hp = defs.filter((d) => d.key === "heat_space" || d.key === "heat_dhw");
+  check("heat price: two price-panel series read heat_price from the space and the hot-water rows, hidden by default (#4167)",
+    hp.length === 2 && hp.every((d) => d.axis === "price" && d.panel === "price" && d.field === "heat_price"
+      && d.hiddenByDefault === true && d.chipNeedsData === true)
+    && hp[0].sensor === "space" && hp[1].sensor === "dhw"
+    && defs.filter((d) => d.hiddenByDefault || d.chipNeedsData).length === 2,
+    JSON.stringify(hp));
+  check("heat price: the fixture plan carries a heat price on both channels",
+    plan.space_plan.forecast.some((r) => typeof r.heat_price === "number")
+    && plan.dhw_plan.forecast.some((r) => typeof r.heat_price === "number"));
+
+  // Rows as the base published them: no heat_price key at all.
+  const strip = (rows, keep) => rows.map((r) => {
+    const o = { ...r };
+    if (keep === undefined) delete o.heat_price; else o.heat_price = keep(o.heat_price);
+    return o;
+  });
+  const statesWith = (space, dhw) => {
+    const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    st[DEFAULT_SPACE] = { ...st[DEFAULT_SPACE], attributes: { ...st[DEFAULT_SPACE].attributes, forecast: space } };
+    st[DEFAULT_DHW] = { ...st[DEFAULT_DHW], attributes: { ...st[DEFAULT_DHW].attributes, forecast: dhw } };
+    return st;
+  };
+  const vis = (c) => Object.fromEntries((c._series || []).map((x) => [x.key, x.visible]));
+  const has = (c) => Object.fromEntries((c._series || []).map((x) => [x.key, x.hasData]));
+
+  clearStore();
+  const plainStates = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  const dflt = build(plainStates);
+  check("heat price: with no series config both series load hidden and every other series visible",
+    vis(dflt).heat_space === false && vis(dflt).heat_dhw === false && has(dflt).heat_space === true
+    && defs.filter((d) => !d.hiddenByDefault).every((d) => vis(dflt)[d.key] === true),
+    JSON.stringify(vis(dflt)));
+
+  // NULL CONTROL: hidden (the default), the card renders byte-identically to a
+  // plan whose rows carry no heat price at all -- the fork's payload.
+  clearStore();
+  const base = build(statesWith(strip(plan.space_plan.forecast), strip(plan.dhw_plan.forecast)));
+  clearStore();
+  const head = build(plainStates);
+  const baseDump = collect(base.shadowRoot).join("\n");
+  const headDump = collect(head.shadowRoot).join("\n");
+  check("heat price null control: hidden, the card renders byte-identically to rows without a heat price",
+    baseDump === headDump && !/data-key="heat_/.test(headDump), `${baseDump.length} vs ${headDump.length}`);
+  const baseLegend = expandedDump(base), headLegend = expandedDump(head);
+  const chipKeys = (d) => [...d.matchAll(/<button[^>]*class="(chip[^"]*)"[^>]*data-key="([^"]+)"/g)].map((m) => `${m[2]}:${m[1]}`);
+  check("heat price: the legend gains exactly the two off chips, every existing chip unchanged",
+    JSON.stringify(chipKeys(headLegend)) === JSON.stringify(chipKeys(baseLegend).concat(["heat_space:chip off", "heat_dhw:chip off"])),
+    `${chipKeys(baseLegend)} | ${chipKeys(headLegend)}`);
+  check("heat price: the chip names the unit per kWh of heat and what the figure leaves out",
+    /title="Heat price, heating \(SEK\/kWh heat\) – Electricity price ÷ planned COP at the start of the step, before part-load losses\."/.test(headLegend),
+    (headLegend.match(/title="Heat price[^"]*"/) || [""])[0]);
+
+  clearStore();
+  const on = build(plainStates, { series: { heat_space: true } });
+  const onSvg = collect(on.shadowRoot).join("\n");
+  const spacePaths = onSvg.match(/<path class="series" data-key="heat_space"[^>]*>/g) || [];
+  check("heat price: series.heat_space true draws the space line alone, a stroke with no area fill",
+    vis(on).heat_space === true && vis(on).heat_dhw === false && spacePaths.length > 0
+    && spacePaths.every((p) => /fill="none"/.test(p) && /stroke="var\(--hpo-series-heat_space/.test(p))
+    && !/data-key="heat_dhw"/.test(onSvg),
+    spacePaths.slice(0, 2).join(" "));
+  clearStore();
+  const both = build(plainStates, { series: { heat_space: true, heat_dhw: true } });
+  const dhwPaths = collect(both.shadowRoot).join("\n").match(/<path class="series" data-key="heat_dhw"[^>]*>/g) || [];
+  check("heat price: the hot-water line is dashed 2 2",
+    dhwPaths.length > 0 && dhwPaths.every((p) => /stroke-dasharray="2 2"/.test(p)), dhwPaths.slice(0, 1).join(""));
+  clearStore();
+  const off = build(plainStates, { series: { heat_space: false, price: false } });
+  check("heat price: series false keeps it hidden; an existing key's false still hides that key",
+    vis(off).heat_space === false && vis(off).price === false && vis(off).heat_dhw === false && vis(off).solar === true,
+    JSON.stringify(vis(off)));
+  clearStore();
+  const stored = build(plainStates, { series: { heat_space: true } });
+  stored.legend.onChipClick({ currentTarget: { getAttribute: (k) => (k === "data-key" ? "heat_space" : null) } });
+  const reloaded = build(plainStates, { series: { heat_space: true } });
+  check("heat price: a chip click is stored and wins over the config on reload",
+    vis(stored).heat_space === false && vis(reloaded).heat_space === false, JSON.stringify(vis(reloaded)));
+  clearStore();
+
+  // Chip absent where the install has no such price: no hot-water channel or
+  // a combi store (DHW rows all null), and cooling (every row null).
+  const noDhw = build(statesWith(plan.space_plan.forecast, strip(plan.dhw_plan.forecast, () => null)));
+  const noDhwLegend = expandedDump(noDhw);
+  check("heat price: no hot-water price drops the hot-water chip and keeps the space chip",
+    !/data-key="heat_dhw"/.test(noDhwLegend) && /data-key="heat_space"/.test(noDhwLegend)
+    && /data-key="dhw_temp"/.test(noDhwLegend));
+  clearStore();
+  const cooling = build(statesWith(strip(plan.space_plan.forecast, () => null), strip(plan.dhw_plan.forecast, () => null)),
+    { series: { heat_space: true, heat_dhw: true } });
+  const coolingDump = expandedDump(cooling) + collect(cooling.shadowRoot).join("\n");
+  check("heat price: with no heat price on any row (cooling) neither chip nor line is drawn, even when asked for",
+    !/data-key="heat_/.test(coolingDump) && has(cooling).heat_space === false, JSON.stringify(has(cooling)));
+  clearStore();
+
+  check("heat price: the unit is the price's currency per kWh of heat",
+    dflt.plan.seriesUnit(hp[0]) === "SEK/kWh heat" && dflt.plan.seriesUnit(defs.find((d) => d.key === "price")) === "SEK/kWh",
+    dflt.plan.seriesUnit(hp[0]));
+  const tables = vm.runInContext("STRINGS", ctx);
+  const hpKeys = ["series.heat_space", "series.heat_dhw", "series.heat_note", "series.heat_unit"];
+  check("heat price: every language the card carries names both series, the note and the unit",
+    Object.keys(tables).length >= 3 && Object.values(tables).every((t) => hpKeys.every((k) => typeof t[k] === "string" && t[k].length > 0)),
+    Object.keys(tables).join(","));
+
+  // The editor: both toggles start off; turning one on stores `true`, leaving
+  // them off stores nothing, and the base's "only false" rule holds for the rest.
+  const ed2 = new (ctx.customElements.get("heatpump-optimizer-card-editor"))();
+  ed2.hass = { states: {}, language: "en" };
+  ed2.setConfig(Card.getStubConfig());
+  const form2 = ed2.querySelector("ha-form");
+  let fired2 = null;
+  ed2.addEventListener("config-changed", (ev) => { fired2 = ev.detail.config; });
+  const startOff = form2.data.series.heat_space === false && form2.data.series.heat_dhw === false && form2.data.series.price === true;
+  form2.dispatchEvent(new ctx.CustomEvent("value-changed", { detail: { value: {
+    ...form2.data, series: { ...form2.data.series, heat_space: true, solar: false } } } }));
+  const onSaved = fired2 && fired2.series;
+  ed2.setConfig(fired2);
+  const roundTrip = form2.data && ed2.querySelector("ha-form").data.series.heat_space === true;
+  form2.dispatchEvent(new ctx.CustomEvent("value-changed", { detail: { value: {
+    ...ed2.querySelector("ha-form").data, series: { ...ed2.querySelector("ha-form").data.series, heat_space: false, solar: true } } } }));
+  check("heat price editor: toggles start off, on stores true and survives a round trip, off stores nothing",
+    startOff && onSaved && onSaved.heat_space === true && onSaved.solar === false && !("heat_dhw" in onSaved)
+    && !("price" in onSaved) && roundTrip && fired2 && fired2.series === undefined,
+    JSON.stringify({ onSaved, after: fired2 && fired2.series }));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");
