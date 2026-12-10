@@ -24996,6 +24996,8 @@ _r10st_same = {
     "heat_pump_backup_heater_entity": "fails safe",
     "heat_pump_dhw_booster_entity": "fails safe",
     "heat_pump_capacity_limited_entity": "fails safe",
+    # #3529: a stale duty role reads as no duty, and a leg kept from it holds to its age.
+    "heat_pump_duty_entity": "fails safe",
     "valve_outlet_temp_entity": "fails safe",
     "wood_tank_top_entity": "fails safe",
     "wood_tank_bottom_entity": "fails safe",
@@ -39338,9 +39340,8 @@ class _SysIdHost:
         self._input_health = None
         self._vent_cusum = type("_Vent", (), {"tripped": False})()
         self._away_state = away_mode.AwayState()
-        self._sysid = _SysIdModule.SystemIdentification(
-            _SysIdModule.SysIdConfig()
-        )
+        self._flow_bias = flow_lift.FlowCurveBias()  # the pump's measured heat sysid books: none here
+        self._sysid = _SysIdModule.SystemIdentification(_SysIdModule.SysIdConfig())
         self._sysid.arm(datetime(2026, 1, 5, 2, 0, tzinfo=UTC))
         self._current_action = {"power": 0.0, "heat_pump_on": False}
         self._current_state = ThermalState(
@@ -71155,6 +71156,8 @@ _P6_READ_ONLY = {
     # writes no room thermostat.
     hp_const.CONF_ROOM_TEMPERATURE_ENTITIES: "room thermostats inputs.read_room reads",
     hp_const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "the pump's fault text fault_log's listener reads",
+    # #3529: a select or input_select may carry the pump's operating state; it is read, never set.
+    hp_const.CONF_HEAT_PUMP_DUTY_ENTITY: "the duty under way pump_signals.read_duty reads",
 }
 
 
@@ -95185,7 +95188,9 @@ _rp2_plan = _PaNS(
     timestamps=[_PA_T0], power_schedule=[3.0], dhw_power_schedule=[2.0],
     optimal_setpoints=[21.0],
 )
-_rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan, config=_ML_OFF)
+# hass, params: ArbiterInputs carries both, and _share reads the duty role through them (#3529).
+_rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan, config=_ML_OFF, hass=FakeHass({}),
+                 params=_PaNS(dhw_enabled=False))
 
 
 def _rp2_share(minutes_in):
@@ -98102,7 +98107,8 @@ def _dsp_served(space, dhw, minute, floor):
         optimal_setpoints=[21.0], duty_floor_kw=floor,
     )
     now = _DSP_T0 + timedelta(minutes=minute)
-    inp = _DspNS(mode=_DSP_AUTO, disinfecting=False, plan=plan, config=_ML_OFF)
+    inp = _DspNS(mode=_DSP_AUTO, disinfecting=False, plan=plan, config=_ML_OFF, hass=FakeHass({}),
+                 params=_DspNS(dhw_enabled=False))  # as ArbiterInputs carries them (#3529)
     return _dsp_pa._share(_dsp_coord, inp, _dsp_pa.step_duty(plan, now), now)
 
 
@@ -100738,7 +100744,8 @@ R.check(
     "the what-if solve takes the reading and the charge flag the live plan was "
     "solved with, not fresh ones: the two start counts the card compares share r[-1]",
     "**duty_switch.solved_fields(duty_switch.record_for(self), state)" in _hsr_inspect.getsource(Coord._whatif_solve)
-    and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action)"
+    and "**duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, "
+    "pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled))"
     in _hsr_inspect.getsource(Coord._solve_record),
 )
 # The same reading tells the planner whether a hot-water charge runs now

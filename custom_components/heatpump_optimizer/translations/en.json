@@ -1320,6 +1320,9 @@
               "compressor_freq_entity": "Compressor frequency entity",
               "compressor_freq_sensor": "Actual frequency sensor (recommended for control)",
               "flow_meter_entity": "Water flow sensor (optional)",
+              "house_flow_meter_entity": "House circuit flow sensor (optional)",
+              "house_supply_temp_entity": "House circuit supply temperature (optional)",
+              "house_return_temp_entity": "House circuit return temperature (optional)",
               "freq_control_mode": "Frequency mode",
               "compressor_freq_min_hz": "Lowest compressor frequency",
               "compressor_freq_max_hz": "Highest compressor frequency"
@@ -1328,6 +1331,9 @@
               "compressor_freq_entity": "A number entity exposing the compressor frequency, typically from a Modbus or ESPHome integration. With it configured the optimizer learns a kW-per-Hz map and recommends a frequency — observation only, until you explicitly switch the mode below to control.",
               "compressor_freq_sensor": "A sensor carrying the compressor's ACTUAL frequency, if your integration exposes one separately. Many number entities are setpoint registers that simply echo the last written value — read from an echo, the watchdog can never see divergence and the learned map follows the setpoint instead of the machine. Leave empty only if the number entity's state genuinely tracks the real frequency. Without a number entity this sensor alone is enough to observe; control needs the number.",
               "flow_meter_entity": "A sensor carrying the water flow in the heat pump's own loop, in L/min, L/s, m³/h or kg/s: the same water as the heat pump's supply and return temperature sensors, which it needs, upstream of any mixing valve or wood tank. With a diverter valve, place it after the valve on the space-heating side (recommended: it never sees hot water), or before it and turn on \"covers hot water\". It gives the measured heat the pump delivers, beside any power or frequency signal; a heat energy meter or a thermal power meter outranks it.",
+              "house_flow_meter_entity": "A sensor carrying the water flow in the house circuit, after any mixing valve or buffer tank, on the emitters' own water. With both house temperature sensors it gives the heat the radiators or floor actually received, which the house heat-loss learners read in place of the modelled delivery. It needs both house temperature sensors.",
+              "house_supply_temp_entity": "The temperature of the water going out to the radiators or floor, after any valve. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
+              "house_return_temp_entity": "The temperature of the water coming back from the radiators or floor. Pre-filled from a sensor already on that water when there is one; kept only when a house flow sensor is set.",
               "freq_control_mode": "Observe learns and recommends but never writes. Switch to control only after you have validated the entity against your real hardware: writes go via number.set_value, at most one per five minutes, clamped to the entity's own range, and a reported frequency diverging from the commanded one for three ticks stands the controller back down to observe. Control needs the number entity.",
               "compressor_freq_min_hz": "The compressor's frequency range, used when only the sensor is configured, or when the number entity does not publish its own minimum and maximum. The learned map is divided across this range.",
               "compressor_freq_max_hz": "The top of that range. A number entity's own maximum always wins over this."
@@ -1699,6 +1705,8 @@
       "dhw_window_too_short": "A hot water time frame is shorter than {min_window_minutes} minutes. The plan is made in {min_window_minutes}-minute steps, so a shorter frame can fall between two steps and never take effect.",
       "freq_control_needs_number": "Control writes the frequency through a number entity. Choose one, or keep the mode on observe: a frequency sensor alone can only be observed.",
       "flow_meter_needs_probes": "A water flow sensor needs both of the heat pump's supply and return temperature sensors, on the same water. Set them on the heat pump page, or clear the flow sensor.",
+      "house_flow_meter_needs_probes": "A house circuit flow sensor needs both house supply and return temperature sensors, on the same water. Set them, or clear the house flow sensor.",
+      "house_flow_meter_direct_slab": "A house circuit flow sensor cannot be used where the floor takes tank water past the valve: only the radiators' water would pass it. Clear the house flow sensor.",
       "silent_mode_window_too_short": "A silent mode time frame is shorter than {min_window_minutes} minutes. The plan is made in {min_window_minutes}-minute steps, so a shorter frame can fall between two steps and never take effect.",
       "silent_mode_fraction_uncapped": "A kept silent mode schedule needs the power kept in silent mode below 1.0: at 1.0 the schedule caps nothing. Lower it, or clear the schedule.",
       "disinfection_control_needs_entity": "Control turns the pump's disinfection switch on and off, so it needs one. Pick the switch above, or set the mode back to observe.",
