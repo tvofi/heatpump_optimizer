@@ -90,37 +90,37 @@
   "new": "            self._dhw_learner.set_cooling_rate(float(params[CONF_DHW_COOLING_RATE]))"
  },
  {
-  "name": "coordinator.py:6676:LINE_REVERT",
+  "name": "coordinator.py:6675:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):",
   "new": "        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank)):"
  },
  {
-  "name": "coordinator.py:7758:LINE_REVERT",
+  "name": "coordinator.py:7757:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "            \"dhw_cooling_rate\": round(self._dhw_learner.standby.rate, 3),",
   "new": "            \"dhw_cooling_rate\": round(self._dhw_learner.cooling_rate, 3),"
  },
  {
-  "name": "coordinator.py:7759:LINE_REVERT",
+  "name": "coordinator.py:7758:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "            \"dhw_cooling_samples\": self._dhw_learner.standby.samples,",
   "new": "            \"dhw_cooling_samples\": self._dhw_learner.cooling_samples,"
  },
  {
-  "name": "coordinator.py:7760:LINE_REVERT",
+  "name": "coordinator.py:7759:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "            \"dhw_cooling_rate_learned\": self._dhw_learner.standby.samples > 0,",
   "new": "            \"dhw_cooling_rate_learned\": self._dhw_learner.cooling_samples > 0,"
  },
  {
-  "name": "coordinator.py:7792:LINE_REVERT",
+  "name": "coordinator.py:7791:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "                estimated=install.cop_estimated, sensor=install.cop_sensor,",
   "new": "                estimated=install.heat_estimated or install.power_estimated,"
  },
  {
-  "name": "coordinator.py:9207:LINE_REVERT",
+  "name": "coordinator.py:9206:LINE_REVERT",
   "file": "custom_components/heatpump_optimizer/coordinator.py",
   "old": "        self, observed_cop: float, dhw_curve: bool = False, sensor: bool = False",
   "new": "        self, observed_cop: float, dhw_curve: bool = False"
@@ -172,12 +172,6 @@
   "file": "custom_components/heatpump_optimizer/heat_energy.py",
   "old": "        bounds_h: tuple[float, float], params: Any, tank_c: float | None = None, sees_dhw: bool = False,",
   "new": "        bounds_h: tuple[float, float], params: Any, tank_c: float | None = None,"
- },
- {
-  "name": "heat_energy.py:497:LINE_REVERT",
-  "file": "custom_components/heatpump_optimizer/heat_energy.py",
-  "old": "            at, heat_kwh, elec_kwh, configured=bool(heat.entity_id),",
-  "new": "            at, heat.value if heat.ok else None, elec_kwh, configured=bool(heat.entity_id),"
  },
  {
   "name": "optimizer.py:2596:LINE_REVERT",
