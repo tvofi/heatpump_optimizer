@@ -1,36 +1,38 @@
-Fix review: merge 70d74875d22fd1da25b7465f2f8214cbe2ee8385
+Fix review: merge 59319d80f6c2b058768e0797a8f10dddb01f702e
 
-bus-nonce: 2f4eff7998215421ce4ce7f20dc90283
+bus-nonce: 476b117351a09c65c4cdf6cb8e4dfe6f
 pending-ci: gate
-
-## Notes
-
-- Note: head-note: the body's `## Head` names f313a3baca67dad8e3411de529f010845e0bdaa6 / 659b70e577335729e00845ab6cc5d20d9af8fbbf, not 70d74875d22fd1da25b7465f2f8214cbe2ee8385; the two later commits are `ci: pin killed mutants` (6607a028, ledger only) and `ci: merge main` (70d74875, a clean merge of cb2072352a). review_packet refused `head-note` on this. Carry: dismissed: paperwork, the orchestrator's body update at merge.
-- Note: stale-line-refs: after the main merge the body's coordinator.py line numbers are 10 low (6737/6745/6748/7429-7430 are 6747/6755/6758/7439-7440 at this head), so `vacuous_probe.py` prints 5 rule-C `LINE-REVERT UNMEASURED` lines. I ran all five at this head and each is killed by `tests/features_plan.py` for the reason the fix states (Evidence). Not vacuous. Carry: dismissed: line drift from the main merge, measured killed here.
 
 ## Findings
 
-- Follow-up: the base issue texts `comfort_band_contradiction` (sv/de still splice English through `{problem}`) are no longer reached by any producer: `comfort_band.variant_key` returns a variant key whenever a finding exists, and `offending is None` clears. Dead catalogue text, harmless, kept for persisted issues from before the upgrade (ConfigNotices' memory starts empty, so the first cycle after upgrade re-creates the issue under the variant key). Carry: dismissed: unreachable text, no user sees it after the first cycle; removal is a cleanup, not a defect.
+- Follow-up: carried from the round-1 verdict at 70d74875 unchanged: the base `comfort_band_contradiction` issue texts (sv/de still splice English through `{problem}`) have no producer left, since `comfort_band.variant_key` returns a variant key whenever a finding exists. Dead catalogue text that is kept for issues persisted before the upgrade. Carry: dismissed: unreachable text, no user sees it after the first cycle; removal is a cleanup, not a defect.
+
+## Notes
+
+- Note: stale-line-refs: the main merges moved the body's `## Mutation proof` coordinator.py line numbers again. 6743/6751/6754/7435/7436 at d32efffdd are 6741/6749/6752/7433/7434 at this head. Because of that, round-note `vacuous_probe.py` prints 5 rule-C `LINE-REVERT UNMEASURED` lines. I ran all five at this head: each is killed by `tests/features_plan.py` for the reason the fix states (Evidence). They are not vacuous. Carry: dismissed: line drift from main merges, measured killed here.
 
 ## Evidence
 
-- Head measured: 70d74875d22fd1da25b7465f2f8214cbe2ee8385 (= PR head via REST). Merge base cb2072352a6ec1632474f33f0fc38860b1055dea. `git merge-tree --write-tree origin/main <head>` exit 0 (origin/main 2ebc53eb34).
-- Roles current: `git diff $(merge-base)...origin/main -- dev/governance/roles/` empty.
-- Step 1 mutation proof, re-run at this head, each a `git archive HEAD` copy with the line(s) restored to base text, `PYTHONPATH=tests/hastub python3 tests/features_plan.py` (head: `ALL 181 FEATURE CHECKS (PLAN SEAM) PASSED`):
-  - RESULT coordinator.py:6747 (`str(payload)`): rc 1, FAIL "a timeout or a client error ... reaches the latch with its class" (fail/reauth rows become `'str' object has no attribute 'price_suffix'`).
-  - RESULT coordinator.py:6755 (ClientError arm, bare f-string): rc 1, same check, client row `AttributeError`.
-  - RESULT coordinator.py:6758 (generic arm): rc 1, same check, timeout/other rows `AttributeError`.
-  - RESULT coordinator.py:7439-7440 (contradiction repair placeholders+key, as one hunk): rc 1, FAIL "a stored contradiction raises its variant's repair under the one issue id, digits and the count" (got `{'problem': ...}`).
-  - RESULT solve_gate.py:197 reverted to `key == "tibber_fetch_failed"`: rc 1, FAIL "every price failure class reads as no prices to Optimize now" (no_homes/network -> solve_failed).
-  - Logs: ev/mut_*.tail, ev/mutants.txt.
-- Round-note `vacuous_probe.py` at the head: rule A 0, B 0, C 5 (25 line reverts); the 5 C lines are the five above, all killed (ev/vacuous_probe.out).
-- Step 3 null control / barrier detects: head `tests/features_surface.py` over base production (cb2072352a `custom_components/`): rc 1, 3 of 640 FAILED: arm 1 `refused ['coordinator.py:11135 update_failed:{error}', 'coordinator.py:2246 solve_worker_fallback:{cause}']`, arm 2 the four sv/de `*_comfort_band_violation` templates, the `{error}`-slot rule on tibber_auth_failed/tibber_fetch_failed/update_failed. Matches the body's Null control (ev/barrier_at_base.tail).
-- Catalogue check (own script, the builder's instrument, not the finder's): every `tibber_fetch_failed_<kind>` exception and `price_feed_stale_<kind>` issue exists in strings/en/sv/de for no_token, http_status, no_prices, no_homes, network, entity_empty, entity_no_series, with placeholders `{status}` exactly for http_status and none otherwise; raw keeps `{error}`. `_auth` variants absent, unreachable: AUTH failures only come with verdict `reauth`, which raises `tibber_auth_failed {status}` and passes `covering=False`, so no stale repair. Six comfort variants x two families: placeholder sets identical across all four files and equal to the `numbers` the producers build. store_version `{store,stored,reads}`, store_version_newer `{store}`, pump_write_ignored `{entity,observed,value}` consistent in all four files.
-- Callers: `_not_held`, `_surface_version`, `_raise_price_failed`, `_tibber_fetch_failed` have no caller left passing the old str shape (grep at head).
-- Step 4/5: claimed_drift.txt and card_claimed_drift.txt unchanged; VERSION, manifest, RELEASE_NOTES.md untouched (three-dot diff empty). No golden fixture in the diff.
-- Step 14: structure_budgets.json moves only down (class_excess_loc 17002->16992, max_class_loc 7587->7577) plus recorded_at; no raise. Mutation-ledger diff: 9 new killed_by pins (bot), 3 re-anchored for rewritten lines; each re-anchor's mutant text is the rewritten line.
-- Step 6 / D12: the body's matrix covers the reachable axes (price source Tibber/entity, auth, covered/uncovered, pump space setpoint present/absent, weekday/weekend/holiday comfort pairs, store, worker); other D12 axes read no code here. Enumeration rule for #3798 sites (`grep translation_placeholders|placeholders=` at base) dispositioned: the in-scope ones closed, `supply_hold {mode}` and `button {reason}` carried to R11-SEAM-REASON-TEXT-SPLICE.
-- Step 10 carry: the supply_hold `ModeCapability.label` carry is in R11-SEAM-REASON-TEXT-SPLICE's brief on origin/handoff/audit-r11-roster at 46e293999c (`dev/programme/rosters/wave-r11-groups.json`, "From r11-d12-cause-language-policy, body item 707f90bc"), with its null control.
-- Step 16: no new refusal on an actuator write; `_not_held` keeps its retry, only its placeholders change.
-- Step 11 checks at head: non-success `tests / replay` and `tests / nightly-status` (failure), neither in `merge_train.py owed-reds`; no owed red. The body answers the earlier-head `tests / mutation` red (ci-autofix pin, now landed as 6607a028).
-- CI: `merge_train.py classify 70d74875d22fd1da25b7465f2f8214cbe2ee8385 --pr 4222` polled 17:44-18:14 UTC, every run `WAIT 70d74875d22fd1da25b7465f2f8214cbe2ee8385 pending: gate red: none`; still in progress at return: tests / coverage, tests / mutation. Returned with `pending-ci` per the brief. Round 1 (no prior reviewed head).
+- Round 2 (a delta round over the reviewed head 70d74875d22fd1da25b7465f2f8214cbe2ee8385). Head measured: 59319d80f6c2b058768e0797a8f10dddb01f702e, which equals the PR head via REST. Merge base is 3fe682eb28 (= origin/main). `git merge-tree --write-tree origin/main <head>` exits 0. Roles are current: the three-dot diff over `dev/governance/roles/` is empty.
+- `review_carry.py 70d74875 59319d80` prints FRESH-REVIEW. Its 4 branch-only commits make up the delta:
+  - (a) 77d568caf, a main merge. Its only departure from the automatic merge is the `tests/features_plan.py` end-of-file conflict, where both sections are kept whole. `git diff <auto-merge-tree> 77d568caf` removes only the 4 conflict-marker lines and no code. Its LEDGER-MERGE moved `tests/structure_budgets.json` and `tests/closures.json`.
+  - (b) d32efffdd adds `tools/audit/seat/verify_eight.py` to `INERT_EXCEPT` and to `tests/entities.py`'s closure. This is the repair for the 70d74875 `tests / closures` UNDER-SCOPED red. The body answers it as caused by main's 0cd09e404c.
+  - (c) d8043b1c7 and 59319d80f are automatic merges: `git diff <merge-tree of parents> <commit>` is empty for each.
+- Production: `git diff $(mb)...H -- custom_components` has added/removed lines identical to the same diff at 70d74875 (PROD-DIFF-IDENTICAL). So no branch-side production delta exists, and nothing widens the review.
+  - Main's merged-in `coordinator.py` hunks (#4167/#4201 heat price) add no placeholder, translation key or issue line.
+  - No caller passes the old str shape to `_tibber_fetch_failed`, `_raise_price_failed`, `_not_held` or `_surface_version` (git grep at head).
+- Tests at head (`git archive` copy, `PYTHONPATH=tests/hastub`):
+  - `tests/features_plan.py`: `ALL 210 FEATURE CHECKS (PLAN SEAM) PASSED`. This includes both this PR's section and main's heat-price section after the resolution.
+  - `tests/features_surface.py`: `ALL 640 FEATURE CHECKS (surface) PASSED`. Log: ev/head_plan_surface.tail.
+- Step 1 mutation proof, re-run at this head. Each mutant is a `git archive` copy with the line restored to its base text (ev/*.edit, ev/mutants.txt, ev/mut_*.tail):
+  - RESULT coordinator.py:6741 (`str(payload)`): rc 1. FAIL "a timeout or a client error ... reaches the latch with its class": the fail and reauth rows hit `'str' object has no attribute 'price_suffix'`.
+  - RESULT coordinator.py:6749 (ClientError arm, bare f-string): rc 1, the same check, with the client row raising `AttributeError`.
+  - RESULT coordinator.py:6752 (generic arm, bare f-string): rc 1, the same check, with the timeout and other rows raising `AttributeError`.
+  - RESULT coordinator.py:7433-7434 (contradiction repair, both lines reverted together to base): rc 1. FAIL "a stored contradiction raises its variant's repair under the one issue id, digits and the count", which got `{'problem': ...}`.
+- Round-note `vacuous_probe.py` at head: rule A 0, B 0, C 5 (out of 25 line reverts). The five C lines are the four mutants above (7433 and 7434 run as one hunk), all killed (ev/vacuous_probe.out).
+- Kernels: `cloud-setup.sh --kernels python3 tests/features_plan.py` at head printed `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (ev/kernels.txt).
+- Step 14: `structure_budgets.json` 70d74875 -> head moves only down: class_excess_loc 16992->16973, max_class_loc 7577->7572, module_excess_loc 21568->21557. There is no raise. The closures.json change is the one measured read in (b) (ev/delta_tests.diff).
+- Steps 4/5: the three-dot diff over VERSION, manifest.json, RELEASE_NOTES.md and `tests/golden/` is empty. The two-dot movement is main's v10.3.0 stamp.
+- Step 11: owed-reds set in ev/owed_reds.txt. The body's `## Red checks` answers the 70d74875 reds: `tests / closures` (main's 0cd09e404c census; repaired by d32efffdd), `gate`/`pr-contract` (DIRTY; resolved by the merge) and `tests / mutation` (autofix pins).
+- CI: `merge_train.py classify 59319d80f6c2b058768e0797a8f10dddb01f702e --pr 4222` was polled from about 21:05 UTC at 60 s intervals. Every run printed `WAIT 59319d80f6c2b058768e0797a8f10dddb01f702e pending: gate red: none` (ev/classify.log).; still pending at return (~21:42 UTC): gate. Returned with `pending-ci` per the brief.
+- Previous verdict's findings: the one follow-up is carried above. The stale-line note recurs with new numbers and is re-measured above.

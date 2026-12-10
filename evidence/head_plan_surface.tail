@@ -1,0 +1,10 @@
+  ok   D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)
+
+ALL 210 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0
+  ok   buffer: the slot and the summary heading name the buffer by its modelled role (24 rows, both store answers reached)
+
+ALL 640 FEATURE CHECKS (surface) PASSED
+rc=0
+
+[exited with code 0]
