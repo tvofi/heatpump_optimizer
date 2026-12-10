@@ -1,3 +1,36 @@
+## v10.3.0
+
+**Minor stamp: 21 merges since v10.2.6: the card's plan chart can show the price of a kWh of heat per step (outside request #4167), an optional house-circuit flow meter, firewood's cost subtracted from the saving, and fixes for idle-draw learning and installs without indoor readings; the rest is plan page, CI and tooling.**
+
+No action is needed to update. The new heat-price series is hidden by default; the house-circuit meter is optional.
+
+### Integration changes
+
+- #4201 The solver publishes the COP it priced each step at, and the plan views add a `heat_price` per space and hot-water step (price divided by that COP; empty while the pump is cooling). The card draws two hidden-by-default series, `heat_space` and `heat_dhw`, on the price axis (R11-OUTSIDE-THERMAL-PRICE, closes #4167).
+- #4200 An optional house-circuit flow meter is read at the replay's emitter node, with three options-flow slots, and system identification books the pump's measured heat per sample (R11-OWNER-FLOW-METER-HEAT-P2).
+- #4067 Firewood's cost is subtracted from the planned and monthly saving at the configured firewood price, labelled estimated; a per-source fuel interface carries it, with wood as its first supplier (R11-OWNER-WOOD-COST-SAVING).
+- #4195 On a control surface no flow set-point drives, an interval the plan left idle teaches the idle draw, so standby consumption is no longer booked as space draw (R11-D12-idle-floor).
+- #4120 With no fresh indoor reading, the room temperature is no longer seeded with the 21.0 default (R11-D12-no-indoor-house).
+- #4205 A hot-water share entered from running heating that an idle step ends is treated as a cut-short charge in the minimum-run rule (R11-OUTSIDE-RUNS-RESIDUE carry 3).
+- #4153 Mutation pins for the coordinator and repairs survivors (R11-MUTPIN-coordinator, R11-MUTPIN-repairs).
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4220 plan page: Gantt accepts a lapse after its slip; plan beat and page read liveness.
+- #4213 the round-11 fold-in triage record.
+- #4214 CI absorbs main's measured self-test reads.
+- #4163 the test-barriers reintake.
+- #4215 beatd's group kill survives a PermissionError.
+- #4218 mutation table baseline.
+- #4217 fixer and fix-review read the prehandoff check lines.
+- #4138 the nightly mutation drain is planned once and nightly lanes gate on moved inputs.
+- #4209 audit scope recut for dev/audit/harnesses.
+- #4210 guard_pins reads the System water heading for a non-store buffer.
+- #4193 internal mirror update.
+- #4207, #4225, #4228 record: delivery rows.
+
 ## v10.2.6
 
 **Patch stamp: 12 merges since v10.2.5: `set_thermal_parameters` refuses hot-water keys on an install without hot water and takes an optional `entry_id`, setup and health text follows the install's layout, and two catalogue descriptions name the wood-mix probe; the rest is the plan page, CI and tooling.**
