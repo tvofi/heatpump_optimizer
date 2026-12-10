@@ -1,0 +1,43 @@
+2026-12-06T01:14:31Z f6ac703681 success 116.6 862.0
+2026-12-06T13:15:37Z 0718b3c629 success 79.3 487.0
+2026-12-06T15:45:13Z 5e31b97e31 success 118.4 869.0
+2026-12-06T16:21:43Z 3f0c3c8393 success 79.0 480.0
+2026-12-06T16:51:28Z 66f542ec14 success 71.8 450.0
+2026-12-06T17:06:06Z e298470e3c success 80.0 489.0
+2026-12-06T17:22:34Z f2015f26db success 60.9 559.0
+2026-12-06T17:27:31Z 75308dc6f6 success 62.1 554.0
+2026-12-06T17:41:37Z e273fc9d0d success 61.4 552.0
+2026-12-06T18:08:09Z 78efa66b59 success 87.7 624.0
+2026-12-06T18:24:27Z 50280679d7 success 103.5 796.0
+2026-12-06T18:31:55Z dc1c8966a7 success 96.3 836.0
+2026-12-06T19:40:04Z f119b8260f success 98.6 754.0
+2026-12-06T22:17:59Z 0dca3ae40a success 117.4 908.0
+2026-12-07T11:49:09Z 004cfc9296 success 60.8 562.0
+2026-12-07T17:28:47Z 9b2f673209 success 78.6 506.0
+2026-12-07T20:11:24Z 86974a4c67 success 114.0 831.0
+2026-12-08T08:41:53Z c9ec8f16b5 success 100.0 848.0
+2026-12-08T15:32:30Z 924ae2c5dc success 69.0 589.0
+2026-12-09T05:56:23Z 11409a606b success 95.0 737.0
+2026-12-09T12:04:29Z d6da72aa8c cancelled 120.0 897.0
+RESULT finished=20 min=60.8 max=118.4 cancelled=1
+RESULT drift_s min=450 max=908
+2026-11-26T14:34:38Z 46d0a521be success 78.5 571.0
+2026-11-27T00:24:42Z 8890fc2bad success 85.7 606.0
+2026-11-27T01:47:23Z 190ffb10c2 success 86.7 605.0
+2026-11-27T04:47:11Z c15062b29e success 97.8 729.0
+2026-11-27T05:40:25Z 0238a79886 success 80.6 582.0
+2026-11-27T06:06:50Z b4ebe3dcf3 success 77.0 555.0
+2026-11-27T06:45:16Z a7a868dd3f success 64.5 403.0
+2026-11-27T07:00:25Z ef797d7940 success 76.7 568.0
+2026-11-27T09:45:42Z e84856520d success 77.6 572.0
+2026-11-27T13:13:33Z 0ea8355ff5 success 68.2 430.0
+2026-11-27T13:35:20Z 9ffb388f7e success 81.9 656.0
+2026-11-27T15:28:34Z c5222db1e2 success 100.8 752.0
+RESULT finished=12 min=64.5 max=100.8 cancelled=0
+RESULT drift_s min=403 max=752
+RESULT step_median_sum window=0 minutes=85.5 runs=20
+RESULT step_median_sum window=1 minutes=78.9 runs=12
+GREW +131s Show the cloud relay refusing its own fixtures
+GREW +78s Show the corpus mirror pausing at its cursor under a rate limit and resuming exactly
+GREW +58s Show the self-test scope refusing each mutant of its trace rules
+rc=0

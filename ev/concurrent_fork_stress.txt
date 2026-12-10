@@ -1,0 +1,2 @@
+RESULT stress iterations=15 mismatches=0 hung=0 steps=3
+WARNING This process (pid=19384) is multi-threaded, use of fork() may lead to deadlocks in the chi

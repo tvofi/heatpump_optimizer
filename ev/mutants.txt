@@ -1,0 +1,8 @@
+MUTANT always-in-process: rc=1 KILLED selftest_scope self-test: 185 checks, 2 failed |   FAIL fold: one job, or no trace to read, folds in this process; more fork workers ||   FAIL fold: two forked folds (jobs=2) at once, the first held before its pool forks, each fold their own root, as each does alone (R11-CI-SELFTEST-TIMEOUT race, fork path)
+MUTANT fork-parent-global: rc=1 KILLED selftest_scope self-test: 185 checks, 1 failed |   FAIL fold: two forked folds (jobs=2) at once, the first held before its pool forks, each fold their own root, as each does alone (R11-CI-SELFTEST-TIMEOUT race, fork path)
+MUTANT inproc-global: rc=1 KILLED selftest_scope self-test: 185 checks, 2 failed |   FAIL fold: two folds at once over two roots each fold their own root, as each does alone (R11-CI-SELFTEST-TIMEOUT race) ||   FAIL fold: two forked folds (jobs=2) at once, the first held before its pool forks, each fold their own root, as each does alone (R11-CI-SELFTEST-TIMEOUT race, fork path)
+MUTANT missing-not-filtered: rc=1 KILLED  | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmpb8deja0r/traces/bg-slow.trace'
+MUTANT no-min-files: rc=1 KILLED selftest_scope self-test: 185 checks, 1 failed |   FAIL fold: one job, or no trace to read, folds in this process; more fork workers
+MUTANT jobs-env-ge0: rc=1 KILLED selftest_scope self-test: 185 checks, 1 failed |   FAIL fold_jobs: a positive SELFTEST_FOLD_JOBS is the count; 0, a sign, a word or none is every CPU, and one where the CPUs cannot be counted
+MUTANT missing-check-dropped: rc=1 KILLED  | KeyError: PosixPath('/tmp/tmptl95enfd/traces/bg-slow.trace')
+MUTANT no-sort: rc=0 SURVIVED selftest_scope self-test: 185 checks, 0 failed | 

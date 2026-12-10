@@ -1,0 +1,30 @@
+Fix review: merge cbc65ea7d56bb81daf50dd86ea3cb3224c149ba1
+
+bus-nonce: 239c837fca1a3e2e6a051c2250a146e4
+pending-ci: gate
+
+## Evidence
+
+- Round: third review of #4203 (prior verdicts blocked `3ef95890` code-defect, blocked `98543848` mutation-vacuous); the packet rendered review scope full, and this review covers the whole three-dot diff at `cbc65ea7d56bb81daf50dd86ea3cb3224c149ba1`, the head the body names.
+- RESULT setup: `cloud-setup.sh --check` OK; `git diff <merge-base>...origin/main -- dev/governance/roles/` empty, so the role contract is current.
+- RESULT merge: `git merge-tree --write-tree origin/main <head>` exit 0 (`LEDGER-MERGE: resolved tests/closures.json`); no conflict.
+- RESULT version: no `VERSION`, manifest or `RELEASE_NOTES.md` path in the three-dot diff.
+- RESULT D12: no `custom_components/` or `www/` path in the diff; no D12 axis reached, so no matrix is owed; `--kernels` not applicable (no solve).
+- RESULT self-test: `python3 -I tools/ci/selftest_scope.py --self-test` prints 185 checks, 0 failed at the head (ev/selftest_head.txt) and 178 checks, 0 failed at the merge base (ev/selftest_base.txt), the body's null-control figures.
+- RESULT mutation (my own mutants, ev/mutants.txt, each applied then restored, `git diff --quiet` checked): always-in-process KILLED (2 arms); fork-parent-global (parent sets `_FOLD_CTX`, `Pool(jobs)` with no initializer) KILLED by the fork-path race arm; inproc-global (both branches read a module global) KILLED by both race arms; missing-not-filtered KILLED (FileNotFoundError); no-min-files KILLED; jobs-env-ge0 KILLED; missing-check-dropped KILLED (KeyError); no-sort (dropping the largest-first sort) SURVIVED: result-identical, because `done` is keyed by path and the sort only sets which worker reads which file, a load-balance property, equivalent to the body's disclosed `chunksize` survivor.
+- RESULT vacuous-probe (`proto/vacuous-probe`): `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (ev/vacuous_probe.txt).
+- RESULT figures, re-derived with the PR's harness `dev/audit/harnesses/r11_selftest_timeout.py 2026-12-06 2026-12-09T12:05:00Z 2026-11-25 2026-11-27` (ev/census.txt): finished=20 min=60.8 max=118.4 cancelled=1; drift_s 450..908; step_median_sum 85.5 (20 runs) against 78.9 (12 runs); GREW +131 s cloud relay, +78 s corpus mirror, +58 s scope mutants; `d6da72aa` cancelled at 120.0 with drift step 897 s. Every figure matches the body, and the body's 448 s is 897/2.
+- RESULT fold on real traces: three traces recorded with selftest_step.sh's own flags (`strace -f -q -y --seccomp-bpf -e trace=%file`, selftest_step.sh:46) over a self-test workload, 16.7 MB each. `r11_selftest_timeout.py fold <dir> origin/main 4`: base 2.2 s, head 0.8 s, `RESULT fold IDENTICAL` (twice); at 1 job: base 2.1-2.6 s, head 2.0 s, IDENTICAL (twice) (ev/fold_harness_*.txt). The builder of this instrument is the fixer, not a finder: no finder's harness exists for a CI cancel, so I ran the fixer's harness and my own fold, mutant and stress drivers beside it.
+- RESULT concurrency: two `fold(jobs=4)` calls at once from two threads, 15 iterations over the real traces: mismatches=0, hung=0 (ev/concurrent_fork_stress.txt).
+- RESULT claims: the diff moves no golden or claim file; `env_drift.py --all` was cut by my 200 s bound while capturing the baseline (ev/env_drift.txt). No fixture moves without a claim file in the diff.
+- RESULT step 14: the moved number is `timeout-minutes` 120 -> 150 on push. Its reason (host spread 60.8 to 118.4 minutes with a flat step-median sum) re-derives from the census above. The fold saving is measured separately (2.7x at 4 workers here, 2.2x in the body). Neither depends on the other, and no ratchet budget moves.
+- RESULT CI wait: classify printed `WAIT cbc65ea7d56bb81daf50dd86ea3cb3224c149ba1 pending: gate red: none` on every poll from 04:47Z to 05:18:41Z (ev/classify.log); at 05:19Z the fast shards, browser, coverage, closures and arch-instrument were still queued or running, and every other check at this head since 04:20Z is success, instrument-self-tests included. Earlier: earlier runs at this head were red on `gate` (148739388282, 148771021526) via `tests / fast (3.14, 4/4)` 148737394149, which failed `tests/guard_pins.py` with `KeyError: 'Buffer tank: 35 L'` in `_topology_pins` (log :19875). On `governance / instrument-self-tests` 148735163744, `owner_only_channel.py` failed (`SCOPES null`), and so did the step running `check_scopes.py`/`enumerate.py` self-tests. None of those scripts or their inputs is in this diff. The checks re-ran at this head from 2026-12-10T04:29Z.
+
+## Findings
+
+- Residual: in precheck, `base_trace`'s thread folds while the main thread forks its own fold pool. On Python 3.14, that fork from a multi-threaded process emits `DeprecationWarning: This process ... is multi-threaded, use of fork() may lead to deadlocks in the child` (ev/concurrent_fork_stress.txt). Two concurrent `fold(jobs=4)` over real traces, 15 iterations: mismatches=0, hung=0. The forked worker only opens, regex-parses and realpaths its trace, and takes no lock another thread could hold at the fork. Carry: dismissed: measured 0 hangs and 0 mismatches over 15 concurrent forked folds; the warning is filtered by default and the worker shares no lock-guarded state
+- Residual: the mutant that drops `fold`'s largest-first sort of `files` survives the self-test. It is result-identical, because `done` is keyed by path and the order only balances load across workers. It is the same class as the body's disclosed `chunksize` survivor. Carry: dismissed: equivalent mutant, wall-time only, not observable in the fold result
+
+## Notes
+
+- Note: root-cause-unanswered: gate: `gate` concluded failure twice at this head (148739388282, 148771021526), through `tests / fast (3.14, 4/4)` (`tests/guard_pins.py` KeyError 'Buffer tank: 35 L'). The body's `## Red checks` reads `none`. No path of the failing script or its inputs is in the diff, and the checks re-ran from 04:29Z. Carry: dismissed: paperwork note under C5, the red comes from scripts outside this diff

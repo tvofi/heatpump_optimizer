@@ -1,0 +1,3 @@
+base fold 2.1s steps=3
+head fold 2.0s steps=3
+RESULT fold IDENTICAL
