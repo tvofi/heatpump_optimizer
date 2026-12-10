@@ -1969,7 +1969,8 @@ def on_threshold_kw(params: ThermalParameters) -> float:
     asking whether the pump must, and a plan step the solver priced as duty
     cycling must not be switched off. Readers of a measured draw -- the
     pump-duty arbiter's ledger, the coordinator's compressor-start counter --
-    take this; readers of the plan take ``planned_draw_runs``.
+    take ``draw_range.meter_on_kw``, this raised over the learned idle draw;
+    readers of the plan take ``planned_draw_runs``.
     """
     return max(MIN_RUNNING_DRAW_KW, float(params.min_electrical_power) * 0.5)
 
