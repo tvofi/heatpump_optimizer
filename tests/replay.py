@@ -2976,12 +2976,20 @@ SYSID_KERNELS = ("identify", "identify_slab", "_size_step_power", "_unadoptable"
 #: ``away`` holds the set_away override with a return ahead and the house
 #: below its recovery target (D14-s1-01: the recovery estimate); ``learner``
 #: opens the space-heating learners' gates, which the DHW-only fixture keeps
-#: shut, so the interval replay runs.
-KERNEL_ARMS = {"base": 3.0, "fallback": 3.0, "sysid": 6.0, "away": 3.0, "learner": 3.0}
+#: shut, so the interval replay runs; ``whatif`` replays the owner's day,
+#: whose steady plan prices the fuse advisor's what-if reference days
+#: (``whatif.reference_days``), a seam the DHW-only day never reaches
+#: (D14-s3-03); its first cycle prices them, so half an hour (one cycle at the
+#: 30-minute step) reaches the seam. Each arm: (fixture, hours replayed).
+_SYNTHETIC = "synthetic-dhw-only.json"
+KERNEL_ARMS = {"base": (_SYNTHETIC, 3.0), "fallback": (_SYNTHETIC, 3.0),
+               "sysid": (_SYNTHETIC, 6.0), "away": (_SYNTHETIC, 3.0),
+               "learner": (_SYNTHETIC, 3.0),
+               "whatif": ("owner-2026-10-30-away.json", 0.5)}
 
 
-def kernel_routes(arm: str, hours: float) -> dict:
-    """Kernel calls per route over ``hours`` of the synthetic day, in this process."""
+def kernel_routes(arm: str, fixture: str, hours: float) -> dict:
+    """Kernel calls per route over ``hours`` of ``fixture``'s day, in this process."""
     import threading
     from collections import Counter
 
@@ -3129,7 +3137,7 @@ def kernel_routes(arm: str, hours: float) -> dict:
         # power on a DHW-only day) are their business, not this arm's.
         cm.HeatPumpOptimizerCoordinator._learning_frozen = lambda self, *a, **k: None
         cm.HeatPumpOptimizerCoordinator._interval_space_power = lambda self: 3.0
-    src = json.loads((FIXTURES / "synthetic-dhw-only.json").read_text())
+    src = json.loads((FIXTURES / fixture).read_text())
     start = datetime.fromisoformat(src["window"]["start"])
     src["window"]["end"] = (start + timedelta(hours=hours)).isoformat()
     with tempfile.TemporaryDirectory() as tmp:
@@ -3141,13 +3149,16 @@ def kernel_routes(arm: str, hours: float) -> dict:
             "sites": dict(sites.most_common(8)), "worker_sites": dict(worker_sites)}
 
 
-def kernel_checks() -> list[tuple[str, bool, str]]:
-    """Each arm in its own interpreter (patches never leak), run side by side."""
-    tz = json.loads((FIXTURES / "synthetic-dhw-only.json").read_text()).get("time_zone") or "UTC"
+def kernel_checks(arms: tuple[str, ...] = tuple(KERNEL_ARMS)) -> list[tuple[str, bool, str]]:
+    """Each arm in its own interpreter (patches never leak), run side by side;
+    ``arms`` narrows the run to those arms' checks (``--kernel-checks``)."""
+    def tz(fixture):
+        return json.loads((FIXTURES / fixture).read_text()).get("time_zone") or "UTC"
+
     procs = {arm: subprocess.Popen(
         [sys.executable, str(Path(__file__).resolve()), "--kernels", arm],
         stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-        env=child_env(tz), cwd=ROOT) for arm in KERNEL_ARMS}
+        env=child_env(tz(KERNEL_ARMS[arm][0])), cwd=ROOT) for arm in arms}
     runs: dict[str, dict | None] = {}
     for arm, proc in procs.items():
         out, err = proc.communicate()
@@ -3155,11 +3166,12 @@ def kernel_checks() -> list[tuple[str, bool, str]]:
         runs[arm] = None if line is None else json.loads(line[len(MARK):])
         if line is None:
             print(f"  P10 arm {arm}: rc={proc.returncode}: {err.strip()[-600:]}")
-    return kernel_verdicts(runs)
+    verdicts = kernel_verdicts(runs)
+    return [verdicts[arm] for arm in arms]
 
 
-def kernel_verdicts(runs: dict[str, dict | None]) -> list[tuple[str, bool, str]]:
-    """The P10 barrier over the arms' counts (``None``: the arm did not run)."""
+def kernel_verdicts(runs: dict[str, dict | None]) -> dict[str, tuple[str, bool, str]]:
+    """The P10 barrier over the arms' counts (``None``: the arm did not run), by arm."""
     def got(arm, key):
         return ((runs.get(arm) or {}).get("counts") or {}).get(key, 0)
 
@@ -3174,34 +3186,45 @@ def kernel_verdicts(runs: dict[str, dict | None]) -> list[tuple[str, bool, str]]
         return seam in (run.get("worker_sites") or {}) or any(
             k.split(" ")[1] == seam for k in run.get("sites") or {})
 
-    return [
-        ("P10: on a replayed day no model kernel runs on the event loop or an "
-         "executor thread; every one runs in the process worker",
-         runs.get("base") is not None and got("base", "worker") > 0
-         and got("base", "loop") == 0 and got("base", "executor") == 0,
-         detail("base")),
-        ("P10: with the process route unusable the kernels land on the executor "
-         "(the #511 trade, counted), never on the loop",
-         runs.get("fallback") is not None and got("fallback", "executor") > 0
-         and got("fallback", "loop") == 0,
-         detail("fallback")),
-        ("P10: an armed system identification sizes, gates and fits its night "
-         "in the process worker, never on the loop",
-         runs.get("sysid") is not None and got("sysid", "phase:done") == 1
-         and got("sysid", "loop") == 0 and got("sysid", "executor") == 0
-         and got("sysid", "worker:identify") + got("sysid", "worker:identify_slab") > 0,
-         detail("sysid")),
-        ("P10: an away override's recovery estimate simulates the ramp in the "
-         "process worker, never on the loop (D14-s1-01)",
-         reached("away", "away.py:estimate_recovery_hours")
-         and got("away", "loop") == 0 and got("away", "executor") == 0,
-         detail("away")),
-        ("P10: the space-heating learners replay the elapsed interval in the "
-         "process worker, never on the loop",
-         reached("learner", "coordinator.py:_replay_interval")
-         and got("learner", "loop") == 0 and got("learner", "executor") == 0,
-         detail("learner")),
-    ]
+    return {
+        "base": (
+            "P10: on a replayed day no model kernel runs on the event loop or an "
+            "executor thread; every one runs in the process worker",
+            runs.get("base") is not None and got("base", "worker") > 0
+            and got("base", "loop") == 0 and got("base", "executor") == 0,
+            detail("base")),
+        "fallback": (
+            "P10: with the process route unusable the kernels land on the executor "
+            "(the #511 trade, counted), never on the loop",
+            runs.get("fallback") is not None and got("fallback", "executor") > 0
+            and got("fallback", "loop") == 0,
+            detail("fallback")),
+        "sysid": (
+            "P10: an armed system identification sizes, gates and fits its night "
+            "in the process worker, never on the loop",
+            runs.get("sysid") is not None and got("sysid", "phase:done") == 1
+            and got("sysid", "loop") == 0 and got("sysid", "executor") == 0
+            and got("sysid", "worker:identify") + got("sysid", "worker:identify_slab") > 0,
+            detail("sysid")),
+        "away": (
+            "P10: an away override's recovery estimate simulates the ramp in the "
+            "process worker, never on the loop (D14-s1-01)",
+            reached("away", "away.py:estimate_recovery_hours")
+            and got("away", "loop") == 0 and got("away", "executor") == 0,
+            detail("away")),
+        "learner": (
+            "P10: the space-heating learners replay the elapsed interval in the "
+            "process worker, never on the loop",
+            reached("learner", "coordinator.py:_replay_interval")
+            and got("learner", "loop") == 0 and got("learner", "executor") == 0,
+            detail("learner")),
+        "whatif": (
+            "P10: the fuse advisor's what-if prices its reference days in the "
+            "process worker, never on the loop (D14-s3-03)",
+            reached("whatif", "whatif.py:reference_days")
+            and got("whatif", "loop") == 0 and got("whatif", "executor") == 0,
+            detail("whatif")),
+    }
 
 
 def grade_ran(R, ran: list[tuple[Path, dict, dict[str, dict]]]) -> None:
@@ -3246,10 +3269,18 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--one", type=Path, help=argparse.SUPPRESS)
     ap.add_argument("--inject-cost", choices=("cpu", "memory", "loop"), help=argparse.SUPPRESS)
     ap.add_argument("--kernels", choices=tuple(KERNEL_ARMS), help=argparse.SUPPRESS)
+    ap.add_argument("--kernel-checks", nargs="+", choices=tuple(KERNEL_ARMS), metavar="ARM",
+                    help="run only these P10 arms' checks; rc 1 when one fails")
     args = ap.parse_args(argv)
 
+    if args.kernel_checks:
+        verdicts = kernel_checks(tuple(args.kernel_checks))
+        for name, ok, detail in verdicts:
+            print(f"{'ok  ' if ok else 'FAIL'} {name}  [{detail}]")
+        return 0 if all(ok for _, ok, _ in verdicts) else 1
+
     if args.kernels:
-        print(MARK + json.dumps(kernel_routes(args.kernels, KERNEL_ARMS[args.kernels])))
+        print(MARK + json.dumps(kernel_routes(args.kernels, *KERNEL_ARMS[args.kernels])))
         return 0
 
     if args.one:

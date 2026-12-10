@@ -87,18 +87,19 @@ def main(argv: list[str]) -> int:
             idx = s["line"] - 1
             assert lines[idx].rstrip("\n") == s["old"], (s["line"], s["kind"], repr(lines[idx]))
             lines[idx] = s["new"] + "\n"
-            ec.write_text("".join(lines))
+            # features.py imports the mutated module, so the write and its
+            # restore drop its cached bytecode (mutation_table.source_swapped).
             try:
-                p = subprocess.run([str(PY), "tests/features.py"], cwd=str(tree),
-                                   capture_output=True, text=True,
-                                   env={**os.environ, "PYTHONPATH": "tests/hastub"}, timeout=2400)
+                with mt.source_swapped(ec, "".join(lines)):
+                    p = subprocess.run([str(PY), "tests/features.py"], cwd=str(tree),
+                                       capture_output=True, text=True,
+                                       env={**os.environ, "PYTHONPATH": "tests/hastub"},
+                                       timeout=2400)
                 real = [ln.strip() for ln in p.stdout.splitlines()
                         if ln.strip().startswith("FAIL ") and BASELINE not in ln]
             except Exception as exc:  # noqa: BLE001
                 real = [f"RUNERROR {exc}"]
             finally:
-                subprocess.run(["git", "-C", str(tree), "checkout", "--", EC],
-                               capture_output=True)
                 free.put(tree)
             res[(s["line"], s["kind"], s["new"])] = (
                 "KILLED -- " + "; ".join(real)) if real else "SURVIVES"
