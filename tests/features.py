@@ -38860,7 +38860,7 @@ def _ss_run(dhw, warm=None, h=None, stub=_ss_stub):
             np.asarray(dhw, dtype=float),
             None if warm is None else np.asarray(warm, dtype=float),
             _SsNS(**vars(h if h is not None else _ss_h), dt=_ss_dt, prices=_ss_prices),
-            _ss_pmax, _ss_init, _ss_obj, _ss_batch,
+            _ss_pmax, _ss_init, _ss_init, _ss_obj, _ss_batch,
         )
     finally:
         _ss_mod._multi_start_minimize = _ss_real
@@ -38929,15 +38929,20 @@ R.check(
 )
 
 _ss_cold, _, _ = _ss_run([0.0, 0.0, 0.0])
+# The guess here is half the headroom, so `_unique_starts` keeps one of the
+# two; a single zone takes the thermostat's 0.20x seed and not its 0.35x one.
+_ss_deep = _ss_mod._price_ranked_start(
+    _ss_prices, float(np.sum(_ss_init)) * _ss_dt * _ss_mod._DEEP_LOW_ENERGY_START_FRACTION,
+    _ss_pmax, _ss_dt)
 R.check(
-    "the first solve (no warm start) adds the three structural seeds and "
-    "the all-off start (D0-s3-02)",
+    "the first solve (no warm start) adds the structural seeds, the all-off "
+    "start (D0-s3-02) and, last, the thermostat's 0.20x seed (D0-s1-01)",
     len(_ss_calls) == 1 and len(_ss_calls[0]["starts"]) == 5
-    and list(_ss_calls[0]["starts"][-1])
-    == [low for low, _ in _ss_calls[0]["bounds"]],
-    f"nstarts={len(_ss_calls[0]['starts']) if _ss_calls else 0} — 1 means "
-    f"the warm-start gate was inverted and the D0-01 seeds never ran; 4 "
-    f"means the all-off start was dropped",
+    and [low for low, _ in _ss_calls[0]["bounds"]] in [list(st) for st in _ss_calls[0]["starts"]]
+    and list(_ss_calls[0]["starts"][-1]) == list(_ss_deep),
+    f"starts={[list(st) for st in _ss_calls[0]['starts']] if _ss_calls else None} — one "
+    f"start means the warm-start gate was inverted and the D0-01 seeds never ran; no "
+    f"all-zero start means the all-off start was dropped",
 )
 
 _ss_pin_h = _SsNS(
@@ -99110,7 +99115,7 @@ _DSP_E_STARTS = {
 def _dsp_e_solve(seen, start):
     args = seen.solves[0]
     power, status, score = seen.opt._solve_space(_dsp_e_tank, start, *args[2:])
-    return power, status, score, float(args[5](start, _dsp_e_tank))
+    return power, status, score, float(args[6](start, _dsp_e_tank))
 
 
 _dsp_e_runs = {
