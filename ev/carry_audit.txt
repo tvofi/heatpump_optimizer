@@ -1,0 +1,5 @@
+NOTE body item fd9e4359: dismissed:the seat's own setup line rules the identity, and the merge carries no authored code
+NOTE body item 1a2471e5: dismissed:the brief's own push channel covers the result
+NOTE body item 450b3f33: dismissed:the per-PR task rules for this head
+NOTE review 0 item d670378d: dismissed:paperwork on the PR body, both mutants re-measured killed at this head
+CARRY-AUDIT: 4 finding item(s): 4 routed, 0 unrouted, 0 bad destination(s)
