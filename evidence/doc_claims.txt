@@ -81,7 +81,7 @@
   ok   no reader doc claims the entity prefix follows the entry name
 
 -- README requirements vs manifest.json (#1537)
-/tmp/tmp.32aP9tafaN/wt/tests/doc_claims.py:131: DeprecationWarning: 'maxsplit' is passed as positional argument
+/tmp/tmp.9r6q2nmHLr/wt/h/tests/doc_claims.py:131: DeprecationWarning: 'maxsplit' is passed as positional argument
   return [re.split(r"[<>=!~\[]", r, 1)[0].strip() for r in manifest["requirements"]]
   ok   manifest.json still pins requirements (anchor)
   ok   README still has a Requirements section (anchor)
@@ -628,12 +628,12 @@ No forecast data returned for weather.home. Plans continue on the last forecast,
 No weather forecast available — using current conditions. Predictive optimization will be limited.
 Optimization failed: planted solve failure
 Traceback (most recent call last):
-  File "/tmp/tmp.32aP9tafaN/wt/custom_components/heatpump_optimizer/coordinator.py", line 6264, in async_run_optimization
+  File "/tmp/tmp.9r6q2nmHLr/wt/h/custom_components/heatpump_optimizer/coordinator.py", line 6264, in async_run_optimization
     record = self._solve_record(solve_now, horizon)
-  File "/tmp/tmp.32aP9tafaN/wt/tests/doc_claims.py", line 5947, in <lambda>
+  File "/tmp/tmp.9r6q2nmHLr/wt/h/tests/doc_claims.py", line 5947, in <lambda>
     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
                                           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/tmp/tmp.32aP9tafaN/wt/tests/doc_claims.py", line 5947, in <genexpr>
+  File "/tmp/tmp.9r6q2nmHLr/wt/h/tests/doc_claims.py", line 5947, in <genexpr>
     coord._solve_record = lambda *a, **k: (_ for _ in ()).throw(RuntimeError("planted solve failure"))
 RuntimeError: planted solve failure
   ok   the observable reads false when the solve raises (its null control)
@@ -644,4 +644,4 @@ RuntimeError: planted solve failure
   ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
 
 ALL 470 checks PASSED
-doc_claims rc=124
+rc=0
