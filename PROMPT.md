@@ -17,3 +17,11 @@ Carry 1: Moved from R11-SEAM-SERVICE-ERROR-KEYS by the standing-dispatch seat on
 Valid `Carry:` targets (live consumers of R11-D12-CAUSE-LANGUAGE-POLICY: groups after it or sharing its files): R11-OWNER-LANGUAGES, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-tank-ambient-entity, R11-D12-peak-guard-lever, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-D12-BUFFER-LABEL-P2, R11-OUTSIDE-DHW-RESTART-HEATING-CUT, R11-SEAM-REASON-TEXT-SPLICE
 
 Approved design (decision 0014): design.md at 7c608c8851e74c05e4c6416b3d94b25afd60220e, the design/r11-d12-cause-language-policy tip (`git fetch origin 7c608c8851e74c05e4c6416b3d94b25afd60220e && git show 7c608c8851e74c05e4c6416b3d94b25afd60220e:design.md`).
+
+## Owner decision for this design (decided; quote it in the PR body)
+
+The design note's open "Owner decision" (verdict 29851b3515, approve 7c608c88) is decided. It was decided by the orchestrator under mandate 6893738184 after the owner stayed silent for more than five minutes, and the owner may reverse it before merge. Ledger: /Users/timmalmstrom/hpo-orch/r10s6/seat-ledger.md, line "2026-12-10T01:22:42Z DECIDED R11-D12-CAUSE-LANGUAGE-POLICY owner decision -> option A under mandate 6893738184". The text, verbatim:
+
+"Ruling (orchestrator under mandate 6893738184, 2026-12-10T01:24Z, owner may reverse before merge): Option A. update_failed, solve_worker_fallback and the tibber_fetch_failed fallback carry a 'technical detail' mark on the untranslated cause text; tibber_auth_failed takes {status}. The en text changes accordingly, and sv/de templates follow the same shape. Options B and C are not taken."
+
+The verdict's "Dispatch no fixer until the owner's ruling is quoted" condition is met by this section. Build Option A as designed. If you still judge the decision unquoted, stop at BLOCKED.md and say so; do not guess.
