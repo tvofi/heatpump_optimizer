@@ -13715,9 +13715,9 @@
     "From r11-mutation-table-baseline, body item e2ce900f: `dev/programme/rosters/wave-r11-groups.json`, group R11-MUTATION-SURVIVOR-ROUTING's brief: survivor rows recorded under the unfixed table may be stale-bytecode false survivors. The eager direction (an eager baseline, then a same-width mutant written within that second) reads the mutant as the original; the entities check's bare-write control reads `eager (0, 0, 0)`. That mechanism is measured, but which recorded rows it produced is not. A row routed as a gap should be re-driven at a head carrying `source_swapped` first. Carry: R11-MUTATION-SURVIVOR-ROUTING (items e2ce900f)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-mutation-survivor-routing",
-    "commit": null,
+    "commit": "a5dbe3d3a034ea81adbedcbfd967bed407465dd1",
     "last_step": null,
     "next_step": "designer (L) now on design/r11-mutation-survivor-routing; design review; fixer on Design review: approve and after R11-CI-MUTATION-BUDGET merges",
     "note": "created 2026-12-05 by the orchestrator's mutation-register seat from local-reports/nightly-mutation-20261205.md; mandate 6893738184; overlap admitted (R11-CI-MUTATION-BUDGET): tests/mutation_table.py and nightly.yml are shared with R11-CI-MUTATION-BUDGET; after-edged behind it, design runs meanwhile",
