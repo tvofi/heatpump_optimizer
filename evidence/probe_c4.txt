@@ -1,0 +1,6 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(tests/features_model.py recorded 6s, this host's baseline 3.9s))
+SURVIVED NULL
+KILLED coordinator.py:1097:LINE_REVERT
+KILLED coordinator.py:6641:LINE_REVERT
+KILLED coordinator.py:10837:LINE_REVERT
+KILLED coordinator.py:10839:LINE_REVERT

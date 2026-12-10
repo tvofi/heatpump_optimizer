@@ -1,0 +1,4 @@
+Reviewer's inline re-run at e81ed47cff00104781c24c862937bb183da0fa96 of the two mutants 8fbecea968 pins, killing check PYTHONPATH=tests/hastub:custom_components:tests python3 tests/features_model.py:
+M1 sysid.py:2173 `end > start` -> `end >= start` (pin CMP_BOUND 08744b80): rc=1, 1 of 157 FEATURE CHECKS (MODEL SEAM) FAILED -> KILLED
+M2 sysid.py:2174 `* 2 <= end - start` -> `* 2 < end - start` (pin CMP_BOUND 2bf601e8): rc=1, 1 of 157 FEATURE CHECKS (MODEL SEAM) FAILED -> KILLED
+NULL (file restored): rc=0, ALL 157 FEATURE CHECKS (MODEL SEAM) PASSED

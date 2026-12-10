@@ -1,0 +1,26 @@
+[
+ {
+  "name": "coordinator.py:1097:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            heat_kw, coord._flow_bias.house_heat_kw,",
+  "new": "            heat_kw,"
+ },
+ {
+  "name": "coordinator.py:6641:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals, pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)",
+  "new": "        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals)"
+ },
+ {
+  "name": "coordinator.py:10837:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            plan_power_kw=float(self._current_action.get(\"power\", 0.0)), interval_start=heat_energy.meter_of(self).cycle[0],",
+  "new": "            plan_power_kw=float(self._current_action.get(\"power\", 0.0)),"
+ },
+ {
+  "name": "coordinator.py:10839:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            house=HousePlant.of_params(params), measured_heat_kw=_interval_measured_heat_kw(self),",
+  "new": "            house=HousePlant.of_params(params),"
+ }
+]
