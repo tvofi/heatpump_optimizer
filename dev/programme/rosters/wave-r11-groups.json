@@ -17249,10 +17249,11 @@
    ],
    "brief": "mutation_table.py's baseline runs without PYTHONDONTWRITEBYTECODE and goes red (CI shard 1 and local), still absent on origin/main; a same-width CONST mutant keeps source size and whole-second mtime so stale bytecode is plausibly reused. Main-red exception: own group now. Carried from R11-CLOSEOUT-CLEANUP (item ae97f2f6).",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md)",
-    "pr": 4218
+    "pr": 4218,
+    "commit": "c7046357d1b8c0dec8aa1f968b5472cbc1260794"
    }
   },
   {
