@@ -1,0 +1,9 @@
+Question: none; stopped on orchestrator inbox command CMD 1 (STOP superseded: #4154 is being updated from handoff/r11-d12-tank-ambient-entity-4154-remerge3 0ddfe466). Nothing pushed to handoff/ or handoff-body/ refs.
+
+State at stop (seat fixer-r11-d12-tank-ambient-entity-4154-remerge4):
+- f7c0684c595cc0d9cce8d7adb5713b8e743fa3eb merges origin/main 3fe682eb28 into 081d1144d4 (merge drivers installed). tests/golden/claimed_drift.txt resolved by hand: main's `claims-for: 10.3.0` and v10.3.0 heading, plus this branch's own `config_flow` line only; `python3 tests/env_drift.py --claims-only 3fe682eb28`: `claims hygiene: ... ok`. card_claimed_drift.txt byte-identical to main.
+- 9f626cf8c6 records max_class_loc 7582 -> 7577: at the merged tree `python3 tests/structure.py` exited 2 (`1 STRUCTURE BUDGET(S) IMPROVED AND NOT YET RECORDED`) until recorded; then `STRUCTURE RATCHET PASSED`.
+- Passed at f7c0684c/9f626cf8 (PYTHONPATH=tests/hastub): features_model ALL 165, features_inputs ALL 52, features_plan ALL 201, config_flow_steps ALL 782, doc_claims ALL 462. entities.py, golden config_flow, env_drift --all and mutation_table --pin-killed were stopped unfinished on STOP.
+- Fix reverts re-drawn at the merged line numbers (`mutant_run.py --probe --diff 3fe682eb28...HEAD`, 12 LINE_REVERT sites, cmd tests/features_model.py): 12 PROOF lines, rc 0. vacuous_probe rule C flagged 4 of them as unmeasured in the live body (line numbers moved: coordinator.py:5578, optimizer.py:1376/3815/6234); the PROOF lines above answer them.
+
+For whoever lands 0ddfe466: its second parent is 513331e0b9, not 3fe682eb28 as CMD 1 states, and it records max_class_loc 7579; if 3fe682eb28 is merged on top, check `python3 tests/structure.py` for an unrecorded max_class_loc improvement (it read 7577 here), which exits 2.
