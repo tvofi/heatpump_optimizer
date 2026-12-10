@@ -1,3 +1,4 @@
 1796937233 INIT r11-nightly-cold-rank-p1-4208-remerge2
 1796937242 HB alive
 1796937324 CKPT merge committed, manifest re-recorded down snapshot cf51461ab754
+1796937730 CKPT body drafted, gates running snapshot bec619fbe582
