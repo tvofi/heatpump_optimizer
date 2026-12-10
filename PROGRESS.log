@@ -2,3 +2,4 @@
 1796924700 HB alive
 1796924732 CKPT merge resolved, mutation_survivors.json snapshot 85c3e3916de7
 1796924931 CKPT body updated; scoped prepr running snapshot d0bfaba55aaa
+1796925231 DONE returned: handoff 53da8adf, body pushed
