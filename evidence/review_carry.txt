@@ -1,8 +1,8 @@
-review_carry: 663a18055 -> db756d99b  main=origin/main
+review_carry: db756d99b -> a2453ea7b  main=origin/main
   branch-only commits: 4
-  why: 1e1b381c68be322c08ccc2b12b8bd4472f0cd320 is not the automatic merge of its parents
-  4ffbaf979  ci: merge main
-  1e1b381c6  Merge origin/main into fix/r11-d12-tank-ambient-entity
-  e2dbc43c7  Merge commit '1e1b381c68be322c08ccc2b12b8bd4472f0cd320' into fix/r11-d12-tank-ambient-entity
-  db756d99b  ci: merge main
-review_carry: FRESH-REVIEW
+  why: 0 of 4 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
+  52c6609f8  ci: merge main
+  6091ad660  Merge remote-tracking branch 'origin/main' into fix4154
+  44d3e77cb  ci: merge main
+  a2453ea7b  Merge commit '6091ad6608e216c3b31656a6b539f162d2380c7c' into fix/r11-d12-tank-ambient-entity
+review_carry: CARRY
