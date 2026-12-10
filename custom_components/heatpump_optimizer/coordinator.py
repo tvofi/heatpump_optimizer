@@ -6749,21 +6749,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             )
 
     def _tibber_fetch_failed(self, reason: PriceFailure, *, exc_info: bool = False, auth: bool = False) -> None:
-        """Record one failed price fetch and raise it as a failed update.
-
-        Last published prices still covering now bridge it instead: a warning
-        and the ``price_feed_stale`` repair; a refused token always fails.
-        Only an outage's first cycle logs above DEBUG (D10-09); a recovered
-        fetch logs the outage's length at INFO.
-        """
+        """Record a failed price fetch: ``issues.note_price_outage`` logs and bridges it, else its error is raised."""
         self._tibber_outage_cycles += 1
         if not issues.note_price_outage(self.hass, reason, self._tibber_outage_cycles, exc_info,
                                         not auth and self._known_prices_for([plan_step_start(dt_util.now())]),
                                         (f"price_feed_stale{reason.price_suffix}", reason.price_placeholders())):
             if auth:  # D10-s1-03: Home Assistant stops retrying and asks for a token
                 self._tibber_start_reauth()
-                _raise_auth_failed("tibber_auth_failed", reason, **reason.price_placeholders())
-            _raise_update_failed(f"tibber_fetch_failed{reason.price_suffix}", reason, None, **reason.price_placeholders())
+            _raise_price_failed(reason, auth)
 
     def _tibber_fetch_recovered(self) -> None:
         """Clear the outage latch after a successful fetch."""
@@ -11122,6 +11115,13 @@ def _fail_update_held(coord: Any, err: Exception) -> NoReturn:
     """
     log_held(coord.entry, _UPDATE_FAILED, True, "Error updating Heat Pump Optimizer: %s", err, exc_info=err)
     _raise_update_failed("update_failed", f"Error updating data; technical detail: {err}", err, error=str(err))
+
+
+def _raise_price_failed(failure: PriceFailure, auth: bool) -> NoReturn:
+    """A failed price fetch as its class's translated error (#3798): a refused token, else UpdateFailed."""
+    if auth:
+        _raise_auth_failed("tibber_auth_failed", failure, **failure.price_placeholders())
+    _raise_update_failed(f"tibber_fetch_failed{failure.price_suffix}", failure, None, **failure.price_placeholders())
 
 
 def _raise_update_failed(

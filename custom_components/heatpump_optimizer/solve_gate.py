@@ -192,6 +192,6 @@ async def async_optimize_now(coord: Any) -> str | None:
     await coord.async_refresh()
     if coord.last_update_success:
         return gate.reason
-    key = getattr(coord.last_exception, "translation_key", None) or ""
+    key = getattr(coord.last_exception, "translation_key", None)
     # Every price-failure class keys under tibber_fetch_failed (#3798).
-    return "no_prices" if key.startswith("tibber_fetch_failed") else "solve_failed"
+    return "no_prices" if str(key).startswith("tibber_fetch_failed") else "solve_failed"
