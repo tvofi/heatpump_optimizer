@@ -1,0 +1,41 @@
+== figure spot-checks at 44bcd608243a2333aecde2f6be61460c67f2bc58
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/pr/prepr.sh:1506:file_age_s() { # path -> seconds since its mtime
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/audit/carry_audit.py:188:GROUP_TOK = re.compile(rf"\A(?!{BRIEF_TOK.pattern[2:]})(?:{roster_lib.GROUP_NAME})\Z")
+44bcd608243a2333aecde2f6be61460c67f2bc58:tests/mutation_table.py:3028:    never reserved at the mutant's admission: it runs only for a mutant that
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/audit/seat/churn_guard_selftest.py:299:    """A rate-limit refusal (R11-CI-RATE-BUDGET-P2): the reset read once, no read before it, the next
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/audit/seat/cloud_dispatch.py:881:# THE FIRE PACER (R11-CI-RATE-BUDGET). On 2026-12-06 the shared token's core bucket
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/audit/seat/cloud_dispatch.py:1916:    """The fire pacer (R11-CI-RATE-BUDGET), offline: rate_limit is a stub, the fire log a temp dir."""
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/audit/seat/instruments/churn_guard.py.md:35:  2 included: RR is never silently 0). A gh read refused for its rate limit (a 429, or a 403 naming one: `gh_read.refusal_wait`, its reset from the response or the free `rate_limit`, 60 s for a secondary limit) ends the pass at that read with the same one line, `<what>: rate limited, no read before <UTC>`, and writes only `not_before` into the memory; each pass before it prints `churn: UNREADABLE held: rate limited, no read before <UTC>` and makes no read (R11-CI-RATE-BUDGET-P2). No caller loops in-process, so nothing sleeps: the beat row's next 900 s pass is the retry. Limits: H72 counts only commits that
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/audit/seat/instruments/cloud_dispatch.py.md:128:The fire pacer (R11-CI-RATE-BUDGET): every mint, `--group` and the flag path's
+stamp_label_rows:
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/audit/seat/plan_page.py:2
+apply_capacity:
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/plan/replan.py:1
+100644 blob 1bd540cd370388c2044ab6520b75619d2863fee2	tools/audit/seat/churn_guard.py
+roster_edit commits since 11-15:
+6
+roster_queue:
+2
+prepr.sh:
+18
+Row rule:
+0
+kill_group:
+merges 12-03..12-09:
+160
+ABSORBED_RE:
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/plan/replan.py:239:ABSORBED_RE = re.compile(rf"absorbed into ({roster_lib.GROUP_NAME})")
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/plan/replan.py:255:        m = ABSORBED_RE.search(" ".join(str(res.get(k) or "") for k in ("note", "next_step")))
+kill_group body:
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/audit/seat/beatd.py:290:def kill_group(pgid: int, at: float) -> None:
+44bcd608243a2333aecde2f6be61460c67f2bc58:tools/audit/seat/beatd.py-299-    except ProcessLookupError:  # the group is empty
+merges 12-03..12-09 (committer date, UTC):
+     38 2026-12-03
+     37 2026-12-04
+     14 2026-12-05
+     18 2026-12-06
+     21 2026-12-07
+      8 2026-12-08
+     24 2026-12-09
+merges (author date, UTC):
+160

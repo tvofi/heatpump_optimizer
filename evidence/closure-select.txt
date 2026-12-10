@@ -1,1 +1,0 @@
-  MODE: SCOPED -- 0 script(s) run, 40 scoped out.
