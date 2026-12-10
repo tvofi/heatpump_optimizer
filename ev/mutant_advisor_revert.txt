@@ -1,0 +1,3 @@
+  FAIL slot names: the functions reading a slot title from _SLOTS are the census's  [['_slot_labels', 'describe_setup', 'rank_sensor_advisor', 'rank_sensor_gaps']]
+  FAIL slot names: the advisor and gap rows name each slot as the diagram does (72 rows)  [[('advisor', 'buffer_tank_temp_entity', 'Buffer tank temperature', 20.0, 'none', 'off', None, 'en'), ('advisor', 'buffer_tank_temp_entity', 'Buffertankens temperatur', 20.0, 'none', 'off', None, 'sv'), ('advis
+2 of 638 FEATURE CHECKS (surface) FAILED

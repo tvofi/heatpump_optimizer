@@ -1,0 +1,19 @@
+2026-12-10T20:22:07.3818828Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T20:23:21.0670218Z  * [new branch]            design-verdict/R11-OWNER-MODE-LEGS -> origin/design-verdict/R11-OWNER-MODE-LEGS
+2026-12-10T20:23:21.0801043Z  * [new branch]            design/R11-OWNER-MODE-LEGS  -> origin/design/R11-OWNER-MODE-LEGS
+2026-12-10T21:33:17.6252515Z [36;1m# base's closure.py, and reddens where this one printed UNDER-SCOPED[0m
+2026-12-10T21:33:17.9739292Z UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list:
+2026-12-10T21:33:17.9742403Z UNDER-SCOPED: tests/features_cycle.py really reads 1 file(s) the committed closure does not list:
+2515Z [36;1m# base's closure.py, and reddens where this one printed UNDER-SCOPED[0m
+2915Z [36;1m# and that one did not (#1846).[0m
+3205Z [36;1mset -o pipefail[0m
+3472Z [36;1mif [ "$SCOPE_CASE" = "scoped" ]; then[0m
+
+9292Z UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list:
+9965Z     tools/audit/seat/verify_eight.py
+0626Z note: tests/entities.py lists 3 file(s) this run did not touch (safe: over-scoped)
+1465Z note: tests/env_drift.py lists 229 file(s) this run did not touch (safe: over-scoped)
+2403Z UNDER-SCOPED: tests/features_cycle.py really reads 1 file(s) the committed closure does not list:
+3142Z     custom_components/heatpump_optimizer/heat_price.py
+4042Z note: tests/features_surface.py lists 1 file(s) this run did not touch (safe: over-scoped)
+5180Z note: tests/finite_boundary.py lists 2 file(s) this run did not touch (safe: over-scoped)

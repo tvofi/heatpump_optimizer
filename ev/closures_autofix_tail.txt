@@ -1,0 +1,15 @@
+closure: tests/guard_pins.py would drop 3 file(s) the committed closure listed; keeping them.
+closure: tests/harness_headers.py would drop 3 file(s) the committed closure listed; keeping them.
+closure: tests/manual_plan.py would drop 3 file(s) the committed closure listed; keeping them.
+closure: tests/plan_view.py would drop 4 file(s) the committed closure listed; keeping them.
+closure: tests/solar_alignment.py would drop 4 file(s) the committed closure listed; keeping them.
+closure: tests/stress.py would drop 6 file(s) the committed closure listed; keeping them.
+closure: tests/wood_advisor.py would drop 4 file(s) the committed closure listed; keeping them.
+closure: files on the INERT list are actually read by tests:
+  remove them from INERT in tests/closure.py, or except them,
+AUTOFIX: skip-merge-failed
+[36;1m  --status "skip-merge-failed"[0m
+closures-autofix: skip-merge-failed -- THE REPAIR DID NOT HAPPEN.
+No commit will be pushed, so waiting for one waits forever. This is
+judgment call, and its rule against re-recording an UNDER-SCOPED
+Re-derive the failing script yourself and commit tests/closures.json:
