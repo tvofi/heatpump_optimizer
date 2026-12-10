@@ -62,7 +62,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-10T09:05:07.796680+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-10T21:55:31.389912+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -225,4 +225,40 @@ No electricity price data available; skipping optimization until prices can be f
   ok   #3529: the role's vocabulary folds case and separators; cooling, an empty state and None name no duty
   ok   #3529: the arbiter's share reads the role each pass and keeps a 2-min-old charge against a heating step; null controls, m9 (no hot water planned, or params that do not say), unmapped or idle serve heating
 
-ALL 188 FEATURE CHECKS (PLAN SEAM) PASSED
+-- the plan publishes each step's heat price: its price over the COP it planned (#4167)
+  ok   each published space COP is the first COP the simulator prices that step at, under every COP source, a valve, two zones and a humidity forecast (#4167)
+  ok   a humidity forecast moves the published space COP only through a learned defrost derate: with one it differs from the nameplate law, without one it equals it (#4201 verdict 56ec2387; null control)
+  ok   the COP source moves the published COP: map, learned scale and flow-priced valve each differ from the nameplate law (#4167 perturbation)
+  heat price sub-steps: n_sub=13, max |first - mean| COP=0.1542
+  ok   with sub-steps the published COP is the first sub-step's (#4167)
+  ok   the published hot-water COP is the planner's own profile at the published tank trajectory (#4167)
+  ok   no hot-water channel publishes no hot-water COP; a combi store publishes none either (#4167)
+  ok   a throttled plan without a tank trajectory publishes no space COP, never a guessed flow (#4167)
+  ok   a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)
+  ok   heat price: price over COP to 3 decimals, sign kept; None on a missing price, a non-finite or non-positive COP, and past either list (#4167)
+  ok   while the pump reads cooling every heat price is None (#4167)
+  ok   each space and hot-water forecast row carries price over that channel's planned COP (#4167)
+  ok   past a short price_known or pv_surplus list a row reads known and no surplus, never an error (#4167 views fold)
+  ok   without a hot-water channel the hot-water rows' heat price is None and the space rows' is valued (#4167)
+  ok   while the pump's mode reads cooling, no published row carries a heat price; heating mode does (#4167)
+  ok   a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)
+  ok   a step PV surplus covers carries the import price over its COP, not the export price (#4167)
+  ok   a negative price gives a negative heat price (#4167)
+  ok   a row's heat price divides the plan's unrounded price, not the row's rounded one (#4201 price_rounded_view)
+
+-- D12: the published COPs over every supported install crossed with each optional COP input (#4201)
+  ok   census precondition: every supported-install axis, control level and invariant either moves a ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)
+  D12 heat-price matrix: 5 install axes -> 32 installs x 5 COP sources x 2 derates x 3 humidities = 960 cells
+  ok   in every cell each published space COP is the first COP the simulator prices that step at (#4201)
+  ok   D12 row: humidity (ambient or forecast, against absent) moves the space COP iff a learned derate is read (not under a map declaring defrost) (#4201)
+  ok   D12 row: a learned derate moves the space COP iff humidity is present and the law reads it (#4201)
+  ok   D12 row: each COP source moves the space COP from the nameplate law; the curve lift only off a valve, whose tank is the flow (#4201)
+  ok   D12 row: a throttling valve moves the space COP (#4201)
+  ok   D12 row: humidity moves the hot-water COP iff a learned derate is read (#4201)
+  ok   D12 row: a map or scale moves the hot-water COP; the curve lift does not, the tank is its flow (#4201)
+  ok   D12 row: null control: a buffer tank, wood, two zones or a hot-water tank never moves the space COP (#4201)
+  ok   D12 row: the planned tank temperature moves the space COP iff a throttling valve makes it the flow (#4201)
+  ok   D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)
+
+ALL 217 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0

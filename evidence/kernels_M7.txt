@@ -1,0 +1,58 @@
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+Input pv_production_entity (sensor.pv_now) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Error commanding compressor frequency: number.set_value failed
+binary_sensor.pump_fault has reported a fault since 2026-12-10T22:17:40.015609+00:00: the optimizer stops actuating the pump until it clears
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+1 of 217 FEATURE CHECKS (PLAN SEAM) FAILED
+cloud-setup kernels: SkylakeX exit 1
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+Input pv_production_entity (sensor.pv_now) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Error commanding compressor frequency: number.set_value failed
+binary_sensor.pump_fault has reported a fault since 2026-12-10T22:20:27.287167+00:00: the optimizer stops actuating the pump until it clears
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+1 of 217 FEATURE CHECKS (PLAN SEAM) FAILED
+cloud-setup kernels: Haswell exit 1
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+Input pv_production_entity (sensor.pv_now) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Error commanding compressor frequency: number.set_value failed
+binary_sensor.pump_fault has reported a fault since 2026-12-10T22:23:11.464886+00:00: the optimizer stops actuating the pump until it clears
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+1 of 217 FEATURE CHECKS (PLAN SEAM) FAILED
+cloud-setup kernels: Sandybridge exit 1
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-01-09T23:50:30+00:00: the optimizer stops actuating the pump until it clears
+Input pv_production_entity (sensor.pv_now) has a last-reported stamp ahead of the host clock; treating as stale rather than age 0
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Forecast for weather.home ends before now. Plans continue on the last forecast, marked stale.
+Error commanding compressor frequency: number.set_value failed
+binary_sensor.pump_fault has reported a fault since 2026-12-10T22:25:48.833034+00:00: the optimizer stops actuating the pump until it clears
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+1 of 217 FEATURE CHECKS (PLAN SEAM) FAILED
+cloud-setup kernels: Nehalem exit 1
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on SkylakeX Haswell Sandybridge Nehalem; not run none
+rc=1

@@ -1,24 +1,28 @@
-Fix review: blocked 9a417e05fb8108cdf001e6837508061a9926b2b5 mutation-vacuous: duty_switch.py:662 the `utc_elapsed_seconds(now, since) < 0.0` disjunct of _current_leg's guard disabled still survives tests/features_plan.py at this head (188 checks pass); the round-1 block is unresolved; and vacuous_probe rule C coordinator.py:6185 line revert has no recorded result in the body
+Fix review: merge 4ae5f6d3f1676f85017347f9765e6c0ba5350634
 
-bus-nonce: dc97e73845e45041f5294fdaa13ff40b
+bus-nonce: 6344fe97504e46ebf3797dbdf8ee5666
+pending-ci: tests / closure-scope, tests / nightly-status, tests / mutation, governance / env-matrix, governance / policy-docs, tests / briefs, governance / instrument-self-tests
 
-Round 2 of this PR's review: a delta round over the reviewed head d60e7c0b3b4717f50776f13d70d3ff2f9fdb5080.
-
-## Block
-
-1. The round-1 block is unresolved. Since d60e7c0b3b, the branch adds `ada5c12007`, which is record-only (the `dev/programme/delivery/4223.md` row), and `9a417e05fb`, a merge of origin/main (#4067). The PR's own diff differs from round 1 in two places only: the #4223 delivery line and the `module_excess_loc` budget pair, which was rebased from 21478->21483 to 21516->21521 and is still +5 (ev/own_diff_delta.txt). No check was added: `tests/features_plan.py` has 18 `#3529` references at both heads. At this head, `custom_components/heatpump_optimizer/duty_switch.py:662` (`_current_leg`) still reads `if duty not in ("space", "dhw") or since is None or utc_elapsed_seconds(now, since) < 0.0:`. With the third disjunct disabled (`< 0.0` -> `< -1e9`) on a `git archive` copy of the head, `env PYTHONPATH=tests/hastub python3 tests/features_plan.py` prints `ALL 188 FEATURE CHECKS (PLAN SEAM) PASSED` with rc=0. The unmutated head prints the same (ev/features_plan_M7_future_start_disabled.txt, ev/features_plan_head.txt). The owed check is the one round 1 stated: a future-start row whose expected result differs from the guard-off result, for example `("space", 11:58:00)` against `_rc_short` at 11:52:00 with `duty="dhw"` expecting `dhw`. It must be shown red with the disjunct deleted and green at the head.
-2. Round note R11-RCA-MUTATION-VACUOUS: `vacuous_probe.py --head 9a417e05fb --base <merge-base> --body <PR body>` prints `VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/coordinator.py:6185` and `VACUOUS-PROBE: FAIL -- 8 changed production file(s); rule A 0, B 0, C 1` (ev/vacuous_probe.txt). At d60e7c0b3b, round 1 read `rule A 0, B 0, C 0`. The line revert at coordinator.py:6185 (`duty_switch.solve_fields(duty_switch.record_for(self), state, ...)`) needs a killed-by result or a disposition in the body.
+Round 3 of this PR's review. This is a delta round over the reviewed head 9a417e05fb8108cdf001e6837508061a9926b2b5. The PR head moved to 8d9c0cb2600bcdaba88037cbc1ca95cc83e439e3 (github-actions `ci: merge main`) during the review. `review_carry.py 4ae5f6d3f1 8d9c0cb260` prints `CARRY`, and the killing checks were re-run at 8d9c0cb260.
 
 ## Findings
 
-- Follow-up: D12 row m7 (mapped role, cooling) is still not driven by a check. Round 1's structural verification at `pump_arbiter.py:1364` stands, because the production diff is unchanged. Carry: dismissed: structurally verified at pump_arbiter.py:1364, the flag path is m6's; carried over from round 1 unchanged
+- Follow-up: D12 row m7 (mapped role, cooling) is still not driven by a check. Round 1's structural verification at `pump_arbiter.py:1364` stands, because the PR's own production diff is byte-identical to round 2's. Carry: dismissed: structurally verified at pump_arbiter.py:1364, the flag path is m6's; carried over from rounds 1-2 unchanged
 
 ## Evidence
 
-- HEAD reviewed: 9a417e05fb8108cdf001e6837508061a9926b2b5 (ev/HEAD.txt). The PR head at dispatch and the PR body were read by REST.
-- `review_carry.py d60e7c0b3b 9a417e05fb` prints `FRESH-REVIEW`. The own-diff comparison in ev/own_diff_delta.txt shows the only differences. The delta adds no production change, so the review is not widened.
-- `git merge-tree --write-tree origin/main 9a417e05fb`: rc=0, merges cleanly (ev/merge_tree.txt).
-- CI: `merge_train.py classify 9a417e05fb --pr 4223` printed `WAIT 9a417e05fb8108cdf001e6837508061a9926b2b5 pending: gate red: none` (rc 3, ev/classify.txt). `owed-reds` = `tests / mutation`, `tests / typing`, `validate / validate-hacs`. The block is on a test gap, which no CI outcome changes.
-- The review packet refused `head-ready` because its live-head read uses GraphQL, which is unavailable from this seat. The packet was still written. The head was confirmed by REST.
-- Other closure scripts against the same mutant, all with rc=0: `block_duty.py` `ALL 249 BLOCK DUTY CHECKS PASSED`, `features_actuation.py` `ALL 124 FEATURE CHECKS (ACTUATION SEAM) PASSED`, `features_surface.py` `ALL 635 FEATURE CHECKS (surface) PASSED` (ev/M7_others.txt). `tests/features.py` (frozen) had not finished when this verdict was cut, so that file is not verified here.
-- Seat comms: init ran (`resumed 3b18dc41c3c4`), the heartbeat loop ran under Monitor, and ckpt and inbox ran with no commands received.
+- Round-2 block 1 is resolved. Commit 39c42aa1b5 adds the row `"future start, short hot water"` to `tests/features_plan.py`: `("space", 11:58:00)` against `_rc_short` at 11:52:00 with `duty="dhw"`, expecting `dhw`. This is the check round 2 asked for.
+  - Mutant: `duty_switch.py:662`, `utc_elapsed_seconds(now, since) < 0.0` changed to `< -1e9` (ev/mutant_M7.diff), on git-archive copies of each head.
+  - At 4ae5f6d3f1 the head prints `ALL 217 FEATURE CHECKS (PLAN SEAM) PASSED` with rc=0. The mutant prints `1 of 217 FEATURE CHECKS (PLAN SEAM) FAILED` with rc=1, failing on the `#3529 m3/m8` check with `'future start, short hot water': 'space'`. That is the reason the fix gives (ev/features_plan_head.txt, ev/features_plan_M7.txt).
+  - At 8d9c0cb260 the result is the same: head 217 passed with rc=0, mutant 1 of 217 failed with rc=1 (ev/features_plan_8d9c_*.txt).
+  - Under `cloud-setup.sh --kernels`, the head is red on none of SkylakeX, Haswell, Sandybridge and Nehalem. The mutant is red on all four (ev/kernels_head.txt, ev/kernels_M7.txt).
+- Round-2 block 2 is resolved. At 4ae5f6d3f1, `vacuous_probe.py` prints `VACUOUS-PROBE: PASS -- 8 changed production file(s); rule A 0, B 0, C 0 (6 line revert(s), 0 hand-owed)` (ev/vacuous_probe.txt). The body records the coordinator.py:6185/6190 line-revert PROOF.
+- Delta: the PR's own diff under `custom_components/` is byte-identical between the two heads. I compared the `+`/`-` lines of each three-dot diff against its own merge base. The delta is tests only (features_plan.py, features.py), mutation-ledger pins and main merges, so the review is not widened.
+- `tests/features.py` at 4ae5f6d3f1 on a git-archive copy prints `1 of 6461 FEATURE CHECKS FAILED`. The one failure is `and the path that proceeds still stamps a resolvable recorded_at (#363)` with `recorded_at = 'unknown'`. Its cause is that the copy has no `.git`, so the HEAD sha cannot be resolved. The diff does not cause it, and CI's checkout judges it (ev/features_head.txt). Carry: dismissed: evidence, not a finding
+- `python3 tests/structure.py` at the head: `STRUCTURE RATCHET PASSED`. The `module_excess_loc` +5 raise is unchanged from earlier rounds, apart from being rebased by the ledger driver to 21557->21562. The body has a `## Raise justification` with its `Architecture score` line and mandate.
+- The claim files (`tests/golden/claimed_drift.txt`, `tests/golden/config_flow.json`) are unchanged against round 2's own diff. My `env_drift.py --all` re-run hit my 220 s bound before finishing (ev/env_drift.txt), so it is not re-verified this round. Carry: dismissed: evidence, not a finding
+- `VERSION`, the manifest and `RELEASE_NOTES.md` are untouched (ev/version_untouched.txt is empty).
+- `git merge-tree --write-tree origin/main` gives rc=0 at 4ae5f6d3f1 and rc=0 at 8d9c0cb260 (ev/merge_tree_8d9c.txt).
+- CI: no check run was ever created at 4ae5f6d3f1. At 8d9c0cb260, `merge_train.py classify` printed `WAIT 8d9c0cb2600bcdaba88037cbc1ca95cc83e439e3 pending: gate red: none` throughout the poll (ev/classify_poll*.txt). `budget-raise-gate` is red by design until the approval of the raise, and the body's `## Red checks` answers it. Seven contexts are still queued and are listed in `pending-ci`.
+- The review packet refused `head-ready` because its live-head read uses GraphQL, which this seat cannot reach. I read the head by REST (ev/HEAD.txt, ev/HEAD_live.txt).
+- Seat comms: init ran, the heartbeat ran under Monitor, and ckpt and inbox ran. One command arrived: CMD 1 NOTE, saying the head moved to 8d9c0cb2 and the 4ae5f6d3 findings carry. Re-running at 8d9c0cb260 applied it.
