@@ -1469,6 +1469,28 @@ _tr_below = _TrLearner(FakeHass(), "trb8", lambda: _tr_params(8.0, dhw_enabled=T
 R.check("a tank below its room is modelled with no standby cooling, never a negative one", _tr_below == 0.0,
         f"{_tr_below}")
 
+# The learner's standby seam: a snapshot's cooling rate restores into it, and
+# both draw readers take the beyond-standby share of a fall from it.
+_tr_sb = _TrLearner(FakeHass(), "trsb", lambda: _tr_params(20.0, dhw_enabled=True),
+                    publish=lambda *a, **k: None, frozen=lambda *a, **k: None, heating_active=lambda: False,
+                    external_heat_active=lambda: False)
+_tr_sb.apply_payload({"cooling_rate": 0.9})
+_tr_sb_folds = []
+with mock.patch.object(_tr_sb.draw_stats, "fold", lambda now, label, kwh, **k: _tr_sb_folds.append(kwh)):
+    asyncio.run(_tr_sb.async_fold_draw_stats(datetime(2026, 1, 5, 7, tzinfo=UTC), 45.0, 2.0, 1.0))
+asyncio.run(_tr_sb.async_learn_usage(45.0, 1.0, 1.0, 7, False))
+_tr_sb_cap = _tr_params(20.0, dhw_enabled=True).dhw_store.capacity_kwh_per_c
+R.check("a snapshot's cooling rate restores into the standby model, and a draw folds the fall beyond it",
+        _tr_sb.standby.rate == 0.9 and len(_tr_sb_folds) == 1
+        and abs(_tr_sb_folds[0] - (2.0 - _tr_sb.standby.at(45.0)) * _tr_sb_cap) < 1e-9
+        and _tr_sb.hourly_profile[7] > _tr_sb.hourly_profile[3],
+        f"{_tr_sb.standby.rate} {_tr_sb_folds} {_tr_sb.hourly_profile[7]}")
+_tr_sb_coord = _cm_coord(False, "trsbc")
+asyncio.run(_tr_sb_coord.async_update_thermal_params({_tr_const.CONF_DHW_COOLING_RATE: 2.5}))
+R.check("an explicit DHW cooling rate resets the coordinator's standby model to it",
+        (_tr_sb_coord._dhw_learner.standby.rate, _tr_sb_coord._dhw_learner.standby.samples) == (2.5, 0),
+        f"{_tr_sb_coord._dhw_learner.standby.rate}")
+
 
 def _tr_ceiling(room):
     """The charge ceiling with no house draw (25 °C out) and a COP falling to 0 at 90 °C."""

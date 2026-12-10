@@ -494,7 +494,7 @@ class HeatEnergyMeter:
         self.observe_mode(at, signals.mode.key, signals.mode_live, signals.mode_changed_at)
         last, last_at, heat_kwh = self.heat.last, self.heat.last_at, heat.value if heat.ok else None
         self.observe_counters(
-            at, heat_kwh, elec_kwh, configured=bool(heat.entity_id),
+            at, heat.value if heat.ok else None, elec_kwh, configured=bool(heat.entity_id),
             cadence_h=cadence_min / 60.0, bounds_h=bounds_h,
             max_heat_kw=params.max_electrical_power * params.cop_nominal_floored,
         )
