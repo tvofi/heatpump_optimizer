@@ -4346,14 +4346,20 @@ class _ClStore:
 
 
 class _ClStoreY(_ClStore):
-    key = "heatpump_optimizer_y"
+    key = _store_key = "heatpump_optimizer_y"
+    _major = 1
+    _surface_version = _cl_store.QuarantiningStore._surface_version
 
 
 try:
     _cl_store.QuarantiningStore._surface_version(_ClStore(), "store_version_newer",
                                                  "it was saved by a newer release than this one")
-    _cl_store.QuarantiningStore._surface_version(
-        _ClStoreY(), "store_version", "it was saved at version 3 and this release reads 1", stored="3", reads="1")
+    try:  # the mismatch through its producer, the migration hook
+        _asyncio.run(_cl_store.QuarantiningStore._async_migrate_func(_ClStoreY(), 3, 0, {}))
+    except NotImplementedError:
+        pass
+    finally:
+        _cl_store._NEWER_ON_DISK.discard(_ClStoreY._store_key)
 
     class _ClPumpCoord:
         hass = _cl_hass
