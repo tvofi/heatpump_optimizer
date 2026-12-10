@@ -591,6 +591,45 @@ R.check(
 )
 
 
+# R11-D12-no-indoor-lower-floor (P3-G1, 66fcb7282b64): the lower-floor learner's replay
+# couples the lower zone to an upper one started at the house state, the 21.0 stand-in
+# with no indoor entity, so it takes the house learner's freeze, a room list or not.
+def _nl_lower(**row):
+    c = _nl_coord(**row)
+    interval = _nl_at(c, c._close_fabric_interval)
+    clean = _nl_at(c, lambda: _nl_aio.run(c._async_learn_lower_floor_loss(interval)))
+    return c._lower_floor_loss_samples, c._learner_freezes.last, clean
+
+
+_NL_LOWER_ROWS = {  # indoor x lower-floor sensor x list x zones
+    "two-zone, indoor, no list": dict(opening=None, now=None, indoor=True, two_zone=True),
+    "two-zone, indoor, list whole": dict(opening=_NL_20, now=_NL_20, indoor=True, two_zone=True),
+    "two-zone, no indoor, no list": dict(opening=None, now=None, two_zone=True),
+    "two-zone, no indoor, list whole": dict(opening=_NL_20, now=_NL_20, two_zone=True),
+    "two-zone, indoor, no lower sensor": dict(opening=None, now=None, indoor=True, two_zone=True,
+                                              lower_floor_temp_entity=None),
+    "two-zone, no indoor, list whole, no lower sensor": dict(opening=_NL_20, now=_NL_20, two_zone=True,
+                                                             lower_floor_temp_entity=None),
+    "one zone, indoor": dict(opening=None, now=None, indoor=True, lower_floor_temp_entity="sensor.lower"),
+    "one zone, no indoor, list whole": dict(opening=_NL_20, now=_NL_20, lower_floor_temp_entity="sensor.lower"),
+}
+_nl_lower_rows = {k: _nl_lower(**v) for k, v in _NL_LOWER_ROWS.items()}
+_NL_LOWER_OFF = (0, None, False)  # the learner's own config gate: not run, nothing recorded
+R.check(
+    "R11-D12-no-indoor-lower-floor: two zones and a lower-floor sensor learn the ratio with an "
+    "indoor entity, a list or not, and freeze not_configured without one, a whole list or not; "
+    "no lower-floor sensor, or one zone, never runs it",
+    _nl_lower_rows == {
+        "two-zone, indoor, no list": (1, None, True), "two-zone, indoor, list whole": (1, None, True),
+        "two-zone, no indoor, no list": (0, _NL_UNCONF, False),
+        "two-zone, no indoor, list whole": (0, _NL_UNCONF, False),
+        "two-zone, indoor, no lower sensor": _NL_LOWER_OFF,
+        "two-zone, no indoor, list whole, no lower sensor": _NL_LOWER_OFF,
+        "one zone, indoor": _NL_LOWER_OFF, "one zone, no indoor, list whole": _NL_LOWER_OFF,
+    },
+    "\n".join(f"{k}: {v}" for k, v in _nl_lower_rows.items()),
+)
+
 # F1: the list's bit advances with the fabric baseline, in ``_close_fabric_interval``,
 # and nowhere else: a refresh that reads the list between two closes moves neither.
 def _nl_f1():
