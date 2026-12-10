@@ -1,0 +1,49 @@
+=== 0f790d5438
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16929 + both deltas = 16973
+  module_excess_loc: 21479 + both deltas = 21516
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: refused tests/golden/claimed_drift.txt
+CONFLICTING CLAIMS: both sides rewrote the same scenario's claims
+  coord_all_features: this branch ['buffer slot label, Buffer tank temperature -> System water temperature', 'R11-OWNER-WOOD-COST-SAVING (owner ruling 2026-12-02): the fixture configures wood with no firewood price, so wood_fuel.saving_wood_cost reads "not_counted": the monthly_savings sensor gains saving_wood_cost "not_counted" and the payload gains wood_fuel_sek_per_kwh null. Both leaves are new, ADDED at this head, float-free, and inserted by hand into the committed file (a --record here rewrites solver value leaves this host computes differently, so none is re-recorded); no existing value moves and savings_months stays empty. No other fixture configures wood on the coordinator, so every other fixture is byte-identical to the merge base.']; the merge brings in (deleted)
+A claim excuses one release's golden diff and is written for
+that diff alone, and a may-drift line exempts its fixture, so no
+rule says which of two lines is meant. Every other scenario and
+fixture merges per side. Resolve these by hand: keep the lines
+that describe THIS branch's diff and delete the rest.
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1697 entries)
+  re-run the gate that owns this file before pushing
+0f790d5438fbafdf67ee493ef16f7fc20ba7fccc Merge origin/main into R11-OWNER-WOOD-COST-SAVING
+
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+remerge CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
+index df71d2acd4..1dd9f243b0 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -67,21 +67,7 @@
+ # v10.2.6: set_thermal_parameters hot-water refusal and entry_id, install-specific text, plan page capacity. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
+-<<<<<<< tests/golden/claimed_drift.txt (this branch)
+-# R11-SEAM-product-text: a buffer the model does not run as a store (each of
+-# these five installs' default buffer) names its probe's setup slot "System
+-# water temperature", not "Buffer tank temperature" -- the
+-# setup_topology.slots[].label leaf of both plan sensors, text only; no plan
+-# value moves.
+-#
+-coord_all_features  # buffer slot label, Buffer tank temperature -> System water temperature
+-coord_dhw  # buffer slot label, Buffer tank temperature -> System water temperature
+-coord_grid_fee  # buffer slot label, Buffer tank temperature -> System water temperature
+-coord_minimal  # buffer slot label, Buffer tank temperature -> System water temperature
+-coord_two_zone  # buffer slot label, Buffer tank temperature -> System water temperature
+ coord_all_features # R11-OWNER-WOOD-COST-SAVING (owner ruling 2026-12-02): the fixture configures wood with no firewood price, so wood_fuel.saving_wood_cost reads "not_counted": the monthly_savings sensor gains saving_wood_cost "not_counted" and the payload gains wood_fuel_sek_per_kwh null. Both leaves are new, ADDED at this head, float-free, and inserted by hand into the committed file (a --record here rewrites solver value leaves this host computes differently, so none is re-recorded); no existing value moves and savings_months stays empty. No other fixture configures wood on the coordinator, so every other fixture is byte-identical to the merge base.
+-=======
+->>>>>>> tests/golden/claimed_drift.txt (incoming)
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+ # (option (a)): the move's margin is inside the noise band (objective rel
+ # -1.2171e-03, deterministic on one box), so which runner sees it move is the
+=== 1f968557ce
+1f968557ceb57f8e179134f110130635f20f00f9 Merge commit '0f790d5438fbafdf67ee493ef16f7fc20ba7fccc' into fix/r11-owner-wood-cost-saving
+=== b8f7b894cd
+b8f7b894cd825115c14cc2a8ee979980d6032c48 Merge remote-tracking branch 'origin/main' into fix/r11-owner-wood-cost-saving

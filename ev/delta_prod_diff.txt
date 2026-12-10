@@ -1,0 +1,36 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index a47daf0b5b..0c5fa7b292 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -6604,7 +6604,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+             state.wood_tank_temperature = None
+         _ctx_of(self).publish(self, state)
+ 
+-
+         # The four heat-pump signals (v5.3.0), read through the same reader
+         # as everything else, so all four appear in this cycle's health with
+         # their entity id and problem — a mode entity nobody can read is
+diff --git a/custom_components/heatpump_optimizer/manifest.json b/custom_components/heatpump_optimizer/manifest.json
+index 3f052c938c..1985f49b78 100644
+--- a/custom_components/heatpump_optimizer/manifest.json
++++ b/custom_components/heatpump_optimizer/manifest.json
+@@ -25,5 +25,5 @@
+     "scipy>=1.10.0",
+     "threadpoolctl>=3.5.0"
+   ],
+-  "version": "10.2.5"
++  "version": "10.2.6"
+ }
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index fded0f4669..656699a5ce 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -11,7 +11,7 @@
+ 
+ const CARD_TAG = "heatpump-optimizer-card";
+ const EDITOR_TAG = "heatpump-optimizer-card-editor";
+-const CARD_VERSION = "10.2.5";
++const CARD_VERSION = "10.2.6";
+ 
+ // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
+ // card — too light for text or for white label text on a filled button.

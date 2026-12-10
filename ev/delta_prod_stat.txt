@@ -1,0 +1,5 @@
+ custom_components/heatpump_optimizer/coordinator.py     |  1 -
+ custom_components/heatpump_optimizer/duty_legs.py       | 17 +++++++++++------
+ custom_components/heatpump_optimizer/manifest.json      |  2 +-
+ .../heatpump_optimizer/www/heatpump-optimizer-card.js   |  2 +-
+ 4 files changed, 13 insertions(+), 9 deletions(-)
