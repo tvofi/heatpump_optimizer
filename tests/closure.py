@@ -292,7 +292,8 @@ INERT = (
     # `drain_pool`, in the nightly `mutation-ledger` lane, reads it, and
     # `mutation-ledger-push` rewrites it on main. No gate script reads it; the
     # functions that read and write it are pinned in tests/entities.py on
-    # temporary files. An unreadable record draws as no record.
+    # temporary files. An unreadable record draws as no record. INERT_EXCEPT
+    # overrides this entry: tests/entities.py grades the record's routing.
     "tests/mutation_survivors.json",
     # The private-advisory pointer (#801). GitHub renders it; no gate script
     # reads it. Same class as LICENSE / DISCLAIMER.md: an unclassified root
@@ -1141,6 +1142,16 @@ INERT_EXCEPT = (
     # R11-OUTSIDE-DHW-APPROACH-LEARNER: tests/features_plan.py drives the learner
     # through Bankaifan's series (#3529), so an edit to the fixture selects it.
     "dev/audit/harnesses/dhw_short_charge/contrib-2026-12-05-to-07.json",
+    # R11-MUTATION-SURVIVOR-ROUTING: tests/entities.py now reads the committed
+    # survivor register and, through the routing grade, these two tools/audit/
+    # scripts. Closures job 145952155874 was INERT READS UNDER-APPROXIMATED on
+    # all three, and
+    # closures-autofix ended skip-merge-failed. Same route as
+    # orchestrator_tick.py: the prefixes stay INERT, the files join the
+    # recorded closure, so an edit to any of them selects tests/entities.py.
+    "tests/mutation_survivors.json",
+    "tools/audit/check_scopes.py",
+    "tools/audit/enumerate.py",
 )
 
 
