@@ -4,3 +4,4 @@
 1796897758 DONE returned blocked verdict 22adb09a on probe/rev-4226-db89c2d2: class-open d12 minimum-unset gate row
 1796903519 HB alive
 1796903575 CKPT packet rendered, worktree at head snapshot 2ea1f0e7c744
+1796903777 DONE blocked ea38194d class-open: d12 min-0 flow-setpoint idle-at-running-draw; probe/rev-4226-20408430 e96e8a67
