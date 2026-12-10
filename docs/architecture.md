@@ -2,7 +2,9 @@
 
 For anyone reading or changing the code. If you want to know what the
 integration does rather than how it is built, start with
-[how-it-works.md](how-it-works.md).
+[how-it-works.md](how-it-works.md). To propose a change from a fork, read
+[CONTRIBUTING.md](CONTRIBUTING.md) first: it says which paths a fork pull
+request may touch and how it is reviewed.
 
 The shape is a thin Home Assistant layer wrapped around a much larger core that
 knows nothing about Home Assistant: fewer than half of the modules import the
@@ -155,6 +157,7 @@ custom_components/heatpump_optimizer/
 │                         #   flow, the apply_schedule service and the thermostat
 │
 │   # Prices, tariffs and money
+├── heat_price.py         # Each plan step's price per kWh of heat: price over the planned COP
 ├── price_model.py        # Learned diurnal price shape for the unpublished tail
 ├── price_tiles.py        # The what-if price tiles: a degree held, over 30 days
 ├── driving_grade.py      # The Driving grade's daily fold and the drivers that move it
@@ -312,8 +315,11 @@ custom_components/heatpump_optimizer/
 ├── services.yaml         # The 16 service definitions
 ├── strings.json          # UI strings
 ├── translations/
+│   ├── da.json           # Danish
 │   ├── de.json           # German
 │   ├── en.json           # English
+│   ├── fi.json           # Finnish
+│   ├── nb.json           # Norwegian Bokmål
 │   └── sv.json           # Swedish
 └── manifest.json         # Integration manifest
 ```

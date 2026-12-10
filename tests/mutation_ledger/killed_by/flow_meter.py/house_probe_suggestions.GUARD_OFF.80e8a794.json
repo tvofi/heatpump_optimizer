@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:house_probe_suggestions GUARD_OFF 80e8a794",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "    if mixing_valve.is_throttling(cfg.get(const.CONF_MIXING_VALVE_MODE)):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=1."
+}

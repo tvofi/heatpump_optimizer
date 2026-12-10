@@ -55,7 +55,7 @@ from typing import Any, Callable, Iterable
 import numpy as np
 from scipy.optimize import minimize
 
-from . import mixing_valve, pv, slot_drivers
+from . import heat_price, mixing_valve, pv, slot_drivers
 from .const import (
     DEFAULT_CYCLING_COST,
     DEFAULT_PRICE_RISK_LAMBDA,
@@ -91,6 +91,7 @@ from .payload import (
     REASON_MANUAL,
     REASON_PUMP_MODE,
 )
+from .wood_fuel import WOOD_SOURCE
 from .thermal_model import (
     CHANNEL_ACTIVE_KW,
     ThermalModel,
@@ -907,6 +908,11 @@ def _floor_demand_at_target(
     """
     u, a, b = _floor_demand_terms(model, wind_speed, precipitation, solar_radiation)
     return u * (target - outdoor_temp) - a - b
+
+
+def _float_list(values: Any, keep: bool = True) -> list[float]:
+    """``values`` as plain floats, pickle-safe for the process route; ``[]`` when absent or not ``keep``."""
+    return [float(v) for v in values] if values is not None and keep else []
 
 
 def _settlement_schedule(
@@ -2636,6 +2642,9 @@ class OptimizationResult:
     # window) but charged against the savings so borrowed heat is not counted
     # as a saving.
     deferred_energy_cost: float = 0.0
+    # Per heat source, its planned fuel over the horizon (``_planned_fuel_sek``):
+    # charged against the savings, never part of predicted_cost.
+    fuel_cost: dict[str, float] = field(default_factory=dict)
 
     # Outdoor temperature actually used for each step, so consumers can plot
     # the plan against the weather it was made for.
@@ -2686,6 +2695,9 @@ class OptimizationResult:
     dhw_heating_cost: float = 0.0
     #: ``heat_energy.combi_dhw_fraction`` of this solve; ``None`` off a combi store.
     combi_dhw_fraction: float | None = None
+    #: Per step, the COP the plan priced each channel's heat at (``heat_price``; #4167); empty without one.
+    space_cop: list[float] = field(default_factory=list)
+    dhw_cop: list[float] = field(default_factory=list)
 
     # Predictive insights
     predictive_info: dict[str, Any] = field(default_factory=dict)
@@ -3080,6 +3092,8 @@ class _Horizon:
     #: and the reference thermostat is granted the same free heat rather than
     #: booking it as savings. ``None`` means none.
     external_heat_kw: np.ndarray | None = None
+    #: Per heat source, its fuel cost per kWh of heat (``ForecastSeries``).
+    fuel_sek_per_kwh: Mapping[str, float | None] | None = None
     #: Optional per-step mixing-valve target schedule, fully resolved. Only
     #: the objectives simulate with it — the savings baseline is a thermostat
     #: and a thermostat does not schedule a valve. ``None`` means the static
@@ -3163,6 +3177,23 @@ class ForecastSeries:
     price_sigma: np.ndarray | None = None
     humidity: np.ndarray | None = None
     external_heat_kw: np.ndarray | None = None
+    #: Per heat source besides the pump, its fuel cost per kWh of heat, which
+    #: the saving subtracts (owner ruling, 2026-12-02) and the objective never
+    #: weighs; a source absent or ``None`` adds none. ``wood_fuel.WOOD_SOURCE``
+    #: is wood's, with ``external_heat_kw`` its planned heat.
+    fuel_sek_per_kwh: Mapping[str, float | None] | None = None
+
+
+def _planned_fuel_sek(h: _Horizon) -> dict[str, float]:
+    """Each priced source's fuel over the horizon: its cost per kWh times the
+    heat it is planned to deliver, the series the kernel saw. One entry per
+    supplier in ``heat_kw``; a supplier registers its planned heat there."""
+    heat_kw = {WOOD_SOURCE: h.external_heat_kw}
+    return {
+        source: float(cost) * float(np.sum(heat)) * h.dt if (heat := heat_kw[source]) is not None else 0.0
+        for source, cost in (h.fuel_sek_per_kwh or {}).items()
+        if cost is not None and source in heat_kw
+    }
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -4003,6 +4034,7 @@ class HeatPumpOptimizer:
         baseline_cost: float,
         savings: float,
         deferred_cost: float,
+        fuel_cost: dict[str, float],
         dhw_power: np.ndarray | None = None,
         dhw_temps: np.ndarray | None = None,
         dhw_cost: float = 0.0,
@@ -4038,23 +4070,10 @@ class HeatPumpOptimizer:
             power_schedule=space_power.tolist(),
             room_temp_trajectory=room_temps.tolist(),
             slab_temp_trajectory=slab_temps.tolist(),
-            buffer_temp_trajectory=(
-                [float(v) for v in buffer_temps]
-                if buffer_temps is not None
-                and mixing_valve.is_throttling(self.model.params.mixing_valve_mode)
-                else []
-            ),
-            valve_target_schedule=(
-                [float(v) for v in h.valve_targets]
-                if h.valve_targets is not None
-                else []
-            ),
-            wood_temp_trajectory=(
-                [float(v) for v in wood_temps]
-                if wood_temps is not None
-                and self.model.params.two_tank_modelled
-                else []
-            ),
+            buffer_temp_trajectory=_float_list(
+                buffer_temps, mixing_valve.is_throttling(self.model.params.mixing_valve_mode)),
+            valve_target_schedule=_float_list(h.valve_targets),
+            wood_temp_trajectory=_float_list(wood_temps, self.model.params.two_tank_modelled),
             objective_value=objective_value,
             timestamps=h.timestamps,
             prices=h.money_prices.tolist(),
@@ -4064,6 +4083,7 @@ class HeatPumpOptimizer:
             predicted_savings=savings,
             savings_percentage=_savings_percentage(savings, baseline_cost),
             deferred_energy_cost=deferred_cost,
+            fuel_cost=fuel_cost,
             optimal_setpoints=self._power_to_setpoints(space_power, room_temps[:-1]),
             status=status,
             solve_time_ms=(time.monotonic() - h.t_start) * 1000,
@@ -4080,16 +4100,14 @@ class HeatPumpOptimizer:
             ],
             upper_setpoints=upper_setpoints,
             lower_setpoints=lower_setpoints,
-            dhw_power_schedule=(
-                dhw_power.tolist() if dhw_power is not None else []
-            ),
+            dhw_power_schedule=_float_list(dhw_power),
             baseline_power_schedule=_baseline_power_list(baseline_power),
             settlement_schedule=_settlement_schedule(self, h, trajectories, buffer_temps, baseline_power),
-            dhw_temp_trajectory=(
-                dhw_temps.tolist() if dhw_temps is not None else []
-            ),
+            dhw_temp_trajectory=_float_list(dhw_temps),
             dhw_heating_cost=dhw_cost,
             combi_dhw_fraction=combi_dhw_fraction,
+            space_cop=heat_price.space_cops(
+                self.model, h.outdoor_temps, [_step_humidity(h.humidity, i) for i in range(h.n_steps)], buffer_temps),
             space_reasons=_mark_blocked_reasons(
                 _mark_manual_reasons(
                     mark_room_floor(classify_space_steps(
@@ -4652,6 +4670,7 @@ class HeatPumpOptimizer:
                 power_caps=power_caps,
                 power_caps_extra=caps_extra_arr,
                 external_heat_kw=external_heat_kw,
+                fuel_sek_per_kwh=series.fuel_sek_per_kwh,
                 valve_targets=valve_targets,
                 humidity=humidity,
                 space_blocked=space_blocked,
@@ -5753,7 +5772,8 @@ class HeatPumpOptimizer:
         deferred_cost = self._settle_horizon(
             h, weather, comfort_targets, _sharing_wood_side(baseline_end, optimized_end), optimized_end, baseline_cost,
         )
-        savings = baseline_cost - predicted_cost - deferred_cost
+        fuel_cost = _planned_fuel_sek(h)
+        savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values())
 
         t_elapsed = (time.monotonic() - t_start) * 1000
         _LOGGER.info(
@@ -5777,6 +5797,7 @@ class HeatPumpOptimizer:
             baseline_cost=baseline_cost,
             savings=savings,
             deferred_cost=deferred_cost,
+            fuel_cost=fuel_cost,
             baseline_power=baseline_power,
         )
 
@@ -6015,7 +6036,8 @@ class HeatPumpOptimizer:
                 outdoor_temps, dhw_cap=float(dhw_floor_temps[-1]), humidity=h.humidity
             ),
         )
-        savings = baseline_cost - predicted_cost - deferred_cost
+        fuel_cost = _planned_fuel_sek(h)
+        savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values())
 
         t_elapsed = (time.monotonic() - t_start) * 1000
 
@@ -6040,6 +6062,7 @@ class HeatPumpOptimizer:
             baseline_cost=baseline_cost,
             savings=savings,
             deferred_cost=deferred_cost,
+            fuel_cost=fuel_cost,
             baseline_power=baseline_power + baseline_dhw,
             dhw_power=optimal_dhw,
             dhw_temps=dhw_temps,
@@ -6088,6 +6111,7 @@ class HeatPumpOptimizer:
                 "dhw_hold_hours": round(float(self.model.dhw_hold_hours()), 1),
             },
         )
+        result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction)
         return result
 
     def _settlement_caps(
@@ -6370,8 +6394,8 @@ class HeatPumpOptimizer:
 
         The reference has no wood: no wood tank, no fire, no refill coil, on
         every house (owner ruling, 2026-11-04). The actual stays metered, so
-        wood's heat counts in the saving, and firewood's cost is not counted;
-        the card says so where wood is configured.
+        wood's heat counts in the saving and firewood's estimated cost is
+        subtracted from it (``_planned_fuel_sek``; owner ruling, 2026-12-02).
 
         ``start`` replaces that held state: ``reference_day``'s second pass
         starts where its first ended. No solve passes it.

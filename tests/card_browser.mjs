@@ -308,7 +308,8 @@ function gridStates(plan) {
       steps: [["cardClick"], ["page", "savings"]] }),
     S("savings_page_wood", { states: { ...wood({ cheaper: false, show_whatif: true, ready: true, slots: [] }),
       "sensor.heat_pump_optimizer_plan_monthly_savings": { state: "8.1", attributes: { unit_of_measurement: "SEK", savings_months: [
-        { month: "2025-12", baseline_sek: 700, actual_sek: 712, savings_sek: null, savings_pct: null, old_basis: true }] } } },
+        { month: "2026-01", baseline_sek: 900, actual_sek: 820, savings_sek: 80, savings_pct: 8.9, saving_wood_cost: "estimated" },
+        { month: "2025-12", baseline_sek: 700, actual_sek: 712, savings_sek: null, savings_pct: null, old_basis: true, saving_wood_cost: "not_counted" }] } } },
       steps: [["cardClick"], ["page", "savings"]] }),
     S("savings_page_floor", { states: { ...planStates(plan), "sensor.heat_pump_optimizer_plan_monthly_savings": { state: "8.1",
       attributes: { unit_of_measurement: "SEK", savings_months: [
@@ -2592,7 +2593,10 @@ try {
     `in the thinnest savings table`);
   // R10-HOTFIX-SAV-ESTIMATE: an old-basis month draws its two columns, a dash
   // for the saving and the percent, and the note; a house with wood configured
-  // carries the disclaimer, painted, and a house without it does not.
+  // carries the disclaimer, painted, and a house without it does not. The note
+  // is keyed on each row's saving_wood_cost, which the ledger (_fuel_columns)
+  // writes with wood configured only: the old-basis month predates its fuel
+  // line, so "not_counted", and the priced month "estimated".
   const savingsRows = (woodConfigured) => clipPage.evaluate(async ([st]) => {
     document.body.innerHTML = "";
     const card = document.createElement("heatpump-optimizer-card");
@@ -2604,21 +2608,23 @@ try {
     card.dialog.page = "savings";
     card._render();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const note = card.shadowRoot.querySelector(".savings-wood-note");
+    const notes = [...card.shadowRoot.querySelectorAll(".savings-wood-note")];
     return {
-      note: note && note.getClientRects().length > 0 ? note.textContent.trim() : "",
-      noteRight: note ? note.getBoundingClientRect().right : 0,
+      notes: notes.map((n) => (n.getClientRects().length > 0 ? n.textContent.trim() : "")),
+      noteRight: Math.max(0, ...notes.map((n) => n.getBoundingClientRect().right)),
       rows: [...card.shadowRoot.querySelectorAll(".savings-table tbody tr")].map((tr) => ({
         cells: [...tr.querySelectorAll("td")].map((td) => td.textContent.trim().replace(/\s+/g, " ")),
         old: !!tr.querySelector(".savings-old"),
+        unpriced: !!tr.querySelector(".savings-wood"),
         barWidth: tr.querySelector(".sv-mag")?.getBoundingClientRect().width ?? -1,
       })),
     };
   }, [(() => {
+    const wood = (cost) => (woodConfigured ? { saving_wood_cost: cost } : {});
     const st = { ...clipStates, "sensor.heat_pump_optimizer_monthly_savings": {
       state: "0", attributes: { unit_of_measurement: "SEK", savings_months: [
-        { month: "2026-09", baseline_sek: 1779.92, actual_sek: 344.81, savings_sek: null, savings_pct: null, old_basis: true, estimated: false },
-        { month: "2026-12", baseline_sek: 900, actual_sek: 1500, savings_sek: -600, savings_pct: -66.7, old_basis: false, estimated: false },
+        { month: "2026-09", baseline_sek: 1779.92, actual_sek: 344.81, savings_sek: null, savings_pct: null, old_basis: true, estimated: false, ...wood("not_counted") },
+        { month: "2026-12", baseline_sek: 900, actual_sek: 1500, savings_sek: -600, savings_pct: -66.7, old_basis: false, estimated: false, ...wood("estimated") },
       ] } } };
     st[DEFAULT_SPACE] = { ...st[DEFAULT_SPACE], attributes: { ...st[DEFAULT_SPACE].attributes,
       wood_fuel: woodConfigured ? { ready: true, cheaper: false, show_whatif: true } : { ready: false, cheaper: false, show_whatif: false } } };
@@ -2636,10 +2642,16 @@ try {
     statedRow?.cells[3].includes("-600.00") && statedRow.cells[4] === "-67%" && !statedRow.old && statedRow.barWidth > 0,
     JSON.stringify(statedRow));
   check("a house with wood configured carries the disclaimer, painted within a phone's width",
-    /includes heat from wood/.test(woodPage.note) && /not counted/.test(woodPage.note) && woodPage.noteRight <= 320.5,
-    JSON.stringify([woodPage.note, woodPage.noteRight]));
+    woodPage.notes.length === 2 && /estimated firewood cost/.test(woodPage.notes[0])
+      && /includes heat from wood/.test(woodPage.notes[1]) && /not counted/.test(woodPage.notes[1])
+      && woodPage.noteRight > 0 && woodPage.noteRight <= 320.5,
+    JSON.stringify([woodPage.notes, woodPage.noteRight]));
+  check("and only the month its row withholds wood's cost for is badged so",
+    oldRow?.unpriced === true && statedRow?.unpriced === false,
+    JSON.stringify([oldRow?.unpriced, statedRow?.unpriced]));
   check("a house with no wood configured carries none",
-    plainPage.note === "" && plainPage.rows.length === 2, JSON.stringify(plainPage.note));
+    plainPage.notes.length === 0 && plainPage.rows.length === 2 && plainPage.rows.every((r) => !r.unpriced),
+    JSON.stringify(plainPage.notes));
   await clipPage.close();
 
   // #258: axis unit labels must not ink-collide with their top tick once the
