@@ -1,6 +1,0 @@
-{
-  "anchor": "custom_components/heatpump_optimizer/price_model.py:_is_day BOOLOP c0323336",
-  "killed_by": "tests/finite_boundary.py",
-  "old": "        return isinstance(raw, str) and datetime.strptime(raw, \"%Y-%m-%d\") is not None",
-  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return isinstance(raw, str) or datetime.strptime(raw, \"%Y-%m-%d\") is not None`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=2."
-}
