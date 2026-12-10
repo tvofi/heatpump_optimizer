@@ -1,0 +1,5 @@
+selftest_scope self-test: 185 checks, 0 failed
+
+real	0m15.479s
+user	0m3.746s
+sys	0m1.556s
