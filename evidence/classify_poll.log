@@ -1,2 +1,0 @@
-22:18:04 rc=3 WAIT db756d99bb68c55724f557cbf85311c7f995b816 pending: gate red: none
-22:19:11 rc=1 INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures
