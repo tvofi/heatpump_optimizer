@@ -1,0 +1,7 @@
+NOTE stale tree: 5b7302256300126daa30a94ed99f67cf615c8861 lacks origin/main b35557330c0567cb26266b2c537c520adde32d4e; roster read at origin/main
+NOTE body item 1af37daf: R11-DOCS-SCREENSHOTS: R11-DOCS-SCREENSHOTS resolved on origin/handoff/audit-r11-roster
+NOTE body item 296550d7: R11-DOCS-SCREENSHOTS: R11-DOCS-SCREENSHOTS resolved on origin/handoff/audit-r11-roster
+NOTE body item b9616ad9: R11-D12-tank-ambient-entity: R11-D12-tank-ambient-entity resolved on origin/handoff/audit-r11-roster
+NOTE body item 536b58e1: dismissed:earlier rounds' evidence records stay as written
+NOTE review 0 item d2ff8183: dismissed:the orchestrator's hand-resolution at the train's merge (fix-review.md step 13), no author change owed
+CARRY-AUDIT: 5 finding item(s): 5 routed, 0 unrouted, 0 bad destination(s)

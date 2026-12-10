@@ -1,0 +1,11 @@
+== features_model
+  ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
+
+ALL 164 FEATURE CHECKS (MODEL SEAM) PASSED
+== features_inputs
+  ok   observe_water runs after this cycle's mode read and heat-energy observation, so its run state reads this cycle's duty
+
+ALL 52 FEATURE CHECKS (inputs) PASSED
+== structure
+
+STRUCTURE RATCHET PASSED

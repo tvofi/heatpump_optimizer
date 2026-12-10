@@ -1,0 +1,29 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 17002 + both deltas = 16986
+  max_class_loc: 7587 + both deltas = 7579
+  module_excess_loc: 21568 + both deltas = 21574
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: refused tests/golden/claimed_drift.txt
+CONFLICTING CLAIMS: both sides rewrote the same scenario's claims
+  config_flow: this branch (deleted); the merge brings in ['R11-D12-tank-ambient-entity: the heat-storage page\'s plant_room section gains buffer_room_temp_entity (an optional temperature-sensor EntitySelector, no default), so the seed and the seeded and plain renders each gain one field; every moved leaf (3) is "present on one side only", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture configures the sensor, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.']
+A claim excuses one release's golden diff and is written for
+that diff alone, and a may-drift line exempts its fixture, so no
+rule says which of two lines is meant. Every other scenario and
+fixture merges per side. Resolve these by hand: keep the lines
+that describe THIS branch's diff and delete the rest.
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/features_inputs.py: merged as a set (132 entries)
+  re-run the gate that owns this file before pushing
+e36bdc1d3788b653a06b804ad2495a857fae494d
+100644 d7b2b717858880f71e3e3b90be47f6776fbbd4d4 1	tests/golden/claimed_drift.txt
+100644 f82c340f5313afb5a5231d538516a4ec34a40aed 2	tests/golden/claimed_drift.txt
+100644 87b2cd160d06a1154fadeb5cde027602883abc92 3	tests/golden/claimed_drift.txt
+
+Auto-merging custom_components/heatpump_optimizer/coordinator.py
+Auto-merging custom_components/heatpump_optimizer/optimizer.py
+Auto-merging custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+Auto-merging tests/closures.json
+Auto-merging tests/golden/claimed_drift.txt
+CONFLICT (content): Merge conflict in tests/golden/claimed_drift.txt
+Auto-merging tests/structure_budgets.json
+rc=1 origin/main=b35557330c0567cb26266b2c537c520adde32d4e
