@@ -25,3 +25,4 @@
 1796867305 CKPT tests written, 12 checks pass snapshot 3ec5a7b52698
 1796867834 HB alive
 1796868454 HB alive
+1796868803 CKPT suite mostly green; fixing entities, line-revert kills snapshot be681df73744
