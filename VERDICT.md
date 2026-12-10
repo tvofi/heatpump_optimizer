@@ -1,37 +1,24 @@
-Fix review: merge 40eb3de48c7a767ae3e8344c9848829a5c6f4852
+Fix review: merge d7e88db84b081d6fe2aa29afe8cf1a3f14d8c4d3
 
-bus-nonce: 2e68c51f68641448badf687ec3b46d58
+bus-nonce: 85cf11697a79fb0f1077f9bd529f7f95
+pending-ci: gate
 
-Round: second verdict on #4153. This is a delta round over the reviewed head 0f48fb0c84f0c540ab4cfe0c9b7ede44f6c85403 (packet `## Review scope: delta`). `review_carry.py 0f48fb0c 40eb3de4` prints FRESH-REVIEW because 5cfbcfc145 is a hand-resolved merge, not an automatic one. The head now combines #4152 (R11-MUTPIN-repairs) with this PR.
+Round: third verdict on #4153, a delta round over the reviewed head 40eb3de48c7a767ae3e8344c9848829a5c6f4852 (packet `## Review scope: delta`). `review_carry.py 40eb3de4 d7e88db8` prints FRESH-REVIEW (`ev/review_carry.txt`): 32eff3ce23 is a hand-resolved merge of origin/main d30c3c1c4c, and d7e88db84b adds no tree change over it.
 
 ## Evidence
 
-- RESULT head: measured 40eb3de48c7a767ae3e8344c9848829a5c6f4852 in a detached worktree. It is the PR's live head (REST `pulls/4153` `.head.sha`). See `ev/HEAD.txt`.
-- RESULT production delta: none. The production diff over merge base 44bcd60824 is still the one line in coordinator.py's `_contract_comparison` that the previous verdict reviewed and found behaviour-identical. `custom_components/` has no other change, and `www/` and `tests/golden/` have none. See `ev/untouched.txt`. The scope is therefore not widened.
-- RESULT the PR's own diff, head vs. previous head (diff of the two three-dot diffs). It adds:
-  - (a) #4152's `tests/features_surface.py` section, its ledger row `repairs.py DhwSetpointRepairFlow.async_step_confirm BOOLOP e2b4d39d` and `dev/programme/delivery/4152.md`;
-  - (b) `tests/closures.json`, the closure the autofix re-recorded for features_surface.py's new stub import;
-  - (c) commit 153c4c855c, which ports two guard_pins pins across main's semantic moves.
-  Nothing else in the own diff changed.
-- RESULT 153c4c855c's premise was re-derived: at origin/main 44bcd60824, `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` raises `KeyError: 'Buffer tank: 35 L'`, so main's own script is broken. At the head it prints `ALL 601 GUARD PIN CHECKS PASSED` (`ev/guard_pins_head.txt`).
-- RESULT mutation proof (step 1), with each delta mutant applied to a git-archive copy of the head (`ev/delta_mutants.txt`). Both NULL controls survive:
-  - features_surface: `ALL 616 FEATURE CHECKS (surface) PASSED`.
-  - guard_pins: `ALL 601 GUARD PIN CHECKS PASSED`.
-  - repairs.py:50 BOOLOP (`entity_id or value`) is KILLED by the new features_surface check, for the reason the row states: `TypeError: float() ... NoneType`.
-  - coordinator.py:9985 `_file_lead_predictions` (`0 <= idx`) is KILLED by `8a040c32 the room lead index bounds`.
-  - coordinator.py:9985 (`idx <= len`) is KILLED by the same check (and by d915157f).
-  - topology.py:924 `if valve:` GUARD_OFF is KILLED by `a throttling valve is named with its mode and its slots`, so the re-keyed topology pin still reads its site.
-  - The `_MpcHost` / `_config` host change is a test fixture, not a weakening: both CMP_BOUND mutants still fail the check.
-- RESULT vacuous probe (round note) at the head over base 44bcd60824 prints `VACUOUS-PROBE: PASS -- 1 changed production file(s); rule A 0, B 0, C 0 (1 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.txt`).
-- RESULT merge: `git merge-tree --write-tree origin/main <head>` gives rc 0 with no conflict (`ev/merge_tree.txt`). origin/main is 44bcd60824, which is the head's merge base.
-- RESULT steps 4/5: `VERSION`, the manifest, `RELEASE_NOTES.md` and both claim files are untouched in the three-dot diff. No moved fixture, because production is behaviour-identical. `env_drift.py --all` timed out on this host (`ev/env_drift.txt`), so the replay evidence is CI's green `tests / replay` at this head.
-- RESULT kernels: see `ev/kernels_guard_pins.txt` (`cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/guard_pins.py`). It printed `cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`, and every kernel ran `ALL 601 GUARD PIN CHECKS PASSED`.
-- RESULT previous verdict's findings: one paperwork Note (a ledger row count). It is carried by the body's history and is not a code finding. No other finding was open.
-- RESULT D12: the production delta is empty. The prior verdict's matrix stands, and no axis is newly reached.
-- RESULT step 14: the delta's moved numbers are the #4152 ledger row (earned by the kill above) and the closures.json line (the measured under-scope, recorded by the bot in `ci: re-record closures` 70d5d55c86). No budget moved: `tests / ci-ratchet` is skipped at this head, and the body quotes `STRUCTURE RATCHET PASSED` at 153c4c855c.
-- RESULT owed reds: the `owed-reds` set holds `gate`, `tests / mutation`, `tests / typing`, `validate / validate-hacs` and the others listed in `ev/owed_reds.txt`. At this head, `tests / nightly-status` is red but not owed, and the body answers it anyway. `tests / closures` (red at #4152's 8529578769) is answered in `## Red checks` by naming UNDER-SCOPED (ci-autofix.md).
-- RESULT CI: the code run 48434205819's `gate` (job 148819565572) concluded success. The edit run 48434209025's `gate` (job 148779547531) concluded failure, its log printing only `FAIL run(s) [48434205819] at this head are still being judged; their gate decides` (`ev/gate_148779547531_tail.txt`). That is gate.py's deferral to the lower run, not a test red. On my first read, classify printed `RED ... red: gate`. Later polls printed `WAIT ... pending: gate` from 01:43Z to 01:50Z. The final poll printed `01:51:47 rc=1 RED 40eb3de48c7a767ae3e8344c9848829a5c6f4852 pending: none red: gate`, and the same two gate jobs stand: 148819565572 success and 148779547531 failure, with no re-run (`ev/classify_poll.txt`, `ev/check_runs.txt`). So the head reads RED only because `latest_runs` keeps the worst gate per suite, and the red suite is the deferring edit run. Every other required check is green, and no test is red. My code verdict is merge. The relay will refuse to post it while that gate stays red (C8). The remedy is outside this diff: re-run the failed jobs of run 48434209025, whose gate then reads the code run's green. Once that gate is green at this same head, this verdict attaches unchanged.
-
-## Notes
-
-- Note: root-cause-unrecorded: gate. The `gate` red at job 148779547531 is the edit run's deferral to the code run 48434205819, whose own gate is green. No cheaper detector exists for a CI-scheduling deferral, and the body does not name it under `## Red checks`. Carry: dismissed: CI orchestration deferral, not a defect of this diff; re-run by the orchestrator
+- RESULT head: I measured d7e88db84b081d6fe2aa29afe8cf1a3f14d8c4d3 in a detached worktree. It is the PR's live head (REST `pulls/4153` `.head.sha`). See `ev/HEAD.txt`.
+- RESULT own-diff delta: I diffed the three-dot diff at the previous head against the one at this head (`ev/own_diff_interdiff.txt`). Only three things change. (a) `dev/audit/config/scopes.json` leaves the own diff: the head holds main's copy byte for byte. (b) The `tests/guard_pins.py` one-line topology port (`Buffer tank: 35 L` -> `System water: 35 L`) leaves the own diff: main's #4210 hunk is kept whole. (c) The coordinator hunk header moves by one line. Every other changed line is identical.
+- RESULT resolution (a), scopes.json: the D5 `s10` re-cut was redone on main by #4209, which moved `dev/audit/harnesses/**` to `s2`, where this PR had moved `tests/g*`. At the head, `python3 tools/audit/check_scopes.py --repo . --ref HEAD` exits 0, so this PR's intent (s10 within its cap) still holds (`ev/check_scopes.txt`).
+- RESULT resolution (b), guard_pins.py: `git diff --numstat d30c3c1c4c <head> -- tests/guard_pins.py` prints `483 0`, so no main line is removed. At the head, `PYTHONPATH=tests/hastub python3 tests/guard_pins.py` prints `ALL 602 GUARD PIN CHECKS PASSED`; main d30c3c1c4c prints `ALL 576 GUARD PIN CHECKS PASSED`. The gap of 26 is this PR's pins (`ev/guard_pins_head.txt`, `ev/guard_pins_main.txt`). The body's figure of 602 is re-derived.
+- RESULT production: the own diff's `custom_components/` lines are identical to the previously reviewed one-line `_contract_comparison` change (`PRODUCTION-LINES-IDENTICAL`, `ev/untouched.txt`, `ev/production_own_diff.txt`). `www/`, `tests/golden/`, `VERSION`, the manifest and `RELEASE_NOTES.md` are untouched in the own diff. The production lines main brought in (`duty_legs.py`, a coordinator line) are main's own, outside this PR's reviewed code, so the scope is not widened.
+- RESULT mutation proof at the merged head (`ev/delta_mutants.txt`). The null control prints `ALL 602 GUARD PIN CHECKS PASSED`.
+  - `coordinator.py:9944` `0 < idx` -> `0 <= idx` is KILLED by `8a040c32 the DHW lead index bounds`.
+  - `coordinator.py:9984` `0 < idx` -> `0 <= idx` is KILLED by `8a040c32 the room lead index bounds`.
+  - The worktree was restored clean after each.
+- RESULT vacuous probe (round note) at the head over its merge base prints `VACUOUS-PROBE: PASS -- 1 changed production file(s); rule A 0, B 0, C 0 (1 line revert(s), 0 hand-owed)` (`ev/vacuous_probe.txt`).
+- RESULT merge: `git merge-tree --write-tree origin/main <head>` against origin/main a70a1db678 exits 0 with no conflict (`ev/merge_tree.txt`). Its LEDGER-MERGE line resolves `tests/closures.json`.
+- RESULT D12: the production own diff is unchanged from the previous round, so no axis is newly reached and the prior matrix stands.
+- RESULT step 14: the delta moves no budget, golden, claim file or ledger row of this PR's own. Its only own-diff movements are the two removals above, both to main's text.
+- RESULT previous verdict's findings: one Note (root-cause-unrecorded: gate) on 40eb3de4's CI deferral. It is CI-run state that does not carry to a new head; this head's runs are read fresh below.
+- RESULT CI: this head's runs started after the 04:40Z merge. classify polled from 05:00Z to 05:28Z at 60 s intervals and printed WAIT every time; the last line was `05:27:59 rc=3 WAIT d7e88db84b081d6fe2aa29afe8cf1a3f14d8c4d3 pending: gate red: none ` (`ev/classify_poll.txt`). No required check is red. 1 check run had completed (success) and the rest were queued (`ev/check_runs.txt`, read at 05:14Z). Per the brief, the verdict is returned with `pending-ci: gate`: the relay posts it once gate is green at this head, and refuses it over a red or a moved head.

@@ -1,0 +1,49 @@
+4c4
+< @@ -10195,7 +10195,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+---
+> @@ -10194,7 +10194,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+13,43d12
+< diff --git a/dev/audit/config/scopes.json b/dev/audit/config/scopes.json
+< --- a/dev/audit/config/scopes.json
+< +++ b/dev/audit/config/scopes.json
+< @@ -362,6 +362,17 @@
+<        "M3",
+<        "M4"
+<       ]
+< +    },
+< +    {
+< +     "files": [
+< +      "tests/g*"
+< +     ],
+< +     "steps": [
+< +      "M1",
+< +      "M2",
+< +      "M3",
+< +      "M4"
+< +     ]
+<      }
+<     ],
+<     "s3": [
+< @@ -467,8 +478,7 @@
+<        ".claude/workflows/*.js",
+<        "dev/audit/harnesses/**",
+<        "tools/plan/**",
+< -      "tools/policy/**",
+< -      "tests/g*"
+< +      "tools/policy/**"
+<       ],
+<       "steps": [
+<        "M1",
+605,614c574
+< @@ -6455,7 +6936,7 @@ def _topology_pins() -> dict[str, bool]:
+<          "a throttling valve is named with its mode and its slots":
+<              "  * Mixing valve: manual" in full_text.split("\n")
+<              and "none (delivery is not throttled)" not in full_text
+< -            and "Mixing valve" in one_sec["Buffer tank: 35 L"],
+< +            and "Mixing valve" in one_sec["System water: 35 L"],
+<          # render_text_summary: `if gap_lines` (873)
+<          "a priced sensor gap adds the gap panel; an unpriced one does not":
+<              "Sensor-gap cost (empty slots, estimated extra / month)" in priced_text
+< @@ -7531,6 +8012,8 @@ def main() -> int:
+---
+> @@ -7548,6 +8029,8 @@ def main() -> int:
