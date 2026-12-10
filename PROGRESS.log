@@ -3,3 +3,4 @@
 1796889332 CKPT verify run at head (REFUSED, main-merge head) and at absorb commit (artifact unreachable); CI WAIT snapshot 78653a7a1943
 1796889383 DONE verdict pushed: blocked 841dafdcaa84 absorb-verify (main-merge head; artifact unreachable from cloud)
 1796891735 HB alive
+1796891840 DONE verdict pushed: blocked absorb-verify (artifact host blocked by proxy) at probe/rev-4214-e0ce7525 ce16e9b7
