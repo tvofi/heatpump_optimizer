@@ -30,3 +30,4 @@
 1796901052 DONE returned: Fix review: merge fa44aa5f54 (pending-ci) on probe/rev-4202-9a2eb6bb 1813399d2f
 1796927996 HB alive
 1796928113 CKPT packet rendered; head conflicts with main on tests/features_plan.py snapshot 13b3c0578019
+1796928199 DONE verdict pushed: blocked merge-conflict tests/features_plan.py at f5915d2e52 (probe/rev-4202-e5dc32bb bf7d505f9c)
