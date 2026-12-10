@@ -7,3 +7,4 @@
 1796870968 CKPT delta reviewed: wave-script 302/0 at head, fold_ledger sync idempotent, merge-tree clean; waiting on CI snapshot 3b2311263286
 1796871531 HB alive
 1796872135 HB alive
+1796872777 DONE returned: Fix review: merge a4b7070c, pending-ci: gate; probe/rev-4212-e95d80a8 at fe5cd8b7
