@@ -1,0 +1,19 @@
+== CLAUDE.md carries:
+42:   `card_claimed_drift.txt`) with its direction, `claims-for:` must equal
+17:   opposite things.** Key on the mode line, never the count — but a `full` push
+27:   code (`fixer.md`), **raise the budget with the owner's explicit
+62:`hpo-approver` posts verdicts, approves non-code-owned PRs; only `@tvofi`
+== env_drift refuses claims-for:
+61:  * The file carries a machine-read declaration line — `# claims-for:
+93:the file: bump `claims-for:`, delete every claim, and the empty list is
+228:CLAIM_VERSION_MARKER = "claims-for:"
+867:# other respect: it expires with `claims-for:`, is judged by the inherited and
+1341:    else (`# claims-for: 5.0.0`), first one wins. Merely mentioning
+== bus.sh post identity:
+114:#     tree on `verdict/<pr>`, signed with the `hpo-approver` App's private key
+252:approver_key() { # -> the hpo-approver App's private key on this machine, or a non-zero exit
+608:    printf 'BUS unsigned %s %s: not signed with hpo-approver'"'"'s key; a reviewer proposes on review/%s and the orchestrator confirms it\n' "$pr" "$c" "$pr"; return 1
+1020:  key=$(approver_key) || die "confirm: no hpo-approver key on this machine; confirm where it is kept"
+1675:  [ $rc != 0 ] && outhas -q "no hpo-approver key" && [ "$(calls)" = 0 ]
+== other role files still carry 'numbers are real':
+41:8. **A quoted number you cannot re-derive is not verified.** Re-derive
