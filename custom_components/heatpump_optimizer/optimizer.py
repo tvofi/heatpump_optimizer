@@ -2226,13 +2226,13 @@ def _space_only_starts(
 
 def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power: np.ndarray,
                       headroom: np.ndarray, prices: np.ndarray, bounds: list[tuple[float, float]],
-                      p_max: float, dt: float) -> list[np.ndarray]:
+                      p_max: float, dt: float, two_zone: bool) -> list[np.ndarray]:
     """The DHW path's first space multi-start set, the guess first, each inside ``headroom``.
 
     The guess's energy anchors a bang-bang start, half the headroom, the 0.35x
     start (R1-D0-01) and the all-off start (D0-s3-02); the reference's energy
-    anchors the 0.35x and 0.20x seeds the space-only path has. Without those
-    two, two-zone winter days shipped 0.758 and 0.231 above them (D0-s1-01).
+    anchors a 0.20x seed and, two-zone only, a 0.35x seed: without them two-zone winter days
+    shipped 0.758 and 0.231 above them (D0-s1-01); a single zone's 0.35x seed won no cell measured.
     The guess stays: dropped, a priced-stops day at -8 degC shipped a worse
     first solve (``r11_two_descent_arm_scan.py``).
     """
@@ -2243,7 +2243,7 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
     ref_kwh = float(np.sum(np.minimum(reference_power[: len(headroom)], headroom)) * dt)
     return _unique_starts([
         guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
-        _lower_bound_start(bounds), ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),
+        _lower_bound_start(bounds), *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
         ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)])
 
 
@@ -5143,7 +5143,7 @@ class HeatPumpOptimizer:
         guess = self._seed_pinned_guess(guess, bounds)
         # A warm start is a genuinely good lead and the only start.
         starts = [guess] if warm_start is not None else _dhw_space_starts(
-            guess, init_base, reference_power, headroom, prices, bounds, p_max, dt)
+            guess, init_base, reference_power, headroom, prices, bounds, p_max, dt, self.model.params.two_zone_enabled)
         if h.extra_starts:
             starts = list(h.extra_starts) + starts
         descent = _descent_pair(self, objective, objective_batch)[0]

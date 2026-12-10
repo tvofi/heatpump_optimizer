@@ -1060,5 +1060,26 @@ for _seed_p, _seed_spec in _SEED_CELLS.items():
             _fp - _fc <= 1e-9 * abs(_fp),
             f"shipped {_fp:.6f}, the same call with the thermostat and guess anchors "
             f"added reaches {_fc:.6f}: the DHW path's seed set does not hold them")
+# Design choice, pinned as structure: the thermostat's 0.35x seed is a two-zone
+# start only. On the single-zone flat day of tests/features.py's flat-fee null
+# control it won only under the Nehalem kernel, moving 0.6 kWh into the night
+# from a basin the other kernels never reach. No single-zone cell above needs it.
+_g_n = 96
+_g_prices = np.linspace(0.5, 2.0, _g_n)
+_g_head = np.full(_g_n, 3.0)
+_g_ref = np.full(_g_n, 1.0)
+_g_args = (np.full(_g_n, 1.5), np.full(_g_n, 1.5), _g_ref, _g_head, _g_prices,
+           [(0.0, 3.0)] * _g_n, 3.0, DT)
+_g_035 = np.minimum(_kb_mod._price_ranked_start(
+    _g_prices, float(np.sum(_g_ref) * DT) * _kb_mod._LOW_ENERGY_START_FRACTION, 3.0, DT), _g_head)
+
+
+def _g_has_035(two_zone: bool) -> bool:
+    return any(np.array_equal(st, _g_035) for st in _kb_mod._dhw_space_starts(*_g_args, two_zone))
+
+
+R.check("the DHW path's thermostat 0.35x seed is a two-zone start only",
+        _g_has_035(True) and not _g_has_035(False),
+        f"two-zone carries it: {_g_has_035(True)}, single zone carries it: {_g_has_035(False)}")
 
 sys.exit(R.close("OPTIMALITY CHECKS"))
