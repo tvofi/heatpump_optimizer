@@ -6,3 +6,4 @@
 1796927116 HB alive
 1796927560 CKPT measured: verdict-bus and stress pass alone at head and main; body drafted; prepr scoped running snapshot 5d58646d3899
 1796927720 HB alive
+1796927816 DONE handoff code b0eb2eca; body_push REFUSED CARRY-LANDED (rtb-c0); BLOCKED.md pushed
