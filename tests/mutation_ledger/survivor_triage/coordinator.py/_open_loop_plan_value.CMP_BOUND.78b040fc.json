@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:_open_loop_plan_value CMP_BOUND 78b040fc",
+  "old": "    if now_s < starts[0]:",
+  "reason": "Equivalent (CMP_BOUND, `if now_s < starts[0]:` to `<=`). The arms differ only at now_s == starts[0]. The mutant takes the head branch and returns trajectory[0] (starts[0] - now_s = 0 <= 900); the original falls through to plan_step.covering_index(starts, now_s, FORECAST_STEP), whose entry 0 covers [starts[0], starts[1]) (a lone entry, [starts[0], starts[0] + lone_span)), so it returns index 0 and the same trajectory[0]. A plan's timestamps are strictly increasing, one per solver step, so no second entry starts at starts[0]. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}

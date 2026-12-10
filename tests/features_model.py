@@ -15,6 +15,10 @@ the law moves.
 The second span is R11-OUTSIDE-HYBRID-SOURCE part 1 (outside request #4001 by
 Markus8510): a priced second heat source lifting the valve's flow in series,
 through thermal_model's step, trajectories and batch.
+
+The third and fourth are R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's
+meter at the replay's emitter node, its options-flow slots, sysid's measured
+heat, and the coordinator's wiring of each.
 """
 from __future__ import annotations
 
@@ -1969,5 +1973,574 @@ R.check(
     _dg_rows[0.005] == (2, {"outdoor_temp": 0.005}),
     f"{_dg_rows}",
 )
+
+
+# ===========================================================================
+R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's meter at the emitter node")
+# Item (d): simulate_step's house_heat_kw drives the valve laws' emitter factor
+# (valve_store.metered_step); item (f): the slots; item (g): sysid's heat input.
+from heatpump_optimizer import thermal_model as _hm_tm  # noqa: E402
+from heatpump_optimizer import valve_store as _hm_vs  # noqa: E402
+from heatpump_optimizer import flow_meter as _hm_fm  # noqa: E402
+from heatpump_optimizer import sysid as _hm_sysid  # noqa: E402
+from heatpump_optimizer import const as _hm_c  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _hm_Reader  # noqa: E402
+from heatpump_optimizer.coordinator import _replay_step as _hm_replay  # noqa: E402
+from harness import FakeState, minutes_ago  # noqa: E402
+
+_HM_DT = 0.25
+_HM_NOW = datetime(2026, 1, 15, 3, 0, tzinfo=UTC)
+
+
+def _hm_model(vol=300.0, **kw):
+    p = _hm_tm.ThermalParameters(mixing_valve_mode=kw.pop("mode", "manual"), buffer_tank_volume=vol, **kw)
+    s = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                            buffer_tank_temperature=45.0, upper_floor_temperature=20.0)
+    return _hm_tm.ThermalModel(p), s
+
+
+def _hm_metered(vol, f, cap=None, **kw):
+    """(n_sub, rel. error of the published mean, passes, unconverged, shortfall, mean, house, state)."""
+    m, s = _hm_model(vol, **kw)
+    n = m._substeps_and_loss(0.0, 0.0, _HM_DT)[0]
+    m.simulate_step(s, 1.0, 0.0)
+    house = m._step_emitter_kwh / _HM_DT * f
+    saved = _hm_vs.METERED_CORRECTIONS
+    _hm_vs.METERED_CORRECTIONS = saved if cap is None else cap
+    try:
+        out = m.simulate_step(s, 1.0, 0.0, house_heat_kw=house)
+    finally:
+        _hm_vs.METERED_CORRECTIONS = saved
+    mean = m._step_emitter_kwh / _HM_DT
+    return (n, mean / house - 1, m._step_house.passes, m._step_house.unconverged,
+            m._step_house.shortfall_kw, mean, house, out)
+
+
+# dr-nsub: the amended note's measured table, buffer L -> per k {0.5, 0.8, 1.2, 1.5}.
+_HM_TABLE = {10: (0.0, 0.0019, -0.1581, -0.3325), 35: (0.0, 0.0, -0.1455, -0.3279),
+             100: (0.0, 0.0, 0.0, 0.0), 300: (0.0, 0.0, 0.0, 0.0)}
+_HM_BOUND = {(10, 1.2), (10, 1.5), (35, 1.2), (35, 1.5)}
+_hm_rows = {}
+for _vol, _errs in _HM_TABLE.items():
+    for _f, _want in zip((0.5, 0.8, 1.2, 1.5), _errs):
+        _hm_rows[(_vol, _f)] = _r = _hm_metered(_vol, _f)
+        _n, _e, _passes, _unc, _short, _mean, _house, _st = _r
+        _ok = abs(_e - _want) <= 5e-4 and _passes <= 5
+        if (_vol, _f) in _HM_BOUND:
+            _ok = (_ok and _unc and _e < -0.10 and _short == _house - _mean
+                   and _st.buffer_tank_temperature >= _st.slab_temperature)
+        elif (_vol, _f) == (10, 0.8):
+            _ok = _ok and _unc and _passes == 5
+        else:
+            _ok = _ok and not _unc and abs(_e) <= 1e-4
+        R.check(f"dr-nsub: a {_vol} L buffer metered at {_f} x modelled reads the note's error {_want:+.4f}",
+                _ok, f"n_sub={_n} err={_e:+.6f} passes={_passes} unconverged={_unc} shortfall={_short:+.5f}")
+_hm_null = [_hm_rows[(300, _f)] for _f in (0.5, 0.8, 1.2, 1.5)]
+R.check(
+    "dr-nsub null control: at n_sub 1 (300 L) two passes deliver the metered kW exactly",
+    all(r[0] == 1 and r[2] == 2 and r[5] == r[6] for r in _hm_null),
+    str([(r[0], r[2], r[5] - r[6]) for r in _hm_null]),
+)
+_hm_single = _hm_metered(10, 0.5, cap=0)
+R.check(
+    "dr-nsub: without the corrections (cap 0) a 10 L step over-delivers +0.7563, so the iteration is what closes it",
+    abs(_hm_single[1] - 0.7563) <= 5e-4 and _hm_single[2] == 2,
+    f"err={_hm_single[1]:+.6f} passes={_hm_single[2]}",
+)
+_hm_m, _hm_s = _hm_model(300.0)
+R.check(
+    "a house meter reading 0 kW (circuit pump off) gives the emitters nothing",
+    _hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=0.0) is not None and _hm_m._step_emitter_kwh == 0.0
+    and not _hm_m._step_house.unconverged,
+    f"{_hm_m._step_emitter_kwh}",
+)
+
+# Unvalved and direct-slab layouts: the keyword is accepted and not read.
+for _mode_label, _kw in (("no valve", {"mode": "none"}),):
+    _hm_m, _hm_s = _hm_model(300.0, **_kw)
+    _a = _hm_m.simulate_step(_hm_s, 1.0, 0.0)
+    _b = _hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=7.0)
+    R.check(f"{_mode_label}: the house meter is not read (the pump's heat is the emitters')",
+            _a == _b and _hm_m._step_house == _hm_vs.MeteredStep(), str(_hm_m._step_house))
+# Modelled zero with heat metered: unforced, flagged, nothing fabricated.
+_hm_m, _hm_s = _hm_model(300.0)
+_hm_cold = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=30.0, outdoor_temperature=0.0,
+                               buffer_tank_temperature=25.0, upper_floor_temperature=20.0)
+_a = _hm_m.simulate_step(_hm_cold, 0.0, 0.0)
+_b = _hm_m.simulate_step(_hm_cold, 0.0, 0.0, house_heat_kw=3.0)
+R.check(
+    "a step the model gives the emitters nothing while the meter reads heat is left unforced and flagged",
+    _a == _b and _hm_m._step_house.unforced and _hm_m._step_house.shortfall_kw == 3.0,
+    f"{_hm_m._step_house}",
+)
+# Factor composition (note dr-double): k on the law once, never k^2.
+_hm_p = _hm_tm.ThermalParameters(mixing_valve_mode="manual", buffer_tank_volume=300.0)
+_q1 = _hm_vs.single_valve_rates(_hm_p, 45.0, 24.0, 3.0, 0.0, 0.2, None, 0.25)[0]
+_q2 = _hm_vs.single_valve_rates(_hm_p, 45.0, 24.0, 3.0, 0.0, 0.2, None, 0.25, emitter_factor=0.7)[0]
+R.check("the single-zone law with factor k delivers k x its factor-1 kW while unbound", abs(_q2 - 0.7 * _q1) < 1e-12,
+        f"{_q1} {_q2}")
+R.check(
+    "lift_delivery's no-source branch returns the store law's (already scaled) delivery as given",
+    _hm_vs.lift_delivery(_hm_p, _hm_s, (1.5, 2.5), 3.0, 0.1, 45.0, 0.25, None, emitter_factor=3.0) == (1.5, 2.5, 0.0, 0.0),
+)
+# Emitter axis: two zones at radiator_power_fraction 0, 0.4 and 1; single zone floor and radiators.
+for _frac in (0.0, 0.4, 1.0):
+    _r = _hm_metered(300.0, 0.7, two_zone_enabled=True, radiator_power_fraction=_frac)
+    R.check(f"two zones at radiator_power_fraction {_frac}: the emitters' mean equals the metered kW",
+            abs(_r[1]) <= 1e-9 and not _r[3], f"err={_r[1]} passes={_r[2]}")
+for _label, _mass in (("floor", 8.0), ("radiators", 0.5)):
+    _r = _hm_metered(300.0, 0.7, slab_thermal_mass=_mass)
+    R.check(f"single zone, {_label} emitter store: the emitters' mean equals the metered kW",
+            abs(_r[1]) <= 1e-9, f"err={_r[1]}")
+# External heat into the step: k unchanged while the bound does not bind.
+_hm_m, _hm_s = _hm_model(300.0)
+_hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=2.0)
+_e0 = _hm_m._step_emitter_kwh
+_hm_m.simulate_step(_hm_s, 1.0, 0.0, external_heat_kw=1.5, house_heat_kw=2.0)
+R.check("external heat into the step leaves the metered emitter delivery unchanged on a large store",
+        abs(_e0 - _hm_m._step_emitter_kwh) < 1e-9, f"{_e0} {_hm_m._step_emitter_kwh}")
+# The replay passes the house meter's value and computes nothing.
+_hm_m, _hm_s = _hm_model(300.0)
+_direct = _hm_m.simulate_step(_hm_s, 1.0, 0.0, wind_speed=0.0, precipitation=0.0,
+                              solar_radiation=_hm_s.solar_radiation, dt_hours=_HM_DT, hour_of_day=3.0,
+                              house_heat_kw=2.0)
+R.check(
+    "the interval replay hands the house meter's kW to the step as given",
+    _hm_replay(_hm_m, _hm_s, 1.0, 0.0, (0.0, 0.0), _HM_DT, 3.0, None, 2.0) == _direct
+    and _hm_replay(_hm_m, _hm_s, 1.0, 0.0, (0.0, 0.0), _HM_DT, 3.0, None) != _direct,
+)
+
+
+# The reader (flow_meter.read_house_heat_kw).
+def _hm_reader(cfg=None, flow="15.0", unit="L/min", sup="35.0", ret="30.0", age=1, drop=()):
+    states = {
+        "sensor.hflow": FakeState(flow, last_updated=minutes_ago(age + 3, _HM_NOW), last_reported=minutes_ago(age, _HM_NOW), unit=unit),
+        "sensor.hsup": FakeState(sup, last_updated=minutes_ago(age + 3, _HM_NOW), last_reported=minutes_ago(age, _HM_NOW), unit="°C"),
+        "sensor.hret": FakeState(ret, last_updated=minutes_ago(age + 3, _HM_NOW), last_reported=minutes_ago(age, _HM_NOW), unit="°C"),
+    }
+    full = {_hm_c.CONF_HOUSE_FLOW_METER_ENTITY: "sensor.hflow", _hm_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY: "sensor.hsup",
+            _hm_c.CONF_HOUSE_RETURN_TEMP_ENTITY: "sensor.hret", **(cfg or {})}
+    for k in drop:
+        full.pop(k)
+    return _hm_Reader(FakeHass(states), full, now=lambda: _HM_NOW), full
+
+
+_hm_kw = _hm_fm.read_house_heat_kw(*_hm_reader())
+R.check("the house reader: 15 L/min over a 5 K drop is the pump reader's 5.22 kW", abs(_hm_kw - 5.22) < 1e-9, f"{_hm_kw}")
+_hm_units = {u: _hm_fm.read_house_heat_kw(*_hm_reader(flow=repr(0.25 / f), unit=u))
+             for u, f in _hm_c.FLOW_UNIT_TO_KG_S.items()}
+R.check(
+    "every listed flow unit gives the same kW for the same 0.25 kg/s (all eight), an unlisted unit none",
+    len(_hm_units) == 8 and all(abs(v - _hm_fm.thermal_output_kw(0.25, 35.0, 30.0)) < 1e-9 for v in _hm_units.values())
+    and _hm_fm.read_house_heat_kw(*_hm_reader(unit="gal/min")) is None,
+    str(_hm_units),
+)
+R.check(
+    "the house reader is None with any of its three keys unset (null control: no keys, no reading)",
+    all(_hm_fm.read_house_heat_kw(*_hm_reader(drop=(k,))) is None for k in _hm_fm.HOUSE_HEAT_KEYS)
+    and _hm_fm.read_house_heat_kw(*_hm_reader(drop=_hm_fm.HOUSE_HEAT_KEYS)) is None,
+)
+R.check("a stale house probe or flow is no reading", _hm_fm.read_house_heat_kw(*_hm_reader(age=45)) is None)
+R.check("a circuit flow under the run floor is 0 kW: the emitters receive nothing",
+        _hm_fm.read_house_heat_kw(*_hm_reader(flow="0.5")) == 0.0)
+R.check("a drop of zero or less with water moving is None (a cooling circuit or swapped probes)",
+        _hm_fm.read_house_heat_kw(*_hm_reader(sup="30.0", ret="30.0")) is None
+        and _hm_fm.read_house_heat_kw(*_hm_reader(sup="28.0", ret="30.0")) is None)
+R.check("a cooling mode is None", _hm_fm.read_house_heat_kw(*_hm_reader(), cooling=True) is None)
+R.check(
+    "the house meter never reaches the pump's heat: read_heat_output_kw and measured_heat ignore its keys",
+    _hm_fm.read_heat_output_kw(*_hm_reader()) is None
+    and not _hm_tm.probe_install(_hm_reader()[1]).measured_heat,
+)
+
+# Item (f): the slots.
+_HM_V = {_hm_c.CONF_MIXING_VALVE_MODE: "manual", _hm_c.CONF_VALVE_OUTLET_TEMP_ENTITY: "sensor.vout",
+         _hm_c.CONF_FLOOR_RETURN_TEMP_ENTITY: "sensor.fret", _hm_c.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buf",
+         _hm_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.hps", _hm_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.hpr"}
+_HS, _HR = _hm_c.CONF_HOUSE_SUPPLY_TEMP_ENTITY, _hm_c.CONF_HOUSE_RETURN_TEMP_ENTITY
+_HF = _hm_c.CONF_HOUSE_FLOW_METER_ENTITY
+_hm_two = {**_HM_V, _hm_c.CONF_TWO_ZONE_MODE: "on"}
+_hm_nov = {k: v for k, v in _HM_V.items() if k != _hm_c.CONF_MIXING_VALVE_MODE}
+_hm_dir = {k: v for k, v in _hm_nov.items() if k != _hm_c.CONF_BUFFER_TANK_TEMP_ENTITY}
+R.check(
+    "the pre-fill rows: valve (outlet + floor return on one zone, outlet only on two), buffer, direct, none",
+    _hm_fm.house_probe_suggestions(_HM_V) == {_HS: "sensor.vout", _HR: "sensor.fret"}
+    and _hm_fm.house_probe_suggestions(_hm_two)[_HR] is None
+    and _hm_fm.house_probe_suggestions(_hm_nov) == {_HS: "sensor.buf", _HR: None}
+    and _hm_fm.house_probe_suggestions(_hm_dir) == {_HS: "sensor.hps", _HR: "sensor.hpr"}
+    and _hm_fm.house_probe_suggestions({}) == {_HS: None, _HR: None},
+    str([_hm_fm.house_probe_suggestions(c) for c in (_HM_V, _hm_two, _hm_nov, _hm_dir)]),
+)
+R.check(
+    "a kept pre-fill is never stored without a house flow sensor; with one, shared, partly shared and separate probes are kept",
+    _hm_fm.house_meter_page({_HS: "sensor.vout", _HR: "sensor.fret", "x": 1}, _HM_V) == {"x": 1}
+    and _hm_fm.house_meter_page({_HF: "sensor.f", _HS: "sensor.vout", _HR: "sensor.fret"}, _HM_V)
+    == {_HF: "sensor.f", _HS: "sensor.vout", _HR: "sensor.fret"}
+    and _hm_fm.house_meter_page({_HF: "sensor.f", _HS: "sensor.vout", _HR: "sensor.new"}, _HM_V)[_HR] == "sensor.new"
+    and _hm_fm.house_meter_page({_HF: "sensor.f", _HS: "sensor.a", _HR: "sensor.b"}, _HM_V)[_HS] == "sensor.a",
+)
+R.check(
+    "null control: a page without the house keys saves exactly what was submitted",
+    _hm_fm.house_meter_page({"a": 1, "b": None}, {}) == {"a": 1, "b": None},
+)
+_hm_slab = {**_hm_two, _hm_c.CONF_TOPOLOGY_LAYOUT: _hm_c.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB}
+R.check(
+    "the save refusals: a house flow sensor without both probes; on the direct-slab layout; none otherwise",
+    _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "sensor.a"}, _HM_V) == {"base": "house_flow_meter_needs_probes"}
+    and _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _hm_slab)
+    == {"base": "house_flow_meter_direct_slab"}
+    and _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _HM_V) == {}
+    and _hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _hm_two) == {}
+    and _hm_fm.house_meter_refusal({"x": 1}, {_HF: "sensor.f"}) == {},
+    str(_hm_fm.house_meter_refusal({_HF: "sensor.f", _HS: "a", _HR: "b"}, _hm_slab)),
+)
+
+# Item (g): sysid's heat input.
+_hm_si = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+_hm_si.arm(_HM_NOW)
+_hm_si.phase, _hm_si.phase_started, _hm_si._baseline_temp = _hm_sysid.PHASE_SETTLING, _HM_NOW, 20.0
+_hm_t = [_HM_NOW + timedelta(minutes=15 * i) for i in range(4)]
+_hm_cheap = np.full(96, 0.5)
+for _i, (_t, _meas) in enumerate(zip(_hm_t, (None, 4.0, None, 2.5))):
+    vars(_hm_si).update(_hm_sysid.step_detached(_hm_si, dict(
+        now=_t, room_temp=20.0, outdoor_temp=0.0, price=0.5, price_horizon=_hm_cheap, learner_samples=0,
+        max_power_kw=6.0, cop=3.0, plan_power_kw=1.0, measured_heat_kw=_meas,
+        interval_start=_hm_t[_i - 1] if _i else None))[0])
+_hm_s3 = _hm_si.samples
+R.check(
+    "sysid books the interval's measured heat on the sample it began at, flagged, and keeps the estimate on None",
+    [(s.power_kw, s.measured) for s in _hm_s3] == [(4.0, True), (3.0, False), (2.5, True), (3.0, False)],
+    str([(s.when.minute, s.power_kw, s.measured) for s in _hm_s3]),
+)
+_hm_relax = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+_hm_relax.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 0.0, _hm_sysid.PHASE_RELAX)]
+_hm_relax.book_measured(1.5, _HM_NOW, _HM_NOW + timedelta(minutes=30))
+R.check("a relax sample keeps its estimate: only settle and step samples are booked",
+        (_hm_relax.samples[0].power_kw, _hm_relax.samples[0].measured) == (0.0, False))
+R.check(
+    "the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)",
+    _hm_s3[0].when == _hm_t[0] and _hm_s3[1].when == _hm_t[1],
+)
+# The pairing guard (orchestrator ruling on the (g) pairing): the last sample
+# is booked only within half a cycle of the interval's start, here a 30 min
+# interval. A skipped step leaves it a cycle off, so nothing is written; so do
+# an interval with no start, no end, or an end not past its start. The
+# half-cycle edge itself is booked.
+_hm_half = timedelta(minutes=15)
+
+
+def _hm_guard(start, end=...):
+    si = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+    si.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 3.0, _hm_sysid.PHASE_STEP)]
+    si.book_measured(4.0, start, (start and start + 2 * _hm_half) if end is ... else end)
+    return si.samples[0].power_kw, si.samples[0].measured
+
+
+_hm_gd = {k: _hm_guard(v) for k, v in (
+    ("same", _HM_NOW), ("edge", _HM_NOW - _hm_half), ("edge+", _HM_NOW + _hm_half),
+    ("skipped", _HM_NOW - 2 * _hm_half), ("past edge", _HM_NOW + _hm_half + timedelta(seconds=1)),
+    ("no start", None))}
+_hm_gd["no end"] = _hm_guard(_HM_NOW, None)
+_hm_gd["end at start"] = _hm_guard(_HM_NOW, _HM_NOW)
+_hm_gd["no start, an end"] = _hm_guard(None, _HM_NOW)  # the meter's first cycle: cycle[0] unread
+R.check("sysid books the measured heat only onto a last sample within half a cycle of the interval's start; "
+        "a skipped step's sample, one past the edge and no start keep the estimate",
+        _hm_gd == {"same": (4.0, True), "edge": (4.0, True), "edge+": (4.0, True), "skipped": (3.0, False),
+                   "past edge": (3.0, False), "no start": (3.0, False), "no end": (3.0, False),
+                   "end at start": (3.0, False), "no start, an end": (3.0, False)}, str(_hm_gd))
+# The window is the cycle in force (verdict/4200 on b046055a): step_detached reads it as
+# the step's ``now`` less ``interval_start``, never the fixed CYCLE_HOURS. Over every
+# optimization_interval the options flow offers (10 to 120 min in 5s) and 5 min: a skipped
+# step's sample, one cycle before the start, keeps its estimate, and a taken step's is booked.
+def _hm_axis(minutes, skipped):
+    si = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+    si.arm(_HM_NOW)
+    si.phase, si.phase_started, si._baseline_temp = _hm_sysid.PHASE_SETTLING, _HM_NOW, 20.0
+    si.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 3.0, _hm_sysid.PHASE_SETTLING)]
+    start = _HM_NOW + timedelta(minutes=minutes if skipped else 0)
+    vars(si).update(_hm_sysid.step_detached(si, dict(
+        now=start + timedelta(minutes=minutes), room_temp=20.0, outdoor_temp=0.0, price=0.5,
+        price_horizon=_hm_cheap, learner_samples=0, max_power_kw=6.0, cop=3.0, plan_power_kw=1.0,
+        measured_heat_kw=4.0, interval_start=start))[0])
+    return si.samples[0].power_kw, si.samples[0].measured
+
+
+_hm_ax = {(m, s): _hm_axis(m, s) for m in range(5, 125, 5) for s in (False, True)}
+R.check("sysid's pairing window is half the cycle in force: at every interval a skipped step's sample keeps "
+        "its estimate and a taken step's is booked",
+        len(_hm_ax) == 48 and all(v == ((3.0, False) if s else (4.0, True)) for (_m, s), v in _hm_ax.items()),
+        str({k: v for k, v in _hm_ax.items() if v != ((3.0, False) if k[1] else (4.0, True))}))
+_hm_vm = _hm_sysid._candidate_model(0.2, 3.0, 0.3, 8.0, 1.0, _hm_tm.ThermalParameters(mixing_valve_mode="manual"))
+_hm_vs0 = _hm_sysid._held_state(_hm_vm, 20.0, 0.0)
+# A COP that pays the lift: 3.0 at the outdoor reading, 2.0 at the tank's flow.
+# The default law reads no flow here, where the flag changes nothing.
+_hm_vm.compute_cop = lambda outdoor, humidity=None, flow_temp=None: 3.0 if flow_temp is None else 2.0
+_d_est = _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25)
+_d_meas = _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25, True)
+_d_ref = _hm_vm.simulate_step(_hm_vs0, electrical_power=3.0 / _hm_vm.compute_cop(0.0), outdoor_temp=0.0,
+                              dt_hours=0.25, measured_heat_kw=3.0)
+R.check(
+    "a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division",
+    _d_meas == _d_ref and _d_est == _hm_sysid._valve_drive(_hm_vm, _hm_vs0, 3.0, 0.0, 0.25)
+    and _d_meas.buffer_tank_temperature > _d_est.buffer_tank_temperature,
+    f"{_d_meas.buffer_tank_temperature} {_d_est.buffer_tank_temperature}",
+)
+
+# Carry 3: the house meter does not widen measured_heat, so the COP learner's
+# readers stay where P1 left them. MeasuredCop._admits at this head: the house
+# meter's install is admitted (True, as at the base), P1's flow-heat install
+# is not (False at both ends), the one-probe twin is (True at both ends).
+from heatpump_optimizer import accuracy as _hm_acc  # noqa: E402
+_HM_PW = {_hm_c.CONF_POWER_ENTITY: "sensor.p"}
+_hm_house_cfg = {**_HM_PW, _HF: "sensor.hf", _HS: "sensor.hs", _HR: "sensor.hr"}
+_hm_flow_cfg = {**_HM_PW, _hm_c.CONF_FLOW_METER_ENTITY: "sensor.f", _hm_c.CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY: "sensor.s",
+                _hm_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY: "sensor.r"}
+_hm_one = {k: v for k, v in _hm_flow_cfg.items() if k != _hm_c.CONF_HEAT_PUMP_RETURN_TEMP_ENTITY}
+_hm_admits = [_hm_acc.MeasuredCop._admits(_hm_acc.ASK_UNOBTAINABLE, object(), _hm_tm.probe_install(c).measured_heat)
+              for c in (_hm_house_cfg, _hm_flow_cfg, _hm_one)]
+R.check("carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True",
+        _hm_admits == [True, False, True], str(_hm_admits))
+# The stored latch (check B, ruling 38f909719a: keep today's ScaleProbe.reset).
+# A stored does_not_follow loads with the restore due. On a measured-heat
+# install the cycle's reset(True) drops it: no scale is owed, and the stored
+# COP scale stays until heat folds walk it. The estimate twin keeps it.
+_hm_latch = _hm_acc.ScaleProbe.from_dict({"scale_response": "does_not_follow"})
+_hm_due = _hm_latch.restore_due
+_hm_latch.reset(_hm_tm.probe_install(_hm_flow_cfg).measured_heat)
+_hm_twin = _hm_acc.ScaleProbe.from_dict({"scale_response": "does_not_follow"})
+_hm_twin.reset(_hm_tm.probe_install(_hm_one).measured_heat)
+R.check(
+    "carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale "
+    "stands); on the estimate twin the configured scale is restored",
+    _hm_due and _hm_latch.owed_scale(lambda: 1.0, _HM_NOW) is None and _hm_latch.owed is None
+    and _hm_twin.owed_scale(lambda: 1.0, _HM_NOW) == 1.0,
+)
+
+# D12 rows on the reached axes the grid above leaves. A hybrid source in
+# series: store share plus source sum to the metered mean, the source booked
+# and moving down with it (below the return it also warms the store). The R3
+# two-tank 4-way plant with a wood tank. The DHW wood coil, applied in the
+# trajectory loop and never in simulate_step: the metered step is identical
+# with the coil on and off.
+_hm_src = _hm_vs.SourceStep(capacity_kw=float("inf"), hold_temp_c=None, design_spread_k=5.0)
+for _label, _kw in (("one zone", {}), ("two zones", {"two_zone_enabled": True})):
+    _hm_m, _hm_s = _hm_model(300.0, **_kw)
+    _hm_cool = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                                   buffer_tank_temperature=26.0, upper_floor_temperature=20.0)
+    _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src)
+    _m0, _src0 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
+    # The store's share per sub-step, read where the valve law returns it
+    # (lift_delivery). The _step_emitter_kwh ledger is what metered_step
+    # converges on. A ledger dropping the source's kW would converge the
+    # store alone onto the metered kW, over-delivering by the source's.
+    _hm_lifts = []
+    _hm_lift0 = _hm_tm.lift_delivery
+
+    def _hm_lift(*a, **k):
+        out = _hm_lift0(*a, **k)
+        _hm_lifts.append(out[0] + out[1])
+        return out
+
+    _hm_tm.lift_delivery = _hm_lift
+    try:
+        _hm_m.simulate_step(_hm_cool, 1.0, 0.0, source=_hm_src, house_heat_kw=0.6 * _m0)
+    finally:
+        _hm_tm.lift_delivery = _hm_lift0
+    _m1, _src1 = _hm_m._step_emitter_kwh / _HM_DT, _hm_m._step_source_kw
+    _hm_n = _hm_m._substeps_and_loss(0.0, 0.0, _HM_DT)[0]
+    _hm_store1 = sum(_hm_lifts[-_hm_n:]) / _hm_n
+    R.check(f"hybrid source on, {_label}: the store's and the source's heat sum to the metered mean, the source booked",
+            _src0 > 0.0 and abs(_m1 / (0.6 * _m0) - 1.0) <= 1e-4 and 0.0 < _src1 < _src0,
+            f"m0={_m0:.4f} src0={_src0:.4f} m1={_m1:.4f} src1={_src1:.4f} {_hm_m._step_house}")
+    if _kw:  # lift_delivery is the two-zone valve law's; the single-zone step books its ledger apart
+        R.check("hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus "
+                "_step_source_kw equals house_heat_kw, read apart from the emitter ledger",
+                len(_hm_lifts) % _hm_n == 0 and len(_hm_lifts) >= 2 * _hm_n
+                and abs((_hm_store1 + _src1) / (0.6 * _m0) - 1.0) <= 1e-4,
+                f"n={_hm_n} calls={len(_hm_lifts)} store1={_hm_store1:.4f} src1={_src1:.4f} house={0.6 * _m0:.4f}")
+# The cycle's cooling argument (coordinator._update_current_state's
+# observe_water call): a pump in a cooling mode refuses the house meter's
+# reading, which read_house_heat_kw does only when the coordinator passes the
+# arbiter's cooling mode. Driven through the real cycle, the mode select at
+# cool and, as the null control, at heat.
+import asyncio as _hm_aio  # noqa: E402
+
+from harness import FakeEntry as _HmEntry, FakeHass as _HmHass  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as _HmCoord  # noqa: E402
+
+
+def _hm_cycle_house_kw(mode):
+    hass = _HmHass({"sensor.indoor": FakeState("21.4"), "sensor.outdoor": FakeState("-3.0"),
+                    "select.mode": FakeState(mode), "sensor.hflow": FakeState("15.0", unit="L/min"),
+                    "sensor.hsup": FakeState("35.0", unit="°C"), "sensor.hret": FakeState("30.0", unit="°C")})
+    coord = _HmCoord(hass, _HmEntry(data={
+        "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+        "heat_pump_mode_entity": "select.mode", _HF: "sensor.hflow", _HS: "sensor.hsup", _HR: "sensor.hret"}))
+    _hm_aio.run(coord._update_current_state())
+    return coord._flow_bias.house_heat_kw
+
+
+_hm_cyc = {m: _hm_cycle_house_kw(m) for m in ("heat", "cool")}
+R.check("the cycle refuses the house meter's heat while the pump reads a cooling mode "
+        "(null control: in heat the same sensors fold 15 L/min over 5 K)",
+        _hm_cyc["cool"] is None and _hm_cyc["heat"] is not None and abs(_hm_cyc["heat"] - 5.22) < 0.01,
+        f"{_hm_cyc}")
+_hm_r3 = dict(two_zone_enabled=True, wood_tank_configured=True, topology_layout_override="two_tank_4way",
+              wood_tank_volume=500.0)
+_hm_m, _ = _hm_model(200.0, **_hm_r3)
+_hm_s3w = _hm_tm.ThermalState(room_temperature=20.0, slab_temperature=24.0, outdoor_temperature=0.0,
+                              buffer_tank_temperature=45.0, upper_floor_temperature=20.0, wood_tank_temperature=60.0)
+_hm_m.simulate_step(_hm_s3w, 1.0, 0.0)
+_m0 = _hm_m._step_emitter_kwh / _HM_DT
+_hm_out3 = _hm_m.simulate_step(_hm_s3w, 1.0, 0.0, house_heat_kw=0.8 * _m0)
+R.check("R3, two tanks behind a 4-way valve: the emitters' mean equals the metered kW, each tank above its zone",
+        _hm_m.params.two_tank_modelled and abs(_hm_m._step_emitter_kwh / _HM_DT / (0.8 * _m0) - 1.0) <= 1e-4
+        and _hm_out3.buffer_tank_temperature >= _hm_out3.slab_temperature,
+        f"{_hm_m._step_house} two_tank={_hm_m.params.two_tank_modelled}")
+_hm_coil = []
+for _on in (False, True):
+    _hm_m, _ = _hm_model(200.0, dhw_wood_coil_enabled=_on, **_hm_r3)
+    _hm_coil.append((_hm_m.simulate_step(_hm_s3w, 1.0, 0.0, house_heat_kw=2.0), _hm_m._step_house))
+R.check("the DHW wood coil is unreached by the replay: the metered R3 step is identical with it on and off",
+        _hm_coil[0] == _hm_coil[1])
+
+# The throttled rollout the fit reads (sysid._path_error -> _simulate_slab_path
+# -> _valve_drive) carries each sample's flag: under a COP that pays the lift,
+# the same series flagged measured rolls out differently from the estimate.
+_hm_tz = _hm_tm.ThermalParameters(mixing_valve_mode="manual")
+_hm_series = (np.array([20.0, 20.1, 20.3, 20.4, 20.5, 20.6, 20.6]), np.zeros(7), np.array([1.0, 3.0, 3.0, 3.0, 3.0, 0.0, 0.0]),
+              np.full(6, 0.25))
+_hm_real_cop = _hm_tm.ThermalModel.compute_cop
+_hm_tm.ThermalModel.compute_cop = lambda self, outdoor, humidity=None, flow_temp=None: 3.0 if flow_temp is None else 2.0
+try:
+    _hm_x = np.array([np.log(0.2), np.log(3.0), 0.3])
+    _hm_err = [_hm_sysid._path_error(*_hm_series, np.full(7, flag), (8.0, 1.0), _hm_tz)(_hm_x) for flag in (False, True)]
+finally:
+    _hm_tm.ThermalModel.compute_cop = _hm_real_cop
+R.check("the fit's throttled rollout charges a flagged sample's metered heat: its path differs from the estimate's",
+        not np.array_equal(_hm_err[0], _hm_err[1]), f"{_hm_err[0][-1]} {_hm_err[1][-1]}")
+
+# The direct-slab layout: only the radiators' water passes a house meter, so the
+# keyword is not read there (and the options flow refuses the key).
+_hm_m, _hm_s = _hm_model(300.0, two_zone_enabled=True, topology_layout_override="valve_upper_direct_slab")
+_a = _hm_m.simulate_step(_hm_s, 1.0, 0.0)
+_b = _hm_m.simulate_step(_hm_s, 1.0, 0.0, house_heat_kw=7.0)
+R.check("valve upper, direct slab: the house meter is not read",
+        _hm_m.params.slab_fed_direct and _a == _b and _hm_m._step_house == _hm_vs.MeteredStep(), str(_hm_m._step_house))
+# The pump-loop probe warning: logged where a valve or a probed buffer separates
+# the loops, silent on a direct plant and for probes of the house's own water.
+import logging as _hm_logging  # noqa: E402
+
+
+class _HmLog(_hm_logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.seen = []
+
+    def emit(self, record):
+        self.seen.append(record.getMessage())
+
+
+def _hm_warned(page, current):
+    h = _HmLog()
+    log = _hm_logging.getLogger(_hm_fm.__name__)
+    log.addHandler(h)
+    try:
+        _hm_fm.house_meter_page(page, current)
+    finally:
+        log.removeHandler(h)
+    return any("heat pump loop probe" in m for m in h.seen)
+
+
+_hm_pump_in = {_HF: "sensor.f", _HS: "sensor.hps", _HR: "sensor.x"}
+R.check(
+    "a pump-loop probe in a house slot is warned about behind a valve or probed buffer, never on a direct plant or for "
+    "the house's own probes",
+    _hm_warned(_hm_pump_in, _HM_V) and _hm_warned(_hm_pump_in, _hm_nov) and not _hm_warned(_hm_pump_in, _hm_dir)
+    and not _hm_warned({_HF: "sensor.f", _HS: "sensor.vout", _HR: "sensor.x"}, _HM_V),
+)
+
+# Boundaries: a flow exactly at the run floor is water moving; a modelled zero
+# with nothing metered is not "unforced" (no heat was fabricated or refused);
+# the rollout's series carries each sample's flag as its fifth column.
+R.check("a house flow exactly at MIN_RUN_FLOW_KG_S reads heat, not the circuit-off 0 kW",
+        (_hm_fm.read_house_heat_kw(*_hm_reader(flow=repr(_hm_fm.MIN_RUN_FLOW_KG_S), unit="kg/s")) or 0.0) > 0.0)
+_hm_m, _hm_s = _hm_model(300.0)
+_hm_m.simulate_step(_hm_cold, 0.0, 0.0, house_heat_kw=0.0)
+R.check("a modelled zero with 0 kW metered leaves nothing unforced", _hm_m._step_house == _hm_vs.MeteredStep(0.0, False),
+        str(_hm_m._step_house))
+_hm_ser = _hm_sysid._slab_series([_hm_sysid.SysIdSample(_HM_NOW + timedelta(minutes=10 * i), 20.0, 0.0, 1.0,
+                                                         _hm_sysid.PHASE_STEP, i % 2 == 0) for i in range(7)])
+R.check("the rollout's series carries each sample's measured flag",
+        _hm_ser is not None and list(_hm_ser[4]) == [True, False, True, False, True, False, True])
+
+R.section("R11-OWNER-FLOW-METER-HEAT-P2: the coordinator passes the house meter and the measured heat")
+# The coordinator computes nothing: the flow-bias holder's house kW reaches
+# _replay_step through the one interval replay (_replay_interval reads it on
+# the loop) for both fabric learners and the slab propagation, and the
+# pump's measured heat reaches sysid's booking (step_detached).
+from heatpump_optimizer import coordinator as _hw_cm  # noqa: E402
+from plants import _t2_coord as _hw_coord  # noqa: E402
+
+_hw_calls = []
+_hw_real = (_hw_cm._replay_step, _hw_cm._replay_interval, _hw_cm.draw_range.space_draw_kw)
+
+
+def _hw_step(*args):
+    _hw_calls.append(("step", args[-1]))
+    return _hw_real[0](*args)
+
+
+async def _hw_interval(coord, *args):
+    _hw_calls.append((args[5], "replay"))
+    return await _hw_real[1](coord, *args)
+
+
+_hw_c = _hw_coord()
+_hw_c._flow_bias.house_heat_kw = 2.5
+_hw_t0 = _hw_cm.dt_util.now()
+_hw_cm._replay_step, _hw_cm._replay_interval = _hw_step, _hw_interval
+_hw_cm.draw_range.space_draw_kw = lambda *a, **k: 2.0
+try:
+    asyncio.run(_hw_cm._replay_fabric(_hw_c, _hw_cm.FabricInterval(
+        _hw_c._current_state, _hw_t0 - timedelta(minutes=15), _hw_t0, 0.25, 1.0), None, "House heat loss"))
+    _hw_fabric = list(_hw_calls)
+    _hw_calls.clear()
+    asyncio.run(_hw_cm._propagated_slab(_hw_c, _hw_c._current_state, _hw_t0 - timedelta(minutes=15)))
+    _hw_slab = list(_hw_calls)
+finally:
+    _hw_cm._replay_step, _hw_cm._replay_interval, _hw_cm.draw_range.space_draw_kw = _hw_real
+R.check("the house meter's kW reaches a fabric learner's replay step as given",
+        ("House heat loss", "replay") in _hw_fabric and ("step", 2.5) in _hw_fabric, str(_hw_fabric))
+R.check("and the unsensed slab's propagation, which replays the same interval",
+        ("Slab estimate", "replay") in _hw_slab and ("step", 2.5) in _hw_slab, str(_hw_slab))
+
+
+async def _hw_no_process(hass, fn, *args):
+    raise _hw_cm.ProcessWorkerUnavailable("features_model: executor route")
+
+
+_hw_host = _hw_coord()
+_hw_sid = _hw_host._sysid
+_hw_sid.arm(_hw_t0)
+_hw_sid.phase, _hw_sid.phase_started = _tr_sysid.PHASE_SETTLING, _hw_t0
+_hw_sid._baseline_temp = _hw_host._current_state.room_temperature
+_hw_sid.samples = [_tr_sysid.SysIdSample(_hw_t0, _hw_host._current_state.room_temperature, 0.0, 1.0,
+                                         _tr_sysid.PHASE_SETTLING)]
+_hw_saved = (_hw_cm._await_process, _hw_cm._interval_measured_heat_kw, _tr_sysid.hold_reason,
+             _tr_sysid.sweep_hold_reason)
+_hw_cm._await_process, _hw_cm._interval_measured_heat_kw = _hw_no_process, lambda c: 4.2
+_tr_sysid.hold_reason = _tr_sysid.sweep_hold_reason = lambda *a, **k: None
+try:
+    # The heat-energy meter's cycle is the interval the measured heat is
+    # attributed over; its start is the time sysid's last sample began.
+    _hw_cm.heat_energy.meter_of(_hw_host).cycle = (_hw_t0, _hw_t0 + timedelta(minutes=30))
+    asyncio.run(_hw_host._run_system_identification(np.array([1.0])))
+finally:
+    (_hw_cm._await_process, _hw_cm._interval_measured_heat_kw, _tr_sysid.hold_reason,
+     _tr_sysid.sweep_hold_reason) = _hw_saved
+_hw_first = _hw_host._sysid.samples[0]
+R.check("the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged",
+        _hw_first.power_kw == 4.2 and _hw_first.measured, f"{_hw_host._sysid.samples[:2]} phase={_hw_host._sysid.phase}")
 
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
