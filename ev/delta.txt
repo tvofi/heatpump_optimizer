@@ -1,0 +1,18 @@
+Delta 72390eed48..34d04081de: three merge commits, no non-merge commit.
+  b2d694180e Merge origin/main (a5dbe3d3a0)   -- hand-resolved
+  b1167e74d1 Merge commit b2d694180e          -- clean (remerge-diff empty)
+  34d04081de Merge origin/main (3fe682eb28)   -- clean; LEDGER-MERGE resolved tests/structure_budgets.json (module_excess_loc 21559 + both deltas = 21552), tests/closures.json (set merge)
+
+git show --remerge-diff b2d694180e: the only hand resolution is tests/closure.py INERT_EXCEPT,
+keeping both sides: the PR's "dev/audit/harnesses/dhw_short_charge/contrib-2026-12-05-to-07.json"
+and main #4130's "tests/mutation_survivors.json", "tools/audit/check_scopes.py", "tools/audit/enumerate.py".
+That is the resolution the previous verdict named as evident.
+
+PR's own diff, three-dot at each head (merge-base 513331e0b9 for 72390ee, 3fe682eb28 for 34d0408):
+both 70 files, 1193+/50-. The +/- line sets differ only in tests/structure_budgets.json:
+  module_excess_loc base 21559 -> 21557 (main moved), recorded_at re-recorded. The branch's own -5 is unchanged.
+
+Production overlap: custom_components files changed on main 513331e0b9..3fe682eb28 intersected with the
+PR's custom_components files (dhw_approach.py, duty_legs.py, duty_switch.py, optimizer.py, pump_arbiter.py, store.py): empty.
+
+git merge-tree --write-tree origin/main(3fe682eb28) 34d04081de: exit 0.
