@@ -46050,6 +46050,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
         ("snapshots.py", "best_restore"): 1, ("store.py", "_bound_instants"): 1,
         ("store.py", "_surface_version"): 1, ("tariff.py", "from_dict"): 1,
+        # R11-OWNER-FLOW-METER-HEAT-P2: an options-flow save's pump-probe warning.
+        ("flow_meter.py", "house_meter_page"): 1,
         ("thermal_model.py", "from_config"): 1, ("grid_fee.py", "from_config"): 1,
         ("grid_fee.py", "apply_catalog"): 2, ("frontend.py", "_register_lovelace_resource"): 2,
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
