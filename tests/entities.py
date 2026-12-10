@@ -10823,6 +10823,19 @@ _HISTORY_MARKERS = {
         r"\b(?:wie (?:bisher|zuvor|früher)|vormals|ehemals|bislang"
         r"|(?:die|das) alte (?:Regel|Verhalten|Weise)|(?:der|dem) alten (?:Regel|Weise))\b",
         re.IGNORECASE),
+    # fi, nb, da: bare "aiemmin", "tidligere" and "ennen" are excluded like de
+    # "früher": each is also "earlier" or "before" in time ("ennen kylmempää
+    # säätä", before colder weather), which is current behaviour.
+    "fi": re.compile(
+        r"\b(?:kuten (?:ennen|aiemmin|ennenkin|aiemminkin)|(?:ennen|aiemmin) toimi"
+        r"|vanha(?:n|lla)? (?:sääntö|säännön|säännöllä|tapa|tavan|tavalla|käytös|käytöksen)"
+        r"|entise(?:n|stä|llä) tava)\w*", re.IGNORECASE),
+    "nb": re.compile(
+        r"\b(?:som før|som tidligere|fungerte (?:før|tidligere)|tidligere fungerte"
+        r"|(?:den|det) gamle (?:regelen|oppførselen|måten)|hittil|forhenværende)\b", re.IGNORECASE),
+    "da": re.compile(
+        r"\b(?:som før|som tidligere|fungerede (?:før|tidligere)|tidligere fungerede"
+        r"|(?:den|det) gamle (?:regel|adfærd|måde)|hidtil|forhenværende)\b", re.IGNORECASE),
 }
 R.check(
     "every shipped language names its change-history markers",
@@ -10920,7 +10933,8 @@ R.check(
 _PT_LABEL_PATH = re.compile(
     r"(^|\.)(name|title)$|\.(data|state|options|sections)\.[^.]+(\.name)?$"
 )
-_PT_QUOTED = {"de": re.compile(r"„([^“\n]{1,80})“"), "sv": re.compile(r"\"([^\"\n]{1,80})\"")}
+_PT_QUOTED = {"de": re.compile(r"„([^“\n]{1,80})“"),
+              **{_l: re.compile(r"\"([^\"\n]{1,80})\"") for _l in ("sv", "fi", "nb", "da")}}
 
 
 def _pt_labels(catalogue, card):
@@ -10957,8 +10971,10 @@ R.check(
     f"{_pt_english_left('de', _pt_planted)}",
 )
 
-# Titles are sentence case in English and Swedish (Home Assistant's style
-# guide): after the first word only a proper noun or an acronym is capitalised.
+# Titles are sentence case in English, Swedish, Finnish, Norwegian and Danish
+# (Home Assistant's style guide, and each language's own rule): after the first
+# word only a proper noun or an acronym is capitalised. German capitalises
+# every noun, so it has no such rule.
 _PT_PROPER = {"Heat", "Pump", "Optimizer", "Home", "Assistant", "Tibber", "Nord",
               "Pool", "Open", "Meteo", "Modbus", "Nibe"}
 
@@ -10977,7 +10993,8 @@ def _pt_title_case(catalogue):
     return sorted(bad)
 
 
-for _lang, _texts in (("strings", strings), ("en", files["en"]), ("sv", files["sv"])):
+for _lang, _texts in (("strings", strings),
+                      *((_l, files[_l]) for _l in ("en", "sv", "fi", "nb", "da"))):
     _pt_titles = _pt_title_case(_texts)
     R.check(
         f"{_lang}: every title is sentence case (D4-s3-06)",
@@ -10990,14 +11007,16 @@ R.check(
     and not _pt_title_case({"title": "Heat Pump Optimizer setup (DHW, Nord Pool)"}),
 )
 
-# One quote style per language (D4-s3-07): German writes „…“, English and
-# Swedish the straight quote. A straight quote right after "=" is markup (an
+# One quote style per language (D4-s3-07). German writes „…“. English,
+# Swedish, Finnish, Norwegian and Danish write the straight quote, and the
+# Nordic typographic forms ”…”, «…» and »…« are refused with the rest. A straight quote right after "=" is markup (an
 # HTML attribute in a card string), not copy. Every shipped language needs a
 # rule here, so a new one cannot ship without its own.
 _PT_STYLE_BAD = {
     "de": re.compile(r"(?<!=)\"[^\"\n]{1,80}\""),
     "en": re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”"),
-    "sv": re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”"),
+    **{_l: re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”|«[^»\n]{1,80}»|»[^«\n]{1,80}«")
+       for _l in ("sv", "fi", "nb", "da")},
 }
 _PT_BARE_C = re.compile(r"\b\d+(?:[.,]\d+)? C\b")
 
@@ -11046,6 +11065,9 @@ R.check(
     and _PT_STYLE_BAD["de"].search('<span class="cheaper">') is None
     and _PT_STYLE_BAD["en"].search("use “Control”") is not None
     and _PT_STYLE_BAD["sv"].search('använd "Styr"') is None
+    and _PT_STYLE_BAD["nb"].search("bruk «Styr»") is not None
+    and _PT_STYLE_BAD["fi"].search("käytä ”Ohjaa”") is not None
+    and _PT_STYLE_BAD["da"].search('brug "Styr"') is None
     and _PT_BARE_C.search("drops 1.5 C") is not None
     and _PT_BARE_C.search("drops 1.5 °C") is None,
 )
@@ -11102,21 +11124,36 @@ _LEGAL_NOTICE_MARKERS = {
     "en": ("experimental", "hobby project", "no warranty", "own risk"),
     "de": ("experimentelle", "Hobbyprojekt", "Gewährleistung", "eigenes Risiko"),
     "sv": ("experimentell", "hobbyprojekt", "garanti", "egen risk"),
+    "fi": ("kokeellinen", "harrastusprojekti", "takuu", "omalla vastuulla"),
+    "nb": ("eksperimentell", "hobbyprosjekt", "garanti", "eget ansvar"),
+    "da": ("eksperimentel", "hobbyprojekt", "garanti", "eget ansvar"),
 }
 _PROMISE_MARKERS = {
     "en": re.compile(r"\bguarant", re.I),
     "de": re.compile(r"garantier", re.I),
     "sv": re.compile(r"\bgaranter", re.I),
+    # fi: the verb "taata" (takaa, taataan, taattu); the notice's noun "takuu"
+    # (warranty) stays legal, as sv "garanti" does.
+    "fi": re.compile(r"\b(?:taat|takaa|takaam)", re.I),
+    "nb": re.compile(r"\bgaranter", re.I),
+    "da": re.compile(r"\bgaranter", re.I),
 }
 _LEGIONELLA_HEALTH_MARKERS = {
     "en": re.compile(r"kill|bacteri|recommend|\brules?\b|regulat|\d\s*°\s*C", re.I),
     "de": re.compile(r"abget|bakteri|empfehl|empfohlen|regel(?!mäßig)|vorschrift|verordnung|\d\s*°\s*C", re.I),
     "sv": re.compile(r"döda|bakteri|rekommend|regel(?!bund)|regler|föreskrift|\d\s*°\s*C", re.I),
+    # fi "säännöllinen" (regular) shares the stem of "säännöt" (rules).
+    "fi": re.compile(r"tappa|tuhoa|bakteer|suosit|sääntö|säännö(?!lli)|määräy|\d\s*°\s*C", re.I),
+    "nb": re.compile(r"drep|bakteri|anbefal|regel(?!m)|regl|forskrift|\d\s*°\s*C", re.I),
+    "da": re.compile(r"dræb|bakteri|anbefal|regel(?!m)|regl|forskrift|bekendtgørelse|\d\s*°\s*C", re.I),
 }
 _LEGIONELLA_DEFER_MARKERS = {
     "en": ("local guidance", "installer"),
     "de": ("örtlichen Vorgaben", "Installateur"),
     "sv": ("lokala riktlinjer", "installatör"),
+    "fi": ("paikalli", "asentaja"),
+    "nb": ("lokale retningslinjer", "installatør"),
+    "da": ("lokale retningslinjer", "installatør"),
 }
 # Every config/options data_description key naming legionella, prefill steps
 # excluded, is one of two kinds; the split is a design choice. A deciding
@@ -11141,6 +11178,12 @@ _LEGIONELLA_MARKER_PROBE = {
            ("regelmäßig", "Regelmäßig aufgeheizt", "örtlichen Vorgaben")),
     "sv": (("60 °C", "60°C", "Dricksvattenreglerna", "regel", "regler", "föreskrifter"),
            ("regelbundet", "Regelbundet", "lokala riktlinjer")),
+    "fi": (("60 °C", "60°C", "Talousvesisäännöt", "sääntö", "määräys", "suositus"),
+           ("säännöllisesti", "Säännöllisesti", "paikalliset ohjeet")),
+    "nb": (("60 °C", "60°C", "Drikkevannsreglene", "regel", "regler", "forskrift"),
+           ("regelmessig", "Regelmessig", "lokale retningslinjer")),
+    "da": (("60 °C", "60°C", "Drikkevandsreglerne", "regel", "regler", "bekendtgørelse"),
+           ("regelmæssigt", "Regelmæssigt", "lokale retningslinjer")),
 }
 _probe_wrong = [
     f"{lang}:{text!r}"
@@ -11149,7 +11192,7 @@ _probe_wrong = [
     if bool(_LEGIONELLA_HEALTH_MARKERS[lang].search(text)) != want
 ]
 R.check(
-    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on regularly, regelmäßig and regelbundet (null control)",
+    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on each language's word for regularly (null control)",
     not _probe_wrong,
     ", ".join(_probe_wrong),
 )
@@ -14761,12 +14804,18 @@ _FAM_ROWS = [
     for _key in _ents
 ]
 _FAM_SV_TAIL = str.maketrans({"å": "z\u0001", "ä": "z\u0002", "ö": "z\u0003"})
+_FAM_NO_TAIL = str.maketrans({"æ": "z\u0001", "ø": "z\u0002", "å": "z\u0003"})
 _FAM_COLLATION = {
     "en": lambda _n: _n.casefold(),
     "sv": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
     # DIN 5007-1, the order HA's de frontend gives: an umlaut sorts as its
     # base vowel (casefold already folds ß to ss).
     "de": lambda _n: _n.casefold().translate(str.maketrans("äöü", "aou")),
+    # The Finnish alphabet ends z, å, ä, ö (as Swedish); Norwegian and Danish
+    # end z, æ, ø, å.
+    "fi": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
+    "nb": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
+    "da": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
 }
 R.check(
     "every shipped language has a collation for the family check",
@@ -29015,7 +29064,7 @@ _ptp_claiming = sorted(
 R.check(
     "no dhw_preheat sentence claims a price and no dhw_window sentence "
     "claims the present, in any language",
-    not _ptp_claiming and set(narrative_mod.TEMPLATES) >= {"en", "sv", "de"},
+    not _ptp_claiming and set(narrative_mod.TEMPLATES) >= set(SHIPPED_LANGS),
     f"claiming: {_ptp_claiming}",
 )
 

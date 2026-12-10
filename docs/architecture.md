@@ -315,8 +315,11 @@ custom_components/heatpump_optimizer/
 ├── services.yaml         # The 16 service definitions
 ├── strings.json          # UI strings
 ├── translations/
+│   ├── da.json           # Danish
 │   ├── de.json           # German
 │   ├── en.json           # English
+│   ├── fi.json           # Finnish
+│   ├── nb.json           # Norwegian Bokmål
 │   └── sv.json           # Swedish
 └── manifest.json         # Integration manifest
 ```
