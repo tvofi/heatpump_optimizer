@@ -4,3 +4,4 @@
 1796872165 HB alive
 1796872605 CKPT head checks green; body drafted; prepr scoped running snapshot 25f9f233e522
 1796872768 HB alive
+1796873017 DONE handoff 4c658176 body 958572f8: verify_eight routed through source_swapped, entities arm killed by guard revert
