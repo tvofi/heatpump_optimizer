@@ -2237,7 +2237,7 @@ def _dhw_space_starts(guess: np.ndarray, init_base: np.ndarray, reference_power:
     first solve (``r11_two_descent_arm_scan.py``).
     """
     def ranked(energy_kwh: float) -> np.ndarray:
-        return np.minimum(_price_ranked_start(prices, energy_kwh, p_max, dt), headroom)
+        return np.asarray(np.minimum(_price_ranked_start(prices, energy_kwh, p_max, dt), headroom), dtype=float)
 
     energy = float(np.sum(np.minimum(init_base, headroom)) * dt)
     ref_kwh = float(np.sum(np.minimum(reference_power[: len(headroom)], headroom)) * dt)
