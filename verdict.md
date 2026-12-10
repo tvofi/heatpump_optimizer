@@ -1,0 +1,31 @@
+Fix review: merge dcce82f306244108539711507f4c42ef06012ddc
+
+bus-nonce: bdec2d39e3cb63ac00ba5412532b69f2
+pending-ci: gate
+
+## Scope
+
+Round 5 over this PR. It is a delta review over f5915d2e52, whose round-4 verdict blocked on a `tests/features_plan.py` conflict with main. `review_carry.py f5915d2e52 dcce82f306` prints `FRESH-REVIEW`, because 77983ad6c9 is a hand merge (`ev/review_carry.txt`). The delta has three parts: 77983ad6c9 (main 513331e0b9 merged by hand), 7f8d1d8902 (that head merged in), and dcce82f306 (main 3fe682eb28 merged automatically). Contract currency: `git diff $(merge-base)...origin/main -- dev/governance/roles/` is empty.
+
+## Evidence
+
+- Round 4's block is resolved. `git show --remerge-diff 77983ad6c9 -- tests/features_plan.py` keeps both sections: the PR's `R11-OUTSIDE-HYBRID-SOURCE-P2 part 2` and main's #4167 heat-price section with its #4201 D12 rows. The resolution only removes the conflict markers and closes the PR section's `R.check(` with `)` (`ev/resolution_77983ad6c9.diff`). No other file conflicted. `tests/structure_budgets.json` merged through LEDGER-MERGE (`resolved`).
+- Merge with main: `git merge-tree --write-tree origin/main dcce82f306` exits 0 at origin/main 3fe682eb28, which is the head's own merge base (`ev/merge_tree.txt`).
+- At the head, Haswell: `tests/features_plan.py` prints `ALL 211 FEATURE CHECKS (PLAN SEAM) PASSED` (`ev/features_plan.txt`), and `tests/features_inputs.py` prints `ALL 57 FEATURE CHECKS (inputs) PASSED` (`ev/features_inputs.txt`). Across the kernels, `cloud-setup.sh --kernels python3 tests/features_plan.py` gives: `cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`, each printing `ALL 211 FEATURE CHECKS (PLAN SEAM) PASSED` (`ev/kernels_plan.tail`).
+- Mutation re-proof at the head (step 1). I ran my own line reverts on a detached worktree, each line restored to its merge-base text, under the body's killing scripts (`ev/mut_*.diff`, `ev/mut_*.log.tail`, `ev/mut_summary.txt`):
+  - `coordinator.py:5130` (`return probe.value > 30.0`) is killed by `tests/features_inputs.py`, 3 of 57 failing. All three are the part E unit-reading checks: power above 100 W, unitless 0/1, and degC/degF/energy.
+  - `optimizer.py:3814`: the batched objective without the source's fuel is killed by `tests/features_plan.py`, 3 of 211 failing. One is the part 2 "fuel priced inside the objective" check. One is "the fuel is never in predicted_cost". The third is the batch twin equalling the scalar objective (`[scalar 11.165... batch 6.202...]`). These fail for the reason the fix states.
+  - `optimizer.py:5578`, `:5800` and `:6051` (the walk's `source_kw` unpacked back to `_`) are each killed by `tests/features_plan.py`.
+  - The disclosure for the table above: my first pass at the four optimizer reverts never applied, because a sed typo left the diff empty, and they "survived" on the unmutated tree. I discarded those four lines (marked in `ev/mut_summary.txt`) and re-ran them with the diffs shown.
+- `vacuous_probe.py` at the head exits 1 with rule C `LINE-REVERT UNMEASURED` for those same five lines, at `coordinator.py:5130` and `optimizer.py:3814/5578/5800/6051` (`ev/vacuous_probe.txt`). The body records them at pre-merge line numbers (5124, 3783, 5559, 5781, 6030), and its `## Head` lists 3814/5578/5800/6051 in prose, which the probe does not match. Main's merges moved the lines; the code did not change. Each of the five is measured killed above, so the probe's lines are answered by measurement and do not make the PR vacuous. Rule A 0, rule B 0.
+- Production delta (step 12 widening): the only production change since the reviewed head is main's own code. Round 4 deferred one check to this round: how #4067's `fuel_sek_per_kwh` saving interacts with this PR's `source_cost`. At the head, `_planned_fuel_sek` keys only `WOOD_SOURCE` to `external_heat_kw`. The priced source's fuel is reported only in `source_fuel_cost`, outside `predicted_cost` and the saving. The coordinator builds no `ForecastSeries.second_source` (its only `series(...)` call passes `external_heat_kw` and the wood fuel map, `coordinator.py:1621`/`:6187`), so no production install reaches the source. There is no double-count and no reachable path today. The body routes the saving plug-in to P4 (its `## Forward-carry`, `Carry: R11-OUTSIDE-HYBRID-SOURCE-P4`).
+- Structure: `tests/structure.py` at the head prints `STRUCTURE RATCHET PASSED`, with class_excess_loc 16998 <= 16998 and module_excess_loc 21608 <= 21608 (`ev/structure.txt`). The raise sits at exactly the measured figure, with no slack. It is the PR's own raise summed with main's deltas by LEDGER-MERGE, under mandate 6893738184 as judged in earlier rounds.
+- Untouched (step 5, step 4): `VERSION`, `manifest.json`, `RELEASE_NOTES.md`, `tests/golden/claimed_drift.txt` and `tests/golden/card_claimed_drift.txt` show no three-dot diff against the merge base. No fixture was moved or claimed.
+- D12: the body's 24-row part 2 matrix and its part E unit matrix are unchanged by this delta. They pass inside the 211 and 57 above.
+- CI: `merge_train.py classify dcce82f306 --pr 4202` read `WAIT dcce82f306244108539711507f4c42ef06012ddc pending: gate red: none` (rc 3) at every poll from 21:08 to 21:34Z, about 27 minutes. At 21:35Z the `tests / fast`, `closures`, `replay`, `typing` and `coverage` jobs were still queued, and `mutation` and `instrument-self-tests` were in progress. The review is complete, so this verdict carries `pending-ci: gate` and the relay posts it only once CI is green at this head (`ev/classify.log`, `ev/check_runs.txt`). Owed set: `ev/owed_reds.txt`. `budget-raise-gate` is red by design until the raise is approved at this head; it is named in the body's `## Red checks`.
+- Finder's harness: none (outside request #4001), as in rounds 1–4.
+- Comms: seat_comms init printed `resumed 20e3ac9982c1`. No inbox command arrived.
+
+## Findings
+
+- This is round 5 over this PR. fix-review.md owes a re-cut from the fourth round. Rounds 2–4 blocked on main's reds and main's conflict, not on this PR's code, and this round's measurements pass. The orchestrator decides whether a re-cut applies. Carry: dismissed: a routing decision for the orchestrator, not a defect of this pull request

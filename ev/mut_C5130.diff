@@ -1,0 +1,14 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index fed79b474e..fb74d787a7 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -5127,7 +5127,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         probe = reader.read(CONF_EXTERNAL_HEAT_ENTITY)
+         if probe.ok and probe.value is not None:
+             self._external_probe_stale_warned = False
+-            return extheat.reading_of(probe.value, probe.unit)
++            return probe.value > 30.0
+         if probe.stale:
+             # Warned once per outage, not once per cycle: a probe that has
+             # gone quiet stays quiet, and a line every five minutes for days
