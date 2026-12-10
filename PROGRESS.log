@@ -46,3 +46,4 @@
 1796926041 DONE returned blocked f362b919 ci-red on probe/rev-4192-5aa87d51 5f048dc8
 1796935149 HB alive
 1796935214 CKPT packet rendered; delta scoped: 8c1d5df9 (prior-block fix), 10b4e438, fe565991, main merges snapshot a4c8a723e450
+1796935473 CKPT prior block resolved: layout mutants killed snapshot 19ced2a6e18b
