@@ -1,22 +1,18 @@
-Design review: revise e1973c028074880b4b85283255b0ae5614ee9c54 class-open
+Design review: approve 0e7fd595acab73867b1776a4ddc0c9c053e5330c
 
-Reviewed from a detached worktree at e1973c0280, judged against base 44bcd608243a2333aecde2f6be61460c67f2bc58. The note names 84b68dc994, an ancestor of the base. `git diff 84b68dc994 44bcd608 --` on store.py, ledger.py, coordinator.py, tariff.py, draw_range.py, dhw_learning.py, comfort_learning.py, away.py, debugger.py, accuracy.py and tests/finite_boundary.py is empty, so the note's revalidation holds at the base.
+Round 2. Reviewed from a detached worktree at 0e7fd595ac, judged against base 44bcd608243a2333aecde2f6be61460c67f2bc58. The only change since e1973c0280 is in design.md: the base line, the revision-2 header and section 3's part-3 thermal table, T1 to T8.
 
-Revise point (owner order 2026-12-04, D12 matrix):
-- design.md:43-61 (section 3 matrix), class-open: axis d12 unenumerated. Part 3's thermal half owns 13 `_A6_CELL_SPENT` entries, and the matrix has rows for only 3 of their subtrees. Reachable subtrees with no row:
-  (a) `thermal_learning:flow_bias/bias_k` and `flow_bias/samples`. Populated only when CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY gives a fresh supply (coordinator.py:966-968), and skipped when the mixing valve throttles without two_zone_enabled (coordinator.py:970). Rows wanted: supply sensor present and absent, and mixing valve throttling with and without two zones.
-  (b) `thermal_learning:measured_cop/at` and `measured_cop/cop`. Gated by CONF_POWER_ENTITY or a heat-energy counter (coordinator.py:5287-5290), not by DHW. The matrix has a row only for `measured_cop/dhw_temp`.
-  (c) `thermal_learning:cop_baseline_measured/4/#`, the non-DHW bucket. Only `4:dhw` has a row.
-  (d) `thermal_learning:capacity_envelope/*`. The matrix names CONF_COMPRESSOR_FREQ_ENTITY as its populating cell. Its writer is gated by `capacity_curve_enabled` and a measured power (coordinator.py:9075-9078). CONF_COMPRESSOR_FREQ_ENTITY is right for `freq_map` only, so split the row: capacity_envelope by capacity_curve_enabled and power present or absent, freq_map by the frequency entity.
-  Fix wanted: one present row and one absent row for each subtree above. The absent row is the domain arm's `round-trips unchanged` null control, as the note already states for declaration-only parts.
+Round-1 points, each checked against coordinator.py and tests/finite_boundary.py at the base:
+- (a) flow_bias: answered by T1 to T3. `_fold_flow_lift` (coordinator.py:936) returns on a None `last_supply_c` (:967-968), on a throttling valve without two zones (:970) and below `power_floor_kw` (:973), before `_flow_bias.observe` (:991). The present and absent rows match these gates.
+- (b) measured_cop at/cop: answered by T4 and T5. `COP_REFUSED_NO_POWER` is gated on power or a heat counter (:5287-5288). `cop_sample` gates `record` (:5345, :5381-5382). The counter path reaches the same tail through :1217.
+- (c) cop_baseline_measured `4`: answered by T6 and T6b. `_observe_cop_health` sits beside `record` (:5383).
+- (d) capacity_envelope split from freq_map: answered by T7 and T8. `_fold_capacity_envelope` returns on `capacity_curve_enabled` and on `_measured_power is None` (:9075-9078). `_freq_mode` returns `unconfigured` only when both frequency keys are absent (:10507-10511).
+- Coverage: T1 to T8 together cover all 13 `thermal_learning:` entries of `_A6_CELL_SPENT` (tests/finite_boundary.py:2207-2219), and no entry is left without a row.
 
-Checked and sound:
-- Seam: one owner per store loader, as in note 3, section 2. No new write path.
-- The brief correction is right: part 0 merged as #4011, part 4 as #4080 and part 5 as #4170.
-- Table: 80 entries at the base by store (ledger 36, accuracy 24, thermal_learning 13, debug 3, dhw_draws 2, away 1, price_model 1). This equals the note's Figures, and `_A6_CELL_SPENT` read at the base gives the same keys.
-- The `order_free` field exists in store.py `Domain` (store.py:208, :222), and no declaration carries it yet, as the note states.
-- Evidence plan: inherited unchanged from note 3, section 6. No golden or claim file is touched.
-- Sibling designs: no open design/* ref names `_A6_CELL_SPENT`, `_stored_peaks`, `restore_override` or `async_load_draws`. No second design claims this seam.
-- Cost: unchanged from the approved L design.
+Points still sound from round 1 and unchanged by this diff: the seam, the brief correction, the 80-entry table, the `order_free` field, the evidence plan, the sibling designs and the cost.
+
+Notes for the fixer (carried, not revise points):
+- design.md section 3, T4 and T7 say `record`, `_observe_cop_health` and `_fold_capacity_envelope` are called "in `_fold_measured_cop`". At the base they are called in its tail `_fold_cop_evidence` (coordinator.py:5334, :5381-5385), which line 1217's counter-span close also reaches. Confirm the writer there in the body's step-5 trace. Carry: R11-SEAM-store-cells-loaders-P2 (item 8b287256)
+- design.md section 3: the thermal table was spliced into the middle of the main matrix. Rows 6 (away) and 7 (debug) now follow the thermal table's closing paragraph with no header, so they do not render as a table. Read them as rows of the main matrix. Carry: R11-SEAM-store-cells-loaders-P2 (item 8b287256)
 
 No decisions routed.
