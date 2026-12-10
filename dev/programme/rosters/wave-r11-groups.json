@@ -17871,6 +17871,57 @@
     "custom_components/heatpump_optimizer/thermal_model.py",
     "tests/features_inputs.py"
    ]
+  },
+  {
+   "group": "R11-D4-WHATIF-REFUSED-TEXT",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "high",
+   "size": "S",
+   "wave": 1,
+   "issues": [
+    3798
+   ],
+   "fixes": [
+    3798
+   ],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "brief": "Closes issue #3798's last open site. The card's what-if panel, on a refused simulation result (the result branch, not the catch branch), still splices the coordinator's English refusal text into errors.could_not_simulate, so a non-English user reads English. The refusal text comes from the what-if refusal the coordinator raises when a simulation is refused. Give each refusal a translation key carried in the result, translate it in the card, and pin it with a test that fails at the merge base. Also classify, at your merge base, every services.py site issue #3798 lists and fix any still open in the same PR. The card's service-failure fallback to the raw error message when Home Assistant sends no key is out of scope. D12: a combination matrix over the refusal kinds and the card languages, with a null control (an accepted simulation renders unchanged). The PR body says Closes #3798.",
+   "enumeration": "grep -n \"_replay_step\\|room_temperature\" custom_components/heatpump_optimizer/coordinator.py",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-d4-whatif-refused-text",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer (opus, cloud) now; issue #3798 closes at merge",
+    "note": "cut 2026-12-10 by standing-dispatch on the orchestrator order: #3798 remainder (one open site on main) after R11-SEAM-SERVICE-ERROR-KEYS closed at base by #4196; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER): overlap admitted: coordinator.py what-if refusal sites only; the clamped-floor and hybrid-P4 groups own other coordinator.py stages"
+   },
+   "carry": [],
+   "source": "audit",
+   "files": [
+    "custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/whatif.py",
+    "custom_components/heatpump_optimizer/services.py"
+   ]
   }
  ]
 }
