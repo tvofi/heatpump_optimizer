@@ -1,10 +1,21 @@
-review_carry: e9128ab0f -> e5de5d12c  main=origin/main
-  branch-only commits: 6
-  why: cea34b58ba2551d4ce3484bdf582d55725b079f4 resolves tests/golden/claimed_drift.txt to something other than the union of its parents or main's driver output on them
+review_carry: e9128ab0f -> 35c993fb6  main=origin/main
+  branch-only commits: 17
+  why: 35c993fb6ba19da673cac0ebcde53411136c8e0b leaves the merge-driver file tests/golden/claimed_drift.txt other than main's at 3fe682eb2, on a head that is no branch tip of origin
   459858e56  ci: merge main
   00ecd22b3  ci: merge main
   cea34b58b  Merge origin/main into fix/r11-d17-lower-setpoint-max
   fad035b06  structure: record class_excess_loc 16929 -> 16928
   a6d202867  Merge commit 'fad035b061e0e5f3c8a8c0047b407bb3c97db00e' into fix/r11-d17-lower-setpoint-max
   e5de5d12c  Merge remote-tracking branch 'origin/main' into fix/r11-d17-lower-setpoint-max
+  1dfd1b9af  ci: merge main
+  509fd5025  Merge remote-tracking branch 'origin/main' into fix/r11-d17-lower-setpoint-max
+  4feca7938  structure: record class_excess_loc 16928 -> 16927, module_excess_loc 21478 -> 21477
+  dbcb745c4  Merge commit '4feca79382eafa6dcd2ade010e3b7befc277231f' into fix/r11-d17-lower-setpoint-max
+  f9364d2b9  ci: merge main
+  99ede5657  ci: merge main
+  55b82e766  Merge remote-tracking branch 'origin/main' into HEAD
+  efce1e385  ci: merge main
+  00c2ca96c  ci: merge main
+  3410f56b3  Merge commit '55b82e766a5c00b6845d902dfac2d2e40db1e383' into fix/r11-d17-lower-setpoint-max
+  35c993fb6  ci: merge main
 review_carry: FRESH-REVIEW

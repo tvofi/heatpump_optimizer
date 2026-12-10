@@ -1,0 +1,40 @@
+2026-12-10T22:22:49.4015878Z [36;1mfi[0m
+2026-12-10T22:22:49.4016043Z [36;1mif [ -n "$PINNED" ]; then[0m
+2026-12-10T22:22:49.4016261Z [36;1m  git checkout "$PINNED" -- 'tools/ci/*.py'[0m
+2026-12-10T22:22:49.4016502Z [36;1m  echo "programs restored from $PINNED"[0m
+2026-12-10T22:22:49.4016701Z [36;1mfi[0m
+2026-12-10T22:22:49.6740766Z shell: /usr/bin/bash -e {0}
+2026-12-10T22:22:49.6741021Z env:
+2026-12-10T22:22:49.6741234Z   PINNED: 3fe682eb283976047bcb9c9900f2a87886bb389a
+2026-12-10T22:22:49.6741476Z   INPUT_BASE: 
+2026-12-10T22:22:49.6741631Z ##[endgroup]
+2026-12-10T22:22:49.7957408Z programs restored from 3fe682eb283976047bcb9c9900f2a87886bb389a
+2026-12-10T22:22:49.7993755Z ##[group]Run python3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"
+2026-12-10T22:22:49.7994180Z [36;1mpython3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"[0m
+2026-12-10T22:22:49.8009556Z shell: /usr/bin/bash -e {0}
+2026-12-10T22:22:49.8009758Z env:
+2026-12-10T22:22:49.8011611Z   GH_TOKEN: ***
+2026-12-10T22:22:49.8011786Z   PR: 4148
+2026-12-10T22:22:49.8011934Z   BASE: main
+2026-12-10T22:22:49.8012082Z   KIND: code
+2026-12-10T22:22:49.8012362Z   WORKSET: arch-score budget-raise-gate codeql governance hassfest pr-contract tests validate
+2026-12-10T22:22:49.8012697Z   FAST_SHARDS: ["1/4","2/4","3/4","4/4"]
+2026-12-10T22:22:49.8012888Z ##[endgroup]
+2026-12-10T22:22:51.9662080Z FAIL tests / closures: failure (this run)
+2026-12-10T22:22:51.9806566Z ##[error]Process completed with exit code 1.
+2026-12-10T22:22:51.9915688Z Post job cleanup.
+2026-12-10T22:22:52.0571656Z [command]/usr/bin/git version
+2026-12-10T22:22:52.0600992Z git version 2.56.1
+2026-12-10T22:22:52.0623397Z Temporarily overriding HOME='/home/runner/work/_temp/1cc59a7f-f625-4598-84e0-4685a72fe677' before making global git config changes
+2026-12-10T22:22:52.0624198Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T22:22:52.0626332Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-10T22:22:52.0649751Z Removing SSH command configuration
+2026-12-10T22:22:52.0654196Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T22:22:52.0678207Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T22:22:52.0885029Z Removing HTTP extra header
+2026-12-10T22:22:52.0888515Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T22:22:52.0912442Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T22:22:52.1113254Z Removing includeIf entries pointing to credentials config files
+2026-12-10T22:22:52.1118034Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T22:22:52.1139832Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T22:22:52.1440094Z Cleaning up orphan processes
