@@ -87,6 +87,17 @@
   ok   a tank's coast between two temperatures depends only on their height above its room
   ok   half a kelvin above its room, a tank's standby rate is the rate x 0.5 / 25 in a 20 and an 8 °C room
   ok   a tank below its room is modelled with no standby cooling, never a negative one
+  ok   a snapshot's cooling rate restores into the standby model, and a draw folds the fall beyond it
+Unexpected error fetching prices: no HTTP session available in the test stub
+Traceback (most recent call last):
+  File "/root/wt/custom_components/heatpump_optimizer/coordinator.py", line 6746, in _fetch_tibber_prices
+    else async_get_clientsession(hass)
+         ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/root/wt/tests/hastub/homeassistant/helpers/aiohttp_client.py", line 5, in async_get_clientsession
+    raise RuntimeError("no HTTP session available in the test stub")
+RuntimeError: no HTTP session available in the test stub
+Error fetching heatpump_optimizer data: Unexpected error fetching prices: no HTTP session available in the test stub
+  ok   an explicit DHW cooling rate resets the coordinator's standby model to it
   ok   no hot-water tank: no sweep in any room; the buffer and hot-water rates seed the same in every room
   ok   on its ceiling the clamp buys the standing loss: 8 °C room / 20 °C room = (60 - 8) / (60 - 20)
   ok   the setpoint sweep's standby depends on the band's mean height above the room alone
@@ -105,4 +116,28 @@
   ok   a realised value equal to the planned one costs no swap simulation, and one differing by exactly the 1e-9 tolerance is swapped
   ok   a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped
 
-ALL 92 FEATURE CHECKS (MODEL SEAM) PASSED
+-- a COP sensor answers alone for COP evidence, and the COP learner can be turned off (R11-OUTSIDE-COP-SOURCE part 2, #4002)
+  ok   read_cop takes a reading inside 0.5..10 inclusive and none just outside; an unset slot is not read
+  ok   through the input reader a unitless COP state reads as itself; one re-reported and then silent past 30 min, and an idle 0, are no reading
+  ok   probe_install: a COP sensor's ratio is measured unless marked an estimate, whatever the power meter's class; its hot-water flag is its own and falls back to the heat reading's
+  ok   a capability built without the probe claims no COP sensor, no estimate and no hot-water cover; a sensor's health sample on the default curve keys the sensor's space baseline
+  ok   the options flow refuses a COP sensor with neither a power meter nor a heat counter, judged only on a save that touches one of the three keys
+  ok   a sensor reading 1.2 x the modelled COP targets 1.2 x the scale, and one reading the model leaves it (null control); over a heat meter reading 0.8 x the sensor answers, while the meter alone lowers it
+  ok   over flow-meter heat the sensor answers as over a thermal meter; under a performance map it trains the map's scale alike, and a reading equal to the map's COP leaves it (null)
+  ok   a COP sensor's reading is judged at the supply it ran at, as a heat reading is; with no reading the reference is the plan's price (null)
+  ok   a configured sensor with no reading refuses no_cop_reading with a heat reading present, never falling back to the heat or the inference; with no sensor the inference still folds (null)
+  ok   an estimate-class sensor trains the scale but records no measured COP and no health-watch sample; a meter-class one records both, under the sensor's own baseline, apart from a heat meter's
+  ok   the grade's evidence reads a COP sensor's hot-water baseline as hot water and its space one as space, as it reads a heat meter's
+  ok   a hot-water interval records the sensor's hot-water baseline only where its own flag, or the heat reading's it falls back to, says it sees that circuit
+  ok   the published observability names a COP sensor, metered or an estimate; without an electric figure it still needs a meter; an install without one reads as before (null control)
+  ok   the COP learner turned off refuses every interval, before the power check, and loads no learned scale: the plan prices the configured one; on, the stored scale loads (null)
+  ok   a COP-sensor install never judges draw tracking or probes the ask: 672 flat cycles off the ask with a dead sensor refuse no_cop_reading at the configured scale, the probe idle; with a reading each cycle folds it; without the sensor the same cycles probe and latch draw_off_ask (null)
+  ok   a released held interval on a COP-sensor install never folds the cycle's reading: it refuses no_cop_reading
+  ok   an unavailable, stale or missing COP sensor read through the input reader freezes the COP fold on its own key (learners_frozen, the reason naming heat_pump_cop_entity, the frozen tally counted) and runs no held release nor probe step; an idle 0 refuses no_cop_reading unfrozen, and a live reading folds (null)
+  ok   the span's sensor COP is the electric-weighted mean, read only at its turn; a reading without electricity weighs nothing; the next span starts empty, and the persisted flow bias carries none of it
+  ok   a cycle's electricity is the power reading over the cycle, else the electric counter's step (0 kWh for a counter that held); a counter running backwards, or no figure at all, is none
+  ok   a counter span folds the sensor's electric-weighted mean once, at its close, weighed by the power reading or, without one, the electric counter's step; a span with no reading refuses no_cop_reading
+  ok   with the COP learner off no counter span folds: every cycle and every span close reads cop_learning_off
+  ok   a span frozen or refused at its close still drops its readings, so the next span folds its own alone
+
+ALL 116 FEATURE CHECKS (MODEL SEAM) PASSED
