@@ -16772,7 +16772,7 @@
     "stage": "done",
     "branch": null,
     "note": "Closed 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 5): fixed by #4199 (e2b49cb85b): tools/ci/codescan_wait.py:108-120 carried_over() reads a completed job started before the attempt as carried over; --self-test 28 checks, 0 failed at origin/main. No PR.",
-    "commit": "e2b49cb85b"
+    "commit": "b41ca1724e"
    }
   },
   {
