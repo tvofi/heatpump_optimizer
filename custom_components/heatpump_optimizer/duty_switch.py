@@ -659,8 +659,9 @@ def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | No
     if leg is not None and current is not None:
         released = rec.leg_observed and duty not in (current, "defrost", None)
         return None if released else (current, leg[1], leg[2], False)
-    seen = duty in ("space", "dhw") and since is not None and utc_elapsed_seconds(now, since) >= 0.0
-    return (duty, since, None, True) if seen else None
+    if duty not in ("space", "dhw") or since is None or utc_elapsed_seconds(now, since) < 0.0:
+        return None
+    return duty, since, None, True
 
 
 def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:
