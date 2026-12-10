@@ -22,3 +22,4 @@
 1796878905 DONE blocked f7ec56a116 ci-red-inherited: instrument-self-tests red via main 8203fe, green merged with d30c3c1; verdict 7ff841a8db
 1796898667 HB alive
 1796898728 CKPT packet rendered; classify unreadable (GraphQL 403) snapshot ded4d4fbf14b
+1796898811 CKPT worktree at head; delta read: main merges + comment-only resolution snapshot 706b39c7b658
