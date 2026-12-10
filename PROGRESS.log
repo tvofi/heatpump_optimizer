@@ -14,3 +14,4 @@
 1796879667 DONE verdict pushed: Fix review: merge 70bdaf37 (pending-ci: gate) on probe/rev-4211-7d27f17b @ 4edded32
 1796901305 HB alive
 1796901400 CKPT delta read: prod+test diff identical to 421a03bc; claim file hand-resolved snapshot babd362befe8
+1796901844 CKPT mutants killed, vp pass, kernels red on none; env_drift running snapshot 834c0c23b3b6
