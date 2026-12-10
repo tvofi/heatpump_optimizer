@@ -324,7 +324,6 @@ from .ledger import (
     explain_metered,
     freeze_month_report,
     month_key,
-    restate_total,
     roll_receipts,
     stored_reports,
 )

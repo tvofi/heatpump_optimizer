@@ -308,6 +308,13 @@ def _aware(stamp: Any) -> bool:
         return False
 
 
+def _overrides(name: str, raw: Any, admit: Callable[[str, Any], bool]) -> dict[str, Any]:
+    """A tile's stored overrides, each its own record: a bad one costs only itself."""
+    if not isinstance(raw, Mapping):
+        return {}
+    return {"overrides": {k: v for k, v in raw.items() if admit(name, {"overrides": {k: v}})}}
+
+
 def restore(out: dict[str, dict[str, Any]], raw: Any, admit: Callable[[str, Any], bool]) -> None:
     """Load the ledger store's tiles into the book ``out``, each field and
     each day admitted on its own, so one bad day costs that day and not the
@@ -320,8 +327,7 @@ def restore(out: dict[str, dict[str, Any]], raw: Any, admit: Callable[[str, Any]
             continue
         days = [d for d in tile["days"] if isinstance(d, dict) and admit(name, {"days": [d]})]
         kept = {k: v for k, v in tile.items() if k not in ("days", "overrides") and admit(name, {k: v})}
-        if isinstance(overrides := tile.get("overrides"), Mapping):  # each override is its own record
-            kept["overrides"] = {k: v for k, v in overrides.items() if admit(name, {"overrides": {k: v}})}
+        kept.update(_overrides(name, tile.get("overrides"), admit))
         if not _aware(kept.get("computed_at")):
             kept.pop("computed_at", None)  # a naive stamp is no instant (F3.1)
         if days:
