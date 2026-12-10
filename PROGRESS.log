@@ -44,3 +44,4 @@
 1796876207 HB alive
 1796876812 HB alive
 1796877011 CKPT handoff code e8f84f7b52; body_push CARRY-LANDED, BLOCKED.md pushed snapshot f2b3de6a75d0
+1796877015 DONE code e8f84f7b52 on handoff/; body_push exit 4 CARRY-LANDED (3 carries for the relay); BLOCKED.md on handoff-wip
