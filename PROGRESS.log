@@ -4,3 +4,4 @@
 1796862956 CKPT mutants M1-M4 killed, vacuous probe PASS, claims-only ok, guard_pins ok; env_drift --all running, CI WAIT snapshot f68098bdbc35
 1796863346 HB alive
 1796863951 HB alive
+1796864176 DONE returned blocked ci-red at 421a03bc: verdict 30efcfbf on probe/rev-4211-5dc0b738; diff review clean, reds are main's
