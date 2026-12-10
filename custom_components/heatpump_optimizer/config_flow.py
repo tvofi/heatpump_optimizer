@@ -3417,11 +3417,6 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     _OPTIONAL_ENTITY_KEYS = tuple(
         dict.fromkeys(row.key for row in _OPTION_FIELDS if row.default is _STORED)
     )
-    _ENTITIES_PUMP_KEYS = tuple(
-        row.key
-        for row in _OPTION_FIELDS
-        if row.step == "entities_pump" and row.default is _STORED
-    )
 
     _ADVANCED_LABEL = "Advanced settings"
 

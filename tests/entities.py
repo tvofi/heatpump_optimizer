@@ -8245,7 +8245,7 @@ for _key in _PUMP_PAGE_KEYS:
     )
     R.check(
         f"{_key} can be cleared again once set",
-        _key in options._ENTITIES_PUMP_KEYS,
+        config_flow._clear_absent({}, "entities_pump", {_key: "sensor.stored"}).get(_key, "kept") is None,
         "options merge over setup data, so an absent key restores the old value",
     )
 # The card-slot subset: these four have a row in ``topology._SLOTS``, so the
