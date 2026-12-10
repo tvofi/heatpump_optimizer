@@ -1,0 +1,6 @@
+counts head/branch/main/base 217 238 217 238
+main removed 21 main added 0 branch added 0 branch removed 0
+head keys == expected 3-way set: True missing [] extra []
+main removals by file Counter({'coordinator.py': 21})
+value mismatches 0
+unowned at head 0
