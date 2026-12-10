@@ -1,2 +1,3 @@
 1796935172 INIT r11-rev-4230
 1796935220 HB alive
+1796935284 CKPT mutation proof re-run: head 0, base UNDER-SCOPED, closure.py-reverted #357 snapshot 0dccd2290634
