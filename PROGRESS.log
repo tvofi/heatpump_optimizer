@@ -11,3 +11,4 @@
 1796933125 HB alive
 1796933731 HB alive
 1796933902 DONE handoff fe565991 + body 897c9da6; entities/card/harness_headers green at merged head
+1796934322 DONE returned: handoff fe565991, body 897c9da6; wip ref delete refused by proxy
