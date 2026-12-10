@@ -1,0 +1,2 @@
+SELFTEST-ABSORB VERIFY-REFUSED regeneration at 3fe682eb2839 absorbs nothing: SELFTEST-ABSORB UNREADABLE no selftest-closures artifact in run(s) 48637373482,48501815461,48432464983
+rc=1
