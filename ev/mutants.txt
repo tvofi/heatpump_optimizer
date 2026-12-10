@@ -1,0 +1,8 @@
+M1 unlink->pass: CHECK FAIL swapped={'eager': (0, 0, 0), 'lazy': (1, 1), 'null': (1, 1)} bare={'eager': (0, 0, 0), 'lazy': (1, 1)} drive=[(True, ['p.write_text'])]
+M2 swap-in bare write: CHECK FAIL swapped={'eager': (0, 0, 0), 'lazy': (1, 0), 'null': (1, 0)} bare={'eager': (0, 0, 0), 'lazy': (1, 1)} drive=[(True, ['p.write_text'])]
+M3 restore bare write: CHECK FAIL swapped={'eager': (0, 1, 1), 'lazy': (1, 1), 'null': (1, 1)} bare={'eager': (0, 0, 0), 'lazy': (1, 1)} drive=[(True, ['p.write_text'])]
+M4 glob stem.pyc: CHECK FAIL swapped={'eager': (0, 0, 0), 'lazy': (1, 1), 'null': (1, 1)} bare={'eager': (0, 0, 0), 'lazy': (1, 1)} drive=[(True, ['p.write_text'])]
+M5 null_edit bare write no restore: CHECK FAIL swapped={'eager': (0, 1, 0), 'lazy': (1, 0), 'null': (1, 1)} bare={'eager': (0, 0, 0), 'lazy': (1, 1)} drive=[(True, ['p.write_text'])]
+M6 drive nullcontext: CHECK FAIL swapped={'eager': (0, 1, 0), 'lazy': (1, 0), 'null': (1, 0)} bare={'eager': (0, 0, 0), 'lazy': (1, 1)} drive=[(False, ["(trees[w] / mut['file']).write_text", 'p.write_text'])]
+M7 file reverted to base: AttributeError: module 'mutation_table' has no attribute 'source_swapped'
+NULL: CHECK ok swapped={'eager': (0, 1, 0), 'lazy': (1, 0), 'null': (1, 0)} bare={'eager': (0, 0, 0), 'lazy': (1, 1)} drive=[(True, ['p.write_text'])]
