@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.2.5";
+const CARD_VERSION = "10.3.0";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -96,6 +96,9 @@ const STRINGS = {
     "health.input_floor_return_temp_entity_floor": "Floor heating return temperature sensor",
     "health.input_floor_return_temp_entity_radiators": "Radiator loop return temperature sensor",
     "health.input_flow_meter_entity": "Water flow sensor",
+    "health.input_house_flow_meter_entity": "House circuit flow sensor",
+    "health.input_house_supply_temp_entity": "House circuit supply temperature",
+    "health.input_house_return_temp_entity": "House circuit return temperature",
     "health.input_grid_fee_entity": "Live fee sensor",
     "health.input_heat_pump_backup_heater_entity": "Space backup heater",
     "health.input_heat_pump_capacity_limited_entity": "Capacity limited (night mode)",
@@ -315,8 +318,10 @@ const STRINGS = {
     "savings.estimated": "estimated",
     "savings.old_basis": "old basis",
     "savings.below_meter_floor": "no saving stated",
+    "savings.wood_not_counted": "firewood not counted",
     "savings.meter_floor_note": "No saving is stated for a month whose baseline used under half the energy the meter recorded: a baseline that low is a fault, not a saving.",
-    "savings.wood_note": "The saving includes heat from wood. Firewood's cost is not counted.",
+    "savings.wood_note": "The saving includes heat from wood. Firewood's cost is not counted: its price or the sensors that estimate it are missing.",
+    "savings.wood_estimated": "The saving subtracts an estimated firewood cost.",
     "savings.empty": "No settled savings months yet.",
     "receipt.closed": "{month} \u00b7 closed",
     "receipt.saved": "Saved {amount} {unit} ({pct}) against a plain thermostat",
@@ -359,6 +364,10 @@ const STRINGS = {
     "series.dhw_temp": "DHW tank temperature",
     "series.house_temp": "House temperature",
     "series.solar": "Solar irradiance",
+    "series.heat_space": "Heat price, heating",
+    "series.heat_dhw": "Heat price, hot water",
+    "series.heat_note": "Electricity price ÷ planned COP at the start of the step, before part-load losses.",
+    "series.heat_unit": "/kWh heat",
     "wood.alert":
       "Burning wood is cheaper than at least one remaining heat-pump hour.",
     "away.toggle": "Away",
@@ -1040,6 +1049,9 @@ const STRINGS = {
     "health.input_floor_return_temp_entity_floor": "Givare för golvvärmens returtemperatur",
     "health.input_floor_return_temp_entity_radiators": "Givare för radiatorkretsens returtemperatur",
     "health.input_flow_meter_entity": "Givare för vattenflöde",
+    "health.input_house_flow_meter_entity": "Flödesgivare för huskretsen",
+    "health.input_house_supply_temp_entity": "Framledningstemperatur för huskretsen",
+    "health.input_house_return_temp_entity": "Returtemperatur för huskretsen",
     "health.input_grid_fee_entity": "Sensor för aktuell avgift",
     "health.input_heat_pump_backup_heater_entity": "Elpatron för värme",
     "health.input_heat_pump_capacity_limited_entity": "Begränsad effekt (nattläge)",
@@ -1253,8 +1265,10 @@ const STRINGS = {
     "savings.estimated": "uppskattat",
     "savings.old_basis": "gammalt underlag",
     "savings.below_meter_floor": "inget sparande anges",
+    "savings.wood_not_counted": "ved ej räknad",
     "savings.meter_floor_note": "Inget sparande anges för en månad vars referens använde under hälften av den energi mätaren registrerade: en så låg referens är ett fel, inte ett sparande.",
-    "savings.wood_note": "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte.",
+    "savings.wood_note": "Sparandet inkluderar värme från ved. Vedens kostnad räknas inte: dess pris eller givarna som uppskattar den saknas.",
+    "savings.wood_estimated": "Sparandet drar av en uppskattad vedkostnad.",
     "savings.empty": "Inga avräknade sparandemånader ännu.",
     "receipt.closed": "{month} \u00b7 avslutad",
     "receipt.saved": "Sparade {amount} {unit} ({pct}) mot en vanlig termostat",
@@ -1296,6 +1310,10 @@ const STRINGS = {
     "series.dhw_temp": "Varmvattentankens temperatur",
     "series.house_temp": "Innetemperatur",
     "series.solar": "Solinstrålning",
+    "series.heat_space": "Värmepris, uppvärmning",
+    "series.heat_dhw": "Värmepris, varmvatten",
+    "series.heat_note": "Elpris ÷ planerad COP vid stegets början, före dellastförluster.",
+    "series.heat_unit": "/kWh värme",
     "wood.alert":
       "Vedeldning är billigare än minst en återstående värmepumpstimme.",
     "away.toggle": "Borta",
@@ -1932,6 +1950,9 @@ const STRINGS = {
     "health.input_floor_return_temp_entity_floor": "Rücklauftemperatursensor Fußbodenheizung",
     "health.input_floor_return_temp_entity_radiators": "Rücklauftemperatursensor Heizkörperkreis",
     "health.input_flow_meter_entity": "Wasserdurchflusssensor",
+    "health.input_house_flow_meter_entity": "Durchflusssensor des Hauskreises",
+    "health.input_house_supply_temp_entity": "Vorlauftemperatur des Hauskreises",
+    "health.input_house_return_temp_entity": "Rücklauftemperatur des Hauskreises",
     "health.input_grid_fee_entity": "Live-Entgelt-Sensor",
     "health.input_heat_pump_backup_heater_entity": "Zuheizer für Raumheizung",
     "health.input_heat_pump_capacity_limited_entity": "Leistung begrenzt (Nachtmodus)",
@@ -2132,7 +2153,9 @@ const STRINGS = {
     "savings.old_basis": "alte Basis",
     "savings.below_meter_floor": "keine Einsparung angegeben",
     "savings.meter_floor_note": "Für einen Monat, dessen Referenz weniger als die Hälfte der vom Zähler erfassten Energie verbraucht hat, wird keine Einsparung angegeben: Eine so niedrige Referenz ist ein Fehler, keine Einsparung.",
-    "savings.wood_note": "Die Einsparung enthält Wärme aus Holz. Die Kosten für das Brennholz sind nicht berücksichtigt.",
+    "savings.wood_note": "Die Einsparung enthält Wärme aus Holz. Die Kosten für das Brennholz sind nicht berücksichtigt: Preis oder Sensoren für die Schätzung fehlen.",
+    "savings.wood_estimated": "Die Einsparung zieht geschätzte Brennholzkosten ab.",
+    "savings.wood_not_counted": "Brennholz nicht berücksichtigt",
     "savings.empty": "Noch keine abgeschlossenen Einsparungsmonate.",
     "receipt.closed": "{month} · abgeschlossen",
     "receipt.saved": "{amount} {unit} ({pct}) gegenüber einem einfachen Thermostat gespart",
@@ -2173,6 +2196,10 @@ const STRINGS = {
     "series.dhw_temp": "Temperatur Warmwasserspeicher",
     "series.house_temp": "Haustemperatur",
     "series.solar": "Sonneneinstrahlung",
+    "series.heat_space": "Wärmepreis, Heizung",
+    "series.heat_dhw": "Wärmepreis, Warmwasser",
+    "series.heat_note": "Strompreis ÷ geplanter COP zu Beginn des Schritts, vor Teillastverlusten.",
+    "series.heat_unit": "/kWh Wärme",
     "wood.alert": "Holz zu verbrennen ist günstiger als mindestens eine verbleibende Wärmepumpenstunde.",
     "away.toggle": "Abwesend",
     "away.return": "Zurück",
@@ -2876,6 +2903,46 @@ const SERIES_DEFS = [
     // of seriesPath, so shape alone does not tell them apart (#558 C1).
     dash: "6 3",
     style: "stepArea",
+  },
+  // The heat price (#4167, requested by rasenschachmatt): the step's
+  // electricity price over the COP the plan priced its heat at, published
+  // per row by the integration, so the card divides nothing. One series per
+  // channel, since space heat and hot water run at different COPs in one
+  // step. `hiddenByDefault` keeps every existing card's chart as it was
+  // until the user turns one on; `chipNeedsData` drops the chip where the
+  // install has no such price (no hot-water channel, a combi store, cooling).
+  {
+    key: "heat_space",
+    labelKey: "series.heat_space",
+    axis: "price",
+    unitKey: "series.heat_unit",
+    noteKey: "series.heat_note",
+    panel: "price",
+    color: "#0b7d8c",
+    colorDark: "#2bb3c4",
+    sensor: "space",
+    field: "heat_price",
+    areaOpacity: 0,
+    style: "stepArea",
+    hiddenByDefault: true,
+    chipNeedsData: true,
+  },
+  {
+    key: "heat_dhw",
+    labelKey: "series.heat_dhw",
+    axis: "price",
+    unitKey: "series.heat_unit",
+    noteKey: "series.heat_note",
+    panel: "price",
+    color: "#a8326e",
+    colorDark: "#e0609a",
+    sensor: "dhw",
+    field: "heat_price",
+    areaOpacity: 0,
+    dash: "2 2",
+    style: "stepArea",
+    hiddenByDefault: true,
+    chipNeedsData: true,
   },
 ];
 
@@ -7216,6 +7283,7 @@ class PlanSource {
   /** The unit a series renders with. Only the price unit is dynamic: its
    * currency comes from the config, the plan sensor or Home Assistant. */
   seriesUnit(def) {
+    if (def.unitKey) return `${this.currency()}${L(def.unitKey)}`;
     return def.axis === "price" ? this.priceUnit() : def.unit;
   }
 
@@ -9168,7 +9236,7 @@ function seriesPath(s, scaleX, scaleY, plotB) {
         ` L ${pts[0].x.toFixed(2)} ${baseY.toFixed(2)} Z`;
       const fillOpacity =
         s.style === "stepBars" ? 0.35 : s.areaOpacity !== undefined ? s.areaOpacity : 0.18;
-      out.push(
+      if (fillOpacity) out.push(
         `<path class="series" data-key="${s.key}" pointer-events="none" d="${areaD}" fill="${s.color}" fill-opacity="${fillOpacity}" stroke="none"/>`
       );
       // `dash` is the non-colour channel two same-style series need to be
@@ -9710,10 +9778,13 @@ class Legend {
 
   load(cfg) {
     const hidden = {};
-    // Config-provided initial visibility (false => hidden).
+    for (const s of SERIES_DEFS) if (s.hiddenByDefault) hidden[s.key] = true;
+    // Config-provided initial visibility: `false` hides, `true` shows a
+    // series that starts hidden.
     if (cfg.series) {
       for (const [k, v] of Object.entries(cfg.series)) {
         if (v === false) hidden[k] = true;
+        else if (v === true && hidden[k]) hidden[k] = false;
       }
     }
     // localStorage overrides config so user toggles survive reloads.
@@ -9768,7 +9839,7 @@ class Legend {
     const chips = SERIES_DEFS.map((def) => {
       const s = series.find((x) => x.key === def.key);
       const hasData = s ? s.hasData : false;
-      if (def.style === "band" && !hasData) return "";
+      if ((def.style === "band" || def.chipNeedsData) && !hasData) return "";
       const hidden = !!this.hidden[def.key];
       const cls = "chip" + (hidden ? " off" : "") + (hasData ? "" : " nodata");
       const label = L(def.labelKey);
@@ -9811,7 +9882,7 @@ class Legend {
             unit,
             names: extras.map((line) => lineLabel(def, line, isLowerModelled)).join(", "),
           })
-        : `${label} (${unit})`;
+        : `${label} (${unit})${def.noteKey ? ` – ${L(def.noteKey)}` : ""}`;
       return `<button type="button" class="${cls}" data-key="${
         def.key
       }" aria-pressed="${hidden ? "false" : "true"}"${
@@ -11577,8 +11648,18 @@ const RECEIPT_CSS = `
 
 const finiteNum = (n) => typeof n === "number" && Number.isFinite(n);
 
+/** The note a wood house's month carries, by its own row's saving_wood_cost
+ * (ledger _fuel_columns), never the price in force now: the estimated firewood
+ * cost subtracted, or the cost not counted, where the row states no saving;
+ * "" without wood. */
+function woodNoteKey(row) {
+  const cost = row ? row.saving_wood_cost : undefined;
+  if (cost === "estimated") return "savings.wood_estimated";
+  return cost === "not_counted" ? "savings.wood_note" : "";
+}
+
 /** The latest receipt's lines, its total and where its spot money went. */
-function receiptHtml(st, rows, cur, wood) {
+function receiptHtml(st, rows, cur) {
   const list = Array.isArray(st.attributes.receipts) ? st.attributes.receipts : [];
   const r = list.length ? list[list.length - 1] : null;
   if (!r || !r.lines || typeof r.lines !== "object") return "";
@@ -11600,16 +11681,19 @@ function receiptHtml(st, rows, cur, wood) {
     lines.push(tr(L("receipt.line_wear"), starts, L("receipt.not_priced")));
   }
   const row = rows.find((x) => x && x.month === r.month);
+  const wood = woodNoteKey(row);
   const saved = row && finiteNum(row.savings_sek)
     ? `<div>${esc(L("receipt.saved", {
         amount: row.savings_sek.toFixed(2), unit: cur,
         pct: finiteNum(row.savings_pct) ? `${row.savings_pct.toFixed(0)} %` : "—",
       }))}</div>${wood
-        ? `<div class="receipt-sub receipt-wood-note">${esc(L("savings.wood_note"))}</div>`
+        ? `<div class="receipt-sub receipt-wood-note">${esc(L(wood))}</div>`
         : ""}`
     : row && row.below_meter_floor
       ? `<div class="receipt-sub receipt-floor-note">${esc(L("savings.meter_floor_note"))}</div>`
-      : "";
+      : wood
+        ? `<div class="receipt-sub receipt-wood-note">${esc(L(wood))}</div>`
+        : "";
   const covers = basis.map((n) => L(`receipt.line_${n}`).toLowerCase()).join(", ");
   const reasons = Object.entries(r.reasons || {})
     .filter(([, e]) => e && finiteNum(e.sek) && e.sek > 0)
@@ -16719,11 +16803,9 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // R9-UX-6: the closed month's receipt and yesterday's replay come first;
     // the table of every month below them is unchanged.
     // The reference has no wood: on a house with wood configured every saving
-    // the page states, the receipt's and the table's, says so (owner ruling,
-    // 2026-11-04).
-    const fuel = this.plan.woodFuel();
-    const wood = !!(fuel && fuel.show_whatif);
-    const drawn = `${receiptHtml(st, rows, cur, wood)}${replayHtml(st, cur)}`;
+    // the page states, the receipt's and the table's, says how firewood's cost
+    // counts, by its own month row's saving_wood_cost (owner ruling, 2026-12-02).
+    const drawn = `${receiptHtml(st, rows, cur)}${replayHtml(st, cur)}`;
     const top = drawn ? `<style>${RECEIPT_CSS}</style>${drawn}` : "";
     const money = (n) => (finiteNum(n) ? n.toFixed(2) : "—");
     const pct = (n) => (finiteNum(n) ? `${n.toFixed(0)}%` : "—");
@@ -16748,8 +16830,11 @@ class HeatpumpOptimizerCard extends HTMLElement {
       const floor = row.below_meter_floor
         ? ` <span class="savings-est savings-floor">${esc(L("savings.below_meter_floor"))}</span>`
         : "";
+      const unpriced = row.saving_wood_cost === "not_counted"
+        ? ` <span class="savings-est savings-wood">${esc(L("savings.wood_not_counted"))}</span>`
+        : "";
       return `<tr class="${row.estimated ? "estimated" : ""}">
-        <td>${esc(String(row.month || ""))}${est}${old}${floor}</td>
+        <td>${esc(String(row.month || ""))}${est}${old}${floor}${unpriced}</td>
         <td class="num">${money(row.baseline_sek)}</td>
         <td class="num">${money(row.actual_sek)}</td>
         <td class="num">${mag(row.savings_sek)}<span class="sv-val">${money(row.savings_sek)}</span></td>
@@ -16760,9 +16845,11 @@ class HeatpumpOptimizerCard extends HTMLElement {
     // the same unit down the whole column, and repeating it is what pushed
     // the decimal points out of line.
     const head = (key) => `${esc(L(key))} (${esc(cur)})`;
-    const woodNote = wood
-      ? `<div class="savings-wood-note">${esc(L("savings.wood_note"))}</div>`
-      : "";
+    // One note per label the rows carry, each month badged by its own.
+    const woodNote = ["estimated", "not_counted"]
+      .filter((cost) => rows.some((r) => r && r.saving_wood_cost === cost))
+      .map((cost) => `<div class="savings-wood-note">${esc(L(woodNoteKey({ saving_wood_cost: cost })))}</div>`)
+      .join("");
     // R10-SAV-METER-FLOOR: a month withheld under the meter floor says why.
     const floorNote = rows.some((r) => r && r.below_meter_floor)
       ? `<div class="savings-floor-note">${esc(L("savings.meter_floor_note"))}</div>`
@@ -17169,7 +17256,9 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
     const cfg = this._config || {};
     const series = {};
     for (const d of SERIES_DEFS) {
-      series[d.key] = !(cfg.series && cfg.series[d.key] === false);
+      series[d.key] = d.hiddenByDefault
+        ? !!(cfg.series && cfg.series[d.key] === true)
+        : !(cfg.series && cfg.series[d.key] === false);
     }
     return { ...DEFAULTS, ...cfg, series };
   }
@@ -17237,10 +17326,11 @@ class HeatpumpOptimizerCardEditor extends HTMLElement {
         config[key] = v[key];
       }
     }
-    // Series: only "start hidden" is worth storing; `true` is the default.
+    // Series: only a choice that differs from the series' default is stored.
     const series = {};
     for (const d of SERIES_DEFS) {
-      if (v.series && v.series[d.key] === false) series[d.key] = false;
+      const shown = v.series ? v.series[d.key] : undefined;
+      if (shown === !!d.hiddenByDefault) series[d.key] = shown;
     }
     if (Object.keys(series).length) config.series = series;
     else delete config.series;

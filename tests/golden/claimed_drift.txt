@@ -62,9 +62,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.2.5
+# claims-for: 10.3.0
 #
-# v10.2.5: Fixes for installs without indoor learners, DHW-path seeds and card charge slots. The stamp empties the list; the
+# v10.3.0: Heat price per plan step, house-circuit flow meter, wood cost in the saving. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 # R11-SEAM-product-text: a buffer the model does not run as a store (each of
@@ -73,11 +73,6 @@
 # setup_topology.slots[].label leaf of both plan sensors, text only; no plan
 # value moves.
 #
-coord_all_features  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_dhw  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_grid_fee  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_minimal  # buffer slot label, Buffer tank temperature -> System water temperature
-coord_two_zone  # buffer slot label, Buffer tank temperature -> System water temperature
 #
 # R11-D0-SOLVER-BASINS-P2 (D0-s1-01): the DHW path's first space solve seeds on
 # the reference thermostat's energy (0.35x, 0.20x) in place of the smooth guess,

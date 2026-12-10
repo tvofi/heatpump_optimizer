@@ -19,11 +19,17 @@
 #
 # The state names are the ones `node tests/card_drift.mjs --list` prints.
 #
-# claims-for: 10.2.5
+# claims-for: 10.3.0
 #
-# v10.2.5: Fixes for installs without indoor learners, DHW-path seeds and card charge slots. The stamp empties the list; the
+# v10.3.0: Heat price per plan step, house-circuit flow meter, wood cost in the saving. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+
+# R11-OUTSIDE-THERMAL-PRICE (#4167, requested by rasenschachmatt): the heat price
+# series heat_space and heat_dhw. Every state's <style> gains their two colour
+# tokens (--hpo-series-heat_space, --hpo-series-heat_dhw); the chart is unchanged,
+# both series being hidden by default. A state showing the expanded legend adds
+# their two chips, off; editor_schema adds their two toggles, off.
 
 # R11-OWNER-BOOST-DURATION: the boost row. New states, so the base card renders
 # them with no row and only the row (and its own <style>, emitted with it) is
