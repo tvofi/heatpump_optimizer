@@ -958,7 +958,8 @@ R.section("the DHW path's space multi-start brackets the thermostat and guess an
 # `_relaxed_plans`) anchored its bang-bang seeds on the smooth price guess,
 # while the space-only path anchors on the reference thermostat's demand
 # (`_compute_baseline_power`). The challenger is the same call handed, beside
-# production's own starts, the thermostat's schedule, half the headroom and
+# production's own starts, the smooth guess (which the set no longer holds),
+# the thermostat's schedule, half the headroom and
 # bang-bang at 1.0, _LOW_ENERGY_START_FRACTION and
 # _DEEP_LOW_ENERGY_START_FRACTION of the thermostat's energy and at 1.0 and
 # _LOW_ENERGY_START_FRACTION of the guess's. Before `_dhw_space_starts` took
@@ -1003,6 +1004,11 @@ def _seed_race(spec: dict) -> tuple[float, float, int, int]:
     o = s["optimizer"]
     first: dict = {}
     real_base = o._compute_baseline_power
+    real_starts = getattr(_kb_mod, "_dhw_space_starts", None)
+
+    def rec_starts(init_base, reference_power, headroom, *a):
+        first.setdefault("guess", np.minimum(init_base, headroom))
+        return real_starts(init_base, reference_power, headroom, *a)
 
     def rec_ms(objective, candidates, bounds, *a, **kw):
         res = _cont_real_ms(objective, candidates, bounds, *a, **kw)
@@ -1017,21 +1023,25 @@ def _seed_race(spec: dict) -> tuple[float, float, int, int]:
         return out
 
     with _kb_mock.patch.object(_kb_mod, "_multi_start_minimize", rec_ms), \
-            _kb_mock.patch.object(o, "_compute_baseline_power", rec_base):
+            _kb_mock.patch.object(o, "_compute_baseline_power", rec_base), \
+            _kb_mock.patch.object(_kb_mod, "_dhw_space_starts", rec_starts, create=True):
         o.optimize(inputs=solve_inputs(
             initial_state=s["state"], prices=s["prices"], outdoor_temps=s["outdoor"],
             wind_speeds=s["wind"], precipitation=s["rain"], solar_radiation=s["solar"],
             start_time=_seed_golden.START))
+    # The smooth guess: recorded where the seed builder takes it, else the
+    # first start, which it was before `_dhw_space_starts`.
+    guess = first.get("guess", first["candidates"][0])
     args = first["kw"]["args"]
     lo, hi = (np.array(b, dtype=float) for b in zip(*first["bounds"]))
     ref = first["reference"][:len(lo)]
     energy = float(np.sum(np.minimum(ref, hi)) * DT)
     p_max = o.model.params.max_electrical_power
-    guess_kwh = float(np.sum(first["candidates"][0]) * DT)
+    guess_kwh = float(np.sum(guess) * DT)
     ranked = [(energy, f) for f in (1.0, _kb_mod._LOW_ENERGY_START_FRACTION,
                                      _kb_mod._DEEP_LOW_ENERGY_START_FRACTION)]
     ranked += [(guess_kwh, f) for f in (1.0, _kb_mod._LOW_ENERGY_START_FRACTION)]
-    seeds = [np.clip(ref, lo, hi), hi * 0.5] + [
+    seeds = [np.clip(guess, lo, hi), np.clip(ref, lo, hi), hi * 0.5] + [
         np.clip(_kb_mod._price_ranked_start(s["prices"][:len(lo)], e * f, p_max, DT), lo, hi)
         for e, f in ranked]
     cands = first["candidates"] + seeds
