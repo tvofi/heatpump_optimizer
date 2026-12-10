@@ -1,0 +1,14 @@
+e3de48dbb6f935af03d0aac83221639ded62b8ee mb=f4452b3e903349c98acbe4c13248e30957e79303
+ 4 files changed, 85 insertions(+), 12 deletions(-)
+c32586448a335bed4eb80b5d024c91e24a1d4437  -
+custom_components/heatpump_optimizer/topology.py
+dev/programme/delivery/4211.md
+tests/features_surface.py
+tests/golden/claimed_drift.txt
+37293114e6f9b5f1bdb9c39e5a074c34bc9862f3 mb=a5dbe3d3a034ea81adbedcbfd967bed407465dd1
+ 4 files changed, 85 insertions(+), 11 deletions(-)
+c32586448a335bed4eb80b5d024c91e24a1d4437  -
+custom_components/heatpump_optimizer/topology.py
+dev/programme/delivery/4211.md
+tests/features_surface.py
+tests/golden/claimed_drift.txt
