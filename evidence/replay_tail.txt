@@ -1,0 +1,3 @@
+2026-12-10T19:53:43.0389702Z   FAIL synthetic-dhw-only.json: cycle_cost  [2 offender(s): cpu_ratio 2.381 over its budget 2.38 | loop_cpu_ratio 0.172 over its budget 0.1527]
+2026-12-10T19:53:43.0393872Z 1 of 206 replay checks FAILED
+2026-12-10T19:53:43.2144037Z ##[error]Process completed with exit code 1.
