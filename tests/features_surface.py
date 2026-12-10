@@ -3123,6 +3123,24 @@ _pt_layout_want = {
         _pt_const.TOPOLOGY_SLAB_SHUNT: (
             "Separate Estrich-Beimischung", "Separate Beimischung im Untergeschoss"),
     },
+    "fi": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Venttiili pattereilla, laatta syötetään suoraan",
+            "Venttiili yläkerrassa, alakerta syötetään suoraan"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Erillinen laatan shuntti", "Erillinen alakerran shuntti"),
+    },
+    "nb": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil på radiatorene, platen mates direkte",
+            "Ventil i øvre etasje, nedre etasje mates direkte"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat platesjunt", "Separat shunt for nedre etasje"),
+    },
+    "da": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil på radiatorerne, pladen fødes direkte",
+            "Ventil på øverste etage, nederste etage fødes direkte"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat pladeshunt", "Separat shunt til nederste etage"),
+    },
 }
 
 
@@ -3151,17 +3169,27 @@ _pt_bad = [
 ]
 R.check(
     f"layout catalog: each emitter-named layout is named by the answers ({len(_pt_rows)} rows)",
-    len(_pt_rows) == 96 and not _pt_bad, str(_pt_bad[:4]),
+    len(_pt_rows) == 192 and not _pt_bad, str(_pt_bad[:4]),
 )
 # The positional text replaces the whole entry's prose, description and
 # requirement included: no "slab" or "radiator" word is left in it.
-_pt_words = ("slab", "radiator", "platt", "element", "Estrich", "Heizkörper")
+_pt_words = ("slab", "radiator", "platt", "element", "Estrich", "Heizkörper",
+             "patter", "laat", "plate", "plade")
 _pt_left = [
     (k, e["key"], f) for k, cat in _pt_rows.items() if _pt_contradicts(k[1], k[2])
     for e in cat if e["key"] in _pt_layout_want[k[3]]
     for f in ("label", "description", "requirement") if any(w in e[f] for w in _pt_words)
 ]
 R.check("layout catalog: a contradicted layout's text names no emitter", not _pt_left, str(_pt_left[:4]))
+# Every catalog field outside English reads the language's own text: a
+# missing table entry falls back to English, which this check refuses.
+_pt_english = [
+    (k, e["key"], f) for k, cat in _pt_rows.items() if k[3] != "en"
+    for e, en in zip(cat, _pt_rows[(*k[:3], "en")])
+    for f in ("label", "description", "requirement") if e[f] == en[f]
+]
+R.check("layout catalog: every language's label, description and requirement is translated",
+        not _pt_english, str(_pt_english[:4]))
 # Null control: rows whose answers agree (or are not given) carry the catalog
 # of an install with no answers at all, every field byte-identical.
 _pt_null = [k for k, cat in _pt_rows.items()
