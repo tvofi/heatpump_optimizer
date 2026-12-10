@@ -1,0 +1,5 @@
+7489829265 2026-12-07T17:08:12Z Fix review: merge d1863a2ec070049bba6296de68ff8fb05e2ee890
+7545658662 2026-12-09T08:53:03Z Fix review: merge 663a180552e826f74aea890509740daf68cbb223
+7567188410 2026-12-09T21:59:48Z Fix review: blocked e2dbc43c718ef65877613c01f97d4ad7d60c7ca9 head-moved: dispatched e2dbc43c718ef65877613c01f97d4ad7d60c7ca9, head is db756d99bb68c55724f557cbf85311c7f995b816
+7569834276 2026-12-09T23:54:01Z Fix review: blocked db756d99bb68c55724f557cbf85311c7f995b816 red-head: governance / instrument-self-tests steps 25 and 57 red at the head and classify reads RED INTRODUCED; both reproduce unchanged at
+7575108395 2026-12-10T04:32:42Z Fix review: blocked a2453ea7bdbba914d4f27fb772c869ece7d13eaa red-head: governance / instrument-self-tests steps 25 and 57 red at the head and classify reads RED INTRODUCED; both reproduce unchanged on
