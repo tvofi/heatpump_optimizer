@@ -3188,11 +3188,10 @@ class ForecastSeries:
     #: source is planned only with a cost; ``None`` is off.
     second_source: SecondSource | None = None
     source_cost: np.ndarray | None = None
-    #: Per heat source besides the pump, its fuel cost per kWh of heat, which
-    #: the saving subtracts (owner ruling, 2026-12-02) and the objective never
-    #: weighs; a source absent or ``None`` adds none. ``wood_fuel.WOOD_SOURCE``
-    #: is wood's, with ``external_heat_kw`` its planned heat. The priced
-    #: second source's cost is ``source_cost``, not a supplier here (#4001).
+    #: Per heat source besides the pump and the priced one (``source_cost``),
+    #: its fuel cost per kWh of heat, which the saving subtracts (owner ruling,
+    #: 2026-12-02) and the objective never weighs; a source absent or ``None``
+    #: adds none. ``wood_fuel.WOOD_SOURCE`` is wood's, ``external_heat_kw`` its heat.
     fuel_sek_per_kwh: Mapping[str, float | None] | None = None
 
 
