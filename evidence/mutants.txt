@@ -1,8 +1,0 @@
-head rc=0
- tools/audit/check_scopes.py | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-m1-no-hermetic rc=1
- tools/audit/check_scopes.py | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
-m2-plus0 rc=1
-DONE

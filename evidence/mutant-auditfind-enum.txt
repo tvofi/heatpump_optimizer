@@ -1,0 +1,3 @@
+  ok   ...and an undeclared ROUND_DIR or CURRENT is refused, not passed (#2268)
+  FAIL the finder's return schema is finding.schema.json itself, $refs inlined, plus report_path (its enums and types reach the finder) {"title":"Audit finder report","type":"object","required":["dimension","baseline_sha","coverage","unfinished","findings","non_findings","harnesses","leads","report_path"],"properties":{"dimension":{"t
+301 passed, 1 failed

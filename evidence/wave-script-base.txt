@@ -1,2 +1,0 @@
-  FAIL (probe, expected) threw: deliberate
-302 passed, 0 failed
