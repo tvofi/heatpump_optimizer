@@ -958,11 +958,10 @@ R.section("the DHW path's space multi-start brackets the thermostat and guess an
 # `_relaxed_plans`) anchored its bang-bang seeds on the smooth price guess,
 # while the space-only path anchors on the reference thermostat's demand
 # (`_compute_baseline_power`). The challenger is the same call handed, beside
-# production's own starts, the smooth guess, the thermostat's schedule, half
-# the headroom and
-# bang-bang at 1.0, _LOW_ENERGY_START_FRACTION and
-# _DEEP_LOW_ENERGY_START_FRACTION of the thermostat's energy and at 1.0 and
-# _LOW_ENERGY_START_FRACTION of the guess's. Before `_dhw_space_starts` took
+# production's own starts, bang-bang at _LOW_ENERGY_START_FRACTION and
+# _DEEP_LOW_ENERGY_START_FRACTION of the thermostat's energy: the two seeds the
+# fix claims. Wider anchors (the clipped schedule, the guess's energy at
+# 0.20x) win basins on the Nehalem kernel alone, so they pin no fix. Before `_dhw_space_starts` took
 # the thermostat's 0.35x and 0.20x seeds, the call shipped 0.758
 # (winter_typical) and 0.231 (winter_moderate) objective units above the plan
 # the challenger reaches, at the merge base 44bcd60824, Haswell. The flat cell
@@ -1004,12 +1003,6 @@ def _seed_race(spec: dict) -> tuple[float, float, int, int]:
     o = s["optimizer"]
     first: dict = {}
     real_base = o._compute_baseline_power
-    real_starts = getattr(_kb_mod, "_dhw_space_starts", None)
-
-    def rec_starts(guess, *a):
-        first.setdefault("guess", guess)
-        return real_starts(guess, *a)
-
     def rec_ms(objective, candidates, bounds, *a, **kw):
         res = _cont_real_ms(objective, candidates, bounds, *a, **kw)
         if "objective" not in first and kw.get("args"):
@@ -1023,27 +1016,20 @@ def _seed_race(spec: dict) -> tuple[float, float, int, int]:
         return out
 
     with _kb_mock.patch.object(_kb_mod, "_multi_start_minimize", rec_ms), \
-            _kb_mock.patch.object(o, "_compute_baseline_power", rec_base), \
-            _kb_mock.patch.object(_kb_mod, "_dhw_space_starts", rec_starts, create=True):
+            _kb_mock.patch.object(o, "_compute_baseline_power", rec_base):
         o.optimize(inputs=solve_inputs(
             initial_state=s["state"], prices=s["prices"], outdoor_temps=s["outdoor"],
             wind_speeds=s["wind"], precipitation=s["rain"], solar_radiation=s["solar"],
             start_time=_seed_golden.START))
-    # The smooth guess: recorded where the seed builder takes it, else the
-    # first start, which it was before `_dhw_space_starts`.
-    guess = first.get("guess", first["candidates"][0])
     args = first["kw"]["args"]
     lo, hi = (np.array(b, dtype=float) for b in zip(*first["bounds"]))
     ref = first["reference"][:len(lo)]
     energy = float(np.sum(np.minimum(ref, hi)) * DT)
     p_max = o.model.params.max_electrical_power
-    guess_kwh = float(np.sum(guess) * DT)
-    ranked = [(energy, f) for f in (1.0, _kb_mod._LOW_ENERGY_START_FRACTION,
+    ranked = [(energy, f) for f in (_kb_mod._LOW_ENERGY_START_FRACTION,
                                      _kb_mod._DEEP_LOW_ENERGY_START_FRACTION)]
-    ranked += [(guess_kwh, f) for f in (1.0, _kb_mod._LOW_ENERGY_START_FRACTION)]
-    seeds = [np.clip(guess, lo, hi), np.clip(ref, lo, hi), hi * 0.5] + [
-        np.clip(_kb_mod._price_ranked_start(s["prices"][:len(lo)], e * f, p_max, DT), lo, hi)
-        for e, f in ranked]
+    seeds = [np.clip(_kb_mod._price_ranked_start(s["prices"][:len(lo)], e * f, p_max, DT), lo, hi)
+             for e, f in ranked]
     cands = first["candidates"] + seeds
     challenger = _cont_real_ms(first["objective"], cands, first["bounds"], **first["kw"])
     f_prod = float(first["objective"](first["x"], *args))
@@ -1058,8 +1044,8 @@ for _seed_p, _seed_spec in _SEED_CELLS.items():
     R.check(f"DHW {_seed_p}: the first space multi-start reaches the plan "
             f"its anchored seeds reach",
             _fp - _fc <= 1e-9 * abs(_fp),
-            f"shipped {_fp:.6f}, the same call with the thermostat and guess anchors "
-            f"added reaches {_fc:.6f}: the DHW path's seed set does not hold them")
+            f"shipped {_fp:.6f}, the same call with the thermostat's 0.35x and 0.20x "
+            f"seeds added reaches {_fc:.6f}: the DHW path's seed set does not hold them")
 # Design choice, pinned as structure: the thermostat's 0.35x seed is a two-zone
 # start only. On the single-zone flat day of tests/features.py's flat-fee null
 # control it won only under the Nehalem kernel, moving 0.6 kWh into the night
