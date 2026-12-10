@@ -25,3 +25,4 @@
 1796896527 HB alive
 1796896532 INBOX acked through 1
 1796896607 CKPT delta located: main merges, one resolution docs/automations.md snapshot 02003450a78a
+1796896848 CKPT checks at head: doc_claims 470 ok, structure ok, vp pass; waiting CI snapshot 8a3d26606d81
