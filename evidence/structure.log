@@ -1,47 +1,47 @@
 ########## counting-rule self-check ##########
   ok   84 counting rules hold
 ########## classes over 300 LOC (evidence; max_class_loc is the row) ##########
-  custom_components/heatpump_optimizer/coordinator.py:3501-11073  7573 LOC  241 methods  HeatPumpOptimizerCoordinator
-  custom_components/heatpump_optimizer/optimizer.py:3530-6776  3247 LOC  56 methods  HeatPumpOptimizer
+  custom_components/heatpump_optimizer/coordinator.py:3511-11078  7568 LOC  241 methods  HeatPumpOptimizerCoordinator
+  custom_components/heatpump_optimizer/optimizer.py:3561-6800  3240 LOC  56 methods  HeatPumpOptimizer
   custom_components/heatpump_optimizer/dhw_planner.py:366-2201  1836 LOC  23 methods  DhwPlanner
-  custom_components/heatpump_optimizer/thermal_model.py:3104-4858  1755 LOC  36 methods  ThermalModel
-  custom_components/heatpump_optimizer/sysid.py:1754-2787  1034 LOC  18 methods  SystemIdentification
-  custom_components/heatpump_optimizer/thermal_model.py:201-1147  947 LOC  39 methods  ThermalParameters
-  custom_components/heatpump_optimizer/config_flow.py:3387-4164  778 LOC  40 methods  HeatPumpOptimizerOptionsFlow
-  custom_components/heatpump_optimizer/config_flow.py:2675-3366  692 LOC  24 methods  HeatPumpOptimizerConfigFlow
+  custom_components/heatpump_optimizer/thermal_model.py:3096-4868  1773 LOC  36 methods  ThermalModel
+  custom_components/heatpump_optimizer/sysid.py:1768-2811  1044 LOC  19 methods  SystemIdentification
+  custom_components/heatpump_optimizer/thermal_model.py:203-1149  947 LOC  39 methods  ThermalParameters
+  custom_components/heatpump_optimizer/config_flow.py:3390-4168  779 LOC  40 methods  HeatPumpOptimizerOptionsFlow
+  custom_components/heatpump_optimizer/config_flow.py:2678-3369  692 LOC  24 methods  HeatPumpOptimizerConfigFlow
   custom_components/heatpump_optimizer/legionella.py:167-822  656 LOC  22 methods  LegionellaGuard
   custom_components/heatpump_optimizer/dhw_learning.py:149-654  506 LOC  19 methods  DhwProfileLearner
   custom_components/heatpump_optimizer/defrost.py:209-661  453 LOC  12 methods  DefrostDerate
   custom_components/heatpump_optimizer/accuracy.py:171-545  375 LOC  20 methods  AccuracyTracker
+  custom_components/heatpump_optimizer/ledger.py:332-675  344 LOC  19 methods  MonthlyLedger
   custom_components/heatpump_optimizer/tariff.py:200-516  317 LOC  10 methods  PeakTracker
   custom_components/heatpump_optimizer/external_heat.py:225-535  311 LOC  13 methods  ExternalHeatDetector
-  custom_components/heatpump_optimizer/draw_range.py:435-743  309 LOC  21 methods  DrawRange
-  custom_components/heatpump_optimizer/ledger.py:302-607  306 LOC  17 methods  MonthlyLedger
-  class_excess_loc = 16913 (every class's span past 300, summed; the coordinator's 618 helper lines count in its span)
+  custom_components/heatpump_optimizer/draw_range.py:437-745  309 LOC  21 methods  DrawRange
+  class_excess_loc = 16968 (every class's span past 300, summed; the coordinator's 618 helper lines count in its span)
 
 ########## monster methods: top 10 of 14 over 150 LOC ##########
-  custom_components/heatpump_optimizer/sysid.py:2234-2606  373 LOC  identify
-  custom_components/heatpump_optimizer/optimizer.py:4483-4822  340 LOC  optimize
+  custom_components/heatpump_optimizer/sysid.py:2258-2630  373 LOC  identify
+  custom_components/heatpump_optimizer/optimizer.py:4501-4841  341 LOC  optimize
   custom_components/heatpump_optimizer/dhw_planner.py:968-1304  337 LOC  _build_dhw_requirements
-  custom_components/heatpump_optimizer/thermal_model.py:4376-4650  275 LOC  simulate_trajectory_batch
-  custom_components/heatpump_optimizer/optimizer.py:5849-6091  243 LOC  _optimize_with_dhw
-  custom_components/heatpump_optimizer/coordinator.py:6478-6695  218 LOC  _update_current_state
+  custom_components/heatpump_optimizer/thermal_model.py:4386-4660  275 LOC  simulate_trajectory_batch
+  custom_components/heatpump_optimizer/optimizer.py:5870-6115  246 LOC  _optimize_with_dhw
+  custom_components/heatpump_optimizer/coordinator.py:6482-6699  218 LOC  _update_current_state
   custom_components/heatpump_optimizer/dhw_planner.py:1326-1525  200 LOC  _plan_dhw_min_cost
+  custom_components/heatpump_optimizer/thermal_model.py:3756-3937  182 LOC  _simulate_step_two_zone
   custom_components/heatpump_optimizer/dhw_planner.py:1618-1799  182 LOC  _repair_dhw_floor
-  custom_components/heatpump_optimizer/thermal_model.py:3758-3937  180 LOC  _simulate_step_two_zone
   custom_components/heatpump_optimizer/battery.py:219-392  174 LOC  build
   max_method_loc = 373 (the worst one, budgeted; a count over a threshold stops pricing growth)
 
 ########## worst 5 cyclomatic (of 25 over 15) ##########
-  custom_components/heatpump_optimizer/sysid.py:2234  cc=44  identify
-  custom_components/heatpump_optimizer/optimizer.py:4483  cc=41  optimize
-  custom_components/heatpump_optimizer/thermal_model.py:4376  cc=38  simulate_trajectory_batch
-  custom_components/heatpump_optimizer/coordinator.py:6478  cc=35  _update_current_state
-  custom_components/heatpump_optimizer/optimizer.py:6666  cc=31  get_current_action
+  custom_components/heatpump_optimizer/sysid.py:2258  cc=44  identify
+  custom_components/heatpump_optimizer/optimizer.py:4501  cc=41  optimize
+  custom_components/heatpump_optimizer/thermal_model.py:4386  cc=38  simulate_trajectory_batch
+  custom_components/heatpump_optimizer/coordinator.py:6482  cc=35  _update_current_state
+  custom_components/heatpump_optimizer/optimizer.py:6690  cc=31  get_current_action
   max_cc = 44 (the worst one, budgeted; sum_cc is refused -- see the module docstring)
 
 ########## .const fan-out (distinct names read per module, either spelling) ##########
-  custom_components/heatpump_optimizer/config_flow.py: 443  > 50
+  custom_components/heatpump_optimizer/config_flow.py: 446  > 50
   custom_components/heatpump_optimizer/entry_config.py: 177  > 50
   custom_components/heatpump_optimizer/thermal_model.py: 141  > 50
   custom_components/heatpump_optimizer/coordinator.py: 96  > 50
@@ -56,7 +56,8 @@
   custom_components/heatpump_optimizer/sensor.py: 17
   custom_components/heatpump_optimizer/grid_fee.py: 16
   custom_components/heatpump_optimizer/quiet_windows.py: 14
-  custom_components/heatpump_optimizer/wood_fuel.py: 13
+  custom_components/heatpump_optimizer/wood_fuel.py: 14
+  custom_components/heatpump_optimizer/flow_meter.py: 13
   custom_components/heatpump_optimizer/away.py: 11
   custom_components/heatpump_optimizer/presets.py: 10
   custom_components/heatpump_optimizer/boost.py: 8
@@ -73,7 +74,6 @@
   custom_components/heatpump_optimizer/legionella.py: 5
   custom_components/heatpump_optimizer/name_match.py: 5
   custom_components/heatpump_optimizer/flow_anchor.py: 4
-  custom_components/heatpump_optimizer/flow_meter.py: 4
   custom_components/heatpump_optimizer/optimizer.py: 4
   custom_components/heatpump_optimizer/__init__.py: 3
   custom_components/heatpump_optimizer/early_cutoff.py: 3
@@ -165,17 +165,17 @@
     custom_components/heatpump_optimizer/store.py  QuarantiningStore.async_load
     custom_components/heatpump_optimizer/sysid.py  SysIdResult.as_dict
   untyped by design: 13 store(s) through a computed name (setattr(x, name, v), __dict__), which no attribute's type sees
-    custom_components/heatpump_optimizer/coordinator.py:2813
-    custom_components/heatpump_optimizer/coordinator.py:2815
-    custom_components/heatpump_optimizer/coordinator.py:3619
+    custom_components/heatpump_optimizer/coordinator.py:2823
+    custom_components/heatpump_optimizer/coordinator.py:2825
+    custom_components/heatpump_optimizer/coordinator.py:3629
     custom_components/heatpump_optimizer/dhw_learning.py:352
     custom_components/heatpump_optimizer/dhw_learning.py:354
     custom_components/heatpump_optimizer/entity.py:295
     custom_components/heatpump_optimizer/entity.py:309
-    custom_components/heatpump_optimizer/thermal_model.py:273
-    custom_components/heatpump_optimizer/thermal_model.py:290
-    custom_components/heatpump_optimizer/thermal_model.py:2668
-    custom_components/heatpump_optimizer/thermal_model.py:2669
+    custom_components/heatpump_optimizer/thermal_model.py:275
+    custom_components/heatpump_optimizer/thermal_model.py:292
+    custom_components/heatpump_optimizer/thermal_model.py:2660
+    custom_components/heatpump_optimizer/thermal_model.py:2661
     custom_components/heatpump_optimizer/whatif.py:117
     custom_components/heatpump_optimizer/whatif.py:123
 
@@ -195,15 +195,15 @@
 
 ########## duplication: clone classes (2-statement AST windows, package-wide) ##########
   custom_components/heatpump_optimizer/inputs.py:1193 read  ==  custom_components/heatpump_optimizer/inputs.py:1234 read_state
-  custom_components/heatpump_optimizer/optimizer.py:5611 _optimize_space_only  ==  custom_components/heatpump_optimizer/optimizer.py:5849 _optimize_with_dhw
+  custom_components/heatpump_optimizer/optimizer.py:5630 _optimize_space_only  ==  custom_components/heatpump_optimizer/optimizer.py:5870 _optimize_with_dhw
   custom_components/heatpump_optimizer/tariff.py:817 _smooth_topk_sum_batch  ==  custom_components/heatpump_optimizer/tariff.py:1219 peak_cost_batch
 
 ########## duplication inside one function (the same window at two places) ##########
   custom_components/heatpump_optimizer/climate.py:215 extra_state_attributes  223-224  ==  225-230  ==  234-239  ==  255-260
-  custom_components/heatpump_optimizer/optimizer.py:3645 _comfort_terms_batch  3671-3672  ==  3673-3674  ==  3694-3695
+  custom_components/heatpump_optimizer/optimizer.py:3676 _comfort_terms_batch  3702-3703  ==  3704-3705  ==  3725-3726
   custom_components/heatpump_optimizer/tariff.py:773 _smooth_topk_sum  802-803  ==  812-813
   custom_components/heatpump_optimizer/tariff.py:817 _smooth_topk_sum_batch  860-861  ==  871-872
-  custom_components/heatpump_optimizer/thermal_model.py:4376 simulate_trajectory_batch  4584-4585  ==  4586-4587  ==  4632-4633  ==  4635-4636
+  custom_components/heatpump_optimizer/thermal_model.py:4386 simulate_trajectory_batch  4594-4595  ==  4596-4597  ==  4642-4643  ==  4645-4646
 
 ########## package from-imports nothing reads ##########
 
@@ -220,17 +220,17 @@
   integration_version: __init__:async_setup_entry
 
 ########## coordinator seam table (helpers charged: 38) ##########
-  internal call occurrences: 565, crossing a seam: 219 (ratio 0.3876, evidence only)
+  internal call occurrences: 568, crossing a seam: 221 (ratio 0.3891, evidence only)
   seam        units  attrs  xattr  xmeth    cut
   dhw            16      3     27      6     33
-  learning       54     33     94     29    123
+  learning       54     33     94     30    124
   fetch          27      9     52     14     66
   grid           24     24     77     24    101
   views          19      3     81     10     91
-  seam_cut_total = 414
+  seam_cut_total = 415
 
 ########## RESULT lines ##########
-RESULT class_excess_loc=16913 count
+RESULT class_excess_loc=16968 count
 RESULT const_modules_over_50=4 count
 RESULT coordinator_attrs=133 count
 RESULT coordinator_multiassigned_attrs=100 count
@@ -243,18 +243,18 @@ RESULT functions_cc_over_25=6 count
 RESULT import_cycle_modules=0 count
 RESULT in_function_copies=10 count
 RESULT max_cc=44 count
-RESULT max_class_loc=7573 count
+RESULT max_class_loc=7568 count
 RESULT max_method_loc=373 count
 RESULT methods_over_150=14 count
 RESULT methods_over_200=6 count
-RESULT module_excess_loc=21464 count
+RESULT module_excess_loc=21543 count
 RESULT name_kept_members=38 count
-RESULT seam_cut_total=414 count
+RESULT seam_cut_total=415 count
 RESULT unloaded_package_imports=0 count
 RESULT thread_factor=1.0 ratio
 
 ########## ratchet vs structure_budgets.json (recorded_at 44bcd608243a) ##########
-  ok   class_excess_loc 16913 <= 16913
+  ok   class_excess_loc 16968 <= 16968
   ok   const_modules_over_50 4 <= 4
   ok   coordinator_attrs 133 <= 133
   ok   coordinator_multiassigned_attrs 100 <= 100
@@ -267,13 +267,13 @@ RESULT thread_factor=1.0 ratio
   ok   import_cycle_modules 0 <= 0
   ok   in_function_copies 10 <= 10
   ok   max_cc 44 <= 44
-  ok   max_class_loc 7573 <= 7573
+  ok   max_class_loc 7568 <= 7568
   ok   max_method_loc 373 <= 373
   ok   methods_over_150 14 <= 14
   ok   methods_over_200 6 <= 6
-  ok   module_excess_loc 21464 <= 21464
+  ok   module_excess_loc 21543 <= 21543
   ok   name_kept_members 38 <= 38
-  ok   seam_cut_total 414 <= 414
+  ok   seam_cut_total 415 <= 415
   ok   unloaded_package_imports 0 <= 0
 
 STRUCTURE RATCHET PASSED
