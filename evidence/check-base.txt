@@ -1,0 +1,5 @@
+== base 3fe682eb283976047bcb9c9900f2a87886bb389a closure.py=as-HEAD
+UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list:
+    tools/audit/seat/verify_eight.py
+
+rc=1

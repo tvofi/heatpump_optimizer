@@ -1,0 +1,3 @@
+== head 1b2adc434730fb364ef09d6796db1a5265de1619 closure.py=as-HEAD
+closure: committed closures cover every file this run touched
+rc=0
