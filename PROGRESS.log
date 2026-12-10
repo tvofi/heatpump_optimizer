@@ -5,3 +5,4 @@
 1796934089 CKPT 13/13 sites killed and pinned; running pre-handoff checks snapshot 9df574be3adc
 1796934487 HB alive
 1796935283 HB alive
+1796935658 DONE returned: handoff/r11-mutpin-comfort-band bf3a9b0c, 13/13 comfort_band.py sites killed and pinned
