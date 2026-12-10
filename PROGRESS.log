@@ -1,2 +1,3 @@
 1796883222 INIT r11-hotfix-selftest-scopes-pair
 1796883232 HB alive
+1796883808 DONE BLOCKED Question: no defect on main; red only on PR heads before #4209 (BLOCKED.md at 13769aeb)
