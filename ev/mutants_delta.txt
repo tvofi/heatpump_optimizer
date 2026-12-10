@@ -1,0 +1,24 @@
+== mutant: delete custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:2871 (    "savings.wood_estimated": "Säästöstä vähennetään arvioitu p) [matches=1]
+  FAIL  every card language is key-for-key with en and keeps en's placeholders
+  FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+2 CARD CHECK(S) FAILED
+== mutant: delete custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:4281 (    "savings.wood_not_counted": "brænde ikke medregnet",) [matches=1]
+  FAIL  every card language is key-for-key with en and keeps en's placeholders
+  FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+2 CARD CHECK(S) FAILED
+== mutant: delete custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:2914 (    "series.heat_note": "Sähkön hinta ÷ suunniteltu COP askeleen al) [matches=1]
+  FAIL  every card language is key-for-key with en and keeps en's placeholders
+  FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+  FAIL  heat price: every language the card carries names both series, the note and the unit
+== mutant: delete custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:4080 (    "health.input_house_flow_meter_entity": "Flowsensor for huskredsen) [matches=1]
+  FAIL  every card language is key-for-key with en and keeps en's placeholders
+  FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+  FAIL  UX-HEALTH A: the card's da input labels are the options flow's, marker stripped, and no others
+== mutant: delete custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:3621 (    "series.heat_unit": "/kWh varme",) [matches=2]
+  FAIL  every card language is key-for-key with en and keeps en's placeholders
+  FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+  FAIL  heat price: every language the card carries names both series, the note and the unit
+== mutant: delete custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js:2870 (    "savings.wood_note": "Säästö sisältää puusta saadun lämmön) [matches=1]
+  FAIL  every card language is key-for-key with en and keeps en's placeholders
+  FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
+2 CARD CHECK(S) FAILED

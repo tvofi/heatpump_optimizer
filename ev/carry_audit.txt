@@ -1,0 +1,5 @@
+NOTE body item 0ece08c0: dismissed:dispatch text, no tree change owed
+NOTE body item 94572d5a: dismissed:semantic merge, reviewed in this delta
+NOTE body item 55f90bf4: dismissed:closures-autofix owns the re-derivation
+CARRY-AUDIT: 3 finding item(s): 3 routed, 0 unrouted, 0 bad destination(s)
+rc=0
