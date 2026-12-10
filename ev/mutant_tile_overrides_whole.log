@@ -1,0 +1,6 @@
+ custom_components/heatpump_optimizer/price_tiles.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+  FAIL no cell-only declaration costs another leaf beyond its recorded entry: a bad value the declaration says costs only its cell keeps every other leaf (#3714 review)  [cell=134 refused=['ledger:price_tiles/target_plus_1/overrides/comfort_temp_day costs 1 other leaves, declared cell-only (recorded 0)', 'ledger:price_tiles/target_plus_1/overrides/target_temp costs 1 other leaves, declared cell-only (recorded 0)']]
+  FAIL a bad leaf in a populated store subtree costs only its own record through the real loader: a ledger line or mean, a receipt field, a day-book pair, a tile override, a seen day, the comfort estimator or a history row, the away flag (R11-SEAM-store-cells P2)  [wrong={'tiles: a bad override keeps its sibling': "None != {'comfort_temp_day': 22.0}"}]
+2 of 133 FINITE BOUNDARY CHECKS FAILED
+rc=1
