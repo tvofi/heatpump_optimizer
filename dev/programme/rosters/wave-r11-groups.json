@@ -15937,10 +15937,11 @@
     "dev/governance/dimensions/DX0.md"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
     "note": "cut 2026-12-09 by the orchestrator on the owner's order of 2026-12-09 ~00:10Z (freeze-exempt: owner order); overlap admitted (R11-DX0-OWNER-ACTS): owner order 2026-12-09; files not owned by any live group",
-    "pr": 4193
+    "pr": 4193,
+    "commit": "8203feae057b94704a2238bc899e7520927ee8a0"
    },
    "brief": "Owner order, tvofi 2026-12-09 (amended ~00:15Z: open issues and pull requests only, and main only): the DX0 first launch (the owner guide's step 10: `owner_only.py launch`, which runs `corpus_mirror.py`) still takes unreasonably long even with the 30-day window; change it so only the current state of everything is in scope and no GitHub history is. Build the corpus mirror's scope as the repository's present published state, read once: S2 the tree at main's tip only (one depth-1 fetch of main; no other branch, tag or pull ref, no commit history, no force-push activity list); S3 open issues and open pull requests only, each with its present title, body, comments and review comments as they read now (no closed items, no issue events, no timelines, no edit history); S4 the present releases and their assets, the Pages site and plan page, the open alert lists, labels and milestones as now; S5 none: workflow runs, logs, check runs and artifacts are history and leave scope. Make this the only scope: remove the window (`WINDOW_DAYS`, the --since and --full flags of both `corpus_mirror.py` and `owner_only.py launch`) rather than adding a mode, and make a cursor written under an old window start a new pass with one line saying so. Each source writes one not_reached line naming what the current-state scope leaves out and its enumerator. Update `corpus_mirror.py.md`, `owner_only.py.md` and the scope sentences of `DX0.md` (S2 reads the whole history today) to say the same; the DX0.md edit is policy and merges on the owner's approval (mandate 6893738184 covers it). Measure: the API calls and wall-clock of one `corpus_mirror.py run` against the live repository before and after, on the same token budget, in the body; null control: a source the change does not touch (the Pages crawl) reads the same pages before and after. Keep every existing refusal (budget floor, pause and resume, safe_extract, the host-path guard) and its self-test; extend the self-test with the planted case that a closed issue and a past run are not read."
   },
