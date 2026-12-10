@@ -2,3 +2,4 @@
 1796924489 HB alive
 1796924989 CKPT merged origin/main 2ebc53eb, resolved claimed_drift + budgets; entities.py running snapshot 7aa739a670f0
 1796925094 HB alive
+1796925634 CKPT checks green except entities pending; prepr scoped starting snapshot ce8623f0241c
