@@ -1,0 +1,7 @@
+rows at reviewed head 262 at head 238 removed 24 added 0
+removed rows still on main: 0
+Counter({'sensor.py': 18, 'topology.py': 5, 'manual_plan.py': 1})
+no killed_by: custom_components/heatpump_optimizer/sensor.py:<module> GUARD_OFF e1433e05
+no killed_by: custom_components/heatpump_optimizer/topology.py:_window_peak GUARD_OFF e2ff8077
+removed with killed_by record 22
+kept rows unchanged from reviewed head: True
