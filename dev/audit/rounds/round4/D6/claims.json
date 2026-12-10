@@ -155,7 +155,7 @@
  {
   "id": "C18",
   "source": "README.md + docs/configuration.md",
-  "claim": "set_thermal_parameters takes 31 fields",
+  "claim": "set_thermal_parameters takes 31 model fields plus entry_id",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
   "result": "documented=31 measured=31",
   "verdict": "true",
@@ -173,9 +173,9 @@
  {
   "id": "C20",
   "source": "docs/configuration.md",
-  "claim": "eleven services accept an optional entry_id",
+  "claim": "twelve services accept an optional entry_id",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=11 measured=11",
+  "result": "documented=12 measured=12",
   "verdict": "true",
   "truth": ""
  },
@@ -373,7 +373,7 @@
   "source": "manifest.json",
   "claim": "manifest version equals VERSION",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented='10.2.5' measured='10.2.5'",
+  "result": "documented='10.2.6' measured='10.2.6'",
   "verdict": "true",
   "truth": ""
  },
