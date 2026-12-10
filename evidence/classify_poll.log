@@ -1,26 +1,15 @@
-22:56:58 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-22:58:02 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-22:59:07 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:00:12 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:01:17 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:02:21 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:03:26 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:04:31 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:05:36 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:06:41 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:07:45 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:08:49 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:09:54 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:10:58 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:12:02 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:13:06 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:14:10 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:15:14 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:16:18 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:17:22 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:18:26 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:19:30 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:20:34 rc=3 WAIT 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none
-23:21:42 rc=1 RED 524bdb66af902b6f6f6a9b201ccbdd0d3456af5b pending: gate red: none introduced: 2
-INTRODUCED Show a planted owner-only canary reaching no public path of the audit pipeline
-INTRODUCED Show the self-tests outside tools/audit/seat/ refusing their own fixtures
+04:41:32 rc=3 WAIT f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none
+04:42:49 rc=3 WAIT f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none
+04:44:07 rc=3 WAIT f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none
+04:45:24 rc=3 WAIT f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none
+04:46:42 rc=3 WAIT f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none
+04:47:59 rc=3 WAIT f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none
+04:49:17 rc=1 RED f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none introduced: 2
+04:50:17 open=6 rc=1 RED f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none introduced: 2
+04:51:36 open=5 rc=1 RED f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none introduced: 2
+04:52:55 open=5 rc=1 RED f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none introduced: 2
+04:54:14 open=5 rc=1 RED f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none introduced: 2
+04:55:34 open=5 rc=1 RED f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none introduced: 2
+04:56:52 open=5 rc=1 RED f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none introduced: 2
+04:58:11 open=5 rc=1 RED f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none introduced: 2
+04:59:30 open=5 rc=1 RED f7ec56a116eec36fc7e80807b02c06ae17e5bb66 pending: gate red: none introduced: 2
