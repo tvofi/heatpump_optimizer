@@ -9,3 +9,4 @@
 1796877414 CKPT delta reviewed: freeze holds, structure passes, features_model 93 pass, vacuous PASS; waiting CI snapshot 13dd1717a4ce
 1796877892 HB alive
 1796878496 HB alive
+1796879333 DONE verdict merge 1384181d96 pending-ci pushed to probe/rev-4216-f334cef8 (3fd17716)
