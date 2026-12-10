@@ -12,7 +12,7 @@ runs alone. ``r`` is the true COP over the modelled one: the estimate books
 Arms (the samples ``SystemIdentification.identify_slab`` fits):
   booked   -- every sample's ``power_kw`` is the estimate ``q / r`` (today);
   measured -- each settle and step sample is booked by the production
-              ``SystemIdentification.book_measured(q, start)`` before the next one;
+              ``SystemIdentification.book_measured(q, start, end)`` before the next one;
   mixed    -- as measured, but every third sample's source reads ``None``,
               so it keeps the estimate.
 Grid: s_true {0.8, 1.0, 1.25} x capacity {0.7, 1.4}; r {1.00, 0.85, 1.15}.
@@ -75,7 +75,7 @@ def fit(rows, arm: str, r: float) -> float | None:
     for i, (t, room, q, phase) in enumerate(rows):
         si.samples.append(sysid.SysIdSample(T0 + timedelta(hours=t), float(room), OUT, q / r, phase))
         if arm == "measured" or (arm == "mixed" and i % 3 != 2):
-            si.book_measured(q, T0 + timedelta(hours=t))  # the interval this sample began
+            si.book_measured(q, T0 + timedelta(hours=t), T0 + timedelta(hours=t + CAD))  # the interval this sample began
     res = si.identify_slab()
     return res.heat_loss_kw_per_c if res.completed else None
 

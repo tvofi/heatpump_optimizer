@@ -2007,7 +2007,7 @@ R.check(
 )
 _hm_relax = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
 _hm_relax.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 0.0, _hm_sysid.PHASE_RELAX)]
-_hm_relax.book_measured(1.5, _HM_NOW)
+_hm_relax.book_measured(1.5, _HM_NOW, _HM_NOW + timedelta(minutes=30))
 R.check("a relax sample keeps its estimate: only settle and step samples are booked",
         (_hm_relax.samples[0].power_kw, _hm_relax.samples[0].measured) == (0.0, False))
 R.check(
@@ -2015,16 +2015,17 @@ R.check(
     _hm_s3[0].when == _hm_t[0] and _hm_s3[1].when == _hm_t[1],
 )
 # The pairing guard (orchestrator ruling on the (g) pairing): the last sample
-# is booked only within half a cycle (sysid.CYCLE_HOURS) of the interval's
-# start. A skipped step leaves it a cycle off, so nothing is written; so does
-# an interval with no start. The half-cycle edge itself is booked.
-_hm_half = timedelta(hours=_hm_sysid.CYCLE_HOURS / 2.0)
+# is booked only within half a cycle of the interval's start, here a 30 min
+# interval. A skipped step leaves it a cycle off, so nothing is written; so do
+# an interval with no start, no end, or an end not past its start. The
+# half-cycle edge itself is booked.
+_hm_half = timedelta(minutes=15)
 
 
-def _hm_guard(start):
+def _hm_guard(start, end=...):
     si = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
     si.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 3.0, _hm_sysid.PHASE_STEP)]
-    si.book_measured(4.0, start)
+    si.book_measured(4.0, start, (start and start + 2 * _hm_half) if end is ... else end)
     return si.samples[0].power_kw, si.samples[0].measured
 
 
@@ -2032,10 +2033,35 @@ _hm_gd = {k: _hm_guard(v) for k, v in (
     ("same", _HM_NOW), ("edge", _HM_NOW - _hm_half), ("edge+", _HM_NOW + _hm_half),
     ("skipped", _HM_NOW - 2 * _hm_half), ("past edge", _HM_NOW + _hm_half + timedelta(seconds=1)),
     ("no start", None))}
+_hm_gd["no end"] = _hm_guard(_HM_NOW, None)
+_hm_gd["end at start"] = _hm_guard(_HM_NOW, _HM_NOW)
 R.check("sysid books the measured heat only onto a last sample within half a cycle of the interval's start; "
         "a skipped step's sample, one past the edge and no start keep the estimate",
         _hm_gd == {"same": (4.0, True), "edge": (4.0, True), "edge+": (4.0, True), "skipped": (3.0, False),
-                   "past edge": (3.0, False), "no start": (3.0, False)}, str(_hm_gd))
+                   "past edge": (3.0, False), "no start": (3.0, False), "no end": (3.0, False),
+                   "end at start": (3.0, False)}, str(_hm_gd))
+# The window is the cycle in force (verdict/4200 on b046055a): step_detached reads it as
+# the step's ``now`` less ``interval_start``, never the fixed CYCLE_HOURS. Over every
+# optimization_interval the options flow offers (10 to 120 min in 5s) and 5 min: a skipped
+# step's sample, one cycle before the start, keeps its estimate, and a taken step's is booked.
+def _hm_axis(minutes, skipped):
+    si = _hm_sysid.SystemIdentification(_hm_sysid.SysIdConfig())
+    si.arm(_HM_NOW)
+    si.phase, si.phase_started, si._baseline_temp = _hm_sysid.PHASE_SETTLING, _HM_NOW, 20.0
+    si.samples = [_hm_sysid.SysIdSample(_HM_NOW, 20.0, 0.0, 3.0, _hm_sysid.PHASE_SETTLING)]
+    start = _HM_NOW + timedelta(minutes=minutes if skipped else 0)
+    vars(si).update(_hm_sysid.step_detached(si, dict(
+        now=start + timedelta(minutes=minutes), room_temp=20.0, outdoor_temp=0.0, price=0.5,
+        price_horizon=_hm_cheap, learner_samples=0, max_power_kw=6.0, cop=3.0, plan_power_kw=1.0,
+        measured_heat_kw=4.0, interval_start=start))[0])
+    return si.samples[0].power_kw, si.samples[0].measured
+
+
+_hm_ax = {(m, s): _hm_axis(m, s) for m in range(5, 125, 5) for s in (False, True)}
+R.check("sysid's pairing window is half the cycle in force: at every interval a skipped step's sample keeps "
+        "its estimate and a taken step's is booked",
+        len(_hm_ax) == 48 and all(v == ((3.0, False) if s else (4.0, True)) for (_m, s), v in _hm_ax.items()),
+        str({k: v for k, v in _hm_ax.items() if v != ((3.0, False) if k[1] else (4.0, True))}))
 _hm_vm = _hm_sysid._candidate_model(0.2, 3.0, 0.3, 8.0, 1.0, _hm_tm.ThermalParameters(mixing_valve_mode="manual"))
 _hm_vs0 = _hm_sysid._held_state(_hm_vm, 20.0, 0.0)
 # A COP that pays the lift: 3.0 at the outdoor reading, 2.0 at the tank's flow.
