@@ -1,0 +1,6 @@
+Reviewer's own mutants at 421a03bccb685180780c86040ea3c579371af271, killing command: env PYTHONPATH=tests/hastub python3 tests/features_surface.py
+M1 advisor_revert (rank_sensor_advisor's 2 added lines -> base _SLOTS comprehension): FAIL slot names census (72 rows) on ('advisor','buffer_tank_temp_entity','Buffer tank temperature',20.0,'none','off',None,'en'); also FAIL AST reader precondition. 2 of 617 FAILED. KILLED
+M2 seed_revert (_slot_labels labels = {} again): FAIL census on advisor rows labelled by key; 2 of 617 FAILED. KILLED
+M3 buffer_role_off (if not p.buffer_is_store -> if False): FAIL census seen buffer False False, plus existing buffer role check. KILLED
+M4 radiator_role_off (lower_zone == radiators -> if False): FAIL census seen loop True False; 1 of 617 FAILED. KILLED
+Head unmutated: ALL 617 FEATURE CHECKS (surface) PASSED
