@@ -68,6 +68,37 @@ def book_keys(day: Mapping[str, Any]) -> tuple[str, ...]:
     return tuple(key for key in ("kwh_lo", "sek_lo") if key in day)
 
 
+def stored_book(day: Any, admit: Callable[[dict[str, Any]], bool]) -> dict[str, Any] | None:
+    """A stored day book, each of ``tally``'s records kept or dropped alone;
+    ``None`` when it is no book (a corrupt book once took the update loop down).
+
+    The day keys the accumulators: unreadable, only the free-day streak
+    (#908) stands, as a day-less book does. The energy (kWh with SEK) and the
+    spot clock (sum with hours) are each one record, read as the absent-data
+    zeros when unreadable; the cheap side's share splits the energy, so it
+    goes with it.
+    """
+    if not isinstance(day, Mapping):
+        return None
+
+    def record(keys: tuple[str, ...], absent: dict[str, float] | None) -> dict[str, float] | None:
+        try:
+            part = {key: float(day.get(key, 0.0)) for key in keys}
+        except (TypeError, ValueError, OverflowError):
+            return absent
+        return part if admit(part) else absent  # finite, and in its domain
+
+    streak = record(("free_streak",), {"free_streak": 0.0})
+    if "day" not in day or not admit(stamp := {"day": str(day["day"])}):
+        return streak
+    energy = record(("kwh", "sek"), None)
+    return {
+        **stamp, **(energy or {"kwh": 0.0, "sek": 0.0}),
+        **record(("spot_sum", "spot_h"), {"spot_sum": 0.0, "spot_h": 0.0}),
+        **(record(book_keys(day), {}) if energy else {}), **streak,
+    }
+
+
 def day_drivers(book: Mapping[str, Any], mean_spot: float, sample: float) -> dict[str, float]:
     """One priced day's ``sample`` split into its signed drivers, summing to it.
 

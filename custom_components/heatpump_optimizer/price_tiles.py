@@ -319,7 +319,9 @@ def restore(out: dict[str, dict[str, Any]], raw: Any, admit: Callable[[str, Any]
         if not isinstance(tile, Mapping) or not isinstance(tile.get("days"), list):
             continue
         days = [d for d in tile["days"] if isinstance(d, dict) and admit(name, {"days": [d]})]
-        kept = {k: v for k, v in tile.items() if k != "days" and admit(name, {k: v})}
+        kept = {k: v for k, v in tile.items() if k not in ("days", "overrides") and admit(name, {k: v})}
+        if isinstance(overrides := tile.get("overrides"), Mapping):  # each override is its own record
+            kept["overrides"] = {k: v for k, v in overrides.items() if admit(name, {"overrides": {k: v}})}
         if not _aware(kept.get("computed_at")):
             kept.pop("computed_at", None)  # a naive stamp is no instant (F3.1)
         if days:

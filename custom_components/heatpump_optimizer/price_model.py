@@ -477,14 +477,23 @@ class PriceShapeLearner:
         self.model = PriceShapeModel.from_dict(stored.get("model"))
         days = stored.get("days_seen")
         if isinstance(days, list):
-            self.days_seen = _newest_days(str(d) for d in days)
+            self.days_seen = _newest_days(d for d in days if _is_day(d))
         qdays = stored.get("quarter_days_seen")
         if isinstance(qdays, list):
-            self.quarter_days_seen = _newest_days(str(d) for d in qdays)
+            self.quarter_days_seen = _newest_days(d for d in qdays if _is_day(d))
 
     def adopt_model(self, payload: dict[str, Any]) -> None:
         """A snapshot's model (the drift rollback); the days already folded stay folded."""
         self.model = PriceShapeModel.from_dict(payload)
+
+
+def _is_day(raw: Any) -> bool:
+    """Whether a stored day is an ISO date: an unreadable one would sort
+    among the newest and evict a real day, so it is dropped alone."""
+    try:
+        return isinstance(raw, str) and datetime.strptime(raw, "%Y-%m-%d") is not None
+    except ValueError:
+        return False
 
 
 def _newest_days(days: Iterable[str]) -> set[str]:
