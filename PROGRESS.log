@@ -19,3 +19,4 @@
 1796938711 CKPT stress same question: main 189.6x/49.63x, head 269.9x/64.87x; recording budget tables main+head snapshot c8f2e4d771ef
 1796938828 HB alive
 1796939388 CKPT stress budgets rescaled (DHW rows x row factor, SOLVE 352.15, SWEEP 68.54); verifying stress at head snapshot 7dd528d19610
+1796939433 HB alive
