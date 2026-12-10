@@ -1,25 +1,28 @@
-19:56:17
-WAIT eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: gate red: none
-rc=3
-19:57:19
-WAIT eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: gate red: none
-rc=3
-19:58:22
-WAIT eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: gate red: none
-rc=3
-19:59:24
-RED eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: none red: gate
-rc=1
-19:59:30
-RED eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: none red: gate
-rc=1
-(polls run by a read-only helper, output copied verbatim)
-20:01:40
-RED eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: none red: gate
-rc=1
-20:02:48
-RED eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: none red: gate
-rc=1
-20:03:56
-RED eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec pending: none red: gate
-rc=1
+22:11:39 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:12:40 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:13:42 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:14:43 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:15:45 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:16:47 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:17:48 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:18:50 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:19:51 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:20:53 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:21:54 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:22:56 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:23:58 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:25:01 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:26:03 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:27:05 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:28:07 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:29:09 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:30:11 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:31:13 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:32:15 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:33:17 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:34:19 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:35:21 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:36:24 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:37:26 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:38:28 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none
+22:39:30 rc=3 WAIT 7cb8a2d45498f9074c0487fbd4b403a8455fba85 pending: gate red: none

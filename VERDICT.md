@@ -1,25 +1,32 @@
-Fix review: blocked eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec ci-red: required gate red at this head, code run 48518386911's deferred gate (job 149423775842) never re-swept
+Fix review: merge 7cb8a2d45498f9074c0487fbd4b403a8455fba85
 
-bus-nonce: ac4425923ba9243b57401898826da3ad
-
-## Block
-
-- `merge_train.py classify eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec --pr 4164` exits 1, `RED ... pending: none red: gate`, on five reads from 19:59 to 20:03 UTC (ev/classify.txt). Earlier reads, at 19:56 to 19:58, printed WAIT. A head still red takes no merge verdict (C8), and the relay refuses one over a red.
-- The cause is CI sequencing, not this PR's diff. At this head the code run 48518386911 (attempt 2) has a gate job, 149423775842, that failed at 19:06 with `FAIL run(s) [48622182588] at this head are still being judged; their gate decides` (ev/gate_runs.txt, ev/runs.txt). The gate of edit run 48622182588 then passed at 19:17, with workset `arch-score budget-raise-gate pr-contract` (ev/gate_149436581086.txt). No sweep re-ran the code run's deferred gate afterwards: only `sweep-self` ran, and it skipped (ev/gate_runs.txt, ev/gate_sweep_runs.txt). `latest_runs` keeps the worst gate per suite, so the red stands. Apart from `tests / nightly-status`, which is not in `owed-reds`, every required unit in that code run concluded success. Carry: dismissed: evidence, not a finding
-- Remedy (orchestrator, outside this seat): run `gh api -X POST repos/tvofi/heatpump_optimizer/actions/runs/48518386911/rerun-failed-jobs`, or let the sweep re-run gate 149423775842. Once classify reads GREEN at this head, this review's code findings carry: the delta has none (below). The head does not need to change.
+bus-nonce: 93b82d6c05c6f82e54ae3ed30268c531
+pending-ci: gate
 
 ## Findings
 
-- Follow-up: a deferring gate whose target suite goes green was not re-run by the gate sweep at head eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec: code run 48518386911's gate stayed red for more than 45 minutes after edit run 48622182588's gate passed, which strands a reviewable head at RED. Carry: dismissed: one observed instance, recorded here for the orchestrator's sweep watch, not yet measured as a class
+None. The delta writes no code, test or harness line of its own.
 
 ## Evidence
 
-- RESULT round: round 5 at this PR. The prior rounds were merge at e16d1d6c0b, blocked at 730c8dffc, blocked at 730c8dffc again, and blocked merge-conflict at 8c5d6e95. From the fourth round a re-cut is owed (fix-review.md). This round's block is CI state, not code.
-- RESULT scope: delta (`git diff 8c5d6e954213f4910b467aa8dfd9b31c2031905a eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec`). `review_carry.py` prints FRESH-REVIEW because 6c9cae290f is not the automatic merge of its parents (ev/review_carry.txt). eb3ab821b7 has the same tree as 6c9cae290f (3a2905fabe; ev/trees_and_pr_files.txt). The three-dot diff has no custom_components/, www/, VERSION, manifest or RELEASE_NOTES.md path, so the review does not widen, no `--kernels` run is owed and no D12 row applies.
-- RESULT previous finding (merge-conflict in docs/automations.md): resolved. The `--remerge-diff` of 6c9cae290f keeps main's Notifications bullet, with `saving_wood_cost` and `saving_includes_wood`, and this branch's wood-window bullet ("lead time set on the **Heating system and heat storage** page"). That is exactly the resolution the previous verdict asked for, with no other hand edit (ev/remerge_diff_6c9cae29.txt).
-- RESULT merge: `git merge-tree --write-tree origin/main eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec` exits 0 at origin/main a5dbe3d3a0. Only `tests/closures.json` is resolved, by its LEDGER-MERGE driver (ev/merge_tree.txt).
-- RESULT checks at the head (detached worktree): `PYTHONPATH=tests/hastub python3 tests/doc_claims.py` prints `ALL 470 checks PASSED` (ev/doc_claims.txt).
-- RESULT vacuous-probe: `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (ev/vacuous_probe.txt).
-- RESULT mutation: the delta writes no production line, so there is no mutant to re-run.
-- RESULT owed reds: `gate` is in `merge_train.py owed-reds` (ev/owed_reds.txt). Its red comes from the deferral sequence above, not from a unit this diff turned red. `tests / nightly-status` is red and is not in the set, so it is neither answered nor a block.
-- Note: review_packet refused `head-ready` only because its classify read uses GraphQL, which returns 403 in this cloud seat. classify was run directly. Carry: dismissed: evidence, not a finding
+- RESULT round: round 6 at this PR. Prior rounds: merge at e16d1d6c0b, blocked twice at 730c8dffc, blocked merge-conflict at 8c5d6e95, and blocked ci-red at eb3ab821 (verdict bc3ad674, which found no code finding). This round reviews the delta only.
+- RESULT scope: delta `git diff eb3ab821b71cf4dd194a82c9d7a3e45ef57800ec 7cb8a2d45498f9074c0487fbd4b403a8455fba85`. It consists of two merge commits. 6619a706 merges origin/main 3fe682eb into eb3ab821. 7cb8a2d4 merges 6619a706 back into eb3ab821. The two have the same tree, b561716eac (ev/delta.txt). `review_carry.py eb3ab821 7cb8a2d4` prints `CARRY`: 0 of 2 branch-only commits are non-merge (ev/delta.txt).
+- RESULT merge resolution: `git show --remerge-diff` of 6619a706 and of 7cb8a2d4 shows no hand edit. The only output is the LEDGER-MERGE driver resolving tests/closures.json and the D6 register (claims.md and claims.json) (ev/delta.txt). This matches the body's account: no conflict and no hand resolution.
+- RESULT previous finding (ci-red on `gate`, a deferral that was never re-swept at eb3ab821): this head is a new push, so CI runs afresh. The verdict is handed over with `pending-ci: gate`. The relay posts it only once CI at this head is GREEN, and refuses it over a red.
+- RESULT production scope: the three-dot diff from merge base 3fe682eb has 0 paths under custom_components/ or www/ (ev/claims_scope.txt). There is no production delta, so the review is not widened. The D12 matrix does not apply.
+- RESULT claims: tests/golden/claimed_drift.txt and card_claimed_drift.txt are byte-identical to origin/main at the head (0 diff lines). VERSION, the manifest and RELEASE_NOTES.md are untouched three-dot (ev/claims_scope.txt).
+- RESULT merge with main: `git merge-tree --write-tree origin/main 7cb8a2d4` exits 0 at origin/main 8200b9e2c7. The only resolutions are the LEDGER-MERGE driver's: tests/closures.json and the D6 register (ev/merge_tree.txt).
+- RESULT red-check claims, re-taken at this head in a detached worktree (finder-independent cheap runs):
+  - `tests/env_drift.py --all 3fe682eb` printed `NO UNCLAIMED DRIFT: 56 scenario(s)` and exited 0 (ev/env_drift.txt).
+  - `node tests/card_drift.mjs 3fe682eb` printed `identical in all 50 states` (ev/checks.txt).
+  - These confirm the body's conclusion that both drift reds at eb3ab821 came from a stale merge base and were cured by merging main.
+  - tests/stress.py was not re-run, because CI's heavy runs are cited, not re-run (fix-review.md step 11). It is judged by the CI gate this verdict waits on.
+- RESULT checks at the head: `PYTHONPATH=tests/hastub python3 tests/doc_claims.py` printed `ALL 470 checks PASSED`. The vacuous probe printed `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (ev/checks.txt).
+- RESULT mutation: the delta writes no production line, so it draws no mutant. CI's `tests / mutation` succeeded at this head.
+- RESULT CI: `merge_train.py classify 7cb8a2d4 --pr 4164` was run 29 times, at least 60 s apart, from 22:11 to 22:39 UTC. Every run printed `WAIT ... pending: gate red: none` (ev/classify.txt).
+  - At 22:39 UTC, the check-runs API showed `gate` completed with failure. That is the deferring gate's early verdict, while the tests suite was still queued or running: fast 1/4 to 4/4, closures, coverage, typing, browser and arch-instrument, plus governance / instrument-self-tests.
+  - classify reads this state as WAIT, not RED.
+  - `tests / nightly-status` is red. It is main's known red (#4183) and is not in `merge_train.py owed-reds` (ev/owed_reds.txt), so it is neither answered nor a block.
+- RESULT head re-read: PR #4164's live head is 7cb8a2d45498f9074c0487fbd4b403a8455fba85, which is the head reviewed.
+- Note: stale-body: the body's opening paragraph names 6619a706 as the head. The live head is 7cb8a2d4, a merge of 6619a706 into eb3ab821 with the same tree (b561716eac). This is paperwork only and does not block.
+- Note: review_packet refused `head-ready` only because its classify read uses GraphQL, which returns 403 in this cloud seat. classify was run directly via merge_train.py.
