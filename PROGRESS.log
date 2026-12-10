@@ -1,3 +1,4 @@
 1796941290 INIT r11-mutpin-silent-mode-4232-freeze
 1796941297 HB alive
 1796941466 CKPT moved check to features_plan.py, wip pushed snapshot 72612637844d
+1796941778 CKPT mutants killed 4/4 on moved check; scoped prepr running snapshot db8bc5d93dd9
