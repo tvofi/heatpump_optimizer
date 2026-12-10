@@ -8712,9 +8712,10 @@ const slotHit = (card, key) => {
     zlegend);
   // Every other series keeps exactly one chip too, so the count above is not
   // passing because the legend lost entries wholesale. Eight since the
-  // history pan added the actioned-power series its own chip.
+  // history pan added the actioned-power series its own chip; ten since the
+  // heat price added one per channel (#4167), both carried by the fixture plan.
   check("the legend still carries one chip per series",
-    (zlegend.match(/<button[^>]*data-key=/g) || []).length === 8, zlegend);
+    (zlegend.match(/<button[^>]*data-key=/g) || []).length === 10, zlegend);
   check("the one chip still says what else rides on its line",
     /also drawn: Upper floor, Lower floor/.test(zlegend), zlegend);
 
@@ -11664,7 +11665,7 @@ const STOCK_THEMES = {
   check("the actioned series has a legend chip",
     /data-key="actioned"/.test(actionDump));
   check("the legend offers exactly one chip per series",
-    (actionDump.match(/class="chip/g) || []).length === 8);
+    (actionDump.match(/class="chip/g) || []).length === 10);
 
   // Laziness: only the chunks the visible window entered are fetched, one
   // call pair each (the lean numeric set; the attribute-carrying action).
@@ -15470,6 +15471,138 @@ check("without an indoor reading the corner now label is absent",
     check("block: every new key is in en, sv and de",
       ["en", "sv", "de"].every((l) => blockKeys.every((k) => typeof tables[l][k] === "string")), blockKeys.join(","));
   }
+}
+
+// --- the heat price series (#4167, requested by rasenschachmatt) ------------
+// Price over the COP the plan priced each step's heat at, one series per
+// channel, published per forecast row as `heat_price`; hidden until asked for.
+{
+  const clearStore = () => { for (const k of Object.keys(store)) delete store[k]; };
+  const defs = vm.runInContext("SERIES_DEFS", ctx);
+  const hp = defs.filter((d) => d.key === "heat_space" || d.key === "heat_dhw");
+  check("heat price: two price-panel series read heat_price from the space and the hot-water rows, hidden by default (#4167)",
+    hp.length === 2 && hp.every((d) => d.axis === "price" && d.panel === "price" && d.field === "heat_price"
+      && d.hiddenByDefault === true && d.chipNeedsData === true)
+    && hp[0].sensor === "space" && hp[1].sensor === "dhw"
+    && defs.filter((d) => d.hiddenByDefault || d.chipNeedsData).length === 2,
+    JSON.stringify(hp));
+  check("heat price: the fixture plan carries a heat price on both channels",
+    plan.space_plan.forecast.some((r) => typeof r.heat_price === "number")
+    && plan.dhw_plan.forecast.some((r) => typeof r.heat_price === "number"));
+
+  // Rows as the base published them: no heat_price key at all.
+  const strip = (rows, keep) => rows.map((r) => {
+    const o = { ...r };
+    if (keep === undefined) delete o.heat_price; else o.heat_price = keep(o.heat_price);
+    return o;
+  });
+  const statesWith = (space, dhw) => {
+    const st = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+    st[DEFAULT_SPACE] = { ...st[DEFAULT_SPACE], attributes: { ...st[DEFAULT_SPACE].attributes, forecast: space } };
+    st[DEFAULT_DHW] = { ...st[DEFAULT_DHW], attributes: { ...st[DEFAULT_DHW].attributes, forecast: dhw } };
+    return st;
+  };
+  const vis = (c) => Object.fromEntries((c._series || []).map((x) => [x.key, x.visible]));
+  const has = (c) => Object.fromEntries((c._series || []).map((x) => [x.key, x.hasData]));
+
+  clearStore();
+  const plainStates = mkStates(DEFAULT_SPACE, DEFAULT_DHW, true);
+  const dflt = build(plainStates);
+  check("heat price: with no series config both series load hidden and every other series visible",
+    vis(dflt).heat_space === false && vis(dflt).heat_dhw === false && has(dflt).heat_space === true
+    && defs.filter((d) => !d.hiddenByDefault).every((d) => vis(dflt)[d.key] === true),
+    JSON.stringify(vis(dflt)));
+
+  // NULL CONTROL: hidden (the default), the card renders byte-identically to a
+  // plan whose rows carry no heat price at all -- the fork's payload.
+  clearStore();
+  const base = build(statesWith(strip(plan.space_plan.forecast), strip(plan.dhw_plan.forecast)));
+  clearStore();
+  const head = build(plainStates);
+  const baseDump = collect(base.shadowRoot).join("\n");
+  const headDump = collect(head.shadowRoot).join("\n");
+  check("heat price null control: hidden, the card renders byte-identically to rows without a heat price",
+    baseDump === headDump && !/data-key="heat_/.test(headDump), `${baseDump.length} vs ${headDump.length}`);
+  const baseLegend = expandedDump(base), headLegend = expandedDump(head);
+  const chipKeys = (d) => [...d.matchAll(/<button[^>]*class="(chip[^"]*)"[^>]*data-key="([^"]+)"/g)].map((m) => `${m[2]}:${m[1]}`);
+  check("heat price: the legend gains exactly the two off chips, every existing chip unchanged",
+    JSON.stringify(chipKeys(headLegend)) === JSON.stringify(chipKeys(baseLegend).concat(["heat_space:chip off", "heat_dhw:chip off"])),
+    `${chipKeys(baseLegend)} | ${chipKeys(headLegend)}`);
+  check("heat price: the chip names the unit per kWh of heat and what the figure leaves out",
+    /title="Heat price, heating \(SEK\/kWh heat\) – Electricity price ÷ planned COP at the start of the step, before part-load losses\."/.test(headLegend),
+    (headLegend.match(/title="Heat price[^"]*"/) || [""])[0]);
+
+  clearStore();
+  const on = build(plainStates, { series: { heat_space: true } });
+  const onSvg = collect(on.shadowRoot).join("\n");
+  const spacePaths = onSvg.match(/<path class="series" data-key="heat_space"[^>]*>/g) || [];
+  check("heat price: series.heat_space true draws the space line alone, a stroke with no area fill",
+    vis(on).heat_space === true && vis(on).heat_dhw === false && spacePaths.length > 0
+    && spacePaths.every((p) => /fill="none"/.test(p) && /stroke="var\(--hpo-series-heat_space/.test(p))
+    && !/data-key="heat_dhw"/.test(onSvg),
+    spacePaths.slice(0, 2).join(" "));
+  clearStore();
+  const both = build(plainStates, { series: { heat_space: true, heat_dhw: true } });
+  const dhwPaths = collect(both.shadowRoot).join("\n").match(/<path class="series" data-key="heat_dhw"[^>]*>/g) || [];
+  check("heat price: the hot-water line is dashed 2 2",
+    dhwPaths.length > 0 && dhwPaths.every((p) => /stroke-dasharray="2 2"/.test(p)), dhwPaths.slice(0, 1).join(""));
+  clearStore();
+  const off = build(plainStates, { series: { heat_space: false, price: false } });
+  check("heat price: series false keeps it hidden; an existing key's false still hides that key",
+    vis(off).heat_space === false && vis(off).price === false && vis(off).heat_dhw === false && vis(off).solar === true,
+    JSON.stringify(vis(off)));
+  clearStore();
+  const stored = build(plainStates, { series: { heat_space: true } });
+  stored.legend.onChipClick({ currentTarget: { getAttribute: (k) => (k === "data-key" ? "heat_space" : null) } });
+  const reloaded = build(plainStates, { series: { heat_space: true } });
+  check("heat price: a chip click is stored and wins over the config on reload",
+    vis(stored).heat_space === false && vis(reloaded).heat_space === false, JSON.stringify(vis(reloaded)));
+  clearStore();
+
+  // Chip absent where the install has no such price: no hot-water channel or
+  // a combi store (DHW rows all null), and cooling (every row null).
+  const noDhw = build(statesWith(plan.space_plan.forecast, strip(plan.dhw_plan.forecast, () => null)));
+  const noDhwLegend = expandedDump(noDhw);
+  check("heat price: no hot-water price drops the hot-water chip and keeps the space chip",
+    !/data-key="heat_dhw"/.test(noDhwLegend) && /data-key="heat_space"/.test(noDhwLegend)
+    && /data-key="dhw_temp"/.test(noDhwLegend));
+  clearStore();
+  const cooling = build(statesWith(strip(plan.space_plan.forecast, () => null), strip(plan.dhw_plan.forecast, () => null)),
+    { series: { heat_space: true, heat_dhw: true } });
+  const coolingDump = expandedDump(cooling) + collect(cooling.shadowRoot).join("\n");
+  check("heat price: with no heat price on any row (cooling) neither chip nor line is drawn, even when asked for",
+    !/data-key="heat_/.test(coolingDump) && has(cooling).heat_space === false, JSON.stringify(has(cooling)));
+  clearStore();
+
+  check("heat price: the unit is the price's currency per kWh of heat",
+    dflt.plan.seriesUnit(hp[0]) === "SEK/kWh heat" && dflt.plan.seriesUnit(defs.find((d) => d.key === "price")) === "SEK/kWh",
+    dflt.plan.seriesUnit(hp[0]));
+  const tables = vm.runInContext("STRINGS", ctx);
+  const hpKeys = ["series.heat_space", "series.heat_dhw", "series.heat_note", "series.heat_unit"];
+  check("heat price: every language the card carries names both series, the note and the unit",
+    Object.keys(tables).length >= 3 && Object.values(tables).every((t) => hpKeys.every((k) => typeof t[k] === "string" && t[k].length > 0)),
+    Object.keys(tables).join(","));
+
+  // The editor: both toggles start off; turning one on stores `true`, leaving
+  // them off stores nothing, and the base's "only false" rule holds for the rest.
+  const ed2 = new (ctx.customElements.get("heatpump-optimizer-card-editor"))();
+  ed2.hass = { states: {}, language: "en" };
+  ed2.setConfig(Card.getStubConfig());
+  const form2 = ed2.querySelector("ha-form");
+  let fired2 = null;
+  ed2.addEventListener("config-changed", (ev) => { fired2 = ev.detail.config; });
+  const startOff = form2.data.series.heat_space === false && form2.data.series.heat_dhw === false && form2.data.series.price === true;
+  form2.dispatchEvent(new ctx.CustomEvent("value-changed", { detail: { value: {
+    ...form2.data, series: { ...form2.data.series, heat_space: true, solar: false } } } }));
+  const onSaved = fired2 && fired2.series;
+  ed2.setConfig(fired2);
+  const roundTrip = form2.data && ed2.querySelector("ha-form").data.series.heat_space === true;
+  form2.dispatchEvent(new ctx.CustomEvent("value-changed", { detail: { value: {
+    ...ed2.querySelector("ha-form").data, series: { ...ed2.querySelector("ha-form").data.series, heat_space: false, solar: true } } } }));
+  check("heat price editor: toggles start off, on stores true and survives a round trip, off stores nothing",
+    startOff && onSaved && onSaved.heat_space === true && onSaved.solar === false && !("heat_dhw" in onSaved)
+    && !("price" in onSaved) && roundTrip && fired2 && fired2.series === undefined,
+    JSON.stringify({ onSaved, after: fired2 && fired2.series }));
 }
 
 console.log(fails ? `\n${fails} CARD CHECK(S) FAILED` : "\nALL CARD CHECKS PASSED");

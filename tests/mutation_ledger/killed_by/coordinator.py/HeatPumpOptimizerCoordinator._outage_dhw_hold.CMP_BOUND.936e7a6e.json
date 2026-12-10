@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._outage_dhw_hold CMP_BOUND 936e7a6e",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if self._outage_dhw_until is None or utc_elapsed_seconds(self._outage_dhw_until, now) <= 0:",
+  "reason": "CMP_BOUND (`if self._outage_dhw_until is None or utc_elapsed_seconds(self._outage_dhw_until, now) < 0:`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 936e7a6e the outage hold ends at its end instant' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}
