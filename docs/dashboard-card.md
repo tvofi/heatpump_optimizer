@@ -620,7 +620,7 @@ the configured schedule the plan sensors publish as `dhw_windows_spec`, not
 from the plan's reading of it (`dhw_windows`), which on a weekly schedule is
 one day's windows; an integration that publishes no spec, or an install with
 nothing configured, still pre-fills from the plan. Per-weekday *overrides* —
-the seven one-day fields on the Hot water options page — sit outside this
+the seven one-day fields on the **Hot water** options page — sit outside this
 editor: it saves the schedule it shows, and what it shows is the ordinary
 spec. When overrides are in force the plan honours them instead, and the
 [resolved band](#the-two-kinds-of-dashed-line) on the chart is what follows
