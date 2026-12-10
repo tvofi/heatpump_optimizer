@@ -10572,9 +10572,9 @@
    ],
    "brief": "Owner ruling 2026-12-02 (tvofi): the 2026-11-04 rule that the saving counts wood heat but not firewood cost is reverted; firewood cost is now subtracted from the saving in the same way the hybrid group's part 4 subtracts the second source's fuel. L, DESIGN FIRST (decision 0014): the designer dispatches when R11-OUTSIDE-HYBRID-SOURCE part 4 dispatches, reusing its saving mechanism (planned saving, deferred-energy refill value, metered settlement), so the two sources share one fuel-cost path. Constraint carried from 2026-11-04: burned firewood quantity is not measured; the fuel figure is the modelled wood heat delivered times the configured firewood price per kWh, labelled estimated on the card, which replaces the current disclaimer that firewood cost is not counted. The ledger's wood calibration floor (calibration may only raise the reference on wood houses) must be re-justified or removed in the design. Null control: a house with no wood configured keeps today's saving arithmetic bit for bit.",
    "resume": {
-    "stage": "review",
+    "stage": "carries-open",
     "branch": null,
-    "commit": null,
+    "commit": "6ece58f66ebfe19fca2fc3d76ff3616821c59c79",
     "last_step": "triaged 2026-12-02 from outside #4001",
     "next_step": "designer (XL) now; design review; parts cut by the design; fixer only on approve and after R11-OUTSIDE-COP-SOURCE",
     "note": "outside #4001; folds into round 11; a deferral of build parts past closure is the owner's or the contributor's to state; overlap: R11-DHW-CANDIDATE-STAGE (optimizer.py), R11-SEAM-learners (coordinator.py), R11-OWNER-LANGUAGES (translations); overlap admitted (R11-SEAM-product-text, R11-SEAM-docs, R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE): owner ruling 2026-12-02: firewood cost subtracted like hybrid fuel; reverts 2026-11-04 no-wood-cost rule | set-files files ['custom_components/heatpump_optimizer/ledger.py', 'custom_components/heatpump_optimizer/wood_fuel.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/sensor.py', 'docs/configuration.md', 'tests/golden/claimed_drift.txt'] -> ['custom_components/heatpump_optimizer/ledger.py', 'custom_components/heatpump_optimizer/wood_fuel.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/sensor.py', 'docs/configuration.md', 'tests/golden/claimed_drift.txt', 'custom_components/heatpump_optimizer/coordinator.py'] (cite design/r11-owner-wood-cost-saving@ed2925cf9039ec49f6635a40e86a12a268e5364f) | set-files files ['custom_components/heatpump_optimizer/ledger.py', 'custom_components/heatpump_optimizer/wood_fuel.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/sensor.py', 'docs/configuration.md', 'tests/golden/claimed_drift.txt', 'custom_components/heatpump_optimizer/coordinator.py'] -> ['custom_components/heatpump_optimizer/ledger.py', 'custom_components/heatpump_optimizer/wood_fuel.py', 'custom_components/heatpump_optimizer/optimizer.py', 'custom_components/heatpump_optimizer/payload.py', 'custom_components/heatpump_optimizer/sensor.py', 'docs/configuration.md', 'tests/golden/claimed_drift.txt', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/notifier.py'] (cite design/r11-owner-wood-cost-saving@ed2925cf9039ec49f6635a40e86a12a268e5364f)",
@@ -16870,9 +16870,10 @@
     "From r11-outside-dhw-restart-heating-cut, body item fde74ff7: `duty_switch.note_mode_write` and `_kept_leg` are shared with the approach learner: whichever merges second makes an entry into a duty observed under way open no approach episode, pinned by a test, and rebases on `_current_leg` (note r2). Lands in `dev/programme/rosters/wave-r11-groups.json` (that group's brief). Carry: R11-OUTSIDE-DHW-APPROACH-LEARNER (items fde74ff7)"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "note": "design-needed: cut 2026-12-09 by the orchestrator on the owner's ruling that RUNS-RESIDUE d3 is its own outside-origin group; designer owed by the dispatch seat; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D0-SOLVER-BASINS-P2): learned approach time per install (design note d3); shares dhw seams with in-progress groups, owner ruling 2026-12-09"
+    "note": "design-needed: cut 2026-12-09 by the orchestrator on the owner's ruling that RUNS-RESIDUE d3 is its own outside-origin group; designer owed by the dispatch seat; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D0-SOLVER-BASINS-P2): learned approach time per install (design note d3); shares dhw seams with in-progress groups, owner ruling 2026-12-09",
+    "pr": 4224
    }
   },
   {
@@ -17058,9 +17059,10 @@
    "brief": "A pump-own heating_dhw charge running at a restart (12:51 in the contributor's replay, #3529) is cut by the first plan's heating write, because no input states the duty. Plan-start and actuator-write seam (D16). Carried from R11-OUTSIDE-RUNS-RESIDUE (item 0af54cf3, dismissed by the c3 fixer at a7d1bacd). Finder's harness: the contributor replay.",
    "group": "R11-OUTSIDE-DHW-RESTART-HEATING-CUT",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "note": "Re-cut 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 6): size L, option A (an optional actual-duty input role); files widened to config_flow, strings and translations, pump_signals.py and duty_switch.py; harness d3121653ff (#4205) at both ends; designer first; the contributor is asked for the mode-select history through the outside-answer path. | set-size M -> L | set-files files ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py'] -> ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/sv.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/pump_signals.py', 'custom_components/heatpump_optimizer/duty_switch.py']"
+    "note": "Re-cut 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 6): size L, option A (an optional actual-duty input role); files widened to config_flow, strings and translations, pump_signals.py and duty_switch.py; harness d3121653ff (#4205) at both ends; designer first; the contributor is asked for the mode-select history through the outside-answer path. | set-size M -> L | set-files files ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py'] -> ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/sv.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/pump_signals.py', 'custom_components/heatpump_optimizer/duty_switch.py']",
+    "pr": 4223
    }
   },
   {
@@ -17154,9 +17156,10 @@
    ],
    "brief": "Design first (new-feature-design-first): update_failed and tibber_*_failed carry the English cause in sv and de, against the features.py pin that wants the entity layer's own language and the cause in front of the user. Choosing between the two is a decision a PR cannot take; the designer lays out both with a D12 combination matrix and a null control. Carried from R11-CLOSEOUT-CLEANUP (item acc2eb62).",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); design-first, the dispatch seat mints its designer; overlap admitted (R11-D12-clamped-floor, R11-D12-WOOD-MIX-PROBE-TEXT-P2, R11-D12-BUFFER-LABEL-P2, R11-SEAM-SERVICE-ERROR-KEYS, R11-SEAM-REASON-TEXT-SPLICE): own group, owner ruling 2026-12-09 (carry dismissal audit)"
+    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); design-first, the dispatch seat mints its designer; overlap admitted (R11-D12-clamped-floor, R11-D12-WOOD-MIX-PROBE-TEXT-P2, R11-D12-BUFFER-LABEL-P2, R11-SEAM-SERVICE-ERROR-KEYS, R11-SEAM-REASON-TEXT-SPLICE): own group, owner ruling 2026-12-09 (carry dismissal audit)",
+    "pr": 4222
    }
   },
   {
