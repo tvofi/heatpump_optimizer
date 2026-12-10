@@ -1,0 +1,17 @@
+review_carry: a7cb46718 -> 4d39fb6ac  main=origin/main
+  branch-only commits: 1
+  why: 0 of 1 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
+  4d39fb6ac  Merge remote-tracking branch 'origin/main' into fix/r11-mutation-table-baseline
+review_carry: CARRY
+--- auto merge of a7cb46718445811653e2df7201429b69b8e66339 with 12c3eaaad8 vs head tree:
+auto tree 39c27945ed5e432e5e682bd38ef1e890152393f2 head tree 39c27945ed5e432e5e682bd38ef1e890152393f2 equal=True
+--- merge-tree origin/main(12c3eaaad8) 4d39fb6ac3dbb35bae2e871791f584873a3a5616:
+tree 39c27945ed5e432e5e682bd38ef1e890152393f2
+rc=0 (no conflict)
+--- PR three-dot diff names:
+dev/programme/delivery/4218.md
+tests/closures.json
+tests/entities.py
+tests/mutation_table.py
+tools/audit/seat/verify_eight.py
+--- old vs new PR diff (excl closures.json) +/- lines identical: yes
