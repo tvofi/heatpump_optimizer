@@ -1,0 +1,6 @@
+2026-12-10T19:17:05.6508449Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-12-10T19:17:05.8375067Z ##[group]Run python3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"
+2026-12-10T19:17:05.8375410Z [36;1mpython3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"[0m
+2026-12-10T19:17:05.8405078Z   GH_TOKEN: ***
+2026-12-10T19:17:05.8405588Z   WORKSET: arch-score budget-raise-gate pr-contract
+2026-12-10T19:17:13.5791043Z PASS

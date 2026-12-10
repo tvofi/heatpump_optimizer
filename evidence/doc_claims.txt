@@ -1,3 +1,2 @@
-  ok   enumerate.py --self-test --production: the d12-installs arms, which the bare --self-test leaves out because they import the integration
 
 ALL 470 checks PASSED
