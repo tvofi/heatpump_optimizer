@@ -1745,8 +1745,7 @@ def step_detached(
     ``measured_heat_kw`` in ``kwargs`` is booked first, over its ``interval_start``
     to the step's ``now`` (:meth:`SystemIdentification.book_measured`).
     """
-    experiment.book_measured(
-        kwargs.pop("measured_heat_kw", None), kwargs.pop("interval_start", None), kwargs.get("now"))
+    experiment.book_measured(kwargs.pop("measured_heat_kw", None), kwargs.pop("interval_start", None), kwargs.get("now"))
     override = experiment.step(**kwargs)
     return vars(experiment), override
 
@@ -2167,14 +2166,12 @@ class SystemIdentification:
 
     def book_measured(self, heat_kw: float | None, start: datetime | None, end: datetime | None) -> None:
         """The measured heat of the interval ``start`` to ``end`` closing now
-        (``coordinator._interval_measured_heat_kw``), over the estimate on the last sample,
-        which the fit pairs with the rate to the one the next :meth:`step` appends. A last
-        sample over half that interval, the cycle in force, from ``start`` (a skipped step)
-        began another interval: it, a relax sample, an empty series, no ``start`` or ``end``,
-        an ``end`` not past ``start`` and ``None`` keep the estimate."""
+        (``coordinator._interval_measured_heat_kw``), over the estimate on the last sample, which
+        the fit pairs with the rate to the one the next :meth:`step` appends. A last sample over half
+        that interval, the cycle in force, from ``start`` began another (a skipped step): it, a relax
+        sample, an empty series, an ``end`` not past ``start`` and any ``None`` keep the estimate."""
         if heat_kw is not None and start is not None and end is not None and end > start and self.samples and (
-                last := self.samples[-1]).phase in (PHASE_SETTLING, PHASE_STEP) and abs(last.when - start) <= (
-                end - start) / 2:
+                last := self.samples[-1]).phase in (PHASE_SETTLING, PHASE_STEP) and abs(last.when - start) * 2 <= end - start:
             self.samples[-1] = replace(last, power_kw=heat_kw, measured=True)
 
     def _end_step(self, now: datetime) -> None:
