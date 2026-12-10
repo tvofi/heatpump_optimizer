@@ -1,0 +1,22 @@
+ --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T04:48:41.3310779Z Removing includeIf entries pointing to credentials config files
+2026-12-10T04:48:41.3317415Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T04:48:41.3345195Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-10T04:48:41.3346257Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-10T04:48:41.3346863Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T04:48:41.3347353Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T04:48:41.3354432Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-10T04:48:41.3379282Z /home/runner/work/_temp/git-credentials-a31526e4-f813-497a-8384-f9a53aa71909.config
+2026-12-10T04:48:41.3389627Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-a31526e4\-f813\-497a\-8384\-f9a53aa71909\.config
+2026-12-10T04:48:41.3428268Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-10T04:48:41.3453357Z /home/runner/work/_temp/git-credentials-a31526e4-f813-497a-8384-f9a53aa71909.config
+2026-12-10T04:48:41.3462130Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-a31526e4\-f813\-497a\-8384\-f9a53aa71909\.config
+2026-12-10T04:48:41.3494972Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T04:48:41.3518058Z /github/runner_temp/git-credentials-a31526e4-f813-497a-8384-f9a53aa71909.config
+2026-12-10T04:48:41.3526358Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-a31526e4\-f813\-497a\-8384\-f9a53aa71909\.config
+2026-12-10T04:48:41.3558485Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T04:48:41.3580772Z /github/runner_temp/git-credentials-a31526e4-f813-497a-8384-f9a53aa71909.config
+2026-12-10T04:48:41.3587957Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-a31526e4\-f813\-497a\-8384\-f9a53aa71909\.config
+2026-12-10T04:48:41.3623395Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T04:48:41.3912647Z Removing credentials config '/home/runner/work/_temp/git-credentials-a31526e4-f813-497a-8384-f9a53aa71909.config'
+2026-12-10T04:48:41.4069264Z Cleaning up orphan processes
