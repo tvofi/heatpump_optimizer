@@ -21,3 +21,4 @@
 1796934250 CKPT setup done, packet rendered snapshot 52a1c0212910
 1796934426 DONE blocked c101e2d4d4 red-check: tests / mutation, 3 unowned survivor_triage gap rows; verdict f3eddc06 on probe/rev-4206-19be3ca1
 1796940589 CKPT delta read; routing clean snapshot 77da1494bcbc
+1796940814 CKPT polling classify snapshot c99df3ce106a
