@@ -9106,6 +9106,139 @@ def stored_options_of_the_wrong_type() -> None:
             ceiling_kw(2.0) == 3.5, f"{ceiling_kw(2.0)!r}")
 
 
+class _RacingStates:
+    """A state machine whose key list still names an entity that is gone."""
+
+    def __init__(self, states):
+        self._states = states
+
+    def keys(self):
+        return ["sensor.removed_meanwhile", *self._states]
+
+    def get(self, entity_id):
+        return self._states.get(entity_id)
+
+
+async def helper_boundaries():
+    """The edge each config_flow helper decides, pinned at the edge itself.
+
+    Each check sits on an input where the helper's own predicate alone
+    separates two answers, with a control beside it.
+    """
+    R.section("config_flow helpers: the boundary each one decides")
+    from heatpump_optimizer import device_prefill
+
+    # A Tibber answer that is neither 200 nor 401/403 is a connectivity
+    # answer: the user must not be sent to retype a correct token.
+    real = install_session(config_flow, FakeSession([(503, None)]))
+    try:
+        verdict = await config_flow.validate_tibber_token(FakeHass(), "tok")
+    finally:
+        config_flow.async_get_clientsession = real
+    check("_helpers", "error", "a Tibber 503 reads as cannot_connect, not as a bad token",
+          verdict == "cannot_connect", repr(verdict))
+
+    # Half-bounded number fields still widen on the bound they have.
+    box = selector.NumberSelectorMode.BOX
+    min_only = selector.NumberSelector(selector.NumberSelectorConfig(min=0, step=1, mode=box))
+    max_only = selector.NumberSelector(selector.NumberSelectorConfig(max=10, step=1, mode=box))
+    low = config_flow._widen_to_fit(min_only, [-5])
+    high = config_flow._widen_to_fit(max_only, [25])
+    check("_helpers", "happy", "a min-only field widens its min to a stored -5",
+          low is not None and low.config["min"] <= -5, repr(low and low.config))
+    check("_helpers", "happy", "a max-only field widens its max to a stored 25",
+          high is not None and high.config["max"] >= 25, repr(high and high.config))
+    # An unbounded field returns before converting any value: this stored
+    # integer overflows float(), so converting it would raise.
+    unbounded = selector.NumberSelector(selector.NumberSelectorConfig(mode=box))
+    try:
+        outcome = repr(config_flow._widen_to_fit(unbounded, [10**400]))
+    except OverflowError as err:
+        outcome = f"OverflowError: {err}"
+    check("_helpers", "error", "an unbounded field never converts a stored value",
+          outcome == "None", outcome)
+
+    # A value exactly on one bound leaves that bound as declared, type
+    # included, while the other bound widens: the golden fingerprint
+    # records the config verbatim, so 0 turning into 0.0 is a change.
+    bounded = selector.NumberSelector(selector.NumberSelectorConfig(min=0, max=10, step=1, mode=box))
+    on_min = config_flow._widen_to_fit(bounded, [0, 20]).config
+    on_max = config_flow._widen_to_fit(bounded, [-5, 10]).config
+    check("_helpers", "error", "a stored value on a bound leaves that bound exactly as declared",
+          repr(on_min["min"]) == "0" and repr(on_max["max"]) == "10", f"{on_min} {on_max}")
+
+    # A page with nothing to widen keeps the very schema object it declared.
+    untouched = vol.Schema({vol.Optional("n", default=5): bounded})
+    fitted, widened = config_flow._fit_stored_values(untouched)
+    check("_helpers", "happy", "an in-range page keeps its own schema object",
+          fitted is untouched and widened == [], f"same={fitted is untouched} widened={widened}")
+
+    # A disinfection cycle that is switched off warns about nothing, even
+    # when its temperature sits above the charge limit.
+    temps = {const.CONF_DHW_SETPOINT: 52, const.CONF_DHW_LEGIONELLA_TEMP: 60}
+    off = config_flow._dhw_legionella_warning({**temps, const.CONF_DHW_LEGIONELLA_ENABLED: False}, {})
+    on = config_flow._dhw_legionella_warning({**temps, const.CONF_DHW_LEGIONELLA_ENABLED: True}, {})
+    check("_helpers", "error", "a disabled legionella cycle above the limit gives no warning",
+          off is None and on is not None, f"off={off!r} on={on!r}")
+
+    # An id the state machine lists but no longer holds is not a candidate.
+    racing = FakeHass()
+    racing.states = _RacingStates({"sensor.house_power": FakeState("120", attributes={"friendly_name": "House"})})
+    ids = [c["entity_id"] for c in config_flow._house_power_candidates(racing)]
+    check("_helpers", "error", "a listed entity with no state is not a house-power candidate",
+          ids == ["sensor.house_power"], repr(ids))
+
+    # A suggestion exactly on its field's bound fits the field.
+    widget = config_flow._prefill_row(const.CONF_DHW_MIN_TEMP).widget
+    lo, hi = widget.config["min"], widget.config["max"]
+    fits = [config_flow._prefill_fits(const.CONF_DHW_MIN_TEMP, v) for v in (lo - 1, lo, hi, hi + 1)]
+    check("_helpers", "error", "a prefill on its field's min or max fits; one past either does not",
+          fits == [False, True, True, False], f"{lo}-1,{lo},{hi},{hi}+1 -> {fits}")
+
+    # A record with no name of its own, or only its id for a name, is
+    # absent from the map, so the page prints the bare id once.
+    hass = FakeHass({"sensor.named": FakeState("1", attributes={"friendly_name": "Flow temperature"})})
+    records = [
+        device_prefill.EntityRecord(platform="p", unique_id="a", entity_id="sensor.named"),
+        device_prefill.EntityRecord(platform="p", unique_id="b", entity_id="sensor.bare"),
+        device_prefill.EntityRecord(platform="p", unique_id="c", entity_id="sensor.echo",
+                                    original_name="sensor.echo"),
+    ]
+    names = config_flow._display_names(hass, records)
+    check("_helpers", "error", "only a real friendly name enters the display map",
+          names == {"sensor.named": "Flow temperature"}, repr(names))
+
+    # A number posted over a number of the other type is a change unless
+    # the two are equal: int(1.5) == 1 must not read as "only its type".
+    same = [config_flow._same_setting(s, p) for s, p in ((1.5, 1), (1, 1.5), (1, 1.0), (None, "sensor.x"))]
+    check("_helpers", "error", "1.5 vs 1 differ both ways, 1 vs 1.0 is the same, the miss is False",
+          same[:3] == [False, False, True] and same[3] is False, repr(same))
+
+    # A sourced flow changes the entry its context names, not the first
+    # one; with no id to go by, the first entry is the fallback.
+    hass = FakeHass()
+    first, second = FakeEntry(entry_id="first"), FakeEntry(entry_id="second")
+    hass.config_entries.entries.extend([first, second])
+    flow = fresh_flow(hass)
+    flow.context = {"entry_id": "second"}
+    named = flow._entry_from_context()
+    flow.context = {}
+    unnamed = flow._entry_from_context()
+    check("_helpers", "error", "the context's entry id picks its entry; no id falls back to the first",
+          named is second and unnamed is first,
+          f"named={getattr(named, 'entry_id', named)} unnamed={getattr(unnamed, 'entry_id', unnamed)}")
+
+    # The building page's wood flag: a furnace on in the merged config is
+    # written as True even when this page did not post it; a posted falsy
+    # value that is not a bool is saved as the bool False.
+    wood = const.CONF_WOOD_FURNACE_ENABLED
+    flag = config_flow.HeatPumpOptimizerOptionsFlow._building_wood_flag
+    kept_on = flag({}, {wood: True})
+    cleared = flag({wood: None}, {wood: None})
+    check("_helpers", "error", "a furnace on stays True unposted; a posted None saves as False",
+          kept_on.get(wood) is True and cleared.get(wood) is False, f"on={kept_on} cleared={cleared}")
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -9162,6 +9295,7 @@ async def main() -> int:
     await options_room_list()
     await options_fault_text_list()
     stored_options_of_the_wrong_type()
+    await helper_boundaries()
 
     rendered, recovered = LEDGER.error_triples()
     residual = sorted(f"{k}/{s}/{c}" for k, s, c in rendered - recovered)

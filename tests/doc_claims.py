@@ -5066,7 +5066,9 @@ def menu_title_mismatches(strings: dict) -> tuple[int, list[str]]:
 
 #: R11-D12-WOOD-MIX-PROBE-TEXT (design W5): per language, its two-tank-model term, wood term and buffer-tank term.
 _WOOD_MIX_TERMS = {"en": ("two-tank model", "wood", "buffer tank"), "sv": ("tvåtanksmodellen", "ved", "buffertank"),
-                   "de": ("Zwei-Speicher-Modell", "Holz", "Pufferspeicher")}
+                   "de": ("Zwei-Speicher-Modell", "Holz", "Pufferspeicher"),
+                   "fi": ("kahden varaajan mallia", "puu", "puskurivaraaja"),
+                   "nb": ("totankmodellen", "ved", "buffertank"), "da": ("totankmodellen", "brænde", "buffertank")}
 
 
 def _json_dicts(node):
@@ -5604,7 +5606,10 @@ def check_ha_free_imports():
 
 #: The word each shipped catalogue writes after a count of minutes; a language
 #: missing here fails the pre-fill hold check below rather than passing unread.
-_MINUTES_WORD = {"en": "minutes", "sv": "minuter", "de": "Minuten"}
+_MINUTES_WORD = {
+    "en": "minutes", "sv": "minuter", "de": "Minuten",
+    "fi": "minuuttia", "nb": "minutter", "da": "minutter",
+}
 #: The pre-fill pages, which the enumeration below must reach in every catalogue.
 _PREFILL_FAULT_KEYS = (("config", "device_prefill"), ("options", "modbus_prefill"))
 
