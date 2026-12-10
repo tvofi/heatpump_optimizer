@@ -1,0 +1,2 @@
+  FAIL the curve learner runs, keeps a stored bias and is offered only where a displace sink exists (R11-D12-curve-learner-surface)  [56 cells; wrong {('none', True, 'absent', 0.0): {'tracked': True, 'bias': 0.0, 'offered': False}, ('none', True, 'absent', -4.0): {'tracked': True, 'bias': 0.0, 'offered': False}, ('none', True, 'mapped', 0.0): {'tracked': True, 'bias': 0.0, 'offered': False}, ('non
+1 of 93 FEATURE CHECKS (MODEL SEAM) FAILED

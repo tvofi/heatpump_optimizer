@@ -1,0 +1,15 @@
+== tests/features.py
+11c11,12
+< +    "ecl110_displace_set_topic": "ecl/set",
+---
+> -    "curve_learning_enabled": True,
+> +    "curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set",
+== tests/features_inputs.py
+0a1,2
+> -    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True)
+> +    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
+== tests/features_model.py
+0a1,3
+> -    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True, **(_NL_TWO_ZONE if two_zone else {}), **config}
+> +    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True,
+> +           "ecl110_displace_set_topic": "ecl/set", **(_NL_TWO_ZONE if two_zone else {}), **config}
