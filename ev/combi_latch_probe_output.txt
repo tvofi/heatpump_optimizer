@@ -1,0 +1,5 @@
+cmd: (cd <tree> && PYTHONPATH=tests/hastub:custom_components python3 ev/combi_latch_probe.py)
+== head 3c64fa83e1722e58332ce5e436f4c52f00c17d8d
+learned 10.75 rec.combi True latched dhw_approach_minutes 0.0 arbiter dhw_min 10.0
+== head with duty_switch.note_pass `rec.combi = ctx.combi` -> `rec.combi = False` (M10)
+learned 10.75 rec.combi False latched dhw_approach_minutes 10.75 arbiter dhw_min 10.75

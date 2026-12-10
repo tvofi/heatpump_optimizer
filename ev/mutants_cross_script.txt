@@ -1,0 +1,16 @@
+M12_arbiter_wire tests/features_actuation.py rc=0 3s ::  :: ALL 124 FEATURE CHECKS (ACTUATION SEAM) PASSED
+M12_arbiter_wire tests/block_duty.py rc=0 12s ::  :: ALL 249 BLOCK DUTY CHECKS PASSED
+M12_arbiter_wire tests/boost_duration.py rc=0 1s ::  :: ALL 72 BOOST DURATION CHECKS PASSED
+M12_arbiter_wire tests/features_inputs.py rc=0 23s ::  :: ALL 49 FEATURE CHECKS (inputs) PASSED
+M10_rec_combi tests/features_actuation.py rc=0 3s ::  :: ALL 124 FEATURE CHECKS (ACTUATION SEAM) PASSED
+M14_tank_polls tests/features_actuation.py rc=0 3s ::  :: ALL 124 FEATURE CHECKS (ACTUATION SEAM) PASSED
+M9_from_stop tests/features_actuation.py rc=0 3s ::  :: ALL 124 FEATURE CHECKS (ACTUATION SEAM) PASSED
+M12_arbiter_wire tests/cycle_lane.py rc=0 46s ::  :: ALL 25 checks PASSED
+M10_rec_combi tests/block_duty.py rc=0 13s ::  :: ALL 249 BLOCK DUTY CHECKS PASSED
+M14_tank_polls tests/block_duty.py rc=0 12s ::  :: ALL 249 BLOCK DUTY CHECKS PASSED
+M9_from_stop tests/block_duty.py rc=0 12s ::  :: ALL 249 BLOCK DUTY CHECKS PASSED
+M12_arbiter_wire tests/features.py rc=1 921s ::   FAIL only the arbiter, the sensor and the coordinator name duty_switch, through its report, attach, publish and store calls, and the estimate is rea| :: 1 of 6462 FEATURE CHECKS FAILED
+M10_rec_combi tests/features.py rc=0 926s ::  :: ALL 6462 FEATURE CHECKS PASSED
+M14_tank_polls tests/features.py rc=0 923s ::  :: ALL 6462 FEATURE CHECKS PASSED
+M9_from_stop tests/features.py rc=143 292s ::  ::   ok   #1753: the background callers' steady pairs leave the user's slot and cached answer alone
+DONE

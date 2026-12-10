@@ -1,0 +1,18 @@
+M1_fix_revert rc=1 fails=2 ::   FAIL the fixture's charges, driven on the 1-min tick, keep the four passes within one tick of the series and tally the two short legs; the |   FAIL planner and arbiter read one latched approach: equal LegRules, the hot-water minimum raised to 10.75 and served as such; null control
+M3_void_combi rc=1 fails=2 ::   FAIL the episode void set: the power-feedback loop keeps the episode, which closes passed; electric heat, defrost, a non-plan mode, supply |   FAIL no episode opens with supply at or above the tank, a reading absent, a combi store, a void cause, the hot-water minimum off (0 served
+M2_off_guard rc=1 fails=1 ::   FAIL planner and arbiter read one latched approach: equal LegRules, the hot-water minimum raised to 10.75 and served as such; null control
+M4_void_fb rc=1 fails=1 ::   FAIL the episode void set: the power-feedback loop keeps the episode, which closes passed; electric heat, defrost, a non-plan mode, supply
+M5_lt_le rc=1 fails=1 ::   FAIL no episode opens with supply at or above the tank, a reading absent, a combi store, a void cause, the hot-water minimum off (0 served
+M6_fields_combi rc=1 fails=1 ::   FAIL planner and arbiter read one latched approach: equal LegRules, the hot-water minimum raised to 10.75 and served as such; null control
+M7_censor_neg rc=0 fails=0 :: No electricity price data available; skipping optimization until prices can be fetched
+M8_pass_zero rc=1 fails=1 ::   FAIL a comparison of polling readings both stamped before entry is no close; one stamped after closes at the later stamp; an on-change sou
+M9_from_stop rc=0 fails=0 :: No electricity price data available; skipping optimization until prices can be fetched
+M10_rec_combi rc=0 fails=0 :: No electricity price data available; skipping optimization until prices can be fetched
+M11_inputs_combi rc=1 fails=1 ::   FAIL each combi preset with its store active reads combi, so no episode opens and the latch is 0; the same preset with no buffer store rea
+M12_arbiter_wire rc=0 fails=0 :: No electricity price data available; skipping optimization until prices can be fetched
+M13_served_latch rc=1 fails=1 ::   FAIL planner and arbiter read one latched approach: equal LegRules, the hot-water minimum raised to 10.75 and served as such; null control
+M14_tank_polls rc=0 fails=0 :: No electricity price data available; skipping optimization until prices can be fetched
+M15_stamp_max rc=1 fails=2 ::   FAIL the fixture's charges, driven on the 1-min tick, keep the four passes within one tick of the series and tally the two short legs; the |   FAIL a comparison of polling readings both stamped before entry is no close; one stamped after closes at the later stamp; an on-change sou
+M17_episode_reentry rc=1 fails=1 ::   FAIL no episode opens with supply at or above the tank, a reading absent, a combi store, a void cause, the hot-water minimum off (0 served
+M16_short rc=1 fails=4 ::   FAIL the fixture's charges, driven on the 1-min tick, keep the four passes within one tick of the series and tally the two short legs; the |   FAIL a leg censored below the minimum it was served is tallied, not kept, and leaves the estimate unchanged  [Approach(samples=(Sample(min |   FAIL a supply reporting every 5 min closes each charge at its first report above the tank: never before the 1-min close, at most 5 min aft
+DONE
