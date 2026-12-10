@@ -1,2 +1,3 @@
 1796889231 INIT r11-rev-4214
 1796889239 HB alive
+1796889332 CKPT verify run at head (REFUSED, main-merge head) and at absorb commit (artifact unreachable); CI WAIT snapshot 78653a7a1943
