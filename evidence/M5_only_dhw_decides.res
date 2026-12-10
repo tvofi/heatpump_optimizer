@@ -1,1 +1,0 @@
-M5_only_dhw_decides rc=1   FAIL #3529 consumer 1: an observed duty decides the charge flag alone; a defrost, or no reading, keeps today's inference  [{'hot water, stopped': True, 'heating, running': True, 'idle, running': Tru|1 of 181 FEATURE CHECKS (PLAN SEAM) FAILED|

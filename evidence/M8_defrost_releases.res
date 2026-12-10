@@ -1,1 +1,0 @@
-M8_defrost_releases rc=1   FAIL #3529 m2/m5/s4: a leg kept from the role holds through a defrost or no reading, ends on space or idle, and at dhw_min under hot water; a leg the plan wrote keeps today's rule  [{'defrost holds'|1 of 181 FEATURE CHECKS (PLAN SEAM) FAILED|
