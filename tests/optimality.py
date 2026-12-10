@@ -958,8 +958,8 @@ R.section("the DHW path's space multi-start brackets the thermostat and guess an
 # `_relaxed_plans`) anchored its bang-bang seeds on the smooth price guess,
 # while the space-only path anchors on the reference thermostat's demand
 # (`_compute_baseline_power`). The challenger is the same call handed, beside
-# production's own starts, the smooth guess (which the set no longer holds),
-# the thermostat's schedule, half the headroom and
+# production's own starts, the smooth guess, the thermostat's schedule, half
+# the headroom and
 # bang-bang at 1.0, _LOW_ENERGY_START_FRACTION and
 # _DEEP_LOW_ENERGY_START_FRACTION of the thermostat's energy and at 1.0 and
 # _LOW_ENERGY_START_FRACTION of the guess's. Before `_dhw_space_starts` took
@@ -1006,9 +1006,9 @@ def _seed_race(spec: dict) -> tuple[float, float, int, int]:
     real_base = o._compute_baseline_power
     real_starts = getattr(_kb_mod, "_dhw_space_starts", None)
 
-    def rec_starts(init_base, reference_power, headroom, *a):
-        first.setdefault("guess", np.minimum(init_base, headroom))
-        return real_starts(init_base, reference_power, headroom, *a)
+    def rec_starts(guess, *a):
+        first.setdefault("guess", guess)
+        return real_starts(guess, *a)
 
     def rec_ms(objective, candidates, bounds, *a, **kw):
         res = _cont_real_ms(objective, candidates, bounds, *a, **kw)
