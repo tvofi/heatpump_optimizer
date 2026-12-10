@@ -147,6 +147,9 @@ CONF_HOUSE_POWER_ENTITY: Final = "house_power_entity"
 #     below, which only ``fault_log.py`` reads.
 CONF_HEAT_PUMP_MODE_ENTITY: Final = "heat_pump_mode_entity"
 CONF_HEAT_PUMP_DEFROST_ENTITY: Final = "heat_pump_defrost_entity"
+#: The pump's operating-state sensor: the duty it serves this minute
+#: (``pump_mode.served_duty``), read only (#3529).
+CONF_HEAT_PUMP_DUTY_ENTITY: Final = "heat_pump_duty_entity"
 CONF_HEAT_PUMP_ONLINE_ENTITY: Final = "heat_pump_online_entity"
 CONF_HEAT_PUMP_FAULT_ENTITY: Final = "heat_pump_fault_entity"
 #: The pump's fault-description entities (R11-OWNER-FAULT-TEXT): 1 to
@@ -1875,6 +1878,9 @@ INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_FAULT_ENTITY] = 60.0
 # buying no heat. Matched to the power meter's horizon — it is the same kind
 # of fast signal, read on the same cycle.
 INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_DEFROST_ENTITY] = 30.0
+# The duty under way is as fast a signal as the defrost flag, and a stale one
+# reads as no duty: the minimum legs then fall back to the written mode.
+INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_DUTY_ENTITY] = 30.0
 # Online is a liveness signal, so an old one is worth nothing by definition.
 # Note what this horizon does NOT do: in cloud mode a pump that has dropped
 # off the network still produces a *fresh* online entity saying "off",

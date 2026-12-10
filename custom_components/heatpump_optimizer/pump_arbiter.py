@@ -356,6 +356,9 @@ class ArbiterInputs:
     #: means is ``freq_control.defrost_interval``'s, and ``None`` is no flag
     #: or no evidence.
     defrosting: bool | None = None
+    #: The actual-duty role's duty and start (``pump_signals.observed_duty``),
+    #: which the minimum legs keep a duty by; ``None`` is none (#3529).
+    observed_duty: tuple[str, datetime | None] | None = None
     #: The live optimization config, read at each decision: a target or
     #: comfort-weight change publishes a new one (ADR-003), so one held across
     #: passes would judge on the old values. ``None`` only in a harness.
@@ -1989,7 +1992,8 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
             or any(held.active(c, now) or held.block_in_force(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
         return duty
     return duty_switch.served_leg(
-        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES)
+        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
+        inp.observed_duty)
 
 
 def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:
