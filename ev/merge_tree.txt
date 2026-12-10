@@ -1,0 +1,15 @@
+3082c3176f67bd1d514aaa8e4887b61b91117f34
+100644 95b39f5962b44e79f1a0fcd0c35d7f516392fee2 1	docs/automations.md
+100644 5b14298868d3ea9571a41184fee1ddb977ad7730 2	docs/automations.md
+100644 5d073d11887e3e4274544299c0fda6d0476d8cab 3	docs/automations.md
+
+Auto-merging docs/automations.md
+CONFLICT (content): Merge conflict in docs/automations.md
+Auto-merging docs/dashboard-card.md
+Auto-merging docs/how-it-works.md
+Auto-merging tests/closures.json
+Auto-merging tests/entities.py
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1707 entries)
+  re-run the gate that owns this file before pushing
+origin/main 6ece58f66ebfe19fca2fc3d76ff3616821c59c79
