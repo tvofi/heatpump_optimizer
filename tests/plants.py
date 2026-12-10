@@ -912,3 +912,81 @@ def _nh_cycle(indoor=None, rooms=None, *, stale=False, two_zone=False, plan=None
 
 _NH_ROOMS_COLD = {"climate.a": 17.0, "climate.b": 17.5}
 _NH_ROOMS_WARM = {"climate.a": 22.5, "climate.b": 23.0}
+
+# --- heat price per plan step (#4167): the solve and COP-spy fixtures the plan seam's heat-price
+# and D12 COP-input spans share
+from heatpump_optimizer import optimizer as _dsp_om  # noqa: E402
+from heatpump_optimizer.optimizer import HeatPumpOptimizer as _DspOpt, OptimizationConfig as _DspCfg  # noqa: E402
+from profiles import solve_inputs  # noqa: E402
+
+from dataclasses import replace as _hp_replace  # noqa: E402
+
+from profiles import prices as _hp_prices, weather as _hp_weather  # noqa: E402
+
+# Reached through the optimizer, whose published plan this block pins.
+_hp = _dsp_om.heat_price
+_HpDhwPlanner, _HpState, _HpTM, _HpTP = _dsp_om.DhwPlanner, _dsp_om.ThermalState, _dsp_om.ThermalModel, _dsp_om.ThermalParameters
+_hp_mode = _sa_pa.pump_mode
+from heatpump_optimizer.defrost import DefrostDerate as _HpDerate  # noqa: E402
+
+_HP_T0 = datetime(2025, 1, 13)
+_HP_MAP = "-7 2 7\n35 2.0 3.0 4.0\n55 1.5 2.2 3.0\n"
+_HP_STEPS = (0, 7, 40, 95)
+
+
+def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=None, pv_surplus=None, **fields):
+    """One 24 h solve of a default house with ``fields`` on its parameters."""
+    base = params if params is not None else _HpTP()
+    model = _HpTM(_hp_replace(base, **fields))
+    opt = _DspOpt(model, _DspCfg(horizon_hours=24, time_step_minutes=15))
+    out, wind, rain, sun = _hp_weather("winter_cold", _HP_T0)
+    state = _HpState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]),
+                     dhw_temperature=48.0, buffer_tank_temperature=40.0)
+    res = opt.optimize(inputs=solve_inputs(
+        initial_state=state, prices=_hp_prices(profile, _HP_T0), outdoor_temps=out, wind_speeds=wind,
+        precipitation=rain, solar_radiation=sun, start_time=_HP_T0, price_known=price_known,
+        humidity=humidity, pv_surplus=pv_surplus))
+    return model, res, (out, wind, rain, sun)
+
+
+def _hp_sim_cops(model, res, weather, i, humidity=None):
+    """The COPs ``simulate_step`` prices step ``i``'s heat at, from the plan's own start-of-step state.
+
+    Those are the calls whose flow is that state's tank behind a valve, or no flow without one.
+    Other calls, such as a capacity bound's, price no step heat."""
+    out, wind, rain, sun = weather
+    buf = res.buffer_temp_trajectory[i] if res.buffer_temp_trajectory else 40.0
+    state = _HpState(room_temperature=res.room_temp_trajectory[i], slab_temperature=res.slab_temp_trajectory[i],
+                     outdoor_temperature=float(out[i]), buffer_tank_temperature=buf)
+    seen = []
+    law = model.compute_cop
+
+    flow = buf if res.buffer_temp_trajectory else None
+
+    def spy(*a, **k):
+        cop = law(*a, **k)
+        if (k.get("flow_temp") is None) == (flow is None):
+            seen.append((k.get("flow_temp"), cop))
+        return cop
+
+    model.compute_cop = spy
+    try:
+        model.simulate_step(state, res.power_schedule[i], float(out[i]), float(wind[i]), float(rain[i]),
+                            float(sun[i]), humidity=None if humidity is None else float(humidity[i]))
+    finally:
+        del model.compute_cop
+    return flow, seen
+
+
+def _hp_coord():
+    return Coord(FakeHass({}), FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
+
+
+def _hp_learned_derate():
+    """A defrost derate learned in the humid frosting band the winter_cold profile spans (-17 to -3 degC,
+    90 % humidity), past its trust ramp; the dry bucket keeps no evidence, so no humidity reads no derate."""
+    derate = _HpDerate()
+    for t in (-17.0, -12.0, -8.0, -3.0):
+        for _ in range(30):
+            derate.observe(t, 90.0, 0.75)
+    return derate

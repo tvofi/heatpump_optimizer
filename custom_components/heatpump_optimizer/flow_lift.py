@@ -148,11 +148,15 @@ class FlowCurveBias:
     #: This cycle's thermal output in kW read off the flow meter, or
     #: ``None`` (#2016). Set by ``observe_temps``; not persisted.
     heat_output_kw: float | None = None
+    #: This cycle's house-circuit heat in kW (``flow_meter.read_house_heat_kw``),
+    #: or ``None``; the interval replay's emitter node. Not persisted.
+    house_heat_kw: float | None = None
 
     def observe_temps(
         self,
         supply: float | None,
         heat_output_kw: float | None = None,
+        house_heat_kw: float | None = None,
     ) -> None:
         """Record this cycle's readings, or clear them: the supply
         water temperature and the flow meter's thermal output.
@@ -169,6 +173,7 @@ class FlowCurveBias:
             else None
         )
         self.heat_output_kw = heat_output_kw
+        self.house_heat_kw = house_heat_kw
 
     def observe(self, measured_supply: float, curve_supply: float) -> None:
         """Fold one (measured, curve) pair into the bias."""

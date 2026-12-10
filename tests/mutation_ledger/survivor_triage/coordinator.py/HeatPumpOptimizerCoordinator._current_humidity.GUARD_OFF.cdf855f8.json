@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._current_humidity GUARD_OFF cdf855f8",
+  "old": "        if not self._weather_forecast:",
+  "reason": "Equivalent (GUARD_OFF, `if not self._weather_forecast:` to `if False:`). _weather_forecast is initialised to [] and only ever assigned lists (the forecast service's rows or _fabricated_forecast's); on an empty one the mutant's loop runs no iteration, best stays None, and the tail returns None (`finite_float(best[1]) if best is not None else None`), the original's value; dt_util.now() is a read. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}
