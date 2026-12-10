@@ -16,7 +16,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-SEAM-docs (stage in-progress, branch `handoff/r11-seam-docs`): `git fetch origin handoff/r11-seam-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OWNER-LANGUAGES (stage review, branch `handoff/r11-owner-languages`): `git fetch origin handoff/r11-owner-languages && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECUT-dhw-charge-heat (stage in-progress, branch `fix/r11-recut-dhw-charge-heat`): `git fetch origin fix/r11-recut-dhw-charge-heat && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-OWNER-FLOW-METER-HEAT-P2 (stage in-progress, branch `fix/r11-owner-flow-meter-heat-p2`): `git fetch origin fix/r11-owner-flow-meter-heat-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OWNER-FLOW-METER-HEAT-P2 (stage carries-open, branch `fix/r11-owner-flow-meter-heat-p2`): `git fetch origin fix/r11-owner-flow-meter-heat-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-tank-ambient-entity (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-MUTATION-SURVIVOR-ROUTING (stage in-progress, branch `fix/r11-mutation-survivor-routing`): `git fetch origin fix/r11-mutation-survivor-routing && git worktree add --detach $SEAT/wt FETCH_HEAD`
