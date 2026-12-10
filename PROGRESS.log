@@ -8,3 +8,4 @@
 1796933352 CKPT gate at entities.py snapshot 54737b4e79fc
 1796933718 CKPT gate running at doc_claims; pin-killed nothing to pin snapshot 78fda724778a
 1796933881 HB alive
+1796934346 DONE blocked: carry 9d280c72 BAD-DEST (group carries-open); code at handoff/r11-d12-no-indoor-lower-floor-4216-remerge 99637832
