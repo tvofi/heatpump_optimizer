@@ -1,7 +1,9 @@
   ok   a radiator lower zone names the loop probe 'Radiator loop return'; an underfloor or upper-zone answer, or one zone, relabels nothing (null control)
 
-ALL 580 FEATURE CHECKS (surface) PASSED
+ALL 616 FEATURE CHECKS (surface) PASSED
 
 ALL CARD CHECKS PASSED
+
+ALL 465 checks PASSED
 STRUCTURE RATCHET PASSED
 comment_ratchet: OK

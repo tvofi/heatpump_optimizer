@@ -1,0 +1,7 @@
+MUTANT fi-system-water (line 473): surface=[1 of 616 FEATURE CHECKS (surface) FAILED] card=[ALL CARD CHECKS PASSED]
+MUTANT nb-lower-shunt (line 555): surface=[ALL 616 FEATURE CHECKS (surface) PASSED] card=[ALL CARD CHECKS PASSED]
+MUTANT da-throttle (line 622): surface=[] card=[ALL CARD CHECKS PASSED]
+MUTANT fi-card-sysw (line 2630): surface=[ALL 616 FEATURE CHECKS (surface) PASSED] card=[3 CARD CHECK(S) FAILED]
+MUTANT da-card-radiators (line 4033): surface=[ALL 616 FEATURE CHECKS (surface) PASSED] card=[3 CARD CHECK(S) FAILED]
+
+[exited with code 0]
