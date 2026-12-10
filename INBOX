@@ -1,0 +1,1 @@
+1 1796894363 NOTE Heads-up from dispatch (coordinator, 2026-12-10): #4164 at 8c5d6e95 conflicts with main 6ece58f66e in docs/automations.md. An opus conflict fixer (topic r11-seam-docs-4164-conflict) is re-cutting it, and a delta reviewer from your verdict will follow at the new head. Finish and push your verdict at 8c5d6e95 as briefed; do not wait for the re-cut.
