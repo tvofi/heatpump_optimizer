@@ -62,6 +62,7 @@ from .const import (
     DEFAULT_DHW_MIN_TEMP,
     DEFAULT_DHW_SETPOINT,
     DHW_MIN_TEMP_SETPOINT_MARGIN,
+    DOMAIN,
 )
 
 
@@ -338,12 +339,24 @@ def describe(found: list[BandViolation]) -> str:
     return "; ".join(v.message for v in found)
 
 
-def translated(found: list[BandViolation], family: str) -> tuple[str, dict[str, str]]:
+def translated(
+    found: list[BandViolation], family: str
+) -> tuple[str, dict[str, str]] | tuple[None, None]:
     """``family``'s key for the first finding, and its numbers plus ``count``.
 
     The template of each variant holds its sentence in every language, so no
     English prose reaches a translated message (#3798); ``describe`` stays
-    the message, the log and the trace, which keep every finding.
+    the message, the log and the trace, which keep every finding. No
+    finding, no key.
     """
+    if not found:
+        return None, None
     first = found[0]
     return f"{family}_{first.variant}", {**first.numbers, "count": str(len(found))}
+
+
+def refusal(found: list[BandViolation]) -> dict[str, Any]:
+    """A service refusal's translation arguments, shared by every write path."""
+    key, numbers = translated(found, "comfort_band")
+    return {"translation_domain": DOMAIN, "translation_key": key,
+            "translation_placeholders": numbers}

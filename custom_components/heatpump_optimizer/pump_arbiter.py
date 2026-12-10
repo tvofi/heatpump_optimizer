@@ -1582,16 +1582,10 @@ def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
 
 
 def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
-    """A rewrite did not hold either: warn, and send it again in a few minutes.
-
-    ``seen`` is the entity id and the two state values; the repair's template
-    holds the prose around them in each language (#3798).
-    """
+    """A rewrite did not hold either: warn, and send it again in a few minutes (#3798: ``seen`` fills the repair)."""
     held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))
-    _LOGGER.warning(
-        "Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
-        seen["entity"], seen["observed"], seen["value"],
-    )
+    _LOGGER.warning("Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
+                    seen["entity"], seen["observed"], seen["value"])
     issues.create_issue(
         coord.hass,
         DOMAIN,

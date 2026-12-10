@@ -4251,13 +4251,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             {CONF_TARGET_TEMP: float(temperature)}, ctx._config
         )
         if found:
-            key, numbers = comfort_band.translated(found, "comfort_band")
-            raise ServiceValidationError(
-                comfort_band.describe(found),
-                translation_domain=DOMAIN,
-                translation_key=key,
-                translation_placeholders=numbers,
-            )
+            raise ServiceValidationError(comfort_band.describe(found), **comfort_band.refusal(found))
         CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
         self.hass.config_entries.async_update_entry(
             self.entry,
@@ -6751,7 +6745,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 fetch_error(err, f"Unexpected error fetching prices: {err}"), exc_info=True
             )
 
-    def _tibber_fetch_failed(self, reason: str, *, exc_info: bool = False, auth: bool = False) -> None:
+    def _tibber_fetch_failed(self, reason: PriceFailure, *, exc_info: bool = False, auth: bool = False) -> None:
         """Record one failed price fetch and raise it as a failed update.
 
         Last published prices still covering now bridge it instead: a warning
@@ -6759,15 +6753,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         Only an outage's first cycle logs above DEBUG (D10-09); a recovered
         fetch logs the outage's length at INFO.
         """
-        failure = reason if isinstance(reason, PriceFailure) else PriceFailure(reason)
         self._tibber_outage_cycles += 1
-        if not issues.note_price_outage(self.hass, failure, self._tibber_outage_cycles, exc_info,
+        if not issues.note_price_outage(self.hass, reason, self._tibber_outage_cycles, exc_info,
                                         not auth and self._known_prices_for([plan_step_start(dt_util.now())]),
-                                        (failure.key("price_feed_stale"), failure.placeholders())):
+                                        (reason.price_key("price_feed_stale"), reason.price_placeholders())):
             if auth:  # D10-s1-03: Home Assistant stops retrying and asks for a token
                 self._tibber_start_reauth()
-                _raise_auth_failed("tibber_auth_failed", failure, **failure.placeholders())
-            _raise_update_failed(failure.key("tibber_fetch_failed"), failure, None, **failure.placeholders())
+                _raise_auth_failed("tibber_auth_failed", reason, **reason.price_placeholders())
+            _raise_update_failed(reason.price_key("tibber_fetch_failed"), reason, None, **reason.price_placeholders())
 
     def _tibber_fetch_recovered(self) -> None:
         """Clear the outage latch after a successful fetch."""
@@ -7436,11 +7429,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         found = comfort_band.violations({}, ctx._config)
-        problem = comfort_band.describe(found) if found else None
-        key, numbers = (
-            comfort_band.translated(found, "comfort_band_contradiction") if found else (None, None)
-        )
-        self._config_notices.report(self.hass, "comfort_band_contradiction", problem, numbers, key)
+        key, numbers = comfort_band.translated(found, "comfort_band_contradiction")
+        self._config_notices.report(self.hass, "comfort_band_contradiction",
+                                    comfort_band.describe(found) if found else None, numbers, key)
         mixing_valve.audit_target(self._config_notices, self.hass, ctx._thermal_params)
 
     def _current_grid_fee(self, when: datetime) -> float:

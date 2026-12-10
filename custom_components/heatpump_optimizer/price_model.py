@@ -730,11 +730,11 @@ class PriceFailure(str):
         self.status = "" if status is None else str(int(status))
         return self
 
-    def key(self, family: str) -> str:
+    def price_key(self, family: str) -> str:
         """``family``'s translation key for this class; ``RAW`` is the family's own."""
         return family if self.kind == RAW else f"{family}_{self.kind}"
 
-    def placeholders(self) -> dict[str, str]:
+    def price_placeholders(self) -> dict[str, str]:
         """Digits for a known class, the marked English text for ``RAW``."""
         if self.kind == RAW:
             return {"error": str(self)}

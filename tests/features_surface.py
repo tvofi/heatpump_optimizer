@@ -2641,6 +2641,7 @@ R.section("R11-SEAM-product-text: a refusal carries no English text (#3798)")
 # placeholder from an exception's text.
 import ast as _sp_ast  # noqa: E402
 import string as _sp_string  # noqa: E402
+import re as _sp_re  # noqa: E402
 
 from heatpump_optimizer.services import WOOD_SLOT_ERRORS as _sp_wood  # noqa: E402
 
@@ -2736,20 +2737,142 @@ R.check(
     and not _sp_exception_reads(_sp_ast.parse(
         "try:\n    f()\nexcept E as err:\n    raise X(translation_placeholders=err.placeholders)\n")),
 )
-# The coordinator's update-cycle failures keep their cause in the message:
-# tests/features.py pins that a core step's error reaches the user ("a core
-# step raising becomes UpdateFailed, in the entity layer's own language").
-# Those three, raised through the coordinator's two helpers, are the only
-# {error} slots left; every service and button refusal has none.
-_SP_CAUSE_KEPT = {"update_failed", "tibber_auth_failed", "tibber_fetch_failed"}
-_sp_helper_keys = {
-    node.args[0].value
-    for node in _sp_ast.walk(_sp_ast.parse((_SP_PKG / "coordinator.py").read_text(encoding="utf-8")))
-    if isinstance(node, _sp_ast.Call) and isinstance(node.func, _sp_ast.Name)
-    and node.func.id in ("_raise_update_failed", "_raise_auth_failed")
-    and node.args and isinstance(node.args[0], _sp_ast.Constant)
-    and any(k.arg == "error" for k in node.keywords)
-}
+# #3798 (R11-D12-CAUSE-LANGUAGE-POLICY, owner decision option A): untranslated
+# cause text reaches a template only through a slot every language marks with
+# a fixed phrase right before it, "<mark>: {slot}". The (key, slot) pairs
+# allowed a cause are derived from the marked templates, never listed; the
+# coordinator's update-cycle failures keep their cause that way, as
+# tests/features.py pins ("a core step raising becomes UpdateFailed, in the
+# entity layer's own language").
+_SP_MARK = {"strings.json": "technical detail", "en.json": "technical detail",
+            "sv.json": "teknisk detalj", "de.json": "technisches Detail"}
+_SP_DOCS = {_p.name: _fl_json.loads(_p.read_text(encoding="utf-8"))
+            for _p in [_SP_PKG / "strings.json", *sorted((_SP_PKG / "translations").glob("*.json"))]}
+
+
+def _sp_templates(docs):
+    """{key: {file: text}} over every exception message and issue description."""
+    out = {}
+    for name, doc in docs.items():
+        for sec, field in (("exceptions", "message"), ("issues", "description")):
+            for key, v in (doc.get(sec) or {}).items():
+                if isinstance(v, dict) and isinstance(v.get(field), str):
+                    out.setdefault(key, {})[name] = v[field]
+    return out
+
+
+def _sp_marked(docs):
+    """(key, slot) pairs every file marks: '<its mark>: {slot}' in each text."""
+    return {(key, slot) for key, texts in _sp_templates(docs).items() if len(texts) == len(docs)
+            for slot in set.union(*(_sp_fields(t) for t in texts.values()))
+            if all(f"{_SP_MARK[n]}: {{{slot}}}" in t for n, t in texts.items())}
+
+
+_SP_EXC = ("Exception", "BaseException", "Error", "ProcessWorkerUnavailable")
+
+
+def _sp_cause_slots(tree):
+    """(line, key, slot) for every placeholder value made from an exception's text.
+
+    A value is str()/repr() of, or an f-string over, a name bound by ``except
+    ... as`` or a parameter annotated as an exception, directly or through one
+    assignment in the same function. Placeholders are the dict passed as
+    ``translation_placeholders=`` / ``placeholders=`` beside a constant key, or
+    the keywords of ``_raise_update_failed`` / ``_raise_auth_failed``. A cause
+    passed through a further call (``_tibber_fetch_failed``'s ``reason``) is
+    beyond one hop: features.py's class drive covers it.
+    """
+    out = []
+    for fn in _sp_ast.walk(tree):
+        if not isinstance(fn, (_sp_ast.FunctionDef, _sp_ast.AsyncFunctionDef)):
+            continue
+        bound = {a.arg for a in fn.args.args + fn.args.kwonlyargs
+                 if a.annotation is not None and any(e in _sp_ast.unparse(a.annotation) for e in _SP_EXC)}
+        bound |= {h.name for h in _sp_ast.walk(fn) if isinstance(h, _sp_ast.ExceptHandler) and h.name}
+
+        def raw(v, names):
+            if isinstance(v, _sp_ast.Call) and isinstance(v.func, _sp_ast.Name) and v.func.id in ("str", "repr"):
+                return any(isinstance(n, _sp_ast.Name) and n.id in names for a in v.args for n in _sp_ast.walk(a))
+            if isinstance(v, _sp_ast.JoinedStr):
+                return any(isinstance(n, _sp_ast.Name) and n.id in names
+                           for fv in v.values if isinstance(fv, _sp_ast.FormattedValue)
+                           for n in _sp_ast.walk(fv.value))
+            return False
+
+        hop = {t.id for a in _sp_ast.walk(fn) if isinstance(a, _sp_ast.Assign) and raw(a.value, bound)
+               for t in a.targets if isinstance(t, _sp_ast.Name)}
+
+        def tainted(v):
+            return raw(v, bound) or (isinstance(v, _sp_ast.Name) and v.id in hop)
+
+        for call in _sp_ast.walk(fn):
+            if not isinstance(call, _sp_ast.Call):
+                continue
+            kw = {k.arg: k.value for k in call.keywords if k.arg}
+            name = call.func.id if isinstance(call.func, _sp_ast.Name) else getattr(call.func, "attr", "")
+            if name in ("_raise_update_failed", "_raise_auth_failed") and call.args \
+                    and isinstance(call.args[0], _sp_ast.Constant):
+                key, slots = call.args[0].value, [(k, v) for k, v in kw.items()]
+            else:
+                ph = kw.get("translation_placeholders", kw.get("placeholders"))
+                consts = [a.value for a in call.args if isinstance(a, _sp_ast.Constant) and isinstance(a.value, str)]
+                key = kw["translation_key"].value if isinstance(kw.get("translation_key"), _sp_ast.Constant) \
+                    else (consts[0] if consts else None)
+                slots = [(k.value, v) for k, v in zip(ph.keys, ph.values) if isinstance(k, _sp_ast.Constant)] \
+                    if isinstance(ph, _sp_ast.Dict) else []
+            out += [(v.lineno, key, slot) for slot, v in slots if tainted(v)]
+    return out
+
+
+def _sp_cause_refusals(sources, docs):
+    marked = _sp_marked(docs)
+    return sorted(f"{name}:{line} {key}:{{{slot}}}" for name, src in sources.items()
+                  for line, key, slot in _sp_cause_slots(_sp_ast.parse(src)) if (key, slot) not in marked)
+
+
+_SP_SOURCES = {_p.name: _p.read_text(encoding="utf-8") for _p in sorted(_SP_PKG.glob("*.py"))}
+_sp_cause_seen = sorted({(k, s) for src in _SP_SOURCES.values() for _, k, s in _sp_cause_slots(_sp_ast.parse(src))})
+R.check(
+    "every exception's text spliced into a translation lands in a slot each language marks "
+    "as technical detail (#3798)",
+    not _sp_cause_refusals(_SP_SOURCES, _SP_DOCS)
+    and {("update_failed", "error"), ("solve_worker_fallback", "cause")} <= set(_sp_cause_seen),
+    f"refused {_sp_cause_refusals(_SP_SOURCES, _SP_DOCS)}; seen {_sp_cause_seen}",
+)
+_sp_unmarked = _fl_json.loads(_fl_json.dumps(_SP_DOCS))
+_sp_unmarked["sv.json"]["exceptions"]["update_failed"]["message"] = "Fel vid uppdatering av data: {error}"
+R.check(
+    "null control: the cause rule refuses update_failed once sv drops its mark, and an "
+    "unmarked splice of an except-bound name",
+    any(" update_failed:{error}" in r for r in _sp_cause_refusals(_SP_SOURCES, _sp_unmarked))
+    and _sp_cause_refusals({"x.py": "def f():\n    try:\n        g()\n    except E as err:\n"
+                                    "        why = repr(err)\n"
+                                    "        h(translation_key='k', translation_placeholders={'w': why})\n"}, _SP_DOCS)
+    == ["x.py:6 k:{w}"],
+)
+_SP_ONLY_SLOTS = _sp_re.compile(r"^[\s\W]*(\{\w+\}[\s\W]*)+$")
+
+
+def _sp_bare_templates(docs):
+    """sv/de templates holding nothing but placeholders, whose key no language marks."""
+    marked = {k for k, _ in _sp_marked(docs)}
+    return sorted(f"{n}:{k}" for k, texts in _sp_templates(docs).items() if k not in marked
+                  for n, t in texts.items() if n in ("sv.json", "de.json") and _SP_ONLY_SLOTS.match(t))
+
+
+R.check(
+    "no sv or de template is only placeholders, prose spliced whole into it (#3798)",
+    not _sp_bare_templates(_SP_DOCS),
+    f"{_sp_bare_templates(_SP_DOCS)}",
+)
+_sp_bare = _fl_json.loads(_fl_json.dumps(_SP_DOCS))
+_sp_bare["de.json"]["exceptions"]["comfort_band_min_above_target"]["message"] = "{violations}"
+R.check(
+    "null control: the bare-template rule refuses a restored {violations} template",
+    _sp_bare_templates(_sp_bare) == ["de.json:comfort_band_min_above_target"],
+    f"{_sp_bare_templates(_sp_bare)}",
+)
+_SP_CAUSE_KEPT = {k for k, slot in _sp_marked(_SP_DOCS) if slot == "error"}
 
 
 def _sp_error_slots(cats):
@@ -2758,10 +2881,11 @@ def _sp_error_slots(cats):
 
 
 R.check(
-    "no exception message keeps an {error} slot for English text but the "
-    "coordinator's three update-cycle causes (#3798)",
-    not _sp_error_slots(_SP_CATS) and _sp_helper_keys == _SP_CAUSE_KEPT,
-    f"{_sp_error_slots(_SP_CATS)}; coordinator keys passing error=: {sorted(_sp_helper_keys)}",
+    "no exception message keeps an {error} slot for English text but the marked "
+    "update_failed and tibber_fetch_failed (#3798)",
+    not _sp_error_slots(_SP_CATS) and _SP_CAUSE_KEPT >= {"update_failed", "tibber_fetch_failed"}
+    and "tibber_auth_failed" not in _SP_CAUSE_KEPT,
+    f"{_sp_error_slots(_SP_CATS)}; marked error slots {sorted(_SP_CAUSE_KEPT)}",
 )
 R.check(
     "the {error}-slot rule reads a service key that regains the slot",

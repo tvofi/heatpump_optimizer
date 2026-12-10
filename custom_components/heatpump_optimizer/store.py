@@ -976,18 +976,12 @@ class QuarantiningStore(Store[_StorePayload]):
             _NEWER_ON_DISK.add(self._store_key)
         if old_major_version != self._major:
             self._surface_version(
-                "store_version",
-                f"it was saved at version {old_major_version} and this release reads {self._major}",
-                stored=str(old_major_version), reads=str(self._major),
-            )
+                "store_version", f"it was saved at version {old_major_version} and this release reads "
+                f"{self._major}", stored=str(old_major_version), reads=str(self._major))
         raise NotImplementedError
 
     def _surface_version(self, key: str, detail: str, **numbers: str) -> None:
-        """A WARNING and a repair issue naming this store's unreadable version.
-
-        ``detail`` is the log's English; the repair renders ``key``'s own
-        sentence from ``numbers`` (digits only), never the prose (#3798).
-        """
+        """A WARNING (``detail``) and a ``key`` repair from ``numbers``, never the prose (#3798)."""
         where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
         _LOGGER.warning("%s: %s; no migration reads it, so its loader starts afresh", where, detail)
         create_issue(
