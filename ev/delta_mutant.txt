@@ -1,0 +1,4 @@
+== mutant: delta line reverted to bare git ls-remote
+  FAIL the tracked template renders from a complete overlay, every placeholder filled (null control)
+    raise Refused(f"git-cwd: rendered line {line} runs git without -C")
+Refused: git-cwd: rendered line 15 runs git without -C
