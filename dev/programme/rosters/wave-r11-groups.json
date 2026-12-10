@@ -6731,9 +6731,9 @@
    ],
    "source": "audit",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "handoff/r11-seam-docs",
-    "commit": null,
+    "commit": "eb3ee676dd",
     "last_step": "P3 plan approved by the owner 2026-11-18 (plan/r11 at 819aa2e354); landed from its draft roster",
     "next_step": "fixer per the architect note (ADR-010)",
     "note": "overlap admitted (R11-SEAM-inputs-freshness, R11-SEAM-cycle-solve): planned at P3 (plan/r11 819aa2e354, owner-approved 2026-11-18); hot-file order in its PLAN.json | set-files files ['README.md', 'docs/configuration.md', 'docs/how-it-works.md', 'docs/setup.md', 'docs/CONTRIBUTING.md', 'docs/img/', 'docs/img/model/make_model_figures.py', 'docs/img/card/make_card_figures.mjs', 'docs/img/model/make_card_weekly_figure.mjs'] -> ['README.md', 'docs/configuration.md', 'docs/how-it-works.md', 'docs/setup.md', 'docs/CONTRIBUTING.md', 'docs/img/', 'docs/img/model/make_model_figures.py', 'docs/img/card/make_card_figures.mjs', 'docs/img/model/make_card_weekly_figure.mjs', 'docs/heat-curve.md']",
