@@ -16,3 +16,4 @@
 1796866567 CKPT fix + failing test committed locally; structure paid snapshot b012516124e5
 1796867015 CKPT fix green at head (93/93), red at base (2/93); wip pushed; golden drift running snapshot c33c33e765ba
 1796867958 CKPT 7-start head: D0-s1-01 closed, flat-fee null control red on Nehalem (carry 1 surfaced); replay cost running snapshot 15d9c22b6172
+1796872159 DONE BLOCKED with code+body: head da351f7544 closes D0-s1-01 (7 starts) but needs replay cpu_ratio raise (x1.39-1.44 cycle CPU) and a ruling on the flat-fee null control red on Nehalem; body at handoff-body 93785e8e; step-ref deletes refused (403)
