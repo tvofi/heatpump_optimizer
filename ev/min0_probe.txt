@@ -1,0 +1,8 @@
+== head ea38194d4fd18fb3a171143bbc639c141f1f2339
+is_idle_reading(gate-held, 1.5 kW running draw irrelevant to rule) -> True
+min=0.0 learned idle=1.5 kW -> threshold 1.875; a 1.5 kW run counts running: False; 2.0 kW: True
+min=0.8 learned idle=1.5 kW -> threshold 0.800; a 1.5 kW run counts running: True; 2.0 kW: True
+== base 12c3eaaad88b7e2aff3611950c2d1221aa88ada9 (git archive)
+is_idle_reading(gate-held, 1.5 kW running draw irrelevant to rule) -> True
+min=0.0 learned idle=1.5 kW -> threshold 0.100; a 1.5 kW run counts running: True; 2.0 kW: True
+min=0.8 learned idle=1.5 kW -> threshold 0.400; a 1.5 kW run counts running: True; 2.0 kW: True
