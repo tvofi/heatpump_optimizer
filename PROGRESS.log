@@ -25,3 +25,4 @@
 1796934369 HB alive
 1796934471 CKPT setup, packet, delta identity, merge-tree clean; classify poll started snapshot a939be1fca86
 1796934974 HB alive
+1796934982 CKPT mutants killed, kernels clean, vp PASS; waiting CI+env_drift snapshot 10e646557010
