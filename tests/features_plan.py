@@ -4122,4 +4122,345 @@ R.check(
     f"_best_runs {_orr_best_calls}, re-solve None {_orr_rr_none}",
 )
 
+
+# --- heat price per plan step (#4167, requested by rasenschachmatt) -----------
+R.section("the plan publishes each step's heat price: its price over the COP it planned (#4167)")
+
+from plants import (  # noqa: E402
+    _HP_MAP, _HP_STEPS, _HP_T0, _HpDhwPlanner, _HpTM, _HpTP, _hp, _hp_coord, _hp_learned_derate, _hp_mode,
+    _hp_replace, _hp_sim_cops, _hp_solve, _hp_weather,
+)
+
+
+_hp_hum = np.full(96, 92.0)
+_hp_cases = {
+    "nameplate law": _hp_solve(),
+    "performance map": _hp_solve(_HpTP.from_config({"heat_pump_cop_map": _HP_MAP})),
+    "learned scale 0.8": _hp_solve(cop_scale=0.8),
+    "valve, flow-priced COP": _hp_solve(mixing_valve_mode="manual", cop_flow_carnot=True),
+    "two zones": _hp_solve(two_zone_enabled=True),
+    "humidity forecast": _hp_solve(humidity=_hp_hum, ambient_humidity=None),
+    "humidity forecast, learned defrost derate": _hp_solve(
+        humidity=_hp_hum, ambient_humidity=None, defrost_derate=_hp_learned_derate()),
+}
+_hp_mismatch = {}
+for _hp_name, (_hp_m, _hp_r, _hp_w) in _hp_cases.items():
+    _hp_h = _hp_hum if _hp_name.startswith("humidity forecast") else None
+    for _hp_i in _HP_STEPS:
+        _hp_flow, _hp_seen = _hp_sim_cops(_hp_m, _hp_r, _hp_w, _hp_i, _hp_h)
+        if not _hp_seen or (_hp_flow, _hp_r.space_cop[_hp_i]) != _hp_seen[0]:
+            _hp_mismatch[(_hp_name, _hp_i)] = (_hp_r.space_cop[_hp_i], _hp_seen[:1])
+R.check(
+    "each published space COP is the first COP the simulator prices that step at, under every COP source,"
+    " a valve, two zones and a humidity forecast (#4167)",
+    not _hp_mismatch and all(len(r.space_cop) == 96 for _m, r, _w in _hp_cases.values()),
+    str(_hp_mismatch),
+)
+_hp_np = _hp_cases["nameplate law"][1].space_cop
+R.check(
+    "a humidity forecast moves the published space COP only through a learned defrost derate: with one it"
+    " differs from the nameplate law, without one it equals it (#4201 verdict 56ec2387; null control)",
+    _hp_cases["humidity forecast, learned defrost derate"][1].space_cop != _hp_np
+    and _hp_cases["humidity forecast"][1].space_cop == _hp_np,
+    str({k: _hp_cases[k][1].space_cop[:2] for k in ("nameplate law", "humidity forecast",
+                                                     "humidity forecast, learned defrost derate")}),
+)
+R.check(
+    "the COP source moves the published COP: map, learned scale and flow-priced valve each differ from the"
+    " nameplate law (#4167 perturbation)",
+    all(_hp_cases[k][1].space_cop != _hp_np for k in ("performance map", "learned scale 0.8", "valve, flow-priced COP")),
+    str({k: v[1].space_cop[:2] for k, v in _hp_cases.items()}),
+)
+
+# Sub-steps: a small store behind a valve splits each step; the published
+# figure is the first sub-step's, and the residual against the step mean is
+# measured here, not asserted away.
+_hp_sm, _hp_sr, _hp_sw = _hp_solve(mixing_valve_mode="manual", cop_flow_carnot=True, buffer_tank_volume=20.0)
+_hp_nsub = _hp_sm._substeps_and_loss(float(_hp_sw[1][0]), float(_hp_sw[2][0]), 0.25)[0]
+_hp_res = []
+for _hp_i in _HP_STEPS:
+    _hp_flow, _hp_seen = _hp_sim_cops(_hp_sm, _hp_sr, _hp_sw, _hp_i)
+    _hp_cops = [c for _f, c in _hp_seen]
+    _hp_res.append(((_hp_flow, _hp_sr.space_cop[_hp_i]) == _hp_seen[0], abs(_hp_cops[0] - sum(_hp_cops) / len(_hp_cops))))
+print(f"  heat price sub-steps: n_sub={_hp_nsub}, max |first - mean| COP={max(r for _e, r in _hp_res):.4f}")
+R.check(
+    "with sub-steps the published COP is the first sub-step's (#4167)",
+    _hp_nsub > 1 and all(e for e, _r in _hp_res),
+    f"n_sub={_hp_nsub} {_hp_res}",
+)
+
+_hp_dm, _hp_dr, _hp_dw = _hp_solve(dhw_enabled=True)
+_hp_prof = _HpDhwPlanner(_hp_dm, _DspCfg(horizon_hours=24, time_step_minutes=15), None, None)._dhw_cop_profile(
+    np.asarray(_hp_dr.outdoor_temps), np.asarray(_hp_dr.dhw_temp_trajectory[:-1]), None)
+R.check(
+    "the published hot-water COP is the planner's own profile at the published tank trajectory (#4167)",
+    len(_hp_dr.dhw_cop) == 96 and _hp_dr.dhw_cop == [float(c) for c in _hp_prof],
+    f"{_hp_dr.dhw_cop[:3]} vs {list(_hp_prof[:3])}",
+)
+_hp_combi = _hp_solve(dhw_enabled=True, dhw_combi_tank_enabled=True, combi_potable_volume_l=2.0, mixing_valve_mode="manual", buffer_tank_volume=300.0)[1]
+R.check(
+    "no hot-water channel publishes no hot-water COP; a combi store publishes none either (#4167)",
+    _hp_np and _hp_cases["nameplate law"][1].dhw_cop == []
+    and _hp.dhw_cops(None, np.zeros(4), None, np.full(5, 50.0), 0.3) == []
+    and _hp.dhw_cops(None, np.zeros(4), None, None, None) == []
+    and _hp_combi.combi_dhw_fraction is not None and _hp_combi.dhw_cop == [] and len(_hp_combi.space_cop) == 96,
+    f"{_hp_cases['nameplate law'][1].dhw_cop[:2]} combi={_hp_combi.combi_dhw_fraction} {_hp_combi.dhw_cop[:2]}",
+)
+R.check(
+    "a throttled plan without a tank trajectory publishes no space COP, never a guessed flow (#4167)",
+    _hp.space_cops(_hp_cases["valve, flow-priced COP"][0], np.zeros(3), [None] * 3, None) == []
+    and len(_hp.space_cops(_hp_cases["nameplate law"][0], np.zeros(3), [None] * 3, None)) == 3,
+    "",
+)
+
+_hp_dplan = _HpDhwPlanner(_hp_dm, _DspCfg(horizon_hours=24, time_step_minutes=15), None, None)
+R.check(
+    "a tank trajectory exactly one entry per step is enough for both channels' COPs (#4167)",
+    len(_hp.space_cops(_hp_cases["valve, flow-priced COP"][0], np.zeros(4), [None] * 4, np.full(4, 40.0))) == 4
+    and len(_hp.dhw_cops(_hp_dplan, np.zeros(4), None, np.full(4, 50.0), None)) == 4,
+    "",
+)
+
+_hp_g = _hp.heat_prices([2.0, -0.5, 0.0, None, 1.0, 1.0, 1.0], [4.0, 2.0, 3.0, 3.0, float("nan"), 0.0], 8, False)
+R.check(
+    "heat price: price over COP to 3 decimals, sign kept; None on a missing price, a non-finite or"
+    " non-positive COP, and past either list (#4167)",
+    _hp_g == [0.5, -0.25, 0.0, None, None, None, None, None]
+    and _hp.heat_prices([1.0, 1.0], [3.0, 0.5], 2, False) == [0.333, 2.0],
+    str(_hp_g),
+)
+R.check(
+    "while the pump reads cooling every heat price is None (#4167)",
+    _hp.heat_prices([1.0, 2.0], [3.0, 3.0], 2, True) == [None, None],
+    "",
+)
+
+# Views: the rows carry the finished price; the coordinator divides nothing else.
+_hp_c = _hp_coord()
+_hp_v = _hp_c._build_plan_views(_hp_dr)
+_hp_rows = _hp_v["space_plan"]["forecast"], _hp_v["dhw_plan"]["forecast"]
+R.check(
+    "each space and hot-water forecast row carries price over that channel's planned COP (#4167)",
+    [r["heat_price"] for r in _hp_rows[0]] == [round(p / c, 3) for p, c in zip(_hp_dr.prices, _hp_dr.space_cop)]
+    and [r["heat_price"] for r in _hp_rows[1]] == [round(p / c, 3) for p, c in zip(_hp_dr.prices, _hp_dr.dhw_cop)],
+    str([r["heat_price"] for r in _hp_rows[0][:3]]),
+)
+_hp_nodhw = _hp_c._build_plan_views(_hp_cases["nameplate law"][1])
+_hp_short = _hp_c._build_plan_views(_hp_replace(_hp_dr, price_known=[False] * 10, pv_surplus=[1.0] * 10))
+R.check(
+    "past a short price_known or pv_surplus list a row reads known and no surplus, never an error (#4167 views fold)",
+    [r["price_known"] for r in _hp_short["space_plan"]["forecast"]] == [False] * 10 + [True] * 86
+    and [r["pv_surplus"] for r in _hp_short["space_plan"]["forecast"]] == [1.0] * 10 + [None] * 86
+    and [r["price_known"] for r in _hp_short["dhw_plan"]["forecast"]] == [False] * 10 + [True] * 86,
+    "",
+)
+R.check(
+    "without a hot-water channel the hot-water rows' heat price is None and the space rows' is valued (#4167)",
+    all(r["heat_price"] is None for r in _hp_nodhw["dhw_plan"]["forecast"])
+    and all(r["heat_price"] is not None for r in _hp_nodhw["space_plan"]["forecast"]),
+    "",
+)
+# Through the published payload, so the caller's cooling read is what is pinned.
+_hp_c._optimization_result = _hp_dr
+_hp_heat = _hp_c._build_data_dict()
+_hp_c._pump_signals = _hp_replace(_hp_c._pump_signals, mode=_hp_mode.capability("cooling"))
+_hp_cool = _hp_c._build_data_dict()
+R.check(
+    "while the pump's mode reads cooling, no published row carries a heat price; heating mode does (#4167)",
+    _hp_mode.capability("cooling").cooling
+    and all(r["heat_price"] is None for k in ("space_plan", "dhw_plan") for r in _hp_cool[k]["forecast"])
+    and all(r["heat_price"] is not None for k in ("space_plan", "dhw_plan") for r in _hp_heat[k]["forecast"]),
+    str([r["heat_price"] for r in _hp_cool["space_plan"]["forecast"][:3]]),
+)
+
+# Price source: steps priced from the learned prior are valued like any other;
+# negative prices keep their sign.
+_hp_known = [True] * 32 + [False] * 64
+_hp_pm, _hp_pr, _hp_pw = _hp_solve(price_known=_hp_known)
+_hp_pv = _hp_coord()._build_plan_views(_hp_pr)["space_plan"]["forecast"]
+R.check(
+    "a step priced from the learned prior carries a heat price, marked by its row's price_known (#4167)",
+    all(r["heat_price"] is not None for r in _hp_pv) and [r["price_known"] for r in _hp_pv] == _hp_known,
+    "",
+)
+_hp_sun = np.where(np.arange(96) % 96 >= 40, 3.0, 0.0) * (np.arange(96) < 64)
+_hp_vm, _hp_vr, _hp_vw = _hp_solve(pv_surplus=_hp_sun)
+_hp_vv = _hp_coord()._build_plan_views(_hp_vr)["space_plan"]["forecast"]
+_hp_cov = [(r, p, c) for r, p, c in zip(_hp_vv, _hp_vr.prices, _hp_vr.space_cop) if (r["pv_surplus"] or 0) > 0]
+R.check(
+    "a step PV surplus covers carries the import price over its COP, not the export price (#4167)",
+    len(_hp_cov) == 24 and all(r["heat_price"] == round(p / c, 3) for r, p, c in _hp_cov),
+    str([(r["pv_surplus"], r["heat_price"]) for r, _p, _c in _hp_cov[:3]]),
+)
+_hp_nm, _hp_nr, _hp_nw = _hp_solve(profile="summer_negative")
+_hp_nv = _hp_coord()._build_plan_views(_hp_nr)["space_plan"]["forecast"]
+R.check(
+    "a negative price gives a negative heat price (#4167)",
+    any(p < 0 for p in _hp_nr.prices)
+    and all((r["heat_price"] < 0) == (p < 0) for r, p in zip(_hp_nv, _hp_nr.prices) if p != 0),
+    str([(p, r["heat_price"]) for r, p in zip(_hp_nv, _hp_nr.prices)][:4]),
+)
+
+# The view divides the unrounded plan price, not the row's 2-decimal one: a
+# price 0.0049 off a cent moves the 3-decimal quotient on some step.
+_hp_fine = _hp_replace(_hp_dr, prices=[p + 0.0049 for p in _hp_dr.prices])
+_hp_fv = _hp_coord()._build_plan_views(_hp_fine)["space_plan"]["forecast"]
+_hp_fine_rows = list(zip(_hp_fv, _hp_fine.prices, _hp_fine.space_cop))
+R.check(
+    "a row's heat price divides the plan's unrounded price, not the row's rounded one (#4201 price_rounded_view)",
+    all(r["heat_price"] == round(p / c, 3) for r, p, c in _hp_fine_rows)
+    and any(round(p / c, 3) != round(r["price"] / c, 3) for r, p, c in _hp_fine_rows),
+    str([(r["price"], p, r["heat_price"]) for r, p, c in _hp_fine_rows[:3]]),
+)
+
+# --- D12 combination matrix of the heat price's COP inputs (#4201 verdict 56ec2387) ---
+# Rule: the installs are every combination (2^k) of the
+# dev/audit/config/supported_installs.json axes whose `present` config moves a
+# ThermalParameters field. Each is crossed with every optional COP input the
+# plan's laws read. Those inputs are the COP source (nameplate, a map declaring
+# defrost, one declaring none, a learned scale, a weather-curve lift with a
+# learned bias), the defrost derate (none, learned) and humidity (absent,
+# configured ambient, forecast). The rest reach no COP, asserted below: axes,
+# control levels and invariants moving no parameter; PV surplus, price source
+# and sign, and cooling act on the price side, pinned by the checks above.
+R.section("D12: the published COPs over every supported install crossed with each optional COP input (#4201)")
+
+import dataclasses as _hpx_dc  # noqa: E402
+import itertools as _hpx_it  # noqa: E402
+from pathlib import Path as _HpxPath  # noqa: E402
+
+from heatpump_optimizer import const as _hpx_const, mixing_valve as _hpx_mv  # noqa: E402
+
+_hpx_reg = json.loads((_HpxPath(__file__).resolve().parents[1] / "dev/audit/config/supported_installs.json").read_text())
+
+
+def _hpx_cfg(keys):
+    return {getattr(_hpx_const, k): v for k, v in keys.items()}
+
+
+_hpx_base = _HpTP.from_config({})
+_hpx_reach = [a for a in _hpx_reg["axes"] if _HpTP.from_config(_hpx_cfg(a["present"])) != _hpx_base]
+_hpx_inert = ([_hpx_cfg(a["present"]) for a in _hpx_reg["axes"] if a not in _hpx_reach]
+              + [_hpx_cfg(a.get("absent_also", {})) for a in _hpx_reg["axes"]]
+              + [_hpx_cfg(v) for v in _hpx_reg["control"]["levels"].values()]
+              + [_hpx_cfg(v) for v in _hpx_reg["invariant"]])
+R.check(
+    "census precondition: every supported-install axis, control level and invariant either moves a"
+    " ThermalParameters field and is crossed below, or moves none and so reaches no COP (#4201)",
+    {a["id"] for a in _hpx_reach} >= {"dhw", "valve", "buffer", "two_zone"}
+    and all(_HpTP.from_config(c) == _hpx_base for c in _hpx_inert),
+    str([a["id"] for a in _hpx_reach]),
+)
+
+_hpx_out, _hpx_wind, _hpx_rain, _hpx_sun = _hp_weather("winter_cold", _HP_T0)
+_hpx_n = len(_hpx_out)
+_hpx_buf = np.linspace(35.0, 45.0, _hpx_n + 1)
+_hpx_dhw_t = np.linspace(45.0, 55.0, _hpx_n + 1)
+_hpx_der = _hp_learned_derate()
+_hpx_map = _HpTP.from_config({"heat_pump_cop_map": _HP_MAP}).cop_map
+_HPX_SRC = {
+    "nameplate": ({}, {}),
+    "map, defrost declared": ({"heat_pump_cop_map": _HP_MAP}, {}),
+    "map, no defrost": ({"heat_pump_cop_map": _HP_MAP}, {"cop_map": _hpx_dc.replace(_hpx_map, includes_defrost=False)}),
+    "learned scale 0.8": ({}, {"cop_scale": 0.8}),
+    "curve lift, learned bias 15 K": ({_hpx_const.CONF_FLOW_CURVE_COP_ENABLED: True}, {"flow_curve_bias": 15.0}),
+}
+_HPX_HUM = {"absent": (None, None), "ambient": (92.0, None), "forecast": (None, np.full(_hpx_n, 92.0))}
+_HPX_DER = {"none": None, "learned": _hpx_der}
+_hpx_cells, _hpx_disagree = {}, []
+for _hpx_bits in _hpx_it.product((0, 1), repeat=len(_hpx_reach)):
+    _hpx_ic = {}
+    for _b, _a in zip(_hpx_bits, _hpx_reach):
+        if _b:
+            _hpx_ic.update(_hpx_cfg(_a["present"]))
+    for _hpx_s, (_hpx_sc, _hpx_sf) in _HPX_SRC.items():
+        _hpx_p0 = _HpTP.from_config({**_hpx_ic, **_hpx_sc})
+        for (_hpx_d, _hpx_dv), (_hpx_h, (_hpx_amb, _hpx_fc)) in _hpx_it.product(_HPX_DER.items(), _HPX_HUM.items()):
+            _hpx_m = _HpTM(_hpx_dc.replace(_hpx_p0, defrost_derate=_hpx_dv, ambient_humidity=_hpx_amb, **_hpx_sf))
+            _hpx_hs = [None if _hpx_fc is None else float(_hpx_fc[i]) for i in range(_hpx_n)]
+            _hpx_sp = _hp.space_cops(_hpx_m, _hpx_out, _hpx_hs, _hpx_buf)
+            _hpx_flow = _hpx_mv.is_throttling(_hpx_m.params.mixing_valve_mode)
+            for _i in _HP_STEPS:
+                _res = SimpleNamespace(buffer_temp_trajectory=list(_hpx_buf) if _hpx_flow else [],
+                                       room_temp_trajectory=[21.0] * _hpx_n, slab_temp_trajectory=[22.0] * _hpx_n,
+                                       power_schedule=[3.0] * _hpx_n)
+                _f, _seen = _hp_sim_cops(_hpx_m, _res, (_hpx_out, _hpx_wind, _hpx_rain, _hpx_sun), _i, _hpx_fc)
+                if not _seen or _seen[0] != (_f, _hpx_sp[_i]):
+                    _hpx_disagree.append((_hpx_bits, _hpx_s, _hpx_d, _hpx_h, _i))
+            _hpx_dh = _hp.dhw_cops(_HpDhwPlanner(_hpx_m, _DspCfg(horizon_hours=24, time_step_minutes=15), None, None),
+                                   _hpx_out, _hpx_fc, _hpx_dhw_t, None) if _hpx_m.params.dhw_enabled else []
+            _hpx_cells[(_hpx_bits, _hpx_s, _hpx_d, _hpx_h)] = (
+                _hpx_sp, _hp.space_cops(_hpx_m, _hpx_out, _hpx_hs, _hpx_buf + 5.0), _hpx_dh)
+_hpx_ax = {a["id"]: j for j, a in enumerate(_hpx_reach)}
+print(f"  D12 heat-price matrix: {len(_hpx_reach)} install axes -> {2 ** len(_hpx_reach)} installs x"
+      f" {len(_HPX_SRC)} COP sources x {len(_HPX_DER)} derates x {len(_HPX_HUM)} humidities = {len(_hpx_cells)} cells")
+R.check(
+    "in every cell each published space COP is the first COP the simulator prices that step at (#4201)",
+    len(_hpx_cells) == 2 ** len(_hpx_reach) * len(_HPX_SRC) * len(_HPX_DER) * len(_HPX_HUM) and not _hpx_disagree,
+    str(_hpx_disagree[:4]),
+)
+
+
+def _hpx_flip(kind, flips, expect):
+    """Per cell, the cells ``flips(cell)`` names (one input flipped); the count whose space COP (``kind`` 0)
+    or hot-water COP (``kind`` 2) moved, and the pairs where moving disagrees with ``expect(cell, other)``."""
+    bad, moved = [], 0
+    for key, cell in _hpx_cells.items():
+        for other in flips(key):
+            got = cell[kind] != _hpx_cells[other][kind]
+            moved += got
+            if got != expect(key, other):
+                bad.append((key, other))
+    return moved, bad
+
+
+def _hpx_reads_derate(key):
+    return key[2] == "learned" and key[1] != "map, defrost declared"
+
+
+_hpx_rows = []
+for _name, _kind, _flips, _expect in (
+    ("humidity (ambient or forecast, against absent) moves the space COP iff a learned derate is read"
+     " (not under a map declaring defrost)", 0,
+     lambda k: [(k[0], k[1], k[2], h) for h in ("ambient", "forecast")] if k[3] == "absent" else [],
+     lambda k, o: _hpx_reads_derate(k)),
+    ("a learned derate moves the space COP iff humidity is present and the law reads it", 0,
+     lambda k: [(k[0], k[1], "learned", k[3])] if k[2] == "none" else [],
+     lambda k, o: o[3] != "absent" and o[1] != "map, defrost declared"),
+    ("each COP source moves the space COP from the nameplate law; the curve lift only off a valve, whose tank"
+     " is the flow", 0,
+     lambda k: [(k[0], s, k[2], k[3]) for s in _HPX_SRC if s != "nameplate"] if k[1] == "nameplate" else [],
+     lambda k, o: not (o[1].startswith("curve") and k[0][_hpx_ax["valve"]])),
+    ("a throttling valve moves the space COP", 0,
+     lambda k: [(tuple(1 if j == _hpx_ax["valve"] else b for j, b in enumerate(k[0])),) + k[1:]]
+     if not k[0][_hpx_ax["valve"]] else [],
+     lambda k, o: True),
+    ("humidity moves the hot-water COP iff a learned derate is read", 2,
+     lambda k: [(k[0], k[1], k[2], h) for h in ("ambient", "forecast")]
+     if k[3] == "absent" and k[0][_hpx_ax["dhw"]] else [],
+     lambda k, o: _hpx_reads_derate(k)),
+    ("a map or scale moves the hot-water COP; the curve lift does not, the tank is its flow", 2,
+     lambda k: [(k[0], s, k[2], k[3]) for s in _HPX_SRC if s != "nameplate"]
+     if k[1] == "nameplate" and k[0][_hpx_ax["dhw"]] else [],
+     lambda k, o: not o[1].startswith("curve")),
+    ("null control: a buffer tank, wood, two zones or a hot-water tank never moves the space COP", 0,
+     lambda k: [(tuple(1 if j == _hpx_ax[a] else b for j, b in enumerate(k[0])),) + k[1:]
+                for a in ("buffer", "wood", "two_zone", "dhw") if a in _hpx_ax and not k[0][_hpx_ax[a]]],
+     lambda k, o: False),
+):
+    _moved, _bad = _hpx_flip(_kind, _flips, _expect)
+    _hpx_rows.append((_name, _moved, _bad))
+    R.check(f"D12 row: {_name} (#4201)", not _bad, f"moved {_moved}; mismatches {_bad[:3]}")
+_hpx_bt = [(k, c[0] != c[1]) for k, c in _hpx_cells.items()]
+R.check(
+    "D12 row: the planned tank temperature moves the space COP iff a throttling valve makes it the flow (#4201)",
+    all(m == bool(k[0][_hpx_ax["valve"]]) for k, m in _hpx_bt),
+    f"moved {sum(m for _k, m in _hpx_bt)} of {len(_hpx_bt)}",
+)
+R.check(
+    "D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)",
+    all((len(c[2]) == _hpx_n) == bool(k[0][_hpx_ax["dhw"]]) for k, c in _hpx_cells.items()),
+    "",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
