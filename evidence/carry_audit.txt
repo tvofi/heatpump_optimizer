@@ -1,9 +1,0 @@
-NOTE body item 9c9c21e3: R11-OUTSIDE-HYBRID-SOURCE-P2: R11-OUTSIDE-HYBRID-SOURCE-P2 resolved on origin/handoff/audit-r11-roster
-NOTE body item 2b6ab7c0: R11-OUTSIDE-HYBRID-SOURCE-P2: R11-OUTSIDE-HYBRID-SOURCE-P2 resolved on origin/handoff/audit-r11-roster
-NOTE body item 17e604f4: R11-OUTSIDE-HYBRID-SOURCE-P2: R11-OUTSIDE-HYBRID-SOURCE-P2 resolved on origin/handoff/audit-r11-roster
-NOTE body item cd1dfe98: R11-OUTSIDE-HYBRID-SOURCE-P2: R11-OUTSIDE-HYBRID-SOURCE-P2 resolved on origin/handoff/audit-r11-roster
-NOTE body item 142fcc22: dismissed:built in this pull request, the rest already on the roster
-NOTE body item 2acc8dde: R11-OUTSIDE-HYBRID-SOURCE-P4: R11-OUTSIDE-HYBRID-SOURCE-P4 resolved on origin/handoff/audit-r11-roster
-NOTE body item eb3c7eae: R11-OUTSIDE-HYBRID-SOURCE-P2: R11-OUTSIDE-HYBRID-SOURCE-P2 resolved on origin/handoff/audit-r11-roster
-NOTE body item ee78bfbf: R11-OUTSIDE-HYBRID-SOURCE-P2: R11-OUTSIDE-HYBRID-SOURCE-P2 resolved on origin/handoff/audit-r11-roster
-CARRY-AUDIT: 8 finding item(s): 8 routed, 0 unrouted, 0 bad destination(s)
