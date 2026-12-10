@@ -1,0 +1,35 @@
+RESULT mutant=M0 rc=0 fails=0 verdict=null
+RESULT mutant=live rc=1 fails=6 verdict=killed
+    FAIL live 
+    FAIL rows carry the live class 
+    FAIL the summary strip counts live 
+    FAIL rows carry the ready class 
+    FAIL the summary strip counts ready 
+    FAIL a group live by evidence (no live stage word) renders live and running; one whose stage word has no ref or PR renders not live, saying so (null control: the stage-word plan keeps both as before) 
+RESULT mutant=live-by-stage-word rc=1 fails=1 verdict=killed
+    FAIL a group live by evidence (no live stage word) renders live and running; one whose stage word has no ref or PR renders not live, saying so (null control: the stage-word plan keeps both as before) 
+RESULT mutant=demoted-suffix rc=1 fails=1 verdict=killed
+    FAIL a group live by evidence (no live stage word) renders live and running; one whose stage word has no ref or PR renders not live, saying so (null control: the stage-word plan keeps both as before) 
+RESULT mutant=page-round-exclusion rc=1 fails=1 verdict=killed
+    FAIL the fixture arms ran to the end 
+RESULT mutant=page-round-issues rc=1 fails=1 verdict=killed
+    FAIL the current round's tab is the page without the next round's groups: strip, closure, lanes, rows and every section, though a next-round group carries an open issue 
+RESULT mutant=plan-round-exclusion rc=1 fails=5 verdict=killed
+    FAIL a roster with a next-round group plans the same closure, groups, stamps and waves as the roster without it (null control: the plans differ in next_round alone) 
+    FAIL the current round's tab is the page without the next round's groups: strip, closure, lanes, rows and every section, though a next-round group carries an open issue 
+    FAIL adding a next-round group changes nothing on the current tab and adds one bar to the other 
+    FAIL the second tab is labelled preliminary, names the closure it starts at, and lists its groups; the first tab names none of them 
+    FAIL a later round the model refuses is next_round.unavailable, the round's own plan unchanged, drawn as an UNAVAILABLE tab 
+RESULT mutant=lede-refs-unconditional rc=1 fails=1 verdict=killed
+    FAIL the lede names refs and open PRs only on an evidence plan (null control: a stage-word plan's page carries no such clause) 
+RESULT mutant=phases-drawn rc=1 fails=7 verdict=killed
+    FAIL groups and phases: the page is the groups-only page plus the phases section, every section, table and control of it kept 
+    FAIL groups and phases: the phases section sits below the swimlanes, above the issues chart and the tables 
+    FAIL a phase durations.json prices reaches the plan's model and the page prints its figure; one it does not prints 'duration unmeasured', never a zero or a typed constant; the rest a dash 
+    FAIL phases only (a round with no fix group yet): the page renders the phases and the group sections, with no group row 
+    FAIL --phases FILE: the page draws the round's phases, below the group lanes 
+    FAIL with no --phases, the checkout's newest round phases file is drawn 
+    FAIL an invalid phases file draws PHASES UNAVAILABLE; the group lanes still stand 
+RESULT mutant=phases-shared-axis rc=1 fails=1 verdict=killed
+    FAIL groups and phases: the page is the groups-only page plus the phases section, every section, table and control of it kept 
+RESULT survived=0

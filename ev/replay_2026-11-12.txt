@@ -1,0 +1,13 @@
+== base | 2026-11-05T06:31Z CLOSURE accept owner ruled
+GANTT-BASELINE re-baselined (accepted: CLOSURE)
+== base | 2026-11-05T06:31Z CLOSURE accept value=2026-11-14T14:51:00Z owner ruled
+GANTT-BASELINE re-baselined (accepted: CLOSURE)
+== base | 2026-11-05T06:31Z CLOSURE accept value=2026-11-16T11:12:00Z owner ruled
+GANTT-BASELINE re-baselined (accepted: CLOSURE)
+== head | 2026-11-05T06:31Z CLOSURE accept owner ruled
+GANTT-ACK-STALE CLOSURE accept carries no value=: not honoured
+GANTT-SLIP CLOSURE closure 2026-11-16T11:12Z, +44.4 h vs baseline 2026-11-14T14:51Z
+== head | 2026-11-05T06:31Z CLOSURE accept value=2026-11-14T14:51:00Z owner ruled
+GANTT-SLIP CLOSURE closure 2026-11-16T11:12Z, +44.4 h vs baseline 2026-11-14T14:51Z
+== head | 2026-11-05T06:31Z CLOSURE accept value=2026-11-16T11:12:00Z owner ruled
+GANTT-BASELINE re-baselined (accepted: CLOSURE closure 2026-11-14T14:51Z -> 2026-11-16T11:12Z (+44.4 h))

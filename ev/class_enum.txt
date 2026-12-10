@@ -1,0 +1,10 @@
+tools/audit/seat/plan_page.py:40:  live     resume.stage in replan.LIVE_STAGES (queued for a slot when the
+tools/audit/seat/plan_page.py:286:            word = _stage(entry) if _stage(entry) in replan.LIVE_STAGES else "running (open PR or work ref)"
+tools/audit/seat/roster_lib.py:109:#: carries as `LIVE_STAGES`, so that module converging on this view changes no
+tools/plan/replan.py:141:LIVE_STAGES = ("in-progress", "fixing", "review", "in-review")
+tools/plan/replan.py:1121:    live = {n for n in open_ if (G[n].get("resume") or {}).get("stage") in LIVE_STAGES}
+---
+tools/audit/seat/beat_jobs.py:83:                     overlay's `fire_ledger`; its GANTT-SLIP, GANTT-BASELINE and
+tools/audit/seat/beat_jobs.py:84:                     GANTT-ACK-STALE lines.
+tools/audit/seat/beat_jobs.py:555:    write_job(ctx, "gantt", [ln for ln in out.splitlines() if re.match(r"^GANTT-(?:SLIP|BASELINE|ACK-STALE) ", ln)])
+tools/audit/seat/instruments/beat_jobs.py.md:21:  `GANTT-BASELINE` and `GANTT-ACK-STALE` lines), `verdict-audit` (`verdict_audit.py`'s `UNHELD`
