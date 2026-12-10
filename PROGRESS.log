@@ -4,3 +4,4 @@
 1796941778 CKPT mutants killed 4/4 on moved check; scoped prepr running snapshot db8bc5d93dd9
 1796941901 HB alive
 1796942410 DONE returned: handoff 131acc42, check moved to features_plan.py, prepr clean
+1796942428 DONE returned: handoff 131acc42; wip ref delete refused 403 by proxy
