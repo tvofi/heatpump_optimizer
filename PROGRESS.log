@@ -10,3 +10,4 @@
 1796925400 HB alive
 1796925564 CKPT delta read; mutant M7 built snapshot 1e8171bdd1ac
 1796926004 HB alive
+1796926107 CKPT mutants M7, coord6190 revert, CMP_BOUND run
