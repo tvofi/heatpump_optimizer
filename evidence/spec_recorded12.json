@@ -1,0 +1,74 @@
+[
+ {
+  "name": "<module>_BOOLOP_b667e3db",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    if fallback is not _STORED and key not in _ABSENT_IS_NOT_DEFAULT",
+  "new": "    if fallback is not _STORED or key not in _ABSENT_IS_NOT_DEFAULT"
+ },
+ {
+  "name": "HeatPumpOptimizerConfigFlow._async_save_reconfigure_GUARD_OFF_ea9339f0",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "            if key in user_input:",
+  "new": "            if False:"
+ },
+ {
+  "name": "HeatPumpOptimizerConfigFlow.async_get_options_flow_RETURN_DEL_cadb5e46",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "        return HeatPumpOptimizerOptionsFlow(config_entry)",
+  "new": "        pass"
+ },
+ {
+  "name": "HeatPumpOptimizerConfigFlow.async_step_reauth_confirm_GUARD_OFF_ed62e636",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "            if verdict == \"ok\":",
+  "new": "            if False:"
+ },
+ {
+  "name": "HeatPumpOptimizerConfigFlow.async_step_user_GUARD_OFF_3a5c75bf",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "                if not user_input.get(CONF_PRICE_ENTITY):",
+  "new": "                if False:"
+ },
+ {
+  "name": "HeatPumpOptimizerConfigFlow.async_step_user_GUARD_OFF_4c8a7930",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "            if source == PRICE_SOURCE_ENTITY:",
+  "new": "            if False:"
+ },
+ {
+  "name": "HeatPumpOptimizerConfigFlow.async_step_user_GUARD_OFF_760201a6",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "                    if verdict == \"invalid_auth\":",
+  "new": "                    if False:"
+ },
+ {
+  "name": "_field_marker_RETURN_DEL_384ba4e5",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    return (vol.Required if row.required else vol.Optional)(row.key, default=value)",
+  "new": "    pass"
+ },
+ {
+  "name": "_fit_stored_values_RETURN_DEL_600644b0",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    return vol.Schema(fitted), widened",
+  "new": "    pass"
+ },
+ {
+  "name": "_prefilled_values_BOOLOP_5cbfba7a",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    if isinstance(description, dict) and \"suggested_value\" in description:",
+  "new": "    if isinstance(description, dict) or \"suggested_value\" in description:"
+ },
+ {
+  "name": "_records_by_device_RETURN_DEL_a84b352f",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    return grouped",
+  "new": "    pass"
+ },
+ {
+  "name": "validate_tibber_token_RETURN_DEL_9a821185",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "                return \"ok\" if \"errors\" not in data else \"invalid_auth\"",
+  "new": "                pass"
+ }
+]

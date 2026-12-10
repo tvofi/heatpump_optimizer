@@ -1,0 +1,110 @@
+[
+ {
+  "name": "HeatPumpOptimizerConfigFlow._entry_from_context_GUARD_OFF_3978d04b",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "            if entry.entry_id == entry_id:",
+  "new": "            if False:"
+ },
+ {
+  "name": "HeatPumpOptimizerConfigFlow._entry_from_context_RETURN_DEL_96b49b32",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "        return entries[0] if entries else None",
+  "new": "        pass"
+ },
+ {
+  "name": "HeatPumpOptimizerOptionsFlow._building_wood_flag_GUARD_OFF_6cb8c31e",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "        if wood_furnace_on(merged):",
+  "new": "        if False:"
+ },
+ {
+  "name": "HeatPumpOptimizerOptionsFlow._building_wood_flag_GUARD_OFF_b44e795b",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "        elif CONF_WOOD_FURNACE_ENABLED in cleaned:",
+  "new": "        elif False:"
+ },
+ {
+  "name": "_dhw_legionella_warning_GUARD_OFF_9930e3d0",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    if not bool(enabled):",
+  "new": "    if False:"
+ },
+ {
+  "name": "_display_names_BOOLOP_369b210b",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "        if friendly and friendly != record.entity_id:",
+  "new": "        if friendly or friendly != record.entity_id:"
+ },
+ {
+  "name": "_fit_stored_values_GUARD_OFF_967343aa",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    if not widened:",
+  "new": "    if False:"
+ },
+ {
+  "name": "_house_power_candidates_GUARD_OFF_9ebc2cb3",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "        if state is None:",
+  "new": "        if False:"
+ },
+ {
+  "name": "_prefill_fits_CMP_BOUND_4f9bb701",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    return bool(widget.config[\"min\"] <= value <= widget.config[\"max\"])",
+  "new": "    return bool(widget.config[\"min\"] < value <= widget.config[\"max\"])"
+ },
+ {
+  "name": "_same_setting_BOOLOP_8bcd0660",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    if isinstance(stored, str) and isinstance(posted, (int, float)):",
+  "new": "    if isinstance(stored, str) or isinstance(posted, (int, float)):"
+ },
+ {
+  "name": "_same_setting_BOOLOP_b6c2a0a2",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    if isinstance(posted, str) and isinstance(stored, (int, float)):",
+  "new": "    if isinstance(posted, str) or isinstance(stored, (int, float)):"
+ },
+ {
+  "name": "_same_setting_RETURN_DEL_4b4b35b0",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "            return False\n    return False\n\n\ndef _clear_absent(",
+  "new": "            return False\n    pass\n\n\ndef _clear_absent("
+ },
+ {
+  "name": "_widen_to_fit_BOOLOP_26d4c6be",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    if low is None and high is None:",
+  "new": "    if low is None or high is None:"
+ },
+ {
+  "name": "_widen_to_fit_CMP_BOUND_23bef3e8",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "        if fitted_high is not None and number_value > fitted_high:",
+  "new": "        if fitted_high is not None and number_value >= fitted_high:"
+ },
+ {
+  "name": "_widen_to_fit_CMP_BOUND_994e9389",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "        if fitted_low is not None and number_value < fitted_low:",
+  "new": "        if fitted_low is not None and number_value <= fitted_low:"
+ },
+ {
+  "name": "_widen_to_fit_GUARD_OFF_26d4c6be",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    if low is None and high is None:",
+  "new": "    if False:"
+ },
+ {
+  "name": "validate_tibber_token_RETURN_DEL_ccab1713",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "            return \"cannot_connect\"",
+  "new": "            pass"
+ },
+ {
+  "name": "_prefill_fits_CMP_BOUND_site2",
+  "file": "custom_components/heatpump_optimizer/config_flow.py",
+  "old": "    return bool(widget.config[\"min\"] <= value <= widget.config[\"max\"])",
+  "new": "    return bool(widget.config[\"min\"] <= value < widget.config[\"max\"])"
+ }
+]

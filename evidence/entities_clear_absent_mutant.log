@@ -1,0 +1,21 @@
+  ok   mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, and every in-tree subclass overrides it
+
+17 of 2947 ENTITY CHECKS FAILED
+rc=1
+  ok   heat_pump_power_entity can be cleared again once set
+  ok   heat_pump_energy_entity can be cleared again once set
+  ok   house_power_entity can be cleared again once set
+  ok   external_heat_entity can be cleared again once set
+  ok   pv_production_entity can be cleared again once set
+  ok   away_presence_entity can be cleared again once set
+  ok   grid_fee_entity can be cleared again once set
+  FAIL heat_pump_mode_entity can be cleared again once set  [options merge over setup data, so an absent key restores the old value]
+  FAIL heat_pump_defrost_entity can be cleared again once set  [options merge over setup data, so an absent key restores the old value]
+  FAIL heat_pump_online_entity can be cleared again once set  [options merge over setup data, so an absent key restores the old value]
+  FAIL heat_pump_fault_entity can be cleared again once set  [options merge over setup data, so an absent key restores the old value]
+  FAIL heat_pump_backup_heater_entity can be cleared again once set  [options merge over setup data, so an absent key restores the old value]
+  FAIL heat_pump_dhw_booster_entity can be cleared again once set  [options merge over setup data, so an absent key restores the old value]
+  FAIL heat_pump_capacity_limited_entity can be cleared again once set  [options merge over setup data, so an absent key restores the old value]
+  FAIL heat_pump_supply_temp_entity can be cleared again once set  [options merge over setup data, so an absent key restores the old value]
+  FAIL heat_pump_return_temp_entity can be cleared again once set  [options merge over setup data, so an absent key restores the old value]
+  ok   the disinfection switch can be cleared again once set
