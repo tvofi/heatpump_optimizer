@@ -1,3 +1,4 @@
 1796883412 INIT r11-d12-meter-standby-residual
 1796883419 HB alive
 1796883424 INBOX acked through 2
+1796883732 CKPT fix + matrix test committed, mutants next snapshot db30a40c8082
