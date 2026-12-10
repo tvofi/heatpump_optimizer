@@ -297,6 +297,8 @@ from .price_model import (
     entity_priced,
     extend_price_series,
     price_feed,
+    PriceFailure,
+    fetch_error,
     pull_prices,
 )
 from . import sysid
@@ -4249,13 +4251,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             {CONF_TARGET_TEMP: float(temperature)}, ctx._config
         )
         if found:
+            key, numbers = comfort_band.translated(found, "comfort_band")
             raise ServiceValidationError(
                 comfort_band.describe(found),
                 translation_domain=DOMAIN,
-                translation_key="set_temperature_comfort_band_violation",
-                translation_placeholders={
-                    "violations": comfort_band.describe(found)
-                },
+                translation_key=key,
+                translation_placeholders=numbers,
             )
         CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
         self.hass.config_entries.async_update_entry(
@@ -6736,7 +6737,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 session, cfg, _price_entity_state(hass, cfg)
             )
             if verdict != "ok":
-                self._tibber_fetch_failed(str(payload), auth=verdict == "reauth")
+                self._tibber_fetch_failed(payload, auth=verdict == "reauth")
                 return
             self._prices = payload
             self._tibber_fetch_recovered()
@@ -6744,10 +6745,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise
         except aiohttp.ClientError as err:
-            self._tibber_fetch_failed(f"Error fetching Tibber prices: {err}")
+            self._tibber_fetch_failed(fetch_error(err, f"Error fetching Tibber prices: {err}"))
         except Exception as err:
             self._tibber_fetch_failed(
-                f"Unexpected error fetching prices: {err}", exc_info=True
+                fetch_error(err, f"Unexpected error fetching prices: {err}"), exc_info=True
             )
 
     def _tibber_fetch_failed(self, reason: str, *, exc_info: bool = False, auth: bool = False) -> None:
@@ -6758,13 +6759,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         Only an outage's first cycle logs above DEBUG (D10-09); a recovered
         fetch logs the outage's length at INFO.
         """
+        failure = reason if isinstance(reason, PriceFailure) else PriceFailure(reason)
         self._tibber_outage_cycles += 1
-        if not issues.note_price_outage(self.hass, reason, self._tibber_outage_cycles, exc_info,
-                                        not auth and self._known_prices_for([plan_step_start(dt_util.now())])):
+        if not issues.note_price_outage(self.hass, failure, self._tibber_outage_cycles, exc_info,
+                                        not auth and self._known_prices_for([plan_step_start(dt_util.now())]),
+                                        (failure.key("price_feed_stale"), failure.placeholders())):
             if auth:  # D10-s1-03: Home Assistant stops retrying and asks for a token
                 self._tibber_start_reauth()
-                _raise_auth_failed("tibber_auth_failed", reason, error=reason)
-            _raise_update_failed("tibber_fetch_failed", reason, None, error=reason)
+                _raise_auth_failed("tibber_auth_failed", failure, **failure.placeholders())
+            _raise_update_failed(failure.key("tibber_fetch_failed"), failure, None, **failure.placeholders())
 
     def _tibber_fetch_recovered(self) -> None:
         """Clear the outage latch after a successful fetch."""
@@ -7434,8 +7437,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         found = comfort_band.violations({}, ctx._config)
         problem = comfort_band.describe(found) if found else None
-        self._config_notices.report(self.hass, "comfort_band_contradiction", problem,
-                                    {"problem": problem} if problem else None)
+        key, numbers = (
+            comfort_band.translated(found, "comfort_band_contradiction") if found else (None, None)
+        )
+        self._config_notices.report(self.hass, "comfort_band_contradiction", problem, numbers, key)
         mixing_valve.audit_target(self._config_notices, self.hass, ctx._thermal_params)
 
     def _current_grid_fee(self, when: datetime) -> float:

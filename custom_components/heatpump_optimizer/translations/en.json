@@ -454,8 +454,23 @@
     "windows_empty_range": {
       "message": "Invalid time window: \"{token}\" starts and ends at the same time"
     },
-    "apply_schedule_comfort_band_violation": {
-      "message": "{violations}"
+    "comfort_band_min_above_target": {
+      "message": "A coldest acceptable temperature of {minimum} °C is above the {target} °C target. Contradictions in total: {count}."
+    },
+    "comfort_band_max_below_target": {
+      "message": "A warmest acceptable temperature of {maximum} °C is below the {target} °C target. Contradictions in total: {count}."
+    },
+    "comfort_band_night_above_day": {
+      "message": "A night-time comfort temperature of {night} °C is above the {day} °C daytime one. Contradictions in total: {count}."
+    },
+    "comfort_band_day_window_empty": {
+      "message": "The heating day would start at {start}:00 and end at {end}:00, leaving no daytime period at all. Contradictions in total: {count}."
+    },
+    "comfort_band_day_outside_band": {
+      "message": "A daytime comfort temperature of {value} °C is outside the {minimum}-{maximum} °C comfort band. Contradictions in total: {count}."
+    },
+    "comfort_band_night_outside_band": {
+      "message": "A night-time comfort temperature of {value} °C is outside the {minimum}-{maximum} °C comfort band. Contradictions in total: {count}."
     },
     "apply_schedule_dhw_min_no_deadband": {
       "message": "A hot water minimum of {minimum} °C leaves no deadband below the {setpoint} °C setpoint; it must be at most {ceiling} °C"
@@ -498,9 +513,6 @@
     },
     "manual_plan_slot_beyond_window": {
       "message": "A slot starts at {start}, beyond the manual-plan window ({hours} hours from now)"
-    },
-    "set_temperature_comfort_band_violation": {
-      "message": "{violations}"
     },
     "run_optimization_no_prices": {
       "message": "The optimization did not run for {entry_ids}: fewer than four electricity price steps were available"
@@ -548,13 +560,34 @@
       "message": "The optimization worker failed for {cycles} consecutive cycles; the last plan stays in effect"
     },
     "update_failed": {
-      "message": "Error updating data: {error}"
+      "message": "Error updating data; technical detail: {error}"
     },
     "tibber_auth_failed": {
-      "message": "Tibber refused the configured token; reauthenticate the integration: {error}"
+      "message": "Tibber refused the configured token (HTTP {status}); reauthenticate the integration."
     },
     "tibber_fetch_failed": {
-      "message": "Electricity prices could not be fetched: {error}"
+      "message": "Electricity prices could not be fetched; technical detail: {error}"
+    },
+    "tibber_fetch_failed_no_token": {
+      "message": "Electricity prices could not be fetched: no Tibber token is configured."
+    },
+    "tibber_fetch_failed_http_status": {
+      "message": "Electricity prices could not be fetched: the Tibber API answered with HTTP status {status}."
+    },
+    "tibber_fetch_failed_no_prices": {
+      "message": "Electricity prices could not be fetched: Tibber returned no usable prices."
+    },
+    "tibber_fetch_failed_no_homes": {
+      "message": "Electricity prices could not be fetched: the Tibber account has no home."
+    },
+    "tibber_fetch_failed_network": {
+      "message": "Electricity prices could not be fetched: Tibber could not be reached over the network."
+    },
+    "tibber_fetch_failed_entity_empty": {
+      "message": "Electricity prices could not be fetched: the price entity is empty."
+    },
+    "tibber_fetch_failed_entity_no_series": {
+      "message": "Electricity prices could not be fetched: the price entity publishes no today/tomorrow series."
     },
     "debug_collect_inactive": {
       "message": "No debug collection is running for Heat Pump Optimizer config entry \"{entry_id}\""
@@ -1907,7 +1940,35 @@
   "issues": {
     "price_feed_stale": {
       "title": "Electricity prices are outdated",
-      "description": "The price source did not deliver new prices ({error}). The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
+      "description": "The price source did not deliver new prices (technical detail: {error}). The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
+    },
+    "price_feed_stale_no_token": {
+      "title": "Electricity prices are outdated",
+      "description": "The price source did not deliver new prices: no Tibber token is configured. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
+    },
+    "price_feed_stale_http_status": {
+      "title": "Electricity prices are outdated",
+      "description": "The price source did not deliver new prices: the Tibber API answered with HTTP status {status}. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
+    },
+    "price_feed_stale_no_prices": {
+      "title": "Electricity prices are outdated",
+      "description": "The price source did not deliver new prices: Tibber returned no usable prices. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
+    },
+    "price_feed_stale_no_homes": {
+      "title": "Electricity prices are outdated",
+      "description": "The price source did not deliver new prices: the Tibber account has no home. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
+    },
+    "price_feed_stale_network": {
+      "title": "Electricity prices are outdated",
+      "description": "The price source did not deliver new prices: Tibber could not be reached over the network. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
+    },
+    "price_feed_stale_entity_empty": {
+      "title": "Electricity prices are outdated",
+      "description": "The price source did not deliver new prices: the price entity is empty. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
+    },
+    "price_feed_stale_entity_no_series": {
+      "title": "Electricity prices are outdated",
+      "description": "The price source did not deliver new prices: the price entity publishes no today/tomorrow series. The optimizer keeps planning on the last published prices, which still cover the current time. Once they run out, the optimizer becomes unavailable until prices arrive again. This notice clears itself as soon as a fetch succeeds."
     },
     "cop_degradation": {
       "title": "Heat pump efficiency has dropped",
@@ -1931,7 +1992,7 @@
     },
     "solve_worker_fallback": {
       "title": "Planning fell back to the slow in-process solver",
-      "description": "The separate solver process could not be used, so the optimization ran inside Home Assistant's own interpreter instead. The plan is correct, but the solve holds the interpreter lock while it runs, so Home Assistant may feel briefly unresponsive on each optimization. The cause reported was: {cause}. Please attach that line and the log to a report. This notice clears once a solve completes in the separate process again."
+      "description": "The separate solver process could not be used, so the optimization ran inside Home Assistant's own interpreter instead. The plan is correct, but the solve holds the interpreter lock while it runs, so Home Assistant may feel briefly unresponsive on each optimization. Reported cause, technical detail: {cause}. Please attach that line and the log to a report. This notice clears once a solve completes in the separate process again."
     },
     "floor_return_silent": {
       "title": "Floor return temperature sensor is not reporting",
@@ -2005,6 +2066,30 @@
       "title": "Your comfort temperatures contradict each other",
       "description": "The stored comfort settings cannot all be satisfied at once: {problem}. Until version 5.1.7 the thermostat card's temperature slider ran one degree past the warmest acceptable temperature and saved whatever it was given, so a single tap on its top notch could store a target above the ceiling. Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running, just in permanent slight violation of a band it can never satisfy. Nothing has been changed for you either: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
     },
+    "comfort_band_contradiction_min_above_target": {
+      "title": "Your comfort temperatures contradict each other",
+      "description": "A coldest acceptable temperature of {minimum} °C is above the {target} °C target. Contradictions in total: {count}. Until version 5.1.7 the thermostat card's temperature slider ran one degree past the warmest acceptable temperature and saved whatever it was given, so a single tap on its top notch could store a target above the ceiling. Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running, just in permanent slight violation of a band it can never satisfy. Nothing has been changed for you either: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
+    },
+    "comfort_band_contradiction_max_below_target": {
+      "title": "Your comfort temperatures contradict each other",
+      "description": "A warmest acceptable temperature of {maximum} °C is below the {target} °C target. Contradictions in total: {count}. Until version 5.1.7 the thermostat card's temperature slider ran one degree past the warmest acceptable temperature and saved whatever it was given, so a single tap on its top notch could store a target above the ceiling. Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running, just in permanent slight violation of a band it can never satisfy. Nothing has been changed for you either: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
+    },
+    "comfort_band_contradiction_night_above_day": {
+      "title": "Your comfort temperatures contradict each other",
+      "description": "A night-time comfort temperature of {night} °C is above the {day} °C daytime one. Contradictions in total: {count}. Until version 5.1.7 the thermostat card's temperature slider ran one degree past the warmest acceptable temperature and saved whatever it was given, so a single tap on its top notch could store a target above the ceiling. Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running, just in permanent slight violation of a band it can never satisfy. Nothing has been changed for you either: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
+    },
+    "comfort_band_contradiction_day_window_empty": {
+      "title": "Your comfort temperatures contradict each other",
+      "description": "The heating day would start at {start}:00 and end at {end}:00, leaving no daytime period at all. Contradictions in total: {count}. Until version 5.1.7 the thermostat card's temperature slider ran one degree past the warmest acceptable temperature and saved whatever it was given, so a single tap on its top notch could store a target above the ceiling. Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running, just in permanent slight violation of a band it can never satisfy. Nothing has been changed for you either: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
+    },
+    "comfort_band_contradiction_day_outside_band": {
+      "title": "Your comfort temperatures contradict each other",
+      "description": "A daytime comfort temperature of {value} °C is outside the {minimum}-{maximum} °C comfort band. Contradictions in total: {count}. Until version 5.1.7 the thermostat card's temperature slider ran one degree past the warmest acceptable temperature and saved whatever it was given, so a single tap on its top notch could store a target above the ceiling. Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running, just in permanent slight violation of a band it can never satisfy. Nothing has been changed for you either: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
+    },
+    "comfort_band_contradiction_night_outside_band": {
+      "title": "Your comfort temperatures contradict each other",
+      "description": "A night-time comfort temperature of {value} °C is outside the {minimum}-{maximum} °C comfort band. Contradictions in total: {count}. Until version 5.1.7 the thermostat card's temperature slider ran one degree past the warmest acceptable temperature and saved whatever it was given, so a single tap on its top notch could store a target above the ceiling. Nothing is broken — the optimizer prices these bounds rather than enforcing them, so the plan keeps running, just in permanent slight violation of a band it can never satisfy. Nothing has been changed for you either: which of the two numbers is the wrong one is yours to say. Correct them under the temperature options and this notice clears on the next cycle."
+    },
     "dhw_setpoint_below_disinfection": {
       "title": "The heat pump's hot water set-point is below the configured temperature",
       "fix_flow": {
@@ -2035,11 +2120,15 @@
     },
     "pump_write_ignored": {
       "title": "The heat pump does not hold a setting the optimizer wrote",
-      "description": "The optimizer wrote a value to the heat pump and wrote it again, and the pump still reads something else: {detail}. While Optimizer active is on, the optimizer is the pump's only writer: it sends the value again every five minutes, and this notice clears as soon as the pump holds it. To change the pump by hand, turn Optimizer active off first. If nobody changed it, check that the pump's entity accepts the value (its range, the cloud connection, the local key, write permissions)."
+      "description": "The optimizer wrote a value to the heat pump and wrote it again, and the pump still reads something else: {entity} reads {observed}, set by the optimizer to {value}. While Optimizer active is on, the optimizer is the pump's only writer: it sends the value again every five minutes, and this notice clears as soon as the pump holds it. To change the pump by hand, turn Optimizer active off first. If nobody changed it, check that the pump's entity accepts the value (its range, the cloud connection, the local key, write permissions)."
     },
     "store_version": {
       "title": "Stored learning could not be read",
-      "description": "The optimizer's stored data {store} cannot be read: {detail}. This release has no migration for it, so that part of what it had learned starts again from defaults. This happens after installing an older version over a newer one, or a newer one that changed how the data is stored. Nothing needs to be done for the optimizer to keep running. If the data was saved by a newer version, it is left as it is and this version saves nothing over it: reinstall the newer version to get it back, or, to keep this version, delete the file {store} in the .storage folder and restart."
+      "description": "The optimizer's stored data {store} cannot be read: it was saved at version {stored} and this release reads {reads}. This release has no migration for it, so that part of what it had learned starts again from defaults. This happens after installing an older version over a newer one, or a newer one that changed how the data is stored. Nothing needs to be done for the optimizer to keep running. If the data was saved by a newer version, it is left as it is and this version saves nothing over it: reinstall the newer version to get it back, or, to keep this version, delete the file {store} in the .storage folder and restart."
+    },
+    "store_version_newer": {
+      "title": "Stored learning could not be read",
+      "description": "The optimizer's stored data {store} cannot be read: it was saved by a newer release than this one. This release has no migration for it, so that part of what it had learned starts again from defaults. This happens after installing an older version over a newer one, or a newer one that changed how the data is stored. Nothing needs to be done for the optimizer to keep running. If the data was saved by a newer version, it is left as it is and this version saves nothing over it: reinstall the newer version to get it back, or, to keep this version, delete the file {store} in the .storage folder and restart."
     },
     "quiet_silent_not_enforced": {
       "title": "Silent windows are not enforced",

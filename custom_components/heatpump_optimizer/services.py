@@ -1273,13 +1273,12 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
             if (v.field, v.code) not in already
         ]
         if introduced:
+            key, numbers = comfort_band.translated(introduced, "comfort_band")
             raise ServiceValidationError(
                 comfort_band.describe(introduced),
                 translation_domain=DOMAIN,
-                translation_key="apply_schedule_comfort_band_violation",
-                translation_placeholders={
-                    "violations": comfort_band.describe(introduced)
-                },
+                translation_key=key,
+                translation_placeholders=numbers,
             )
 
     # The hot water minimum has to clear a deadband below the setpoint, and

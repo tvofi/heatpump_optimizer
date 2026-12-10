@@ -939,7 +939,9 @@ class QuarantiningStore(Store[_StorePayload]):
                 data = _sanitize(await super().async_load())
             except _DOWNGRADE:
                 _NEWER_ON_DISK.add(self._store_key)
-                self._surface_version("it was saved by a newer release than this one")
+                self._surface_version(
+                    "store_version_newer", "it was saved by a newer release than this one"
+                )
                 raise
             where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
             node = _tries().get(store_name(where) or "", {})
@@ -974,19 +976,25 @@ class QuarantiningStore(Store[_StorePayload]):
             _NEWER_ON_DISK.add(self._store_key)
         if old_major_version != self._major:
             self._surface_version(
-                f"it was saved at version {old_major_version} and this release reads {self._major}"
+                "store_version",
+                f"it was saved at version {old_major_version} and this release reads {self._major}",
+                stored=str(old_major_version), reads=str(self._major),
             )
         raise NotImplementedError
 
-    def _surface_version(self, detail: str) -> None:
-        """A WARNING and a repair issue naming this store's unreadable version."""
+    def _surface_version(self, key: str, detail: str, **numbers: str) -> None:
+        """A WARNING and a repair issue naming this store's unreadable version.
+
+        ``detail`` is the log's English; the repair renders ``key``'s own
+        sentence from ``numbers`` (digits only), never the prose (#3798).
+        """
         where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
         _LOGGER.warning("%s: %s; no migration reads it, so its loader starts afresh", where, detail)
         create_issue(
             self._issue_hass, c.DOMAIN, f"store_version_{where}",
             is_fixable=False, severity=ir.IssueSeverity.WARNING,
-            translation_key="store_version",
-            translation_placeholders={"store": where, "detail": detail},
+            translation_key=key,
+            translation_placeholders={"store": where, **numbers},
         )
 
     async def async_save(self, data: Any) -> None:
