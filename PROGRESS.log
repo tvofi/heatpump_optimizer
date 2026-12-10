@@ -2,3 +2,4 @@
 1796873722 HB alive
 1796873946 CKPT merge committed 0f790d54, claim conflict resolved snapshot 0a58c5fbb6ee
 1796874327 HB alive
+1796874775 DONE handoff 0f790d5438 + body pushed; prepr scoped rc=0
