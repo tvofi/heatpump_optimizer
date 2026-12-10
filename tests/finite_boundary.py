@@ -3026,7 +3026,8 @@ def _version_arm(by_name) -> None:
     def _surfaced(coord, key: str) -> tuple[bool, bool]:
         warned = any(lvl >= logging.WARNING and key in msg for lvl, msg in seen)
         issued = any(
-            kw.get("translation_key") == "store_version"
+            # #3798: a newer document's sentence is its own key; a mismatch keeps store_version.
+            kw.get("translation_key") in ("store_version", "store_version_newer")
             and kw.get("translation_placeholders", {}).get("store") == key
             for _d, _i, kw in getattr(coord.hass, "issues", None) or []
         )

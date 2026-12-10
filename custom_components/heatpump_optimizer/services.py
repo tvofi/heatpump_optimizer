@@ -1274,8 +1274,9 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
         ]
         if introduced:
             raise ServiceValidationError(
-                comfort_band.describe(introduced), **comfort_band.refusal(introduced)
-            )
+                comfort_band.describe(introduced), translation_domain=DOMAIN,
+                translation_key=f"comfort_band_{introduced[0].variant}",
+                translation_placeholders=comfort_band.numbers(introduced))
 
     # The hot water minimum has to clear a deadband below the setpoint, and
     # the setpoint is per entry, so this cannot live in the schema. Check

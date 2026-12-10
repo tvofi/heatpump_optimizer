@@ -4251,7 +4251,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             {CONF_TARGET_TEMP: float(temperature)}, ctx._config
         )
         if found:
-            raise ServiceValidationError(comfort_band.describe(found), **comfort_band.refusal(found))
+            raise ServiceValidationError(
+                comfort_band.describe(found), translation_domain=DOMAIN,
+                translation_key=f"comfort_band_{found[0].variant}",
+                translation_placeholders=comfort_band.numbers(found))
         CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
         self.hass.config_entries.async_update_entry(
             self.entry,
@@ -6756,11 +6759,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._tibber_outage_cycles += 1
         if not issues.note_price_outage(self.hass, reason, self._tibber_outage_cycles, exc_info,
                                         not auth and self._known_prices_for([plan_step_start(dt_util.now())]),
-                                        (reason.price_key("price_feed_stale"), reason.price_placeholders())):
+                                        (f"price_feed_stale{reason.price_suffix}", reason.price_placeholders())):
             if auth:  # D10-s1-03: Home Assistant stops retrying and asks for a token
                 self._tibber_start_reauth()
                 _raise_auth_failed("tibber_auth_failed", reason, **reason.price_placeholders())
-            _raise_update_failed(reason.price_key("tibber_fetch_failed"), reason, None, **reason.price_placeholders())
+            _raise_update_failed(f"tibber_fetch_failed{reason.price_suffix}", reason, None, **reason.price_placeholders())
 
     def _tibber_fetch_recovered(self) -> None:
         """Clear the outage latch after a successful fetch."""
@@ -7429,9 +7432,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """
         ctx = getattr(self, "_ctx", self)
         found = comfort_band.violations({}, ctx._config)
-        key, numbers = comfort_band.translated(found, "comfort_band_contradiction")
-        self._config_notices.report(self.hass, "comfort_band_contradiction",
-                                    comfort_band.describe(found) if found else None, numbers, key)
+        problem = comfort_band.describe(found) if found else None
+        self._config_notices.report(self.hass, "comfort_band_contradiction", problem, comfort_band.numbers(found),
+                                    comfort_band.variant_key(found, "comfort_band_contradiction"))
         mixing_valve.audit_target(self._config_notices, self.hass, ctx._thermal_params)
 
     def _current_grid_fee(self, when: datetime) -> float:
