@@ -5,3 +5,4 @@
 1796938212 HB alive
 1796938499 CKPT drift clean at merged head 6619a706; stress running alone snapshot 11cb83cfaf29
 1796938817 HB alive
+1796939271 DONE handoff 6619a706: merged main 3fe682eb; drift reds stale-base, stress clean alone; prepr rc=0
