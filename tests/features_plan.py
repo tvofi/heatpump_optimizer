@@ -4043,77 +4043,10 @@ R.check(
 # --- heat price per plan step (#4167, requested by rasenschachmatt) -----------
 R.section("the plan publishes each step's heat price: its price over the COP it planned (#4167)")
 
-from dataclasses import replace as _hp_replace  # noqa: E402
-
-from profiles import prices as _hp_prices, weather as _hp_weather  # noqa: E402
-
-# Reached through the optimizer, whose published plan this block pins.
-_hp = _dsp_om.heat_price
-_HpDhwPlanner, _HpState, _HpTM, _HpTP = _dsp_om.DhwPlanner, _dsp_om.ThermalState, _dsp_om.ThermalModel, _dsp_om.ThermalParameters
-_hp_mode = _sa_pa.pump_mode
-from heatpump_optimizer.defrost import DefrostDerate as _HpDerate  # noqa: E402
-
-_HP_T0 = datetime(2025, 1, 13)
-_HP_MAP = "-7 2 7\n35 2.0 3.0 4.0\n55 1.5 2.2 3.0\n"
-_HP_STEPS = (0, 7, 40, 95)
-
-
-def _hp_solve(params=None, profile="winter_typical", price_known=None, humidity=None, pv_surplus=None, **fields):
-    """One 24 h solve of a default house with ``fields`` on its parameters."""
-    base = params if params is not None else _HpTP()
-    model = _HpTM(_hp_replace(base, **fields))
-    opt = _DspOpt(model, _DspCfg(horizon_hours=24, time_step_minutes=15))
-    out, wind, rain, sun = _hp_weather("winter_cold", _HP_T0)
-    state = _HpState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=float(out[0]),
-                     dhw_temperature=48.0, buffer_tank_temperature=40.0)
-    res = opt.optimize(inputs=solve_inputs(
-        initial_state=state, prices=_hp_prices(profile, _HP_T0), outdoor_temps=out, wind_speeds=wind,
-        precipitation=rain, solar_radiation=sun, start_time=_HP_T0, price_known=price_known,
-        humidity=humidity, pv_surplus=pv_surplus))
-    return model, res, (out, wind, rain, sun)
-
-
-def _hp_sim_cops(model, res, weather, i, humidity=None):
-    """The COPs ``simulate_step`` prices step ``i``'s heat at, from the plan's own start-of-step state.
-
-    Those are the calls whose flow is that state's tank behind a valve, or no flow without one.
-    Other calls, such as a capacity bound's, price no step heat."""
-    out, wind, rain, sun = weather
-    buf = res.buffer_temp_trajectory[i] if res.buffer_temp_trajectory else 40.0
-    state = _HpState(room_temperature=res.room_temp_trajectory[i], slab_temperature=res.slab_temp_trajectory[i],
-                     outdoor_temperature=float(out[i]), buffer_tank_temperature=buf)
-    seen = []
-    law = model.compute_cop
-
-    flow = buf if res.buffer_temp_trajectory else None
-
-    def spy(*a, **k):
-        cop = law(*a, **k)
-        if (k.get("flow_temp") is None) == (flow is None):
-            seen.append((k.get("flow_temp"), cop))
-        return cop
-
-    model.compute_cop = spy
-    try:
-        model.simulate_step(state, res.power_schedule[i], float(out[i]), float(wind[i]), float(rain[i]),
-                            float(sun[i]), humidity=None if humidity is None else float(humidity[i]))
-    finally:
-        del model.compute_cop
-    return flow, seen
-
-
-def _hp_coord():
-    return Coord(FakeHass({}), _DsFakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home"}))
-
-
-def _hp_learned_derate():
-    """A defrost derate learned in the humid frosting band the winter_cold profile spans (-17 to -3 degC,
-    90 % humidity), past its trust ramp; the dry bucket keeps no evidence, so no humidity reads no derate."""
-    derate = _HpDerate()
-    for t in (-17.0, -12.0, -8.0, -3.0):
-        for _ in range(30):
-            derate.observe(t, 90.0, 0.75)
-    return derate
+from plants import (  # noqa: E402
+    _HP_MAP, _HP_STEPS, _HP_T0, _HpDhwPlanner, _HpTM, _HpTP, _hp, _hp_coord, _hp_learned_derate, _hp_mode,
+    _hp_replace, _hp_sim_cops, _hp_solve, _hp_weather,
+)
 
 
 _hp_hum = np.full(96, 92.0)
@@ -4298,11 +4231,12 @@ R.check(
 )
 
 # --- D12 combination matrix of the heat price's COP inputs (#4201 verdict 56ec2387) ---
-# Rule: every install of dev/audit/config/supported_installs.json's axes whose
-# `present` config moves a ThermalParameters field (2^k installs), crossed with
-# every optional COP input the plan's laws read: COP source (nameplate, a map
-# declaring defrost, one declaring none, a learned scale, a weather-curve lift
-# with a learned bias), defrost derate (none, learned) and humidity (absent,
+# Rule: the installs are every combination (2^k) of the
+# dev/audit/config/supported_installs.json axes whose `present` config moves a
+# ThermalParameters field. Each is crossed with every optional COP input the
+# plan's laws read. Those inputs are the COP source (nameplate, a map declaring
+# defrost, one declaring none, a learned scale, a weather-curve lift with a
+# learned bias), the defrost derate (none, learned) and humidity (absent,
 # configured ambient, forecast). The rest reach no COP, asserted below: axes,
 # control levels and invariants moving no parameter; PV surplus, price source
 # and sign, and cooling act on the price side, pinned by the checks above.
