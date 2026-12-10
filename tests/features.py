@@ -24996,6 +24996,8 @@ _r10st_same = {
     "heat_pump_backup_heater_entity": "fails safe",
     "heat_pump_dhw_booster_entity": "fails safe",
     "heat_pump_capacity_limited_entity": "fails safe",
+    # #3529: a stale duty role reads as no duty, and a leg kept from it holds to its age.
+    "heat_pump_duty_entity": "fails safe",
     "valve_outlet_temp_entity": "fails safe",
     "wood_tank_top_entity": "fails safe",
     "wood_tank_bottom_entity": "fails safe",
@@ -71155,6 +71157,8 @@ _P6_READ_ONLY = {
     # writes no room thermostat.
     hp_const.CONF_ROOM_TEMPERATURE_ENTITIES: "room thermostats inputs.read_room reads",
     hp_const.CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES: "the pump's fault text fault_log's listener reads",
+    # #3529: a select or input_select may carry the pump's operating state; it is read, never set.
+    hp_const.CONF_HEAT_PUMP_DUTY_ENTITY: "the duty under way pump_signals.read_duty reads",
 }
 
 
@@ -95185,7 +95189,9 @@ _rp2_plan = _PaNS(
     timestamps=[_PA_T0], power_schedule=[3.0], dhw_power_schedule=[2.0],
     optimal_setpoints=[21.0],
 )
-_rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan, config=_ML_OFF)
+# hass, params: ArbiterInputs carries both, and _share reads the duty role through them (#3529).
+_rp2_inp = _PaNS(mode=_PA_AUTO, disinfecting=False, plan=_rp2_plan, config=_ML_OFF, hass=FakeHass({}),
+                 params=_PaNS(dhw_enabled=False))
 
 
 def _rp2_share(minutes_in):
