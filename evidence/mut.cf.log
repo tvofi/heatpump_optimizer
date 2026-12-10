@@ -1,5 +1,0 @@
-mutant_run: per-mutant timeout 98s = max(60, 3 x max(tests/config_flow_steps.py recorded 32s, this host's baseline 26.8s))
-SURVIVED NULL
-KILLED config_flow.py:1930:LINE_REVERT
-KILLED config_flow.py:1931:LINE_REVERT
-KILLED config_flow.py:3531:LINE_REVERT

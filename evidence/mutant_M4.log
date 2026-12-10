@@ -1,0 +1,3 @@
+  FAIL an estimate-class sensor trains the scale but records no measured COP and no health-watch sample; a meter-class one records both, under the sensor's own baseline, apart from a heat meter's  [estimate (None, 1.0, 1.006, 1, {}, None) meter {(2, False): [4.304999999999999, 1]} 4.3]
+  FAIL a hot-water interval records the sensor's hot-water baseline only where its own flag, or the heat reading's it falls back to, says it sees that circuit  [{'own on': {(2, True): [2.5533587538536424, 1]}, 'falls back': {(2, True): [2.5533587538536424, 1]}, 'own off': {}, 'unset': {}}]
+2 of 182 FEATURE CHECKS (MODEL SEAM) FAILED
