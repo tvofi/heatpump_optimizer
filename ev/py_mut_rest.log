@@ -1,0 +1,12 @@
+mutant_run: per-mutant timeout 600s (given)
+SURVIVED NULL
+KILLED del_space_row
+KILLED del_dhw_row
+KILLED cooling_false
+KILLED del_dhw_cop
+KILLED swap_channel_cops
+KILLED valve_flow_none
+KILLED dhw_end_of_step
+KILLED buffer_end_of_step
+KILLED no_round
+KILLED combi_guard_off

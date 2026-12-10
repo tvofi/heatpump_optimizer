@@ -1,0 +1,62 @@
+[
+ {
+  "name": "del_space_row",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                \"heat_price\": space_heat[i],\n",
+  "new": ""
+ },
+ {
+  "name": "del_dhw_row",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                \"heat_price\": dhw_heat[i],\n",
+  "new": ""
+ },
+ {
+  "name": "cooling_false",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "cooling=(\n                    pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None))",
+  "new": "cooling=False)"
+ },
+ {
+  "name": "del_dhw_cop",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction)\n",
+  "new": ""
+ },
+ {
+  "name": "swap_channel_cops",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "for c in (result.space_cop, result.dhw_cop))",
+  "new": "for c in (result.dhw_cop, result.space_cop))"
+ },
+ {
+  "name": "valve_flow_none",
+  "file": "custom_components/heatpump_optimizer/heat_price.py",
+  "old": "flow_temp=flows[i])",
+  "new": "flow_temp=None)"
+ },
+ {
+  "name": "dhw_end_of_step",
+  "file": "custom_components/heatpump_optimizer/heat_price.py",
+  "old": "dhw_temps[:n], humidity)",
+  "new": "dhw_temps[1:n + 1] if len(dhw_temps) > n else dhw_temps[:n], humidity)"
+ },
+ {
+  "name": "buffer_end_of_step",
+  "file": "custom_components/heatpump_optimizer/heat_price.py",
+  "old": "flows = [float(t) for t in buffer_temps[:n]]",
+  "new": "flows = [float(t) for t in (buffer_temps[1:n + 1] if len(buffer_temps) > n else buffer_temps[:n])]"
+ },
+ {
+  "name": "no_round",
+  "file": "custom_components/heatpump_optimizer/heat_price.py",
+  "old": "round(float(price) / cop, HEAT_PRICE_DECIMALS)",
+  "new": "float(price) / cop"
+ },
+ {
+  "name": "combi_guard_off",
+  "file": "custom_components/heatpump_optimizer/heat_price.py",
+  "old": "if combi_dhw_fraction is not None or dhw_temps",
+  "new": "if dhw_temps"
+ }
+]
