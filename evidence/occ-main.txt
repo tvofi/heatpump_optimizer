@@ -43,8 +43,8 @@ ok   P10: owner-only estimate: a pair naming the canary seat is refused before a
 ok   P10: owner-only null: the same seat with the flag removed is admitted and its twin path printed
 ok   P10: owner-only null: a D15 seat of the committed scopes is admitted beside an owner-only dimension
 FAIL SCOPES null: the planned shape (five seats over four steps and five sources, an empty file universe, owner_only) passes check_scopes -- oc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
-ok D264 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
-ok coverage tracked=20210 in_universe=1926 excluded=18284 unclassified=0
+ok D650 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
+ok coverage tracked=20216 in_universe=1928 excluded=18288 unclassified=0
 ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
 
 ok   SCOPES: a planted overlap on the source axis is refused by the cell it names
