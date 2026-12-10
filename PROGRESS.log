@@ -12,3 +12,4 @@
 1796896322 CKPT null control red at base confirmed; 1/5 mutants killed
 1796896692 HB alive
 1796897311 CKPT verdict pushed 2aa41016 to probe/rev-4222-46c687f3 snapshot 509405c7adc3
+1796897315 DONE merge f313a3ba, pending-ci: gate; verdict 2aa41016 on probe/rev-4222-46c687f3
