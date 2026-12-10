@@ -17924,6 +17924,49 @@
     "custom_components/heatpump_optimizer/whatif.py",
     "custom_components/heatpump_optimizer/services.py"
    ]
+  },
+  {
+   "group": "R11-DOCS-HEAT-CURVE-EVIDENCE",
+   "lane": "DOCS",
+   "kind": "outside",
+   "class": "docs",
+   "severity": "low",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "low",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "One docs sentence in docs/heat-curve.md: replace a third-party mark with an outside measurement as evidence. Text only.",
+   "brief": "Outside evidence on #3299 (credit the reporter by name, as the carry says): docs/heat-curve.md's stored-curve-parameter paragraph marks the return-target formula as third-party. Replace that mark with the reporter's controlled measurement (one install, its firmware, five E/F points, each within 0.1 K of the formula) and state that T is the instantaneous outdoor temperature, not the controller's averaged one. The carry holds the full text, the control figures and the null control. Docs text only; no production change.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-docs-heat-curve-evidence",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer (opus, cloud) in the round-end docs pass",
+    "note": "cut 2026-12-11 by standing-dispatch on the orchestrator's CARRY-ONLY-OPEN routing of R11-SEAM-docs carry 2 (no live group owns docs/heat-curve.md)"
+   },
+   "carry": [],
+   "source": "user",
+   "files": [
+    "docs/heat-curve.md"
+   ]
   }
  ]
 }
