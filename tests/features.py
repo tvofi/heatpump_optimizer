@@ -42756,12 +42756,8 @@ _ET_KEYS = {
                                            "selector_without_range", "invalid_range", "empty_range")},
     # #1910 (SW-1), #3798: the overlap refusal, one key per window kind.
     **{f"quiet_windows_overlap_{k}": {"window", "other", "day"} for k in ("hot_water", "silent")},
-    # #3798: a comfort-band refusal names its first contradiction's variant, digits and the count.
-    "comfort_band_min_above_target": {"minimum", "target", "count"},
-    "comfort_band_max_below_target": {"maximum", "target", "count"},
-    "comfort_band_night_above_day": {"night", "day", "count"},
-    "comfort_band_day_window_empty": {"start", "end", "count"},
-    **{f"comfort_band_{p}_outside_band": {"value", "minimum", "maximum", "count"} for p in ("day", "night")},
+    **{f"comfort_band_{v}": {*ph, "count"} for v, ph in (  # #3798: the first contradiction's variant, digits, count
+        ("min_above_target", ("minimum", "target")), ("max_below_target", ("maximum", "target")), ("night_above_day", ("night", "day")), ("day_window_empty", ("start", "end")), ("day_outside_band", ("value", "minimum", "maximum")), ("night_outside_band", ("value", "minimum", "maximum")))},
     "apply_schedule_dhw_min_no_deadband": {"minimum", "setpoint", "ceiling"},
     "manual_plan_invalid_expires_at": {"expires_at"},
     # #3798: ManualPlanError's reasons, filled from the caller's own values.
@@ -42787,11 +42783,7 @@ _ET_KEYS = {
     # The worker read deadline (a silent worker is reaped, not waited on).
     "process_worker_timeout": {"minutes"},
     "update_failed": {"error"},
-    "tibber_fetch_failed": {"error"},
-    # #3798: each known price-failure class words itself; only the raw fallback keeps {error}.
-    **{f"tibber_fetch_failed_{k}": set() for k in ("no_token", "no_prices", "no_homes", "network",
-                                                   "entity_empty", "entity_no_series")},
-    "tibber_fetch_failed_http_status": {"status"},
+    "tibber_fetch_failed": {"error"}, "tibber_fetch_failed_http_status": {"status"}, **{f"tibber_fetch_failed_{k}": set() for k in ("no_token", "no_prices", "no_homes", "network", "entity_empty", "entity_no_series")},  # #3798
     # D10-s1-03: the refused token, through _raise_auth_failed.
     "tibber_auth_failed": {"status"},
     "debug_collect_inactive": {"entry_id"},
