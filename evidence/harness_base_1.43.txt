@@ -1,0 +1,16 @@
+CELL indoor	ratio=0.9999	updates=95	replays=190	replay_upper_start=[23.58]	model_room=23.58	true_upper=23.58->23.58	true_lower=24.53	house_scale=1.0000	model_lower_U=0.0700
+CELL no_indoor	ratio=0.4416	updates=95	replays=95	replay_upper_start=[21.0]	model_room=21.00	true_upper=23.58->23.58	true_lower=24.53	house_scale=1.0000	model_lower_U=0.0309
+CELL no_indoor_rooms	ratio=0.4416	updates=95	replays=95	replay_upper_start=[21.0]	model_room=21.00	true_upper=23.58->23.58	true_lower=24.53	house_scale=1.0000	model_lower_U=0.0309
+CELL no_lower_sensor	ratio=1.0000	updates=0	replays=0	replay_upper_start=[]	model_room=21.00	true_upper=23.58->23.58	true_lower=24.53	house_scale=1.0000	model_lower_U=0.0700
+CELL indoor_no_lower	ratio=1.0000	updates=0	replays=95	replay_upper_start=[23.58]	model_room=23.58	true_upper=23.58->23.58	true_lower=24.53	house_scale=0.8086	model_lower_U=0.0566
+RESULT indoor_ratio=0.9999 count (power=1.43 true_upper=23.58 cycles=96)
+RESULT indoor_updates=95 count
+RESULT no_indoor_ratio=0.4416 count (power=1.43 true_upper=23.58 cycles=96)
+RESULT no_indoor_updates=95 count
+RESULT no_indoor_rooms_ratio=0.4416 count (power=1.43 true_upper=23.58 cycles=96)
+RESULT no_indoor_rooms_updates=95 count
+RESULT no_lower_sensor_ratio=1.0000 count (power=1.43 true_upper=23.58 cycles=96)
+RESULT no_lower_sensor_updates=0 count
+RESULT indoor_no_lower_ratio=1.0000 count (power=1.43 true_upper=23.58 cycles=96)
+RESULT indoor_no_lower_updates=0 count
+RESULT no_indoor_ratio_error_vs_null=-0.5583 count
