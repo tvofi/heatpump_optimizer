@@ -25,6 +25,12 @@
 # next branch restates its own footprint, claims included.
 #
 
+# R11-OUTSIDE-THERMAL-PRICE (#4167, requested by rasenschachmatt): the heat price
+# series heat_space and heat_dhw. Every state's <style> gains their two colour
+# tokens (--hpo-series-heat_space, --hpo-series-heat_dhw); the chart is unchanged,
+# both series being hidden by default. A state showing the expanded legend adds
+# their two chips, off; editor_schema adds their two toggles, off.
+
 # R11-OWNER-BOOST-DURATION: the boost row. New states, so the base card renders
 # them with no row and only the row (and its own <style>, emitted with it) is
 # the diff; every state without a boost switch is identical. editor_schema
@@ -835,3 +841,53 @@
 # (renderChart's laneCount) holds one lane fewer and the plot panels above it
 # re-flow taller. These two states are the ones whose topology publishes dhw
 # false under an editing chart; card_drift reports every other state identical.
+no_plan  # adds two colour tokens to <style>
+no_plan_expanded  # adds two colour tokens to <style>
+plan_inline  # adds two colour tokens to <style>
+plan_inline_sv  # adds two colour tokens to <style>
+plan_short_window  # adds two colour tokens to <style>
+custom_title_currency  # adds two colour tokens to <style>
+hidden_series  # adds two colour tokens to <style>
+score_open  # adds two colour tokens to <style>
+expanded_plan  # adds two off heat-price chips and two colour tokens
+what_if_off  # adds two off heat-price chips and two colour tokens
+expanded_zoomed  # adds two off heat-price chips and two colour tokens
+draft_dirty_menu_open  # adds two off heat-price chips and two colour tokens
+draft_mid_drag  # adds two off heat-price chips and two colour tokens
+whatif_edited  # adds two off heat-price chips and two colour tokens
+whatif_weekly  # adds two off heat-price chips and two colour tokens
+override_active  # adds two off heat-price chips and two colour tokens
+shared_steps  # adds two off heat-price chips and two colour tokens
+shared_steps_hover  # adds two off heat-price chips and two colour tokens
+tooltip_hover  # adds two off heat-price chips and two colour tokens
+coarse_pointer  # adds two off heat-price chips and two colour tokens
+reduced_motion  # adds two colour tokens to <style>
+setup_single_buffer  # adds two colour tokens to <style>
+setup_two_tank  # adds two colour tokens to <style>
+setup_coil  # adds two colour tokens to <style>
+advisor_page  # adds two colour tokens to <style>
+savings_page  # adds two colour tokens to <style>
+savings_empty  # adds two colour tokens to <style>
+health_page  # adds two colour tokens to <style>
+setup_not_published  # adds two colour tokens to <style>
+advisor_empty  # adds two colour tokens to <style>
+layout_editing_dragged  # adds two colour tokens to <style>
+layout_editing_tidy  # adds two colour tokens to <style>
+picker_open_filtered  # adds two colour tokens to <style>
+wood_alert  # adds two colour tokens to <style>
+wood_lane  # adds two colour tokens to <style>
+wood_whatif  # adds two off heat-price chips and two colour tokens
+away_toggle  # adds two off heat-price chips and two colour tokens
+away_return  # adds two off heat-price chips and two colour tokens
+away_status  # adds two off heat-price chips and two colour tokens
+boost_off  # adds two colour tokens to <style>
+boost_running  # adds two colour tokens to <style>
+boost_expiring  # adds two colour tokens to <style>
+boost_no_dhw  # adds two colour tokens to <style>
+boost_running_sv  # adds two colour tokens to <style>
+editor_schema  # adds the two series toggles, off
+history_panned  # adds two off heat-price chips and two colour tokens
+history_deep_panned  # adds two colour tokens to <style>
+history_no_power  # adds two colour tokens to <style>
+history_unavailable  # adds two off heat-price chips and two colour tokens
+history_pending  # adds two off heat-price chips and two colour tokens

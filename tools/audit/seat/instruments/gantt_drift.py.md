@@ -7,7 +7,9 @@
   critical path, listed first), LATE (a planned finish moved past the
   baseline's by more than `--late-hours`), CLOSURE (the plan closure moved by
   more than `--closure-hours`). Acks are act, defer (silence a key until a
-  time) or accept (silence it and re-baseline it into `--out`). When: after
+  time) or accept (silence it and re-baseline it into `--out` while the forecast is
+  at or before its `value`, by `sweep_gantt.accept_holds`; past it the slip
+  prints, and an accept with no `value` or on IDLE prints `GANTT-ACK-STALE`). When: after
   each replan and plan page render. Refusal: none; a slip is surfaced for the
   owner to act on, defer or accept. `--self-test` runs each slip kind and ack
   kind with its null, and a mutant per arm.
