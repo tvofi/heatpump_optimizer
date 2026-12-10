@@ -4016,7 +4016,7 @@ R.check(
 # Outside report #3529 (Bankaifan): a charge the pump began on its own after a
 # restart was cut by the first plan's heating write. Design 073fa554da: an
 # optional actual-duty role. Times are the contributor's replay in UTC.
-from dataclasses import dataclass as _rc_dataclass  # noqa: E402
+from dataclasses import dataclass as _rc_dataclass, replace as _rc_dc_replace  # noqa: E402
 
 # No product import of its own: the span's home is read from the product modules it imports.
 _rc_pm, _rc_ps, _RcReader = _sa_pa.pump_mode, _ds_mod.pump_signals, _sa_pa.InputReader
@@ -4204,6 +4204,26 @@ R.check(
     str(_rc_sf),
 )
 _rc_now = _rc_t("11:54:13")
+
+
+def _rc_coord_charge(duty, dhw_enabled):
+    """The coordinator's scheduled-solve record: its charge flag, the role reading ``duty`` since 2 min ago."""
+    c = _t2_coord()
+    getattr(c, "_ctx", c)._thermal_params.dhw_enabled = dhw_enabled
+    now = _sa_pss(_sa_dt.now())
+    c._current_action = {**c._current_action, "power": 0.0, "dhw_power": 0.0}
+    c._pump_signals = _rc_dc_replace(c._pump_signals, duty=duty, duty_since=now - timedelta(minutes=2))
+    return c._solve_record(now, c._forecast_arrays(now)).inputs.state.dhw_charge_under_way
+
+
+_rc_cc = {"charge observed": _rc_coord_charge("dhw", True), "m9 no hot water planned": _rc_coord_charge("dhw", False),
+          "null, none": _rc_coord_charge(None, True)}
+R.check(
+    "#3529: the coordinator hands a scheduled solve the observed charge where hot water is planned; null controls, "
+    "m9 and no reading hand none",
+    _rc_cc == {"charge observed": True, "m9 no hot water planned": False, "null, none": False},
+    str(_rc_cc),
+)
 
 
 def _rc_read(state, config=None, stamp=_rc_t("11:51:45"), reported=_rc_now):
