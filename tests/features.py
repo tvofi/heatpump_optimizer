@@ -53666,8 +53666,7 @@ _T2_CURVE_GATE_CFG = {
     "indoor_temp_entity": "sensor.indoor",
     "outdoor_temp_entity": "sensor.outdoor",
     "dhw_tank_volume": 180.0,
-    "curve_learning_enabled": True,
-    "ecl110_displace_set_topic": "ecl/set",
+    "curve_learning_enabled": True, "ecl110_displace_set_topic": "ecl/set",
     "heat_pump_defrost_entity": "sensor.defrost",
 }
 
