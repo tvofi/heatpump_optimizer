@@ -1,9 +1,0 @@
-== finder at base 6ece58f66ebfe19fca2fc3d76ff3616821c59c79
-CELL nosurf	bias_k=-1.4	writes_with_bias=[]	writes_bias_zeroed=[]	applied_k=0.0
-CELL offset	bias_k=-1.4	writes_with_bias=[('number', 'set_value', -1)]	writes_bias_zeroed=[('number', 'set_value', 0)]	applied_k=-1
-CELL nosurf_rooms	bias_k=-1.4	writes_with_bias=[]	writes_bias_zeroed=[]	applied_k=0.0
-RESULT learned_unapplied_arms=2 count (learning_off=False)
-RESULT null_offset_applied_k=-1 value
-== finder at base --learning-off
-RESULT learned_unapplied_arms=0 count (learning_off=True)
-RESULT null_offset_applied_k=0 value
