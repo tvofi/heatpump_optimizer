@@ -17,3 +17,4 @@
 1796869789 HB alive
 1796870393 HB alive
 1796871110 HB alive
+1796871417 DONE returned: handoff/r11-plan-page-two-tab 5e0805f153, body f273335167; step refs handoff-wip/r11-plan-page-two-tab(-body) not deleted: proxy refuses ref deletion (git push --delete disconnects, gh api DELETE 403)
