@@ -17,3 +17,4 @@
 1796932936 CKPT features_plan green at head; mutant probe running snapshot 801190c5b006
 1796934604 DONE verdict pushed: blocked merge-conflict tests/closure.py (724d66079f)
 1796935793 HB alive
+1796936057 CKPT delta reviewed; features_plan + kernels running; classify WAIT snapshot 6e7d949cdeaa
