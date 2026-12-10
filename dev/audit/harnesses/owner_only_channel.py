@@ -270,6 +270,12 @@ def p10() -> None:
 
 def scopes_shape() -> None:
     table = json.loads((ROOT / "dev/audit/config/scopes.json").read_text())
+    # This arm pins the owner-only dimension's shape, not the tree's headroom under a ledger cap,
+    # which two merges can spend between them (dev/audit/rca/instrument-selftest-main-red.md): the
+    # caps are lifted here, and check_scopes.py's own --self-test reads the cap at its boundary.
+    for d in table.values():
+        if isinstance(d, dict) and "ledger" in d:
+            d["ledger"]["max_units"] = sys.maxsize
     steps, src = ["M1", "M2", "M3", "M4"], ["S1", "S2", "S3", "S4", "S5"]
     good = {"s1": [{"files": ["**"], "steps": ["M1", "M2"], "axis": ["S1"]}], "s2": [{"files": ["**"], "steps": ["M3", "M4"], "axis": ["S1"]}],
             "s3": [{"files": ["**"], "steps": steps, "axis": ["S2"]}], "s4": [{"files": ["**"], "steps": steps, "axis": ["S3"]}],
