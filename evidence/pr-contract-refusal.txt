@@ -1,0 +1,8 @@
+9240Z DEPENDABOT: judged on the dependency-bump contract (tools/policy/dependabot_contract.mjs)
+9684Z 
+9809Z /tmp/pr-body.md
+0861Z   ERROR   [pr-body] /tmp/pr-body.md: check(s) are red at this Dependabot head (tests / nightly-status); no one writes `## Red checks` for a bot, so a red keeps the pull request for a seat
+3198Z 
+3443Z PR-BODY: 1 error(s) in /tmp/pr-body.md
+6162Z ##[error]Process completed with exit code 1.
+FAIL pr-contract / pr-contract: failure (this run)  [gate job 149152204569]

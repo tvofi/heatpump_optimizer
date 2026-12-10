@@ -1,6 +1,0 @@
-$ npm ci --ignore-scripts (head lockfile)
-added 116 packages, rc=0
-installed mermaid 12.4.1
-npm ls --all rc=0
-registry dist.integrity: sha512-8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==
-lock integrity:                "integrity": "sha512-8uCLCSeow+N6CrNzAB54lbNFipC1DOPXZeOTeSlfvJaNUohg0A9eebmJNxs4Ik/OyEDqmF2thvyCzkwkmNnTtg==",

@@ -1,5 +1,0 @@
-mermaid=node_modules/mermaid blocks=10 ok=9
-  FAIL NULL-CONTROL: ERR Error: Parse error on line 2:
-...lowchart LR  A --> --> (((
-----------------------^
-Expecting 'AMP', 'COLON', 'PIPE', 'T
