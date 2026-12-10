@@ -10,3 +10,4 @@
 1796877472 CKPT review complete, verdict drafted, waiting CI snapshot 8e7577541327
 1796877956 HB alive
 1796878561 HB alive
+1796878713 DONE verdict pushed: blocked ci-red (inherited, fixed on main c1a4f2e18e) at 262a3d3e7b (probe/rev-4213-e4772c6a fbe001cc60)
