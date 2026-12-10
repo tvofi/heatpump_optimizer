@@ -1,0 +1,12 @@
+FAIL (3) over-time job reads timeout
+ok   (3) its process group was killed
+ok   (3) its process group took SIGTERM before any SIGKILL
+ok   (3) null: in-time job reads ok
+ok   (3) a heartbeat job journals RUNNING past elapsed=0
+ok   (3) null: a job with no heartbeat journals RUNNING once
+ok   (3) a TERM-ignoring grandchild is killed after its leader exits
+ok   (3) null: a leader ignoring TERM too is killed at the grace, rc -9
+ok   (3e) an EPERM group probe ends the instance with PASS and the loop runs it again
+FAIL (3e) null: an ESRCH group probe does the same
+FAIL anchor m3e_kill_group_eperm_uncaught occurs once in production, changes it, names a check of (3e)
+beatd self-test: 18 checks, 3 failed
