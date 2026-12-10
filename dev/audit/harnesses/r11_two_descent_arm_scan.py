@@ -12,6 +12,9 @@ each arm's first achieved objective. One ROW line per day:
   branch   production's own ``_first_solve_branches`` reading for this cell
            (False: the cycle ships the both arm with no comparison)
   both / operand / unpriced   each arm's achieved ``objective_value``
+  first    the first space multi-start's objective at its returned x (the
+           stage D0-s1-01 measures), on the both arm
+  shipped  min(both, operand, unpriced): what a branched cycle ships
   excess   both - min(operand, unpriced); > 1e-9 is a day where the both arm
            alone ships above an arm's plan
 
@@ -53,6 +56,13 @@ def day(spec, temp_c):
     branch = {}
     seen = {}
     real_branches, real_lowest = m._first_solve_branches, m._lowest_arm
+    real_ms = m._multi_start_minimize
+
+    def first_call(objective, candidates, bounds, *a, **kw):
+        res = real_ms(objective, candidates, bounds, *a, **kw)
+        if "first" not in branch and kw.get("args"):
+            branch["first"] = float(objective(np.asarray(res.x, float), *kw["args"]))
+        return res
 
     def forced(opt, *a):
         branch.setdefault("prod", real_branches(opt, *a))
@@ -66,12 +76,13 @@ def day(spec, temp_c):
         return real_lowest(opt, recorded, flag)
 
     with mock.patch.object(m, "_first_solve_branches", forced), \
-            mock.patch.object(m, "_lowest_arm", lowest):
+            mock.patch.object(m, "_lowest_arm", lowest), \
+            mock.patch.object(m, "_multi_start_minimize", first_call):
         o.optimize(inputs=solve_inputs(
             initial_state=s["state"], prices=s["prices"], outdoor_temps=outdoor,
             wind_speeds=s["wind"], precipitation=s["rain"], solar_radiation=s["solar"],
             start_time=golden.START))
-    return branch.get("prod"), seen
+    return branch.get("prod"), branch.get("first"), seen
 
 
 def main(argv):
@@ -81,15 +92,16 @@ def main(argv):
         return 2
     spec = PRICED if mode == "scan" else UNPRICED
     for temp_c in TEMPS:
-        prod, seen = day(spec, temp_c)
+        prod, first, seen = day(spec, temp_c)
         arms = [seen.get(a) for a in (m._BOTH, m._OPERAND, m._UNPRICED)]
         if None in arms:
             print(f"ROW {mode} t={temp_c:+d} branch={prod} arms={sorted(seen)} (no arm comparison ran)")
             continue
         both, operand, unpriced = arms
         excess = both - min(operand, unpriced)
-        print(f"ROW {mode} t={temp_c:+d} branch={prod} both={both:.4f} operand={operand:.4f} "
-              f"unpriced={unpriced:.4f} excess={excess:+.4f}", flush=True)
+        print(f"ROW {mode} t={temp_c:+d} branch={prod} first={first:.4f} both={both:.4f} "
+              f"operand={operand:.4f} unpriced={unpriced:.4f} shipped={min(arms):.4f} "
+              f"excess={excess:+.4f}", flush=True)
     return 0
 
 
