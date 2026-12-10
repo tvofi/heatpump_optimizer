@@ -42765,6 +42765,7 @@ _ET_KEYS = {
     "manual_plan_slots_overlap": {"start", "end", "next_start"}, "manual_plan_expiry_not_future": {"expires_at"},
     "manual_plan_slot_beyond_window": {"start", "hours"},
     "away_invalid_return_time": {"return_time"}, "boost_no_hot_water": {"entry_ids"},
+    "set_thermal_params_no_hot_water": {"entry_ids", "keys"},
     "boost_invalid_duration": {"field", "value", "min", "max"},
     "run_optimization_no_prices": {"entry_ids"},
     # D10-s1-02: the system-identification press's two refusals.
@@ -52700,7 +52701,7 @@ _f14_tp = {
     f: _asyncio.run(_f14_param_field(f, v))
     for f, v in _F14_PARAM_VALUES.items()
 }
-_f14_schema_keys = set(_f14_services.SERVICE_SCHEMA_SET_THERMAL_PARAMS.schema)
+_f14_schema_keys = set(_f14_services.SERVICE_SCHEMA_SET_THERMAL_PARAMS.schema) - {"entry_id"}  # routing, popped before any write
 _f14_tp_lost = [
     f for f, (foot, ok) in _f14_tp.items() if foot and not ok
 ]

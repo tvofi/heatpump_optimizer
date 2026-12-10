@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:handle_set_boost BOOLOP 51e0f577",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    if active and channel == boost.CHANNEL_DHW:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if active or channel == boost.CHANNEL_DHW:`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=2."
+}

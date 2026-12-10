@@ -12847,7 +12847,7 @@
    "git": []
   },
   "self-tests-outside-seat": {
-   "run_sha": "62e1388a4dfcf2988d1468e21d4fe02aa9bcb38b2ad0eef5962ed7f0462bc153",
+   "run_sha": "72989b76e143996c8a9e090f7aa9c9e0cb2519fe685c6723c49a812c92114ca4",
    "files": [
     ".claude/hooks/**",
     ".claude/rules/**",
