@@ -1647,9 +1647,11 @@ _MS_MATRIX = {
     (0.5, None): (0.25, [False, True, True, True]),
     (0.5, 0.1): (0.25, [False, True, True, True]),
     (0.5, 0.4): (0.5, [False, False, False, True]),
+    (0.5, 0.6): (0.5, [False, False, False, True]),
     (0.8, None): (0.4, [False, True, True, True]),
     (0.8, 0.1): (0.4, [False, True, True, True]),
     (0.8, 0.4): (0.5, [False, False, False, True]),
+    (0.8, 0.8): (0.8, [False, False, False, True]),
     (1.5, None): (0.75, [False, False, False, True]),
     (1.5, 0.1): (0.75, [False, False, False, True]),
     (1.5, 0.4): (0.75, [False, False, False, True]),
@@ -1664,9 +1666,9 @@ for (_ms_min, _ms_idle) in _MS_MATRIX:
         _ms_wear.compressor_running(None, kw, _ms_thr, False) for kw in (0.15, 0.4, 0.45, _ms_min or 0.5)])
 R.check(
     "the meter's running threshold over configured minimum {0.5, 0.8, 1.5 kW, unset} x learned "
-    "idle {absent, 0.1 kW, 0.4 kW}: a 0.40 kW standby learned as idle is no run on a 0.5 or 0.8 kW "
-    "minimum (threshold IDLE_MARGIN x idle = 0.5 kW, capped at the minimum), and a draw at the "
-    "minimum still runs; null: with no idle learned, or one under the threshold's margin, the "
+    "idle {absent, 0.1 kW, 0.4 kW, at or over the minimum}: a 0.40 kW standby learned as idle is no "
+    "run on a 0.5 or 0.8 kW minimum (threshold IDLE_MARGIN x idle = 0.5 kW), an idle learned at or "
+    "over the minimum is capped there, so a draw at the minimum still runs; null: with no idle learned, or one under the threshold's margin, the "
     "threshold is on_threshold_kw bit for bit, and a 1.5 kW minimum reads as before",
     _ms_seen == _MS_MATRIX
     and all(_mr_dr.meter_on_kw(_ms_draw(i), _ms_params(m)) == _ms_on_kw(_ms_params(m))
