@@ -1,0 +1,55 @@
+CodeQL	148992677347	completed	success	2026-12-10T07:58:35Z
+arch-score / arch-score	148987401045	completed	success	2026-12-10T08:00:56Z
+arch-score / arch-score	148992688460	completed	success	2026-12-10T08:20:15Z
+budget-raise-gate / budget-raise-gate	148987401304	completed	success	2026-12-10T08:06:29Z
+budget-raise-gate / budget-raise-gate	148992688504	completed	success	2026-12-10T08:09:38Z
+cancel-superseded	148978334469	completed	success	2026-12-10T07:52:17Z
+cancel-superseded	148978339442	completed	success	2026-12-10T07:52:49Z
+codeql	148992690427	completed	skipped	2026-12-10T07:58:33Z
+codeql / Analyze (actions)	148987400765	completed	success	2026-12-10T07:59:58Z
+codeql / Analyze (javascript-typescript)	148987400747	completed	success	2026-12-10T07:58:41Z
+codeql / Analyze (python)	148987400697	completed	success	2026-12-10T07:58:44Z
+gate	149003906079	completed	failure	2026-12-10T08:33:51Z
+gate	149079536836	completed	success	2026-12-10T10:58:27Z
+governance	148992690788	completed	skipped	2026-12-10T07:58:33Z
+governance / env-matrix	148987400893	completed	success	2026-12-10T08:18:40Z
+governance / instrument-self-tests	148987400895	completed	success	2026-12-10T08:33:50Z
+governance / policy-docs	148987400741	completed	success	2026-12-10T08:11:42Z
+governance / record	148987403609	completed	skipped	2026-12-10T07:47:44Z
+governance / wave-script	148987400817	completed	success	2026-12-10T08:09:17Z
+hassfest	148992690919	completed	skipped	2026-12-10T07:58:33Z
+hassfest / hassfest	148987400630	completed	success	2026-12-10T07:59:11Z
+kernel-points	148987403693	completed	skipped	2026-12-10T07:47:44Z
+kernel-points	148992690603	completed	skipped	2026-12-10T07:58:33Z
+pr-contract	149003907356	completed	skipped	2026-12-10T08:20:16Z
+pr-contract / pr-contract	149061396332	completed	success	2026-12-10T10:30:10Z
+prelude	148978333996	completed	success	2026-12-10T07:47:44Z
+prelude	148978339988	completed	success	2026-12-10T07:58:33Z
+sweep-self	149011195316	completed	skipped	2026-12-10T08:33:52Z
+sweep-self	149096558195	completed	skipped	2026-12-10T10:58:27Z
+tests	148992690875	completed	skipped	2026-12-10T07:58:33Z
+tests / arch-instrument	148999432739	completed	success	2026-12-10T08:29:08Z
+tests / briefs	148987401154	completed	success	2026-12-10T08:04:05Z
+tests / browser	148999432903	completed	success	2026-12-10T08:32:59Z
+tests / ci-ratchet	149040785687	completed	skipped	2026-12-10T09:25:57Z
+tests / claims-autofix	149022088059	completed	skipped	2026-12-10T08:53:42Z
+tests / closure-scope	148987401165	completed	success	2026-12-10T08:11:48Z
+tests / closures	148999432860	completed	success	2026-12-10T09:16:00Z
+tests / closures-autofix	149034924771	completed	skipped	2026-12-10T09:16:00Z
+tests / coverage	148999432799	completed	success	2026-12-10T09:25:57Z
+tests / coverage-ratchet	149040782892	completed	success	2026-12-10T09:50:49Z
+tests / fast (3.14, 1/4)	148999432873	completed	success	2026-12-10T08:25:18Z
+tests / fast (3.14, 2/4)	148999432767	completed	success	2026-12-10T08:35:42Z
+tests / fast (3.14, 3/4)	148999432844	completed	success	2026-12-10T08:50:00Z
+tests / fast (3.14, 4/4)	148999432849	completed	success	2026-12-10T08:53:42Z
+tests / graders-head-copy	149040782972	completed	success	2026-12-10T09:58:51Z
+tests / lane-proofs	149040783146	completed	success	2026-12-10T10:00:20Z
+tests / mutation	148987400831	completed	success	2026-12-10T07:56:02Z
+tests / mutation-autofix	148991467860	completed	skipped	2026-12-10T07:56:02Z
+tests / mutation-pins	148991466472	completed	skipped	2026-12-10T07:56:02Z
+tests / nightly-ha	148999436717	completed	skipped	2026-12-10T08:11:48Z
+tests / nightly-status	148987400858	completed	failure	2026-12-10T08:01:51Z
+tests / replay	148999434478	completed	skipped	2026-12-10T08:11:48Z
+tests / typing	148999432807	completed	success	2026-12-10T08:29:16Z
+validate	148992689839	completed	skipped	2026-12-10T07:58:33Z
+validate / validate-hacs	148987400605	completed	success	2026-12-10T07:56:10Z
