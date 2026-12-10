@@ -262,31 +262,40 @@ def _leaf(raw: Any) -> float:
     return value
 
 
-def _clean_month(value: Any) -> dict[str, Any] | None:
-    """One persisted month with every leaf a finite number, or None to drop it.
-
-    Structure alone let a hand-edited ``"12,5"`` load, and every refresh then
-    raised in ``line()`` (#1518). The month is dropped whole, as the accuracy,
-    price and wear loaders drop the entry a bad leaf sits in.
-    """
-    if not isinstance(value, dict):
-        return None
-    lines, meta = value.get("lines", {}), value.get("meta", {})
-    if not isinstance(lines, dict) or not isinstance(meta, dict):
-        return None
+def _amount(entry: Any) -> dict[str, float] | None:
+    """One billed line (its kWh with its SEK), or None when either is unreadable."""
     try:
-        return {
-            "lines": {
-                str(name): {"kwh": _leaf(e["kwh"]), "sek": _leaf(e["sek"])}
-                for name, e in lines.items()
-            },
-            "meta": {
-                str(name): {"sum": _leaf(e["sum"]), "count": int(_leaf(e["count"]))}
-                for name, e in meta.items() if int(_leaf(e["count"])) >= 1  # the first fold writes 1
-            },
-        }
+        return {"kwh": _leaf(entry["kwh"]), "sek": _leaf(entry["sek"])}
     except (TypeError, ValueError, KeyError, IndexError, OverflowError):
         return None
+
+
+def _mean(entry: Any) -> dict[str, Any] | None:
+    """One meta mean (its sum with its count), or None when either is unreadable."""
+    try:
+        mean = {"sum": _leaf(entry["sum"]), "count": int(_leaf(entry["count"]))}
+    except (TypeError, ValueError, KeyError, IndexError, OverflowError):
+        return None
+    return mean if mean["count"] >= 1 else None  # the first fold writes 1
+
+
+def _clean_month(value: Any) -> tuple[dict[str, Any] | None, int]:
+    """One persisted month with every leaf a finite number, and how many of its
+    entries were dropped; None when it is no month at all.
+
+    Structure alone let a hand-edited ``"12,5"`` load, and every refresh then
+    raised in ``line()`` (#1518). A line or a meta mean with a bad leaf is
+    dropped alone: each is its own record, and the month's others stand.
+    """
+    if not isinstance(value, dict):
+        return None, 0
+    lines, meta = value.get("lines", {}), value.get("meta", {})
+    if not isinstance(lines, dict) or not isinstance(meta, dict):
+        return None, 0
+    kept_lines = {str(name): entry for name, raw in lines.items() if (entry := _amount(raw)) is not None}
+    kept_meta = {str(name): entry for name, raw in meta.items() if (entry := _mean(raw)) is not None}
+    dropped = len(lines) + len(meta) - len(kept_lines) - len(kept_meta)
+    return {"lines": kept_lines, "meta": kept_meta}, dropped
 
 
 @dataclass
@@ -583,14 +592,13 @@ class MonthlyLedger:
             clean: dict[str, dict[str, Any]] = {}
             dropped = 0
             for key, value in months.items():
-                month = _clean_month(value)
+                month, lost = _clean_month(value)
                 if month is not None:
                     clean[str(key)] = month
-                else:
-                    dropped += 1
+                dropped += 1 if month is None else lost
             if dropped:
                 _LOGGER.warning(
-                    "Quarantined %d malformed ledger month(s) on load; "
+                    "Quarantined %d malformed ledger month(s) or entries on load; "
                     "the rest of the ledger was kept",
                     dropped,
                 )
@@ -662,6 +670,26 @@ def restate_total(report: dict[str, Any]) -> dict[str, Any]:
         return report
     total, basis = billed_total(lines)
     return {**report, "total_sek": total, "basis": basis}
+
+
+#: A receipt's fields that reconcile together (``freeze_month_report``): one
+#: unreadable field drops the receipt. Each other field is its own record, and
+#: the total and basis are restated from the lines (``restate_total``).
+_RECEIPT = ("month", "lines", "reasons", "total_kwh", "reasons_reconcile")
+
+
+def stored_reports(raw: Mapping[str, Any], admit: Callable[[str, Any], bool]) -> dict[str, dict[str, Any]]:
+    """The stored receipts by month, each admitted record by record: an
+    unreadable reconciling field drops its receipt, any other field only itself."""
+    out: dict[str, dict[str, Any]] = {}
+    for key, report in raw.items():
+        if not isinstance(report, dict):
+            continue
+        core = {k: report[k] for k in _RECEIPT if k in report}
+        if admit(key, core):
+            rest = {k: v for k, v in report.items() if k not in core and admit(key, {k: v})}
+            out[str(key)] = restate_total({**core, **rest})
+    return out
 
 
 def freeze_month_report(

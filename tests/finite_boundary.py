@@ -2129,95 +2129,13 @@ def _a6_sampled(seed, path) -> bool:
 _A6_WRONG = (None, "x", [1])
 _A6_GONE = object()  # a leaf the load dropped
 
-#: The cell-only declarations whose bad value already cost other leaves when the
-#: cell half of the cost sweep landed (R11-OUTSIDE-HONEST-METERED-FLOOR p2, at
-#: head 2469c526), each with the most other leaves it cost. Each owes a
-#: ``whole=`` reason or a loader that keeps its neighbours (Carry:
-#: R11-INTAKE-R10-RESIDUE). The sweep refuses a cell-only field missing here
-#: that costs any other leaf, one listed here whose cost grew past its entry,
-#: and an entry whose field no longer costs one (stale: delete it).
-_A6_CELL_SPENT = {
-    "accuracy:accuracy/draw/idle/#": 1,
-    "accuracy:accuracy/lead_pending/#/#": 2,
-    "accuracy:accuracy/samples/#/t": 11,
-    "accuracy:comfort/configured_weight": 8,
-    "accuracy:comfort/evidence": 7,
-    "accuracy:comfort/history/#/delta_c": 1,
-    "accuracy:comfort/history/#/indoor_temp": 1,
-    "accuracy:comfort/history/#/planned_setpoint": 1,
-    "accuracy:comfort/history/#/relative_price": 1,
-    "accuracy:comfort/history/#/t": 1,
-    "accuracy:comfort/learned_weight": 8,
-    "accuracy:comfort/overrides": 7,
-    "accuracy:defrost/counts/#/#": 1,
-    "accuracy:defrost/duty/#/#": 2,
-    "accuracy:defrost/duty_counts/#/#": 2,
-    "accuracy:defrost/factors/#/#": 1,
-    "accuracy:dhw_accuracy/lead_pending/#/#": 2,
-    "accuracy:dhw_accuracy/samples/#/t": 11,
-    "accuracy:peaks/peaks/#": 3,
-    "accuracy:peaks/window_factor": 3,
-    "accuracy:peaks/window_samples": 2,
-    "accuracy:peaks/window_sum": 2,
-    "accuracy:peaks/window_weight": 3,
-    "accuracy:peaks/window_wsum": 3,
-    "away:migrated_helpers": 2,
-    "debug:snapshots/#/cycle": 2,
-    "debug:snapshots/#/data": 2,
-    "debug:snapshots/#/t": 2,
-    "dhw_draws:reservoirs/evening/#": 2,
-    "dhw_draws:reservoirs/morning/#": 1,
-    "ledger:fuse_advisor/candidate_fuse_a": 8,
-    "ledger:fuse_advisor/candidate_kw": 8,
-    "ledger:fuse_advisor/comfort_shortfall_c": 8,
-    "ledger:fuse_advisor/cost_delta_sek_month": 8,
-    "ledger:fuse_advisor/current_fuse_a": 8,
-    "ledger:fuse_advisor/feasible": 8,
-    "ledger:fuse_advisor/month": 8,
-    "ledger:fuse_advisor/worst_margin_kw": 8,
-    "ledger:ledger/months/2025-12/lines/spot/kwh": 1,
-    "ledger:ledger/months/2025-12/lines/spot/sek": 1,
-    "ledger:ledger/months/2026-01/lines/savings_baseline/kwh": 3,
-    "ledger:ledger/months/2026-01/lines/savings_baseline/sek": 3,
-    "ledger:ledger/months/2026-01/meta/spot_price/count": 3,
-    "ledger:ledger/months/2026-01/meta/spot_price/sum": 3,
-    "ledger:month_reports/2025-12/basis/#": 10,
-    "ledger:month_reports/2025-12/compressor_starts": 10,
-    "ledger:month_reports/2025-12/contract_comparison/hourly_spot_sek": 10,
-    "ledger:month_reports/2025-12/contract_comparison/kwh": 10,
-    "ledger:month_reports/2025-12/contract_comparison/month": 10,
-    "ledger:month_reports/2025-12/lines/spot/kwh": 10,
-    "ledger:month_reports/2025-12/lines/spot/sek": 10,
-    "ledger:month_reports/2025-12/month": 10,
-    "ledger:month_reports/2025-12/reasons_reconcile": 10,
-    "ledger:month_reports/2025-12/total_kwh": 10,
-    "ledger:month_reports/2025-12/total_sek": 10,
-    "ledger:price_tiles/target_plus_1/days/#/count": 5,
-    "ledger:price_tiles/target_plus_1/days/#/day": 5,
-    "ledger:price_tiles/target_plus_1/days/#/sum": 5,
-    "ledger:price_tiles/target_plus_1/overrides/comfort_temp_day": 1,
-    "ledger:price_tiles/target_plus_1/overrides/target_temp": 1,
-    "ledger:score_day/day": 5,
-    "ledger:score_day/free_streak": 5,
-    "ledger:score_day/kwh": 5,
-    "ledger:score_day/sek": 5,
-    "ledger:score_day/spot_h": 5,
-    "ledger:score_day/spot_sum": 5,
-    "price_model:days_seen/#": 1,
-    "thermal_learning:capacity_envelope/-1/#": 1,
-    "thermal_learning:capacity_envelope/3/#": 1,
-    "thermal_learning:cop_baseline_measured/4/#": 1,
-    "thermal_learning:cop_baseline_measured/4:dhw/#": 1,
-    "thermal_learning:flow_bias/bias_k": 1,
-    "thermal_learning:flow_bias/samples": 1,
-    "thermal_learning:freq_map/2/#": 1,
-    "thermal_learning:freq_map/3/#": 1,
-    "thermal_learning:freq_map/4/#": 1,
-    "thermal_learning:freq_map/6/#": 1,
-    "thermal_learning:measured_cop/at": 3,
-    "thermal_learning:measured_cop/cop": 3,
-    "thermal_learning:measured_cop/dhw_temp": 3,
-}
+#: The cell-only declarations whose bad value costs other leaves, each with the
+#: most other leaves it costs. Empty since R11-SEAM-store-cells-loaders-P2 gave
+#: each entry the cell half of the sweep recorded at #3714 a ``whole=`` reason
+#: or a loader that keeps its neighbours. The sweep refuses a cell-only field
+#: missing here that costs any other leaf, one listed here whose cost grew past
+#: its entry, and an entry whose field no longer costs one (stale: delete it).
+_A6_CELL_SPENT: dict[str, int] = {}
 
 
 def _a6_cell_refusals(cell: dict) -> list[str]:

@@ -450,13 +450,20 @@ async def restore_override(
     """
     raw = await load_mapping(_away_store(coord), "away override")
     payload = empty_override()
+    # The flag only gates the one-off migration and is no part of the override:
+    # an unreadable one re-runs the migration, which then keeps the stored
+    # override rather than overwrite it from the helpers.
+    unreadable = raw is not None and not isinstance(raw.get("migrated_helpers", False), bool)
     if raw is not None:
         payload["active"] = bool(raw.get("active"))
         parsed = parse_return_time(raw.get("return_time"))
         payload["return_time"] = parsed.isoformat() if parsed else None
-        payload["migrated_helpers"] = bool(raw.get("migrated_helpers"))
+        payload["migrated_helpers"] = raw.get("migrated_helpers") is True
     if not payload["migrated_helpers"]:
+        stored = {k: payload[k] for k in ("active", "return_time")}
         payload = await _migrate_helpers(coord, config, read_entity, payload)
+        if unreadable:
+            payload.update(stored)
         await persist_override(coord, adopt(payload))
         return
     adopt(payload)

@@ -307,6 +307,13 @@ _RESTATED = "ledger.restate_total re-derives them from the receipt's own lines o
 _DHW_INTENSITY = Domain("real", 0.0, 3.5, whole=_PROFILE)
 
 _WRITTEN = "an unreadable value or time drops the slot's (value, at) pair"
+_LINE = "a line's kWh and SEK are one billed amount: an unreadable half drops the line"
+_MEAN = "a meta mean's sum and count are one: an unreadable half drops the mean"
+_RECEIPT = "a receipt's month, lines, reasons and totals reconcile together: one unreadable drops the receipt"
+_COMPARISON = "the contract comparison is one computed result: one unreadable field drops it"
+_BOOK_PAIR = "an unreadable half reads its accumulator pair as the absent-data zeros"
+_ADVICE = "the fuse advice is one computation, recomputed at its next run: one unreadable field drops it"
+_TILE_DAY = "a tile day's sum and count are one record: an unreadable cell drops the day"
 _DRAW_KEY = "the configuration keys the record: unreadable, the samples and the latch are dropped with it"
 #: ``DrawRange.from_dict`` keeps a record and drops an unreadable row: one
 #: sample (drawn, asked) or one ceiling reading (drawn, when) is read whole,
@@ -315,8 +322,21 @@ _DRAW_ROW = "an unreadable cell drops its row's sample, or its command pair, nev
 #: A metered running draw: one at or below standby is not a running one, and is dropped.
 _RUNNING_KW = Domain("real", math.nextafter(RUNNING_FLOOR_KW, math.inf))
 
+_PROMISE = "an unreadable part drops its pending (due, lead, predicted) promise"
+#: ``DefrostDerate.from_dict``: a bucket is its cell in each parallel grid.
+_BUCKET_CELLS = "a bucket is its cell in each parallel grid: an unreadable one restarts the bucket"
+#: ``PeakTracker.from_dict``: the open window's accumulators restart together.
+_WINDOW = "the open window's accumulators are one state: an unreadable one restarts the window"
+#: ``ComfortLearner.from_dict``: the estimator is the learned weight with its evidence.
+_ESTIMATOR = "the comfort estimator is one state: an unreadable part restarts it, history kept"
+
+#: ``_stored_peaks`` drops a bad peak with its label (``PeakTracker`` slices the labels to the peaks).
+_PEAKS = "the billed-peak mean ranks the peaks, zipped with `peak_days`"
+
 _ACCURACY: dict[str, Domain | str] = {
-    "samples/#/t": _AT, "samples/#/predicted_power_kw": _Z0,
+    # A sample is one interval's row: an unreadable stamp drops it (AccuracySample.from_dict).
+    "samples/#/t": _AT._replace(whole="an unreadable stamp drops its sample row"),
+    "samples/#/predicted_power_kw": _Z0,
     # predicted_cost: None for an interval no price covered (#2229).
     **{f"samples/#/{k}": _N for k in (
         "actual_power_kw", "predicted_temp", "actual_temp", "predicted_cost", "actual_cost",
@@ -327,9 +347,10 @@ _ACCURACY: dict[str, Domain | str] = {
     "lead_sigma/~": Domain("choice", choices=_LEADS), "lead_sigma/*": _Z,
     "lead_counts/~": Domain("choice", choices=_LEADS), "lead_counts/*": Domain("int", 1),
     # A promise falls due at its lead: up to the longest bucket ahead (D1-s2-01).
-    "lead_pending/#/0": Domain("instant", ahead_h=max(LEAD_BUCKETS)),
-    "lead_pending/#/1": Domain("choice", choices=LEAD_BUCKETS),
-    "lead_pending/#/2": _R,
+    # A pending promise is one (due, lead, predicted) triple, kept or dropped whole.
+    "lead_pending/#/0": Domain("instant", ahead_h=max(LEAD_BUCKETS), whole=_PROMISE),
+    "lead_pending/#/1": Domain("choice", choices=LEAD_BUCKETS, whole=_PROMISE),
+    "lead_pending/#/2": _R._replace(whole=_PROMISE),
     # #1936: the last restore -- pairs before it never feed a refit.
     "evidence_since": _AT,
     # R9-UX-6: the plan's day-ahead promise per local date (plan_promise).
@@ -342,7 +363,7 @@ _ACCURACY: dict[str, Domain | str] = {
     # nothing commanded the draw; and the readings taken at the gate.
     "draw/samples/#/2": _N._replace(whole=_DRAW_ROW),
     "draw/samples/#/3": _N._replace(whole=_DRAW_ROW),
-    "draw/idle/#": _Z,
+    "draw/idle/#": _Z._replace(order_free="DrawRange.idle_kw reads the idle readings as a multiset (their median)"),
     # R10-CEILING-PROBE: the experiment's ceiling-commanded draws, each beside
     # its interval's start in epoch seconds, and the overdraws since.
     "draw/ceiling/#/0": _RUNNING_KW._replace(whole=_DRAW_ROW),
@@ -388,10 +409,15 @@ _COP_WATCH: dict[str, Domain] = {
     "cop_baseline_measured/~": _TEXT, "cop_baseline_measured/*/0": Domain("real", _POS),
     "cop_baseline_measured/*/1": Domain("int", 1),
 }
+#: ``_learned_pair`` (coordinator.py) reads a bucket's [value, count] whole or drops it.
+_BUCKET = "a bucket's value and its sample count are one entry: an unreadable half drops the pair"
 _UNMEASURED = "an earlier release's COP watch, no sample of it measured: the loader reads only the _measured keys"
+_READING = "the measurement is one reading: an unreadable time, COP or tank temperature drops it whole"
+_FLOW_STATE = "the bias and its sample count are one estimator state: an unreadable half restarts the learner"
 #: ``debugger._repair`` keeps a stored cycle row whole or drops it: one bad
 #: cell leaves a row no single cycle wrote.
 _CYCLE_ROW = "a row with a cell outside its domain is dropped whole (debugger._repair)"
+_SNAPSHOT_ROW = "a snapshot with a cell outside its domain is dropped whole (debugger._repair)"
 #: ``off_restore._entry_of``: a baseline is the entity beside its value.
 _COMMAND = "a manual plan is one user command: one unreadable field discards it whole"
 _ARMED = "an entity without its baseline value, or a value without its entity, reads as no baseline"
@@ -421,8 +447,11 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         c.CONF_COP_SCALE: Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX),
         **{f"{k}_samples": _COUNT for k in ("buffer_cooling", "house_heat_loss", "lower_floor_loss", "cop")},
         # MeasuredCop.from_dict: the learner refuses a COP at or under 0.1 before rounding.
-        "measured_cop/cop": Domain("real", 0.1, null=True),
-        "measured_cop/curve_dhw": _FLAG, "measured_cop/dhw_temp": _N, "measured_cop/at": _AT0,
+        # The measurement (at, cop, and the tank temperature it was taken at)
+        # is one reading: MeasuredCop.from_dict drops it whole on any bad part.
+        "measured_cop/cop": Domain("real", 0.1, null=True, whole=_READING),
+        "measured_cop/curve_dhw": _FLAG, "measured_cop/dhw_temp": _N._replace(whole=_READING),
+        "measured_cop/at": _AT0._replace(whole=_READING),
         # R11-OUTSIDE-SELF-SETTING-PUMP: MeasuredCop.from_dict reads it apart from the measurement.
         "measured_cop/scale_response": Domain("choice", choices=(ASK_PENDING, ASK_FOLLOWS, ASK_IGNORED)),
         "measured_cop/scale_base": Domain("real", c.COP_SCALE_MIN, c.COP_SCALE_MAX, null=True),
@@ -431,6 +460,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         **{f"vent_cusum/{f}": d for f, d in (("tripped", _FLAG), ("evidence/#", _TEXT), ("last_fed", _AT0))},
         **_COP_WATCH,
         **{k.replace("_measured", "", 1): d._replace(unread=_UNMEASURED) for k, d in _COP_WATCH.items()},
+        **{f"cop_baseline_measured/*/{i}": _COP_WATCH[f"cop_baseline_measured/*/{i}"]._replace(whole=_BUCKET)
+           for i in (0, 1)},
         # The open-window detector's fit (#2241, Cusum._departure): None
         # until seeded; a cell no fit can hold drops the whole fit, which
         # re-seeds at the next sample (Cusum.load).
@@ -439,10 +470,10 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             "real", -REFERENCE_PRIOR_COV, REFERENCE_PRIOR_COV, whole=_REFIT),
         "immersion_events/#": _AT,
         "snow_accum_cm": _Z, "snow_accum_last": _AT0, "last_heavy_snow": _AT0,
-        "capacity_envelope/~": Domain("int"), "capacity_envelope/*/0": Domain("real", _POS),
+        "capacity_envelope/~": Domain("int"), "capacity_envelope/*/0": Domain("real", _POS, whole=_BUCKET),
         # The capping samples: 0 for a bucket only a measured floor has
         # raised (#1955 fold e), which never counts towards capping.
-        "capacity_envelope/*/1": _COUNT,
+        "capacity_envelope/*/1": _COUNT._replace(whole=_BUCKET),
         "solar_aperture/n": _Z, "solar_aperture/mx": _Z, "solar_aperture/my": _R,
         "solar_aperture/cov": _R, "solar_aperture/var": _Z,
         "solar_aperture/scale": Domain("real", c.SOLAR_APERTURE_MIN, c.SOLAR_APERTURE_MAX),
@@ -452,10 +483,13 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "curve_learner/comfortable_days": _COUNT, "curve_learner/resets": _COUNT,
         "curve_learner/last_day": _DAY0, "curve_learner/last_step_at": _AT0,
         "freq_map/~": Domain("int", 0, FREQ_DECILES - 1),
-        "freq_map/*/0": Domain("real", _POS, FREQ_MAX_KW_PER_HZ), "freq_map/*/1": _COUNT,
+        "freq_map/*/0": Domain("real", _POS, FREQ_MAX_KW_PER_HZ, whole=_BUCKET),
+        "freq_map/*/1": _COUNT._replace(whole=_BUCKET),
         "freq_fallback": _FLAG,
-        "flow_bias/bias_k": Domain("real", -FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C),
-        "flow_bias/samples": _COUNT,
+        # The flow estimator's state: a bias without the evidence behind it is
+        # no estimate, so an unreadable half restarts the inert learner.
+        "flow_bias/bias_k": Domain("real", -FLOW_BIAS_CLAMP_K, FLOW_SUPPLY_MAX_C, whole=_FLOW_STATE),
+        "flow_bias/samples": _COUNT._replace(whole=_FLOW_STATE),
         "updated_at": _AT,
     },
     "price_model": {
@@ -464,27 +498,38 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "model/days/#": Domain("int", 0, whole=_PAIR),
         "model/quarter_days/#": Domain("int", 0, whole=_PAIR),
         "model/residual_var/#/#": Domain("real", 0.0, RESIDUAL_VAR_MAX, whole=_PAIR),
-        "days_seen/#": _DAY, "quarter_days_seen/#": _DAY,
+        # Sets of day keys: PriceShapeLearner.restore drops an unreadable day alone.
+        **{f"{k}/#": _DAY._replace(order_free="_newest_days reads the days as a set, ranked by date")
+           for k in ("days_seen", "quarter_days_seen")},
     },
     "accuracy": {
         **{f"accuracy/{k}": d for k, d in _ACCURACY.items()},
         "dhw_accuracy": "accuracy/accuracy",
         "defrost/version": Domain("int", STORE_VERSION, STORE_VERSION),
-        "defrost/factors/#/#": Domain("real", DERATE_MIN, DERATE_MAX),
-        "defrost/duty/#/#": Domain("real", 0.0, 1.0),
-        **{f"defrost/{k}/#/#": _COUNT for k in ("counts", "duty_counts", "duty_events")},
-        "peaks/month": Domain("month", null=True), "peaks/peaks/#": _Z,
+        "defrost/factors/#/#": Domain("real", DERATE_MIN, DERATE_MAX, whole=_BUCKET_CELLS),
+        "defrost/duty/#/#": Domain("real", 0.0, 1.0, whole=_BUCKET_CELLS),
+        **{f"defrost/{k}/#/#": _COUNT._replace(whole=_BUCKET_CELLS) for k in ("counts", "duty_counts")},
+        "defrost/duty_events/#/#": _COUNT,
+        "peaks/month": Domain("month", null=True),
+        "peaks/peaks/#": _Z._replace(order_free=_PEAKS),
         "peaks/peak_days/#": _DAY0, "peaks/window_key": Domain("text", null=True),
-        "peaks/closed_month": Domain("month", null=True), "peaks/closed_peaks/#": _Z,
-        "peaks/window_sum": _Z, "peaks/window_wsum": _Z, "peaks/window_weight": _Z,
-        "peaks/window_samples": _COUNT, "peaks/window_factor": Domain("real", 0.0, 1.0),
+        "peaks/closed_month": Domain("month", null=True),
+        "peaks/closed_peaks/#": _Z._replace(order_free="the closed month's billed-peak mean ranks its peaks"),
+        **{f"peaks/{k}": _Z._replace(whole=_WINDOW) for k in ("window_sum", "window_wsum", "window_weight")},
+        "peaks/window_samples": _COUNT._replace(whole=_WINDOW),
+        "peaks/window_factor": Domain("real", 0.0, 1.0, whole=_WINDOW),
+        # The stored configured weight keys the estimator: unreadable or since
+        # changed, the estimator restarts.
         "comfort/configured_weight": Domain("real", COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX, unread=(
-            "the configured weight is the options' on every load (ComfortLearner.from_dict)")),
-        "comfort/learned_weight": Domain("real", COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX),
-        "comfort/evidence": _R, "comfort/overrides": _COUNT, "comfort/last_update": _AT0,
-        "comfort/history/#/t": _AT,
-        **{f"comfort/history/#/{k}": _R for k in (
-            "delta_c", "indoor_temp", "planned_setpoint", "relative_price")},
+            "the configured weight is the options' on every load (ComfortLearner.from_dict)"),
+            whole="the configured weight keys the comfort estimator: unreadable, the estimator restarts"),
+        "comfort/learned_weight": Domain("real", COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX, whole=_ESTIMATOR),
+        "comfort/evidence": _R._replace(whole=_ESTIMATOR),
+        "comfort/overrides": _COUNT._replace(whole=_ESTIMATOR), "comfort/last_update": _AT0,
+        # One override's row, as record_override writes it: kept or dropped whole.
+        **{f"comfort/history/#/{k}": d._replace(whole="an unreadable cell drops its override's history row")
+           for k, d in (("t", _AT), *((k, _R) for k in (
+               "delta_c", "indoor_temp", "planned_setpoint", "relative_price")))},
         "mode": Domain("choice", choices=tuple(c.OPERATION_MODES)),
     },
     "energy": {
@@ -495,48 +540,58 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
     "ledger": {
         "ledger/months/~": _MONTH, "ledger/months/*/lines/~": _TEXT,
         # MonthlyLedger.add bounds a line to finite only: its kWh are unsigned.
-        "ledger/months/*/lines/*/kwh": _R, "ledger/months/*/lines/*/sek": _R,
-        "ledger/months/*/meta/~": _TEXT, "ledger/months/*/meta/*/sum": _R,
-        "ledger/months/*/meta/*/count": Domain("int", 1),
+        # A line and a meta mean are each one record (ledger._clean_month).
+        "ledger/months/*/lines/*/kwh": _R._replace(whole=_LINE), "ledger/months/*/lines/*/sek": _R._replace(whole=_LINE),
+        "ledger/months/*/meta/~": _TEXT, "ledger/months/*/meta/*/sum": _R._replace(whole=_MEAN),
+        "ledger/months/*/meta/*/count": Domain("int", 1, whole=_MEAN),
         "starts/lifetime": _COUNT, "starts/months/~": _MONTH,
         "starts/months/*": Domain("int", 1), "starts/running": _FLAG,
-        "month_reports/~": _MONTH, "month_reports/*/month": _MONTH,
+        # A receipt's reconciling set is one record (ledger.stored_reports);
+        # each other field of it is its own.
+        "month_reports/~": _MONTH, "month_reports/*/month": _MONTH._replace(whole=_RECEIPT),
         **{f"month_reports/*/{k}/~": _TEXT for k in ("lines", "reasons")},
-        **{f"month_reports/*/{k}/*/kwh": _R for k in ("lines", "reasons")},
-        **{f"month_reports/*/{k}/*/sek": _R for k in ("lines", "reasons")},
-        "month_reports/*/total_kwh": _R,
+        **{f"month_reports/*/{k}/*/{e}": _R._replace(whole=_RECEIPT)
+           for k in ("lines", "reasons") for e in ("kwh", "sek")},
+        "month_reports/*/total_kwh": _R._replace(whole=_RECEIPT),
         "month_reports/*/total_sek": Domain("real", unread=_RESTATED),
         "month_reports/*/compressor_starts": _COUNT,
-        "month_reports/*/reasons_reconcile": Domain("flag", null=True),
+        "month_reports/*/reasons_reconcile": Domain("flag", null=True, whole=_RECEIPT),
         "month_reports/*/mean_spot_price": _R,
         # R9-UX-6: the billed lines the total adds, and the peak the capacity line prices.
         "month_reports/*/basis/#": Domain("choice", choices=BILLED_LINES, unread=_RESTATED),
         "month_reports/*/capacity_peak_kw": _Z,
-        "month_reports/*/contract_comparison/month": _MONTH,
-        "month_reports/*/contract_comparison/kwh": _R,
-        **{f"month_reports/*/contract_comparison/{k}": _R for k in (
-            "hourly_spot_sek", "grid_fee_sek", "monthly_avg_spot_sek", "fixed_sek",
+        # The contract comparison is one computed result within the receipt.
+        "month_reports/*/contract_comparison/month": _MONTH._replace(whole=_COMPARISON),
+        **{f"month_reports/*/contract_comparison/{k}": _R._replace(whole=_COMPARISON) for k in (
+            "kwh", "hourly_spot_sek", "grid_fee_sek", "monthly_avg_spot_sek", "fixed_sek",
             "load_profile_value_per_kwh")},
         "month_reports/*/contract_comparison/cheapest": Domain(
-            "choice", choices=("hourly_spot", "monthly_avg_spot", "fixed")),
-        "score_day/day": _DAY, "score_day/kwh": _R, "score_day/sek": _R,
-        "score_day/spot_sum": _R, "score_day/spot_h": _Z, "score_day/free_streak": _Z,
+            "choice", choices=("hourly_spot", "monthly_avg_spot", "fixed"), whole=_COMPARISON),
+        # The day book (driving_grade.stored_book): the day keys it, and each
+        # accumulator pair is one record.
+        "score_day/day": _DAY._replace(whole="the day keys the book: unreadable, only the free-day streak stands"),
+        "score_day/kwh": _R._replace(whole=_BOOK_PAIR), "score_day/sek": _R._replace(whole=_BOOK_PAIR),
+        "score_day/spot_sum": _R._replace(whole=_BOOK_PAIR), "score_day/spot_h": _Z._replace(whole=_BOOK_PAIR),
+        "score_day/free_streak": _Z,
         "operation_score": Domain("real", 0.0, 100.0, null=True),
-        "score_day/kwh_lo": _R, "score_day/sek_lo": _R,
+        "score_day/kwh_lo": _R._replace(whole=_BOOK_PAIR), "score_day/sek_lo": _R._replace(whole=_BOOK_PAIR),
         "operation_drivers/~": Domain("choice", choices=("cheap_hours", "dear_hours")),
         "operation_drivers/*": _R,
-        "fuse_advisor/month": _MONTH, "fuse_advisor/current_fuse_a": Domain("real", _POS),
-        "fuse_advisor/candidate_fuse_a": Domain("real", _POS),
-        "fuse_advisor/candidate_kw": Domain("real", _POS), "fuse_advisor/feasible": _FLAG,
-        "fuse_advisor/comfort_shortfall_c": _Z, "fuse_advisor/worst_margin_kw": _R,
-        "fuse_advisor/cost_delta_sek_month": _N, "fuse_advisor/error": _TEXT,
+        # One computation, recomputed at its next run (_stored_fuse_advisor).
+        **{f"fuse_advisor/{k}": d._replace(whole=_ADVICE) for k, d in (
+            ("month", _MONTH), ("current_fuse_a", Domain("real", _POS)),
+            ("candidate_fuse_a", Domain("real", _POS)), ("candidate_kw", Domain("real", _POS)),
+            ("feasible", _FLAG), ("comfort_shortfall_c", _Z), ("worst_margin_kw", _R),
+            ("cost_delta_sek_month", _N), ("error", _TEXT))},
         "fuse_advisor_at": _AT0,
         # The price tiles' horizon (price_tiles.py): the shadow solve's
         # overrides, and per local day the sum and count of its monthly figures.
         "price_tiles/~": Domain("choice", choices=TILE_NAMES),
         "price_tiles/*/overrides/~": _TEXT, "price_tiles/*/overrides/*": _R,
-        "price_tiles/*/days/#/day": _DAY, "price_tiles/*/days/#/sum": _R,
-        "price_tiles/*/days/#/count": Domain("int", 1),
+        # A day row is one record; price_tiles.restore drops it alone.
+        "price_tiles/*/days/#/day": _DAY._replace(whole=_TILE_DAY),
+        "price_tiles/*/days/#/sum": _R._replace(whole=_TILE_DAY),
+        "price_tiles/*/days/#/count": Domain("int", 1, whole=_TILE_DAY),
         "price_tiles/*/min_room_temperature": _N, "price_tiles/*/computed_at": _AT,
     },
     "dhw_profile": {
@@ -546,7 +601,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "updated_at": _AT,
     },
     "dhw_draws": {
-        "reservoirs/~": _TEXT, "reservoirs/*/#": _Z, "open_label": Domain("text", null=True),
+        "reservoirs/~": _TEXT, "open_label": Domain("text", null=True),
+        "reservoirs/*/#": _Z._replace(order_free="DrawStats.quantile reads a window's events as a multiset"),
         "open_date": _DAY0, "open_kwh": _Z,
     },
     "dhw_legionella": {
@@ -686,7 +742,9 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
             # #2271: the release that wrote the row (#2209's forward-carry).
             "version": _TEXT,
         }.items()},
-        "snapshots/#/t": _AT, "snapshots/#/cycle": _COUNT, "snapshots/#/data": _TEXT,
+        # A snapshot is one row (t, cycle, data): ``debugger._kept`` keeps it or drops it.
+        **{f"snapshots/#/{k}": d._replace(whole=_SNAPSHOT_ROW)
+           for k, d in (("t", _AT), ("cycle", _COUNT), ("data", _TEXT))},
         # #1940: the self-tests' results, as their JSON text (the snapshots' precedent).
         "self_tests": _TEXT,
         # #2814: when they ran, so a download can say how old they are.
