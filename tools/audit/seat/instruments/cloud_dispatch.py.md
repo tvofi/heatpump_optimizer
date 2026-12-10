@@ -24,9 +24,10 @@
   (fast-forwarded, an identical tree adds nothing, a render refusal pushes
   nothing) and prints that ref name, the one line a standing trigger is fired
   with. A published payload's event is a stub, not the prompt (the runner
-  echoes the event into the orchestrator): the seat line and the footer ban
-  inline, and PROMPT.md at the commit that holds it, pinned by SHA and never
-  by the moving ref (PROMPT.md is committed alone, PAYLOAD.json on top);
+  echoes the event into the orchestrator): the role's block, then the seat line,
+  and PROMPT.md at the commit that holds it, pinned by SHA and never
+  by the moving ref (PROMPT.md is committed alone, PAYLOAD.json on top; it holds
+  the seat's own text below the marker, its first line the keyed seat line);
   `--publish`
   on the flag path publishes to `dispatch/<role>-<topic>`, else
   `dispatch/<role>-rev-<PR>`, the same way; `dev/audit/harnesses/r10_flow_dispatch_mutants.py`
@@ -73,6 +74,24 @@
   `tests/entities.py` checks, `dev/audit/rca/R10-RCA-CLOUD-ENTITIES-ENV.md`).
   Until a session's setup script writes the profile that sets nothing a caller
   set, a cloud seat runs `tests/entities.py` with `env -u BASH_ENV`.
+
+The prompt cache (R11-PROMPT-CACHE, tvofi 2026-12-09): a cached prefix is shared
+only while the request text is byte-identical from its start, so every event, whole
+prompt or stub, opens with `_role_block(role)`, which reads no seat input: the
+footer ban, the setup line with the seat identity and the `role_pack.py` pack read
+first, the role file, the role's standing lines, then the `SEAT_MARKER` line; the
+seat line with its key, PR, head, nonce, topic and the brief or its pointer follow.
+Two seats of one role whose checkouts are at one main sha therefore share the event
+and the pack they render. `--self-test` checks that two seats of every role share
+every byte through the marker and first differ in the seat line, and that editing
+one role's constant line moves the prefix of every seat of that role and of no other.
+`dev/audit/harnesses/r11_prompt_cache_prefix.py --tree <checkout>` prints the shared
+prefix of two reviewers and two fixers at any revision. **A fire batch goes out
+within the cache lifetime of its first fire**: the seats of one role are fired back to
+back, all within 5 min of the first (the cache lifetime `WAIT_LINE` stays under), so
+each later seat reads the block and the pack from the cache the first fire wrote; the
+pacer admits `FIRES_PER_WINDOW` fires at once and so never spreads a batch, and a
+batch larger than that is held by the pacer and starts a new cache lifetime.
 
 Design roles (decision 0014): `--role designer` and `--role design-reviewer`
 take the roster group id as the topic (`dispatch/designer-<group>`,

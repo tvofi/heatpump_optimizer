@@ -18,10 +18,14 @@ claim file turned main red. So every rule below is a refusal, not a warning:
 
   1. The working tree is a checkout of origin/main (fetched), clean except for
      RELEASE_NOTES.md -- the stamper writes the notes section by hand first.
-  2. The `gate` job of HEAD's `ci.yml` push run has completed and succeeded
-     (R10-CI-LAYOUT P2b, B3: on push gate.py owes every job whose failure
-     reddened the old Tests push run, coverage-ratchet included; ci-ratchet
-     is report-only, gate.py's PUSH_REPORT_ONLY), so a release never publishes ahead of the unscoped gate; a
+  2. The PRODUCT verdict of HEAD's `ci.yml` push run is green: `tools/ci/gate.py`
+     `status` over the run's latest jobs, every job the push class requires
+     less MACHINERY_JOBS (coverage-ratchet included; ci-ratchet is report-only,
+     gate.py's PUSH_REPORT_ONLY), so a release never publishes ahead of the
+     unscoped product checks, and a main red only in a machinery job (the
+     `gate` job then red too) stamps (R11-CARRY-TOOLCHAIN part B, design
+     a37706d599 section 2 "Status"). `--gate-check [SHA]` prints the pair,
+     PRODUCT and MACHINERY, per run at a sha and writes nothing. A
      HEAD with no ci.yml push run predates the umbrella and is read off its
      Tests push run instead (`tests_run_fallback`). --allow-red
      overrides, loudly, for a red main whose cause is already understood.
@@ -126,6 +130,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import importlib.util
 import inspect
 import io
 import json
@@ -213,7 +218,6 @@ TESTS_WORKFLOW = "Tests"
 TESTS_WORKFLOW_FILE = "tests.yml"
 CI_WORKFLOW = "CI"
 CI_WORKFLOW_FILE = "ci.yml"
-GATE_JOB = "gate"
 GATE_RUN_LIMIT = 5
 GATE_TIMEOUT_S = 30.0
 # The deploy-key push. The URL is derived from REPO, never read off or written
@@ -771,21 +775,32 @@ def is_ci_run(run: dict) -> bool:
             or (run.get("path") or "").rsplit("/", 1)[-1] == CI_WORKFLOW_FILE)
 
 
-def gate_runs(payload: dict, jobs_of, limit: int = GATE_RUN_LIMIT) -> "list[dict] | None":
-    """B3: each of HEAD's newest five ci.yml push runs reduced to its `gate`
-    job -- that job's own status and conclusion, never the run's, whose other
-    jobs gate already judged -- or None when HEAD has no ci.yml push run (a
-    pre-umbrella HEAD, the fallback's). A completed run whose jobs name no
-    gate concluded "no gate job": not green."""
-    ci = [r for r in (payload.get("workflow_runs") or []) if is_ci_run(r)][:limit]
-    if not ci:
+def ci_gate():
+    """`tools/ci/gate.py`, loaded by path (tools/ci is no package): its `status` is the one rule
+    splitting a run's jobs into PRODUCT and MACHINERY, so rule 2 keeps no copy of either set."""
+    spec = importlib.util.spec_from_file_location("ci_gate", ROOT / "tools" / "ci" / "gate.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def product_runs(payload: dict, jobs_of, ci, limit: int = GATE_RUN_LIMIT) -> "list[dict] | None":
+    """Each of HEAD's newest five ci.yml push runs reduced to its PRODUCT verdict, `ci.status`
+    over the run's latest jobs under the push class (MACHINERY beside it, read by --gate-check),
+    or None when HEAD has no ci.yml push run (a pre-umbrella HEAD, the fallback's). Green is
+    final and red is final, whatever the run still runs; unread is pending while the run runs and
+    concluded "product unread", not green, once it completed."""
+    ci_runs = [r for r in (payload.get("workflow_runs") or []) if is_ci_run(r)][:limit]
+    if not ci_runs:
         return None
     out = []
-    for r in ci:
-        g = [j for j in jobs_of(r.get("id")) if j.get("name") == GATE_JOB]
-        st = g[0].get("status") if g else r.get("status")
-        concl = g[0].get("conclusion") if g else ("no gate job" if st == "completed" else None)
-        out.append({"status": st, "conclusion": concl, "databaseId": r.get("id")})
+    for r in ci_runs:
+        prod, mach = ci.status({j.get("name"): (j.get("status"), j.get("conclusion"))
+                                for j in jobs_of(r.get("id"))}, "push")
+        done = prod != ci.UNREAD or r.get("status") == "completed"
+        out.append({"status": "completed" if done else r.get("status"),
+                    "conclusion": ("success" if prod == ci.GREEN else f"product {prod}") if done else None,
+                    "product": prod, "machinery": mach, "databaseId": r.get("id")})
     return out
 
 
@@ -1252,43 +1267,90 @@ def self_test() -> int:
     check("rule 2: a source that cannot answer refuses, it does not raise",
           not unreadable[0] and "could not read the gate" in unreadable[1])
 
-    # B3 (R10-CI-LAYOUT P2b): HEAD's ci.yml push run is judged by its `gate`
-    # job, never by the run's conclusion; a HEAD with no ci.yml push run is
-    # the fallback's, read off Tests as before.
+    # Part B of R11-CARRY-TOOLCHAIN (design a37706d599 section 2 "Status"): HEAD's ci.yml push
+    # run is judged by its PRODUCT verdict, gate.py's `status` over the run's latest jobs, never by
+    # the run's conclusion nor by the `gate` job, which MACHINERY also reddens; a HEAD with no
+    # ci.yml push run is the fallback's, read off Tests as before.
     def world(runs: list[dict], jobs: dict) -> dict:
         def get(path: str) -> dict:
             if path == runs_path("cafe"):
                 return {"workflow_runs": runs}
             rid = int(path.split("/actions/runs/")[1].split("/")[0])
-            return {"jobs": jobs.get(rid, [])}
+            return {"jobs": jobs[rid]}  # a run the world does not hold is a read failure, never an empty listing
         return {"gh": get, "rest": get}
 
     ci_run = {"id": 41, "name": "CI", "path": ".github/workflows/ci.yml", "status": "completed",
               "conclusion": "failure"}
     tests_ok = {"id": 40, "name": "Tests", "path": ".github/workflows/tests.yml", "status": "completed",
                 "conclusion": "success"}
+    ci = ci_gate()
 
-    def job(concl, name=GATE_JOB, status="completed"):
+    def job(concl, name="gate", status="completed"):
         return {"name": name, "status": status, "conclusion": concl}
-    g_ok = tests_gate("cafe", fetchers=world([ci_run], {41: [job("success"), job("failure", "tests / nightly-ha")]}))
-    check("B3: the ci.yml push run's gate success is green, whatever the run concluded", g_ok[0])
-    g_red = tests_gate("cafe", fetchers=world([ci_run], {41: [job("failure")]}))
-    check("B3: a red push gate (a red coverage-ratchet reddens it) refuses, naming the gate",
-          not g_red[0] and "gate" in g_red[1] and "failure" in g_red[1])
-    check("B3: a gate that did not succeed is never green: RATE-LIMITED (a failed job), skipped, "
-          "cancelled, absent",
+
+    def listing(**over):  # every job a push run owes, green, then `over` (name -> conclusion, a job, or None: absent)
+        js = {n: job("success", n) for n in (*ci.REQUIRED["push"], *ci.MACHINERY_JOBS, "gate")}
+        js.update({n: None if v is None else v if isinstance(v, dict) else job(v, n) for n, v in over.items()})
+        return [j for j in js.values() if j is not None]
+    mach_red = listing(**{"tests / closures": "failure", "gate": "failure"})
+    g_mach = tests_gate("cafe", fetchers=world([ci_run], {41: mach_red}))
+    check("part B: a push run red only in machinery (tests / closures, so gate red) stamps: PRODUCT green",
+          g_mach[0])
+    g_ok = tests_gate("cafe", fetchers=world([ci_run], {41: listing(**{"tests / nightly-ha": "failure"})}))
+    check("part B null: a green product with a red job no class requires is green, whatever the run concluded",
+          g_ok[0])
+    g_red = tests_gate("cafe", fetchers=world([ci_run], {41: listing(**{"tests / coverage-ratchet": "failure"})}))
+    check("part B: a red product job (a red coverage-ratchet) refuses, naming PRODUCT red",
+          not g_red[0] and "product red" in g_red[1])
+    check("part B: a product that is not green is never green: failed, skipped, absent, cancelled",
           not any(tests_gate("cafe", fetchers=world([ci_run], {41: js}))[0]
-                  for js in ([job("failure")], [job("skipped")], [job("cancelled")], [job("success", "tests / fast (3.14)")])))
-    check("B3: a gate still running is not green",
-          not tests_gate("cafe", fetchers=world([dict(ci_run, status="in_progress")],
-                                                 {41: [job(None, status="in_progress")]}))[0])
-    check("B3: once HEAD has a ci.yml push run, a green Tests run there does not stand in for a red gate",
-          not tests_gate("cafe", fetchers=world([ci_run, tests_ok], {41: [job("failure")]}))[0])
+                  for js in (listing(**{"tests / typing": "failure"}), listing(**{"tests / typing": "skipped"}),
+                             listing(**{"tests / typing": None}), listing(**{"tests / typing": "cancelled"}))))
+    check("part B: a product job still running in a running run is pending, not green, not settled",
+          tests_gate("cafe", fetchers=world([dict(ci_run, status="in_progress")],
+                                            {41: listing(**{"tests / typing": job(None, "tests / typing", "in_progress")})}))
+          == (False, "no completed ci.yml push run's PRODUCT for HEAD yet; 1 run(s) still in progress"))
+    check("part B: a completed run whose product is unread is concluded, not green",
+          tests_gate("cafe", fetchers=world([ci_run], {41: listing(**{"tests / typing": None})}))
+          == (False, "ci.yml push run's PRODUCT for HEAD concluded ['product unread']"))
+    check("part B: once HEAD has a ci.yml push run, a green Tests run there does not stand in for a red product",
+          tests_gate("cafe", fetchers=world([ci_run, tests_ok], {41: listing(**{"tests / typing": "failure"})}))
+          == (False, "ci.yml push run's PRODUCT for HEAD concluded ['product red']"))
+    check("part B null: an empty listing (no product job read) is not green",
+          tests_gate("cafe", fetchers=world([ci_run], {41: []}))
+          == (False, "ci.yml push run's PRODUCT for HEAD concluded ['product unread']"))
     fb = tests_gate("cafe", fetchers=world([tests_ok], {}))
     check("fallback: a pre-umbrella HEAD (no ci.yml push run) is read off its Tests push run",
           fb[0] and "Tests run" in fb[1])
     check("fallback null: a pre-umbrella HEAD whose Tests run is red refuses",
           not tests_gate("cafe", fetchers=world([dict(tests_ok, conclusion="failure")], {}))[0])
+    # the check flag: the pair per run at a sha, read-only, exit 0 on every read
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = gate_check("cafe", fetchers=world([ci_run], {41: mach_red}))
+    check("part B check flag: prints PRODUCT and MACHINERY per run and exits 0",
+          rc == 0 and out.getvalue() == "stamp: gate-check cafe run=41 PRODUCT green MACHINERY red\n")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = gate_check("cafe", which=lambda name: None, fetchers={"rest": _no_gh})
+    check("part B check flag: an unreadable source prints its reason and still exits 0, writing nothing",
+          rc == 0 and out.getvalue().startswith("stamp: gate-check cafe unread (could not read the gate"))
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = gate_check_ref("main", run=lambda *a: "cafe\n" if a == ("git", "rev-parse", "main") else "",
+                            fetchers=world([ci_run], {41: mach_red}))
+    check("part B check flag: the ref is resolved by git rev-parse, then read",
+          rc == 0 and out.getvalue() == "stamp: gate-check cafe run=41 PRODUCT green MACHINERY red\n")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        rc = gate_check("cafe", fetchers=world([tests_ok], {}))
+    seen: list = []
+    rc_main = main(["--gate-check", "abc123"], check=lambda ref: seen.append(ref) or 0)
+    rc_bare = main(["--gate-check"], check=lambda ref: seen.append(ref) or 0)
+    check("part B check flag: main takes --gate-check before the --bump/--title requirement, the ref as given, HEAD bare",
+          rc_main == 0 and rc_bare == 0 and seen == ["abc123", "HEAD"])
+    check("part B check flag null: a pre-umbrella HEAD has no pair",
+          rc == 0 and out.getvalue() == "stamp: gate-check cafe no ci.yml push run (pre-umbrella: rule 2 reads Tests)\n")
 
     # R10-FLY-GH-READ-RETRY carry 6: rule 2's two sources read under gh_read's
     # rule. Each source is driven through its own production function with a
@@ -1495,7 +1557,7 @@ def self_test() -> int:
           _pr.count("args.push_key, args.known_hosts") == 2)
     # rindex: main() is the last function, and these literals also occur in
     # this check's own source above it.
-    _pre = _push_src[_push_src.rindex("    args = ap.parse_args()"):]
+    _pre = _push_src[_push_src.rindex("    args = ap.parse_args(argv)"):]
     _pre = _pre[:_pre.index("    # Rule 1: a fetched, clean checkout")]
     check("push: the key is checked before rule 1, and a problem refuses",
           "problem = push_key_problem(args.push_key, args.known_hosts)" in _pre
@@ -1878,7 +1940,7 @@ def self_test() -> int:
 
     # Where main() calls it, and the null control: --dry-run returns before
     # the commit, so it writes nothing and never reaches the self-check.
-    _main_src = _push_src[_push_src.rindex("    args = ap.parse_args()"):]
+    _main_src = _push_src[_push_src.rindex("    args = ap.parse_args(argv)"):]
     check("claims self-check: main publishes only through publish_stamp, after the tag",
           -1 < _main_src.find('sh("git", "tag", f"v{nxt}")')
           < _main_src.find("return publish_stamp(args, nxt, head)")
@@ -2210,23 +2272,43 @@ def get_rest(path: str, opener=None, sleep=time.sleep) -> dict:
     return json.loads(raw.decode("utf-8"))
 
 
-def tests_gate(head: str, which=shutil.which, fetchers: dict | None = None) -> tuple[bool, str]:
-    """Rule 2's evidence, from gh or from REST: HEAD's ci.yml push `gate`
-    (gate_runs), else the pre-umbrella fallback. Never raises: a source that
-    cannot answer is a not-green verdict carrying its reason, so --allow-red
-    governs 'the gate says red' and 'nothing here can read the gate' alike."""
+def read_gate(head: str, which=shutil.which, fetchers: dict | None = None):
+    """(payload, product runs or None, None), or (None, None, why) when the source cannot answer:
+    rule 2's one read, from gh or from REST. Never raises."""
     source = gate_source(which)
     get = (fetchers or {"gh": get_gh, "rest": get_rest})[source]
     try:
         payload = get(runs_path(head))
-        runs = gate_runs(payload, lambda rid: get(jobs_path(rid)).get("jobs") or [])
+        return payload, product_runs(payload, lambda rid: get(jobs_path(rid)).get("jobs") or [], ci_gate()), None
     except Exception as exc:  # every failure to read is a verdict, never a crash
         stderr = getattr(exc, "stderr", None)  # gh's own complaint, when it is gh
         detail = stderr.strip().splitlines()[-1] if stderr else f"{type(exc).__name__}: {exc}"
-        return False, f"could not read the gate for HEAD via {source}: {detail}"
+        return None, None, f"could not read the gate for HEAD via {source}: {detail}"
+
+
+def tests_gate(head: str, which=shutil.which, fetchers: dict | None = None) -> tuple[bool, str]:
+    """Rule 2's evidence: HEAD's ci.yml push PRODUCT (product_runs), else the pre-umbrella
+    fallback. Never raises: a source that cannot answer is a not-green verdict carrying its
+    reason, so --allow-red governs 'the product is red' and 'nothing here can read it' alike."""
+    payload, runs, why = read_gate(head, which, fetchers)
+    if why:
+        return False, why
     if runs is None:
         return gate_verdict(tests_run_fallback(payload))
-    return gate_verdict(runs, "ci.yml push run's gate")
+    return gate_verdict(runs, "ci.yml push run's PRODUCT")
+
+
+def gate_check(head: str, which=shutil.which, fetchers: dict | None = None) -> int:
+    """--gate-check: the pair, PRODUCT and MACHINERY, of each of HEAD's ci.yml push runs, one
+    line each. Read-only: it writes nothing and exits 0 on every read, an unreadable one included."""
+    _, runs, why = read_gate(head, which, fetchers)
+    if why:
+        print(f"stamp: gate-check {head} unread ({why})")
+    elif runs is None:
+        print(f"stamp: gate-check {head} no ci.yml push run (pre-umbrella: rule 2 reads Tests)")
+    for r in runs or []:
+        print(f"stamp: gate-check {head} run={r['databaseId']} PRODUCT {r['product']} MACHINERY {r['machinery']}")
+    return 0
 
 
 # --- the D6 register, re-recorded before the commit (rule "register") --------
@@ -2932,7 +3014,12 @@ def stamp_hold(armed: bool, key: str | None = None, known_hosts: str | None = No
                   "old enough, or delete it by hand", file=sys.stderr)
 
 
-def main() -> int:
+def gate_check_ref(ref: str, run=None, **read) -> int:
+    """--gate-check's entry: the ref resolved by git (`run`, default `sh`), then `gate_check`."""
+    return gate_check((run or sh)("git", "rev-parse", ref).strip(), **read)
+
+
+def main(argv: "list[str] | None" = None, check=gate_check_ref) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--bump", choices=("patch", "minor", "major"),
                     help="patch or minor; major refuses, pointing at --round-close (decision 0016)")
@@ -2954,10 +3041,15 @@ def main() -> int:
     ap.add_argument("--no-flush", action="store_true",
                     help="do not dispatch the record beat for a window that owes rows; rule 5 "
                          "decides alone")
+    ap.add_argument("--gate-check", nargs="?", const="HEAD", metavar="SHA",
+                    help="print PRODUCT and MACHINERY of each ci.yml push run at SHA (default HEAD); "
+                         "writes nothing, takes no other flag")
     ap.add_argument("--self-test", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
+    if args.gate_check is not None:
+        return check(args.gate_check)
     if not (args.bump or args.round_close is not None) or not args.title:
         ap.error("--bump or --round-close, and --title, are required (or --self-test)")
     why = title_refusal(args.title)
@@ -2995,7 +3087,7 @@ def stamp_run(args) -> int:
     if any(not l.endswith("RELEASE_NOTES.md") for l in dirty):
         raise Refuse(1, f"working tree has changes beyond RELEASE_NOTES.md: {dirty}")
 
-    # Rule 2: HEAD's unscoped gate is green, read through gh or through REST.
+    # Rule 2: HEAD's unscoped PRODUCT is green, read through gh or through REST.
     # One verdict, one refusal, one override, whichever source answered.
     green, why = tests_gate(head)
     if not green:

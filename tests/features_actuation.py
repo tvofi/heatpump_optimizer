@@ -1462,6 +1462,166 @@ R.check(
 )
 
 
+# R11-D12-idle-floor: every surface no flow set-point drives learns its idle
+# draw from the intervals the plan asked nothing of (survey gap G5).
+R.check(
+    "the plan's idle rule by name: neither circuit asked, nothing blocked, and "
+    "IDLE_MARGIN times the reading under the configured minimum (strict: 0.4 kW "
+    "against a 0.5 kW minimum is refused, 0.39 taken); a space or hot-water ask, "
+    "or a blocked meter, is no idle reading",
+    _mr_dr.is_plan_idle_reading(0.39, (0.0, 0.0), 0.5, blocked=False) is True
+    and _mr_dr.is_plan_idle_reading(0.4, (0.0, 0.0), 0.5, blocked=False) is False
+    and _mr_dr.is_plan_idle_reading(0.3, (1.0, 0.0), 0.5, blocked=False) is False
+    and _mr_dr.is_plan_idle_reading(0.3, (0.0, 1.0), 0.5, blocked=False) is False
+    and _mr_dr.is_plan_idle_reading(0.3, (0.0, 0.0), 0.5, blocked=True) is False
+    and _mr_dr.is_plan_idle_reading(0.3, (0.5, 0.0), 0.5, blocked=False) is False
+    and _mr_dr.is_plan_idle_reading(0.3, (0.06, 0.06), 0.5, blocked=False) is False,
+)
+_pi_default = _mr_dr.DrawRange()
+for _pi_k in range(12):
+    _mr_dr.fold(_pi_default, 0.3, (0.0, 0.0), _MrParams(), frozen=False, distorted=False, defrost=False,
+                span=_mr_dr.Span(_SW_S0 + 1800.0 * _pi_k, _SW_S0 + 1800.0 * (_pi_k + 1)))
+R.check(
+    "a span not marked plan_idle keeps the gate rule: twelve asked-nothing readings "
+    "with no flow command learn no idle draw (the default is the flow-set-point "
+    "route, which every caller before this rule took)",
+    len(_pi_default.idle) == 0,
+    f"{list(_pi_default.idle)}",
+)
+
+
+def _pi_day(idle_kw, *, plan_idle, running_kw=None, n_idle=24, command=None):
+    """A day folded with no flow command: ``n_idle`` intervals the plan asked
+    nothing of, metered at ``idle_kw``, then 24 asking 1.5 kW of space metered
+    at ``running_kw`` (default the idle draw: the pump's own controller kept
+    the compressor off)."""
+    d, t = _mr_dr.DrawRange(), _SW_S0
+    for k in range(n_idle + 24):
+        asked = 0.0 if k < n_idle else 1.5
+        drawn = idle_kw if asked == 0.0 or running_kw is None else running_kw
+        _mr_dr.fold(d, drawn, (asked, 0.0), _MrParams(), frozen=False, distorted=False, defrost=False,
+                    command=command, span=_mr_dr.Span(t, t + 1800.0, plan_idle=plan_idle))
+        t += 1800.0
+    return d
+
+
+_pi_on, _pi_off = _pi_day(0.35, plan_idle=True), _pi_day(0.35, plan_idle=False)
+R.check(
+    "a pump idling at 0.35 kW, above RUNNING_FLOOR_KW, on a surface no flow set-point "
+    "drives: the plan's idle intervals learn the idle draw, so the space draw booked "
+    "for an idle reading is 0.0 and none of the 24 idle readings the plan asked space "
+    "of is run evidence; null: the gate rule alone (Span.plan_idle False, no command) learns "
+    "nothing and books the 0.35 kW as running, as before",
+    _pi_on.idle_kw() == 0.35 and _mr_dr.running_kw(_pi_on, 0.35) == 0.0 and _pi_on._evidence() == []
+    and _pi_off.idle_kw() is None and _mr_dr.running_kw(_pi_off, 0.35) == 0.35
+    and len(_pi_off._evidence()) == 24,
+    f"{_pi_on.idle_kw()} {len(_pi_on._evidence())} {_pi_off.idle_kw()} {len(_pi_off._evidence())}",
+)
+_pi_low = _pi_day(0.15, plan_idle=True, running_kw=0.26)
+_pi_few = _pi_day(0.35, plan_idle=True, n_idle=11)
+_pi_cap = _pi_day(0.39, plan_idle=True, running_kw=0.5)
+R.check(
+    "both ends of the idle range: a pump idling at 0.15 kW (under RUNNING_FLOOR_KW / "
+    "IDLE_MARGIN) keeps every run at 0.26 kW, as before; eleven idle readings, one "
+    "short of MIN_IDLE, learn nothing and leave the 0.35 kW runs as evidence; and "
+    "the highest idle the cap takes (0.39 kW on a 0.5 kW minimum) still keeps a run "
+    "drawn at the configured minimum",
+    _pi_low.idle_kw() == 0.15 and len(_pi_low._evidence()) == 24
+    and _pi_few.idle_kw() is None and len(_pi_few._evidence()) == 24
+    and _pi_cap.idle_kw() == 0.39 and len(_pi_cap._evidence()) == 24,
+    f"{_pi_low.idle_kw()} {len(_pi_low._evidence())} {_pi_few.idle_kw()} {_pi_cap.idle_kw()} "
+    f"{len(_pi_cap._evidence())}",
+)
+_pi_run = _pi_day(0.6, plan_idle=True)
+_pi_flow = _pi_day(0.35, plan_idle=False, command=_SW_GATE)
+R.check(
+    "a pump the plan cannot stop, drawing 0.6 kW (over the 0.5 kW minimum) while "
+    "asked nothing, teaches no idle draw; null: a flow-set-point install learns its "
+    "idle from the held gate alone, all 48 intervals of a day held there",
+    _pi_run.idle_kw() is None and len(_pi_run._evidence()) == 24
+    and _pi_flow.idle_kw() == 0.35 and list(_pi_flow.idle) == [0.35] * 48,
+    f"{_pi_run.idle_kw()} {_pi_flow.idle_kw()} {len(_pi_flow.idle)}",
+)
+
+
+def _pi_coord_plan_idle(cfg):
+    """The ``Span.plan_idle`` the coordinator's interval close hands ``draw_range.fold``
+    for an entry ``cfg``: the production call, the fold itself captured."""
+    coord = Coord(FakeHass({}), FakeEntry(data={**_LC_DATA, "heat_pump_power_entity": "sensor.p", **cfg}))
+    coord._measured_power = 0.35
+    coord._pending_prediction = {
+        "when": _ca_dt.now() - timedelta(minutes=30), "split": (0.0, 0.0), "flow_command": None,
+        "predicted_temp": 20.5, "power": 0.0, "space_power": 0.0, "dhw_power": 0.0,
+        "outdoor_temp": 8.0, "indoor_entity": "sensor.indoor"}
+    seen, real = [], _mr_dr.fold
+    _mr_dr.fold = lambda *a, **kw: seen.append(kw["span"].plan_idle)
+    try:
+        coord._record_accuracy()
+    except Exception:  # noqa: BLE001 -- the fold is the call measured; what follows it is not
+        pass
+    finally:
+        _mr_dr.fold = real
+    return seen
+
+
+_PI_FLOW = {"pump_duty_mode": "control", "space_setpoint_entity": "number.flow", "space_setpoint_unit": "flow"}
+R.check(
+    "the coordinator marks the fold's span plan_idle on every surface no flow set-point drives "
+    "(a power switch, an indoor set-point, a heat-curve displace, a frequency write, a flow "
+    "set-point only observed); null: a flow-set-point install keeps the gate rule (plan_idle False)",
+    _pi_coord_plan_idle({"pump_duty_mode": "control", "heat_pump_switch_entity": "switch.hp"}) == [True]
+    and _pi_coord_plan_idle({"pump_duty_mode": "control", "space_setpoint_entity": "climate.hp",
+                             "space_setpoint_unit": "indoor"}) == [True]
+    and _pi_coord_plan_idle({"pump_duty_mode": "control",
+                             "heat_curve_displace_entity": "number.curve"}) == [True]
+    and _pi_coord_plan_idle({**_PI_FLOW, "compressor_freq_entity": "number.hz",
+                             "freq_control_mode": "control"}) == [True]
+    and _pi_coord_plan_idle({**_PI_FLOW, "pump_duty_mode": "observe"}) == [True]
+    and _pi_coord_plan_idle(_PI_FLOW) == [False],
+    f"{_pi_coord_plan_idle(_PI_FLOW)}",
+)
+
+from heatpump_optimizer import const as _pi_c  # noqa: E402
+
+# The surface decision's whole input domain, each axis from the constant that defines it:
+# pump duty x set-point unit (or none) x compressor-frequency write x heat-curve displace.
+_PI_DOMAIN = [
+    (duty, unit, freq, curve)
+    for duty in _pi_c.PUMP_DUTY_MODES
+    for unit in (None, *_pi_c.SPACE_SETPOINT_UNITS)
+    for freq in (None, _pi_c.FREQ_MODE_OBSERVE, _pi_c.FREQ_MODE_CONTROL)
+    for curve in (False, True)
+]
+
+
+def _pi_domain_cfg(duty, unit, freq, curve):
+    cfg = {"pump_duty_mode": duty}
+    if unit is not None:
+        cfg.update(space_setpoint_entity="number.sp", space_setpoint_unit=unit)
+    if freq is not None:
+        cfg.update(compressor_freq_entity="number.hz", freq_control_mode=freq)
+    if curve:
+        cfg["heat_curve_displace_entity"] = "number.curve"
+    return cfg
+
+
+_pi_seen = {row: _pi_coord_plan_idle(_pi_domain_cfg(*row)) for row in _PI_DOMAIN}
+_pi_gate_rows = sorted((row for row, seen in _pi_seen.items() if seen != [True]), key=repr)
+R.check(
+    "census of the coordinator's surface decision over its whole input domain (every pump duty "
+    "x set-point unit or none x frequency write absent/observed/written x heat-curve displace or "
+    "not, 72 installs): only a controlled water set-point (flow or return) with no frequency "
+    "write keeps the gate rule (one fold, plan_idle False), with or without a heat-curve "
+    "displace beside it; every other install's one fold is marked plan_idle",
+    len(_PI_DOMAIN) == 72
+    and all(seen in ([True], [False]) for seen in _pi_seen.values())
+    and _pi_gate_rows == sorted((
+        ("control", unit, freq, curve)
+        for unit in ("flow", "return") for freq in (None, "observe") for curve in (False, True)), key=repr),
+    f"{_pi_gate_rows}",
+)
+
+
 def _sw_level_pass(minute, level, written, drawn=2.0, duty="space", origin="sweep"):
     return _mr_dc_replace(_mr_pass(minute, written=written, drawn=drawn, level=level, duty=duty, origin=origin),
                           band_low_kw=1.0, band_high_kw=4.0)
@@ -1974,6 +2134,182 @@ R.check(
     and [(b._key, b._attr_translation_key) for b in _sw_built if type(b) is _sw_button.PowerResponseSweepButton]
     == [("power_response_sweep", "learning_measure_power_response")],
     f"{[type(b).__name__ for b in _sw_built]}",
+)
+
+
+# --- R11-D12-no-indoor-house: the cold rails with no indoor reading ---------
+R.section("R11-D12-no-indoor-house: the cold rails with no indoor reading")
+from plants import _NH_NOW, _NH_ROOMS_COLD, _NH_ROOMS_WARM, _nh_cycle, _nh_plan  # noqa: E402
+
+# The pump arbiter's cold rails (Carry 0): below COLD_RAIL_C an unknown room
+# counts as cold. With neither an indoor reading nor a room quorum the house is
+# house_level's stand-in -- here the plan's own 21.0, equal to its set-point, so
+# a rail reading it as a room sees no deficit. ``ArbiterInputs.house_measured``
+# is that unknown. Matrix: indoor present/absent x room quorum yes/no, at
+# -15 degC outside with a plan at 21.0. On two zones no room quorum measures
+# the house, since the rooms are no floor's. Each cell drives block_cold_lease,
+# boost's space floor and the hot-water lease past its cap from one real cycle.
+from heatpump_optimizer import pump_arbiter as _nh_pa  # noqa: E402
+from heatpump_optimizer import boost as _nh_boost  # noqa: E402
+_NH_ROOMS_NOQUORUM = {"climate.a": 17.0, "climate.b": None, "climate.c": None}
+
+
+def _nh_rails(indoor, rooms, two_zone=False, outdoor=-15.0, plan_c=21.0):
+    c = _nh_cycle(indoor, rooms, two_zone=two_zone, outdoor=outdoor,
+                  plan=_nh_plan([plan_c] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    inp = c.arbiter_inputs()
+    held = _nh_pa.ArbiterState()
+    held.dhw_since = _NH_NOW - timedelta(hours=2)
+    return (inp.house_measured, _nh_pa.block_cold_lease(inp, _NH_NOW),
+            _nh_boost.block_release_reason(c, "space", _NH_NOW, inp), _nh_pa._leased(inp, held, "dhw", _NH_NOW))
+
+
+_nh_rail_cells = {
+    "indoor 22, quorum": _nh_rails(22.0, _NH_ROOMS_COLD),
+    "indoor 22, no quorum": _nh_rails(22.0, _NH_ROOMS_NOQUORUM),
+    "indoor 20, quorum": _nh_rails(20.0, _NH_ROOMS_WARM),
+    "absent, quorum warm": _nh_rails(None, _NH_ROOMS_WARM),
+    "absent, quorum cold": _nh_rails(None, _NH_ROOMS_COLD),
+    "absent, no quorum": _nh_rails(None, _NH_ROOMS_NOQUORUM),
+    "absent, no rooms": _nh_rails(None, None),
+    "two-zone, absent, quorum warm": _nh_rails(None, _NH_ROOMS_WARM, two_zone=True),
+    "two-zone, indoor 22": _nh_rails(22.0, _NH_ROOMS_WARM, two_zone=True),
+}
+R.check(
+    "R11-D12-no-indoor-house: the cold rails read a stand-in house as unknown -- below -10 degC "
+    "the lease hands space heat back, the space block releases cold and the hot-water lease ends; "
+    "an indoor reading (either quorum) and a room quorum stay the room they measure",
+    _nh_rail_cells == {
+        "indoor 22, quorum": (True, False, None, "dhw"),
+        "indoor 22, no quorum": (True, False, None, "dhw"),
+        "indoor 20, quorum": (True, True, _nh_boost.RELEASE_COLD, None),
+        "absent, quorum warm": (True, False, None, "dhw"),
+        "absent, quorum cold": (True, True, _nh_boost.RELEASE_COLD, None),
+        "absent, no quorum": (False, True, _nh_boost.RELEASE_COLD, None),
+        "absent, no rooms": (False, True, _nh_boost.RELEASE_COLD, None),
+        "two-zone, absent, quorum warm": (False, True, _nh_boost.RELEASE_COLD, None),
+        "two-zone, indoor 22": (True, False, None, "dhw"),
+    },
+    str(_nh_rail_cells),
+)
+
+
+# Carry 978065f9 (R11-D12-no-indoor-learners): the duty-switch learner opens
+# an episode only on a space write with target_demand, the room under the plan.
+# A stand-in house is no room: with no indoor reading and no quorum the cycle
+# holds 21.0, and a plan at 22.0 would read that as demand. The room is
+# ``ArbiterInputs.room_c``, as the rails read it.
+def _nh_demand(indoor, rooms, two_zone=False):
+    c = _nh_cycle(indoor, rooms, two_zone=two_zone)
+    c._optimization_result = _nh_plan([22.0] * 8, start=_NH_NOW - timedelta(minutes=15))
+    held = _nh_pa.ArbiterState()
+    held.written["mode"] = (_nh_pa.pump_mode.MODE_HEAT, _NH_NOW)
+    seen, real = [], _nh_pa.duty_switch.note_mode_write
+    _nh_pa.duty_switch.note_mode_write = lambda learner, now, old, mode, ctx: seen.append(ctx.target_demand)
+    try:
+        _nh_pa._report_write(None, _nh_boost.held_for(c), held, c.arbiter_inputs(), "mode", None, _NH_NOW,
+                             _nh_pa.PumpCommand(mode=_nh_pa.pump_mode.MODE_HEAT, dhw_setpoint=None, space_setpoint=30.0))
+    finally:
+        _nh_pa.duty_switch.note_mode_write = real
+    return seen
+
+
+_nh_demands = {
+    "indoor 21": _nh_demand(21.0, None), "indoor 23": _nh_demand(23.0, None),
+    "absent, quorum cold": _nh_demand(None, _NH_ROOMS_COLD), "absent, quorum warm": _nh_demand(None, _NH_ROOMS_WARM),
+    "absent, no quorum": _nh_demand(None, _NH_ROOMS_NOQUORUM), "absent, no rooms": _nh_demand(None, None),
+    "two-zone, absent, quorum cold": _nh_demand(None, _NH_ROOMS_COLD, two_zone=True),
+}
+R.check(
+    "R11-D12-no-indoor-learners: the duty-switch learner's space demand reads a measured room under the "
+    "plan's 22.0 (indoor 21, a cold quorum) and none from a warm one or from the 21.0 stand-in (no "
+    "quorum, no rooms, two zones)",
+    _nh_demands == {
+        "indoor 21": [True], "indoor 23": [False], "absent, quorum cold": [True], "absent, quorum warm": [False],
+        "absent, no quorum": [False], "absent, no rooms": [False], "two-zone, absent, quorum cold": [False],
+    },
+    str(_nh_demands),
+)
+
+
+# arbiter_inputs reads the disinfection memo by attribute (the payment for the
+# house_measured line): True only on a True memo, never on None.
+_nh_dis = _nh_cycle(None, None)
+_nh_memo = {}
+for _nh_m in (None, False, True):
+    _nh_dis._legionella.disinfect.memo = _nh_m
+    _nh_memo[_nh_m] = _nh_dis.arbiter_inputs().disinfecting
+R.check(
+    "R11-D12-no-indoor-house: the arbiter's disinfecting flag is the legionella guard's memo, True only on True",
+    _nh_memo == {None: False, False: False, True: True},
+    str(_nh_memo),
+)
+
+# Boost's room floor (the space block releases at 15.0 + 0.3 degC) at 5 degC
+# outside: a plan at 15.0 is the stand-in with no quorum, not a room at the floor.
+_NH_ROOMS_FLOOR = {"climate.a": 15.0, "climate.b": 15.2}
+_nh_floor = {k: _nh_rails(i, r, outdoor=5.0, plan_c=15.0)[2] for k, i, r in (
+    ("indoor 15", 15.0, _NH_ROOMS_NOQUORUM), ("absent, quorum at the floor", None, _NH_ROOMS_FLOOR),
+    ("absent, no quorum", None, _NH_ROOMS_NOQUORUM))}
+R.check(
+    "R11-D12-no-indoor-house: boost's room floor releases the space block on a measured house at "
+    "the floor (indoor or room quorum), never on the plan's stand-in",
+    _nh_floor == {"indoor 15": _nh_boost.RELEASE_ROOM, "absent, quorum at the floor": _nh_boost.RELEASE_ROOM,
+                  "absent, no quorum": None},
+    str(_nh_floor),
+)
+
+# The resume test (boost.hold_off's, margins RESUME_OUTDOOR_K and RESUME_ROOM_K)
+# reads the same room. At -9.5 degC, inside the outdoor margin, with a plan at
+# 21.0, a stand-in house keeps the space block released. So does a measured
+# room inside the room margin. Neither releases outside the resume test.
+_nh_resume_q = {}
+for _nh_k, _nh_i, _nh_r in (("indoor 22", 22.0, _NH_ROOMS_COLD), ("indoor 21.2", 21.2, _NH_ROOMS_COLD),
+                            ("absent, quorum warm", None, _NH_ROOMS_WARM), ("absent, no quorum", None, _NH_ROOMS_NOQUORUM)):
+    _nh_c = _nh_cycle(_nh_i, _nh_r, outdoor=-9.5, plan=_nh_plan([21.0] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    _nh_inp = _nh_c.arbiter_inputs()
+    _nh_resume_q[_nh_k] = tuple(_nh_boost.block_release_reason(_nh_c, "space", _NH_NOW, _nh_inp, resume=_nh_x)
+                                for _nh_x in (False, True))
+R.check(
+    "R11-D12-no-indoor-house: the resume test's margins apply to the measured room and leave a stand-in house unknown",
+    _nh_resume_q == {"indoor 22": (None, None), "indoor 21.2": (None, _nh_boost.RELEASE_COLD),
+                     "absent, quorum warm": (None, None), "absent, no quorum": (None, _nh_boost.RELEASE_COLD)},
+    str(_nh_resume_q),
+)
+
+# The merge with main's resume margins (boost.RESUME_ROOM_K, RESUME_OUTDOOR_K):
+# a held-off space block resumes only past each threshold plus its margin, and
+# the stand-in house stays unknown there too. Cells (resume, plain): the room
+# floor 0.2 K above its line (plan 15.5 at 5 degC); the cold lease 0.3 K over a
+# 21.0 plan at -15 degC; and 0.5 K above the cold rail with a warm room.
+def _nh_resume(indoor, rooms, outdoor, plan_c):
+    c = _nh_cycle(indoor, rooms, outdoor=outdoor, plan=_nh_plan([plan_c] * 8, start=_NH_NOW - timedelta(minutes=15)))
+    inp = c.arbiter_inputs()
+    return tuple(_nh_boost.block_release_reason(c, "space", _NH_NOW, inp, resume=r) for r in (True, False))
+
+
+_NH_RAIL_NEAR = _nh_pa.COLD_RAIL_C + 0.5
+_nh_resumes = {
+    "floor, indoor 15.5": _nh_resume(15.5, None, 5.0, 15.5),
+    "floor, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, 5.0, 15.5),
+    "cold, indoor 21.3": _nh_resume(21.3, None, -15.0, 21.0),
+    "cold, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, -15.0, 21.0),
+    "near rail, indoor 23": _nh_resume(23.0, None, _NH_RAIL_NEAR, 21.0),
+    "near rail, absent, no quorum": _nh_resume(None, _NH_ROOMS_NOQUORUM, _NH_RAIL_NEAR, 21.0),
+}
+R.check(
+    "R11-D12-no-indoor-learners x resume margins: a held-off space block's resume test widens a measured "
+    "room's floor and cold lease by their margins, never reads the stand-in as a room at the floor, and "
+    "below the widened rail reads it as unknown (cold)",
+    _nh_resumes == {
+        "floor, indoor 15.5": (_nh_boost.RELEASE_ROOM, None),
+        "floor, absent, no quorum": (None, None),
+        "cold, indoor 21.3": (_nh_boost.RELEASE_COLD, None),
+        "cold, absent, no quorum": (_nh_boost.RELEASE_COLD, _nh_boost.RELEASE_COLD),
+        "near rail, indoor 23": (None, None),
+        "near rail, absent, no quorum": (_nh_boost.RELEASE_COLD, None),
+    },
+    str(_nh_resumes),
 )
 
 

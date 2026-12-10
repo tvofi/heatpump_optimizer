@@ -361,6 +361,7 @@ from .thermal_model import (
     is_sunlit_interval,
     heat_loss_entity_voids,
     learner_newton_step,
+    ROOMS_PARTIAL_FREEZE,
     learner_room_unread,
     mold_safe_room_floor,
     learner_unmetered,
@@ -369,7 +370,7 @@ from .thermal_model import (
     immersion_over,
     plan_step_runs,
     planned_draw_runs,
-    probe_install,
+    flow_setpoint_driven, probe_install,
     partload_factor,
     power_for_heat_per_cop_kw,
 )
@@ -1538,9 +1539,9 @@ async def _async_undo_factory_reset(coord: Any, snap: dict[str, Any]) -> bool:
 #: Which configured entity backs each published temperature -- the table
 #: `_thermal_view` builds its ``reading_ok`` map from. ``ThermalState`` has
 #: constructor defaults (55.0 tank, 40.0 buffer, 22.0 slab, 21.0 either
-#: floor, 5.0 outdoor) and a field is overwritten only when its entity read
-#: OK, so without this map nothing downstream can tell a measurement from a
-#: default that has never moved (#282).
+#: floor, 5.0 outdoor), and a field an entity did not read keeps one or takes
+#: a stand-in (``house_level``, ``tank_levels``): without this map nothing
+#: downstream can tell a measurement from either (#282).
 READING_SOURCES: dict[str, str] = {
     # The indoor thermometer is the upper zone, by the two-zone convention
     # `_update_current_state` states and applies.
@@ -2540,13 +2541,7 @@ def _seed_store(
     trajectory_attr: str,
     now: datetime,
 ) -> float | None:
-    """A tank's level for this cycle: the probe, else the plan's own estimate.
-
-    One seed path for every store (R10-BUFFER-OPENLOOP, D12-s1-01): an ok
-    reading wins; without one the previous plan's ``trajectory_attr`` at the
-    step covering ``now``; ``None`` when neither exists, and the caller then
-    leaves its field as it is rather than fabricate a level.
-    """
+    """A store's level, one seed path for each (R10-BUFFER-OPENLOOP): the probe, else the plan's own."""
     return reading.value if reading.ok else _open_loop_plan_value(result, trajectory_attr, now)
 
 
@@ -2560,8 +2555,7 @@ def combi_tank_seed(
 
     One node, so one seed for both fields: the buffer probe, else the hot water
     probe (the same water), else the previous plan's buffer trajectory, which
-    equals its DHW trajectory in combi. ``_seed_store`` over the DHW reading is
-    that last pair, so the seed path stays the one primitive.
+    equals its DHW trajectory in combi.
     """
     return buffer.value if buffer.ok else _seed_store(dhw, result, "buffer_temp_trajectory", now)
 
@@ -2575,8 +2569,6 @@ def tank_levels(
 ) -> tuple[float | None, float | None]:
     """This cycle's (hot water, buffer) levels; ``None`` leaves a field as it is.
 
-    Without an ok reading a tank is seeded from the previous plan's own
-    trajectory (open-loop propagation); no reading and no plan gives ``None``.
     A combi store is one node, so both carry its one level (carry 6: a measured
     tank wherever either probe reads it); otherwise each tank seeds alone.
     """
@@ -2587,6 +2579,15 @@ def tank_levels(
         _seed_store(dhw, result, "dhw_temp_trajectory", now),
         _seed_store(buffer, result, "buffer_temp_trajectory", now),
     )
+
+
+def house_level(indoor: InputReading, readings: Sequence[rooms.RoomReading], result: OptimizationResult | None,
+                two_zone: bool, now: datetime, held_c: float) -> float:
+    """The indoor reading, else ``rooms.house_c`` over the plan's trajectory of the sensor, else ``held_c``."""
+    if indoor.ok and indoor.value is not None:
+        return indoor.value
+    planned_c = _open_loop_plan_value(result, "upper_temp_trajectory" if two_zone else "room_temp_trajectory", now)
+    return rooms.house_c(readings, two_zone, held_c if planned_c is None else planned_c)
 
 
 def _diagnose_payload(coord: "HeatPumpOptimizerCoordinator") -> tuple[Any, ...]:
@@ -4142,11 +4143,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             defrosting=self._pump_signals.defrosting,
             opt_config=ctx._opt_config,
             draw=self._accuracy.draw,
-            disinfecting=getattr(
-                getattr(self._legionella, "disinfect", None), "memo", None
-            )
-            is True,
+            disinfecting=self._legionella.disinfect.memo is True,
             outdoor_c=frost_hold.outdoor_reading(self._input_health, lambda: forecast_outdoor_now(self._weather_forecast, dt_util.now()), ctx._config),
+            house_measured=self._reading_ok(CONF_INDOOR_TEMP_ENTITY)
+            or rooms.measured_c(rooms.readings_of(self), ctx._thermal_params.two_zone_enabled) is not None,
         )
 
     def diagnostics_state(self) -> CoordinatorDiagnostics:
@@ -5608,6 +5608,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # sample does not poison the following one with a stale baseline.
         self._last_house_sample = replace(_ctx_of(self)._current_state)
         self._last_house_sample_time = now
+        rooms.advance(self, _ctx_of(self)._thermal_params.two_zone_enabled)  # with the baseline, F1
         if previous_state is None or previous_time is None or power is None:
             return None
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
@@ -5642,7 +5643,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         observed = ctx._current_state.room_temperature
         # #2508: no room entity is the raw freeze, so it ranks before the
         # ventilation pass-through below and leaves no counter span clean.
-        raw = learner_room_unread(ctx._config) or self._learning_frozen(
+        raw = learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled)) or self._learning_frozen(
             CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY,
             sample=learning_freeze.Sample.SPACE_HEAT, evidence=_space_evidence(self, self._commanded_split()))
         heat_kw, clean, frozen, fold = _replay_gate(self, interval, span_heat_kw, raw)
@@ -6491,10 +6492,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         prior = ctx._current_state
         state = replace(prior)
         indoor = reader.read(CONF_INDOOR_TEMP_ENTITY)
-        if indoor.ok:
-            state.room_temperature = indoor.value
-            # For two-zone: indoor sensor is typically upper floor
-            state.upper_floor_temperature = indoor.value
+        rooms.record(self, read_rooms(reader, ctx._config.room_temperature_entities))
+        # For two-zone: indoor sensor is typically upper floor
+        state.room_temperature = state.upper_floor_temperature = house_level(
+            indoor, rooms.readings_of(self), self._optimization_result,
+            _ctx_of(self)._thermal_params.two_zone_enabled, dt_util.now(), state.room_temperature)
 
         outdoor = reader.read(CONF_OUTDOOR_TEMP_ENTITY)
         if outdoor.ok:
@@ -6596,8 +6598,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # simulates a tank the parameters no longer model.
             state.wood_tank_temperature = None
         _ctx_of(self).publish(self, state)
-
-        rooms.record(self, read_rooms(reader, ctx._config.room_temperature_entities))
 
         # The four heat-pump signals (v5.3.0), read through the same reader
         # as everything else, so all four appear in this cycle's health with
@@ -8992,12 +8992,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # An away setback sits deliberately below the normal floor this
         # tracker reads (the lowered floor lives only inside the solve's
         # snapshot/unwind envelope), so every vacation, and its recovery,
-        # would read as a comfort miss and wipe the learned bias: the
-        # comfort kind's own reasons. Same for a tripped window detector, a
-        # stale sensor or none (#2508: room and upper zone are 21.0 C
-        # defaults): not the curve's doing. No evidence on such days.
+        # would read as a comfort miss and wipe the learned bias: the comfort kind's own reasons. Same for
+        # a tripped window detector, a stale indoor sensor or none bar a whole room list (#2508): no evidence.
         if (self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, sample=learning_freeze.Sample.COMFORT)
-                or learner_room_unread(ctx._config)) is not None:
+                or learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled))) is not None:
             return
         hour = now.hour + now.minute / 60.0
         try:
@@ -9387,8 +9385,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # exists. Old snapshots still carrying the key are simply ignored.
 
     def _inputs_unhealthy(self) -> str | None:
-        """Why the snapshot inputs are unhealthy this tick, or ``None``."""
-        return self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY)
+        """Why the snapshot inputs are unhealthy this tick, or ``None``; a room list standing in for the indoor sensor is that sensor."""
+        room = learner_room_unread((ctx := _ctx_of(self))._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled))
+        return self._learning_frozen(CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_POWER_ENTITY) or (room if room == ROOMS_PARTIAL_FREEZE else None)
 
     async def _async_watch_learning_drift(self) -> None:
         """The #42 heartbeat: weekly snapshot, daily bias check, rollback."""
@@ -9769,17 +9768,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if pending is not None and pending.get("split") is not None and pairs_interval(_utc_age_seconds(now, pending["when"]) / 3600.0):
             # An unplanned charge is no running space sample (#3760): the pending split's own evidence.
             space_frozen = self._learning_frozen(CONF_POWER_ENTITY, sample=learning_freeze.Sample.SPACE_HEAT, evidence=_space_evidence(self, pending["split"]))
-            draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification"))
+            draw_range.fold(self._accuracy.draw, self._measured_power, pending["split"], ctx._thermal_params, frozen=space_frozen is not None, distorted=_cop_fold_blocked(self), defrost=defrost_window.any_defrost, command=pending.get("flow_command"), ceiling_frozen=_ceiling_frozen(self), span=draw_range.Span(pending["when"].timestamp(), now.timestamp(), heat_energy.ran_hot_water(heat_energy.meter_of(self).attribution(pending["split"])), pending.get("mode") == "system_identification", not flow_setpoint_driven(ctx._config)))
 
         # T5 #16: settle every matured lead-time promise against the same
         # measured temperature the one-step sample below uses. The window
         # is the sampling cadence itself — score only on the default
         # half-hour and every bucket whose lead is not a multiple of a
-        # coarser configured interval starves forever. A stale, frozen or
-        # unconfigured (#2508: the 21.0 C default) indoor sensor scores no
-        # room: none is a measurement, and an EWMA poisoned persists weeks.
+        # coarser configured interval starves forever. A stale, frozen or unconfigured indoor sensor bar a
+        # whole room list (#2508) scores no room: none is its measurement; an EWMA poisoned persists weeks.
         interval_h = ctx._config.optimization_interval / 60.0
-        actual_now = None if learner_room_unread(ctx._config) else ctx._current_state.room_temperature
+        actual_now = None if learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled)) else ctx._current_state.room_temperature
         indoor_frozen = self._learning_frozen(CONF_INDOOR_TEMP_ENTITY)
         if actual_now is not None and indoor_frozen is None:
             self._accuracy.score_lead_predictions(
@@ -9980,7 +9978,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._accuracy.note_promise(  # R9-UX-6: the day-ahead replay's promise, on the draw the pump takes
             solve_time, dt_h, trajectory, space, result.dhw_power_schedule, result.prices,
         )
-        for lead in LEAD_BUCKETS:
+        partial = learner_room_unread(ctx._config, rooms.whole_since(self, ctx._thermal_params.two_zone_enabled)) == ROOMS_PARTIAL_FREEZE
+        for lead in () if partial else LEAD_BUCKETS:  # no lead promise from a house a partial room list set
             idx = int(round(lead / dt_h))
             if 0 < idx < len(trajectory):
                 self._accuracy.note_lead_prediction(

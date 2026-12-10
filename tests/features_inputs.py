@@ -300,6 +300,200 @@ R.check(
 )
 
 
+# --- R11-D12-no-indoor-house: with no indoor reading, what the house is ------
+# P2-G1 (D12 survey pass 2): with no indoor reading ``state.room_temperature``
+# kept ThermalState's 21.0 default, and the solve's start, the room lift's
+# house, the space-pump rail and away's recovery read it as the house.
+# ``coordinator.house_level`` is now the one seed. It takes the indoor reading.
+# Without one it takes the room list's mean under its quorum (``rooms.house_c``,
+# single zone only). Without that it takes the previous plan's trajectory of
+# the indoor sensor, as a tank is seeded, and with none of them the value held.
+R.section("R11-D12-no-indoor-house: the house with no indoor reading")
+from heatpump_optimizer import coordinator as _nh_cm  # noqa: E402
+from heatpump_optimizer import rooms as _nh_rooms  # noqa: E402
+from heatpump_optimizer import away as _nh_away  # noqa: E402
+from heatpump_optimizer.inputs import InputReading as _NhReading  # noqa: E402
+from plants import _NH_NOW, _NH_ROOMS_COLD, _NH_ROOMS_WARM, _nh_await, _nh_cycle, _nh_plan  # noqa: E402
+
+
+def _nh_room(entity, temp, target, problem=None):
+    """One room thermostat's reading, in heat mode."""
+    return _nh_rooms.RoomReading(entity_id=entity, temperature_c=temp, target_c=target,
+                                 hvac_mode="heat", problem=problem)
+
+
+_NH_OK = _NhReading(key="indoor", entity_id="sensor.indoor", value=19.0)
+_NH_ABSENT = _NhReading(key="indoor", entity_id=None, problem="not_configured")
+_NH_STALE = _NhReading(key="indoor", entity_id="sensor.indoor", value=19.0, problem="stale")
+_NH_COLD = (_nh_room("climate.a", 17.0, 22.0), _nh_room("climate.b", 17.5, 22.0))
+_NH_WARM = (_nh_room("climate.a", 22.5, 22.0), _nh_room("climate.b", 23.0, 22.0))
+_NH_NOQUORUM = (_nh_room("climate.a", 17.0, 22.0), _nh_room("climate.b", None, 22.0, problem="stale"),
+                _nh_room("climate.c", None, 22.0, problem="unavailable"))
+
+
+_NH_PLAN = _nh_plan([20.0, 20.4, 20.8])
+_NH_PLAN_2Z = _nh_plan([20.0, 20.4, 20.8], upper=[19.5, 19.7, 19.9])
+_NH_AT = _NH_NOW + timedelta(minutes=20)
+_nh_rows = {
+    "indoor ok, rooms cold": _nh_cm.house_level(_NH_OK, _NH_COLD, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, rooms cold": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, rooms warm": _nh_cm.house_level(_NH_ABSENT, _NH_WARM, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, one room": _nh_cm.house_level(_NH_ABSENT, _NH_COLD[:1], None, False, _NH_AT, 21.5),
+    "stale, rooms cold": _nh_cm.house_level(_NH_STALE, _NH_COLD, None, False, _NH_AT, 21.5),
+    "absent, no quorum, plan": _nh_cm.house_level(_NH_ABSENT, _NH_NOQUORUM, _NH_PLAN, False, _NH_AT, 21.5),
+    "absent, no quorum, no plan": _nh_cm.house_level(_NH_ABSENT, _NH_NOQUORUM, None, False, _NH_AT, 21.5),
+    "absent, no rooms, plan": _nh_cm.house_level(_NH_ABSENT, (), _NH_PLAN, False, _NH_AT, 21.5),
+    "stale, no rooms, no plan": _nh_cm.house_level(_NH_STALE, (), None, False, _NH_AT, 21.5),
+    "two-zone, rooms cold, plan": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN_2Z, True, _NH_AT, 21.5),
+    "two-zone, plan without floors": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, _NH_PLAN, True, _NH_AT, 21.5),
+    "two-zone, rooms cold, no plan": _nh_cm.house_level(_NH_ABSENT, _NH_COLD, None, True, _NH_AT, 21.5),
+    "two-zone, indoor ok": _nh_cm.house_level(_NH_OK, _NH_COLD, _NH_PLAN_2Z, True, _NH_AT, 21.5),
+}
+R.check(
+    "R11-D12-no-indoor-house: the house is the indoor reading; without one the rooms' mean "
+    "under quorum on one zone; without that the previous plan's sensor trajectory at the "
+    "covering step (the upper floor's on a two-zone model); else the value held, never a default",
+    _nh_rows == {
+        "indoor ok, rooms cold": 19.0, "absent, rooms cold": 17.25, "absent, rooms warm": 22.75,
+        "absent, one room": 17.0, "stale, rooms cold": 17.25, "absent, no quorum, plan": 20.4,
+        "absent, no quorum, no plan": 21.5, "absent, no rooms, plan": 20.4,
+        "stale, no rooms, no plan": 21.5, "two-zone, rooms cold, plan": 19.7,
+        "two-zone, plan without floors": 21.5, "two-zone, rooms cold, no plan": 21.5,
+        "two-zone, indoor ok": 19.0,
+    },
+    str(_nh_rows),
+)
+
+
+_nh_cyc = {
+    "indoor 21, rooms cold": _nh_cycle(21.0, _NH_ROOMS_COLD),
+    "absent, rooms cold": _nh_cycle(None, _NH_ROOMS_COLD),
+    "absent, rooms warm": _nh_cycle(None, _NH_ROOMS_WARM),
+    "stale indoor, rooms cold": _nh_cycle(21.0, _NH_ROOMS_COLD, stale=True),
+    "absent, no rooms, plan": _nh_cycle(None, None, plan=_nh_plan([20.0, 20.6])),
+    "absent, no rooms, no plan": _nh_cycle(None, None),
+    "two-zone, rooms cold, no plan": _nh_cycle(None, _NH_ROOMS_COLD, two_zone=True),
+}
+R.check(
+    "R11-D12-no-indoor-house: one real input read writes the house to the room and the upper "
+    "floor; the climate entity's flag stays the indoor thermometer's (False with no fresh "
+    "reading); indoor 21 is the null control, 21.0 with no source the unchanged default",
+    {k: c._nh_err is None and c._nh for k, c in _nh_cyc.items()} == {
+        "indoor 21, rooms cold": (21.0, 21.0, True),
+        "absent, rooms cold": (17.25, 17.25, False),
+        "absent, rooms warm": (22.75, 22.75, False),
+        "stale indoor, rooms cold": (17.25, 17.25, False),
+        "absent, no rooms, plan": (20.0, 20.0, False),
+        "absent, no rooms, no plan": (21.0, 21.0, False),
+        "two-zone, rooms cold, no plan": (21.0, 21.0, False),
+    },
+    str({k: (c._nh_err, c._nh) for k, c in _nh_cyc.items()}),
+)
+
+# Readers. The solve's start state and the room lift's house (lift on and off):
+# rooms 17/17.5 against 22.5/23 with no indoor sensor must move both.
+
+
+def _nh_solve(c):
+    midnight = _NH_NOW.replace(hour=0)
+    c._prices = [{"total": 0.6 + 0.5 * (h % 12) / 12.0, "level": "NORMAL",
+                  "starts_at": (midnight + timedelta(hours=h)).isoformat()} for h in range(48)]
+    _nh_await(c, "async_run_optimization")
+    r = c._optimization_result
+    held = _nh_rooms.lift_of(c)
+    return (None if r is None else round(r.room_temp_trajectory[0], 2),
+            None if held is None else (round(held.anchor_c, 2), held.gate))
+
+
+_nh_solves = {
+    name: _nh_solve(_nh_cycle(indoor, rooms, room_lift_enabled=lift))
+    for name, indoor, rooms, lift in (
+        ("absent, cold, lift on", None, _NH_ROOMS_COLD, True),
+        ("absent, warm, lift on", None, _NH_ROOMS_WARM, True),
+        ("absent, cold, lift off", None, _NH_ROOMS_COLD, False),
+        ("indoor 21, cold, lift on", 21.0, _NH_ROOMS_COLD, True),
+    )
+}
+R.check(
+    "R11-D12-no-indoor-house: the solve starts from the rooms' mean with no indoor sensor, "
+    "and the lift anchors on it (house less the 19.0 floor); lift off gates 'disabled'; the "
+    "indoor reading wins with rooms cold",
+    _nh_solves == {
+        "absent, cold, lift on": (17.25, (-1.75, None)),
+        "absent, warm, lift on": (22.75, (3.75, None)),
+        "absent, cold, lift off": (17.25, (0.0, "disabled")),
+        "indoor 21, cold, lift on": (21.0, (2.0, None)),
+    },
+    str(_nh_solves),
+)
+
+# Away's recovery estimate reads the published state: a cold house needs hours,
+# a warm one none.
+_nh_rec = {
+    k: _nh_away.estimate_recovery_hours(
+        _nh_cyc[k]._thermal_model, getattr(_nh_cyc[k], "_ctx", _nh_cyc[k])._current_state, 21.0, 5.0)
+    for k in ("absent, rooms cold", "absent, rooms warm")
+}
+R.check(
+    "R11-D12-no-indoor-house: away's recovery estimate reads the rooms' house: hours from "
+    "17.25 degC, none from 22.75 degC",
+    _nh_rec["absent, rooms cold"] > 0.0 and _nh_rec["absent, rooms warm"] == 0.0,
+    str(_nh_rec),
+)
+
+# The space-pump rail: no heat planned, 5 degC outside; a house near the 19.0
+# floor keeps the pump on, a warm one lets it trim; no pump mapped, no write.
+
+
+def _nh_rail(rooms, pump=True):
+    # An idle plan covering now (rooms present, so it seeds nothing).
+    c = _nh_cycle(None, rooms, plan=_nh_plan([20.0] * 8, start=_NH_NOW - timedelta(minutes=15)),
+                  **({"space_circulation_pump_entity": "switch.space"} if pump else {}))
+    calls = []
+
+    async def _spy(hass, entry, config, which, on, reason):
+        calls.append((which, on, reason))
+
+    real = _nh_cm.circulation.command
+    _nh_cm.circulation.command = _spy
+    try:
+        _nh_await(c, "_async_drive_pumps")
+    finally:
+        _nh_cm.circulation.command = real
+    return [(on, reason.split(" within")[0].split(";")[0]) for which, on, reason in calls if which == _nh_cm.circulation.SPACE]
+
+
+_nh_rail_rows = {
+    "cold": _nh_rail(_NH_ROOMS_COLD), "warm": _nh_rail(_NH_ROOMS_WARM),
+    "no pump": _nh_rail(_NH_ROOMS_COLD, pump=False),
+}
+R.check(
+    "R11-D12-no-indoor-house: the space-pump rail reads the rooms' house: on near the floor, "
+    "trimmed when warm, nothing written with no pump mapped",
+    _nh_rail_rows == {
+        "cold": [(True, "a zone is")],
+        "warm": [(False, "provably idle and warm")],
+        "no pump": [],
+    },
+    str(_nh_rail_rows),
+)
+
+# The curve learner's comfort evidence: a whole room list stands in for the
+# indoor sensor (R11-D12-no-indoor-learners), one unusable room does not.
+_nh_curve = {}
+for _nh_k, _nh_ind, _nh_rl in (("absent", None, _NH_ROOMS_COLD), ("indoor 21", 21.0, _NH_ROOMS_COLD),
+                               ("absent, a room unread", None, {**_NH_ROOMS_COLD, "climate.c": None})):
+    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True)
+    _nh_curve[_nh_k] = _nh_c._curve_day_worst
+R.check(
+    "R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room "
+    "list with no indoor sensor (17.25 less the 19.0 floor), from the indoor reading with one, "
+    "and nothing while a room of the list is unread",
+    _nh_curve == {"absent": -1.75, "indoor 21": 2.0, "absent, a room unread": None},
+    str(_nh_curve),
+)
+
+
 R.section("R11-D12-wood-plant Part A: the mix law's no-mix guard and the rises the pump's own heat explains")
 # Design 3047aee6 (approved at 7a6cec5d) W1a and W6b-d. The owner is external_heat (the guard in
 # ExternalHeatDetector._update_displacement, the flags through refused_rises); the coordinator only

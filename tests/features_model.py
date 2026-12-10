@@ -399,6 +399,317 @@ R.check("a baseline key reads as its bucket and curve, writes back as itself, an
         and (_cm_law.lift_curve(None), _cm_law.lift_curve(_cm_model().params.cop_map)) == ("lift", "maplift"),
         f"{[_cm_law.baseline_bucket(k) for k in _CM_KEYS]} {_cm_unknown}")
 
+
+# --- R11-D12-no-indoor-learners: the learners' evidence with no indoor sensor --
+# Design ec9e6994aa: with no indoor entity, a single-zone model and a room list,
+# the house learner, curve comfort, the one-step and lead-time accuracy, and the
+# drift watch's input health read the whole list's mean. They do so only while
+# every room reads usably at both ends of the interval (``rooms.whole_since``).
+# Else the rooms-partial freeze; no list or two-zone keeps not_configured.
+R.section("R11-D12-no-indoor-learners: the learners' evidence with no indoor sensor")
+import asyncio as _nl_aio  # noqa: E402
+from datetime import datetime as _NlDatetime, timedelta  # noqa: E402
+
+from harness import UTC as _NL_UTC  # noqa: E402
+from plants import _t2_coord  # noqa: E402
+from homeassistant.util import dt as _nl_dt  # noqa: E402
+from heatpump_optimizer import coordinator as _nl_cm  # noqa: E402
+from heatpump_optimizer import rooms as _nl_rooms  # noqa: E402
+from heatpump_optimizer.const import CONF_ROOM_TEMPERATURE_ENTITIES as _NL_KEY  # noqa: E402
+from heatpump_optimizer.optimizer import OptimizationResult as _NlResult  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalState as _NlState  # noqa: E402
+from heatpump_optimizer import sysid as _nl_sysid  # noqa: E402
+from heatpump_optimizer import thermal_model as _nl_tm  # noqa: E402
+from heatpump_optimizer.snapshots import BIAS_TRIP_DAYS as _NL_TRIP  # noqa: E402
+
+
+def _nl_plan(room, start):
+    """A plan whose room trajectory is ``room`` from ``start``, 15 min steps."""
+    n = len(room)
+    return _NlResult(
+        power_schedule=[0.0] * n, room_temp_trajectory=list(room), slab_temp_trajectory=list(room),
+        timestamps=[start + timedelta(minutes=15 * i) for i in range(n)], prices=[0.0] * n,
+        predicted_cost=0.0, baseline_cost=0.0, predicted_savings=0.0, savings_percentage=0.0,
+        optimal_setpoints=list(room), status="optimal",
+    )
+
+
+_NL_PARTIAL, _NL_UNCONF = _nl_tm.ROOMS_PARTIAL_FREEZE, _nl_tm.INDOOR_UNCONFIGURED_FREEZE
+
+
+def _nl_list(temps):
+    """A room list: a float reads, None is a stale room."""
+    return tuple(_nl_rooms.RoomReading(entity_id=f"climate.r{i}", temperature_c=t, target_c=22.0, hvac_mode="heat",
+                                 problem=None if t is not None else "stale")
+                 for i, t in enumerate(temps))
+
+
+# The list cases, at the design's two ends: one room and twenty.
+_NL_ONE, _NL_ONE_OFF = _nl_list([20.9]), _nl_list([None])
+_NL_20 = _nl_list([20.4, 21.4] * 10)
+_NL_20_11 = _nl_list([20.4, 21.4] * 5 + [20.9] + [None] * 9)
+_NL_20_9 = _nl_list([20.4, 21.4] * 4 + [20.9] + [None] * 11)
+_nl_whole = {
+    "one read": _nl_rooms.whole_c(_NL_ONE, False), "one unread": _nl_rooms.whole_c(_NL_ONE_OFF, False),
+    "20 whole": _nl_rooms.whole_c(_NL_20, False), "11 of 20 (quorum)": _nl_rooms.whole_c(_NL_20_11, False),
+    "9 of 20": _nl_rooms.whole_c(_NL_20_9, False), "20 whole, two-zone": _nl_rooms.whole_c(_NL_20, True),
+    "no list": _nl_rooms.whole_c((), False),
+}
+R.check(
+    "R11-D12-no-indoor-learners: rooms.whole_c is the whole list's mean, and rooms.house_c's "
+    "when whole; None with one room unusable, quorum met or not, on a two-zone model, or no list",
+    {k: None if v is None else round(v, 9) for k, v in _nl_whole.items()} == {
+        "one read": 20.9, "one unread": None, "20 whole": 20.9, "11 of 20 (quorum)": None,
+        "9 of 20": None, "20 whole, two-zone": None, "no list": None,
+    } and _nl_whole["20 whole"] == _nl_rooms.house_c(_NL_20, False, 0.0)
+    and _nl_rooms.house_c(_NL_20_11, False, 0.0) is not None,
+    str(_nl_whole),
+)
+_nl_pred = {
+    (indoor, whole): _nl_tm.learner_room_unread({"indoor_temp_entity": "sensor.indoor"} if indoor else {}, whole)
+    for indoor in (True, False) for whole in (None, True, False)
+}
+R.check(
+    "R11-D12-no-indoor-learners: learner_room_unread: an indoor entity answers None whatever the "
+    "list; without one, no list evidence (None) is not_configured, whole None, partial rooms_partial; "
+    "config None invents nothing",
+    _nl_pred == {(True, None): None, (True, True): None, (True, False): None,
+                 (False, None): _NL_UNCONF, (False, True): None, (False, False): _NL_PARTIAL}
+    and _nl_tm.learner_room_unread(None, False) is None,
+    str(_nl_pred),
+)
+
+_NL_T1 = _NlDatetime(2026, 2, 1, 3, 0, 0, tzinfo=_NL_UTC)  # dark: the house learner replays only dark intervals
+_NL_STATE = _NlState(room_temperature=21.0, upper_floor_temperature=21.0, lower_floor_temperature=20.0,
+                         slab_temperature=27.0, outdoor_temperature=-5.0)
+_NL_TWO_ZONE = {"upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0,
+                "lower_floor_temp_entity": "sensor.lower"}
+
+
+def _nl_coord(opening, now, *, indoor=False, two_zone=False, **config):
+    """A coordinator one interval (0.5 h to _NL_T1) after a baseline at which the list
+    read ``opening``; it reads ``now`` at _NL_T1. The house is the whole mean, as
+    ``house_level`` writes it, else 20.9 (the indoor reading, or a stand-in)."""
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True, **(_NL_TWO_ZONE if two_zone else {}), **config}
+    if indoor:
+        cfg["indoor_temp_entity"] = "sensor.indoor"
+    if now:
+        cfg[_NL_KEY] = [r.entity_id for r in now]
+    c = _t2_coord(**cfg)
+    c._current_state = replace(_NL_STATE)
+    _nl_rooms.record(c, opening or ())
+    _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
+    try:
+        c._close_fabric_interval()  # the baseline, and the list's bit beside it (F1)
+    finally:
+        _nl_dt.freeze(None)
+    _nl_rooms.record(c, now or ())
+    house = _nl_rooms.whole_c(now or (), two_zone)
+    observed = 20.9 if house is None else house
+    c._current_state = replace(_NL_STATE, room_temperature=observed, upper_floor_temperature=observed)
+    c._current_action = {"power": 2.0}
+    c._mode = _nl_cm.MODE_AUTO
+    return c
+
+
+def _nl_at(c, call):
+    _nl_dt.freeze(_NL_T1)
+    try:
+        return call()
+    finally:
+        _nl_dt.freeze(None)
+
+
+def _nl_outputs(c):
+    """Every output the design names, for one coordinator, at _NL_T1."""
+    ctx = getattr(c, "_ctx", c)
+    out = {"health": c._inputs_unhealthy()}
+    # Curve comfort: a day's margin recorded or not (before the close, as the cycle runs it).
+    _nl_at(c, lambda: c._track_curve_comfort(_NL_T1))
+    out["curve"] = c._curve_day_worst is not None
+    # One-step sample and lead score: a promise 0.6 K warm settles now.
+    c._accuracy.note_lead_prediction(_NL_T1, 3.0, ctx._current_state.room_temperature + 0.6)
+    c._pending_prediction = {"when": _NL_T1 - timedelta(minutes=30), "predicted_temp": 21.0, "power": 2.0}
+    _nl_at(c, c._record_accuracy)
+    sample = c._accuracy.samples[-1] if c._accuracy.samples else None
+    out["sample"] = None if sample is None or sample.actual_temp is None else round(sample.actual_temp, 6)
+    out["lead scored"] = not c._accuracy.lead_pending
+    # The house learner, last: its interval is the one the rig closed.
+    interval = _nl_at(c, c._close_fabric_interval)
+    clean = _nl_at(c, lambda: _nl_aio.run(c._async_learn_house_heat_loss(interval)))
+    out["house"] = (c._house_heat_loss_samples, c._learner_freezes.last, clean)
+    out["sysid"] = _nl_sysid.hold_reason(getattr(c, "_pump_signals", None), None, ctx._config, _NL_T1)
+    return out
+
+
+_NL_ROWS = {  # the design's D12 matrix rows 1-10
+    "1 indoor, no list": dict(opening=None, now=None, indoor=True),
+    "2 indoor, list whole": dict(opening=_NL_20, now=_NL_20, indoor=True),
+    "2 indoor, list partial": dict(opening=_NL_20_11, now=_NL_20_11, indoor=True),
+    "3 no indoor, no list": dict(opening=None, now=None),
+    "4 one room read": dict(opening=_NL_ONE, now=_NL_ONE),
+    "5 one room unread": dict(opening=_NL_ONE, now=_NL_ONE_OFF),
+    "6 20 rooms whole": dict(opening=_NL_20, now=_NL_20),
+    "7 11 of 20 (quorum)": dict(opening=_NL_20_11, now=_NL_20_11),
+    "8 9 of 20": dict(opening=_NL_20_9, now=_NL_20_9),
+    "9 whole now, partial at baseline": dict(opening=_NL_20_11, now=_NL_20),
+    "10 two-zone, list whole": dict(opening=_NL_20, now=_NL_20, two_zone=True),
+}
+_nl_rows = {k: _nl_outputs(_nl_coord(**v)) for k, v in _NL_ROWS.items()}
+_NL_LEARNS = {"health": None, "curve": True, "sample": 20.9, "lead scored": True, "house": (1, None, True)}
+_NL_HELD = {"health": _NL_PARTIAL, "curve": False, "sample": None, "lead scored": False,
+            "house": (0, _NL_PARTIAL, False), "sysid": _NL_UNCONF}
+_NL_UNSET = {"health": None, "curve": False, "sample": None, "lead scored": False,
+             "house": (0, _NL_UNCONF, False), "sysid": _NL_UNCONF}
+R.check(
+    "R11-D12-no-indoor-learners: the D12 matrix (indoor x list x quorum x zones), each output: "
+    "an indoor install learns from its sensor whatever the list (rows 1-2); no indoor and no "
+    "list, or two-zone, stays not_configured with healthy inputs (3, 10); one room or twenty "
+    "whole at both ends learn from the mean -- house fold, curve day, one-step sample 20.9, lead "
+    "scored, span clean (4, 6); one room unusable, quorum met or not, or partial at the baseline "
+    "learn nothing and the day is unhealthy (5, 7-9; 9 leaves the counter span unclean, F2); the "
+    "experiment holds as not_configured on every no-indoor row (R2)",
+    _nl_rows == {
+        "1 indoor, no list": {**_NL_LEARNS, "sysid": None},
+        "2 indoor, list whole": {**_NL_LEARNS, "sysid": None},
+        "2 indoor, list partial": {**_NL_LEARNS, "sysid": None},
+        "3 no indoor, no list": _NL_UNSET,
+        "4 one room read": {**_NL_LEARNS, "sysid": _NL_UNCONF},
+        "5 one room unread": _NL_HELD,
+        "6 20 rooms whole": {**_NL_LEARNS, "sysid": _NL_UNCONF},
+        "7 11 of 20 (quorum)": _NL_HELD,
+        "8 9 of 20": _NL_HELD,
+        "9 whole now, partial at baseline": _NL_HELD,
+        "10 two-zone, list whole": _NL_UNSET,
+    },
+    "\n".join(f"{k}: {v}" for k, v in _nl_rows.items()),
+)
+
+
+# F1: the list's bit advances with the fabric baseline, in ``_close_fabric_interval``,
+# and nowhere else: a refresh that reads the list between two closes moves neither.
+def _nl_f1():
+    c = _nl_coord(_NL_20, _NL_20)  # a whole baseline
+    seen = {"baseline whole": (_nl_rooms.whole_since(c, False), c._last_house_sample_time)}
+    _nl_rooms.record(c, _NL_20_11)  # a refresh reads a room unusable, no close
+    seen["refresh, partial"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    _nl_rooms.record(c, _NL_20)  # the next refresh, whole again: the baseline was not moved
+    seen["refresh, whole"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    _nl_rooms.record(c, _NL_20_11)
+    _nl_at(c, c._close_fabric_interval)  # a close on a partial list
+    _nl_rooms.record(c, _NL_20)
+    seen["closed partial, now whole"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    _nl_at(c, c._close_fabric_interval)  # the interval closing now opened partial
+    seen["one more close"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    _nl_dt.freeze(_NL_T1 + timedelta(hours=0.5))
+    try:
+        c._close_fabric_interval()
+    finally:
+        _nl_dt.freeze(None)
+    seen["two closes whole"] = (_nl_rooms.whole_since(c, False), c._last_house_sample_time)
+    return seen
+
+
+_nl_f1_seen = _nl_f1()
+_NL_T0 = _NL_T1 - timedelta(hours=0.5)
+R.check(
+    "R11-D12-no-indoor-learners F1: the list's baseline bit and the house sample advance "
+    "together, at a close only: a refresh reading a room unusable and then whole again leaves "
+    "the baseline whole; a close on a partial list makes the next interval partial until a "
+    "close on a whole one opens the interval after it",
+    _nl_f1_seen == {
+        "baseline whole": (True, _NL_T0), "refresh, partial": (False, _NL_T0),
+        "refresh, whole": (True, _NL_T0), "closed partial, now whole": (True, _NL_T1),
+        "one more close": (False, _NL_T1),
+        "two closes whole": (True, _NL_T1 + timedelta(hours=0.5)),
+    },
+    str(_nl_f1_seen),
+)
+
+
+# Row 11: lead filing (design-verdict 326001f137, fixer note 1). At rooms partial the
+# solve files no room lead promise; the tank's lead record and the day-ahead
+# replay's promise are filed as on every other install (the replay's measured
+# line is the one-step sample, which the gate above already withholds).
+def _nl_file(opening, now, **kw):
+    c = _nl_coord(opening, now, **kw)
+    c._dhw_probe_temperature = lambda: 50.0
+    mid = _NL_T1.replace(hour=0)  # PROMISE_HOUR: the solve that files the day's promise
+    plan = replace(_nl_plan([20.9] * 100, mid), dhw_temp_trajectory=[50.0 + 0.01 * i for i in range(100)])
+    _nl_at(c, lambda: c._file_lead_predictions(plan, mid))
+    return (len(c._accuracy.lead_pending), list(c._dhw_accuracy.lead_pending), sorted(c._accuracy.promises))
+
+
+_nl_files = {k: _nl_file(**_NL_ROWS[k]) for k in (
+    "1 indoor, no list", "3 no indoor, no list", "6 20 rooms whole", "7 11 of 20 (quorum)",
+    "9 whole now, partial at baseline")}
+_nl_tank, _nl_promise = _nl_files["1 indoor, no list"][1], _nl_files["1 indoor, no list"][2]
+R.check(
+    "R11-D12-no-indoor-learners row 11: at rooms partial no room lead promise is filed; an "
+    "indoor install, a no-list install and a whole list file every bucket; the tank's lead "
+    "record and the replay's promise are identical on every row",
+    {k: v[0] for k, v in _nl_files.items()} == {
+        "1 indoor, no list": 5, "3 no indoor, no list": 5, "6 20 rooms whole": 5,
+        "7 11 of 20 (quorum)": 0, "9 whole now, partial at baseline": 0}
+    and len(_nl_tank) == 5 and len(_nl_promise) == 1
+    and all(v[1] == _nl_tank and v[2] == _nl_promise for v in _nl_files.values()),
+    str({k: (v[0], len(v[1]), v[2]) for k, v in _nl_files.items()}),
+)
+
+
+# Row 12 (R1): the drift watch. A model 0.6 K warm against a whole list for six
+# days alarms and justifies the rollback. One partial heartbeat (the first,
+# before any sample, which takes the weekly snapshot) still alarms. The snapshot
+# is then tagged unhealthy, which best_restore skips, and no rollback is
+# justified (fixer note 2: indoor parity). The indoor install is
+# the null control; no list and no indoor is today's: no sample, no alarm.
+def _nl_drift(opening, now, partial_first=False, **kw):
+    c = _nl_coord(opening, now, **kw)
+    c._snapshots_loaded = True
+    alarm_day = None
+    for d in range(6):
+        for k in range(12):
+            at = _NL_T1 + timedelta(days=d, hours=2 * k)
+            c._pending_prediction = {"when": at - timedelta(minutes=30), "predicted_temp": 21.5, "power": 2.0}
+            _nl_dt.freeze(at)
+            try:
+                if partial_first and d == 0 and k == 0:
+                    _nl_rooms.record(c, _NL_20_11)
+                if k in (0, 11):  # two heartbeats a day: the day's health is worst-of-day
+                    _nl_aio.run(c._async_watch_learning_drift())
+                    _nl_rooms.record(c, now or ())
+                c._record_accuracy()
+            finally:
+                _nl_dt.freeze(None)
+        if alarm_day is None and c._snapshot_ring.alarmed:
+            alarm_day = d + 1
+    ring = c._snapshot_ring
+    bias = c._accuracy.temperature_bias()
+    return (None if bias is None else round(bias, 6), alarm_day, ring.auto_rollback_justified,
+            [(snap["healthy"], snap["unhealthy_input"]) for snap in ring.snapshots])
+
+
+_nl_drifts = {
+    "indoor (null control)": _nl_drift(None, None, indoor=True),
+    "no indoor, no list (today)": _nl_drift(None, None),
+    "20 rooms whole": _nl_drift(_NL_20, _NL_20),
+    "20 rooms, one partial heartbeat": _nl_drift(_NL_20, _NL_20, partial_first=True),
+}
+R.check(
+    "R11-D12-no-indoor-learners row 12: the drift watch alarms on day "
+    f"{_NL_TRIP} on a whole list as on an indoor sensor, rollback justified, snapshot healthy; "
+    "a partial heartbeat alarms with the snapshot tagged rooms_partial and no rollback; no "
+    "list and no indoor never alarms",
+    _nl_drifts == {
+        "indoor (null control)": (0.6, _NL_TRIP, True, [(True, None)]),
+        "no indoor, no list (today)": (None, None, False, [(True, None)]),
+        "20 rooms whole": (0.6, _NL_TRIP, True, [(True, None)]),
+        "20 rooms, one partial heartbeat": (0.6, _NL_TRIP, False, [(False, _NL_PARTIAL)]),
+    },
+    str(_nl_drifts),
+)
+
+
 from heatpump_optimizer import mixing_valve as _mv  # noqa: E402
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalParameters, ThermalState  # noqa: E402
 
