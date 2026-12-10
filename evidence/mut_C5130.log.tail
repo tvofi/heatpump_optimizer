@@ -1,0 +1,40 @@
+  ok   rows 1/4/6/7: both probes and a mix read today's law; no outlet is F 0; no wood probes F 0 and E None; the guard leaves E alone
+  ok   row 9 domain: all 42 outlet x hp x wood-top cells read their literal share; the no-mix line only past top + margin
+  ok   row 9: the no-mix line is this interval's, not a residue (gone once the outlet reads a mix again)
+  ok   an observation built without the refusal flags refuses nothing (both default False), and a rise exactly at min_rise_c_per_h (1.5) is still evidence while 1.2 is not
+  ok   row 9: an inferred fire held active and then fading carries one no-mix line per update, never a pile
+  ok   row 14: the hot-water booster or a disinfection program on, no meter: the hot-water rise is no evidence and the buffer rise still is
+  ok   row 18: the backup heater on, no meter, commanded off, buffer +3 degC/h: not evidence; the hot-water rise still is
+  ok   row 19 (buffer half): an observed cooling mode refuses the buffer rise; the hot-water rise still activates, and the freeze reason is left to pump_signals
+  ok   rows 14/18/19 null: no electric-heat flags, flags read False, a switch off or unreadable, no mode entity: both rises activate as at the base, and the observation carries no refusal
+  ok   refused_rises over its whole domain (108 cells): the hot-water flag is booster or disinfection on, the buffer flag backup heater on or cooling observed, each a literal table, each blind to the other's inputs
+  ok   refused_rises: each input acts only on evidence (None and False refuse nothing; a cooling capability not observed refuses nothing), and each refuses only its own tank's rise
+
+-- flow heat is measured heat, placed in the heat-pump loop and guarded by the run (R11-OWNER-FLOW-METER-HEAT)
+  ok   a flow meter with both probes reads its heat beside a power or frequency signal, and the install measures heat (flow_heat), on every arm
+  ok   the thermal entity and the counter each outrank the flow meter and answer alone (an unread thermal entity is None, never the flow's figure); one probe is no flow heat
+  ok   n2: flow heat lifts the unmetered-power freeze for a measured interval and refuses a cop_sample with no reading; one probe short, the freeze stands and the sample is False
+  ok   metered_run: unknown compressor None; stopped; running on a seen duty metered; running on hot water past a space-side meter unseen; an unknown duty there None
+  ok   the guard table: metered under 0.02 kg/s is None and no_flow, at or over it the drop rule; stopped is 0.0 at any flow (n3: idle at 0.3 reads 0.0); unseen is None with no problem; an unknown run is today's rule (0 flow a measured 0.0)
+  ok   observe_water resolves the run from the compressor's class, this cycle's mode read and the meter's side: running on heat at 0 flow is no_flow, stopped is 0.0, a hot-water run on a space-side meter None and no problem, a mode not read live today's rule; the supply is folded
+  ok   an InstallCapability built without flow_heat reads none (the default every direct caller gets)
+  ok   a frequency write alone duty-cycles a switch-plus-setpoint surface; without it that surface cannot
+  ok   a hot-water run on a space-side meter at zero flow reads None and no problem; with the meter declared to see hot water the same flow is the no_flow problem
+  ok   a metered run whose supply is no warmer than the return (defrost) stays None, no problem
+  ok   the options flow refuses a save that sets or clears one of the three keys into a flow sensor without both water probes; a cleared flow sensor saves; a save leaving all three as stored is not refused for a stored one (null control: all three save)
+  ok   the COP fold, _judge_ratio and _admits: 672 flat cycles reading no heat on a flow-heat install with a power meter probe nothing, like the thermal-entity twin (pending, no_heat_reading, the configured scale); one probe short, the probe runs and latches draw_off_ask; a frequency signal without a power meter refuses no_measured_power first
+  ok   release and ScaleProbe.reset: a stored draw_off_ask latch owing its restore, loaded on a flow-heat install, resets the probe and drops the restore, the dither level kept, as the thermal-entity twin does; one probe short, the restore is paid; a cycle reading flow heat walks the scale
+  ok   cop_measured: cycles reading 4.5 kW of heat on 1.5 kW folded on a flow-heat install record the measured COP 3.0, as the thermal-entity twin; one probe short, nothing is recorded (the scale alone)
+  ok   observe_water runs after this cycle's mode read and heat-energy observation, so its run state reads this cycle's duty
+
+-- R11-OUTSIDE-HYBRID-SOURCE-P2 part E (#4001, Markus8510): the external-heat slot read by its unit
+  ok   part E: a W or kW power reading in the external-heat slot is accepted, unit carried, not range-gated as a flue temperature (#4001)
+  ok   part E: a temperature reading is still gated at FLUE_RANGE_C, in degC and in degF converted (#4001)
+  ok   part E null control: a unitless reading is gated at FLUE_RANGE_C as before (#4001)
+  ok   part E: FLUE_RANGE_C's upper end is inside the window, a hair above it is not (#4202)
+  FAIL part E: a power sensor reads on above 100 W: 12 kW and 12000 W on, 31 W and 0.031 kW of standby off (#4001)
+  FAIL part E: a unitless 0/1 reads off/on; any other unitless number is a flue probe exactly as before (12 off, 45 and 900 on) (#4001)
+  FAIL part E: a degC flue probe reads as before, a degF one converted once, and an energy unit reads nothing (#4001)
+  ok   part E null control: an absent or unavailable slot reads nothing, as before (#4001)
+
+3 of 57 FEATURE CHECKS (inputs) FAILED

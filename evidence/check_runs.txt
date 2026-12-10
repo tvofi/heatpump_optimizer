@@ -1,55 +1,41 @@
-sweep-self	149402819780	completed	success
-prelude	149401738289	completed	success
-kernel-points	149401712655	completed	skipped
-tests / briefs	149401709337	completed	success
-pr-contract / pr-contract	149401647661	completed	failure
-tests / ci-ratchet	149401645671	completed	skipped
-tests / lane-proofs	149401645619	completed	success
-tests / mutation-autofix	149401645476	completed	skipped
-tests / claims-autofix	149401645103	completed	skipped
-gate	149401644746	completed	failure
-tests / coverage-ratchet	149401644618	completed	success
-tests / fast (3.14, 4/4)	149401643918	completed	success
-tests / nightly-ha	149401643899	completed	skipped
-tests / graders-head-copy	149401643761	completed	success
-tests / closures-autofix	149401643673	completed	failure
-tests / typing	149401643649	completed	success
-tests / fast (3.14, 2/4)	149401643287	completed	success
-tests / mutation-pins	149401643052	completed	skipped
-tests / fast (3.14, 1/4)	149401642988	completed	success
-tests / fast (3.14, 3/4)	149401642520	completed	success
-tests / replay	149401642291	completed	failure
-tests / closures	149401642215	completed	failure
-tests / arch-instrument	149401642189	completed	success
-tests / browser	149401642055	completed	success
-tests / coverage	149401641852	completed	success
-codeql / Analyze (python)	149401640988	completed	success
-governance / record	149401640475	completed	skipped
-governance / policy-docs	149401640454	completed	success
-tests / nightly-status	149401640048	completed	failure
-budget-raise-gate / budget-raise-gate	149401639982	completed	failure
-codeql / Analyze (actions)	149401639974	completed	success
-governance / wave-script	149401639946	completed	success
-arch-score / arch-score	149401639779	completed	success
-governance / env-matrix	149401639777	completed	success
-tests / closure-scope	149401639611	completed	success
-validate / validate-hacs	149401639521	completed	success
-hassfest / hassfest	149401639343	completed	success
-governance / instrument-self-tests	149401639303	completed	success
-tests / mutation	149401639163	completed	success
-codeql / Analyze (javascript-typescript)	149401639015	completed	success
-cancel-superseded	149401637735	completed	success
-sweep-self	149401201859	completed	skipped
-gate	149400471051	completed	failure
-pr-contract / pr-contract	149397793200	completed	success
-tests	149396555622	completed	skipped
-hassfest	149396555249	completed	skipped
-validate	149396555028	completed	skipped
-governance	149396554891	completed	skipped
-codeql	149396554881	completed	skipped
-kernel-points	149396554727	completed	skipped
-arch-score / arch-score	149396552668	completed	success
-budget-raise-gate / budget-raise-gate	149396552605	completed	failure
-cancel-superseded	149395631049	completed	success
-prelude	149395630390	completed	success
-CodeQL	149177119762	completed	success
+CodeQL completed success
+arch-score / arch-score completed success
+arch-score / arch-score queued null
+budget-raise-gate / budget-raise-gate completed failure
+budget-raise-gate / budget-raise-gate completed failure
+cancel-superseded completed success
+cancel-superseded completed success
+codeql / Analyze (actions) completed success
+codeql / Analyze (javascript-typescript) completed success
+codeql / Analyze (python) completed success
+codeql completed skipped
+governance / env-matrix in_progress null
+governance / instrument-self-tests in_progress null
+governance / policy-docs in_progress null
+governance / record completed skipped
+governance / wave-script completed success
+governance completed skipped
+hassfest / hassfest completed success
+hassfest completed skipped
+kernel-points completed skipped
+kernel-points completed skipped
+prelude completed success
+prelude completed success
+tests / arch-instrument queued null
+tests / briefs completed success
+tests / browser completed success
+tests / closure-scope completed success
+tests / closures queued null
+tests / coverage queued null
+tests / fast (3.14, 1/4) queued null
+tests / fast (3.14, 2/4) queued null
+tests / fast (3.14, 3/4) queued null
+tests / fast (3.14, 4/4) queued null
+tests / mutation in_progress null
+tests / nightly-ha completed skipped
+tests / nightly-status completed failure
+tests / replay queued null
+tests / typing queued null
+tests completed skipped
+validate / validate-hacs completed success
+validate completed skipped

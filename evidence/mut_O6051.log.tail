@@ -1,0 +1,40 @@
+  ok   a cycle reads through the entry's reader and its health hands on the live outdoor value
+  ok   the ECL110 parser refuses a JSON bool and keeps a number (D1-s3-02)
+
+-- R11 seam actuation writes — the added write rails, each driven at its own branch
+  ok   a deduplicated frequency write stamps no rate limit; null control, the first write sent, stamped and returned False (sent, so nothing pending for the step tick)
+Error commanding compressor frequency: number.set_value failed
+  ok   a frequency send that raises stamps no rate limit and records no command
+  ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
+  ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
+binary_sensor.pump_fault has reported a fault since 2026-12-10T20:55:44.766033+00:00: the optimizer stops actuating the pump until it clears
+  ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
+  ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
+  ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
+
+-- R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store
+Traceback (most recent call last):
+  File "/root/wtm/tests/features_plan.py", line 1354, in <module>
+    _hdr_fix = {name: (_hdr_capture(name, True), _hdr_capture(name, False)) for name in ("cycling_cost", "everything_on")}
+                       ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/root/wtm/tests/features_plan.py", line 1344, in _hdr_capture
+    got = _hdr_golden.capture(name, _hdr_golden.SCENARIOS[name])
+  File "/root/wtm/tests/golden.py", line 800, in capture
+    result = opt.optimize(inputs=solve_inputs(
+        initial_state=built["state"],
+    ...<12 lines>...
+        min_temp_floors=floors,
+    ))
+  File "/root/wtm/tests/features_plan.py", line 1342, in <lambda>
+    _hdr_om.HeatPumpOptimizer.optimize = lambda self, **kw: (seen.append(self), solve(self, **kw))[1]
+                                                                                ~~~~~^^^^^^^^^^^^
+  File "/root/wtm/custom_components/heatpump_optimizer/optimizer.py", line 4743, in optimize
+    result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
+        self, space_pins, dhw_pins, repair_caps is not None))
+  File "/root/wtm/custom_components/heatpump_optimizer/optimizer.py", line 4735, in _solve
+    return self._optimize_with_dhw(horizon, planner)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/root/wtm/custom_components/heatpump_optimizer/optimizer.py", line 6119, in _optimize_with_dhw
+    source_kw=source_kw,
+              ^^^^^^^^^
+NameError: name 'source_kw' is not defined

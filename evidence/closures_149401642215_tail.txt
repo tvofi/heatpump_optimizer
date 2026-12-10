@@ -1,9 +1,0 @@
-[36;1m# base's closure.py, and reddens where this one printed UNDER-SCOPED[0m
-[36;1m# and that one did not (#1846).[0m
-[36;1mset -o pipefail[0m
-[36;1mif [ "$SCOPE_CASE" = "scoped" ]; then[0m
-
-UNDER-SCOPED: tests/entities.py really reads 1 file(s) the committed closure does not list:
-    tools/audit/seat/verify_eight.py
-note: tests/entities.py lists 3 file(s) this run did not touch (safe: over-scoped)
-note: tests/env_drift.py lists 228 file(s) this run did not touch (safe: over-scoped)

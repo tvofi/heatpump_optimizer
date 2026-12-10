@@ -1,0 +1,14 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 7edae9b348..7f61033fc6 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -5797,7 +5797,7 @@ class HeatPumpOptimizer:
+             buffer_temps,
+             _,
+             wood_temps,
+-            source_kw,
++            _,
+         ) = _space_traj(_shipped_and_received(self, optimal_power, None, None)[2])
+         # The achieved objective, for candidate comparison across valve
+         # schedules. One extra evaluation, robust on the failure path too.

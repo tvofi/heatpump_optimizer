@@ -1,16 +1,2 @@
-LEDGER-MERGE: resolved tests/structure_budgets.json
-  class_excess_loc: 17002 + both deltas = 17000
-  module_excess_loc: 21568 + both deltas = 21610
-  re-run the gate that owns this file before pushing
-f28ee29777ccfbb9024b43651ed28e4c4cd56163
-100644 4c5ef72bcc58ffa5392cff21bd6254eef3290b68 1	tests/features_plan.py
-100644 cc15a4677b7fdaabd51d6a431f82abeda7b7acd2 2	tests/features_plan.py
-100644 89dfebe59eec2d9e8d86ee9f1f011dd264b775ee 3	tests/features_plan.py
-
-Auto-merging custom_components/heatpump_optimizer/coordinator.py
-Auto-merging custom_components/heatpump_optimizer/optimizer.py
-Auto-merging tests/features_plan.py
-CONFLICT (content): Merge conflict in tests/features_plan.py
-Auto-merging tests/guard_pins.py
-Auto-merging tests/structure_budgets.json
-rc=1 origin/main=5b7302256300126daa30a94ed99f67cf615c8861
+c10bc3e07ee7d4ecc181eb07966adc02a1301a91
+exit=0 origin/main=3fe682eb283976047bcb9c9900f2a87886bb389a
