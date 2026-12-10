@@ -11,3 +11,4 @@
 1796892799 HB alive
 1796893426 DONE returned: Fix review: merge ffd46c1c9 (pending-ci: gate) on probe/rev-4220-926e0b2e b68401132d
 1796898992 HB alive
+1796899022 CKPT delta read; self-tests at head snapshot 17e4d9ecb7c7
