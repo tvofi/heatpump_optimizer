@@ -1,0 +1,26 @@
+== m1
+  FAIL every price failure class reads as no prices to Optimize now, any other failure as a failed solve (#3798)  [{'tibber_fetch_failed': 'no_prices', 'tibber_fetch_failed_no_homes': 'solve_failed', 'tibber_fetch_failed_network': 'solve_failed', 'update_failed': 'solve_failed', None: 'solve_failed'}]
+1 of 174 FEATURE CHECKS (PLAN SEAM) FAILED
+== m2
+  FAIL a network fault and a timeout are the network class; any other exception stays raw, its text marked  [[('ClientConnectionError', 'network'), ('TimeoutError', 'raw'), ('ServerTimeoutError', 'network'), ('ValueError', 'raw')]]
+  FAIL a timeout or a client error out of the fetch raises the network sentence; another exception the marked raw text; a failed or refused pull reaches the latch with its class (#3798)  [{'timeout': ('UpdateFailed', 'tibber_fetch_failed', {'error': 'Unexpected error fetching prices: '}), 'client': ('UpdateFailed', 'tibber_fetch_failed_network', {}), 'other': ('UpdateFailed', 'tibber_fetch_failed'
+2 of 174 FEATURE CHECKS (PLAN SEAM) FAILED
+== m3
+  FAIL each comfort contradiction, on the weekday band and a weekend and holiday pair, keys its variant in both families with digits and the count; the log message keeps every finding (#3798)  [["weekday day outside/comfort_band: got ('comfort_band_night_outside_band', {'value': '23.5', 'minimum': '19', 'maximum': '23', 'count': '1'})", "weekday day outside/comfort_band_contradiction: got ('comfor
+1 of 174 FEATURE CHECKS (PLAN SEAM) FAILED
+== m4
+  FAIL the outage latch raises a known class under its own key with no prose, bridges it under its own repair key, and keeps the raw text only in the marked fallback; a refused token raises {status} (#3798)  [{'uncovered': ('UpdateFailed', 'tibber_fetch_failed_no_homes', {}, 'No homes found in Tibber data', []), 'covered': (None, None, {}, None, [('price_feed_stale', {})]), 'raw uncovered': ('Upda
+1 of 174 FEATURE CHECKS (PLAN SEAM) FAILED
+== m5
+  FAIL every price failure class keys its own sentence in every language, digits only, its English kept byte for byte for the log (15 producers, Tibber and entity) (#3798)  [401: got ('reauth', 'auth', {}, 'Tibber refused the token (HTTP 401); reauthentication started'); 403 on the fallback query: got ('reauth', 'auth', {}, 'Tibber refused the token (HTTP 403); reauthentication started'); 500: got
+  FAIL the outage latch raises a known class under its own key with no prose, bridges it under its own repair key, and keeps the raw text only in the marked fallback; a refused token raises {status} (#3798)  [{'uncovered': ('UpdateFailed', 'tibber_fetch_failed_no_homes', {}, 'No homes found in Tibber data', []), 'covered': (None, None, {}, None, [('price_feed_stale_no_homes', {})]), 'raw uncovered
+  FAIL a timeout or a client error out of the fetch raises the network sentence; another exception the marked raw text; a failed or refused pull reaches the latch with its class (#3798)  [{'timeout': ('UpdateFailed', 'tibber_fetch_failed_network', {}), 'client': ('UpdateFailed', 'tibber_fetch_failed_network', {}), 'other': ('UpdateFailed', 'tibber_fetch_failed', {'error': 'Unexpected error fetchin
+3 of 174 FEATURE CHECKS (PLAN SEAM) FAILED
+== m6
+ALL 174 FEATURE CHECKS (PLAN SEAM) PASSED
+== m7
+  FAIL each comfort contradiction, on the weekday band and a weekend and holiday pair, keys its variant in both families with digits and the count; the log message keeps every finding (#3798)  [["weekday min above target/comfort_band: got ('comfort_band_min_above_target', {'value': '19', 'minimum': '22', 'maximum': '23', 'count': '3'}); comfort_band_min_above_target: ['strings.json', 'de.json', 'e
+1 of 174 FEATURE CHECKS (PLAN SEAM) FAILED
+== m8
+  FAIL a newer store and a version mismatch each key their own sentence with digits; an unheld pump write fills the entity id and its two values; every log line keeps its English (#3798)  [[('store_version_heatpump_optimizer_x', 'store_version_newer', {'store': 'heatpump_optimizer_x'}), ('store_version_heatpump_optimizer_y', 'store_version', {'store': 'heatpump_optimizer_y', 'stored': '3', 'reads'
+1 of 174 FEATURE CHECKS (PLAN SEAM) FAILED

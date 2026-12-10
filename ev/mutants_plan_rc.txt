@@ -1,0 +1,8 @@
+m3 plan rc=1
+m4 plan rc=1
+m1 plan rc=1
+m2 plan rc=1
+m8 plan rc=1
+m7 plan rc=1
+m5 plan rc=1
+m6 plan rc=0

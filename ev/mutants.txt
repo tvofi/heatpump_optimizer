@@ -1,0 +1,10 @@
+Reviewer's own mutants, each on a `git archive HEAD` copy, run `PYTHONPATH=tests/hastub python3 tests/features_plan.py`:
+m1 solve_gate.py  str(key).startswith("tibber_fetch_failed") -> key == "tibber_fetch_failed"
+m2 price_model.py (aiohttp.ClientError, TimeoutError) -> (aiohttp.ClientError,)
+m3 comfort_band.py variant day/night swapped
+m4 issues.py note_price_outage translation_key=key -> "price_feed_stale"
+m5 price_model.py price_placeholders status -> {}
+m6 store.py newer-document key store_version_newer -> store_version   (plan green; tests/finite_boundary.py red, #1740 row)
+m7 comfort_band.py numbers found[0] -> found[-1]
+m8 pump_arbiter.py observed placeholder -> value
+b1 sv.json update_failed mark removed -> tests/features_surface.py red (barrier arm 1 + {error}-slot rule)

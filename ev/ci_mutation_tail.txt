@@ -1,0 +1,14 @@
+2026-12-10T06:38:26.9103171Z     ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:85 GUARD_OFF: if self.code != "comfort_outside_band":
+2026-12-10T06:38:26.9103981Z     ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:87 RETURN_DEL: return "day_outside_band" if self.field in _DAY_FIELDS else "night_outsi
+2026-12-10T06:38:26.9104779Z     ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:350 RETURN_DEL: return {**found[0].numbers, "count": str(len(found))} if found else None
+2026-12-10T06:38:26.9105550Z     ADDED UNPINNED custom_components/heatpump_optimizer/comfort_band.py:355 RETURN_DEL: return f"{family}_{found[0].variant}" if found else None
+2026-12-10T06:38:26.9106292Z     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:6755 BOOLOP: not auth and self._known_prices_for([plan_step_start(dt_util.now())]),
+2026-12-10T06:38:26.9106977Z     ADDED UNPINNED custom_components/heatpump_optimizer/coordinator.py:11122 GUARD_OFF: if auth:
+2026-12-10T06:38:26.9107365Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:731 RETURN_DEL: return self
+2026-12-10T06:38:26.9107776Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:736 RETURN_DEL: return "" if self.kind == RAW else f"_{self.kind}"
+2026-12-10T06:38:26.9108182Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:740 GUARD_OFF: if self.kind == RAW:
+2026-12-10T06:38:26.9108589Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:742 RETURN_DEL: return {"status": self.status} if self.status else {}
+2026-12-10T06:38:26.9109234Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:748 RETURN_DEL: return PriceFailure(detail, NETWORK if network else RAW)
+2026-12-10T06:38:26.9109804Z     ADDED UNPINNED custom_components/heatpump_optimizer/price_model.py:793 RETURN_DEL: return prices or PriceFailure("Tibber returned no usable price rows", NO
+2026-12-10T06:38:26.9110324Z     ADDED UNPINNED custom_components/heatpump_optimizer/solve_gate.py:197 RETURN_DEL: return "no_prices" if str(key).startswith("tibber_fetch_failed") else "s
+2026-12-10T06:38:26.9111506Z MUTATION TABLE REFUSED -- 616 unpinned site(s) against 603 at the ratchet base 12c3eaaad88b7e2aff3611950c2d1221aa88ada9, 13 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_tab
