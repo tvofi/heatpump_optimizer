@@ -37,3 +37,4 @@
 1796892095 CKPT merge resolution verified auto, vacuous probe PASS; polling CI snapshot f9afd1fbf99b
 1796892617 HB alive
 1796893221 HB alive
+1796893650 DONE returned: Fix review: merge 0c10be54 pending-ci: gate at probe/rev-4192-23ecf431 fb60e6ff
