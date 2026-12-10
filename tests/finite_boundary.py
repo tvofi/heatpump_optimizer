@@ -3023,11 +3023,11 @@ def _version_arm(by_name) -> None:
         reads.append(self)
         return await real_load(self)
 
-    def _surfaced(coord, key: str) -> tuple[bool, bool]:
+    def _surfaced(coord, key: str, newer: bool) -> tuple[bool, bool]:
         warned = any(lvl >= logging.WARNING and key in msg for lvl, msg in seen)
         issued = any(
-            # #3798: a newer document's sentence is its own key; a mismatch keeps store_version.
-            kw.get("translation_key") in ("store_version", "store_version_newer")
+            # #3798: a newer document's sentence is its own key; an older one keeps store_version.
+            kw.get("translation_key") == ("store_version_newer" if newer else "store_version")
             and kw.get("translation_placeholders", {}).get("store") == key
             for _d, _i, kw in getattr(coord.hass, "issues", None) or []
         )
@@ -3090,7 +3090,7 @@ def _version_arm(by_name) -> None:
                     asyncio.run(st.async_save(healthy))
                     if key not in _storage._DISK:
                         overwritten.append(f"{name}@reload:unsaved")
-                warned, issued = _surfaced(coord, key)
+                warned, issued = _surfaced(coord, key, lag < 0)
                 # One below a store with its own migration is that migration's,
                 # no mismatch: it surfaces nothing. features.py pins what it migrates to.
                 migrated = lag == 1 and type(stores[key])._async_migrate_func is not (
