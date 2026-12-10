@@ -10,3 +10,4 @@
 1796860990 CKPT kernels green both scripts; awaiting CI snapshot 97454174992a
 1796861207 HB alive
 1796861811 HB alive
+1796862603 DONE returned: Fix review: merge 40eb3de4 (pending-ci: gate) on probe/rev-4153-29cf381f @487d71d9
