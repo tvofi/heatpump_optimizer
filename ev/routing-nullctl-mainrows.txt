@@ -1,0 +1,478 @@
+MUTATION ROUTING @2026-12-10: 238 open, 0 routed, 238 unrouted (238 past 3 d), 66 gap, 0 gap unowned, 0 gap past due
+  UNROUTED custom_components/heatpump_optimizer/__init__.py:_take_fresh_handover CMP_BOUND 0f14c523 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:<module> CONST 0f08d8c3 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:AccuracySample.from_dict GUARD_OFF bc58bfe0 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.cost_accuracy CMP_BOUND a52926e2 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.note_lead_prediction GUARD_OFF b9cf98bb since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.score_lead_predictions CMP_BOUND 5744b4a4 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/accuracy.py:delivered_ratio CMP_BOUND ba96e49d since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/away.py:_apply_return BOOLOP 11cbb614 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:_apply_return CMP_BOUND a4138d66 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:_holiday_span BOOLOP db3d0dd6 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:_migrate_helpers GUARD_OFF 0d336c3f since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:expire_override CMP_BOUND 1144eb54 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF 0411bb29 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF 9a374b0b since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF acb761e5 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:interpret_presence RETURN_DEL da9e8e97 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:resolve GUARD_OFF a98a7246 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/away.py:resolve RETURN_DEL 874a6461 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_band.py:_pair_violations CMP_BOUND fff830d9 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_band.py:_pair_violations GUARD_OFF 3114b16b since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:<module> CONST 2158f928 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.from_dict CMP_BOUND d0d7d8b0 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.record_quiet_period CLAMP_DROP 3f6de51a since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.record_quiet_period CMP_BOUND ce78ab5f since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:OverrideEvent.evidence CLAMP_DROP 2e891fd2 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/comfort_learning.py:OverrideEvent.evidence CMP_BOUND 5a8356c3 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow._entry_from_context GUARD_OFF 3978d04b since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow BOOLOP 3b6ebe92 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._building_wood_flag GUARD_OFF 6cb8c31e since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:_prefill_fits CMP_BOUND 4f9bb701 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:_same_setting BOOLOP 8bcd0660 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:_same_setting RETURN_DEL 4b4b35b0 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:_widen_to_fit BOOLOP 26d4c6be since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:_widen_to_fit CMP_BOUND 23bef3e8 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:_widen_to_fit CMP_BOUND 994e9389 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:_widen_to_fit GUARD_OFF 26d4c6be since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/config_flow.py:validate_tibber_token RETURN_DEL ccab1713 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/const.py:buffer_cooling_rate_bounds GUARD_OFF b75bc590 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/const.py:default_buffer_cooling_rate GUARD_OFF b75bc590 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/const.py:topology_layout_valid RETURN_DEL 4b4b35b0 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_learn_house_heat_loss GUARD_OFF 16fff8db since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._confidence_margins CLAMP_DROP 38072755 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._confidence_margins CMP_BOUND 789d92ca since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._contract_comparison CMP_BOUND 8635e542 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._current_humidity GUARD_OFF cdf855f8 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_mixed_water CMP_BOUND 5e696d34 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_mixed_water CMP_BOUND 8c38caee since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_forecast CMP_BOUND e55af298 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_override GUARD_OFF 1fcdcb9f since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._file_dhw_lead_predictions GUARD_OFF 43fd1c3a since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._file_lead_predictions GUARD_OFF 43fd1c3a since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_cop_evidence GUARD_OFF 6deb0603 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND 13bad77a since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._indoor_humidity_value GUARD_OFF 84888766 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor GUARD_OFF a184b139 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._on_power_event CMP_BOUND ff55e496 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._outage_dhw_hold CMP_BOUND 936e7a6e since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._predicted_next_room_temp CLAMP_DROP 30397d3b since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._pv_measured_production GUARD_OFF 84888766 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_publish_ecl110_command CLAMP_DROP f237d800 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/coordinator.py:_open_loop_plan_value CMP_BOUND 78b040fc since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/curve_learning.py:<module> CONST 07c4986a since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/curve_learning.py:<module> CONST 71200086 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.record_day CMP_BOUND 4946f2fc since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.record_day CMP_BOUND 6308b707 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/defrost.py:<module> CONST 589096c2 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/defrost.py:DefrostWindow._accrue CMP_BOUND 81049507 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/defrost.py:DefrostWindow._elapsed BOOLOP ee9860cc since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/defrost.py:_interp_position CMP_BOUND 21c73b80 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/defrost.py:_interp_position CMP_BOUND 7b9d8278 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_draws.py:window_label CMP_BOUND d1826ec9 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_fold_draw_stats GUARD_OFF 7d0c5880 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_cooling CMP_BOUND 2f352e84 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_dynamics RETURN_DEL d7923b87 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_usage GUARD_OFF be57bd74 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.normalize_profile CMP_BOUND 0e888896 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CLAMP_DROP 44e7fc37 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CLAMP_DROP 540189d3 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CMP_BOUND 219aebba since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 051a1593 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 1bac3001 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements GUARD_OFF 71cd0ad3 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CLAMP_DROP 0a26182e since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CLAMP_DROP cb09571d since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND 8496f2c5 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CMP_BOUND dfc0f176 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CMP_BOUND e14c5dd0 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors CMP_BOUND fe4dab0c since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first CMP_BOUND 2befee09 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first GUARD_OFF 4d962260#2 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP 16576d0c since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CMP_BOUND 97b4d8d0 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CLAMP_DROP 388b55d0 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND 0de93a6e since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND e477a434 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_normalize CMP_BOUND ba2a512c since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_normalize CMP_BOUND c73643dc since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_normalize GUARD_OFF c73643dc since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_parse_one_range GUARD_OFF 09235d21 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_parse_time CMP_BOUND 1ce931cd since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_raw_windows GUARD_OFF 76104079 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_raw_windows GUARD_OFF 958f0853 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_segments BOOLOP 850fa61a since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_spec_text BOOLOP 3f6166c6 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:_split_wrapping CLAMP_DROP 206b0319 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:format_weekly_windows GUARD_OFF 4a89119b since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:hour_in_windows GUARD_OFF 2d0b59e7 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:overlap_fraction CMP_BOUND c08f7ac4 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:overlap_fraction GUARD_OFF 2d0b59e7 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:parse_weekly_windows GUARD_OFF 958f0853 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:spec_problem RETURN_DEL da9e8e97 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/dhw_schedule.py:windows_for_day CMP_BOUND 423a8bc5 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._activate GUARD_OFF 2e99ab69 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._collect_evidence BOOLOP 1dd1faa6 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._collect_evidence CMP_BOUND ccaf12c0 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._deactivate GUARD_OFF 9e1d8537 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._pump_idle CMP_BOUND af7db96b since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._pump_idle CMP_BOUND dbb50325 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_activation RETURN_DEL 24bebf96 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_displacement GUARD_OFF 66b67c4f since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_displacement GUARD_OFF 82516875 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat BOOLOP 24a64647 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat CLAMP_DROP 5a8220c3 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND 510bef24 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatState._displacement_dict GUARD_OFF 375f2391 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/external_heat.py:ExternalHeatState._displacement_dict GUARD_OFF bd98f144 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:<module> CONST a7f8a383 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap._evidenced CMP_BOUND b109dcc7 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap._evidenced GUARD_OFF b109dcc7 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.from_dict CMP_BOUND 06fe69d6 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CLAMP_DROP 9ffc3787 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CMP_BOUND 329be8f0 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CMP_BOUND 823ec0b5 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe GUARD_OFF 092728a1 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.summary CMP_BOUND 5e3d5665 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyWatchdog.note_report GUARD_OFF 370bfee6 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/freq_control.py:FrequencyWatchdog.note_report GUARD_OFF de614da0 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/grid_fee.py:_parse_rule GUARD_OFF f8c4994a since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/grid_fee.py:max_abs_component CMP_BOUND 4a974762 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/inputs.py:InputReader._age_gate CMP_BOUND 52401ac6 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/inputs.py:InputReader.read_bool GUARD_OFF 2997b054 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/inputs.py:InputReader.read_power_kw RETURN_DEL 69557675#2 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/inputs.py:_value_in_model_units BOOLOP 7f8163c5 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/inputs.py:_value_in_model_units GUARD_OFF 7f8163c5 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/inputs.py:age_of CMP_BOUND 4ad3ceeb since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/inputs.py:parse_bool GUARD_OFF f5aa49a8 since None -> debt:D3-s2
+  UNROUTED custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.is_expired CMP_BOUND 3514ea5b since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/mixing_valve.py:recommend_target CMP_BOUND ceef2c96 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:<module> CONST bc617fb2 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over CMP_BOUND 845bf38d since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over CMP_BOUND 9e74df4f since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF ddea020a since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF e9d28106 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar._fetch_forecast CMP_BOUND 3a77091d since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.snowfall_for RETURN_DEL 756e886c since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CLAMP_DROP d283bb4f since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._buffer_charge_ceiling CMP_BOUND 384d6fb8 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._buffer_charge_ceiling GUARD_OFF cf0ef9fc since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule GUARD_OFF cf033f9b since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_space_only CLAMP_DROP e50408a5 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._power_to_displace_schedule CLAMP_DROP 40f9510e since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._power_to_displace_schedule CMP_BOUND 36d40b7b since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports BOOLOP 02bb0a69 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CLAMP_DROP 499eb4d6 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list CMP_BOUND 45535842 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 100f498e since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 60d71c27 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._settlement_caps GUARD_OFF 495d6b24 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._terminal_cost_batch.cost_batch CMP_BOUND a1e0230e since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._window_offset_steps GUARD_OFF 2295f470 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.get_current_action GUARD_OFF 3b62d281 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize CMP_BOUND d9b2b8a5 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize CMP_BOUND de6d4fb9 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize GUARD_OFF 9d25ee00 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.baseline_load_array GUARD_OFF 19e7fefe since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:_apply_pins_to_bounds CLAMP_DROP c87a208a since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:_apply_pins_to_bounds CMP_BOUND b5267853 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:_fd_steps CMP_BOUND 5e969940 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:_mark_manual_reasons CLAMP_DROP c87a208a since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:_solver_status GUARD_OFF 54840de4 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost CLAMP_DROP a8295e2d since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:classify_dhw_steps CMP_BOUND 43242c56 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:classify_space_steps CMP_BOUND ac6d90d7 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:classify_space_steps GUARD_OFF 6db9f7d9 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:stored_heat_survival CLAMP_DROP b145889a since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/optimizer.py:stored_heat_survival GUARD_OFF ddd90b1f since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/power_guard.py:<module> CONST ea16c6a8 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/power_guard.py:GuardState.update CMP_BOUND c8507d7d since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/power_guard.py:GuardState.update RETURN_DEL bb849b4e since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/presets.py:BuildingPreset.validate GUARD_OFF 0bd58a3c since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/presets.py:BuildingPreset.validate GUARD_OFF 1e12a788 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/presets.py:_radiator_fraction GUARD_OFF 76974fc8 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/presets.py:derive GUARD_OFF c35136a7 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/presets.py:response_hours GUARD_OFF 76974fc8 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.observe_day_quarters CLAMP_DROP 7fa4b874 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:extend_price_series CLAMP_DROP 2eb5c32b since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:extend_price_series CMP_BOUND b4032e2b since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/price_model.py:extend_price_series GUARD_OFF b4032e2b since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/pump_schedule.py:plan_commands_heat CLAMP_DROP 9a1b3407 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/pump_signals.py:read_electric_heat GUARD_OFF 7401de12 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/pv.py:forecast_production_kw CLAMP_DROP a09ef794 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/pv.py:summarize CMP_BOUND 032d7707 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/repairs.py:DhwSetpointRepairFlow.async_step_confirm BOOLOP e2b4d39d since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/silent_mode.py:caps GUARD_OFF c6a6886c since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_one_per_day CMP_BOUND b77e0794 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 6bee434a since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CLAMP_DROP 8322628c since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND ba43bf7e since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:_window_means_batch CMP_BOUND c58ef9ab since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/tariff.py:metering_windows GUARD_OFF c58ef9ab since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.compute_solar_gain CMP_BOUND eae534b7 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp CMP_BOUND 55e7d0fb since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.seasonal_inlet_temp CMP_BOUND 855229b8 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.topology_layout GUARD_OFF 0486e863 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.wood_tank_heat_loss_coefficient GUARD_OFF 0486e863 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 549bb130 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 63e4e0a8 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CLAMP_DROP 351c0e21 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CMP_BOUND 5ab630c7 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CLAMP_DROP 6cd2cb5a since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CLAMP_DROP 774fbd01 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CMP_BOUND 356d41c6 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP 89ce35db since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP b6999962 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor GUARD_OFF e547f6b8 since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/thermal_model.py:wood_share CLAMP_DROP cbb7802c since None -> debt:D3-s1
+  UNROUTED custom_components/heatpump_optimizer/wear.py:wear_price_per_start CMP_BOUND cbef328b since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wear.py:wear_price_per_start GUARD_OFF cbef328b since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:_scan_wood_night CMP_BOUND 2e10144a since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:_wood_slots_error GUARD_OFF 27cbab5f since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:build_wood_fuel_view BOOLOP 87c0fb6f since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:detected_wood_slots CMP_BOUND 99c3aa01 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:night_advice CLAMP_DROP 22e27c2e since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:night_advice CMP_BOUND a02b3552 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:night_advice CMP_BOUND e30209ab since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:night_advice GUARD_OFF a02b3552 since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:simulate_wood_slots GUARD_OFF 27cbab5f since None -> debt:D3-s3
+  UNROUTED custom_components/heatpump_optimizer/wood_fuel.py:wood_fuel_ready CMP_BOUND 8d07036a since None -> debt:D3-s3
+    - custom_components/heatpump_optimizer/__init__.py:_take_fresh_handover CMP_BOUND 0f14c523: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/accuracy.py:<module> CONST 0f08d8c3: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/accuracy.py:AccuracySample.from_dict GUARD_OFF bc58bfe0: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.cost_accuracy CMP_BOUND a52926e2: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.note_lead_prediction GUARD_OFF b9cf98bb: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/accuracy.py:AccuracyTracker.score_lead_predictions CMP_BOUND 5744b4a4: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/accuracy.py:delivered_ratio CMP_BOUND ba96e49d: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:_apply_return BOOLOP 11cbb614: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:_apply_return CMP_BOUND a4138d66: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:_holiday_span BOOLOP db3d0dd6: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:_migrate_helpers GUARD_OFF 0d336c3f: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:expire_override CMP_BOUND 1144eb54: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF 0411bb29: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF 9a374b0b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:interpret_presence GUARD_OFF acb761e5: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:interpret_presence RETURN_DEL da9e8e97: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:resolve GUARD_OFF a98a7246: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/away.py:resolve RETURN_DEL 874a6461: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/comfort_band.py:_pair_violations CMP_BOUND fff830d9: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/comfort_band.py:_pair_violations GUARD_OFF 3114b16b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/comfort_learning.py:<module> CONST 2158f928: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.from_dict CMP_BOUND d0d7d8b0: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.record_quiet_period CLAMP_DROP 3f6de51a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/comfort_learning.py:ComfortLearner.record_quiet_period CMP_BOUND ce78ab5f: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/comfort_learning.py:OverrideEvent.evidence CLAMP_DROP 2e891fd2: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/comfort_learning.py:OverrideEvent.evidence CMP_BOUND 5a8356c3: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerConfigFlow._entry_from_context GUARD_OFF 3978d04b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow BOOLOP 3b6ebe92: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:HeatPumpOptimizerOptionsFlow._building_wood_flag GUARD_OFF 6cb8c31e: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:_prefill_fits CMP_BOUND 4f9bb701: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:_same_setting BOOLOP 8bcd0660: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:_same_setting RETURN_DEL 4b4b35b0: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:_widen_to_fit BOOLOP 26d4c6be: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:_widen_to_fit CMP_BOUND 23bef3e8: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:_widen_to_fit CMP_BOUND 994e9389: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:_widen_to_fit GUARD_OFF 26d4c6be: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/config_flow.py:validate_tibber_token RETURN_DEL ccab1713: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/const.py:buffer_cooling_rate_bounds GUARD_OFF b75bc590: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/const.py:default_buffer_cooling_rate GUARD_OFF b75bc590: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/const.py:topology_layout_valid RETURN_DEL 4b4b35b0: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_learn_house_heat_loss GUARD_OFF 16fff8db: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._confidence_margins CLAMP_DROP 38072755: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._confidence_margins CMP_BOUND 789d92ca: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._contract_comparison CMP_BOUND 8635e542: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._current_humidity GUARD_OFF cdf855f8: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_mixed_water CMP_BOUND 5e696d34: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._dhw_mixed_water CMP_BOUND 8c38caee: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_forecast CMP_BOUND e55af298: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._external_heat_override GUARD_OFF 1fcdcb9f: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._file_dhw_lead_predictions GUARD_OFF 43fd1c3a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._file_lead_predictions GUARD_OFF 43fd1c3a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_cop_evidence GUARD_OFF 6deb0603: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._fold_solar_aperture CMP_BOUND 13bad77a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._indoor_humidity_value GUARD_OFF 84888766: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._maybe_run_fuse_advisor GUARD_OFF a184b139: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._on_power_event CMP_BOUND ff55e496: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._outage_dhw_hold CMP_BOUND 936e7a6e: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._predicted_next_room_temp CLAMP_DROP 30397d3b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._pv_measured_production GUARD_OFF 84888766: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_publish_ecl110_command CLAMP_DROP f237d800: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/coordinator.py:_open_loop_plan_value CMP_BOUND 78b040fc: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/curve_learning.py:<module> CONST 07c4986a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/curve_learning.py:<module> CONST 71200086: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.record_day CMP_BOUND 4946f2fc: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/curve_learning.py:CurveLearner.record_day CMP_BOUND 6308b707: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/defrost.py:<module> CONST 589096c2: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/defrost.py:DefrostWindow._accrue CMP_BOUND 81049507: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/defrost.py:DefrostWindow._elapsed BOOLOP ee9860cc: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/defrost.py:_interp_position CMP_BOUND 21c73b80: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/defrost.py:_interp_position CMP_BOUND 7b9d8278: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_draws.py:window_label CMP_BOUND d1826ec9: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_fold_draw_stats GUARD_OFF 7d0c5880: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_cooling CMP_BOUND 2f352e84: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_dynamics RETURN_DEL d7923b87: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.async_learn_usage GUARD_OFF be57bd74: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_learning.py:DhwProfileLearner.normalize_profile CMP_BOUND 0e888896: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CLAMP_DROP 44e7fc37: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CLAMP_DROP 540189d3: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_min_run CMP_BOUND 219aebba: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 051a1593: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CLAMP_DROP 1bac3001: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements GUARD_OFF 71cd0ad3: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CLAMP_DROP 0a26182e: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CLAMP_DROP cb09571d: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_ceilings CMP_BOUND 8496f2c5: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CMP_BOUND dfc0f176: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_legionella_due CMP_BOUND e14c5dd0: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._dhw_window_floors CMP_BOUND fe4dab0c: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first CMP_BOUND 2befee09: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_cheapest_first GUARD_OFF 4d962260#2: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CLAMP_DROP 16576d0c: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._plan_dhw_min_cost CMP_BOUND 97b4d8d0: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CLAMP_DROP 388b55d0: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND 0de93a6e: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._repair_dhw_floor CMP_BOUND e477a434: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_normalize CMP_BOUND ba2a512c: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_normalize CMP_BOUND c73643dc: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_normalize GUARD_OFF c73643dc: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_parse_one_range GUARD_OFF 09235d21: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_parse_time CMP_BOUND 1ce931cd: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_raw_windows GUARD_OFF 76104079: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_raw_windows GUARD_OFF 958f0853: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_segments BOOLOP 850fa61a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_spec_text BOOLOP 3f6166c6: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:_split_wrapping CLAMP_DROP 206b0319: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:format_weekly_windows GUARD_OFF 4a89119b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:hour_in_windows GUARD_OFF 2d0b59e7: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:overlap_fraction CMP_BOUND c08f7ac4: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:overlap_fraction GUARD_OFF 2d0b59e7: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:parse_weekly_windows GUARD_OFF 958f0853: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:spec_problem RETURN_DEL da9e8e97: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/dhw_schedule.py:windows_for_day CMP_BOUND 423a8bc5: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._activate GUARD_OFF 2e99ab69: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._collect_evidence BOOLOP 1dd1faa6: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._collect_evidence CMP_BOUND ccaf12c0: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._deactivate GUARD_OFF 9e1d8537: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._pump_idle CMP_BOUND af7db96b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._pump_idle CMP_BOUND dbb50325: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_activation RETURN_DEL 24bebf96: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_displacement GUARD_OFF 66b67c4f: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector._update_displacement GUARD_OFF 82516875: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat BOOLOP 24a64647: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat CLAMP_DROP 5a8220c3: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatDetector.forecast_free_heat CMP_BOUND 510bef24: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatState._displacement_dict GUARD_OFF 375f2391: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/external_heat.py:ExternalHeatState._displacement_dict GUARD_OFF bd98f144: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:<module> CONST a7f8a383: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyMap._evidenced CMP_BOUND b109dcc7: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyMap._evidenced GUARD_OFF b109dcc7: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.from_dict CMP_BOUND 06fe69d6: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CLAMP_DROP 9ffc3787: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CMP_BOUND 329be8f0: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe CMP_BOUND 823ec0b5: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.observe GUARD_OFF 092728a1: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyMap.summary CMP_BOUND 5e3d5665: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyWatchdog.note_report GUARD_OFF 370bfee6: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/freq_control.py:FrequencyWatchdog.note_report GUARD_OFF de614da0: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/grid_fee.py:_parse_rule GUARD_OFF f8c4994a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/grid_fee.py:max_abs_component CMP_BOUND 4a974762: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/inputs.py:InputReader._age_gate CMP_BOUND 52401ac6: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/inputs.py:InputReader.read_bool GUARD_OFF 2997b054: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/inputs.py:InputReader.read_power_kw RETURN_DEL 69557675#2: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/inputs.py:_value_in_model_units BOOLOP 7f8163c5: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/inputs.py:_value_in_model_units GUARD_OFF 7f8163c5: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/inputs.py:age_of CMP_BOUND 4ad3ceeb: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/inputs.py:parse_bool GUARD_OFF f5aa49a8: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.is_expired CMP_BOUND 3514ea5b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/mixing_valve.py:recommend_target CMP_BOUND ceef2c96: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/open_meteo.py:<module> CONST bc617fb2: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over CMP_BOUND 845bf38d: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over CMP_BOUND 9e74df4f: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF ddea020a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/open_meteo.py:IrradianceSeries.mean_over GUARD_OFF e9d28106: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar._fetch_forecast CMP_BOUND 3a77091d: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/open_meteo.py:OpenMeteoSolar.snowfall_for RETURN_DEL 756e886c: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._analyze_forecast_trajectory CLAMP_DROP d283bb4f: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._buffer_charge_ceiling CMP_BOUND 384d6fb8: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._buffer_charge_ceiling GUARD_OFF cf0ef9fc: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._derive_hold_schedule GUARD_OFF cf033f9b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_space_only CLAMP_DROP e50408a5: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._power_to_displace_schedule CLAMP_DROP 40f9510e: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._power_to_displace_schedule CMP_BOUND 36d40b7b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports BOOLOP 02bb0a69: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CLAMP_DROP 499eb4d6: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._pv_surplus_list CMP_BOUND 45535842: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 100f498e: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 60d71c27: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._settlement_caps GUARD_OFF 495d6b24: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._terminal_cost_batch.cost_batch CMP_BOUND a1e0230e: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._window_offset_steps GUARD_OFF 2295f470: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.get_current_action GUARD_OFF 3b62d281: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize CMP_BOUND d9b2b8a5: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize CMP_BOUND de6d4fb9: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer.optimize GUARD_OFF 9d25ee00: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:OptimizationConfig.baseline_load_array GUARD_OFF 19e7fefe: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:_apply_pins_to_bounds CLAMP_DROP c87a208a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:_apply_pins_to_bounds CMP_BOUND b5267853: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:_fd_steps CMP_BOUND 5e969940: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:_mark_manual_reasons CLAMP_DROP c87a208a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:_solver_status GUARD_OFF 54840de4: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost CLAMP_DROP a8295e2d: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:classify_dhw_steps CMP_BOUND 43242c56: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:classify_space_steps CMP_BOUND ac6d90d7: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:classify_space_steps GUARD_OFF 6db9f7d9: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:stored_heat_survival CLAMP_DROP b145889a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/optimizer.py:stored_heat_survival GUARD_OFF ddd90b1f: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/power_guard.py:<module> CONST ea16c6a8: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/power_guard.py:GuardState.update CMP_BOUND c8507d7d: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/power_guard.py:GuardState.update RETURN_DEL bb849b4e: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/presets.py:BuildingPreset.validate GUARD_OFF 0bd58a3c: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/presets.py:BuildingPreset.validate GUARD_OFF 1e12a788: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/presets.py:_radiator_fraction GUARD_OFF 76974fc8: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/presets.py:derive GUARD_OFF c35136a7: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/presets.py:response_hours GUARD_OFF 76974fc8: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/price_model.py:PriceShapeModel.observe_day_quarters CLAMP_DROP 7fa4b874: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/price_model.py:extend_price_series CLAMP_DROP 2eb5c32b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/price_model.py:extend_price_series CMP_BOUND b4032e2b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/price_model.py:extend_price_series GUARD_OFF b4032e2b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/pump_schedule.py:plan_commands_heat CLAMP_DROP 9a1b3407: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/pump_signals.py:read_electric_heat GUARD_OFF 7401de12: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/pv.py:forecast_production_kw CLAMP_DROP a09ef794: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/pv.py:summarize CMP_BOUND 032d7707: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/repairs.py:DhwSetpointRepairFlow.async_step_confirm BOOLOP e2b4d39d: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/silent_mode.py:caps GUARD_OFF c6a6886c: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/tariff.py:_one_per_day CMP_BOUND b77e0794: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum CMP_BOUND 6bee434a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CLAMP_DROP 8322628c: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/tariff.py:_smooth_topk_sum_batch CMP_BOUND ba43bf7e: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/tariff.py:_window_means_batch CMP_BOUND c58ef9ab: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/tariff.py:metering_windows GUARD_OFF c58ef9ab: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:ThermalModel.compute_solar_gain CMP_BOUND eae534b7: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.clamp CMP_BOUND 55e7d0fb: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.seasonal_inlet_temp CMP_BOUND 855229b8: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.topology_layout GUARD_OFF 0486e863: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:ThermalParameters.wood_tank_heat_loss_coefficient GUARD_OFF 0486e863: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 549bb130: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:_valve_two_zone_delivery CMP_BOUND 63e4e0a8: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CLAMP_DROP 351c0e21: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:_wood_share_vec CMP_BOUND 5ab630c7: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CLAMP_DROP 6cd2cb5a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CLAMP_DROP 774fbd01: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:dhw_coil_draw_reduction CMP_BOUND 356d41c6: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP 89ce35db: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor CLAMP_DROP b6999962: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:mold_safe_room_floor GUARD_OFF e547f6b8: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/thermal_model.py:wood_share CLAMP_DROP cbb7802c: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wear.py:wear_price_per_start CMP_BOUND cbef328b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wear.py:wear_price_per_start GUARD_OFF cbef328b: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wood_fuel.py:_scan_wood_night CMP_BOUND 2e10144a: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wood_fuel.py:_wood_slots_error GUARD_OFF 27cbab5f: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wood_fuel.py:build_wood_fuel_view BOOLOP 87c0fb6f: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wood_fuel.py:detected_wood_slots CMP_BOUND 99c3aa01: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wood_fuel.py:night_advice CLAMP_DROP 22e27c2e: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wood_fuel.py:night_advice CMP_BOUND a02b3552: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wood_fuel.py:night_advice CMP_BOUND e30209ab: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wood_fuel.py:night_advice GUARD_OFF a02b3552: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wood_fuel.py:simulate_wood_slots GUARD_OFF 27cbab5f: unrouted, and with no since its age is unknowable
+    - custom_components/heatpump_optimizer/wood_fuel.py:wood_fuel_ready CMP_BOUND 8d07036a: unrouted, and with no since its age is unknowable
+rc=1
