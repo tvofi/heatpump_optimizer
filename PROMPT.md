@@ -18,3 +18,14 @@ STANDING TERMS (identical for every repair seat this round; the per-PR task foll
 - Hand off: push handoff/<topic> + handoff-body/<topic>, then stop. Report the handoff sha, the files resolved and the checks you ran in your final message.
 
 PER-PR TASK
+PER-PR TASK
+PR #4206 (budget combine of #4175/#4179/#4173/#4155; branch fix/r11-budget-combine-4175-4179-4173-4155), live head abebc0dd5c180059bc2c8400feec026e7e49e9e1 (one `ci: merge main` over c101e2d4).
+Evidence: verdict/4206 at 3852d7cf (blocked c101e2d4 red-check; review_carry.py prints CARRY to abebc0dd). `tests / mutation` refuses: "MUTATION TABLE REFUSED -- survivor_triage or tests/mutation_survivors.json is malformed or unrouted". Since #4130 (survivor routing) merged, an accepted `gap` row must name an `owner` and a `due` (YYYY-MM-DD). Three of this PR's own rows carry neither:
+- tests/mutation_ledger/survivor_triage/dhw_learning.py/UnflaggedCharge._joins.CMP_BOUND.98274c5c.json
+- tests/mutation_ledger/survivor_triage/dhw_learning.py/UnflaggedCharge.step.CMP_BOUND.69f247d5.json
+- tests/mutation_ledger/survivor_triage/dhw_learning.py/UnflaggedCharge.step.CMP_BOUND.79f82f21.json
+1. Check out abebc0dd. Run `python3 tests/mutation_table.py --routing` (the detector, seconds) and confirm it names these three rows. Do not hand-pick a seat.
+2. For each row, add `owner` set to the seat the routing output assigns dhw_learning.py, and a `due` date. Change nothing else in those files or anywhere else. Survivor triage is never automated: you only add the two routing fields the refusal names. Do not change any row's verdict.
+3. Re-run `python3 tests/mutation_table.py --routing` until it is clean, then the scoped prepr once (PREPR_SKIP_CLOSURES=1). Never touch VERSION, the claim files or the budgets.
+4. Body: update `## Head` and answer the red under `## Red checks` (cause: #4130's owner/due rule met this branch's rows through the main merge; the cheaper detector is mutation_table.py --routing). Push handoff/<your topic> and handoff-body/<your topic>, then stop.
+This is a fifth review round (rounds 22cf2576, 78ad8f4d, 89c63c1f/c101e2d4). The commit must hold only the three field additions, so the delta review stays small.
