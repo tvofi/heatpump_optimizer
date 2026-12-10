@@ -1,0 +1,78 @@
+== 149423324795
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-raise-gate-shim-8b463f23 -> archive/wip-sync/ext-upd-fix-r10-raise-gate-shim-8b463f23
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-rca-gate-stale-82209de4 -> archive/wip-sync/ext-upd-fix-r10-rca-gate-stale-82209de4
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-rca-owed-unactioned-88fe1527 -> archive/wip-sync/ext-upd-fix-r10-rca-owed-unactioned-88fe1527
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-record-s9-owed-7887d720 -> archive/wip-sync/ext-upd-fix-r10-record-s9-owed-7887d720
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-tick-owed-level-d7ea5605 -> archive/wip-sync/ext-upd-fix-r10-tick-owed-level-d7ea5605
+ * [new tag]               archive/wip-sync/ext-wt-red-63ad03a1 -> archive/wip-sync/ext-wt-red-63ad03a1
+Removing includeIf entries pointing to credentials config files
+/home/runner/work/_temp/git-credentials-5e5698c6-e54a-450e-9902-6cea063b31cf.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-5e5698c6\-e54a\-450e\-9902\-6cea063b31cf\.config
+/home/runner/work/_temp/git-credentials-5e5698c6-e54a-450e-9902-6cea063b31cf.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-5e5698c6\-e54a\-450e\-9902\-6cea063b31cf\.config
+/github/runner_temp/git-credentials-5e5698c6-e54a-450e-9902-6cea063b31cf.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-5e5698c6\-e54a\-450e\-9902\-6cea063b31cf\.config
+/github/runner_temp/git-credentials-5e5698c6-e54a-450e-9902-6cea063b31cf.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-5e5698c6\-e54a\-450e\-9902\-6cea063b31cf\.config
+Removing credentials config '/home/runner/work/_temp/git-credentials-5e5698c6-e54a-450e-9902-6cea063b31cf.config'
+[36;1mset -euo pipefail[0m
+[36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+[36;1m  echo "programs restored from $PINNED"[0m
+programs restored from 12c3eaaad88b7e2aff3611950c2d1221aa88ada9
+[36;1mpython3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"[0m
+  WORKSET: arch-score budget-raise-gate codeql governance hassfest pr-contract tests validate
+FAIL run(s) [48621949503] at this head are still being judged; their gate decides
+##[error]Process completed with exit code 1.
+Removing includeIf entries pointing to credentials config files
+== 149009990650
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-raise-gate-shim-8b463f23 -> archive/wip-sync/ext-upd-fix-r10-raise-gate-shim-8b463f23
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-rca-gate-stale-82209de4 -> archive/wip-sync/ext-upd-fix-r10-rca-gate-stale-82209de4
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-rca-owed-unactioned-88fe1527 -> archive/wip-sync/ext-upd-fix-r10-rca-owed-unactioned-88fe1527
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-record-s9-owed-7887d720 -> archive/wip-sync/ext-upd-fix-r10-record-s9-owed-7887d720
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-tick-owed-level-d7ea5605 -> archive/wip-sync/ext-upd-fix-r10-tick-owed-level-d7ea5605
+ * [new tag]               archive/wip-sync/ext-wt-red-63ad03a1 -> archive/wip-sync/ext-wt-red-63ad03a1
+Removing includeIf entries pointing to credentials config files
+/home/runner/work/_temp/git-credentials-71b6201f-e9f5-43a1-94a0-715406d60c72.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-71b6201f\-e9f5\-43a1\-94a0\-715406d60c72\.config
+/home/runner/work/_temp/git-credentials-71b6201f-e9f5-43a1-94a0-715406d60c72.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-71b6201f\-e9f5\-43a1\-94a0\-715406d60c72\.config
+/github/runner_temp/git-credentials-71b6201f-e9f5-43a1-94a0-715406d60c72.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-71b6201f\-e9f5\-43a1\-94a0\-715406d60c72\.config
+/github/runner_temp/git-credentials-71b6201f-e9f5-43a1-94a0-715406d60c72.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-71b6201f\-e9f5\-43a1\-94a0\-715406d60c72\.config
+Removing credentials config '/home/runner/work/_temp/git-credentials-71b6201f-e9f5-43a1-94a0-715406d60c72.config'
+[36;1mset -euo pipefail[0m
+[36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+[36;1m  echo "programs restored from $PINNED"[0m
+programs restored from 12c3eaaad88b7e2aff3611950c2d1221aa88ada9
+[36;1mpython3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"[0m
+  WORKSET: arch-score budget-raise-gate
+FAIL run(s) [48498674588] at this head are still being judged; their gate decides
+##[error]Process completed with exit code 1.
+Removing includeIf entries pointing to credentials config files
+== 149431963173
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-hotfix-cop-unmeasured-6bcf28bd -> archive/wip-sync/ext-upd-fix-r10-hotfix-cop-unmeasured-6bcf28bd
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-hotfix-gate-stale-jobs-f3373253 -> archive/wip-sync/ext-upd-fix-r10-hotfix-gate-stale-jobs-f3373253
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-raise-gate-shim-8b463f23 -> archive/wip-sync/ext-upd-fix-r10-raise-gate-shim-8b463f23
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-rca-gate-stale-82209de4 -> archive/wip-sync/ext-upd-fix-r10-rca-gate-stale-82209de4
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-rca-owed-unactioned-88fe1527 -> archive/wip-sync/ext-upd-fix-r10-rca-owed-unactioned-88fe1527
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-record-s9-owed-7887d720 -> archive/wip-sync/ext-upd-fix-r10-record-s9-owed-7887d720
+ * [new tag]               archive/wip-sync/ext-upd-fix-r10-tick-owed-level-d7ea5605 -> archive/wip-sync/ext-upd-fix-r10-tick-owed-level-d7ea5605
+ * [new tag]               archive/wip-sync/ext-wt-red-63ad03a1 -> archive/wip-sync/ext-wt-red-63ad03a1
+Removing includeIf entries pointing to credentials config files
+/home/runner/work/_temp/git-credentials-5603057b-99b3-49f4-91ad-9624a732fce0.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-5603057b\-99b3\-49f4\-91ad\-9624a732fce0\.config
+/home/runner/work/_temp/git-credentials-5603057b-99b3-49f4-91ad-9624a732fce0.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-5603057b\-99b3\-49f4\-91ad\-9624a732fce0\.config
+/github/runner_temp/git-credentials-5603057b-99b3-49f4-91ad-9624a732fce0.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-5603057b\-99b3\-49f4\-91ad\-9624a732fce0\.config
+/github/runner_temp/git-credentials-5603057b-99b3-49f4-91ad-9624a732fce0.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-5603057b\-99b3\-49f4\-91ad\-9624a732fce0\.config
+Removing credentials config '/home/runner/work/_temp/git-credentials-5603057b-99b3-49f4-91ad-9624a732fce0.config'
+[36;1mset -euo pipefail[0m
+[36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+[36;1m  echo "programs restored from $PINNED"[0m
+programs restored from 12c3eaaad88b7e2aff3611950c2d1221aa88ada9
+[36;1mpython3 -I tools/ci/gate.py --pr "$PR" --base "$BASE" --kind "$KIND"[0m
+  WORKSET: arch-score budget-raise-gate pr-contract
+Removing includeIf entries pointing to credentials config files
