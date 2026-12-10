@@ -19,3 +19,4 @@
 1796933982 HB alive
 1796934234 CKPT mutants M1-M4 killed, vacuous probe PASS snapshot 770e07236bb6
 1796934250 CKPT setup done, packet rendered snapshot 52a1c0212910
+1796934426 DONE blocked c101e2d4d4 red-check: tests / mutation, 3 unowned survivor_triage gap rows; verdict f3eddc06 on probe/rev-4206-19be3ca1
