@@ -1,22 +1,21 @@
-Fix review: blocked 6060e22bd52fe08019d88d600dafe5c8fbdc1ad2 ci-red: gate is red at this head solely on pr-contract, whose Dependabot contract holds the PR for a seat because tests / nightly-status went red at this head (job 148674875509); the diff itself reviews clean
+Fix review: merge 6060e22bd52fe08019d88d600dafe5c8fbdc1ad2
 
-bus-nonce: b03ae24ae72f8ba3ad5cb297fbd81bfa
+bus-nonce: 78e6bdae0e211a7c3a84f8c27ef32b2d
 
-## Block
-
-- `merge_train.py classify 6060e22bd52fe08019d88d600dafe5c8fbdc1ad2 --pr 4141` returned rc 1: `RED 6060e22bd52fe08019d88d600dafe5c8fbdc1ad2 pending: none red: gate` (ev/classify.log). The gate job (149156568251) ran WORKSET arch-score budget-raise-gate codeql governance hassfest pr-contract tests validate and failed only on `FAIL pr-contract / pr-contract: failure (this run)`. pr-contract (job 149152723163) printed `DEPENDABOT: judged on the dependency-bump contract` and `ERROR [pr-body] ... check(s) are red at this Dependabot head (tests / nightly-status); no one writes `## Red checks` for a bot, so a red keeps the pull request for a seat`. A head still red takes no merge verdict (C8). `tests / nightly-status` is not in the `merge_train.py owed-reds` set and grades main (defect-root-cause.md), so clearing it (re-running Nightly, or the Dependabot contract's seat path) is the orchestrator's. Once this head is green, the code review below supports `merge` with no further review owed.
+Round: second (re-review of the Dependabot bump at the same head).
 
 ## Findings
 
-- The Dependabot contract counts a `tests / nightly-status` red at the head, although that lane is outside the owed-reds set and grades main, so a clean bump is held red. This is the contract's designed hold for a seat, not a defect in this diff. Carry: dismissed: the Dependabot contract's designed hold; the orchestrator clears nightly-status per defect-root-cause.md and web-fragments.md
+- Note: root-cause-unanswered: gate and pr-contract / pr-contract are red at this head only on the Dependabot contract rule (tools/policy/dependabot_contract.mjs), which refuses because tests / nightly-status concluded failure in the earlier run 47693379037 at this head; nightly-status grades main and is skipped in the latest run 48408999994; the diff touches only tests/pwlane, so the red is known-unrelated and, under the standing owner ruling restated 2026-11-29, is recorded here and blocks neither review nor merge. Carry: dismissed: known-unrelated red under the standing owner ruling, not a defect of this diff
 
 ## Evidence
 
-- Round 1 (first review, full scope). Diff: `tests/pwlane/package.json` and `tests/pwlane/package-lock.json` only, a Dependabot playwright 1.65.1 -> 1.65.2 bump; no `custom_components/`, `www/` or production line, so steps 1 (mutation), 2-3 (finder's harness, null control) and 6 (D12 matrix) have no object: VACUOUS-PROBE PASS, 0 changed production files (ev/checks.txt).
-- Lockfile integrity re-derived against registry.npmjs.org for playwright@1.65.2 and playwright-core@1.65.2: both sha512 strings equal the lockfile's (ev/checks.txt).
-- `tests / browser` at this head ran `npm ci` from the bumped lockfile (job 149152723267: "added 2 packages") and the card checks printed ok; cited from CI, not re-run.
-- Step 4/5: no claim file, golden, VERSION, manifest version or notes heading touched (pr-contract's own step: "no version edit").
-- Step 13: `git merge-tree --write-tree origin/main 6060e22bd52fe08019d88d600dafe5c8fbdc1ad2` rc 0.
-- Both paths are already classified (`tests/closure.py` INERT lists `tests/pwlane/package.json`; `tests/closures.json` holds the lockfile).
-- CI otherwise at this head: every other required context concluded success or skipped in the review packet (ev/review-packet.md). Code-scanning alerts the body must answer: none.
-- Round: 1.
+- Diff (three-dot from the merge base): tests/pwlane/package.json and tests/pwlane/package-lock.json only; playwright and playwright-core 1.65.1 -> 1.65.2. No custom_components/, www/, VERSION, manifest or RELEASE_NOTES change; D12 matrix not reached.
+- Integrity: registry.npmjs.org dist.integrity for playwright@1.65.2 and playwright-core@1.65.2 equals the lockfile's sha512 values byte for byte.
+- Lock control: npm ci --ignore-scripts of the head's package.json + lock installs 1.65.2/1.65.2 (rc 0); the same lock with one base64 character of playwright-core's integrity altered fails EINTEGRITY (rc 1, ev/npm_ci_tampered_integrity.log). The lock is what CI's browser job installs from, and that control fails on a corrupted lock.
+- Covering test: tests / browser (tests/card_browser.mjs on this playwright) concluded success in run 48408999994 at this head (ev/check_runs.tsv).
+- Mutation: no production line changed; vacuous_probe.py prints VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0. tests / mutation success.
+- Claims: no golden or claim file in the diff; nothing to compare.
+- Merge: git merge-tree --write-tree origin/main 6060e22bd52fe08019d88d600dafe5c8fbdc1ad2 exits 0 (tree a7d4aebbe217768f3d39b35e46d03f3f037ea140).
+- Head: PR #4141 head read by REST is 6060e22bd52fe08019d88d600dafe5c8fbdc1ad2, the head measured.
+- CI: merge_train.py classify prints "RED 6060e22bd52fe08019d88d600dafe5c8fbdc1ad2 pending: none red: gate" (ev/classify.txt); gate's log names only "FAIL pr-contract / pr-contract"; pr-contract's log names only the Dependabot red-check rule over tests / nightly-status. Every other required context in merge_train.py owed-reds concluded success. CI stand-in ciproxy/4141-6060e22b reads VERDICT: PASS (ev/ciproxy_RESULT.md).
