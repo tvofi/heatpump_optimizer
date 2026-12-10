@@ -4141,7 +4141,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             action=self._current_action,
             measured_power_kw=pump_arbiter.live_power_kw(self.hass, ctx._config),
             defrosting=self._pump_signals.defrosting,
-            observed_duty=pump_signals.observed_duty(self._pump_signals, ctx._thermal_params.dhw_enabled),
             opt_config=ctx._opt_config,
             draw=self._accuracy.draw,
             disinfecting=self._legionella.disinfect.memo is True,
@@ -6178,7 +6177,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             caps = env_caps if caps is None else np.minimum(caps, env_caps)
         quiet = quiet_windows.compose_with_silent(caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours, params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
         return SolveRecord(config, params, SolveInputs(
-            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals, params.dhw_enabled)),
+            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
             start_time=solve_now,
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
             forecast=horizon.series(self._external_heat_forecast(n)),

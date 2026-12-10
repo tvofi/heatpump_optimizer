@@ -396,14 +396,14 @@ def with_dhw_under_way(state: Any, signals: PumpSignals, running: bool, action: 
     return replace(state, dhw_charge_under_way=running and (not signals.mode_observed or dhw))
 
 
-def observed_duty(signals: PumpSignals, dhw_enabled: bool) -> tuple[str, datetime | None] | None:
-    """The actual-duty role's duty and start as the minimum legs and the charge flag take them.
+def observed_duty(duty: str | None, since: datetime | None, dhw_enabled: bool) -> tuple[str, datetime | None] | None:
+    """The actual-duty role's duty and start (:func:`read_duty`) as the minimum legs and the charge flag take them.
 
     ``None`` with no reading, and where the install plans no hot water
     (``dhw_enabled`` False): the integration never writes a hot-water mode
     there, so a charge the pump runs itself changes nothing it writes.
     """
-    return (signals.duty, signals.duty_since) if dhw_enabled and signals.duty is not None else None
+    return (duty, since) if dhw_enabled and duty is not None else None
 
 
 def read_duty(reader: Any) -> tuple[str | None, datetime | None]:

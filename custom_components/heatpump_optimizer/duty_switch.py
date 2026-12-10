@@ -655,10 +655,11 @@ def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | No
     ahead of now is no observation.
     """
     duty, since = observed if observed is not None else (None, None)
-    current = None if rec.leg is None else pump_mode.SINGLE_DUTY.get(rec.leg[0])
-    if current is not None:
+    leg = rec.leg
+    current = None if leg is None else pump_mode.SINGLE_DUTY.get(leg[0])
+    if leg is not None and current is not None:
         released = rec.leg_observed and duty not in (current, "defrost", None)
-        return None if released else (current, rec.leg[1], rec.leg[2], False)
+        return None if released else (current, leg[1], leg[2], False)
     if duty in ("space", "dhw") and since is not None and utc_elapsed_seconds(now, since) >= 0.0:
         return duty, since, None, True
     return None
