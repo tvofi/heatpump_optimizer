@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/2820168d-a03a-5b0d-8fdf-a519d19b4dbe/scratchpad/keys.py", line 20, in <module>
+    d=json.load(open(f))
+                ~~~~^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'custom_components/heatpump_optimizer/strings.json'

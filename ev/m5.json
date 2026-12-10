@@ -1,0 +1,32 @@
+[
+ {
+  "name": "coordinator.py:6742:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                self._tibber_fetch_failed(payload, auth=verdict == \"reauth\")",
+  "new": "                self._tibber_fetch_failed(str(payload), auth=verdict == \"reauth\")"
+ },
+ {
+  "name": "coordinator.py:6750:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            self._tibber_fetch_failed(fetch_error(err, f\"Error fetching Tibber prices: {err}\"))",
+  "new": "            self._tibber_fetch_failed(f\"Error fetching Tibber prices: {err}\")"
+ },
+ {
+  "name": "coordinator.py:6753:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                fetch_error(err, f\"Unexpected error fetching prices: {err}\"), exc_info=True",
+  "new": "                f\"Unexpected error fetching prices: {err}\", exc_info=True"
+ },
+ {
+  "name": "coordinator.py:7434:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        self._config_notices.report(self.hass, \"comfort_band_contradiction\", problem, comfort_band.numbers(found),",
+  "new": "        self._config_notices.report(self.hass, \"comfort_band_contradiction\", problem,"
+ },
+ {
+  "name": "coordinator.py:7435:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                                    comfort_band.variant_key(found, \"comfort_band_contradiction\"))",
+  "new": "                                    {\"problem\": problem} if problem else None)"
+ }
+]

@@ -1,0 +1,152 @@
+[
+ {
+  "name": "coordinator.py:6742:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                self._tibber_fetch_failed(payload, auth=verdict == \"reauth\")",
+  "new": "                self._tibber_fetch_failed(str(payload), auth=verdict == \"reauth\")"
+ },
+ {
+  "name": "coordinator.py:6750:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "            self._tibber_fetch_failed(fetch_error(err, f\"Error fetching Tibber prices: {err}\"))",
+  "new": "            self._tibber_fetch_failed(f\"Error fetching Tibber prices: {err}\")"
+ },
+ {
+  "name": "coordinator.py:6753:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                fetch_error(err, f\"Unexpected error fetching prices: {err}\"), exc_info=True",
+  "new": "                f\"Unexpected error fetching prices: {err}\", exc_info=True"
+ },
+ {
+  "name": "coordinator.py:7434:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "        self._config_notices.report(self.hass, \"comfort_band_contradiction\", problem, comfort_band.numbers(found),",
+  "new": "        self._config_notices.report(self.hass, \"comfort_band_contradiction\", problem,"
+ },
+ {
+  "name": "coordinator.py:7435:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "                                    comfort_band.variant_key(found, \"comfort_band_contradiction\"))",
+  "new": "                                    {\"problem\": problem} if problem else None)"
+ },
+ {
+  "name": "issues.py:53:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/issues.py",
+  "old": "        \"translation_key\": translation_key or issue_id,",
+  "new": "        \"translation_key\": issue_id,"
+ },
+ {
+  "name": "price_model.py:762:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "        return PriceFailure(\"Tibber API returned no data\", NO_PRICES)",
+  "new": "        return \"Tibber API returned no data\""
+ },
+ {
+  "name": "price_model.py:764:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "        return PriceFailure(f\"Tibber API errors: {data['errors']}\")",
+  "new": "        return f\"Tibber API errors: {data['errors']}\""
+ },
+ {
+  "name": "price_model.py:767:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "        return PriceFailure(\"No homes found in Tibber data\", NO_HOMES)",
+  "new": "        return \"No homes found in Tibber data\""
+ },
+ {
+  "name": "price_model.py:793:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "    return prices or PriceFailure(\"Tibber returned no usable price rows\", NO_PRICES)",
+  "new": "    return prices or \"Tibber returned no usable price rows\""
+ },
+ {
+  "name": "price_model.py:839:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": ") -> list[dict[str, Any]] | PriceFailure:",
+  "new": ") -> list[dict[str, Any]] | str:"
+ },
+ {
+  "name": "price_model.py:847:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "        return PriceFailure(\"Price entity published no today/tomorrow series\", ENTITY_NO_SERIES)",
+  "new": "        return \"Price entity published no today/tomorrow series\""
+ },
+ {
+  "name": "price_model.py:865:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "        return PriceFailure(\"Price entity published no today/tomorrow series\", ENTITY_NO_SERIES)",
+  "new": "        return \"Price entity published no today/tomorrow series\""
+ },
+ {
+  "name": "price_model.py:873:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": ") -> list[dict[str, Any]] | PriceFailure:",
+  "new": ") -> list[dict[str, Any]] | str:"
+ },
+ {
+  "name": "price_model.py:876:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "        return PriceFailure(\"Price entity is empty\", ENTITY_EMPTY)",
+  "new": "        return \"Price entity is empty\""
+ },
+ {
+  "name": "price_model.py:882:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "        return PriceFailure(\"Price entity is empty\", ENTITY_EMPTY)",
+  "new": "        return \"Price entity is empty\""
+ },
+ {
+  "name": "price_model.py:921:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "            return \"fail\", PriceFailure(\"Price entity is empty\", ENTITY_EMPTY)",
+  "new": "            return \"fail\", \"Price entity is empty\""
+ },
+ {
+  "name": "price_model.py:936:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "        return \"fail\", PriceFailure(\"No Tibber token configured\", NO_TOKEN)",
+  "new": "        return \"fail\", \"No Tibber token configured\""
+ },
+ {
+  "name": "price_model.py:946:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/price_model.py",
+  "old": "        return \"fail\", PriceFailure(f\"Tibber API error: {status}\", HTTP_STATUS, status)",
+  "new": "        return \"fail\", f\"Tibber API error: {status}\""
+ },
+ {
+  "name": "pump_arbiter.py:1562:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "            _not_held(coord, held, slot, {\"entity\": str(entity), \"observed\": str(observed), \"value\": str(value)}, now)",
+  "new": "            _not_held(coord, held, slot, f\"{entity}: {observed} (set by the optimizer: {value})\", now)"
+ },
+ {
+  "name": "pump_arbiter.py:1596:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/pump_arbiter.py",
+  "old": "        translation_placeholders=seen,",
+  "new": "        translation_placeholders={\"detail\": detail},"
+ },
+ {
+  "name": "store.py:979:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "                \"store_version\", f\"it was saved at version {old_major_version} and this release reads \"",
+  "new": "                f\"it was saved at version {old_major_version} and this release reads {self._major}\""
+ },
+ {
+  "name": "store.py:980:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "                f\"{self._major}\", stored=str(old_major_version), reads=str(self._major))",
+  "new": "            )"
+ },
+ {
+  "name": "store.py:990:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "            translation_key=key,",
+  "new": "            translation_key=\"store_version\","
+ },
+ {
+  "name": "store.py:991:LINE_REVERT",
+  "file": "custom_components/heatpump_optimizer/store.py",
+  "old": "            translation_placeholders={\"store\": where, **numbers},",
+  "new": "            translation_placeholders={\"store\": where, \"detail\": detail},"
+ }
+]
