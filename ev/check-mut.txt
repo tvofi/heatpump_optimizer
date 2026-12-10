@@ -1,0 +1,5 @@
+== mut 1b2adc434730fb364ef09d6796db1a5265de1619 closure.py=reverted-to-base
+closure: files on the INERT list are inside a recorded closure (committed tests/closures.json):
+  tools/audit/seat/verify_eight.py
+  A file cannot be declared unread (INERT) and recorded as read (in a closure) at the same time. Either it genuinely affects that script's output and must leave INERT, or the recorder over-approximated and should stop recording it (#357).
+rc=1
