@@ -1,0 +1,15 @@
+CLOUD DESIGNER seat for tvofi/heatpump_optimizer, topic r11-d12-cause-language-policy, at head 44bcd608243a2333aecde2f6be61460c67f2bc58. Never send push notifications. Seat key: group=R11-D12-CAUSE-LANGUAGE-POLICY role=designer dimension=- model=opus seat=designer-r11-d12-cause-language-policy
+The base is 44bcd608243a2333aecde2f6be61460c67f2bc58 (`git fetch origin 44bcd608243a2333aecde2f6be61460c67f2bc58`); name it in the note.
+Output: write the note as design.md in a directory of your own and run `bash tools/audit/seat/bus.sh push-design r11-d12-cause-language-policy <design.md>`, which pushes refs/heads/design/r11-d12-cause-language-policy; that push is the return signal, and the design/r11-d12-cause-language-policy tip is the SHA you hand off. You may push only to that ref. Open no pull request, push no handoff ref and write no delivery row. Your stop channel: a stop (a refusal, a hook, a setup REFUSE, an environment failure, a question) pushes, by the same push-design command, a design.md whose first line is `Design blocked: <the refusing line>`, then the refusing command and its last lines; the dispatcher refuses a design reviewer over it.
+Never write to any branch except your return refs.
+
+Brief (snapshotted when this payload was rendered):
+Design first (new-feature-design-first): update_failed and tibber_*_failed carry the English cause in sv and de, against the features.py pin that wants the entity layer's own language and the cause in front of the user. Choosing between the two is a decision a PR cannot take; the designer lays out both with a D12 combination matrix and a null control. Carried from R11-CLOSEOUT-CLEANUP (item acc2eb62).
+
+After: none
+
+Carry 0: Re-routed from R11-CLOSEOUT-CLEANUP carry 36 by the orchestrator's CARRY-ONLY-OPEN audit routing, 2026-12-09 (it was dismissed or sat on closeout cleanup, which is for tidy-ups only). Re-measure at your merge base. Text verbatim:
+
+From r11-seam-product-text, body item acc2eb62: The coordinator's `update_failed`, `tibber_auth_failed` and `tibber_fetch_failed` still put an English cause (`str(err)`, Tibber's reason) into sv and de messages. Removing it contradicts the `tests/features.py` pin "a core step raising becomes UpdateFailed, in the entity layer's own language", which wants the cause in front of the user. Choosing between the two needs a decision this PR cannot take. Carry: R11-CLOSEOUT-CLEANUP (items acc2eb62)
+
+Carry 1: Moved from R11-SEAM-SERVICE-ERROR-KEYS by the standing-dispatch seat on the orchestrator's ruling under mandate 6893738184 (blocked stops, 2026-12-09T23:50Z, item 7): that group closed as done via #4196 (3208b3ea01, 626285ee26 on main; the services.py splice sites are translated). #3798 (class N-untranslated-splice) stays open, owned by R11-D12-CAUSE-LANGUAGE-POLICY (the update_failed, tibber_auth_failed and tibber_fetch_failed {error} placeholders) and R11-SEAM-REASON-TEXT-SPLICE (system_identification_not_armed {reason}); it closes when the second of those two groups merges. Re-measure at your merge base. Carry: R11-SEAM-SERVICE-ERROR-KEYS (items e1337980)
