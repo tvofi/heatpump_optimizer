@@ -1728,6 +1728,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
         loop_moved=held.feedback is not None and held.feedback.sent_c is not None,
         mode_written_at=mode[1] if mode else None,
         last_write_at=max((at for _value, at in held.written.values()), default=None),
+        **duty_switch.approach_inputs(_reader(inp.hass, inp.config), inp.params),
     )
 
 
