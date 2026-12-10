@@ -600,8 +600,7 @@
    "s4": [
     {
      "files": [
-      "custom_components/heatpump_optimizer/www/*.js",
-      "custom_components/heatpump_optimizer/translations/sv.json"
+      "custom_components/heatpump_optimizer/www/*.js"
      ],
      "steps": [
       "M1",
@@ -650,6 +649,54 @@
    "s7": [
     {
      "files": "rest",
+     "steps": [
+      "M1",
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "s8": [
+    {
+     "files": [
+      "custom_components/heatpump_optimizer/translations/sv.json"
+     ],
+     "steps": [
+      "M1",
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "s9": [
+    {
+     "files": [
+      "custom_components/heatpump_optimizer/translations/da.json"
+     ],
+     "steps": [
+      "M1",
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "s10": [
+    {
+     "files": [
+      "custom_components/heatpump_optimizer/translations/fi.json"
+     ],
+     "steps": [
+      "M1",
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "s11": [
+    {
+     "files": [
+      "custom_components/heatpump_optimizer/translations/nb.json"
+     ],
      "steps": [
       "M1",
       "M2",
