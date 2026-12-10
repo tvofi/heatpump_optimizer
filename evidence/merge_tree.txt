@@ -1,0 +1,13 @@
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/entities.py: merged as a set (642 entries)
+  re-run the gate that owns this file before pushing
+847cb66ed045a3f392696f7225e46a6acd8d2c48
+100644 5c0efc5bfa9d0bb7c52c8d83ff6dfd43aca14f97 1	tests/closure.py
+100644 e1e29af7028f2b96f83e215fb9350507b83986da 2	tests/closure.py
+100644 43d45f51f0afd234d822d350188ab6a5e03d9a24 3	tests/closure.py
+
+Auto-merging tests/closure.py
+CONFLICT (content): Merge conflict in tests/closure.py
+Auto-merging tests/closures.json
+rc=1
+a5dbe3d3a034ea81adbedcbfd967bed407465dd1
