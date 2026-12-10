@@ -1,0 +1,9 @@
+BASELINE rc=0 fails=0
+END_NONE: KILLED rc=1 first=
+NO_END_CHECK: KILLED rc=1 first=TypeError: '>' not supported between instances of 'NoneType' and 'datetime.datetime'
+NO_END_GT: KILLED rc=1 first=
+FACTOR_1: KILLED rc=1 first=
+LT: KILLED rc=1 first=
+NO_ABS: KILLED rc=1 first=
+FIXED_WINDOW: KILLED rc=1 first=
+GUARD_OFF: KILLED rc=1 first=

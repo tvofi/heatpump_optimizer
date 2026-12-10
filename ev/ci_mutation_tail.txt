@@ -1,0 +1,53 @@
+Collecting yarl==1.25.1 (from -r tests/requirements-ci.txt (line 835))
+  Using cached yarl-1.25.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+Installing collected packages: voluptuous, threadpoolctl, pyyaml, propcache, numpy, multidict, idna, frozenlist, attrs, aiohappyeyeballs, yarl, scipy, aiosignal, aiohttp
+
+Successfully installed aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 attrs-26.1.0 frozenlist-1.8.0 idna-3.20 multidict-7.2.1 numpy-2.5.5 propcache-0.5.4 pyyaml-6.0.4 scipy-1.18.1 threadpoolctl-3.8.0 voluptuous-0.16.0 yarl-1.25.1
+##[group]Run git fetch --no-tags origin main
+[36;1mgit fetch --no-tags origin main[0m
+[36;1mset -o pipefail[0m
+[36;1m# --budget-minutes schedules the drive by each driver's measured[0m
+[36;1m# seconds (drive_pool admits no mutant that would end past it), so[0m
+[36;1m# the job reports NOT RUN instead of reaching its 160-minute timeout,[0m
+[36;1m# which cancelled it on 2026-11-28..30 (R11-INSTR-mutation-proof).[0m
+[36;1m# 120 of 160 is the pin step's 260 of 340.[0m
+[36;1mpython3 tests/mutation_table.py \[0m
+[36;1m  --scope changed --base origin/main --max 10 --jobs 3 \[0m
+[36;1m  --budget-minutes 120 \[0m
+[36;1m  | tee "$RUNNER_TEMP/mutation-table.txt"[0m
+shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+env:
+  pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+##[endgroup]
+From https://github.com/tvofi/heatpump_optimizer
+ * branch                  main       -> FETCH_HEAD
+    ADDED UNPINNED custom_components/heatpump_optimizer/sysid.py:2173 CMP_BOUND: if heat_kw is not None and start is not None and end is not None and end
+    ADDED UNPINNED custom_components/heatpump_optimizer/sysid.py:2174 CMP_BOUND: last := self.samples[-1]).phase in (PHASE_SETTLING, PHASE_STEP) and abs(
+MUTATION TABLE REFUSED -- 605 unpinned site(s) against 603 at the ratchet base 025e1231ea06937cd3ccfc1f6f82264e136f9465, 2 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_table.py --pin-killed --base origin/main` records every one a driver kills.
+    custom_components/heatpump_optimizer/__init__.py:189 GUARD_OFF: if payload is None or stamped_at is None:
+    custom_components/heatpump_optimizer/__init__.py:198 CMP_BOUND: if age_min > interval_minutes:
+    custom_components/heatpump_optimizer/__init__.py:200 RETURN_DEL: return payload
+    custom_components/heatpump_optimizer/__init__.py:222 RETURN_DEL: return False
+    custom_components/heatpump_optimizer/accuracy.py:124 GUARD_OFF: if not raw:
+    custom_components/heatpump_optimizer/accuracy.py:161 CONST: LEAD_SIGMA_ALPHA = 0.05
+    custom_components/heatpump_optimizer/accuracy.py:251 GUARD_OFF: if not np.isfinite(predicted_temp):
+    custom_components/heatpump_optimizer/accuracy.py:274 GUARD_OFF: if not np.isfinite(actual_temp):
+    custom_components/heatpump_optimizer/accuracy.py:282 GUARD_OFF: if not np.isfinite(predicted):
+    custom_components/heatpump_optimizer/accuracy.py:285 CMP_BOUND: if age_h < 0.0:
+    custom_components/heatpump_optimizer/accuracy.py:288 CMP_BOUND: if age_h <= window:
+    custom_components/heatpump_optimizer/accuracy.py:342 CMP_BOUND: or distance < best[0] - 1e-12
+    custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:343 CMP_BOUND: or (abs(distance - best[0]) <= 1e-12 and lead > best[2])
+    custom_components/heatpump_optimizer/accuracy.py:360 RETURN_DEL: return np.asarray(pred, dtype=float), np.asarray(act, dtype=float)
+    custom_components/heatpump_optimizer/accuracy.py:384 CMP_BOUND: usable = pred > 0.05
+    custom_components/heatpump_optimizer/accuracy.py:392 GUARD_OFF: if pred.size == 0:
+    custom_components/heatpump_optimizer/accuracy.py:396 CMP_BOUND: if abs(total_act) < 1e-6:
+    custom_components/heatpump_optimizer/accuracy.py:437 CMP_BOUND: if self.lead_counts.get(lead, 0) > 0
+    custom_components/heatpump_optimizer/accuracy.py:648 CMP_BOUND: if sample.predicted_power_kw <= 0.05 or sample.actual_power_kw <= 0.05:
+##[error]Process completed with exit code 1.
+##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

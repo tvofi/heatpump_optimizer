@@ -1,0 +1,32 @@
+Fix review: merge 4c14696d9de6cc95c48ad99faabc8708f60c1a51
+
+bus-nonce: a3804798f58e521f331049e5f2e48ccd
+pending-ci: tests / mutation-pins (1), tests / closure-scope, tests / briefs, governance / env-matrix, governance / instrument-self-tests, governance / policy-docs, governance / wave-script, arch-score / arch-score
+
+## Notes
+
+- Note: stale-figure: the body's rule C list cites `coordinator.py:6637`, `:10833` and `:10835`. The main merges shifted these lines by one, so at this head they are 6636, 10832 and 10834. `vacuous_probe.py` therefore prints `C LINE-REVERT UNMEASURED` for all three. I ran all three reverts at this head with `mutant_run.py --spec` and `tests/features_model.py`, and each printed `KILLED`. The null printed `SURVIVED NULL` (`ev/probe_c3.txt`). The body's figure is stale, but the mutants are killed. Carry: dismissed: paperwork; the killing evidence is in this verdict's ev/
+
+- Note: root-cause-detectable: tests / mutation is red at this head (job 148873731573, `ev/ci_mutation_tail.txt`). It printed `MUTATION TABLE REFUSED -- 605 unpinned site(s) against 603 ... 2 of them added by this diff`, at `sysid.py:2173 CMP_BOUND` (`end > start`) and `sysid.py:2174 CMP_BOUND` (the `* 2 <=` bound). 6c6bd333a4 dropped the replaced line's pin, and the new predicate's sites were never pinned. Both sites are killed by `tests/features_model.py`: my NO_END_GT and LT mutants are the same bounds (`ev/mutants.txt`). So this is a killed-unpinned red, which ci-autofix repairs: `tests / mutation-pins (1)` is queued. A cheaper detector existed: `python3 tests/mutation_table.py --scope changed --base origin/main`, or a scoped prepr before the handoff, would have shown it. The body does not answer this red. A pin-only head move carries this verdict (`review_carry.py`). Carry: dismissed: ci-autofix's mutation-pins job owns the repair; the relay refuses this verdict while the red stands
+
+## Findings
+
+- The previous round's finding still stands. The two INTRODUCED `governance / instrument-self-tests` steps also fail at main, so they are main's to fix, not this PR's. Carry: dismissed: main's red, outside this PR's diff
+
+## Evidence
+
+- Round: 3, a later round over b046055a58. Scope: delta. The PR's own commits in the delta are 99cc36f165, 0c33a873ab, 3d9fb85ea9, b879093779 and 6c6bd333a4. The rest of the delta is main merges, and they touch no production line of this PR. No production delta widens the scope: the only production change is the block's own fix, `sysid.py`'s `book_measured` and `step_detached`.
+- RESULT previous block resolved. `book_measured` now takes `end`, which is the step's `now`, passed by `step_detached` as `kwargs.get("now")`. It books only when `abs(last.when - start) * 2 <= end - start`, and refuses when `end` is None or `end <= start`. The window is now half of the cycle actually in force, not `CYCLE_HOURS`. Call order (scout locator, read back): `_update_current_state` calls `_observe_heat_energy` (coordinator.py:6632), which calls `HeatEnergyMeter.observe_counters`. That advances `cycle` on every coordinator update, through `_async_update_data` (5939) or `_async_first_refresh_light` (6058). It runs before `_run_system_identification` (6331). So `now - cycle[0]` is one configured interval. After a skipped step, the last sample sits one interval before `start` and is refused, at every interval.
+- RESULT the new guard test: `tests/features_model.py` `_hm_axis` enumerates `optimization_interval` 5..120 min in steps of 5, skipped and taken (48 rows), through `step_detached`. The `_hm_guard` rows cover same, edge, edge+, skipped, past edge, no start, no end, end at start, and no start with an end.
+- RESULT delta mutants (reviewer's driver `ev/mut.py`, not the finder's; output `ev/mutants.txt`): baseline rc=0 with 0 FAILs. All 8 mutants are KILLED by `tests/features_model.py`: END_NONE (step_detached passes no end), NO_END_CHECK, NO_END_GT, FACTOR_1 (whole cycle instead of half), LT (`<=` to `<`), NO_ABS, FIXED_WINDOW (the b046055a `CYCLE_HOURS * 1800` predicate restored) and GUARD_OFF.
+- RESULT vacuous probe (round note): `VACUOUS-PROBE: FAIL -- 8 changed production file(s); rule A 0, B 0, C 3` (`ev/vacuous_probe.txt`, `ev/vacuous_probe_full.txt`). The 3 C lines are the stale-line-number note above, and each is measured KILLED (`ev/probe_c3.txt`). Rules A and B are both 0.
+- RESULT kernels: `cloud-setup.sh --kernels` over `tests/features_model.py` printed `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` and `ALL 157 FEATURE CHECKS (MODEL SEAM) PASSED` (`ev/kernels_fm.txt`).
+- RESULT env_drift: `env_drift.py --all 025e1231ea` printed `NO UNCLAIMED DRIFT: 56 scenario(s)` and `NO STALE FIXTURE: 56 committed fixture(s)` (`ev/env_drift_full.txt`).
+- RESULT structure: `tests/structure.py` at the head printed `STRUCTURE RATCHET PASSED`, rc=0 (`ev/structure.txt`). In the delta, `structure_budgets.json` moves down only: class_excess_loc 16958->16957, max_class_loc 7588->7587, module_excess_loc 21531->21530. Against main, the PR still raises class_excess_loc, module_excess_loc and seam_cut_total. That raise was reviewed in earlier rounds and is justified under `## Raise justification`. It merges on the owner's approving review (budget-raise-gate), which is outside this verdict.
+- RESULT VERSION, the manifest and RELEASE_NOTES.md are untouched in the three-dot diff from 025e1231ea (`ev/version.txt`, empty).
+- RESULT merge: `git merge-tree --write-tree origin/main <head>` exits 0 (`ev/merge_tree.txt`).
+- RESULT D12: the axis the delta reaches is `optimization_interval`. It is enumerated over every value the options flow offers, plus 5 min. No other D12 axis is reached by the delta.
+- The live PR head, read over REST, is 4c14696d9de6cc95c48ad99faabc8708f60c1a51, the head I measured.
+- CI at 03:39Z by REST check-runs (`ev/check_runs.txt`). Concluded red: `tests / mutation` (owed; see the Note), plus `budget-raise-gate` (approval owed), `gate` and `tests / nightly-status`. Eight checks are still running or queued. `merge_train.py classify` printed `WAIT 4c14696d9d... pending: gate red: none` (rc 3) from 03:11Z to 03:39Z (`ev/classify.txt`), so this verdict returns with `pending-ci`.
+- review_packet could not read the head over GraphQL (403 from this seat), so its `head-ready` refusal comes from an unreadable source. I read the check state with classify over REST (`ev/classify.txt`).
+- `ev/mut.py` is the reviewer's own instrument. The finder's harness is not named in the packet.

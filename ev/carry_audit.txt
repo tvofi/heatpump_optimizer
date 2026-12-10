@@ -1,0 +1,7 @@
+NOTE body item 3b73da60: dismissed:nothing stored, no release-note line owed
+NOTE body item c51596e3: R11-OUTSIDE-HYBRID-SOURCE-P2: R11-OUTSIDE-HYBRID-SOURCE-P2 resolved on origin/handoff/audit-r11-roster
+NOTE body item 4f61deed: dismissed:main's red, hotfix #4210 owns it
+NOTE body item fc9d4d7c: dismissed:the owner's scoped-prepr ruling already covers it
+NOTE body item 29499c4d: dismissed:setup text governs the seat identity; the e-mail is identical
+NOTE body item a6242713: dismissed:the routing guard is working as configured
+CARRY-AUDIT: 6 finding item(s): 6 routed, 0 unrouted, 0 bad destination(s)

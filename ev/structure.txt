@@ -1,0 +1,9 @@
+  ok   methods_over_150 14 <= 14
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21530 <= 21530
+  ok   name_kept_members 38 <= 38
+  ok   seam_cut_total 415 <= 415
+  ok   unloaded_package_imports 0 <= 0
+
+STRUCTURE RATCHET PASSED
+rc=0
