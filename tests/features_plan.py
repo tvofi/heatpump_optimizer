@@ -2863,7 +2863,7 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
         f"plan ({_sa_name})",
         _sa_ra is not None and _sa_s1.published is not None and _sa_s0.published is not None
         and np.allclose(_sa_s1.published, _sa_walked(_sa_s1, _sa_ra, _sa_pm))
-        and not np.allclose(_sa_s1.published, _sa_walked(_sa_s1, None, _sa_pm))
+        and (not np.any(_sa_s1.space) or not np.allclose(_sa_s1.published, _sa_walked(_sa_s1, None, _sa_pm)))
         and np.allclose(_sa_s0.published, _sa_walked(_sa_s0, None, _sa_pm))
         and float(np.max(_sa_s1.published)) <= _sa_pm + 1e-9
         and (all(_sa_s1.arms + _sa_s0.arms) if _sa_kw.get("branch") else not any(_sa_s1.arms + _sa_s0.arms))
@@ -2871,6 +2871,14 @@ for _sa_name, _sa_p, _sa_kw in _SA_ROWS:
         f"published {None if _sa_s1.published is None else np.round(_sa_s1.published[:8], 3)} shipped "
         f"{np.round(_sa_s1.space[:8], 3)} arms {_sa_s1.arms}",
     )
+# The all-off arm ships only on the combi store's row, where it scores lower than every descended
+# arm: its lower bound is then the shipped plan, so the approach moves no draw (D0-s3-02, D12).
+_sa_off_rows = sorted(name for name, (*_, s1, s0) in _sa_plants.items() if not np.any(s1.space))
+R.check(
+    "the all-off plan ships on the combi store's row alone, at its lower bound, and every other row draws (D0-s3-02)",
+    _sa_off_rows == ["combi hot-water store"],
+    f"{_sa_off_rows}",
+)
 
 # Unengaged (no start price, levels unclamped) the multi-start descends on the
 # true objective and its batch twin, both on the received draw: the batch is the
@@ -3587,7 +3595,7 @@ R.check(
     "the branched solve scores the operand and the unpriced arm exactly as each runs alone, "
     "descends once from the first call's starts, one descent and its result per single-arm stage call, "
     "and ships the winning arm's availability and hot-water requirement (R11-SEAM-solver-coopt)",
-    _sco_scored == [_sco_of["operand"], _sco_of["unpriced"]]
+    _sco_scored[:2] == [_sco_of["operand"], _sco_of["unpriced"]] and len(_sco_scored) == 3  # then the all-off arm
     and sum(n > 2 for n, *_ in _sco_calls) == 1
     and all(plans == (2 if arm == "both" else 1) and res for _, arm, plans, res in _sco_calls)
     and {arm for _, arm, *_ in _sco_calls} == {"both", "operand", "unpriced"}
