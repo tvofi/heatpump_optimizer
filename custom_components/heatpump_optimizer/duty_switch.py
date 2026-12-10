@@ -307,14 +307,17 @@ class DutySwitchLearner:
     directions: dict[str, Direction] = field(default_factory=lambda: {d: Direction() for d in DIRECTIONS})
     episode: Episode | None = None
 
-    def mode_write(self, when: datetime, old: Any, new: Any, running: bool, ctx: SwitchContext) -> bool:
+    def mode_write(self, when: datetime, old: Any, new: Any, running: bool, ctx: SwitchContext,
+                   opens: bool = True) -> bool:
         """A mode write landed: it ends an open episode, and may open one.
 
-        A re-send (``old`` unknown or equal to ``new``) opens nothing.
+        A re-send (``old`` unknown or equal to ``new``) opens nothing, nor
+        does a write keeping a duty already observed under way (``opens``
+        False): it switches nothing on the pump.
         """
         changed = self._interrupt()
         direction = _DIRECTION.get((old, new))
-        if (direction is not None and running and _heated(direction, ctx) and ctx.target_demand
+        if (opens and direction is not None and running and _heated(direction, ctx) and ctx.target_demand
                 and ctx.plan_stays and ctx.void_cause() is None):
             self.episode = Episode(when, direction)
         return changed
@@ -476,6 +479,12 @@ class _Record:
     #: one record of mode legs (R11-OWNER-MODE-LEGS), heard from every landed
     #: mode write and kept in memory only, so a restart holds nothing.
     leg: tuple[Any, datetime, Any] | None = None
+    #: Whether :attr:`leg` keeps a duty the actual-duty role observed under
+    #: way (:func:`_kept_leg`): it then holds only while that role reads it.
+    leg_observed: bool = False
+    #: The observed duty and its start a pass's :func:`_kept_leg` kept, and
+    #: that pass's time: what :func:`note_mode_write` records a write of it by.
+    observed_keep: tuple[str, datetime, datetime] | None = None
     #: The leg code the last solve started in (:func:`planner_fields`): its
     #: plan's step 0 has that on its left, for the arbiter as for the planner.
     solve_before: int = duty_legs.IDLE
@@ -515,13 +524,21 @@ def detach(coord: Any) -> None:
 
 
 def note_mode_write(rec: _Record, when: datetime, old: Any, new: Any, ctx: SwitchContext) -> None:
-    """The arbiter's mode write landed: a new leg if the mode moved. A report before the load is learned from by nothing."""
+    """The arbiter's mode write landed: a new leg if the mode moved. A report before the load is learned from by nothing.
+
+    A write of the duty this pass's :func:`_kept_leg` kept from the
+    actual-duty role starts its leg at the observed start, with no mode
+    before it, and opens no learner episode.
+    """
+    keep, rec.observed_keep = rec.observed_keep, None
+    seen = keep[1] if keep is not None and keep[2] == when and pump_mode.SINGLE_DUTY.get(new) == keep[0] else None
     if rec.leg is None or rec.leg[0] != new:
-        rec.leg = (new, when, old if rec.leg is None else rec.leg[0])
+        rec.leg = (new, when, old if rec.leg is None else rec.leg[0]) if seen is None else (new, seen, None)
+        rec.leg_observed = seen is not None
     if not rec.loaded:
         return
     running = running_signal.running_now(rec.signal) is True
-    rec.dirty = rec.learner.mode_write(when, old, new, running, ctx) or rec.dirty
+    rec.dirty = rec.learner.mode_write(when, old, new, running, ctx, opens=seen is None) or rec.dirty
 
 
 async def note_pass(rec: _Record, when: datetime, ctx: SwitchContext) -> None:
@@ -579,14 +596,14 @@ def _plan_legs(result: Any, rule: duty_legs.LegRule, step_min: float) -> tuple[d
 
 
 def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetime, cfg: Any,
-               step_min: float) -> str | None:
+               step_min: float, observed: tuple[str, datetime | None] | None = None) -> str | None:
     """The duty plan step ``i`` of ``result`` serves at ``now``, ``duty`` being the step's.
 
     A both step serves its first leg for that leg's minutes, then its last,
     the legs being ``duty_legs.plan_legs`` under :func:`leg_rule`, decided
     once per step of ``step_min`` minutes (a record not loaded latches
     nothing). Then the minimum legs (:func:`_kept_leg`) may keep the leg the
-    pump is in.
+    pump is in, ``observed`` being the actual-duty role's duty and its start.
     """
     start, rule = result.timestamps[i], leg_rule(rec, cfg)
     legs = _plan_legs(result, rule, step_min)
@@ -596,11 +613,12 @@ def served_leg(rec: _Record, result: Any, i: int, duty: str | None, now: datetim
         legs = (*legs[:i], rec.order[1], *legs[i + 1:])
     if duty == "both":
         duty = legs[i][0][0] if now - start < timedelta(minutes=legs[i][0][1]) else legs[i][-1][0]
-    return _kept_leg(rec, duty, now, rule, legs[i:], start)
+    return _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
 
 
 def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.LegRule,
-              legs: tuple[duty_legs.Legs, ...], start: datetime) -> str | None:
+              legs: tuple[duty_legs.Legs, ...], start: datetime,
+              observed: tuple[str, datetime | None] | None = None) -> str | None:
     """``wanted``, or the single duty the pump is in while the minimum legs keep it.
 
     A hot-water leg is kept while younger than ``rule.dhw_min``, and a heating
@@ -609,20 +627,42 @@ def _kept_leg(rec: _Record, wanted: str | None, now: datetime, rule: duty_legs.L
     ``start``) keeps for less than that duty's minimum. A minimum of 0 keeps
     nothing. Only a single duty is kept or entered: idle, both and the
     baseline pass through, and a leg whose age is unknowable (a stamp ahead
-    of now) holds nothing.
+    of now) holds nothing. The leg is :func:`_current_leg`'s; one it takes
+    from ``observed`` is marked on ``rec`` when kept (:func:`note_mode_write`).
     """
-    if rec.leg is None:
+    rec.observed_keep = None
+    leg = _current_leg(rec, now, observed)
+    if leg is None or wanted not in ("space", "dhw") or leg[0] == wanted:
         return wanted
-    mode, since, previous = rec.leg
-    current = pump_mode.SINGLE_DUTY.get(mode)
-    if wanted not in ("space", "dhw") or current is None or current == wanted:
-        return wanted
+    current, since, previous, seen = leg
     age_min = utc_elapsed_seconds(now, since) / 60.0
     keep = rule.dhw_min if current == "dhw" else rule.heat_min if previous == pump_mode.MODE_DHW else 0.0
     need = rule.dhw_min if wanted == "dhw" else rule.heat_min
     if 0.0 <= age_min < keep or _kept_minutes(legs, start, now, wanted) < need:
+        rec.observed_keep = (current, since, now) if seen else None
         return current
     return wanted
+
+
+def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | None] | None
+                 ) -> tuple[str, datetime, Any, bool] | None:
+    """The leg the minimum legs judge: duty, start, mode before it, whether taken from ``observed``.
+
+    The written single-duty leg first; one kept from the actual-duty role
+    ends once the role reads another duty or idle (a defrost, or no reading,
+    leaves it to its age). With no single duty written, the observed
+    ``space`` or ``dhw`` from its start, with no mode before it; a start
+    ahead of now is no observation.
+    """
+    duty, since = observed if observed is not None else (None, None)
+    leg = rec.leg
+    current = None if leg is None else pump_mode.SINGLE_DUTY.get(leg[0])
+    if leg is not None and current is not None:
+        released = rec.leg_observed and duty not in (current, "defrost", None)
+        return None if released else (current, leg[1], leg[2], False)
+    if duty in ("space", "dhw") and since is not None and utc_elapsed_seconds(now, since) >= 0.0:
+        return duty, since, None, True
+    return None
 
 
 def _kept_minutes(legs: tuple[duty_legs.Legs, ...], start: datetime, now: datetime, duty: str) -> float:
@@ -654,7 +694,8 @@ def running_now(rec: _Record, action: Any) -> bool:
     return running
 
 
-def solve_fields(rec: _Record, state: Any, signals: Any, action: Any) -> dict[str, Any]:
+def solve_fields(rec: _Record, state: Any, signals: Any, action: Any,
+                 observed: tuple[str, datetime | None] | None = None) -> dict[str, Any]:
     """A scheduled solve's ``SolveInputs`` fields ``state``, with its charge flag, and
     ``compressor_running`` (:func:`running_now`); the record keeps both.
 
@@ -664,12 +705,14 @@ def solve_fields(rec: _Record, state: Any, signals: Any, action: Any) -> dict[st
     draw. With no class read (none configured, unavailable, the element's
     draw, or before the first edge) the flag reads :func:`running_now`'s
     planned draw. A hot-water leg then keeps its first step's charge, which
-    no reading can tell from one refused.
+    no reading can tell from one refused. ``observed`` is the actual-duty
+    role's duty and start (``pump_signals.observed_duty``); its duty decides
+    where the role reads one.
     """
     running = running_now(rec, action)
     pending = rec.signal.tracker.pending
     newest = running if pending is None or pending[0] is None else pending[0]
-    state = pump_signals.with_dhw_under_way(state, signals, newest, action)
+    state = pump_signals.with_dhw_under_way(state, signals, newest, action, observed[0] if observed else None)
     rec.solved_charge = state.dhw_charge_under_way
     return {"state": state, "compressor_running": running}
 
