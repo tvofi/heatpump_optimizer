@@ -362,7 +362,7 @@ footer a { padding-block: 9px }
       <div class="tile" data-src="README.md#what-it-does" data-q="A 24-hour model-predictive plan is re-solved on every interval"><span class="v">24<small>h</small></span><span class="l">plan, re-solved every interval</span></div>
       <div class="tile" data-src="README.md#your-first-week" data-q="30 minutes by default"><span class="v">30<small>min</small></span><span class="l">between solves, by default</span></div>
       <div class="tile" data-src="README.md#what-it-does" data-q="pins exact run slots for up to 20 hours"><span class="v">20<small>h</small></span><span class="l">of run slots you can pin yourself</span></div>
-      <div class="tile" data-src="README.md#what-it-does" data-q="entity names are translated (English, Swedish and German)"><span class="v">EN<small>·</small>SV<small>·</small>DE</span><span class="l">entity names follow your language</span></div>
+      <div class="tile" data-src="README.md#what-it-does" data-q="entity names are translated into 6 languages"><span class="v">6<small> languages</small></span><span class="l">entity names follow your language</span></div>
     </div>
     <a class="next" href="#how" data-copy><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Scroll through one day</a>
   </div>
@@ -399,13 +399,13 @@ footer a { padding-block: 9px }
       <p class="fine" data-copy>An illustrative day drawn by a toy planner on this page. It is not a recording of the integration, and no number is read off it.</p>
     </div></div>
     <ol class="steps-a" id="steps" style="list-style:none;margin:0;padding:0">
-      <li class="st" data-step="1"><div class="in" data-src="README.md#how-it-works">
+      <li class="st" data-step="1"><div class="in" data-src="docs/how-it-works.md#the-planning-cycle">
         <h3 data-copy><span class="n" aria-hidden="true">1</span>Read</h3>
         <ul><li>Published hourly prices</li><li>Temperature, wind, rain, forecast irradiance</li><li>Indoor/outdoor temps, tank temps, power</li></ul>
       </div></li>
       <li class="st" data-step="2"><div class="in">
         <h3 data-copy><span class="n" aria-hidden="true">2</span>Plan</h3>
-        <p class="q" data-src="README.md#how-it-works">Solve: minimize cost + comfort penalty subject to comfort floor, tank limits, legionella clock, fuse and peak caps</p>
+        <p class="q" data-src="docs/how-it-works.md#the-planning-cycle">Solve: minimize cost + comfort penalty subject to comfort floor, tank limits, legionella clock, fuse and peak caps</p>
         <p data-src="README.md#what-it-does">A 24-hour model-predictive plan is re-solved on every interval against the full forecast trajectory, not against the weather right now.</p>
       </div></li>
       <li class="st" data-step="3"><div class="in" data-src="README.md#what-it-does">
@@ -415,12 +415,12 @@ footer a { padding-block: 9px }
       </div></li>
       <li class="st" data-step="4"><div class="in">
         <h3 data-copy><span class="n" aria-hidden="true">4</span>Act</h3>
-        <p class="q" data-src="README.md#how-it-works">Publish plan sensors, switch the heat pump, heat-curve displace / frequency advice</p>
+        <p class="q" data-src="docs/how-it-works.md#the-planning-cycle">Publish plan sensors, switch the heat pump, heat-curve displace / frequency advice</p>
         <p data-src="README.md#known-limitations">The plan is re-solved once per optimization interval — 30 minutes by default — and holds until the next solve.</p>
       </div></li>
       <li class="st" data-step="5"><div class="in">
         <h3 data-copy><span class="n" aria-hidden="true">5</span>Learn</h3>
-        <p class="q" data-src="README.md#how-it-works">Afterwards: compare prediction against reality, nudge the learned parameters</p>
+        <p class="q" data-src="docs/how-it-works.md#the-planning-cycle">Afterwards: compare prediction against reality, nudge the learned parameters</p>
         <p data-src="README.md#what-it-does">Every learner is snapshotted weekly (the last eight are kept), and a drift watchdog can roll them back to the last healthy snapshot.</p>
         <p data-copy>The full theory: <a href="how-it-works.html">how it works</a></p>
       </div></li>
@@ -503,7 +503,7 @@ footer a { padding-block: 9px }
       <p>A staleness watchdog treats a sensor that stopped updating as missing and pauses learning rather than training on a flatline. <span>Away and holiday mode sets back deeply and buys the recovery heat in the cheapest hours before you get home.</span></p></article>
     <article class="feat" data-src="README.md#what-it-does"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>
       <h3 data-feature>Fits your Home Assistant.</h3>
-      <p>Entity names are translated (English, Swedish and German) and follow your Home Assistant language, without touching entity ids or history. Monetary units follow your instance currency.</p></article>
+      <p>Entity names are translated into 6 languages (English, Swedish, German, Finnish, Norwegian Bokmål and Danish) and follow your Home Assistant language, without touching entity ids or history. Monetary units follow your instance currency.</p></article>
   </div>
 </section>
 
@@ -531,7 +531,7 @@ footer a { padding-block: 9px }
       <div class="pp p4"><h3 class="pph">Heat curve, offset entity</h3><div><span class="eyebrow">You provide</span><p>a controller whose volatile whole-curve offset is a number entity (for example a Luxtronik SHI heating offset)</p></div><div><span class="eyebrow">The optimizer writes</span><p>the same displace as a temperature difference via number.set_value, bounded to ±3 K by default; 0 again when the optimizer is turned off or unloaded</p></div></div>
       <div class="pp p5"><h3 class="pph">Heat curve, stored parameter</h3><div><span class="eyebrow">You provide</span><p>a controller with no volatile offset, whose stored curve setting is a number entity (kind persistent)</p></div><div><span class="eyebrow">The optimizer writes</span><p>its value before the first write plus the displace, within ±3 K and at most 12 writes a day by default; that value written back when the optimizer is turned off or unloaded</p></div></div>
       <div class="pp p3"><h3 class="pph">Compressor frequency</h3><div><span class="eyebrow">You provide</span><p>the compressor frequency exposed as a number entity (typically from Modbus or ESPHome)</p></div><div><span class="eyebrow">The optimizer writes</span><p>the recommended frequency via number.set_value — but only once you switch the mode to Control</p></div></div>
-      <div class="pp p0"><h3 class="pph" data-copy>None of these</h3><div class="one"><span class="eyebrow" data-copy>With none of them</span><p>Each path is optional, the three are independent of each other, and with none of them configured “the plan is published on sensors for your own automations to act on”</p></div></div>
+      <div class="pp p0"><h3 class="pph" data-copy>None of these</h3><div class="one"><span class="eyebrow" data-copy>With none of them</span><p>Each kind is optional, the three kinds are independent of each other, and with none of them configured “the plan is published on sensors for your own automations to act on”</p></div></div>
     </div>
   </div>
 </section>

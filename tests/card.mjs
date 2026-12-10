@@ -418,6 +418,15 @@ function check(name, cond, detail) {
   const tables = JSON.parse(JSON.stringify(fn("STRINGS")));
   const langs = Object.keys(tables).filter((l) => l !== "en");
   const bad = parity(tables);
+  // The card speaks every language the integration ships: the translations/
+  // files, which tests/harness.py's SHIPPED_LANGS reads. A language the
+  // integration gains without card words fails here, and so does one the card
+  // gains alone. The per-word checks below read only the card's own languages.
+  const shipped = fs.readdirSync("custom_components/heatpump_optimizer/translations")
+    .filter((f) => f.endsWith(".json")).map((f) => f.slice(0, -5)).sort();
+  check("the card carries a dictionary for every language the integration ships, and no other",
+    shipped.length >= 6 && JSON.stringify(Object.keys(tables).sort()) === JSON.stringify(shipped),
+    `card ${Object.keys(tables).sort().join(",")} vs translations ${shipped.join(",")}`);
   check("every card language is key-for-key with en and keeps en's placeholders",
     langs.length >= 2 && bad.length === 0, `${langs.join(",")}: ${bad.slice(0, 6).join("; ")}`);
   // Null controls: a planted missing key, dropped placeholder and extra key in
@@ -13640,7 +13649,10 @@ check("without an indoor reading the corner now label is absent",
     // owning page's (never the quick_setup / modbus_prefill shortcuts), and
     // the card's label is it less the language's optional marker.
     const SHORTCUT = new Set(["quick_setup", "modbus_prefill"]);
-    const STRIP = { en: [" (optional)"], sv: [" (valfri)", " (valfritt)"], de: [" (optional)"] };
+    const STRIP = {
+      en: [" (optional)"], sv: [" (valfri)", " (valfritt)"], de: [" (optional)"],
+      fi: [" (valinnainen)"], nb: [" (valgfri)", " (valgfritt)"], da: [" (valgfri)", " (valgfrit)"],
+    };
     const FILES = { en: "custom_components/heatpump_optimizer/strings.json" };
     const tbl = fn("STRINGS");
     for (const lang of Object.keys(tbl)) if (lang !== "en") FILES[lang] = `custom_components/heatpump_optimizer/translations/${lang}.json`;
@@ -13734,7 +13746,10 @@ check("without an indoor reading the corner now label is absent",
         },
       });
       const esc = fn("esc");
-      const NO_DATA = { en: /with no samples|dash means/, sv: /utan mätningar|streck betyder/, de: /ohne Messwerte|Strich bedeutet/ };
+      const NO_DATA = {
+      en: /with no samples|dash means/, sv: /utan mätningar|streck betyder/, de: /ohne Messwerte|Strich bedeutet/,
+      fi: /ilman näytteitä|viiva tarkoittaa/i, nb: /uten målinger|strek betyr/, da: /uden målinger|streg betyder/,
+    };
       check("hover spec: every card language names its no-data wording",
         Object.keys(fn("STRINGS")).every((lang) => NO_DATA[lang]), Object.keys(NO_DATA).join(","));
       for (const [lang, noData] of Object.entries(NO_DATA)) {
@@ -15033,7 +15048,10 @@ check("without an indoor reading the corner now label is absent",
   // driven with a valid hot-water window and an invalid quiet one: each must
   // print the error and call no service. A handler that checked hot-water
   // windows only would let the quiet one through.
-  const hotWord = { en: /hot water/i, sv: /varmvatten/i, de: /warmwasser/i };
+  const hotWord = {
+  en: /hot water/i, sv: /varmvatten/i, de: /warmwasser/i,
+  fi: /lämmin vesi|lämpimän veden|käyttöve/i, nb: /varmtvann/i, da: /varmt vand|varmtvand/i,
+};
   check("user text: the invalid-window error names no channel, in every card language",
     langs.every((l) => hotWord[l]) && langs.every((l) => !hotWord[l].test(tbl[l]["errors.invalid_window_time"])),
     langs.map((l) => `${l}: ${tbl[l]["errors.invalid_window_time"]}`).join(" | "));
