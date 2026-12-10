@@ -19348,10 +19348,10 @@ R.check(
     "a wrong-shape 'meta' field is quarantined too",
     "2025-03" not in _bad_meta.months,
 )
-# #1518 (R8-D1-s2-01): structure is not enough. A decimal-comma hand edit
-# ("12,5") in one line's leaf loaded, and every refresh then raised in
-# line(). A month with any leaf that is not a finite number is quarantined
-# whole, as the accuracy, price and wear loaders drop their bad entry.
+# #1518 (R8-D1-s2-01): a decimal-comma hand edit ("12,5") in one leaf loaded,
+# and every refresh then raised in line(). A line or meta mean with a leaf
+# that is no finite number is quarantined alone and the month's others stand
+# (R11-SEAM-store-cells-loaders-P2); a month that is no mapping goes whole.
 for _leaf_name, _bad_leaf in (
     ("decimal comma", "12,5"), ("list", [1.0]), ("NaN", float("nan")), ("bool", True),
 ):
@@ -19369,8 +19369,10 @@ for _leaf_name, _bad_leaf in (
         }
     )
     R.check(
-        f"a {_leaf_name} line or meta leaf quarantines its month, the healthy month survives (#1518)",
-        sorted(_leafy.months) == ["2025-07"]
+        f"a {_leaf_name} leaf quarantines its own line or mean; the rest survives (#1518)",
+        sorted(_leafy.months) == ["2025-05", "2025-06", "2025-07"]
+        and _leafy.months["2025-05"] == {"lines": {}, "meta": {}}
+        and _leafy.months["2025-06"] == {"lines": {"spot": {"kwh": 1.0, "sek": 2.0}}, "meta": {}}
         and _leafy.line("2025-07", "spot") == {"kwh": 3.0, "sek": 4.5},
         f"months kept: {sorted(_leafy.months)}",
     )
@@ -54442,15 +54444,13 @@ _t3_pm_good = _t3_load_price_model(
     {"model": None, "days_seen": ["2026-01-01", 2], "quarter_days_seen": ["2026-01-02"]}
 )
 R.check(
-    "a stored price model restores both seen-sets, coercing each entry to text",
-    _t3_pm_good._price_learner.days_seen == {"2026-01-01", "2"}
+    "a stored price model restores both seen-sets, dropping an entry that is no ISO day",
+    _t3_pm_good._price_learner.days_seen == {"2026-01-01"}
     and _t3_pm_good._price_learner.quarter_days_seen == {"2026-01-02"}
     and _t3_pm_good._t3_escaped is None,
     f"days {sorted(_t3_pm_good._price_learner.days_seen, key=repr)} "
     f"qdays {sorted(_t3_pm_good._price_learner.quarter_days_seen, key=repr)} -- the integer "
-    "2 arrives "
-    "as '2', so a payload written by an older version cannot make the "
-    "membership test in the learner miss and re-fold a day it already has",
+    "2 is no day: as '2' it sorted after every ISO day and evicted a real one",
 )
 _t3_pm_bare = _t3_load_price_model({"model": None})
 _t3_pm_str = _t3_load_price_model({"model": None, "days_seen": "2026-01-01"})
@@ -54977,8 +54977,8 @@ _t3_lg_junk = _t3_load_ledger(
     )
 )
 R.check(
-    "a non-numeric field drops the day book and keeps the rest of the payload",
-    _t3_lg_junk._score_day == {}
+    "a non-numeric field zeroes its own day-book pair; the day and the rest survive",
+    _t3_lg_junk._score_day == dict(_T3_LEDGER_GOOD["score_day"], kwh=0.0, sek=0.0)
     and _t3_lg_junk._operation_score == 77.0
     and _t3_lg_junk._t3_escaped is None,
     f"score_day {_t3_lg_junk._score_day!r} score "
@@ -54995,8 +54995,9 @@ _t3_lg_noday = _t3_load_ledger(
     dict(_T3_LEDGER_GOOD, score_day=dict(_T3_LEDGER_GOOD["score_day"], day=""))
 )
 R.check(
-    "a non-finite number and an unnamed day are both refused, not clipped",
-    _t3_lg_inf._score_day == {} and _t3_lg_noday._score_day == {},
+    "a non-finite number or an unnamed day is refused, not clipped (pair zeroed, streak kept)",
+    _t3_lg_inf._score_day == dict(_T3_LEDGER_GOOD["score_day"], kwh=0.0, sek=0.0)
+    and _t3_lg_noday._score_day == {"free_streak": 0.0},
     f"infinite kwh -> {_t3_lg_inf._score_day!r}, empty day -> "
     f"{_t3_lg_noday._score_day!r} -- `float('inf')` parses, so the finite "
     "test is a separate arm from the parse",
