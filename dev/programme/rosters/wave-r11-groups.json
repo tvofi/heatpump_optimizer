@@ -17235,7 +17235,7 @@
    },
    "after": [],
    "carry": [
-    "Re-routed from R11-CLOSEOUT-CLEANUP carry 38 by the orchestrator's CARRY-ONLY-OPEN audit routing, 2026-12-09 (it was dismissed or sat on closeout cleanup, which is for tidy-ups only). Re-measure at your merge base. Text verbatim:\n\nFrom r11-owner-flow-meter-heat, body item ae97f2f6: ci-autofix.md: cost: `tests/mutation_table.py`'s lazy baseline runs on a worker tree right after a mutant's restore, and `run_script` neither sets `PYTHONDONTWRITEBYTECODE` nor clears `__pycache__`. On this diff the four sites in one shard drew a red `features_inputs.py` baseline reading 0.02 kg/s as `no_flow`, which a mutated `MIN_RUN_FLOW_KG_S` produces, twice: CI's shard 1 at `85c3aba161` and `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 4` here; with `PYTHONDONTWRITEBYTECODE=1` the same command reads the baseline `rc=0` and pins all four. A sub-second driver after a same-width CONST mutant keeps a source of equal size and whole-second mtime, so the mutant's bytecode is plausibly reused; the stale `.pyc` itself was not inspected. Carry: R11-CLOSEOUT-CLEANUP (items ae97f2f6)"
+    "Re-routed from R11-CLOSEOUT-CLEANUP carry 38 by the orchestrator's CARRY-ONLY-OPEN audit routing, 2026-12-09 (it was dismissed or sat on closeout cleanup, which is for tidy-ups only). Re-measure at your merge base. Text verbatim:\n\nFrom r11-owner-flow-meter-heat, body item ae97f2f6: ci-autofix.md: cost: `tests/mutation_table.py`'s lazy baseline runs on a worker tree right after a mutant's restore, and `run_script` neither sets `PYTHONDONTWRITEBYTECODE` nor clears `__pycache__`. On this diff the four sites in one shard drew a red `features_inputs.py` baseline reading 0.02 kg/s as `no_flow`, which a mutated `MIN_RUN_FLOW_KG_S` produces, twice: CI's shard 1 at `85c3aba161` and `PYTHONPATH=tests/hastub python3 tests/mutation_table.py --pin-killed --base origin/main --jobs 4` here; with `PYTHONDONTWRITEBYTECODE=1` the same command reads the baseline `rc=0` and pins all four. A sub-second driver after a same-width CONST mutant keeps a source of equal size and whole-second mtime, so the mutant's bytecode is plausibly reused; the stale `.pyc` itself was not inspected. Carry: R11-CLOSEOUT-CLEANUP (items ae97f2f6) [implemented: 72f1f67ef6]"
    ],
    "wave": 1,
    "group": "R11-MUTATION-TABLE-BASELINE",
@@ -17249,7 +17249,7 @@
    ],
    "brief": "mutation_table.py's baseline runs without PYTHONDONTWRITEBYTECODE and goes red (CI shard 1 and local), still absent on origin/main; a same-width CONST mutant keeps source size and whole-second mtime so stale bytecode is plausibly reused. Main-red exception: own group now. Carried from R11-CLOSEOUT-CLEANUP (item ae97f2f6).",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md)",
     "pr": 4218,
