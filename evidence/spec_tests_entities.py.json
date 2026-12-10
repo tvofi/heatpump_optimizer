@@ -1,8 +1,0 @@
-[
- {
-  "name": "6239:CMP_BOUND:a306f8ef:if len(prices) <= 4:",
-  "file": "custom_components/heatpump_optimizer/coordinator.py",
-  "old": "            if len(prices) < 4:",
-  "new": "            if len(prices) <= 4:"
- }
-]

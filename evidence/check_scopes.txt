@@ -1,4 +1,0 @@
-ok DX0 mode=cells seats=5 universe=1 [s1:1f/0loc, s2:1f/0loc, s3:1f/0loc, s4:1f/0loc, s5:1f/0loc]
-ok coverage tracked=20142 in_universe=1921 excluded=18221 unclassified=0
-ok harness citations: 0 harness(es) implementing a brief's rule the brief does not cite
-SELF-TEST passed (every perturbed scope refused)

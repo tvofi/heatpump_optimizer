@@ -544,6 +544,13 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-legionella null d21ebba6 an hour past due is one day overdue
   ok   R11-MUTPIN-legionella 6a65d5f8 an unchanged mode block writes its notice once
   ok   R11-MUTPIN-legionella null 6a65d5f8 a cleared block writes again
+  ok   R11-MUTPIN-topology each heading lists only the slots at its own place
+  ok   R11-MUTPIN-topology a valve target with no entity shows its manual setpoint
+  ok   R11-MUTPIN-topology a two-zone house lists the lower zone and floor loop, one zone does not
+  ok   R11-MUTPIN-topology a throttling valve is named with its mode and its slots
+  ok   R11-MUTPIN-topology a priced sensor gap adds the gap panel; an unpriced one does not
+  ok   R11-MUTPIN-topology a zero or negative COP prices no miss instead of dividing by it
+  ok   R11-MUTPIN-topology a Pulse-shaped candidate with no entity id is skipped, not proposed
   ok   R11-MUTPIN-optimizer dacd4cc6 no holiday calendar gives no flags
   ok   R11-MUTPIN-optimizer 78426205 fallback finite-difference step moves a large x0
   ok   R11-MUTPIN-optimizer 5b2af4e0 a step landing on a bound is kept
@@ -607,7 +614,7 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-optimizer 40f9510e smoothed displace stays in its band
   ok   R11-MUTPIN-optimizer 3b62d281 empty plan is the idle action
 
-ALL 594 GUARD PIN CHECKS PASSED
+ALL 601 GUARD PIN CHECKS PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Guard pins (#805 non-coordinator) ===
@@ -1155,6 +1162,13 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-legionella null d21ebba6 an hour past due is one day overdue
   ok   R11-MUTPIN-legionella 6a65d5f8 an unchanged mode block writes its notice once
   ok   R11-MUTPIN-legionella null 6a65d5f8 a cleared block writes again
+  ok   R11-MUTPIN-topology each heading lists only the slots at its own place
+  ok   R11-MUTPIN-topology a valve target with no entity shows its manual setpoint
+  ok   R11-MUTPIN-topology a two-zone house lists the lower zone and floor loop, one zone does not
+  ok   R11-MUTPIN-topology a throttling valve is named with its mode and its slots
+  ok   R11-MUTPIN-topology a priced sensor gap adds the gap panel; an unpriced one does not
+  ok   R11-MUTPIN-topology a zero or negative COP prices no miss instead of dividing by it
+  ok   R11-MUTPIN-topology a Pulse-shaped candidate with no entity id is skipped, not proposed
   ok   R11-MUTPIN-optimizer dacd4cc6 no holiday calendar gives no flags
   ok   R11-MUTPIN-optimizer 78426205 fallback finite-difference step moves a large x0
   ok   R11-MUTPIN-optimizer 5b2af4e0 a step landing on a bound is kept
@@ -1218,7 +1232,7 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-optimizer 40f9510e smoothed displace stays in its band
   ok   R11-MUTPIN-optimizer 3b62d281 empty plan is the idle action
 
-ALL 594 GUARD PIN CHECKS PASSED
+ALL 601 GUARD PIN CHECKS PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Guard pins (#805 non-coordinator) ===
@@ -1766,6 +1780,13 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-legionella null d21ebba6 an hour past due is one day overdue
   ok   R11-MUTPIN-legionella 6a65d5f8 an unchanged mode block writes its notice once
   ok   R11-MUTPIN-legionella null 6a65d5f8 a cleared block writes again
+  ok   R11-MUTPIN-topology each heading lists only the slots at its own place
+  ok   R11-MUTPIN-topology a valve target with no entity shows its manual setpoint
+  ok   R11-MUTPIN-topology a two-zone house lists the lower zone and floor loop, one zone does not
+  ok   R11-MUTPIN-topology a throttling valve is named with its mode and its slots
+  ok   R11-MUTPIN-topology a priced sensor gap adds the gap panel; an unpriced one does not
+  ok   R11-MUTPIN-topology a zero or negative COP prices no miss instead of dividing by it
+  ok   R11-MUTPIN-topology a Pulse-shaped candidate with no entity id is skipped, not proposed
   ok   R11-MUTPIN-optimizer dacd4cc6 no holiday calendar gives no flags
   ok   R11-MUTPIN-optimizer 78426205 fallback finite-difference step moves a large x0
   ok   R11-MUTPIN-optimizer 5b2af4e0 a step landing on a bound is kept
@@ -1829,7 +1850,7 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-optimizer 40f9510e smoothed displace stays in its band
   ok   R11-MUTPIN-optimizer 3b62d281 empty plan is the idle action
 
-ALL 594 GUARD PIN CHECKS PASSED
+ALL 601 GUARD PIN CHECKS PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Guard pins (#805 non-coordinator) ===
@@ -2377,6 +2398,13 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-legionella null d21ebba6 an hour past due is one day overdue
   ok   R11-MUTPIN-legionella 6a65d5f8 an unchanged mode block writes its notice once
   ok   R11-MUTPIN-legionella null 6a65d5f8 a cleared block writes again
+  ok   R11-MUTPIN-topology each heading lists only the slots at its own place
+  ok   R11-MUTPIN-topology a valve target with no entity shows its manual setpoint
+  ok   R11-MUTPIN-topology a two-zone house lists the lower zone and floor loop, one zone does not
+  ok   R11-MUTPIN-topology a throttling valve is named with its mode and its slots
+  ok   R11-MUTPIN-topology a priced sensor gap adds the gap panel; an unpriced one does not
+  ok   R11-MUTPIN-topology a zero or negative COP prices no miss instead of dividing by it
+  ok   R11-MUTPIN-topology a Pulse-shaped candidate with no entity id is skipped, not proposed
   ok   R11-MUTPIN-optimizer dacd4cc6 no holiday calendar gives no flags
   ok   R11-MUTPIN-optimizer 78426205 fallback finite-difference step moves a large x0
   ok   R11-MUTPIN-optimizer 5b2af4e0 a step landing on a bound is kept
@@ -2440,6 +2468,7 @@ The anti-legionella cycle has been due for 14 day(s) but the heat pump's mode ma
   ok   R11-MUTPIN-optimizer 40f9510e smoothed displace stays in its band
   ok   R11-MUTPIN-optimizer 3b62d281 empty plan is the idle action
 
-ALL 594 GUARD PIN CHECKS PASSED
+ALL 601 GUARD PIN CHECKS PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
+rc=0
