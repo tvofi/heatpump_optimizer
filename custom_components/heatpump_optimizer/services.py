@@ -1048,7 +1048,7 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
     errors = {
         entry_id: answer
         for entry_id, answer in results.items()
-        if isinstance(answer, dict) and answer.get("error")
+        if isinstance(answer, dict) and "error" in answer  # an empty text too (#3798)
     }
     if errors:
         raise _simulate_refused(", ".join(errors), next(iter(errors.values())))

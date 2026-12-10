@@ -3372,6 +3372,46 @@ R.check(
     f"placeholders={getattr(_tk_action, 'translation_placeholders', None)!r} str={str(_tk_action)!r}",
 )
 
+import json as _tk_json  # noqa: E402
+from pathlib import Path as _TkPath  # noqa: E402
+# simulate_plan, one row per error answer async_simulate can give: each is
+# refused with a key every shipped catalogue holds, so no answer carrying an
+# error reaches the card, whose result branch would show it raw (#3798). The
+# empty-text row is a solve failure whose exception has no message.
+_TK_SIM_ROWS = (
+    ({"error": "invalid_windows: ab", "error_reason": "invalid_time", "error_token": "ab"},
+     ("windows_invalid_time", {"token": "ab"})),
+    ({"error": "no_plan"}, ("simulate_plan_no_plan", _tk_ids)),
+    ({"error": "no_prices"}, ("simulate_plan_no_prices", _tk_ids)),
+    ({"error": "invalid_wood_slots"}, ("simulate_plan_invalid_wood_slots", _tk_ids)),
+    ({"error": "wood_fuel_not_ready"}, ("simulate_plan_wood_fuel_not_ready", _tk_ids)),
+    ({"error": "solver blew up: tk-planted"}, ("simulate_plan_failed", _tk_ids)),
+    ({"error": ""}, ("simulate_plan_failed", _tk_ids)),
+)
+_tk_catalogues = {
+    _tk_lang: _tk_json.loads((_TkPath(_tk_services.__file__).parent / "translations"
+                              / f"{_tk_lang}.json").read_text(encoding="utf-8"))["exceptions"]
+    for _tk_lang in ("en", "sv", "de")
+}
+for _tk_answer, _tk_want in _TK_SIM_ROWS + (({"cost_delta": 1.5}, None),):
+    async def _tk_sim(overrides, steady=False, _a=_tk_answer):
+        return {**_a, "rate_limited": False}
+    _tk_coord.async_simulate = _tk_sim
+    try:
+        _tk_got = _tk_refusal("simulate_plan", {})
+    finally:
+        del _tk_coord.async_simulate
+    if _tk_want is None:  # null control: an accepted answer is returned as it came
+        _tk_ok = _tk_got == ("returned", {"results": {_tk_entry.entry_id: {
+            "cost_delta": 1.5, "rate_limited": False}}})
+    else:
+        _tk_ok = _tk_got == _tk_want and all(_tk_want[0] in _c for _c in _tk_catalogues.values())
+    R.check(
+        f"simulate_plan answers {_tk_answer!r} as {_tk_want and _tk_want[0]!r}, a key en, sv "
+        "and de translate, never an answer the card would show raw (#3798)",
+        _tk_ok, f"got {_tk_got!r} want {_tk_want!r}",
+    )
+
 R.section("R11-MUTPIN-name-match: the name matcher's guards and bounds")
 # Each guard and bound of name_match.py read at the input that separates it
 # from its mutant. A call that raises is reported as a value, so a broken
