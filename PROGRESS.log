@@ -3,3 +3,4 @@
 1796933560 CKPT merged origin/main into da351f75; reproduced Nehalem null-control red; seed 5 (ref 0.35x) wins the fee solve on Nehalem snapshot 434f1cdd6786
 1796933838 CKPT cause: L-BFGS-B stops on relative reduction in inferior basins; the fee solve seeded with the no-fee plan reaches 109.244577, no shift. 0.35x ref seed gated to two-zone: Nehalem fee solve 109.396637, green on 4 kernels; optimality+drift running snapshot 3d321dd330ce
 1796933990 HB alive
+1796934380 CKPT pushed gate commit 7bd624b473; structure ok, archscore dS 0; replays running snapshot 934ca4420122
