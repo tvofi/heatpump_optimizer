@@ -6250,6 +6250,7 @@
    "dev/audit/harnesses/r11_slot_floor_null.mjs",
    "dev/audit/harnesses/r11_solve_cost_sweep.py",
    "dev/audit/harnesses/r11_toolchain_mutants.py",
+   "dev/audit/harnesses/r11_two_descent_arm_scan.py",
    "dev/audit/harnesses/r11_two_zone_slab.py",
    "dev/audit/harnesses/r11_wallclock_dst.py",
    "dev/audit/harnesses/r11_why_hover_fit.mjs",
