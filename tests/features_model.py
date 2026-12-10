@@ -490,7 +490,8 @@ def _nl_coord(opening, now, *, indoor=False, two_zone=False, **config):
     """A coordinator one interval (0.5 h to _NL_T1) after a baseline at which the list
     read ``opening``; it reads ``now`` at _NL_T1. The house is the whole mean, as
     ``house_level`` writes it, else 20.9 (the indoor reading, or a stand-in)."""
-    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True, **(_NL_TWO_ZONE if two_zone else {}), **config}
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True,
+           "ecl110_displace_set_topic": "ecl/set", **(_NL_TWO_ZONE if two_zone else {}), **config}
     if indoor:
         cfg["indoor_temp_entity"] = "sensor.indoor"
     if now:

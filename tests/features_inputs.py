@@ -483,7 +483,7 @@ R.check(
 _nh_curve = {}
 for _nh_k, _nh_ind, _nh_rl in (("absent", None, _NH_ROOMS_COLD), ("indoor 21", 21.0, _NH_ROOMS_COLD),
                                ("absent, a room unread", None, {**_NH_ROOMS_COLD, "climate.c": None})):
-    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True)
+    _nh_c = _nh_cycle(_nh_ind, _nh_rl, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
     _nh_curve[_nh_k] = _nh_c._curve_day_worst
 R.check(
     "R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room "
