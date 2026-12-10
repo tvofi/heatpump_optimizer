@@ -5,3 +5,4 @@
 1796871447 HB alive
 1796871458 CKPT 31/36 reverts killed; DHW 4 pinned by new features_model checks (3c42179e56, pushed wip); optimizer 4 under features_plan; heat_energy:497 equivalent snapshot dcf3b2fbd424
 1796872052 HB alive
+1796872495 CKPT 35/36 killed, heat_energy:497 site removed (704b86c8b9); pin-killed next snapshot fca48c8f880d
