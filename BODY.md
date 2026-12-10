@@ -23,6 +23,17 @@ Overlap with #4104 (R11-SEAM-product-text, open at this head; its head dd646e6ca
 
 ## Head
 
+`6c9cae290fb088d0ce4db0439d64bdf59b12d9ed` merges origin/main `6ece58f66ebfe19fca2fc3d76ff3616821c59c79` (tip at 2026-12-10T09:26:58Z) into this PR's head `8c5d6e954213f4910b467aa8dfd9b31c2031905a` by hand, `--no-ff` with the claimnotes and ledgermerge drivers configured (conflict-resolution seat); the delta reviews from 8c5d6e95. Resolution per file:
+
+- `docs/automations.md`: one content conflict, the last two lines of the blueprint list. Main (#4067) rewrote the Notifications line to name `saving_wood_cost`; this PR rewrote the wood-window line to name the **Heating system and heat storage** page. Each side changed only its own line, so the merged list takes main's Notifications line and this PR's wood-window line. Both checked against the merged tree: blueprints/automation/notifications.yaml branches on `data.saving_wood_cost == 'estimated'` then `data.saving_includes_wood` with the "price or the sensors that estimate it are missing" message, and `wood_lighting_lead_minutes` sits under the en.json options step titled "Heating system and heat storage". Main's monthly-receipt table row auto-merged unchanged.
+- `tests/closures.json`: resolved by the ledgermerge driver (inert_reads merged as a set). The other files auto-merged.
+
+Checks on the merged tree: `python3 tests/doc_claims.py`: ALL 470 checks PASSED. `python3 tests/structure.py`: STRUCTURE RATCHET PASSED; no budget re-recorded. `python3 tests/entities.py`: ALL 2940 ENTITY CHECKS PASSED. Scoped prepr (`PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh`, the owner's ruling): `PRE-PR: 6c9cae290fb088d0ce4db0439d64bdf59b12d9ed rc=0`. `python3 tests/mutation_table.py --pin-killed --base origin/main`: PIN KILLED: nothing to pin. Scope: `tests/closure.py select` prints MODE: FULL (this PR edits tests/closure.py), so CI runs every script; the scripts named here are the ones the brief names.
+
+`8c5d6e954213f4910b467aa8dfd9b31c2031905a` merges main `12c3eaa` into the previous head: an automatic merge by the orchestrator, no resolution (its only reds are inherited from a merge base before #4209/#4210, which cure them on main). The reviewed code is unchanged.
+
+`730c8dffcf9d581cef73700e76c9973d33cac376` merges the authored code head `b150c1cfb7cfe56b22403748a6fab3b6fdd2f5db` and then merges origin/main `84b68dc994` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
+
 `b150c1cfb7cfe56b22403748a6fab3b6fdd2f5db` merges origin/main `84b68dc994c068ca1a6516f5b3c12b2bb4f152ab` into this PR's head `e16d1d6c0badb0c2a4bf727a40efb5cc4ba6f146` by hand, `--no-ff` with the claimnotes and ledgermerge drivers configured (conflict-resolution seat); the delta reviews from e16d1d6c. Resolution per file:
 
 - `docs/configuration.md`: one content conflict, in the note under the return-temperature row. Main renamed the label to *Floor or radiator loop return temperature sensor*, and this PR changed "on the sensors page" to "on the **Sensors and entities** page". The merged line keeps both: main's label and this PR's page name. No other line changed.
@@ -132,6 +143,8 @@ none
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
+
 
 
 
