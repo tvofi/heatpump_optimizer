@@ -1,5 +1,0 @@
-selftest_scope self-test: 185 checks, 0 failed
-selftest_scope self-test: 185 checks, 0 failed
-selftest_scope self-test: 185 checks, 0 failed
-selftest_scope self-test: 185 checks, 0 failed
-selftest_scope self-test: 185 checks, 0 failed

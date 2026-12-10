@@ -1,9 +1,0 @@
-M2-fork-parent-global run1 rc=1 selftest_scope self-test: 185 checks, 1 failed |   FAIL fold: two forked folds (jobs=2) at once, the first held before its pool forks, each fold their own root;
-M2-fork-parent-global run2 rc=1 selftest_scope self-test: 185 checks, 1 failed |   FAIL fold: two forked folds (jobs=2) at once, the first held before its pool forks, each fold their own root;
-M2-fork-parent-global run3 rc=1 selftest_scope self-test: 185 checks, 1 failed |   FAIL fold: two forked folds (jobs=2) at once, the first held before its pool forks, each fold their own root;
-M1-global-ctx-inproc run1 rc=1 selftest_scope self-test: 185 checks, 1 failed |   FAIL fold: two folds at once over two roots each fold their own root, as each does alone (R11-CI-SELFTEST-TI;
-M1-global-ctx-inproc run2 rc=1 selftest_scope self-test: 185 checks, 1 failed |   FAIL fold: two folds at once over two roots each fold their own root, as each does alone (R11-CI-SELFTEST-TI;
-M1-global-ctx-inproc run3 rc=1 selftest_scope self-test: 185 checks, 1 failed |   FAIL fold: two folds at once over two roots each fold their own root, as each does alone (R11-CI-SELFTEST-TI;
-M4-initializer-deleted run1 rc=1  | 
-M4-initializer-deleted run2 rc=1  | 
-M4-initializer-deleted run3 rc=1  | 
