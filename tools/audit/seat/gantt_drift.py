@@ -18,9 +18,11 @@ INPUTS. plan.json is replan.py's output (groups{g:{start,finish,done}},
 summary.closure, critical_path). baseline.json is {"closure": iso, "finish":
 {group: iso}}; absent LATE/CLOSURE entries are not graded. acks.json is a list
 of {"key": "IDLE:<g>"|"LATE:<g>"|"CLOSURE", "kind": "act"|"defer"|"accept",
-"until": iso}. act and defer silence the key while now < until (no until: for
-good). accept silences the key and re-baselines it into --out (printed as
-GANTT-BASELINE). roster.json supplies each group's resume.branch; prs.json is a
+"until": iso, "value": iso}. act and defer silence the key while now < until (no
+until: for good). accept silences the key and re-baselines it into --out
+(printed as GANTT-BASELINE) only while sweep_gantt.accept_holds(value, forecast):
+past its value it lapses and the slip prints; an accept with no value, or on
+IDLE, holds nothing and prints sweep_gantt's GANTT-ACK-STALE line. roster.json supplies each group's resume.branch; prs.json is a
 list with headRefName; refs.txt is a saved `git ls-remote` listing; fired.txt is
 the dispatch ledger, of which only FIRED lines count.
 """
@@ -33,6 +35,10 @@ import io
 import json
 import re
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sweep_gantt  # noqa: E402 -- the accept rule's one owner (accept_holds, forecast_of, stale_acks)
 
 FMT = "%Y-%m-%dT%H:%M:%SZ"
 
@@ -86,13 +92,14 @@ def apply_acks(slips, acks, base, plan, now):
     """(unsilenced lines, new baseline, GANTT-BASELINE lines)."""
     now_t = ts(now)
     new = json.loads(json.dumps(base))
-    lines, notes = [], []
+    accepts = {a.get("key"): a.get("value") for a in acks if a.get("kind") == "accept"}
+    lines, notes = [], sweep_gantt.stale_acks(accepts)
     for key, kind, line in slips:
         silenced = False
         for a in acks:
             if a.get("key") != key:
                 continue
-            if a.get("kind") == "accept":
+            if a.get("kind") == "accept" and sweep_gantt.accept_holds(a.get("value"), sweep_gantt.forecast_of(key, plan)):
                 silenced = True
                 if kind == "LATE":
                     g = key.split(":", 1)[1]
@@ -197,15 +204,27 @@ def _conf(mod):
     check("act without until silences for good", len(out) == len(sl) - 1)
     out, _, _ = ap(sl, [{"key": "LATE:NOPE", "kind": "act"}], base, plan, NOW)
     check("null: an ack for another key silences nothing", len(out) == len(sl))
-    acks = [{"key": "LATE:LATEG", "kind": "accept"}, {"key": "CLOSURE", "kind": "accept"},
-            {"key": "IDLE:EDGE", "kind": "accept"}]
+    acks = [{"key": "LATE:LATEG", "kind": "accept", "value": "2026-11-02T10:00:01Z"},
+            {"key": "CLOSURE", "kind": "accept", "value": "2026-11-05T12:00:01Z"}]
     out, nb, notes = ap(sl, acks, base, plan, NOW)
-    check("accept silences its key", not any(" LATE LATEG" in l or "CLOSURE closure" in l or "IDLE EDGE" in l for l in out))
+    check("accept silences its key", not any(" LATE LATEG" in l or "CLOSURE closure" in l for l in out))
     check("accept re-baselines LATE", nb["finish"]["LATEG"] == "2026-11-02T10:00:01Z")
     check("accept re-baselines CLOSURE", nb["closure"] == "2026-11-05T12:00:01Z")
     check("accept leaves other baselines alone", nb["finish"]["NEARG"] == base["finish"]["NEARG"])
     check("accept prints GANTT-BASELINE lines", len(notes) == 2 and all(x.startswith("GANTT-BASELINE") for x in notes))
     check("accept does not mutate the input baseline", base["closure"] == "2026-11-05T10:00:00Z")
+    # an accept lapses after the slip it accepted (R10-TICK-RESIDUE-P3): accepted at X, forecast X+1 h prints CLOSURE
+    lap = [{"key": "CLOSURE", "kind": "accept", "value": "2026-11-05T11:00:01Z"}]
+    out, nb, notes = ap(sl, lap, base, plan, NOW)
+    check("an accept lapses past its value: CLOSURE prints, nothing folds",
+          any("GANTT-SLIP CLOSURE" in l for l in out) and nb["closure"] == base["closure"] and not notes)
+    out, _, _ = ap(sl, [{"key": "CLOSURE", "kind": "accept", "value": "2026-11-05T12:00:01Z"}], base, plan, NOW)
+    check("null: a forecast at the accepted value stays silent", not any("GANTT-SLIP CLOSURE" in l for l in out))
+    out, nb, notes = ap(sl, [{"key": "CLOSURE", "kind": "accept"}, {"key": "IDLE:EDGE", "kind": "accept", "value": NOW}],
+                        base, plan, NOW)
+    check("a value-less accept and an IDLE accept hold nothing and print GANTT-ACK-STALE",
+          any("GANTT-SLIP CLOSURE" in l for l in out) and any("IDLE EDGE" in l for l in out) and nb == base
+          and [x.split()[:2] for x in notes] == [["GANTT-ACK-STALE", "CLOSURE"], ["GANTT-ACK-STALE", "IDLE:EDGE"]])
     isn = mod["is_named"]
     check("a longer group's branch does not silence the shorter name (word boundary)",
           not isn("PRG", roster, [{"headRefName": "fix/prg-extra"}], "", ""))
@@ -232,6 +251,8 @@ MUTANTS = [
     ("accept-late", "new.setdefault(\"finish\", {})[g] = plan[\"groups\"][g][\"finish\"]", "pass"),
     ("accept-closure", "new[\"closure\"] = plan[\"summary\"][\"closure\"]", "pass"),
     ("accept-silence", "silenced = True\n                if kind == \"LATE\":", "if kind == \"LATE\":"),
+    ("accept-holds-dropped", "sweep_gantt.accept_holds(a.get(\"value\"), sweep_gantt.forecast_of(key, plan))", "True"),
+    ("accept-stale-dropped", "sweep_gantt.stale_acks(accepts)", "[]"),
 ]
 
 
