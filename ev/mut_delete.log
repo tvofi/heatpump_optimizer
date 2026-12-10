@@ -1,0 +1,3 @@
+    max(_zs_lo) == _zs_max
+    ~~~^^^^^^^^
+ValueError: max() iterable argument is empty
