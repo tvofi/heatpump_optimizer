@@ -1,0 +1,20 @@
+[
+ {
+  "name": "humidity_none",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "[_step_humidity(h.humidity, i) for i in range(h.n_steps)]",
+  "new": "[None] * h.n_steps"
+ },
+ {
+  "name": "price_rounded_view",
+  "file": "custom_components/heatpump_optimizer/coordinator.py",
+  "old": "heat_price.heat_prices(result.prices, c, n, cooling)",
+  "new": "heat_price.heat_prices(prices, c, n, cooling)"
+ },
+ {
+  "name": "space_cops_humidity_none",
+  "file": "custom_components/heatpump_optimizer/heat_price.py",
+  "old": "float(model.compute_cop(float(outdoor_temps[i]), humidity=humidity[i], flow_temp=flows[i]))",
+  "new": "float(model.compute_cop(float(outdoor_temps[i]), humidity=None, flow_temp=flows[i]))"
+ }
+]
