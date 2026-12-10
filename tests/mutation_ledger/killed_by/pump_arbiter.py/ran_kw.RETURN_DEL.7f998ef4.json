@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:ran_kw RETURN_DEL 7f998ef4",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "    return draw_range.meter_on_kw(inp.draw, inp.thermal.params)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}
