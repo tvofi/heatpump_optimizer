@@ -27,7 +27,20 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
+def repo_root(start):
+    """The directory holding custom_components/heatpump_optimizer/manifest.json."""
+    from pathlib import Path
+    here = Path(start).resolve()
+    if here.is_file():
+        here = here.parent
+    marker = Path("custom_components") / "heatpump_optimizer" / "manifest.json"
+    for cand in (here, *here.parents):
+        if (cand / marker).is_file():
+            return cand
+    raise RuntimeError(f"no repository root above {start}")
+
+
+ROOT = repo_root(__file__)
 HERE = Path(__file__).resolve().parent
 FIXTURE = HERE / "dhw_short_charge" / "contrib-2026-12-05-to-07.json"
 sys.path[:0] = [str(ROOT / "custom_components"), str(ROOT / "tests" / "hastub")]
