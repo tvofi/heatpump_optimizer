@@ -1,0 +1,12 @@
+VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0 (0 line revert(s), 0 hand-owed)
+vp=0
+  MODE: SCOPED -- 3 script(s) run, 37 scoped out.
+STRUCTURE RATCHET PASSED
+
+NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main
+NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
+tests/features.py:14454:    and "Heat pump tank: 750 L" in _flow_text,
+tests/features_surface.py:3206:# summary heading say so. A store keeps "Buffer tank", or "Heat pump tank"
+tests/features_surface.py:3211:           "Buffer tank", "Heat pump tank"),
+
+[exited with code 0]

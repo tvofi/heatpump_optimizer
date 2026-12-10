@@ -1,0 +1,1 @@
+{"conclusion":null,"failed":["Show a planted owner-only canary reaching no public path of the audit pipeline","Show the self-tests outside tools/audit/seat/ refusing their own fixtures"],"head_sha":"44bcd608243a2333aecde2f6be61460c67f2bc58","status":"in_progress"}
