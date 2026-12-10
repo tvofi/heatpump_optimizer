@@ -28,3 +28,4 @@
 1796896848 CKPT checks at head: doc_claims 470 ok, structure ok, vp pass; waiting CI snapshot 8a3d26606d81
 1796897135 HB alive
 1796897740 HB alive
+1796898059 CKPT entities rc0; waiting CI snapshot 6c2520b8c5a8
