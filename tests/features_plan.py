@@ -4018,9 +4018,8 @@ R.check(
 # optional actual-duty role. Times are the contributor's replay in UTC.
 from dataclasses import dataclass as _rc_dataclass  # noqa: E402
 
-from heatpump_optimizer import pump_mode as _rc_pm, pump_signals as _rc_ps  # noqa: E402
-from heatpump_optimizer.inputs import InputReader as _RcReader  # noqa: E402
-
+# No product import of its own: the span's home is read from the product modules it imports.
+_rc_pm, _rc_ps, _RcReader = _sa_pa.pump_mode, _ds_mod.pump_signals, _sa_pa.InputReader
 _RC_HD = _rc_pm.MODE_HEAT_DHW
 _RC_DAY = datetime(2026, 12, 7, tzinfo=UTC)
 
@@ -4143,42 +4142,32 @@ R.check(
 )
 
 
-class _RcSpy(_ds_mod.DutySwitchLearner):
-    """The learner, recording whether each mode write may open an episode."""
+def _rc_episode(observed, wanted):
+    """A restart's empty leg record, the select last written Heating: does the DHW-only write open an episode?"""
+    rec = _ds_mod._Record(None, None)
+    rec.loaded, rec.signal.tracker.settled = True, True
+    served = _rc_served(rec, "11:54:13", observed, duty=wanted)
+    ctx = _ds_mod.SwitchContext(supply_on=True, plan_control=True, target_demand=True, plan_stays=True,
+                                source_leg_s=3600.0)
+    _ds_mod.note_mode_write(rec, _rc_t("11:54:13"), _ML_H, _ML_D, ctx)
+    return served, rec.learner.episode is not None
 
-    def __init__(self):
-        super().__init__()
-        self.opens = []
 
-    def mode_write(self, when, old, new, running, ctx, opens=True):
-        self.opens.append(opens)
-        return super().mode_write(when, old, new, running, ctx, opens)
-
-
-_rc_sp = _rc_rec(_ML_H, "11:30:00", _ML_D)
-_rc_sp.loaded, _rc_sp.learner = True, _RcSpy()
-_rc_sp_duty = _rc_served(_rc_sp, "11:54:13", _RC_CHARGE)
-_ds_mod.note_mode_write(_rc_sp, _rc_t("11:54:13"), _ML_H, _ML_D, _ds_mod.SwitchContext())
-_ds_mod.note_mode_write(_rc_sp, _rc_t("12:10:00"), _ML_D, _ML_H, _ds_mod.SwitchContext())
+_rc_eps = {"kept from the role": _rc_episode(_RC_CHARGE, "space"), "null, the plan's own": _rc_episode(None, "dhw")}
 R.check(
-    "#3529: a written Heating leg is the plan's, not replaced by the observation; a Heating to DHW write the "
-    "role did not keep opens an episode as before, and so does the write after it",
-    _rc_sp_duty == "space" and _rc_sp.learner.opens == [True, True],
-    f"{_rc_sp_duty} {_rc_sp.learner.opens}",
+    "#3529 (note r2): a Heating to DHW write keeping a charge observed under way opens no learner episode; null "
+    "control, the same write for a planned hot-water step opens one",
+    _rc_eps == {"kept from the role": ("dhw", False), "null, the plan's own": ("dhw", True)},
+    str(_rc_eps),
 )
-_rc_lk = _rc_rec()
-_rc_lk.loaded, _rc_lk.learner = True, _RcSpy()
-_rc_served(_rc_lk, "11:54:13", _RC_CHARGE)
-_ds_mod.note_mode_write(_rc_lk, _rc_t("11:54:13"), _RC_HD, _ML_D, _ds_mod.SwitchContext())
 _rc_stale = _rc_rec()
 _rc_served(_rc_stale, "11:54:13", _RC_CHARGE)
 _ds_mod.note_mode_write(_rc_stale, _rc_t("11:54:14"), _RC_HD, _ML_D, _ds_mod.SwitchContext())
 R.check(
-    "#3529 (note r2): the write of a kept observed charge opens no learner episode; null control, a mark from "
-    "another pass is not read, and the leg starts at its write",
-    _rc_lk.learner.opens == [False] and _rc_stale.leg == (_ML_D, _rc_t("11:54:14"), _RC_HD)
-    and not _rc_stale.leg_observed,
-    f"{_rc_lk.learner.opens} {_rc_stale.leg}",
+    "#3529: a kept charge's mark is read only by its own pass's write: one a second later starts its leg at the "
+    "write, unmarked",
+    _rc_stale.leg == (_ML_D, _rc_t("11:54:14"), _RC_HD) and not _rc_stale.leg_observed,
+    str(_rc_stale.leg),
 )
 
 
@@ -4203,6 +4192,16 @@ R.check(
     _rc_flags == {"hot water, stopped": True, "heating, running": False, "idle, running": False,
                   "defrost under DHW only (s3)": True, "null, none under Heating + DHW": False, "null, none": True},
     str(_rc_flags),
+)
+_rc_sf_rec = _ds_mod._Record(None, None)
+_rc_sf = {label: _ds_mod.solve_fields(_rc_sf_rec, _RcState(), _rc_ps.PumpSignals(mode=_rc_pm.MODES[_RC_HD], mode_observed=True),
+                                      {"power": 0.0, "dhw_power": 0.0}, observed)["state"].dhw_charge_under_way
+          for label, observed in (("charge observed", _RC_CHARGE), ("null, none", None))}
+R.check(
+    "#3529: a scheduled solve's charge flag reads the observed charge with no plan step under way; null control, "
+    "none observed reads the planned draw, none",
+    _rc_sf == {"charge observed": True, "null, none": False},
+    str(_rc_sf),
 )
 _rc_now = _rc_t("11:54:13")
 
