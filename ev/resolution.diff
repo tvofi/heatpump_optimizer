@@ -1,0 +1,28 @@
+# auto-merge tree of b63d4306's parents vs b63d4306 (the hand resolution)
+diff --git a/tests/features_model.py b/tests/features_model.py
+index 33698ec069..1255201a46 100644
+--- a/tests/features_model.py
++++ b/tests/features_model.py
+@@ -1767,7 +1767,6 @@ R.check(
+     f"{_dg_rows}",
+ )
+ 
+-<<<<<<< 6970ff14c7
+ R.section("The DHW planner prices the coil at the published plan's wood (R11-NIGHTLY-COLD-RANK P1)")
+ # The wood temperatures the DHW planner prices the coil at must be the ones the
+ # published plan's coil reads, and the draws it credits the ones that coil
+@@ -2021,7 +2020,6 @@ for _wf_name, _wf_row, _wf_want in (
+     ("R4: a published priced-switch build priced off the walk is refused", _r4, (False, True)),
+ ):
+     R.check(f"the coil-wood pairing, {_wf_name}", _wf_row[:2] == _wf_want, str(_wf_row))
+-=======
+ 
+ # ===========================================================================
+ R.section("R11-OWNER-FLOW-METER-HEAT-P2: the house circuit's meter at the emitter node")
+@@ -2590,6 +2588,5 @@ finally:
+ _hw_first = _hw_host._sysid.samples[0]
+ R.check("the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged",
+         _hw_first.power_kw == 4.2 and _hw_first.measured, f"{_hw_host._sysid.samples[:2]} phase={_hw_host._sysid.phase}")
+->>>>>>> 2ebc53eb34
+ 
+ sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))

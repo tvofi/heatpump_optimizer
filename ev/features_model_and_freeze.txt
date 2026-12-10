@@ -1,0 +1,33 @@
+  ok   a kept pre-fill is never stored without a house flow sensor; with one, shared, partly shared and separate probes are kept
+  ok   null control: a page without the house keys saves exactly what was submitted
+  ok   the save refusals: a house flow sensor without both probes; on the direct-slab layout; none otherwise
+  ok   sysid books the interval's measured heat on the sample it began at, flagged, and keeps the estimate on None
+  ok   a relax sample keeps its estimate: only settle and step samples are booked
+  ok   the overwritten sample is the one the fit pairs with that interval's rate (previous of the pair ending now)
+  ok   sysid books the measured heat only onto a last sample within half a cycle of the interval's start; a skipped step's sample, one past the edge and no start keep the estimate
+  ok   sysid's pairing window is half the cycle in force: at every interval a skipped step's sample keeps its estimate and a taken step's is booked
+  ok   a flagged sample charges the throttled tank with its metered heat; an unflagged one keeps today's COP division
+  ok   carry 3: _admits reads the house meter's install True, P1's flow-heat install False, the one-probe twin True
+  ok   carry 3: a stored does_not_follow on a measured-heat install owes no scale after the reset (the stored scale stands); on the estimate twin the configured scale is restored
+  ok   hybrid source on, one zone: the store's and the source's heat sum to the metered mean, the source booked
+  ok   hybrid source on, two zones: the store's and the source's heat sum to the metered mean, the source booked
+  ok   hybrid source on, two zones: the forced pass's store delivery (lift_delivery) plus _step_source_kw equals house_heat_kw, read apart from the emitter ledger
+  ok   the cycle refuses the house meter's heat while the pump reads a cooling mode (null control: in heat the same sensors fold 15 L/min over 5 K)
+  ok   R3, two tanks behind a 4-way valve: the emitters' mean equals the metered kW, each tank above its zone
+  ok   the DHW wood coil is unreached by the replay: the metered R3 step is identical with it on and off
+  ok   the fit's throttled rollout charges a flagged sample's metered heat: its path differs from the estimate's
+  ok   valve upper, direct slab: the house meter is not read
+  ok   a pump-loop probe in a house slot is warned about behind a valve or probed buffer, never on a direct plant or for the house's own probes
+  ok   a house flow exactly at MIN_RUN_FLOW_KG_S reads heat, not the circuit-off 0 kW
+  ok   a modelled zero with 0 kW metered leaves nothing unforced
+  ok   the rollout's series carries each sample's measured flag
+
+-- R11-OWNER-FLOW-METER-HEAT-P2: the coordinator passes the house meter and the measured heat
+  ok   the house meter's kW reaches a fabric learner's replay step as given
+  ok   and the unsensed slab's propagation, which replays the same interval
+  ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
+
+ALL 164 FEATURE CHECKS (MODEL SEAM) PASSED
+rc=0
+FEATURES FREEZE: HOLDS (0 refusal(s))
+wc -l tests/features.py: 106255
