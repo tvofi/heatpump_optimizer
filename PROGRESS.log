@@ -8,3 +8,4 @@
 1796935698 HB alive
 1796935997 CKPT prepr scoped running on handoff body snapshot 5fd0848bdfda
 1796936302 HB alive
+1796936456 DONE RETURNED handoff/r11-mutpin-config-flow d32672569d; 34/35 killed+pinned, 1 removed with dead view, 0 equivalent, 0 gap
