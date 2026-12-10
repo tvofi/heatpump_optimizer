@@ -6216,6 +6216,7 @@
    "dev/audit/harnesses/r11_cop_source.py",
    "dev/audit/harnesses/r11_cycle_p2_mutants.py",
    "dev/audit/harnesses/r11_d0_solver_basins.py",
+   "dev/audit/harnesses/r11_d12_idle_floor.py",
    "dev/audit/harnesses/r11_dead_state_mutants.sh",
    "dev/audit/harnesses/r11_denominator_planted.py",
    "dev/audit/harnesses/r11_dhw_seeds_sweep.py",
