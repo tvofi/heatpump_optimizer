@@ -1,0 +1,43 @@
+{
+ "_comment": "The nightly change gate's lane inputs (tools/ci/nightly_gate.py lane_paths). `scripts` and `drivers_of` take measured closures from tests/closures.json and tests/case_closures.json; `paths` are globs declared for what no closure measures; nightly_gate.py job_reads adds, per lane, what its nightly.yml jobs read (their scripts followed through imports and path literals), so a path here that job_reads also derives is kept as a declared floor, never relied on alone. `common` reaches every lane: the workflow, this gate, and the pinned installs.",
+ "common": [
+  ".github/workflows/nightly.yml",
+  "tools/ci/nightly_gate.py",
+  "tools/ci/nightly_lanes.json",
+  "tests/requirements-*.txt"
+ ],
+ "lanes": {
+  "mutation-nightly": {
+   "drivers_of": ["custom_components/*"],
+   "paths": ["custom_components/*", "tests/mutation_table.py",
+             "tests/mutation_budgets.json", "tests/mutation_survivors.json",
+             "tests/mutation_ledger/*", "tests/closures.json",
+             "tests/hastub/*"]
+  },
+  "mutation-ledger": {
+   "drivers_of": ["custom_components/*"],
+   "paths": ["custom_components/*", "tests/mutation_table.py",
+             "tests/mutation_budgets.json", "tests/mutation_survivors.json",
+             "tests/mutation_ledger/*", "tests/closures.json",
+             "tests/hastub/*"]
+  },
+  "slow": {
+   "scripts": ["tests/env_drift.py", "tests/stress.py", "tests/features.py",
+               "tests/finite_boundary.py"],
+   "paths": ["tests/rolling.py", "tests/replay.py", "tests/replay/*",
+             "tests/harness.py", "tests/profiles.py", "tests/fixtures/*",
+             "tests/golden/*", "tests/stress_budgets.json",
+             "custom_components/*", "tests/hastub/*"]
+  },
+  "nightly-ha (stable)": {
+   "paths": ["custom_components/*", "hacs.json", ".github/actions/nightly-ha/*",
+             "tests/nightly_ha.py", "tests/ha_floor.py",
+             "tests/ha_floor_names.json", "tests/hastub/*"]
+  },
+  "nightly-ha (floor)": {
+   "paths": ["custom_components/*", "hacs.json", ".github/actions/nightly-ha/*",
+             "tests/nightly_ha.py", "tests/ha_floor.py",
+             "tests/ha_floor_names.json", "tests/hastub/*"]
+  }
+ }
+}
