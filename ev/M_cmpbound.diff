@@ -1,0 +1,5 @@
+diff -r /tmp/tmp.ERg85IPAi5/head/custom_components/heatpump_optimizer/duty_switch.py /tmp/tmp.ERg85IPAi5/m3/custom_components/heatpump_optimizer/duty_switch.py
+662c662
+<     if duty not in ("space", "dhw") or since is None or utc_elapsed_seconds(now, since) < 0.0:
+---
+>     if duty not in ("space", "dhw") or since is None or utc_elapsed_seconds(now, since) <= 0.0:

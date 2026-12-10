@@ -1,0 +1,12 @@
+458c458
+<      "health.input_flow_meter_entity": "Water flow sensor",
+---
+>      "health.input_house_return_temp_entity": "House circuit return temperature",
+466c466
+<      "health.input_flow_meter_entity": "Givare för vattenflöde",
+---
+>      "health.input_house_return_temp_entity": "Returtemperatur för huskretsen",
+474c474
+<      "health.input_flow_meter_entity": "Wasserdurchflusssensor",
+---
+>      "health.input_house_return_temp_entity": "Rücklauftemperatur des Hauskreises",
