@@ -22,3 +22,4 @@
 1796937480 HB alive
 1796937489 CKPT packet rendered; delta = 3 merges + d32efffdd snapshot aa58a22c95dd
 1796938084 HB alive
+1796938403 CKPT mutants killed; kernels+CI wait snapshot 677580cfb24c
