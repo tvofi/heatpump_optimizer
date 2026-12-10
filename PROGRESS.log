@@ -11,3 +11,5 @@
 1796860402 CKPT delta reviewed; mutants killed; kernels run; waiting CI snapshot 9428cd9fd9df
 1796860925 HB alive
 1796861299 DONE blocked inherited-red: main's instrument-self-tests red (owner_only_channel, check_scopes); verdict 82c3e1f3 on probe/rev-4148-297c7c15
+1796891754 HB alive
+1796891754 CKPT packet rendered; delta is main merges only snapshot df4c1a35f847
