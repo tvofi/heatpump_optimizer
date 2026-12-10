@@ -1,0 +1,6 @@
+mutant_run: per-mutant timeout 637s = max(60, 3 x max(tests/features_plan.py recorded 163s, this host's baseline 212.2s))
+PROOF custom_components/heatpump_optimizer/duty_legs.py:115 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/duty_switch.py:552 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/duty_switch.py:665 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/duty_switch.py:802 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/optimizer.py:167 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
