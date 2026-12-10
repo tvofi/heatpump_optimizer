@@ -1320,6 +1320,9 @@
               "compressor_freq_entity": "Entitet for kompressorfrekvens",
               "compressor_freq_sensor": "Sensor for faktisk frekvens (anbefalt for styring)",
               "flow_meter_entity": "Vannstrømsensor (valgfritt)",
+              "house_flow_meter_entity": "Vannstrømsensor for huskretsen (valgfri)",
+              "house_supply_temp_entity": "Turtemperatur for huskretsen (valgfri)",
+              "house_return_temp_entity": "Returtemperatur for huskretsen (valgfri)",
               "freq_control_mode": "Frekvensmodus",
               "compressor_freq_min_hz": "Laveste kompressorfrekvens",
               "compressor_freq_max_hz": "Høyeste kompressorfrekvens"
@@ -1328,6 +1331,9 @@
               "compressor_freq_entity": "En number-entitet som viser kompressorfrekvensen, vanligvis fra en Modbus- eller ESPHome-integrasjon. Når den er konfigurert lærer optimalisereren et kW-per-Hz-kart og anbefaler en frekvens — bare observasjon, til du eksplisitt bytter modusen nedenfor til styring.",
               "compressor_freq_sensor": "En sensor som viser kompressorens FAKTISKE frekvens, hvis integrasjonen din eksponerer en separat. Mange number-entiteter er settpunktregistre som bare gjentar siste skrevne verdi — leses fra et ekko kan vakten aldri se avvik, og det lærte kartet følger settpunktet i stedet for maskinen. La stå tomt bare hvis number-entitetens tilstand faktisk følger den reelle frekvensen. Uten en number-entitet er denne sensoren alene nok til å observere; styring trenger number-entiteten.",
               "flow_meter_entity": "En sensor som viser vannstrømmen i varmepumpens egen krets, i L/min, L/s, m³/h eller kg/s: samme vann som varmepumpens sensorer for tur- og returtemperatur, som den trenger, oppstrøms for en eventuell shuntventil eller vedtank. Med en omkoblingsventil, plasser den etter ventilen på romoppvarmingssiden (anbefalt: den ser da aldri varmtvann), eller før den og slå på \"dekker varmtvann\". Den gir den målte varmen pumpen leverer, ved siden av et effekt- eller frekvenssignal; en varmeenergimåler eller en termisk effektmåler går foran den.",
+              "house_flow_meter_entity": "En sensor som viser vannstrømmen i huskretsen, etter en eventuell shuntventil eller buffertank, på varmeavgivernes eget vann. Med begge huskretsens temperatursensorer gir den varmen radiatorene eller gulvet faktisk fikk, som husets læring av varmetap leser i stedet for den modellerte leveransen. Den trenger begge huskretsens temperatursensorer.",
+              "house_supply_temp_entity": "Temperaturen på vannet ut til radiatorene eller gulvet, etter en eventuell ventil. Forhåndsutfylt fra en sensor som allerede sitter på det vannet, når det finnes en; lagres bare når en vannstrømsensor for huskretsen er satt.",
+              "house_return_temp_entity": "Temperaturen på vannet tilbake fra radiatorene eller gulvet. Forhåndsutfylt fra en sensor som allerede sitter på det vannet, når det finnes en; lagres bare når en vannstrømsensor for huskretsen er satt.",
               "freq_control_mode": "Observer lærer og anbefaler, men skriver aldri. Bytt til styr først etter at du har validert entiteten mot din reelle maskinvare: skrivinger går via number.set_value, høyst én per fem minutter, begrenset til entitetens eget område, og en meldt frekvens som avviker fra den kommanderte i tre tikk setter regulatoren tilbake til observer. Styring trenger number-entiteten.",
               "compressor_freq_min_hz": "Kompressorens frekvensområde, brukt når bare sensoren er konfigurert, eller når number-entiteten ikke publiserer sitt eget minimum og maksimum. Det lærte kartet deles over dette området.",
               "compressor_freq_max_hz": "Toppen av det området. En number-entitets eget maksimum vinner alltid over denne."
@@ -1697,6 +1703,8 @@
       "dhw_window_too_short": "Et varmtvannstidsrom er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom kan falle mellom to trinn og aldri tre i kraft.",
       "freq_control_needs_number": "Styr skriver frekvensen gjennom en number-entitet. Velg en, eller la modusen stå på observer: en frekvenssensor alene kan bare observeres.",
       "flow_meter_needs_probes": "En vannstrømsensor trenger begge varmepumpens sensorer for tur- og returtemperatur, på samme vann. Sett dem på varmepumpesiden, eller fjern vannstrømsensoren.",
+      "house_flow_meter_needs_probes": "En vannstrømsensor for huskretsen trenger både huskretsens sensor for tur- og returtemperatur, på samme vann. Sett dem, eller fjern vannstrømsensoren for huskretsen.",
+      "house_flow_meter_direct_slab": "En vannstrømsensor for huskretsen kan ikke brukes der gulvet tar tankvann forbi ventilen: bare radiatorenes vann ville passere den. Fjern vannstrømsensoren for huskretsen.",
       "silent_mode_window_too_short": "Et tidsrom for stille modus er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom kan falle mellom to trinn og aldri tre i kraft.",
       "silent_mode_fraction_uncapped": "En beholdt timeplan for stille modus krever at effekten som beholdes i stille modus er under 1,0: ved 1,0 begrenser timeplanen ingenting. Senk den, eller fjern timeplanen.",
       "disinfection_control_needs_entity": "Styr slår pumpens desinfeksjonsbryter på og av, så den trenger en. Velg bryteren ovenfor, eller sett modusen tilbake til observer.",

@@ -1320,6 +1320,9 @@
               "compressor_freq_entity": "Kompressorin taajuusentiteetti",
               "compressor_freq_sensor": "Todellisen taajuuden anturi (suositus ohjaukseen)",
               "flow_meter_entity": "Vesivirtausanturi (valinnainen)",
+              "house_flow_meter_entity": "Talon lämmityspiirin virtausanturi (valinnainen)",
+              "house_supply_temp_entity": "Talon lämmityspiirin menoveden lämpötila (valinnainen)",
+              "house_return_temp_entity": "Talon lämmityspiirin paluuveden lämpötila (valinnainen)",
               "freq_control_mode": "Taajuustila",
               "compressor_freq_min_hz": "Kompressorin alin taajuus",
               "compressor_freq_max_hz": "Kompressorin ylin taajuus"
@@ -1328,6 +1331,9 @@
               "compressor_freq_entity": "Numeroentiteetti, joka tarjoaa kompressorin taajuuden, tyypillisesti Modbus- tai ESPHome-integraatiosta. Kun se on määritetty, optimoija oppii kW/Hz-kartan ja suosittelee taajuutta — vain havainnointia, kunnes erikseen kytket alla olevan tilan ohjaukseen.",
               "compressor_freq_sensor": "Anturi, joka kantaa kompressorin TODELLISTA taajuutta, jos integraatiosi tarjoaa sellaisen erikseen. Monet numeroentiteetit ovat asetusarvorekistereitä, jotka vain toistavat viimeksi kirjoitetun arvon — kaiusta luettuna valvonta ei koskaan näe poikkeamaa ja opittu kartta seuraa asetusarvoa koneen sijaan. Jätä tyhjäksi vain, jos numeroentiteetin tila todella seuraa todellista taajuutta. Ilman numeroentiteettiä tämä anturi yksin riittää havainnointiin; ohjaus tarvitsee numeron.",
               "flow_meter_entity": "Anturi, joka kantaa vesivirtaa lämpöpumpun omassa piirissä, yksikössä l/min, l/s, m³/h tai kg/s: sama vesi kuin lämpöpumpun meno- ja paluuveden lämpötila-antureilla, joita se tarvitsee, ennen mitään sekoitusventtiiliä tai puuvaraajaa. Kääntöventtiilin kanssa sijoita se venttiilin jälkeen tilalämmityspuolelle (suositus: se ei koskaan näe lämmintä vettä) tai ennen sitä ja ota käyttöön \"kattaa lämpimän veden\". Se antaa mitatun lämmön, jonka pumppu tuottaa, tehon tai taajuussignaalin rinnalla; lämpöenergiamittari tai lämpötehomittari menee sen edelle.",
+              "house_flow_meter_entity": "Anturi, joka kantaa vesivirtaa talon lämmityspiirissä, mahdollisen sekoitusventtiilin tai puskurivaraajan jälkeen, lämmönluovuttimien omassa vedessä. Kummankin talon lämmityspiirin lämpötila-anturin kanssa se antaa lämmön, jonka patterit tai lattia todella saivat, ja talon lämpöhäviön oppijat lukevat sen mallinnetun toimituksen sijaan. Se tarvitsee kummankin talon lämmityspiirin lämpötila-anturin.",
+              "house_supply_temp_entity": "Pattereille tai lattiaan menevän veden lämpötila, mahdollisen venttiilin jälkeen. Esitäytetään anturista, joka on jo samassa vedessä, jos sellainen on; tallennetaan vain, kun talon lämmityspiirin virtausanturi on asetettu.",
+              "house_return_temp_entity": "Pattereilta tai lattiasta palaavan veden lämpötila. Esitäytetään anturista, joka on jo samassa vedessä, jos sellainen on; tallennetaan vain, kun talon lämmityspiirin virtausanturi on asetettu.",
               "freq_control_mode": "Tarkkaile oppii ja suosittelee mutta ei koskaan kirjoita. Kytke ohjaukseen vasta, kun olet validoinut entiteetin todellista laitteistoasi vasten: kirjoitukset kulkevat number.set_value-palvelun kautta, enintään yksi viidessä minuutissa, rajattuna entiteetin omalle alueelle, ja ilmoitettu taajuus, joka poikkeaa komennetusta kolmen tahdin ajan, palauttaa ohjaimen takaisin tilaan Tarkkaile. Ohjaus vaatii numeroentiteetin.",
               "compressor_freq_min_hz": "Kompressorin taajuusalue, jota käytetään, kun vain anturi on määritetty tai kun numeroentiteetti ei julkaise omaa minimiään ja maksimiaan. Opittu kartta jaetaan tälle alueelle.",
               "compressor_freq_max_hz": "Alueen yläraja. Numeroentiteetin oma maksimi voittaa tämän aina."
@@ -1697,6 +1703,8 @@
       "dhw_window_too_short": "Lämpimän veden aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso voi jäädä kahden askeleen väliin eikä koskaan tulla voimaan.",
       "freq_control_needs_number": "Ohjaus kirjoittaa taajuuden numeroentiteetin kautta. Valitse sellainen tai pidä tila arvossa Tarkkaile: pelkkää taajuusanturia voi vain tarkkailla.",
       "flow_meter_needs_probes": "Vesivirtausanturi tarvitsee sekä lämpöpumpun menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne lämpöpumppusivulla tai tyhjennä virtausanturi.",
+      "house_flow_meter_needs_probes": "Talon lämmityspiirin virtausanturi tarvitsee sekä talon lämmityspiirin menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne tai tyhjennä talon lämmityspiirin virtausanturi.",
+      "house_flow_meter_direct_slab": "Talon lämmityspiirin virtausanturia ei voi käyttää, kun lattia ottaa varaajan vettä venttiilin ohi: vain patterien vesi kulkisi sen läpi. Tyhjennä talon lämmityspiirin virtausanturi.",
       "silent_mode_window_too_short": "Äänettömän tilan aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso voi jäädä kahden askeleen väliin eikä koskaan tulla voimaan.",
       "silent_mode_fraction_uncapped": "Säilytettävä äänettömän tilan aikataulu vaatii, että äänettömässä tilassa säilytettävä teho on alle 1,0: arvolla 1,0 aikataulu ei rajoita mitään. Pienennä sitä tai tyhjennä aikataulu.",
       "disinfection_control_needs_entity": "Ohjaus kytkee pumpun desinfiointikytkimen päälle ja pois, joten se tarvitsee sellaisen. Valitse kytkin yltä tai aseta tila takaisin arvoon Tarkkaile.",
