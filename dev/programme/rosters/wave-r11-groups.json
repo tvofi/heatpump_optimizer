@@ -16024,7 +16024,7 @@
    "fixerModel": "opus",
    "reviewerModel": "opus",
    "carry": [
-    "From r11-d12-wood-plant (#4147), D12 survey pass 2 propagations into the external-heat-that-is-not-wood matrix row (handoff-body/r11-d12-survey-p2 at 3a1d949694): (1) a numeric external-heat entity is tested above 30.0 as a flue temperature in the coordinator although the slot offers any sensor, so a boiler kW or W power sensor or a 0/1 numeric is misread (12 kW reads off, 31 W standby reads on), and a False override is authoritative in external_heat.py; (2) the booster with no power sensor (row 14) was built in #4147; (3) the wood-only sites a generic source inherits: the coordinator wood_heated tagging into ledger.py, topology.py drawing a wood tank, sensor.py saving_includes_wood, and the detector sized by wood_tank_volume_l. Each is a matrix row of the generic-source design, with a null control on a wood install. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2",
+    "From r11-d12-wood-plant (#4147), D12 survey pass 2 propagations into the external-heat-that-is-not-wood matrix row (handoff-body/r11-d12-survey-p2 at 3a1d949694): (1) a numeric external-heat entity is tested above 30.0 as a flue temperature in the coordinator although the slot offers any sensor, so a boiler kW or W power sensor or a 0/1 numeric is misread (12 kW reads off, 31 W standby reads on), and a False override is authoritative in external_heat.py; (2) the booster with no power sensor (row 14) was built in #4147; (3) the wood-only sites a generic source inherits: the coordinator wood_heated tagging into ledger.py, topology.py drawing a wood tank, sensor.py saving_includes_wood, and the detector sized by wood_tank_volume_l. Each is a matrix row of the generic-source design, with a null control on a wood install. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 [moved: R11-OUTSIDE-HYBRID-SOURCE-P3]",
     "From r11-d12-wood-plant (#4147), carry item 13a438b3 (pass-2 rows of the wood-plant D12 matrix): override units (row 15) and the generic keys read as wood (row 12) remain; the booster with no power sensor (row 14) was built in #4147. Both rows read the generic external-heat source after #4067 merges. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 13a438b3)",
     "From r11-d12-wood-plant (#4147), carry item 21c7c415: #4147 moved no gate the docs/setup.md supported-installs table renders. The generic source kind and the external-heat predicate move one; the group that adds them repairs the block with python3 -I tools/audit/enumerate.py d12-installs --markdown in the same pull request. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 21c7c415)",
     "Part 3 (freeze rows in learning_freeze._ADDITIVE and the hybrid_manual switch semantics), split from parts 2 and E by the orchestrator (re-fire 26-fixer-r11-outside-hybrid-source-p2, resuming handoff-wip c2bc4b82). Build it once parts 2 and E hand off. Design 558aa60a section 6 decisions, taken under mandate 6893738184 at 2026-12-09T11:15:25Z after no owner answer, pending owner confirmation and reversible before part 3 merges: (1) D8 stands as written: every site in section 4a idles while the source delivers, while manual is on, and while availability is unknown or stale. (2) \"Turn off the boiler automation\" means suspending the mode; nothing actuates the boiler. Ledger: 2026-12-09T11:15:25Z DECISION R11-OUTSIDE-HYBRID-SOURCE-P2 part 3.",
@@ -16071,7 +16071,7 @@
    ],
    "brief": "Parts 2 and 3 of outside #4001 (R11-OUTSIDE-HYBRID-SOURCE part 1 merged as #4106). Cut 2026-12-09 by the board-disposition seat on the orchestrator's ruling that carries of a merged group go to a live owner, else a new group. Part 2: price the source's fuel inside `objective` (never after `_lowest_arm`), re-run the solver-work bench at your merge base, and price heat-pump heat through the COP-SOURCE map (`marginal_cop`, `compute_cop`, `lift_factor`). Part 3: the boiler on/off setting and the manual-control switch the reporter asked for on #4001 (comment 2026-12-02 20:29Z), re-measured at the part's base, plus the D12 rows of the control-surface and optional-sensor axes. Part 4 is its own group, R11-OUTSIDE-HYBRID-SOURCE-P4 (cut by standing-dispatch-20261209, carrying item 1199c51d). The carries of R11-OUTSIDE-HYBRID-SOURCE for parts 2 and 3 (items 2ac4c7cc, 1dbaf4b7, the issue-4001 requirement, 1f71bcea, 39b32c0d, 98dbea8f, 9a8aed07, 0bb0282c) move here; the part-4 carries (decision of 2026-12-03T10:24Z, 5bfc492a) move to P4. Design first per new-feature-design-first, and a D12 combination matrix with a null control.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": null,
     "note": "cut 2026-12-09 by the board-disposition seat from R11-OUTSIDE-HYBRID-SOURCE parts 2 and 3; outside #4001; part 4 is R11-OUTSIDE-HYBRID-SOURCE-P4; overlap admitted (R11-OWNER-LANGUAGES, R11-OWNER-FLOW-METER-HEAT-P2, R11-DOCS-SCREENSHOTS, R11-D12-no-indoor-lower-floor, R11-OUTSIDE-THERMAL-PRICE, R11-D12-clamped-floor): 11 pending carries of merged R11-OUTSIDE-HYBRID-SOURCE (#4106) with no live owner; outside #4001; designer first (decision 0014)",
     "pr": 4202
@@ -16112,7 +16112,7 @@
    ],
    "source": "outside",
    "after": [
-    "R11-OUTSIDE-HYBRID-SOURCE-P2"
+    "R11-OUTSIDE-HYBRID-SOURCE-P3"
    ],
    "group": "R11-OUTSIDE-HYBRID-SOURCE-P4",
    "size": "M",
