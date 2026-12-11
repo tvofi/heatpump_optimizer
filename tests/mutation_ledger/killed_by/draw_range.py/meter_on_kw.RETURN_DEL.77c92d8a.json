@@ -1,6 +1,6 @@
 {
-  "anchor": "custom_components/heatpump_optimizer/draw_range.py:meter_on_kw RETURN_DEL 80fe4974",
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:meter_on_kw RETURN_DEL 77c92d8a",
   "killed_by": "tests/features_actuation.py",
-  "old": "    return max(threshold, min(standby, cfg_min) if cfg_min > 0.0 else standby)",
+  "old": "    return max(threshold, min(IDLE_MARGIN * idle, float(params.min_electrical_power)))",
   "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
 }
