@@ -893,10 +893,12 @@
           "plant_room": {
             "name": "Rommet tankene står i",
             "data": {
-              "tank_room_temperature": "Temperatur i tankrommet"
+              "tank_room_temperature": "Temperatur i tankrommet",
+              "buffer_room_temp_entity": "Lufttemperatursensor ved buffertanken (valgfritt)"
             },
             "data_description": {
-              "tank_room_temperature": "Gjennomsnittlig lufttemperatur rundt lagertankene (varmtvann, buffer, ved og kombi), som de taper stående varme til. Behold 20 °C for tanker innendørs; sett årsgjennomsnittet for en uoppvarmet kjeller, garasje eller uthus der dine står."
+              "tank_room_temperature": "Gjennomsnittlig lufttemperatur rundt lagertankene (varmtvann, buffer, ved og kombi), som de taper stående varme til. Behold 20 °C for tanker innendørs; sett årsgjennomsnittet for en uoppvarmet kjeller, garasje eller uthus der dine står.",
+              "buffer_room_temp_entity": "En temperatursensor i luften rundt buffertanken, for en buffer utendørs eller i et uoppvarmet rom. Når den er satt, erstatter den aktuelle målingen tankrommets temperatur ovenfor for bufferen (og en kombitank, som er bufferen) alene; mens den er utilgjengelig eller utdatert, brukes tallet ovenfor. Varmtvanns- og vedtanker beholder tallet."
             }
           },
           "combi": {
