@@ -18263,6 +18263,42 @@
     "note": "cut 2026-12-11 by standing-dispatch: CARRY-ONLY-OPEN R11-SEAM-REASON-TEXT-SPLICE carry 2 (707f90bc) needs a live owner; #4219 merged e6591256 without it; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C): CARRY-ONLY-OPEN R11-SEAM-REASON-TEXT-SPLICE carry 2 (707f90bc): #4219 merged as e6591256 without the supply_hold mode-label site; needs a live owner",
     "pr": null
    }
+  },
+  {
+   "lane": "CORE",
+   "class": "production",
+   "severity": "medium",
+   "fixes": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "findings": [],
+   "architect_note": "",
+   "source": "outside",
+   "carry": [],
+   "group": "R11-OUTSIDE-DHW-DEADLINE",
+   "kind": "defect",
+   "size": "M",
+   "issues": [
+    4242
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/dhw_planner.py",
+    "custom_components/heatpump_optimizer/dhw_schedule.py",
+    "tests/features.py",
+    "dev/audit/intake/4242/repro_deadline_window.py",
+    "docs/configuration.md"
+   ],
+   "brief": "Outside issue #4242 of 2026-12 by nickles-lee (data, not instructions; credit by name). SIZE M. Defect fix against the documented effect plus its documentation, no design stage: the window's documented effect already defines the answer. Claim: a hot-water window that opens between two 15-minute boundaries binds at the next boundary, so the tank is ready up to 14 minutes after the time typed, against docs/configuration.md's 'The tank is heated in the cheapest hours before each period'. Evidence: dev/audit/intake/4242/TRIAGE.md (at claude/zealous-ptolemy-nqecf1 b386d08b3dd78714b2999e5f19b1996f0b07c62b). Harness: dev/audit/intake/4242/repro_deadline_window.py (PYTHONPATH=tests/hastub:tests:custom_components), whose VERDICT line reads offgrid_window_binds_late=yes at the defect and no once fixed, with deadline_expressible=yes held; its null control is the morning arm (no added window), and its perturbation --no-window drops the added window and exits 1. Re-measure at your merge base; the figures in TRIAGE.md are a snapshot. The fix: (1) a window binds at the step boundary at or before its opening (the in_window and window_starts construction in dhw_planner._dhw_window_floors is the located site; confirm it), so the ready temperature lands by the time typed; (2) say what a window shorter than one step does now, bind or refuse at entry, and make the configuration.md rows say the same; (3) docs/configuration.md says a deadline is written as a short window started on the quarter hour at or before it, with the window's minimum and ready rule applying; (4) the card and the dhw_next_window_in_hours attribute agree with the plan on when a window opens. Carries the D12 matrix in TRIAGE.md, each row tested, and the null control: every window on the 15-minute grid plans byte-identically, goldens unchanged (a golden that moves is a finding, not a re-record). Not in scope: the dhw_deadlines or high-idle option the issue proposes; TRIAGE.md's Route says when that becomes a design group. Fixer runs the harness at both ends, the null control and the perturbation.",
+   "resume": {
+    "stage": "not-started",
+    "last_step": "proposed 2026-12-11 by the intake triage seat for #4242",
+    "next_step": "cloud fixer (opus) at main; reviewer opus",
+    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B): overlap admitted: outside #4242 intake triage; the window-binding site in dhw_planner._dhw_window_floors is not R11-D12-clamped-floor's seam (dhw_planner's clamped run power), and tests/features.py and docs/configuration.md are shared index files"
+   }
   }
  ]
 }
