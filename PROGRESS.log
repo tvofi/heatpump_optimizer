@@ -5,3 +5,4 @@
 1796974279 CKPT fix drafted: slab_keep.py; harness reads kept snapshot 802d8b751312
 1796974608 CKPT tests written, model seam green snapshot c2a698e65f8c
 1796974836 HB alive
+1796975242 CKPT closures recorded, q7 measured snapshot ebf3cc7a260f
