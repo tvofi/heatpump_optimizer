@@ -3550,6 +3550,24 @@ _pt_layout_want = {
         _pt_const.TOPOLOGY_SLAB_SHUNT: (
             "Separate Estrich-Beimischung", "Separate Beimischung im Untergeschoss"),
     },
+    "fi": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Venttiili pattereilla, laatta syötetään suoraan",
+            "Venttiili yläkerrassa, alakerta syötetään suoraan"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Erillinen laatan shuntti", "Erillinen alakerran shuntti"),
+    },
+    "nb": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil på radiatorene, platen mates direkte",
+            "Ventil i øvre etasje, nedre etasje mates direkte"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat platesjunt", "Separat shunt for nedre etasje"),
+    },
+    "da": {
+        _pt_const.TOPOLOGY_VALVE_UPPER_DIRECT_SLAB: (
+            "Ventil på radiatorerne, pladen fødes direkte",
+            "Ventil på øverste etage, nederste etage fødes direkte"),
+        _pt_const.TOPOLOGY_SLAB_SHUNT: ("Separat pladeshunt", "Separat shunt til nederste etage"),
+    },
 }
 
 
@@ -3578,17 +3596,27 @@ _pt_bad = [
 ]
 R.check(
     f"layout catalog: each emitter-named layout is named by the answers ({len(_pt_rows)} rows)",
-    len(_pt_rows) == 96 and not _pt_bad, str(_pt_bad[:4]),
+    len(_pt_rows) == 192 and not _pt_bad, str(_pt_bad[:4]),
 )
 # The positional text replaces the whole entry's prose, description and
 # requirement included: no "slab" or "radiator" word is left in it.
-_pt_words = ("slab", "radiator", "platt", "element", "Estrich", "Heizkörper")
+_pt_words = ("slab", "radiator", "platt", "element", "Estrich", "Heizkörper",
+             "patter", "laat", "plate", "plade")
 _pt_left = [
     (k, e["key"], f) for k, cat in _pt_rows.items() if _pt_contradicts(k[1], k[2])
     for e in cat if e["key"] in _pt_layout_want[k[3]]
     for f in ("label", "description", "requirement") if any(w in e[f] for w in _pt_words)
 ]
 R.check("layout catalog: a contradicted layout's text names no emitter", not _pt_left, str(_pt_left[:4]))
+# Every catalog field outside English reads the language's own text: a
+# missing table entry falls back to English, which this check refuses.
+_pt_english = [
+    (k, e["key"], f) for k, cat in _pt_rows.items() if k[3] != "en"
+    for e, en in zip(cat, _pt_rows[(*k[:3], "en")])
+    for f in ("label", "description", "requirement") if e[f] == en[f]
+]
+R.check("layout catalog: every language's label, description and requirement is translated",
+        not _pt_english, str(_pt_english[:4]))
 # Null control: rows whose answers agree (or are not given) carry the catalog
 # of an install with no answers at all, every field byte-identical.
 _pt_null = [k for k, cat in _pt_rows.items()
@@ -3635,6 +3663,188 @@ R.check(
     f"({_pt_buf_n} rows, both store answers reached)",
     _pt_buf_n == 24 and not _pt_buf_bad and {st for _, st in _pt_stores} == {False, True},
     f"{_pt_buf_bad[:4]} stores={sorted(_pt_stores)}",
+)
+
+# Every published row naming a slot names it as the setup diagram does: the
+# sensor advisor's candidates and the gap ranking's rows carry a label the
+# card shows (R11-D12-BUFFER-LABEL-P2). The census drives each publisher over
+# buffer size x valve x zones x lower emitter answer x language. A slot the
+# diagram does not draw (one zone's floor-loop return) keeps its _SLOTS title.
+# Preconditions: every row reached both role-named probes in both answers, so
+# a publisher that stops offering one refuses here. The functions reading a
+# title out of _SLOTS are the ones this census drives (rank_sensor_advisor
+# through _slot_labels), so a new reader refuses here too.
+import ast as _pt_ast  # noqa: E402
+_pt_title_readers = sorted(
+    _f.name for _f in _pt_ast.walk(_pt_ast.parse(open(_pt_topo.__file__, encoding="utf-8").read()))
+    if isinstance(_f, _pt_ast.FunctionDef) and any(
+        isinstance(_c, _pt_ast.comprehension) and getattr(_c.iter, "id", None) == "_SLOTS"
+        and isinstance(_c.target, _pt_ast.Tuple) and not _c.target.elts[2].id.startswith("_")
+        for _c in _pt_ast.walk(_f)))
+R.check("slot names: the functions reading a slot title from _SLOTS are the census's",
+        _pt_title_readers == ["_slot_labels", "describe_setup", "rank_sensor_gaps"],
+        str(_pt_title_readers))
+_pt_role_keys = (_pt_const.CONF_BUFFER_TANK_TEMP_ENTITY, _pt_const.CONF_FLOOR_RETURN_TEMP_ENTITY)
+_pt_loop_want = {
+    "en": ("Floor loop return", "Radiator loop return"),
+    "sv": ("Golvslingans retur", "Radiatorkretsens retur"),
+    "de": ("Fußbodenkreis-Rücklauf", "Heizkörperkreis-Rücklauf"),
+}
+_pt_pub_bad, _pt_pub_n, _pt_pub_seen = [], 0, set()
+for _pt_vol in (20.0, 750.0):
+    for _pt_valve in ("none", "manual"):
+        for _pt_two in ("off", "on"):
+            for _pt_lo in (None, "floor", "radiators"):
+                for _pt_lang, _pt_w in _pt_buf_want.items():
+                    _pt_cfg = {"buffer_tank_volume": _pt_vol, "mixing_valve_mode": _pt_valve,
+                               _pt_const.CONF_TWO_ZONE_MODE: _pt_two}
+                    if _pt_lo is not None:
+                        _pt_cfg[_pt_const.CONF_LOWER_EMITTER] = _pt_lo
+                    _pt_d = _pt_topo.describe_setup(_pt_cfg, _pt_lang)
+                    _pt_store = _pt_d["buffer"]["is_store"]
+                    _pt_radiator = _pt_two == "on" and _pt_lo == "radiators"
+                    _pt_want = {k: _pt_topo._tr(lab, _pt_lang) for k, _p, lab, _dm, _c in _pt_topo._SLOTS}
+                    _pt_want.update({s["key"]: s["label"] for s in _pt_d["slots"]})
+                    _pt_rows = [("advisor", r) for r in
+                                _pt_topo.rank_sensor_advisor(_pt_cfg, language=_pt_lang)["candidates"]]
+                    _pt_rows += [("gaps", r) for r in _pt_d["sensor_gaps"]]
+                    _pt_pub_n += 1
+                    for _pt_src, _pt_r in _pt_rows:
+                        if _pt_r["label"] != _pt_want.get(_pt_r["key"], _pt_r["key"]):
+                            _pt_pub_bad.append((_pt_src, _pt_r["key"], _pt_r["label"], _pt_vol,
+                                                _pt_valve, _pt_two, _pt_lo, _pt_lang))
+                        if _pt_r["key"] == _pt_role_keys[0]:
+                            _pt_pub_seen.add(("buffer", _pt_store, _pt_r["label"]
+                                              == _pt_w[0 if not _pt_store else 1]))
+                        if _pt_r["key"] == _pt_role_keys[1]:
+                            _pt_pub_seen.add(("loop", _pt_radiator, _pt_r["label"]
+                                              == _pt_loop_want[_pt_lang][_pt_radiator]))
+R.check(
+    f"slot names: the advisor and gap rows name each slot as the diagram does ({_pt_pub_n} rows)",
+    _pt_pub_n == 72 and not _pt_pub_bad
+    and _pt_pub_seen == {("buffer", False, True), ("buffer", True, True),
+                         ("loop", False, True), ("loop", True, True)},
+    f"{_pt_pub_bad[:4]} seen={sorted(_pt_pub_seen)}",
+)
+
+
+R.section("Setup text in every language over the D12 setup rows (R11-OWNER-LANGUAGES)")
+
+from heatpump_optimizer import topology as _d12_topo  # noqa: E402
+
+# The full install every row below drops one axis from.
+_d12_full = {
+    "indoor_temp_entity": "sensor.indoor",
+    "outdoor_temp_entity": "sensor.outdoor",
+    "upper_floor_thermal_mass": 3.0,
+    "lower_floor_thermal_mass": 4.5,
+    "dhw_tank_volume": 200.0,
+    "mixing_valve_mode": "manual",
+    "buffer_tank_volume": 750.0,
+    "wood_tank_top_entity": "sensor.wood_top",
+}
+# The summary's English headings; none may survive on a translated install.
+_d12_en_headings = ("not configured", "House:", "Heat pump", "Buffer tank", "Mixing valve",
+                    "Hot water tank", "Outside", "Wood furnace tank")
+# R11-OWNER-LANGUAGES, the D12 combination matrix. Each axis the setup text
+# reaches (buffer, DHW, wood, mixing valve, zones, the optional outdoor probe)
+# is dropped one at a time from the full install. The minimal install
+# stands for all of them absent. Two axes add text rather than drop it: the
+# emitter answers and the hot-water coil in the wood tank. A radiator lower
+# zone relabels the floor-loop return probe "Radiator loop return". The
+# single-zone house reads the lower answer but draws no loop probe, and an
+# underfloor or upper-zone answer relabels nothing. The external-heat flag is
+# unreached: the setup description reads no such key, so dropping it moves
+# nothing. Per row and per language the translation changes only words: the
+# same slots, places, entities and inferred plant as English, every slot
+# label translated, no English heading. Nor may it keep any English source
+# phrase of the translation tables that the English summary carries.
+_d12_rows = {
+    "full": _d12_full,
+    "no buffer": {**_d12_full, "buffer_tank_volume": 0.0},
+    "no DHW": {**_d12_full, "dhw_enabled": False},
+    "no wood": {**_d12_full, "wood_furnace_enabled": False},
+    "no mixing valve": {k: v for k, v in _d12_full.items() if k != "mixing_valve_mode"},
+    "one zone": {k: v for k, v in _d12_full.items()
+                 if k not in ("upper_floor_thermal_mass", "lower_floor_thermal_mass")},
+    "no outdoor probe": {k: v for k, v in _d12_full.items() if k != "outdoor_temp_entity"},
+    "minimal": {"indoor_temp_entity": "sensor.i"},
+    "lower radiators": {**_d12_full, "lower_floor_emitter": "radiators"},
+    "lower underfloor": {**_d12_full, "lower_floor_emitter": "floor"},
+    "upper radiators": {**_d12_full, "upper_floor_emitter": "radiators"},
+    "one zone, radiators": {**{k: v for k, v in _d12_full.items()
+                               if k not in ("upper_floor_thermal_mass",
+                                            "lower_floor_thermal_mass")},
+                            "lower_floor_emitter": "radiators"},
+    "DHW coil in wood tank": {**_d12_full, "dhw_wood_coil_enabled": True},
+}
+# The emitter rows that must relabel nothing, each against the row whose
+# English text it must equal (null control).
+_d12_null_rows = {"lower underfloor": "full", "upper radiators": "full",
+                  "one zone, radiators": "one zone"}
+# Every English source phrase the translation tables carry.
+_d12_sources = set().union(*(set(t) for t in _d12_topo._TRANSLATIONS.values()))
+
+
+def _d12_shape(setup):
+    return (
+        [(s["key"], s["place"], s["entity"]) for s in setup["slots"]],
+        setup["two_zone"], setup["dhw"], setup["buffer"]["is_store"], setup["wood"]["present"],
+    )
+
+
+_d12_en_text = {_row: _d12_topo.render_text_summary(_d12_topo.describe_setup(_cfg))
+                for _row, _cfg in _d12_rows.items()}
+_d12_bad = []
+for _row, _cfg in _d12_rows.items():
+    _en_row = _d12_topo.describe_setup(_cfg)
+    _en_row_labels = {s["key"]: s["label"] for s in _en_row["slots"]}
+    for _tr_lang in _d12_topo._TRANSLATIONS:
+        _tr_row = _d12_topo.describe_setup(_cfg, _tr_lang)
+        _tr_row_text = _d12_topo.render_text_summary(_tr_row)
+        if _d12_shape(_tr_row) != _d12_shape(_en_row):
+            _d12_bad.append(f"{_row}/{_tr_lang}: plant differs from English")
+        _same = [s["key"] for s in _tr_row["slots"] if s["label"] == _en_row_labels[s["key"]]]
+        if _same:
+            _d12_bad.append(f"{_row}/{_tr_lang}: English labels {_same}")
+        if any(w in _tr_row_text for w in _d12_en_headings):
+            _d12_bad.append(f"{_row}/{_tr_lang}: English heading in the summary")
+        _en_left = sorted(k for k in _d12_sources
+                          if k in _d12_en_text[_row] and k in _tr_row_text)
+        if _en_left:
+            _d12_bad.append(f"{_row}/{_tr_lang}: English phrases {_en_left[:3]}")
+R.check(
+    "every D12 setup row reads the same plant in every language, with every slot "
+    "label and summary heading translated",
+    not _d12_bad and len(_d12_topo._TRANSLATIONS) >= 5,
+    "; ".join(_d12_bad[:8]),
+)
+# Perturbation: each dropped or added axis moves the row it reaches away from
+# the full install, so the matrix cannot pass by comparing one plant over and
+# over; the null emitter rows instead read exactly as the row they extend.
+_d12_moved = {r for r in _d12_rows if r != "full" and r not in _d12_null_rows}
+R.check(
+    "and each dropped or added axis moves the English text its row describes "
+    "(perturbation)",
+    all(_d12_en_text[r] != _d12_en_text["full"] for r in _d12_moved),
+    sorted(r for r in _d12_moved if _d12_en_text[r] == _d12_en_text["full"]),
+)
+_d12_return_label = {
+    _row: {s["key"]: s["label"] for s in _d12_topo.describe_setup(_d12_rows[_row])["slots"]}
+    .get("floor_return_temp_entity")
+    for _row in ("full", "lower radiators", "lower underfloor", "upper radiators",
+                 "one zone, radiators")
+}
+R.check(
+    "a radiator lower zone names the loop probe 'Radiator loop return'; an "
+    "underfloor or upper-zone answer, or one zone, relabels nothing (null control)",
+    _d12_return_label == {"full": "Floor loop return",
+                          "lower radiators": "Radiator loop return",
+                          "lower underfloor": "Floor loop return",
+                          "upper radiators": "Floor loop return",
+                          "one zone, radiators": None}
+    and all(_d12_en_text[r] == _d12_en_text[base] for r, base in _d12_null_rows.items()),
+    _d12_return_label,
 )
 
 

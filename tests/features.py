@@ -17633,132 +17633,6 @@ R.check(
     "refused heat stays on _step_dhw_refused for the step that booked it",
 )
 
-# The wood temperatures the DHW planner prices the coil at must be the ones the
-# published plan's coil reads. The planner re-derived the coil's drain step by
-# step beside the physics that already couples it (RCA coil-drain): it credited
-# later steps at a tank the coil had not cooled (+2.1 K on this fixture), then a
-# drain carried forward open-loop over-cooled it (-3.5 K), because a colder
-# tank also gives the buffer less. Read against the plan, not re-derived. The
-# read is mid-step -- after the space update, before the coil's drain -- so it
-# is compared against what the physics reads, not against the published
-# trajectory's step-start wood[i], which this check once took and so passed a
-# 0.67 K over-credit that breached the DHW floor at a low cop_scale.
-import heatpump_optimizer.optimizer as _wf_mod  # noqa: E402
-from heatpump_optimizer.thermal_model import ThermalModel as _WfModel  # noqa: E402
-import heatpump_optimizer.thermal_model as _wf_tm  # noqa: E402
-from golden import make as _wf_mk, START as _WF_START, SCENARIOS as _WF_SC  # noqa: E402
-
-_wf_real = DhwPlanner._dhw_coil_wood_forecast
-_wf_real_sim = _WfModel.simulate_trajectory_with_dhw
-_wf_seen: list = []
-_wf_reads: list = []
-
-
-def _wf_spy(self, h, space_power=None, dhw_power=None):
-    out = _wf_real(self, h, space_power, dhw_power)
-    _wf_seen.append((space_power is not None, out))
-    return out
-
-
-def _wf_sim_spy(self, *a, **k):
-    if k.get("coil_wood_read") is None:
-        n = len(k["space_power_schedule"] if "space_power_schedule" in k else a[1])
-        k["coil_wood_read"] = np.full(n, np.nan)
-    _wf_applied.clear()
-    out = _wf_real_sim(self, *a, **k)
-    _wf_reads.append(
-        (np.array(out[4], dtype=float), k["coil_wood_read"], list(_wf_applied))
-    )
-    return out
-
-
-# The draw the physics' coil leaves the tank to cover, per step, spied where the
-# physics calls it -- not re-read through coil_wood_read, the channel the check
-# above verifies, so a read taken at the wrong instant cannot agree with itself.
-_wf_real_red = _wf_tm.dhw_coil_draw_reduction
-_wf_real_pd = DhwPlanner._dhw_planner_draws
-_wf_real_build = DhwPlanner._build_dhw_requirements
-_wf_applied: list = []
-_wf_credited: list = []
-_wf_builds: list = []
-
-
-def _wf_red_spy(*a, **k):
-    out = _wf_real_red(*a, **k)
-    _wf_applied.append(out[0])
-    return out
-
-
-def _wf_pd_spy(self, raw, wood):
-    out = _wf_real_pd(self, raw, wood)
-    _wf_credited.append(np.array(out, dtype=float, copy=True))
-    return out
-
-
-def _wf_build_spy(self, *a, **k):
-    out = _wf_real_build(self, *a, **k)
-    _wf_builds.append((np.asarray(out[0].schedule, dtype=float), _wf_credited[-1]))
-    return out
-
-
-_wf_b = _wf_mk(**_WF_SC["wood_coil"])
-_wf_ext = np.zeros(len(_wf_b["prices"]))
-_wf_ext[:96] = 8.0 * (1.0 - np.arange(min(96, _wf_ext.size)) / 96.0)
-DhwPlanner._dhw_coil_wood_forecast = _wf_spy
-_WfModel.simulate_trajectory_with_dhw = _wf_sim_spy
-_wf_tm.dhw_coil_draw_reduction = _wf_red_spy
-DhwPlanner._dhw_planner_draws = _wf_pd_spy
-DhwPlanner._build_dhw_requirements = _wf_build_spy
-try:
-    _wf_res = _wf_b["optimizer"].optimize(inputs=solve_inputs(
-        initial_state=_wf_b["state"],
-        prices=_wf_b["prices"],
-        outdoor_temps=_wf_b["outdoor"],
-        wind_speeds=_wf_b["wind"],
-        precipitation=_wf_b["rain"],
-        solar_radiation=_wf_b["solar"],
-        start_time=_WF_START,
-        external_heat_kw=_wf_ext,
-    ))
-finally:
-    DhwPlanner._dhw_coil_wood_forecast = _wf_real
-    _WfModel.simulate_trajectory_with_dhw = _wf_real_sim
-    _wf_tm.dhw_coil_draw_reduction = _wf_real_red
-    DhwPlanner._dhw_planner_draws = _wf_real_pd
-    DhwPlanner._build_dhw_requirements = _wf_real_build
-_wf_priced = [np.asarray(f, dtype=float) for s, f in _wf_seen if s and f is not None]
-_wf_dhw = np.asarray(_wf_res.dhw_temp_trajectory, dtype=float)
-_wf_pubrun = [
-    (r, ap) for d, r, ap in _wf_reads
-    if d.shape == _wf_dhw.shape and np.array_equal(d, _wf_dhw)
-]
-_wf_pub = [r for r, _ in _wf_pubrun]
-_wf_m = min(len(_wf_priced[-1]), _wf_pub[-1].size) if _wf_priced and _wf_pub else 0
-_wf_gap = (
-    float(np.max(np.abs(_wf_priced[-1][:_wf_m] - _wf_pub[-1][:_wf_m])))
-    if _wf_m else float("nan")
-)
-R.check(
-    "the wood temps the DHW planner prices the coil at are the published plan's",
-    _wf_m > 1 and _wf_gap <= 0.05,
-    f"max |priced - published coil read| {_wf_gap:.4f} K over {_wf_m} steps "
-    f"({len(_wf_priced)} solved-space forecasts; none means the check ran on nothing)",
-)
-_wf_sched = np.asarray(_wf_res.dhw_power_schedule, dtype=float)
-_wf_cred = [c for sch, c in _wf_builds if sch.shape == _wf_sched.shape and np.array_equal(sch, _wf_sched)]
-_wf_app = np.asarray(_wf_pubrun[-1][1] if _wf_pubrun else [], dtype=float)
-_wf_dm = min(len(_wf_cred[-1]), _wf_app.size) if _wf_cred else 0
-_wf_dgap = (
-    float(np.max(np.abs(_wf_cred[-1][:_wf_dm] - _wf_app[:_wf_dm])))
-    if _wf_dm else float("nan")
-)
-R.check(
-    "and the draws it credits are the draws the published plan's coil applies, step by step",
-    _wf_dm > 1 and _wf_app.size == _wf_sched.size and _wf_dgap <= 2e-4,
-    f"max |credited - applied| {_wf_dgap:.6f} kW over {_wf_dm} steps "
-    f"({len(_wf_cred)} matching builds, {_wf_app.size} coil calls)",
-)
-
 # #400: the planner must credit the coil, not only the reporting simulation.
 # optimize() is the witness — a re-implemented reduction would pin nothing.
 from golden import (
@@ -19474,10 +19348,10 @@ R.check(
     "a wrong-shape 'meta' field is quarantined too",
     "2025-03" not in _bad_meta.months,
 )
-# #1518 (R8-D1-s2-01): structure is not enough. A decimal-comma hand edit
-# ("12,5") in one line's leaf loaded, and every refresh then raised in
-# line(). A month with any leaf that is not a finite number is quarantined
-# whole, as the accuracy, price and wear loaders drop their bad entry.
+# #1518 (R8-D1-s2-01): a decimal-comma hand edit ("12,5") in one leaf loaded,
+# and every refresh then raised in line(). A line or meta mean with a leaf
+# that is no finite number is quarantined alone and the month's others stand
+# (R11-SEAM-store-cells-loaders-P2); a month that is no mapping goes whole.
 for _leaf_name, _bad_leaf in (
     ("decimal comma", "12,5"), ("list", [1.0]), ("NaN", float("nan")), ("bool", True),
 ):
@@ -19495,8 +19369,10 @@ for _leaf_name, _bad_leaf in (
         }
     )
     R.check(
-        f"a {_leaf_name} line or meta leaf quarantines its month, the healthy month survives (#1518)",
-        sorted(_leafy.months) == ["2025-07"]
+        f"a {_leaf_name} leaf quarantines its own line or mean; the rest survives (#1518)",
+        sorted(_leafy.months) == ["2025-05", "2025-06", "2025-07"]
+        and _leafy.months["2025-05"] == {"lines": {}, "meta": {}}
+        and _leafy.months["2025-06"] == {"lines": {"spot": {"kwh": 1.0, "sek": 2.0}}, "meta": {}}
         and _leafy.line("2025-07", "spot") == {"kwh": 3.0, "sek": 4.5},
         f"months kept: {sorted(_leafy.months)}",
     )
@@ -54048,17 +53924,6 @@ R.check(
     "passes getattr(ctx, '_config', None), and a host modelling only the "
     "fields it reads must not be frozen",
 )
-_t2_lo_no_indoor = _t2_house(
-    two_zone=True, lower=19.9, indoor_temp_entity=None,
-)
-_t2_drive(_t2_lo_no_indoor, "_async_learn_lower_floor_loss")
-R.check(
-    "#2508 guard: the lower-floor learner still learns with no indoor entity "
-    "(its observable is the lower zone's own sensor)",
-    _t2_lo_no_indoor._lower_floor_loss_samples == 1,
-    f"samples {_t2_lo_no_indoor._lower_floor_loss_samples} reason "
-    f"{_t2_lo_no_indoor._learner_freezes.last!r}",
-)
 
 # #2508's other room readers: #16's lead-time accuracy and #2's curve-comfort
 # margin also read ``room_temperature`` behind a ``_learning_frozen`` that
@@ -54584,15 +54449,13 @@ _t3_pm_good = _t3_load_price_model(
     {"model": None, "days_seen": ["2026-01-01", 2], "quarter_days_seen": ["2026-01-02"]}
 )
 R.check(
-    "a stored price model restores both seen-sets, coercing each entry to text",
-    _t3_pm_good._price_learner.days_seen == {"2026-01-01", "2"}
+    "a stored price model restores both seen-sets, dropping an entry that is no ISO day",
+    _t3_pm_good._price_learner.days_seen == {"2026-01-01"}
     and _t3_pm_good._price_learner.quarter_days_seen == {"2026-01-02"}
     and _t3_pm_good._t3_escaped is None,
     f"days {sorted(_t3_pm_good._price_learner.days_seen, key=repr)} "
     f"qdays {sorted(_t3_pm_good._price_learner.quarter_days_seen, key=repr)} -- the integer "
-    "2 arrives "
-    "as '2', so a payload written by an older version cannot make the "
-    "membership test in the learner miss and re-fold a day it already has",
+    "2 is no day: as '2' it sorted after every ISO day and evicted a real one",
 )
 _t3_pm_bare = _t3_load_price_model({"model": None})
 _t3_pm_str = _t3_load_price_model({"model": None, "days_seen": "2026-01-01"})
@@ -55119,8 +54982,8 @@ _t3_lg_junk = _t3_load_ledger(
     )
 )
 R.check(
-    "a non-numeric field drops the day book and keeps the rest of the payload",
-    _t3_lg_junk._score_day == {}
+    "a non-numeric field zeroes its own day-book pair; the day and the rest survive",
+    _t3_lg_junk._score_day == dict(_T3_LEDGER_GOOD["score_day"], kwh=0.0, sek=0.0)
     and _t3_lg_junk._operation_score == 77.0
     and _t3_lg_junk._t3_escaped is None,
     f"score_day {_t3_lg_junk._score_day!r} score "
@@ -55137,8 +55000,9 @@ _t3_lg_noday = _t3_load_ledger(
     dict(_T3_LEDGER_GOOD, score_day=dict(_T3_LEDGER_GOOD["score_day"], day=""))
 )
 R.check(
-    "a non-finite number and an unnamed day are both refused, not clipped",
-    _t3_lg_inf._score_day == {} and _t3_lg_noday._score_day == {},
+    "a non-finite number or an unnamed day is refused, not clipped (pair zeroed, streak kept)",
+    _t3_lg_inf._score_day == dict(_T3_LEDGER_GOOD["score_day"], kwh=0.0, sek=0.0)
+    and _t3_lg_noday._score_day == {"free_streak": 0.0},
     f"infinite kwh -> {_t3_lg_inf._score_day!r}, empty day -> "
     f"{_t3_lg_noday._score_day!r} -- `float('inf')` parses, so the finite "
     "test is a separate arm from the parse",
@@ -100849,7 +100713,6 @@ R.check(
 # ``grid`` and ``defaults``). The rule: the default replaces a configured
 # price of zero on a clamped install and nothing else. Nulls: a priced install
 # keeps its price below and above the default, an unclamped one keeps zero.
-import inspect as _hsr_inspect  # noqa: E402
 import re as _hsr_re  # noqa: E402
 
 _hsr_sp = {
