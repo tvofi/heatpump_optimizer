@@ -1,0 +1,4 @@
+  FAIL the executed harnesses leave their committed output byte-identical  [uncommitted:  M dev/audit/rounds/round4/D6/claims.json;  M dev/audit/rounds/round4/D6/claims.md]
+1 of 112 HARNESS HEADER CHECKS FAILED
+EXIT 1
+head 716a96c053dd724e03fd86e3c9c951366815fe0c, PYTHONPATH=tests/hastub python3 tests/harness_headers.py, full log ~/hh.txt (tail above)
