@@ -1,3 +1,4 @@
 1796978677 INIT r11-d12-clamped-caps-4179-remerge
 1796978686 HB alive
 1796978711 CKPT merged origin/main, optimizer.py resolved snapshot b7c2893da009
+1796979230 CKPT closures re-derived, pushed wip snapshot 6f90b814f129
