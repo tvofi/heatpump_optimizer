@@ -1,0 +1,96 @@
+2026-12-11T06:49:05.9374324Z   ok   a change to tests/closures.json is measured against the older commit's closures: equal ones do not reach the capture, a moved env_drift entry does (#3885 M10)
+2026-12-11T06:49:05.9374722Z   ok   under tests/closure.py's rule a tree-identical ancestor continues the walk, it does not end it (#3885 M15)
+2026-12-11T06:49:05.9375238Z   ok   main()'s run from a light fork point hits the heavy push's entry, ref -> heavy commit; an empty cache misses under the fork point's key (#3885 M11)
+2026-12-11T06:49:05.9375249Z
+2026-12-11T06:49:05.9375468Z -- The per-span table is INERT (R11-CI-CASE-SELECT-P3)
+2026-12-11T06:49:05.9376152Z   ok   a diff touching only tests/case_closures.json scopes to no script (the table is INERT, no gate file), while the same diff with tests/case_select.py runs every script
+2026-12-11T06:49:05.9376233Z
+2026-12-11T06:49:05.9376458Z -- The tests/features.py freeze (R11-OWNER-FEATURES-SPLIT)
+2026-12-11T06:49:05.9377854Z   FAIL tests/features.py keeps the freeze: every span id is in tests/features_frozen_budgets.json, its line count is at or below the manifest's, and every seam script's spans are at home  [lines: tests/features.py has 106245 lines, above the 106244 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate]
+2026-12-11T06:49:05.9378544Z   ok   the freeze manifest is its recorder's shape: an integer `lines`, a `seam_pins` map of span-id lists, and unique span ids covering every span case_select.split yields from tests/features.py
+2026-12-11T06:49:05.9379130Z   ok   null control (span ids): a section appended, inserted mid-file, or repeating an existing title is refused by name; the live text under the same manifest is not
+2026-12-11T06:49:05.9379688Z   ok   null control (lines): one line added inside an existing span is refused on `lines` alone; one line removed passes, so the freeze never refuses a move down
+2026-12-11T06:49:05.9384428Z   FAIL null control (seam home): a dhw span in features_model.py is refused naming features_dhw.py; in features_dhw.py, or pinned in seam_pins, it passes; a seam header importing features.py and a script named for no seam are refused  [['lines: tests/features.py has 106245 lines, above the 106244 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate', "seam: tests/features_model.py holds span 'planted dhw span', whose home is tests/features_dhw.py"] ['lines: tests/features.py has 106245 lines, above the 106244 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate', 'header: tests/features_dhw.py imports or names tests/features.py; a seam script shares no process and no kill path with the frozen file'] ['lines: tests/features.py has 106245 lines, above the 106244 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate', 'seam: tests/features_misc.py is named for no seam; the seams are inputs, model, plan, dhw, actuation, surface, cycle']]
+2026-12-11T06:49:05.9388610Z   FAIL null control (copy): a plant class's text planted in the plan seam script is refused by name; with features.py's `_DsArb` in place of its own, `_DsArb` and the `_ds_split` reading it are refused, and the live script, whose `_DsArb` differs, holds  [['lines: tests/features.py has 106245 lines, above the 106244 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate', 'copy: tests/features_plan.py:4469 binds _PaCoord, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it'] ['lines: tests/features.py has 106245 lines, above the 106244 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate', 'copy: tests/features_plan.py:60 binds _DsArb, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it', 'copy: tests/features_plan.py:100 binds _ds_split, a copy of a top-level binding o]
+2026-12-11T06:49:05.9389944Z   ok   null control (copy, the resolution rule): a same-text def is a copy when the global it reads is imported from tests/plants.py, imported as tests/features.py imports it, either under another alias, copied beside it or bound nowhere; it is the script's own when that global is bound differently, by an assignment under another name included, or the def's text differs
+2026-12-11T06:49:05.9393292Z   FAIL null control (copy, aliases): tests/plants.py's `_t2_coord` planted in the plan seam script with every global it reads imported under another alias is refused by name; reading a name the script binds by assignment instead, it is the script's own  [['lines: tests/features.py has 106245 lines, above the 106244 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate', 'copy: tests/features_plan.py:4474 binds _t2_coord, a copy of a top-level binding of tests/features.py or tests/plants.py; import it from tests/plants.py, moving it there if tests/features.py still holds it'] ['lines: tests/features.py has 106245 lines, above the 106244 tests/features_frozen_budgets.json records; net the growth out, move the test to a seam script, or raise `lines` through budget-raise-gate']]
+2026-12-11T06:49:05.9394552Z   ok   null control (copy, the import forms): over 32 pairs of a frozen-file and a seam spelling of one module attribute or another, a same-text def is a copy exactly when both resolve to one origin; a relative import matches at its own level only, a parameter shadowing the import is the def's own name, and a name a file also assigns is compared as written
+2026-12-11T06:49:05.9396317Z   ok   null control (copy, the scopes): over 34 constructs binding the import's name in a nested scope and 10 nested parts read from the enclosing scope, a def reading the import at its own level is a copy aliased to the frozen file's origin, as written and with the alias name shadowed inside, and the script's own aliased to another; a top-level assignment's comprehension shadow is a copy, and an outer read of a helper written differently stays the script's own when an inner scope shadows it
+2026-12-11T06:49:05.9397797Z   ok   null control (copy, a class body's order): over 17 class-body reads of a name the class binds, a read the module answers is a copy aliased and as written, one the class or an unknown order answers is a copy as written only, and every one aliased to another origin is the script's own; an unknown read of an import from another origin must resolve, and a read of the class's own def need not
+2026-12-11T06:49:05.9398779Z   ok   census (a class body's order against CPython): 7918 class-body reads of X over generated bodies (21 binding forms, 18 read positions), every read the guard decides is the one CPython made, each form is decided as the order rule states, and the guard decides reads both ways
+2026-12-11T06:49:05.9399326Z   ok   null control (copy, the tree read): a seam script's copy of a binding only tests/plants.py holds is refused once that file is in the tree, and not before
+2026-12-11T06:49:05.9400572Z   ok   null control (laundering): the manifest has its own budget-raise-gate SCHEMA entry, `lines` a cap and `spans` and every `seam_pins` list frozen, so a span appended and the manifest re-recorded in the same diff is a raise on both, a new pin and a dropped span id are raises, `lines` re-recorded down is routine, and an unchanged manifest is none
+2026-12-11T06:49:05.9400909Z   ok   mutpin: the solver status, next and last optimisation sensors publish the payload's own value
+2026-12-11T06:49:05.9401380Z   ok   mutpin: the solar irradiance sensor merges the published solar diagnostics into its attributes, and an empty block adds nothing
+2026-12-11T06:49:05.9401933Z   ok   mutpin: predictive insight reads normal on exactly 0.8 solar reduction and exactly 0.5 urgency, solar_anticipation below 0.8 and pre_heating above 0.5
+2026-12-11T06:49:05.9402455Z   ok   mutpin: both plan sensors read 'no plan' before the first refresh (data None), 'heating now' on an active plan, and the slot count on an inactive one
+2026-12-11T06:49:05.9403024Z   ok   mutpin: the contract comparison sensor without a configured comparison waits for its configuration, not for a settled month
+2026-12-11T06:49:05.9403532Z   ok   mutpin: the plan narrative reads no state from items that are not a list, skips an item that is not a mapping, and reads idle on an all-idle list
+2026-12-11T06:49:05.9404177Z   ok   mutpin: a waits-for-evidence subclass with no _waiting_for raises NotImplementedError on available, and every in-tree subclass overrides it
+2026-12-11T06:49:05.9404682Z CASES: FULL tests/entities.py -- 67 of 67 spans (entry describes no ancestor text: the entry carries no recording commit `at`)
+2026-12-11T06:49:05.9404692Z
+2026-12-11T06:49:05.9404841Z 4 of 3073 ENTITY CHECKS FAILED
+2026-12-11T06:49:05.9405127Z >>> FAILED: python3 tests/case_select.py run tests/entities.py --sample
+2026-12-11T06:49:05.9405141Z
+2026-12-11T06:49:05.9405523Z SKIP: tests/block_duty.py (scoped out: no changed file is in its measured closure of 148 file(s))
+...
+2026-12-11T06:49:06.0266157Z   retention-days: 7
+2026-12-11T06:49:06.0266250Z   compression-level: 6
+2026-12-11T06:49:06.0266333Z   overwrite: false
+2026-12-11T06:49:06.0266432Z   include-hidden-files: false
+2026-12-11T06:49:06.0266516Z   archive: true
+2026-12-11T06:49:06.0266592Z env:
+2026-12-11T06:49:06.0266757Z   pythonLocation: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-11T06:49:06.0266954Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib/pkgconfig
+2026-12-11T06:49:06.0267106Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-11T06:49:06.0267259Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-11T06:49:06.0267456Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.14.10/x64
+2026-12-11T06:49:06.0267610Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.14.10/x64/lib
+2026-12-11T06:49:06.0267740Z   CLAIM_HEAD: 7fc9bb2231515828133c35b811283590240c69a8
+2026-12-11T06:49:06.0267873Z   GOLDEN_REF: fdb191b008458b883db67c305ad4d21565e58e38
+2026-12-11T06:49:06.0267953Z ##[endgroup]
+2026-12-11T06:49:06.1928267Z With the provided path, there will be 1 file uploaded
+2026-12-11T06:49:06.1933444Z Artifact name is valid!
+2026-12-11T06:49:06.1934088Z Root directory input is valid!
+2026-12-11T06:49:06.4135965Z Uploading artifact: ci-metrics-fast.zip
+2026-12-11T06:49:06.4177743Z Beginning upload of artifact content to blob storage
+2026-12-11T06:49:06.4809881Z Uploaded bytes 201
+2026-12-11T06:49:06.4940224Z Finished uploading artifact content to blob storage!
+2026-12-11T06:49:06.4941801Z SHA256 digest of uploaded artifact is 204602bfbf10811c1dd376256f8d6f7a61d6c31fd037dc2168f4cd2e638d4a4d
+2026-12-11T06:49:06.4943199Z Finalizing artifact upload
+2026-12-11T06:49:06.9761758Z Artifact ci-metrics-fast successfully finalized. Artifact ID 16494990373
+2026-12-11T06:49:06.9764129Z Artifact ci-metrics-fast has been successfully uploaded! Final size is 201 bytes. Artifact ID is 16494990373
+2026-12-11T06:49:06.9768543Z Artifact download URL: https://github.com/tvofi/heatpump_optimizer/actions/runs/48728332516/artifacts/16494990373
+2026-12-11T06:49:07.0009932Z Post job cleanup.
+2026-12-11T06:49:07.0924281Z [command]/usr/bin/git version
+2026-12-11T06:49:07.0971907Z git version 2.56.1
+2026-12-11T06:49:07.1012005Z Temporarily overriding HOME='/home/runner/work/_temp/8edbfc3f-46e7-4757-845b-e2801fc99154' before making global git config changes
+2026-12-11T06:49:07.1014140Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-11T06:49:07.1017503Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/heatpump_optimizer/heatpump_optimizer
+2026-12-11T06:49:07.1058824Z Removing SSH command configuration
+2026-12-11T06:49:07.1066103Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-11T06:49:07.1110663Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-11T06:49:07.1458220Z Removing HTTP extra header
+2026-12-11T06:49:07.1464837Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-11T06:49:07.1511180Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-11T06:49:07.1854839Z Removing includeIf entries pointing to credentials config files
+2026-12-11T06:49:07.1865172Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-11T06:49:07.1907704Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-11T06:49:07.1909488Z includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-11T06:49:07.1911222Z includeif.gitdir:/github/workspace/.git.path
+2026-12-11T06:49:07.1912550Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-11T06:49:07.1919437Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path
+2026-12-11T06:49:07.1948455Z /home/runner/work/_temp/git-credentials-8a0b639f-77b4-43d2-b99d-4d2bb2e292e3.config
+2026-12-11T06:49:07.1960785Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-8a0b639f\-77b4\-43d2\-b99d\-4d2bb2e292e3\.config
+2026-12-11T06:49:07.2054923Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path
+2026-12-11T06:49:07.2088190Z /home/runner/work/_temp/git-credentials-8a0b639f-77b4-43d2-b99d-4d2bb2e292e3.config
+2026-12-11T06:49:07.2101543Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-8a0b639f\-77b4\-43d2\-b99d\-4d2bb2e292e3\.config
+2026-12-11T06:49:07.2145926Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-11T06:49:07.2176579Z /github/runner_temp/git-credentials-8a0b639f-77b4-43d2-b99d-4d2bb2e292e3.config
+2026-12-11T06:49:07.2184763Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8a0b639f\-77b4\-43d2\-b99d\-4d2bb2e292e3\.config
+2026-12-11T06:49:07.2229552Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-11T06:49:07.2271545Z /github/runner_temp/git-credentials-8a0b639f-77b4-43d2-b99d-4d2bb2e292e3.config
+2026-12-11T06:49:07.2282290Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8a0b639f\-77b4\-43d2\-b99d\-4d2bb2e292e3\.config
+2026-12-11T06:49:07.2329532Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-11T06:49:07.2661999Z Removing credentials config '/home/runner/work/_temp/git-credentials-8a0b639f-77b4-43d2-b99d-4d2bb2e292e3.config'
+2026-12-11T06:49:07.2838702Z Cleaning up orphan processes

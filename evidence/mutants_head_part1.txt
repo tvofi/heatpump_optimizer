@@ -1,0 +1,9 @@
+NULL SURVIVED rc=0 | 
+139_CMP KILLED rc=1 |   FAIL comfort band edge: weekend night equal to weekend day passes  [got [('comfort_temp_night_weekend', 'night_above_day')], want []] ;   FAIL comfort band edge: weekend day and night on the minimum pass  [got [('comfort_temp_night_weeken
+148_CMP KILLED rc=1 |   FAIL comfort band edge: weekend day starting at its end refused  [got [], want [('day_end_hour_weekend', 'day_window_empty')]] ; 1 of 837 checks FAILED
+157_CMP_lo KILLED rc=1 |   FAIL comfort band edge: weekend day and night on the minimum pass  [got [('comfort_temp_day_weekend', 'comfort_outside_band')], want []] ;   FAIL comfort band edge: weekend night below a minimum at the selector top refused  [got [('comfor
+157_CMP_hi KILLED rc=1 |   FAIL comfort band edge: weekend day on the maximum passes  [got [('comfort_temp_day_weekend', 'comfort_outside_band')], want []] ;   FAIL comfort band edge: weekend day and night on the maximum pass  [got [('comfort_temp_day_weekend', 'co
+167_CMP_lo KILLED rc=1 |   FAIL comfort band edge: weekend day and night on the minimum pass  [got [('comfort_temp_night_weekend', 'comfort_outside_band')], want []] ;   FAIL comfort band edge: weekend night on the minimum passes  [got [('comfort_temp_night_weekend
+167_CMP_top KILLED rc=1 |   FAIL comfort band edge: weekend night below a minimum at the selector top refused  [got [], want [('comfort_temp_night_weekend', 'comfort_outside_band')]] ; 1 of 837 checks FAILED
+169_CMP KILLED rc=1 |   FAIL comfort band edge: weekend day and night on the maximum pass  [got [('comfort_temp_night_weekend', 'comfort_outside_band')], want []] ; 1 of 837 checks FAILED
+169_GUARD KILLED rc=1 |   FAIL comfort band edge: weekend night below the band refused  [got [], want [('comfort_temp_night_weekend', 'comfort_outside_band')]] ;   FAIL comfort band edge: weekend night below a minimum at the selector top refused  [got [], want [('
