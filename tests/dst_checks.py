@@ -2545,6 +2545,7 @@ R.section("a hot-water window binds from the quarter hour it opens in (#4242)")
 from unittest import mock as _dl_mock  # noqa: E402
 from profiles import house as _dl_house  # noqa: E402
 from heatpump_optimizer import boost as _dl_boost  # noqa: E402
+from heatpump_optimizer.dhw_draws import window_label as _dl_label  # noqa: E402
 from heatpump_optimizer.dhw_planner import DhwPlanner as _DlPlanner  # noqa: E402
 from heatpump_optimizer.dhw_schedule import binding_windows as _dl_bind, parse_windows as _dl_pw  # noqa: E402
 
@@ -2557,6 +2558,7 @@ def _dl_plan(spec: str, t0: datetime, row: str) -> list:
     p.dhw_day_windows = [None] * 4 + [_dl_pw(spec)] + [None] * 2 if row.startswith("5") else None
     p.dhw_holiday_windows = [] if row.startswith("8 holiday") else None
     p.dhw_min_temp = p.dhw_idle_min_temp = 20.0 if row.startswith("8 away") else p.dhw_min_temp
+    p.dhw_window_ready_energy = {spec: (0.1, 8)} if row.startswith("11") else p.dhw_window_ready_energy
     opt = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig(horizon_hours=4))
     ts = [(t0.astimezone(timezone.utc) + timedelta(minutes=15 * k)).astimezone(t0.tzinfo) for k in range(-1, 16)]
     n = 16
@@ -2592,12 +2594,14 @@ _DL_ROWS = {  # row: (typed, its twin on the grid, opened a step later, the hori
     "8 holiday tier": ("13:40-13:55", "13:30-13:55", None, _DL_FRI),
     "9 spring forward": ("03:40-03:55", "03:30-03:55", "03:45-03:55", datetime(2026, 3, 29, 1, 0, tzinfo=STHLM)),
     "10 under a step": ("13:40-13:50", "13:30-13:50", "13:45-13:50", _DL_FRI),
+    "11 learned ready energy": ("13:40-13:55", "13:30-13:55", "13:45-13:55", _DL_FRI),
 }
 _dl_bad = {}
 for _dl_row, (_dl_typed, _dl_twin, _dl_late, _dl_t0) in _DL_ROWS.items():
     _dl_got, _dl_want = _dl_plan(_dl_typed, _dl_t0, _dl_row), _dl_plan(_dl_twin, _dl_t0, _dl_row)
     _dl_apart = _dl_got != _dl_plan(_dl_late, _dl_t0, _dl_row) if _dl_late else not any(_dl_got[2])
     _dl_apart = _dl_apart and (_dl_got[3] is not None or not _dl_row.startswith("7"))  # the cycle is due
+    _dl_apart = _dl_apart and (not _dl_row.startswith("11") or _dl_got != _dl_plan(_dl_typed, _dl_t0, "2"))
     if _dl_got != _dl_want or not _dl_apart:
         _dl_bad[_dl_row] = (_dl_got[2], _dl_want[2], _dl_got[4], _dl_want[4], _dl_apart)
 R.check(
@@ -2610,6 +2614,13 @@ R.check(
     "a schedule whose windows all start on the quarter hour binds as typed (the null control)",
     _dl_bind(_dl_pw("06:00-08:30, 13:30-13:45, 23:45-00:15")) == _dl_pw("06:00-08:30, 13:30-13:45, 23:45-00:15"),
     str(_dl_bind(_dl_pw("06:00-08:30, 13:30-13:45, 23:45-00:15"))),
+)
+
+R.check(
+    "a learned window's label is the one typed, entered from the step it opens in, wrapping or not",
+    [_dl_label(h, [w], 0.25) for h, w in ((13.5, (13 + 40 / 60, 13 + 55 / 60)), (23.75, (23 + 50 / 60, 10 / 60)))]
+    == ["13:40-13:55", "23:50-00:10"] and _dl_label(13.5, [(13 + 40 / 60, 13 + 55 / 60)]) == "",
+    "a label looked up at the step a window binds from missed it, or one typed off the grid was renamed",
 )
 
 # The readers holding a clock agree with the plan: the published in-window flag,
