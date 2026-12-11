@@ -2311,8 +2311,8 @@ R.check("T3: a self-pricing loop that does not converge withdraws the all-off ar
         f"{_cr3.ok[2]}; loops {_cr3.loops}; ranked {len(_cr3.ranked)}")
 
 # T5: clamped (compressor_modulation=on_off): the walk reads the projected pair, and the loop prices and
-# converges there. The planner books hot water at levels, so D~ = D at p_min 1, 2 and 3 kW, and the arm's
-# scope keeps space inside the band: W moves the pair through the received heat, here a learned run entry
+# converges there. The planner books hot water at levels, so D~ = D at p_min 1, 2 and 3 kW. The arm's scope
+# keeps space inside the band too. So W moves the pair through the received heat: here a learned run entry
 # (4 kW for an hour) on a forced-on space run. Non-vacuity: the walk's pair (H, D~) is more than 1e-3 kW
 # from the published _realize_joint call's input (S, D).
 def _cr_joint_spy(*a, **k):
@@ -2332,10 +2332,10 @@ R.check("T5: on a clamped install the all-off arm's build is priced at the reali
         and _cr5.shipped.kept[1] is _cr5.p.requirement,
         f"{_cr5.ok[2]}; max |W - (S, D)| {_cr5_moved:.4f} kW over {len(_cr5_in)} published joint(s)")
 
-# T6: the coil configured, its top wood probe stale or missing: wood_mean_temperature returns None
-# whatever the bottom reads (external_heat.py wood_mean_temperature), coordinator.py's two-tank reader
-# then leaves wood_tank_temperature None (the single-tank abstraction), and the arm takes the coil-absent
-# path: no loop, the priced-switch candidate kept, no coil credit applied on the published walk.
+# T6: the coil configured, its top wood probe stale or missing. wood_mean_temperature returns None whatever
+# the bottom reads (external_heat.py), and coordinator.py's two-tank reader then leaves wood_tank_temperature
+# None, the single-tank abstraction. The arm takes the coil-absent path: no loop, the priced-switch
+# candidate kept, no coil read on the published walk.
 for _cr6_bottom in ({}, {"wood_tank_bottom_entity": "sensor.wood_bottom"}):
     _cr6 = _cr_solve(state={"wood_tank_temperature": None}, config=_cr6_bottom,
                      opt={"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0),
@@ -2361,9 +2361,9 @@ R.check("the all-off arm's coil-present predicate is stable over the plans one s
         f"T1 {_cr_stable(_cr1)}, T6 {_cr_stable(_cr6)}")
 
 
-# The loop over stubs: a build whose schedule follows the wood it is priced at never repeats its walk,
-# and the arm is withdrawn after three rounds; a fixed build, unlike the incoming plan, converges in the
-# round after it first appears and ships that round's build, never the incoming plan's requirement.
+# The loop over stubs. A build whose schedule follows the wood it is priced at never repeats its walk, and
+# the arm is withdrawn after three rounds. A fixed build, unlike the incoming plan, converges in the round
+# after it first appears and ships that round's build, never the incoming plan's requirement.
 def _cr_stub_loop(moves):
     calls = []
     opt = SimpleNamespace(_dhw_requirement="incoming")

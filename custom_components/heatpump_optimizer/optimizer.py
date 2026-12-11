@@ -2129,9 +2129,9 @@ def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> 
 
 
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None], Any], branch: bool) -> Any:
-    """The all-off arm, outside the ``first`` cache, then the both arm ``through`` every stage call and, on a
-    ``branch``, each arm alone: the lowest ships, ties to a descended arm and among them to the both arm, its
-    ``_arm_state`` restored (R11-SEAM-solver-coopt, D0-s3-02): published, at most each arm's alone."""
+    """Runs the all-off arm, outside the ``first`` cache, then the both arm ``through`` every stage call and, on
+    a ``branch``, each arm alone. The lowest ships, its ``_arm_state`` restored; ties go to a descended arm, among
+    them to the both arm, and a withdrawn all-off arm is not ranked (R11-SEAM-solver-coopt, D0-s3-02)."""
     entry, first = _arm_state(opt), list[Any]() if branch else None
     off = through(_OFF, None)
     _arm_state(opt, entry)
@@ -2158,10 +2158,10 @@ def _published_walk(
     opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_of: Callable[..., Any], objective: Callable[..., float],
     p_max: float, plan: tuple[np.ndarray, np.ndarray, str], arm: str, wood: np.ndarray | None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, str] | None:
-    """An arm's published (space, dhw, heat, status): past the priced-switch candidate, at W. The all-off arm
-    on a coil (an entry ``wood`` forecast) builds instead at the coil read of its last walk inputs and
-    re-scopes, until W repeats: the build shipped, its own last, is priced at the pair it publishes; or
-    ``None``, withdrawn and never ranked, when W does not repeat within the rounds (D0-s3-02)."""
+    """An arm's published (space, dhw, heat, status): past the priced-switch candidate, at W. The all-off arm on
+    a coil (an entry ``wood`` forecast) builds at the coil read of its last walk inputs and re-scopes until W
+    repeats, so the build it ships, its own last, is priced at the pair it publishes. If W does not repeat within
+    the rounds it returns ``None``: the arm is withdrawn, never ranked (D0-s3-02)."""
     space, dhw, status = plan
     if arm != _OFF or wood is None:
         space, dhw, status = _avoid_priced_switches(opt, h, planner, space_of, objective, p_max, plan)
