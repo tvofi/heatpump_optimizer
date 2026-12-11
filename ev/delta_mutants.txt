@@ -1,0 +1,6 @@
+== D1-fi-cause-english: 1 of 170 FEATURE CHECKS (MODEL SEAM) FAILED 
+== D2-nb-key-removed: 1 of 170 FEATURE CHECKS (MODEL SEAM) FAILED 
+== D3-da-placeholder-dropped: ALL 170 FEATURE CHECKS (MODEL SEAM) PASSED 
+== D4-da-equals-en: 1 of 170 FEATURE CHECKS (MODEL SEAM) FAILED 
+1
+== D5-precondition-sv-de-dropped: 1 of 170 FEATURE CHECKS (MODEL SEAM) FAILED 
