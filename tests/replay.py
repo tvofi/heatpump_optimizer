@@ -521,15 +521,16 @@ COST_DETECTION = 2.0
 #: factor, the owner draws span 361.9-480.5, one budget holds them, and sqrt(2)
 #: x their geometric midpoint is 589.7 (floor 294.8). ``loop_cpu_ratio`` the
 #: rule leaves at 0.2154.
-#: Re-derived by the same rule for 689f33e265 (#3736), the cut ``COST_CUTS``
-#: declares, over the table with main's nightly ``slow`` owner draws to
-#: 2026-12-04T01:20Z appended: 704.4 (floor 352.2); ``loop_cpu_ratio`` 0.2207.
-#: Draws after 8a3ed5e2e8 (#4070) are not appended: they carry the softplus
-#: descent's lost no-excess exit, which ``tariff._HINGE_ZERO_WIDTHS`` removes.
+#: Re-derived by the same rule for 689f33e265 (#3736) and 8a3ed5e2e8 (#4070),
+#: the cuts ``COST_CUTS`` declares, over the table with main's nightly
+#: ``slow`` owner draws of 2026-11-18 to 2026-12-11 appended: CI's clean owner
+#: draws had moved from 383.1-455.5 to 527.4-612.3 (R11-RED-4174-BISECT).
+#: Every draw projected through the three owner cuts, sqrt(2) x the geometric
+#: midpoint is 802.1 (floor 401.1); ``loop_cpu_ratio`` 0.2275.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
-    "owner-2026-10-30-away.json": {"cpu_ratio": 704.3777, "peak_kib": 3740.0,
-                                   "loop_cpu_ratio": 0.2207},
+    "owner-2026-10-30-away.json": {"cpu_ratio": 802.1454, "peak_kib": 3740.0,
+                                   "loop_cpu_ratio": 0.2275},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
 #: fixture's runs in one job, its clean run and its three doubled arms
@@ -628,6 +629,22 @@ COST_CUTS: tuple[dict, ...] = (
                   "One 4-core Linux box, the parent and the merge replayed "
                   "concurrently: cycle CPU (cpu_ratio x ref_ms) 14467 -> 17136 ms, "
                   "1.18x"},
+    {"commit": "8a3ed5e2e8", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+      "from": "2026-12-04T20:25:16Z", "factor": 1.1388,
+      # #4070's merge (R11-HOTFIX-SOLVE-COST), found the same way. The CI
+      # runners' own factor: the geometric midpoint of main's clean draws
+      # after ``from`` (527.44-612.27, 9 jobs) over that of the draws between
+      # 689f33e265's cut and ``from`` (452.97-549.79, 16 jobs), 1.1388.
+      "evidence": "a descent prices the capacity threshold as a softplus "
+                  "(tariff.threshold_excess, DESCENT_HINGE_KW 0.002 kW), which is "
+                  "positive on every window: a plan under the owner's threshold, "
+                  "every window's excess under _PEAK_TIE_BAND, reads as a tied "
+                  "plateau and takes _smooth_topk_sum's bisection where the hard "
+                  "hinge took the no-excess exit; a 40-row peak_cost_batch of such "
+                  "plans costs 2.1-2.9 ms against 0.015 ms. One 4-core Linux box, "
+                  "the parent and the merge replayed concurrently twice: cycle CPU "
+                  "(cpu_ratio x ref_ms) 18066 -> 20255 ms and 16650 -> 18945 ms, "
+                  "1.12x and 1.14x"},
 )
 #: A class border is a gap of at least this between two consecutive job
 #: rulers. On the draws of ``COST_DRAWS`` the largest step the rule leaves
