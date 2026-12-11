@@ -7872,7 +7872,7 @@
   },
   "tests/features.py": {
    "rc": 0,
-   "seconds": 2261.9
+   "seconds": 923.3
   },
   "tests/features_actuation.py": {
    "rc": 0,
@@ -7884,11 +7884,11 @@
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 58.5
+   "seconds": 18.2
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 10.0
+   "seconds": 6.9
   },
   "tests/features_plan.py": {
    "rc": 0,
@@ -7940,7 +7940,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 333.2
+   "seconds": 136.2
   },
   "tests/plan_view.py": {
    "rc": 0,
@@ -7960,7 +7960,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.8
+   "seconds": 0.3
   },
   "tests/validate.py": {
    "rc": 0,
