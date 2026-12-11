@@ -965,9 +965,9 @@
  {
   "id": "C108",
   "source": "README.md + docs/*.md",
-  "claim": "every relative link resolves (106 links)",
+  "claim": "every relative link resolves (111 links)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "106 links, broken=[], of which removed-by-the-export=[]",
+  "result": "111 links, broken=[], of which removed-by-the-export=[]",
   "verdict": "true",
   "truth": ""
  },
