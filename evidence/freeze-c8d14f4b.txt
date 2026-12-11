@@ -1,0 +1,2 @@
+(root: 'Path' = PosixPath('/root/rev/wt-c8d14f4b')) -> 'list[str]'
+c8d14f4b []
