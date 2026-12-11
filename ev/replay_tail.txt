@@ -1,0 +1,16 @@
+2026-12-11T09:46:40.2853412Z   ok   synthetic-dhw-only.json: not_frozen
+2026-12-11T09:46:40.2853647Z   ok   synthetic-dhw-only.json: away
+2026-12-11T09:46:40.2855804Z   FAIL synthetic-dhw-only.json: cycle_cost  [1 offender(s): cpu_ratio 2.118 over its budget 2.084]
+2026-12-11T09:46:40.2856409Z   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle cpu
+2026-12-11T09:46:40.2857079Z   ok   synthetic-dhw-only.json: the cpu arm doubles the whole span cpu_ratio times
+2026-12-11T09:46:40.2857639Z   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle memory
+2026-12-11T09:46:40.2858171Z   ok   synthetic-dhw-only.json: cycle_cost sees a doubled cycle loop
+2026-12-11T09:46:40.2858722Z   ok   synthetic-dhw-only.json: the loop arm doubles the whole span loop_cpu_ratio times
+2026-12-11T09:46:40.2859228Z   ok   AWAY_COVERED names committed fixtures
+2026-12-11T09:46:40.2859892Z   ok   the doubled-cost arms are skipped on committed fixtures only, never all
+2026-12-11T09:46:40.2860247Z 
+2026-12-11T09:46:40.2860395Z replay lane wall time 1413.2 s
+2026-12-11T09:46:40.2860804Z   ok   lane wall time within the pull-request replay job's headroom
+2026-12-11T09:46:40.2861117Z 
+2026-12-11T09:46:40.2861242Z 1 of 206 replay checks FAILED
+2026-12-11T09:46:40.3831389Z ##[error]Process completed with exit code 1.

@@ -1,0 +1,6 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+LEDGER-MERGE: resolved tests/closures.json
+LEDGER-MERGE: resolved tests/structure_budgets.json
+LEDGER-MERGE: resolved tests/closures.json
+LEDGER-MERGE: resolved tests/structure_budgets.json
+LEDGER-MERGE: resolved tests/closures.json
