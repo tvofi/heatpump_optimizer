@@ -846,7 +846,7 @@ _HYBRID = "hybrid source flags"
 
 
 def _hybrid_store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
-    return QuarantiningStore(coord.hass, hybrid_source.STORE_VERSION,
+    return QuarantiningStore(coord.hass, hybrid_source.HYBRID_STORE_VERSION,
                              f"{DOMAIN}_{coord.entry.entry_id}_hybrid_source", lead=None)
 
 

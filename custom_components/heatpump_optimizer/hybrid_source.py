@@ -21,7 +21,7 @@ CONF_HYBRID_SOURCE_ENABLED = "hybrid_source_enabled"
 CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY = "hybrid_source_availability_entity"
 CONF_HYBRID_SOURCE_OWNS_DHW = "hybrid_source_owns_dhw"
 
-STORE_VERSION = 1
+HYBRID_STORE_VERSION = 1
 
 #: Why the source is not available this cycle (``availability_reason``).
 REASON_DISABLED = "disabled"

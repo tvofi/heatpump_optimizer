@@ -552,6 +552,7 @@ LOADERS = {
     "dhw_legionella": lambda c: c._legionella.async_load(),
     "boost": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_session(c, c._adopt_away_override, c._config, c._entity_state),
     "away": lambda c: __import__("heatpump_optimizer.away", fromlist=["x"]).restore_override(c, c._adopt_away_override, c._config, c._entity_state),
+    "hybrid_source": lambda c: __import__("heatpump_optimizer.boost", fromlist=["x"]).restore_session(c, c._adopt_away_override, {**c._config, "hybrid_source_enabled": True}, c._entity_state),
     "pump_duty": lambda c: __import__("heatpump_optimizer.pump_arbiter", fromlist=["x"])._load(c),
     "duty_switch": lambda c: (lambda m: m._load(m.record_for(c)))(__import__("heatpump_optimizer.duty_switch", fromlist=["x"])),
     "notifier": _load_notifier,
@@ -1629,6 +1630,7 @@ def _with_instants(payload, when, zone):
 #: opts out, fails the arm: an exemption is reviewed, never inferred.
 LEAD_OPT_OUTS = {
     "away": "the user-set return time; no system maximum exists",
+    "hybrid_source": "two user switches and no instant: nothing to bound",
     "notifier": "a manual plan's expiry, the owner's instant, is a key; bounding it rewrites the key",
 }
 
@@ -2034,6 +2036,7 @@ def _a6_savers():
         "dhw_legionella": lambda c: c._legionella.async_save(),
         "boost": lambda c: mod("boost").persist(c),
         "away": lambda c: mod("away").persist_override(c, c._away_state),
+        "hybrid_source": lambda c: mod("boost").set_hybrid_source(c, {"hybrid_source_enabled": True}),
         "pump_duty": lambda c: mod("pump_arbiter")._persist(c),
         "duty_switch": lambda c: mod("duty_switch")._persist(mod("duty_switch").record_for(c)),
         "notifier": _save_notifier,

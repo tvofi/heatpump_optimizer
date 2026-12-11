@@ -2917,11 +2917,11 @@ R.check(
 )
 
 
-async def _hy_restart(cfg, raw=_hy.STORE_VERSION, write=None):
+async def _hy_restart(cfg, raw=_hy.HYBRID_STORE_VERSION, write=None):
     entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg},
                       entry_id=f"hy_{len(_cm_storage._DISK)}_{id(cfg)}")
     key = f"heatpump_optimizer_{entry.entry_id}_hybrid_source"
-    if raw is not _hy.STORE_VERSION:
+    if raw is not _hy.HYBRID_STORE_VERSION:
         _cm_storage._DISK[key] = raw
         _cm_storage._VERSIONS[key] = 1  # written by part 3a's release: a version bump must migrate it
     first = Coord(FakeHass(), entry)
