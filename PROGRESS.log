@@ -4,3 +4,4 @@
 1796947173 HB alive
 1796947506 CKPT self-test null control: main and head 607/0; prepr scoped running snapshot bcfa3da4b750
 1796947711 DONE returned: handoff d9b55741, body edc8a490
+1796947740 DONE returned: handoff d9b55741, body edc8a490; step-ref delete refused by proxy (HTTP 403)
