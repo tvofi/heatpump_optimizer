@@ -12639,7 +12639,8 @@ R.check(
 
 switches = collect(switch_mod)
 # #4001: the hybrid source's two switches, added only with the mode configured.
-_hy_fc = FakeCoordinator(dict(DATA, hybrid_source_enabled=True))
+_hy_fc = FakeCoordinator(DATA)
+_hy_fc._config = {"hybrid_source_enabled": True}  # effective_config parses the entry config, not the payload
 hybrid_switches = [s for s in collect(switch_mod, coordinator=_hy_fc) if s._attr_translation_key.startswith("hybrid_")]
 R.check(
     "the switch platform adds the optimizer, away, boost, block and external-heat override switches",
