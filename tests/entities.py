@@ -10732,6 +10732,19 @@ for _lang, _texts in (("strings", strings), *files.items()):
         == {"observe", "control"}
         and "disinfection_control_needs_entity" in _texts["options"]["error"],
     )
+# R11-D12-peak-guard-lever: the guard's two levers each act under a condition,
+# and its row is offered only where one exists. A language-free reading of
+# that: every catalogue names the heat-curve output the curve lever needs (its
+# ECL110 topic) and carries strings.json's sentence count, the offer's own
+# sentence included; the pre-fix text named no output and had one sentence less.
+_pg_src = strings["options"]["step"]["grid_connection"]["data_description"]["peak_guard_enabled"]
+for _lang, _texts in (("strings", strings), *files.items()):
+    _pg_text = _texts["options"]["step"]["grid_connection"]["data_description"]["peak_guard_enabled"]
+    R.check(
+        f"{_lang}: the peak guard's description states each lever's condition",
+        "ECL110" in _pg_text and _pg_text.count(". ") == _pg_src.count(". "),
+        _pg_text[:120],
+    )
 
 base_keys = all_keys(strings)
 for name, data in files.items():
