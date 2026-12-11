@@ -57,6 +57,7 @@ from .const import (
     INPUT_MAX_AGE_MINUTES,
     INPUT_ON_CHANGE_MAX_AGE_MINUTES,
     INPUT_PLAUSIBLE_RANGE_C,
+    INPUT_RANGE_TEMPERATURE_ONLY,
     POWER_UNIT_TO_KW,
     PRICE_ENERGY_TO_KWH,
     PRICE_MAJOR_SYMBOLS,
@@ -127,6 +128,10 @@ class InputReading:
     #: Stale for control, but no Input Problem: a pushed pump flag past its
     #: limit (:data:`PUSHED_FLAG_KEYS`).
     quiet: bool = False
+    #: The state's ``unit_of_measurement`` as ``read`` found it, ``None``
+    #: without one: ``value`` is already in model units, so this names the
+    #: quantity, never a second conversion (#4001).
+    unit: Any = None
 
     @property
     def ok(self) -> bool:
@@ -273,17 +278,24 @@ def state_age(state: Any, now: datetime) -> timedelta | None:
     return now - stamp
 
 
-def plausible_c(key: str, value_c: float) -> bool:
+def plausible_c(key: str, value_c: float, unit: Any = None) -> bool:
     """Whether ``value_c`` lies in the physical window of what ``key`` measures.
 
-    ``True`` for a key with no window. The boundary D1-s5-52 found missing:
+    ``True`` for a key with no window, and for a reading of a slot in
+    :data:`~.const.INPUT_RANGE_TEMPERATURE_ONLY` whose ``unit`` is neither
+    absent nor a temperature: the window is a temperature window (#4001). The boundary D1-s5-52 found missing:
     a DS18B20 reports -127 degC for a lost bus and 85 degC for a power-on
     reset, both finite numbers in the right unit, and ``read`` delivered
     them as measurements to every consumer. See
     :data:`~.const.INPUT_PLAUSIBLE_RANGE_C` for the windows.
     """
     window = INPUT_PLAUSIBLE_RANGE_C.get(key)
-    return window is None or window[0] <= value_c <= window[1]
+    if window is None:
+        return True
+    if (key in INPUT_RANGE_TEMPERATURE_ONLY and unit is not None
+            and str(unit).strip() not in TEMPERATURE_UNIT_TO_C):
+        return True
+    return window[0] <= value_c <= window[1]
 
 
 def max_age_for(
@@ -1216,8 +1228,9 @@ class InputReader:
             return self.health.record(reading)
 
         reading.value = value
+        reading.unit = state_unit(state)
         self._age_gate(reading, state)
-        if not plausible_c(key, value):
+        if not plausible_c(key, value, reading.unit):
             # A sensor fault code is not a measurement at any age: withheld
             # outright, where a stale value stays readable (D1-s5-52).
             reading.value = None
