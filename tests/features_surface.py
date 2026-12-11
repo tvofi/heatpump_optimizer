@@ -3104,7 +3104,8 @@ R.check(
 # tests/features.py pins ("a core step raising becomes UpdateFailed, in the
 # entity layer's own language").
 _SP_MARK = {"strings.json": "technical detail", "en.json": "technical detail",
-            "sv.json": "teknisk detalj", "de.json": "technisches Detail"}
+            "sv.json": "teknisk detalj", "de.json": "technisches Detail",
+            "da.json": "teknisk detalje", "nb.json": "teknisk detalj", "fi.json": "tekninen tieto"}
 _SP_DOCS = {_p.name: _fl_json.loads(_p.read_text(encoding="utf-8"))
             for _p in [_SP_PKG / "strings.json", *sorted((_SP_PKG / "translations").glob("*.json"))]}
 

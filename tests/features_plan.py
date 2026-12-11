@@ -4140,7 +4140,8 @@ _CL_PKG = _ClPath("custom_components/heatpump_optimizer")
 _CL_DOCS = {_p.name: json.loads(_p.read_text(encoding="utf-8"))
             for _p in [_CL_PKG / "strings.json", *sorted((_CL_PKG / "translations").glob("*.json"))]}
 _CL_MARK = {"strings.json": "technical detail", "en.json": "technical detail",
-            "sv.json": "teknisk detalj", "de.json": "technisches Detail"}
+            "sv.json": "teknisk detalj", "de.json": "technisches Detail",
+            "da.json": "teknisk detalje", "nb.json": "teknisk detalj", "fi.json": "tekninen tieto"}
 
 
 def _cl_fields(message):
