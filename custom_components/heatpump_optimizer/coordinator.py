@@ -9676,7 +9676,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> None:
         """Persist the hybrid source's two switches (#4001). The only writer of that store."""
         await boost.session_restored(self)
-        await hybrid_source.set_flags(self, enabled=enabled, manual=manual)
+        await hybrid_source.set_flags(self, getattr(self, "_ctx", self)._config, enabled=enabled, manual=manual)
         if refresh:
             await self.async_request_refresh()
 

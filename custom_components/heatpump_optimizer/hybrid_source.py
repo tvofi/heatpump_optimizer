@@ -67,9 +67,13 @@ def flags_from(raw: Mapping[str, Any] | None) -> HybridFlags:
                        manual=manual if isinstance(manual, bool) else False)
 
 
-async def set_flags(coord: Any, *, enabled: bool | None = None, manual: bool | None = None) -> HybridFlags:
-    """Publish the changed flags on ``coord``, then persist them whole."""
+async def set_flags(
+    coord: Any, config: Mapping[str, Any] | None, *, enabled: bool | None = None, manual: bool | None = None,
+) -> HybridFlags:
+    """Publish the changed flags on ``coord``, then persist them whole; an unconfigured mode writes nothing."""
     old = flags_of(coord)
+    if not configured(config):
+        return old
     flags = replace(old, enabled=old.enabled if enabled is None else bool(enabled),
                     manual=old.manual if manual is None else bool(manual))
     _FLAGS[coord] = flags
