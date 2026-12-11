@@ -1,0 +1,20 @@
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16963 + both deltas = 16968
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  recorded.tests/features_model.py.seconds: took the larger of 6.9 and 10.4
+  recorded.tests/plan_view.py.seconds: took the larger of 1.1 and 0.9
+  recorded.tests/typing_ruler.py.seconds: took the larger of 0.3 and 0.7
+  re-run the gate that owns this file before pushing
+13c29ba2b5c672044a0a12a35db90abc0ce89c4f
+100644 cc15a4677b7fdaabd51d6a431f82abeda7b7acd2 1	tests/features_plan.py
+100644 6bfaf586845c608f61231fe867951c07b5afd30f 2	tests/features_plan.py
+100644 f94844aee9b11dcb789d7a8a9a2efc6ffe3d7a62 3	tests/features_plan.py
+
+Auto-merging custom_components/heatpump_optimizer/coordinator.py
+Auto-merging tests/closures.json
+Auto-merging tests/entities.py
+Auto-merging tests/features_plan.py
+CONFLICT (content): Merge conflict in tests/features_plan.py
+Auto-merging tests/structure_budgets.json
+rc=1

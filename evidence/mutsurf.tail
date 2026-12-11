@@ -1,0 +1,5 @@
+  ok   and each dropped or added axis moves the English text its row describes (perturbation)
+  ok   a radiator lower zone names the loop probe 'Radiator loop return'; an underfloor or upper-zone answer, or one zone, relabels nothing (null control)
+
+2 of 646 FEATURE CHECKS (surface) FAILED
+rc=1
