@@ -130,6 +130,10 @@ Axes the change reaches: slab sensing, the store's content, the restart path, an
 
 Other D12 axes (buffer, secondary heat, mixing valve, DHW, emitters) do not read or write the slab seed path as located here; the designer confirms that with the enumeration rule, not this table.
 
+## Friction
+
+- The dispatch brief names `dev/audit/intake/4239/` for the reproduction, a directory `tests/layout.json` placed in no category, so `ci_predict.py` predicted `tests / fast` red (LAYOUT placement) and `body_push.sh` refused. Repaired in this head by one glob, `dev/audit/intake/**`, in the layout's `dev/audit` category; `python3 -I tests/layout.py --guard` then prints 0 refusals. The next intake seat needs no repair. Carry: dismissed: repaired in this head, and the glob covers every later intake directory
+
 ## Reply draft
 
 Thank you for the report. We reproduced it on the current version: when no floor-return temperature sensor is feeding the estimate, the slab heat estimate is kept only in memory, so after a Home Assistant restart, and equally after reloading the integration, it starts again from the room temperature plus one degree, while the learned parameters are restored. In our test a slab estimated at 24.2 °C read 22.0 °C two minutes later, after the restart. We could not reproduce the value starting from 0, and we have not yet measured how much extra heating the reset causes. The fix is being planned as you describe it: save the estimate with its timestamp, restore it adjusted for the time offline, and fall back to today's start value when the saved state is missing or too old; progress will show on https://tvofi.github.io/heatpump_optimizer/plan/. If you have a floor-return sensor, mapping it lets the estimate recover within one cycle in the meantime.
