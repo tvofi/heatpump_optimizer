@@ -529,8 +529,32 @@
     "system_identification_disabled": {
       "message": "Die Systemidentifikation ist für {entry_ids} ausgeschaltet: „Einmaliges Messexperiment zulassen“ in den Optionen einschalten, um sie vorzubereiten"
     },
-    "system_identification_not_armed": {
-      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: {reason}"
+    "system_identification_not_armed_running": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: ein Experiment ist bereits vorbereitet oder läuft"
+    },
+    "system_identification_not_armed_sweep_no_flow": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: es gibt keinen Vorlauf-Sollwert mit gemessener Leistung für den Leistungsdurchlauf"
+    },
+    "system_identification_not_armed_sweep_narrow": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: das eingestellte Leistungsband ist für einen Leistungsdurchlauf zu schmal"
+    },
+    "system_identification_not_armed_slab_unconfigured": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: die Estrich-Konstanten sind nicht konfiguriert, daher kann die Zwei-Zustands-Anpassung des Estrichs für dieses Haus nicht gestartet werden"
+    },
+    "system_identification_not_armed_cannot_arm": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: das Experiment kann jetzt nicht vorbereitet werden"
+    },
+    "system_identification_not_armed_converged_no_flow": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: das Haus ist bereits eingelernt, und es gibt keinen Vorlauf-Sollwert mit gemessener Leistung, um die Obergrenze zu messen"
+    },
+    "system_identification_not_armed_fit_recent_no_flow": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: lief vor {fit_days} Tagen; Wartezeit mindestens {fit_min_days} Tage, und es gibt keinen Vorlauf-Sollwert mit gemessener Leistung, um die Obergrenze zu messen"
+    },
+    "system_identification_not_armed_converged_probe_recent": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: das Haus ist bereits eingelernt; die Obergrenzen-Messung lief vor {probe_days} Tagen, Wartezeit mindestens {probe_min_days} Tage"
+    },
+    "system_identification_not_armed_fit_recent_probe_recent": {
+      "message": "Die Systemidentifikation wurde für {entry_ids} nicht vorbereitet: lief vor {fit_days} Tagen; Wartezeit mindestens {fit_min_days} Tage; die Obergrenzen-Messung lief vor {probe_days} Tagen, Wartezeit mindestens {probe_min_days} Tage"
     },
     "simulate_plan_failed": {
       "message": "Die Was-wäre-wenn-Simulation konnte für {entry_ids} nicht ausgeführt werden"
