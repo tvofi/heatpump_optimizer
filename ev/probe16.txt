@@ -1,0 +1,18 @@
+mutant_run: per-mutant timeout 102s = max(60, 3 x max(tests/features_inputs.py recorded 18s, this host's baseline 33.9s))
+PROOF custom_components/heatpump_optimizer/coordinator.py:1230 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:3347 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:5310 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:5345 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:5347 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:5365 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:5366 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:5373 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:5401 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:7795 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/coordinator.py:9204 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/flow_meter.py:318 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/flow_meter.py:332 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/flow_meter.py:339 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/thermal_model.py:1393 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+PROOF custom_components/heatpump_optimizer/thermal_model.py:1394 LINE_REVERT: killed by tests/features_inputs.py, which the diff changed; green on the head and on an inert edit
+rc=0

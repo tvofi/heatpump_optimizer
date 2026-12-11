@@ -1,0 +1,8 @@
+null: SED MATCHED NOTHING
+B tests/config_flow_steps.py rc=1 :: 2 of 827 checks FAILED
+A tests/config_flow_steps.py rc=1 :: 1 of 827 checks FAILED
+C tests/features_inputs.py rc=0 :: ALL 71 FEATURE CHECKS (inputs) PASSED
+C tests/features_model.py rc=1 :: 1 of 165 FEATURE CHECKS (MODEL SEAM) FAILED
+ALLDONE
+null config_flow_steps rc=0 :: ALL 827 checks PASSED
+null features_model rc=0 :: ALL 165 FEATURE CHECKS (MODEL SEAM) PASSED
