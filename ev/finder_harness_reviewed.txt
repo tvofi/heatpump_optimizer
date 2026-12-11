@@ -1,0 +1,5 @@
+RESULT effect_nolever=0 count (flag_engaged=False, rooms=False)
+RESULT effect_ecl=3 count (flag_engaged=True, rooms=False)
+RESULT effect_number=1 count (flag_engaged=True, rooms=False)
+RESULT effect_dhw=1 count (flag_engaged=True, rooms=False)
+RESULT suppressing_published_with_no_effect=0 count

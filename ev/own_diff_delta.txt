@@ -1,0 +1,57 @@
+===== docs/automations.md
+--- 
++++ 
+@@ -5,3 +5,3 @@
+  |---|---|---|
+- | `heatpump_optimizer_monthly_receipt` | a month has closed and its receipt is published | `entry_id`, `month` (`YYYY-MM`), `total_sek`, `saving_sek` and `saving_pct` (against a plain thermostat with no wood, `null` when the month has no savings row, was booked on an older reference, or is under the meter floor), `currency`, `saving_old_basis` (`true` for that older reference), `saving_includes_wood` (`true` where wood is configured: the saving includes its heat, and firewood's cost is not counted), `saving_below_meter_floor` (`true` when the month's baseline used under half the energy the meter recorded, so no saving is stated) |
++ | `heatpump_optimizer_monthly_receipt` | a month has closed and its receipt is published | `entry_id`, `month` (`YYYY-MM`), `total_sek`, `saving_sek` and `saving_pct` (against a plain thermostat with no wood, `null` when the month has no savings row, was booked on an older reference, is under the meter floor, had hours wood heated without a firewood cost estimate, or was booked on a wood house before firewood's cost was counted), `currency`, `saving_old_basis` (`true` for that older reference), `saving_includes_wood` (`true` where wood is configured: the saving includes its heat), `saving_below_meter_floor` (`true` when the month's baseline used under half the energy the meter recorded, so no saving is stated), `saving_wood_cost` (the month's own: `"estimated"` when its saving subtracts an estimated firewood cost, `"not_counted"` when firewood's price or the sensors that estimate it were missing, so its cost is not counted and no saving is stated; absent without wood) |
+ -| `heatpump_optimizer_comfort_at_risk` | the coldest step of the plan is below your minimum temperature | `entry_id`, `predicted_min_c`, `at` (the step's time), `floor_c`, `peak_guard_suppressing` (the peak guard is holding heating back), `cause` (the coldest step's published reason, for example `idle_fuse`, or null when the plan has none) |
+===== tests/closures.json
+--- 
++++ 
+@@ -3,5 +3,5 @@
+ @@
+-    "dev/audit/rounds/round10/D14/sweep_n_no_expiry.py",
+     "dev/audit/rounds/round10/D6/flow_claims.py",
+     "dev/audit/rounds/round10/D8/verify_indep_active_now.py",
++    "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
+ +   "dev/audit/rounds/round11/D12-survey-p3/peak_guard_lever.py",
+===== tests/golden/claimed_drift.txt
+--- 
++++ 
+@@ -3,3 +3,3 @@
+ @@
+- # v10.2.4: hybrid heat source, hot-water and card-chart fixes for installs without those parts, user-facing text fixes. The stamp empties the list; the
++ # v10.3.1: Translations fi/nb/da, per-record store loaders, buffer naming, lower-floor learner gate. The stamp empties the list; the
+  # next branch restates its own footprint, claims included.
+===== tests/structure_budgets.json
+--- 
++++ 
+@@ -4,4 +4,4 @@
+  {
+-- "class_excess_loc": 16930,
+-+ "class_excess_loc": 16923,
++- "class_excess_loc": 16978,
+++ "class_excess_loc": 16971,
+   "const_modules_over_50": 4,
+@@ -13,4 +13,4 @@
+   "max_cc": 44,
+-- "max_class_loc": 7589,
+-+ "max_class_loc": 7582,
++- "max_class_loc": 7568,
+++ "max_class_loc": 7561,
+   "max_method_loc": 373,
+@@ -18,9 +18,6 @@
+   "methods_over_200": 6,
+-- "module_excess_loc": 21481,
+-+ "module_excess_loc": 21475,
++- "module_excess_loc": 21589,
+++ "module_excess_loc": 21583,
+   "name_kept_members": 38,
+-- "recorded_at": "578ebe43c3ae3fdf1151e2404b1c6bec9457598f",
+-+ "recorded_at": "436c55a4913155fc251a3926521774a4dda3fc29",
+-  "seam_cut_total": 414,
+-  "unloaded_package_imports": 0
+- }
++  "recorded_at": "a5dbe3d3a034ea81adbedcbfd967bed407465dd1",
++  "seam_cut_total": 415,

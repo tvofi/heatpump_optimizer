@@ -1,0 +1,4 @@
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/config_flow.py:1928 -- no result in the body for the line restored to its base text ('_F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENAB'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/config_flow.py:1929 -- no result in the body for the line restored to its base text ('_F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MA'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/coordinator.py:3935 -- no result in the body for the line restored to its base text ('self._peak_guard = GuardState()'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 3 changed production file(s); rule A 0, B 0, C 3 (3 line revert(s), 0 hand-owed)

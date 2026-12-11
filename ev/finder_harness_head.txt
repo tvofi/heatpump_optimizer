@@ -1,0 +1,8 @@
+RESULT effect_ecl=3 count (flag_engaged=True, rooms=False)
+ARM number	registered=True	flag[engaged]=True flag[quiet]=False	transition_calls[engaged]=[('number', 'set_value', 'number.curve_off', '1')]	dhw_kwh_first2h engaged=None quiet=None	evidence=['2026-12-11T08:21:24+00:00: projected 6.00 kW over 2.30−0.50 kW; suppressing']
+   diff=[('number', 'set_value', 'number.curve_off', '1')]
+RESULT effect_number=1 count (flag_engaged=True, rooms=False)
+ARM dhw	registered=True	flag[engaged]=True flag[quiet]=False	transition_calls[engaged]=[]	dhw_kwh_first2h engaged=0.0 quiet=4.229	evidence=['2026-12-11T08:21:28+00:00: projected 6.00 kW over 2.30−0.50 kW; suppressing']
+   diff=[]
+RESULT effect_dhw=1 count (flag_engaged=True, rooms=False)
+RESULT suppressing_published_with_no_effect=0 count
