@@ -4245,7 +4245,13 @@ def _p2_registry(sources):
                  lambda n: getattr(n.func, "id", getattr(n.func, "attr", None))
                  == "normalize_power_kw"),
              owners=["inputs.py::state_power_kw", "inputs.py::InputReader.read_power_kw"],
-             dispositions={}),
+             dispositions={
+                 "external_heat.py::reading_of":
+                     "the external-heat slot's reading, already read, finite and "
+                     "staleness-gated by InputReader.read, converted by its own unit "
+                     "only to test the 100 W on threshold (#4001); a slot that may "
+                     "hold a temperature cannot go through read_power_kw",
+             }),
         # D8-s1-01 (R10-ARCH-SHAPES): the draw above which a channel counts as
         # heating is thermal_model.CHANNEL_ACTIVE_KW, and whether a channel heats
         # at a step is channel_heating_steps (its own draw above the line, on

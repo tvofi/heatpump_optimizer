@@ -336,6 +336,54 @@ def source_track(series: SecondSource | None, track: np.ndarray) -> np.ndarray |
     return None if series is None else track
 
 
+def priced_source(
+    series: SecondSource | None, cost: Any, n_steps: int,
+) -> tuple[SecondSource | None, np.ndarray | None]:
+    """The source a solve plans and its cost per kWh of heat, ``n_steps``
+    long (R11-OUTSIDE-HYBRID-SOURCE-P2, #4001, Markus8510).
+
+    A step with no finite, non-negative cost carries no capacity: a source
+    the plan cannot price is not planned. No capacity on any step is
+    ``(None, None)``, the solve without a source bit for bit.
+    """
+    if series is None or cost is None:
+        return None, None
+    head = np.asarray(cost, dtype=float)[:n_steps]
+    cost = np.pad(head, (0, n_steps - head.size), constant_values=np.nan)
+    priced = np.isfinite(cost) & (cost >= 0.0)
+    cap = np.clip(np.asarray(series.capacity_kw, dtype=float), 0.0, None)[:n_steps]
+    capacity = np.where(priced, np.pad(cap, (0, n_steps - cap.size)), 0.0)
+    if not np.any(capacity > 0.0):
+        return None, None
+    return replace(series, capacity_kw=capacity), np.where(priced, cost, 0.0)
+
+
+def fuel_cost(cost: np.ndarray, source_kw: np.ndarray, dt: float) -> float:
+    """The source's fuel over one trajectory, money: per step its cost times
+    its delivered kW times ``dt``. ``math.fsum`` over the elementwise
+    products, so a batch twin running it per row agrees bit for bit whatever
+    the row's memory layout (``fixer.md`` step 15)."""
+    return math.fsum((cost * source_kw).tolist()) * dt
+
+
+def fuel_report(
+    cost: np.ndarray | None, source_kw: np.ndarray | None, dt: float,
+) -> tuple[list[float] | None, float | None]:
+    """A plan's source kW per step and its fuel, money; ``(None, None)``
+    without a source."""
+    if cost is None or source_kw is None:
+        return None, None
+    return source_kw.tolist(), fuel_cost(cost, source_kw, dt)
+
+
+def end_price(series: SecondSource | None, cost: np.ndarray | None) -> float | None:
+    """The source's cost per kWh of heat at the horizon's last step, ``None``
+    where it is off there: the price a terminal refill is capped at."""
+    if series is None or cost is None or not series.capacity_kw[-1] > 0.0:
+        return None
+    return float(cost[-1])
+
+
 def source_active(source: SourceStep | None) -> bool:
     """Whether a step's source delivers at all: off is ``None`` or no capacity."""
     return source is not None and source.capacity_kw > 0.0

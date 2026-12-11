@@ -19350,9 +19350,8 @@ R.check(
     "2025-03" not in _bad_meta.months,
 )
 # #1518 (R8-D1-s2-01): a decimal-comma hand edit ("12,5") in one leaf loaded,
-# and every refresh then raised in line(). A line or meta mean with a leaf
-# that is no finite number is quarantined alone and the month's others stand
-# (R11-SEAM-store-cells-loaders-P2); a month that is no mapping goes whole.
+# and every refresh then raised in line(). A line or meta mean with a leaf that
+# is no finite number is quarantined alone; a month that is no mapping goes whole.
 for _leaf_name, _bad_leaf in (
     ("decimal comma", "12,5"), ("list", [1.0]), ("NaN", float("nan")), ("bool", True),
 ):

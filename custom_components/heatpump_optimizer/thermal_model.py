@@ -3092,6 +3092,7 @@ class WeatherSeries:
             solar_radiation=h.solar_radiation,
             humidity=h.humidity,
             external_heat_kw=h.external_heat_kw,
+            second_source=h.second_source,
         )
 
 
