@@ -1,0 +1,5 @@
+187d6b2cd1 tests/features_cycle.py has heat_price.py: False
+0954f0664a tests/features_cycle.py has heat_price.py: True
+9fcab2c0e8 tests/features_cycle.py has heat_price.py: True
+22aa8f592e tests/features_cycle.py has heat_price.py: True
+entries removed by branch vs main 9fcab2c0: {}
