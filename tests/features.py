@@ -42642,9 +42642,9 @@ _ET_KEYS = {
     "set_thermal_params_no_hot_water": {"entry_ids", "keys"},
     "boost_invalid_duration": {"field", "value", "min", "max"},
     "run_optimization_no_prices": {"entry_ids"},
-    # D10-s1-02: the system-identification press's two refusals.
+    # D10-s1-02: the system-identification press's refusals; one key per sysid.ARM_REFUSAL_KEYS cause, its text's fields.
     "system_identification_disabled": {"entry_ids"},
-    "system_identification_not_armed": {"entry_ids", "reason"},
+    **{f"system_identification_not_armed_{k}": {"entry_ids", *_et_re.findall(r"\{(\w+)\}", _r9f41_sysid._ARM_CAUSE_TEXT[k])} for k in _r9f41_sysid.ARM_REFUSAL_KEYS},
     "run_optimization_solve_failed": {"entry_ids"},
     "simulate_plan_no_plan": {"entry_ids"},
     "simulate_plan_no_prices": {"entry_ids"},
@@ -52274,8 +52274,8 @@ async def _rc2_press(cls, setup):
     try:
         await ent.async_press()
     except Exception as err:  # noqa: BLE001 - an untranslated escape is the defect's shape
-        return type(err).__name__, getattr(err, "translation_key", None), coord
-    return None, None, coord
+        return type(err).__name__, getattr(err, "translation_key", None), coord, err
+    return None, None, coord, None
 
 
 def _rc2_sysid_off(coord):
@@ -52308,8 +52308,8 @@ R.check(
     _rc2_off[:2] == (_rc2_sve.__name__, "system_identification_disabled")
     and _rc2_off[2]._sysid.phase == "idle"
     and _rc2_on[:2] == (None, None) and _rc2_on[2]._sysid.phase == "armed"
-    and _rc2_recent[:2] == (_rc2_sve.__name__, "system_identification_not_armed")
-    and _rc2_recent[2]._sysid.phase == "idle",
+    and _rc2_recent[:2] == (_rc2_sve.__name__, "system_identification_not_armed_fit_recent_no_flow")
+    and _rc2_recent[2]._sysid.phase == "idle" and sorted(getattr(_rc2_recent[3], "translation_placeholders", None) or ()) == ["entry_ids", "fit_days", "fit_min_days"],
     f"option off -> {_rc2_off[:2]} phase {_rc2_off[2]._sysid.phase!r}; "
     f"ran just now -> {_rc2_recent[:2]}; "
     f"option on -> {_rc2_on[:2]} phase {_rc2_on[2]._sysid.phase!r}",
