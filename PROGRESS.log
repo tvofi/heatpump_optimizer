@@ -39,3 +39,4 @@
 1796945650 HB alive
 1796945960 DONE blocked 716a96c0 test-red: harness_headers D6 register 111 vs 112 links; verdict on probe/rev-4159-6f3d58b8 @17dddc65
 1796975483 HB alive
+1796975675 CKPT delta reviewed; line revert 8981 killed; probe C1 body stale; waiting CI snapshot 70d3fa8e18b7
