@@ -2,7 +2,9 @@
 
 For anyone reading or changing the code. If you want to know what the
 integration does rather than how it is built, start with
-[how-it-works.md](how-it-works.md).
+[how-it-works.md](how-it-works.md). To propose a change from a fork, read
+[CONTRIBUTING.md](CONTRIBUTING.md) first: it says which paths a fork pull
+request may touch and how it is reviewed.
 
 The shape is a thin Home Assistant layer wrapped around a much larger core that
 knows nothing about Home Assistant: fewer than half of the modules import the

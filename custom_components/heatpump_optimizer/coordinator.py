@@ -325,8 +325,8 @@ from .ledger import (
     explain_metered,
     freeze_month_report,
     month_key,
-    restate_total,
     roll_receipts,
+    stored_reports,
 )
 from .wear import RiseHold, StartCounter, wear_price_per_start
 from . import narrative
@@ -8108,26 +8108,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._ledger = MonthlyLedger.from_dict(stored.get("ledger"))
             reports = stored.get("month_reports")
             if isinstance(reports, dict):
-                self._month_reports = {
-                    str(key): restate_total(value)
-                    for key, value in reports.items()
-                    if isinstance(value, dict) and admitted("ledger", {"month_reports": {key: value}})
-                }
-            day = stored.get("score_day")
-            if isinstance(day, dict):
-                # Same corruption barrier as the other riders: a book with a
-                # non-numeric field would take the WHOLE update loop down for
-                # the rest of the day; dropping a corrupt day book costs one
-                # operation sample, never the loop.
-                try:
-                    # A day-less book is the free-day close's #908 streak alone.
-                    keys = ("kwh", "sek", "spot_sum", "spot_h", *driving_grade.book_keys(day)) if "day" in day else ()
-                    numbers = {key: float(day.get(key, 0.0)) for key in (*keys, "free_streak")}
-                    cleaned = {"day": str(day["day"]), **numbers} if keys else numbers
-                    if admitted("ledger", {"score_day": cleaned}):  # finite, and in its domain
-                        self._score_day = cleaned
-                except (TypeError, ValueError, OverflowError):
-                    pass
+                self._month_reports = stored_reports(reports, lambda key, part: admitted(
+                    "ledger", {"month_reports": {key: part}}))
+            book = driving_grade.stored_book(stored.get("score_day"), lambda part: admitted(
+                "ledger", {"score_day": part}))
+            if book is not None:
+                self._score_day = book
             score = stored.get("operation_score")
             if isinstance(score, (int, float)) and np.isfinite(score):
                 self._operation_score = float(np.clip(score, 0.0, 100.0))
