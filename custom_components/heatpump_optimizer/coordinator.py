@@ -9654,8 +9654,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     async def async_set_hybrid_source(self, enabled: bool | None = None, manual: bool | None = None,
                                       *, refresh: bool = True) -> None:
         """Persist the hybrid source's two switches (#4001): the only writer of that store."""
-        await hybrid_source.set_flags(self, getattr(self, "_ctx", self)._config, boost.session_restored(self),
-                                      enabled=enabled, manual=manual, refresh=self.async_request_refresh if refresh else None)
+        await boost.set_hybrid_source(self, getattr(self, "_ctx", self)._config, enabled=enabled, manual=manual,
+                                      refresh=self.async_request_refresh if refresh else None)
 
     # Closed-loop accuracy and the defrost derate (items 11, 14)
     def _current_humidity(self) -> float | None:

@@ -52053,7 +52053,6 @@ from heatpump_optimizer import button as _rc2_button  # noqa: E402
 from heatpump_optimizer import climate as _rc2_climate  # noqa: E402
 from heatpump_optimizer import datetime as _rc2_dt  # noqa: E402
 from heatpump_optimizer import switch as _rc2_switch  # noqa: E402
-from heatpump_optimizer import hybrid_source as hybrid_mod  # noqa: E402
 import re as _rc2_re  # noqa: E402
 from operator import attrgetter as _rc2_attrgetter  # noqa: E402
 from datetime import datetime as _rc2_datetime, timedelta as _rc2_td  # noqa: E402
@@ -52182,8 +52181,7 @@ async def _rc2_prelude(coord, what, value):
         coord._apply_house_heat_loss_scale(value)
         await coord._async_save_thermal_learning()
     elif isinstance(what, str) and what.startswith("hybrid-"):
-        await hybrid_mod.set_flags(coord, coord._config, boost_mod.session_restored(coord),
-                                   **{what.removeprefix("hybrid-"): value})
+        await boost_mod.set_hybrid_source(coord, coord._config, **{what.removeprefix("hybrid-"): value})
     elif what == "extheat-ignore":
         boost_mod.held_for(coord).ignore_extheat_block = value
         await boost_mod.persist(coord)
@@ -105346,6 +105344,7 @@ async def _hy_restart(cfg, raw=_hy.STORE_VERSION, write=None):
     key = f"heatpump_optimizer_{entry.entry_id}_hybrid_source"
     if raw is not _hy.STORE_VERSION:
         _hy_disk._DISK[key] = raw
+        _hy_disk._VERSIONS[key] = 1  # written by part 3a's release: a version bump must migrate it
     first = HeatPumpOptimizerCoordinator(FakeHass(), entry)
     await boost_mod.restore_session(first, first._adopt_away_override, first._config, first._entity_state)
     if write:
@@ -105385,7 +105384,8 @@ def _hy_switches(cfg):
     entry = FakeEntry(data=dict(c._config), entry_id="hy_sw")
     entry.runtime_data = c
     _asyncio.run(_hy_sw.async_setup_entry(c.hass, entry, lambda ents: added.extend(ents)))
-    return sorted(type(e).__name__ for e in added if type(e).__name__.startswith("Hybrid"))
+    return sorted((type(e).__name__, e._attr_translation_key, e._attr_unique_id) for e in added
+                  if type(e).__name__.startswith("Hybrid"))
 
 
 async def _hy_toggle():
@@ -105402,9 +105402,10 @@ async def _hy_toggle():
                         (_hy_sw.HybridSourceSwitch, "async_turn_on"), (_hy_sw.HybridManualSwitch, "async_turn_off")):
         ent = cls(c, entry)
         ent.hass = c.hass
-        ent.async_write_ha_state = lambda: None
+        written = []
+        ent.async_write_ha_state = lambda: written.append(True)
         await getattr(ent, action)()
-        seen.append((ent.is_on, _hy.flags_of(c)))
+        seen.append((ent.is_on, _hy.flags_of(c), bool(written)))
     await c.async_set_hybrid_source(manual=True)
     return seen, len(refreshed), _hy.flags_of(c)
 
@@ -105412,14 +105413,19 @@ async def _hy_toggle():
 _hy_tg = _asyncio.run(_hy_toggle())
 R.check(
     "each hybrid switch writes its own flag through async_set_hybrid_source and reads it back; "
-    "the switch publishes without awaiting the refresh, the setter's default refresh runs once",
-    _hy_tg == ([(False, _HY_F(enabled=False)), (True, _HY_F(enabled=False, manual=True)),
-                (True, _HY_F(manual=True)), (False, _HY_F())], 1, _HY_F(manual=True)),
+    "the switch publishes its state at once without awaiting the refresh, the setter's default "
+    "refresh runs once",
+    _hy_tg == ([(False, _HY_F(enabled=False), True), (True, _HY_F(enabled=False, manual=True), True),
+                (True, _HY_F(manual=True), True), (False, _HY_F(), True)], 1, _HY_F(manual=True)),
     f"{_hy_tg}",
 )
 R.check(
-    "the two hybrid switches exist only with the mode configured",
-    _hy_switches({}) == [] and _hy_switches(_HY_CFG) == ["HybridManualSwitch", "HybridSourceSwitch"],
+    "the two hybrid switches exist only with the mode configured, each under its own translation "
+    "key and registry key",
+    _hy_switches({}) == []
+    and [(n, k, u.rsplit("_", 2)[-2:]) for n, k, u in _hy_switches(_HY_CFG)] == [
+        ("HybridManualSwitch", "hybrid_manual", ["hybrid", "manual"]),
+        ("HybridSourceSwitch", "hybrid_source", ["hybrid", "source"])],
     f"off={_hy_switches({})} on={_hy_switches(_HY_CFG)}",
 )
 

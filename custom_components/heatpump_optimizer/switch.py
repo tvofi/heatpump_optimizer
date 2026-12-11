@@ -303,7 +303,7 @@ class HybridSourceSwitch(_KeyedSwitch):
 
     @property
     def is_on(self) -> bool:
-        return bool(getattr(hybrid_source.flags_of(self.coordinator), self._flag))
+        return hybrid_source.flags_of(self.coordinator).enabled
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.async_set_hybrid_source(**{self._flag: True}, refresh=False)
@@ -320,3 +320,7 @@ class HybridManualSwitch(HybridSourceSwitch):
     _attr_translation_key = "hybrid_manual"
     _unique_key = "hybrid_manual"
     _flag = "manual"
+
+    @property
+    def is_on(self) -> bool:
+        return hybrid_source.flags_of(self.coordinator).manual

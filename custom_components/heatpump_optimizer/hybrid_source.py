@@ -1,21 +1,19 @@
 """The hybrid second heat source's state: its two switches, their store and its availability.
 
-Outside request #4001 (Markus8510), design 558aa60aa6 section 3. The flags
-live in a per-coordinator side table, written only through
-``coordinator.async_set_hybrid_source`` and persisted through
-``store.save_held`` / ``store.load_mapping`` as ``away.py`` persists its
-override. Nothing here reads an entity: the coordinator passes the read.
-A mode that is not configured neither reads nor writes the store.
+Outside request #4001 (Markus8510), design 558aa60aa6 section 3. Pure: the
+flags live in a per-coordinator side table, written only through
+``coordinator.async_set_hybrid_source``; ``boost.py`` persists and restores
+them with the session's other held switches, so this module reaches no
+Home Assistant import. Nothing here reads an entity: the coordinator passes
+the read.
 """
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 from weakref import WeakKeyDictionary
 
-from .const import DOMAIN
-from .store import QuarantiningStore, load_mapping, save_held
 
 #: The mode's keys (part 3b offers them): the mode, the entity saying the
 #: source is enabled for the season, and whether the source owns hot water.
@@ -24,7 +22,6 @@ CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY = "hybrid_source_availability_entity"
 CONF_HYBRID_SOURCE_OWNS_DHW = "hybrid_source_owns_dhw"
 
 STORE_VERSION = 1
-_WHAT = "hybrid source flags"
 
 #: Why the source is not available this cycle (``availability_reason``).
 REASON_DISABLED = "disabled"
@@ -61,10 +58,6 @@ def flags_of(coord: Any) -> HybridFlags:
     return _FLAGS.get(coord, HybridFlags())
 
 
-def _store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
-    return QuarantiningStore(coord.hass, STORE_VERSION, f"{DOMAIN}_{coord.entry.entry_id}_hybrid_source", lead=None)
-
-
 def flags_from(raw: Mapping[str, Any] | None) -> HybridFlags:
     """The stored flags; a missing, unreadable or predating field reads as its default."""
     raw = raw or {}
@@ -73,31 +66,21 @@ def flags_from(raw: Mapping[str, Any] | None) -> HybridFlags:
                        manual=manual if isinstance(manual, bool) else False)
 
 
-async def set_flags(
-    coord: Any, config: Mapping[str, Any] | None, restored: Awaitable[object], *,
-    enabled: bool | None = None, manual: bool | None = None, refresh: Callable[[], Awaitable[object]] | None = None,
-) -> None:
-    """Publish the changed flags on ``coord`` once ``restored`` lands, persist them whole, then ``refresh``.
-
-    An unconfigured mode writes nothing.
-    """
-    await restored
-    if not configured(config):
-        return
-    old = flags_of(coord)
-    flags = replace(old, enabled=old.enabled if enabled is None else bool(enabled),
-                    manual=old.manual if manual is None else bool(manual))
+def adopt(coord: Any, flags: HybridFlags) -> HybridFlags:
+    """Publish ``flags`` as ``coord``'s live flags."""
     _FLAGS[coord] = flags
-    await save_held(coord, _WHAT, lambda: _store(coord).async_save(
-        {"enabled": flags.enabled, "manual": flags.manual}))
-    if refresh is not None:
-        await refresh()
+    return flags
 
 
-async def restore_flags(coord: Any, config: Mapping[str, Any] | None) -> None:
-    """Load the stored flags onto ``coord``; an unconfigured mode reads nothing."""
-    if configured(config):
-        _FLAGS[coord] = flags_from(await load_mapping(_store(coord), _WHAT))
+def changed(flags: HybridFlags, enabled: bool | None, manual: bool | None) -> HybridFlags:
+    """``flags`` with each given switch set; ``None`` keeps it."""
+    return replace(flags, enabled=flags.enabled if enabled is None else bool(enabled),
+                   manual=flags.manual if manual is None else bool(manual))
+
+
+def payload(flags: HybridFlags) -> dict[str, bool]:
+    """The stored record (``store.DOMAINS["hybrid_source"]``)."""
+    return {"enabled": flags.enabled, "manual": flags.manual}
 
 
 def availability_reason(
