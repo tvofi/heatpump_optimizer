@@ -32,12 +32,11 @@ SLAB_SEED_MAX_ABOVE_ROOM_K: Final = 12.0
 #: The issue raised while a reading is refused for its level, naming the sensor.
 ISSUE_FLOOR_RETURN_IMPLAUSIBLE: Final = "floor_return_implausible"
 
-#: The oldest kept estimate restored (#4239), in slab time constants. Home
-#: Assistant down does not stop the pump, whose own controller heats on
-#: unmodelled; within one ``tau`` the modelled relaxation still holds most of
-#: the saved excess over the zone, past it that unmodelled heat has had the
-#: slab's whole response time to move it, so the record bounds nothing the
-#: room + 1 K seed does not.
+#: The oldest kept estimate restored (#4239), in slab time constants. While
+#: Home Assistant is down the pump's own controller still heats, unmodelled.
+#: Within one ``tau`` the modelled relaxation still holds most of the saved
+#: excess over the zone. Past it, that unmodelled heat has had the slab's whole
+#: response time to move it, so the record bounds nothing the seed does not.
 KEPT_MAX_AGE_TAU: Final = 1.0
 
 REFUSED_ABOVE_ROOM: Final = "above_room"

@@ -2,11 +2,11 @@
 
 With no accepted floor-return reading, the first cycle of every setup seeded
 the slab at room + 1 K, on a restart and on a reload alike, whatever the
-running install had estimated. One :class:`SlabKeep` per coordinator with its
-own ``QuarantiningStore`` (``room_record.py``'s glue beside a pure rule): the
-last estimate and the instant it held, noted every cycle, saved every
-:data:`SAVE_EVERY_H` and at unload, read by the first cycle that has no
-better seed. Whether a saved estimate may seed, and what it reads after the
+running install had estimated. One :class:`SlabKeep` per coordinator holds the
+last estimate and the instant it held, in its own ``QuarantiningStore``: glue
+beside a pure rule, as ``room_record.py`` is. It is noted every cycle, saved
+every :data:`SAVE_EVERY_H` and at unload, and read by the first cycle that has
+no better seed. Whether a saved estimate may seed, and what it reads after the
 offline interval, is :func:`slab_seed.kept`'s.
 """
 from __future__ import annotations
@@ -27,9 +27,9 @@ __all__ = ["SlabKeep"]
 _LOGGER = logging.getLogger(__name__)
 
 SLAB_STATE_STORE_VERSION = 1
-#: Saved hourly and at unload: a restart or a reload writes it at unload, so
-#: the hour bounds only a crash, inside the restore's age bound at the
-#: default slab (6.25 h), for one small file a cycle in four at 15 minutes.
+#: Saved hourly and at unload. A restart or a reload writes it at unload, so
+#: the hour bounds only a crash, inside the restore's age bound (6.25 h at the
+#: default slab). The cost is one small file every fourth 15-minute cycle.
 SAVE_EVERY_H = 1.0
 
 
