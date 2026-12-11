@@ -1,41 +1,31 @@
-Fix review: blocked ea38194d4fd18fb3a171143bbc639c141f1f2339 class-open: axis d12 unenumerated (e.g. minimum unset x gate-held flow set-point, pump running on its own: learned idle = running draw, uncapped threshold drops every run)
+Fix review: blocked 83b46847f888701361375f281b0da48905aa514e class-open: axis d12 unenumerated (e.g. minimum unset x gate-held flow set-point, pump running on its own: learned idle = running draw, uncapped threshold drops every run)
 
-bus-nonce: db89c2d296f903deb1d3240472fc9c7d
+bus-nonce: f4d2a18d9fa1877a0f7bdb8463f795f3
+
+Round: 2 (a later round over the reviewed head ea38194d4fd18fb3a171143bbc639c141f1f2339; scope: delta).
 
 ## Block
 
-This is round 1 of review for #4226, at head `ea38194d4fd18fb3a171143bbc639c141f1f2339`.
+The previous verdict's block is unresolved. The delta `ea38194d4f..83b46847f8` consists of three main merges plus `97f376f630`, which only lowers the features.py freeze cap. Within the PR's own three-dot diff, the lines under `custom_components/` and `tests/features_actuation.py` are byte-identical to the reviewed head. `review_carry.py` prints `FRESH-REVIEW` only because `tests/features.py` was reformatted.
 
-The body rejects alternative (b) because "a gate-held flow-set-point install whose pump runs on its own learns an idle at its running draw. Uncapped, that idle would raise the threshold over the minimum and stop counting every real start". The head still ships that uncapped rule whenever the configured minimum is 0, because of `cfg_min > 0.0 else standby` in `draw_range.meter_on_kw`. A minimum of 0 is reachable:
-- `config_flow.py:1850` offers `_number(0, 10, 0.5, 'kW')`.
-- `_power_errors` refuses only min > max.
-- `thermal_model.py:752` handles a minimum of 0 explicitly.
+`draw_range.meter_on_kw` still ends `min(standby, cfg_min) if cfg_min > 0.0 else standby`. So at a configured minimum of 0, which `config_flow.py` accepts (`_number(0, 10, ...)`), a gate-held flow-set-point install whose pump runs on its own learns its idle at the running draw. The threshold is then uncapped above that draw. This is the regression the body itself gives as its reason for rejecting alternative (b).
 
-The gate learner (`is_idle_reading`, `draw_range.py:1031`) takes no minimum and no bound on the draw, so the cap the plan-idle surface gets from `is_plan_idle_reading` never applies there.
+The body does not answer the block: it neither names this row nor disposes of it.
 
-Measured with the reviewer's probe `ev/probe_min0.py`, output in `ev/probe_min0.out`. The probe drives `draw_range.fold` 12 times with a gate-held command (written_c = gate_c), no ask, and a 2.0 kW draw, then classes a 2.0 kW run:
-- Head, minimum 0: learned idle 2.0, threshold 2.500, the 2.0 kW run is **not counted**.
-- Base `12c3eaaad8`, minimum 0: threshold 0.100, the run is counted.
-- Head and base, minimum 0.8: the run is counted (capped at 0.8).
+Re-measured at this head with the previous round's probe (`ev/probe_min0.py`, the reviewer's build, out in `ev/probe_min0_head.out`):
+- `min=0.0 learned_idle=2.0 threshold=2.500 2.0kW-run-counted=False`
+- `min=0.8 learned_idle=2.0 threshold=0.800 2.0kW-run-counted=True` (control)
 
-The start counter (`running_signal.source`) and the arbiter's ledger (`ran_kw`) both read this threshold. On that install every real run of the pump stops counting, which is the regression the body names under (b), reached on the unset-minimum row.
+The base `12c3eaaad8` read 0.100 at minimum 0, and the run counted there (previous round, `probe/rev-4226-db89c2d2:ev/probe_min0.out`).
 
-`_MS_MATRIX` row `(0.0, 0.4)` pins the uncapped value on a hand-fed `DrawRange` and never drives the gate learner. So the reachable row (minimum unset x flow-set-point gate x pump that runs on its own) is neither enumerated nor tested.
-
-A repair needs that row tested through `fold`, with a bound that holds when no minimum is configured. Options include "no raise without a configured minimum" or a bound in the gate learner. The fixer chooses, and the D12 matrix gains the row.
+What would release the block:
+- a bound that holds with no minimum configured, for example learning no raise without a configured minimum, or a bound in the gate learner;
+- a `_MS_MATRIX` row that drives `fold` on the flow-set-point surface at minimum 0 with an idle at a running draw, expecting the run to count.
 
 ## Evidence
 
-- RESULT: `tests/features_actuation.py` at the head: `ALL 127 FEATURE CHECKS (ACTUATION SEAM) PASSED`.
-- RESULT: reviewer's semantic mutants (`ev/mut.sh`, `ev/semantic_mutants.txt`), each run on `tests/features_actuation.py`, all killed:
-  - `coord_no_idle`: 1 failed.
-  - `ran_kw_no_idle`: 1 failed.
-  - `no_cap`: 1 failed.
-  - `margin_one`: 3 failed.
-  - `cap_always`: 1 failed.
-  The mutation proof the body claims holds for the rule as written.
-- RESULT: the round note's vacuous probe, at merge base `6ece58f66e` (`ev/vacuous_probe.txt`), printed rule A 0, B 0, C 1: `coordinator.py:3577`. The body measures that line as `coordinator.py:3572 LINE_REVERT`, its pre-merge line number, plus the semantic `signal_old_threshold`. Reverting line 3577 to its base text is killed by `features_actuation.py` with a TypeError (`ev/mutant_coord3577.txt`), and `coord_no_idle` above is its semantic kill. Carry: dismissed: evidence, not a finding
-- RESULT: `git merge-tree --write-tree origin/main <head>` exits 0 with tree `a723a1fb23`, so there is no conflict (`ev/merge_tree.txt`).
-- RESULT: the three-dot diff leaves `VERSION`, the manifest version, the notes heading and both claim files untouched.
-- RESULT: CI at this head: `merge_train.py classify` still prints `rc=3 WAIT ... pending: gate red: none` (`ev/classify.txt`). The block is on code and does not turn on CI.
-- The finder's command (`finder.py`) and the companion (`probe.py`) are out of tree, so they are the fixer's builds, not committed harnesses. The `_MS_MATRIX` block is the in-tree form of the companion's table. I did not re-run either script. Carry: dismissed: the companion's table lands in tree as _MS_MATRIX in tests/features_actuation.py, and the re-cut extends that same block
+- RESULT: `tests/features_actuation.py` at this head prints `ALL 127 FEATURE CHECKS (ACTUATION SEAM) PASSED` (`ev/features_actuation_head.txt`). The suite passes while the reachable row above is broken.
+- RESULT: production and actuation-test diff unchanged since ea38194d4f, so the previous round's mutation results (all semantic mutants killed) still describe this code. I did not re-run them.
+- RESULT: `git merge-tree --write-tree origin/main 83b46847f8` gives rc 0 and tree `a0166d1dd4`, so there is no conflict (`ev/merge_tree.txt`).
+- RESULT: the three-dot diff leaves `VERSION`, the manifest, `RELEASE_NOTES.md` and both claim files untouched.
+- RESULT: CI: `merge_train.py classify` prints `WAIT ... pending: gate red: none`, rc 3 (`ev/classify.txt`). The block is on code and does not turn on CI. `review_packet.py` could not read the live head (GraphQL 403 from this session), so I read the head from the REST API instead: `83b46847f8`, state open.
