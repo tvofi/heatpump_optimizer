@@ -13,7 +13,7 @@ codeql id=149808954359 skipped
 codeql / Analyze (actions) id=149809232676 success
 codeql / Analyze (javascript-typescript) id=149809232755 success
 codeql / Analyze (python) id=149809232742 success
-gate id=149826533866 success
+gate id=149809876524 failure
 governance id=149808955575 skipped
 governance / env-matrix id=149809232447 success
 governance / instrument-self-tests id=149809232668 success
@@ -24,9 +24,9 @@ hassfest id=149808954473 skipped
 hassfest / hassfest id=149809232436 success
 kernel-points id=149809235182 skipped
 pr-contract id=149809877799 skipped
-pr-contract / pr-contract id=149820704492 success
+pr-contract / pr-contract id=149820704492 queued
 prelude id=149808462343 success
-sweep-self id=149829793503 skipped
+sweep-self id=149810565560 skipped
 tests id=149808954831 skipped
 tests / arch-instrument id=149809948579 success
 tests / briefs id=149809232683 success
@@ -54,6 +54,8 @@ validate / validate-hacs id=149809232451 success
 
 ## Refusals
 head-ready: not ready at stage review: unread: classify unreadable (rc 2): REFUSE head: could not read #4235's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).
+red-unanswered: concluded red check `gate` is not named in ## Red checks
+required-red: required context `gate` concluded failure at d1203b50c7d6eccd00631e7d2b34a4ec8a6e01b4 (merge_train.py classify --pr reads RED classify unreadable (rc 2): REFUSE head: could not read #4235's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).)
 
 ## Advisories
 none

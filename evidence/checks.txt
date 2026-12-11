@@ -1,9 +1,0 @@
-VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0 (0 line revert(s), 0 hand-owed)
-DELIVERY STATUS OK — 0 rowed, 2 pending, 0 overdue (overdue at 12 commits)
-  pending  #4238 1a856f0 0 commit(s) since — R11-HOTFIX-FEATURES-FREEZE: tests/features.py back under
-  pending  #4202 9fcab2c 1 commit(s) since — R11-OUTSIDE-HYBRID-SOURCE-P2: r11 outside hybrid source 
-
-This check is NOT a required context and a red here blocks no merge. Pending is the ordinary state: the protocol writes rows in batches, and only OVERDUE means a batch has stopped being drained.
-AUTOMERGE REFUSE #4235: #4164: the row is not the API's facts (merge `eb3ee67`, title 'R11-SEAM-docs: the documentation brought to the code'); expected '- [#4164](https://github.com/tvofi/heatpump_optimizer/pull/4164) — **merged `eb3ee67`**, R11-SEAM-docs: the documentation brought to the code'
-b7df2b5235be0d551817527b78cfb7f5dd8b19e4
-merge-tree rc=0
