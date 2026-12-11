@@ -105388,6 +105388,35 @@ def _hy_switches(cfg):
     return sorted(type(e).__name__ for e in added if type(e).__name__.startswith("Hybrid"))
 
 
+async def _hy_toggle():
+    c = _hy_coord_of(**_HY_CFG)
+    refreshed = []
+
+    async def _refresh():
+        refreshed.append(True)
+
+    c.async_request_refresh = _refresh
+    entry = FakeEntry(data=dict(c._config), entry_id="hy_toggle")
+    seen = []
+    for cls, action in ((_hy_sw.HybridSourceSwitch, "async_turn_off"), (_hy_sw.HybridManualSwitch, "async_turn_on"),
+                        (_hy_sw.HybridSourceSwitch, "async_turn_on"), (_hy_sw.HybridManualSwitch, "async_turn_off")):
+        ent = cls(c, entry)
+        ent.hass = c.hass
+        ent.async_write_ha_state = lambda: None
+        await getattr(ent, action)()
+        seen.append((ent.is_on, _hy.flags_of(c)))
+    await c.async_set_hybrid_source(manual=True)
+    return seen, len(refreshed), _hy.flags_of(c)
+
+
+_hy_tg = _asyncio.run(_hy_toggle())
+R.check(
+    "each hybrid switch writes its own flag through async_set_hybrid_source and reads it back; "
+    "the switch publishes without awaiting the refresh, the setter's default refresh runs once",
+    _hy_tg == ([(False, _HY_F(enabled=False)), (True, _HY_F(enabled=False, manual=True)),
+                (True, _HY_F(manual=True)), (False, _HY_F())], 1, _HY_F(manual=True)),
+    f"{_hy_tg}",
+)
 R.check(
     "the two hybrid switches exist only with the mode configured",
     _hy_switches({}) == [] and _hy_switches(_HY_CFG) == ["HybridManualSwitch", "HybridSourceSwitch"],
