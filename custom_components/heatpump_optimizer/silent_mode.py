@@ -71,6 +71,8 @@ def caps(
     weekday when the spec names days. Inside a window the ceiling is
     ``max(fraction, CAPACITY_FLOOR_FRACTION) * p_max``; outside it, nameplate.
     """
+    # An early-out before the step walk: a fraction of 1.0, a zero nameplate or
+    # an empty horizon would cap nothing anyway; a negative horizon would raise.
     if fraction >= 1.0 or p_max <= 0.0 or n_steps <= 0:
         return None
     if not windows and weekly is None:

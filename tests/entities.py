@@ -746,9 +746,16 @@ R.check(
     f"_OPTION_PAGES has {len(config_flow._OPTION_PAGES)}, "
     f"strings name {len(_page_labels)}",
 )
-_missing_labels = [label for label in _page_labels if label not in readme]
+# The page-by-page table has one home, docs/configuration.md's "Changing
+# settings later" section, which the README links (R11-SEAM-docs, one home
+# per fact); the labels are read there, table rows only.
+_cfg_text = Path("docs/configuration.md").read_text()
+_cfg_later = _cfg_text.split("\n## Changing settings later", 1)[-1].split("\n## ", 1)[0]
+_cfg_rows = {_row.split("|")[1].strip() for _row in _cfg_later.splitlines() if _row.startswith("| ")}
+_missing_labels = [label for label in _page_labels if label not in _cfg_rows]
 R.check(
-    "the README names every options page by its real menu label",
+    "the README links the options-page table, and it names every options page by its real menu label",
+    "./docs/configuration.md#changing-settings-later" in readme and
     not _missing_labels,
     ", ".join(_missing_labels[:8]),
 )
@@ -4238,7 +4245,13 @@ def _p2_registry(sources):
                  lambda n: getattr(n.func, "id", getattr(n.func, "attr", None))
                  == "normalize_power_kw"),
              owners=["inputs.py::state_power_kw", "inputs.py::InputReader.read_power_kw"],
-             dispositions={}),
+             dispositions={
+                 "external_heat.py::reading_of":
+                     "the external-heat slot's reading, already read, finite and "
+                     "staleness-gated by InputReader.read, converted by its own unit "
+                     "only to test the 100 W on threshold (#4001); a slot that may "
+                     "hold a temperature cannot go through read_power_kw",
+             }),
         # D8-s1-01 (R10-ARCH-SHAPES): the draw above which a channel counts as
         # heating is thermal_model.CHANNEL_ACTIVE_KW, and whether a channel heats
         # at a step is channel_heating_steps (its own draw above the line, on

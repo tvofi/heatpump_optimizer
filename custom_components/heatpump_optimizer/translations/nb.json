@@ -529,8 +529,32 @@
     "system_identification_disabled": {
       "message": "Systemidentifisering er slått av for {entry_ids}: slå på \"Tillat et engangs måleeksperiment\" i alternativene for å aktivere det"
     },
-    "system_identification_not_armed": {
-      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: {reason}"
+    "system_identification_not_armed_running": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: et eksperiment er allerede aktivert eller i gang"
+    },
+    "system_identification_not_armed_sweep_no_flow": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: det finnes ikke noe turvannssettpunkt med målt strømning å kjøre gjennom"
+    },
+    "system_identification_not_armed_sweep_narrow": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: det konfigurerte effektbåndet er for smalt til en gjennomkjøring"
+    },
+    "system_identification_not_armed_slab_unconfigured": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: gulvplatens konstanter er ikke konfigurert; tilpasningen med to tilstander for gulvplaten kan ikke startes på dette anlegget"
+    },
+    "system_identification_not_armed_cannot_arm": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: eksperimentet kan ikke aktiveres nå"
+    },
+    "system_identification_not_armed_converged_no_flow": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: huset er allerede innlært, og det finnes ikke noe turvannssettpunkt med målt strømning å prøve taket med"
+    },
+    "system_identification_not_armed_fit_recent_no_flow": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: kjørte for {fit_days} dager siden; venter på minst {fit_min_days} dager, og det finnes ikke noe turvannssettpunkt med målt strømning å prøve taket med"
+    },
+    "system_identification_not_armed_converged_probe_recent": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: huset er allerede innlært; takprøven kjørte for {probe_days} dager siden, venter på minst {probe_min_days} dager"
+    },
+    "system_identification_not_armed_fit_recent_probe_recent": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: kjørte for {fit_days} dager siden; venter på minst {fit_min_days} dager; takprøven kjørte for {probe_days} dager siden, venter på minst {probe_min_days} dager"
     },
     "simulate_plan_failed": {
       "message": "Hva-hvis-simuleringen kunne ikke kjøre for {entry_ids}"
@@ -1125,6 +1149,7 @@
           "heat_pump_cop_partload_derate": "Tap i varmepumpens COP ved maks effekt",
           "heat_pump_cop_map": "Ytelseskart for varmepumpen (COP)",
           "heat_pump_cop_map_includes_defrost": "Kartets verdier inkluderer avriming",
+          "cop_learning_enabled": "Lær COP-korreksjonen fra målinger",
           "after_save": "Etter lagring"
         },
         "data_description": {
@@ -1139,6 +1164,7 @@
           "heat_pump_cop_partload_derate": "Andelen effektivitet som går tapt ved å kjøre på maks effekt i stedet for minste effekt, som en brøk (0,1 = 10 %). Større varmestrømmer krever større temperaturforskjeller over varmevekslerne. 0 holder effekt utenfor COP-en; typiske luft-til-vann-enheter taper 0,05 til 0,15. En varmemåler trengs ikke. Hold den under bånd / (bånd + maks effekt), der bånd er maks minus minste effekt, ellers ville varmen falle når effekten stiger.",
           "heat_pump_cop_map": "Valgfritt. Erstatter den nominelle COP-kurven med varmepumpens egne tall. Første linje: utetemperaturer i °C. Deretter én linje per turtemperatur: turtemperaturen i °C, så COP ved hver utetemperatur. Skill med mellomrom, tabulatorer eller semikolon. Tomt bruker nominell COP. Endring av kartet starter den lærte COP-korreksjonen på nytt.",
           "heat_pump_cop_map_includes_defrost": "På når tallene allerede inneholder avrimingstap, slik EN 14511-tabeller og målte tall gjør; da brukes ikke det lærte avrimingstapet i tillegg. Av for en tabell for stasjonær drift.",
+          "cop_learning_enabled": "På som standard: COP-en planen bruker korrigeres med en faktor som læres fra effektmåleren, en varmemåler eller en COP-sensor. Av læres ingenting, og planen bruker kartet ditt eller nominell COP ved den innstilte COP-skalaen; slås den på igjen, begynner læringen på nytt.",
           "after_save": "Lagring skrives umiddelbart; dette velger hvor dialogen går videre."
         }
       },
@@ -1301,6 +1327,9 @@
               "heat_pump_power_source": "Effektmåler for varmepumpen: måler eller anslag",
               "heat_pump_thermal_power_source": "Termisk effektmåler for varmepumpen: måler eller anslag",
               "heat_meter_sees_dhw": "Varmeavlesningen (måler eller strømningssensor) dekker varmtvann",
+              "heat_pump_cop_entity": "COP-sensor for varmepumpen (valgfritt)",
+              "heat_pump_cop_source": "COP-sensor for varmepumpen: måler eller anslag",
+              "heat_pump_cop_sees_dhw": "COP-sensoren omfatter varmtvann",
               "house_power_entity": "Effektmåler for hele huset (valgfritt)"
             },
             "data_description": {
@@ -1311,6 +1340,9 @@
               "heat_pump_power_source": "Om effektmåleren er en ekte måler eller et tall pumpen eller dens integrasjon anslår, for eksempel en \"Estimated Power Draw\"-sensor. Alle lærere trener på begge; bare målt varme over målt effekt vises og vurderes som en målt COP. Auto leser en entitet hvis id inneholder \"estimat\" som et anslag.",
               "heat_pump_thermal_power_source": "Om den termiske effektmåleren er en ekte varmemåler eller et tall pumpen eller dens integrasjon anslår, for eksempel en \"Estimated Heating Output\"-sensor. Et anslag trener lærerne, men gir aldri en målt COP. Auto leser en entitet hvis id inneholder \"estimat\" som et anslag.",
               "heat_meter_sees_dhw": "Slå på bare hvis varmeavlesningen også måler varmen som sendes til varmtvannstanken: varmeenergimåleren, ellers den termiske effektmåleren, ellers vannstrømsensoren, plassert foran omkoblingsventilen. Av registrerer varmtvannskjøringer ingen målt COP.",
+              "heat_pump_cop_entity": "En sensor med varmepumpens øyeblikkelige COP, for eksempel en hjelper som deler en varmemålers avlesning med en effektmålers. Den må være COP akkurat nå, ikke et døgn- eller akkumulert tall. Når den er satt, er den den eneste kilden den lærte COP-korreksjonen og helseovervåkingen leser, foran enhver varmemåler; avlesninger utenfor 0,5 til 10 ignoreres. Krever varmepumpens effektmåler eller en varmeenergimåler.",
+              "heat_pump_cop_source": "Om COP-sensoren beregnes fra virkelige målere eller er pumpens eget anslag. Et anslag trener fortsatt COP-korreksjonen, men vurderes ikke som en målt COP. Auto leser en entitet hvis id inneholder \"estimat\", som et anslag.",
+              "heat_pump_cop_sees_dhw": "Slå på bare hvis COP-sensorens tall også omfatter varmtvannskjøringer. Av registrerer varmtvannskjøringer ingen målt COP. Ikke angitt følger den varmeavlesningens varmtvannsinnstilling.",
               "house_power_entity": "Totalt forbruk ved måleren. En kapasitetstariff faktureres for hele huset, ikke for varmepumpen alene, så uten dette er toppen optimalisereren unngår bare en del av den virkelige."
             }
           },
@@ -1703,6 +1735,7 @@
       "dhw_window_too_short": "Et varmtvannstidsrom er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom kan falle mellom to trinn og aldri tre i kraft.",
       "freq_control_needs_number": "Styr skriver frekvensen gjennom en number-entitet. Velg en, eller la modusen stå på observer: en frekvenssensor alene kan bare observeres.",
       "flow_meter_needs_probes": "En vannstrømsensor trenger begge varmepumpens sensorer for tur- og returtemperatur, på samme vann. Sett dem på varmepumpesiden, eller fjern vannstrømsensoren.",
+      "cop_entity_needs_power": "En COP-sensor trenger varmepumpens effektmåler eller en varmeenergimåler for å vekte avlesningene sine. Angi en, eller tøm COP-sensoren.",
       "house_flow_meter_needs_probes": "En vannstrømsensor for huskretsen trenger både huskretsens sensor for tur- og returtemperatur, på samme vann. Sett dem, eller fjern vannstrømsensoren for huskretsen.",
       "house_flow_meter_direct_slab": "En vannstrømsensor for huskretsen kan ikke brukes der gulvet tar tankvann forbi ventilen: bare radiatorenes vann ville passere den. Fjern vannstrømsensoren for huskretsen.",
       "silent_mode_window_too_short": "Et tidsrom for stille modus er kortere enn {min_window_minutes} minutter. Planen lages i trinn på {min_window_minutes} minutter, så et kortere tidsrom kan falle mellom to trinn og aldri tre i kraft.",

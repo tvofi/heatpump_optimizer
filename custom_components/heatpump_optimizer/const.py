@@ -1992,6 +1992,10 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
     CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: WATER_RANGE_C,
     CONF_EXTERNAL_HEAT_ENTITY: FLUE_RANGE_C,
 }
+#: Slots offered for a quantity other than a temperature. Their window gates
+#: a temperature or a unitless reading only. A boiler power sensor at 12000 W
+#: in the external-heat slot is a reading, not a fault code (#4001).
+INPUT_RANGE_TEMPERATURE_ONLY: Final = frozenset({CONF_EXTERNAL_HEAT_ENTITY})
 
 
 # --- Entity families (N-name-sort barrier, #1760) ---------------------------

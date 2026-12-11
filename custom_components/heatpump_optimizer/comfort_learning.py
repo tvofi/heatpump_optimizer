@@ -220,6 +220,13 @@ class ComfortLearner:
         )
         if not isinstance(data, dict):
             return learner
+        # The override history and the decay clock are observations, not the
+        # estimator: an estimator reset below keeps them, and a bad row costs
+        # only itself.
+        learner.last_update = stored_instant(data.get("last_update"))
+        history = data.get("history")
+        if isinstance(history, list):
+            learner.history = [h for h in history if _readable_row(h)][-40:]
         raw_configured = data.get("configured_weight")
         stored_configured: float | None = None
         # Narrowing first is not the same function as converting and catching:
@@ -247,16 +254,25 @@ class ComfortLearner:
         if stored_configured is None or abs(stored_configured - configured_weight) > 1e-6:
             return learner
         try:
-            learner.learned_weight = float(np.clip(  # the update path's own clip
+            weight = float(np.clip(  # the update path's own clip
                 float(data.get("learned_weight", configured_weight)), COMFORT_WEIGHT_MIN, COMFORT_WEIGHT_MAX))
-            learner.evidence = float(data.get("evidence", 0.0))
-            learner.overrides = max(0, int(data.get("overrides", 0)))
+            evidence = float(data.get("evidence", 0.0))
+            overrides = max(0, int(data.get("overrides", 0)))
         except (TypeError, ValueError, OverflowError):
-            return cls(
-                configured_weight=configured_weight, learned_weight=configured_weight
-            )
-        learner.last_update = stored_instant(data.get("last_update"))
-        history = data.get("history")
-        if isinstance(history, list):
-            learner.history = [h for h in history if isinstance(h, dict)][-40:]
+            return learner
+        learner.learned_weight, learner.evidence, learner.overrides = weight, evidence, overrides
         return learner
+
+
+#: The fields ``record_override`` writes into one history row, beside its stamp.
+_ROW_NUMBERS = ("delta_c", "indoor_temp", "planned_setpoint", "relative_price")
+
+
+def _readable_row(row: Any) -> bool:
+    """Whether a stored history row is one ``record_override`` could have written."""
+    if not isinstance(row, dict) or stored_instant(row.get("t")) is None:
+        return False
+    return all(
+        isinstance(v := row.get(k), (int, float)) and not isinstance(v, bool) and np.isfinite(v)
+        for k in _ROW_NUMBERS
+    )

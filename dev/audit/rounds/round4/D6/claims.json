@@ -373,7 +373,7 @@
   "source": "manifest.json",
   "claim": "manifest version equals VERSION",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented='10.3.0' measured='10.3.0'",
+  "result": "documented='10.3.1' measured='10.3.1'",
   "verdict": "true",
   "truth": ""
  },
@@ -965,9 +965,9 @@
  {
   "id": "C108",
   "source": "README.md + docs/*.md",
-  "claim": "every relative link resolves (106 links)",
+  "claim": "every relative link resolves (111 links)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "106 links, broken=[], of which removed-by-the-export=[]",
+  "result": "111 links, broken=[], of which removed-by-the-export=[]",
   "verdict": "true",
   "truth": ""
  },

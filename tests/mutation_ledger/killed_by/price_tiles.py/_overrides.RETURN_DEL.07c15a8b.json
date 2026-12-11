@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/price_tiles.py:_overrides RETURN_DEL 07c15a8b",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "    return {\"overrides\": {k: v for k, v in raw.items() if admit(name, {\"overrides\": {k: v}})}}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=7."
+}

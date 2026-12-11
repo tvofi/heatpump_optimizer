@@ -6045,7 +6045,8 @@ class _MsvOverrideHost:
 
 
 def _msv_probe(value):
-    return _MsvOverrideHost().read(SimpleNamespace(ok=True, value=value, stale=False, problem=None))
+    # A unitless probe: InputReading carries the state's unit (#4001), absent here.
+    return _MsvOverrideHost().read(SimpleNamespace(ok=True, value=value, stale=False, problem=None, unit=None))
 
 
 def _pin_msv_03186ecd():
