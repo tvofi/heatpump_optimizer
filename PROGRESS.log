@@ -13,3 +13,4 @@
 1796975728 HB alive
 1796976332 HB alive
 1796976936 HB alive
+1796977279 CKPT derive refused on main's inherited entities red; running record-only + merge --allow-failures (~40 min) snapshot cb0f1032009f
