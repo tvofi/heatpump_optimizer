@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._file_dhw_lead_predictions GUARD_OFF 43fd1c3a",
+  "old": "        if not trajectory:",
+  "reason": "Equivalent (GUARD_OFF, `if not trajectory:` to `if False:`). result.dhw_temp_trajectory is always a list (OptimizationResult, defaulting to []). On an empty one the lead loop's bound is `0 < idx < len(trajectory)`, and len([]) == 0 leaves that range empty for every idx, so nothing is filed either way and the method returns None. Measured: tests/guard_pins.py SURVIVED the mutant (mutant_run.py --spec, R11-MUTPIN-coordinator).",
+  "verdict": "equivalent"
+}

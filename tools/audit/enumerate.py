@@ -16,7 +16,8 @@ Usage: python3 -I tools/audit/enumerate.py <universe> [--repo DIR] [options]
                          with its grid (population axes, tests/golden.py SCENARIOS, or levels the register states)
   d3-sites [--state S] [--by-file] [--ast]   the mutation universe, `<file>:<line> <kind> <state>`, joined
                          to the ledger through tests/mutation_table.py's own `inventory` and
-                         `disposition_matches`; --ast is the ledger-free fallback (if/ifexp/minmax/except)
+                         `disposition_matches`; state `debt:D3-s<k>` is an accepted gap or recorded survivor
+                         routed to that D3 seat (`--state debt` all seats); --ast is the ledger-free fallback
   d8-cells               strings.json entity name / state / attribute, once per translation file
   d9-collections         coordinator.py `self.<attr>` bound to a container, once per class and attribute
   d9-attributes          classes defining or assigning extra_state_attributes
@@ -283,17 +284,22 @@ def d3(repo, state=None, by_file=False, ast_only=False, **_):
         with contextlib.redirect_stdout(sys.stderr):
             import mutation_table as m
             b, inv = m.load_budgets(), m.inventory()
-        kb, tr = b.get("killed_by", {}), b.get("survivor_triage", {})
+        kb, tr, sv = b.get("killed_by", {}), b.get("survivor_triage", {}), m.load_survivors()
         for s in inv:
             a = s["anchor"]
             st = "killed" if m.disposition_matches(kb.get(a), s) else "triaged" if m.disposition_matches(tr.get(a), s) else "unrecorded"
-            if state in (None, st):
+            # test debt routed to a D3 seat: an accepted gap, or a recorded survivor on its own line, owned debt:D3-s<k>
+            owner = (tr.get(a) or {}).get("owner") if st == "triaged" and tr[a].get("verdict") == "gap" else \
+                (sv.get(a) or {}).get("owner") if st == "unrecorded" and (sv.get(a) or {}).get("old") == s["old"] else None
+            if isinstance(owner, str) and owner.startswith("debt:D3-"):
+                st = owner
+            if state in (None, st) or (state == "debt" and st.startswith("debt:")):
                 rows.append((s["file"], f"{s['file']}:{s['line']} {s['kind']}", st))
     if by_file:
         c = collections.Counter(f for f, _l, _s in rows)
         if ast_only:
             return [f"{f} {c[f]}" for f in c]
-        return [f"{f} {c[f]} " + " ".join(str(sum(1 for r in rows if r[0] == f and r[2] == s)) for s in ("killed", "triaged", "unrecorded")) for f in c]
+        return [f"{f} {c[f]} " + " ".join(str(sum(1 for r in rows if r[0] == f and r[2].split(":")[0] == s)) for s in ("killed", "triaged", "unrecorded", "debt")) for f in c]
     return [f"{l} {s}" if s else l for _f, l, s in rows]
 
 
@@ -1299,12 +1305,16 @@ def self_test(production=False):
     try:
         with contextlib.redirect_stderr(io.StringIO()):
             d3_all = run("d3-sites", live)
-            by_state = {st: run("d3-sites", live, state=st) for st in ("killed", "triaged", "unrecorded") if any(l.split(" #")[0].endswith(" " + st) for l in d3_all)}
+            by_state = {st: run("d3-sites", live, state=st) for st in ("killed", "triaged", "unrecorded", "debt") if any(l.split(" #")[0].rsplit(" ", 1)[1].split(":")[0] == st for l in d3_all)}
             by_file = [l.split() for l in run("d3-sites", live, by_file=True)]
         arm("live d3-sites: the --state filters partition the universe", sorted(l for ls in by_state.values() for l in ls), d3_all)
-        arm("live d3-sites: each --state filter holds only its state", all(l.split(" #")[0].endswith(" " + st) for st, ls in by_state.items() for l in ls), True)
-        arm("live d3-sites --by-file: each file's three state counts sum to its total, and the totals to the universe",
-            (all(int(r[1]) == sum(map(int, r[2:5])) for r in by_file), sum(int(r[1]) for r in by_file)), (True, len(d3_all)))
+        arm("live d3-sites: each --state filter holds only its state", all(l.split(" #")[0].rsplit(" ", 1)[1].split(":")[0] == st for st, ls in by_state.items() for l in ls), True)
+        seats = {k: run("d3-sites", live, state=f"debt:D3-{k}") for k in ("s1", "s2", "s3")}
+        arm("live d3-sites: --state debt:D3-s<k> holds that seat's debt, and the seats partition --state debt",
+            (all(l.split(" #")[0].endswith(f" debt:D3-{k}") for k, ls in seats.items() for l in ls),
+             sorted(l for ls in seats.values() for l in ls) == sorted(by_state.get("debt", []))), (True, True))
+        arm("live d3-sites --by-file: each file's four state counts sum to its total, and the totals to the universe",
+            (all(int(r[1]) == sum(map(int, r[2:6])) for r in by_file), sum(int(r[1]) for r in by_file)), (True, len(d3_all)))
     except Refuse as e:
         fails.append(f"live d3-sites options: {e}")
     try:
@@ -1524,7 +1534,7 @@ def main(argv=None):
     ap.add_argument("--ledger")
     ap.add_argument("--status")
     ap.add_argument("--plane", choices=("price-weather",))
-    ap.add_argument("--state", choices=("killed", "triaged", "unrecorded"))
+    ap.add_argument("--state", help="killed, triaged, unrecorded, debt, or debt:D3-s<k> for one D3 seat's routed test debt")
     ap.add_argument("--by-file", action="store_true")
     ap.add_argument("--ast", action="store_true")
     ap.add_argument("--self-test", action="store_true")
