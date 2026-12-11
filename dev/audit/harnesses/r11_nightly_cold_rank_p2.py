@@ -1,0 +1,90 @@
+"""R11-NIGHTLY-COLD-RANK P2 (#4183): the all-off arm's coil-absent cells, and how often the arm withdraws.
+
+    PYTHONPATH=tests/hastub:tests:custom_components \\
+        python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py digest
+    PYTHONPATH=tests/hastub:tests:custom_components \\
+        python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py withdrawals -- <script> [args...]
+
+Run from a tree's root; the modules come from that tree's ``custom_components``, so the same file run
+from a ``git worktree`` at another commit measures that commit.
+
+  digest       one line per D12 cell the design keeps byte-identical: the tests/golden.py
+               ``wood_coil`` scenario with the P1 fade-8 kW external heat (tests/features_model.py),
+               its top wood probe stale (``wood_tank_temperature`` None) with and without a bottom
+               probe, priced stops (stop probability (1, 0), 501 s off, cycling cost 0.3); and the
+               same house with the coil off, unclamped and clamped. Each prints the sha256 of the
+               shipped space and hot-water schedules' ``tobytes()``, the status and the achieved
+               objective's ``repr``: equal lines at two commits are byte-identical plans.
+  withdrawals  runs ``<script>`` as ``__main__`` with ``optimizer._published_walk`` counted: the
+               solves whose all-off arm took the coil path, and the ones that withdrew it (``None``).
+               Prints ``withdrawals <withdrawn> of <coil cycles> (<all-off arms>)`` last.
+"""
+from __future__ import annotations
+
+import hashlib
+import runpy
+import sys
+
+import numpy as np
+
+import heatpump_optimizer.optimizer as om
+from golden import START, SCENARIOS, make
+from profiles import solve_inputs
+
+_PRICED = {"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0), "duty_switch_off_seconds": (501.0, 0.0)}
+
+
+def _solve(config=None, state=None, opt=None):
+    sc = dict(SCENARIOS["wood_coil"])
+    sc["config_overrides"] = {**sc["config_overrides"], **(config or {})}
+    sc["state_overrides"] = {**sc["state_overrides"], **(state or {})}
+    b = make(**sc, opt_overrides=opt)
+    ext = np.zeros(len(b["prices"]))
+    ext[:96] = 8.0 * (1.0 - np.arange(min(96, ext.size)) / 96.0)
+    return b["optimizer"].optimize(inputs=solve_inputs(
+        initial_state=b["state"], prices=b["prices"], outdoor_temps=b["outdoor"], wind_speeds=b["wind"],
+        precipitation=b["rain"], solar_radiation=b["solar"], start_time=START, external_heat_kw=ext))
+
+
+def digest() -> None:
+    cells = (
+        ("coil, top probe stale, no bottom", {}, {"wood_tank_temperature": None}, _PRICED),
+        ("coil, top probe stale, bottom", {"wood_tank_bottom_entity": "sensor.wood_bottom"},
+         {"wood_tank_temperature": None}, _PRICED),
+        ("no coil, unclamped", {"dhw_wood_coil_enabled": False}, {}, None),
+        ("no coil, clamped", {"dhw_wood_coil_enabled": False}, {}, {"clamp_planned_levels": True}),
+    )
+    for name, config, state, opt in cells:
+        res = _solve(config, state, opt)
+        blob = np.asarray(res.power_schedule, float).tobytes() + np.asarray(res.dhw_power_schedule, float).tobytes()
+        print(f"{name:34s} {hashlib.sha256(blob).hexdigest()[:16]} {res.status} {float(res.objective_value)!r}")
+
+
+def withdrawals(argv: list[str]) -> None:
+    real, seen = om._published_walk, {"off": 0, "coil": 0, "withdrawn": 0}
+
+    def counted(*a):
+        out = real(*a)
+        if a[7] == om._OFF:
+            seen["off"] += 1
+            seen["coil"] += a[8] is not None
+            seen["withdrawn"] += out is None
+        return out
+
+    om._published_walk, sys.argv = counted, argv
+    try:
+        runpy.run_path(argv[0], run_name="__main__")
+    except SystemExit:
+        pass
+    finally:
+        om._published_walk = real
+        print(f"withdrawals {seen['withdrawn']} of {seen['coil']} ({seen['off']} all-off arms)")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:2] == ["digest"]:
+        digest()
+    elif sys.argv[1:3] == ["withdrawals", "--"] and len(sys.argv) > 3:
+        withdrawals(sys.argv[3:])
+    else:
+        sys.exit(__doc__)

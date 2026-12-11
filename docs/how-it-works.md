@@ -113,9 +113,12 @@ different total energy, a flat half-headroom guess, and the all-off plan with
 every step at its lower bound), refines each with L-BFGS-B, and keeps
 whichever result scores best. Beside a hot-water plan the all-off plan is not
 a candidate but a whole plan of its own: it is never refined, goes through the
-same hot-water re-plans and the same published simulation as the refined plan,
-and ships only where that simulation scores it lower, so the hot water is
-always priced against the space plan that ships. The all-off plan is
+same hot-water re-plans, and ships only where its published simulation scores
+it lower. With a wood-tank coil its hot water is then planned again at the
+coil's reading of the very simulation that publishes it, round after round
+until that simulation repeats; if it has not settled within three rounds the
+all-off plan is dropped for that cycle and a refined plan ships. Either way the
+hot water is priced against the plan that ships. The all-off plan is
 there because every other one buys energy: on a day whose cheapest plan buys
 none, such as negative prices on a storage plant, a descent from the others
 can stop short of it. Each refined candidate costs one full solve on the
