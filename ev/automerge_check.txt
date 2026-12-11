@@ -1,0 +1,1 @@
+AUTOMERGE REFUSE #4235: #4164: the row is not the API's facts (merge `eb3ee67`, title 'R11-SEAM-docs: the documentation brought to the code'); expected '- [#4164](https://github.com/tvofi/heatpump_optimizer/pull/4164) — **merged `eb3ee67`**, R11-SEAM-docs: the documentation brought to the code'
