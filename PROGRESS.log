@@ -5,3 +5,4 @@
 1796946643 HB alive
 1796947119 CKPT restarted run.sh and selftests after container restart snapshot 7ff540e31680
 1796948395 CKPT restarted again (2nd container restart) snapshot a8a70f0e457e
+1796951107 DONE ciproxy 4159 pushed, VERDICT FAIL
