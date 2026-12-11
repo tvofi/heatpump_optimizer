@@ -1,3 +1,4 @@
 1796978501 INIT r11-d12-peak-guard-lever-4155-peaktext
 1796978510 HB alive
 1796978846 CKPT translations da/fi/nb rewritten, entities check added at 4316dcab; entities runs head+perturbed in flight snapshot 961603f25e80
+1796979059 CKPT body drafted; waiting on entities head/perturbed and scoped delta scripts snapshot e262e1a0b1b9
