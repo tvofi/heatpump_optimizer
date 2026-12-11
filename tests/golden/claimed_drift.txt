@@ -67,6 +67,17 @@
 # v10.3.0: Heat price per plan step, house-circuit flow meter, wood cost in the saving. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+# R11-D12-BUFFER-LABEL-P2: the sensor advisor names the buffer probe's
+# candidate "System water temperature", not "Buffer tank temperature", for a
+# buffer the model does not run as a store (each of these five installs'
+# default buffer) -- the sensor_advisor candidates[*].label leaf, text only;
+# no plan value moves.
+#
+coord_all_features  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+coord_dhw  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+coord_grid_fee  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+coord_minimal  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
+coord_two_zone  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
 config_flow # combined head of #4175, #4179, #4173 and #4155: (1) R11-OUTSIDE-COP-SOURCE part 2 (#4002, Markus8510): the metering page's meters section gains heat_pump_cop_entity (an EntitySelector) and, shown with it, heat_pump_cop_source (the meter_source select) and heat_pump_cop_sees_dhw (a BooleanSelector); the thermal-model page gains cop_learning_enabled (a BooleanSelector, default on); the seed and the seeded and plain renders each gain them, and every moved leaf is "present on one side only", ADDED at this head. (2) R11-D12-peak-guard-lever: the grid_connection page offers the peak guard's two rows (peak_guard_enabled, peak_guard_margin_kw) only where the guard has a lever (hot water or a heat-curve output, power_guard.has_lever); the fixture's install has neither, so both leaves are "present on one side only", REMOVED at this head. Float-free and compared exactly, so re-recorded in the committed file at the combined head (golden.py --record --only config_flow). No solve fixture stores the COP keys or enables the guard, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
