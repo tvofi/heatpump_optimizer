@@ -1,5 +1,5 @@
-CLOUD DESIGNER seat for tvofi/heatpump_optimizer, topic r11-nightly-cold-rank, at head d1adf2a41311aacebc7b934aadd71fc076bbb1be. Never send push notifications. Seat key: group=- role=designer dimension=- model=claude-opus-5-5 seat=designer-r11-nightly-cold-rank
-The base is d1adf2a41311aacebc7b934aadd71fc076bbb1be (`git fetch origin d1adf2a41311aacebc7b934aadd71fc076bbb1be`); name it in the note.
+CLOUD DESIGNER seat for tvofi/heatpump_optimizer, topic r11-nightly-cold-rank, at head 2627c50df06cc3ea462b8ab6aedce753c209e4a3. Never send push notifications. Seat key: group=- role=designer dimension=- model=claude-opus-5-5 seat=designer-r11-nightly-cold-rank
+The base is 2627c50df06cc3ea462b8ab6aedce753c209e4a3 (`git fetch origin 2627c50df06cc3ea462b8ab6aedce753c209e4a3`); name it in the note.
 Output: write the note as design.md in a directory of your own and run `bash tools/audit/seat/bus.sh push-design r11-nightly-cold-rank <design.md>`, which pushes refs/heads/design/r11-nightly-cold-rank; that push is the return signal, and the design/r11-nightly-cold-rank tip is the SHA you hand off. You may push only to that ref. Open no pull request, push no handoff ref and write no delivery row. Your stop channel: a stop (a refusal, a hook, a setup REFUSE, an environment failure, a question) pushes, by the same push-design command, a design.md whose first line is `Design blocked: <the refusing line>`, then the refusing command and its last lines; the dispatcher refuses a design reviewer over it.
 Never write to any branch except your return refs.
 
@@ -18,22 +18,12 @@ STANDING TERMS (identical for every repair seat this round; the per-PR task foll
 - Hand off: push handoff/<topic> + handoff-body/<topic>, then stop. Report the handoff sha, the files resolved and the checks you ran in your final message.
 
 PER-PR TASK
-DESIGN RE-CUT (orchestrator ruling, item 109): R11-NIGHTLY-COLD-RANK, design/r11-nightly-cold-rank eba2f64b5f0a36f0f298794d39e7a6fe816a2d54, approved at design-verdict 880b787751. Base: origin/main d1adf2a41311aacebc7b934aadd71fc076bbb1be or later. P1 is merged as #4208 (00464f7d). P2 is PR #4183 (branch fix/r11-nightly-slow-lane).
-
-The stop to resolve: the P2 fixer built the design's P2 shape on handoff/r11-nightly-slow-lane-4183-coldrank 45822d096a. In that shape:
-- the in-stage rank is deleted;
-- `_OFF` becomes an arm that `_lowest_arm` runs first (first=None);
-- `_solve_space` returns `_lower_bound_start` on it undescended;
-- `_better_objective(descended, off)` ranks the two, and a tie goes to the descended plan.
-The fixer then stopped under design.md P2 step 6 and the design verdict's first note: a shipped all-off arm that publishes a zero-power build (P1's site table rows :4171, :4189-4192 or :492) is a stop. The measurement is in handoff-wip/r11-nightly-slow-lane-4183-coldrank f6d394e4 BLOCKED.md (read it in full, together with db992cb3).
-- Natural run: P1's checks are green on every kernel (SkylakeX, Haswell, Sandybridge and Nehalem).
-- Forced run: when `_better_objective` is forced to ship the all-off arm, a zero-power build is published.
-verdict/4183 is `blocked` at 7544061f (defect); read it in full.
-
-The re-cut note must:
-1. Decide P2's shape so the all-off arm can never publish a zero-power build at any P1 site, or show with a harness that the forced predicate is unreachable under the objective. A tie-break alone is not proof. Name the invariant and the check that pins it (a test in P1's `_wf_*` pairing style, run on all four kernels).
-2. Keep measured optimality (D0). Do not narrow seeds or starts. Price any CPU cost against tests/replay.py and tests/stress.py budgets, and never raise a budget in the design.
-3. State exactly which parts of 45822d09 the fixer keeps and which it changes, so the fixer resumes from that ref (fixer.md) and does not rebuild.
-4. Carry the D12 combination matrix (features generalize to all setups: wood coil on and off, DHW on and off, buffer and no buffer, and each kernel), with a null control.
-5. Keep P1 as merged.
-Write the note as design.md and push it with `bash tools/audit/seat/bus.sh push-design r11-nightly-cold-rank <design.md>`. Never write production code. A design review follows, and the fixer runs only after `Design review: approve`.
+DESIGN REVISE (round 1 of this re-cut): R11-NIGHTLY-COLD-RANK. Resume from design/r11-nightly-cold-rank 2627c50df06cc3ea462b8ab6aedce753c209e4a3, your own re-cut note. Do not start over.
+Input: design-verdict/r11-nightly-cold-rank 2285a016fb (verdict.md): `Design review: revise 2627c50d class-open`. Read it in full. Steps 1, 2, 4, 5 and 6 passed. Two revise points, both D12 axes left unenumerated:
+1. Clamped on/off install with a wood coil. design.md:13-18 and :77-89 claim OFF-SELF-PRICED: the shipped schedule is the loop's last build. But at 45822d096a:5994, `_realize_joint` runs after the arm's plan, and on `clamp_planned_levels` it ships `project_planned_levels...`. Enumerate the clamped axis, and state what is shipped and priced on a clamped install.
+2. Wood coil configured but the wood-tank reading absent at the solve. design.md:36 defines "coil present" as `_dhw_coil_wood_forecast` is not None. But dhw_planner.py:812 also returns None when `h.initial_state.wood_tank_temperature is None`. Enumerate that row, and define the behaviour and the check for it.
+Carry the verdict's three fixer notes into the note's fixer section as carries:
+- coil-goldens: null control and env_drift claims by direction;
+- outer-plan-fields: floor_temps, ready_temps, draw_rates, windows_text and the settle read the entry build;
+- withdrawal-rate: count, in replay and stress, the coil cycles that withdraw the D0-s3-02 arm.
+Keep everything that passed. Update the D12 matrix with both new rows and its null control. Push with `bash tools/audit/seat/bus.sh push-design r11-nightly-cold-rank <design.md>`. Never write production code. The design review re-checks the delta from 2627c50d.
