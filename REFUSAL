@@ -1,5 +1,6 @@
-review_packet: REFUSE structure: tests/structure.py refuses the head merged with main: message: main's history keeps it and never a pull-request body.
-review-packet handoff: no group at 901ffaa66c52, 0 live, 0 dispatched carries, 1 refused
-body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
-body_push: REFUSED REVIEW-PACKET
-exit 1
+CARRY-MISSING R11-NIGHTLY-COLD-RANK body item 37a22cf0: not in its brief or carries: '- The all-off arm publishes the zero-power entry build when it ships on a wood-coil install (0.0622 '
+CARRY-MISSING R11-NIGHTLY-COLD-RANK body item d4cb77aa: not in its brief or carries: "- The combi store's plan moves to all-off (space schedule zero) under the arm; to be ruled with the "
+CARRY-LANDED: 2 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4

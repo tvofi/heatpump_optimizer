@@ -6,7 +6,7 @@ This head repairs the reds CI read on 2026-12-09 at `da5f85dcff`. That cut appen
 
 ## Head
 
-`901ffaa66c5286cda48f73f1096ff6ea70156064` (stop head; not handed off for merge review). It is `7544061ff488bdf568a1498ed7c3c1116c703e47` (blocked at verdict/4183 `0abf9a250a`) merged with origin/main `00464f7d189530109b083af32c4485c156c2e817`, plus two commits: the P2 arm in optimizer.py with the deleted rank's killed_by rows, and the test rows and docs paragraph. Measured 2026-12-10/11 UTC against origin/main `00464f7d18`.
+`45822d096a3c5c59dde95cb375e44d81999a34b5` (stop head; not handed off for merge review). It is `7544061ff488bdf568a1498ed7c3c1116c703e47` (blocked at verdict/4183 `0abf9a250a`) merged with origin/main `00464f7d189530109b083af32c4485c156c2e817`, plus three commits: the P2 arm in optimizer.py with the deleted rank's killed_by rows; the test rows and docs paragraph; and the structure payment (`tests/structure.py`: class_excess_loc back to budget, module_excess_loc re-recorded 21552 -> 21550). Measured 2026-12-10/11 UTC against origin/main `00464f7d18`.
 
 ## Mutation proof
 
