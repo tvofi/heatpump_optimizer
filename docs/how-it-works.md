@@ -71,12 +71,12 @@ sequenceDiagram
     S-->>C: staleness check → Input Problem sensor,<br/>learners freeze on bad input
     C->>M: build forecast arrays (24 h, 15-minute steps)
     M-->>O: predicted heat demand, COP, solar gain,<br/>DHW draw quantiles
-    O->>O: solve: hot water first (LP + repair),<br/>then space heating around it,<br/>then one co-optimization pass
+    O->>O: solve: minimize cost + comfort penalty<br/>subject to comfort floor, tank limits,<br/>legionella clock, fuse and peak caps:<br/>hot water first (LP + repair), then space<br/>heating around it, then one co-optimization pass
     O-->>C: space + DHW slot plan
     C->>C: apply manual-plan pins (≤20 h),<br/>safety releases pinned-off slots
-    C->>E: publish plan sensors, switch heat pump,<br/>heat-curve displace / frequency advice
+    C->>E: publish plan sensors, switch the heat pump,<br/>heat-curve displace / frequency advice
     Note over C: between plans the peak guard folds power-meter events<br/>and flips a flag (2 agree engage / 2 clear).<br/>It never solves — the next solve only reads the flag
-    Note over M: afterwards: compare prediction vs reality,<br/>nudge learned parameters
+    Note over M: afterwards: compare prediction against reality,<br/>nudge the learned parameters
 ```
 
 **Why hot water is solved first.** The two circuits share one compressor but
@@ -306,8 +306,10 @@ Defaults, for orientation: upper mass 3 kWh/°C, lower 8 kWh/°C, upper loss
 0.08 kW/°C, lower 0.07 kW/°C, inter-zone transfer 0.5 kW/°C, radiator share
 0.4, buffer tank 35 L. Single-zone defaults are a 10 kWh/°C house at
 0.15 kW/°C. When two-zone parameters are not configured the model falls back to
-single-zone; hot water optimization activates as soon as any one of a DHW
-temperature sensor, a tank volume or a set of demand windows is configured.
+single-zone. Hot water is planned when **The house has a hot water tank** is
+ticked; an entry created before that switch existed has no answer stored, and
+there hot water is planned when any one of a DHW temperature sensor, a tank
+volume or a set of demand windows is configured.
 
 ### Heat loss, wind and rain
 
@@ -777,14 +779,17 @@ zero confidence.
 Added per kWh moved through the grid, and increasingly by time of day: several
 Swedish grid companies charge roughly 25 öre/kWh more on winter weekdays 06–22.
 Tibber's price does not include it, and a price sensor includes it only if you
-added it there yourself. Configure it on the Grid costs page — as
+added it there yourself. Configure it on **Advanced settings → Transfer fees and
+contract** — as
 time-of-use rules like `Nov-Mar Mon-Fri 06:00-22:00 = 0.25`, as a flat figure,
 or as a live sensor — and every planned hour is priced at spot *plus* fee, which
 moves load to nights and weekends in winter even when spot alone would not. The
 fee is booked as its own line in the monthly ledger, and the learned price prior
-never sees it. A fee component above a plausibility bound (10 SEK/kWh) is
-flagged, not refused: it is almost always öre typed into a field expecting the
-major unit — the 100× slip — so the integration raises a repair issue naming the
+never sees it. A time-of-use rule above a plausibility bound (10 SEK/kWh, in
+your price currency's units) is refused when you save it: it is almost always öre
+typed into a field expecting the major unit — the 100× slip. A fee above the bound
+that reaches the plan any other way, such as from a fee sensor or a stored
+setting, is flagged, not refused: the integration raises a repair issue naming the
 rate and where it came from, and the plan goes on running on exactly what you
 configured. Mutating or suppressing the value would make the planning prices
 silently diverge from what you typed and from the settlement paths reading the
@@ -820,7 +825,7 @@ Four things matter:
 
 Most real effekttariffs also do not bill every hour equally: many count only
 weekday daytime peaks, bill night peaks at half rate, or apply only
-November–March. Month, hour and weekday masks on the Grid costs page teach the
+November–March. Month, hour and weekday masks on the **Grid peak tariff** page teach the
 plan which hours a peak actually costs money in, so night-time stacking that is
 genuinely free stops being avoided. Metering windows are anchored at local
 midnight and stepped by the window length, which is what makes 90- and
@@ -856,10 +861,10 @@ water is the wrong trade.
 ### Compressor starts
 
 A start costs oil dilution, wear, and the loss while the system re-establishes
-steady state. It is modelled as a smooth term on the step-to-step power
-difference, which keeps the problem continuous — a true minimum-runtime
-constraint would make it a mixed-integer program, not affordable inside a Home
-Assistant update.
+steady state. The solve charges the cycling cost once per start, an off-to-on
+edge of the compressor; a change of level inside a run costs nothing, and the
+commit pass in [The objective, term by term](#the-objective-term-by-term)
+(*A priced start is counted as one start*) turns the plan into whole runs.
 
 It defaults to **zero**, because the measurement came first: realistic plans
 make two to four starts a day, so most installs have nothing to fix. The plan's
@@ -872,7 +877,7 @@ eventual swap — and an opt-in switch lets that realised wear price floor the
 cycling cost the optimizer plans with.
 
 A switch between hot water and heating at a steady draw is invisible to the
-cycling term, which prices swings in the total draw. On a pump that stops
+cycling term, which counts starts of the combined draw. On a pump that stops
 the compressor at such a switch, it is a stop and a start. With **Pump duty
 control** at Control the optimizer learns, per direction, how often a switch
 it wrote stopped the compressor and for how long; once that is established
@@ -938,7 +943,7 @@ Measurement is only ever allowed to argue for *less* trust in the fire, never
 more: a wrong promise of free heat is a cold house in winter.
 
 **With a two-zone house and a mixing valve, the wood tank becomes its own
-modelled store.** With the wood-tank top probe configured on such a system, the
+modelled store.** With a wood-tank probe, top or bottom, configured on such a system, the
 model simulates two tanks side by side: a burn charges the *wood* tank, the
 4-way valve draws wood-first while the wood side can meet the flow temperature
 and shifts to the heat-pump tank as it depletes, and the blend law is the same
@@ -973,7 +978,7 @@ while it is stale, the wood tank is not a store of its own: the model keeps the
 one buffer tank, and a burn is the bounded free heat described above.
 
 If your hot water tank refills **through a coil immersed in the wood tank**,
-enable that option on the heating-system page: refill water then enters
+enable that option on the **Heating system and heat storage** page: refill water then enters
 preheated whenever the modelled wood tank is warm, each draw costs less
 electricity, and exactly that heat is drawn out of the wood tank. It only acts
 while the wood tank is modelled as its own store.
@@ -1048,8 +1053,11 @@ restart.
 So each input has a maximum age, and an over-age value is treated as **missing**
 rather than as data: the learners freeze rather than training on it. A room
 temperature may reasonably be minutes old and an outdoor forecast hours, so the
-limits differ per input (60 minutes for indoor and tank temperatures, 180 for
-outdoor, 30 for power meters, with a configurable slack multiplier). The **Input
+limits differ per input (six hours for the indoor, tank, floor-return and
+lower-floor temperatures, whose probes report only on change and can stay silent
+through a calm night; 180 minutes for outdoor; 30 for a power meter that polls,
+none for one that reports only on change and holds 0 W while the pump idles; 60
+for the valve outlet and the wood tank; with a configurable slack multiplier). The **Input
 Problem** binary sensor names which inputs are stale, how old they are, and why
 the learners paused. It is on by default, because it protects everything else
 and costs nothing. Learning also freezes while an external heat source is active
@@ -1133,7 +1141,7 @@ discards the evidence gathered on the weaker one.
 
 **An estimated power reading.** The heat-loss learner reads a power figure the
 heat pump computes for itself exactly as it reads a revenue meter: both are the
-measured draw. The *meter or estimate* setting on the metering page decides only
+measured draw. The *meter or estimate* setting on the **Power and solar sensors** page decides only
 whether a COP counts as measured, not what the learners train on. If yours is
 an estimate and it reads high, the house looks leakier by about the same
 factor, and the plan buys heat it does not need.
@@ -1161,7 +1169,7 @@ meter.
 **Measured COP, and the model's COP.** A COP is *measured* only where both sides
 are meters: a heat energy meter or a thermal power meter for the heat, and a
 power or energy meter for the electricity, neither of them the pump's own
-estimate (the *meter or estimate* settings on the metering page), and, for an
+estimate (the *meter or estimate* settings on the **Power and solar sensors** page), and, for an
 interval that heated hot water, a heat reading declared to see the hot-water
 circuit. Only a measured COP is recorded and graded. Every other install still
 trains `cop_scale`, from the vendor's estimate or from the commanded-versus-
@@ -1361,6 +1369,13 @@ by the achieved temperature excursion, because R² cannot see that a flat fit
 explains flat data well. If the data cannot support three columns at all, the
 fit degrades to the two-column form and reports no gains figure.
 
+The loss coefficient the identification publishes (`heat_loss_kw_per_c` in its
+attributes) is on the configured zone total, the upper floor's loss plus the
+lower floor's as configured, which is the base the learned heat-loss scale
+multiplies. It is not the effective loss `heat_loss_w_per_k` reports: on a
+two-zone house that effective figure also carries the learned lower-floor ratio,
+so once that ratio rises above 1 the identification figure reads below it.
+
 ### The rest of the learners
 
 | Learner | Learned from | Bound / safeguard |
@@ -1452,7 +1467,7 @@ anticipating weather nobody has forecast. Everything below is built on those cod
 
 | Where to look | What it explains |
 |---|---|
-| **Plan Narrative** sensor | The current plan grouped by reason and told in prose, in English, Swedish or German |
+| **Plan Narrative** sensor | The current plan grouped by reason and told in prose, in English, Swedish, German, Finnish, Norwegian Bokmål or Danish |
 | **Cost Contract Comparison** sensor | The closed month as an itemised receipt, reason by reason, with the reason lines summing to the metered spot line by construction |
 | **Plan Optimization Score** sensor | Envelope, machine and operation graded separately — how good is the house, how healthy is the machine, how well is it driven — with the operation grade replaying each day's kWh against that day's prices |
 | **Prediction Accuracy Diagnose Last Interval** button | The last interval's temperature error attributed input by input: the interval is re-run swapping realised inputs in one at a time, each charged the share of the error it explains |

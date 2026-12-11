@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/config_flow.py:_display_names BOOLOP 369b210b",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "        if friendly and friendly != record.entity_id:",
+  "reason": "Pinned by R11-MUTPIN-config-flow: tests/config_flow_steps.py helper_boundaries() kills BOOLOP (`if friendly or friendly != record.entity_id:`); tools/audit/seat/mutant_run.py --spec --cmd 'python3 tests/config_flow_steps.py' printed KILLED at the fix head and SURVIVED at a5dbe3d3a0, with its NULL mutant surviving at both."
+}
