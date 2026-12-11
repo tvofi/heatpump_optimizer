@@ -100,7 +100,6 @@ from .const import (
     CONF_INDOOR_HUMIDITY_ENTITY,
     CONF_PV_PRODUCTION_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
-    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_SOLAR_RADIATION_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
@@ -3507,21 +3506,10 @@ def _freeze_facts(coord: Any) -> learning_freeze.Facts:
         tail=_tail_freeze(coord),
         away=bool(away.active),
         away_recovery=bool(away.recovery_active),
-        **hybrid_source.freeze_fields(config, _hybrid_reason(coord, config)),
+        **hybrid_source.freeze_fields(config, hybrid_source.flags_of(coord), cooling=bool(signals.mode.cooling), read=lambda
+                                      cfg, key: entry_reader(coord.hass, cfg, now=dt_util.utcnow).read_bool(key)),
     )
 
-
-def _hybrid_reason(coord: Any, config: Any) -> str | None:
-    """The hybrid source's availability reason this ask (#4001); never read with the mode unconfigured."""
-    if not hybrid_source.configured(config):
-        return None
-    reading = entry_reader(coord.hass, config, now=dt_util.utcnow).read_bool(
-        CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) if config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) else None
-    return hybrid_source.availability_reason(
-        hybrid_source.flags_of(coord),
-        cooling=pump_arbiter.cooling_mode(coord.arbiter_inputs(), coord._pump_signals) is not None,
-        mapped=reading is not None, state=reading.flag if reading is not None and reading.ok else None,
-        stale=reading is not None and reading.stale)
 
 
 class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
@@ -8676,16 +8664,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # freely, and this sensor asks a different question: how many kW
             # can be drawn right now *without new cost*. With no peak
             # recorded the month's bill is set from the first window, so no
-            # kW is free and the true answer is 0.0.
-            #
-            # It used to be no answer at all. An install with a capacity
-            # tariff and no `main_fuse_amperes` -- the default, since the
-            # fuse defaults to 0 -- had both candidate limits filtered out
-            # here and lost the entity entirely for the first metering window
-            # of every month. A charger automation following it saw its input
-            # disappear monthly, at the exact hour the month's peak was being
-            # set. Installs with a fuse are unaffected: their limit is finite
-            # and this branch is not reached.
+            # kW is free and the true answer is 0.0, never no answer: a charger
+            # automation follows this entity while the month's peak is set.
             limit = 0.0
             limit_source = "capacity tariff with no peak reference yet"
         else:
@@ -9671,14 +9651,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if refresh:
             await self.async_request_refresh()
 
-    async def async_set_hybrid_source(
-        self, enabled: bool | None = None, manual: bool | None = None, *, refresh: bool = True,
-    ) -> None:
-        """Persist the hybrid source's two switches (#4001). The only writer of that store."""
-        await boost.session_restored(self)
-        await hybrid_source.set_flags(self, getattr(self, "_ctx", self)._config, enabled=enabled, manual=manual)
-        if refresh:
-            await self.async_request_refresh()
+    async def async_set_hybrid_source(self, enabled: bool | None = None, manual: bool | None = None,
+                                      *, refresh: bool = True) -> None:
+        """Persist the hybrid source's two switches (#4001): the only writer of that store."""
+        await hybrid_source.set_flags(self, getattr(self, "_ctx", self)._config, boost.session_restored(self),
+                                      enabled=enabled, manual=manual, refresh=self.async_request_refresh if refresh else None)
 
     # Closed-loop accuracy and the defrost derate (items 11, 14)
     def _current_humidity(self) -> float | None:
@@ -11083,18 +11060,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                     horizon.outdoor_temps,
                     target_cap=float(scratch_config.target_temp),
                 ),
-                # v5.3.0: and the mode block, for the same reason as
-                # every inherited input above — the what-if is
-                # DIFFERENCED against the live plan, so anything that
-                # shaped the live plan and not the shadow one turns the
-                # difference into a comparison of two different
-                # questions. This one is the worst of them: the live
-                # plan under a block heats nothing, so an unblocked
-                # shadow solve looks warmer than its own baseline,
-                # ``base_cold - sim_cold`` goes negative, and the fuse
-                # advisor's clamp turns a real comfort breach into
-                # "feasible" — a published recommendation to fit a
-                # smaller main fuse.
+                # The mode block too: the what-if is DIFFERENCED against the live
+                # plan, and an unblocked shadow of a blocked plan reads warmer than
+                # its baseline, so the fuse advisor's clamp would call a real
+                # comfort breach "feasible" (a smaller main fuse recommended).
                 space_blocked=self._pump_signals.space_blocked,
                 dhw_blocked=self._pump_signals.dhw_blocked,
                 off_steps=_quiet.off_steps,

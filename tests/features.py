@@ -52182,7 +52182,8 @@ async def _rc2_prelude(coord, what, value):
         coord._apply_house_heat_loss_scale(value)
         await coord._async_save_thermal_learning()
     elif isinstance(what, str) and what.startswith("hybrid-"):
-        await hybrid_mod.set_flags(coord, coord._config, **{what.removeprefix("hybrid-"): value})
+        await hybrid_mod.set_flags(coord, coord._config, boost_mod.session_restored(coord),
+                                   **{what.removeprefix("hybrid-"): value})
     elif what == "extheat-ignore":
         boost_mod.held_for(coord).ignore_extheat_block = value
         await boost_mod.persist(coord)
@@ -105240,17 +105241,43 @@ R.check(
 
 _HY_CFG = {"hybrid_source_enabled": True}
 _HY_DHW = {**_HY_CFG, "hybrid_source_owns_dhw": True}
-_hy_ff = {why: (_hy.freeze_fields(_HY_CFG, why), _hy.freeze_fields(_HY_DHW, why))
-          for why in (None, "off", "disabled", "cooling", "manual", "unknown", "stale")}
+_HY_MAP = {"hybrid_source_availability_entity": "input_boolean.boiler"}
+
+
+def _hy_read(ok, flag, stale=False):
+    return _lf_NS(ok=ok, flag=flag, stale=stale)
+
+
+def _hy_unread(_cfg, _key):
+    raise AssertionError("read with the mode unconfigured or no entity mapped")
+
+
+def _hy_ff(cfg, reading=None, flags=_HY_F(), cooling=False):
+    return _hy.freeze_fields(cfg, flags, cooling=cooling,
+                             read=_hy_unread if reading is None else (lambda _cfg, _key: reading))
+
+
+_HY_FF = {
+    "unmapped": (_hy_ff(_HY_DHW), (False, True)),
+    "on": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, True)), (False, True)),
+    "on, not owner": (_hy_ff({**_HY_CFG, **_HY_MAP}, _hy_read(True, True)), (False, False)),
+    "off": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, False)), (False, False)),
+    "unknown": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, None)), (True, False)),
+    "unusable word": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, True)), (True, False)),
+    "stale": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, True, stale=True)), (True, False)),
+    "cooling": (_hy_ff(_HY_DHW, cooling=True), (False, False)),
+    "disabled": (_hy_ff(_HY_DHW, flags=_HY_F(enabled=False)), (False, False)),
+    "manual": (_hy_ff(_HY_DHW, flags=_HY_F(manual=True)), (True, False)),
+}
+_hy_ff_bad = {k: got for k, (got, (src, dhw)) in _HY_FF.items()
+              if got != {"hybrid_source": src, "hybrid_owns_dhw": dhw}}
 R.check(
-    "the hybrid facts: manual, unknown and stale raise the space row (r2: a stale reading is "
-    "frozen apart from a definite off); off, disabled and cooling raise nothing; the source owns "
-    "hot water only while available and flagged; an unconfigured mode adds no field",
-    all(_hy_ff[w][0] == {"hybrid_source": w in ("manual", "unknown", "stale"), "hybrid_owns_dhw": False}
-        for w in _hy_ff)
-    and [w for w in _hy_ff if _hy_ff[w][1]["hybrid_owns_dhw"]] == [None]
-    and _hy.freeze_fields({}, "manual") == {} and _hy.freeze_fields(None, None) == {},
-    f"{_hy_ff}",
+    "the hybrid facts: manual, an unknown or unusable entity and a stale one raise the space row "
+    "(r2: stale frozen apart from a definite off); off, disabled and cooling raise nothing; the "
+    "source owns hot water only while available and flagged; an unconfigured mode adds no field "
+    "and reads nothing, and an unmapped entity is never read",
+    not _hy_ff_bad and _hy_ff({}) == {} and _hy_ff({**_HY_MAP}) == {},
+    f"bad={_hy_ff_bad}",
 )
 
 
