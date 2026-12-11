@@ -2197,7 +2197,7 @@ R.section("The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COL
 # self-priced loop build, priced at W(S, D) (_walk_inputs), or is withdrawn. Each row is the P1
 # fixture under the spies above; "forced" ranks the all-off arm in (_better_objective returns its
 # right argument, the all-off arm ranked last), the reviewer's forced predicate on #4183.
-_cr_real_avoid, _cr_real_loop = _wf_mod._avoid_priced_switches, _wf_mod._self_priced_off
+_cr_real_avoid, _cr_real_loop = _wf_mod._avoid_priced_switches, _wf_mod._published_walk
 _cr_rec: dict = {}
 
 
@@ -2206,9 +2206,10 @@ def _cr_avoid_spy(*a, **k):
     return _cr_real_avoid(*a, **k)
 
 
-def _cr_loop_spy(opt, h, planner, *a, **k):
-    out = _cr_real_loop(opt, h, planner, *a, **k)
-    _cr_rec["loops"].append(out)
+def _cr_loop_spy(*a):
+    out = _cr_real_loop(*a)
+    if a[7] == "off" and a[8] is not None:  # the all-off arm on a coil: its self-pricing loop's result
+        _cr_rec["loops"].append(out)
     return out
 
 
@@ -2246,7 +2247,7 @@ def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=
         (_wf_tm.ThermalModel, "simulate_trajectory_with_dhw", _wf_sim_spy), (_wf_tm, "dhw_coil_draw_reduction", _wf_red_spy),
         (_WfPlanner, "_dhw_planner_draws", _wf_pd_spy), (_WfPlanner, "_build_dhw_requirements", _wf_build_spy),
         (_wf_mod, "_realize_joint", _wf_joint_spy), (_wf_mod, "_lowest_arm", _wf_lowest_spy),
-        (_wf_mod, "_avoid_priced_switches", _cr_avoid_spy), (_wf_mod, "_self_priced_off", _cr_loop_spy),
+        (_wf_mod, "_avoid_priced_switches", _cr_avoid_spy), (_wf_mod, "_published_walk", _cr_loop_spy),
         (_wf_mod, "_better_objective", _cr_better_spy), (_WfPlanner, "_dhw_coil_wood_forecast", _cr_fc_spy), *extra,
     ]
     saved = [(o, n, getattr(o, n)) for o, n, _ in patches]
@@ -2272,14 +2273,14 @@ def _cr_site(row):
 
 
 def _cr_loop_builds(row):
-    return sum(x.site == "_self_priced_off" for x in row.builds)
+    return sum(x.site == "_published_walk" for x in row.builds)
 
 
 # T1: forced, the all-off arm ships its loop's last build, both P1 caps hold, and the published DHW floor
 # is that build's requirement (outer-plan-fields). Red at 45822d096a: 0.0622 K / 5.8e-4 kW, P = the entry build.
 _cr1 = _cr_solve()
 R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
-        _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_self_priced_off"
+        _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
         and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None,
         f"{_cr1.ok[2]}; loops {len(_cr1.loops)}")
 
@@ -2287,7 +2288,7 @@ R.check("T1: a forced all-off arm on a coil ships its self-priced build within b
 _cr2 = _cr_solve(opt={"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0),
                       "duty_switch_off_seconds": (501.0, 0.0)})
 R.check("T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build",
-        _cr2.ok[:2] == (True, True) and _cr_site(_cr2) == "_self_priced_off"
+        _cr2.ok[:2] == (True, True) and _cr_site(_cr2) == "_published_walk"
         and "off" not in _cr2.avoid_arms and _cr2.avoid_arms,
         f"{_cr2.ok[2]}; priced-switch arms {_cr2.avoid_arms}")
 
@@ -2296,7 +2297,7 @@ R.check("T2: with priced stops the all-off arm on a coil runs no priced-switch c
 # ranked, and the descended arm ships within P1's caps.
 def _cr_flip(planner, h, p_max, **k):
     plan, requirement = _cr_real_build(planner, h, p_max, **k)
-    if sys._getframe(1).f_code.co_name == "_self_priced_off":
+    if sys._getframe(1).f_code.co_name == "_published_walk":
         _cr_rec["flips"] = _cr_rec.get("flips", 0) + 1
         plan = dataclasses.replace(plan, schedule=plan.schedule * (_cr_rec["flips"] % 2))
     return plan, requirement
@@ -2306,7 +2307,7 @@ _cr_real_build = _wf_mod._dhw_build
 _cr3 = _cr_solve(extra=[(_wf_mod, "_dhw_build", _cr_flip)])
 R.check("T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships",
         _cr3.loops == [None] and all(None not in pair for pair in _cr3.ranked)
-        and _cr3.ok[:2] == (True, True) and _cr_site(_cr3) != "_self_priced_off",
+        and _cr3.ok[:2] == (True, True) and _cr_site(_cr3) != "_published_walk",
         f"{_cr3.ok[2]}; loops {_cr3.loops}; ranked {len(_cr3.ranked)}")
 
 # T5: clamped (compressor_modulation=on_off): the walk reads the projected pair, and the loop prices and
@@ -2327,7 +2328,7 @@ _cr5 = _cr_solve(opt={"clamp_planned_levels": True}, pins=_cr5_pins, extra=[(_wf
 _cr5_in = [(sp, d, out) for (d, out), (sp, _) in zip(_cr5.joints, _cr5.joint_space) if out[1] is _cr5.shipped.dhw]
 _cr5_moved = max((float(np.max(np.abs(np.r_[_cr5.shipped.heat - sp, out[1] - d]))) for sp, d, out in _cr5_in), default=0.0)
 R.check("T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads",
-        _cr5_moved > 1e-3 and _cr5.ok[:2] == (True, True) and _cr_site(_cr5) == "_self_priced_off"
+        _cr5_moved > 1e-3 and _cr5.ok[:2] == (True, True) and _cr_site(_cr5) == "_published_walk"
         and _cr5.shipped.kept[1] is _cr5.p.requirement,
         f"{_cr5.ok[2]}; max |W - (S, D)| {_cr5_moved:.4f} kW over {len(_cr5_in)} published joint(s)")
 
@@ -2374,7 +2375,8 @@ def _cr_stub_loop(moves):
     real_walk = _wf_mod._walk_inputs
     _wf_mod._walk_inputs = lambda o, space, dhw, p_max: (space, np.asarray(dhw, float), space)
     try:
-        out = _cr_real_loop(opt, h, planner, lambda d, w: (np.zeros(4), "optimal", 0.0), 6.0, np.zeros(4), np.zeros(4))
+        out = _cr_real_loop(opt, h, planner, lambda d, w: (np.zeros(4), "optimal", 0.0), None, 6.0,
+                            (np.zeros(4), np.zeros(4), "optimal"), "off", np.zeros(4))
     finally:
         _wf_mod._walk_inputs = real_walk
     return out, len(calls), opt._dhw_requirement
