@@ -8,3 +8,4 @@
 1796980337 CKPT merged origin/main e6591256 (PR DIRTY); prepr+entities rerunning at e3bfb106 snapshot eebff62aedc7
 1796980926 HB alive
 1796981531 HB alive
+1796981543 DONE handed off e3bfb106: da/fi/nb peak_guard_enabled text + entities.py check; body d7b7efec
