@@ -279,7 +279,7 @@ from .defrost import DefrostDerate, DefrostWindow, in_frost_band
 from . import duty_switch, early_cutoff, fault_hold, frost_hold, pump_arbiter, pump_signals, supply_hold
 from . import issues, setpoint_check
 from . import quiet_windows
-from . import room_record, rooms, slab_seed
+from . import room_record, rooms, slab_keep, slab_seed
 from . import price_tiles
 from . import solve_gate, whatif
 from .pump_mode import ModeCapability
@@ -6687,14 +6687,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # READING: a stale or refused one (slab_seed) takes the absent path.
         # The room+1 K seed runs only until ``_propagated_slab`` advances it.
         if not slab_sensed:
-            if seed is not None:
-                state.slab_temperature = seed
-                self._slab_temp_initialized = True
-            elif not hasattr(self, "_slab_temp_initialized"):
-                state.slab_temperature = state.room_temperature + 1.0
-                self._slab_temp_initialized = True
             if not lower_floor.ok:
                 state.lower_floor_temperature = state.room_temperature
+            if seed is not None:
+                state.slab_temperature = seed
+            elif not hasattr(self, "_slab_temp_initialized"):  # #4239: the estimate kept across a setup
+                state.slab_temperature = await slab_keep.async_first_seed(self, dt_util.now(), state, _ctx_of(self)._thermal_params)
+            self._slab_temp_initialized = True
+        await slab_keep.async_note_cycle(self, state.slab_temperature, dt_util.now())
         _ctx_of(self).publish(self, state)
         self._refresh_model_corrections()
 

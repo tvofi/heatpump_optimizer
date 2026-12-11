@@ -454,6 +454,7 @@ async def async_unload_entry(
         restore = (await _async_lazy(hass, "off_restore")).async_restore
         await restore(hass, entry, coordinator.effective_config, "unload")
         await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
+        await (await _async_lazy(hass, "slab_keep")).async_flush(coordinator)
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
         await coordinator.async_shutdown()
         # Once more behind the released latch: a write that raced the first
