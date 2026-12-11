@@ -17985,7 +17985,7 @@
    "kind": "defect",
    "class": "production",
    "severity": "medium",
-   "size": "L",
+   "size": "M",
    "issues": [
     4239
    ],
@@ -18016,7 +18016,7 @@
     "stage": "not-started",
     "last_step": "proposed 2026-12-11 by the intake triage seat for #4239",
     "next_step": "cloud fixer (opus) at main; reviewer opus",
-    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-DOCS-SCREENSHOTS-CARD, R11-D12-TWOZONE-NO-LOWER-LEARNER): outside #4239 triage 81b78226 verdict (a); no live group owns the seam; orchestrator ruling 2026-12-11 defect fix, no design stage"
+    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-DOCS-SCREENSHOTS-CARD, R11-D12-TWOZONE-NO-LOWER-LEARNER): outside #4239 triage 81b78226 verdict (a); no live group owns the seam; orchestrator ruling 2026-12-11 defect fix, no design stage | set-size L -> M (cite handoff/audit-r11-roster@ef368007e195585874429a5949609739b4a21078)"
    }
   },
   {
