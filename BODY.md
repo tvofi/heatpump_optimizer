@@ -136,9 +136,9 @@ Thank you for the report. We reproduced it on the current version: when no floor
 
 ## Head
 
-81b78226978ea1a928986318379a3f66186fc3ed
+80839cdaa60ade0a6e20169346309e9d3c3c815b
 
-This body is `dev/audit/intake/4239/TRIAGE.md` at that head, with its friction entry in the contract's line form and the contract's remaining headings added. Evidence was measured at `c2661b8329e35a662b0e2282c87f9cb5cbfbbfaf`; the head adds only `dev/audit/intake/4239/` and one glob in `tests/layout.json`.
+This body is `dev/audit/intake/4239/TRIAGE.md` at that head, with its friction entry in the contract's line form and the contract's remaining headings added. Evidence was measured at `c2661b8329e35a662b0e2282c87f9cb5cbfbbfaf`; the head adds only `dev/audit/intake/4239/`, `dev/programme/carries/carry-4239.json` and one glob in `tests/layout.json`.
 
 ## Mutation proof
 
@@ -160,7 +160,7 @@ none
 
 ## Forward-carry
 
-- The defect has no live roster group; the proposed group `R11-OUTSIDE-SLAB-STATE-KEPT`, its brief, the finding-shaped carry text and the D12 matrix are in `dev/audit/intake/4239/TRIAGE.md` under Route, for the orchestrator to append to the roster. Carry: #4239
+- The defect has no live roster group; the proposed group `R11-OUTSIDE-SLAB-STATE-KEPT`, its brief, the finding-shaped carry text and the D12 matrix are in `dev/audit/intake/4239/TRIAGE.md` under Route, for the orchestrator to append to the roster; the precondition, control and re-measurement instruction land in `dev/programme/carries/carry-4239.json`. Carry: #4239
 
 ## Friction
 

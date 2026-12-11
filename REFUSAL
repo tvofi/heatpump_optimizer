@@ -1,10 +1,6 @@
-pr-body ok: PR-BODY: 0 error(s) in /root/body/BODY.md -- no budget leaf raised over c2661b8329...81b7822697
-REFUSE carry: BAD-DEST body item 9ca8969f: #4239: #4239 has no owner: no live roster group lists it and there is no dev/programme/carries/carry-4239.json -- CARRY-AUDIT: 2 finding item(s): 1 routed, 0 unrouted, 1 bad destination(s), at origin/handoff/audit-r11-roster 7be63b06ad
-preflight ok
-figures ok: FIGURES: 2 resolved, 0 not verified, 0 refused
-figure blocks ok: figure_block verify: 0 stored block marker(s) refused
-ref_privacy ok: ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 307 line(s) added since c2661b8329e3 judged, 0 refused
-ref_privacy (body) ok: no host identity in the body
-body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
-body_push: REFUSED BODY-LINT
+PREDICT tests / fast (3.14) UNCLASSIFIED dev/programme/carries/carry-4239.json: in no measured closure and not on INERT -- tests/entities.py refuses it, and every script that imports it is UNDER-SCOPED
+CI PREDICT: an UNCLASSIFIED file is classified in the diff (CLAUDE.md): one a test script reads joins that script's closure through tests/derive_closures.sh --single <script>; one no script reads goes on INERT in tests/closure.py
+CI PREDICT: 1 predicted red(s) on tests / fast (3.14) against c2661b8329e3 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
 exit 1
