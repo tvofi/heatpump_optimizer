@@ -1,2 +1,0 @@
-ARM nolever	registered=True	tracker(samples, window_mean_kw) before=(1, 1.5) after_3_meter_events=(4, 5.751)	event_samples_fed=3
-ARM ecl	registered=True	tracker(samples, window_mean_kw) before=(1, 1.5) after_3_meter_events=(4, 5.786)	event_samples_fed=3

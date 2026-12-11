@@ -1,0 +1,12 @@
+== da
+          "peak_guard_enabled": "Overvåger effektmåleren live, og når det aktuelle målevindue forventes at sætte en ny afregnet spids, holdes elektrisk varmt vand tilbage, og varmekurven skubbes ned i resten af det vindue. Kræver en effektmåler; en kold tank eller en overskredet komfortbund vinder altid over beskyttelsen.",
+== fi
+          "peak_guard_enabled": "Tarkkailee tehomittaria reaaliajassa ja kun nykyisen mittausikkunan ennustetaan asettavan uuden laskutetun huipun, pidättää sähköistä lämmintä vettä ja painaa lämmityskäyrää alas ikkunan loppuajaksi. Vaatii tehomittarin; kylmä varaaja tai alitettu mukavuusalaraja voittaa aina suojan.",
+== nb
+          "peak_guard_enabled": "Overvåker effektmåleren direkte og, når gjeldende målevindu anslås å sette en ny fakturert topp, holder tilbake elektrisk varmtvann og skyver varmekurven ned resten av vinduet. Trenger en effektmåler; en kald tank eller et brutt komfortgulv vinner alltid over vakten.",
+== de
+          "peak_guard_enabled": "Überwacht den Stromzähler live und hält, wenn für das laufende Messfenster voraussichtlich eine neue abgerechnete Spitze entsteht, für den Rest dieses Fensters zurück, was er kann: elektrisches Warmwasser, wenn der Plan Warmwasser bereitet, und eine leichte Absenkung der Heizkurve, wenn ein Heizkurven-Ausgang (ein ECL110-Topic oder eine Heizkurven-Entität) konfiguriert ist. Nur angeboten, wenn mindestens eines davon vorhanden ist. Benötigt einen Stromzähler; ein kalter Speicher oder eine verletzte Komfortuntergrenze haben immer Vorrang vor dem Wächter.",
+== sv
+          "peak_guard_enabled": "Bevakar effektmätaren live och håller, när mätfönstret beräknas sätta en ny fakturerad topp, tillbaka det den kan resten av fönstret: eldrivet varmvatten när planen värmer vatten, och en sänkning av värmekurvan när en värmekurveutgång (ett ECL110-topic eller en värmekurveentitet) är konfigurerad. Erbjuds bara där minst en av de två finns. Kräver en effektmätare; en kall tank eller ett brutet komfortgolv vinner alltid över vakten.",
+== en
+          "peak_guard_enabled": "Watches the power meter live and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter; a cold tank or a breached comfort floor always wins over the guard.",

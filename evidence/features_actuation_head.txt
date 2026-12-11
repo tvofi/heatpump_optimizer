@@ -1,4 +1,0 @@
-  ok   a set-point reading exactly the tolerance from the write is held; 0.5 K from it differs
-  ok   a room exactly at the plan's temperature keeps the DHW-only lease past it; one 0.1 K below is handed Heating + DHW
-
-ALL 121 FEATURE CHECKS (ACTUATION SEAM) PASSED
