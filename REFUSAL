@@ -1,0 +1,10 @@
+pr-body ok: PR-BODY: 0 error(s) in /root/hb/BODY.md -- no budget leaf raised over 00464f7d18...901ffaa66c
+REFUSE carry: UNROUTED body item ca18373c (## Forward-carry) [section]: 'Both land in `dev/programme/rosters/wave-r11-groups.json` (R11-NIGHTLY-COLD-RANK, on handoff/audit-r11-roster)' -- CARRY-AUDIT: 3 finding item(s): 2 routed, 1 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster b5ba3bc858
+preflight ok
+figures ok: FIGURES: 5 resolved, 0 not verified, 0 refused
+figure blocks ok: figure_block verify: 0 stored block marker(s) refused
+ref_privacy ok: ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 127 line(s) added since 00464f7d1895 judged, 0 refused
+ref_privacy (body) ok: no host identity in the body
+body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
+body_push: REFUSED BODY-LINT
+exit 1
