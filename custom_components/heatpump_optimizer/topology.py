@@ -818,14 +818,16 @@ def _positional(layout: Layout) -> Layout:
 
 
 def _slot_labels(p: ThermalParameters, zone_emitters: Mapping[str, str | None]) -> dict[str, str]:
-    """The slots titled by what their probe measures on this install.
+    """Every slot's title on this install, by what its probe measures.
 
-    The floor-loop return probe is drawn in the lower-zone box and sits on
-    that zone's emitter loop, so a radiator answer names it as such. A buffer
-    the model does not run as a store is the system's water, and its probe is
-    titled by that role, as the card titles the box (R11 D12 G6).
+    The one table each published row naming a slot reads: the setup
+    diagram's slots and the sensor advisor's candidates. The floor-loop
+    return probe is drawn in the lower-zone box and sits on that zone's
+    emitter loop, so a radiator answer names it as such. A buffer the model
+    does not run as a store is the system's water, and its probe is titled
+    by that role, as the card titles the box (R11 D12 G6).
     """
-    labels = {}
+    labels = {key: label for key, _place, label, _domains, _class in _SLOTS}
     if zone_emitters["lower_zone"] == "radiators":
         labels[CONF_FLOOR_RETURN_TEMP_ENTITY] = "Radiator loop return"
     if not p.buffer_is_store:
@@ -1545,10 +1547,8 @@ def rank_sensor_advisor(
             *buffer_cooling_rate_bounds(params.buffer_tank_volume),
         ),
     }
-    labels = {
-        key: _tr(label, language)
-        for key, _place, label, _domains, _class in _SLOTS
-    }
+    titles = _slot_labels(params, _zone_emitters(config, two_zone=params.two_zone_enabled))
+    labels = {key: _tr(title, language) for key, title in titles.items()}
     rows: list[SensorAdvisorRow] = []
     for key in candidates:
         lane = lanes.get(key)
