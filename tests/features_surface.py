@@ -4008,7 +4008,9 @@ async def _sk_unreadable():
 
     async def _raise():
         raise OSError("disk unreadable")
-    keep.store.async_load = _raise
+    store = keep.store()
+    store.async_load = _raise
+    keep.store = lambda: store
     return await keep.async_first_seed(_SK_T0, _sk_state, _sk_p1)
 
 
@@ -4023,6 +4025,19 @@ async def _sk_flush_unnoted():
 
 
 R.check("an unload before the setup's first cycle writes nothing (#4239)", asyncio.run(_sk_flush_unnoted()) is None, "")
+
+async def _sk_forked():
+    """A coordinator forked by ``copy.deepcopy`` after its first restore, as tests/boost_drift_replay.py forks one."""
+    import copy
+    _cm_storage._reset_store_disk()
+    keep = _sk.SlabKeep(FakeHass(), "sk_fork")
+    await keep.async_first_seed(_SK_T0, _sk_state, _sk_p1)
+    await keep.async_note_cycle(23.5, _SK_T0)
+    return copy.deepcopy(keep).noted
+
+
+R.check("a record that has restored and noted copies with copy.deepcopy, its noted pair with it (#4239)",
+        asyncio.run(_sk_forked()) == (23.5, _SK_T0), "")
 
 R.check("the write cadence: a note at the instant of the last write, or inside the hour, writes nothing; one an hour on, "
         "or behind a clock set back, writes (#4239)",

@@ -32,11 +32,14 @@ SAVE_EVERY_H = 1.0
 
 
 class SlabKeep:
-    """One coordinator's last slab estimate, its instant and its store."""
+    """One coordinator's last slab estimate and its instant; the store is built per call.
+
+    Built per call, as ``save_held`` allows, so the record holds no loaded store and
+    its read future: a coordinator copied with ``copy.deepcopy`` copies it as data.
+    """
 
     def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
-        self.store: QuarantiningStore[dict[str, Any]] = QuarantiningStore(
-            hass, SLAB_STATE_STORE_VERSION, f"{DOMAIN}_{entry_id}_slab_state")
+        self.hass, self.key = hass, f"{DOMAIN}_{entry_id}_slab_state"
         #: This setup's last (slab degC, instant); None until its first cycle noted one.
         self.noted: tuple[float, datetime] | None = None
         self.saved_at: datetime | None = None
@@ -47,17 +50,23 @@ class SlabKeep:
         The saved estimate advanced to ``now`` (:func:`slab_seed.kept`); else, the
         last resort, the room + 1 K every setup took before the estimate was kept.
         """
+        store = self.store()
         try:
-            raw = await self.store.async_load()
+            raw = await store.async_load()
         except Exception as err:  # noqa: BLE001 - an unreadable record restores nothing
             _LOGGER.debug("Could not load the slab estimate: %s", err)
             raw = None
-        restored = kept(raw, "at" in self.store.bounded, now, state, params)
+        restored = kept(raw, "at" in store.bounded, now, state, params)
         return state.room_temperature + 1.0 if restored is None else restored
 
+    def store(self) -> QuarantiningStore[dict[str, Any]]:
+        """The record's store (``<entry>_slab_state``, :data:`SLAB_STATE_STORE_VERSION`)."""
+        return QuarantiningStore(self.hass, SLAB_STATE_STORE_VERSION, self.key)
+
     async def _persist(self, slab_c: float, at: datetime) -> None:
-        if await save_held(self.store, "the slab estimate", lambda: (
-                self.store.async_save({"slab_c": round(slab_c, 3), "at": at.isoformat()}))):
+        store = self.store()
+        if await save_held(self, "the slab estimate", lambda: (
+                store.async_save({"slab_c": round(slab_c, 3), "at": at.isoformat()}))):
             self.saved_at = at  # a failed save stays unsaved: saved on the next pass
 
     async def async_note_cycle(self, slab_c: float, now: datetime) -> None:
