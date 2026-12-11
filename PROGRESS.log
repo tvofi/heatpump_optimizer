@@ -7,3 +7,4 @@
 1796826997 CKPT classify GREEN, merge-tree clean; running tests+mutants snapshot 1c0936c060ac
 1796827199 CKPT mutants all killed; body figures checked; kernels running snapshot 7fb6387cda01
 1796827263 DONE verdict merge e0def7fccd pushed to probe/rev-4155-d832184a (e698794706)
+1796976388 HB alive
