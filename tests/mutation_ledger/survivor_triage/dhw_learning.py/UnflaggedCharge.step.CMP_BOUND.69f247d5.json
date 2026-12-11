@@ -1,6 +1,8 @@
 {
   "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge.step CMP_BOUND 69f247d5",
+  "due": "2027-01-11",
   "old": "        if heat is None or abs(heat.hours - obs.dt_h) > SPAN_CLOSE_ALLOWANCE_H:",
+  "owner": "debt:D3-s3",
   "reason": "Gap at float equality only (CMP_BOUND, `>` to `>=`): the arms differ only when the meter's step hours and the learner's interval differ by exactly SPAN_CLOSE_ALLOWANCE_H (3 min), two quotients of utc_elapsed_seconds by 3600 taken at different instants of one cycle. tests/features.py's #3769 block drives the aligned side (equal hours) and the unread side (None); R11-RECUT-dhw-charge-heat's fixer drive over that block: SURVIVED.",
   "verdict": "gap"
 }
