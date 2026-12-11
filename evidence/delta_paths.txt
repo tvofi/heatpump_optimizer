@@ -1,3 +1,2 @@
-6,7d5
-< dev/audit/rounds/round4/D6/claims.json
-< dev/audit/rounds/round4/D6/claims.md
+CHANGED dev/audit/rounds/round4/D6/claims.json
+CHANGED dev/audit/rounds/round4/D6/claims.md
