@@ -3,3 +3,4 @@
 1796970204 HB alive
 1796970234 CKPT freeze harness base/head + plant control done; waiting entities and CI snapshot 58ee9634ba60
 1796970808 HB alive
+1796971685 DONE verdict merge (pending-ci: gate) pushed at probe/rev-4238-782fd6f5 da836f2e
