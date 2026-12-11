@@ -17916,9 +17916,9 @@
    "brief": "Closes issue #3798's last open site. The card's what-if panel, on a refused simulation result (the result branch, not the catch branch), still splices the coordinator's English refusal text into errors.could_not_simulate, so a non-English user reads English. The refusal text comes from the what-if refusal the coordinator raises when a simulation is refused. Give each refusal a translation key carried in the result, translate it in the card, and pin it with a test that fails at the merge base. Also classify, at your merge base, every services.py site issue #3798 lists and fix any still open in the same PR. The card's service-failure fallback to the raw error message when Home Assistant sends no key is out of scope. D12: a combination matrix over the refusal kinds and the card languages, with a null control (an accepted simulation renders unchanged). The PR body says Closes #3798.",
    "enumeration": "grep -n \"_replay_step\\|room_temperature\" custom_components/heatpump_optimizer/coordinator.py",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-d4-whatif-refused-text",
-    "commit": null,
+    "commit": "260e570ed1",
     "last_step": null,
     "pr": null,
     "next_step": "fixer (opus, cloud) now; issue #3798 closes at merge",
