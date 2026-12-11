@@ -1,0 +1,7 @@
+merge-tree --write-tree origin/main 2980dbab35146b27dfcccd3ab1094c1d4dd424ab: rc=0
+closure.py select --diff e6591256 (worktree at head): MODE: SCOPED -- 2 script(s) run, 39 scoped out.
+vacuous_probe: VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0
+env_drift.py --all: NO UNCLAIMED DRIFT: 56 scenario(s); NO STALE FIXTURE: 56 committed fixture(s)
+VERSION / manifest / RELEASE_NOTES.md: untouched in three-dot diff
+runs at 084d325e (REST): CI, Nightly, Merge main startup_failure 19:15Z; Configured Graph Update pip queued (47899532684)
+dependency-graph.yml runs: schedule failures 47996570012 48238555749 48482116119 48723126814; last green 47758498926 (12-07); last push 46365688786 (3bc15979, 11-30)
