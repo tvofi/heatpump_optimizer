@@ -1,0 +1,27 @@
+run 48637373482
+ci-metrics-closures expired=false size=533
+selftest-absorbed expired=false size=75679
+selftest-closures expired=false size=75679
+ci-metrics-coverage expired=false size=497
+coverage-json expired=false size=193740
+ci-metrics-fast expired=false size=190
+mutation-table expired=false size=457
+typing-census expired=false size=331
+run 48501815461
+selftest-closures expired=false size=75610
+ci-metrics-closures expired=false size=529
+selftest-absorbed expired=false size=75610
+coverage-json expired=false size=193245
+ci-metrics-coverage expired=false size=486
+mutation-table expired=false size=455
+ci-metrics-fast expired=false size=190
+typing-census expired=false size=331
+run 48432464983
+coverage-json expired=false size=193010
+ci-metrics-coverage expired=false size=487
+ci-metrics-closures expired=false size=533
+selftest-absorbed expired=false size=75468
+selftest-closures expired=false size=61584
+typing-census expired=false size=331
+mutation-table expired=false size=456
+ci-metrics-fast expired=false size=190
