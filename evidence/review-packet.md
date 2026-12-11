@@ -1,59 +1,62 @@
 # Review packet #4235
-head: 35a6f044384a7d880e6b287b8c6636fb0fc5df10
-base: c2661b8329e35a662b0e2282c87f9cb5cbfbbfaf
+head: d1203b50c7d6eccd00631e7d2b34a4ec8a6e01b4
+base: 13ff565ec038a724f60cce53b01092b03ed9f7e2
 
 Start here (fix-review.md). Re-read the live check state before a verdict: the digest is as read at render.
 
 ## Gate digest: red
-CodeQL id=149799603347 success
-arch-score / arch-score id=149799344408 success
-budget-raise-gate / budget-raise-gate id=149799344473 success
-cancel-superseded id=149798410019 success
-codeql id=149798416408 skipped
-codeql / Analyze (actions) id=149799344274 success
-codeql / Analyze (javascript-typescript) id=149799344418 success
-codeql / Analyze (python) id=149799344461 success
-gate id=149799590847 failure
-governance id=149798416709 skipped
-governance / env-matrix id=149799344385 in_progress
-governance / instrument-self-tests id=149799344405 in_progress
-governance / policy-docs id=149799344445 success
-governance / record id=149799347280 skipped
-governance / wave-script id=149799344412 success
-hassfest id=149798417497 skipped
-hassfest / hassfest id=149799344388 success
-kernel-points id=149799345711 skipped
-pr-contract id=149799592777 skipped
-prelude id=149798410472 success
-sweep-self id=149800814155 skipped
-tests id=149798416363 skipped
-tests / arch-instrument id=149800830136 queued
-tests / briefs id=149799344511 success
-tests / browser id=149800830173 in_progress
-tests / closure-scope id=149799344510 success
-tests / closures id=149800830152 in_progress
-tests / coverage id=149800832234 skipped
-tests / coverage-ratchet id=149800832709 skipped
-tests / fast (3.14, 1/2) id=149800830123 in_progress
-tests / fast (3.14, 2/2) id=149800830146 queued
-tests / graders-head-copy id=149800830623 queued
-tests / mutation id=149799344410 success
-tests / mutation-autofix id=149800204979 skipped
-tests / mutation-pins id=149800204544 skipped
-tests / nightly-ha id=149800831879 skipped
-tests / nightly-status id=149799344503 failure
-tests / replay id=149800832413 skipped
-tests / typing id=149800830120 success
-validate id=149798416460 skipped
-validate / validate-hacs id=149799344280 success
+CodeQL id=149809771685 success
+arch-score / arch-score id=149809232501 success
+budget-raise-gate / budget-raise-gate id=149809232870 success
+cancel-superseded id=149808462944 success
+codeql id=149808954359 skipped
+codeql / Analyze (actions) id=149809232676 success
+codeql / Analyze (javascript-typescript) id=149809232755 success
+codeql / Analyze (python) id=149809232742 success
+gate id=149826533866 success
+governance id=149808955575 skipped
+governance / env-matrix id=149809232447 success
+governance / instrument-self-tests id=149809232668 success
+governance / policy-docs id=149809232505 success
+governance / record id=149809234453 skipped
+governance / wave-script id=149809232497 success
+hassfest id=149808954473 skipped
+hassfest / hassfest id=149809232436 success
+kernel-points id=149809235182 skipped
+pr-contract id=149809877799 skipped
+pr-contract / pr-contract id=149820704492 success
+prelude id=149808462343 success
+sweep-self id=149829793503 skipped
+tests id=149808954831 skipped
+tests / arch-instrument id=149809948579 success
+tests / briefs id=149809232683 success
+tests / browser id=149809948630 success
+tests / ci-ratchet id=149812649107 skipped
+tests / claims-autofix id=149812412595 skipped
+tests / closure-scope id=149809232549 success
+tests / closures id=149809948526 success
+tests / closures-autofix id=149812649211 skipped
+tests / coverage id=149809950816 skipped
+tests / coverage-ratchet id=149809951995 skipped
+tests / fast (3.14, 1/2) id=149809948555 success
+tests / fast (3.14, 2/2) id=149809948510 success
+tests / graders-head-copy id=149809949137 success
+tests / lane-proofs id=149812410308 success
+tests / mutation id=149809232566 success
+tests / mutation-autofix id=149810208852 skipped
+tests / mutation-pins id=149810207189 skipped
+tests / nightly-ha id=149809950688 skipped
+tests / nightly-status id=149809232659 failure
+tests / replay id=149809951770 skipped
+tests / typing id=149809948550 success
+validate id=149808954720 skipped
+validate / validate-hacs id=149809232451 success
 
 ## Refusals
 head-ready: not ready at stage review: unread: classify unreadable (rc 2): REFUSE head: could not read #4235's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).
-red-unanswered: concluded red check `gate` is not named in ## Red checks
-required-red: required context `gate` concluded failure at 35a6f044384a7d880e6b287b8c6636fb0fc5df10 (merge_train.py classify --pr reads RED classify unreadable (rc 2): REFUSE head: could not read #4235's live head: HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (gh api repos/{owner}/{repo}/...).)
 
 ## Advisories
-introduced-red: pending: head governance / instrument-self-tests job 149799344405: in_progress has not concluded: the reviewer's bounded CI wait reads it before a merge verdict, and classify --pr reads WAIT until it concludes
+none
 
 ## carry_audit at the head
 CARRY-AUDIT: 0 finding item(s): 0 routed, 0 unrouted, 0 bad destination(s)
