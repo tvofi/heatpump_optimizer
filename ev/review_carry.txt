@@ -1,0 +1,13 @@
+review_carry: 34d04081d -> 0954f0664  main=origin/main
+  branch-only commits: 3
+  why: 0954f0664a49f5f31d1e17ea992c5b6515b2bf5f merges a commit that is not main's, on a head that is no branch tip of origin
+  d310af0f5  ci: merge main
+  d9b55741d  structure budgets: record module_excess_loc 21552 -> 21547
+  0954f0664  Merge commit 'd9b55741dec652f26e7115b04fa7287d9c5deec7' into fix/r11-outside-dhw-approach-learner
+review_carry: FRESH-REVIEW
+
+review_carry: 0954f0664 -> 97e370981  main=origin/main
+  branch-only commits: 1
+  why: 0 of 1 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
+  97e370981  ci: merge main
+review_carry: CARRY

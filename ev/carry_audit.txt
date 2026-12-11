@@ -1,0 +1,6 @@
+NOTE body item 17f962ff: dismissed:no combi hot-water leg is priced as a candidate, so a learned combi minimum has no reader
+NOTE body item c023c0c2: dismissed:a reader-wide behaviour the reader's docstring records, not reached only by this change
+NOTE body item dcda829e: dismissed:a new production module imported by a widely read one is re-recorded once, as gate-scoping.md states
+NOTE body item d10125a4: dismissed:the refusal is the tool's stated behaviour; recorded so a later seat holds HEAD still for the run
+NOTE body item c8647030: dismissed:the fire prompt is the seat's binding setup text and the author name changes no code
+CARRY-AUDIT: 5 finding item(s): 5 routed, 0 unrouted, 0 bad destination(s)
