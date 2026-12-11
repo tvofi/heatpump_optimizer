@@ -18,3 +18,13 @@ STANDING TERMS (identical for every repair seat this round; the per-PR task foll
 - Hand off: push handoff/<topic> + handoff-body/<topic>, then stop. Report the handoff sha, the files resolved and the checks you ran in your final message.
 
 PER-PR TASK
+PER-PR TASK (critical path)
+PR #4154 (branch fix/r11-d12-tank-ambient-entity), live head cad96f19b0e18a4a96f1243dcbddf14d364072bc. verdict/4154 is at 937eeaa0. Do not merge main again: absorbs into #4154 are on hold (churn guard). ciproxy/4154-cad96f19 (4a9aaafd, main eb3ee676) FAILED on tests/entities.py, node tests/card.mjs and tests/harness_headers.py.
+1. tests/entities.py: da.json, fi.json and nb.json lack `options.step.building.sections.plant_room.data.buffer_room_temp_entity` and its `data_description` counterpart, which the PR adds to strings.json/en/sv/de. In custom_components/heatpump_optimizer/translations/da.json, fi.json and nb.json, add both keys to the plant_room section of options.step.building. Word each in that language so it means what the en text means. Follow the quote-style rules in tests/entities.py `_PT_STYLE_BAD` and the sentence-case rules. These are the PR's own gaps.
+2. node tests/card.mjs: add fi, nb and da rows for `health.input_buffer_room_temp_entity` to custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js, matching en's placeholders. Before you call it done, check for any other card key the PR adds to en/sv/de without fi/nb/da rows.
+3. tests/harness_headers.py: dev/audit/rounds/round4/D6/claims.py prints claims_true 122 against header 123, and claims_false 1 against header 0. #4223 shows the same failure, so first run a null control at origin/main fdb191b008458b883db67c305ad4d21565e58e38.
+   - If main fails identically, it is main's red, owned by hotfix R11-HOTFIX-FEATURES-FREEZE. Answer it in ## Red checks with the main output, and change nothing for it.
+   - If only the head fails, the PR changed a claimed doc sentence. Fix the doc or the claim so the harness prints its header values.
+   - Restore the claims.json/claims.md that the run rewrites; do not commit them.
+Proof: tests/entities.py, node tests/card.mjs and tests/harness_headers.py pass at your head. Any FAIL line that remains must be shown failing identically at fdb191b0. Run the scoped prepr once: PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1.
+Body: update ## Head and ## Red checks, citing ciproxy 4a9aaafd and the null control. Push handoff/<your topic> and handoff-body/<your topic>, then stop. The next review is the delta from cad96f19.
