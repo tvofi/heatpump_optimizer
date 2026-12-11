@@ -7847,7 +7847,7 @@
   },
   "tests/debug_collect.py": {
    "rc": 0,
-   "seconds": 1.3
+   "seconds": 1.4
   },
   "tests/deployment_shape.py": {
    "rc": 0,
@@ -7891,7 +7891,7 @@
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 6.7
+   "seconds": 6.9
   },
   "tests/features_plan.py": {
    "rc": 0,
@@ -7911,7 +7911,7 @@
   },
   "tests/golden.py": {
    "rc": 0,
-   "seconds": 1.1
+   "seconds": 0.5
   },
   "tests/guard_pins.py": {
    "rc": 0,
@@ -7947,7 +7947,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 1.0
+   "seconds": 1.1
   },
   "tests/solar_alignment.py": {
    "rc": 0,
