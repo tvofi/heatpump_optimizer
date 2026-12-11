@@ -296,7 +296,8 @@ owed then, a warning names the entity and the value to set by hand.
 
 **Where the defaults come from.** A web survey of controller documentation
 (handoff-body/r10-ghc-research 52f5a442, BODY.md, "Recommended defaults";
-*[documented]*, *[forum]*, *[estimate]* and *[snippet only]* mark the evidence)
+*[documented]*, *[forum]*, *[estimate]*, *[snippet only]* and, below,
+*[measured]* mark the evidence)
 found no manufacturer endurance figure for a generic curve parameter, so these
 rest partly on forum posts and estimates; lower them if your controller's maker
 documents a quota.
@@ -326,15 +327,19 @@ documents a quota.
 writes the baseline plus the displace, which moves the water target by the
 displace only if the parameter shifts the whole curve. Many controllers' curve
 settings are not shifts. On a Luxtronik (controller firmware V3.92.3, from one
-outside contributor's static analysis of its heating-curve function, checked
-against the targets that contributor's controller reported *[third party]*) the
+outside contributor's static analysis of its heating-curve function) the
 two curve parameters are the end point E and the *Parallelverschiebung* F,
 5 to 35 °C, and the target at outdoor temperature T is
 
     F + (E − 20) × (F − T) / (20 − (T − F) / 2)
 
 before the circuit's minimum and maximum clamp it (the return target for the
-heating circuit, the flow target for a mixing circuit). F is the outdoor
+heating circuit, the flow target for a mixing circuit). T is the instantaneous
+outdoor temperature, not the controller's averaged one. A controlled test on
+one install (Bankaifan: firmware V3.92.3, an LWDV 91-1/3, the optimizer off)
+read the return target at five E/F pairs within 0.1 K of the formula
+*[measured]*; at E/F 30/22 and an outdoor 8.25 °C the formula gives 27.12 °C
+against 27.1 °C read, where the averaged 6.5 °C would give 27.59 °C. F is the outdoor
 temperature at which the target equals the outdoor temperature, and moving it
 changes the slope too: it is neither a parallel shift nor a foot point the
 curve turns about. With E = 30, raising F from 22 to 23 °C raises the target
