@@ -1,0 +1,7 @@
+PREDICT tests / fast (3.14) LAYOUT placement: dev/audit/intake/4239/TRIAGE.md is in 0 categories of tests/layout.json; add it where its kind belongs, or a category for the kind
+PREDICT tests / fast (3.14) LAYOUT placement: dev/audit/intake/4239/repro_slab_restart.py is in 0 categories of tests/layout.json; add it where its kind belongs, or a category for the kind
+CI PREDICT: a LAYOUT refusal is repaired in the diff as `python3 -I tests/layout.py --guard` names it: a re-added moved path goes where it lives, a citation is re-pointed to its new path, and a new file goes where tests/layout.json says
+CI PREDICT: 2 predicted red(s) on tests / fast (3.14) against c2661b8329e3 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
