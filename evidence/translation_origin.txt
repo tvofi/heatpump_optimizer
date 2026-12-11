@@ -1,0 +1,1 @@
+7b47841300338f905a9535ab8d5c38e529e72ca4 fi, nb, da: carry main's new and reworded product text into the owner languages
