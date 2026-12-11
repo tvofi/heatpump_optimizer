@@ -2,7 +2,7 @@
 
 Stop by design.md P2 step 6 (design/r11-nightly-cold-rank eba2f64b5f, approved at design-verdict 880b787751) and its verdict's first note: a shipped all-off arm that publishes a zero-power build (rows :4171, :4189-4192 or :492 of P1's site table) is a stop, carrying the per-kernel gap and the published site under item zero-power-builds.
 
-Code: the head on handoff-wip/r11-nightly-slow-lane-4183-coldrank. It is 7544061f merged with origin/main 00464f7d18 (#4208's P1), plus the design's P2 shape: the in-stage rank is deleted, `_OFF` is an arm `_lowest_arm` runs first (first=None), `_solve_space` returns `_lower_bound_start` on it undescended, and `_better_objective(descended, off)` ranks them, with ties going to the descended plan. #4183's killed_by rows for the deleted rank are removed. tests/features.py's cold check is rewritten in place. tests/features_plan.py gains the off/tie rows and the combi row's all-off assertion. docs/how-it-works.md is rewritten.
+Code: `45822d096a` on handoff/r11-nightly-slow-lane-4183-coldrank (BLOCKED.md rides only on handoff-wip). It is 7544061f merged with origin/main 00464f7d18 (#4208's P1), plus the design's P2 shape: the in-stage rank is deleted, `_OFF` is an arm `_lowest_arm` runs first (first=None), `_solve_space` returns `_lower_bound_start` on it undescended, and `_better_objective(descended, off)` ranks them, with ties going to the descended plan. #4183's killed_by rows for the deleted rank are removed. tests/features.py's cold check is rewritten in place. tests/features_plan.py gains the off/tie rows and the combi row's all-off assertion. docs/how-it-works.md is rewritten.
 
 ## The refusing measurement
 
