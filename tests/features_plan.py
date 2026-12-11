@@ -4779,4 +4779,267 @@ R.check(
     f"{_smb_bound_out}",
 )
 
+# ===========================================================================
+R.section("The all-off arm prices its hot water at its own walk (R11-NIGHTLY-COLD-RANK P2, #4183)")
+# design/r11-nightly-cold-rank 5c457b70: on a coil the all-off arm (D0-s3-02) ships only its own
+# self-priced loop build, priced at W(S, D) (_walk_inputs), or is withdrawn. Each row is the P1
+# fixture under the spies above; "forced" ranks the all-off arm in (_better_objective returns its
+# right argument, the all-off arm ranked last), the reviewer's forced predicate on #4183.
+from plants import (  # noqa: E402
+    _wf_mod,
+    _wf_tm,
+    _wf_mk,
+    _WF_START,
+    _WF_SC,
+    _WfPlanner,
+    _WF_ADOPT_ATOL,
+    _WF_WOOD_CAP_K,
+    _WF_DRAW_CAP_KW,
+    _wf_window,
+    _wf_one,
+    _wf_pair,
+    _wf_verdict,
+    _wf_real_sim,
+    _wf_real_red,
+    _wf_real_pd,
+    _wf_real_build,
+    _wf_real_joint,
+    _wf_real_lowest,
+    _wf_applied,
+    _wf_pd,
+    _wf_builds,
+    _wf_joints,
+    _wf_walks,
+    _wf_shipped,
+    _wf_sim_spy,
+    _wf_red_spy,
+    _wf_pd_spy,
+    _wf_build_spy,
+    _wf_joint_spy,
+    _wf_lowest_spy,
+)
+from heatpump_optimizer.runs import Approach as _CrApproach  # noqa: E402
+_cr_ext = np.zeros(len(_wf_mk(**_WF_SC["wood_coil"])["prices"]))
+_cr_ext[:96] = 8.0 * (1.0 - np.arange(min(96, _cr_ext.size)) / 96.0)  # P1's fade-8 kW heat, as tests/features_model.py
+_cr_real_avoid, _cr_real_loop = _wf_mod._avoid_priced_switches, _wf_mod._published_walk
+_cr_rec: dict = {}
+
+
+def _cr_avoid_spy(*a, **k):
+    _cr_rec["avoid_arms"].append(sys._getframe(1).f_locals.get("arm"))
+    return _cr_real_avoid(*a, **k)
+
+
+def _cr_loop_spy(*a):
+    out = _cr_real_loop(*a)
+    if a[7] == "off" and a[8] is not None:  # the all-off arm on a coil: its self-pricing loop's result
+        _cr_rec["loops"].append(out)
+    return out
+
+
+def _cr_fc_spy(self, h, *a, **k):
+    _cr_rec.setdefault("hp", (self, h))
+    return _cr_real_fc(self, h, *a, **k)
+
+
+_cr_real_fc = _WfPlanner._dhw_coil_wood_forecast
+
+
+def _cr_scope_spy(*a, **k):
+    caller = sys._getframe(1)
+    if caller.f_code.co_name == "_solve_space" and caller.f_locals.get("arm") == "off":
+        _cr_rec["off_scopes"].append((a[2] is caller.f_locals["init_base"], caller.f_locals["warm_start"] is not None))
+    return _cr_real_scope(*a, **k)
+
+
+_cr_real_scope = _wf_mod._space_scope
+
+
+def _cr_better_spy(left, right):
+    _cr_rec["ranked"].append((left, right))
+    return right if _cr_rec["force"] else _wf_real_better(left, right)
+
+
+_wf_real_better = _wf_mod._better_objective
+
+
+import dataclasses  # noqa: E402
+
+
+def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=(), pins=None, approach=None,
+              blocked=False):
+    """One wood_coil solve with the P1 fade-8 kW heat, every record spied; the row's verdict and records."""
+    sc = dict(_WF_SC["wood_coil"])
+    sc["config_overrides"] = {**sc["config_overrides"], **(config or {})}
+    sc["state_overrides"] = {**sc["state_overrides"], **(state or {})}
+    b = _wf_mk(**sc, opt_overrides=opt, param_overrides=params)
+    for rows in (_wf_applied, _wf_pd, _wf_builds, _wf_joints, _wf_walks, _wf_shipped):
+        rows.clear()
+    _cr_rec.clear()
+    _cr_rec.update(avoid_arms=[], loops=[], ranked=[], joint_space=[], off_scopes=[], force=force)
+    patches = [
+        (_wf_tm.ThermalModel, "simulate_trajectory_with_dhw", _wf_sim_spy), (_wf_tm, "dhw_coil_draw_reduction", _wf_red_spy),
+        (_WfPlanner, "_dhw_planner_draws", _wf_pd_spy), (_WfPlanner, "_build_dhw_requirements", _wf_build_spy),
+        (_wf_mod, "_realize_joint", _wf_joint_spy), (_wf_mod, "_lowest_arm", _wf_lowest_spy),
+        (_wf_mod, "_avoid_priced_switches", _cr_avoid_spy), (_wf_mod, "_published_walk", _cr_loop_spy),
+        (_wf_mod, "_better_objective", _cr_better_spy), (_WfPlanner, "_dhw_coil_wood_forecast", _cr_fc_spy),
+        (_wf_mod, "_space_scope", _cr_scope_spy), *extra,
+    ]
+    saved = [(o, n, getattr(o, n)) for o, n, _ in patches]
+    try:
+        for o, n, v in patches:
+            setattr(o, n, v)
+        res = b["optimizer"].optimize(inputs=dataclasses.replace(solve_inputs(
+            initial_state=b["state"], prices=b["prices"], outdoor_temps=b["outdoor"], wind_speeds=b["wind"],
+            precipitation=b["rain"], solar_radiation=b["solar"], start_time=_WF_START, external_heat_kw=_cr_ext,
+            space_pins=pins, space_blocked=blocked), approach=approach))
+    finally:
+        for o, n, v in saved:
+            setattr(o, n, v)
+    shipped = _wf_shipped[-1]
+    p, walk, _, _, why = _wf_pair(_wf_builds, _wf_joints, _wf_walks, shipped)
+    ok = _wf_verdict(_wf_builds, _wf_joints, _wf_walks, shipped, len(np.asarray(res.dhw_power_schedule)))
+    return SimpleNamespace(res=res, shipped=shipped, p=p, walk=walk, ok=ok, why=why, builds=list(_wf_builds),
+                           joints=list(_wf_joints), **_cr_rec)
+
+
+def _cr_site(row):
+    return None if row.p is None else row.p.site
+
+
+def _cr_loop_builds(row):
+    return sum(x.site == "_published_walk" for x in row.builds)
+
+
+# T1: forced, the all-off arm ships its loop's last build, both P1 caps hold, and the published DHW floor
+# is that build's requirement (outer-plan-fields). Red at 45822d096a: 0.0622 K / 5.8e-4 kW, P = the entry build.
+_cr1 = _cr_solve()
+R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
+        _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
+        and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None,
+        f"{_cr1.ok[2]}; loops {len(_cr1.loops)}")
+
+# T2: priced stops and a start price; the all-off arm makes no priced-switch candidate (no :492 build).
+_cr2 = _cr_solve(opt={"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0),
+                      "duty_switch_off_seconds": (501.0, 0.0)})
+R.check("T2: with priced stops the all-off arm on a coil runs no priced-switch candidate and ships its loop build",
+        _cr2.ok[:2] == (True, True) and _cr_site(_cr2) == "_published_walk"
+        and "off" not in _cr2.avoid_arms and _cr2.avoid_arms,
+        f"{_cr2.ok[2]}; priced-switch arms {_cr2.avoid_arms}")
+
+
+# T3: the loop's build alternates two schedules, so its walk never repeats: the arm is withdrawn, never
+# ranked, and the descended arm ships within P1's caps.
+def _cr_flip(planner, h, p_max, **k):
+    plan, requirement = _cr_real_build(planner, h, p_max, **k)
+    if sys._getframe(1).f_code.co_name == "_published_walk":
+        _cr_rec["flips"] = _cr_rec.get("flips", 0) + 1
+        plan = dataclasses.replace(plan, schedule=plan.schedule * (_cr_rec["flips"] % 2))
+    return plan, requirement
+
+
+_cr_real_build = _wf_mod._dhw_build
+_cr3 = _cr_solve(extra=[(_wf_mod, "_dhw_build", _cr_flip)])
+R.check("T3: a self-pricing loop that does not converge withdraws the all-off arm; the descended arm ships",
+        _cr3.loops == [None] and all(None not in pair for pair in _cr3.ranked)
+        and _cr3.ok[:2] == (True, True) and _cr_site(_cr3) != "_published_walk",
+        f"{_cr3.ok[2]}; loops {_cr3.loops}; ranked {len(_cr3.ranked)}")
+
+# T5: clamped (compressor_modulation=on_off): the walk reads the projected pair, and the loop prices and
+# converges there. The planner books hot water at levels, so D~ = D at p_min 1, 2 and 3 kW. The arm's scope
+# keeps space inside the band too. So W moves the pair through the received heat: here a learned run entry
+# (4 kW for an hour) on a forced-on space run. Non-vacuity: the walk's pair (H, D~) is more than 1e-3 kW
+# from the published _realize_joint call's input (S, D).
+def _cr_joint_spy(*a, **k):
+    out = _wf_joint_spy(*a, **k)
+    _cr_rec["joint_space"].append((a[1], out))
+    return out
+
+
+_cr5_pins = np.full(len(_cr_ext), np.nan)
+_cr5_pins[8:40] = 0.5
+_cr5 = _cr_solve(opt={"clamp_planned_levels": True}, pins=_cr5_pins, extra=[(_wf_mod, "_realize_joint", _cr_joint_spy)],
+                 approach=_CrApproach(np.full(4, 4.0), np.zeros(0), 0.0, 0.25))
+_cr5_in = [(sp, d, out) for (d, out), (sp, _) in zip(_cr5.joints, _cr5.joint_space) if out[1] is _cr5.shipped.dhw]
+_cr5_moved = max((float(np.max(np.abs(np.r_[_cr5.shipped.heat - sp, out[1] - d]))) for sp, d, out in _cr5_in), default=0.0)
+R.check("T5: on a clamped install the all-off arm's build is priced at the realised pair its walk reads",
+        _cr5_moved > 1e-3 and _cr5.ok[:2] == (True, True) and _cr_site(_cr5) == "_published_walk"
+        and _cr5.shipped.kept[1] is _cr5.p.requirement,
+        f"{_cr5.ok[2]}; max |W - (S, D)| {_cr5_moved:.4f} kW over {len(_cr5_in)} published joint(s)")
+
+# T6: the coil configured, its top wood probe stale or missing. wood_mean_temperature returns None whatever
+# the bottom reads (external_heat.py), and coordinator.py's two-tank reader then leaves wood_tank_temperature
+# None, the single-tank abstraction. The arm takes the coil-absent path: no loop, the priced-switch
+# candidate kept, no coil read on the published walk.
+for _cr6_bottom in ({}, {"wood_tank_bottom_entity": "sensor.wood_bottom"}):
+    _cr6 = _cr_solve(state={"wood_tank_temperature": None}, config=_cr6_bottom,
+                     opt={"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0),
+                          "duty_switch_off_seconds": (501.0, 0.0)})
+    R.check(f"T6: a coil with no wood reading ({'bottom probe' if _cr6_bottom else 'no bottom probe'}) "
+            "runs no self-pricing loop and keeps the priced-switch candidate",
+            not _cr6.loops and _cr_loop_builds(_cr6) == 0 and "off" in _cr6.avoid_arms
+            and _cr6.walk is not None and not np.any(np.isfinite(_cr6.walk.read)),
+            f"loops {len(_cr6.loops)}; loop builds {_cr_loop_builds(_cr6)}; priced-switch arms {_cr6.avoid_arms}; "
+            f"applied {len(_cr6.walk.applied) if _cr6.walk is not None else None}")
+
+# T7: the pump's mode reads cool (or DHW), so space is blocked (``space_blocked``, a unit that heats no rooms).
+# The all-off arm still converges at its own walk and, forced, ships within P1's caps. Unforced it ties
+# the descended arm, which ships the entry build at main's own gap: item zero-power-builds, not this arm.
+_cr7 = _cr_solve(force=False, blocked=True)
+_cr7f = _cr_solve(blocked=True)
+R.check("T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps",
+        len(_cr7.loops) == 1 and _cr7.loops[0] is not None and _cr7f.ok[:2] == (True, True)
+        and _cr_site(_cr7f) == "_published_walk" and not np.any(np.asarray(_cr7f.res.power_schedule) > 0),
+        f"forced {_cr7f.ok[2]}; natural {_cr7.ok[2]}")
+
+
+# The all-off arm's scope is taken at the solve's initial guess even where _co_optimize's re-plan hands
+# it a warm start, so the re-plan's score and the arm's first are scored on one availability vector.
+_cr_scopes = [x for row in (_cr1, _cr2, _cr3, _cr5, _cr7, _cr7f) for x in row.off_scopes]
+R.check("the all-off arm scopes every space solve at the initial guess, a re-plan's warm start included",
+        bool(_cr_scopes) and all(at_init for at_init, _ in _cr_scopes) and any(w for _, w in _cr_scopes),
+        f"off-arm scopes (at init_base, warm start handed): {_cr_scopes}")
+
+
+# The coil-present predicate is read once per arm: at T1's and T6's horizons the forecast is None or not
+# alike at no plan, at the entry pair and with every level raised by 0.5 kW.
+def _cr_stable(row):
+    planner, h = row.hp
+    entry = np.asarray(row.builds[0].schedule, dtype=float)
+    pairs = ((None, None), (np.zeros_like(entry), entry), (np.full_like(entry, 0.5), entry + 0.5))
+    return [_cr_real_fc(planner, h, *pair) is None for pair in pairs]
+
+
+R.check("the all-off arm's coil-present predicate is stable over the plans one solve walks",
+        _cr_stable(_cr1) == [False] * 3 and _cr_stable(_cr6) == [True] * 3,
+        f"T1 {_cr_stable(_cr1)}, T6 {_cr_stable(_cr6)}")
+
+
+# The loop over stubs. A build whose schedule follows the wood it is priced at never repeats its walk, and
+# the arm is withdrawn after three rounds. A fixed build, unlike the incoming plan, converges in the round
+# after it first appears and ships that round's build, never the incoming plan's requirement.
+def _cr_stub_loop(moves):
+    calls = []
+    opt = SimpleNamespace(_dhw_requirement="incoming")
+    planner = SimpleNamespace(
+        _dhw_coil_wood_forecast=lambda h, heat, dhw: dhw + 1.0,
+        _build_dhw_requirements=lambda h, **k: (
+            calls.append(k) or SimpleNamespace(schedule=k["wood_temps"] if moves else np.ones(4)), f"r{len(calls)}"))
+    h = SimpleNamespace(power_caps_extra=None, dhw_blocked=None, off_steps=None)
+    real_walk = _wf_mod._walk_inputs
+    _wf_mod._walk_inputs = lambda o, space, dhw, p_max: (space, np.asarray(dhw, float), space)
+    try:
+        out = _cr_real_loop(opt, h, planner, lambda d, w: (np.zeros(4), "optimal", 0.0), None, 6.0,
+                            (np.zeros(4), np.zeros(4), "optimal"), "off", np.zeros(4))
+    finally:
+        _wf_mod._walk_inputs = real_walk
+    return out, len(calls), opt._dhw_requirement
+
+
+_cr_mv, _cr_fx = _cr_stub_loop(True), _cr_stub_loop(False)
+R.check("the self-pricing loop withdraws a walk that does not repeat and ships its own converged build",
+        _cr_mv[0] is None and _cr_mv[1] == _wf_mod._SELF_PRICED_ROUNDS
+        and _cr_fx[0] is not None and _cr_fx[1] == 2 and _cr_fx[2] == "r2",
+        f"moving {_cr_mv[1:]} {_cr_mv[0] is None}; fixed {_cr_fx[1:]}")
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))

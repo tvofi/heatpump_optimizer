@@ -4,6 +4,7 @@
         python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py digest
     PYTHONPATH=tests/hastub:tests:custom_components \\
         python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py withdrawals -- <script> [args...]
+    PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py section
 
 Run from a tree's root; the modules come from that tree's ``custom_components``, so the same file run
 from a ``git worktree`` at another commit measures that commit.
@@ -18,6 +19,9 @@ from a ``git worktree`` at another commit measures that commit.
   withdrawals  runs ``<script>`` as ``__main__`` with ``optimizer._published_walk`` counted: the
                solves whose all-off arm took the coil path, and the ones that withdrew it (``None``).
                Prints ``withdrawals <withdrawn> of <coil cycles> (<all-off arms>)`` last.
+  section      runs tests/features_plan.py's header (everything before its first ``R.section``) and
+               then its all-off arm section alone (T1-T7, the scope row, the pure rows), exiting with
+               that section's ``R.close``: the killing check of the section's mutation proof.
 """
 from __future__ import annotations
 
@@ -60,6 +64,19 @@ def digest() -> None:
         print(f"{name:34s} {hashlib.sha256(blob).hexdigest()[:16]} {res.status} {float(res.objective_value)!r}")
 
 
+_SECTION = 'R.section("The all-off arm prices its hot water at its own walk'
+
+
+def section() -> None:
+    path = "tests/features_plan.py"
+    src = open(path, encoding="utf-8").read()
+    head = src[: src.index("\nR.section(") + 1]
+    body = src[src.index(_SECTION): src.rindex("sys.exit(R.close(")]
+    sys.path[:0] = ["tests", "custom_components"]
+    code = head + body + 'sys.exit(R.close("ALL-OFF ARM SECTION CHECKS"))\n'
+    exec(compile(code, path, "exec"), {"__name__": "__main__", "__file__": path})
+
+
 def withdrawals(argv: list[str]) -> None:
     real, seen = om._published_walk, {"off": 0, "coil": 0, "withdrawn": 0}
 
@@ -82,7 +99,9 @@ def withdrawals(argv: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["digest"]:
+    if sys.argv[1:2] == ["section"]:
+        section()
+    elif sys.argv[1:2] == ["digest"]:
         digest()
     elif sys.argv[1:3] == ["withdrawals", "--"] and len(sys.argv) > 3:
         withdrawals(sys.argv[3:])

@@ -990,3 +990,130 @@ def _hp_learned_derate():
         for _ in range(30):
             derate.observe(t, 90.0, 0.75)
     return derate
+import sys  # noqa: E402
+import heatpump_optimizer.optimizer as _wf_mod  # noqa: E402
+import heatpump_optimizer.thermal_model as _wf_tm  # noqa: E402
+from golden import make as _wf_mk, START as _WF_START, SCENARIOS as _WF_SC  # noqa: E402
+from heatpump_optimizer.dhw_planner import DhwPlanner as _WfPlanner  # noqa: E402
+from profiles import solve_inputs  # noqa: E402
+
+_WF_ADOPT_ATOL = 1e-4  # _co_optimize's adoption tolerance, the replan vs the entry schedule
+_WF_WOOD_CAP_K = 0.05
+_WF_DRAW_CAP_KW = 2e-4
+
+
+def _wf_window(calls, start, end):
+    """The credited draws of one build: the one _dhw_planner_draws call made
+    between its start and end, else None (no call, or several)."""
+    inside = calls[start:end]
+    return inside[0] if len(inside) == 1 else None
+
+
+def _wf_one(found, what):
+    """The single member of ``found`` (by identity), or the refusal naming it."""
+    uniq = list({id(x): x for x in found}.values())
+    if len(uniq) != 1:
+        return None, f"{len(uniq)} {what} (ran on nothing / ambiguous)"
+    return uniq[0], None
+
+
+def _wf_pair(builds, joints, walks, shipped):
+    """(P, walk, B, Q, refusal): the build that priced the published plan."""
+    walk, why = _wf_one([w for w in walks if w.out is shipped.walk], "published walks")
+    if why:
+        return None, None, None, None, why
+    dhw_in, why = _wf_one([d for d, out in joints if out[1] is shipped.dhw], "published joint inputs")
+    if why:
+        return None, walk, None, None, why
+    b, why = _wf_one([x for x in builds if x.schedule is dhw_in], "published builds")
+    if why:
+        return None, walk, None, None, why
+    q = [x for x in builds if x.requirement is shipped.kept[1]]
+    q = q[0] if len(q) == 1 else None
+    p = b
+    if (q is not None and np.shape(q.schedule) == np.shape(b.schedule)
+            and np.allclose(q.schedule, b.schedule, atol=_WF_ADOPT_ATOL)):
+        p = q
+    return p, walk, b, q, None
+
+
+def _wf_verdict(builds, joints, walks, shipped, n):
+    """(wood ok, draws ok, detail) of the two checks over one solve's records."""
+    p, walk, b, q, why = _wf_pair(builds, joints, walks, shipped)
+    if why:
+        return False, False, why
+    wood = None if p.wood is None else np.asarray(p.wood, dtype=float)
+    read = np.asarray(walk.read, dtype=float)
+    m = min(wood.size, read.size) if wood is not None else 0
+    gap = float(np.max(np.abs(wood[:m] - read[:m]))) if m else float("nan")
+    applied = np.asarray(walk.applied, dtype=float)
+    cred = None if p.credited is None else np.asarray(p.credited, dtype=float)
+    dm = min(cred.size, applied.size) if cred is not None else 0
+    dgap = float(np.max(np.abs(cred[:dm] - applied[:dm]))) if dm else float("nan")
+    site = f"P={p.site} B={b.site} Q={q.site if q is not None else None}"
+    return (
+        m > 1 and gap <= _WF_WOOD_CAP_K,
+        dm > 1 and applied.size == n and dgap <= _WF_DRAW_CAP_KW,
+        f"max |priced - published coil read| {gap:.4f} K over {m} steps; "
+        f"max |credited - applied| {dgap:.6f} kW over {dm} steps ({applied.size} coil calls); {site}",
+    )
+
+
+# The live solve: the tests/golden.py wood_coil scenario with a fading external
+# heat, every record spied where production makes it.
+_wf_real_sim = _wf_tm.ThermalModel.simulate_trajectory_with_dhw
+_wf_real_red = _wf_tm.dhw_coil_draw_reduction
+_wf_real_pd = _WfPlanner._dhw_planner_draws
+_wf_real_build = _WfPlanner._build_dhw_requirements
+_wf_real_joint = _wf_mod._realize_joint
+_wf_real_lowest = _wf_mod._lowest_arm
+_wf_applied: list = []
+_wf_pd: list = []
+_wf_builds: list = []
+_wf_joints: list = []
+_wf_walks: list = []
+_wf_shipped: list = []
+
+
+def _wf_sim_spy(self, *a, **k):
+    if k.get("coil_wood_read") is None:
+        n = len(k["space_power_schedule"] if "space_power_schedule" in k else a[1])
+        k["coil_wood_read"] = np.full(n, np.nan)
+    _wf_applied.clear()
+    out = _wf_real_sim(self, *a, **k)
+    _wf_walks.append(SimpleNamespace(out=out, read=k["coil_wood_read"], applied=list(_wf_applied)))
+    return out
+
+
+def _wf_red_spy(*a, **k):
+    out = _wf_real_red(*a, **k)
+    _wf_applied.append(out[0])
+    return out
+
+
+def _wf_pd_spy(self, raw, wood):
+    out = _wf_real_pd(self, raw, wood)
+    _wf_pd.append(np.array(out, dtype=float, copy=True))
+    return out
+
+
+def _wf_build_spy(self, *a, **k):
+    start = len(_wf_pd)
+    out = _wf_real_build(self, *a, **k)
+    caller = sys._getframe(2).f_code.co_name  # _dhw_build's caller: the build site
+    _wf_builds.append(SimpleNamespace(
+        schedule=out[0].schedule, requirement=out[1], wood=k.get("wood_temps"),
+        credited=_wf_window(_wf_pd, start, len(_wf_pd)), site=caller))
+    return out
+
+
+def _wf_joint_spy(*a, **k):
+    out = _wf_real_joint(*a, **k)
+    _wf_joints.append((k["dhw"] if "dhw" in k else a[2], out))
+    return out
+
+
+def _wf_lowest_spy(*a, **k):
+    out = _wf_real_lowest(*a, **k)
+    _wf_shipped.append(out)
+    return out
