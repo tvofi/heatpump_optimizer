@@ -44,3 +44,4 @@
 1796973084 DONE verdict merge c473240c pushed to probe/rev-4154-81513aba (1b3abd61), pending-ci: gate
 1796984468 HB alive
 1796985073 HB alive
+1796985311 CKPT mutants killed: da key -> entities, fi card -> card.mjs snapshot 9be411c07112
