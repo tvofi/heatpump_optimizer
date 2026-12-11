@@ -10783,7 +10783,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def system_identification_active(self) -> bool:
         return self._sysid.active
 
-    def arm_system_identification(self, sweep: bool = False) -> str | None:
+    def arm_system_identification(self, sweep: bool = False) -> sysid.ArmCause | None:
         """Arm an experiment for the next suitable moment (``sweep``: the sweep button's); why not, else ``None``."""
         ctx = getattr(self, "_ctx", self)
         return sysid.arm_refusal(

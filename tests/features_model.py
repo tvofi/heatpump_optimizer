@@ -2013,6 +2013,137 @@ R.check(
     f"{_dg_rows}",
 )
 
+R.section("R11-SEAM-REASON-TEXT-SPLICE: a refused system-identification press names its cause in the user's language")
+# The press used to splice arm_refusal's English into {reason}, so sv and de read an English fragment. The census
+# drives every cause in ARM_REFUSAL_KEYS from real inputs and asserts it reached each. It reads the catalogue each
+# cause raises under: en spells exactly the text the press spliced (null control), sv and de carry none of the
+# cause's English words.
+import copy as _rts_copy  # noqa: E402
+import json as _rts_json  # noqa: E402
+import pickle as _rts_pickle  # noqa: E402
+import re as _rts_re  # noqa: E402
+
+from heatpump_optimizer import draw_range as _rts_dr  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters as _rts_plant  # noqa: E402
+from plants import _CP_PROBE_CFG, _CP_T0, _cp_cfg, _CpOnCfg  # noqa: E402
+
+
+class _RtsOff(dict):
+    """An entry with the experiment switched off."""
+
+    system_identification_enabled = False
+
+
+def _rts_store(samples, days_ago):
+    """A draw store whose newest ceiling sample is ``days_ago`` old (12 samples: a learned top)."""
+    store, newest = _rts_dr.DrawRange(), (_CP_T0 - timedelta(days=days_ago)).timestamp()
+    for k in range(samples):
+        store.observe_ceiling(3.0, newest - (samples - 1 - k) * 1800.0)
+    return store
+
+
+class _RtsSilent(_tr_sysid.SystemIdentification):
+    """An arm refused with no cause published: ``arm_refusal``'s own fallback."""
+
+    def arm(self, *args, **kwargs):
+        return False
+
+
+def _rts(samples=482, cfg=None, draw=None, plant=None, last_run=None, sweep=False, ident=None):
+    ident = ident if ident is not None else _tr_sysid.SystemIdentification(_cp_cfg())
+    ident.last_run = last_run
+    return _tr_sysid.arm_refusal(ident, _CP_T0, _CpOnCfg() if cfg is None else cfg, plant, samples,
+                               _rts_dr.DrawRange() if draw is None else draw, sweep)
+
+
+_rts_probe = _CpOnCfg(_CP_PROBE_CFG)
+_rts_recent = _CP_T0 - timedelta(days=3)
+_rts_running = _tr_sysid.SystemIdentification(_cp_cfg())
+_rts_running_armed = _tr_sysid.arm_from_config(_rts_running, _CP_T0, _rts_probe, None, 482, _rts_dr.DrawRange())
+_rts_causes = {
+    "running": _rts(cfg=_rts_probe, ident=_rts_running),
+    "sweep_no_flow": _rts(plant=_rts_plant(), sweep=True),
+    "sweep_narrow": _rts(cfg=_rts_probe, plant=_rts_plant(min_electrical_power=2.0, max_electrical_power=2.0),
+                         sweep=True),
+    "slab_unconfigured": _rts(samples=150, plant=_rts_plant(slab_heat_transfer=0.0)),
+    "cannot_arm": _rts(ident=_RtsSilent(_cp_cfg())),
+    "converged_no_flow": _rts(),
+    "fit_recent_no_flow": _rts(samples=150, last_run=_rts_recent),
+    "converged_probe_recent": _rts(cfg=_rts_probe, draw=_rts_store(12, 1)),
+    "fit_recent_probe_recent": _rts(samples=150, cfg=_rts_probe, draw=_rts_store(12, 1), last_run=_rts_recent),
+}
+_RTS_PRE = "System identification was not armed for {entry_ids}: "
+_RTS_TR = Path(__file__).resolve().parents[1] / "custom_components" / "heatpump_optimizer" / "translations"
+# Every catalogue the integration ships but en, read from the directory: a language added later is held to the same
+# rule, and the precondition below refuses a census that reads fewer catalogues than the tree carries.
+_RTS_LANGS = sorted(p.stem for p in _RTS_TR.glob("*.json") if p.stem != "en")
+_rts_cat = {lang: _rts_json.loads((_RTS_TR / f"{lang}.json").read_text(encoding="utf-8"))["exceptions"]
+            for lang in ("en", *_RTS_LANGS)}
+
+
+def _rts_render(lang, cause):
+    """The press's message for ``cause`` in ``lang``, or ``None`` where the catalogue has no key for it."""
+    msg = _rts_cat[lang].get(f"system_identification_not_armed_{getattr(cause, 'key', None)}")
+    return None if msg is None else msg["message"].format(entry_ids="E", **cause.values)
+
+
+def _rts_english_words(lang, cause):
+    text = _rts_render(lang, cause)
+    return ["<no key>"] if text is None else sorted(
+        w for w in set(_rts_re.findall(r"[a-z]{4,}", str(cause))) if _rts_re.search(rf"\b{w}\b", text))
+
+
+R.check(
+    "every cause arm_refusal answers is reached from real inputs, and is the key the census names "
+    "(precondition: the census drives each of ARM_REFUSAL_KEYS); the switch off answers the keyed 'disabled'",
+    _rts_running_armed is True
+    and {k: getattr(c, "key", None) for k, c in _rts_causes.items()} == {k: k for k in _rts_causes}
+    and sorted(_rts_causes) == sorted(_tr_sysid.ARM_REFUSAL_KEYS)
+    and getattr(_rts(cfg=_RtsOff()), "key", None) == "disabled",
+    repr({k: (getattr(c, "key", None), str(c)) for k, c in _rts_causes.items()}),
+)
+_rts_vals = {"fit_days": "1.0", "fit_min_days": "7", "probe_days": "2.0", "probe_min_days": "30"}
+
+
+def _rts_published(reason):
+    """``arm_refusal``'s answer where the refused arm published ``reason`` as its result."""
+    ident = _RtsSilent(_cp_cfg())
+    ident.result = _tr_sysid.SysIdResult(completed=False, reason=reason)
+    return getattr(_rts(ident=ident), "key", None)
+
+
+_rts_domain = {k: _rts_published(_tr_sysid.ArmCause(k, **_rts_vals)) for k in _tr_sysid._ARM_CAUSE_TEXT}
+_rts_domain.update({"plain str": _rts_published("house already converged"), "empty": _rts_published("")})
+R.check(
+    "the refusal predicate's domain: a published cause the press can translate answers as itself; a part of a "
+    "composite, 'disabled', a plain or an empty string answers cannot_arm",
+    _rts_domain == {**{k: k if k in _tr_sysid.ARM_REFUSAL_KEYS else "cannot_arm" for k in _tr_sysid._ARM_CAUSE_TEXT},
+                    "plain str": "cannot_arm", "empty": "cannot_arm"},
+    repr(_rts_domain),
+)
+R.check(
+    "a cause copies and pickles as the keyed cause it is, as a str must (deepcopy, pickle round trip)",
+    all(type(d) is type(c) and [(x, getattr(x, "key", None), getattr(x, "values", None)) for x in (c, d)].count(
+        (c, getattr(c, "key", None), getattr(c, "values", None))) == 2 for c in _rts_causes.values()
+        for d in (_rts_copy.deepcopy(c), _rts_pickle.loads(_rts_pickle.dumps(c)))),
+)
+R.check(
+    "null control: each cause's en message is exactly the English the press spliced into {reason}",
+    all(_rts_render("en", c) == _RTS_PRE.format(entry_ids="E") + str(c) for c in _rts_causes.values()),
+    repr([(k, _rts_render("en", c)) for k, c in _rts_causes.items()
+          if _rts_render("en", c) != _RTS_PRE.format(entry_ids="E") + str(c)]),
+)
+R.check(
+    "every shipped language but en renders each refusal's cause in its language: no English word of the cause in "
+    "the message (precondition: the census reads sv and de among them)",
+    {"sv", "de"} <= set(_RTS_LANGS)
+    and all(not _rts_english_words(lang, c) and _rts_render(lang, c) != _rts_render("en", c)
+            for lang in _RTS_LANGS for c in _rts_causes.values()),
+    repr([(lang, k, _rts_english_words(lang, c)) for lang in _RTS_LANGS for k, c in _rts_causes.items()
+          if _rts_english_words(lang, c)]),
+)
+
+
 R.section("The DHW planner prices the coil at the published plan's wood (R11-NIGHTLY-COLD-RANK P1)")
 # The wood temperatures the DHW planner prices the coil at must be the ones the
 # published plan's coil reads, and the draws it credits the ones that coil
