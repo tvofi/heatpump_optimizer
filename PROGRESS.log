@@ -8,3 +8,4 @@
 1796948792 HB alive
 1796948995 CKPT figures re-derived; mutants and classify running snapshot 373a53b7cd10
 1796949250 CKPT verdict drafted; waiting classify snapshot ef1046d19c5e
+1796949347 DONE verdict pushed ea158536: blocked ci-red (inherited UNDER-SCOPED gate red); code review passes
