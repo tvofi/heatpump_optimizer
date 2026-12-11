@@ -451,8 +451,9 @@ def windows_in_force(
     when: datetime,
     holiday_dates: Collection[date] = (),
     days: int = 0,
+    binding: bool = False,
 ) -> list[Window]:
-    """The hot-water demand windows in force at ``when`` (D17-s3-51).
+    """The hot-water demand windows in force at ``when`` (D17-s3-51); with ``binding``, as the plan binds them (#4242).
 
     ``windows_for_day``'s chain over ``params``' day-aware fields -- the
     resolution the planner applies to every step (``dhw_planner._dhw_windows_at``)
@@ -472,7 +473,7 @@ def windows_in_force(
             pass
     # The day-aware fields read as the planner reads them (None: no tier).
     day = when.date() + timedelta(days=days)
-    return windows_for_day(
+    windows = windows_for_day(
         getattr(params, "dhw_weekly_windows", None),
         day.weekday(),
         fallback,
@@ -480,6 +481,7 @@ def windows_in_force(
         holiday=day in holiday_dates,
         day_overrides=getattr(params, "dhw_day_windows", None),
     )
+    return binding_windows(windows) if binding else windows
 
 
 def _split_wrapping(windows: list[Window]) -> list[Window]:

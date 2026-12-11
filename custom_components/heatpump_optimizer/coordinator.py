@@ -380,7 +380,6 @@ from .thermal_model import (
 )
 from .dhw_schedule import (
     DHWWindowError,
-    binding_windows,
     format_weekly_windows,
     format_windows,
     hour_in_windows,
@@ -5910,7 +5909,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         """Demand windows the optimizer plans against, today or ``days`` on, as it binds them (#4242)."""
         ctx, now = getattr(self, "_ctx", self), dt_util.now()
         holidays = away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, now)
-        return binding_windows(windows_in_force(ctx._thermal_params, self._optimization_result, now, holidays, days))
+        return windows_in_force(ctx._thermal_params, self._optimization_result, now, holidays, days, binding=True)
 
     def _dhw_in_demand_window(self) -> bool:
         """Whether hot water is required right now."""

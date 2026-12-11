@@ -46,7 +46,7 @@ from .const import (
     MODE_BOOST,
     SPACE_PUMP_FLOOR_MARGIN_C,
 )
-from .dhw_schedule import binding_windows, hour_in_windows, windows_in_force
+from .dhw_schedule import hour_in_windows, windows_in_force
 from .drift import stored_instant
 from .entity import has_hot_water
 from .payload import CurrentAction, REASON_BLOCK, REASON_BOOST, REASON_LEGIONELLA
@@ -1012,7 +1012,7 @@ def _due_inside_horizon(coord: Any) -> bool:
 def _window_open(snap: Any, now: datetime) -> bool:
     holidays = away_mode.holiday_dates(
         getattr(snap, "hass", None), getattr(getattr(snap, "config", None), "holiday_calendar_entity", None), now)
-    windows = binding_windows(windows_in_force(snap.params, snap.plan, now, holidays))
+    windows = windows_in_force(snap.params, snap.plan, now, holidays, binding=True)
     return hour_in_windows(now.hour + now.minute / 60.0, windows)
 
 
