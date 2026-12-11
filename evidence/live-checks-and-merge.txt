@@ -1,0 +1,57 @@
+merge-tree origin/main(faedc1c7cf8d660f5900faee71f22c4015e18f80) 37293114e6f9b5f1bdb9c39e5a074c34bc9862f3:
+24fd05569b794966ea978a09f5cef15a1105a37c
+rc=0
+41b8feb2 ancestor of origin/main: yes
+41b8feb2 ancestor of ciproxy main 3fe682eb: no
+sweep-self	completed	skipped	2026-12-10T23:37:17Z
+validate	completed	skipped	2026-12-10T23:18:16Z
+validate / validate-hacs	completed	success	2026-12-10T20:14:14Z
+cancel-superseded	completed	success	2026-12-10T20:12:52Z
+governance / policy-docs	completed	success	2026-12-10T20:14:02Z
+arch-score / arch-score	completed	success	2026-12-10T20:14:29Z
+pr-contract	completed	skipped	2026-12-10T23:18:07Z
+tests	completed	skipped	2026-12-10T23:18:07Z
+budget-raise-gate / budget-raise-gate	completed	success	2026-12-10T20:15:29Z
+hassfest	completed	skipped	2026-12-10T23:18:07Z
+codeql	completed	skipped	2026-12-10T23:18:07Z
+governance	completed	skipped	2026-12-10T23:18:07Z
+arch-score / arch-score	completed	success	2026-12-10T20:15:49Z
+kernel-points	completed	skipped	2026-12-10T23:18:07Z
+prelude	completed	success	2026-12-10T20:13:03Z
+cancel-superseded	completed	success	2026-12-10T20:13:12Z
+gate	completed	failure	2026-12-10T23:36:19Z
+tests / mutation-pins	completed	skipped	2026-12-10T23:18:06Z
+tests / fast (3.14, 2/4)	completed	success	2026-12-10T20:16:37Z
+tests / claims-autofix	completed	skipped	2026-12-10T23:18:06Z
+tests / lane-proofs	completed	success	2026-12-10T21:11:57Z
+tests / mutation-autofix	completed	skipped	2026-12-10T23:18:05Z
+tests / coverage	completed	success	2026-12-10T20:18:25Z
+tests / coverage-ratchet	completed	success	2026-12-10T21:11:43Z
+tests / graders-head-copy	completed	success	2026-12-10T21:10:31Z
+tests / nightly-ha	completed	skipped	2026-12-10T23:18:05Z
+tests / typing	completed	success	2026-12-10T20:17:02Z
+tests / fast (3.14, 3/4)	completed	success	2026-12-10T20:29:06Z
+tests / fast (3.14, 1/4)	completed	success	2026-12-10T20:17:38Z
+tests / replay	completed	skipped	2026-12-10T23:18:05Z
+tests / arch-instrument	completed	success	2026-12-10T20:20:59Z
+tests / fast (3.14, 4/4)	completed	success	2026-12-10T20:26:41Z
+tests / browser	completed	success	2026-12-10T20:20:38Z
+governance / env-matrix	completed	success	2026-12-10T20:14:02Z
+codeql / Analyze (python)	completed	success	2026-12-10T20:15:00Z
+hassfest / hassfest	completed	success	2026-12-10T20:14:35Z
+governance / record	completed	skipped	2026-12-10T23:18:05Z
+tests / mutation	completed	success	2026-12-10T20:15:04Z
+codeql / Analyze (actions)	completed	success	2026-12-10T20:14:43Z
+governance / wave-script	completed	success	2026-12-10T20:14:02Z
+governance / instrument-self-tests	completed	success	2026-12-10T20:14:02Z
+tests / closure-scope	completed	success	2026-12-10T20:14:32Z
+codeql / Analyze (javascript-typescript)	completed	success	2026-12-10T20:15:12Z
+tests / briefs	completed	success	2026-12-10T20:14:02Z
+kernel-points	completed	skipped	2026-12-10T23:18:05Z
+budget-raise-gate / budget-raise-gate	completed	success	2026-12-10T20:15:08Z
+tests / closures	in_progress	null	2026-12-10T23:35:43Z
+prelude	completed	success	2026-12-10T20:12:57Z
+tests / nightly-status	completed	failure	2026-12-10T23:31:05Z
+CodeQL	completed	success	2026-12-10T20:15:34Z
+
+tests run 48637271003 head=37293114e6f9b5f1bdb9c39e5a074c34bc9862f3 event=pull_request attempt=2
