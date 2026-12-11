@@ -3337,6 +3337,7 @@
    "custom_components/heatpump_optimizer/grid_fee.py",
    "custom_components/heatpump_optimizer/heat_curve.py",
    "custom_components/heatpump_optimizer/heat_energy.py",
+   "custom_components/heatpump_optimizer/heat_price.py",
    "custom_components/heatpump_optimizer/inputs.py",
    "custom_components/heatpump_optimizer/issues.py",
    "custom_components/heatpump_optimizer/learner_progress.py",
@@ -7826,7 +7827,7 @@
   },
   "tests/boost_duration.py": {
    "rc": 0,
-   "seconds": 2.0
+   "seconds": 0.8
   },
   "tests/card.mjs": {
    "rc": 0,
@@ -7834,7 +7835,7 @@
   },
   "tests/card_drift.mjs": {
    "rc": 0,
-   "seconds": 10.6
+   "seconds": 4.1
   },
   "tests/config_flow_steps.py": {
    "rc": 0,
@@ -7846,7 +7847,7 @@
   },
   "tests/debug_collect.py": {
    "rc": 0,
-   "seconds": 3.2
+   "seconds": 1.3
   },
   "tests/deployment_shape.py": {
    "rc": 0,
@@ -7882,7 +7883,7 @@
   },
   "tests/features_cycle.py": {
    "rc": 0,
-   "seconds": 1.5
+   "seconds": 0.7
   },
   "tests/features_inputs.py": {
    "rc": 0,
@@ -7890,7 +7891,7 @@
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 2.3
+   "seconds": 6.7
   },
   "tests/features_plan.py": {
    "rc": 0,
@@ -7902,7 +7903,7 @@
   },
   "tests/finite_boundary.py": {
    "rc": 0,
-   "seconds": 190.4
+   "seconds": 93.6
   },
   "tests/frontend.py": {
    "rc": 0,
@@ -7914,19 +7915,19 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 29.9
+   "seconds": 12.7
   },
   "tests/ha_contract.py": {
    "rc": 0,
-   "seconds": 0.5
+   "seconds": 0.2
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 444.8
+   "seconds": 191.7
   },
   "tests/layout.py": {
    "rc": 0,
-   "seconds": 22.7
+   "seconds": 9.3
   },
   "tests/manual_plan.py": {
    "rc": 0,
@@ -7946,7 +7947,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 2.3
+   "seconds": 1.0
   },
   "tests/solar_alignment.py": {
    "rc": 0,
@@ -7954,7 +7955,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1843.7
+   "seconds": 793.2
   },
   "tests/structure.py": {
    "rc": 0,
@@ -7962,7 +7963,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 30.1
+   "seconds": 0.3
   },
   "tests/validate.py": {
    "rc": 0,
