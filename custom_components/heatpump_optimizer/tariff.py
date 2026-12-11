@@ -768,6 +768,13 @@ _PEAK_TIE_BAND = 1e-3
 # design's width; 0.0005 backtracks on the hinge again under some BLAS
 # kernels (R11-HOTFIX-SOLVE-COST).
 DESCENT_HINGE_KW = 0.002
+# Hinge widths below the threshold at which the softplus is priced exactly 0:
+# there it is under ``hinge_kw * exp(-50)`` (4e-25 kW at the width above),
+# so a window that far down adds nothing an objective can resolve, and the
+# zero keeps ``_peak_excess``'s and ``peak_cost_batch``'s no-excess exits,
+# which a softplus positive everywhere never takes (owner replay cycle CPU
+# 1.12x at R11-HOTFIX-SOLVE-COST's merge, R11-RED-4174-BISECT).
+_HINGE_ZERO_WIDTHS = 50.0
 
 
 def _smooth_topk_sum(values: np.ndarray, k: int, tau: float) -> float:
@@ -935,7 +942,9 @@ def threshold_excess(
     over = windows - threshold_kw
     if hinge_kw is None:
         return np.maximum(0.0, over)
-    soft: np.ndarray = hinge_kw * np.logaddexp(0.0, over / hinge_kw)
+    z = over / hinge_kw
+    soft: np.ndarray = np.where(
+        z > -_HINGE_ZERO_WIDTHS, hinge_kw * np.logaddexp(0.0, z), 0.0)
     return soft
 
 

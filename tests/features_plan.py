@@ -3400,6 +3400,27 @@ R.check(
     and abs(_hz_soft[0]) < 1e-12 and abs(_hz_soft[2] - 1.0) < 1e-12,
     f"excess at 2, 3, 4 kW over 3 kW: {_hz_soft.tolist()}",
 )
+# Rule: a window _HINGE_ZERO_WIDTHS widths or more below the threshold prices
+# exactly 0, so a plan with every window there takes the no-excess exit
+# (_peak_excess None, peak_cost_batch's empty ``above``), as the hard hinge
+# does; one width inside that edge still prices the softplus.
+from heatpump_optimizer.tariff import _HINGE_ZERO_WIDTHS as _hz_zw, _peak_excess as _hz_pex  # noqa: E402
+_hz_far = np.full(96, 3.0 - (_hz_zw + 1.0) * _hz_w) - 1.5
+_hz_near = np.full(96, 3.0 - (_hz_zw - 1.0) * _hz_w) - 1.5
+_hz_bill1 = _HzBill(3.0, 20.0, 60, 0.25, 3, 0)
+_hz_bl1 = np.full(96, 1.5)
+R.check(
+    "a plan whose every window sits 51 softplus widths below the "
+    "threshold takes the capacity term's no-excess exit on a descent, scalar "
+    "and batch (R11-RED-4174-BISECT: the owner replay's 1.12x at #4070); "
+    "49 widths below still prices the softplus",
+    _hz_zw == 50.0
+    and _hz_pex(_hz_far, _hz_bl1, _hz_bill1, _hz_w) is None
+    and _hz_smooth(_hz_far, _hz_bl1, _hz_bill1, _hz_w) == 0.0
+    and _hz_batch(_hz_far[None, :], _hz_bl1, _hz_bill1, _hz_w)[0] == 0.0
+    and _hz_pex(_hz_near, _hz_bl1, _hz_bill1, _hz_w) is not None,
+    f"far {_hz_pex(_hz_far, _hz_bl1, _hz_bill1, _hz_w)!r}",
+)
 
 # Rule: per (offset, window, factors) arm, row b of the batch equals the
 # scalar on row b's plan, under the softplus width; rows span separated
