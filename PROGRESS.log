@@ -3,3 +3,4 @@
 1796973673 CKPT harness reproduced lost at base 13ff565 snapshot 6663e4cee421
 1796974232 HB alive
 1796974279 CKPT fix drafted: slab_keep.py; harness reads kept snapshot 802d8b751312
+1796974608 CKPT tests written, model seam green snapshot c2a698e65f8c
