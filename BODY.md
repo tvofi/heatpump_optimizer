@@ -130,10 +130,43 @@ Axes the change reaches: slab sensing, the store's content, the restart path, an
 
 Other D12 axes (buffer, secondary heat, mixing valve, DHW, emitters) do not read or write the slab seed path as located here; the designer confirms that with the enumeration rule, not this table.
 
-## Friction
-
-- The dispatch brief names `dev/audit/intake/4239/` for the reproduction, a directory `tests/layout.json` placed in no category, so `ci_predict.py` predicted `tests / fast` red (LAYOUT placement) and `body_push.sh` refused. Repaired in this head by one glob, `dev/audit/intake/**`, in the layout's `dev/audit` category; `python3 -I tests/layout.py --guard` then prints 0 refusals. The next intake seat needs no repair. Carry: dismissed: repaired in this head, and the glob covers every later intake directory
-
 ## Reply draft
 
 Thank you for the report. We reproduced it on the current version: when no floor-return temperature sensor is feeding the estimate, the slab heat estimate is kept only in memory, so after a Home Assistant restart, and equally after reloading the integration, it starts again from the room temperature plus one degree, while the learned parameters are restored. In our test a slab estimated at 24.2 °C read 22.0 °C two minutes later, after the restart. We could not reproduce the value starting from 0, and we have not yet measured how much extra heating the reset causes. The fix is being planned as you describe it: save the estimate with its timestamp, restore it adjusted for the time offline, and fall back to today's start value when the saved state is missing or too old; progress will show on https://tvofi.github.io/heatpump_optimizer/plan/. If you have a floor-return sensor, mapping it lets the estimate recover within one cycle in the meantime.
+
+## Head
+
+81b78226978ea1a928986318379a3f66186fc3ed
+
+This body is `dev/audit/intake/4239/TRIAGE.md` at that head, with its friction entry in the contract's line form and the contract's remaining headings added. Evidence was measured at `c2661b8329e35a662b0e2282c87f9cb5cbfbbfaf`; the head adds only `dev/audit/intake/4239/` and one glob in `tests/layout.json`.
+
+## Mutation proof
+
+n/a: a triage seat; the diff adds no production line and no test. The reproduction's own perturbation is under Evidence: with the setup loaders not run it prints `null_control_scale=LOST` and exits 1.
+
+## Null control
+
+`house_heat_loss_scale` 1.23, saved by the production save, reads 1.23 after the same unload and setup on all four arms, while the unsensed slab reads room + 1.0 K. On the unmodified tree `python3 -I tests/layout.py --guard` refuses the two intake files; with the glob it prints 0 refusals.
+
+## Figures
+
+- The four `RESULT` lines and the `VERDICT` line under Evidence: `PYTHONPATH=tests/hastub:tests python3 dev/audit/intake/4239/repro_slab_restart.py`
+- The store declares no slab key: `grep -c slab custom_components/heatpump_optimizer/store.py`
+- Layout refusals at the head: `python3 -I tests/layout.py --guard`
+
+## Red checks
+
+none
+
+## Forward-carry
+
+- The defect has no live roster group; the proposed group `R11-OUTSIDE-SLAB-STATE-KEPT`, its brief, the finding-shaped carry text and the D12 matrix are in `dev/audit/intake/4239/TRIAGE.md` under Route, for the orchestrator to append to the roster. Carry: #4239
+
+## Friction
+
+- layout-placement: cost: the dispatch brief names `dev/audit/intake/4239/`, which `tests/layout.json` placed in no category, so `ci_predict.py` predicted `tests / fast` red and `body_push.sh` refused; one glob in the layout's `dev/audit` category repairs it for every later intake seat. Carry: dismissed: repaired in this head
+
+## Contribution licence
+
+- [x] I certify the three points of the contributing guide's licence section.
+Third-party: none
