@@ -39,3 +39,19 @@ The fix sits in the entry build's / `_co_optimize`'s seam (price the entry build
 Question: P2's all-off arm publishes the entry build priced at a zero-power wood forecast whenever it ships on a wood-coil install (0.0622 K / 5.8e-4 kW on all four kernels). Does the orchestrator route the entry-build pricing fix (zero-power-builds) ahead of P2, or amend P2's shape so that the all-off arm prices its hot water at its own walk?
 
 Carry: R11-NIGHTLY-COLD-RANK (item zero-power-builds)
+
+## body_push.sh exit 4 (CARRY-LANDED), at code head 45822d096a
+
+Command: `bash tools/audit/seat/body_push.sh r11-nightly-slow-lane-4183-coldrank BODY.md`; the body is kept at handoff-wip/r11-nightly-slow-lane-4183-coldrank-body 05f04cfd62. The relay folds the two carries (R11-NIGHTLY-COLD-RANK, item zero-power-builds) and re-runs body_push.sh.
+
+```
+fill-red: `## Red checks` already names tests / mutation; nothing written
+ref_privacy (body) ok: no host identity in the body
+review-packet handoff: no group at 45822d096a3c, 0 live, 0 dispatched carries, 0 refused
+CARRY-MISSING R11-NIGHTLY-COLD-RANK body item 37a22cf0: not in its brief or carries: '- The all-off arm publishes the zero-power entry build when it ships on a wood-coil install (0.0622 '
+CARRY-MISSING R11-NIGHTLY-COLD-RANK body item d4cb77aa: not in its brief or carries: "- The combi store's plan moves to all-off (space schedule zero) under the arm; to be ruled with the "
+CARRY-LANDED: 2 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+body_push: refused body kept at handoff-wip/r11-nightly-slow-lane-4183-coldrank-body 05f04cfd627e859354e5a3944e3009ff16bee8b4
+```
