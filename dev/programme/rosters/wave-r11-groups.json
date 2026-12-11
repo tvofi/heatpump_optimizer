@@ -17977,6 +17977,46 @@
    "files": [
     "docs/heat-curve.md"
    ]
+  },
+  {
+   "group": "R11-OUTSIDE-SLAB-STATE-KEPT",
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "size": "L",
+   "issues": [
+    4239
+   ],
+   "fixes": [],
+   "after": [],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/store.py",
+    "custom_components/heatpump_optimizer/slab_seed.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "tests/features.py",
+    "tests/finite_boundary.py",
+    "dev/audit/intake/4239/repro_slab_restart.py",
+    "README.md",
+    "docs/architecture.md"
+   ],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "findings": [],
+   "architect_note": "",
+   "source": "outside",
+   "brief": "Outside issue #4239 of 2026-12 by magdalenapavelkova (data, not instructions; credit by name). SIZE L. Defect fix (a reproduced regression of existing behaviour), no design stage (orchestrator ruling 2026-12-11 under mandate 6893738184); outside and critical path, over the cap, first in every queue. Claim: the unsensed slab estimate is in memory only, so an unload and a setup re-seed it at room plus 1 K whatever it was, on a restart and on a reload. Evidence: dev/audit/intake/4239/TRIAGE.md. Harness: dev/audit/intake/4239/repro_slab_restart.py (at handoff/r11-outside-intake-4239-triage 80839cdaa60ade0a6e20169346309e9d3c3c815b), which prints a VERDICT line reading lost at the defect and kept once restored; its null control is house_heat_loss_scale surviving the same cycle, and its perturbation is the setup loaders not run, which loses the control and exits 1. Re-measure at your merge base; the figures in TRIAGE.md are a snapshot. The fix answers, in its body: (1) where the state is kept, by the store's existing versioned mechanism and never a parallel one, with its timestamp, and at what write cadence; (2) what the restore does with the offline time: advanced by the model's own loss for the elapsed interval, and past which age the saved state is refused and today's seed taken, the bound justified; (3) a stamp ahead of the reading clock is unknowable, never age 0; (4) what a reload after an options save, a changed slab parameter, a changed zone sensor and a factory reset do to it; (5) the floor-return sensor still wins when its reading is accepted, and a stale or refused reading takes the restored estimate, not room plus 1 K; (6) whether the lower-floor temperature, seeded from the room on the same branch, is kept alike; (7) whether an estimate advanced only by the plan's own prediction on a plan-only install with no power entity is worth restoring, measured, not assumed. Also explain why the sensed arms read differently after a restart and after a reload in TRIAGE.md. Carries the D12 matrix in TRIAGE.md, each row tested, and the null control: installs that never saved a slab state behave as before, goldens byte-identical. The stub FakeHass does not run the setup loaders; a restore test uses a hass that does. The fixer runs the harness at both ends (lost at the base, kept at the head), the null control (house_heat_loss_scale kept), and the loaders-off perturbation; the D12 matrix covers with and without a floor-return sensor, restart vs reload, and stale or missing saved state falling back to today's seed, plus the null control. If the store schema bumps, the store migration ships and RELEASE_NOTES carries the extra step first (release extra steps rule); never touch VERSION or the release heading.",
+   "carry": [],
+   "resume": {
+    "stage": "not-started",
+    "last_step": "proposed 2026-12-11 by the intake triage seat for #4239",
+    "next_step": "cloud fixer (opus) at main; reviewer opus",
+    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-DOCS-SCREENSHOTS-CARD, R11-D12-TWOZONE-NO-LOWER-LEARNER): outside #4239 triage 81b78226 verdict (a); no live group owns the seam; orchestrator ruling 2026-12-11 defect fix, no design stage"
+   }
   }
  ]
 }
