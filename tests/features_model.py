@@ -2221,6 +2221,16 @@ def _cr_fc_spy(self, h, *a, **k):
 _cr_real_fc = _WfPlanner._dhw_coil_wood_forecast
 
 
+def _cr_scope_spy(*a, **k):
+    caller = sys._getframe(1)
+    if caller.f_code.co_name == "_solve_space" and caller.f_locals.get("arm") == "off":
+        _cr_rec["off_scopes"].append((a[2] is caller.f_locals["init_base"], caller.f_locals["warm_start"] is not None))
+    return _cr_real_scope(*a, **k)
+
+
+_cr_real_scope = _wf_mod._space_scope
+
+
 def _cr_better_spy(left, right):
     _cr_rec["ranked"].append((left, right))
     return right if _cr_rec["force"] else _wf_real_better(left, right)
@@ -2243,13 +2253,14 @@ def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=
     for rows in (_wf_applied, _wf_pd, _wf_builds, _wf_joints, _wf_walks, _wf_shipped):
         rows.clear()
     _cr_rec.clear()
-    _cr_rec.update(avoid_arms=[], loops=[], ranked=[], joint_space=[], force=force)
+    _cr_rec.update(avoid_arms=[], loops=[], ranked=[], joint_space=[], off_scopes=[], force=force)
     patches = [
         (_wf_tm.ThermalModel, "simulate_trajectory_with_dhw", _wf_sim_spy), (_wf_tm, "dhw_coil_draw_reduction", _wf_red_spy),
         (_WfPlanner, "_dhw_planner_draws", _wf_pd_spy), (_WfPlanner, "_build_dhw_requirements", _wf_build_spy),
         (_wf_mod, "_realize_joint", _wf_joint_spy), (_wf_mod, "_lowest_arm", _wf_lowest_spy),
         (_wf_mod, "_avoid_priced_switches", _cr_avoid_spy), (_wf_mod, "_published_walk", _cr_loop_spy),
-        (_wf_mod, "_better_objective", _cr_better_spy), (_WfPlanner, "_dhw_coil_wood_forecast", _cr_fc_spy), *extra,
+        (_wf_mod, "_better_objective", _cr_better_spy), (_WfPlanner, "_dhw_coil_wood_forecast", _cr_fc_spy),
+        (_wf_mod, "_space_scope", _cr_scope_spy), *extra,
     ]
     saved = [(o, n, getattr(o, n)) for o, n, _ in patches]
     try:
@@ -2357,6 +2368,14 @@ R.check("T7: with space blocked by the pump's mode the coil's all-off arm conver
         len(_cr7.loops) == 1 and _cr7.loops[0] is not None and _cr7f.ok[:2] == (True, True)
         and _cr_site(_cr7f) == "_published_walk" and not np.any(np.asarray(_cr7f.res.power_schedule) > 0),
         f"forced {_cr7f.ok[2]}; natural {_cr7.ok[2]}")
+
+
+# The all-off arm's scope is taken at the solve's initial guess even where _co_optimize's re-plan hands
+# it a warm start, so the re-plan's score and the arm's first are scored on one availability vector.
+_cr_scopes = [x for row in (_cr1, _cr2, _cr3, _cr5, _cr7, _cr7f) for x in row.off_scopes]
+R.check("the all-off arm scopes every space solve at the initial guess, a re-plan's warm start included",
+        bool(_cr_scopes) and all(at_init for at_init, _ in _cr_scopes) and any(w for _, w in _cr_scopes),
+        f"off-arm scopes (at init_base, warm start handed): {_cr_scopes}")
 
 
 # The coil-present predicate is read once per arm: at T1's and T6's horizons the forecast is None or not
