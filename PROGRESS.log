@@ -23,3 +23,4 @@
 1796974791 HB alive
 1796974878 CKPT verdict read; both rows traced at 45822d096a; writing revision 6 snapshot 8535a7dc92e4
 1796974977 CKPT revision 6 pushed design/r11-nightly-cold-rank 5c457b7024 snapshot 00440e01866d
+1796974982 DONE design revision 6 at 5c457b7024af413bc38e100f41021cb09f72e78a; both verdict points answered, three fixer carries added
