@@ -1,17 +1,17 @@
 # Flow board
 
-Window ends 2026-12-11T01:20:16+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
+Window ends 2026-12-11T07:37:41+01:00 (a function of the refs, not of when this ran). Takt 1.0 roster group per hour.
 
 Sources: tree `origin/main`, roster `origin/handoff/audit-r11-roster`, bus `origin/review/*`
 
 | measure | last 1 h | last 24 h |
 |---|---|---|
-| roster groups closed vs takt | 2 / 1.0 | 22 / 24.0 |
-| fly-ins closed | 0 | 13 |
-| main moves: group-carrying / record / roster-edit / fly-in | 2 / 1 / 0 / 0 | 18 / 4 / 0 / 13 |
-| first-pass fix-review yield | 2/2 (1.00) | 8/23 (0.35) |
-| blocked-class mix | none | absorb-verify:2, ci-red:11, ci-red-inherited:2, ci-unread:1, class-open:4, inherited-red:1, introduced-red:3, merge-conflict:3, mutation-vacuous:6, red-check:2, red-head:1, tests-red:1 |
-| lead time per size (h, n/p50/max) | L n=1 p50=21.71 max=21.71; S n=1 p50=25.01 max=25.01 | L n=8 p50=33.60 max=166.81; M n=5 p50=25.34 max=100.06; S n=4 p50=79.94 max=92.96; XL n=1 p50=99.73 max=99.73 |
+| roster groups closed vs takt | 0 / 1.0 | 12 / 24.0 |
+| fly-ins closed | 0 | 9 |
+| main moves: group-carrying / record / roster-edit / fly-in | 1 / 0 / 0 / 0 | 16 / 3 / 0 / 9 |
+| first-pass fix-review yield | 2/5 (0.40) | 8/18 (0.44) |
+| blocked-class mix | absorb-verify:1, ci-red:1, class-open:1 | absorb-verify:3, ci-red:8, ci-red-inherited:1, ci-unread:1, class-open:4, merge-conflict:3, mutation-vacuous:4, red-check:2 |
+| lead time per size (h, n/p50/max) | S n=1 p50=10.41 max=10.41 | L n=8 p50=33.60 max=166.81; M n=3 p50=23.36 max=44.59; S n=4 p50=25.01 max=92.96; XL n=1 p50=99.73 max=99.73 |
 
 ### WIP by flow lane (snapshot at the window's end)
 
