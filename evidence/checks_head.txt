@@ -1,10 +1,8 @@
-
-ALL 165 FEATURE CHECKS (MODEL SEAM) PASSED
-
-ALL 52 FEATURE CHECKS (inputs) PASSED
-
-STRUCTURE RATCHET PASSED
-ALL 165 FEATURE CHECKS (MODEL SEAM) PASSED
-cloud-setup kernels: Nehalem exit 0
-cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
-done
+/root/rv/fm.log:ALL 172 FEATURE CHECKS (MODEL SEAM) PASSED
+/root/rv/fm.log:rc=0
+/root/rv/fi.log:ALL 52 FEATURE CHECKS (inputs) PASSED
+/root/rv/fi.log:rc=0
+/root/rv/st.log:STRUCTURE RATCHET PASSED
+/root/rv/st.log:rc=0
+/root/rv/card.log:ALL CARD CHECKS PASSED
+/root/rv/card.log:rc=0

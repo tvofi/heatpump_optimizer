@@ -1,32 +1,46 @@
-pr-contract	completed	skipped	149553431926
-gate	queued	null	149553428515
-CodeQL	completed	neutral	149549240862
-kernel-points	completed	skipped	149548006686
-governance / record	completed	skipped	149548005115
-tests / closure-scope	queued	null	149548001718
-governance / instrument-self-tests	queued	null	149548001527
-governance / env-matrix	queued	null	149548001426
-codeql / Analyze (actions)	completed	success	149548001381
-tests / briefs	completed	success	149548001368
-governance / wave-script	completed	success	149548001351
-tests / nightly-status	completed	failure	149548001349
-validate / validate-hacs	completed	success	149548001328
-tests / mutation	in_progress	null	149548001311
-governance / policy-docs	completed	success	149548001309
-codeql / Analyze (javascript-typescript)	queued	null	149548001308
-codeql / Analyze (python)	queued	null	149548001286
-hassfest / hassfest	completed	success	149548001269
-budget-raise-gate / budget-raise-gate	completed	failure	149548001237
-arch-score / arch-score	completed	success	149548001166
-governance	completed	skipped	149547814712
-validate	completed	skipped	149547813872
-tests	completed	skipped	149547813675
-kernel-points	completed	skipped	149547813251
-hassfest	completed	skipped	149547813057
-codeql	completed	skipped	149547813040
-budget-raise-gate / budget-raise-gate	completed	failure	149547810801
-arch-score / arch-score	completed	success	149547810757
-cancel-superseded	completed	success	149527323861
-prelude	completed	success	149527323491
-prelude	completed	success	149527316558
-cancel-superseded	completed	success	149527315920
+CodeQL	completed	success
+arch-score / arch-score	completed	success
+arch-score / arch-score	completed	success
+budget-raise-gate / budget-raise-gate	completed	failure
+budget-raise-gate / budget-raise-gate	completed	failure
+cancel-superseded	completed	success
+cancel-superseded	completed	success
+codeql	completed	skipped
+codeql / Analyze (actions)	completed	success
+codeql / Analyze (javascript-typescript)	completed	success
+codeql / Analyze (python)	completed	success
+gate	completed	failure
+governance	completed	skipped
+governance / env-matrix	completed	success
+governance / instrument-self-tests	completed	success
+governance / policy-docs	completed	success
+governance / record	completed	skipped
+governance / wave-script	completed	success
+hassfest	completed	skipped
+hassfest / hassfest	completed	success
+kernel-points	completed	skipped
+kernel-points	completed	skipped
+pr-contract	completed	skipped
+prelude	completed	success
+prelude	completed	success
+sweep-self	completed	skipped
+tests	completed	skipped
+tests / arch-instrument	completed	success
+tests / briefs	completed	success
+tests / browser	completed	success
+tests / claims-autofix	completed	success
+tests / closure-scope	completed	success
+tests / closures	in_progress	null
+tests / coverage	in_progress	null
+tests / fast (3.14, 1/4)	completed	success
+tests / fast (3.14, 2/4)	completed	failure
+tests / fast (3.14, 3/4)	completed	success
+tests / fast (3.14, 4/4)	completed	success
+tests / mutation	in_progress	null
+tests / nightly-ha (floor)	completed	success
+tests / nightly-ha (stable)	completed	success
+tests / nightly-status	completed	failure
+tests / replay	completed	failure
+tests / typing	completed	success
+validate	completed	skipped
+validate / validate-hacs	completed	success
