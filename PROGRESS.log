@@ -3,3 +3,4 @@
 1796970917 CKPT merged origin/main fdb191b0, resolved tests/features_model.py (both sections kept); structure rc=0 snapshot 753091dfa10f
 1796970993 CKPT rebuilt on remerge4 cae74654 + main fdb191b0 = 52f3a06 (clean); gate started snapshot 0a2e545350ec
 1796971363 HB alive
+1796971967 HB alive
