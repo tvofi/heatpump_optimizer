@@ -37,10 +37,8 @@ n/a: stop head; owed with the mutation proof.
 
 ## Forward-carry
 
-Both land in `dev/programme/rosters/wave-r11-groups.json` (R11-NIGHTLY-COLD-RANK, on handoff/audit-r11-roster).
-
-- The all-off arm publishes the zero-power entry build when it ships on a wood-coil install (0.0622 K / 5.8e-4 kW, all kernels); the pre-existing const-8 kW reach of the same row at main (1.5657 K). Carry: R11-NIGHTLY-COLD-RANK (item zero-power-builds)
-- The combi store's plan moves to all-off (space schedule zero) under the arm; to be ruled with the stop. Carry: R11-NIGHTLY-COLD-RANK (item zero-power-builds)
+- The all-off arm publishes the zero-power entry build when it ships on a wood-coil install (0.0622 K / 5.8e-4 kW, all kernels); the pre-existing const-8 kW reach of the same row at main (1.5657 K); lands in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-NIGHTLY-COLD-RANK (item zero-power-builds)
+- The combi store's plan moves to all-off (space schedule zero) under the arm; to be ruled with the stop; lands in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-NIGHTLY-COLD-RANK (item zero-power-builds)
 
 ## Friction
 
