@@ -1,2 +1,0 @@
-OLD: self._tibber_fetch_failed(payload, auth=verdict == "reauth")
-NEW: self._tibber_fetch_failed(str(payload), auth=verdict == "reauth")

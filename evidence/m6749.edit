@@ -1,2 +1,0 @@
-OLD: self._tibber_fetch_failed(fetch_error(err, f"Error fetching Tibber prices: {err}"))
-NEW: self._tibber_fetch_failed(f"Error fetching Tibber prices: {err}")

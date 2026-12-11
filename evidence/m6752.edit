@@ -1,2 +1,0 @@
-OLD: fetch_error(err, f"Unexpected error fetching prices: {err}"), exc_info=True
-NEW: f"Unexpected error fetching prices: {err}", exc_info=True
