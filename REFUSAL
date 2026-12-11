@@ -1,6 +1,9 @@
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item 37a22cf0: not in its brief or carries: '- The all-off arm publishes the zero-power entry build when it ships on a wood-coil install (0.0622 '
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item d4cb77aa: not in its brief or carries: "- The combi store's plan moves to all-off (space schedule zero) under the arm; to be ruled with the "
-CARRY-LANDED: 2 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into e6591256e96d, and CI runs nothing on a conflict; merge the base first
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5119 GUARD_OFF: if arm == _OFF:  # the all-off arm stands undescended at its
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5121 RETURN_DEL: return (off := _lower_bound_start(bounds)), "optimal", float
+CI PREDICT: 2 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against 00464f7d1895 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
