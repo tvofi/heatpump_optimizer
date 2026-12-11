@@ -217,10 +217,8 @@ def _charge_runs(opt: HeatPumpOptimizer, running: bool) -> ChargeRuns | None:
 #: (:func:`_descent_pair`): without the start term, and without the
 #: duty-switch term as well.
 _RELAXED, _UNPRICED = "relaxed", "unpriced"
-#: A stage call's descent arms beside ``_UNPRICED`` (:func:`_relaxed_plans`).
-_BOTH, _OPERAND = "both", "operand"
-#: The all-off arm: every step at its lower bound, never descended (:func:`_lowest_arm`, D0-s3-02).
-_OFF = "off"
+#: A stage call's descent arms beside ``_UNPRICED`` (:func:`_relaxed_plans`), and the undescended all-off arm.
+_BOTH, _OPERAND, _OFF = "both", "operand", "off"
 
 
 def _first_solve_branches(opt: HeatPumpOptimizer, space_pins: Any, dhw_pins: Any, repairs_caps: bool) -> bool:
@@ -2150,11 +2148,9 @@ def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> 
 
 
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None], Any], branch: bool) -> Any:
-    """The both arm ``through`` every stage call and, on a ``branch``, the lower of it
-    and each arm alone, ties to the both arm (today's solve), its ``_arm_state``
-    restored (R11-SEAM-solver-coopt): published, at most each arm's alone. The
-    all-off arm runs first, undescended and outside the ``first`` cache, and ships
-    only where it scores lower than every descended arm (D0-s3-02)."""
+    """The all-off arm, outside the ``first`` cache, then the both arm ``through`` every stage call and, on a
+    ``branch``, each arm alone: the lowest ships, ties to a descended arm and among them to the both arm, its
+    ``_arm_state`` restored (R11-SEAM-solver-coopt, D0-s3-02): published, at most each arm's alone."""
     entry, first = _arm_state(opt), list[Any]() if branch else None
     off = through(_OFF, None)
     _arm_state(opt, entry)
@@ -2176,15 +2172,10 @@ def _better_objective(left: Any, right: Any) -> Any:
     return left
 
 
-
 def _lower_bound_start(bounds: list[tuple[float, float]]) -> np.ndarray:
-    """The all-off start: every step at its lower bound (D0-s3-02).
-
-    Zero where a step is free, a forced-on pin's running floor where one
-    holds. Every other start buys energy, so without this one a day whose
-    optimum is to buy none -- negative prices on a storage plant, a house
-    the wood tank already carries -- is reached only if a descent finds it.
-    """
+    """The all-off plan, every step at its lower bound: zero where free, a forced-on pin's floor where one
+    holds (D0-s3-02). Every other start buys energy, so a day whose optimum buys none (negative prices
+    on a storage plant, a house the wood tank carries) is reached only if a descent finds it."""
     return np.array([low for low, _ in bounds], dtype=float)
 
 
@@ -5131,9 +5122,8 @@ class HeatPumpOptimizer:
         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
         guess = self._seed_pinned_guess(guess, bounds)
         # A warm start is a good lead, so it goes first; the structural candidates matter only on the initial solve.
-        # The low-energy seed rides along for the same R1-D0-01 reason as
-        # in the space-only path: without it every candidate anchors to
-        # the same total energy and arbitrage days refine into one basin.
+        # The low-energy seed rides along as in the space-only path (R1-D0-01): without it every
+        # candidate anchors to one total energy and arbitrage days refine into one basin.
         starts = [guess]
         if h.extra_starts:
             starts = list(h.extra_starts) + starts
