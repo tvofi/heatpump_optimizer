@@ -1,0 +1,5 @@
+# ci_predict --base 69dce95ccd at 4c658176d0
+PREDICT governance / wave-script AGREEMENT RESULT divergent=0 unregistered=0 dead=0 refused=1 seconds=5.8 (the base's copy, over tests/entities.py)
+PREDICT governance / wave-script AGREEMENT REFUSED       merge-subject-pr 30990f17c "Merge remote-tracking branch 'origin/main' into fix/r11-mutation-table-baseline": a merge commit whose subject is not GitHub's template. Merge through merge_train.py or merge_pr.sh, which pass no --subject; history cannot be rewritten, so the readers must now read it
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 2 predicted red(s) on governance / wave-script against 69dce95ccd5a -- repair before the handoff; the lines above name each arm's repair
