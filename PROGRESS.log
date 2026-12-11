@@ -3,3 +3,4 @@
 1796977108 CKPT merged origin/main 9fcab2c0, features_inputs.py resolved (both sections), structure passes snapshot 02153b8e2c85
 1796977457 HB alive
 1796978061 HB alive
+1796978064 CKPT closures re-derived --single, scoped gate running; golden.py red pending drift-mode re-run snapshot 39cb45150ef3
