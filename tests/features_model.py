@@ -2233,7 +2233,8 @@ import dataclasses  # noqa: E402
 from heatpump_optimizer.runs import Approach as _CrApproach  # noqa: E402
 
 
-def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=(), pins=None, approach=None):
+def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=(), pins=None, approach=None,
+              blocked=False):
     """One wood_coil solve with the P1 fade-8 kW heat, every record spied; the row's verdict and records."""
     sc = dict(_WF_SC["wood_coil"])
     sc["config_overrides"] = {**sc["config_overrides"], **(config or {})}
@@ -2257,7 +2258,7 @@ def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=
         res = b["optimizer"].optimize(inputs=dataclasses.replace(solve_inputs(
             initial_state=b["state"], prices=b["prices"], outdoor_temps=b["outdoor"], wind_speeds=b["wind"],
             precipitation=b["rain"], solar_radiation=b["solar"], start_time=_WF_START, external_heat_kw=_wf_ext,
-            space_pins=pins), approach=approach))
+            space_pins=pins, space_blocked=blocked), approach=approach))
     finally:
         for o, n, v in saved:
             setattr(o, n, v)
@@ -2346,6 +2347,17 @@ for _cr6_bottom in ({}, {"wood_tank_bottom_entity": "sensor.wood_bottom"}):
             and _cr6.walk is not None and not np.any(np.isfinite(_cr6.walk.read)),
             f"loops {len(_cr6.loops)}; loop builds {_cr_loop_builds(_cr6)}; priced-switch arms {_cr6.avoid_arms}; "
             f"applied {len(_cr6.walk.applied) if _cr6.walk is not None else None}")
+
+# T7: the pump's mode reads cool (or DHW), so space is blocked (``space_blocked``, a unit that heats no rooms).
+# The all-off arm still converges at its own walk and, forced, ships within P1's caps. Unforced it ties
+# the descended arm, which ships the entry build at main's own gap: item zero-power-builds, not this arm.
+_cr7 = _cr_solve(force=False, blocked=True)
+_cr7f = _cr_solve(blocked=True)
+R.check("T7: with space blocked by the pump's mode the coil's all-off arm converges and, forced, ships in P1's caps",
+        len(_cr7.loops) == 1 and _cr7.loops[0] is not None and _cr7f.ok[:2] == (True, True)
+        and _cr_site(_cr7f) == "_published_walk" and not np.any(np.asarray(_cr7f.res.power_schedule) > 0),
+        f"forced {_cr7f.ok[2]}; natural {_cr7.ok[2]}")
+
 
 # The coil-present predicate is read once per arm: at T1's and T6's horizons the forecast is None or not
 # alike at no plan, at the entry pair and with every level raised by 0.5 kW.
