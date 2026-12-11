@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from typing import Any, Iterable, Mapping
 
 import aiohttp
@@ -477,14 +477,28 @@ class PriceShapeLearner:
         self.model = PriceShapeModel.from_dict(stored.get("model"))
         days = stored.get("days_seen")
         if isinstance(days, list):
-            self.days_seen = _newest_days(str(d) for d in days)
+            self.days_seen = _newest_days(d for d in days if is_iso_day(d))
         qdays = stored.get("quarter_days_seen")
         if isinstance(qdays, list):
-            self.quarter_days_seen = _newest_days(str(d) for d in qdays)
+            self.quarter_days_seen = _newest_days(d for d in qdays if is_iso_day(d))
 
     def adopt_model(self, payload: dict[str, Any]) -> None:
         """A snapshot's model (the drift rollback); the days already folded stay folded."""
         self.model = PriceShapeModel.from_dict(payload)
+
+
+def is_iso_day(value: Any) -> bool:
+    """Whether ``value`` is the ISO day a writer stores, ``date.isoformat``'s text.
+
+    The seen-day loader and the store's ``day`` domain share this one rule:
+    ``strptime("%Y-%m-%d")`` also reads a non-padded ``2026-1-5``, and
+    ``date.fromisoformat`` an ISO week date ``2026-W01-1`` (Python 3.11+);
+    either sorts after every real day and would evict one.
+    """
+    try:
+        return isinstance(value, str) and date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
 
 
 def _newest_days(days: Iterable[str]) -> set[str]:
