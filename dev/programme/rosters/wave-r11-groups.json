@@ -17920,7 +17920,7 @@
     "branch": "fix/r11-d4-whatif-refused-text",
     "commit": "260e570ed1",
     "last_step": null,
-    "pr": null,
+    "pr": 4237,
     "next_step": "fixer (opus, cloud) now; issue #3798 closes at merge",
     "note": "cut 2026-12-10 by standing-dispatch on the orchestrator order: #3798 remainder (one open site on main) after R11-SEAM-SERVICE-ERROR-KEYS closed at base by #4196; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER): overlap admitted: coordinator.py what-if refusal sites only; the clamped-floor and hybrid-P4 groups own other coordinator.py stages"
    },
