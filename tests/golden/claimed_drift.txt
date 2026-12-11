@@ -62,22 +62,11 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.3.0
+# claims-for: 10.3.1
 #
-# v10.3.0: Heat price per plan step, house-circuit flow meter, wood cost in the saving. The stamp empties the list; the
+# v10.3.1: Translations fi/nb/da, per-record store loaders, buffer naming, lower-floor learner gate. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-# R11-D12-BUFFER-LABEL-P2: the sensor advisor names the buffer probe's
-# candidate "System water temperature", not "Buffer tank temperature", for a
-# buffer the model does not run as a store (each of these five installs'
-# default buffer) -- the sensor_advisor candidates[*].label leaf, text only;
-# no plan value moves.
-#
-coord_all_features  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
-coord_dhw  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
-coord_grid_fee  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
-coord_minimal  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
-coord_two_zone  # sensor_advisor candidates[*].label for the buffer probe, Buffer tank temperature -> System water temperature (R11-D12-BUFFER-LABEL-P2)
 valve_storage_flat_prices # R11-D17-lower-setpoint-max: _zone_setpoints maps the lower zone onto [min_temp, max_temp] as the upper, no longer over span + 1.0, so every lower_setpoints leaf with planned power above the band's floor moves DOWN (toward upper_setpoints, never above max_temp); no other leaf moves (the plan, power and upper_setpoints byte-identical to the merge base, env_drift.py --all).
 valve_storage_low_target # R11-D17-lower-setpoint-max: _zone_setpoints maps the lower zone onto [min_temp, max_temp] as the upper, no longer over span + 1.0, so every lower_setpoints leaf with planned power above the band's floor moves DOWN (toward upper_setpoints, never above max_temp); no other leaf moves (the plan, power and upper_setpoints byte-identical to the merge base, env_drift.py --all).
 valve_storage_small_tank # R11-D17-lower-setpoint-max: _zone_setpoints maps the lower zone onto [min_temp, max_temp] as the upper, no longer over span + 1.0, so every lower_setpoints leaf with planned power above the band's floor moves DOWN (toward upper_setpoints, never above max_temp); no other leaf moves (the plan, power and upper_setpoints byte-identical to the merge base, env_drift.py --all).

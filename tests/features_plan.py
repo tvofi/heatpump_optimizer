@@ -4497,4 +4497,51 @@ R.check(
     "",
 )
 
+R.section("R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk")
+
+# caps's first guard is an early-out: on each of its boundaries the walk would
+# find nothing below nameplate and return None anyway, so the None alone cannot
+# see a moved bound (`>` for `>=`, `<` for `<=`). The guard owns that the step
+# grid is never built, so spy on `utc_step_starts`; a negative horizon, which
+# the walk would refuse (np.full), must be None as well.
+from zoneinfo import ZoneInfo as _SmbZone  # noqa: E402
+
+from heatpump_optimizer import silent_mode as _smb_sm  # noqa: E402
+from heatpump_optimizer.dhw_schedule import parse_windows as _smb_parse  # noqa: E402
+
+_smb_eve = datetime(2026, 1, 15, 20, 0, tzinfo=_SmbZone("Europe/Stockholm"))
+_smb_grid_seen: list[int] = []
+_smb_grid_real = _smb_sm.utc_step_starts
+
+
+def _smb_grid_spy(*args, **kwargs):
+    _smb_grid_seen.append(1)
+    return _smb_grid_real(*args, **kwargs)
+
+
+_smb_bound_cases = {
+    "fraction exactly 1.0": (96, 1.0, 5.0),
+    "nameplate exactly 0.0": (96, 0.7, 0.0),
+    "horizon exactly 0 steps": (0, 0.7, 5.0),
+    "horizon of -1 steps": (-1, 0.7, 5.0),
+}
+_smb_bound_out: dict[str, str] = {}
+_smb_sm.utc_step_starts = _smb_grid_spy
+try:
+    for _smb_bk, (_smb_bn, _smb_bf, _smb_bp) in _smb_bound_cases.items():
+        _smb_grid_seen.clear()
+        try:
+            _smb_br = repr(_smb_sm.caps(_smb_eve, _smb_bn, 0.25,
+                                        _smb_parse("22:00-06:00"), _smb_bf, _smb_bp))
+        except Exception as _smb_be:  # noqa: BLE001 -- the mutant's raise is the reading
+            _smb_br = type(_smb_be).__name__
+        _smb_bound_out[_smb_bk] = f"{_smb_br}, grids built {len(_smb_grid_seen)}"
+finally:
+    _smb_sm.utc_step_starts = _smb_grid_real
+R.check(
+    "on each bound of the first guard caps returns None before building the step grid",
+    all(v == "None, grids built 0" for v in _smb_bound_out.values()),
+    f"{_smb_bound_out}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
