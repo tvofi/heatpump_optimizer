@@ -18,3 +18,4 @@
 1796981810 HB alive
 1796982280 DONE ciproxy 4234 FAIL pushed
 1796982291 DONE ciproxy 4234 FAIL pushed
+1796982305 DONE ciproxy 4234 FAIL; canonical ref pre-existing, pushed to -main1a856f00
