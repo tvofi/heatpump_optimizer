@@ -5,3 +5,4 @@
 1796948043 HB alive
 1796948605 CKPT fix committed bd3d6ac2; entities/card/harness_headers green at head, null controls taken; prepr rerun on body snapshot febc6df88498
 1796948637 HB alive
+1796948799 DONE blocked: body_push REFUSED PREDICTOR (PR dirty vs faedc1c7 on structure_budgets.json); per-PR brief forbids merging main; question in BLOCKED.md; code at handoff/ bd3d6ac2
