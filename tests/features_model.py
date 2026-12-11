@@ -1867,8 +1867,11 @@ _rts_causes = {
 }
 _RTS_PRE = "System identification was not armed for {entry_ids}: "
 _RTS_TR = Path(__file__).resolve().parents[1] / "custom_components" / "heatpump_optimizer" / "translations"
+# Every catalogue the integration ships but en, read from the directory: a language added later is held to the same
+# rule, and the precondition below refuses a census that reads fewer catalogues than the tree carries.
+_RTS_LANGS = sorted(p.stem for p in _RTS_TR.glob("*.json") if p.stem != "en")
 _rts_cat = {lang: _rts_json.loads((_RTS_TR / f"{lang}.json").read_text(encoding="utf-8"))["exceptions"]
-            for lang in ("en", "sv", "de")}
+            for lang in ("en", *_RTS_LANGS)}
 
 
 def _rts_render(lang, cause):
@@ -1924,10 +1927,12 @@ R.check(
           if _rts_render("en", c) != _RTS_PRE.format(entry_ids="E") + str(c)]),
 )
 R.check(
-    "sv and de render each refusal's cause in their language: no English word of the cause in the message",
-    all(not _rts_english_words(lang, c) and _rts_render(lang, c) != _rts_render("en", c)
-        for lang in ("sv", "de") for c in _rts_causes.values()),
-    repr([(lang, k, _rts_english_words(lang, c)) for lang in ("sv", "de") for k, c in _rts_causes.items()
+    "every shipped language but en renders each refusal's cause in its language: no English word of the cause in "
+    "the message (precondition: the census reads sv and de among them)",
+    {"sv", "de"} <= set(_RTS_LANGS)
+    and all(not _rts_english_words(lang, c) and _rts_render(lang, c) != _rts_render("en", c)
+            for lang in _RTS_LANGS for c in _rts_causes.values()),
+    repr([(lang, k, _rts_english_words(lang, c)) for lang in _RTS_LANGS for k, c in _rts_causes.items()
           if _rts_english_words(lang, c)]),
 )
 
