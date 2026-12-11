@@ -39,6 +39,7 @@ from heatpump_optimizer import optimizer as _cr_om
 from heatpump_optimizer.accuracy import AccuracySample
 from heatpump_optimizer.dhw_planner import DhwPlanner
 from heatpump_optimizer.heat_energy import Segment
+from heatpump_optimizer.inputs import InputReader as _InReader
 from heatpump_optimizer.optimizer import HeatPumpOptimizer, OptimizationConfig
 from heatpump_optimizer.thermal_model import ThermalModel, ThermalState
 
