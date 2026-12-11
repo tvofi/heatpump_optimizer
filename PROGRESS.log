@@ -13,3 +13,4 @@
 1796977224 CKPT delta reviewed; PR own diff unchanged; mutants running; CI WAIT snapshot b2f59f8458bd
 1796977390 HB alive
 1796977994 HB alive
+1796978798 DONE verdict merge 381e25c576 (pending-ci: gate) pushed to probe/rev-4155-56e244d9 at 16bd024c61
