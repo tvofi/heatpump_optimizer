@@ -1,6 +1,6 @@
 """Switch entities for Heat Pump Cost Optimizer.
 
-Seven switches, all plain toggles over coordinator state. Each reads the live
+Seven switches (nine with the hybrid source), all plain toggles over coordinator state. Each reads the live
 state rather than the published payload, and publishes it as soon as the
 action has changed it, before the refresh that runs the solve (30 to 70 s on
 a Pi). Home Assistant's toggle falls back to the old state after about two
@@ -22,6 +22,9 @@ front of the user (v6.6.12).
   from the stove entity) no longer holds the plan back; detection and the
   learning freeze are unchanged. Persisted, no timeout, inert with detection
   off (#3862).
+* "Second Heat Source" and its "Manual Control" — the hybrid source's two
+  flags (#4001): off is a definite "not available"; manual suspends the mode.
+  Only with the mode configured; state held in ``hybrid_source``.
 """
 from __future__ import annotations
 
@@ -33,7 +36,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import boost, pump_arbiter
+from . import boost, hybrid_source, pump_arbiter
 from .const import MODE_AUTO, MODE_OFF
 from .coordinator import HeatPumpOptimizerConfigEntry, HeatPumpOptimizerCoordinator
 from .entity import DHWEntityMixin
@@ -61,6 +64,8 @@ async def async_setup_entry(
             BlockDhwSwitch(coordinator, entry),
             BlockSpaceSwitch(coordinator, entry),
             ExternalHeatIgnoreBlockSwitch(coordinator, entry),
+            *((HybridSourceSwitch(coordinator, entry), HybridManualSwitch(coordinator, entry))
+              if hybrid_source.configured(coordinator.effective_config) else ()),
         ]
     )
 
@@ -287,3 +292,31 @@ class ExternalHeatIgnoreBlockSwitch(_KeyedSwitch):
     async def async_turn_off(self, **kwargs: Any) -> None:
         await boost.set_extheat_block_ignored(self.coordinator, False)
         publish_then_refresh(self)
+
+
+class HybridSourceSwitch(_KeyedSwitch):
+    """The hybrid source available or off (#4001); the flag is held in ``hybrid_source``."""
+
+    _attr_translation_key = "hybrid_source"
+    _unique_key = "hybrid_source"
+    _flag = "enabled"
+
+    @property
+    def is_on(self) -> bool:
+        return bool(getattr(hybrid_source.flags_of(self.coordinator), self._flag))
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_hybrid_source(**{self._flag: True}, refresh=False)
+        publish_then_refresh(self)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_hybrid_source(**{self._flag: False}, refresh=False)
+        publish_then_refresh(self)
+
+
+class HybridManualSwitch(HybridSourceSwitch):
+    """Manual control of the hybrid source: on suspends the mode; nothing actuates the boiler."""
+
+    _attr_translation_key = "hybrid_manual"
+    _unique_key = "hybrid_manual"
+    _flag = "manual"

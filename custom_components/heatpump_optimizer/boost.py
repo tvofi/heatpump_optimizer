@@ -35,6 +35,7 @@ from .store import QuarantiningStore, admitted, load_mapping, save_held
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode
+from . import hybrid_source
 from .drift import utc_elapsed_seconds, utc_shift
 from .const import (
     BOOST_MAX_HOURS,
@@ -847,13 +848,14 @@ async def restore_session(
     config: Mapping[str, Any],
     read_entity: away_mode.EntityReader,
 ) -> None:
-    """Away override and boost channels, one spawn from the coordinator.
+    """Away override, boost channels and the hybrid source's flags, one spawn from the coordinator.
 
     The away half's inputs pass through to ``away_mode.restore_override``
     (#1739); the boost half keeps only the coordinator's public surface.
     """
     await away_mode.restore_override(coord, adopt_away, config, read_entity)
     await restore(coord)
+    await hybrid_source.restore_flags(coord, config)
 
 
 def spawn_restore_session(

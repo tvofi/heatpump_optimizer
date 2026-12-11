@@ -2454,6 +2454,12 @@
       "external_heat_ignore_block": {
         "name": "Extern värme: åsidosätt blockering"
       },
+      "hybrid_manual": {
+        "name": "Extra värmekälla: manuell styrning"
+      },
+      "hybrid_source": {
+        "name": "Extra värmekälla"
+      },
       "optimizer_active": {
         "name": "Optimeraren aktiv"
       }

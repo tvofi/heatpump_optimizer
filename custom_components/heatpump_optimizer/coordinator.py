@@ -100,6 +100,7 @@ from .const import (
     CONF_INDOOR_HUMIDITY_ENTITY,
     CONF_PV_PRODUCTION_ENTITY,
     CONF_INDOOR_TEMP_ENTITY,
+    CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY,
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_SOLAR_RADIATION_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
@@ -243,7 +244,7 @@ from . import battery as battery_view
 from . import comfort_band
 from . import draw_range
 from . import heat_energy, heat_price
-from . import learning_freeze
+from . import hybrid_source, learning_freeze
 from . import heat_curve
 from . import mixing_valve
 from . import off_restore
@@ -3492,6 +3493,7 @@ def _freeze_facts(coord: Any) -> learning_freeze.Facts:
     health = coord._input_health
     signals = coord._pump_signals
     away = coord._away_state
+    config = getattr(getattr(coord, "_ctx", coord), "_config", None)
     return learning_freeze.Facts(
         external_heat=bool(coord._external_heat_active),
         signals=signals.freeze_reason,
@@ -3505,7 +3507,21 @@ def _freeze_facts(coord: Any) -> learning_freeze.Facts:
         tail=_tail_freeze(coord),
         away=bool(away.active),
         away_recovery=bool(away.recovery_active),
+        **hybrid_source.freeze_fields(config, _hybrid_reason(coord, config)),
     )
+
+
+def _hybrid_reason(coord: Any, config: Any) -> str | None:
+    """The hybrid source's availability reason this ask (#4001); never read with the mode unconfigured."""
+    if not hybrid_source.configured(config):
+        return None
+    reading = entry_reader(coord.hass, config, now=dt_util.utcnow).read_bool(
+        CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) if config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) else None
+    return hybrid_source.availability_reason(
+        hybrid_source.flags_of(coord),
+        cooling=pump_arbiter.cooling_mode(coord.arbiter_inputs(), coord._pump_signals) is not None,
+        mapped=reading is not None, state=reading.flag if reading is not None and reading.ok else None,
+        stale=reading is not None and reading.stale)
 
 
 class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
@@ -9652,6 +9668,15 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         self._away_state = replace(self._away_state, override_active=on,
                                    override_return_iso=ret.isoformat() if ret else None)
         await away_mode.persist_override(self, self._away_state)
+        if refresh:
+            await self.async_request_refresh()
+
+    async def async_set_hybrid_source(
+        self, enabled: bool | None = None, manual: bool | None = None, *, refresh: bool = True,
+    ) -> None:
+        """Persist the hybrid source's two switches (#4001). The only writer of that store."""
+        await boost.session_restored(self)
+        await hybrid_source.set_flags(self, enabled=enabled, manual=manual)
         if refresh:
             await self.async_request_refresh()
 

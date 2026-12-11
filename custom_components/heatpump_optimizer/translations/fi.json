@@ -2454,6 +2454,12 @@
       "external_heat_ignore_block": {
         "name": "Ulkoisen lämmön eston ohitus"
       },
+      "hybrid_manual": {
+        "name": "Toinen lämmönlähde: käsiohjaus"
+      },
+      "hybrid_source": {
+        "name": "Toinen lämmönlähde"
+      },
       "optimizer_active": {
         "name": "Optimoija aktiivinen"
       }

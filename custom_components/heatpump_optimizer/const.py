@@ -376,6 +376,12 @@ DEFAULT_WOOD_FURNACE_EFFICIENCY: Final = 75.0
 # the boiler is past its warm-up and charging the tank as the window opens.
 CONF_WOOD_LIGHTING_LEAD_MINUTES: Final = "wood_lighting_lead_minutes"
 DEFAULT_WOOD_LIGHTING_LEAD_MINUTES: Final = 60.0
+# A priced second heat source beside the pump (#4001, ``hybrid_source.py``):
+# the mode, the entity saying the source is enabled for the season, and
+# whether the source owns hot water.
+CONF_HYBRID_SOURCE_ENABLED: Final = "hybrid_source_enabled"
+CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY: Final = "hybrid_source_availability_entity"
+CONF_HYBRID_SOURCE_OWNS_DHW: Final = "hybrid_source_owns_dhw"
 WOOD_TYPES: Final = ("birch", "pine", "mixed")
 WOOD_PACKINGS: Final = ("packed", "loose")
 
