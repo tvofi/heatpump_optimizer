@@ -527,16 +527,14 @@ async def _load_fault_log(coord):
 
 async def _load_slab_state(coord):
     """The slab record's one reader, the first seed, installed as the first cycle installs it (#4239)."""
-    from heatpump_optimizer import slab_keep
     ctx = _coord_mod._ctx_of(coord)
     state = ctx._current_state
-    state.slab_temperature = await slab_keep.async_first_seed(coord, _dt_util.now(), state, ctx._thermal_params)
+    state.slab_temperature = await coord.slab_keep.async_first_seed(_dt_util.now(), state, ctx._thermal_params)
 
 
 async def _save_slab_state(coord):
     """Seed both fields: the live slab noted now, which the first note writes (#4239)."""
-    from heatpump_optimizer import slab_keep
-    await slab_keep.async_note_cycle(coord, _coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
+    await coord.slab_keep.async_note_cycle(_coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
 
 
 async def _save_fault_log(coord):

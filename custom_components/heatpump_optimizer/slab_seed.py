@@ -12,8 +12,12 @@ Pure: no Home Assistant import; the coordinator passes the readings in.
 """
 from __future__ import annotations
 
+import math
+from datetime import datetime
 from typing import Any, Final
 
+from .const import finite_float
+from .drift import utc_elapsed_seconds
 from .freq_control import defrost_interval
 
 #: The warmest a floor-loop return may read above the room air it heats, K.
@@ -27,6 +31,14 @@ SLAB_SEED_MAX_ABOVE_ROOM_K: Final = 12.0
 
 #: The issue raised while a reading is refused for its level, naming the sensor.
 ISSUE_FLOOR_RETURN_IMPLAUSIBLE: Final = "floor_return_implausible"
+
+#: The oldest kept estimate restored (#4239), in slab time constants. Home
+#: Assistant down does not stop the pump, whose own controller heats on
+#: unmodelled; within one ``tau`` the modelled relaxation still holds most of
+#: the saved excess over the zone, past it that unmodelled heat has had the
+#: slab's whole response time to move it, so the record bounds nothing the
+#: room + 1 K seed does not.
+KEPT_MAX_AGE_TAU: Final = 1.0
 
 REFUSED_ABOVE_ROOM: Final = "above_room"
 REFUSED_HOT_WATER: Final = "hot_water_run"
@@ -90,3 +102,27 @@ def judge(notices: Any, hass: Any, reading: Any, room_c: float, signals: Any) ->
         } if high else None,
     )
     return value is not None and refusal(value, room_c, signals) is None
+
+
+def kept(saved: Any, ahead: bool, now: datetime, state: Any, params: Any) -> float | None:
+    """The slab estimate ``saved`` (``slab_keep``) advanced to ``now``, or None where it may not seed.
+
+    The offline interval is priced by the model's own slab balance with no heat
+    delivered: the slab relaxes toward the zone it heats, the lower floor on a
+    two-zone model and the room otherwise, with ``tau = slab_thermal_mass /
+    slab_heat_transfer``. Refused past :data:`KEPT_MAX_AGE_TAU` time constants
+    and for a stamp ahead of the clock, raw or bounded by the store
+    (``ahead``): its age is unknowable, never 0 (#775).
+    """
+    if ahead or not isinstance(saved, dict) or (slab_c := finite_float(saved.get("slab_c"))) is None:
+        return None
+    try:
+        at = datetime.fromisoformat(saved["at"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    tau_h = params.slab_thermal_mass / params.slab_heat_transfer_floored
+    age_h = utc_elapsed_seconds(now, at) / 3600.0
+    if not (math.isfinite(tau_h) and tau_h > 0.0 and 0.0 <= age_h <= KEPT_MAX_AGE_TAU * tau_h):
+        return None
+    zone_c = state.lower_floor_temperature if params.two_zone_enabled else state.room_temperature
+    return zone_c + (slab_c - zone_c) * math.exp(-age_h / tau_h)
