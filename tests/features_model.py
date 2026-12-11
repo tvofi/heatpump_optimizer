@@ -2682,7 +2682,7 @@ async def _sk_first_cycle(saved, floor_return=None, entry_id="sk"):
     _tr_dt.freeze(_SK_T0)
     hass = _sk_hass(floor_return)
     if saved is not None:
-        await _SkStore(hass, _sk.SLAB_STATE_STORE_VERSION, _sk_key(entry_id)).async_save(saved)
+        await _SkStore(hass, 1, _sk_key(entry_id)).async_save(saved)  # as the first release writes it
     entry = FakeEntry(data=_sk_data(floor_return), entry_id=entry_id)
     assert await _sk_setup(_sk_integ, hass, entry)
     slab = _sk_ctx(entry.runtime_data)._current_state.slab_temperature
@@ -2747,6 +2747,35 @@ R.check("restored(): the bound is one slab time constant, inclusive; a two-zone 
         and _sk.restored(_sk_saved(375.01), False, _SK_T0, _sk_state, _sk_p1) is None
         and abs(_sk.restored(_sk_saved(60), False, _SK_T0, _sk_state, _sk_p2) - _sk_advanced(60, 19.0)) < 1e-12,
         "")
+
+_sk_short = SimpleNamespace(**{**vars(_sk_p1), "slab_thermal_mass": 0.5})  # tau 0.625 h
+_sk_massless = SimpleNamespace(**{**vars(_sk_p1), "slab_thermal_mass": 0.0})
+R.check("restored(): a slab time constant under an hour restores inside it; a massless slab (tau 0) restores nothing",
+        abs(_sk.restored(_sk_saved(10), False, _SK_T0, _sk_state, _sk_short)
+            - (21.0 + 4.0 * np.exp(-(10 / 60.0) / 0.625))) < 1e-12
+        and _sk.restored(_sk_saved(0), False, _SK_T0, _sk_state, _sk_massless) is None,
+        "")
+
+
+class _SkCoord:
+    def __init__(self, entry_id):
+        self.hass, self.entry = FakeHass(), SimpleNamespace(entry_id=entry_id)
+
+
+async def _sk_notes(stamps_min):
+    """Notes at ``stamps_min`` past _SK_T0, the slab rising 1 K a note; the record on disk after each."""
+    _cm_storage._reset_store_disk()
+    coord, disk = _SkCoord("sk_notes"), []
+    for k, minute in enumerate(stamps_min):
+        await _sk.async_note_cycle(coord, 22.0 + k, _SK_T0 + timedelta(minutes=minute))
+        disk.append(json.loads(_cm_storage._DISK[_sk_key("sk_notes")])["slab_c"])
+    return disk
+
+
+R.check("the write cadence: a note at the instant of the last write, or inside the hour, writes nothing; one an hour on, "
+        "or behind a clock set back, writes (#4239)",
+        asyncio.run(_sk_notes((0, 0, 59, 60, 30))) == [22.0, 22.0, 22.0, 25.0, 26.0],
+        str(asyncio.run(_sk_notes((0, 0, 59, 60, 30)))))
 
 
 async def _sk_cycles(path):

@@ -6682,16 +6682,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), _ctx_of(self)._opt_config.dt_hours)
             self._ecl110_current_displace = state.ecl110_displace_command
 
-        # Last resort: seed the slab, and the lower zone if nothing better
-        # has been read, from the room temperature. Both guards are on the
-        # READING: a stale or refused one (slab_seed) takes the absent path.
-        # The room+1 K seed runs only until ``_propagated_slab`` advances it.
+        # Last resort: the lower zone from the room, and the slab from the
+        # estimate kept across the setup, else room + 1 K (slab_keep, #4239).
+        # Both guards are on the READING: a stale or refused one (slab_seed)
+        # takes the absent path, until ``_propagated_slab`` advances the slab.
         if not slab_sensed:
             if not lower_floor.ok:
                 state.lower_floor_temperature = state.room_temperature
             if seed is not None:
                 state.slab_temperature = seed
-            elif not hasattr(self, "_slab_temp_initialized"):  # #4239: the estimate kept across a setup
+            elif not hasattr(self, "_slab_temp_initialized"):
                 state.slab_temperature = await slab_keep.async_first_seed(self, dt_util.now(), state, _ctx_of(self)._thermal_params)
             self._slab_temp_initialized = True
         await slab_keep.async_note_cycle(self, state.slab_temperature, dt_util.now())
