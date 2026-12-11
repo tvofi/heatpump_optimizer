@@ -16820,8 +16820,8 @@
    },
    "after": [],
    "carry": [
-    "Moved from R11-SEAM-product-text carry 4 (0-based at roster 82289008) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09, on the owner's standing ruling of 2026-12-04 that carries route to live groups (R11-SEAM-product-text merged and takes no carry): R11-OUTSIDE-HYBRID-SOURCE-P2 owns the seam (or, for R11-CLOSEOUT-CLEANUP, no live group does). Re-measure at your merge base. Text verbatim:\n\nFrom r11-d12-card-buffer-label, body item 0240ce36: The buffer node is still named as a tank where `is_store` is false in `render_text_summary`'s tank line (topology.py), the layout editor's `places.buffer_tank` label and the buffer-temperature slot label; the D12 rule this PR applies (title by modelled role, gated on the published `buffer.is_store`) extends to each. Carry: R11-SEAM-product-text (items 0240ce36)",
-    "Re-routed from R11-CLOSEOUT-CLEANUP carry 53 by the orchestrator's CARRY-ONLY-OPEN audit routing, 2026-12-09 (it was dismissed or sat on closeout cleanup, which is for tidy-ups only). Re-measure at your merge base. Text verbatim:\n\nFrom #4104, body item c983b727: Carry 4 (0240ce36): the buffer node is still named a tank where `is_store` is false, in `render_text_summary`'s tank line (topology.py), the card's `places.buffer_tank` label and the buffer-temperature slot label. Not done here: this head is under review for the mutation block alone, and the card's buffer label is the file R11-D12-card-buffer-label has in flight under the same `buffer.is_store` rule, so a second edit of it here would collide with that group's diff. Carry: R11-CLOSEOUT-CLEANUP (items c983b727)"
+    "Moved from R11-SEAM-product-text carry 4 (0-based at roster 82289008) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09, on the owner's standing ruling of 2026-12-04 that carries route to live groups (R11-SEAM-product-text merged and takes no carry): R11-OUTSIDE-HYBRID-SOURCE-P2 owns the seam (or, for R11-CLOSEOUT-CLEANUP, no live group does). Re-measure at your merge base. Text verbatim:\n\nFrom r11-d12-card-buffer-label, body item 0240ce36: The buffer node is still named as a tank where `is_store` is false in `render_text_summary`'s tank line (topology.py), the layout editor's `places.buffer_tank` label and the buffer-temperature slot label; the D12 rule this PR applies (title by modelled role, gated on the published `buffer.is_store`) extends to each. Carry: R11-SEAM-product-text (items 0240ce36) [implemented: b14d6c1dea]",
+    "Re-routed from R11-CLOSEOUT-CLEANUP carry 53 by the orchestrator's CARRY-ONLY-OPEN audit routing, 2026-12-09 (it was dismissed or sat on closeout cleanup, which is for tidy-ups only). Re-measure at your merge base. Text verbatim:\n\nFrom #4104, body item c983b727: Carry 4 (0240ce36): the buffer node is still named a tank where `is_store` is false, in `render_text_summary`'s tank line (topology.py), the card's `places.buffer_tank` label and the buffer-temperature slot label. Not done here: this head is under review for the mutation block alone, and the card's buffer label is the file R11-D12-card-buffer-label has in flight under the same `buffer.is_store` rule, so a second edit of it here would collide with that group's diff. Carry: R11-CLOSEOUT-CLEANUP (items c983b727) [implemented: b14d6c1dea]"
    ],
    "wave": 1,
    "group": "R11-D12-BUFFER-LABEL-P2",
@@ -16837,10 +16837,11 @@
    ],
    "brief": "The buffer node is still named a tank where buffer.is_store is false: render_text_summary's tank line (topology.py), the layout editor's places.buffer_tank label and the buffer-temperature slot label. Follow-up to R11-D12-card-buffer-label (done), same buffer.is_store rule. Carried from R11-SEAM-product-text (item 0240ce36) and R11-CLOSEOUT-CLEANUP (item c983b727).",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": null,
     "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); overlap admitted (R11-D12-clamped-floor, R11-D12-WOOD-MIX-PROBE-TEXT-P2): own group, owner ruling 2026-12-09 (carry dismissal audit)",
-    "pr": 4211
+    "pr": 4211,
+    "commit": "b14d6c1dea"
    }
   },
   {
