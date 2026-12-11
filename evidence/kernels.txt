@@ -1,0 +1,21 @@
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+ALL 1 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0
+cloud-setup kernels: SkylakeX exit 0
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+ALL 1 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0
+cloud-setup kernels: Haswell exit 0
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+ALL 1 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0
+cloud-setup kernels: Sandybridge exit 0
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+ALL 1 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none

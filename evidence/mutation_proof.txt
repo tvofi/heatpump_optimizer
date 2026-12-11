@@ -1,0 +1,25 @@
+== NULL
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+ALL 1 FEATURE CHECKS (PLAN SEAM) PASSED
+rc=0
+== CMP_fraction
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  FAIL on each bound of the first guard caps returns None before building the step grid  [{'fraction exactly 1.0': 'None, grids built 1', 'nameplate exactly 0.0': 'None, grids built 0', 'horizon exactly 0 steps': 'None, grids built 0', 'horizon of -1 steps': 'None, grids built 0'}]
+1 of 1 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1
+== CMP_pmax
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  FAIL on each bound of the first guard caps returns None before building the step grid  [{'fraction exactly 1.0': 'None, grids built 0', 'nameplate exactly 0.0': 'None, grids built 1', 'horizon exactly 0 steps': 'None, grids built 0', 'horizon of -1 steps': 'None, grids built 0'}]
+1 of 1 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1
+== CMP_nsteps
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  FAIL on each bound of the first guard caps returns None before building the step grid  [{'fraction exactly 1.0': 'None, grids built 0', 'nameplate exactly 0.0': 'None, grids built 0', 'horizon exactly 0 steps': 'None, grids built 1', 'horizon of -1 steps': 'None, grids built 0'}]
+1 of 1 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1
+== GUARD_OFF
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  FAIL on each bound of the first guard caps returns None before building the step grid  [{'fraction exactly 1.0': 'None, grids built 1', 'nameplate exactly 0.0': 'None, grids built 1', 'horizon exactly 0 steps': 'None, grids built 1', 'horizon of -1 steps': 'ValueError, grids built 0'}]
+1 of 1 FEATURE CHECKS (PLAN SEAM) FAILED
+rc=1
