@@ -105354,6 +105354,17 @@ async def _hy_restart(cfg, raw=_hy.STORE_VERSION, write=None):
     return _hy.flags_of(second), key in _hy_disk._DISK
 
 
+async def _hy_race():
+    """A toggle while the session restore is pending lands after it and survives it."""
+    entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **_HY_CFG}, entry_id="hy_race")
+    _hy_disk._DISK[f"heatpump_optimizer_{entry.entry_id}_hybrid_source"] = '{"enabled": false, "manual": false}'
+    c = HeatPumpOptimizerCoordinator(FakeHass(), entry)
+    boost_mod.spawn_restore_session(c, lambda coro: _asyncio.get_running_loop().create_task(coro),
+                                    c._adopt_away_override, c._config, c._entity_state)
+    await c.async_set_hybrid_source(enabled=True, refresh=False)
+    return _hy.flags_of(c), _hy_disk._DISK[f"heatpump_optimizer_{entry.entry_id}_hybrid_source"]
+
+
 _hy_store = {
     "fresh": _asyncio.run(_hy_restart(_HY_CFG)),
     "predating": _asyncio.run(_hy_restart(_HY_CFG, '{"enabled": false}')),
@@ -105362,18 +105373,21 @@ _hy_store = {
     "toggled": _asyncio.run(_hy_restart(_HY_CFG, write={"enabled": False, "manual": True})),
     "manual only": _asyncio.run(_hy_restart(_HY_CFG, write={"manual": True})),
     "unconfigured write": _asyncio.run(_hy_restart({}, write={"manual": True})),
+    "toggle during the restore": _asyncio.run(_hy_race()),
 }
 R.check(
     "the flags persist across a restart through async_set_hybrid_source; a fresh, predating, "
     "unreadable or non-mapping store restores the defaults field by field; an unconfigured mode "
-    "neither writes nor restores (no file is created)",
+    "neither writes nor restores (no file is created); a toggle made while the restore is pending "
+    "waits for it and is not overwritten by it",
     _hy_store["fresh"] == (_HY_F(), False)
     and _hy_store["predating"] == (_HY_F(enabled=False), True)
     and _hy_store["unreadable"] == (_HY_F(), True)
     and _hy_store["not a mapping"] == (_HY_F(), True)
     and _hy_store["toggled"] == (_HY_F(enabled=False, manual=True), True)
     and _hy_store["manual only"] == (_HY_F(manual=True), True)
-    and _hy_store["unconfigured write"] == (_HY_F(), False),
+    and _hy_store["unconfigured write"] == (_HY_F(), False)
+    and _hy_store["toggle during the restore"] == (_HY_F(), '{"enabled": true, "manual": false}'),
     f"{_hy_store}",
 )
 

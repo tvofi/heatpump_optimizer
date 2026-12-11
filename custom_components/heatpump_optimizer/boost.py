@@ -25,7 +25,7 @@ from __future__ import annotations
 import asyncio
 import math
 from functools import partial
-from collections.abc import Awaitable, Callable, Coroutine, Mapping
+from collections.abc import Callable, Coroutine, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Protocol
@@ -852,7 +852,7 @@ def _hybrid_store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
 
 async def set_hybrid_source(
     coord: Any, config: Mapping[str, Any], *, enabled: bool | None = None, manual: bool | None = None,
-    refresh: Callable[[], Awaitable[object]] | None = None,
+    refresh: Callable[[], Coroutine[Any, Any, object]] | None = None,
 ) -> None:
     """The hybrid source's two switches (#4001): published once the session is restored, persisted
     whole, then ``refresh``. An unconfigured mode writes nothing."""

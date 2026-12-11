@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import Any, TypeGuard
 from weakref import WeakKeyDictionary
 
 
@@ -48,7 +48,7 @@ class HybridFlags:
 _FLAGS: WeakKeyDictionary[Any, HybridFlags] = WeakKeyDictionary()
 
 
-def configured(config: Mapping[str, Any] | None) -> bool:
+def configured(config: Mapping[str, Any] | None) -> TypeGuard[Mapping[str, Any]]:
     """Whether the hybrid mode is configured on this entry."""
     return bool((config or {}).get(CONF_HYBRID_SOURCE_ENABLED))
 
@@ -117,7 +117,6 @@ def freeze_fields(
     """
     if not configured(config):
         return {}
-    config = config or {}
     reading = read(config, CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) if config.get(
         CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) else None
     reason = availability_reason(
