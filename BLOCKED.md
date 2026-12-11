@@ -21,3 +21,11 @@ So the owner level moved by about x1.3-1.4 between 2026-11-18 and 2026-12-07, by
 ## Local base measurement
 
 `PYTHONPATH=tests/hastub python3 tests/replay.py --one tests/replay/owner-2026-10-30-away.json` at c2661b8329, one 4-core cloud box, Haswell: see the line below (a box reading, not comparable to CI's level: the prior seat's base read 676-686 here while CI read ~440).
+
+Reading (one run, 2026-12-11T07:19-07:41Z, alone on the box): `cpu_ratio` 631.169, ref_ms 27.78, loop_cpu_ratio 0.217, peak_kib 2911.1, 1283.3 s; the command exits 0 (`--one` prints the cost, it does not grade it). The prior seat's base 578ebe43c3 read 675.6/686.4 on a box like this at ref_ms ~22.9, so the box does not show main's level moving with #4174's merge, which agrees with the diff above.
+
+## Why this seat stops rather than raises
+
+The brief's rule (tests/replay.py, the `COST_CUTS` and `COST_BUDGETS` comments) re-derives a budget for a declared cut: a named commit, its `from` time, a CI factor and evidence. The cut the brief names (#4174's seeds) is not on main, and the commit that did move the level is outside the 200-run fetch window and not named in this seat's brief. Declaring a cut for an unidentified commit, or re-centring on the post-12-07 draws with no cut, would set a budget the `cycle_cost:level_shift` and `class_rule` controls exist to refuse, and it is not the task as briefed. No payment was tried, because no #4174 code is on main to pay for.
+
+Not run: archscore, prepr, mutation_table, doc_claims (no diff). No handoff/ or handoff-body/ ref was pushed: there is no code, and a body for an empty diff would open an empty pull request.
