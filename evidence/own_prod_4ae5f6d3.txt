@@ -1,0 +1,167 @@
++    CONF_HEAT_PUMP_DUTY_ENTITY,
++    _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(["sensor", "select", "input_select"])),
++CONF_HEAT_PUMP_DUTY_ENTITY: Final = "heat_pump_duty_entity"  # the duty under way, ``pump_mode.served_duty``
++INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_DUTY_ENTITY] = 30.0  # as fast as defrost; stale reads as no duty
+-            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action),
++            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
+-    def mode_write(self, when: datetime, old: Any, new: Any, running: bool, ctx: SwitchContext) -> bool:
++    def mode_write(self, when: datetime, old: Any, new: Any, running: bool, ctx: SwitchContext,
++                   opens: bool = True) -> bool:
+-        A re-send (``old`` unknown or equal to ``new``) opens nothing.
++        A re-send (``old`` unknown or equal to ``new``) opens nothing, nor
++        does a write keeping a duty already observed under way (``opens``
++        False): it switches nothing on the pump.
+-        if (direction is not None and running and _heated(direction, ctx) and ctx.target_demand
++        if (opens and direction is not None and running and _heated(direction, ctx) and ctx.target_demand
++    #: Whether :attr:`leg` keeps a duty the actual-duty role observed under
++    #: way (:func:`_kept_leg`): it then holds only while that role reads it.
++    leg_observed: bool = False
++    #: The observed duty and its start a pass's :func:`_kept_leg` kept, and
++    #: that pass's time: what :func:`note_mode_write` records a write of it by.
++    observed_keep: tuple[str, datetime, datetime] | None = None
+-    """The arbiter's mode write landed: a new leg if the mode moved. A report before the load is learned from by nothing."""
++    """The arbiter's mode write landed: a new leg if the mode moved. A report before the load is learned from by nothing.
++
++    A write of the duty this pass's :func:`_kept_leg` kept from the
++    actual-duty role starts its leg at the observed start, with no mode
++    before it, and opens no learner episode.
++    """
++    keep, rec.observed_keep = rec.observed_keep, None
++    seen = keep[1] if keep is not None and keep[2] == when and pump_mode.SINGLE_DUTY.get(new) == keep[0] else None
+-        rec.leg = (new, when, old if rec.leg is None else rec.leg[0])
++        rec.leg = (new, when, old if rec.leg is None else rec.leg[0]) if seen is None else (new, seen, None)
++        rec.leg_observed = seen is not None
+-    rec.dirty = rec.learner.mode_write(when, old, new, running, ctx) or rec.dirty
++    rec.dirty = rec.learner.mode_write(when, old, new, running, ctx, opens=seen is None) or rec.dirty
+-               step_min: float) -> str | None:
++               step_min: float, observed: tuple[str, datetime | None] | None = None) -> str | None:
+-    pump is in.
++    pump is in, ``observed`` being the actual-duty role's duty and its start.
+-    return _kept_leg(rec, duty, now, rule, legs[i:], start)
++    return _kept_leg(rec, duty, now, rule, legs[i:], start, observed)
+-              legs: tuple[duty_legs.Legs, ...], start: datetime) -> str | None:
++              legs: tuple[duty_legs.Legs, ...], start: datetime,
++              observed: tuple[str, datetime | None] | None = None) -> str | None:
+-    of now) holds nothing.
++    of now) holds nothing. The leg is :func:`_current_leg`'s; one it takes
++    from ``observed`` is marked on ``rec`` when kept (:func:`note_mode_write`).
+-    if rec.leg is None:
+-        return wanted
+-    mode, since, previous = rec.leg
+-    current = pump_mode.SINGLE_DUTY.get(mode)
+-    if wanted not in ("space", "dhw") or current is None or current == wanted:
++    leg = _current_leg(rec, now, observed)
++    if leg is None or wanted not in ("space", "dhw") or leg[0] == wanted:
++    current, since, previous, seen = leg
++        rec.observed_keep = (current, since, now) if seen else None
++def _current_leg(rec: _Record, now: datetime, observed: tuple[str, datetime | None] | None
++                 ) -> tuple[str, datetime, Any, bool] | None:
++    """The leg the minimum legs judge: duty, start, mode before it, whether taken from ``observed``.
++
++    The written single-duty leg first; one kept from the actual-duty role
++    ends once the role reads another duty or idle (a defrost, or no reading,
++    leaves it to its age). With no single duty written, the observed
++    ``space`` or ``dhw`` from its start, with no mode before it; a start
++    ahead of now is no observation.
++    """
++    duty, since = observed if observed is not None else (None, None)
++    leg = rec.leg
++    current = None if leg is None else pump_mode.SINGLE_DUTY.get(leg[0])
++    if leg is not None and current is not None:
++        released = rec.leg_observed and duty not in (current, "defrost", None)
++        return None if released else (current, leg[1], leg[2], False)
++    if duty not in ("space", "dhw") or since is None or utc_elapsed_seconds(now, since) < 0.0:
++        return None
++    return duty, since, None, True
++
++
+-def solve_fields(rec: _Record, state: Any, signals: Any, action: Any) -> dict[str, Any]:
++def solve_fields(rec: _Record, state: Any, signals: Any, action: Any,
++                 observed: tuple[str, datetime | None] | None = None) -> dict[str, Any]:
+-    no reading can tell from one refused.
++    no reading can tell from one refused. ``observed`` is the actual-duty
++    role's duty and start (``pump_signals.observed_duty``); its duty decides
++    where the role reads one.
+-    state = pump_signals.with_dhw_under_way(state, signals, newest, action)
++    state = pump_signals.with_dhw_under_way(state, signals, newest, action, observed[0] if observed else None)
++    duty: str | None  # the actual-duty role's reading; absent without one (#3529)
++    duty_since: str | None
+-from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, off_restore, pump_mode, quiet_windows
++from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, off_restore, pump_mode, pump_signals, quiet_windows
+-        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES)
++        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
++        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
++#: The actual-duty role's vocabulary (#3529): an operating-state sensor's word
++#: for what the pump serves this minute, folded by :func:`_fold`. A status
++#: sensor, never a mode: ``heating`` here is the duty under way.
++_DUTY_WORDS: dict[str, str] = {
++    _fold(word): duty
++    for duty, words in (
++        ("dhw", ("hot_water", "dhw", "domestic hot water", "water heating")),
++        ("space", ("heating", "space heating", "heat")),
++        ("defrost", ("defrost", "defrosting")),
++        ("idle", ("idle", "no_request", "standby")),
++    )
++    for word in words
++}
++
++
++def served_duty(raw: object) -> str | None:
++    """The duty a status reading names: ``dhw``, ``space``, ``defrost``, ``idle``, or ``None`` for any other word."""
++    return None if raw is None else _DUTY_WORDS.get(_fold(raw))
++
++
++    CONF_HEAT_PUMP_DUTY_ENTITY,
++    #: The duty the actual-duty role reports under way (:func:`read_duty`),
++    #: and when the role entered it; ``None`` is no reading.
++    duty: str | None = None
++    duty_since: datetime | None = None
++            # Only a reading shows: an install without the role reads as before.
++            **({"duty": self.duty, "duty_since": self.duty_since.isoformat() if self.duty_since else None}
++               if self.duty is not None else {}),
+-def with_dhw_under_way(state: Any, signals: PumpSignals, running: bool, action: Any) -> Any:
++def with_dhw_under_way(state: Any, signals: PumpSignals, running: bool, action: Any,
++                       duty: str | None = None) -> Any:
++
++    An observed ``duty`` (:func:`observed_duty`) decides alone (#3529): a
++    restart's charge runs before any plan step plans one. A defrost, or no
++    reading, leaves the inference above.
++    if duty in ("dhw", "space", "idle"):
++        return replace(state, dhw_charge_under_way=duty == "dhw")
++def observed_duty(duty: str | None, since: datetime | None, dhw_enabled: bool) -> tuple[str, datetime | None] | None:
++    """The actual-duty role's duty and start (:func:`read_duty`) as the minimum legs and the charge flag take them.
++
++    ``None`` with no reading, and where the install plans no hot water
++    (``dhw_enabled`` False): the integration never writes a hot-water mode
++    there, so a charge the pump runs itself changes nothing it writes.
++    """
++    return (duty, since) if dhw_enabled and duty is not None else None
++
++
++def read_duty(reader: Any) -> tuple[str | None, datetime | None]:
++    """The actual-duty role's duty (:func:`pump_mode.served_duty`) and its state's ``last_changed``.
++
++    Unmapped, unreadable, stale, or a word the vocabulary does not hold
++    (visible in the input health as ``unknown_value``) is ``(None, None)``.
++    """
++    reading = reader.read_state(CONF_HEAT_PUMP_DUTY_ENTITY, valid=lambda raw: pump_mode.served_duty(raw) is not None)
++    if not (reading.ok and reading.text):
++        return None, None
++    state = reader.hass.states.get(reading.entity_id)
++    return pump_mode.served_duty(reading.text), getattr(state, "last_changed", None)
++
++
++    duty, duty_since = read_duty(reader)
++        duty=duty,
++        duty_since=duty_since,
++          "heat_pump_duty_entity": "Duty under way",
++          "heat_pump_duty_entity": "Optional. The pump's operating-state sensor, which reports the duty it is serving this minute: heating, hot water (hot_water), defrost or idle (no_request). Leave it empty if your pump has none. With Pump duty control at Control and hot water planned, a hot-water charge the pump started on its own is kept for the shortest hot-water leg instead of being cut by the next heating write, and it ends as soon as this sensor leaves hot water.",
++          "heat_pump_duty_entity": "Laufender Betrieb",
++          "heat_pump_duty_entity": "Optional. Der Betriebszustandssensor der Pumpe, der meldet, was sie gerade bedient: Heizen, Warmwasser (hot_water), Abtauen oder Ruhe (no_request). Leer lassen, wenn die Pumpe keinen hat. Mit Steuerung der Pumpenfunktion auf Steuern und geplantem Warmwasser wird eine Warmwasserladung, die die Pumpe selbst begonnen hat, für die kürzeste Warmwasserphase gehalten statt vom nächsten Heizbefehl abgebrochen, und sie endet, sobald dieser Sensor Warmwasser verlässt.",
++          "heat_pump_duty_entity": "Duty under way",
++          "heat_pump_duty_entity": "Optional. The pump's operating-state sensor, which reports the duty it is serving this minute: heating, hot water (hot_water), defrost or idle (no_request). Leave it empty if your pump has none. With Pump duty control at Control and hot water planned, a hot-water charge the pump started on its own is kept for the shortest hot-water leg instead of being cut by the next heating write, and it ends as soon as this sensor leaves hot water.",
++          "heat_pump_duty_entity": "Pågående drift",
++          "heat_pump_duty_entity": "Valfritt. Pumpens driftlägessensor, som visar vad pumpen gör just nu: värme, varmvatten (hot_water), avfrostning eller vila (no_request). Lämna tomt om pumpen saknar en sådan. Med Styrning av pumpens uppgift satt till Styrning och varmvatten planerat får en varmvattenladdning som pumpen själv har startat fortsätta den kortaste varmvattenperioden i stället för att avbrytas av nästa värmeskrivning, och den avslutas så snart sensorn lämnar varmvatten.",
++    "health.input_heat_pump_duty_entity": "Duty under way",
++    "health.input_heat_pump_duty_entity": "Pågående drift",
++    "health.input_heat_pump_duty_entity": "Laufender Betrieb",
