@@ -1,0 +1,13 @@
+== merge-tree 924e6637 fdb191b0
+rc=0 tree=dafd2b2e96d607e130e76e4abd48ed12f4f9197c
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  class_excess_loc: 16978 + both deltas = 16964
+  max_class_loc: 7582 + both deltas = 7563
+  module_excess_loc: 21552 + both deltas = 21553
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+== diff vs head tree
+== merge-tree origin/main head
+c2661b8329e35a662b0e2282c87f9cb5cbfbbfaf
+rc=0
