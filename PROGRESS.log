@@ -8,3 +8,4 @@
 1796827199 CKPT mutants all killed; body figures checked; kernels running snapshot 7fb6387cda01
 1796827263 DONE verdict merge e0def7fccd pushed to probe/rev-4155-d832184a (e698794706)
 1796976388 HB alive
+1796976509 DONE blocked 381e25c576 class-open: da/fi/nb peak_guard_enabled text stale; verdict ac099a6834 on probe/rev-4155-b1832237
