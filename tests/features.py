@@ -24870,8 +24870,7 @@ _r10st_same = {
         "heat_pump_fault_entity", "heat_pump_defrost_entity", "heat_pump_online_entity",
         "heat_pump_backup_heater_entity", "heat_pump_dhw_booster_entity", "heat_pump_capacity_limited_entity",
         "heat_pump_duty_entity", "valve_outlet_temp_entity", "wood_tank_top_entity", "wood_tank_bottom_entity",
-        "external_heat_entity", "solar_radiation_entity",
-    ), "fails safe"),
+        "external_heat_entity", "solar_radiation_entity"), "fails safe"),
     # A silent meter leaves step 0 on the PV forecast (D1-s2-02): fails safe.
     "pv_production_entity": "fails safe",
 }
