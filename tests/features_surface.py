@@ -3388,11 +3388,13 @@ _TK_SIM_ROWS = (
     ({"error": "solver blew up: tk-planted"}, ("simulate_plan_failed", _tk_ids)),
     ({"error": ""}, ("simulate_plan_failed", _tk_ids)),
 )
+# Every catalogue the translations directory ships, never a list kept here.
 _tk_catalogues = {
-    _tk_lang: _tk_json.loads((_TkPath(_tk_services.__file__).parent / "translations"
-                              / f"{_tk_lang}.json").read_text(encoding="utf-8"))["exceptions"]
-    for _tk_lang in ("en", "sv", "de")
+    _tk_p.stem: _tk_json.loads(_tk_p.read_text(encoding="utf-8"))["exceptions"]
+    for _tk_p in sorted((_TkPath(_tk_services.__file__).parent / "translations").glob("*.json"))
 }
+R.check("simulate_plan rows read every shipped catalogue", len(_tk_catalogues) >= 6,
+        ",".join(_tk_catalogues))
 for _tk_answer, _tk_want in _TK_SIM_ROWS + (({"cost_delta": 1.5}, None),):
     async def _tk_sim(overrides, steady=False, _a=_tk_answer):
         return {**_a, "rate_limited": False}
@@ -3407,8 +3409,8 @@ for _tk_answer, _tk_want in _TK_SIM_ROWS + (({"cost_delta": 1.5}, None),):
     else:
         _tk_ok = _tk_got == _tk_want and all(_tk_want[0] in _c for _c in _tk_catalogues.values())
     R.check(
-        f"simulate_plan answers {_tk_answer!r} as {_tk_want and _tk_want[0]!r}, a key en, sv "
-        "and de translate, never an answer the card would show raw (#3798)",
+        f"simulate_plan answers {_tk_answer!r} as {_tk_want and _tk_want[0]!r}, a key every shipped "
+        "catalogue translates, never an answer the card would show raw (#3798)",
         _tk_ok, f"got {_tk_got!r} want {_tk_want!r}",
     )
 

@@ -1268,8 +1268,11 @@ for (const [name, handler] of [
 // answer carrying one, so an answer that still carries one is shown as the
 // card's own localized no-answer line, never the server's English (#3798).
 // Rows: each error answer async_simulate gives, in each language the card
-// ships. Null control: an accepted answer renders exactly its summary.
-for (const lang of ["en", "sv", "de"]) {
+// ships, read from STRINGS' own keys, never a list kept here. Null control:
+// an accepted answer renders exactly its summary.
+const wiLangs = Object.keys(vm.runInContext("STRINGS", ctx));
+check("the refused-simulation rows run in every STRINGS language", wiLangs.length >= 6, wiLangs.join(","));
+for (const lang of wiLangs) {
   vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
   try {
     const noAnswer = vm.runInContext('L("errors.no_answer")', ctx);
