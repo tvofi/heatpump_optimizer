@@ -5251,6 +5251,8 @@ _EC_DISPOSITIONS[("frost_hold.py", "outdoor_reading", "CONF_OUTDOOR_TEMP_ENTITY"
     "read through EntryConfig")
 #: Modules whose readers still take the merged mapping, and why.
 _EC_RESIDUAL = {
+    "hybrid_source.py": "reads the mode's three keys off the merged mapping the coordinator hands it; "
+                        "EntryConfig gains them with the options that offer them (#4001 part 3b)",
     "away.py": "config_from_mapping builds AwayConfig, the away subsystem's own parsed "
                "object; _migrate_helpers pops keys off the stored options it rewrites",
     "debugger.py": "the collector switch is an options-only flag, read from the entry's own "
@@ -12636,6 +12638,9 @@ R.check(
 )
 
 switches = collect(switch_mod)
+# #4001: the hybrid source's two switches, added only with the mode configured.
+_hy_fc = FakeCoordinator(dict(DATA, hybrid_source_enabled=True))
+hybrid_switches = [s for s in collect(switch_mod, coordinator=_hy_fc) if s._attr_translation_key.startswith("hybrid_")]
 R.check(
     "the switch platform adds the optimizer, away, boost, block and external-heat override switches",
     len(switches) == 7,
@@ -14608,7 +14613,7 @@ _named_entities = (
     [("sensor", s) for s in (*sensors, *room_sensors, *duty_sensors)]
     + [("binary_sensor", b) for b in binaries]
     + [("button", b) for b in buttons]
-    + [("switch", s) for s in switches]
+    + [("switch", s) for s in (*switches, *hybrid_switches)]
     + [("datetime", d) for d in dt_entities]
     + [("climate", c) for c in climates]
 )

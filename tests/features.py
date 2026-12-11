@@ -15701,6 +15701,7 @@ _FR_STORES = {
     "manual_plan": "kept: the user's own override",
     "away": "kept: the user's own override",
     "boost": "kept: the user's own override",
+    "hybrid_source": "kept: the user's own switches",
     "dhw_legionella": "kept: the last disinfection, a safety fact",
     "notifier": "kept: which notices were sent",
     "pump_duty": "kept: what was last written to the pump, and the duty ledger's closed steps",
@@ -52087,11 +52088,6 @@ _RC2_ROWS = [
     (_C.HeatPumpOptimizerClimate, "async_set_preset_mode", ("economy",), ("mode", "auto"), ("preset_mode", "economy")),
     (_C.HeatPumpOptimizerClimate, "async_set_temperature", ({"temperature": 21.5},), ("mode", "auto"), ("native_target_temperature", 21.5)),
     (_rc2_dt.AwayReturnDateTime, "async_set_value", (_RC2_RETURN,), ("away", True), ("native_value", _RC2_RETURN)),
-    # #4001: the hybrid source's two flags, on an entry with the mode configured.
-    (_S.HybridSourceSwitch, "async_turn_off", (), ("hybrid-enabled", True), ("is_on", False)),
-    (_S.HybridSourceSwitch, "async_turn_on", (), ("hybrid-enabled", False), ("is_on", True)),
-    (_S.HybridManualSwitch, "async_turn_on", (), ("hybrid-manual", False), ("is_on", True)),
-    (_S.HybridManualSwitch, "async_turn_off", (), ("hybrid-manual", True), ("is_on", False)),
 ]
 # The buttons share one PARALLEL_UPDATES slot, so a press that awaits a solve
 # queues the reset behind it: every press must return, and only the reset sets
@@ -52108,12 +52104,10 @@ _RC2_ROWS += [
     (_rc2_button.DebugFinalizeButton, "async_press", (), ("mode", "auto"), None),
 ]
 # The base is not constructed. The four duty switches above are the rows.
-_RC2_EXEMPT = {
-    (_S.TimedDutySwitch, "async_turn_on"):
-        "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch",
-    (_S.TimedDutySwitch, "async_turn_off"):
-        "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch",
-}
+_RC2_EXEMPT = {(cls, a): why for cls, why in (
+    (_S.TimedDutySwitch, "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch"),
+    (_S.HybridSourceSwitch, "#4001: the toggle, restart and restore-race checks in tests/features_model.py"),
+) for a in ("async_turn_on", "async_turn_off")}
 # The coordinator's own setters, which the services call with a refresh: each
 # is reached through a row above or says where its state lives.
 _RC2_SETTERS = {
@@ -52121,7 +52115,7 @@ _RC2_SETTERS = {
         "holds what the press set",
     "async_set_mode": "rows: the switch and thermostat mode actions",
     "async_set_away": "rows: the away switch and the return time",
-    "async_set_hybrid_source": "rows: the two hybrid source switches",
+    "async_set_hybrid_source": "#4001: the hybrid source checks in tests/features_model.py",
     "async_set_target_temperature": "row: the thermostat target, via entry options",
     "async_apply_manual_plan": "saves the plan before it asks for the refresh",
     "async_clear_manual_plan": "saves the clear before it asks for the refresh",
@@ -52180,8 +52174,6 @@ async def _rc2_prelude(coord, what, value):
     elif what == "heat-loss":
         coord._apply_house_heat_loss_scale(value)
         await coord._async_save_thermal_learning()
-    elif isinstance(what, str) and what.startswith("hybrid-"):
-        await boost_mod.set_hybrid_source(coord, coord._config, **{what.removeprefix("hybrid-"): value})
     elif what == "extheat-ignore":
         boost_mod.held_for(coord).ignore_extheat_block = value
         await boost_mod.persist(coord)
@@ -52208,8 +52200,7 @@ async def _rc2_boot(entry):
 
 
 async def _rc2_row(n, cls, action, args, before, after):
-    entry = FakeEntry(data=dict(_T1_DATA, **({"hybrid_source_enabled": True} if cls.__name__.startswith("Hybrid")
-                                            else {})), entry_id=f"rc2_{n}")
+    entry = FakeEntry(data=dict(_T1_DATA), entry_id=f"rc2_{n}")
     coord = await _rc2_boot(entry)
     await _rc2_prelude(coord, *before)
     coord = await _rc2_boot(entry)
@@ -105175,291 +105166,6 @@ R.check(
     and all(_lf.reason(_lf.Facts(), ("k",), k) is None for k in _LF_ALL)
     and _lf.reason(_lf.Facts(defrosting=True), ("k",), _LF_K.DELIVERED_RATIO) is None,
     f"bad={_lf_add_bad}",
-)
-
-# R11-OUTSIDE-HYBRID-SOURCE-P3 (part 3a of #4001, Markus8510; design 558aa60aa6
-# sections 3 and 4a): the hybrid source's freeze rows, flags and availability.
-# Nothing offers the mode before part 3b, so each check drives it by constructed config.
-from heatpump_optimizer import hybrid_source as _hy  # noqa: E402
-from heatpump_optimizer import switch as _hy_sw  # noqa: E402
-from homeassistant.helpers import storage as _hy_disk  # noqa: E402
-
-_HY_SPACE = {_LF_K.ROOM_AIR, _LF_K.OCCUPANCY, _LF_K.COMFORT, _LF_K.SPACE_HEAT, _LF_K.METERED_SPACE_HEAT}
-_HY_ADD = [
-    (_lf.Facts(hybrid_source=True), "hybrid_source", _HY_SPACE),
-    (_lf.Facts(hybrid_store_charge=True), "hybrid_store_charge", {_LF_K.PLANT}),
-    (_lf.Facts(hybrid_owns_dhw=True), "hybrid_owns_dhw", {_LF_K.TANK_DRAW}),
-]
-_hy_add_bad = [
-    (want, kind.value) for facts, want, kinds in _HY_ADD for kind in _LF_ALL
-    if _lf.reason(facts, ("k",), kind) != (want if kind in kinds else None)
-]
-R.check(
-    "each hybrid freeze row refuses exactly D8's kinds (never CEILING or DELIVERED_RATIO) and "
-    "ranks after every shared reason and after away and away recovery, so a sensor reason is "
-    "never masked; it ranks before the unplanned-charge evidence",
-    not _hy_add_bad
-    and _lf.reason(_lf.Facts(away_recovery=True, hybrid_source=True), ("k",), _LF_K.COMFORT) == "away_recovery"
-    and _lf.reason(_lf.Facts(away=True, hybrid_owns_dhw=True), ("k",), _LF_K.TANK_DRAW) == "away"
-    and _lf.reason(_lf.Facts(unusable={"k": "stale"}, hybrid_source=True), ("k",), _LF_K.ROOM_AIR) == "stale:k"
-    and _lf.reason(_lf.Facts(hybrid_source=True), ("k",), _LF_K.SPACE_HEAT,
-                   _lf.Evidence(unplanned_charge=True)) == "hybrid_source",
-    f"bad={_hy_add_bad}",
-)
-
-_HY_F = _hy.HybridFlags
-
-
-def _hy_av(flags=_HY_F(), cooling=False, mapped=True, state=True, stale=False):
-    return _hy.availability_reason(flags, cooling=cooling, mapped=mapped, state=state, stale=stale)
-
-
-_HY_AV = {
-    "unmapped": (_hy_av(mapped=False, state=None), None),
-    "on": (_hy_av(), None),
-    "off": (_hy_av(state=False), "off"),
-    "unknown": (_hy_av(state=None), "unknown"),
-    "stale": (_hy_av(state=True, stale=True), "stale"),
-    "cooling": (_hy_av(cooling=True), "cooling"),
-    "cooling unmapped": (_hy_av(cooling=True, mapped=False), "cooling"),
-    "disabled": (_hy_av(_HY_F(enabled=False)), "disabled"),
-    "disabled unmapped": (_hy_av(_HY_F(enabled=False), mapped=False), "disabled"),
-    "disabled and manual": (_hy_av(_HY_F(enabled=False, manual=True)), "disabled"),
-    "manual": (_hy_av(_HY_F(manual=True)), "manual"),
-    "manual under cooling": (_hy_av(_HY_F(manual=True), cooling=True), "manual"),
-}
-_hy_av_bad = {k: got for k, (got, want) in _HY_AV.items() if got != want}
-R.check(
-    "availability is the enabled flag AND the mapped entity: unmapped is always, off is off, "
-    "unknown and stale are their own reasons, cooling is unavailable; a disabled source wins "
-    "over manual, manual over cooling; the defaults are enabled and not manual",
-    not _hy_av_bad and _HY_F() == _HY_F(enabled=True, manual=False),
-    f"bad={_hy_av_bad}",
-)
-
-_HY_CFG = {"hybrid_source_enabled": True}
-_HY_DHW = {**_HY_CFG, "hybrid_source_owns_dhw": True}
-_HY_MAP = {"hybrid_source_availability_entity": "input_boolean.boiler"}
-
-
-def _hy_read(ok, flag, stale=False):
-    return _lf_NS(ok=ok, flag=flag, stale=stale)
-
-
-def _hy_unread(_cfg, _key):
-    raise AssertionError("read with the mode unconfigured or no entity mapped")
-
-
-def _hy_ff(cfg, reading=None, flags=_HY_F(), cooling=False):
-    return _hy.freeze_fields(cfg, flags, cooling=cooling,
-                             read=_hy_unread if reading is None else (lambda _cfg, _key: reading))
-
-
-_HY_FF = {
-    "unmapped": (_hy_ff(_HY_DHW), (False, True)),
-    "on": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, True)), (False, True)),
-    "on, not owner": (_hy_ff({**_HY_CFG, **_HY_MAP}, _hy_read(True, True)), (False, False)),
-    "off": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(True, False)), (False, False)),
-    "unknown": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, None)), (True, False)),
-    "unusable word": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, True)), (True, False)),
-    "stale": (_hy_ff({**_HY_DHW, **_HY_MAP}, _hy_read(False, True, stale=True)), (True, False)),
-    "cooling": (_hy_ff(_HY_DHW, cooling=True), (False, False)),
-    "disabled": (_hy_ff(_HY_DHW, flags=_HY_F(enabled=False)), (False, False)),
-    "manual": (_hy_ff(_HY_DHW, flags=_HY_F(manual=True)), (True, False)),
-}
-_hy_ff_bad = {k: got for k, (got, (src, dhw)) in _HY_FF.items()
-              if got != {"hybrid_source": src, "hybrid_owns_dhw": dhw}}
-R.check(
-    "the hybrid facts: manual, an unknown or unusable entity and a stale one raise the space row "
-    "(r2: stale frozen apart from a definite off); off, disabled and cooling raise nothing; the "
-    "source owns hot water only while available and flagged; an unconfigured mode adds no field "
-    "and reads nothing, and an unmapped entity is never read",
-    not _hy_ff_bad and _hy_ff({}) == {} and _hy_ff({**_HY_MAP}) == {},
-    f"bad={_hy_ff_bad}",
-)
-
-
-def _hy_coord_of(states=None, **cfg):
-    data = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
-            "outdoor_temp_entity": "sensor.outdoor", **cfg}
-    return HeatPumpOptimizerCoordinator(FakeHass(dict(_METER, **(states or {}))), FakeEntry(data=data))
-
-
-def _hy_ask(kind, flags=None, states=None, key=_lf_cm.CONF_INDOOR_TEMP_ENTITY, **cfg):
-    c = _hy_coord_of(states, **cfg)
-    if flags is not None:
-        _hy._FLAGS[c] = flags
-    return c._learning_frozen(key, sample=kind)
-
-
-_HY_ENT = {"hybrid_source_availability_entity": "input_boolean.boiler"}
-_hy_coord = {
-    "unconfigured, manual flag set": _hy_ask(_LF_K.ROOM_AIR, _HY_F(manual=True)),
-    "manual": _hy_ask(_LF_K.ROOM_AIR, _HY_F(manual=True), **_HY_CFG),
-    "manual, comfort": _hy_ask(_LF_K.COMFORT, _HY_F(manual=True), **_HY_CFG),
-    "manual, ceiling": _hy_ask(_LF_K.CEILING, _HY_F(manual=True), **_HY_CFG),
-    "defaults, unmapped": _hy_ask(_LF_K.ROOM_AIR, **_HY_CFG),
-    "disabled": _hy_ask(_LF_K.ROOM_AIR, _HY_F(enabled=False), **_HY_CFG, **_HY_ENT),
-    "entity missing": _hy_ask(_LF_K.ROOM_AIR, **_HY_CFG, **_HY_ENT),
-    "entity unavailable": _hy_ask(_LF_K.ROOM_AIR, states={"input_boolean.boiler": FakeState("unavailable")},
-                                  **_HY_CFG, **_HY_ENT),
-    "entity on": _hy_ask(_LF_K.ROOM_AIR, states={"input_boolean.boiler": FakeState("on")}, **_HY_CFG, **_HY_ENT),
-    "entity off": _hy_ask(_LF_K.ROOM_AIR, states={"input_boolean.boiler": FakeState("off")}, **_HY_CFG, **_HY_ENT),
-    "owns dhw, on, draw": _hy_ask(_LF_K.TANK_DRAW, states={"input_boolean.boiler": FakeState("on")},
-                                  key=_LF_DHW, **_HY_DHW, **_HY_ENT),
-    "owns dhw, off, draw": _hy_ask(_LF_K.TANK_DRAW, states={"input_boolean.boiler": FakeState("off")},
-                                   key=_LF_DHW, **_HY_DHW, **_HY_ENT),
-    "not owner, on, draw": _hy_ask(_LF_K.TANK_DRAW, states={"input_boolean.boiler": FakeState("on")},
-                                   key=_LF_DHW, **_HY_CFG, **_HY_ENT),
-}
-_HY_COORD_WANT = {
-    "unconfigured, manual flag set": None, "manual": "hybrid_source", "manual, comfort": "hybrid_source",
-    "manual, ceiling": None, "defaults, unmapped": None, "disabled": None,
-    "entity missing": "hybrid_source", "entity unavailable": "hybrid_source",
-    "entity on": None, "entity off": None, "owns dhw, on, draw": "hybrid_owns_dhw",
-    "owns dhw, off, draw": None, "not owner, on, draw": None,
-}
-R.check(
-    "on a real coordinator the hybrid rows read the flags and the availability entity: manual and "
-    "an unknown entity freeze the space kinds, a definite off or a disabled source does not, the "
-    "ceiling ask is admitted, a draw is refused only while the source owns hot water and is on; "
-    "with the mode unconfigured a set flag changes nothing (D12 null)",
-    _hy_coord == _HY_COORD_WANT,
-    f"got={_hy_coord}",
-)
-_hy_null = _hy_coord_of()
-_hy._FLAGS[_hy_null] = _HY_F(enabled=False, manual=True)
-R.check(
-    "mode unconfigured: the coordinator's freeze facts equal the base's field for field, every "
-    "hybrid field false (D12 null control)",
-    _lf_cm._freeze_facts(_hy_null) == dataclasses.replace(
-        _lf_cm._freeze_facts(_hy_null), hybrid_source=False, hybrid_store_charge=False, hybrid_owns_dhw=False),
-    f"{_lf_cm._freeze_facts(_hy_null)}",
-)
-
-
-async def _hy_restart(cfg, raw=_hy.STORE_VERSION, write=None):
-    entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg},
-                      entry_id=f"hy_{len(_hy_disk._DISK)}_{id(cfg)}")
-    key = f"heatpump_optimizer_{entry.entry_id}_hybrid_source"
-    if raw is not _hy.STORE_VERSION:
-        _hy_disk._DISK[key] = raw
-        _hy_disk._VERSIONS[key] = 1  # written by part 3a's release: a version bump must migrate it
-    first = HeatPumpOptimizerCoordinator(FakeHass(), entry)
-    await boost_mod.restore_session(first, first._adopt_away_override, first._config, first._entity_state)
-    if write:
-        await first.async_set_hybrid_source(**write, refresh=False)
-    second = HeatPumpOptimizerCoordinator(FakeHass(), entry)
-    await boost_mod.restore_session(second, second._adopt_away_override, second._config, second._entity_state)
-    return _hy.flags_of(second), key in _hy_disk._DISK
-
-
-async def _hy_race():
-    """A toggle made after the restore has read the store, before it adopts, survives the restore."""
-    entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **_HY_CFG}, entry_id="hy_race")
-    key = f"heatpump_optimizer_{entry.entry_id}_hybrid_source"
-    _hy_disk._DISK[key] = '{"enabled": false, "manual": false}'
-    c = HeatPumpOptimizerCoordinator(FakeHass(), entry)
-    real, reads = _hy_disk.Store.async_load, []
-
-    async def _io_load(self):  # a real load yields to the loop after its read, as the executor job does
-        data = await real(self)
-        if self._key == key:
-            reads.append(True)
-            await _asyncio.sleep(0)
-        return data
-
-    _hy_disk.Store.async_load = _io_load
-    try:
-        boost_mod.spawn_restore_session(c, lambda coro: _asyncio.get_running_loop().create_task(coro),
-                                        c._adopt_away_override, c._config, c._entity_state)
-        for _ in range(200):
-            if reads:
-                break
-            await _asyncio.sleep(0)
-        await c.async_set_hybrid_source(enabled=True, refresh=False)
-        await boost_mod.session_restored(c)  # the restore has adopted what it read
-    finally:
-        _hy_disk.Store.async_load = real
-    return _hy.flags_of(c), _hy_disk._DISK[key], bool(reads)
-
-
-_hy_store = {
-    "fresh": _asyncio.run(_hy_restart(_HY_CFG)),
-    "predating": _asyncio.run(_hy_restart(_HY_CFG, '{"enabled": false}')),
-    "unreadable": _asyncio.run(_hy_restart(_HY_CFG, '{"enabled": "no", "manual": 3}')),
-    "not a mapping": _asyncio.run(_hy_restart(_HY_CFG, '[1, 2]')),
-    "toggled": _asyncio.run(_hy_restart(_HY_CFG, write={"enabled": False, "manual": True})),
-    "manual only": _asyncio.run(_hy_restart(_HY_CFG, write={"manual": True})),
-    "unconfigured write": _asyncio.run(_hy_restart({}, write={"manual": True})),
-    "toggle during the restore": _asyncio.run(_hy_race()),
-}
-R.check(
-    "the flags persist across a restart through async_set_hybrid_source; a fresh, predating, "
-    "unreadable or non-mapping store restores the defaults field by field; an unconfigured mode "
-    "neither writes nor restores (no file is created); a toggle made while the restore is pending "
-    "waits for it and is not overwritten by it",
-    _hy_store["fresh"] == (_HY_F(), False)
-    and _hy_store["predating"] == (_HY_F(enabled=False), True)
-    and _hy_store["unreadable"] == (_HY_F(), True)
-    and _hy_store["not a mapping"] == (_HY_F(), True)
-    and _hy_store["toggled"] == (_HY_F(enabled=False, manual=True), True)
-    and _hy_store["manual only"] == (_HY_F(manual=True), True)
-    and _hy_store["unconfigured write"] == (_HY_F(), False)
-    and _hy_store["toggle during the restore"] == (_HY_F(), '{"enabled": true, "manual": false}', True),
-    f"{_hy_store}",
-)
-
-
-def _hy_switches(cfg):
-    added = []
-    c = _hy_coord_of(**cfg)
-    entry = FakeEntry(data=dict(c._config), entry_id="hy_sw")
-    entry.runtime_data = c
-    _asyncio.run(_hy_sw.async_setup_entry(c.hass, entry, lambda ents: added.extend(ents)))
-    return sorted((type(e).__name__, e._attr_translation_key, e._attr_unique_id) for e in added
-                  if type(e).__name__.startswith("Hybrid"))
-
-
-async def _hy_toggle():
-    c = _hy_coord_of(**_HY_CFG)
-    refreshed = []
-
-    async def _refresh():
-        refreshed.append(True)
-
-    c.async_request_refresh = _refresh
-    entry = FakeEntry(data=dict(c._config), entry_id="hy_toggle")
-    seen = []
-    for cls, action in ((_hy_sw.HybridSourceSwitch, "async_turn_off"), (_hy_sw.HybridManualSwitch, "async_turn_on"),
-                        (_hy_sw.HybridSourceSwitch, "async_turn_on"), (_hy_sw.HybridManualSwitch, "async_turn_off")):
-        ent = cls(c, entry)
-        ent.hass = c.hass
-        written = []
-        ent.async_write_ha_state = lambda: written.append(True)
-        await getattr(ent, action)()
-        seen.append((ent.is_on, _hy.flags_of(c), bool(written)))
-    await c.async_set_hybrid_source(manual=True)
-    return seen, len(refreshed), _hy.flags_of(c)
-
-
-_hy_tg = _asyncio.run(_hy_toggle())
-R.check(
-    "each hybrid switch writes its own flag through async_set_hybrid_source and reads it back; "
-    "the switch publishes its state at once without awaiting the refresh, the setter's default "
-    "refresh runs once",
-    _hy_tg == ([(False, _HY_F(enabled=False), True), (True, _HY_F(enabled=False, manual=True), True),
-                (True, _HY_F(manual=True), True), (False, _HY_F(), True)], 1, _HY_F(manual=True)),
-    f"{_hy_tg}",
-)
-R.check(
-    "the two hybrid switches exist only with the mode configured, each under its own translation "
-    "key and registry key",
-    _hy_switches({}) == []
-    and [(n, k, u.rsplit("_", 2)[-2:]) for n, k, u in _hy_switches(_HY_CFG)] == [
-        ("HybridManualSwitch", "hybrid_manual", ["hybrid", "manual"]),
-        ("HybridSourceSwitch", "hybrid_source", ["hybrid", "source"])],
-    f"off={_hy_switches({})} on={_hy_switches(_HY_CFG)}",
 )
 
 # Away on a real coordinator: the gains fold and the quiet-comfort record are

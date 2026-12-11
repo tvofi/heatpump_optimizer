@@ -4,12 +4,12 @@ Outside request #4001 (Markus8510), design 558aa60aa6 section 3. Pure: the
 flags live in a per-coordinator side table, written only through
 ``coordinator.async_set_hybrid_source``; ``boost.py`` persists and restores
 them with the session's other held switches, so this module reaches no
-Home Assistant import. Nothing here reads an entity: the coordinator passes
-the read.
+Home Assistant import. Nothing here reads an entity: the caller passes the
+reading.
 """
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any, TypeGuard
 from weakref import WeakKeyDictionary
@@ -107,20 +107,19 @@ def availability_reason(
 
 
 def freeze_fields(
-    config: Mapping[str, Any] | None, flags: HybridFlags, *,
-    cooling: bool, read: Callable[[Mapping[str, Any], str], Any],
+    config: Mapping[str, Any] | None, flags: HybridFlags, *, cooling: bool, reading: Any = None,
 ) -> dict[str, bool]:
-    """The hybrid ``learning_freeze.Facts`` fields; none, and nothing read, with the mode unconfigured.
+    """The hybrid ``learning_freeze.Facts`` fields; none with the mode unconfigured.
 
-    ``read(config, key)`` returns the availability entity's ``InputReading``
-    (``read_bool``), called only when one is mapped.
+    ``reading`` is the availability entity's ``InputReading`` (``read_bool``).
+    A mapped entity with no reading is unknown, so the learners fail closed
+    until part 3b's entity read passes one.
     """
     if not configured(config):
         return {}
-    reading = read(config, CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) if config.get(
-        CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY) else None
+    mapped = bool(config.get(CONF_HYBRID_SOURCE_AVAILABILITY_ENTITY))
     reason = availability_reason(
-        flags, cooling=cooling, mapped=reading is not None,
+        flags, cooling=cooling, mapped=mapped,
         state=reading.flag if reading is not None and reading.ok else None,
         stale=reading is not None and reading.stale)
     return {

@@ -3506,8 +3506,7 @@ def _freeze_facts(coord: Any) -> learning_freeze.Facts:
         tail=_tail_freeze(coord),
         away=bool(away.active),
         away_recovery=bool(away.recovery_active),
-        **hybrid_source.freeze_fields(config, hybrid_source.flags_of(coord), cooling=bool(signals.mode.cooling), read=lambda
-                                      cfg, key: entry_reader(coord.hass, cfg, now=dt_util.utcnow).read_bool(key)),
+        **hybrid_source.freeze_fields(config, hybrid_source.flags_of(coord), cooling=bool(signals.mode.cooling)),
     )
 
 
