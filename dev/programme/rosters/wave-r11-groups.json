@@ -18091,6 +18091,69 @@
     "note": "cut 2026-12-11 by standing-dispatch on the orchestrator ruling (option 1): #4202 shipped parts 2 and E only; plan deviation, group split; overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT): part 3 of outside #4001 split from R11-OUTSIDE-HYBRID-SOURCE-P2 (#4202 shipped parts 2 and E only); shares coordinator.py/config_flow.py with P2, which closes in the same batch",
     "pr": null
    }
+  },
+  {
+   "group": "R11-OUTSIDE-HYBRID-SOURCE-P3B",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "size": "M",
+   "issues": [
+    4001
+   ],
+   "fixes": [],
+   "after": [
+    "R11-OUTSIDE-HYBRID-SOURCE-P3"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "docs/configuration.md",
+    "docs/setup.md",
+    "tests/golden/config_flow.json"
+   ],
+   "hot_files": [
+    "config_flow.py",
+    "coordinator.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "findings": [],
+   "architect_note": "",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "source": "outside",
+   "brief": "Part 3b of outside #4001 (Markus8510): the hybrid source made reachable. This is the split the P3 fixer proposed at handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md, adopted by dispatch on 2026-12-11 under mandate 6893738184. Build what that proposal's P3b names, after R11-OUTSIDE-HYBRID-SOURCE-P3 (P3a: state, store domain, switches and freeze rows, inert in production) merges: the const keys; the options with the D7 refusals (no_valve, valve_upper_direct_slab, two_tank_4way, slab_shunt, wood group) and their error keys in all six shipped languages; the cost and availability entity reads that pass second_source/source_cost to ForecastSeries, with the no-valve pin; the interval replay that fills the delivering facts; the docs/configuration.md text and the docs/setup.md regeneration; and tests/golden/config_flow.json, claimed and never re-recorded. Design: design/r11-outside-hybrid-source-p2 558aa60aa6 sections 3-5. Write the failing test first. The D12 matrix has a null control: with the mode unconfigured, the base is byte-identical. Keep the diff to about 400 lines; past that, stop with a split. Critical path, outside.",
+   "carry": [
+    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 0 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nFrom r11-d12-wood-plant (#4147), D12 survey pass 2 propagations into the external-heat-that-is-not-wood matrix row (handoff-body/r11-d12-survey-p2 at 3a1d949694): (1) a numeric external-heat entity is tested above 30.0 as a flue temperature in the coordinator although the slot offers any sensor, so a boiler kW or W power sensor or a 0/1 numeric is misread (12 kW reads off, 31 W standby reads on), and a False override is authoritative in external_heat.py; (2) the booster with no power sensor (row 14) was built in #4147; (3) the wood-only sites a generic source inherits: the coordinator wood_heated tagging into ledger.py, topology.py drawing a wood tank, sensor.py saving_includes_wood, and the detector sized by wood_tank_volume_l. Each is a matrix row of the generic-source design, with a null control on a wood install. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2",
+    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 1 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nFrom r11-d12-wood-plant (#4147), carry item 13a438b3 (pass-2 rows of the wood-plant D12 matrix): override units (row 15) and the generic keys read as wood (row 12) remain; the booster with no power sensor (row 14) was built in #4147. Both rows read the generic external-heat source after #4067 merges. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 13a438b3)",
+    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 2 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nFrom r11-d12-wood-plant (#4147), carry item 21c7c415: #4147 moved no gate the docs/setup.md supported-installs table renders. The generic source kind and the external-heat predicate move one; the group that adds them repairs the block with python3 -I tools/audit/enumerate.py d12-installs --markdown in the same pull request. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 21c7c415)",
+    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 6 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nFrom #4202, body item 9c9c21e3: From verdict a53e831ab7, finding 1: the terminal cap (`_source_capped`) books the end-of-horizon deficit at the source's price even where the plant cannot route the source's heat. On `mixing_valve_mode=\"none\"` with free fuel the plan moves (single zone 11.971 to 7.688 pump kWh), although the source delivers 0 kWh. Not reachable here, because no production caller passes a source. Part 3 must pin that a layout section 4 refuses (no valve) passes no `second_source` to `ForecastSeries`. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 9c9c21e3)",
+    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 7 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nFrom #4202, body item 2b6ab7c0: From verdict a53e831ab7, finding 2: design 558aa60aa6 section 5's map-on fixture (a terminal cap that moves when `params.cop_map` moves) is not in the diff; owed before part 3 ships the source. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 2b6ab7c0)",
+    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 8 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nFrom #4202, body item 17e604f4: From verdict a53e831ab7, finding 3: the design's section-4 D12 rows not in the part-2 matrix: compressor_modulation (`InstallCapability.on_off`), mixing_valve_mode none and auto, combi_tank, capacity tariff / grid fee, and tank 10 and 35 L (3000 L is outside the 10-1500 L config range). The reviewer's 96-row probe holds the null on every row and free<=off on every row except finding 1's mode-none rows; compressor_modulation was not probed. Not built in this repair seat, whose brief is the two reds and the verdict's `## Block`; the verdict routes these to the group. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 17e604f4)"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "cloud fixer (opus) after R11-OUTSIDE-HYBRID-SOURCE-P3 merges",
+    "note": "cut 2026-12-11 by standing-dispatch from the P3 fixer's split proposal (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3): P3 fixer split proposal handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a; part 3 exceeds the 400-line stop",
+    "pr": null
+   }
   }
  ]
 }
