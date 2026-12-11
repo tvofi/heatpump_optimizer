@@ -7824,7 +7824,7 @@
   },
   "tests/boost_duration.py": {
    "rc": 0,
-   "seconds": 2.0
+   "seconds": 0.7
   },
   "tests/card.mjs": {
    "rc": 0,
@@ -7844,7 +7844,7 @@
   },
   "tests/debug_collect.py": {
    "rc": 0,
-   "seconds": 3.2
+   "seconds": 1.4
   },
   "tests/deployment_shape.py": {
    "rc": 0,
@@ -7880,7 +7880,7 @@
   },
   "tests/features_cycle.py": {
    "rc": 0,
-   "seconds": 1.5
+   "seconds": 0.7
   },
   "tests/features_inputs.py": {
    "rc": 0,
@@ -7908,7 +7908,7 @@
   },
   "tests/golden.py": {
    "rc": 0,
-   "seconds": 1.1
+   "seconds": 0.5
   },
   "tests/guard_pins.py": {
    "rc": 0,
@@ -7920,7 +7920,7 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 444.8
+   "seconds": 178.1
   },
   "tests/layout.py": {
    "rc": 0,
@@ -7944,7 +7944,7 @@
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 2.3
+   "seconds": 1.1
   },
   "tests/solar_alignment.py": {
    "rc": 0,
@@ -7952,7 +7952,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1843.7
+   "seconds": 771.1
   },
   "tests/structure.py": {
    "rc": 0,
