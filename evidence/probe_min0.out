@@ -1,7 +1,0 @@
-HEAD ea38194d4fd18fb3a171143bbc639c141f1f2339
-HEAD
-min=0.0 learned_idle=2.0 threshold=2.500 2.0kW-run-counted=False
-min=0.8 learned_idle=2.0 threshold=0.800 2.0kW-run-counted=True
-BASE 12c3eaaad88b7e2aff3611950c2d1221aa88ada9
-min=0.0 learned_idle=2.0 threshold=0.100 2.0kW-run-counted=True
-min=0.8 learned_idle=2.0 threshold=0.400 2.0kW-run-counted=True
