@@ -31,7 +31,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-DHW-RESTART-HEATING-CUT (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-SEAM-REASON-TEXT-SPLICE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-CAUSE-LANGUAGE-POLICY (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-MUTPIN-silent-mode (stage in-progress, branch `fix/r11-mutpin-silent-mode`): `git fetch origin fix/r11-mutpin-silent-mode && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-MUTPIN-silent-mode (stage carries-open, branch `fix/r11-mutpin-silent-mode`): `git fetch origin fix/r11-mutpin-silent-mode && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTPIN-comfort-band (stage in-progress, branch `fix/r11-mutpin-comfort-band`): `git fetch origin fix/r11-mutpin-comfort-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D4-WHATIF-REFUSED-TEXT (stage in-progress, branch `fix/r11-d4-whatif-refused-text`): `git fetch origin fix/r11-d4-whatif-refused-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
