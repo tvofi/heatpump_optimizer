@@ -1,3 +1,4 @@
 1796981081 INIT r11-d12-meter-standby-residual-4226-min0
 1796981092 HB alive
 1796981156 CKPT read brief; worktree at 83b46847, merge-tree clean (no merge owed) snapshot d69c92e3c75a
+1796981257 CKPT test red at head, fix green, pushed wip 280b6d73 snapshot f38a46e0299a
