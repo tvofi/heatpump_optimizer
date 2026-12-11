@@ -243,7 +243,7 @@ from . import driving_grade
 from . import battery as battery_view
 from . import comfort_band
 from . import draw_range
-from . import heat_energy
+from . import heat_energy, heat_price
 from . import learning_freeze
 from . import heat_curve
 from . import mixing_valve
@@ -327,8 +327,8 @@ from .ledger import (
     explain_metered,
     freeze_month_report,
     month_key,
-    restate_total,
     roll_receipts,
+    stored_reports,
 )
 from .wear import RiseHold, StartCounter, wear_price_per_start
 from . import narrative
@@ -1030,8 +1030,12 @@ def _replay_step(
     dt_h: float,
     hour_of_day: float,
     measured_heat_kw: float | None,
+    house_heat_kw: float | None = None,
 ) -> ThermalState:
-    """The interval replay's model step: the worker's job, shipped by name (P10)."""
+    """The interval replay's model step: the worker's job, shipped by name (P10).
+
+    ``house_heat_kw`` is the house circuit's metered heat, the emitter node's
+    delivery on a valved step (``ThermalModel.simulate_step``)."""
     wind_speed, precipitation = weather
     return model.simulate_step(
         state,
@@ -1048,6 +1052,7 @@ def _replay_step(
         # byte-inert.
         hour_of_day=hour_of_day,
         measured_heat_kw=measured_heat_kw,
+        house_heat_kw=house_heat_kw,
     )
 
 
@@ -1084,7 +1089,7 @@ async def _replay_interval(
     temperature they read off the prediction, so the replay is one function;
     ``heat_kw`` is what the interval delivered (:func:`_interval_measured_heat_kw`,
     or a counter span's), and ``label`` names the learner in the debug line a
-    failed simulation leaves. The inputs are read here, on the loop;
+    failed simulation leaves. The inputs, the house meter among them, are read here, on the loop;
     :func:`_replay_step` runs in the process worker.
     """
     try:
@@ -1092,7 +1097,7 @@ async def _replay_interval(
             coord.hass, _replay_step, coord._thermal_model, previous_state,
             previous_power, outdoor, coord._current_weather(), dt_h,
             previous_time.hour + previous_time.minute / 60.0,
-            heat_kw,
+            heat_kw, coord._flow_bias.house_heat_kw,
         )
     except Exception as err:  # noqa: BLE001
         _LOGGER.debug("%s learning simulation failed: %s", label, err)
@@ -4801,8 +4806,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             hi.append(round(float(value) + sigma, 2))
         return lo, hi
 
-    def _build_plan_views(self, result: OptimizationResult, action: CurrentAction | None = None) -> PlanViews:
-        """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``action``'s.
+    def _build_plan_views(
+        self, result: OptimizationResult, action: CurrentAction | None = None, cooling: bool = False,
+    ) -> PlanViews:
+        """Full-resolution space heating and DHW plans for the plan sensors; ``active_now`` is ``action``'s,
+        and no row carries a heat price while ``cooling`` (the pump's mode reads cooling).
 
         Same horizon as ``schedule`` / ``dhw_schedule`` (those keys used to
         stop at 24 steps / 6 h). Charting the plan needs slots and a
@@ -4866,33 +4874,25 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             other_powers=raw_space,
         )
 
-        def reason_at(codes: list[str], index: int) -> str | None:
-            return codes[index] if codes and index < len(codes) else None
+        def at(values: Any, index: int, fill: Any = None) -> Any:
+            return values[index] if values and index < len(values) else fill
 
-        known = result.price_known or []
-
-        def price_known_at(index: int) -> bool:
-            return bool(known[index]) if index < len(known) else True
-
-        surplus = result.pv_surplus or []
-
-        def surplus_at(index: int) -> float | None:
-            return surplus[index] if index < len(surplus) else None
-
+        space_heat, dhw_heat = (heat_price.heat_prices(result.prices, c, n, cooling) for c in (result.space_cop, result.dhw_cop))
         space_forecast: list[SpaceForecastStep] = [
             {
                 "t": timestamps[i].isoformat(),
                 "price": prices[i],
                 # Marks where the plan rests on the learned diurnal prior
                 # rather than on published market data.
-                "price_known": price_known_at(i),
+                "price_known": bool(at(result.price_known, i, True)),
                 "outdoor": outdoor[i],
                 "space_power": space_power[i],
                 "room": room[i],
                 "upper": upper[i],
                 "lower": lower[i],
-                "reason": reason_at(result.space_reasons, i),
-                "pv_surplus": surplus_at(i),
+                "reason": at(result.space_reasons, i),
+                "pv_surplus": at(result.pv_surplus, i),
+                "heat_price": space_heat[i],
             }
             for i in range(n)
         ]
@@ -4900,13 +4900,14 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             {
                 "t": timestamps[i].isoformat(),
                 "price": prices[i],
-                "price_known": price_known_at(i),
+                "price_known": bool(at(result.price_known, i, True)),
                 "outdoor": outdoor[i],
                 "dhw_power": dhw_power[i],
                 "dhw_temp": dhw_temp[i],
                 "dhw_temp_lo": dhw_temp_lo[i],
                 "dhw_temp_hi": dhw_temp_hi[i],
-                "reason": reason_at(result.dhw_reasons, i),
+                "reason": at(result.dhw_reasons, i),
+                "heat_price": dhw_heat[i],
             }
             for i in range(n)
         ]
@@ -5789,11 +5790,11 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     ) -> bool:
         """Redistribute the heat loss between the two zones (item 31).
 
-        Only reachable with a real lower-floor sensor. Without one the lower zone
-        is inferred from the floor return water, and the inference is derived
-        from the same sensor as the slab -- so the regressor has no independent
-        variance and fitting against it would be fitting against the model's own
-        prior. Item 30 is what makes this measurable at all.
+        Only reachable with a real lower-floor sensor: without one the lower zone is
+        the floor return-water estimate, derived from the slab's own sensor, so it
+        would fit the model's own prior. Frozen with no indoor entity, as the house
+        learner is (``learner_room_unread``): the replay couples the lower zone to an
+        upper one started at the house state, the 21.0 stand-in. Item 30 makes it measurable.
 
         The split, not the level. ``house_heat_loss_scale`` multiplies both zones
         and is fitted from the upper one; this ratio multiplies only the lower.
@@ -5809,12 +5810,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         params = ctx._thermal_params
         observed = ctx._current_state.lower_floor_temperature
 
-        # A configured sensor is the whole precondition. `_update_current_state`
-        # falls back to the return-temp estimate when it is missing or stale, and
-        # that estimate carries no information about this coefficient.
         if not params.two_zone_enabled or not ctx._config.lower_floor_temp_entity:
             return False
-        heat_kw, clean, frozen, fold = _replay_gate(self, interval, span_heat_kw, self._learning_frozen(
+        heat_kw, clean, frozen, fold = _replay_gate(self, interval, span_heat_kw, learner_room_unread(
+            ctx._config, rooms.whole_since(self, params.two_zone_enabled)) or self._learning_frozen(
             CONF_INDOOR_TEMP_ENTITY, CONF_OUTDOOR_TEMP_ENTITY, CONF_LOWER_FLOOR_TEMP_ENTITY, CONF_THERMAL_POWER_ENTITY,
             sample=learning_freeze.Sample.SPACE_HEAT, evidence=_space_evidence(self, self._commanded_split()),
         ))
@@ -6645,8 +6644,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # The pump's own water (#1067; ``flow_meter.observe_water``), after the
         # mode read its run state reads. Written every cycle INCLUDING the
         # unreadable case: ``observe_temps`` clears what it is not given.
-        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)),
-                      self._pump_signals, heat_energy.meter_of(self), self._measured_power)
+        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals,
+                      heat_energy.meter_of(self), self._measured_power, pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
         self._check_pump_mode_expired()
         # The arbiter's own gate, wired here: the coordinator owns both
         # sides of the seam, so setpoint_check needs no import-time hook
@@ -8074,7 +8073,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         if result:
             _apply_result_payload(
-                data, result, self._current_action, self._build_plan_views(result, self._current_action)
+                data, result, self._current_action, self._build_plan_views(result, self._current_action, cooling=(
+                    pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None))
             )
         else:
             _apply_unsolved_payload(data)
@@ -8113,26 +8113,12 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._ledger = MonthlyLedger.from_dict(stored.get("ledger"))
             reports = stored.get("month_reports")
             if isinstance(reports, dict):
-                self._month_reports = {
-                    str(key): restate_total(value)
-                    for key, value in reports.items()
-                    if isinstance(value, dict) and admitted("ledger", {"month_reports": {key: value}})
-                }
-            day = stored.get("score_day")
-            if isinstance(day, dict):
-                # Same corruption barrier as the other riders: a book with a
-                # non-numeric field would take the WHOLE update loop down for
-                # the rest of the day; dropping a corrupt day book costs one
-                # operation sample, never the loop.
-                try:
-                    # A day-less book is the free-day close's #908 streak alone.
-                    keys = ("kwh", "sek", "spot_sum", "spot_h", *driving_grade.book_keys(day)) if "day" in day else ()
-                    numbers = {key: float(day.get(key, 0.0)) for key in (*keys, "free_streak")}
-                    cleaned = {"day": str(day["day"]), **numbers} if keys else numbers
-                    if admitted("ledger", {"score_day": cleaned}):  # finite, and in its domain
-                        self._score_day = cleaned
-                except (TypeError, ValueError, OverflowError):
-                    pass
+                self._month_reports = stored_reports(reports, lambda key, part: admitted(
+                    "ledger", {"month_reports": {key: part}}))
+            book = driving_grade.stored_book(stored.get("score_day"), lambda part: admitted(
+                "ledger", {"score_day": part}))
+            if book is not None:
+                self._score_day = book
             score = stored.get("operation_score")
             if isinstance(score, (int, float)) and np.isfinite(score):
                 self._operation_score = float(np.clip(score, 0.0, 100.0))
@@ -10213,7 +10199,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             fixed_cost = kwh * fixed_price
             costs["fixed"] = fixed_cost
             out["fixed_sek"] = round(fixed_cost, 2)
-        if kwh > 0 and len(costs) > 1:
+        if len(costs) > 1:
             out["cheapest"] = min(costs, key=lambda name: costs[name])
         return out
 
@@ -10843,9 +10829,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             learner_samples=self._house_heat_loss_samples,
             max_power_kw=params.max_electrical_power,
             cop=self._thermal_model.compute_cop(state.outdoor_temperature),
-            plan_power_kw=float(self._current_action.get("power", 0.0)),
-            # The slab pair must be the configured house's own (#943).
-            house=HousePlant.of_params(params),
+            plan_power_kw=float(self._current_action.get("power", 0.0)), interval_start=heat_energy.meter_of(self).cycle[0],
+            # The slab pair must be the configured house's own (#943); the heat's interval is the meter's cycle.
+            house=HousePlant.of_params(params), measured_heat_kw=_interval_measured_heat_kw(self),
         )
         if override is None:
             return

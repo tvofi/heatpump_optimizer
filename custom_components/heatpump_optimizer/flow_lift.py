@@ -156,11 +156,15 @@ class FlowCurveBias:
     #: The open span's sensor COP x electricity and electricity, kWh. Not
     #: persisted: a restart drops a partial span.
     _span: tuple[float, float] = field(default=(0.0, 0.0), repr=False)
+    #: This cycle's house-circuit heat in kW (``flow_meter.read_house_heat_kw``),
+    #: or ``None``; the interval replay's emitter node. Not persisted.
+    house_heat_kw: float | None = None
 
     def observe_temps(
         self,
         supply: float | None,
         heat_output_kw: float | None = None,
+        house_heat_kw: float | None = None,
     ) -> None:
         """Record this cycle's readings, or clear them: the supply
         water temperature and the flow meter's thermal output.
@@ -177,6 +181,7 @@ class FlowCurveBias:
             else None
         )
         self.heat_output_kw = heat_output_kw
+        self.house_heat_kw = house_heat_kw
 
     @property
     def observed(self) -> bool:
