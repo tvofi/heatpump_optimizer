@@ -6,3 +6,4 @@
 1796974645 HB alive
 1796974650 INBOX acked through 1
 1796974684 CKPT review packet rendered; STOP received (CMD 1) snapshot 28e7d05b3045
+1796974701 DONE stopped on orchestrator STOP; verdict seat-stopped pushed to probe/rev-4235-e24aac4c at 9246d5b2
