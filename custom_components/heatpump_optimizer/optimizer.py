@@ -2163,9 +2163,42 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
     for arm in (_OPERAND, _UNPRICED) if first else ():
         _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm, first))
-    shipped = _better_objective(shipped, off)
+    shipped = shipped if off is None else _better_objective(shipped, off)
     _arm_state(opt, shipped.kept)
     return shipped
+
+
+def _walk_inputs(opt: HeatPumpOptimizer, space: np.ndarray, dhw: np.ndarray, p_max: float) -> tuple[np.ndarray, ...]:
+    """W(S, D): the levels :func:`_realize_joint` ships and the space heat the published walk receives
+    (:func:`_shipped_and_received`, through the vector the adopted solve scored with, never a rebuilt one)."""
+    space, dhw = _realize_joint(opt.config.clamp_planned_levels, space, dhw, opt.model.params.min_electrical_power, p_max)
+    return space, dhw, _shipped_and_received(opt, space, dhw, opt._space_avail)[2]
+
+
+#: Rounds the all-off arm's hot water gets to price itself at its own walk before the arm is withdrawn.
+_SELF_PRICED_ROUNDS = 3
+
+
+def _self_priced_off(
+    opt: HeatPumpOptimizer, h: _Horizon, planner: DhwPlanner, space_of: Callable[..., Any],
+    p_max: float, space: np.ndarray, dhw: np.ndarray,
+) -> tuple[tuple[np.ndarray, ...], str] | None:
+    """The all-off arm's hot water priced at the coil read of the walk that publishes it (D0-s3-02).
+
+    Each round builds at the forecast of the last round's walk inputs (:func:`_walk_inputs`), re-scopes the
+    undescended space plan on it, and stops once the walk inputs repeat: the build shipped, its own last, was
+    priced at the pair it publishes. ``None`` when they do not repeat, and the arm is withdrawn, never ranked.
+    """
+    walked = _walk_inputs(opt, space, dhw, p_max)
+    for _ in range(_SELF_PRICED_ROUNDS):
+        plan, requirement = _dhw_build(
+            planner, h, p_max, space_demand=space, wood_temps=planner._dhw_coil_wood_forecast(h, walked[2], walked[1]))
+        space, status, _ = space_of(plan.schedule, None)
+        prior, walked = walked, _walk_inputs(opt, space, plan.schedule, p_max)
+        if np.allclose(walked[1], prior[1], atol=1e-4) and np.allclose(walked[2], prior[2], atol=1e-6):
+            opt._dhw_requirement = requirement
+            return walked, status
+    return None
 
 
 def _better_objective(left: Any, right: Any) -> Any:
@@ -5948,8 +5981,8 @@ class HeatPumpOptimizer:
         # the only reason to run the pump is to be ready for the *next* window
         # — and the energy-cost term then decides *when* that happens.
         self._combi_dhw_fraction = None  # until this solve's flux exchange settles one
-        dhw_plan, self._dhw_requirement = _dhw_build(
-            planner, h, p_max, wood_temps=planner._dhw_coil_wood_forecast(h))
+        entry_wood = planner._dhw_coil_wood_forecast(h)
+        dhw_plan, self._dhw_requirement = _dhw_build(planner, h, p_max, wood_temps=entry_wood)
 
         dhw_floor_temps = dhw_plan.floor_temps
         dhw_ready_temps = dhw_plan.ready_temps
@@ -6012,20 +6045,23 @@ class HeatPumpOptimizer:
         # begins (see _multi_start_minimize). No effect on any result.
         time.sleep(0.002)
 
-        def arm_through(arm: str, first: list[Any] | None) -> SimpleNamespace:
-            """One descent arm through every stage call, the hot-water re-plans and the published walk."""
+        def arm_through(arm: str, first: list[Any] | None) -> SimpleNamespace | None:
+            """One descent arm through every stage call, the hot-water re-plans and the published walk; the
+            all-off arm on a coil prices its hot water at its own walk, or is withdrawn (``None``)."""
             space_of = partial(solve_space, arm=arm)
             space, status, best_score = space_of(optimal_dhw, None, first=first)
             space, dhw, status = self._co_optimize(
                 h, space_power=space, dhw_power=optimal_dhw, status=status, best_score=best_score,
                 solve_space=space_of, p_max=p_max, planner=planner, draw_rates=dhw_draw_rates,
             )
-            space, dhw, status = _avoid_priced_switches(
-                self, h, planner, space_of, objective, p_max, (space, dhw, status))
-            space, dhw = _realize_joint(self.config.clamp_planned_levels, space, dhw, p_min, p_max)
-            # Received through the vector the adopted solve scored with, never a
-            # rebuilt one; the schedule and the achieved objective keep the level.
-            heat = _shipped_and_received(self, space, dhw, self._space_avail)[2]
+            if arm == _OFF and entry_wood is not None:
+                if (priced := _self_priced_off(self, h, planner, space_of, p_max, space, dhw)) is None:
+                    return None
+                (space, dhw, heat), status = priced
+            else:
+                space, dhw, status = _avoid_priced_switches(
+                    self, h, planner, space_of, objective, p_max, (space, dhw, status))
+                space, dhw, heat = _walk_inputs(self, space, dhw, p_max)
             end: list[ThermalState] = []
             walk = self.model.simulate_trajectory_with_dhw(
                 initial_state=initial_state, space_power_schedule=heat, dhw_power_schedule=dhw,
