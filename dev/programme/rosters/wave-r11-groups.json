@@ -18154,6 +18154,62 @@
     "note": "cut 2026-12-11 by standing-dispatch from the P3 fixer's split proposal (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3): P3 fixer split proposal handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a; part 3 exceeds the 400-line stop",
     "pr": null
    }
+  },
+  {
+   "group": "R11-OUTSIDE-HYBRID-SOURCE-P3C",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "size": "M",
+   "issues": [
+    4001
+   ],
+   "fixes": [],
+   "after": [
+    "R11-OUTSIDE-HYBRID-SOURCE-P3B"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/sensor.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json"
+   ],
+   "hot_files": [
+    "coordinator.py",
+    "sensor.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "findings": [],
+   "architect_note": "",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "source": "outside",
+   "brief": "Part 3c of outside #4001 (Markus8510): the hybrid source's surface. This is the split the P3 fixer proposed at handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md, adopted by dispatch on 2026-12-11 under mandate 6893738184. Build what that proposal's P3c names, after R11-OUTSIDE-HYBRID-SOURCE-P3B merges: the payload block, the sensor, describe_setup, and the card-equal test; the price panel's third series and the layout catalog labels for radiator lower zones (moved carries); and design 558aa60aa6's carries n6 (recovery hours print) and dr3-loop (outlet/return/flow fits). Every string goes into all six shipped languages. Write the failing test first, with a null control: mode unconfigured gives byte-identical output. This part may run beside R11-OUTSIDE-HYBRID-SOURCE-P4. Critical path, outside.",
+   "carry": [
+    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 5 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nFrom r11-outside-thermal-price, body item 2c593fbb: The hybrid source's own cost per kWh of heat is the comparison line for this panel: a third series on the same price axis once that cost exists; lands in the group's brief in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 2c593fbb)",
+    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 11 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nFrom #4202, body item ee78bfbf: Roster Carry 5 (from r11-outside-thermal-price, item 2c593fbb: the hybrid source's own cost per kWh of heat as a third series on the price panel once that cost exists) was appended after dispatch too. This part does not build it; it stays on the group's roster for part 3. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items ee78bfbf)",
+    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 12 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nMoved from R11-SEAM-product-text carry 5 (0-based at roster 82289008) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09, on the owner's standing ruling of 2026-12-04 that carries route to live groups (R11-SEAM-product-text merged and takes no carry): R11-OUTSIDE-HYBRID-SOURCE-P2 owns the seam (or, for R11-CLOSEOUT-CLEANUP, no live group does). Re-measure at your merge base. Text verbatim:\n\nThe layout catalog's names assume the lower zone is a slab: with `lower_floor_emitter=radiators` (two zones, manual valve, 750 L), `describe_setup`'s catalog still offers the valid, selectable `valve_upper_direct_slab` as \"Valve on the radiators, slab fed direct\" and `slab_shunt` as \"Separate slab shunt\" (topology.py's layout labels and descriptions, sv and de); null control: with `floor` the names are right. The rule this PR applies to the zone boxes (name the configured emitter, published as `zone_emitters`) extends to them; re-measure at your merge base. Carry: R11-SEAM-product-text"
+   ],
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "commit": null,
+    "last_step": null,
+    "next_step": "cloud fixer (opus) after R11-OUTSIDE-HYBRID-SOURCE-P3B merges",
+    "note": "cut 2026-12-11 by standing-dispatch from the P3 fixer's split proposal (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B): P3 fixer split proposal handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a; part 3 exceeds the 400-line stop",
+    "pr": null
+   }
   }
  ]
 }
