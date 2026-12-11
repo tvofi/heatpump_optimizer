@@ -1,25 +1,24 @@
-Fix review: merge d2ebe16d24bd12a43215b88bfabbbd56d115c571
+Fix review: blocked 716a96c053dd724e03fd86e3c9c951366815fe0c test-red: tests/harness_headers.py fails at the head; the main merge left the D6 register at 111 links where the tree has 112
 
-bus-nonce: bee7ea52c8f54abb1d95ee17d88de48d
-pending-ci: gate
+bus-nonce: 6f3d58b8a725ded2d986cac148ff81b4
+
+## Block
+
+This is a later round over the reviewed head d2ebe16d24, and the scope is the delta (fix-review.md step 12). The delta is the bot's main merge 716a96c053 (parents 300341d255 and eb3ee676dd). Measured from each head's merge base, the PR's own +/- lines are identical on every path that stays in the diff. Two paths dropped out of the PR's diff: dev/audit/rounds/round4/D6/claims.json and claims.md (ev/delta_paths.txt, ev/delta_lines.txt). At d2ebe16d24 the PR moved C108 from 106 to 107 links. The merge resolved both files to main's text, `every relative link resolves (111 links)`. Main counts 111 links without this PR, and the PR's docs/setup.md adds one link, `[heat-curve.md](heat-curve.md)`, so the tree at the head has 112.
+
+- RESULT: at the head, `PYTHONPATH=tests/hastub python3 tests/harness_headers.py` prints `FAIL the executed harnesses leave their committed output byte-identical [uncommitted: M dev/audit/rounds/round4/D6/claims.json; M dev/audit/rounds/round4/D6/claims.md]` and `1 of 112 HARNESS HEADER CHECKS FAILED`, exit 1 (ev/harness_headers.txt). The script runs on every gate (tests/run.sh), so the gate will go red at this head.
+- RESULT: running `PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py` alone at the head rewrites only C108, from 111 to 112 links (ev/d6_register_regen.diff).
+- Remedy: re-run claims.py on the merged tree and commit its output. After any further main merge, run it again, because main's own link count moves.
 
 ## Evidence
 
-Later round over the reviewed head 623b1babf0b814532c2f73d9cfdf2c826333bb0c (previous verdict: merge, no findings). The scope is the delta (fix-review.md step 12). Worktree detached at d2ebe16d24. Merge base and origin/main are both 12c3eaaad8.
-
-- RESULT carry: `review_carry.py 623b1babf0 d2ebe16d24` prints `FRESH-REVIEW` because 0c0e8e7f70 resolved tests/golden/claimed_drift.txt by hand, so this seat reviewed the delta.
-- RESULT delta: compared the PR's own +/- lines per path (356e7dca8c..623b1babf0 against 12c3eaaad8..d2ebe16d24). They are identical on every path except tests/features.py, tests/features_inputs.py and tests/features_model.py (ev/delta_paths.txt, ev/delta_lines.txt). That includes claimed_drift.txt and every custom_components/ path. The three test deltas each add `ecl110_displace_set_topic` to a curve-learning fixture: main's `_nl_coord` and `_nh_c`, plus `_T2_CURVE_GATE_CFG` re-joined onto one line. No production line of the PR moved, so nothing widens the scope.
-- RESULT null control for the delta: reverting the sink in `_nl_coord` and `_nh_c` at the head gives `1 of 93 FEATURE CHECKS (MODEL SEAM) FAILED` (the R11-D12-no-indoor-learners matrix reads `curve: False`) and `1 of 49 FEATURE CHECKS (inputs) FAILED` (R11-D12-no-indoor-house reads None). These are the body's figures, and they show the PR's `heat_curve.commanded` gate is live on main's new fixtures (ev/null_control_fixture_revert.txt). The fixture change matches what the fixtures model, a displace-sink install, and the PR's surface matrix still covers the no-sink rows.
-- RESULT kernels: `cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/features_model.py` prints `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` and `ALL 93 FEATURE CHECKS (MODEL SEAM) PASSED` (ev/kernels.txt). tests/features_inputs.py prints `ALL 49 FEATURE CHECKS (inputs) PASSED` (ev/features_inputs.txt).
-- RESULT line-revert mutant: restoring coordinator.py:8990 to its base text `if not ctx._config.curve_learning_enabled:` at the head gives features_model `1 of 93 FEATURE CHECKS (MODEL SEAM) FAILED`. The failing check is the curve-learner-surface matrix, for the reason the fix states: the learner is tracked with no sink (ev/mut_line_revert_8990.txt).
-- RESULT freeze: `features_freeze.py --check` prints `FEATURES FREEZE: HOLDS (0 refusal(s))`, and tests/features.py has 106383 lines (ev/features_freeze.txt).
-- RESULT structure: `STRUCTURE RATCHET PASSED`. No budget file is in the three-dot diff.
-- RESULT claims: `env_drift.py --claims-only 12c3eaaad8` prints `claims hygiene: ... ok`. The three-dot diff touches only tests/golden/claimed_drift.txt (+1, the branch's config_flow claim) and tests/golden/config_flow.json (-6), as before.
-- RESULT merge-tree: `git merge-tree --write-tree origin/main d2ebe16d24` exits 0 (ev/merge_tree.txt).
-- RESULT version: VERSION, the manifest version and the RELEASE_NOTES.md heading are absent from the three-dot diff.
-- RESULT D12 (owner order): the delta adds no production behaviour. The 56-cell surface matrix is asserted and green under all four kernels. Main's no-indoor axes now run with the sink present, and the matrix's no-sink rows keep the learner off.
-- RESULT entities: `PYTHONPATH=tests/hastub python3 tests/entities.py` at the head prints `ALL 2940 ENTITY CHECKS PASSED`, rc 0. The body's 2933 was read at 0c0e8e7f70 plus fixes, and the later main merges added checks (ev/entities.txt).
-- RESULT vacuous probe (round note), `--base 12c3eaaad8 --body <PR body>`: `VACUOUS-PROBE: FAIL -- ... rule C 1`, `LINE-REVERT UNMEASURED: coordinator.py:8990` (ev/vacuous_probe.txt). The body records this revert as `PROOF custom_components/heatpump_optimizer/coordinator.py:8991 LINE_REVERT: killed by tests/features_model.py`. The main merge moved that line from 8991 to 8990 without changing its text, and this seat re-measured the revert at 8990 as killed (above). The probe's line is therefore answered in substance and is not a mutation-vacuous block.
-- Note: body-stale: the body's PROOF and `## Unpinned sites` lines cite coordinator.py:8991 for the `_track_curve_comfort` guard, which sits at 8990 at this head; a re-key (`ci_predict.py --rekey-body`) would let the probe read it. Carry: dismissed: paperwork on the PR body, the mutant re-measured killed at this head
-- Note: review_packet render refused `head-ready` only because GraphQL is unavailable from this session; classify read the checks over REST.
-- RESULT CI: `merge_train.py classify d2ebe16d24 --pr 4159` read `WAIT ... pending: gate red: none` (exit 3) on every run from 2026-12-10T07:54:34Z to 08:26:05Z (ev/classify.txt). No red at this head, so no owed red is open. The verdict is returned with `pending-ci: gate` for the relay.
+- RESULT carry: `review_carry.py d2ebe16d24 716a96c053` prints `FRESH-REVIEW` because b6de46da1c resolves tests/golden/claimed_drift.txt by hand, so this seat reviewed the delta.
+- RESULT production delta: the PR's lines in custom_components/ (config_flow.py, coordinator.py, heat_curve.py) are unchanged from the reviewed head, so nothing widens the scope.
+- RESULT kernels: `cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/features_model.py` prints `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` and `ALL 159 FEATURE CHECKS (MODEL SEAM) PASSED` (ev/kernels.txt).
+- RESULT line-revert mutants at the head: reverting the `_track_curve_comfort` guard to `if not ctx._config.curve_learning_enabled:`, and the `_load_t4b_learners` guard to `if isinstance(raw_curve, dict):`, each give `1 of 159 FEATURE CHECKS (MODEL SEAM) FAILED`. The failing check is R11-D12-curve-learner-surface: with the first revert the learner is tracked with no sink, and with the second a stored bias is kept with no sink. Both fail for the reason the fix states (ev/mut_line_revert.txt).
+- RESULT vacuous probe (round note), `--base eb3ee676dd --body <PR body>`: `VACUOUS-PROBE: PASS -- 3 changed production file(s); rule A 0, B 0, C 0` (ev/vacuous_probe.txt). This resolves the previous verdict's body-stale note.
+- RESULT claims: `env_drift.py --claims-only eb3ee676dd` prints `claims hygiene: ... ok` (ev/claims.txt).
+- RESULT merge-tree: `git merge-tree --write-tree origin/main 716a96c053` against main faedc1c7cf exits 0 (ev/merge_tree.txt).
+- RESULT version: VERSION, the manifest version and the RELEASE_NOTES.md heading are absent from the three-dot diff. No `*_budgets.json` file is in the three-dot diff.
+- RESULT CI: `merge_train.py classify 716a96c053 --pr 4159` read `WAIT ... pending: gate red: none` (exit 3) from 23:36 to 23:38Z (ev/classify.txt). Polling stopped once the local red above was reproduced.
+- Note: review_packet render refused `head-ready` only because GraphQL is unavailable from this session.
