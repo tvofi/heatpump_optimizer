@@ -529,8 +529,32 @@
     "system_identification_disabled": {
       "message": "Järjestelmän tunnistus on pois päältä kohteelle {entry_ids}: ota asetuksissa käyttöön \"Salli kertaluonteinen mittauskoe\" virittääksesi sen"
     },
-    "system_identification_not_armed": {
-      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: {reason}"
+    "system_identification_not_armed_running": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: koe on jo viritetty tai käynnissä"
+    },
+    "system_identification_not_armed_sweep_no_flow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: ei ole mitattua menoveden asetusarvoa, jolla pyyhkäistä"
+    },
+    "system_identification_not_armed_sweep_narrow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: määritetty tehoalue on liian kapea pyyhkäisyyn"
+    },
+    "system_identification_not_armed_slab_unconfigured": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: lattialaatan vakioita ei ole määritetty; laatan kahden tilan sovitusta ei voi alustaa tässä laitoksessa"
+    },
+    "system_identification_not_armed_cannot_arm": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: koetta ei voi virittää nyt"
+    },
+    "system_identification_not_armed_converged_no_flow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: talo on jo opittu, eikä ole mitattua menoveden asetusarvoa, jolla kattoa voisi koetella"
+    },
+    "system_identification_not_armed_fit_recent_no_flow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: ajettiin {fit_days} päivää sitten; odotetaan {fit_min_days} päivän vähimmäisaikaa, eikä ole mitattua menoveden asetusarvoa, jolla kattoa voisi koetella"
+    },
+    "system_identification_not_armed_converged_probe_recent": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: talo on jo opittu; kattokoe ajettiin {probe_days} päivää sitten, odotetaan {probe_min_days} päivän vähimmäisaikaa"
+    },
+    "system_identification_not_armed_fit_recent_probe_recent": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: ajettiin {fit_days} päivää sitten; odotetaan {fit_min_days} päivän vähimmäisaikaa; kattokoe ajettiin {probe_days} päivää sitten, odotetaan {probe_min_days} päivän vähimmäisaikaa"
     },
     "simulate_plan_failed": {
       "message": "Mitä jos -simulaatiota ei voitu ajaa kohteelle {entry_ids}"
@@ -1125,8 +1149,8 @@
           "heat_pump_cop_partload_derate": "Lämpöpumpun COP-menetys enimmäisteholla",
           "heat_pump_cop_map": "Lämpöpumpun suorituskykykartta (COP)",
           "heat_pump_cop_map_includes_defrost": "Kartan arvot sisältävät sulatuksen",
-          "after_save": "Tallennuksen jälkeen",
-          "cop_learning_enabled": "Opi COP-korjaus mittauksista"
+          "cop_learning_enabled": "Opi COP-korjaus mittauksista",
+          "after_save": "Tallennuksen jälkeen"
         },
         "data_description": {
           "house_thermal_mass": "Kuinka paljon lämpöä huoneilma, kalusteet ja kevyet rakenteet varaavat astetta kohti — noin 0,02 kWh/°C lämmitetyn pinta-alan neliömetriä (m²) kohti puutalossa, 0,05 tai enemmän kivitalossa. Lattialämmitteisessä talossa raskas lattia ja lämmitetty laatta lasketaan erikseen kohdassa Lattialaatan lämpömassa, joten tämä luku yksin ei kata koko rakennusta. Yksivyöhykkeisessä patteritalossa raskas lattia lisätään sen sijaan tähän lukuun, koska patteripiiri itse sisältää lähes olemattoman määrän lämpöä. Kaksivyöhykkeisessä talossa kunkin kerroksen massa asetetaan sen sijaan Kaksivyöhykemalli-sivulla, joten tätä kenttää tarjotaan vain yhdelle vyöhykkeelle.",
@@ -1138,10 +1162,10 @@
           "heat_pump_min_power": "Pienin sähköteho, jolla pumppu voi toimia ilman jatkuvaa päälle- ja poiskytkeytymistä.",
           "compressor_modulation": "Voiko kompressori käydä yllä olevan vähimmäistehon alla. Päälle/pois: jokainen suunniteltu askel on joko pois tai vähimmäis- ja enimmäistehon välillä, ja lämmin vesi ja tilalämmitys jakavat saman kompressorin. Modulointi: vähimmäistehon alapuolinen taso suunnitellaan keskiarvona, jonka pumppu saavuttaa käymällä osan askeleesta. Automaattinen päättää yhdistetyistä entiteeteistä: virtakytkin sekä asetusarvo ilman taajuusentiteettiä lasketaan päälle/pois-tyypiksi, kaikki muu moduloivaksi.",
           "heat_pump_cop_partload_derate": "Osuus hyötysuhteesta, joka menetetään käytettäessä enimmäistehoa vähimmäistehon sijaan, osuutena (0,1 = 10 %). Suuremmat lämpövirrat vaativat suurempia lämpötilaeroja lämmönsiirtimissä. 0 jättää tehon COP:n ulkopuolelle; tyypilliset ilma-vesiyksiköt menettävät 0,05–0,15. Lämpömittaria ei tarvita. Pidä se alle arvon alue / (alue + enimmäisteho), jossa alue on enimmäis- miinus vähimmäisteho, tai lämpö putoaisi tehon noustessa.",
-          "heat_pump_cop_map": "Valinnainen. Korvaa nimellis-COP-käyrän lämpöpumppusi omilla luvuilla. Ensimmäinen rivi: ulkolämpötilat °C:na. Sitten yksi rivi kutakin menoveden lämpötilaa kohti: menoveden °C, sitten COP kullakin ulkolämpötilalla. Erota välilyönneillä, sarkaimilla tai puolipisteillä. Tyhjänä käytetään nimellis-COP:ta. Kartan muuttaminen nollaa opitun COP-korjauksen.",
+          "heat_pump_cop_map": "Valinnainen. Korvaa nimellis-COP-käyrän lämpöpumppusi omilla luvuilla. Ensimmäinen rivi: ulkolämpötilat °C:na. Sitten yksi rivi kutakin menoveden lämpötilaa kohti: menoveden °C, sitten COP kullakin ulkolämpötilalla. Erota välilyönneillä, sarkaimilla tai puolipisteillä. Tyhjänä käytetään nimellis-COP:ia. Kartan muuttaminen nollaa opitun COP-korjauksen.",
           "heat_pump_cop_map_includes_defrost": "Päällä, kun luvut sisältävät jo sulatushäviöt, kuten EN 14511 -taulukot ja mitatut luvut; silloin opittua sulatushäviötä ei sovelleta niiden päälle. Pois vakaan tilan taulukolle.",
-          "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi.",
-          "cop_learning_enabled": "Oletuksena päällä: suunnitelman käyttämää COP:ta korjataan kertoimella, joka opitaan tehomittarista, lämpömittarista tai COP-anturista. Pois päältä mitään ei opita ja suunnitelma käyttää karttaasi tai nimellistä COP:ta asetetulla COP-skaalalla; kun se kytketään takaisin päälle, oppiminen alkaa alusta."
+          "cop_learning_enabled": "Oletuksena päällä: suunnitelman käyttämää COP:ia korjataan kertoimella, joka opitaan tehomittarista, lämpömittarista tai COP-anturista. Pois päältä mitään ei opita, ja suunnitelma käyttää karttaasi tai nimellistä COP:ia määritetyllä COP-skaalalla; kun se kytketään takaisin päälle, oppiminen alkaa alusta.",
+          "after_save": "Tallennus kirjoitetaan heti; tämä valitsee, minne dialogi siirtyy seuraavaksi."
         }
       },
       "grid": {
@@ -1303,10 +1327,10 @@
               "heat_pump_power_source": "Lämpöpumpun tehomittari: mittari vai arvio",
               "heat_pump_thermal_power_source": "Lämpöpumpun lämpötehomittari: mittari vai arvio",
               "heat_meter_sees_dhw": "Lämpölukema (mittari tai virtausanturi) kattaa lämpimän veden",
-              "house_power_entity": "Koko talon tehomittari (valinnainen)",
               "heat_pump_cop_entity": "Lämpöpumpun COP-anturi (valinnainen)",
               "heat_pump_cop_source": "Lämpöpumpun COP-anturi: mittari vai arvio",
-              "heat_pump_cop_sees_dhw": "COP-anturi kattaa lämpimän veden"
+              "heat_pump_cop_sees_dhw": "COP-anturi kattaa käyttöveden",
+              "house_power_entity": "Koko talon tehomittari (valinnainen)"
             },
             "data_description": {
               "heat_pump_energy_entity": "Lämpöpumpun sähkön kumulatiivinen kWh-mittari, jos sinulla on sellainen. Sitä käytetään yhdessä Lämpöpumpun lämpöenergiamittarin kanssa: kunkin jakson aikana tuotettu lämpö jaetaan tämän mittarin kWh:lla, mikä laskee mukaan lyhyet kompressorin ajot, jotka päivitysten välisistä teholukemista jäävät huomaamatta. Yksinään se ei muuta mitään, mitä suunnitelma tai oppijat käyttävät.",
@@ -1314,12 +1338,12 @@
               "heat_pump_power_entity": "Todellinen sähkönotto. Ilman sitä integraatio tietää vain sen, mitä se pumpulta pyysi. Sen kanssa hyötysuhde tulee mitattavaksi, ennustetuille kustannuksille saadaan todellinen vastine, johon verrata, ja puukattila voidaan tunnistaa luotettavasti. Watit ja kilowatit toimivat molemmat.",
               "heat_pump_thermal_power_entity": "Lämpöpumpun tuottama lämpö lämpömittarista, watteina tai kilowatteina. Tehomittarin kanssa se tekee hyötysuhteesta havainnon eikä päättelyn, ja talon lämpöhäviön oppija ja kapasiteettikäyrä lukevat todella tuotetun lämmön. Kun asetettu, sitä käytetään vesivirtausanturin sijaan.",
               "heat_pump_power_source": "Onko tehomittari todellinen mittari vai luku, jonka pumppu tai sen integraatio arvioi, kuten \"Estimated Power Draw\" -anturi. Jokainen oppija kouluttautuu kummallakin; vain mitattu lämpö mitatun tehon yli näytetään ja arvioidaan mitattuna COP:na. Auto lukee entiteetin, jonka tunnus sisältää \"estimat\", arviona.",
-              "heat_pump_thermal_power_source": "Onko lämpötehomittari todellinen lämpömittari vai luku, jonka pumppu tai sen integraatio arvioi, kuten \"Estimated Heating Output\" -anturi. Arvio kouluttaa oppijoita mutta ei koskaan tee mitattua COP:ta. Auto lukee entiteetin, jonka tunnus sisältää \"estimat\", arviona.",
-              "heat_meter_sees_dhw": "Ota käyttöön vain, jos lämpölukema mittaa myös käyttövesivaraajaan lähetetyn lämmön: lämpöenergiamittari, muuten lämpötehomittari, muuten vesivirtausanturi, sijoitettuna kääntöventtiilin eteen. Pois päältä lämpimän veden ajot eivät tallenna mitattua COP:ta.",
-              "house_power_entity": "Kokonaiskulutus mittarilla. Tehotariffi laskutetaan koko talosta, ei pelkästä lämpöpumpusta, joten ilman tätä optimoijan välttämä huippu on vain osa todellisesta.",
-              "heat_pump_cop_entity": "Anturi, joka kertoo lämpöpumpun hetkellisen COP:n, esimerkiksi apuri, joka jakaa lämpömittarin lukeman tehomittarin lukemalla. Sen on oltava COP juuri nyt, ei vuorokauden tai kertynyt luku. Asetettuna se on ainoa lähde, jota opittu COP-korjaus ja kunnonvalvonta lukevat, ennen mitään lämpömittaria; lukemat välin 0,5–10 ulkopuolella ohitetaan. Vaatii lämpöpumpun tehomittarin tai lämpöenergiamittarin.",
-              "heat_pump_cop_source": "Lasketaanko COP-anturi todellisista mittareista vai onko se pumpun oma arvio. Arvio kouluttaa silti COP-korjausta, mutta sitä ei arvioida mitattuna COP:na. Auto lukee entiteetin, jonka tunnus sisältää \"estimat\", arviona.",
-              "heat_pump_cop_sees_dhw": "Kytke päälle vain, jos COP-anturin luku kattaa myös lämpimän veden ajot. Pois päältä lämpimän veden ajot eivät kirjaa mitattua COP:ta. Asettamattomana se seuraa lämpölukeman lämpimän veden asetusta."
+              "heat_pump_thermal_power_source": "Onko lämpötehomittari todellinen lämpömittari vai luku, jonka pumppu tai sen integraatio arvioi, kuten \"Estimated Heating Output\" -anturi. Arvio kouluttaa oppijoita mutta ei koskaan tee mitattua COP:ia. Auto lukee entiteetin, jonka tunnus sisältää \"estimat\", arviona.",
+              "heat_meter_sees_dhw": "Ota käyttöön vain, jos lämpölukema mittaa myös käyttövesivaraajaan lähetetyn lämmön: lämpöenergiamittari, muuten lämpötehomittari, muuten vesivirtausanturi, sijoitettuna kääntöventtiilin eteen. Pois päältä lämpimän veden ajot eivät tallenna mitattua COP:ia.",
+              "heat_pump_cop_entity": "Anturi, joka kertoo lämpöpumpun hetkellisen COP:n, esimerkiksi apuri, joka jakaa lämpömittarin lukeman tehomittarin lukemalla. Sen on oltava COP juuri nyt, ei päivittäinen tai kertynyt luku. Asetettuna se on ainoa lähde, jota opittu COP-korjaus ja kunnonvalvonta lukevat, ennen mitään lämpömittaria; välin 0,5–10 ulkopuoliset lukemat ohitetaan. Vaatii lämpöpumpun tehomittarin tai lämpöenergiamittarin.",
+              "heat_pump_cop_source": "Lasketaanko COP-anturin arvo todellisista mittareista vai onko se pumpun oma arvio. Arvio opettaa yhä COP-korjausta, mutta sitä ei arvioida mitattuna COP:na. Automaattinen tulkitsee arvioksi entiteetin, jonka tunnus sisältää \"estimat\".",
+              "heat_pump_cop_sees_dhw": "Kytke päälle vain, jos COP-anturin luku kattaa myös käyttövesiajot. Pois päältä käyttövesiajot eivät kirjaa mitattua COP:ia. Asettamattomana se noudattaa lämpölukeman käyttövesiasetusta.",
+              "house_power_entity": "Kokonaiskulutus mittarilla. Tehotariffi laskutetaan koko talosta, ei pelkästä lämpöpumpusta, joten ilman tätä optimoijan välttämä huippu on vain osa todellisesta."
             }
           },
           "compressor": {
@@ -1711,6 +1735,7 @@
       "dhw_window_too_short": "Lämpimän veden aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso voi jäädä kahden askeleen väliin eikä koskaan tulla voimaan.",
       "freq_control_needs_number": "Ohjaus kirjoittaa taajuuden numeroentiteetin kautta. Valitse sellainen tai pidä tila arvossa Tarkkaile: pelkkää taajuusanturia voi vain tarkkailla.",
       "flow_meter_needs_probes": "Vesivirtausanturi tarvitsee sekä lämpöpumpun menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne lämpöpumppusivulla tai tyhjennä virtausanturi.",
+      "cop_entity_needs_power": "COP-anturi tarvitsee lämpöpumpun tehomittarin tai lämpöenergiamittarin lukemiensa painottamiseen. Aseta jompikumpi tai tyhjennä COP-anturi.",
       "house_flow_meter_needs_probes": "Talon lämmityspiirin virtausanturi tarvitsee sekä talon lämmityspiirin menoveden että paluuveden lämpötila-anturit samalle vedelle. Aseta ne tai tyhjennä talon lämmityspiirin virtausanturi.",
       "house_flow_meter_direct_slab": "Talon lämmityspiirin virtausanturia ei voi käyttää, kun lattia ottaa varaajan vettä venttiilin ohi: vain patterien vesi kulkisi sen läpi. Tyhjennä talon lämmityspiirin virtausanturi.",
       "silent_mode_window_too_short": "Äänettömän tilan aikajakso on lyhyempi kuin {min_window_minutes} minuuttia. Suunnitelma tehdään {min_window_minutes} minuutin askelin, joten lyhyempi jakso voi jäädä kahden askeleen väliin eikä koskaan tulla voimaan.",
@@ -1747,8 +1772,7 @@
       "heat_curve_out_of_range": "Tämä entiteetti lukee arvon oman ilmoitetun alueensa ulkopuolelta, joten sitä ei voi siirtää turvallisesti. Tarkista entiteetti ensin sen integraatiosta.",
       "heat_curve_entity_in_use": "Lämmityskäyrän siirtymäentiteettiin kirjoittaa jo optimoija toiseen tarkoitukseen (asetusarvo, venttiili, kompressori tai tila). Valitse jollekin niistä eri entiteetti.",
       "too_many_rooms": "Huonelämpömittareita voi luetteloida enintään 32.",
-      "too_many_fault_text_entities": "Vikatekstientiteettejä voi luetteloida enintään 4.",
-      "cop_entity_needs_power": "COP-anturi tarvitsee lämpöpumpun tehomittarin tai lämpöenergiamittarin lukemiensa painottamiseen. Aseta jompikumpi tai tyhjennä COP-anturi."
+      "too_many_fault_text_entities": "Vikatekstientiteettejä voi luetteloida enintään 4."
     },
     "abort": {
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",

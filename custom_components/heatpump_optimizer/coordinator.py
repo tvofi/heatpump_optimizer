@@ -5132,7 +5132,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         probe = reader.read(CONF_EXTERNAL_HEAT_ENTITY)
         if probe.ok and probe.value is not None:
             self._external_probe_stale_warned = False
-            return probe.value > 30.0
+            return extheat.reading_of(probe.value, probe.unit)
         if probe.stale:
             # Warned once per outage, not once per cycle: a probe that has
             # gone quiet stays quiet, and a line every five minutes for days
@@ -6644,8 +6644,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         # The pump's own water (#1067; ``flow_meter.observe_water``), after the
         # mode read its run state reads. Written every cycle INCLUDING the
         # unreadable case: ``observe_temps`` clears what it is not given.
-        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)),
-                      self._pump_signals, heat_energy.meter_of(self), self._measured_power, cooling=pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
+        observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals,
+                      heat_energy.meter_of(self), self._measured_power, pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
         self._check_pump_mode_expired()
         # The arbiter's own gate, wired here: the coordinator owns both
         # sides of the seam, so setpoint_check needs no import-time hook
@@ -10789,7 +10789,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def system_identification_active(self) -> bool:
         return self._sysid.active
 
-    def arm_system_identification(self, sweep: bool = False) -> str | None:
+    def arm_system_identification(self, sweep: bool = False) -> sysid.ArmCause | None:
         """Arm an experiment for the next suitable moment (``sweep``: the sweep button's); why not, else ``None``."""
         ctx = getattr(self, "_ctx", self)
         return sysid.arm_refusal(
