@@ -338,16 +338,15 @@ def observe_water(
     bias: Any, reader: Any, config: Any, running: bool | None = None, signals: Any = None,
     meter: Any = None, power_kw: float | None = None, cooling: bool = False,
 ) -> None:
-    """Fold this cycle's supply temperature, heat output, house-circuit heat
-    and COP reading into the flow-bias holder.
+    """Fold this cycle's supply temperature, heat output, house-circuit heat and COP reading into the flow-bias holder.
 
     ``running`` is the compressor's settled class and ``signals`` this cycle's
-    ``pump_signals`` read, whose duty :func:`metered_run` reads; ``cooling``
-    the pump's cooling mode, which :func:`read_house_heat_kw` refuses. On a
-    heat counter's ``meter`` the COP reading is weighed into the open span by
-    the cycle's electricity (``HeatEnergyMeter.cycle_elec_kwh`` of
-    ``power_kw``, the power entity's reading); never the commanded kW, the
-    inference a COP sensor replaces.
+    ``pump_signals`` read, whose duty :func:`metered_run` reads; ``cooling`` the
+    pump's cooling mode, which :func:`read_house_heat_kw` refuses. On a heat
+    counter's ``meter`` the COP reading is weighed into the open span by the
+    cycle's electricity (``HeatEnergyMeter.cycle_elec_kwh`` of ``power_kw``,
+    the power entity's reading); never the commanded kW, the inference a
+    COP sensor replaces.
     """
     temps = read_water_temps(reader)
     duty = None if signals is None else observed_duty(signals.mode.key, signals.mode_live)

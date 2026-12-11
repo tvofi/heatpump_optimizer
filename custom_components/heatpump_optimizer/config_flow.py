@@ -3525,8 +3525,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             cleaned = _clear_absent(flat, step_id, merged) if clear else flat
             if check is not None:
                 errors = await check(cleaned, current)
-            errors = (errors or _written_entity_collision(merged) or needs_probes(cleaned, current)
-                      or cop_entity_needs_power(cleaned, current) or house_meter_refusal(cleaned, current))
+            errors = errors or _written_entity_collision(merged) or needs_probes(cleaned, current) or house_meter_refusal(
+                cleaned, current) or cop_entity_needs_power(cleaned, current)
             if not errors:
                 return await self._save_or_menu(
                     house_meter_page(finish(cleaned, merged) if finish is not None else cleaned, current)
