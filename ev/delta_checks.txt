@@ -1,0 +1,14 @@
+review_carry.py 00a1fbe7fdb88571458b5b8e23247a99d4a99219 7fc9bb2231515828133c35b811283590240c69a8
+review_carry: 00a1fbe7f -> 7fc9bb223  main=origin/main
+  branch-only commits: 1
+  why: 0 of 1 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
+  7fc9bb223  Merge remote-tracking branch 'origin/main' into fix/r11-mutpin-comfort-band
+review_carry: CARRY
+merge-tree 00a1fbe7 fdb191b0 (auto-merge of the delta's parents):
+73c414bd26bee692402624f8d87636faf92eb3e7
+head tree: 73c414bd26bee692402624f8d87636faf92eb3e7
+merge-tree origin/main(fdb191b008458b883db67c305ad4d21565e58e38) head:
+73c414bd26bee692402624f8d87636faf92eb3e7
+rc=0
+roles diff merge-base...origin/main:
+(end)
