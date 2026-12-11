@@ -1,0 +1,71 @@
+
+=== Optimality floor ===
+
+-- two_zone=False
+ optimizer : cost   23.28  room 17.06-20.91  viol 0.000
+  ok   optimizer plan meets the comfort floor
+  ok   space base (two_zone=False): one finite schedule entry per horizon step
+  ok   space base (two_zone=False): every step inside the model's own power bounds
+  ok   space base (two_zone=False): the plan holds the comfort floor
+ greedy    : cost   23.28  room 17.06-20.91  viol 0.000
+  ok   greedy same-energy challenger does not rout the optimizer
+ random    : 0/300 comfort-safe perturbations cheaper; best   23.28
+  ok   no perturbation finds a materially cheaper comfort-safe plan
+  ok   the batched-FD jac reproduces scipy's own gradient path exactly
+  ok   space no-batch control (two_zone=False): one finite schedule entry per horizon step
+  ok   space no-batch control (two_zone=False): every step inside the model's own power bounds
+  ok   space no-batch control (two_zone=False): the plan holds the comfort floor
+
+-- two_zone=True
+ optimizer : cost   59.10  room 17.65-21.48  viol 0.000
+  ok   optimizer plan meets the comfort floor
+  ok   space base (two_zone=True): one finite schedule entry per horizon step
+  ok   space base (two_zone=True): every step inside the model's own power bounds
+  ok   space base (two_zone=True): the plan holds the comfort floor
+ greedy    : cost   57.85  room 17.30-21.57  viol 0.000
+  ok   greedy same-energy challenger does not rout the optimizer
+ random    : 2/300 comfort-safe perturbations cheaper; best   58.14
+  ok   no perturbation finds a materially cheaper comfort-safe plan
+ starved  : cost   64.92  viol 0.000
+  ok   the production iteration budget buys a materially better plan
+  ok   space starved-budget arm (two_zone=True): one finite schedule entry per horizon step
+  ok   space starved-budget arm (two_zone=True): every step inside the model's own power bounds
+  ok   space starved-budget arm (two_zone=True): the plan holds the comfort floor
+  ok   the batched-FD jac reproduces scipy's own gradient path exactly
+  ok   space no-batch control (two_zone=True): one finite schedule entry per horizon step
+  ok   space no-batch control (two_zone=True): every step inside the model's own power bounds
+  ok   space no-batch control (two_zone=True): the plan holds the comfort floor
+
+-- batched-FD jac on DHW-enabled solves (D9-01)
+Traceback (most recent call last):
+  File "/root/mut/m1/tests/optimality.py", line 235, in <module>
+    r_batch = o.optimize(inputs=solve_inputs(
+        initial_state=st,
+    ...<5 lines>...
+        start_time=start,
+    ))
+  File "/root/mut/m1/custom_components/heatpump_optimizer/optimizer.py", line 4763, in optimize
+    result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
+        self, space_pins, dhw_pins, repair_caps is not None))
+  File "/root/mut/m1/custom_components/heatpump_optimizer/optimizer.py", line 4755, in _solve
+    return self._optimize_with_dhw(horizon, planner)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/root/mut/m1/custom_components/heatpump_optimizer/optimizer.py", line 6051, in _optimize_with_dhw
+    shipped = _lowest_arm(self, arm_through, h.branch_descents)
+  File "/root/mut/m1/custom_components/heatpump_optimizer/optimizer.py", line 2157, in _lowest_arm
+    shipped = through(_BOTH, first)
+  File "/root/mut/m1/custom_components/heatpump_optimizer/optimizer.py", line 6023, in arm_through
+    space, status, best_score = space_of(optimal_dhw, None, first=first)
+                                ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/mut/m1/custom_components/heatpump_optimizer/optimizer.py", line 6002, in solve_space
+    return self._solve_space(
+           ~~~~~~~~~~~~~~~~~^
+        dhw_plan,
+        ^^^^^^^^^
+    ...<7 lines>...
+        *(() if arm == _BOTH and first is None else (arm, first)),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: HeatPumpOptimizer._solve_space() missing 1 required positional argument: 'objective_batch'
+rc=1
