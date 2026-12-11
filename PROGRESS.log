@@ -7,3 +7,4 @@
 1796903777 DONE blocked ea38194d class-open: d12 min-0 flow-setpoint idle-at-running-draw; probe/rev-4226-20408430 e96e8a67
 1796978027 HB alive
 1796978077 CKPT probe re-run at head: block reproduces snapshot 895045c3b25c
+1796978106 DONE verdict pushed: blocked 83b46847f8 class-open (min-0 uncapped threshold unresolved), probe/rev-4226-f4d2a18d a3a4f1045e
