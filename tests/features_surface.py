@@ -3904,14 +3904,17 @@ def _sk_key(entry_id):
     return f"{_tr_const.DOMAIN}_{entry_id}_slab_state"
 
 
-async def _sk_first_cycle(saved, floor_return=None, entry_id="sk"):
+async def _sk_first_cycle(saved, floor_return=None, entry_id="sk", power=False):
     """The slab after a setup's first cycle at _SK_T0, ``saved`` on disk beforehand (None: no record)."""
     _cm_storage._reset_store_disk()
     _tr_dt.freeze(_SK_T0)
     hass = _sk_hass(floor_return)
+    if power:  # the draw `_propagated_slab` replays from the setup's second cycle on
+        hass.states.set("sensor.power", _SkState("1.5", attributes={"unit_of_measurement": "kW"}))
     if saved is not None:
         await _SkStore(hass, 1, _sk_key(entry_id)).async_save(saved)  # as the first release writes it
-    entry = FakeEntry(data=_sk_data(floor_return), entry_id=entry_id)
+    data = {**_sk_data(floor_return), **({_tr_const.CONF_POWER_ENTITY: "sensor.power"} if power else {})}
+    entry = FakeEntry(data=data, entry_id=entry_id)
     assert await _sk_setup(_sk_integ, hass, entry)
     slab = _sk_ctx(entry.runtime_data)._current_state.slab_temperature
     await _sk_unload(_sk_integ, hass, entry)
@@ -3948,6 +3951,10 @@ for _sk_name, (_sk_doc, _sk_want) in _sk_rows.items():
     R.check(f"no floor-return sensor, saved slab state {_sk_name}: the first cycle seeds {_sk_want:.3f} "
             "(advanced by the model's own relaxation, else room + 1 K) (#4239)",
             abs(_sk_got - _sk_want) < 1e-9, f"slab {_sk_got!r}")
+
+_sk_powered = [_sk_run(doc, power=True) for doc in (None, _sk_saved(2))]
+R.check("a power entity mapped: the first cycle seeds the kept estimate, and room + 1 K with none saved (#4239)",
+        abs(_sk_powered[0] - _SK_SEED) < 1e-9 and abs(_sk_powered[1] - _sk_advanced(2)) < 1e-9, f"slab {_sk_powered}")
 
 # An accepted floor-return reading still wins: the first merge (70 % reading + 1 K,
 # 30 % model) reads the same with and without a saved state.
