@@ -1,0 +1,12 @@
+158a159,160
+> +          "heat_pump_duty_entity": "Igangværende drift",
+> +          "heat_pump_duty_entity": "Valgfrit. Pumpens driftstilstandssensor, som viser, hvilken opgave den udfører netop nu: opvarmning, varmt vand (hot_water), afrimning eller hvile (no_request). Lad den stå tom, hvis din pumpe ikke har en. Med Pumpens driftsstyring sat til Styr og varmt vand planlagt bliver en varmtvandsopvarmning, som pumpen selv har startet, holdt i den korteste varmtvandsperiode i stedet for at blive afbrudt af den næste skrivning til opvarmning, og den slutter, så snart denne sensor forlader varmt vand.",
+162a165,168
+> +          "heat_pump_duty_entity": "Käynnissä oleva toiminto",
+> +          "heat_pump_duty_entity": "Valinnainen. Pumpun toimintatila-anturi, joka kertoo, mitä tehtävää pumppu hoitaa juuri nyt: lämmitys, lämmin vesi (hot_water), sulatus tai lepo (no_request). Jätä tyhjäksi, jos pumpussasi ei ole sellaista. Kun Pumpun toimintatilan ohjaus on Ohjaus-asennossa ja lämmintä vettä on suunniteltu, pumpun itse aloittama käyttövesilataus saa jatkua lyhimmän käyttövesijakson ajan sen sijaan, että seuraava lämmityksen kirjoitus katkaisisi sen, ja se päättyy heti, kun tämä anturi lakkaa näyttämästä lämmintä vettä.",
+> +          "heat_pump_duty_entity": "Pågående drift",
+> +          "heat_pump_duty_entity": "Valgfritt. Pumpens driftstilstandssensor, som viser hvilken oppgave den utfører akkurat nå: oppvarming, varmtvann (hot_water), avriming eller hvile (no_request). La den stå tom hvis pumpen din ikke har en. Med Styring av pumpedrift satt til Styr og varmtvann planlagt får en varmtvannslading som pumpen selv startet fortsette den korteste varmtvannsperioden i stedet for å bli avbrutt av neste skriving for oppvarming, og den avsluttes så snart denne sensoren forlater varmtvann.",
+167a174,176
+> +    "health.input_heat_pump_duty_entity": "Käynnissä oleva toiminto",
+> +    "health.input_heat_pump_duty_entity": "Pågående drift",
+> +    "health.input_heat_pump_duty_entity": "Igangværende drift",
