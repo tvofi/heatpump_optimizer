@@ -6238,7 +6238,10 @@ function hourInRange(h, start, end) {
   return start === 0;
 }
 
-function clockInDemandWindow(t, windows) {
+/** Whether the clock at `t` is in a window. With `stepMin`, a window opens at
+ * the start of the plan step it falls in, as the plan binds it
+ * (`dhw_schedule.binding_windows`, #4242): 13:40 opens at 13:30. */
+function clockInDemandWindow(t, windows, stepMin = 0) {
   if (!windows || !windows.length) return false;
   const ms = typeof t === "number" ? t : Date.parse(t);
   if (!Number.isFinite(ms)) return false;
@@ -6247,7 +6250,9 @@ function clockInDemandWindow(t, windows) {
   const mon = d.getDay() === 0 ? 6 : d.getDay() - 1;
   for (const w of windows) {
     if (!daysNamed(w.days).includes(mon)) continue;
-    const start = hhmmToHour(w.start);
+    const typed = hhmmToHour(w.start);
+    const minutes = typed == null ? null : Math.round(typed * 60);
+    const start = minutes == null || !(stepMin > 0) ? typed : (minutes - (minutes % stepMin)) / 60;
     const end = hhmmToHour(w.end);
     if (start == null || end == null) continue;
     if (hourInRange(h, start, end)) return true;
@@ -6275,6 +6280,7 @@ function finiteProbe(probe) {
  * (collapse-after-heat) is not applied. */
 function overlayDhwDisplay(dhwFc, opts = {}) {
   const out = (Array.isArray(dhwFc) ? dhwFc : []).map((p) => ({ ...p }));
+  const stepMin = Math.round(forecastStepMs(out) / 60000);
   const probe = finiteProbe(opts.probe);
   const now = Number(opts.now);
   if (probe != null && Number.isFinite(now)) {
@@ -6305,7 +6311,7 @@ function overlayDhwDisplay(dhwFc, opts = {}) {
       if (p.dhw_temp_lo == null || p.dhw_temp == null || p.dhw_temp < W) {
         continue;
       }
-      if (!clockInDemandWindow(p.t, windows)) continue;
+      if (!clockInDemandWindow(p.t, windows, stepMin)) continue;
       p.dhw_temp_lo = Math.max(p.dhw_temp_lo, W);
     }
   }
