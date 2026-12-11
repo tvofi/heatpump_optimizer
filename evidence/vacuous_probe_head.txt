@@ -1,0 +1,2 @@
+VACUOUS-PROBE C LINE-REVERT UNMEASURED: custom_components/heatpump_optimizer/optimizer.py:6007 -- no result in the body for the line restored to its base text ('init_base,'); run it (--spec-out) and record killed-by or a disposition
+VACUOUS-PROBE: FAIL -- 1 changed production file(s); rule A 0, B 0, C 1 (1 line revert(s), 0 hand-owed)
