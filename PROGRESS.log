@@ -2,3 +2,4 @@
 1796978372 HB alive
 1796978779 CKPT mutants m1-m4 run: all killed; m5, finder probe base/head, env_drift running snapshot 422010e98575
 1796978976 HB alive
+1796979573 DONE blocked 9c0110ab69 class-open: flat two-zone guessdeep -0.173 on Haswell; verdict at probe/rev-4240-c05b515b 4f6731934b
