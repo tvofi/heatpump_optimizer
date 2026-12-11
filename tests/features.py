@@ -105378,6 +105378,7 @@ async def _hy_race():
                 break
             await _asyncio.sleep(0)
         await c.async_set_hybrid_source(enabled=True, refresh=False)
+        await boost_mod.session_restored(c)  # the restore has adopted what it read
     finally:
         _hy_disk.Store.async_load = real
     return _hy.flags_of(c), _hy_disk._DISK[key], bool(reads)
