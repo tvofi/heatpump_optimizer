@@ -65,16 +65,10 @@ PHASE_DONE = "done"
 PHASE_ABORTED = "aborted"
 
 #: The comfort allowance a default install gives the experiment, and the
-#: reference the confidence scores the achieved excursion against.
-#:
-#: It is a DESIGN constant on purpose. Scoring the achieved excursion against
-#: the *configured* bound (v6.3.3) made the confidence fall when the bound was
-#: widened: the same finished experiment, having gathered strictly more
-#: information, scored less because its allowance was larger. That inverted
-#: the whole point of the factor and shut the gate on every install that lifts
-#: the bound (D7-01's own positive control went from 4 of 8 admitted to 0 of
-#: 8). Against a fixed reference the factor is monotone in the excursion the
-#: room actually made, which is what identifiability depends on.
+#: reference the confidence scores the achieved excursion against. A DESIGN
+#: constant (D7-01): against the configured bound, an install that widens it
+#: would score the same experiment lower; against a fixed reference the factor
+#: is monotone in the excursion the room made, which identifiability rests on.
 DEFAULT_MAX_EXCURSION_C = 0.8
 
 #: How far under the allowance a two-zone step is sized (#1524). The sensor
@@ -654,13 +648,8 @@ def slab_mode_identifiability(params: ThermalParameters) -> tuple[bool, str]:
     recorded thermal power, so a slab-room fast mode slower than the
     protocol's shortest phase is MODELLED rather than required to settle.
     The one-state regression's predicate (``FAST_MODE_SETTLE_TAUS``) is not
-    this gate's requirement. Pricing the arm/adopt gate with it refused
-    every plant the integration ships — tau_fast 0.94-3.72 h against the
-    0.33 h bound is 0 of 360 preset-answer combinations, 0 of 80 derivable
-    presets, the item-18 button inert on every install the tree can produce
-    (finding #1329). That predicate lives where it is needed instead: the
-    cadence-gap fallback that would otherwise hand a slow-slab plant to the
-    one-state regression (:func:`slab_mode_one_state_identifiability`).
+    this gate's requirement (#1329): it gates the cadence-gap fallback
+    instead (:func:`slab_mode_one_state_identifiability`).
 
     What remains at arm time is the two-state rollout's own precondition:
     the configured ``(C_s, k_s)`` pair must be non-degenerate, or the fit
@@ -672,10 +661,7 @@ def slab_mode_identifiability(params: ThermalParameters) -> tuple[bool, str]:
     c_s = float(params.slab_thermal_mass)
     k_s = float(params.slab_heat_transfer)
     if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):
-        return False, (
-            "slab constants not configured; the two-state slab fit cannot "
-            "be seeded on this plant"
-        )
+        return False, ArmCause("slab_unconfigured")
     return True, "ok"
 
 
@@ -684,9 +670,7 @@ def slab_mode_one_state_identifiability(
 ) -> tuple[bool, str]:
     """Whether the ONE-STATE regression can read this plant (#991/#942).
 
-    The predicate #991 introduced, moved off the arm/adopt gate by #1329 --
-    which prices the two-state fit that actually runs there -- and kept at
-    its one remaining consumer: :meth:`SystemIdentification.identify_slab`'s
+    Its one consumer is :meth:`SystemIdentification.identify_slab`'s
     cadence-gap fallback, which reroutes to the one-state regression.
 
     The plant the optimizer simulates is two-state: heat lands in the slab
@@ -697,11 +681,9 @@ def slab_mode_one_state_identifiability(
     mode that cannot settle within the SHORTEST phase is still visibly
     two-state everywhere the fit looks — the relax rows carry slab
     discharge that a one-state model can only explain with a negative UA,
-    which is what the sign guards refuse. On every preset this integration
-    ships tau_fast = C_r·C_s/((C_r+C_s)·k_s) is 0.9–3.7 h against a
-    shortest phase of 1 h, so this predicate refuses them all — the right
-    answer for the ONE-STATE fit, and the reason it no longer gates the
-    two-state one.
+    which is what the sign guards refuse. Every shipped preset's tau_fast =
+    C_r·C_s/((C_r+C_s)·k_s) is 0.9–3.7 h against a 1 h shortest phase, so
+    this refuses them all, rightly for the ONE-STATE fit.
     """
     window = config.settle_hours + config.step_hours + config.relax_hours
     settle_band = min(config.settle_hours, config.step_hours, config.relax_hours)
@@ -1356,7 +1338,45 @@ def night_gains_prior_kw(plant: ThermalParameters, config: SysIdConfig) -> float
     ]))
 
 
-def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) -> str | None:
+#: Each part of an arm's cause, in English (R11-SEAM-REASON-TEXT-SPLICE).
+_ARM_CAUSE_TEXT = {
+    "converged": "house already converged",
+    "fit_recent": "ran {fit_days} days ago; waiting for the {fit_min_days} day minimum",
+    "probe_recent": "the ceiling probe ran {probe_days} days ago, waiting for the {probe_min_days} day minimum",
+    "running": "an experiment is already armed or running",
+    "sweep_no_flow": "no metered flow set-point to sweep",
+    "sweep_narrow": "the configured power band is too narrow to sweep",
+    "slab_unconfigured": "slab constants not configured; the two-state slab fit cannot be seeded on this plant",
+    "cannot_arm": "the experiment cannot be armed now",
+    "disabled": "disabled",
+}
+#: ``armable``'s composite refusals: a refused fit, and why the probe cannot run instead.
+_NO_FLOW = "no metered flow set-point to probe the ceiling on"
+_ARM_CAUSE_TEXT.update({f"{fit}_{probe}": _ARM_CAUSE_TEXT[fit] + sep + text for fit in ("converged", "fit_recent")
+                        for probe, sep, text in (("no_flow", ", and ", _NO_FLOW),
+                                                 ("probe_recent", "; ", _ARM_CAUSE_TEXT["probe_recent"]))})
+#: ``arm_refusal``'s causes, each translated as ``system_identification_not_armed_<key>``.
+ARM_REFUSAL_KEYS = ("running", "sweep_no_flow", "sweep_narrow", "slab_unconfigured", "cannot_arm", "converged_no_flow",
+                    "fit_recent_no_flow", "converged_probe_recent", "fit_recent_probe_recent")
+
+
+class ArmCause(str):
+    """Why an arm waits or was refused, in the English the result and log carry, keyed (``key``,
+    ``values``) so a press raises it in the user's language, as ``DHWWindowError.reason`` does."""
+
+    key: str
+    values: dict[str, str]
+
+    def __new__(cls, key: str, **values: str) -> ArmCause:
+        cause = super().__new__(cls, _ARM_CAUSE_TEXT[key].format(**values))
+        cause.key, cause.values = key, values
+        return cause
+
+    def __getnewargs_ex__(self) -> tuple[tuple[str], dict[str, str]]:  # a copy or pickle rebuilds from the key
+        return (self.key,), dict(self.values)
+
+
+def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) -> ArmCause | None:
     """Why the ceiling probe's clock refuses a run now, or ``None``.
 
     The clock is the store's newest PROBE sample, which persists, or the
@@ -1372,7 +1392,7 @@ def _probe_waits(probe: DrawRange, probe_run: datetime | None, now_s: float) -> 
     if since is None or (now_s - since) / 86400.0 >= wait:
         return None
     days = (now_s - since) / 86400.0
-    return f"the ceiling probe ran {days:.1f} days ago, waiting for the {wait:.0f} day minimum"
+    return ArmCause("probe_recent", probe_days=f"{days:.1f}", probe_min_days=f"{wait:.0f}")
 
 
 def armable(
@@ -1397,8 +1417,7 @@ def armable(
     Otherwise the ceiling probe first where the pump's top is unlearned and
     the probe's clock allows (R10-DRAW-MAP-EVIDENCE [CE] 2, owner ruling
     2026-11-14). The learned top sets every plan's booked level. The fit only
-    refines the house. An unconverged house used to keep the probe from
-    ever running. Then the fit while the house learner is unconverged and its
+    refines the house. Then the fit while the house learner is unconverged and its
     own clock allows; then the probe on its clock (``_probe_waits``). An
     install that cannot probe arms as it always did.
 
@@ -1415,30 +1434,30 @@ def armable(
     if why is None:
         return KIND_FIT, waits or ""
     if probe is None:
-        return None, f"{why}, and no metered flow set-point to probe the ceiling on"
+        return None, ArmCause(f"{why.key}_no_flow", **why.values)
     if waits is not None:
-        return None, f"{why}; {waits}"
+        return None, ArmCause(f"{why.key}_{waits.key}", **why.values, **waits.values)
     return KIND_PROBE, ""
 
 
-def _fit_waits(cfg: SysIdConfig, now: datetime, last_run: datetime | None, learner_samples: int) -> str | None:
+def _fit_waits(cfg: SysIdConfig, now: datetime, last_run: datetime | None, learner_samples: int) -> ArmCause | None:
     """Why the fit may not arm now, or ``None``: the house learner converged,
     or the fit's own clock waits."""
     if learner_samples >= cfg.converged_samples:
-        return "house already converged"
+        return ArmCause("converged")
     days = None if last_run is None else utc_elapsed_seconds(now, last_run) / 86400.0
     if days is None or days >= cfg.min_days_between_runs:
         return None
-    return f"ran {days:.1f} days ago; waiting for the {cfg.min_days_between_runs:.0f} day minimum"
+    return ArmCause("fit_recent", fit_days=f"{days:.1f}", fit_min_days=f"{cfg.min_days_between_runs:.0f}")
 
 
 def _sweep_armable(probe: DrawRange | None, sweep: Sequence[tuple[int, float]]) -> tuple[str | None, str]:
     """The sweep button's press: the sweep and its upper cost bound, every
     level at the band top, or why this install cannot run one."""
     if probe is None:
-        return None, "no metered flow set-point to sweep"
+        return None, ArmCause("sweep_no_flow")
     if len(sweep) < SWEEP_MIN_LEVELS:
-        return None, "the configured power band is too narrow to sweep"
+        return None, ArmCause("sweep_narrow")
     top_kw = max(kw for _rows, kw in sweep)
     return KIND_SWEEP, (
         f"up to {len(sweep) * CYCLE_HOURS * top_kw:.1f} kWh ({len(sweep)} levels of "
@@ -2230,22 +2249,13 @@ class SystemIdentification:
 
     # -- fitting ------------------------------------------------------------
 
-    # HARNESS-ONLY (#1395). The production call sequence never enters
-    # ``identify`` below: the coordinator always arms with a declared plant
-    # (``arm_system_identification`` passes ``_thermal_params``), so
-    # ``_finish`` routes every experiment production can finish to
-    # ``identify_slab``, and ``identify`` is entered zero times by that
-    # sequence. #1330 removed this method's last production route by refusing
-    # the cadence-gap fallback BY NAME rather than handing a slow-slab plant to
-    # the one-state regression. What reaches here is a harness that drives the
-    # state machine with no declared plant (round-3/4/5 D7 and D2 harnesses
-    # call it directly, and ``tests/features.py`` drives it through
-    # ``arm``/``step``), which is why the method is retained rather than
-    # deleted. ``tests/features.py`` pins both halves: the production sequence
-    # enters it zero times, the no-plant harness path enters it. That pin is
-    # BEHAVIOURAL, because a name-based scan cannot see this shape -- ``_finish``
-    # does reference ``identify`` by name, so ``tests/structure.py``'s
-    # ``dead_methods`` census correctly reads 0.
+    # HARNESS-ONLY (#1395, #1330). The coordinator always arms with a declared
+    # plant, so ``_finish`` routes every experiment production can finish to
+    # ``identify_slab`` and the production sequence enters ``identify`` zero
+    # times. A harness driving the state machine with no declared plant reaches
+    # it, which is why it is retained; ``tests/features.py`` pins both halves.
+    # The pin is BEHAVIOURAL: ``_finish`` names ``identify``, so
+    # ``tests/structure.py``'s ``dead_methods`` census correctly reads 0.
     def _usable_samples(self) -> list[Any]:
         """The samples both fits read: settling, step and relax, never the
         phases before the experiment holds its setpoint."""
@@ -2416,17 +2426,11 @@ class SystemIdentification:
         # norm keeps the solve honest; the correction and prior terms are
         # applied in the SAME scaled units.
         #
-        # D2-07: the data weight is GONE from this solve, because it only
-        # ever entered as a ratio against the prior's weight and cancels.
-        # v6.3.3 carried it explicitly as 1/max(s_noise, 1e-3) — and that
-        # floor is a bug with teeth: on a clean night s_noise is ~1e-15, the
-        # floor caps the data's weight at 1e3, and the prior it was supposed
-        # to out-weigh instead takes about a fifth of the near-collinear
-        # intercept direction. Measured on the audit's own null control, a
-        # noise-free window's UA went from +0.0000 to -1.58 %. Carrying the
-        # RATIO s_noise/prior_sd restores the documented intent — clean data
-        # out-weighs the prior and recovers the truth exactly — with no
-        # floor and no 1e9 to make the solve singular.
+        # D2-07: the data weight enters only as a ratio against the prior's
+        # weight, so the solve carries the RATIO s_noise/prior_sd: clean data
+        # out-weighs the prior and recovers the truth exactly, with no floor on
+        # s_noise (a 1e-3 floor moved a noise-free window's UA by -1.58 %) and
+        # no 1e9 to make the solve singular.
         col_scale = np.maximum(
             np.sqrt(np.mean(np.square(a), axis=0)), 1e-12
         )
@@ -2535,17 +2539,11 @@ class SystemIdentification:
         # The intercept's identifiability scales with how far ΔT actually
         # moved; R² cannot see that (a flat fit explains flat data well), so
         # the blend weight is tempered by the achieved excursion directly.
-        # D7-02: normalised by the default comfort allowance, not by a
-        # literal 2 °C — the comfort constraint caps the excursion at
-        # max_excursion_c (0.8 by default), so the old /2 divisor held every
-        # legal experiment at or below 0.4 here, and together with the /20
-        # row cap it kept the default protocol's confidence under the 0.3
-        # adoption gate on every install: the experiment could never be
-        # adopted at all (inert on target houses). Against the design
-        # reference, a protocol-maximal excursion earns 1.0 — and, unlike
-        # the configured bound v6.3.3 divided by, it stays monotone: an
-        # install that widens its allowance cannot score lower for the same
-        # room movement (see DEFAULT_MAX_EXCURSION_C).
+        # D7-02: normalised by the default comfort allowance, which caps the
+        # excursion, so a protocol-maximal excursion earns 1.0 and an install
+        # that widens its allowance cannot score lower for the same room
+        # movement (see DEFAULT_MAX_EXCURSION_C). A literal 2 °C held the
+        # default protocol under the 0.3 adoption gate on every install.
         #
         # D2-07: measured on the room's REAL movement. A drifting sensor
         # inflates the ΔT range with its own ramp, and crediting that as
@@ -2694,22 +2692,12 @@ class SystemIdentification:
             # A cadence gap breaks the rollout's state chain, and the answer
             # is NOT the one-state regression: the arm was granted on a
             # DECLARED two-state plant (see _finish), so identify() fits the
-            # model class this experiment exists to replace. #1329 made this
-            # fallback REACHABLE by admitting the arm on slow-slab plants and
-            # guarded it with the #991 predicate, on the premise that where
-            # the predicate passes the one-state regression "can read the
-            # plant". The audit measured that premise false (#1330): on the
-            # heavy_old preset the predicate passes at k_s x100, and the
-            # fallback then ADOPTS a one-state fit of the two-state plant at
-            # confidence 0.436 and +7.29 % UA bias (round-5 D7 harness,
-            # RESULT gap_settle_bias_heavy_old) -- the one-state regression
-            # is the model class the arm was declared against, so the
-            # substitution, not the gap, is the error. The predicate check
-            # stays FIRST, because its naming is right for the slow-slab
-            # plants it refuses and the #942 protection must survive
-            # verbatim; the path it admits
-            # is refused BY NAME instead, with a reason about the slab mode
-            # that caused it rather than about excitation.
+            # model class this experiment exists to replace: where the #991
+            # predicate passes (heavy_old at k_s x100), a one-state fit of the
+            # two-state plant was adopted at +7.29 % UA bias (#1330). The
+            # predicate check stays FIRST, its naming right for the slow-slab
+            # plants it refuses (#942); the path it admits is refused BY NAME,
+            # with a reason about the slab mode that caused it.
             self._slab_fit_used = False
             one_state_ok, one_state_why = slab_mode_one_state_identifiability(
                 float(cr0), float(slab_mass), float(slab_transfer), self.config
@@ -2839,13 +2827,13 @@ def arm_from_config(
 
 
 #: ``arm_refusal``'s answer when the options page has the experiment off.
-ARM_REFUSED_DISABLED = "disabled"
+ARM_REFUSED_DISABLED = ArmCause("disabled")
 
 
 def arm_refusal(
     ident: SystemIdentification, now: datetime, config: Any, plant: ThermalParameters,
     learner_samples: int, draw: DrawRange, sweep: bool = False,
-) -> str | None:
+) -> ArmCause | None:
     """``arm_from_config``, answering why nothing was armed (``None``: armed).
 
     The press that asked must hear a refusal (D10-s1-02): ``ARM_REFUSED_DISABLED``
@@ -2857,5 +2845,6 @@ def arm_refusal(
     if not config.system_identification_enabled:
         return ARM_REFUSED_DISABLED
     if ident.active:
-        return "an experiment is already armed or running"
-    return ident.result.reason or "the experiment cannot be armed now"
+        return ArmCause("running")
+    reason = ident.result.reason
+    return reason if isinstance(reason, ArmCause) and reason.key in ARM_REFUSAL_KEYS else ArmCause("cannot_arm")
