@@ -62,7 +62,7 @@ Error commanding compressor frequency: number.set_value failed
   ok   a frequency send that raises stamps no rate limit and records no command
   ok   a map answer above the configured maximum is written at the maximum; null control, one inside it unchanged
   ok   an unchanged ECL110 command at a step boundary publishes nothing; null controls, a non-boundary repeat and a changed boundary value each publish
-binary_sensor.pump_fault has reported a fault since 2026-12-10T21:55:39.718721+00:00: the optimizer stops actuating the pump until it clears
+binary_sensor.pump_fault has reported a fault since 2026-12-11T08:03:34.713965+00:00: the optimizer stops actuating the pump until it clears
   ok   a boundary displace the fault hold kept back is sent at the first boundary after the clear; null control, with no fault the same boundary value is sent once and then deduplicated
   ok   a re-cut re-lays the boost overlay, a cut by the optimizer does not
   ok   a transition that ran the step's tail does not publish again; null control, at a step already cut it publishes
@@ -209,6 +209,18 @@ No electricity price data available; skipping optimization until prices can be f
   ok   a modulating install's candidates are each re-solved once, inside their own runs box, and the winner's polish values no point its run already valued
   ok   an engaged fixed-speed solve commits through the stage with nothing to re-solve: every _best_runs call returns, and on each the re-solve had no level to move (None)
 
+-- R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source in the objective
+  ok   part 2: the source's fuel is priced inside the objective: free fuel runs the pump zero kWh, fuel dearer than any pump heat leaves the source idle and the pump running (#4001)
+  ok   part 2 null control: no source, or a source with no cost, is the solve without one: same plan bit for bit, no fuel and no source schedule (#4001)
+  ok   part 2: the fuel is never in predicted_cost, which stays the electricity the plan buys (#4001)
+  ok   part 2: the batch twin equals the scalar objective bit for bit per row with the source priced, and the source moves the objective of a schedule that leaves heat to it (#4001)
+  ok   part 2: the terminal refill is capped at the source's price where it is cheaper, and unchanged where it is dearer (#4001)
+  ok   part 2: the plan's end state is replayed with the source's heat, and the savings reference is the pump alone: no reference path reads the source (#4001)
+  ok   part 2: a step with no cost, or past the forecast, carries no source capacity and no cost; a capacity below zero is published as none, a cost below zero carries no capacity and no fuel; the terminal cap reads the last step's cost, and only where the source is on there (#4001)
+  ok   part 2: the hot-water solve path publishes the source's kW schedule and its fuel (#4001)
+  ok   part 2 D12 matrix: on every layout, valve mode, tank volume and PV row a zero-capacity source is the solve without one bit for bit, and free fuel never plans more pump kWh (#4001)
+  ok   part 2: the hot-water planner reads no source (pricing pump hot water against it is part 5) (#4001)
+
 -- the plan publishes each step's heat price: its price over the COP it planned (#4167)
   ok   each published space COP is the first COP the simulator prices that step at, under every COP source, a valve, two zones and a humidity forecast (#4167)
   ok   a humidity forecast moves the published space COP only through a learned defrost derate: with one it differs from the nameplate law, without one it equals it (#4201 verdict 56ec2387; null control)
@@ -244,4 +256,8 @@ No electricity price data available; skipping optimization until prices can be f
   ok   D12 row: the planned tank temperature moves the space COP iff a throttling valve makes it the flow (#4201)
   ok   D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)
 
-ALL 202 FEATURE CHECKS (PLAN SEAM) PASSED
+-- R11-MUTPIN-silent-mode: silent_mode.caps's first guard returns before the step walk
+  ok   on each bound of the first guard caps returns None before building the step grid
+
+ALL 213 FEATURE CHECKS (PLAN SEAM) PASSED
+EXIT 0

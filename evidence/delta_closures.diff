@@ -1,0 +1,321 @@
+diff --git a/tests/closures.json b/tests/closures.json
+index b3e777f8a0..d177badd30 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -298,8 +298,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -901,8 +904,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -1203,8 +1209,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -1648,8 +1657,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -1810,8 +1822,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -1857,8 +1872,6 @@
+    "docs/img/readme/how-it-works.png",
+    "docs/img/readme/mermaid-how-the-pieces-fit-dark.png",
+    "docs/img/readme/mermaid-how-the-pieces-fit.png",
+-   "docs/img/readme/mermaid-one-interval-dark.png",
+-   "docs/img/readme/mermaid-one-interval.png",
+    "docs/img/readme/mermaid-setup-flow-dark.png",
+    "docs/img/readme/mermaid-setup-flow.png",
+    "docs/img/readme/mermaid_figures.json",
+@@ -2246,8 +2259,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -2651,6 +2667,7 @@
+    "tools/audit/seat/state_docs.py",
+    "tools/audit/seat/tmp_paths.py",
+    "tools/audit/seat/topic_grammar.py",
++   "tools/audit/seat/verify_eight.py",
+    "tools/audit/text_ledger.py",
+    "tools/ci/alert_list.py",
+    "tools/ci/codescan_wait.py",
+@@ -2834,8 +2851,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -3054,8 +3074,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -3314,6 +3337,7 @@
+    "custom_components/heatpump_optimizer/grid_fee.py",
+    "custom_components/heatpump_optimizer/heat_curve.py",
+    "custom_components/heatpump_optimizer/heat_energy.py",
++   "custom_components/heatpump_optimizer/heat_price.py",
+    "custom_components/heatpump_optimizer/inputs.py",
+    "custom_components/heatpump_optimizer/issues.py",
+    "custom_components/heatpump_optimizer/learner_progress.py",
+@@ -3767,8 +3791,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -3923,8 +3950,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -4260,8 +4290,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -4674,8 +4707,11 @@
+    "custom_components/heatpump_optimizer/tariff.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/topology.py",
++   "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
++   "custom_components/heatpump_optimizer/translations/fi.json",
++   "custom_components/heatpump_optimizer/translations/nb.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/valve_store.py",
+    "custom_components/heatpump_optimizer/wear.py",
+@@ -6043,7 +6079,6 @@
+    "tools/audit/seat/topic_grammar.py",
+    "tools/audit/seat/unread.py",
+    "tools/audit/seat/verdict_audit.py",
+-   "tools/audit/seat/verify_eight.py",
+    "tools/policy/budget_raise_gate.py",
+    "tools/policy/figure_lint.mjs",
+    "tools/policy/fixtures/policy-rot/prepr/raise/bare-payments.md",
+@@ -6081,6 +6116,7 @@
+    "dev/audit/harnesses/classify_busy_domain.py",
+    "dev/audit/harnesses/climate_native_alias_realcore.py",
+    "dev/audit/harnesses/closing_keyword_ownership.py",
++   "dev/audit/harnesses/coil_wood_pairing.py",
+    "dev/audit/harnesses/cop_dither_fabric.py",
+    "dev/audit/harnesses/cop_duty_floor.py",
+    "dev/audit/harnesses/cop_scale_probe_sweep.py",
+@@ -6425,6 +6461,13 @@
+    "dev/audit/harnesses/r11_recut_dhw_step0_residual.py",
+    "dev/audit/harnesses/r11_relay_3358_skip.py",
+    "dev/audit/harnesses/r11_seam_config_silent_prefill.py",
++   "dev/audit/harnesses/r11_seam_docs/carry1_valve_target.py",
++   "dev/audit/harnesses/r11_seam_docs/comment_texts.py",
++   "dev/audit/harnesses/r11_seam_docs/contributing_table.py",
++   "dev/audit/harnesses/r11_seam_docs/d5s1_texts.py",
++   "dev/audit/harnesses/r11_seam_docs/mutants.py",
++   "dev/audit/harnesses/r11_seam_docs/png_content.py",
++   "dev/audit/harnesses/r11_seam_docs/ports.py",
+    "dev/audit/harnesses/r11_selftest_static_edge.py",
+    "dev/audit/harnesses/r11_shared_files_p2_mutants.sh",
+    "dev/audit/harnesses/r11_slot_floor_null.mjs",
+@@ -7770,7 +7813,7 @@
+   },
+   "tests/backtest.py": {
+    "rc": 0,
+-   "seconds": 201.1
++   "seconds": 90.4
+   },
+   "tests/block_duty.py": {
+    "rc": 0,
+@@ -7782,7 +7825,7 @@
+   },
+   "tests/boost_duration.py": {
+    "rc": 0,
+-   "seconds": 2.0
++   "seconds": 0.7
+   },
+   "tests/card.mjs": {
+    "rc": 0,
+@@ -7790,7 +7833,7 @@
+   },
+   "tests/card_drift.mjs": {
+    "rc": 0,
+-   "seconds": 10.6
++   "seconds": 4.3
+   },
+   "tests/config_flow_steps.py": {
+    "rc": 0,
+@@ -7802,7 +7845,7 @@
+   },
+   "tests/debug_collect.py": {
+    "rc": 0,
+-   "seconds": 3.2
++   "seconds": 1.4
+   },
+   "tests/deployment_shape.py": {
+    "rc": 0,
+@@ -7821,7 +7864,7 @@
+    "seconds": 67.5
+   },
+   "tests/entities.py": {
+-   "rc": 1,
++   "rc": 0,
+    "seconds": 2481.5
+   },
+   "tests/env_drift.py": {
+@@ -7838,7 +7881,7 @@
+   },
+   "tests/features_cycle.py": {
+    "rc": 0,
+-   "seconds": 1.5
++   "seconds": 0.7
+   },
+   "tests/features_inputs.py": {
+    "rc": 0,
+@@ -7846,7 +7889,7 @@
+   },
+   "tests/features_model.py": {
+    "rc": 0,
+-   "seconds": 2.3
++   "seconds": 6.9
+   },
+   "tests/features_plan.py": {
+    "rc": 0,
+@@ -7866,11 +7909,11 @@
+   },
+   "tests/golden.py": {
+    "rc": 0,
+-   "seconds": 1.1
++   "seconds": 0.5
+   },
+   "tests/guard_pins.py": {
+    "rc": 0,
+-   "seconds": 29.9
++   "seconds": 12.0
+   },
+   "tests/ha_contract.py": {
+    "rc": 0,
+@@ -7878,11 +7921,11 @@
+   },
+   "tests/harness_headers.py": {
+    "rc": 0,
+-   "seconds": 444.8
++   "seconds": 178.1
+   },
+   "tests/layout.py": {
+    "rc": 0,
+-   "seconds": 22.7
++   "seconds": 11.1
+   },
+   "tests/manual_plan.py": {
+    "rc": 0,
+@@ -7902,7 +7945,7 @@
+   },
+   "tests/plan_view.py": {
+    "rc": 0,
+-   "seconds": 2.3
++   "seconds": 1.1
+   },
+   "tests/solar_alignment.py": {
+    "rc": 0,
+@@ -7910,7 +7953,7 @@
+   },
+   "tests/stress.py": {
+    "rc": 0,
+-   "seconds": 1843.7
++   "seconds": 771.1
+   },
+   "tests/structure.py": {
+    "rc": 0,
+@@ -7918,7 +7961,7 @@
+   },
+   "tests/typing_ruler.py": {
+    "rc": 0,
+-   "seconds": 30.1
++   "seconds": 0.3
+   },
+   "tests/validate.py": {
+    "rc": 0,
