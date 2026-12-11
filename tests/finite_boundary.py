@@ -296,6 +296,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(off_restore._save(_off))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
+    run(_save_slab_state(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
@@ -530,6 +531,12 @@ async def _load_slab_state(coord):
     ctx = _coord_mod._ctx_of(coord)
     state = ctx._current_state
     state.slab_temperature = await slab_keep.async_first_seed(coord, _dt_util.now(), state, ctx._thermal_params)
+
+
+async def _save_slab_state(coord):
+    """Seed both fields: the live slab noted now, which the first note writes (#4239)."""
+    from heatpump_optimizer import slab_keep
+    await slab_keep.async_note_cycle(coord, _coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
 
 
 async def _save_fault_log(coord):
@@ -1367,6 +1374,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(off._save(held))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
+    run(_save_slab_state(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
@@ -2050,6 +2058,7 @@ def _a6_savers():
         "off_restore": lambda c: mod("off_restore")._save(mod("off_restore")._RECORDS[c.entry]),
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
+        "slab_state": _save_slab_state,
     }
 
 
