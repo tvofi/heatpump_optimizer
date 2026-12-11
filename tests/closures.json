@@ -7813,7 +7813,7 @@
   },
   "tests/backtest.py": {
    "rc": 0,
-   "seconds": 88.4
+   "seconds": 201.1
   },
   "tests/block_duty.py": {
    "rc": 0,
@@ -7833,7 +7833,7 @@
   },
   "tests/card_drift.mjs": {
    "rc": 0,
-   "seconds": 4.4
+   "seconds": 10.6
   },
   "tests/config_flow_steps.py": {
    "rc": 0,
@@ -7889,7 +7889,7 @@
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 7.1
+   "seconds": 6.9
   },
   "tests/features_plan.py": {
    "rc": 0,
@@ -7913,7 +7913,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 12.9
+   "seconds": 29.9
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7925,7 +7925,7 @@
   },
   "tests/layout.py": {
    "rc": 0,
-   "seconds": 9.1
+   "seconds": 22.7
   },
   "tests/manual_plan.py": {
    "rc": 0,
