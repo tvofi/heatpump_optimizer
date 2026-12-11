@@ -1,8 +1,0 @@
-At head 34d04081de0b7742f500926df6c9cb9ed73ddbd6 (detached worktree):
-PYTHONPATH=tests/hastub python3 tests/features_plan.py
-  ALL 221 FEATURE CHECKS (PLAN SEAM) PASSED   rc=0
-
-vacuous_probe.py (proto/vacuous-probe) --head 34d04081de --base 3fe682eb28 --body <PR body via REST>
-  VACUOUS-PROBE: PASS -- 6 changed production file(s); rule A 0, B 0, C 0 (5 line revert(s), 0 hand-owed)
-
-cloud-setup.sh --kernels python3 tests/features_plan.py: see kernels.txt
