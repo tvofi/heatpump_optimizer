@@ -38805,20 +38805,14 @@ R.check(
 )
 
 _ss_cold, _, _ = _ss_run([0.0, 0.0, 0.0])
-# The guess here is half the headroom, so `_unique_starts` keeps one of the
-# two; a single zone takes the thermostat's 0.20x seed and not its 0.35x one.
-_ss_deep = _ss_mod._price_ranked_start(
-    _ss_prices, float(np.sum(_ss_init)) * _ss_dt * _ss_mod._DEEP_LOW_ENERGY_START_FRACTION,
-    _ss_pmax, _ss_dt)
+# The guess is half the headroom (`_unique_starts` keeps one); one zone takes the thermostat's 0.20x seed, not its 0.35x one.
+_ss_deep = _ss_mod._price_ranked_start(_ss_prices, float(np.sum(_ss_init)) * _ss_dt * _ss_mod._DEEP_LOW_ENERGY_START_FRACTION, _ss_pmax, _ss_dt)
+_ss_st = [list(st) for st in _ss_calls[0]["starts"]] if _ss_calls else None
 R.check(
     "the first solve (no warm start) adds the structural seeds, the all-off "
     "start (D0-s3-02) and, last, the thermostat's 0.20x seed (D0-s1-01)",
-    len(_ss_calls) == 1 and len(_ss_calls[0]["starts"]) == 5
-    and [low for low, _ in _ss_calls[0]["bounds"]] in [list(st) for st in _ss_calls[0]["starts"]]
-    and list(_ss_calls[0]["starts"][-1]) == list(_ss_deep),
-    f"starts={[list(st) for st in _ss_calls[0]['starts']] if _ss_calls else None} — one "
-    f"start means the warm-start gate was inverted and the D0-01 seeds never ran; no "
-    f"all-zero start means the all-off start was dropped",
+    len(_ss_calls) == 1 and len(_ss_st) == 5 and [low for low, _ in _ss_calls[0]["bounds"]] in _ss_st and _ss_st[-1] == list(_ss_deep),
+    f"starts={_ss_st} — one start means the warm-start gate was inverted and the D0-01 seeds never ran; no all-zero start means the all-off start was dropped",
 )
 
 _ss_pin_h = _SsNS(
