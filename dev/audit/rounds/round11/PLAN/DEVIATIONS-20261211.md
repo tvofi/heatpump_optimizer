@@ -16,7 +16,7 @@ Recorded under `orchestrator.md` section 2b. The plan, its revision 7 and the ea
 | group | P3 builds part 3 whole | P3 builds P3a: state, store domain, the two switches, the freeze rows; inert in production, about 300-350 lines. P3B (after P3) makes the source reachable: options, D7 refusals, entity reads, interval replay, docs. P3C (after P3B) builds the surface: payload, sensor, describe_setup, price-panel series. | The P3 fixer's stop `aa5ed1231a` (BLOCKED.md on handoff-wip/r11-outside-hybrid-source-p3) measured part 3 at about 600-750 production and text lines. That is above the brief's 400-line stop before a line is written. Its split proposal leaves each part independently mergeable, with a null control: mode unconfigured gives byte-identical output. |
 | carries | P3 holds carries 0-12 | P3 keeps 3, 4, 9 and 10. P3B takes 0, 1, 2, 6, 7 and 8. P3C takes 5, 11 and 12 (moved verbatim). | As the proposal assigns them. |
 | edges | P4 after P3 | P4 after P3B; P3C may run beside P4 | The proposal's ordering. |
-| critical chain | outside #4001 | three serial parts in place of one | The orchestrator informed the owner in chat (ledger 09:13:53Z) and recommended accepting it: each part is smaller, and P3a fired at 09:1xZ. |
+| critical chain | outside #4001 | three serial parts in place of one | The orchestrator informed the owner in chat (ledger 09:13:53Z) and recommended accepting it: each part is smaller, and the P3a fixer is already fired (trig_01UxYGMn). |
 
 ## Deviation (ac): `R11-OUTSIDE-SLAB-STATE-KEPT` added (2026-12-11T07:54Z)
 
