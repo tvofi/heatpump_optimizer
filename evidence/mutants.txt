@@ -1,0 +1,7 @@
+head 2980dbab35146b27dfcccd3ab1094c1d4dd424ab, killing check: python3 -I tools/pr/depgraph.py --self-test (unmutated: 24 checks, 0 failed)
+MUTANT submit if: -> github.event_name != 'schedule'  rc=1 FAIL workflow: the daily run submits after check
+MUTANT needs: check deleted                          rc=1 FAIL workflow: the daily run submits after check
+MUTANT if: !cancelled() deleted                      rc=1 FAIL null control row (replace no-ops)
+MUTANT submit if: -> github.event_name == 'push'     rc=1 FAIL workflow: the daily run submits after check
+MUTANT if: -> success()                              rc=1 FAIL null control row (replace no-ops)
+MUTANT schedule trigger commented out (unchanged line) rc=0 SURVIVES
