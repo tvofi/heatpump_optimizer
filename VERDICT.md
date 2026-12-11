@@ -1,39 +1,41 @@
-Fix review: merge c20620060ce0824211cc92c8e70f0f1ab8b214ed
+Fix review: merge 57b47d4277ddeb37a7773bfbcf390796727bb7fe
 
-bus-nonce: 4d8fbc1cb6b4dbe0b2704b04de67a445
+bus-nonce: 9c42e43b80e70d3190f24ca7b36c84b1
 pending-ci: gate
 
-Round: first (review scope full, no prior reviewed head).
+Round: second. This is the delta over the reviewed head c20620060ce0824211cc92c8e70f0f1ab8b214ed (`review_carry.py`: FRESH-REVIEW, because `031df004` is not an automatic merge).
+
+## Notes
+
+- Note: stale-body: the body's opening mechanism bullet still says the nine keys are in "`strings.json`, en, sv and de". At this head they are in all six catalogues (da, fi and nb were added by `cae74654`), and `## Head` describes that correctly. Carry: dismissed: paperwork, the `## Head` section carries the fact
 
 ## Findings
 
-- Misrouted carry: roster item 707f90bc (`supply_hold.py` puts `pump_mode.ModeCapability.label`, a fixed English name, into `{mode}` for `pump_mode_cooling` and `pump_mode_cooling_kept` in sv and de; still present at this head at `supply_hold.py:275` and `:314`) was added to R11-SEAM-REASON-TEXT-SPLICE's `carry` at e9f4bd3c (2026-12-10T05:40Z). This PR opened at 2026-12-10T02:28Z, so the group had already handed off and could not receive a carry (finding-propagation.md: a group whose pull request is open is not carry_receivable). The seam is not in this diff and not in the body. It is a sibling seam of #3798's class that this PR's enumeration rule (button.py only) does not read. It is not this PR's block, and #3798 must not close on this merge while it is open. Carry: #3798
-- Follow-up: the day counts in the new sv and de messages (`{fit_days}`, `{probe_days}`) are formatted by `sysid` with a decimal point (`3.0`), where German usage writes `3,0`. Cosmetic: the numbers are digits, not English words, and the brief's control (cause rendered in the user's language) holds. Carry: dismissed: digits are not untranslated text; formatting numbers per locale is outside #3798's class
+- The previous verdict's carry to #3798 (`supply_hold.py`'s `{mode}` English label in sv and de) is unchanged by this delta. The body does not close #3798, so the carry still has its destination. Carry: #3798
 
 ## Evidence
 
-- Head: re-read from the PR via REST at review time, `c20620060ce0824211cc92c8e70f0f1ab8b214ed`, the same SHA measured (`ev/HEAD.txt`). Base, the merge base with origin/main: `b35557330c0567cb26266b2c537c520adde32d4e`. `dev/governance/roles/` has not changed on main since the merge base.
-- Merge check: `git merge-tree --write-tree origin/main <head>` exits 0 (`ev/merge_tree.txt`), so the head merges cleanly.
-- `VERSION`, `manifest.json`, `RELEASE_NOTES.md` and both claim files: the three-dot diff is empty (`ev/version_claims.txt`). The PR claims no golden drift.
-- Census at the head: `env PYTHONPATH=tests/hastub python3 tests/features_model.py` prints `ALL 162 FEATURE CHECKS (MODEL SEAM) PASSED` (`ev/features_model_head.txt`). Under `cloud-setup.sh --kernels` it is `red on none` across SkylakeX, Haswell, Sandybridge and Nehalem (`ev/kernels_features_model.txt`).
-- Null control, re-run: the base's `custom_components/` under this head's tests fails the census's precondition check (every key None), then raises `AttributeError ... _ARM_CAUSE_TEXT` (`ev/null_control_base.txt`). This matches the body.
+- Head: re-read via REST at review time, 57b47d4277ddeb37a7773bfbcf390796727bb7fe, the same SHA measured (`ev/HEAD.txt`, `ev/pr_head.txt`). Merge base: 9fcab2c0e8. `dev/governance/roles/` has not changed on main since the merge base.
+- Scope: the PR's own diff at the old head (three-dot from b3555733) was compared with the one at this head (three-dot from 9fcab2c0). They differ in four places:
+  - The nine `system_identification_not_armed_<key>` messages were added to `da.json`, `fi.json` and `nb.json`, in place of the `{reason}` splice key.
+  - The census in `tests/features_model.py` now reads every `translations/*.json` but en, with a precondition that sv and de are among them.
+  - The re-based `structure_budgets.json` lowerings.
+  - `closures.json` follows main.
+  The production delta is catalogue JSON only, with no Python line. It puts no already-reviewed code at a non-obvious risk, so the review does not widen.
+- Key parity: in all six catalogues, the nine keys equal `strings.json`'s nine, and the old `system_identification_not_armed` key is gone from all of them (`ev/key_parity.txt`).
+- Census at the head: `ALL 170 FEATURE CHECKS (MODEL SEAM) PASSED` (`ev/features_model_head.txt`).
+- Null control (body's claim, re-run): `031df004`'s da, fi and nb catalogues under the head's census print `1 of 170 FEATURE CHECKS (MODEL SEAM) FAILED` on the every-language rule (`ev/null_control_031df004.txt`). This matches the body.
+- Reviewer's hand mutants on the delta, each on a `git archive HEAD` copy (`ev/delta_mutants.txt`):
+  - D1: an English cause in fi. Census: 1 FAILED.
+  - D2: an nb key removed. Census: 1 FAILED.
+  - D4: a da message identical to en. Census: 1 FAILED.
+  - D5: the language set hard-coded to da, fi and nb, so sv and de are dropped. Census: 1 FAILED, because the precondition holds.
+  - D3: `{probe_days}` dropped from a da message. The census passes, but `tests/entities.py` fails `every translation names exactly the placeholders strings.json names [da:exceptions.system_identification_not_armed_converged_probe_recent.message]` (`ev/D3_entities.txt`, run by a sonnet worker under the frugal guard). D3 is killed.
+  - The worker's control run of the unmutated head through entities.py timed out on network stamp reads (`ev/head_entities.txt`). The other FAIL lines in the D3 run therefore have no clean control here. The placeholder-parity line is the only one keyed to the mutated text.
 - Vacuous probe (round note): `VACUOUS-PROBE: PASS -- 3 changed production file(s); rule A 0, B 0, C 0` (`ev/vacuous_probe.txt`).
-- Reviewer's own hand mutants, on a `git archive HEAD` copy, each restored afterwards:
-  - M1: `arm_refusal` always answers `cannot_arm`. Census: 2 of 162 FAILED.
-  - M2: `ArmCause` drops its `values`. Census: KeyError `fit_days`.
-  - M3: `probe_days` and `probe_min_days` values swapped. Census: PASSED (it survives there). `tests/features_actuation.py`: 2 of 124 FAILED (`ev/M3_features_actuation.txt`), so it is killed by the existing verbatim-text pins.
-  - M4: the `*_no_flow` composite becomes `cannot_arm`. Census: 1 FAILED.
-  - M5: `slab_unconfigured` becomes `cannot_arm`. Census: 1 FAILED.
-  - M6: `running` becomes `cannot_arm`. Census: 1 FAILED.
-  - B1: the press drops `**refused.values` from its placeholders. Press block (`features_block.py`, the body's span): 1 of 4 FAILED.
-  - B2: the press uses a fixed `cannot_arm` key. Press block: 1 of 4 FAILED.
-  - Press block on the unmutated head: ALL 4 PASSED.
-- Class enumeration: `armable`, `_sweep_armable`, `slab_mode_identifiability` and `arm`'s refusal returns were read at the head. Every path where `arm` sets a refusal result yields one of the nine `ARM_REFUSAL_KEYS`. `disabled` and `active` return before `result` is written, and `arm_refusal` answers those as `disabled` and `running`. `cannot_arm` is reached only from a result with no keyed cause. So the nine keys cover the population, and the body's button.py rule (5 sites, 4 filling `entry_ids` only) re-derives.
-- D12: the matrix rows (probe install present or absent, the power band, slab constants set or unset, converged or not, the fit and probe clocks, the switch) are the inputs the changed lines read. No changed line reads buffer, secondary heat, mixing valve, DHW, zones or cooling. No reachable row is untested.
-- Ratchet: `python3 tests/structure.py` prints `STRUCTURE RATCHET PASSED` (`ev/structure.txt`). The budget diff only lowers `class_excess_loc`, `max_method_loc` and `module_excess_loc`, so there is no raise. Those lowerings were paid by rewriting comment prose in `sysid.py` (history cut to the current rule). That is an earned reduction of the counted lines, not an instrument change.
-- Not re-derived: the body's `## Head` section quotes `class_excess_loc 16971` and `module_excess_loc 21557` for the `8ffbcd81` merge. The file at this head reads 16954 and 21548 after the later merge of main. Only structure.py's pass at this head was verified.
-- Mutation ledger: the moves (3 pins dropped for rewritten lines, 5 added) correspond to lines this diff rewrote. The heavy mutation lane is cited from CI, not re-run.
-- CI: `merge_train.py classify --pr 4219` printed `WAIT c20620060ce0824211cc92c8e70f0f1ab8b214ed pending: gate red: none` on every poll for about 30 minutes (`ev/classify_last.txt`). At the last read `tests / fast (3.14, 3/4)`, `tests / coverage` and `tests / closures` were still running. The heavy lanes are cited from CI, not re-run.
-- Reds outside the owed-reds set, so neither answered nor blocking:
-  - `tests / replay` failed on `synthetic-dhw-only.json: cycle_cost` with `cpu_ratio 2.381 over its budget 2.38` (`ev/replay_tail.txt`). This is a CPU-timing budget, and the diff touches only the press-time arm path.
-  - `tests / nightly-status` grades main.
+- Merge: `git merge-tree --write-tree origin/main <head>` exits 0 (`ev/merge_tree.txt`).
+- `VERSION`, `manifest.json`, `RELEASE_NOTES.md` and both claim files: the three-dot diff is empty (`ev/version_claims.txt`).
+- D12: the delta reaches no D12 axis. It is translation text and the census's language set, so no matrix row is owed.
+- The previous verdict's findings: the #3798 carry is unchanged (above). The decimal-format follow-up was dismissed and stays dismissed. da, fi and nb also format `{fit_days}` and the other day counts with a decimal point, in the same class as that dismissal.
+- Not re-derived: the re-based `structure_budgets.json` figures. Only the direction (lowerings only, no raise) was read from the diff. The heavy lanes are cited from CI.
+- CI: `merge_train.py classify 57b47d42… --pr 4219` printed `WAIT 57b47d4277ddeb37a7773bfbcf390796727bb7fe pending: gate red: none` on every run from 07:59 to 08:28Z, about 30 minutes (`ev/classify_log.txt`). The verdict is returned `pending-ci: gate`. There was no red at any read.

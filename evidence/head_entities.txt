@@ -1,0 +1,6 @@
+HEAD entities: stamp: read 1/4: HTTP Error 502: Bad Gateway; sleeping 5s
+HEAD entities: stamp: read 2/4: HTTP Error 500: Server Error; sleeping 15s
+HEAD entities: stamp: read 3/4: HTTP Error 503: Service Unavailable; sleeping 45s
+HEAD entities: stamp: read 1/4: HTTP Error 502: Bad Gateway; sleeping 5s
+HEAD entities: stamp: read 2/4: HTTP Error 502: Bad Gateway; sleeping 15s
+HEAD entities: stamp: read 3/4: HTTP Error 502: Bad Gateway; sleeping 45s
