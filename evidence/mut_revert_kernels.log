@@ -1,0 +1,14 @@
+1 of 213 FEATURE CHECKS (PLAN SEAM) FAILED
+2
+cloud-setup kernels: SkylakeX exit 1
+1 of 213 FEATURE CHECKS (PLAN SEAM) FAILED
+2
+cloud-setup kernels: Haswell exit 1
+1 of 213 FEATURE CHECKS (PLAN SEAM) FAILED
+2
+cloud-setup kernels: Sandybridge exit 1
+1 of 213 FEATURE CHECKS (PLAN SEAM) FAILED
+2
+cloud-setup kernels: Nehalem exit 1
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on SkylakeX Haswell Sandybridge Nehalem; not run none
+EXIT 1

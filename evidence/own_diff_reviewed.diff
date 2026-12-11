@@ -1,8 +1,8 @@
 diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
-index 54ab12eff9..53f99f046e 100644
+index 3e7bdce802..ed3de34895 100644
 --- a/custom_components/heatpump_optimizer/optimizer.py
 +++ b/custom_components/heatpump_optimizer/optimizer.py
-@@ -3978,6 +3978,7 @@ class HeatPumpOptimizer:
+@@ -4007,6 +4007,7 @@ class HeatPumpOptimizer:
          """Per-zone setpoints implied by a power schedule.
  
          Empty in single-zone mode, where there is only one setpoint series.
@@ -10,7 +10,7 @@ index 54ab12eff9..53f99f046e 100644
          """
          if not self.model.params.two_zone_enabled:
              return [], []
-@@ -3989,9 +3990,7 @@ class HeatPumpOptimizer:
+@@ -4018,9 +4019,7 @@ class HeatPumpOptimizer:
          for value in power:
              p_norm = _power_fraction(value, self.model.params)
              upper.append(round(float(self.config.min_temp + p_norm * span), 1))
@@ -110,22 +110,22 @@ index 0000000000..4625f418db
 @@ -0,0 +1 @@
 +- [#4148](https://github.com/tvofi/heatpump_optimizer/pull/4148) — **open**, R11-D17-lower-setpoint-max: the lower setpoint maximum behaves as documented (R11-D17-lower-setpoint-max)
 diff --git a/tests/closures.json b/tests/closures.json
-index 709b562543..d239fecd28 100644
+index f10c26a52f..b3e777f8a0 100644
 --- a/tests/closures.json
 +++ b/tests/closures.json
-@@ -4534,6 +4534,7 @@
-    "dev/audit/rounds/round10/D14/sweep_n_no_expiry.py",
+@@ -4703,6 +4703,7 @@
     "dev/audit/rounds/round10/D6/flow_claims.py",
     "dev/audit/rounds/round10/D8/verify_indep_active_now.py",
+    "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
 +   "dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py",
     "dev/audit/rounds/round3/D0/arms_decomposition.py",
     "dev/audit/rounds/round3/D0/budget_slack.py",
     "dev/audit/rounds/round3/D0/coopt_gate.py",
 diff --git a/tests/features_plan.py b/tests/features_plan.py
-index 4f6d0b89b5..da52158105 100644
+index cc15a4677b..79b1ae72d6 100644
 --- a/tests/features_plan.py
 +++ b/tests/features_plan.py
-@@ -3692,6 +3692,40 @@ R.check(
+@@ -3802,6 +3802,40 @@ R.check(
      f"{_sco_box}",
  )
  
@@ -167,11 +167,11 @@ index 4f6d0b89b5..da52158105 100644
  # The fixture is this script's own: a coordinator whose refresh reaches the
  # solve, with prices and weather for 48 h from the last whole hour.
 diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
-index 436155f96b..692beee719 100644
+index f82c340f53..1907286277 100644
 --- a/tests/golden/claimed_drift.txt
 +++ b/tests/golden/claimed_drift.txt
 @@ -67,6 +67,9 @@
- # v10.2.4: hybrid heat source, hot-water and card-chart fixes for installs without those parts, user-facing text fixes. The stamp empties the list; the
+ # v10.3.0: Heat price per plan step, house-circuit flow meter, wood cost in the saving. The stamp empties the list; the
  # next branch restates its own footprint, claims included.
  #
 +valve_storage_flat_prices # R11-D17-lower-setpoint-max: _zone_setpoints maps the lower zone onto [min_temp, max_temp] as the upper, no longer over span + 1.0, so every lower_setpoints leaf with planned power above the band's floor moves DOWN (toward upper_setpoints, never above max_temp); no other leaf moves (the plan, power and upper_setpoints byte-identical to the merge base, env_drift.py --all).
@@ -181,22 +181,25 @@ index 436155f96b..692beee719 100644
  # (option (a)): the move's margin is inside the noise band (objective rel
  # -1.2171e-03, deterministic on one box), so which runner sees it move is the
 diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
-index ed0b1295cf..ce2d57d698 100644
+index 9605f234f7..16b75833f9 100644
 --- a/tests/structure_budgets.json
 +++ b/tests/structure_budgets.json
 @@ -1,5 +1,5 @@
  {
-- "class_excess_loc": 16930,
-+ "class_excess_loc": 16929,
+- "class_excess_loc": 16983,
++ "class_excess_loc": 16982,
   "const_modules_over_50": 4,
   "coordinator_attrs": 133,
   "coordinator_multiassigned_attrs": 100,
-@@ -16,7 +16,7 @@
+@@ -16,9 +16,9 @@
   "max_method_loc": 373,
   "methods_over_150": 14,
   "methods_over_200": 6,
-- "module_excess_loc": 21483,
-+ "module_excess_loc": 21482,
+- "module_excess_loc": 21557,
++ "module_excess_loc": 21556,
   "name_kept_members": 38,
-  "recorded_at": "0dca3ae40a2b4215429fef610fdf3c5f73770c04",
-  "seam_cut_total": 414,
+- "recorded_at": "9a08a4a37fcdd532f353a47dbd260915ccba0f92",
++ "recorded_at": "12c3eaaad88b7e2aff3611950c2d1221aa88ada9",
+  "seam_cut_total": 415,
+  "unloaded_package_imports": 0
+ }

@@ -1,0 +1,6 @@
+closure tests/features_plan.py reaches custom_components/heatpump_optimizer/optimizer.py True
+closure tests/features_plan.py reaches tests/features_plan.py True
+closure tests/harness_headers.py reaches dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py True
+tests/golden/claimed_drift.txt ['tests/entities.py', 'tests/env_drift.py', 'tests/golden.py']
+tests/structure_budgets.json ['tests/entities.py', 'tests/structure.py']
+dev/programme/delivery/4148.md []

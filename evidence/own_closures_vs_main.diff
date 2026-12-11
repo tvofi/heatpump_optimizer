@@ -1,0 +1,48 @@
+diff --git a/tests/closures.json b/tests/closures.json
+index c39367c589..d177badd30 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -4739,6 +4739,7 @@
+    "dev/audit/rounds/round10/D6/flow_claims.py",
+    "dev/audit/rounds/round10/D8/verify_indep_active_now.py",
+    "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
++   "dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py",
+    "dev/audit/rounds/round3/D0/arms_decomposition.py",
+    "dev/audit/rounds/round3/D0/budget_slack.py",
+    "dev/audit/rounds/round3/D0/coopt_gate.py",
+@@ -7812,7 +7813,7 @@
+   },
+   "tests/backtest.py": {
+    "rc": 0,
+-   "seconds": 201.1
++   "seconds": 90.4
+   },
+   "tests/block_duty.py": {
+    "rc": 0,
+@@ -7832,7 +7833,7 @@
+   },
+   "tests/card_drift.mjs": {
+    "rc": 0,
+-   "seconds": 10.6
++   "seconds": 4.3
+   },
+   "tests/config_flow_steps.py": {
+    "rc": 0,
+@@ -7912,7 +7913,7 @@
+   },
+   "tests/guard_pins.py": {
+    "rc": 0,
+-   "seconds": 29.9
++   "seconds": 12.0
+   },
+   "tests/ha_contract.py": {
+    "rc": 0,
+@@ -7924,7 +7925,7 @@
+   },
+   "tests/layout.py": {
+    "rc": 0,
+-   "seconds": 22.7
++   "seconds": 11.1
+   },
+   "tests/manual_plan.py": {
+    "rc": 0,
