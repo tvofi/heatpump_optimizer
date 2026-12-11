@@ -524,6 +524,14 @@ async def _load_fault_log(coord):
     await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG))
 
 
+async def _load_slab_state(coord):
+    """The slab record's one reader, the first seed, installed as the first cycle installs it (#4239)."""
+    from heatpump_optimizer import slab_keep
+    ctx = _coord_mod._ctx_of(coord)
+    state = ctx._current_state
+    state.slab_temperature = await slab_keep.async_first_seed(coord, _dt_util.now(), state, ctx._thermal_params)
+
+
 async def _save_fault_log(coord):
     """Seed every field: two closed rows (one late, one with no code), the tally and an open row."""
     from heatpump_optimizer import fault_log
@@ -559,6 +567,7 @@ LOADERS = {
     "off_restore": lambda c: __import__("heatpump_optimizer.off_restore", fromlist=["x"])._armed_record(c.hass, c.entry),
     "room_history": lambda c: (lambda m: m._load(m._record_for(c)))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
+    "slab_state": _load_slab_state,
 }
 
 R.check(

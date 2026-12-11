@@ -206,6 +206,7 @@ custom_components/heatpump_optimizer/
 ├── presets.py            # Building archetypes to thermal parameters
 ├── external_heat.py      # Wood-furnace detection with hysteresis and decay
 ├── setpoint_check.py     # Disinfection set-point consistency: configured vs live
+├── slab_keep.py          # The slab estimate kept across an unload and a setup, its store, saved hourly and at unload
 ├── slab_seed.py          # Whether a floor-return reading may seed the slab estimate
 │
 │   # The pump's own account of itself
