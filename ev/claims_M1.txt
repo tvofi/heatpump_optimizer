@@ -1,0 +1,5 @@
+RESULT claims_true=122 claims
+RESULT claims_false=1 claims
+RESULT arch_map_missing=0 modules
+  FALSE          C112  strings.json + translations/*.json: every translation file carries exactly the keys strings.json declares
+rc=0

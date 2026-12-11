@@ -1,0 +1,12 @@
+diff --git a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+index 7c642de91b..bc7447fdb4 100644
+--- a/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
++++ b/custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js
+@@ -3380,7 +3380,6 @@ const STRINGS = {
+     "health.input_house_return_temp_entity": "Returtemperatur for huskretsen",
+     "health.input_grid_fee_entity": "Sensor for direkte avgift",
+     "health.input_heat_pump_backup_heater_entity": "Tilleggsvarme for rom",
+-    "health.input_heat_pump_duty_entity": "Pågående drift",
+     "health.input_heat_pump_capacity_limited_entity": "Kapasitetsbegrenset (nattmodus)",
+     "health.input_heat_pump_defrost_entity": "Avriming",
+     "health.input_heat_pump_dhw_booster_entity": "Booster for varmtvannsbereder",
