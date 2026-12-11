@@ -16,3 +16,4 @@
 1796982282 CKPT CMD 1 NOTE acked: will merge e6591256 after running mutation drives finish snapshot 1418cbe3118b
 1796982874 HB alive
 1796983480 HB alive
+1796983726 CKPT merged e6591256 (clean, drivers); re-running scoped gate snapshot 0b78abfb6c34
