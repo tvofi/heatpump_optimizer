@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/away.py:restore_override BOOLOP ad35d4d6",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "    unreadable = raw is not None and not isinstance(raw.get(\"migrated_helpers\", False), bool)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`unreadable = raw is not None or not isinstance(raw.get(\"migrated_helpers\", False), bool)`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=1."
+}
