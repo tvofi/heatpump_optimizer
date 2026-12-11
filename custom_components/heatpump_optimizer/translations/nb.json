@@ -541,8 +541,32 @@
     "system_identification_disabled": {
       "message": "Systemidentifisering er slått av for {entry_ids}: slå på \"Tillat et engangs måleeksperiment\" i alternativene for å aktivere det"
     },
-    "system_identification_not_armed": {
-      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: {reason}"
+    "system_identification_not_armed_running": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: et eksperiment er allerede aktivert eller i gang"
+    },
+    "system_identification_not_armed_sweep_no_flow": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: det finnes ikke noe turvannssettpunkt med målt strømning å kjøre gjennom"
+    },
+    "system_identification_not_armed_sweep_narrow": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: det konfigurerte effektbåndet er for smalt til en gjennomkjøring"
+    },
+    "system_identification_not_armed_slab_unconfigured": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: gulvplatens konstanter er ikke konfigurert; tilpasningen med to tilstander for gulvplaten kan ikke startes på dette anlegget"
+    },
+    "system_identification_not_armed_cannot_arm": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: eksperimentet kan ikke aktiveres nå"
+    },
+    "system_identification_not_armed_converged_no_flow": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: huset er allerede innlært, og det finnes ikke noe turvannssettpunkt med målt strømning å prøve taket med"
+    },
+    "system_identification_not_armed_fit_recent_no_flow": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: kjørte for {fit_days} dager siden; venter på minst {fit_min_days} dager, og det finnes ikke noe turvannssettpunkt med målt strømning å prøve taket med"
+    },
+    "system_identification_not_armed_converged_probe_recent": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: huset er allerede innlært; takprøven kjørte for {probe_days} dager siden, venter på minst {probe_min_days} dager"
+    },
+    "system_identification_not_armed_fit_recent_probe_recent": {
+      "message": "Systemidentifisering ble ikke aktivert for {entry_ids}: kjørte for {fit_days} dager siden; venter på minst {fit_min_days} dager; takprøven kjørte for {probe_days} dager siden, venter på minst {probe_min_days} dager"
     },
     "simulate_plan_failed": {
       "message": "Hva-hvis-simuleringen kunne ikke kjøre for {entry_ids}"

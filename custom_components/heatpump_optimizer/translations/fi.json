@@ -541,8 +541,32 @@
     "system_identification_disabled": {
       "message": "Järjestelmän tunnistus on pois päältä kohteelle {entry_ids}: ota asetuksissa käyttöön \"Salli kertaluonteinen mittauskoe\" virittääksesi sen"
     },
-    "system_identification_not_armed": {
-      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: {reason}"
+    "system_identification_not_armed_running": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: koe on jo viritetty tai käynnissä"
+    },
+    "system_identification_not_armed_sweep_no_flow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: ei ole mitattua menoveden asetusarvoa, jolla pyyhkäistä"
+    },
+    "system_identification_not_armed_sweep_narrow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: määritetty tehoalue on liian kapea pyyhkäisyyn"
+    },
+    "system_identification_not_armed_slab_unconfigured": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: lattialaatan vakioita ei ole määritetty; laatan kahden tilan sovitusta ei voi alustaa tässä laitoksessa"
+    },
+    "system_identification_not_armed_cannot_arm": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: koetta ei voi virittää nyt"
+    },
+    "system_identification_not_armed_converged_no_flow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: talo on jo opittu, eikä ole mitattua menoveden asetusarvoa, jolla kattoa voisi koetella"
+    },
+    "system_identification_not_armed_fit_recent_no_flow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: ajettiin {fit_days} päivää sitten; odotetaan {fit_min_days} päivän vähimmäisaikaa, eikä ole mitattua menoveden asetusarvoa, jolla kattoa voisi koetella"
+    },
+    "system_identification_not_armed_converged_probe_recent": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: talo on jo opittu; kattokoe ajettiin {probe_days} päivää sitten, odotetaan {probe_min_days} päivän vähimmäisaikaa"
+    },
+    "system_identification_not_armed_fit_recent_probe_recent": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: ajettiin {fit_days} päivää sitten; odotetaan {fit_min_days} päivän vähimmäisaikaa; kattokoe ajettiin {probe_days} päivää sitten, odotetaan {probe_min_days} päivän vähimmäisaikaa"
     },
     "simulate_plan_failed": {
       "message": "Mitä jos -simulaatiota ei voitu ajaa kohteelle {entry_ids}"

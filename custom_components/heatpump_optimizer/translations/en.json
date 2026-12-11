@@ -541,8 +541,32 @@
     "system_identification_disabled": {
       "message": "System identification is turned off for {entry_ids}: turn on \"Allow a one-off measurement experiment\" in the options to arm it"
     },
-    "system_identification_not_armed": {
-      "message": "System identification was not armed for {entry_ids}: {reason}"
+    "system_identification_not_armed_running": {
+      "message": "System identification was not armed for {entry_ids}: an experiment is already armed or running"
+    },
+    "system_identification_not_armed_sweep_no_flow": {
+      "message": "System identification was not armed for {entry_ids}: no metered flow set-point to sweep"
+    },
+    "system_identification_not_armed_sweep_narrow": {
+      "message": "System identification was not armed for {entry_ids}: the configured power band is too narrow to sweep"
+    },
+    "system_identification_not_armed_slab_unconfigured": {
+      "message": "System identification was not armed for {entry_ids}: slab constants not configured; the two-state slab fit cannot be seeded on this plant"
+    },
+    "system_identification_not_armed_cannot_arm": {
+      "message": "System identification was not armed for {entry_ids}: the experiment cannot be armed now"
+    },
+    "system_identification_not_armed_converged_no_flow": {
+      "message": "System identification was not armed for {entry_ids}: house already converged, and no metered flow set-point to probe the ceiling on"
+    },
+    "system_identification_not_armed_fit_recent_no_flow": {
+      "message": "System identification was not armed for {entry_ids}: ran {fit_days} days ago; waiting for the {fit_min_days} day minimum, and no metered flow set-point to probe the ceiling on"
+    },
+    "system_identification_not_armed_converged_probe_recent": {
+      "message": "System identification was not armed for {entry_ids}: house already converged; the ceiling probe ran {probe_days} days ago, waiting for the {probe_min_days} day minimum"
+    },
+    "system_identification_not_armed_fit_recent_probe_recent": {
+      "message": "System identification was not armed for {entry_ids}: ran {fit_days} days ago; waiting for the {fit_min_days} day minimum; the ceiling probe ran {probe_days} days ago, waiting for the {probe_min_days} day minimum"
     },
     "simulate_plan_failed": {
       "message": "The what-if simulation could not run for {entry_ids}"
