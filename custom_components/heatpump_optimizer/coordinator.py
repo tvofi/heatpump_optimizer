@@ -6692,7 +6692,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 state.lower_floor_temperature = state.room_temperature
             if seed is not None:
                 state.slab_temperature = seed
-            elif self.slab_keep.at is None:
+            elif self.slab_keep.noted is None:
                 state.slab_temperature = await self.slab_keep.async_first_seed(dt_util.now(), state, _ctx_of(self)._thermal_params)
         await self.slab_keep.async_note_cycle(state.slab_temperature, dt_util.now())
         _ctx_of(self).publish(self, state)

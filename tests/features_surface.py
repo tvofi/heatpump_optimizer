@@ -4002,6 +4002,19 @@ async def _sk_notes(stamps_min):
     return disk
 
 
+async def _sk_unreadable():
+    """The first seed when the store's read raises: room + 1 K, never a raise out of the cycle."""
+    keep = _sk.SlabKeep(FakeHass(), "sk_unreadable")
+
+    async def _raise():
+        raise OSError("disk unreadable")
+    keep.store.async_load = _raise
+    return await keep.async_first_seed(_SK_T0, _sk_state, _sk_p1)
+
+
+R.check("a store whose read raises restores nothing: the first seed is room + 1 K (#4239)",
+        asyncio.run(_sk_unreadable()) == _SK_SEED, "")
+
 R.check("the write cadence: a note at the instant of the last write, or inside the hour, writes nothing; one an hour on, "
         "or behind a clock set back, writes (#4239)",
         asyncio.run(_sk_notes((0, 0, 59, 60, 30))) == [22.0, 22.0, 22.0, 25.0, 26.0],
