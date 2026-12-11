@@ -30,3 +30,4 @@
 1796941904 CKPT mutation re-run, claim three-way, self-tests done; polling classify snapshot d1dddc9a287c
 1796942016 DONE verdict merge 35c993fb pushed to probe/rev-4148-0fee1fe5 (a895409b); head since moved to 372817bf by ci: merge main, review_carry CARRY
 1796976579 HB alive
+1796976706 CKPT delta read: closures.json own-diff checked snapshot 50e50048e044
