@@ -23,3 +23,4 @@
 1796943425 HB alive
 1796943577 DONE verdict merge 4ae5f6d3 (carries to 8d9c0cb2), pending-ci; pushed probe/rev-4223-6344fe97 1d6fee9c
 1796972143 HB alive
+1796972462 CKPT delta reviewed: i18n mutants killed, vacuous probe PASS; polling CI snapshot d7a6b0ebed49
