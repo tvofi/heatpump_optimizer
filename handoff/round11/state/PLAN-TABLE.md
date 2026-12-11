@@ -373,7 +373,7 @@ gantt
 | R11-MUTPIN-config-flow | D3 | 1 | done | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/config_flow.py (owner order, "Start 1-3", 2026-12-05; mutpin box b08 at 004f30d3f5, kit dispatch/... |  |
 | R11-MUTPIN-comfort-band | D3 | 1 | in-progress | - | opus/opus | - | Mutation test debt for custom_components/heatpump_optimizer/comfort_band.py (owner order, "Start 1-3", 2026-12-05; mutpin box b06 at 004f30d3f5, kit dispatch... |  |
 | R11-D12-TWOZONE-NO-LOWER-LEARNER | CORE | 1 | not-started | - | opus/opus | - | Design first (a product choice, not a gate): on a two-zone model with the indoor entity mapped and no lower-floor sensor, the house learner's house_heat_loss... |  |
-| R11-D4-WHATIF-REFUSED-TEXT | CORE | 1 | not-started | **#3798** | opus/opus | - | Closes issue #3798's last open site. |  |
+| R11-D4-WHATIF-REFUSED-TEXT | CORE | 1 | in-progress | **#3798** | opus/opus | - | Closes issue #3798's last open site. |  |
 | R11-DOCS-HEAT-CURVE-EVIDENCE | DOCS | 1 | not-started | - | opus/opus | - | Outside evidence on #3299 (credit the reporter by name, as the carry says): docs/heat-curve.md's stored-curve-parameter paragraph marks the return-target for... |  |
 
 ## ETA
