@@ -529,8 +529,32 @@
     "system_identification_disabled": {
       "message": "Systemidentifikation er slået fra for {entry_ids}: slå \"Tillad et enkeltstående måleeksperiment\" til i indstillingerne for at aktivere den"
     },
-    "system_identification_not_armed": {
-      "message": "Systemidentifikation blev ikke aktiveret for {entry_ids}: {reason}"
+    "system_identification_not_armed_running": {
+      "message": "Systemidentifikation blev ikke aktiveret for {entry_ids}: et eksperiment er allerede aktiveret eller i gang"
+    },
+    "system_identification_not_armed_sweep_no_flow": {
+      "message": "Systemidentifikation blev ikke aktiveret for {entry_ids}: der er intet fremløbssætpunkt med målt gennemstrømning at gennemløbe"
+    },
+    "system_identification_not_armed_sweep_narrow": {
+      "message": "Systemidentifikation blev ikke aktiveret for {entry_ids}: det konfigurerede effektbånd er for smalt til en gennemløbning"
+    },
+    "system_identification_not_armed_slab_unconfigured": {
+      "message": "Systemidentifikation blev ikke aktiveret for {entry_ids}: gulvpladens konstanter er ikke konfigureret; tilpasningen med to tilstande for gulvpladen kan ikke startes på dette anlæg"
+    },
+    "system_identification_not_armed_cannot_arm": {
+      "message": "Systemidentifikation blev ikke aktiveret for {entry_ids}: eksperimentet kan ikke aktiveres nu"
+    },
+    "system_identification_not_armed_converged_no_flow": {
+      "message": "Systemidentifikation blev ikke aktiveret for {entry_ids}: huset er allerede indlært, og der er intet fremløbssætpunkt med målt gennemstrømning at afprøve loftet med"
+    },
+    "system_identification_not_armed_fit_recent_no_flow": {
+      "message": "Systemidentifikation blev ikke aktiveret for {entry_ids}: kørte for {fit_days} dage siden; venter på mindst {fit_min_days} dage, og der er intet fremløbssætpunkt med målt gennemstrømning at afprøve loftet med"
+    },
+    "system_identification_not_armed_converged_probe_recent": {
+      "message": "Systemidentifikation blev ikke aktiveret for {entry_ids}: huset er allerede indlært; loftprøven kørte for {probe_days} dage siden, venter på mindst {probe_min_days} dage"
+    },
+    "system_identification_not_armed_fit_recent_probe_recent": {
+      "message": "Systemidentifikation blev ikke aktiveret for {entry_ids}: kørte for {fit_days} dage siden; venter på mindst {fit_min_days} dage; loftprøven kørte for {probe_days} dage siden, venter på mindst {probe_min_days} dage"
     },
     "simulate_plan_failed": {
       "message": "What-if-simuleringen kunne ikke køre for {entry_ids}"
