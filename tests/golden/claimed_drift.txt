@@ -67,7 +67,7 @@
 # v10.3.1: Translations fi/nb/da, per-record store loaders, buffer naming, lower-floor learner gate. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-start_below_band  # #4183 P2 (R11-NIGHTLY-COLD-RANK): the DHW solve runs the all-off plan as an undescended arm of _lowest_arm, ranked last against the descended plan, in place of main's in-stage path. Direction, origin/main e6591256e9 vs head in one environment (env_drift.py --all): compressor_starts 5 -> 4, deferred_energy_cost -13.581852 -> -13.579716.
+start_below_band  # #4183 P2 (R11-NIGHTLY-COLD-RANK): the DHW solve runs the all-off plan as an undescended arm of _lowest_arm, ranked last against the descended plan, in place of main's fifth start, which the descent refined. Direction, origin/main e6591256e9 vs head in one environment (env_drift.py --all): compressor_starts 5 -> 4, deferred_energy_cost -13.581852 -> -13.579716.
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the
