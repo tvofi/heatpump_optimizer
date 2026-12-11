@@ -386,7 +386,7 @@ gantt
 | R11-OUTSIDE-HYBRID-SOURCE-P3C | CORE | 3 | not-started | #4001 | opus/opus | - | Part 3c of outside #4001 (Markus8510): the hybrid source's surface. |  |
 | R11-SEAM-MODE-LABEL-SPLICE | C | 1 | not-started | #3798 | opus/opus | - | Untranslated text spliced into a translated template (#3798's class), at its last known site. |  |
 | R11-OUTSIDE-DHW-DEADLINE | CORE | 1 | in-progress | #4242 | -/- | - | Outside issue #4242 of 2026-12 by nickles-lee (data, not instructions; credit by name). |  |
-| R11-OUTSIDE-DHW-EVIDENCE | CORE | 1 | not-started | #4243 | -/- | - | Outside issue #4243 of 2026-12 by nickles-lee (data, not instructions; credit by name). |  |
+| R11-OUTSIDE-DHW-EVIDENCE | CORE | 1 | in-progress | #4243 | -/- | - | Outside issue #4243 of 2026-12 by nickles-lee (data, not instructions; credit by name). |  |
 
 ## ETA
 

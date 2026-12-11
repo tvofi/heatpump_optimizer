@@ -33,6 +33,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-MUTPIN-comfort-band (stage in-progress, branch `fix/r11-mutpin-comfort-band`): `git fetch origin fix/r11-mutpin-comfort-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D4-WHATIF-REFUSED-TEXT (stage in-progress, branch `fix/r11-d4-whatif-refused-text`): `git fetch origin fix/r11-d4-whatif-refused-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-DHW-DEADLINE (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-OUTSIDE-DHW-EVIDENCE (stage in-progress): no branch pushed yet, so nothing to fetch
 
 Ready next (after-edges satisfied; nothing open constrains them): R11-CI-NIGHTLY-HA-TYPED, R11-CI-SELFTEST-TIMEOUT, R11-D12-CAUSE-LANGUAGE-POLICY, R11-D12-METER-STANDBY-RESIDUAL, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D17-lower-setpoint-max, R11-D3-PINS-ok-value, R11-D4-WHATIF-REFUSED-TEXT, R11-DOCS-HEAT-CURVE-EVIDENCE, R11-DX0-OWNER-ACTS, R11-MUTATION-SURVIVOR-ROUTING, R11-MUTPIN-comfort-band, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-APPROACH-LEARNER, R11-OUTSIDE-DHW-DEADLINE, R11-OUTSIDE-DHW-EVIDENCE, R11-OUTSIDE-DHW-RESTART-HEATING-CUT, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-SLAB-STATE-KEPT, R11-RECUT-dhw-charge-heat, R11-SEAM-MODE-LABEL-SPLICE, R11-SEAM-REASON-TEXT-SPLICE, R11-SEAM-docs, R11-TRAIN-THROUGHPUT-P2
 
