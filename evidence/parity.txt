@@ -1,0 +1,6 @@
+da.json missing 0 extra 0 placeholder-mismatch 0 [] [] []
+de.json missing 0 extra 0 placeholder-mismatch 0 [] [] []
+en.json missing 0 extra 0 placeholder-mismatch 0 [] [] []
+fi.json missing 0 extra 0 placeholder-mismatch 0 [] [] []
+nb.json missing 0 extra 0 placeholder-mismatch 0 [] [] []
+sv.json missing 0 extra 0 placeholder-mismatch 0 [] [] []

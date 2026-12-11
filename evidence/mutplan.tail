@@ -1,5 +1,0 @@
-  ok   D12 row: the planned tank temperature moves the space COP iff a throttling valve makes it the flow (#4201)
-  ok   D12 row: a hot-water tank publishes a hot-water COP on every install with one, none without (#4201)
-
-ALL 210 FEATURE CHECKS (PLAN SEAM) PASSED
-rc=0
