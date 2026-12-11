@@ -657,6 +657,11 @@ INERT_EXCEPT = (
     # owed_unactioned's reader (the cap line, the design-review line), so that self-test reads it;
     # ci_predict's self-test-reads arm names it UNDER-SCOPED. Same route as owed_watch.py.
     "tools/audit/seat/owed_unactioned.py",
+    # R11-HOTFIX-CLOSURES-VERIFY-EIGHT: tests/entities.py parses verify_eight.py's `worker`
+    # to pin that it mutates early_cutoff.py only through source_swapped (0cd09e404c), so
+    # every run reads it. inert_reads alone left it UNDER-SCOPED: `check` compares a
+    # recording against the closure list only. Same route as owed_watch.py.
+    "tools/audit/seat/verify_eight.py",
     # R11-INSTR-head-readiness part E: the tick imports open_driver.py at load (`odrv`), so that
     # self-test reads it; ci_predict's self-test-reads arm names it UNDER-SCOPED, at the merge base
     # too. Same route as owed_watch.py.
@@ -827,14 +832,12 @@ INERT_EXCEPT = (
     "docs/img/brand/coffee.svg",
     # R10-README-GRAPHICS: the Marketplace arm of tests/doc_claims.py opens the manifest and hashes each mermaid
     # figure it names, light and dark, to refuse a block or a PNG that moved without the other. Same route as coffee.svg above:
-    # the docs/ prefix stays INERT, and the eight files move to doc_claims.py's recorded closure.
+    # the docs/ prefix stays INERT, and the six files move to doc_claims.py's recorded closure.
     "docs/img/readme/mermaid_figures.json",
     "docs/img/readme/mermaid-how-the-pieces-fit.png",
     "docs/img/readme/mermaid-setup-flow.png",
-    "docs/img/readme/mermaid-one-interval.png",
     "docs/img/readme/mermaid-how-the-pieces-fit-dark.png",
     "docs/img/readme/mermaid-setup-flow-dark.png",
-    "docs/img/readme/mermaid-one-interval-dark.png",
     "docs/img/readme/how-it-works-dark.png",
     "dev/programme/rosters/wave-r10-groups.json",
     # R10-ARCH-DOCS-WIRING: the card-figure arm opens the page-figure record and
