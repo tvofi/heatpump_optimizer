@@ -9,3 +9,4 @@
 1796974701 DONE stopped on orchestrator STOP; verdict seat-stopped pushed to probe/rev-4235-e24aac4c at 9246d5b2
 1796979219 HB alive
 1796979315 CKPT packet rendered; classify RED (edit-run gate deferral) snapshot 63e08873637a
+1796979406 CKPT content verified; record_row automerge refuses #4164 (GROUP_TAIL lowercase) snapshot 81a19f886822
