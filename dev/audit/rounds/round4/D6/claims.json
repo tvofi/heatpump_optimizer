@@ -965,9 +965,9 @@
  {
   "id": "C108",
   "source": "README.md + docs/*.md",
-  "claim": "every relative link resolves (106 links)",
+  "claim": "every relative link resolves (111 links)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "106 links, broken=[], of which removed-by-the-export=[]",
+  "result": "111 links, broken=[], of which removed-by-the-export=[]",
   "verdict": "true",
   "truth": ""
  },
@@ -1003,16 +1003,16 @@
   "source": "strings.json + translations/*.json",
   "claim": "every translation file carries exactly the keys strings.json declares",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "languages=['de', 'en', 'sv'], missing={'de': 0, 'en': 0, 'sv': 0}, extra={'de': 0, 'en': 0, 'sv': 0}",
+  "result": "languages=['da', 'de', 'en', 'fi', 'nb', 'sv'], missing={'da': 0, 'de': 0, 'en': 0, 'fi': 0, 'nb': 0, 'sv': 0}, extra={'da': 0, 'de': 0, 'en': 0, 'fi': 0, 'nb': 0, 'sv': 0}",
   "verdict": "true",
   "truth": ""
  },
  {
   "id": "C113",
   "source": "README.md",
-  "claim": "entity names are translated into English, Swedish and German",
+  "claim": "entity names are translated into 6 languages (English, Swedish, German, Finnish, Norwegian Bokm\u00e5l and Danish)",
   "command": "PYTHONPATH=tests/hastub python3 dev/audit/rounds/round4/D6/claims.py",
-  "result": "documented=['de', 'en', 'sv'] measured=['de', 'en', 'sv']",
+  "result": "documented=['da', 'de', 'en', 'fi', 'nb', 'sv'] measured=['da', 'de', 'en', 'fi', 'nb', 'sv']",
   "verdict": "true",
   "truth": ""
  },
