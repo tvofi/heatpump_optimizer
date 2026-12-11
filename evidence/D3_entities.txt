@@ -1,0 +1,6 @@
+D3 entities: Traceback (most recent call last):
+D3 entities: AttributeError: 'FakeCoordinator' object has no attribute 'entry'
+D3 entities:   FAIL every translation names exactly the placeholders strings.json names  [da:exceptions.system_identification_not_armed_converged_probe_recent.message]
+D3 entities:   FAIL a3:orjson  [1 failed HA json_bytes; first: ['sensor.x:ValueError:orjson rejects non-finite floats']]
+D3 entities:   FAIL a5:pages_ok  [raised=['learning:KeyError'] missing=['init', 'advanced', 'setup_overview', 'comfort', 'hot_water', 'tuning'] extra=[] not-save-or-menu=['learning:raise']]
+D3 entities:   FAIL hb:changed_save  [max gap 10.0 ms over 50 tick(s), bound 1000 ms; 0 dump(s); reloaded=True (want True); raised KeyError: x]

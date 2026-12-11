@@ -1,3 +1,3 @@
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 162 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 170 FEATURE CHECKS (MODEL SEAM) PASSED

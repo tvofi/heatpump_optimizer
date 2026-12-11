@@ -1,0 +1,7 @@
+en==strings True 9
+da.json equal
+de.json equal
+en.json equal
+fi.json equal
+nb.json equal
+sv.json equal
