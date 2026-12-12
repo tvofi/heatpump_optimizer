@@ -9271,7 +9271,7 @@ def settings_of(flow, translations=None):
     """``settings_index.index`` over this flow's entry, as the two steps call it."""
     entry = flow._entry
     return settings_index.index(
-        config_flow._OPTION_PAGES, config_flow._OPTION_FIELDS, config_flow._page_schema,
+        config_flow._OPTION_PAGES, config_flow._page_schema,
         options_catalogue("en") if translations is None else translations,
         flow._current, flow.hass, [dict(entry.data), dict(entry.options)])
 
@@ -9601,6 +9601,49 @@ async def options_settings_index_perturbed():
           len(diff) == 1 and diff[0][1].endswith(f"[{const.CONF_DHW_SETPOINT}]: 52.5"), str(diff))
 
 
+async def options_settings_text_layout():
+    """The text page's headings, a non-ASCII value, and a failed load's log."""
+    R.section("options: the text page's page and section headings (#4244)")
+    room = "sensor.kök_värme"
+    flow, *_ = fresh_options(pre_options={const.CONF_ROOM_TEMPERATURE_ENTITIES: [room]})
+    catalogue = options_catalogue("en")
+    text, lines = text_lines(await with_catalogue(catalogue, lambda: flow.async_step_all_settings(None)))
+    base = f"component.{const.DOMAIN}.options.step."
+    menu_of = {p.step: p.menu for p in config_flow._OPTION_PAGES}
+    want, page, section = [], None, None
+    for s in settings_of(flow, catalogue):
+        if s.step != page:
+            page, section = s.step, None
+            title = catalogue[f"{base}{s.step}.title"]
+            behind = catalogue.get(f"{base}init.menu_options.{menu_of[s.step]}")
+            want.append(f"# {behind} > {title}" if behind else f"# {title}")
+        if s.section and s.section != section:
+            section = s.section
+            want.append(f"## {s.section}")
+    got = [line for line in text.splitlines() if line.startswith("#")]
+    check("opt_all_settings", "happy",
+          "one heading per page, behind 'Advanced settings' on the advanced menu, and one per section, in order",
+          got == want and any(line.startswith("# Advanced settings > ") for line in got)
+          and any(line.startswith("## ") for line in got), f"{len(got)} vs {len(want)}: {got[:4]}")
+    check("opt_all_settings", "happy", "a non-ASCII value prints as written, not escaped",
+          lines.get(const.CONF_ROOM_TEMPERATURE_ENTITIES, "").endswith(f'["{room}"]'),
+          lines.get(const.CONF_ROOM_TEMPERATURE_ENTITIES, "absent"))
+    records = []
+    handler = logging.Handler(logging.DEBUG)
+    handler.emit = records.append
+    logger = logging.getLogger(settings_index.__name__)
+    logger.addHandler(handler)
+    level = logger.level
+    logger.setLevel(logging.DEBUG)
+    try:
+        await with_catalogue(RuntimeError("no catalogue"), lambda: flow.async_step_all_settings(None))
+    finally:
+        logger.removeHandler(handler)
+        logger.setLevel(level)
+    check("opt_all_settings", "error", "a failed translation load is logged with its traceback",
+          any(r.exc_info and isinstance(r.exc_info[1], RuntimeError) for r in records), str(len(records)))
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -9663,6 +9706,7 @@ async def main() -> int:
     await options_settings_index_languages()
     await options_settings_index_private()
     await options_settings_index_perturbed()
+    await options_settings_text_layout()
     stored_options_of_the_wrong_type()
     await helper_boundaries()
 

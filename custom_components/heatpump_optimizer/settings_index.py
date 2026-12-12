@@ -34,7 +34,7 @@ from homeassistant.helpers.translation import async_get_translations
 from .const import CONF_AFTER_SAVE, DOMAIN
 
 if TYPE_CHECKING:
-    from homeassistant.config_entries import ConfigFlowResult, OptionsFlow
+    from homeassistant.config_entries import ConfigFlowResult
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,9 +48,6 @@ FIND_STEP: Final = "find_setting"
 TEXT_STEP: Final = "all_settings"
 _NO_MATCH: Final = "no_setting_found"
 
-#: A page's schema for this configuration: ``config_flow._page_schema``.
-SchemaOf = Callable[[str, dict[str, Any], HomeAssistant], vol.Schema]
-
 
 class Setting(NamedTuple):
     """One field a page shows, as the find page and the text page print it."""
@@ -63,8 +60,6 @@ class Setting(NamedTuple):
     description: str
     #: The redacted value as text; empty when nothing is stored or pre-filled.
     value: str
-    #: The value is the default the page pre-fills, not a stored one.
-    default: bool
 
 
 async def load_translations(hass: HomeAssistant, flow_type: str) -> dict[str, str]:
@@ -106,7 +101,7 @@ def _leaves(schema: vol.Schema) -> list[tuple[str | None, Any]]:
     return out
 
 
-def _raw(marker: Any, current: Mapping[str, Any]) -> tuple[Any, bool]:
+def _raw(marker: Any, current: Mapping[str, Any]) -> Any:
     """The stored value, else the default the page pre-fills, else ``None``.
 
     A suggested value is never taken: it is a probe's guess shown in an empty
@@ -114,11 +109,11 @@ def _raw(marker: Any, current: Mapping[str, Any]) -> tuple[Any, bool]:
     """
     stored = current.get(str(marker))
     if stored not in (None, "", [], {}):
-        return stored, False
+        return stored
     default = getattr(marker, "default", vol.UNDEFINED)
     if default is vol.UNDEFINED:
-        return None, False
-    return default() if callable(default) else default, True
+        return None
+    return default() if callable(default) else default
 
 
 def _text(value: Any) -> str:
@@ -129,47 +124,42 @@ def _text(value: Any) -> str:
 
 def index(
     pages: Sequence[Any],
-    rows: Sequence[Any],
-    schema_of: SchemaOf,
+    schema_of: Callable[[str, dict[str, Any], HomeAssistant], vol.Schema],
     translations: Mapping[str, str],
     current: dict[str, Any],
     hass: HomeAssistant,
     sources: Sequence[Mapping[str, Any]],
 ) -> list[Setting]:
-    """Every field each registry page shows for ``current``, redacted.
+    """Every field each page of ``pages`` (``_OPTION_PAGES``) shows for
+    ``current``, redacted.
 
-    ``pages`` and ``rows`` are the options flow's ``_OPTION_PAGES`` and
-    ``_OPTION_FIELDS``: a page with no row (the overview, Quick setup, the
-    reset, the find and text pages) has no settings of its own. ``sources``
-    are the entry's data and options; the raw values never leave this
-    function except through ``diagnostics.redacted``.
+    ``schema_of`` is ``config_flow._page_schema``: a page with no registry
+    row (the overview, Quick setup, the reset, the find and text pages)
+    renders only the after-save choice there, so it lists nothing.
+    ``sources`` are the entry's data and options; the raw values never leave
+    this function except through ``diagnostics.redacted``.
     """
     from .diagnostics import redacted  # the download's passes; not loaded with the flow
 
     base = f"component.{DOMAIN}.options.step."
-    found: list[tuple[str, str, str | None, str, str, str, Any, bool]] = []
+    found: list[Setting] = []
+    printed: list[dict[str, Any]] = []
     for page in pages:
-        if not any(row.step == page.step for row in rows):
-            continue
         step = f"{base}{page.step}."
         title = translations.get(f"{step}title") or page.label
         for section, marker in _leaves(schema_of(page.step, current, hass)):
             key = str(marker)
             path = f"{step}sections.{section}." if section else step
-            found.append((page.step, title, section and (translations.get(f"{path}name") or section), key,
-                          translations.get(f"{path}data.{key}") or key,
-                          translations.get(f"{path}data_description.{key}") or "", *_raw(marker, current)))
+            found.append(Setting(page.step, title, section and (translations.get(f"{path}name") or section), key,
+                                 translations.get(f"{path}data.{key}") or key,
+                                 translations.get(f"{path}data_description.{key}") or "", ""))
+            printed.append({key: _raw(marker, current)})
     # One single-key map per line, so the key pass redacts a ``TO_REDACT``
     # line whatever the source of its value, and the value pass removes what
     # those lines and the home coordinates hold from every other line.
-    printed = [{key: value} for _s, _p, _g, key, _l, _d, value, _f in found]
     home = {"latitude": hass.config.latitude, "longitude": hass.config.longitude}
     shown = redacted({"settings": printed}, [*sources, printed, home])["settings"]
-    return [
-        Setting(step, title, section, key, label, description, _text(line[key]), default)
-        for (step, title, section, key, label, description, _v, default), line
-        in zip(found, shown, strict=True)
-    ]
+    return [s._replace(value=_text(shown[i][s.key])) for i, s in enumerate(found)]
 
 
 def matches(settings: Sequence[Setting], text: str) -> list[Setting]:
@@ -199,14 +189,11 @@ def render(settings: Sequence[Setting], menus: Mapping[str, str]) -> str:
     return "```text\n" + "\n".join(lines).strip("\n") + "\n```"
 
 
-Step = Callable[["OptionsFlow", dict[str, Any] | None], Awaitable["ConfigFlowResult"]]
-
-
-async def _settings(flow: Any, pages: Sequence[Any], rows: Sequence[Any],
-                    schema_of: SchemaOf) -> tuple[list[Setting], dict[str, str]]:
+async def _settings(flow: Any, pages: Sequence[Any],
+                    schema_of: Callable[..., vol.Schema]) -> tuple[list[Setting], dict[str, str]]:
     translations = await load_translations(flow.hass, "options")
     entry = flow._entry
-    settings = index(pages, rows, schema_of, translations, flow._current, flow.hass,
+    settings = index(pages, schema_of, translations, flow._current, flow.hass,
                      [dict(entry.data), dict(entry.options)])
     menus = {page.step: translations.get(f"component.{DOMAIN}.options.step.init.menu_options.{page.menu}", "")
              for page in pages}
@@ -222,7 +209,8 @@ def _pages(settings: Sequence[Setting], text: str) -> dict[str, str]:
             for step, title in titles.items()}
 
 
-def find_step(pages: Sequence[Any], rows: Sequence[Any], schema_of: SchemaOf) -> Step:
+def find_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
+              ) -> Callable[[Any, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
     """The find page's step: a dropdown of every setting that also takes free
     text. A picked setting, or text, shows a menu of the pages holding a
     match, each naming the matching settings; its row opens that page's own
@@ -231,7 +219,7 @@ def find_step(pages: Sequence[Any], rows: Sequence[Any], schema_of: SchemaOf) ->
     first menu."""
 
     async def step(flow: Any, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        settings, _menus = await _settings(flow, pages, rows, schema_of)
+        settings, _menus = await _settings(flow, pages, schema_of)
         errors: dict[str, str] = {}
         if user_input is not None:
             text = str(user_input.get(FIND_FIELD) or "").strip()
@@ -250,7 +238,8 @@ def find_step(pages: Sequence[Any], rows: Sequence[Any], schema_of: SchemaOf) ->
     return step
 
 
-def text_step(pages: Sequence[Any], rows: Sequence[Any], schema_of: SchemaOf) -> Step:
+def text_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
+              ) -> Callable[[Any, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
     """The text page's step: every current setting as one block to read and
     copy. Saves nothing and offers no after-save choice; a submit returns to
     the first menu."""
@@ -258,7 +247,7 @@ def text_step(pages: Sequence[Any], rows: Sequence[Any], schema_of: SchemaOf) ->
     async def step(flow: Any, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return await flow.async_step_init()
-        settings, menus = await _settings(flow, pages, rows, schema_of)
+        settings, menus = await _settings(flow, pages, schema_of)
         return flow.async_show_form(step_id=TEXT_STEP, data_schema=vol.Schema({}),
                                     description_placeholders={TEXT_PLACEHOLDER: render(settings, menus)})
 

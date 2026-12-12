@@ -3554,8 +3554,8 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
         return await self._menu("advanced", self._ADVANCED_MENU)
 
     # #4244: the cross-page view of these pages is ``settings_index``'s.
-    async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _OPTION_FIELDS, _page_schema)
-    async_step_all_settings = settings_index.text_step(_OPTION_PAGES, _OPTION_FIELDS, _page_schema)
+    async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _page_schema)
+    async_step_all_settings = settings_index.text_step(_OPTION_PAGES, _page_schema)
 
     async def async_step_setup_overview(
         self, user_input: dict[str, Any] | None = None
