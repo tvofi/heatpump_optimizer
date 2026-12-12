@@ -11,3 +11,4 @@
 1797113259 CKPT body updated; scoped prepr running snapshot cfe09a32809d
 1797113330 HB alive
 1797113367 DONE Evaluation: 0af993a485; builder gap clears at roster-branch merge, review-sha gap at reviewer approval
+1797113400 DONE Evaluation: 0af993a485; wip ref delete refused (proxy 403)
