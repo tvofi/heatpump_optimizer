@@ -1,0 +1,62 @@
+
+=== Feature modules: the plan seam ===
+
+-- R11-D0-COMBI-DHW-BREACH-PRICE: the score candidates rank on prices the walk's hot-water shortfall
+  ok   the hot-water breach price is the cost LP's slack price on each step's gap beyond SHORTFALL_K
+  ok   the cost LP's slack is priced by shortfall_price: free slack buys no hot water, the LP's price heats the tank
+  ok   dhw_floor_breach_c is the worst of hot_water_gaps, clipped at zero: 0.4 K under at worst, 0.0 when held
+  ok   combi store at 0 C: the published plan is the candidate least under its hot-water requirement (null: unpriced, the hold candidate further under it ships)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, no buffer)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, 750 l buffer behind a valve)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (combi enabled, no buffer)
+  ok   the solve times itself on the module's clock: 1000.0 ms published and logged on both paths; a hot-water solve yields 0.002 s first, at its LP-to-gradient seam, and a space-only solve does not
+
+ALL 8 BREACH PRICE SECTION CHECKS PASSED
+cloud-setup kernels: SkylakeX exit 0
+
+=== Feature modules: the plan seam ===
+
+-- R11-D0-COMBI-DHW-BREACH-PRICE: the score candidates rank on prices the walk's hot-water shortfall
+  FAIL the hot-water breach price is the cost LP's slack price on each step's gap beyond SHORTFALL_K  [1400.0 4900.0]
+  ok   the cost LP's slack is priced by shortfall_price: free slack buys no hot water, the LP's price heats the tank
+  ok   dhw_floor_breach_c is the worst of hot_water_gaps, clipped at zero: 0.4 K under at worst, 0.0 when held
+  ok   combi store at 0 C: the published plan is the candidate least under its hot-water requirement (null: unpriced, the hold candidate further under it ships)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, no buffer)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, 750 l buffer behind a valve)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (combi enabled, no buffer)
+  ok   the solve times itself on the module's clock: 1000.0 ms published and logged on both paths; a hot-water solve yields 0.002 s first, at its LP-to-gradient seam, and a space-only solve does not
+
+1 of 8 BREACH PRICE SECTION CHECKS FAILED
+cloud-setup kernels: Haswell exit 1
+
+=== Feature modules: the plan seam ===
+
+-- R11-D0-COMBI-DHW-BREACH-PRICE: the score candidates rank on prices the walk's hot-water shortfall
+  ok   the hot-water breach price is the cost LP's slack price on each step's gap beyond SHORTFALL_K
+  ok   the cost LP's slack is priced by shortfall_price: free slack buys no hot water, the LP's price heats the tank
+  ok   dhw_floor_breach_c is the worst of hot_water_gaps, clipped at zero: 0.4 K under at worst, 0.0 when held
+  ok   combi store at 0 C: the published plan is the candidate least under its hot-water requirement (null: unpriced, the hold candidate further under it ships)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, no buffer)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, 750 l buffer behind a valve)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (combi enabled, no buffer)
+  ok   the solve times itself on the module's clock: 1000.0 ms published and logged on both paths; a hot-water solve yields 0.002 s first, at its LP-to-gradient seam, and a space-only solve does not
+
+ALL 8 BREACH PRICE SECTION CHECKS PASSED
+cloud-setup kernels: Sandybridge exit 0
+
+=== Feature modules: the plan seam ===
+
+-- R11-D0-COMBI-DHW-BREACH-PRICE: the score candidates rank on prices the walk's hot-water shortfall
+  ok   the hot-water breach price is the cost LP's slack price on each step's gap beyond SHORTFALL_K
+  ok   the cost LP's slack is priced by shortfall_price: free slack buys no hot water, the LP's price heats the tank
+  ok   dhw_floor_breach_c is the worst of hot_water_gaps, clipped at zero: 0.4 K under at worst, 0.0 when held
+  ok   combi store at 0 C: the published plan is the candidate least under its hot-water requirement (null: unpriced, the hold candidate further under it ships)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, no buffer)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (separate store, 750 l buffer behind a valve)
+  ok   no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced (combi enabled, no buffer)
+  ok   the solve times itself on the module's clock: 1000.0 ms published and logged on both paths; a hot-water solve yields 0.002 s first, at its LP-to-gradient seam, and a space-only solve does not
+
+ALL 8 BREACH PRICE SECTION CHECKS PASSED
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on Haswell; not run none
+rc=1

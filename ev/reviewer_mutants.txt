@@ -1,0 +1,12 @@
+Reviewer mutants, each applied to the head worktree at 627bdeebade3b68db66de9e29359aea4df0365b9, run, restored (git status clean after each):
+1. optimizer.py:6025 drop "+ hot_water_breach_cost(...) * self.config.price_weight" -> section: 1 of 8 FAILED:
+   FAIL combi store at 0 C ... [calls [14.988, 18.874] published [18.87401788612798] unpriced [18.87401788612798]]
+2. optimizer.py:5123 "requirement is not None and dhw_trajectory" -> "or" -> tests/guard_pins.py: 1 of 602 FAILED:
+   FAIL R11-MUTPIN-optimizer 02bb0a69 no requirement, no tank shortfall
+3. dhw_planner.py:156 "planned.size > req.size" -> ">=" -> section: 1 of 8 FAILED:
+   FAIL the hot-water breach price is the cost LP's slack price on each step's gap beyond SHORTFALL_K [1400.0 4900.0]
+Unmutated head: ALL 8 BREACH PRICE SECTION CHECKS PASSED (43 s).
+vacuous_probe.py (proto/vacuous-probe): VACUOUS-PROBE: PASS -- 2 changed production file(s); rule A 0, B 0, C 0 (7 line revert(s), 0 hand-owed)
+tests/structure.py at head: STRUCTURE RATCHET PASSED
+git merge-tree --write-tree origin/main HEAD: rc 0, no conflict
+VERSION / manifest / RELEASE_NOTES / claim files in the three-dot diff: none

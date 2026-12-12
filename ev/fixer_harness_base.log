@@ -1,0 +1,39 @@
+combi store, 504 l buffer at 0 degC
+  solve 0 arm 22.7729 short_k 14.988
+  solve 0 arm 22.7729 short_k 14.988
+  solve 0 arm 22.7729 short_k 14.988
+  solve 1 arm 17.8195 short_k 18.874
+  solve 1 arm 17.8195 short_k 18.874
+  solve 1 arm 17.8195 short_k 18.874
+  shipped 44f8f1a5c82a8bb6 solve 1 short_k 18.874 predicted_cost 7.7513
+combi store, 504 l buffer, mild at 9 degC
+  solve 0 arm 22.1352 short_k 11.700
+  solve 0 arm 22.1352 short_k 11.700
+  solve 0 arm 22.1352 short_k 11.700
+  solve 1 arm 19.6042 short_k 6.152
+  solve 1 arm 19.6042 short_k 6.152
+  solve 1 arm 19.6042 short_k 6.152
+  shipped a35f43b622e997a9 solve 1 short_k 6.152 predicted_cost 4.7146
+combi enabled, no buffer at 0 degC
+  solve 0 arm 9.0510 short_k 0.021
+  solve 0 arm 9.0510 short_k 0.021
+  solve 0 arm 9.0510 short_k 0.021
+  shipped ac82f6a59a6a4d0f solve 0 short_k 0.021 predicted_cost 3.3373
+separate store, no buffer at 0 degC
+  solve 0 arm 8.3914 short_k 0.021
+  solve 0 arm 8.3914 short_k 0.021
+  solve 0 arm 8.3914 short_k 0.021
+  shipped 1b12c6a5ad11bc61 solve 0 short_k 0.021 predicted_cost 3.0678
+separate store, 750 l buffer behind a valve at 0 degC
+  solve 0 arm 11.0786 short_k 0.021
+  solve 0 arm 11.0786 short_k 0.021
+  solve 0 arm 11.0786 short_k 0.021
+  shipped ad1c974f9024c832 solve 0 short_k 0.021 predicted_cost 2.5814
+separate store, two zones, buffer behind a valve at 0 degC
+  solve 0 arm 13.3933 short_k 0.021
+  solve 0 arm 13.3933 short_k 0.021
+  solve 0 arm 13.3933 short_k 0.021
+  shipped acaa8e322a6c1d32 solve 0 short_k 0.021 predicted_cost 2.2027
+space only, no hot water at 0 degC
+  shipped 147332406cab984b solve n/a short_k n/a predicted_cost 2.4376
+rc=0
