@@ -1,0 +1,4 @@
+unmapped owner, cooling=True : {'hybrid_source': False, 'hybrid_owns_dhw': False}
+unmapped owner, cooling=False: {'hybrid_source': False, 'hybrid_owns_dhw': True}
+mapped unread, cooling=True : {'hybrid_source': False, 'hybrid_owns_dhw': False}
+mapped unread, cooling=False: {'hybrid_source': True, 'hybrid_owns_dhw': False}
