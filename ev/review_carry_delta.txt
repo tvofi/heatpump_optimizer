@@ -1,0 +1,12 @@
+review_carry: 6e6849800 -> 592147060  main=origin/main
+  branch-only commits: 8
+  why: 592147060b13bfb292174392c0c7c2bb1a8bcec1 leaves the merge-driver file tests/golden/claimed_drift.txt other than main's at c38f80355, on a head that is no branch tip of origin
+  b95e0ab66  features_inputs: the coordinator's cycle read carries the meter and power reading into the COP span
+  57ee00524  Merge origin/main (a05a8c1eae) into fix/r11-outside-cop-source-p2
+  5c340a821  Merge origin/main (15612092bf) into fix/r11-outside-cop-source-p2
+  d86a38abc  features_inputs: the cycle-read check covers both electrical signals and neither
+  21abc136c  features_inputs: main's #3769 imports back in the span they open on main
+  3a7ac11e8  Merge origin/main (06ec32cd4e, the v10.4.1 stamp) into fix/r11-outside-cop-source-p2
+  016a08dc3  Merge commit '3a7ac11e86944042708ee203cdff9961d1bacd47' into fix/r11-outside-cop-source-p2
+  592147060  Merge remote-tracking branch 'origin/main' into fix/r11-outside-cop-source-p2
+review_carry: FRESH-REVIEW
