@@ -13,3 +13,4 @@
 1797113357 HB alive
 1797113588 CKPT gate green, pins committed, prepr running snapshot d5459c21029f
 1797114071 HB alive
+1797114369 DONE blocked: code at handoff/ 63d10c0a6b, body refused CARRY-LANDED (heat_energy carry needs roster fold)
