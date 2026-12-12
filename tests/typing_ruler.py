@@ -450,7 +450,7 @@ def lock_disagreements(budget: dict, text: str) -> list[str]:
     return out
 
 
-def _release(version: str) -> tuple[int, int, int] | None:
+def _release_triple(version: str) -> tuple[int, int, int] | None:
     m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version.strip())
     return tuple(int(x) for x in m.groups()) if m else None
 
@@ -466,7 +466,7 @@ def stable_pin_status(lock_text: str, stable: str) -> tuple[str, str]:
     read): never a refusal, so a registry failure alone reddens nothing. A
     pin ahead of the image passes."""
     pin = lock_pins(lock_text).get("homeassistant", "")
-    have, latest = _release(pin), _release(stable)
+    have, latest = _release_triple(pin), _release_triple(stable)
     if have is None:
         return "behind", f"the lock pins no readable homeassistant release ({pin!r})"
     if latest is None:
