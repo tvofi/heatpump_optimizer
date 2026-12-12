@@ -235,11 +235,9 @@ def merge_verdict(repo_slug: str, n: int, head: str, run=None) -> "str | None":
     rc, out = (run or _run)([sys.executable, "-I", str(TRAIN), "posted-verdict", str(n),
                              "--repo", repo_slug])
     line = next((ln for ln in out.splitlines() if ln.strip()), "")
-    if rc == 0:
-        f = line.split()
-        if len(f) == 3 and f[0] == "VERDICT":
-            return f"comment {f[2]}" if f[1] == head else ""
-        return None
+    f = line.split()
+    if rc == 0 and len(f) == 3 and f[0] == "VERDICT":
+        return f"comment {f[2]}" if f[1] == head else ""
     if rc == 1 and any(r in line for r in NO_VERDICT):
         return ""
     return None
@@ -442,6 +440,9 @@ def self_test() -> int:
             ("rc 0 with no VERDICT line", 0, "\n", None)):
         got = merge_verdict("o/r", 7, H, run=ran(rc, out))
         check(f"merge_verdict: {label} reads {want!r}", got == want, repr(got))
+    got = _run([sys.executable, "-c", "import sys; print('VERDICT x 1'); print('why', file=sys.stderr); sys.exit(1)"])
+    check("_run (merge_verdict's default runner) returns the rc and stdout, then stderr, as text",
+          got == (1, "VERDICT x 1\nwhy\n"), repr(got))
     seen = []
     merge_verdict("o/r", 7, H, run=lambda argv: (seen.append(argv), (1, "no confirmed verdict on the bus"))[1])
     check("merge_verdict asks the train's own reader: merge_train.py posted-verdict <pr> --repo <slug>",
