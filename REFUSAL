@@ -1,0 +1,5 @@
+CARRY-MISSING R11-SEAM-MODE-LABEL-SPLICE body item 720c1c69: not in its brief or carries: '- `supply_hold.py` passes `pump_mode.ModeCapability.label`, a hard-coded English name (`pump_mode.py'
+CARRY-LANDED: 1 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
