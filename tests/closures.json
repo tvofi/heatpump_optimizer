@@ -7904,7 +7904,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 2481.5
   },
   "tests/env_drift.py": {
@@ -7913,7 +7913,7 @@
   },
   "tests/features.py": {
    "rc": 0,
-   "seconds": 2891.4
+   "seconds": 1296.9
   },
   "tests/features_actuation.py": {
    "rc": 0,
@@ -7929,7 +7929,7 @@
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 23.1
+   "seconds": 9.3
   },
   "tests/features_plan.py": {
    "rc": 0,
@@ -7941,7 +7941,7 @@
   },
   "tests/finite_boundary.py": {
    "rc": 0,
-   "seconds": 190.4
+   "seconds": 89.9
   },
   "tests/frontend.py": {
    "rc": 0,
@@ -7993,11 +7993,11 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1756.8
+   "seconds": 723.5
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 22.7
+   "seconds": 23.3
   },
   "tests/typing_ruler.py": {
    "rc": 0,
