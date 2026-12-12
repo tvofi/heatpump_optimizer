@@ -74,7 +74,7 @@ Goldens: `tests/golden.py` and `tests/env_drift.py --all origin/main` in the sco
 
 ## Forward-carry
 
-none
+- Carry 0 (moved from R11-D12-no-indoor-lower-floor, item 9d280c72; the house scale's drift on two zones with no lower-floor sensor): built in this pull request, the carry shape, re-measured at dc0facbae7 with the same harness and arm (Null control). Carry: dismissed: built here
 
 ## Friction
 
