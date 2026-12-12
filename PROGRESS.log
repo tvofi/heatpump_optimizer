@@ -1,3 +1,4 @@
 1797093814 INIT r11-selftest-absorb-4234-closures2
 1797093825 HB alive
 1797093882 CKPT merged 9e752a42 (tree identical), wip pushed aae8d7ed snapshot 76da1d887440
+1797094008 CKPT merge dropped (verify refuses); body lints; scoped prepr running snapshot b3d72bfa64b2
