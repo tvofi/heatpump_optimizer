@@ -6,3 +6,4 @@
 1797078274 HB alive
 1797078281 CKPT worktree cut at origin/main snapshot 7af074bfec71
 1797078878 HB alive
+1797078895 CKPT fix + failing-first test + companion harness committed snapshot e6900d872fee
