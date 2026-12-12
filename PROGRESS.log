@@ -25,3 +25,4 @@
 1797090790 HB alive
 1797090921 CKPT verdict drafted; waiting CI and kernels snapshot 76e99c4a79b3
 1797091566 HB alive
+1797092025 DONE verdict merge 9e1adb08 (pending-ci: gate) pushed to probe/rev-4179-1b49f008 at 9257e072
