@@ -4747,6 +4747,7 @@
    "dev/audit/rounds/round11/D12-survey-p3/axes_probe.py",
    "dev/audit/rounds/round11/D12-survey-p3/clamped_caps_matrix.py",
    "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
+   "dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py",
    "dev/audit/rounds/round11/D12-survey-p3/silent_cap_onoff.py",
    "dev/audit/rounds/round3/D0/arms_decomposition.py",
    "dev/audit/rounds/round3/D0/budget_slack.py",
@@ -7821,7 +7822,7 @@
   },
   "tests/backtest.py": {
    "rc": 0,
-   "seconds": 201.1
+   "seconds": 90.4
   },
   "tests/block_duty.py": {
    "rc": 0,
@@ -7833,7 +7834,7 @@
   },
   "tests/boost_duration.py": {
    "rc": 0,
-   "seconds": 0.7
+   "seconds": 1.7
   },
   "tests/card.mjs": {
    "rc": 0,
@@ -7841,7 +7842,7 @@
   },
   "tests/card_drift.mjs": {
    "rc": 0,
-   "seconds": 10.6
+   "seconds": 4.3
   },
   "tests/config_flow_steps.py": {
    "rc": 0,
@@ -7881,7 +7882,7 @@
   },
   "tests/features.py": {
    "rc": 0,
-   "seconds": 923.3
+   "seconds": 2891.4
   },
   "tests/features_actuation.py": {
    "rc": 0,
@@ -7889,11 +7890,11 @@
   },
   "tests/features_cycle.py": {
    "rc": 0,
-   "seconds": 1.5
+   "seconds": 1.6
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 18.2
+   "seconds": 39.3
   },
   "tests/features_model.py": {
    "rc": 0,
@@ -7901,7 +7902,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 368.6
+   "seconds": 518.3
   },
   "tests/features_surface.py": {
    "rc": 0,
@@ -7921,7 +7922,7 @@
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 29.9
+   "seconds": 27.8
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7929,11 +7930,11 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 366.8
+   "seconds": 448.0
   },
   "tests/layout.py": {
    "rc": 0,
-   "seconds": 22.7
+   "seconds": 11.1
   },
   "tests/manual_plan.py": {
    "rc": 0,
@@ -7961,11 +7962,11 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 771.1
+   "seconds": 1756.8
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 22.7
+   "seconds": 46.9
   },
   "tests/typing_ruler.py": {
    "rc": 0,
