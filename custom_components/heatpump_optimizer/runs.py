@@ -97,6 +97,24 @@ def floor_kw(floor: float) -> float:
     return max(float(floor), MIN_RUNNING_DRAW_KW)
 
 
+def off_under_floor(off: Any, caps: Any, floor: float | None) -> Any:
+    """The Off mask ``off`` widened by every step whose cap is under ``floor``.
+
+    A pump that cannot run under its floor cannot run under such a cap either,
+    so the ceiling wins and the step is off for both channels. ``off`` itself,
+    the same object, when there is no floor, no cap or no such step; the
+    union is as long as the longer of the two.
+    """
+    if floor is None or caps is None:
+        return off
+    under = np.asarray(caps, dtype=float) < float(floor) - _SLACK
+    if not bool(np.any(under)):
+        return off
+    mask = np.zeros(0, dtype=bool) if off is None else np.asarray(off, dtype=bool)
+    n = max(mask.size, under.size)
+    return np.pad(mask, (0, n - mask.size)) | np.pad(under, (0, n - under.size))
+
+
 def steps_at_least(span: timedelta, dt_hours: float) -> int:
     """Whole plan steps covering ``span``, at least one."""
     return max(1, int(np.ceil(span.total_seconds() / 3600.0 / dt_hours - _SLACK)))

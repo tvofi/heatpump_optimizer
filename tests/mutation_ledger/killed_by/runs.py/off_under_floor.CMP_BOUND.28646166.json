@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/runs.py:off_under_floor CMP_BOUND 28646166",
+  "killed_by": "tests/features_plan.py",
+  "old": "    under = np.asarray(caps, dtype=float) < float(floor) - _SLACK",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`under = np.asarray(caps, dtype=float) <= float(floor) - _SLACK`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

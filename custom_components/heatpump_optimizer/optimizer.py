@@ -2366,6 +2366,13 @@ def idle_codes(
     return list(codes.tolist())
 
 
+def _idle_caps(caps: np.ndarray | None, floor: float | None) -> np.ndarray | None:
+    """``caps`` as the idle classifiers read them: a cap under a clamped
+    pump's ``floor`` leaves no level to run at, so it reads 0 (``idle_fuse``)."""
+    under = runs.off_under_floor(None, caps, floor)
+    return caps if under is None or caps is None else np.where(under, 0.0, caps)
+
+
 def _heating_draws(
     power: np.ndarray, other: np.ndarray | None
 ) -> tuple[np.ndarray, np.ndarray | None]:
@@ -2570,6 +2577,7 @@ def _dhw_reason_list(
     legionella_step: int | None,
     floors: np.ndarray | None,
     surplus: np.ndarray | None,
+    caps: np.ndarray | None,
 ) -> list[str]:
     """Hot-water reasons for a result, including when the caller has no windows.
 
@@ -2589,7 +2597,7 @@ def _dhw_reason_list(
                 dhw_power, window, ready_arr, legionella_step, n,
                 idle=IdleContext(
                     prices=h.prices, level=dhw_temps, floor=floors,
-                    surplus=surplus, other=space_power, caps=h.power_caps_extra,
+                    surplus=surplus, other=space_power, caps=caps,
                 ),
             ),
             h.dhw_pins,
@@ -4100,6 +4108,7 @@ class HeatPumpOptimizer:
         grid = self._grid_report(total_power, baseline_load, h.dt, h.start_time, h.compressor_running)
         upper_setpoints, lower_setpoints = self._zone_setpoints(space_power)
         room = upper_temps if self.model.params.two_zone_enabled else room_temps
+        idle_caps = _idle_caps(h.power_caps_extra, _duty_floor(self))
         source_report = fuel_report(h.source_cost, source_kw, h.dt)
 
         return OptimizationResult(
@@ -4156,7 +4165,7 @@ class HeatPumpOptimizer:
                         self._pv_surplus,
                         h.n_steps,
                         other=dhw_power,
-                        caps=h.power_caps_extra,
+                        caps=idle_caps,
                     ), room, h.temp_min_bounds, h.room_lifts),
                     h.space_pins,
                 ),
@@ -4165,7 +4174,7 @@ class HeatPumpOptimizer:
             space_drivers=slot_drivers.space_drivers(h, room, self.model.params.max_electrical_power),
             dhw_reasons=_dhw_reason_list(
                 h, space_power, dhw_power, dhw_temps, dhw_in_window, dhw_ready,
-                dhw_legionella_step, dhw_floors, self._pv_surplus,
+                dhw_legionella_step, dhw_floors, self._pv_surplus, idle_caps,
             ),
             price_known=self._price_known_list(h.n_steps),
             projected_peak_kw=grid["peak_kw"],
@@ -4581,7 +4590,9 @@ class HeatPumpOptimizer:
         power_caps_extra = limits.power_caps_extra
         min_temp_margins, min_temp_floors = limits.min_temp_margins, limits.min_temp_floors
         space_blocked, dhw_blocked = limits.space_blocked, limits.dhw_blocked
-        off_steps, quiet_actions = limits.off_steps, limits.quiet_actions
+        # A cap under a clamped pump's floor is an Off step (the ceiling wins).
+        off_steps = runs.off_under_floor(limits.off_steps, power_caps_extra, _duty_floor(self))
+        quiet_actions = limits.quiet_actions
 
         n_steps = min(len(prices), len(outdoor_temps), self.config.n_steps)
         dt = self.config.dt_hours
@@ -5016,12 +5027,12 @@ class HeatPumpOptimizer:
         throttling = mixing_valve.is_throttling(
             self.model.params.mixing_valve_mode
         )
+        p_max = self.model.params.max_electrical_power
         power_caps: np.ndarray | None = None
         caps_extra_arr: np.ndarray | None = None
-        if throttling or power_caps_extra is not None or space_blocked:
-            power_caps = np.full(
-                n_steps, self.model.params.max_electrical_power
-            )
+        off_mask = _padded_mask(off_steps, n_steps)
+        if throttling or power_caps_extra is not None or space_blocked or off_mask is not None:
+            power_caps = np.full(n_steps, p_max)
         if space_blocked:
             # The mode gate rides the space-heating ceiling rather than being
             # a mechanism of its own: ``power_caps`` is already the one place
@@ -5029,36 +5040,20 @@ class HeatPumpOptimizer:
             # the fuse guard and the buffer cap by minimum, and — unlike a
             # pin — nothing in this function can relax it.
             power_caps = np.zeros(n_steps, dtype=float)
-        off_mask = _padded_mask(off_steps, n_steps)
         if off_mask is not None:
             # #1910 (D1): a quiet Off window's space half rides the SAME
             # array, as a deliberate zero at exactly its own steps. The zero
             # is not floored — refusing to plan is the point of the window —
             # and it survives the elementwise minimum below because the
             # extra caps are clipped to >= 0.
-            if power_caps is None:
-                power_caps = np.full(
-                    n_steps, self.model.params.max_electrical_power
-                )
+            assert power_caps is not None
             power_caps = np.where(off_mask, 0.0, power_caps)
         if power_caps_extra is not None:
-            # The branch above ran for this same condition, so the ceiling
-            # exists; the minimum below is against a real array.
+            # The ceiling exists (built above for this same condition); a
+            # short series is padded at nameplate.
             assert power_caps is not None
-            extra = np.clip(
-                np.asarray(power_caps_extra, dtype=float), 0.0, None
-            )
-            if extra.size < n_steps:
-                extra = np.concatenate(
-                    [
-                        extra,
-                        np.full(
-                            n_steps - extra.size,
-                            self.model.params.max_electrical_power,
-                        ),
-                    ]
-                )
-            caps_extra_arr = extra[:n_steps]
+            extra = np.clip(np.asarray(power_caps_extra, dtype=float)[:n_steps], 0.0, None)
+            caps_extra_arr = np.pad(extra, (0, n_steps - extra.size), constant_values=p_max)
             power_caps = np.minimum(power_caps, caps_extra_arr)
         return throttling, power_caps, caps_extra_arr
 
@@ -5342,7 +5337,7 @@ class HeatPumpOptimizer:
         )
         if refused is None:
             return False
-        changed = False
+        changed, floor = False, _duty_floor(self)
         for i in np.nonzero(refused > 1e-9)[0]:
             # The shared marginal-COP helper (v4.0.5): this loop was the one
             # optimizer site already converting at the dynamics' flow-derated
@@ -5359,6 +5354,8 @@ class HeatPumpOptimizer:
             # Slightly under, or float noise re-trips the same step and burns
             # a repair round confirming it.
             new_cap = max(0.0, allowed) * 0.999
+            if runs.off_under_floor(None, [new_cap], floor) is not None:
+                new_cap = 0.0  # under a clamped pump's floor: the step is off
             if new_cap < float(power_caps[i]) - 1e-9:
                 power_caps[i] = new_cap
                 changed = True
