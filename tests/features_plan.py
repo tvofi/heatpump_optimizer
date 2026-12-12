@@ -3621,7 +3621,7 @@ def _sco_lo_through(arm, first):
     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
     _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
     kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
-    return SimpleNamespace(objective_value=_sco_lo_scores[arm], arm=arm, kept=kept)
+    return SimpleNamespace(objective_value=_sco_lo_scores[arm], arm=arm, kept=kept, dhw_shortfall_k=0.0)
 
 
 _sco_lo_scores = {"off": 4.0, "both": 3.0, "operand": 1.0, "unpriced": 2.0}
@@ -4901,7 +4901,7 @@ import dataclasses  # noqa: E402
 
 
 def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=(), pins=None, approach=None,
-              blocked=False):
+              blocked=False, gate=None):
     """One wood_coil solve with the P1 fade-8 kW heat, every record spied; the row's verdict and records."""
     sc = dict(_WF_SC["wood_coil"])
     sc["config_overrides"] = {**sc["config_overrides"], **(config or {})}
@@ -4910,7 +4910,7 @@ def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=
     for rows in (_wf_applied, _wf_pd, _wf_builds, _wf_joints, _wf_walks, _wf_shipped):
         rows.clear()
     _cr_rec.clear()
-    _cr_rec.update(avoid_arms=[], loops=[], ranked=[], joint_space=[], off_scopes=[], force=force)
+    _cr_rec.update(avoid_arms=[], loops=[], ranked=[], joint_space=[], off_scopes=[], force=force, gate=gate)
     patches = [
         (_wf_tm.ThermalModel, "simulate_trajectory_with_dhw", _wf_sim_spy), (_wf_tm, "dhw_coil_draw_reduction", _wf_red_spy),
         (_WfPlanner, "_dhw_planner_draws", _wf_pd_spy), (_WfPlanner, "_build_dhw_requirements", _wf_build_spy),
@@ -4947,12 +4947,31 @@ def _cr_loop_builds(row):
 
 # T1: forced, the all-off arm ships its loop's last build, both P1 caps hold, and the published DHW floor
 # is that build's requirement (outer-plan-fields). Red at 45822d096a: 0.0622 K / 5.8e-4 kW, P = the entry build.
-_cr1 = _cr_solve()
+# The hot-water gate is held open here (orchestrator ruling 2026-12-12 14:02Z): on this fixture it fires, the
+# row after this one.
+_cr1 = _cr_solve(extra=[(_wf_mod, "_off_breaches_hot_water", lambda off, descended: False)])
 R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
         _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
         and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
         and _cr1.store,
         f"{_cr1.ok[2]}; loops {len(_cr1.loops)}; buffer a store {_cr1.store}")
+
+
+# T1 under the hot-water gate: the all-off arm's walk falls more than 0.05 K under its own requirement and the
+# descended arm's stays within it, so the gate withdraws the converged all-off arm and the descended arm ships.
+def _cr_gate_spy(off, descended):
+    out = _cr_real_gate(off, descended)
+    _cr_rec["gate"].append((off.dhw_shortfall_k, descended.dhw_shortfall_k, out))
+    return out
+
+
+_cr_real_gate = _wf_mod._off_breaches_hot_water
+_cr1g = _cr_solve(extra=[(_wf_mod, "_off_breaches_hot_water", _cr_gate_spy)], gate=[])
+R.check("T1 under the hot-water gate: the converged all-off arm, under its own hot-water requirement beside a "
+        "descended arm within it, is withdrawn and the descended arm ships",
+        [g for *_, g in _cr1g.gate] == [True] and _cr1g.gate[0][1] <= 0.05 < _cr1g.gate[0][0]
+        and len(_cr1g.loops) == 1 and _cr1g.loops[0] is not None and _cr_site(_cr1g) != "_published_walk",
+        f"gate (off K, descended K, withdrawn) {_cr1g.gate}; site {_cr_site(_cr1g)}")
 # T1 on the D12 buffer axis: the same coil house with no buffer volume.
 _cr1nb = _cr_solve(config={"buffer_tank_volume": 0.0})
 R.check("T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps",
@@ -5009,8 +5028,8 @@ R.check("T5: on a clamped install the all-off arm's build is priced at the reali
         f"{_cr5.ok[2]}; max |W - (S, D)| {_cr5_moved:.4f} kW over {len(_cr5_in)} published joint(s)")
 
 # T6: the coil configured, its top wood probe stale or missing. external_heat.wood_mean_temperature returns None
-# whatever the bottom reads (external_heat.py:79-94 at merge base e6591256; 47-62 at 7544061f). The two-tank
-# reader in coordinator.py (6583-6599 at e6591256) then sets wood_tank_temperature None: the single-tank
+# whatever the bottom reads (external_heat.py:79-94 at merge base dc0facbae7; 47-62 at 7544061f). The two-tank
+# reader in coordinator.py (6586-6599 at dc0facbae7) then sets wood_tank_temperature None: the single-tank
 # abstraction. The arm takes the coil-absent path: no loop, the priced-switch
 # candidate kept, no coil read on the published walk.
 for _cr6_bottom in ({}, {"wood_tank_bottom_entity": "sensor.wood_bottom"}):
