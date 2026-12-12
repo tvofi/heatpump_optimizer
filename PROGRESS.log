@@ -5,3 +5,4 @@
 1796979573 DONE blocked 9c0110ab69 class-open: flat two-zone guessdeep -0.173 on Haswell; verdict at probe/rev-4240-c05b515b 4f6731934b
 1797082373 HB alive
 1797082478 CKPT delta scoped: own diff moved only tests/optimality.py + ledger/budgets; carry R11-D0-GUESS-ENERGY-SEED read snapshot a2f350017b7c
+1797082977 HB alive
