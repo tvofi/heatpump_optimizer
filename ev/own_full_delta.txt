@@ -1,0 +1,30 @@
+217,227c217,220
+< +   "custom_components/heatpump_optimizer/heat_price.py",
+< -   "seconds": 923.3
+< +   "seconds": 2261.9
+< -   "seconds": 18.2
+< +   "seconds": 58.5
+< -   "seconds": 2.3
+< +   "seconds": 10.0
+< -   "seconds": 136.2
+< +   "seconds": 333.2
+< -   "seconds": 30.1
+< +   "seconds": 0.8
+---
+> -   "seconds": 39.3
+> +   "seconds": 45.7
+> -   "seconds": 46.9
+> +   "seconds": 59.1
+256,257c249
+< +        "external_heat_entity", "solar_radiation_entity",
+< +    ), "fails safe"),
+---
+> +        "external_heat_entity", "solar_radiation_entity"), "fails safe"),
+560a553
+> +
+745,746c738,739
+< - "module_excess_loc": 21538,
+< + "module_excess_loc": 21543,
+---
+> - "module_excess_loc": 21577,
+> + "module_excess_loc": 21582,

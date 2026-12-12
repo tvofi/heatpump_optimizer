@@ -1,0 +1,57 @@
+== 630c644adf
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21538 + both deltas = 21594
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+  recorded.tests/features_model.py.seconds: took the larger of 10.0 and 6.9
+  recorded.tests/typing_ruler.py.seconds: took the larger of 0.8 and 0.3
+  re-run the gate that owns this file before pushing
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+remerge CONFLICT (content): Merge conflict in tests/features_plan.py
+index 1f1385a728..d045e16158 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -4122,7 +4122,6 @@ R.check(
+     f"_best_runs {_orr_best_calls}, re-solve None {_orr_rr_none}",
+ )
+ 
+-<<<<<<< cae10994d5 (Merge commit 'bd3d6ac2386ea35f9f96ddfdbb5f2337abf74f03' into fix/r11-outside-dhw-restart-heating-cut)
+ # --- R11-OUTSIDE-DHW-RESTART-HEATING-CUT: the duty the pump serves --------
+ # Outside report #3529 (Bankaifan): a charge the pump began on its own after a
+ # restart was cut by the first plan's heating write. Design 073fa554da: an
+@@ -4412,7 +4411,8 @@ R.check(
+     _rc_shares == {"hot water": "dhw", "m9 no hot water planned": "space", "unmapped": "space", "idle": "space",
+                    "params silent on hot water": "space"},
+     str(_rc_shares),
+-=======
++)
++
+ R.section("R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source in the objective")
+ # -- R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source
+ # inside the objective. A source with a cost prices its heat in both objective
+@@ -4654,7 +4654,6 @@ R.check(
+     _hs_sp.run(["git", "grep", "-n", "second_source", "--",
+                 "custom_components/heatpump_optimizer/dhw_planner.py"],
+                capture_output=True, text=True).stdout == "",
+->>>>>>> 1a856f0080 (Merge pull request #4238 from tvofi/fix/r11-hotfix-features-freeze)
+ )
+ 
+ # --- heat price per plan step (#4167, requested by rasenschachmatt) -----------
+== f9cdfeb833
+== 1ba02eed51
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+== b05612fb3e
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21578 + both deltas = 21582
+  re-run the gate that owns this file before pushing
+MERGE-CLAIM: resolved tests/golden/claimed_drift.txt
+LEDGER-MERGE: resolved tests/closures.json
+  recorded.tests/features_inputs.py.seconds: took the larger of 45.7 and 39.3
+  recorded.tests/features_plan.py.seconds: took the larger of 381.6 and 518.3
+  recorded.tests/structure.py.seconds: took the larger of 59.1 and 46.9
+  re-run the gate that owns this file before pushing
+== 3c72c25b6a
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21589 + both deltas = 21583
+  re-run the gate that owns this file before pushing
