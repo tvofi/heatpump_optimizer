@@ -1,0 +1,4 @@
+NOTE body item a007ce05: dismissed:the residual the owner order (tvofi 2026-12-12) accepts with the exemption
+NOTE body item 06ae94b1: dismissed:brief text only, no tracked file carries the command
+NOTE body item adc27bf4: dismissed:brief text only, the self-test pins the tree's behaviour
+CARRY-AUDIT: 3 finding item(s): 3 routed, 0 unrouted, 0 bad destination(s)

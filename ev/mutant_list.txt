@@ -1,0 +1,16 @@
+MUTANT tools/audit/seat/owner_only.py:242 LINE_REVERT  if env[name] and (TOKEN_VAR.fullmatch(name) or (name not in (model_env, "SSH_AUTH_SOCK") and credential_named(name))):
+MUTANT tools/audit/seat/owner_only.py:242 GUARD_OFF  if False:
+MUTANT tools/audit/seat/owner_only.py:483 CONST_SWAP  out |= {"_".join(segs[:i] + segs[i + 2:]) for i in range(len(segs) - 1)}
+MUTANT tools/audit/seat/owner_only.py:484 CONST_SWAP  out |= {"_".join(segs[:i] + ["X"] + segs[i:]) for i in range(2, len(segs))}
+MUTANT tools/audit/seat/owner_only.py:485 RETURN_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:98 STMT_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:480 STMT_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:481 STMT_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:483 STMT_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:484 STMT_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:584 STMT_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:585 STMT_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:587 STMT_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:588 STMT_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:589 STMT_DEL  pass
+MUTANT tools/audit/seat/owner_only.py:805 STMT_DEL  pass
