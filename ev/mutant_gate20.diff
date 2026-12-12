@@ -1,0 +1,11 @@
+--- /root/orig_opt.py	2026-12-12 19:04:54.400105849 +0000
++++ /root/gate20.py	2026-12-12 19:04:54.390234872 +0000
+@@ -2249,7 +2249,7 @@
+     return _unique_starts([
+         guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
+         _lower_bound_start(bounds), *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
+-        ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)])
++        *((ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION),) if two_zone else ())])
+ 
+ 
+ def _unique_starts(starts: list[np.ndarray]) -> list[np.ndarray]:
