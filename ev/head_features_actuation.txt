@@ -1,0 +1,7 @@
+  ok   pump_mode_unreadable: en names each mode by its label, quoted, in one shared sentence
+
+ALL 137 FEATURE CHECKS (ACTUATION SEAM) PASSED
+
+real	0m9.740s
+user	0m5.028s
+sys	0m0.393s

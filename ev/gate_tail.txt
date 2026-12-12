@@ -1,0 +1,15 @@
+/home/runner/work/_temp/git-credentials-6e60d100-40ca-4bd0-9547-56c88cbf9e22.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/heatpump_optimizer/heatpump_optimizer/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-6e60d100\-40ca\-4bd0\-9547\-56c88cbf9e22\.config
+/github/runner_temp/git-credentials-6e60d100-40ca-4bd0-9547-56c88cbf9e22.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-6e60d100\-40ca\-4bd0\-9547\-56c88cbf9e22\.config
+/github/runner_temp/git-credentials-6e60d100-40ca-4bd0-9547-56c88cbf9e22.config
+[command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-6e60d100\-40ca\-4bd0\-9547\-56c88cbf9e22\.config
+Removing credentials config '/home/runner/work/_temp/git-credentials-6e60d100-40ca-4bd0-9547-56c88cbf9e22.config'
+##[group]Run set -euo pipefail
+[36;1mset -euo pipefail[0m
+[36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+[36;1m  echo "programs restored from $PINNED"[0m
+programs restored from dc0facbae733e874449a7733d8f349964c8c68a0
+FAIL run(s) [48974004195] at this head are still being judged; their gate decides
+##[error]Process completed with exit code 1.
+Removing includeIf entries pointing to credentials config files

@@ -1,0 +1,14 @@
+== M1 supply_hold cooling key->id
+3 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+== M2 supply_hold kept key->id
+3 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+== M3 issues ignore translation_key
+6 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+== M4 coordinator fixed key
+3 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+== M5 text_key no lower
+7 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+== M6 coordinator drop hours
+1 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+== M7 cooling key fixed cool
+2 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED

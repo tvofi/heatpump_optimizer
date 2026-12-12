@@ -1,0 +1,13 @@
+ATTACK sensor.hp_mode cool ('pump_mode_cooling_cool', {})
+  ok   attack sensor.hp_mode cool
+ATTACK sensor.hp_mode COOLDHW ('pump_mode_cooling_cooldhw', {})
+  ok   attack sensor.hp_mode COOLDHW
+ATTACK input_select.hp_mode cool ('pump_mode_cooling_cool', {})
+  ok   attack input_select.hp_mode cool
+ATTACK input_select.hp_mode COOLDHW ('pump_mode_cooling_cooldhw', {})
+  ok   attack input_select.hp_mode COOLDHW
+ATTACK select.hp_mode cool ('pump_mode_cooling_cool', {})
+  ok   attack select.hp_mode cool
+ATTACK select.hp_mode COOLDHW ('pump_mode_cooling_cooldhw', {})
+  ok   attack select.hp_mode COOLDHW
+ALL 143 ATTACK PASSED

@@ -1,0 +1,2 @@
+2026-12-12T12:35:54.7084056Z     ADDED UNPINNED custom_components/heatpump_optimizer/pump_mode.py:97 RETURN_DEL: return (self.key or "unknown").lower()
+2026-12-12T12:35:54.7085444Z MUTATION TABLE REFUSED -- 508 unpinned site(s) against 507 at the ratchet base dc0facbae733e874449a7733d8f349964c8c68a0, 1 of them added by this diff. A new guard, clamp, removable return, doubled constant or comparison bound left the tree without a recorded disposition; record it under killed_by or survivor_triage and the count falls back. `python3 tests/mutation_tabl

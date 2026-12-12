@@ -1,0 +1,19 @@
+RESULT name_kept_members=38 count
+RESULT seam_cut_total=415 count
+RESULT unloaded_package_imports=0 count
+RESULT thread_factor=1.0 ratio
+
+########## ratchet vs structure_budgets.json (recorded_at edae518476f1) ##########
+
+STRUCTURE RATCHET PASSED
+########## classes over 300 LOC (evidence; max_class_loc is the row) ##########
+  class_excess_loc = 16940 (every class's span past 300, summed; the coordinator's 618 helper lines count in its span)
+RESULT class_excess_loc=16940 count
+RESULT max_class_loc=7562 count
+RESULT module_excess_loc=21571 count
+  ok   class_excess_loc 16940 <= 16940
+  ok   max_class_loc 7562 <= 7562
+  ok   module_excess_loc 21571 <= 21571
+BASE-PROD RESULT class_excess_loc=16946 count
+BASE-PROD RESULT max_class_loc=7568 count
+BASE-PROD RESULT module_excess_loc=21577 count
