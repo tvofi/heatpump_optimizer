@@ -1,0 +1,2 @@
+  FAIL census precondition: every coordinator ok_value line is a dhw/buffer reading or an inline read of a census key by the census's read, and every census key's read applies an age limit  [lines [' 
+1 of 60 FEATURE CHECKS (inputs) FAILED

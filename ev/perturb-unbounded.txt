@@ -1,0 +1,3 @@
+  FAIL census precondition: every coordinator ok_value line is a dhw/buffer reading or an inline read of a census key by the census's read, and every census key's read applies an age limit  [lines ['            dhw_temp=
+  FAIL a reading past its age limit is stale, keeps its value, and its ok_value is None, on every key the coordinator reads ok_value from (R11-D3-PINS-ok-value)  [{'dhw_temp_entity': ('stale', 45.0, None), 'buffer_tank_t
+2 of 60 FEATURE CHECKS (inputs) FAILED

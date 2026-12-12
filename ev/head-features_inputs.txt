@@ -1,0 +1,3 @@
+  ok   null control: a fresh reading on the same keys is ok and its ok_value equals its value
+
+ALL 60 FEATURE CHECKS (inputs) PASSED
