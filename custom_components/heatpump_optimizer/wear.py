@@ -55,7 +55,7 @@ def compressor_running(
 
     ``by_frequency`` names the install's source: the actual-frequency sensor
     where one is configured, at :data:`RUNNING_FLOOR_HZ`; else the meter at
-    ``threshold_kw`` (``thermal_model.on_threshold_kw``). A reading that is
+    ``threshold_kw`` (``draw_range.meter_on_kw``). A reading that is
     absent or not finite is no signal, never "stopped", and the source is
     never mixed: a meter standing in for a silent frequency sensor would
     flip the class at every outage.
