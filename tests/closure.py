@@ -1142,6 +1142,9 @@ INERT_EXCEPT = (
     # and runs its `tree_refusals` over tests/features.py, so an edit to the
     # seam rule or the refusals selects it.
     "dev/audit/harnesses/features_freeze.py",
+    # R11-OUTSIDE-DHW-APPROACH-LEARNER: tests/features_plan.py drives the learner
+    # through Bankaifan's series (#3529), so an edit to the fixture selects it.
+    "dev/audit/harnesses/dhw_short_charge/contrib-2026-12-05-to-07.json",
     # R11-MUTATION-SURVIVOR-ROUTING: tests/entities.py now reads the committed
     # survivor register and, through the routing grade, these two tools/audit/
     # scripts. Closures job 145952155874 was INERT READS UNDER-APPROXIMATED on

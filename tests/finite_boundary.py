@@ -289,6 +289,10 @@ def _healthy_payloads() -> dict[str, dict]:
     from heatpump_optimizer import duty_switch
     duty_switch.record_for(coord).learner.directions["dhw_space"].book(
         _dt.datetime(2026, 1, 1, 12, 0, 0, tzinfo=_dt.timezone.utc), True, 480.0)
+    # The learned hot-water approach's record (R11-OUTSIDE-DHW-APPROACH-LEARNER): samples, flag, tally.
+    from heatpump_optimizer import dhw_approach
+    duty_switch.record_for(coord).learner.approach = dhw_approach.Approach(
+        (dhw_approach.Sample(12.0, True, False),), True, 1)
     run(duty_switch._persist(duty_switch.record_for(coord)))
     from heatpump_optimizer import off_restore
     _off = run(off_restore._armed_record(coord.hass, coord.entry))
@@ -1362,6 +1366,8 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
+    approach = importlib.import_module("heatpump_optimizer.dhw_approach")
+    duty.record_for(coord).learner.approach = approach.Approach((approach.Sample(12.0, True, False),), True, 1)
     run(duty._persist(duty.record_for(coord)))
     off = importlib.import_module("heatpump_optimizer.off_restore")
     held = run(off._armed_record(coord.hass, coord.entry))

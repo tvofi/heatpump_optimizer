@@ -291,6 +291,8 @@ _ABSENT = Domain("choice", null=True)  # ``None`` only: the channel is left auto
 _DUTY_SWITCH = "one invalid field empties the duty-switch learner"
 _DS_WEIGHT = Domain("real", 0.0, 1e6, whole=_DUTY_SWITCH)
 _DS_DAY = Domain("day", null=True, whole=_DUTY_SWITCH)
+#: ``dhw_approach.Approach.from_stored`` reads the approach whole or not at all.
+_APPROACH = "one invalid field empties the learned hot-water approach"
 _SHAPE = SHAPE_MAX / SHAPE_MIN
 _QUARTER = QUARTER_FACTOR_MAX / QUARTER_FACTOR_MIN
 _ROW = "the update path's cone repair clips and renormalises the whole row (observe_day)"
@@ -667,17 +669,22 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "log/#/writes/#/2": Domain("choice", choices=(True, False, MODE_HEAT, MODE_DHW, MODE_HEAT_DHW)),
         "log/#/writes/#/3": Domain("choice", choices=WRITE_REASONS),
     },
-    # duty_switch.py: per direction the decayed counts, latch, off times and tallies.
+    # duty_switch.py: per direction the decayed counts, latch, off times and tallies;
+    # and the learned hot-water approach (dhw_approach.py): kept legs, raised flag, short tally.
     "duty_switch": {
-        f"directions/{d}/{leaf}": domain
-        for d in ("dhw_space", "space_dhw") for leaf, domain in {
-            "k": _DS_WEIGHT, "kept_w": _DS_WEIGHT,
-            "decayed_at": Domain("instant", null=True, whole=_DUTY_SWITCH),
-            "first_day": _DS_DAY, "last_day": _DS_DAY,
-            "usable": Domain("flag", whole=_DUTY_SWITCH),
-            "off_s/#": Domain("real", 0.0, 86400.0, whole=_DUTY_SWITCH),
-            **{t: Domain("int", 0, 10**9, whole=_DUTY_SWITCH) for t in ("stopped", "kept", "void", "censored")},
-        }.items()
+        **{f"directions/{d}/{leaf}": domain
+           for d in ("dhw_space", "space_dhw") for leaf, domain in {
+               "k": _DS_WEIGHT, "kept_w": _DS_WEIGHT,
+               "decayed_at": Domain("instant", null=True, whole=_DUTY_SWITCH),
+               "first_day": _DS_DAY, "last_day": _DS_DAY,
+               "usable": Domain("flag", whole=_DUTY_SWITCH),
+               "off_s/#": Domain("real", 0.0, 86400.0, whole=_DUTY_SWITCH),
+               **{t: Domain("int", 0, 10**9, whole=_DUTY_SWITCH) for t in ("stopped", "kept", "void", "censored")},
+           }.items()},
+        "dhw_approach/samples/#/0": Domain("real", _POS, 1440.0, whole=_APPROACH),
+        **{f"dhw_approach/{leaf}": Domain("flag", whole=_APPROACH)
+           for leaf in ("samples/#/1", "samples/#/2", "raised")},
+        "dhw_approach/short": Domain("int", 0, 10**9, whole=_APPROACH),
     },
     # slab_keep.py: the last slab estimate and the instant it held (#4239).
     "slab_state": {"slab_c": _R, "at": _AT},
