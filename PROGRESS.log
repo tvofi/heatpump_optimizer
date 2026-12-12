@@ -2,3 +2,4 @@
 1797075264 HB alive
 1797075401 CKPT merge committed, wip pushed; env_drift --all next snapshot 8bc66e777a6a
 1797075691 CKPT env_drift --all rc=0; scoped gate running snapshot 07ab7b52738d
+1797075764 CKPT body drafted; policy_lint rc=0 carry_audit rc=0 vp PASS; gate running snapshot 385f43aee515
