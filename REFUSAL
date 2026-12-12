@@ -1,0 +1,17 @@
+PREDICT tests / closures INERT READS tests/harness_headers.py: dev/audit/harnesses/r11_nightly_cold_rank_p2.py (a new file beside 331 it lists)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2151 RETURN_DEL: return space, dhw, _shipped_and_received(opt, space, dhw, op
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2154 CONST: _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot wat
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2166 GUARD_OFF: if arm != _OFF or wood is None:
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2168 RETURN_DEL: return (*_walk_inputs(opt, space, dhw, p_max), status)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2175 BOOLOP: if np.allclose(walked[1], prior[1], atol=1e-4) and np.allclo
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2175 GUARD_OFF: if np.allclose(walked[1], prior[1], atol=1e-4) and np.allclo
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2177 RETURN_DEL: return (*walked, status)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2178 RETURN_DEL: return None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5164 GUARD_OFF: if arm == _OFF:  # the all-off arm stands undescended at its
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5166 RETURN_DEL: return (off := _lower_bound_start(bounds)), "optimal", float
+CI PREDICT: 10 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an INERT READS entry is written with `python3 tools/pr/ci_predict.py --apply-inert` and committed: the entry CI's Linux recording would merge, before the push, where the bot's repair after it costs a red closures run and a commit on the reviewed head
+CI PREDICT: 1 predicted red(s) on tests / closures against e6591256e96d -- repair before the handoff; `--apply-inert` repairs them
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
