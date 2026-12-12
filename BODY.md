@@ -63,6 +63,12 @@ Coordinator level (`axes_probe.py`, silent 0.6 all-day unless stated; `over` / `
 
 ## Head
 
+`b44971daef9807dfc31a47bb7e75410319cec967` merges origin/main `cd983524fb` (#4159) into this PR's previous head `68cdfe15f52d6bcbe191ea4a000871c368b300a2`, measured 2026-12-12T21:10Z. No hunk was resolved by hand: `tests/closures.json` merged through the `ledgermerge` driver (union: `tests/harness_headers.py`'s closure gains main's `dev/audit/rounds/round11/D12-survey-p3/curve_learner_no_surface.py`; `tests/optimality.py` takes main's `seconds` 311.9). The merge moves neither `tests/structure_budgets.json` nor the claim files. At b44971da: `tests/structure.py` STRUCTURE RATCHET PASSED; `closure.py no-copies` clean; `git merge-tree --write-tree origin/main HEAD` exits 0. `GATE_SCOPE=auto PYTHONPATH=tests/hastub ./tests/run.sh` reads `MODE: SCOPED -- 36 script(s) run, 5 scoped out` and fails one script, `tests/golden.py` under run.sh's default `GOLDEN_MODE=strict` (55 of 56 GOLDEN SCENARIOS CHANGED). The same strict run at origin/main `cd983524` prints the same 55 of 56, rc 1, so the red is this environment's solver build, not the merge; the drift check against the merge base, `tests/env_drift.py origin/main`, is ok in the same gate run. `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh` rc 0 at b44971da; `tests/mutation_table.py --pin-killed --base origin/main` prints PIN KILLED: nothing to pin.
+
+`fc29bbbbe50aa442a29de639793ae4a773e8658d` merges the authored code head `8a9b3375c480f28526f3b4ab69c67f71de4cc73a` and then merges origin/main `c38f80355b` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
+
+`fc29bbbbe50aa442a29de639793ae4a773e8658d` re-keys 1 `## Unpinned sites` line(s) the main merge moved from `8a9b3375c480f28526f3b4ab69c67f71de4cc73a`, each to the line at this head with identical text and kind (`ci_predict.py --rekey-body`): custom_components/heatpump_optimizer/optimizer.py:5298 GUARD_OFF -> custom_components/heatpump_optimizer/optimizer.py:5292 GUARD_OFF.
+
 `8a9b3375c480f28526f3b4ab69c67f71de4cc73a` merges origin/main `b6d33394` (#4245, the replay `cpu_ratio` re-derivation) into this PR's previous head `086f44ce1c85ed0909b2489396ed740f61128938`, measured 2026-12-12T18:40Z against origin/main `b6d3339453a3f6c1506da57cf74d2e717871498e`. `git merge-tree --write-tree origin/main 086f44ce` reported a conflict in three files, each resolved by union: `tests/replay_cost_draws.tsv` keeps main's 28 nightly owner draws and this branch's job 146685971237 row, inserted in `created` order; `tests/replay.py` keeps main's `COST_BUDGETS` owner figures (`cpu_ratio` 802.1454, `loop_cpu_ratio` 0.2275) and comment, plus three comment lines naming this branch's draw; `.github/workflows/tests.yml` keeps main's replay `timeout-minutes: 79` (this branch had 65, under main's). `tests/closures.json` merged through the `ledgermerge` driver. No production line moved.
 
 `16f883df0a0bda82bd17d09015858a187d465492` merges origin/main `dc0facbae7` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
@@ -105,6 +111,11 @@ Main's #3907 (R11-OUTSIDE-START-APPROACH, this group's named hot-file sibling on
 - `tests/structure.py` exits 0.
 
 ## Mutation proof
+- Re-taken at `b44971da`: the drawn lines sit where origin/main's `c38f80355b` merge (fc29bbbb) moved them; the #4159 merge moved no `optimizer.py` line (`git diff --quiet 68cdfe15 b44971da -- custom_components/heatpump_optimizer/optimizer.py` exits 0). `mutant_run.py --probe --diff cd983524...HEAD --mutant 'custom_components/heatpump_optimizer/optimizer.py:<L> LINE_REVERT' --cmd 'python3 tests/features_plan.py'` (`PYTHONPATH=tests/hastub`), one line per `--list` LINE_REVERT (`--list` draws exactly these four):
+  - `PROOF custom_components/heatpump_optimizer/optimizer.py:2600 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit`
+  - `PROOF custom_components/heatpump_optimizer/optimizer.py:4168 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit`
+  - `PROOF custom_components/heatpump_optimizer/optimizer.py:4177 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit`
+  - `PROOF custom_components/heatpump_optimizer/optimizer.py:5340 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit`
 - Re-taken at `8a9b3375`: origin/main's `086f44ce` merge moved each drawn line by one, and the b6d33394 merge moved none. `mutant_run.py --probe --diff b6d33394...HEAD --mutant 'custom_components/heatpump_optimizer/optimizer.py:<L> LINE_REVERT' --cmd 'python3 tests/features_plan.py'` (`PYTHONPATH=tests/hastub`), one line per `--list` LINE_REVERT (`--list` draws exactly these four):
   - `PROOF custom_components/heatpump_optimizer/optimizer.py:2607 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit`
   - `PROOF custom_components/heatpump_optimizer/optimizer.py:4174 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit`
@@ -187,7 +198,7 @@ Main's #3907 (R11-OUTSIDE-START-APPROACH, this group's named hot-file sibling on
 - `custom_components/heatpump_optimizer/optimizer.py:2369 RETURN_DEL` (`_idle_caps`): `o2365-return-del`, killed by the reason row.
 - `custom_components/heatpump_optimizer/optimizer.py:4976 GUARD_OFF` (the payment's single ceiling build): `o4975-guard-off`.
 - `custom_components/heatpump_optimizer/optimizer.py:4997 CLAMP_DROP` (the clip on the external caps): `o4996-clip-drop`. It first SURVIVED; the check "a negative external cap reads as 0 in the space ceiling, and the plan stays at 0 there" was added, and the same run then printed KILLED.
-- `custom_components/heatpump_optimizer/optimizer.py:5298 GUARD_OFF` (call 2): `call2-drop`, killed by V3.
+- `custom_components/heatpump_optimizer/optimizer.py:5292 GUARD_OFF` (call 2): `call2-drop`, killed by V3.
 
 ## Red checks
 
@@ -213,6 +224,7 @@ Main's #3907 (R11-OUTSIDE-START-APPROACH, this group's named hot-file sibling on
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
 
 
 
