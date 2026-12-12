@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_published_walk RETURN_DEL da9e8e97",
+  "old": "    return None",
+  "reason": "Equivalent (RETURN_DEL, `return None` -> `pass`): the statement is the last one in _published_walk, after the self-pricing loop whose converged round returns, so deleting it lets the function fall off its own end and return None -- the same value, on every input, to every reader (_lowest_arm withdraws the all-off arm on None either way). Measured by `python3 tests/mutation_table.py --pin-killed --base origin/main --scripts tests/features_plan.py` at #4183's 8d3c3abbb6 (ratchet base dc0facbae7): SURVIVED with tests/features_plan.py green, whose T3 row and stub-loop withdrawal row read the None that both forms return.",
+  "verdict": "equivalent"
+}
