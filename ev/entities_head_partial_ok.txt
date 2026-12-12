@@ -1,0 +1,5 @@
+2541:  ok   nightly-ha re-asks the floor-names snapshot in the floor's own image
+2542:  ok   both nightly-ha matrices run exactly the floor and the latest stable, and the floor arm's tag is the one hacs.json declares, read by the action
+2543:  ok   a typing pin behind the latest stable Home Assistant is refused by the stable arm, and an unresolved stable version never reddens it
+3203:  ok   the gate's read derivation follows each rule it states, scanning each module once per tree
+local run hit the reviewer's 600 s timeout (rc=124) after 2777 top-level ok lines and 0 top-level FAIL; full run is CI's
