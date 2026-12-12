@@ -1,2 +1,3 @@
 1797091687 INIT r11-d0-solver-basins-p2-optc-r2-4240-repair
 1797091698 HB alive
+1797091857 CKPT fix committed 0.20x gate; optimality+stress runs going snapshot d50ea78b5e82
