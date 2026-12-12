@@ -6174,6 +6174,7 @@
    "dev/audit/harnesses/d907_kernel_band.py",
    "dev/audit/harnesses/dependabot_stale_hash.py",
    "dev/audit/harnesses/dhw_approach_learned.py",
+   "dev/audit/harnesses/dhw_echoed_mode.py",
    "dev/audit/harnesses/dhw_entry_from_stop.py",
    "dev/audit/harnesses/dhw_short_charge.py",
    "dev/audit/harnesses/drain_admission_probe.py",

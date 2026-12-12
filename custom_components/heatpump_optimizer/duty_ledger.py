@@ -5,8 +5,9 @@ the row is closed here. A rise of :data:`TANK_RISE_C` over the step is hot
 water. Each step closes on one of :data:`VERDICTS`:
 
 * ``delivered``, ``space-instead``, ``dhw-instead`` or ``idle-instead``;
-* ``no-rise``: a measured hot-water run, read from the mode, whose tank was
-  read at both ends and rose less than :data:`TANK_RISE_C`;
+* ``no-rise``: a measured run on a hot-water step, read as hot water or of
+  unread kind, whose tank was read at both ends and rose less than
+  :data:`TANK_RISE_C`;
 * ``not-startable``: a hot-water step left idle on a tank at or above the
   pump's own start temperature, the step's target less ``dhw_hysteresis_entity``;
 * ``incomplete``: the passes did not cover the step (:data:`CLOSE_GRACE`);
@@ -65,8 +66,22 @@ def note_write(held: Any, at: datetime, slot: str, entity_id: str, value: Any, r
                   plan_step_start(at).isoformat())
 
 
+def dhw_evidence(climate: bool | None, mode_dhw: bool, reads_back: bool) -> bool | None:
+    """Whether this pass made hot water, ``None`` with no evidence (#4243).
+
+    The DHW climate's reading (``inputs.read_dhw_running``) overrules the
+    mode select, which may show the optimizer's own write. Without it, the
+    select's mode decides when its state is the device's reading; a select
+    that shows what it was told is no evidence.
+    """
+    if climate is not None:
+        return climate
+    return mode_dhw if reads_back else None
+
+
 def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool | None,
-            dhw_mode: bool, start_below: Any, faulted: bool, frost: bool = False) -> dict[str, Any] | None:
+            dhw_mode: bool | None, dhw_echo: bool, start_below: Any, faulted: bool,
+            frost: bool = False) -> dict[str, Any] | None:
     """Fold this pass into the current step's row; the row it closed, or ``None``.
 
     ``planned`` is re-frozen whenever a new plan is adopted inside the step.
@@ -74,9 +89,11 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
     switch is written from that plan, so the step is scored against the
     plan that actuated it, not the one in force at its first tick. ``ran`` is
     ``None`` with no meter reading, or one inside :data:`RUN_SETTLE` of the
-    step's start, which folds into neither ``measured`` nor ``ran``. The
-    minutes the mode read hot water are weighted by the time to the next
-    pass, since a pass runs on the tick and on every watched state change.
+    step's start, which folds into neither ``measured`` nor ``ran``.
+    ``dhw_mode`` is the pass's :func:`dhw_evidence`, ``dhw_echo`` whether the
+    mode select shows hot water, read back or not. The minutes with hot-water
+    evidence are weighted by the time to the next pass, since a pass runs on
+    the tick and on every watched state change.
     """
     held.last_duty = duty
     start = plan_step_start(now)
@@ -87,7 +104,8 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
             closed = close(row, now, tank, held.writes)
             held.log.append(closed)
         held.step = row = {"start": start, "planned": duty, "plan": inp.plan, "tank": tank,
-                           "measured": False, "ran": False, "dhw_mode": False, "faulted": False, "frost": False,
+                           "measured": False, "ran": False, "dhw_mode": False, "dhw_read": False, "dhw_echo": False,
+                           "faulted": False, "frost": False,
                            "first": now, "dhw_s": 0.0, "seen_s": 0.0}
         row["start_below"] = start_below
     else:
@@ -98,7 +116,9 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
     if ran is not None and now - start >= RUN_SETTLE:
         row["measured"] = True
         row["ran"] = row["ran"] or ran
-    row["dhw_mode"] = row["dhw_mode"] or dhw_mode
+    row["dhw_mode"] = row["dhw_mode"] or dhw_mode is True
+    row["dhw_read"] = row["dhw_read"] or dhw_mode is not None
+    row["dhw_echo"] = row["dhw_echo"] or dhw_echo
     row["faulted"] = row["faulted"] or faulted
     row["frost"] = row["frost"] or frost
     return closed
@@ -150,12 +170,23 @@ def _not_startable(row: dict[str, Any]) -> bool:
     return start is not None and tank is not None and float(tank) >= start
 
 
-def _actual(row: dict[str, Any], rose: bool) -> str | None:
-    """What the pump did: a measured run is hot water on a tank rise or the
-    mode's reading, else heating; unmeasured, only a tank rise is seen."""
-    if row["measured"]:
-        return ("dhw" if rose or row["dhw_mode"] else "space") if row["ran"] else "idle"
-    return "dhw" if rose else None
+def _actual(row: dict[str, Any], rose: bool, planned: str | None) -> str | None:
+    """What the pump did: a measured run is hot water on a tank rise or on
+    hot-water evidence, else heating when a pass read the kind. With no pass
+    reading it (a select showing its own write, #4243) a hot-water step's run
+    is unread, and any other step's reads the select as shown, as before.
+    Unmeasured, only a tank rise is seen."""
+    if not row["measured"]:
+        return "dhw" if rose else None
+    if not row["ran"]:
+        return "idle"
+    if rose or row["dhw_mode"]:
+        return "dhw"
+    if row["dhw_read"]:
+        return "space"
+    if planned in ("dhw", "both"):
+        return None
+    return "dhw" if row["dhw_echo"] else "space"
 
 
 def _against_plan(row: dict[str, Any], planned: str, actual: str, flat: bool) -> str:
@@ -180,7 +211,8 @@ def step_verdict(row: dict[str, Any], tank: Any, *, covered: bool = True) -> dic
     """What the pump did over one step, against what the plan wanted; ``tank`` is the reading at its close."""
     read = None not in (tank, row["tank"])
     rose = read and float(tank) - float(row["tank"]) >= TANK_RISE_C
-    actual, planned = _actual(row, rose), row["planned"]
+    planned = row["planned"]
+    actual = _actual(row, rose, planned)
     if row.get("faulted"):
         verdict = "device-fault"  # a pass held actuation on the pump's fault alarm (fault_hold)
     elif row.get("frost"):
@@ -190,7 +222,8 @@ def step_verdict(row: dict[str, Any], tank: Any, *, covered: bool = True) -> dic
     elif not covered:
         verdict = "incomplete"
     elif actual is None:
-        verdict = "unknown"
+        # a measured run of unread kind on a hot-water step: a flat tank at both ends still says no-rise
+        verdict = "no-rise" if row["measured"] and read and not rose else "unknown"
     else:
         verdict = _against_plan(row, planned, actual, read and not rose)
     return {"start": row["start"].isoformat(), "planned": planned, "actual": actual,
