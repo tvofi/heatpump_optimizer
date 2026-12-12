@@ -5,3 +5,4 @@
 1797113098 HB alive
 1797113702 HB alive
 1797113809 DONE handoff 3963d22195 body 0b97758a92
+1797113831 DONE handoff 3963d22195 body 0b97758a92; step-ref delete refused by git proxy
