@@ -1,0 +1,52 @@
+46a47
+>          source_report = fuel_report(h.source_cost, source_kw, h.dt)
+49d49
+<              power_schedule=space_power.tolist(),
+471a472,473
+>     "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
+>     "dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py",
+475a478,485
+>    },
+>    "tests/optimality.py": {
+>     "rc": 0,
+> -   "seconds": 136.2
+> +   "seconds": 295.2
+>    },
+>    "tests/plan_view.py": {
+>     "rc": 0,
+842a853,862
+> diff --git a/tests/mutation_ledger/survivor_triage/optimizer.py/HeatPumpOptimizer._build_space_power_caps.CMP_BOUND.934404a3.json b/tests/mutation_ledger/survivor_triage/optimizer.py/HeatPumpOptimizer._build_space_power_caps.CMP_BOUND.934404a3.json
+> deleted file mode 100644
+> --- a/tests/mutation_ledger/survivor_triage/optimizer.py/HeatPumpOptimizer._build_space_power_caps.CMP_BOUND.934404a3.json
+> +++ /dev/null
+> -{
+> -  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._build_space_power_caps CMP_BOUND 934404a3",
+> -  "old": "            if extra.size < n_steps:",
+> -  "reason": "`extra.size <= n_steps` differs only at size == n_steps, where the mutant concatenates a zero-length `np.full`: the same float64 values. `extra` is already a fresh array (`np.clip(np.asarray(...), 0.0, None)` allocates), so not even the copy-versus-view difference exists; the result is value-identical. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+> -  "verdict": "equivalent"
+> -}
+878,879c898,899
+< - "class_excess_loc": 16930,
+< + "class_excess_loc": 16919,
+---
+> - "class_excess_loc": 16946,
+> + "class_excess_loc": 16935,
+883c903
+<   "max_method_loc": 373,
+---
+>   "max_method_loc": 361,
+886,887c906,907
+< - "module_excess_loc": 21483,
+< + "module_excess_loc": 21480,
+---
+> - "module_excess_loc": 21577,
+> + "module_excess_loc": 21574,
+889,893c909,910
+< - "recorded_at": "0dca3ae40a2b4215429fef610fdf3c5f73770c04",
+< + "recorded_at": "e55e4ede189ab2ae3122499ccbd7f4949bf81bae",
+<   "seam_cut_total": 414,
+<   "unloaded_package_imports": 0
+<  }
+---
+>   "recorded_at": "a5dbe3d3a034ea81adbedcbfd967bed407465dd1",
+>   "seam_cut_total": 415,

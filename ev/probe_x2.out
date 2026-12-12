@@ -1,0 +1,4 @@
+RESULT X2 cap2.1 priced-src 0.10 {'over': 0, 'sub': 0, 'breach': 2.508, 'src_kwh': 0.0}
+RESULT X2 cap2.1 priced-src 2.0 {'over': 0, 'sub': 0, 'breach': 2.508, 'src_kwh': 0.0}
+RESULT X2-null no-cap priced-src 0.10 {'over': 0, 'sub': 0, 'breach': None, 'src_kwh': 0.0}
+RESULT C0 cap2.1 no-src {'over': 0, 'sub': 0, 'breach': 2.508, 'src_kwh': None}

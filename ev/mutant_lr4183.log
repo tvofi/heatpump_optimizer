@@ -1,0 +1,40 @@
+
+-- R11-OUTSIDE-HONEST-DHW-RUNS: hot-water charges committed on the planner's own store
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m4183/tests/features_plan.py", line 1354, in <module>
+    _hdr_fix = {name: (_hdr_capture(name, True), _hdr_capture(name, False)) for name in ("cycling_cost", "everything_on")}
+                       ~~~~~~~~~~~~^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m4183/tests/features_plan.py", line 1344, in _hdr_capture
+    got = _hdr_golden.capture(name, _hdr_golden.SCENARIOS[name])
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m4183/tests/golden.py", line 800, in capture
+    result = opt.optimize(inputs=solve_inputs(
+        initial_state=built["state"],
+    ...<12 lines>...
+        min_temp_floors=floors,
+    ))
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m4183/tests/features_plan.py", line 1342, in <lambda>
+    _hdr_om.HeatPumpOptimizer.optimize = lambda self, **kw: (seen.append(self), solve(self, **kw))[1]
+                                                                                ~~~~~^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m4183/custom_components/heatpump_optimizer/optimizer.py", line 4753, in optimize
+    result = _solve(self._warm_start_starts(n_steps), branch=_first_solve_branches(
+        self, space_pins, dhw_pins, repair_caps is not None))
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m4183/custom_components/heatpump_optimizer/optimizer.py", line 4745, in _solve
+    return self._optimize_with_dhw(horizon, planner)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m4183/custom_components/heatpump_optimizer/optimizer.py", line 6093, in _optimize_with_dhw
+    result = self._build_result(
+        h,
+    ...<58 lines>...
+        },
+    )
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m4183/custom_components/heatpump_optimizer/optimizer.py", line 4181, in _build_result
+    dhw_reasons=_dhw_reason_list(
+                ~~~~~~~~~~~~~~~~^
+        h, space_power, dhw_power, dhw_temps, dhw_in_window, dhw_ready,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        dhw_legionella_step, dhw_floors, self._pv_surplus,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ),
+    ^
+TypeError: _dhw_reason_list() missing 1 required positional argument: 'caps'
+rc=1

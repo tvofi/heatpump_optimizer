@@ -1,0 +1,29 @@
+197:  ok   clamped caps: the Off-mask predicate returns its own argument when there is no floor, no cap or no sub-floor step
+198:  ok   clamped caps: a cap within float noise of the floor, or exactly 1e-9 under it, is not under it
+199:  ok   clamped caps: a cap under the floor joins the Off mask; a short mask is padded, never truncated
+200:  ok   clamped caps C0 (control: DHW, no buffer, all-day cap): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+201:  ok   clamped caps C0: an all-day sub-floor cap plans no hot water at all
+202:  ok   clamped caps C0 without DHW: space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+203:  ok   clamped caps silent-sourced (silent_mode.caps, fraction 0.6): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+204:  ok   clamped caps fuse-sourced (2.10 kW, one phase): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+205:  ok   clamped caps envelope-sourced (_capacity_caps on its floor): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+206:  ok   clamped caps: a modulating pump keeps running at the capped steps, under the cap (null row)
+207:  ok   clamped caps: a clamped pump whose floor is under the cap keeps running at it (null row)
+208:  ok   clamped caps: a negative external cap reads as 0 in the space ceiling, and the plan stays at 0 there
+209:  ok   clamped caps V1 (mixing valve throttling): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+210:  ok   clamped caps V2 (valve + 200 L buffer): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+211:  ok   clamped caps B1 (200 L buffer, no valve): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+212:  ok   clamped caps Z1 (two zones): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+213:  ok   clamped caps X1 (secondary heat, 1 kW): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+214:  ok   clamped caps S1 (humidity sensor present): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+215:  ok   clamped caps E1 (floor emitters, slab preset): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+216:  ok   clamped caps K1 (combi DHW store): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+217:  ok   clamped caps V3: a repaired buffer cap is 0 or at least p_min, and the plan stays under it, none in (0, p_min)
+218:  ok   clamped caps V3: the row reaches the repair's zeroing (not vacuous)
+219:  ok   clamped caps V4: at p_min 1.2 the same throttled buffer repair zeroes no cap (null row)
+220:  ok   clamped caps L1: no anti-legionella cycle is placed when every step is capped under p_min; L0 places it uncapped
+221:  ok   clamped caps F1: a DHW force-on pin at a sub-floor cap step ships no hot water there and the shortfall is reported; at p_min it runs
+222:  ok   clamped caps P1: a partial window plans hot water only outside it, nothing over the cap, no tank-floor breach
+223:  ok   clamped caps P2: a partial window without DHW keeps space under the cap and off the band's gap
+224:  FAIL clamped caps: a step capped under p_min publishes idle_fuse on both channels  [space=['idle', 'idle_coasting'] dhw=['idle_fuse']]
+290:1 of 241 FEATURE CHECKS (PLAN SEAM) FAILED

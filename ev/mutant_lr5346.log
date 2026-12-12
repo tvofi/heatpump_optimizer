@@ -1,0 +1,40 @@
+  ok   clamped caps V1 (mixing valve throttling): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps V2 (valve + 200 L buffer): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps B1 (200 L buffer, no valve): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps Z1 (two zones): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps X1 (secondary heat, 1 kW): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps S1 (humidity sensor present): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps E1 (floor emitters, slab preset): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+  ok   clamped caps K1 (combi DHW store): space + DHW stay under the cap at every step, none in (0, p_min), the breach is reported
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m5346/tests/features_plan.py", line 4059, in <module>
+    _cc_v3 = _cc_solve(None, cfg=_cc_v3_cfg, state={"buffer_tank_temperature": 44.5}, weather="winter_mild")
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m5346/tests/features_plan.py", line 3942, in _cc_solve
+    res = opt.optimize(inputs=_cc_inputs(
+        initial_state=sc["state"], prices=sc["prices"], outdoor_temps=sc["outdoor"],
+        wind_speeds=sc["wind"], precipitation=sc["rain"], solar_radiation=sc["solar"],
+        start_time=_cc_golden.START, power_caps_extra=caps, dhw_pins=pins,
+        external_heat_kw=ext, humidity=humidity))
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m5346/custom_components/heatpump_optimizer/optimizer.py", line 4879, in optimize
+    result = self._repair_throttled_buffer_caps(
+        weather, initial_state, result, repair_caps, dt,
+        prices, step_hours, valve_targets, _solve,
+    )
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m5346/tests/features_plan.py", line 3937, in repair
+    out = real_repair(weather_, init, result, power_caps, *a, **k)
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m5346/custom_components/heatpump_optimizer/optimizer.py", line 5390, in _repair_throttled_buffer_caps
+    if not self._tighten_buffer_caps(
+           ~~~~~~~~~~~~~~~~~~~~~~~~~^
+        weather, initial_state, result, power_caps, dt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        valve_targets=valve_targets,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        step_hours=step_hours,
+        ^^^^^^^^^^^^^^^^^^^^^^
+    ):
+    ^
+  File "/tmp/claude-0/-home-user-heatpump-optimizer/487209de-3a12-5361-aa30-f42833842ebd/scratchpad/m5346/custom_components/heatpump_optimizer/optimizer.py", line 5363, in _tighten_buffer_caps
+    if runs.off_under_floor(None, [new_cap], floor) is not None:
+                                             ^^^^^
+NameError: name 'floor' is not defined. Did you mean: 'float'?
+rc=1
