@@ -1,46 +1,45 @@
-CodeQL	149802175406	completed	success	2026-12-11T06:51:56Z
-arch-score / arch-score	149801361649	completed	success	2026-12-11T06:52:28Z
-arch-score / arch-score	149801379444	completed	success	2026-12-11T06:54:56Z
-budget-raise-gate / budget-raise-gate	149801361610	completed	failure	2026-12-11T06:51:11Z
-budget-raise-gate / budget-raise-gate	149801379450	completed	failure	2026-12-11T06:51:21Z
-cancel-superseded	149799932400	completed	success	2026-12-11T06:48:55Z
-cancel-superseded	149799948299	completed	success	2026-12-11T06:49:50Z
-codeql	149801364633	completed	skipped	2026-12-11T06:50:03Z
-codeql / Analyze (actions)	149801379555	completed	success	2026-12-11T06:51:15Z
-codeql / Analyze (javascript-typescript)	149801379589	completed	success	2026-12-11T06:53:53Z
-codeql / Analyze (python)	149801379662	completed	success	2026-12-11T06:53:01Z
-gate	149803437798	completed	failure	2026-12-11T06:55:08Z
-governance	149801364944	completed	skipped	2026-12-11T06:50:03Z
-governance / env-matrix	149801379659	completed	success	2026-12-11T06:52:07Z
-governance / instrument-self-tests	149801379715	completed	success	2026-12-11T06:52:06Z
-governance / policy-docs	149801379601	completed	success	2026-12-11T06:53:25Z
-governance / record	149801383162	completed	skipped	2026-12-11T06:50:05Z
-governance / wave-script	149801379623	completed	success	2026-12-11T06:52:07Z
-hassfest	149801364306	completed	skipped	2026-12-11T06:50:03Z
-hassfest / hassfest	149801379646	completed	success	2026-12-11T06:53:05Z
-kernel-points	149801364239	completed	skipped	2026-12-11T06:50:03Z
-kernel-points	149801381565	completed	skipped	2026-12-11T06:50:05Z
-pr-contract	149803440349	completed	skipped	2026-12-11T06:54:54Z
-prelude	149799932629	completed	success	2026-12-11T06:48:46Z
-prelude	149799948096	completed	success	2026-12-11T06:49:10Z
-sweep-self	149804181758	completed	skipped	2026-12-11T06:56:35Z
-tests	149801363803	completed	skipped	2026-12-11T06:50:03Z
-tests / arch-instrument	149801873898	completed	success	2026-12-11T06:57:25Z
-tests / briefs	149801379658	completed	success	2026-12-11T06:53:52Z
-tests / browser	149801873709	completed	success	2026-12-11T06:55:34Z
-tests / claims-autofix	149815470477	completed	success	2026-12-11T07:24:29Z
-tests / closure-scope	149801379643	completed	success	2026-12-11T06:50:14Z
-tests / closures	149801873658	in_progress		2026-12-11T06:55:34Z
-tests / coverage	149801873689	in_progress		2026-12-11T06:56:54Z
-tests / fast (3.14, 1/4)	149801873738	completed	success	2026-12-11T06:56:38Z
-tests / fast (3.14, 2/4)	149801873669	completed	failure	2026-12-11T06:55:19Z
-tests / fast (3.14, 3/4)	149801873801	completed	success	2026-12-11T06:57:53Z
-tests / fast (3.14, 4/4)	149801873730	completed	success	2026-12-11T06:56:38Z
-tests / mutation	149801379729	in_progress		2026-12-11T06:55:19Z
-tests / nightly-ha (floor)	149801873744	completed	success	2026-12-11T06:55:51Z
-tests / nightly-ha (stable)	149801873701	completed	success	2026-12-11T06:56:09Z
-tests / nightly-status	149801379648	completed	failure	2026-12-11T06:55:10Z
-tests / replay	149801873698	completed	failure	2026-12-11T06:56:35Z
-tests / typing	149801873640	completed	success	2026-12-11T06:56:00Z
-validate	149801363686	completed	skipped	2026-12-11T06:50:03Z
-validate / validate-hacs	149801379563	completed	success	2026-12-11T06:53:07Z
+CodeQL	completed	success	150626055227
+arch-score / arch-score	completed	success	150623399639
+arch-score / arch-score	completed	success	150625141117
+budget-raise-gate / budget-raise-gate	completed	failure	150623399614
+budget-raise-gate / budget-raise-gate	completed	failure	150625141144
+cancel-superseded	completed	success	150622393318
+cancel-superseded	completed	success	150622404909
+codeql	completed	skipped	150623401091
+codeql / Analyze (actions)	completed	success	150625141234
+codeql / Analyze (javascript-typescript)	completed	success	150625141304
+codeql / Analyze (python)	completed	success	150625141266
+gate	completed	failure	150625281722
+governance	completed	skipped	150623401260
+governance / env-matrix	completed	success	150625141220
+governance / instrument-self-tests	completed	success	150625141184
+governance / policy-docs	completed	success	150625141155
+governance / record	completed	skipped	150625142883
+governance / wave-script	completed	success	150625141177
+hassfest	completed	skipped	150623401004
+hassfest / hassfest	completed	success	150625141192
+kernel-points	completed	skipped	150623400393
+kernel-points	completed	skipped	150625145065
+pr-contract	completed	skipped	150625282957
+prelude	completed	success	150622393216
+prelude	completed	success	150622404695
+sweep-self	completed	skipped	150625994511
+tests	completed	skipped	150623400515
+tests / arch-instrument	completed	success	150626113342
+tests / briefs	completed	success	150625141164
+tests / browser	completed	success	150626113019
+tests / closure-scope	completed	success	150625141257
+tests / closures	in_progress	null	150626113055
+tests / coverage	in_progress	null	150626112998
+tests / fast (3.14, 1/4)	completed	success	150626113066
+tests / fast (3.14, 2/4)	completed	success	150626113177
+tests / fast (3.14, 3/4)	in_progress	null	150626113117
+tests / fast (3.14, 4/4)	completed	success	150626113068
+tests / mutation	in_progress	null	150625141156
+tests / nightly-ha (floor)	completed	success	150626113060
+tests / nightly-ha (stable)	completed	success	150626113024
+tests / nightly-status	completed	success	150625141272
+tests / replay	in_progress	null	150626113028
+tests / typing	completed	success	150626113104
+validate	completed	skipped	150623400628
+validate / validate-hacs	completed	success	150625141119
