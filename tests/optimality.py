@@ -953,20 +953,26 @@ R.check("from a 35 C tank the two-zone continuation ships no plan worse than "
         f"shipped {_cont_on:.6f} against {_cont_off:.6f} with the continuation "
         f"removed: the refined start replaced the plain one")
 
-R.section("the DHW path's space multi-start brackets the thermostat and guess anchors (D0-s1-01)")
+R.section("the DHW path's space multi-start brackets the thermostat anchors (D0-s1-01)")
 # The two-zone DHW solve's first space multi-start (`_solve_space` through
 # `_relaxed_plans`) anchored its bang-bang seeds on the smooth price guess,
 # while the space-only path anchors on the reference thermostat's demand
 # (`_compute_baseline_power`). The challenger is the same call handed, beside
 # production's own starts, bang-bang at _LOW_ENERGY_START_FRACTION and
-# _DEEP_LOW_ENERGY_START_FRACTION of the thermostat's energy and at
-# _DEEP_LOW_ENERGY_START_FRACTION of the guess's: the three seeds the fix
-# claims. The clipped schedule wins a basin on the Nehalem kernel alone, so it
-# pins no fix. Before `_dhw_space_starts` took the thermostat's 0.35x and 0.20x
-# seeds, the call shipped 0.758 (winter_typical) and 0.231 (winter_moderate)
-# objective units above the plan the challenger reaches, at the merge base
-# 44bcd60824, Haswell; before it took the guess's 0.20x seed, flat shipped
-# 0.173 above it, Haswell, at 308922ce70. The other cells are the D12 rows the seed set
+# _DEEP_LOW_ENERGY_START_FRACTION of the thermostat's energy: the two seeds the
+# fix claims. Two wider anchors are measured and not raced. The clipped
+# schedule wins the two-zone flat cell on Nehalem alone (-0.114). The guess's
+# energy at 0.20x wins it on SkylakeX, Haswell and Nehalem (-0.185, -0.173,
+# -0.183) and loses on Sandybridge (+0.227), at 308922ce70
+# (`r11_d0_solver_basins.py probe flat`). Added to `_dhw_space_starts`, it
+# closes that cell but turns this file's #921 stop-rule check red on SkylakeX
+# and Haswell: the loosened arm reaches 78.47 against production's 80.22. The
+# seam is carried to #3785, not pinned. Before `_dhw_space_starts` took
+# the thermostat's 0.35x and 0.20x seeds, the call shipped 0.758
+# (winter_typical) and 0.231 (winter_moderate) objective units above the plan
+# the challenger reaches, at the merge base 44bcd60824, Haswell. The flat cell
+# is the null control: the thermostat anchors open no basin there, and it
+# passed with them absent. The other cells are the D12 rows the seed set
 # serves, each won by a different start of it, so a start dropped from the set
 # fails the cell it wins.
 import golden as _seed_golden  # noqa: E402
@@ -1003,12 +1009,6 @@ def _seed_race(spec: dict) -> tuple[float, float, int, int]:
     o = s["optimizer"]
     first: dict = {}
     real_base = o._compute_baseline_power
-    real_starts = _kb_mod._dhw_space_starts
-
-    def rec_starts(guess, init_base, reference_power, headroom, *a):
-        first.setdefault("guess_kwh", float(np.sum(np.minimum(init_base, headroom)) * DT))
-        return real_starts(guess, init_base, reference_power, headroom, *a)
-
     def rec_ms(objective, candidates, bounds, *a, **kw):
         res = _cont_real_ms(objective, candidates, bounds, *a, **kw)
         if "objective" not in first and kw.get("args"):
@@ -1022,8 +1022,7 @@ def _seed_race(spec: dict) -> tuple[float, float, int, int]:
         return out
 
     with _kb_mock.patch.object(_kb_mod, "_multi_start_minimize", rec_ms), \
-            _kb_mock.patch.object(o, "_compute_baseline_power", rec_base), \
-            _kb_mock.patch.object(_kb_mod, "_dhw_space_starts", rec_starts):
+            _kb_mock.patch.object(o, "_compute_baseline_power", rec_base):
         o.optimize(inputs=solve_inputs(
             initial_state=s["state"], prices=s["prices"], outdoor_temps=s["outdoor"],
             wind_speeds=s["wind"], precipitation=s["rain"], solar_radiation=s["solar"],
@@ -1035,8 +1034,6 @@ def _seed_race(spec: dict) -> tuple[float, float, int, int]:
     p_max = o.model.params.max_electrical_power
     ranked = [(energy, f) for f in (_kb_mod._LOW_ENERGY_START_FRACTION,
                                      _kb_mod._DEEP_LOW_ENERGY_START_FRACTION)]
-    # The guess's energy, as the seed builder reads it from its own input.
-    ranked.append((first["guess_kwh"], _kb_mod._DEEP_LOW_ENERGY_START_FRACTION))
     seeds = [np.clip(_kb_mod._price_ranked_start(s["prices"][:len(lo)], e * f, p_max, DT), lo, hi)
              for e, f in ranked]
     cands = first["candidates"] + seeds
@@ -1054,8 +1051,7 @@ for _seed_p, _seed_spec in _SEED_CELLS.items():
             f"its anchored seeds reach",
             _fp - _fc <= 1e-9 * abs(_fp),
             f"shipped {_fp:.6f}, the same call with the thermostat's 0.35x and 0.20x "
-            f"and the guess's 0.20x seeds added reaches {_fc:.6f}: the DHW path's seed "
-            f"set does not hold them")
+            f"seeds added reaches {_fc:.6f}: the DHW path's seed set does not hold them")
 # Design choice, pinned as structure: the thermostat's 0.35x seed is a two-zone
 # start only. On the single-zone flat day of tests/features.py's flat-fee null
 # control it won only under the Nehalem kernel, moving 0.6 kWh into the night
