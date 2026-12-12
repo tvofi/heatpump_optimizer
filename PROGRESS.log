@@ -21,3 +21,4 @@
 1797112405 HB alive
 1797113009 HB alive
 1797113055 DONE returned: handoff f38caa0b, body 0b4c27c1 (ruling B built; replay pending under Friction)
+1797113095 DONE returned: handoff f38caa0b, body 0b4c27c1; ruling B built; replay pending (Friction); step ref deletion refused (403 then auto-mode), wip ref e5362073 left
