@@ -1557,7 +1557,7 @@ def hold(coord: Any, now: datetime) -> None:
         held.misses[slot] = held.misses.get(slot, 0) + 1
         if held.misses[slot] > 1:
             entity = _slot_entity(inp.config, slot)
-            _not_held(coord, held, slot, f"{entity}: {observed} (set by the optimizer: {value})", now)
+            _not_held(coord, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
 
 
 def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
@@ -1579,10 +1579,11 @@ def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
         and not _cut_of(held.feedback, record[0], observed)
 
 
-def _not_held(coord: Any, held: ArbiterState, slot: str, detail: str, now: datetime) -> None:
-    """A rewrite did not hold either: warn, and send it again in a few minutes."""
+def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
+    """A rewrite did not hold either: warn, and send it again in a few minutes (#3798: ``seen`` fills the repair)."""
     held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))
-    _LOGGER.warning("Pump duty: the pump does not hold a write, %s; retrying", detail)
+    _LOGGER.warning("Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
+                    seen["entity"], seen["observed"], seen["value"])
     issues.create_issue(
         coord.hass,
         DOMAIN,
@@ -1590,7 +1591,7 @@ def _not_held(coord: Any, held: ArbiterState, slot: str, detail: str, now: datet
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key=ISSUE_IGNORED,
-        translation_placeholders={"detail": detail},
+        translation_placeholders=seen,
     )
 
 
@@ -1726,6 +1727,7 @@ def _switch_context(boosts: Any, held: ArbiterState, inp: ArbiterInputs, now: da
         loop_moved=held.feedback is not None and held.feedback.sent_c is not None,
         mode_written_at=mode[1] if mode else None,
         last_write_at=max((at for _value, at in held.written.values()), default=None),
+        **duty_switch.approach_inputs(_reader(inp.hass, inp.config), inp.params),
     )
 
 

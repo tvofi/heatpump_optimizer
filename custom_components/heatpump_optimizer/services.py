@@ -1019,10 +1019,10 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
     ``{"error": ...}`` entry in its response — a contract its internal
     callers (the fuse advisor, the price tiles) consume — so the raise
     the action-exceptions rule wants (#294) happens here, where the only
-    consumer is a user. The card's what-if call already wraps
-    ``hass.callService`` in a try/except that renders the same localized
-    "could not simulate" line either way, and Home Assistant surfaces the
-    failed call as a toast.
+    consumer is a user. Every answer carrying an ``error`` key is refused,
+    an empty text too, so the card renders the refusal's translation from
+    its except branch and never the coordinator's English (#3798); Home
+    Assistant surfaces the failed call as a toast.
     """
     # ``None`` means "not supplied"; an empty string is a real value that
     # simulates removing the hot water demand windows entirely.
@@ -1048,7 +1048,7 @@ async def handle_simulate_plan(hass: HomeAssistant, call: ServiceCall) -> dict[s
     errors = {
         entry_id: answer
         for entry_id, answer in results.items()
-        if isinstance(answer, dict) and answer.get("error")
+        if isinstance(answer, dict) and "error" in answer  # an empty text too (#3798)
     }
     if errors:
         raise _simulate_refused(", ".join(errors), next(iter(errors.values())))
@@ -1274,13 +1274,9 @@ async def handle_apply_schedule(hass: HomeAssistant, call: ServiceCall) -> dict[
         ]
         if introduced:
             raise ServiceValidationError(
-                comfort_band.describe(introduced),
-                translation_domain=DOMAIN,
-                translation_key="apply_schedule_comfort_band_violation",
-                translation_placeholders={
-                    "violations": comfort_band.describe(introduced)
-                },
-            )
+                comfort_band.describe(introduced), translation_domain=DOMAIN,
+                translation_key=f"comfort_band_{introduced[0].variant}",
+                translation_placeholders=comfort_band.numbers(introduced))
 
     # The hot water minimum has to clear a deadband below the setpoint, and
     # the setpoint is per entry, so this cannot live in the schema. Check

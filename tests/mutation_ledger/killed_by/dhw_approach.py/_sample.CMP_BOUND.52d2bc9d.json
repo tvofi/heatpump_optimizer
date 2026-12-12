@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_approach.py:_sample CMP_BOUND 52d2bc9d",
+  "killed_by": "tests/features_plan.py",
+  "old": "            and not isinstance(row[0], bool) and math.isfinite(row[0]) and 0.0 < row[0] <= _MINUTES_MAX",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and not isinstance(row[0], bool) and math.isfinite(row[0]) and 0.0 <= row[0] <= _MINUTES_MAX`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}
