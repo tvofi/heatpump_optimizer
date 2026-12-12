@@ -18754,11 +18754,11 @@
    "architect_note": "Cut 2026-12-12 by standing-dispatch on the owner's approval relayed by the orchestrator: CI tooling (not frozen); CP-adjacent priority.",
    "brief": "Owner-approved (tvofi 2026-12-12: \"Yes, do as you recommend\"), CI tooling, CP-adjacent. Source: the merge-order prototype and its proposal, kept in the orchestrator's state directory outside the tree, whose 72-hour replay read 188 of 220 absorbs of main into PR heads avoidable and 12 merge verdicts lost, 9 of them to the merge-main bot. (1) The `ci: merge main` bot in .github/workflows/merge-main.yml skips a PR head that holds a merge verdict at that head, read as `merge_train.py posted-verdict` reads it, and leaves that head untouched; it is absorbed at merge turn instead. (2) The bot merges with the repo's merge drivers installed (`python3 tests/env_drift.py --install-merge-driver` plus the closures ledger driver), so a conflict the drivers resolve needs no seat. (3) The bot pushes only when main's change requires it: a real conflict resolved, or a red main fixed; never because GitHub shows DIRTY alone. (4) tools/audit/seat/merge_train.py batch ordering: inside a priority tier, order by blast rank as the prototype does; port that logic into the tree with a --self-test, citing the prototype and its replay. Failing test first, mutation proof, and a null control: a head without a merge verdict is still merged by the bot as today.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-ci-mergemain-verdict-safe",
     "commit": null,
     "last_step": null,
-    "pr": null,
+    "pr": 4257,
     "next_step": "fixer (opus, cloud) at origin/main",
     "note": "cut 2026-12-12 by standing-dispatch-20261212 on the owner's approval; overlap admitted (R11-TRAIN-THROUGHPUT-P2): owner-approval-2026-12-12-merge-order"
    }
