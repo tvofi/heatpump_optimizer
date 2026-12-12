@@ -1,3 +1,46 @@
+## v10.4.0
+
+**Minor stamp: 3 merges since v10.3.1: the optimizer carries a priced second heat source (the first part of the hybrid-source request, #4001), a refused system-identification cause shown in the user's language, and the feature tests back under their frozen size.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4202 Hybrid heat source, part 2: the optimizer's forecast and horizon carry a priced second source and its fuel cost per kWh of heat; a step with no finite, non-negative cost gives that source no capacity. External-heat readings take the value the input reader already converted. The source is not yet offered in the configuration; later parts add it.
+- #4219 The refused system-identification cause is shown in the user's language instead of English.
+
+### Evidence, tests and tooling
+
+- #4238 `tests/features.py` is back under its frozen line budget, clearing main's red.
+
+## v10.3.1
+
+**Patch stamp: 16 merges since v10.3.0: Finnish, Norwegian and Danish translations, store loaders that drop one bad record instead of a whole month, a non-store buffer named for what it is, and the lower-floor learner gated on an indoor sensor.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4192 Finnish, Norwegian (bokmål) and Danish translations: `fi.json`, `nb.json` and `da.json` carry every `strings.json` key, and the narrative, preset warning and topology texts gain the three languages.
+- #4221 The store loaders drop a single malformed record and keep its container: one bad ledger line no longer quarantines its whole month.
+- #4211 A buffer that is not a store is named "System water" in the text summary and the other views that apply the `buffer.is_store` rule.
+- #4216 The lower-floor learner no longer learns without an indoor sensor, where the replay coupled its prediction to a stand-in upper zone.
+- #4232 `silent_mode.py`'s step-cap guard is pinned by tests that see a moved bound.
+- #4233 `config_flow.py`'s mutation sites are killed and pinned; an unused options-flow view is removed.
+
+### Evidence, tests and tooling
+
+- #4229 Root cause of main's closures red on `verify_eight.py`.
+- #4230 `verify_eight.py` joins `tests/entities.py`'s recorded closure.
+- #4227 CI absorbs main's measured self-test reads.
+- #4212 Instrument self-tests read their own caps, not the live ledger.
+- #4130 Every mutation survivor is routed to a classification.
+- #4208 The nightly coil-wood checks pair the published build by identity.
+- #4164 The documentation is brought to the code.
+- #4236 Roster: R11-D4-WHATIF-REFUSED-TEXT landed.
+- #4139 Site dependency: mermaid 12.3.0 to 12.4.1.
+- #4141 Test dependency: playwright 1.65.1 to 1.65.2.
+
 ## v10.3.0
 
 **Minor stamp: 21 merges since v10.2.6: the card's plan chart can show the price of a kWh of heat per step (outside request #4167), an optional house-circuit flow meter, firewood's cost subtracted from the saving, and fixes for idle-draw learning and installs without indoor readings; the rest is plan page, CI and tooling.**
