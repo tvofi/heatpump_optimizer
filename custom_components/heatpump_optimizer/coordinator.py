@@ -1107,7 +1107,7 @@ async def _closed_carrying_lower_zone(coord: Any) -> FabricInterval | None:
     it did not pass up as loss: the interval's own replay carries it (``carried_lower_zone``).
     """
     ctx, opening = _ctx_of(coord), coord._last_house_sample
-    interval = coord._close_fabric_interval()
+    interval: FabricInterval | None = coord._close_fabric_interval()
     if opening is not None and ctx._thermal_params.two_zone_enabled and not ctx._config.lower_floor_temp_entity:
         end = interval and await _replay_interval(coord, interval.state, interval.power, interval.start, interval.dt_h,
                                                   "Lower zone carry", _interval_measured_heat_kw(coord))

@@ -2761,10 +2761,10 @@ R.check("the interval's measured heat reaches sysid's booking: the sample it beg
 
 # R11-D12-TWOZONE-NO-LOWER-LEARNER: on two zones with no lower-floor sensor configured, the
 # fabric baseline's lower zone is the model's, carried by each interval's replay
-# (``_carry_lower_zone``); the state's room-temperature stand-in opened every replay about
-# 1 K cold and the house scale learnt the missing heat as loss. A closed loop of the real
-# ``_update_current_state`` on a plant stepped by a frozen copy of the coordinator's own
-# model, so a learner that reads it right owes scale 1.0.
+# (``_closed_carrying_lower_zone``). The state's room-temperature stand-in opened every
+# replay about 1 K cold, and the house scale learnt the missing heat as loss. Below, a
+# closed loop of the real ``_update_current_state`` runs on a plant stepped by a frozen
+# copy of the coordinator's own model, so a learner that reads it right owes scale 1.0.
 R.section("R11-D12-TWOZONE-NO-LOWER-LEARNER: the unsensed lower zone carried by the replay")
 import copy as _tl_copy  # noqa: E402
 from heatpump_optimizer import coordinator as _tl_cm  # noqa: E402
