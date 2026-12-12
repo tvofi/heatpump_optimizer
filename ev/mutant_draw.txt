@@ -1,0 +1,25 @@
+mutant_run: per-mutant timeout 60s = max(60, 3 x max(no recorded script, this host's baseline 0.8s))
+SURVIVED tools/pr/merge_main_bot.py:296 CONST_SWAP  fetch: bool = False, run=None) -> tuple[str, str, str]:
+SURVIVED tools/pr/merge_main_bot.py:243 RETURN_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:427 CONST_SWAP  H = "a" * 41
+SURVIVED tools/pr/merge_main_bot.py:436 CONST_SWAP  ("an undecidable stale verdict", 2, "stale merge verdict undecidable: verdict/7's history could not be read\n", None),
+SURVIVED tools/pr/merge_main_bot.py:437 CONST_SWAP  ("unreadable comments", 2, "its comments could not be read: HTTP 502\n", None),
+SURVIVED tools/pr/merge_main_bot.py:438 CONST_SWAP  ("an unreadable bus", 2, "the verdict bus could not be read: x\n", None),
+SURVIVED tools/pr/merge_main_bot.py:439 CONST_SWAP  ("a crash (rc 2, a traceback)", 3, "Traceback (most recent call last):\n", None),
+SURVIVED tools/pr/merge_main_bot.py:440 CONST_SWAP  ("rc 0 with no VERDICT line", 1, "\n", None)):
+SURVIVED tools/pr/merge_main_bot.py:441 CONST_SWAP  got = merge_verdict("o/r", 8, H, run=ran(rc, out))
+SURVIVED tools/pr/merge_main_bot.py:442 CALL_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:593 CONST_SWAP  hundred = [{"id": 901 + i, "status": "completed"} for i in range(100)]
+SURVIVED tools/pr/merge_main_bot.py:415 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:418 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:420 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:422 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:444 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:448 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:455 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:550 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:554 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:557 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:581 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:586 STMT_DEL  pass
+SURVIVED tools/pr/merge_main_bot.py:591 STMT_DEL  pass

@@ -1,0 +1,25 @@
+== M1 decide: skip-verdict-held branch deleted
+  FAIL decide: a head holding a merge verdict at that head is left alone  [merge]
+== M1b decide: skip-verdict-unread branch deleted
+  FAIL decide: an unread verdict is left alone too (fail closed)  [merge]
+  FAIL plan_one with no verdict read passed fails CLOSED (skip-verdict-unread)  [merge]
+merge_main_bot self-test: 72 checks, 2 failed
+== M2 merge_verdict: head comparison forced True
+  FAIL merge_verdict: rc 0 naming an older head (the verdict this head lost) reads ''  ['comment 123']
+  FAIL plan_pr: a merge verdict at another head holds nothing at this one: it merges (null control)  ['skip-verdict-held comment 7612009375']
+merge_main_bot self-test: 72 checks, 2 failed
+== M3 plan_pr: verdict wire dropped
+  FAIL plan_pr (run()'s per-PR step) reads the head's pin chain: a running shard is skip-pins-running  ['skip-verdict-unread']
+  FAIL ... and the same head with its chain settled merges (null control)  ['skip-verdict-unread']
+  FAIL plan_pr asks the verdict of the listed pull request's number  [[]]
+  FAIL plan_pr: the same settled head holding a merge verdict at that head is left untouched  ['skip-verdict-unread']
+  FAIL plan_pr: a merge verdict at another head holds nothing at this one: it merges (null control)  ['skip-verdict-unread']
+  FAIL the runs read pages past the first 100 runs (the Tests run on page 2 still holds the head)  ['skip-verdict-unread']
+merge_main_bot self-test: 72 checks, 6 failed
+== M4 plan_one: verdict read replaced by none
+  FAIL plan_one with no verdict read passed fails CLOSED (skip-verdict-unread)  [merge]
+== M5 merge_verdict: rc==1 guard removed
+merge_main_bot self-test: 72 checks, 0 failed
+== M6 NO_VERDICT: blocked-newest reason dropped
+  FAIL merge_verdict: a blocked newest verdict reads ''  [None]
+merge_main_bot self-test: 72 checks, 1 failed
