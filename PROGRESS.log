@@ -13,3 +13,4 @@
 1796977294 DONE verdict merge 52b44c5b pending-ci: gate pushed to probe/rev-4237-4a35fc5c (96200b10)
 1797079581 HB alive
 1797080184 HB alive
+1797080520 CKPT mutants M1-M3 killed; env_drift run snapshot 0edb9632f0fe
