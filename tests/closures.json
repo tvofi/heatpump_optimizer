@@ -5694,6 +5694,7 @@
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/silent_mode.py",
+   "custom_components/heatpump_optimizer/slab_keep.py",
    "custom_components/heatpump_optimizer/slab_seed.py",
    "custom_components/heatpump_optimizer/slot_drivers.py",
    "custom_components/heatpump_optimizer/snapshots.py",
@@ -5816,6 +5817,7 @@
    "custom_components/heatpump_optimizer/services.py",
    "custom_components/heatpump_optimizer/setpoint_check.py",
    "custom_components/heatpump_optimizer/silent_mode.py",
+   "custom_components/heatpump_optimizer/slab_keep.py",
    "custom_components/heatpump_optimizer/slab_seed.py",
    "custom_components/heatpump_optimizer/slot_drivers.py",
    "custom_components/heatpump_optimizer/snapshots.py",
@@ -7902,7 +7904,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 1,
+   "rc": 0,
    "seconds": 2481.5
   },
   "tests/env_drift.py": {
@@ -7911,7 +7913,7 @@
   },
   "tests/features.py": {
    "rc": 0,
-   "seconds": 2891.4
+   "seconds": 1296.9
   },
   "tests/features_actuation.py": {
    "rc": 0,
@@ -7927,7 +7929,7 @@
   },
   "tests/features_model.py": {
    "rc": 0,
-   "seconds": 23.1
+   "seconds": 9.3
   },
   "tests/features_plan.py": {
    "rc": 0,
@@ -7939,7 +7941,7 @@
   },
   "tests/finite_boundary.py": {
    "rc": 0,
-   "seconds": 190.4
+   "seconds": 89.9
   },
   "tests/frontend.py": {
    "rc": 0,
@@ -7991,11 +7993,11 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1756.8
+   "seconds": 723.5
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 46.9
+   "seconds": 23.3
   },
   "tests/typing_ruler.py": {
    "rc": 0,
