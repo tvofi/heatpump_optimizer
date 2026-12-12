@@ -4967,9 +4967,10 @@ R.check("T5: on a clamped install the all-off arm's build is priced at the reali
         and _cr5.shipped.kept[1] is _cr5.p.requirement,
         f"{_cr5.ok[2]}; max |W - (S, D)| {_cr5_moved:.4f} kW over {len(_cr5_in)} published joint(s)")
 
-# T6: the coil configured, its top wood probe stale or missing. wood_mean_temperature returns None whatever
-# the bottom reads (external_heat.py), and coordinator.py's two-tank reader then leaves wood_tank_temperature
-# None, the single-tank abstraction. The arm takes the coil-absent path: no loop, the priced-switch
+# T6: the coil configured, its top wood probe stale or missing. external_heat.wood_mean_temperature returns None
+# whatever the bottom reads (external_heat.py:79-94 at merge base e6591256; 47-62 at 7544061f). The two-tank
+# reader in coordinator.py (6583-6599 at e6591256) then sets wood_tank_temperature None: the single-tank
+# abstraction. The arm takes the coil-absent path: no loop, the priced-switch
 # candidate kept, no coil read on the published walk.
 for _cr6_bottom in ({}, {"wood_tank_bottom_entity": "sensor.wood_bottom"}):
     _cr6 = _cr_solve(state={"wood_tank_temperature": None}, config=_cr6_bottom,
