@@ -15,3 +15,4 @@
 1797087947 HB alive
 1797088551 HB alive
 1797089079 DONE ciproxy 4179 FAIL (stress timing, passes alone)
+1797089100 DONE ciproxy 4179: ref existed from earlier fire; second result pushed as -rerun
