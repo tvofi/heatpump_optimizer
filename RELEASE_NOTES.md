@@ -1,3 +1,21 @@
+## v10.4.2
+
+**Patch stamp: 6 merges since v10.4.1: the hot-water leg minimum is raised by an approach time learned per install, and failure messages are translated into the user's language instead of splicing English text.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4224 The optimizer learns, per install, how long the pump takes to bring the supply temperature up to the tank at the start of a hot-water charge, and raises the hot-water leg minimum by that approach so a short charge is not cut before it delivers heat (#3529). It rides the existing hot-water leg minimum: with *mode_leg_dhw_min_minutes* at 0 it stays off, and there is no new setting. An install that never learns an approach behaves as before.
+- #4222 Known failure causes (update failed, Tibber sign-in and fetch failures and the like) are shown as a sentence in the user's language (en, sv, de, da, fi, nb) with the numbers or entity ids filled in, instead of splicing the English cause into a translated message. An unrecognised cause keeps its English text behind a fixed "technical detail" mark (#3798).
+
+### Evidence, tests and tooling
+
+- #4248 The staleness guard on input readings is pinned by tests at every place the coordinator reads one, so a stale hot-water, buffer, power or energy reading can no longer reach the plan as current unnoticed.
+- #4203 The governance self-test job on main runs inside its time limit.
+- #4234 Main's measured self-test reads are absorbed into the scoped-CI table.
+- #4235 Delivery-status rows recorded for the previous window's merges.
+
 ## v10.4.1
 
 **Patch stamp: 8 merges since v10.4.0: a hot-water charge the pump starts after a restart is no longer cut by the first heating write, the hot-water draw learner books each charge episode by the heat counter, the lower setpoint stays within the maximum temperature, and a refused what-if never shows server English.**
