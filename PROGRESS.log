@@ -35,3 +35,4 @@
 1797106613 DONE verdict merge fc29bbbb pushed to probe/rev-4179-707fb8e3 (c1a85f32), pending-ci: gate
 1797110561 HB alive
 1797111165 HB alive
+1797111345 CKPT head green, 5 mutants killed, finder harness 69->0; probes+kernels running snapshot 33aa71448756
