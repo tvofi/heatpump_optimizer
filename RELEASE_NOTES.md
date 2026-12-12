@@ -1,3 +1,18 @@
+## v10.4.0
+
+**Minor stamp: 3 merges since v10.3.1: the optimizer carries a priced second heat source (the first part of the hybrid-source request, #4001), a refused system-identification cause shown in the user's language, and the feature tests back under their frozen size.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4202 Hybrid heat source, part 2: the optimizer's forecast and horizon carry a priced second source and its fuel cost per kWh of heat; a step with no finite, non-negative cost gives that source no capacity. External-heat readings take the value the input reader already converted. The source is not yet offered in the configuration; later parts add it.
+- #4219 The refused system-identification cause is shown in the user's language instead of English.
+
+### Evidence, tests and tooling
+
+- #4238 `tests/features.py` is back under its frozen line budget, clearing main's red.
+
 ## v10.3.1
 
 **Patch stamp: 16 merges since v10.3.0: Finnish, Norwegian and Danish translations, store loaders that drop one bad record instead of a whole month, a non-store buffer named for what it is, and the lower-floor learner gated on an indoor sensor.**

@@ -210,6 +210,15 @@ def check(sbom: dict, alerts: list | None, root: Path) -> tuple[int, list[str]]:
     return code, lines
 
 
+WORKFLOW = ".github/workflows/dependency-graph.yml"
+
+
+def schedule_submits(text: str) -> bool:
+    """The workflow's submit job runs on the daily event, after check: a lost push re-submits within a day."""
+    m = re.search(r"^  submit:\n((?:    .*\n|\s*\n)*)", text, re.M)
+    return bool(m) and "needs: check" in m[1] and "event_name" not in m[1]
+
+
 def gh_json(path: str) -> object:
     out = subprocess.run(["gh", "api", "-H", "Accept: application/vnd.github+json", path],
                          capture_output=True, text=True)
@@ -296,6 +305,11 @@ def self_test() -> int:
             ok("a range refuses", "accepted", "refused")
         except ValueError:
             ok("a range refuses", "refused", "refused")
+
+    wf = (ROOT / WORKFLOW).read_text()
+    ok("workflow: the daily run submits after check (a lost push event, 084d325e)", schedule_submits(wf), True)
+    ok("  null control: a submit job gated off the schedule is refused",
+       schedule_submits(wf.replace("if: ${{ !cancelled() }}", "if: github.event_name != 'schedule'")), False)
 
     real = pip_pins(ROOT)
     ok("the tree's pip locks parse, every one non-empty", all(real.values()) and bool(real), True)
