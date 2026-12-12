@@ -26,3 +26,4 @@
 1797070090 CKPT section green on 4 kernels; digests byte-identical; T6 cites fixed snapshot 29cf8a86e6a8
 1797070512 HB alive
 1797071117 HB alive
+1797071253 CKPT 10/10 mutants killed for the stated reason; P1+T1-T7 green 4 kernels; combi probe reproduced; drift/withdrawals/scoped running snapshot 3cc29976b4dd
