@@ -7,3 +7,4 @@
 1797083413 HB alive
 1797084017 HB alive
 1797084621 HB alive
+1797085135 DONE ciproxy 4222 FAIL (stress.py in run.sh, passes alone)
