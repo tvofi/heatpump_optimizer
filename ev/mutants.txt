@@ -1,0 +1,21 @@
+M1 text_key drops .lower()
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+7 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+M2 text_key body -> pass
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+9 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+M3 supply_hold ISSUE_COOLING key -> issue id
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+3 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+M4 supply_hold ISSUE_RETURN key -> issue id
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+3 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+M5 coordinator unreadable key -> bare
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+3 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+M6 coordinator FULL_CAPABILITY fallback dropped
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+1 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED
+M7 set_issue translation_key ignored (main line)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+6 of 137 FEATURE CHECKS (ACTUATION SEAM) FAILED

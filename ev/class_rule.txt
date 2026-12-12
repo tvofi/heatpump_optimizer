@@ -1,0 +1,10 @@
+custom_components/heatpump_optimizer/coordinator.py:5883:            self._pump_mode_last_good.label
+custom_components/heatpump_optimizer/coordinator.py:6270:                    self._pump_signals.mode.label,
+custom_components/heatpump_optimizer/coordinator.py:8725:                self._pump_signals.mode.label,
+custom_components/heatpump_optimizer/pump_mode.py:192:        aliases[_fold(mode.label)] = key
+custom_components/heatpump_optimizer/pump_signals.py:355:            "mode": self.mode.label,
+custom_components/heatpump_optimizer/pump_signals.py:611:            capability.label,
+custom_components/heatpump_optimizer/supply_hold.py:257:    _LOGGER.debug("Not switching %s: mode %s is cooling or blocks both channels", "on" if on else "off", signals.mode.label)
+custom_components/heatpump_optimizer/supply_hold.py:275:            _LOGGER.warning("Pump duty: the pump's mode reads %s while asked for heat; leaving it alone", mode.label)
+custom_components/heatpump_optimizer/supply_hold.py:322:                    live.label, key)
+custom_components/heatpump_optimizer/sysid.py:1783:        return f"heat pump mode {signals.mode.label} cannot heat the house"

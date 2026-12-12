@@ -1,0 +1,55 @@
+33,37d32
+<      persistent: bool = False,
+<      placeholders: dict[str, str] | None = None,
+<      data: dict[str, Any] | None = None,
+< +    translation_key: str | None = None,
+<  ) -> None:
+40,44c35,42
+< -    Its ``translation_key`` is its ``issue_id``, its severity a warning;
+< +    Its ``translation_key`` is its ``issue_id`` unless given (one text per
+< +    value a placeholder would splice untranslated), its severity a warning;
+<      called each cycle, since creating an existing issue updates it and
+<      deleting an absent one does nothing.
+---
+>      Its ``translation_key`` is its ``issue_id`` unless one is named (a
+> -    variant of the issue's text), its severity a warning;
+> -    called each cycle, since creating an existing issue updates it and
+> -    deleting an absent one does nothing.
+> +    variant of the issue's text, such as one text per value a placeholder
+> +    would splice untranslated). Its severity is a warning; it is called
+> +    each cycle, since creating an existing issue updates it and deleting
+> +    an absent one does nothing.
+46,53c44,45
+<      kwargs: dict[str, Any] = {
+<          "is_fixable": fixable,
+<          "severity": ir.IssueSeverity.WARNING,
+< -        "translation_key": issue_id,
+< +        "translation_key": translation_key or issue_id,
+<          "translation_placeholders": placeholders or {},
+<      }
+<      if persistent:
+---
+>      if not raise_it:
+>          clear_issue(hass, issue_id)
+683,684c675,676
+< - "class_excess_loc": 16855,
+< + "class_excess_loc": 16849,
+---
+> - "class_excess_loc": 16845,
+> + "class_excess_loc": 16839,
+691,692c683,684
+< - "max_class_loc": 7568,
+< + "max_class_loc": 7562,
+---
+> - "max_class_loc": 7558,
+> + "max_class_loc": 7552,
+696,697c688,689
+< - "module_excess_loc": 21582,
+< + "module_excess_loc": 21576,
+---
+> - "module_excess_loc": 21577,
+> + "module_excess_loc": 21571,
+699c691
+< - "recorded_at": "a5dbe3d3a034ea81adbedcbfd967bed407465dd1",
+---
+> - "recorded_at": "187d6b2cd1452ae5ebdc946817aab4b64d195fdd",

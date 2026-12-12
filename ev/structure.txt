@@ -1,0 +1,27 @@
+  ok   84 counting rules hold
+  ok   custom_components/heatpump_optimizer/const.py  CONF_BUFFER_TANK_LOSS
+  ok   custom_components/heatpump_optimizer/const.py  CONF_HOUSE_HEAT_LOSS_SCALE
+  ok   custom_components/heatpump_optimizer/const.py  CONF_LOWER_FLOOR_LOSS_RATIO
+  ok   custom_components/heatpump_optimizer/const.py  CONF_SOLAR_UPPER_FRACTION
+  ok   class_excess_loc 16839 <= 16839
+  ok   const_modules_over_50 4 <= 4
+  ok   coordinator_attrs 133 <= 133
+  ok   coordinator_multiassigned_attrs 100 <= 100
+  ok   coordinator_private_reach 0 <= 0
+  ok   dead_methods 0 <= 0
+  ok   dead_top_level_symbols 0 <= 0
+  ok   duplication_copies 3 <= 3
+  ok   functions_cc_over_15 25 <= 25
+  ok   functions_cc_over_25 6 <= 6
+  ok   import_cycle_modules 0 <= 0
+  ok   in_function_copies 10 <= 10
+  ok   max_cc 44 <= 44
+  ok   max_class_loc 7552 <= 7552
+  ok   max_method_loc 361 <= 361
+  ok   methods_over_150 14 <= 14
+  ok   methods_over_200 6 <= 6
+  ok   module_excess_loc 21571 <= 21571
+  ok   name_kept_members 38 <= 38
+  ok   seam_cut_total 415 <= 415
+  ok   unloaded_package_imports 0 <= 0
+STRUCTURE RATCHET PASSED
