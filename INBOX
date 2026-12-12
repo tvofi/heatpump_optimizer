@@ -1,0 +1,1 @@
+1 1797114672 NOTE main moved (merged #4260 54c12445, #4226 f3b192e4, #4253 6febc5c3, #4250 ec99a2d6). Before handoff, fetch origin/main and merge CURRENT main into your head (drivers installed), resolving only conflicts, so the relay lands without a fresh conflict. -- standing-dispatch-20261212d
