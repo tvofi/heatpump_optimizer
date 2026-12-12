@@ -2673,9 +2673,8 @@ class OptimizationResult:
     # each descent arm's alone on a solve ``_first_solve_branches`` admits (the
     # hold candidate keeps it); elsewhere, each stage call's lower descent.
     objective_value: float = float("nan")
-    # The published walk's hot-water shortfall at the cost LP's slack price
-    # (``hot_water_breach_cost``), money: ranked beside ``objective_value`` by
-    # ``_better_objective``, never inside it. Zero off a hot-water solve.
+    # The walk's hot-water shortfall, money (``hot_water_breach_cost``): ranked beside
+    # ``objective_value`` by ``_better_objective``, never in it; zero off a hot-water solve.
     dhw_breach_cost: float = 0.0
     # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)
@@ -6007,9 +6006,8 @@ class HeatPumpOptimizer:
                 weather=WeatherSeries.from_horizon(h), step_hours=step_hours, dt_hours=dt,
                 dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets, end_state=end,
             )
-            # The achieved objective, for candidate comparison across valve schedules
-            # and descent arms; in combi, at the published walk's flux. The walk's
-            # hot-water shortfall ranks beside it, or a drained store ranks on electricity alone.
+            # The achieved objective, ranking valve schedules and descent arms (combi: at the published
+            # walk's flux); the walk's priced hot-water shortfall ranks beside it (_better_objective).
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
                 kept=_arm_state(self), objective_value=float(objective(
