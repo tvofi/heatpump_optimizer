@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:dhw_evidence GUARD_OFF 86c6ff13",
+  "killed_by": "tests/block_duty.py",
+  "old": "    if climate is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=4."
+}
