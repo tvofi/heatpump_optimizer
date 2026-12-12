@@ -2,3 +2,4 @@
 1797084890 HB alive
 1797085316 CKPT mutants M1-M8 killed; finder harness both ends re-derived; M9/M10 wide runs in features.py snapshot b7d8e1fb63d1
 1797085494 HB alive
+1797085935 DONE verdict pushed: blocked class-open (d12 heat-counter span row untested) at bbcb35e0; probe/rev-4252-81c63d82 b63b637b
