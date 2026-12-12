@@ -43,3 +43,4 @@
 1797074678 HB alive
 1797074858 CKPT waiting on mutation_table --pin-killed (features.py baselines) snapshot 23b3102b658a
 1797075282 HB alive
+1797075375 CKPT handoff code pushed; body_push refused PREDICTOR (under-scoped closures); recording 22 closures by --single snapshot d1e08e2d32d1
