@@ -5104,4 +5104,19 @@ R.check("the self-pricing loop withdraws a walk that does not repeat and ships i
         and _cr_fx[0] is not None and _cr_fx[1] == 2 and _cr_fx[2] == "r2",
         f"moving {_cr_mv[1:]} {_cr_mv[0] is None}; fixed {_cr_fx[1:]}")
 
+# The hot-water gate and the shortfall it reads, on hand-built values: the ruling's bound is 0.05 K, the
+# all-off arm strictly over it, the descended arm at or under it; the walk's initial tank is dropped only when
+# the walk is longer than the requirement, and an absent or empty input, or a walk over it, reads 0.0.
+_cr_k = _wf_mod._dhw_shortfall_k
+_cr_gate = [_cr_real_gate(SimpleNamespace(dhw_shortfall_k=o), SimpleNamespace(dhw_shortfall_k=d))
+            for o, d in ((0.06, 0.0), (0.05, 0.0), (0.06, 0.05), (0.06, 0.06), (0.04, 0.0))]
+_cr_short = [_cr_k(None, [40.0]), _cr_k([50.0], None), _cr_k([50.0], []), _cr_k([], [40.0]),
+             _cr_k([50.0, 50.0], [49.0, 50.0]), _cr_k([50.0, 50.0], [40.0, 49.0, 50.5]),
+             _cr_k([50.0, 50.0], [40.0, 49.0, 50.0, 30.0]), _cr_k([50.0, 50.0, 50.0], [49.0, 50.0]),
+             _cr_k([50.0, 50.0], [60.0, 60.0, 60.0])]
+R.check("the hot-water gate withdraws only an all-off arm over 0.05 K beside a descended arm at or under it, "
+        "and the shortfall reads the planned steps alone",
+        _cr_gate == [True, False, True, False, False] and _cr_short == [0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0, 0.0],
+        f"gate {_cr_gate}; shortfall {_cr_short}")
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
