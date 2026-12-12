@@ -1,3 +1,4 @@
 1797091711 INIT r11-rev-4253
 1797091756 INIT r11-rev-4253
 1797091774 HB alive
+1797092309 CKPT mutants M1-M12 killed, harness both ends re-derived, card mutant killed; waiting env_drift/M13-15/CI snapshot c4f11df572bf
