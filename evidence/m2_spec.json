@@ -1,0 +1,1 @@
+[{"name": "M2_OBSERVE_WATER_METER_POWER_DROPPED", "file": "custom_components/heatpump_optimizer/coordinator.py", "old": "heat_energy.meter_of(self), self._measured_power, pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)", "new": "None, None, pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)"}]
