@@ -231,6 +231,8 @@ def _build_coord() -> HeatPumpOptimizerCoordinator:
         const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
         const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
         const.CONF_DHW_TANK_VOLUME: 180.0,
+        # A displace sink: without one the stored curve learner is not loaded.
+        const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
     }
     return HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
 
@@ -3102,10 +3104,11 @@ def _version_arm(by_name) -> None:
         reads.append(self)
         return await real_load(self)
 
-    def _surfaced(coord, key: str) -> tuple[bool, bool]:
+    def _surfaced(coord, key: str, newer: bool) -> tuple[bool, bool]:
         warned = any(lvl >= logging.WARNING and key in msg for lvl, msg in seen)
         issued = any(
-            kw.get("translation_key") == "store_version"
+            # #3798: a newer document's sentence is its own key; an older one keeps store_version.
+            kw.get("translation_key") == ("store_version_newer" if newer else "store_version")
             and kw.get("translation_placeholders", {}).get("store") == key
             for _d, _i, kw in getattr(coord.hass, "issues", None) or []
         )
@@ -3168,7 +3171,7 @@ def _version_arm(by_name) -> None:
                     asyncio.run(st.async_save(healthy))
                     if key not in _storage._DISK:
                         overwritten.append(f"{name}@reload:unsaved")
-                warned, issued = _surfaced(coord, key)
+                warned, issued = _surfaced(coord, key, lag < 0)
                 # One below a store with its own migration is that migration's,
                 # no mismatch: it surfaces nothing. features.py pins what it migrates to.
                 migrated = lag == 1 and type(stores[key])._async_migrate_func is not (
