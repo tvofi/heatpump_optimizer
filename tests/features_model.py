@@ -1493,8 +1493,8 @@ def _tr_learner(room):
     learner = _TrLearner(FakeHass(), f"tr{room}", lambda: _tr_params(room, dhw_enabled=True),
                          publish=lambda *a, **k: None, frozen=lambda *a, **k: None,
                          heating_active=lambda: False, external_heat_active=lambda: False)
-    asyncio.run(learner.async_learn_cooling(50.0, 49.0, 2.0))
-    return learner.cooling_rate, learner._standby_rate(50.0)
+    asyncio.run(learner.standby.async_learn(50.0, 49.0, 2.0))
+    return learner.standby.rate, learner.standby.at(50.0)
 
 
 # Standing loss is a function of the tank's height above its room alone: half a
@@ -1502,12 +1502,12 @@ def _tr_learner(room):
 # reference difference, in either room.
 _tr_half = [_TrLearner(FakeHass(), f"trh{r}", lambda r=r: _tr_params(r, dhw_enabled=True),
                        publish=lambda *a, **k: None, frozen=lambda *a, **k: None, heating_active=lambda: False,
-                       external_heat_active=lambda: False)._standby_rate(r + 0.5) for r in (20.0, 8.0)]
+                       external_heat_active=lambda: False).standby.at(r + 0.5) for r in (20.0, 8.0)]
 R.check("half a kelvin above its room, a tank's standby rate is the rate x 0.5 / 25 in a 20 and an 8 °C room",
         _tr_half == [_tr_params(None).dhw_cooling_rate * 0.5 / _tr_const.DHW_COOLING_REFERENCE_DELTA] * 2,
         f"{_tr_half}")
 _tr_below = _TrLearner(FakeHass(), "trb8", lambda: _tr_params(8.0, dhw_enabled=True), publish=None, frozen=None,
-                       heating_active=None, external_heat_active=None)._standby_rate(7.0)
+                       heating_active=None, external_heat_active=None).standby.at(7.0)
 R.check("a tank below its room is modelled with no standby cooling, never a negative one", _tr_below == 0.0,
         f"{_tr_below}")
 
@@ -1619,8 +1619,8 @@ _TR_DRIVERS = {
     # Held on its ceiling, the clamp buys exactly the standing loss at 60 °C:
     # the 8 °C room's (60 - 8) over the 20 °C room's (60 - 20), at one COP.
     ("dhw_planner", "DhwPlanner._clamp_dhw_to_capacity"): (lambda r: float(_tr_clamp(r)[1]), "more"),
-    ("dhw_learning", "DhwProfileLearner._standby_rate"): (lambda r: _tr_learner(r)[1], "more"),
-    ("dhw_learning", "DhwProfileLearner.async_learn_cooling"): (lambda r: _tr_learner(r)[0], "less"),
+    ("dhw_learning", "StandbyCooling.at"): (lambda r: _tr_learner(r)[1], "more"),
+    ("dhw_learning", "StandbyCooling.async_learn"): (lambda r: _tr_learner(r)[0], "less"),
     # The tank's room enters the held balance's tank row only, which fixes the
     # hold power Q -- a value _held_state discards -- so its state is inert to it.
     ("sysid", "_held_state"): (
@@ -1640,7 +1640,7 @@ for _tr_r in _TR_ROOMS:
     _tr_c._prices = [{"total": 1.0}] * 24
     _tr_nodhw.append((_tr_c._dhw_setpoint_sweep(), _tr_c._buffer_cooling_rate,
                       _TrLearner(FakeHass(), f"trl{_tr_r}", lambda r=_tr_r: _tr_params(r, dhw_cooling_rate=0.7),
-                                 publish=None, frozen=None, heating_active=None, external_heat_active=None).cooling_rate))
+                                 publish=None, frozen=None, heating_active=None, external_heat_active=None).standby.rate))
 R.check("no hot-water tank: no sweep in any room; the buffer and hot-water rates seed the same in every room",
         _tr_nodhw[0] == _tr_nodhw[1] == _tr_nodhw[2] and _tr_nodhw[0][0] == {} and _tr_nodhw[0][2] == 0.7,
         f"{_tr_nodhw}")
