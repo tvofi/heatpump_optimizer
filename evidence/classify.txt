@@ -1,4 +1,2 @@
-WAIT 7180b5fbe8c3cd99741cf714399443e3c96bd2dd pending: gate red: none
-rc=3 07:53Z
-WAIT 7180b5fbe8c3cd99741cf714399443e3c96bd2dd pending: gate red: none
-rc=3 07:54Z
+GREEN 57e5c800b8613fdbed3e3865cdbc7e8e4e806bcf pending: none red: none
+classify rc=0
