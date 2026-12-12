@@ -4,3 +4,4 @@
 1797072800 HB alive
 1797073405 HB alive
 1797073478 CKPT option (a) measured red on #921 stop-rule check (SkylakeX, Haswell); took (b), seam carried to #3785 snapshot f60b6cec1559
+1797073980 CKPT verification runs: kernels (b) SkylakeX green; pin-killed and mutant probe running snapshot 0b7d0d87fb5c
