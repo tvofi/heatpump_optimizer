@@ -2547,6 +2547,7 @@ from profiles import house as _dl_house  # noqa: E402
 from heatpump_optimizer import boost as _dl_boost  # noqa: E402
 from heatpump_optimizer.dhw_draws import window_label as _dl_label  # noqa: E402
 from heatpump_optimizer.dhw_planner import DhwPlanner as _DlPlanner  # noqa: E402
+from heatpump_optimizer import dhw_schedule as _dl_sched  # noqa: E402
 from heatpump_optimizer.dhw_schedule import binding_windows as _dl_bind, parse_windows as _dl_pw  # noqa: E402
 
 
@@ -2617,10 +2618,25 @@ R.check(
 )
 
 R.check(
-    "a learned window's label is the one typed, entered from the step it opens in, wrapping or not",
-    [_dl_label(h, [w], 0.25) for h, w in ((13.5, (13 + 40 / 60, 13 + 55 / 60)), (23.75, (23 + 50 / 60, 10 / 60)))]
-    == ["13:40-13:55", "23:50-00:10"] and _dl_label(13.5, [(13 + 40 / 60, 13 + 55 / 60)]) == "",
+    "a learned window's label is the one typed, entered from the step it opens in, wrapping or not, "
+    "and left at its end",
+    [_dl_label(h, [w], 0.25) for h, w in ((13.5, (13 + 40 / 60, 13 + 55 / 60)), (23.75, (23 + 50 / 60, 10 / 60)),
+                                          (13 + 55 / 60, (13 + 40 / 60, 13 + 55 / 60)), (10 / 60, (23 + 50 / 60, 10 / 60)))]
+    == ["13:40-13:55", "23:50-00:10", "", ""] and _dl_label(13.5, [(13 + 40 / 60, 13 + 55 / 60)]) == "",
     "a label looked up at the step a window binds from missed it, or one typed off the grid was renamed",
+)
+
+# The plan's countdown from 12:00 to "13:40-13:55" is to 13:30, 1.5 h; to the
+# minutes typed it would read 1.67 h. The circulation pump and the draw learner
+# read windows_in_force unbound, at the minutes typed.
+_dl_params = SimpleNamespace(dhw_demand_windows=_dl_pw("13:40-13:55"), dhw_weekly_windows=None,
+                             dhw_holiday_windows=None, dhw_day_windows=None)
+R.check(
+    "the plan counts down to the step a window binds from; unbound readers keep the minutes typed",
+    _dl_plan("13:40-13:55", _DL_FRI, "2")[4] == 1.5
+    and _dl_sched.windows_in_force(_dl_params, None, _DL_FRI) == _dl_pw("13:40-13:55")
+    and _dl_sched.windows_in_force(_dl_params, None, _DL_FRI, binding=True) == [(13.5, 13 + 55 / 60)],
+    f"{_dl_plan('13:40-13:55', _DL_FRI, '2')[4]} {_dl_sched.windows_in_force(_dl_params, None, _DL_FRI)}",
 )
 
 # The readers holding a clock agree with the plan: the published in-window flag,
