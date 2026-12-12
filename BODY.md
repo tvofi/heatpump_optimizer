@@ -22,7 +22,7 @@ Release note (combi-off-ship, condition 3): on a combi hot-water store the plan 
 
 ## Head
 
-`97eede1251036d31db6aaa1e6c979885ec5487a3` is the code head (`handoff/r11-nightly-slow-lane-4183-coldrank-p2`). It descends from `7544061ff488bdf568a1498ed7c3c1116c703e47` through `45822d096a` (the previous coldrank seat) and these commits:
+`36958b84dbc73ad6ab4c27115f6a3e30e050db10` is the code head (`handoff/r11-nightly-slow-lane-4183-coldrank-p2`). It descends from `7544061ff488bdf568a1498ed7c3c1116c703e47` through `45822d096a` (the previous coldrank seat) and these commits:
 - `11c04220fa` merges origin/main `e6591256e96d350973bd435bed1cd99465754a54`, the merge base of every figure below.
 - `54404a8c3e` fix: the self-pricing loop and the withdrawal.
 - `e490f31577` refactor: one publish step per arm (`_published_walk`, `_walk_inputs`), with its lines paid in `optimizer.py`.
@@ -35,6 +35,8 @@ Release note (combi-off-ship, condition 3): on a combi hot-water store the plan 
 - `08ba14fe25` the harness's `combi` subcommand.
 - `28d99e483b` the no-buffer T1 row.
 - `97eede1251` repairs two `R10-DUTY-SWITCH-PLANNER-PRICE` checks in `tests/features.py`, in place with no line added (freeze: 106243 <= 106244). Both replayed `seen.solves[0]`, which `_lowest_arm` now makes the all-off arm's call (`args[7] == _OFF`), so they now replay the first descended arm's solve. At `28d99e483b` they read `from each edge start the priced solve returns a score no higher than its start's ...` with start minus priced at -5138 and `the plan a space solve adopts publishes with the vector ...`. Both pass at `97eede1251`. The commit also adds the harness `combi` hot-water shortfall column.
+- `51d6364853` adds the P2 harness to `tests/closures.json`'s INERT READS for `tests/harness_headers.py` (`python3 tools/pr/ci_predict.py --apply-inert`; the predictor's `tests / closures` red).
+- `36958b84db` commits the eight `killed_by` rows from `mutation_table.py --pin-killed` at `51d6364853`.
 
 Measured 2026-12-12 in one cloud container (4 cores, `OPENBLAS_CORETYPE=Haswell` unless a kernel is named), merge base `e6591256e9`, origin/main at `edae518476`, `date -u` 2026-12-12T10:37Z. `git merge-tree --write-tree origin/main HEAD` reports no conflict and the PR does not read `DIRTY` (`mergeable_state` `blocked`), so origin/main is not merged (churn guard).
 
@@ -70,7 +72,7 @@ Each mutant was applied alone in a `git archive` copy and the section run once. 
 
 The design's T6 control (the coil-present predicate read as "coil active" only) is `predicate-coil-active-only`: both T6 rows go red under it, so T6's byte-identity is not vacuous.
 
-`python3 tests/mutation_table.py --pin-killed --base origin/main --scripts tests/features_plan.py --jobs 2`, measured at `08ba14fe25`: `PIN KILLED: 8 pinned, 2 left unpinned (2 survived, ...)`, then `PIN KILLED REFUSED: HEAD moved from 08ba14fe25 to 97eede1251 while the pins were measured; nothing written`. The production lines are the same at both heads (`git diff 08ba14fe25 97eede1251 -- custom_components` is empty). The run is owed again at the head that carries the ruling's repair. Survivors under `## Unpinned sites`.
+`python3 tests/mutation_table.py --pin-killed --base origin/main --scripts tests/features_plan.py --jobs 3` at `51d6364853`: `PIN KILLED: 8 pinned, 2 left unpinned (2 survived, 0 not started for the budget, 0 exclusive tails cut, 0 timed out, 0 skipped)`, with `null control ... optimizer.py:147 NULL_COMMENT survived tests/features_plan.py`. The eight `killed_by` rows are committed in the head commit. Survivors are under `## Unpinned sites`.
 
 Rule C of the round's `vacuous_probe.py` named the two line reverts. Both were measured with `python3 tools/audit/seat/mutant_run.py --probe --diff e6591256...HEAD --mutant '<site> LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py section'`:
 
@@ -168,10 +170,11 @@ The rest of `scope.run` is CI's.
 ## Red checks
 
 At `7544061f`, the PR's last CI head, 55 check runs: 37 success, 17 skipped, 1 failure (`gh api repos/tvofi/heatpump_optimizer/commits/7544061f.../check-runs`). The failure is `tests / nightly-status` (job 148413413395). `python3 tools/audit/seat/merge_train.py owed-reds` prints 22 names and not `nightly-status`, and this diff touches none of its `REPORTER_INPUTS`, so the red is not owed an answer here. It grades main's Nightly, which this PR repairs.
+- `tests / mutation` at 36958b84dbc7: red by construction on the 2 site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Unpinned sites
 
-Both from the `--pin-killed` run at `08ba14fe25` (`## Mutation proof`), owed a disposition at the head that carries the ruling's repair:
+The `--pin-killed` run at `51d6364853` drew ten sites the diff adds. Eight are killed by `tests/features_plan.py` and pinned under `tests/mutation_ledger/killed_by/optimizer.py/`: `:2151 RETURN_DEL`, `:2166 GUARD_OFF`, `:2168 RETURN_DEL`, `:2175 BOOLOP`, `:2175 GUARD_OFF`, `:2177 RETURN_DEL`, `:5164 GUARD_OFF`, `:5166 RETURN_DEL`. Two survive and are owed a disposition at the head that carries the ruling's repair:
 - `custom_components/heatpump_optimizer/optimizer.py:2178 RETURN_DEL`, `_published_walk`'s final `return None`. Equivalent: deleted, the function falls off its end and returns `None` all the same. Disposition owed: delete the line, or a `survivor_triage` record. Carry: R11-NIGHTLY-COLD-RANK
 - `custom_components/heatpump_optimizer/optimizer.py:2154 CONST`, `_SELF_PRICED_ROUNDS = 3`. The swap lives because every fixture's loop converges or flips inside the swapped bound. A killing check needs a stub planner that repeats only at round 3. Carry: R11-NIGHTLY-COLD-RANK
 
