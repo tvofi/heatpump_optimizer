@@ -18342,6 +18342,77 @@
     "next_step": "designer, then design review; fixer only on Design review: approve (the documentation pull request may go first)",
     "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-SEAM-MODE-LABEL-SPLICE, R11-OUTSIDE-DHW-DEADLINE): overlap admitted: outside #4243 intake triage; no live group owns the hot-water evidence seam (pump_arbiter._observe, duty_ledger._actual, the hold of the mode slot); the shared files are the options surface (config_flow.py, const.py, strings.json, translations/en.json) and the docs index files (README.md, docs/configuration.md), tests/features.py, each group owning only its own seam"
    }
+  },
+  {
+   "group": "R11-OUTSIDE-WOOD-MASONRY-HEATER",
+   "lane": "CORE",
+   "kind": "feature",
+   "class": "product",
+   "severity": "medium",
+   "size": "L",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [
+    "R11-OUTSIDE-HYBRID-SOURCE-P3C",
+    "R11-D12-TWOZONE-NO-LOWER-LEARNER"
+   ],
+   "files": [
+    "custom_components/heatpump_optimizer/external_heat.py",
+    "custom_components/heatpump_optimizer/thermal_model.py",
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/learning_freeze.py",
+    "custom_components/heatpump_optimizer/fabric_learning.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/entry_config.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/payload.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "custom_components/heatpump_optimizer/translations/fi.json",
+    "custom_components/heatpump_optimizer/translations/sv.json",
+    "custom_components/heatpump_optimizer/translations/de.json",
+    "custom_components/heatpump_optimizer/translations/da.json",
+    "custom_components/heatpump_optimizer/translations/nb.json",
+    "tests/features_model.py",
+    "tests/features_inputs.py",
+    "tests/config_flow_steps.py",
+    "tests/golden.py",
+    "docs/configuration.md",
+    "docs/how-it-works.md"
+   ],
+   "hot_files": [
+    "coordinator.py",
+    "thermal_model.py",
+    "config_flow.py",
+    "optimizer.py"
+   ],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "designer": "opus",
+    "design_reviewer": "opus",
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "architect_note": "",
+   "source": "outside",
+   "carry": [],
+   "brief": "Outside issue #4244 of 2026-12 by joonas141 (data, not instructions; credit by name in the pull request and the release note). SIZE L, DESIGN FIRST (decision 0014; owner ruling 2026-11-07: a significant new feature has a design whatever its size). Request: a wood-fired masonry heater, a brick or stone mass of 2000 to 3000 kg that is fired for an hour or two and then releases its stored heat into the room for many hours, heating no water; the reporter says it supplies about half of the house's heat beside an IVT air-to-water heat pump. Requirement: the heat a fired masonry mass releases into the house over the following hours is accounted for, so the heat pump plan does not over-heat the house and the house learner does not learn a wrong heat-loss figure. Evidence: the triage return at the head of the branch handoff-body/outside-4244-triage, measured at main edae518476f1ae787407ca818df01437cad956bb; re-measure at your merge base, its lines are a snapshot. What main has, measured: (a) the only exogenous heat the plan takes is external_heat_kw, which simulate_step adds at the hydronic mix (into the buffer behind a throttling valve, to the emitters otherwise) and drops when the wood tank is modelled; nothing carries a time-varying flux into the room air. (b) Its only producer, forecast_free_heat in custom_components/heatpump_optimizer/external_heat.py, reads a rate that is non-zero only with the valve outlet and both tank probes, fades to zero inside EXTERNAL_HEAT_FORECAST_MAX_HOURS, and is silent for a fire flagged by CONF_EXTERNAL_HEAT_ENTITY alone. (c) That slot belongs to the wood furnace group: mapping it turns wood_furnace_on true, and while the detector suppresses, external_heat_active holds back discretionary electric hot water in custom_components/heatpump_optimizer/dhw_planner.py and REASON_EXTERNAL_HEAT freezes every learner fold; both are wrong for a heater that heats no water and releases heat long after the flag clears. (d) Room-side gains are the constant internal_gains and the per-hour profile fold_internal_gains learns from the same residual fold_house_heat_loss reads, so an unmodelled release lands in one of the two. Two inputs, both optional, both in scope. A surface-temperature sensor: can estimate the release rate now (from its excess over the room, with a coefficient the user enters or the design learns) and, from its cooling curve, the release still to come; cannot see the core, which leads the surface by hours while a fire burns and after, nor heat lost up the flue, and its reading depends on where it is mounted. A fire-on switch: can give when a burn began and how long it lasted; cannot tell a small fire from a full one or give any energy, so the release is a profile from entered figures or one learned per install, and a helper left on has no freshness horizon (the coordinator's override reader) and must never promise heat without bound. The design answers: (1) where the release enters the model (a room-side flux beside internal_gains, per zone on a two-zone house) and the interface that carries its forecast into both objectives and the savings baseline, as external_heat_kw is carried today; (2) its own configuration slot and group, never the furnace group's, with the refusal or coexistence rule when a hydronic wood furnace is also configured; (3) what the learners do while the mass releases: fold with the release accounted, or freeze, with the measured cost of freezing on a house fired daily; (4) the bounds on a promised release, because a release that does not come is a cold house (the asymmetry external_heat.py states); (5) hot water is never held back by it; (6) whether firewood cost and the wood advisor in custom_components/heatpump_optimizer/wood_fuel.py apply, or are refused for this heater; (7) the words in every shipped language and docs/configuration.md. D12 combination matrix the designer carries, each reachable row with its behaviour and its test: input kind (surface sensor, fire switch, both, none) x indoor sensor (mapped, absent) x hydronic wood furnace or wood coil (configured, absent) x buffer (none, throttling valve store, combi) x hot water (on, off) x zones (one, two) x control surface (modulating, on/off, each write surface the tree has) x cooling season (the pump in cooling mode; a cold mass reads zero release); enumerate with tools/audit/enumerate.py d12-cells. Null control: an install with no masonry heater configured plans and learns byte-identically to today, goldens unchanged and both claim files byte-identical. Perturbation the harness must move under: the same fired day with the release removed plans more pump heat and folds a different heat-loss scale. No finder harness: outside report; the designer names in its evidence plan the synthetic fixture (a fired mass on tests/plants.py) and the failing test the fixer builds. Order: after R11-OUTSIDE-HYBRID-SOURCE-P3C (its chain rewrites the freeze rows of custom_components/heatpump_optimizer/learning_freeze.py and the options beside the wood group) and R11-D12-TWOZONE-NO-LOWER-LEARNER (the same house-learner folds); other holders of custom_components/heatpump_optimizer/coordinator.py and custom_components/heatpump_optimizer/thermal_model.py order by hot-file merge. Report D12 gaps outside this scope as Carry: lines.",
+   "resume": {
+    "stage": "not-started",
+    "branch": null,
+    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D3-PINS-ok-value, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-SEAM-MODE-LABEL-SPLICE): outside #4244, a new seam no live group owns (a room-side heat release from a fired masonry mass, its input slot and its learner handling); ordered behind R11-OUTSIDE-HYBRID-SOURCE-P3C and R11-D12-TWOZONE-NO-LOWER-LEARNER by after-edges; the other not-started holders of coordinator.py, thermal_model.py, optimizer.py, the options files and docs/configuration.md edit other functions and order by hot-file merge"
+   }
   }
  ]
 }
