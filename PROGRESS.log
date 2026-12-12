@@ -1,1 +1,2 @@
 1797118273 INIT r11-ciproxy-4264-be1f45c0
+1797118276 DONE ciproxy-4264 be1f45c0: VERDICT PASS, result ref ciproxy/4264-be1f45c0 pushed; comms init was skipped at start, run late
