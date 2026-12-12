@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 8aaa8d71a5..faa005566a 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -5361,7 +5361,7 @@ class HeatPumpOptimizer:
+             # Slightly under, or float noise re-trips the same step and burns
+             # a repair round confirming it.
+             new_cap = max(0.0, allowed) * 0.999
+-            if runs.off_under_floor(None, [new_cap], floor) is not None:
++            if False:
+                 new_cap = 0.0  # under a clamped pump's floor: the step is off
+             if new_cap < float(power_caps[i]) - 1e-9:
+                 power_caps[i] = new_cap

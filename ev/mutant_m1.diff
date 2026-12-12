@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 8aaa8d71a5..d1380db2e1 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -4598,7 +4598,7 @@ class HeatPumpOptimizer:
+         min_temp_margins, min_temp_floors = limits.min_temp_margins, limits.min_temp_floors
+         space_blocked, dhw_blocked = limits.space_blocked, limits.dhw_blocked
+         # A cap under a clamped pump's floor is an Off step (the ceiling wins).
+-        off_steps = runs.off_under_floor(limits.off_steps, power_caps_extra, _duty_floor(self))
++        off_steps = limits.off_steps
+         quiet_actions = limits.quiet_actions
+ 
+         n_steps = min(len(prices), len(outdoor_temps), self.config.n_steps)

@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 8aaa8d71a5..a20bf015dc 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -4115,7 +4115,7 @@ class HeatPumpOptimizer:
+         grid = self._grid_report(total_power, baseline_load, h.dt, h.start_time, h.compressor_running)
+         upper_setpoints, lower_setpoints = self._zone_setpoints(space_power)
+         room = upper_temps if self.model.params.two_zone_enabled else room_temps
+-        idle_caps = _idle_caps(h.power_caps_extra, _duty_floor(self))
++        idle_caps = h.power_caps_extra
+         source_report = fuel_report(h.source_cost, source_kw, h.dt)
+ 
+         return OptimizationResult(
