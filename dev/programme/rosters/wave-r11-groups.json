@@ -17873,7 +17873,7 @@
     "commit": null,
     "last_step": null,
     "pr": null,
-    "next_step": "designer (opus) note at design/r11-d12-twozone-no-lower-learner; design review; fixer only on Design review: approve",
+    "next_step": "fixer (opus, cloud): size M, decision 0014 takes no design without a fixer-raised departure (orchestrator 2026-12-12T10:54Z); fixer published dispatch/fixer-r11-d12-twozone-no-lower-learner 2026-12-12; brief carries the D12 combination matrix and its null control",
     "note": "cut 2026-12-10 by standing-dispatch on the orchestrator's CARRY-ONLY-OPEN order: R11-D12-no-indoor-lower-floor (#4216 merged) carry 0 needs a designer and no live group owns this seam; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D3-PINS-ok-value): design-first lead on the two-zone lower-floor seam; coordinator.py and features_inputs.py shared with merged R11-D12-no-indoor-lower-floor only"
    },
    "carry": [
