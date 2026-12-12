@@ -967,7 +967,7 @@ R.section("the DHW path's space multi-start brackets the thermostat anchors (D0-
 # (`r11_d0_solver_basins.py probe flat`). Added to `_dhw_space_starts`, it
 # closes that cell but turns this file's #921 stop-rule check red on SkylakeX
 # and Haswell: the loosened arm reaches 78.47 against production's 80.22. The
-# seam is carried to #3785, not pinned. Before `_dhw_space_starts` took
+# seam is carried to roster group R11-D0-GUESS-ENERGY-SEED, not pinned. Before `_dhw_space_starts` took
 # the thermostat's 0.35x and 0.20x seeds, the call shipped 0.758
 # (winter_typical) and 0.231 (winter_moderate) objective units above the plan
 # the challenger reaches, at the merge base 44bcd60824, Haswell. The flat cell
@@ -991,6 +991,11 @@ _SEED_CELLS = {
     # Single zone, 48 h, flat prices: the half-headroom start's cell. Without
     # it this call shipped 0.386 above the plan it reaches.
     "flat-48h": dict(price_profile="flat", hours=48),
+    # Single zone, an away setback (golden `away_setback`): the thermostat 0.20x
+    # seed's cell, and why that seed rides on one zone too. With it gated to two
+    # zones this call shipped 0.219 to 0.252 above the plan it reaches, on each
+    # of SkylakeX, Haswell, Sandybridge and Nehalem.
+    "away-setback": dict(_seed_golden.SCENARIOS["away_setback"]),
     "combi": dict(config_overrides={
         "mixing_valve_mode": "smart_write", "buffer_tank_volume": 504.0,
         "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0}),
