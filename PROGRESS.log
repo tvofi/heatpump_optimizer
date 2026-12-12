@@ -20,3 +20,4 @@
 1797085710 DONE verdict merge 16f883df (pending-ci: gate) pushed to probe/rev-4179-58d201ce
 1797089581 HB alive
 1797089629 CKPT delta read; production diff unchanged; checks running snapshot 836e341b276f
+1797090020 CKPT probe C lines moved by 1; running 3 line-revert mutants snapshot c794e1d9856b
