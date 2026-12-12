@@ -3617,7 +3617,7 @@ def _sco_lo_through(arm, first):
     _sco_lo_opt._space_avail, _sco_lo_opt._dhw_requirement = f"avail {arm}", f"requirement {arm}"
     _sco_lo_opt._combi_dhw_fraction = f"fraction {arm}"
     kept = getattr(_sco_om, "_arm_state", lambda o: (o._space_avail, o._dhw_requirement))(_sco_lo_opt)
-    return SimpleNamespace(objective_value={"both": 3.0, "operand": 1.0, "unpriced": 2.0}[arm], arm=arm, kept=kept)
+    return SimpleNamespace(objective_value={"both": 3.0, "operand": 1.0, "unpriced": 2.0}[arm], dhw_breach_cost=0.0, arm=arm, kept=kept)
 
 
 _sco_lo = getattr(_sco_om, "_lowest_arm", None)

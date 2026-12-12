@@ -2159,9 +2159,9 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
 
 
 def _better_objective(left: Any, right: Any) -> Any:
-    """The plan with the lower finite ``objective_value``; ties keep ``left``."""
-    lo = float(left.objective_value)
-    ro = float(right.objective_value)
+    """The plan with the lower finite ``objective_value`` plus ``dhw_breach_cost``; ties keep ``left``."""
+    lo = float(left.objective_value) + left.dhw_breach_cost
+    ro = float(right.objective_value) + right.dhw_breach_cost
     if np.isfinite(ro) and (not np.isfinite(lo) or ro < lo - 1e-9):
         return right
     return left
@@ -2673,6 +2673,10 @@ class OptimizationResult:
     # each descent arm's alone on a solve ``_first_solve_branches`` admits (the
     # hold candidate keeps it); elsewhere, each stage call's lower descent.
     objective_value: float = float("nan")
+    # The published walk's hot-water shortfall at the cost LP's slack price
+    # (``hot_water_breach_cost``), money: ranked beside ``objective_value`` by
+    # ``_better_objective``, never inside it. Zero off a hot-water solve.
+    dhw_breach_cost: float = 0.0
     # Two-zone trajectories
     upper_temp_trajectory: list[float] = field(default_factory=list)
     lower_temp_trajectory: list[float] = field(default_factory=list)
@@ -4843,10 +4847,7 @@ class HeatPumpOptimizer:
                 fixed_objective = result.objective_value
                 valve_targets = schedule
                 candidate = _solve()
-                if (
-                    np.isfinite(candidate.objective_value)
-                    and candidate.objective_value < fixed_objective - 1e-9
-                ):
+                if _better_objective(result, candidate) is candidate:
                     result = candidate
                     _LOGGER.debug(
                         "Valve hold schedule adopted: objective %.3f -> %.3f",
@@ -5114,8 +5115,8 @@ class HeatPumpOptimizer:
             # to prevent. Worst shortfall against the tank's own per-step
             # requirement, in °C; zero when the tank coasted through anyway.
             requirement, dhw_trajectory = self._dhw_requirement, result.dhw_temp_trajectory
-            gaps = hot_water_gaps(requirement, dhw_trajectory) if requirement is not None and dhw_trajectory else []
-            shortfall = float(np.max(np.clip(gaps, 0.0, None))) if len(gaps) else 0.0
+            gaps = hot_water_gaps(requirement, dhw_trajectory) if requirement is not None and dhw_trajectory else np.zeros(0)
+            shortfall = float(np.max(np.clip(gaps, 0.0, None))) if gaps.size else 0.0
             result.predictive_info["dhw_floor_breach_c"] = round(shortfall, 3)
 
         _publish_quiet_actions(result, quiet_actions, n_steps)
@@ -6007,8 +6008,8 @@ class HeatPumpOptimizer:
                 dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets, end_state=end,
             )
             # The achieved objective, for candidate comparison across valve schedules
-            # and descent arms; in combi, at the published walk's flux; plus the walk's
-            # hot-water shortfall, or a drained store ranks on electricity alone.
+            # and descent arms; in combi, at the published walk's flux. The walk's
+            # hot-water shortfall ranks beside it, or a drained store ranks on electricity alone.
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
                 kept=_arm_state(self), objective_value=float(objective(
@@ -6016,7 +6017,7 @@ class HeatPumpOptimizer:
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
                     if self.model.params.dhw_store.combi else None,
                     self._space_avail,
-                )) + hot_water_breach_cost(self._dhw_requirement, walk[4], prices) * self.config.price_weight)
+                )), dhw_breach_cost=hot_water_breach_cost(self._dhw_requirement, walk[4], prices) * self.config.price_weight)
 
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
@@ -6130,6 +6131,7 @@ class HeatPumpOptimizer:
             },
         )
         result.dhw_cop = heat_price.dhw_cops(planner, h.outdoor_temps, h.humidity, dhw_temps, self._combi_dhw_fraction)
+        result.dhw_breach_cost = shipped.dhw_breach_cost
         return result
 
     def _settlement_caps(
