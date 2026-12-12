@@ -3583,7 +3583,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             on_unload(self._release_registrations)
         # Part D: the running signal is heard from construction to release, in
         # every duty mode, by the start counter ``_init_grid`` subscribed.
-        running_signal.attach(running_signal.signal_for(self), *running_signal.source(hass, config, lambda: self._ctx._thermal_params, lambda kw: (
+        running_signal.attach(running_signal.signal_for(self), *running_signal.source(hass, config, lambda: draw_range.meter_on_kw(self._accuracy.draw, self._ctx._thermal_params), lambda kw: (
             self._immersion_active or immersion_over(kw, self._ctx._thermal_params, self._commanded_power()))))
 
         # Deferred: MQTT may not be up yet, and the stores are on disk.
@@ -5906,10 +5906,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
 
     def _dhw_effective_windows(self, days: int = 0) -> list[Any]:
-        """Demand windows the optimizer plans against, today or ``days`` on (``windows_in_force``)."""
+        """Demand windows the optimizer plans against, today or ``days`` on, as it binds them (#4242)."""
         ctx, now = getattr(self, "_ctx", self), dt_util.now()
         holidays = away_mode.holiday_dates(self.hass, ctx._config.holiday_calendar_entity, now)
-        return windows_in_force(ctx._thermal_params, self._optimization_result, now, holidays, days)
+        return windows_in_force(ctx._thermal_params, self._optimization_result, now, holidays, days, binding=True)
 
     def _dhw_in_demand_window(self) -> bool:
         """Whether hot water is required right now."""
