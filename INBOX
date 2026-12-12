@@ -1,1 +1,2 @@
 1 1797105714 STOP
+2 1797105730 NOTE RULING (main, on BLOCKED 90a05bac): the group R11-HOTFIX-CIPREDICT-SELFTEST is void, because there is no main red; the failure is #4255's own (an unregistered SHARED_GRAMMARS pattern). Stop now and make no change. Take neither option: the self-test stays as it is. Push nothing more. The fix goes to a separate repair fixer on #4255's head.
