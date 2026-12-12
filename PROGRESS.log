@@ -12,3 +12,4 @@
 1797074777 CKPT kernels 4/4 green; mutants m1-m4 all killed at head snapshot ba7589e1c629
 1797074785 HB alive
 1797075389 HB alive
+1797075577 DONE verdict merge e407d2bc (pending-ci: gate) pushed to probe/rev-4179-1652db7a at 7dd1f031
