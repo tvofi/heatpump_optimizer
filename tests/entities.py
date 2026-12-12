@@ -4041,6 +4041,10 @@ def _p2_registry(sources):
                      "seeds the latch from the fault alarm's last_changed, the "
                      "instant its VALUE turned on; state_stamp answers when the "
                      "entity was last heard from, which a re-reported 'on' resets",
+                 "pump_signals.py::read_duty":
+                     "the actual-duty role's last_changed is the instant the pump entered its duty (#3529), which "
+                     "the minimum legs age a kept charge from; state_stamp answers when the entity was last heard "
+                     "from, which a re-reported 'hot_water' resets",
                  # R10-HEAT-METER: where a mode split falls, never an age.
                  "pump_signals.py::read":
                      "carries the live mode's last_changed as the instant its "
