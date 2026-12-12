@@ -17968,7 +17968,7 @@
    "architect_note": "One docs sentence in docs/heat-curve.md: replace a third-party mark with an outside measurement as evidence. Text only.",
    "brief": "Outside evidence on #3299 (credit the reporter by name, as the carry says): docs/heat-curve.md's stored-curve-parameter paragraph marks the return-target formula as third-party. Replace that mark with the reporter's controlled measurement (one install, its firmware, five E/F points, each within 0.1 K of the formula) and state that T is the instantaneous outdoor temperature, not the controller's averaged one. The carry holds the full text, the control figures and the null control. Docs text only; no production change.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r11-docs-heat-curve-evidence",
     "commit": null,
     "last_step": null,
@@ -17977,7 +17977,7 @@
     "note": "cut 2026-12-11 by standing-dispatch on the orchestrator's CARRY-ONLY-OPEN routing of R11-SEAM-docs carry 2 (no live group owns docs/heat-curve.md)"
    },
    "carry": [
-    "Moved from R11-SEAM-docs carry 2 by the standing-dispatch seat on the orchestrator's CARRY-ONLY-OPEN routing (2026-12-11, #4164 merged eb3ee676; the source group takes no carry): R11-DOCS-HEAT-CURVE-EVIDENCE owns the seam (docs/heat-curve.md, which no live group owns, so it is a group of its own). Re-measure at your merge base. Text verbatim:\n\nFrom outside comment 6973525374 on #3299 (Bankaifan, credit by name): a controlled test (Luxtronik firmware 3.92.3, LWDV 91-1/3, optimizer off, 2026-11-08) reads the return target at five E/F pairs within 0.1 K of the formula in docs/heat-curve.md's stored-curve-parameter paragraph (docs/heat-curve.md:330 \"third party\"). Replace that sentence's *[third party]* mark with the measurement as evidence (one install, the firmware, five points) and state that T is the instantaneous outdoor temperature, not the controller's averaged one; add the mark to the legend sentence if it is new. Control: the formula at T=8.25 gives 27.12 for E/F 30/22 against 27.1 reported, and 27.59 at the averaged 6.5, so the two readings of T are told apart. Re-measure the line at your merge base. Carry: R11-SEAM-docs"
+    "Moved from R11-SEAM-docs carry 2 by the standing-dispatch seat on the orchestrator's CARRY-ONLY-OPEN routing (2026-12-11, #4164 merged eb3ee676; the source group takes no carry): R11-DOCS-HEAT-CURVE-EVIDENCE owns the seam (docs/heat-curve.md, which no live group owns, so it is a group of its own). Re-measure at your merge base. Text verbatim:\n\nFrom outside comment 6973525374 on #3299 (Bankaifan, credit by name): a controlled test (Luxtronik firmware 3.92.3, LWDV 91-1/3, optimizer off, 2026-11-08) reads the return target at five E/F pairs within 0.1 K of the formula in docs/heat-curve.md's stored-curve-parameter paragraph (docs/heat-curve.md:330 \"third party\"). Replace that sentence's *[third party]* mark with the measurement as evidence (one install, the firmware, five points) and state that T is the instantaneous outdoor temperature, not the controller's averaged one; add the mark to the legend sentence if it is new. Control: the formula at T=8.25 gives 27.12 for E/F 30/22 against 27.1 reported, and 27.59 at the averaged 6.5, so the two readings of T are told apart. Re-measure the line at your merge base. Carry: R11-SEAM-docs [implemented: 34246f686887f2771de9d169137b4a2d782c5e39]"
    ],
    "source": "user",
    "files": [
