@@ -17968,7 +17968,7 @@
    "architect_note": "One docs sentence in docs/heat-curve.md: replace a third-party mark with an outside measurement as evidence. Text only.",
    "brief": "Outside evidence on #3299 (credit the reporter by name, as the carry says): docs/heat-curve.md's stored-curve-parameter paragraph marks the return-target formula as third-party. Replace that mark with the reporter's controlled measurement (one install, its firmware, five E/F points, each within 0.1 K of the formula) and state that T is the instantaneous outdoor temperature, not the controller's averaged one. The carry holds the full text, the control figures and the null control. Docs text only; no production change.",
    "resume": {
-    "stage": "not-started",
+    "stage": "carries-open",
     "branch": "fix/r11-docs-heat-curve-evidence",
     "commit": null,
     "last_step": null,
@@ -18238,7 +18238,9 @@
     "record": "sonnet"
    },
    "after": [],
-   "carry": [],
+   "carry": [
+    "From r11-d12-cause-language-policy-4222-dest, body item 720c1c69: `supply_hold.py` passes `pump_mode.ModeCapability.label`, a hard-coded English name (`pump_mode.py` `label=\"Cooling\"`, `\"Heating\"`, `\"Hot water only\"`, ...), as `{mode}` into the sv and de text of `pump_mode_cooling` and `pump_mode_cooling_kept` (#3798's class: untranslated text spliced into a translated template). The design routed it here as a fixer confirmation; it is not this group's price, store, pump-write or comfort seam. Measured by the two greps in Figures; null control: the `{mode}` slot's value is a Python literal, not a state or an entity id, so no language but en renders it in its own words. Carry: R11-SEAM-MODE-LABEL-SPLICE (items 720c1c69)"
+   ],
    "wave": 1,
    "group": "R11-SEAM-MODE-LABEL-SPLICE",
    "kind": "defect",
