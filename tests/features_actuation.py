@@ -2590,8 +2590,10 @@ for _rb_d in ("ssssssss", "dddddddd"):
 # The window's other ends: removal and disable at once, an unload with no setup at the expiry.
 _rb_rm, _rb_dis, _rb_exp, _rb_held = (_rb_run("dddddddd", kind=k) for k in ("remove", "disable", "expire", "unload"))
 R.check(
-    f"ruling B: a removal hands the row back at once ({_RB_HD}, the configured 50) and leaves no timer",
-    not isinstance(_rb_rm, BaseException) and _rb_rm[2] == (_RB_HD, "50") and _rb_rm[4] == [],
+    f"ruling B: a removal hands the row back at once ({_RB_HD}, the configured 50), leaves no timer and drops "
+    "the entry's off-restore record",
+    not isinstance(_rb_rm, BaseException) and _rb_rm[2] == (_RB_HD, "50") and _rb_rm[4] == []
+    and f"heatpump_optimizer_{_rb_rm[5]}_off_restore" not in _rb_storage._DISK,
     f"{_rb_rm!r}",
 )
 R.check(
@@ -2728,6 +2730,40 @@ R.check(
     "and lands well inside it",
     _rb_or.UNLOAD_GRACE_S == 300.0, f"{_rb_or.UNLOAD_GRACE_S}",
 )
+# The registry's contract, on a release of its own: the unload defers it; the expiry hands it the unload's config
+# and a LetGo carrying the runtime the unload let go of; a setup it keeps leaves it armed, else hands it the entry.
+async def _rb_registry(keep, end):
+    calls, key = [], "_rb_release"
+
+    async def release(_hass, owner, config, reason):
+        calls.append((type(owner).__name__, getattr(owner, "runtime_data", None), config, reason))
+        return True
+    _rb_or.register_release(key, release, keeps=lambda _entry: keep)
+    try:
+        hass, entry = FakeHass(), FakeEntry(data={}, entry_id=f"rb_reg_{next(_R11AR_IDS)}")
+        entry.runtime_data = "old runtime"
+        await _rb_or.async_arm(hass, entry, {}, key)
+        await _rb_or.async_unload(hass, entry, {"at": "unload"}, final=False)
+        deferred = list(calls)
+        entry.runtime_data = "new runtime"
+        await (_rb_or.async_expire(hass, entry) if end == "expire" else _rb_or.async_setup(hass, entry, {"at": "setup"}))
+        return deferred, calls, _rb_or.diagnostics(entry)["armed"]
+    finally:
+        for table in (_rb_or._RELEASES, _rb_or._STALE, _rb_or._COOLING_RESTORES, _rb_or._KEEPS):
+            table.pop(key, None)
+
+
+_rb_reg = {(k, e): _asyncio.run(_rb_registry(k, e)) for k, e in ((True, "expire"), (True, "setup"), (False, "setup"))}
+R.check(
+    "off_restore's grace on a release of its own: the unload calls nothing; the expiry hands it the unload's config "
+    "and a LetGo carrying the runtime the unload let go of; a setup it keeps leaves it armed; null control: a setup "
+    "it refuses hands it the entry itself with the setup's config",
+    _rb_reg[(True, "expire")] == ([], [("LetGo", "old runtime", {"at": "unload"}, "unload")], [])
+    and _rb_reg[(True, "setup")] == ([], [], ["_rb_release"])
+    and _rb_reg[(False, "setup")] == ([], [("FakeEntry", "new runtime", {"at": "setup"}, "unload")], []),
+    f"{_rb_reg}",
+)
+
 _rb_pending = {r[5] for r in (_rb_held, _rb_twice) if not isinstance(r, BaseException)}  # no setup followed
 _rb_disk = [k for k in _rb_storage._DISK if k.endswith("_off_restore") and "deferred" in _rb_storage._DISK[k]
             and len(_rb_pending) == 2 and not any(f"_{p}_" in k for p in _rb_pending)]
