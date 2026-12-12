@@ -36,6 +36,8 @@ from .const import CONF_AFTER_SAVE, DOMAIN
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
 
+    from .config_flow import HeatPumpOptimizerOptionsFlow as _OptionsFlow
+
 _LOGGER = logging.getLogger(__name__)
 
 #: The find page's one field: a picked ``<page>/<key>`` or free text. Flow
@@ -189,7 +191,7 @@ def render(settings: Sequence[Setting], menus: Mapping[str, str]) -> str:
     return "```text\n" + "\n".join(lines).strip("\n") + "\n```"
 
 
-async def _settings(flow: Any, pages: Sequence[Any],
+async def _settings(flow: _OptionsFlow, pages: Sequence[Any],
                     schema_of: Callable[..., vol.Schema]) -> tuple[list[Setting], dict[str, str]]:
     translations = await load_translations(flow.hass, "options")
     entry = flow._entry
@@ -210,7 +212,7 @@ def _pages(settings: Sequence[Setting], text: str) -> dict[str, str]:
 
 
 def find_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
-              ) -> Callable[[Any, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
+              ) -> Callable[[_OptionsFlow, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
     """The find page's step: a dropdown of every setting that also takes free
     text. A picked setting, or text, shows a menu of the pages holding a
     match, each naming the matching settings; its row opens that page's own
@@ -218,7 +220,7 @@ def find_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
     nothing re-shows the form with an error; an empty submit returns to the
     first menu."""
 
-    async def step(flow: Any, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    async def step(flow: _OptionsFlow, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         settings, _menus = await _settings(flow, pages, schema_of)
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -228,8 +230,9 @@ def find_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
             if found := _pages(settings, text):
                 return flow.async_show_menu(step_id=FIND_STEP, menu_options=found)
             errors["base"] = _NO_MATCH
-        options = [{"value": f"{s.step}/{s.key}", "label": ", ".join(p for p in (s.label, s.page, s.section) if p)}
-                   for s in settings]
+        options: list[selector.SelectOptionDict] = [
+            {"value": f"{s.step}/{s.key}", "label": ", ".join(p for p in (s.label, s.page, s.section) if p)}
+            for s in settings]
         return flow.async_show_form(step_id=FIND_STEP, errors=errors, data_schema=vol.Schema({
             vol.Optional(FIND_FIELD): selector.SelectSelector(selector.SelectSelectorConfig(
                 options=options, custom_value=True, mode=selector.SelectSelectorMode.DROPDOWN)),
@@ -239,12 +242,12 @@ def find_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
 
 
 def text_step(pages: Sequence[Any], schema_of: Callable[..., vol.Schema]
-              ) -> Callable[[Any, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
+              ) -> Callable[[_OptionsFlow, dict[str, Any] | None], Awaitable[ConfigFlowResult]]:
     """The text page's step: every current setting as one block to read and
     copy. Saves nothing and offers no after-save choice; a submit returns to
     the first menu."""
 
-    async def step(flow: Any, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+    async def step(flow: _OptionsFlow, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return await flow.async_step_init()
         settings, menus = await _settings(flow, pages, schema_of)
