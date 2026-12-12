@@ -6454,6 +6454,7 @@
    "dev/audit/harnesses/r11_dead_state_mutants.sh",
    "dev/audit/harnesses/r11_denominator_planted.py",
    "dev/audit/harnesses/r11_dhw_seeds_sweep.py",
+   "dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py",
    "dev/audit/harnesses/r11_fabric_alpha_tie.py",
    "dev/audit/harnesses/r11_fast_shards_balance.py",
    "dev/audit/harnesses/r11_fast_shards_mutants.py",
@@ -7915,7 +7916,7 @@
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 39.3
+   "seconds": 45.7
   },
   "tests/features_model.py": {
    "rc": 0,
@@ -7971,7 +7972,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 136.2
+   "seconds": 296.2
   },
   "tests/plan_view.py": {
    "rc": 0,
@@ -7983,11 +7984,11 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1756.8
+   "seconds": 1895.4
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 46.9
+   "seconds": 59.1
   },
   "tests/typing_ruler.py": {
    "rc": 0,
