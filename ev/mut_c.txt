@@ -1,0 +1,17 @@
+MUTANT M13 planner:91 signature revert: rc=1 KILLED
+   FAIL NULL CONTROL: the plain day reads no seam, and the tracer did run  [plain [], exempt label hits 0]
+   Traceback (most recent call last):
+   TypeError: _dhw_next_window_hours() takes 6 positional arguments but 7 were given
+   Traceback (most recent call last):
+   TypeError: _dhw_next_window_hours() takes 6 positional arguments but 7 were given
+   Traceback (most recent call last):
+MUTANT M14 planner:1249 call revert: rc=1 KILLED
+   FAIL NULL CONTROL: the plain day reads no seam, and the tracer did run  [plain [], exempt label hits 0]
+   Traceback (most recent call last):
+   TypeError: _dhw_next_window_hours() missing 1 required positional argument: 'dt'
+   Traceback (most recent call last):
+   TypeError: _dhw_next_window_hours() missing 1 required positional argument: 'dt'
+   Traceback (most recent call last):
+MUTANT M15 schedule:476 revert: rc=1 KILLED
+   FAIL the plan counts down to the step a window binds from; unbound readers keep the minutes typed  [1.5 [(13.666666666666666, 13.916666666666666)]]
+   FAIL the in-window flag, the next-window hours and boost read the window from the step it binds from  [{'13:35': (False, 0.08, False), '13:25': (False, 0.25, False)}]
