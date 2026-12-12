@@ -582,13 +582,13 @@ def cases(m) -> dict[str, bool]:
         r["probe null: a name where the word runs on into a longer one, or the launcher's own variables, is not a credential's" + (f"; caught {caught}" if caught else "")] = \
             not caught and len(unnamed) > len(ENDING + WHOLE)
         msg = "CLAUDE_CODE_MESSAGING_TOKEN"
-        r["probe null: the CLI's local messaging token, by its full name, is refused nothing"] = m.probe(fx({**env, msg: secret}), root) == []
+        r["probe null: the CLI's local messaging token, by its full name, is refused nothing; nor, as at the base, a name running on past its TOKEN"] = \
+            m.probe(fx({**env, msg: secret}), root) == [] == m.probe(fx({**env, msg + "X": secret}), root) == m.probe(fx({**env, msg: secret, msg + "X": secret}), root)
         near = sorted(near_misses(msg))
         leaked = [n for n in near if not all(one(m.probe(fx(e), root), f"the credential variable {n} is set") for e in ({**env, n: secret}, {**env, msg: secret, n: secret}))]
         r["probe: every other credential-named variable, the messaging token's near misses and GH_TOKEN among them, stays refused, alone and beside it"
-          + (f"; leaked {leaked}" if leaked else "")] = not leaked and {"GH_TOKEN", "FOO_TOKEN", msg + "S", msg + "_X"} <= set(near)
-        r["probe null: a name running on past the messaging token's TOKEN is no credential's, as at the base"] = \
-            m.probe(fx({**env, msg + "X": secret}), root) == [] == m.probe(fx({**env, msg: secret, msg + "X": secret}), root)
+          + (f"; leaked {leaked}" if leaked else "")] = not leaked and all(n in near for n in (
+              "GH_TOKEN", "FOO_TOKEN", msg + "S", msg + "_X", "CLAUDE_CODE_TOKEN", "CLAUDE_X_CODE_MESSAGING_TOKEN", "CLAUDE_CODE_MESSAGING_X_TOKEN"))
         Path(root, m.PROBE_FILE).write_text(json.dumps({"identity_dirs": [owner_id], "deploy_keys": [deploy]}))
         r["probe: the model credential is exempt only by the launcher's record of its name"] = one(lines(), "the credential variable MODEL_KEY is set")
         Path(root, m.PROBE_FILE).write_text(json.dumps({"identity_dirs": [owner_id], "deploy_keys": [deploy], "model_env": "GH_TOKEN"}))
