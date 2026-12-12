@@ -2456,6 +2456,12 @@
       "external_heat_ignore_block": {
         "name": "External Heat Block Override"
       },
+      "hybrid_manual": {
+        "name": "Second Heat Source Manual Control"
+      },
+      "hybrid_source": {
+        "name": "Second Heat Source"
+      },
       "optimizer_active": {
         "name": "Optimizer Active"
       }

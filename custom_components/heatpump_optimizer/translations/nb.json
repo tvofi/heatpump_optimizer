@@ -2456,6 +2456,12 @@
       "external_heat_ignore_block": {
         "name": "Ekstern varme: overstyring av blokkering"
       },
+      "hybrid_manual": {
+        "name": "Ekstra varmekilde: manuell styring"
+      },
+      "hybrid_source": {
+        "name": "Ekstra varmekilde"
+      },
       "optimizer_active": {
         "name": "Optimalisering aktiv"
       }

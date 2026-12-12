@@ -2456,6 +2456,12 @@
       "external_heat_ignore_block": {
         "name": "Externe Wärme: Sperre übersteuern"
       },
+      "hybrid_manual": {
+        "name": "Zweite Wärmequelle: manuelle Steuerung"
+      },
+      "hybrid_source": {
+        "name": "Zweite Wärmequelle"
+      },
       "optimizer_active": {
         "name": "Optimierer aktiv"
       }

@@ -15701,6 +15701,7 @@ _FR_STORES = {
     "manual_plan": "kept: the user's own override",
     "away": "kept: the user's own override",
     "boost": "kept: the user's own override",
+    "hybrid_source": "kept: the user's own switches",
     "dhw_legionella": "kept: the last disinfection, a safety fact",
     "notifier": "kept: which notices were sent",
     "pump_duty": "kept: what was last written to the pump, and the duty ledger's closed steps",
@@ -52098,12 +52099,10 @@ _RC2_ROWS += [
     (_rc2_button.DebugFinalizeButton, "async_press", (), ("mode", "auto"), None),
 ]
 # The base is not constructed. The four duty switches above are the rows.
-_RC2_EXEMPT = {
-    (_S.TimedDutySwitch, "async_turn_on"):
-        "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch",
-    (_S.TimedDutySwitch, "async_turn_off"):
-        "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch",
-}
+_RC2_EXEMPT = {(cls, a): why for cls, why in (
+    (_S.TimedDutySwitch, "rows: BoostDhwSwitch, BoostSpaceSwitch, BlockDhwSwitch, BlockSpaceSwitch"),
+    (_S.HybridSourceSwitch, "#4001: the toggle, restart and restore-race checks in tests/features_model.py"),
+) for a in ("async_turn_on", "async_turn_off")}
 # The coordinator's own setters, which the services call with a refresh: each
 # is reached through a row above or says where its state lives.
 _RC2_SETTERS = {
@@ -52111,6 +52110,7 @@ _RC2_SETTERS = {
         "holds what the press set",
     "async_set_mode": "rows: the switch and thermostat mode actions",
     "async_set_away": "rows: the away switch and the return time",
+    "async_set_hybrid_source": "#4001: the hybrid source checks in tests/features_model.py",
     "async_set_target_temperature": "row: the thermostat target, via entry options",
     "async_apply_manual_plan": "saves the plan before it asks for the refresh",
     "async_clear_manual_plan": "saves the clear before it asks for the refresh",

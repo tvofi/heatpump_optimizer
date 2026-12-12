@@ -634,6 +634,7 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "armed/*/entity_id": _TEXT._replace(whole=_ARMED), "armed/*/value": _R._replace(whole=_ARMED),
     },
     "away": {"active": _FLAG, "return_time": _AT0, "migrated_helpers": _FLAG},
+    "hybrid_source": {"enabled": _FLAG, "manual": _FLAG},
     "pump_duty": {
         # Each written slot is one (value, at) record: ``load_record`` keeps
         # the pair whole or drops it, a value without its time being no write.

@@ -274,6 +274,7 @@ custom_components/heatpump_optimizer/
 │   # People, safety and actuation
 ├── away.py               # Away state, return time and deadline-driven recovery
 ├── boost.py              # Timed maximum-heat overlays, hot water or space
+├── hybrid_source.py      # The hybrid second source: its two switches, availability, freeze facts
 ├── manual_plan.py        # Pinned run slots, and what safety may still release
 ├── power_guard.py        # Live peak protection inside the metering window
 ├── freq_control.py       # Inverter frequency: observe first, actuate only on opt-in

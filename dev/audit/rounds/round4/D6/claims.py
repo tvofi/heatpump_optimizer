@@ -1039,10 +1039,11 @@ _store_suffixes = sorted(
                    _STORE_SRC))
 )
 _readme_stores = sorted(set(re.findall(r"heatpump_optimizer_<entry id>_([a-z_]+)", README)))
-eq("C82", "README.md:Removal", "every entry keeps its learners and ledgers in twelve "
+_readme_count = re.search(r"learners and ledgers in (\w+) files", README).group(1)
+eq("C82", "README.md:Removal", f"every entry keeps its learners and ledgers in {_readme_count} "
    "files under .storage/, named", CMD, _readme_stores, _store_suffixes)
-eq("C83", "README.md:Removal", "the count in that sentence is twelve", CMD,
-   12, len(_store_suffixes))
+eq("C83", "README.md:Removal", f"the count in that sentence is {_readme_count}", CMD,
+   _NUM_WORD[_readme_count], len(_store_suffixes))
 _frontend_src = (PKG / "frontend.py").read_text()
 from heatpump_optimizer import frontend as _frontend  # noqa: E402
 eq("C84", "README.md:Removal", "the registered Lovelace resource is "

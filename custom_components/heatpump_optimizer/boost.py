@@ -35,6 +35,7 @@ from .store import QuarantiningStore, admitted, load_mapping, save_held
 from homeassistant.util import dt as dt_util
 
 from . import away as away_mode
+from . import hybrid_source
 from .drift import utc_elapsed_seconds, utc_shift
 from .const import (
     BOOST_MAX_HOURS,
@@ -841,19 +842,44 @@ def _restore_settle(held: BoostState, raw: Mapping[str, Any], now: datetime) -> 
         held._clear_spent(now)
 
 
+_HYBRID = "hybrid source flags"
+
+
+def _hybrid_store(coord: Any) -> QuarantiningStore[dict[str, Any]]:
+    return QuarantiningStore(coord.hass, hybrid_source.HYBRID_STORE_VERSION,
+                             f"{DOMAIN}_{coord.entry.entry_id}_hybrid_source", lead=None)
+
+
+async def set_hybrid_source(
+    coord: Any, config: Mapping[str, Any], *, enabled: bool | None = None, manual: bool | None = None,
+    refresh: Callable[[], Coroutine[Any, Any, object]] | None = None,
+) -> None:
+    """The hybrid source's two switches (#4001): published once the session is restored, persisted
+    whole, then ``refresh``. An unconfigured mode writes nothing."""
+    await session_restored(coord)
+    if not hybrid_source.configured(config):
+        return
+    flags = hybrid_source.adopt(coord, hybrid_source.changed(hybrid_source.flags_of(coord), enabled, manual))
+    await save_held(coord, _HYBRID, lambda: _hybrid_store(coord).async_save(hybrid_source.payload(flags)))
+    if refresh is not None:
+        await refresh()
+
+
 async def restore_session(
     coord: Any,
     adopt_away: Callable[[dict[str, Any]], away_mode.AwayState],
     config: Mapping[str, Any],
     read_entity: away_mode.EntityReader,
 ) -> None:
-    """Away override and boost channels, one spawn from the coordinator.
+    """Away override, boost channels and the hybrid source's flags, one spawn from the coordinator.
 
     The away half's inputs pass through to ``away_mode.restore_override``
     (#1739); the boost half keeps only the coordinator's public surface.
     """
     await away_mode.restore_override(coord, adopt_away, config, read_entity)
     await restore(coord)
+    if hybrid_source.configured(config):
+        hybrid_source.adopt(coord, hybrid_source.flags_from(await load_mapping(_hybrid_store(coord), _HYBRID)))
 
 
 def spawn_restore_session(
