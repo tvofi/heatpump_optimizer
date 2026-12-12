@@ -1,0 +1,7 @@
+NOTE body item f47fab27: dismissed:routing note answered by the orchestrator's ruling under mandate 6893738184
+NOTE body item b6a62853: R11-D12-clamped-floor: R11-D12-clamped-floor resolved on origin/handoff/audit-r11-roster
+NOTE body item a37a98bb: R11-D12-clamped-floor: R11-D12-clamped-floor resolved on origin/handoff/audit-r11-roster
+NOTE body item b3fe9096: R11-D12-clamped-floor: R11-D12-clamped-floor resolved on origin/handoff/audit-r11-roster
+NOTE body item 2706f41c: dismissed:a box-class limit, CI's replay lane grades the head
+NOTE body item d5a8cfe1: dismissed:the refusal names the seam script and its home rule, and this PR moved the span; the design note is a one-off record, not a brief a later stage reads
+CARRY-AUDIT: 6 finding item(s): 6 routed, 0 unrouted, 0 bad destination(s)
