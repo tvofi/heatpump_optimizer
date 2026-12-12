@@ -1,0 +1,72 @@
+13:40:20
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:41:43
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:42:55
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:44:07
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:45:27
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:46:39
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:47:51
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:49:05
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:50:17
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:51:28
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:52:44
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:53:55
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:55:07
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:56:38
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:57:49
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+13:59:01
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+14:00:16
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+14:01:27
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+14:02:39
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+14:03:56
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+14:05:08
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+14:06:24
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+14:07:35
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
+14:08:47
+WAIT ad08695a52ad734be61ac6a49730536cdd586ce5 pending: gate red: none
+rc=3
