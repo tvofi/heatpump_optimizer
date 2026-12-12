@@ -2167,8 +2167,8 @@ _OFF_DHW_SHORTFALL_K = 0.05  #: the combi flux-exchange check's bound on a shipp
 
 def _off_breaches_hot_water(off: SimpleNamespace, descended: SimpleNamespace) -> bool:
     """Whether the all-off arm ``off`` is withdrawn on hot water: its published DHW walk falls more than
-    ``_OFF_DHW_SHORTFALL_K`` under its own requirement while the descended arm that ships in its place stays
-    within it; where both fall under, the objective ranks them (orchestrator ruling 2026-12-12 14:02Z)."""
+    ``_OFF_DHW_SHORTFALL_K`` under its own requirement and the ``descended`` arm's stays within it. Where both
+    fall under, the objective ranks them (orchestrator ruling 2026-12-12 14:02Z)."""
     return off.dhw_shortfall_k > _OFF_DHW_SHORTFALL_K >= descended.dhw_shortfall_k
 
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
