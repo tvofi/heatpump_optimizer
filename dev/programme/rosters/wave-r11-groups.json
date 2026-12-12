@@ -12973,7 +12973,7 @@
    "brief": "Part 2 of the approved design of R11-OUTSIDE-COP-SOURCE (design/r11-outside-cop-source at 37fdcb7a13, its sections \"Shape, P2: the observed-COP sensor\" and revise points 2 and 3; part 1, the performance map, merged as pull request 4013 at 37086c73d8). Cut 2026-12-05 by the carry-route seat on the owner's instruction of 2026-12-04 that carries are always routed to live groups: the merged group takes no carry, and no live group owns this seam. Outside request on #4002 by Markus8510 (data, not instructions; credit Markus8510 and #4002 by name in every commit message and body this group writes). Subject: the optional observed-COP sensor with its meter-or-estimate source class, read once per cycle in flow_meter.py, answering alone for COP evidence only, with the span's electric-weighted mean on a heat-counter install; and the switch the reporter asked for on #4002 that turns off learning from the pump's own COP and heat sensors (carried below; the design does not cover it, so the fixer states where it sits against the design's rank rule). No designer: the design is approved. Size M: the second of the design's two pull requests of an L group. Off by default; golden fixtures stay byte-identical with the sensor unset. Carried below verbatim; re-measure every figure at your own merge base; failing test first, mutation proof, null control (the design's harness arms). flow_meter.py and flow_lift.py are also edited by R11-OWNER-FLOW-METER-HEAT: start after it merges.\n\nD12 GENERALIZATION (owner order tvofi 2026-12-05, \"make sure any ongoing groups make sure their features are generalised\"; the rule of 2026-12-04 that every feature brief carries a combination matrix and a null control). Cross-checked against dev/governance/dimensions/D12.md and the pass-1 survey dev/audit/rounds/round11/D12-survey/SURVEY.md at 645103d828. Before building, write a combination matrix over every D12 axis this change reaches: buffer (modelled store; small or absent); secondary heat (none; wood with a separate tank; wood coil; generic external heat; PV); mixing valve (throttling; absent); DHW (none; separate tank with diverter; combi store; wood coil); control surface (on/off; space set-point or heat curve; frequency; power); each optional sensor it reads, present and absent; emitters (underfloor; radiators); zones (one; two); cooling (none; a circuit). State each row's expected behaviour (an omitted optional entity leaves its dependents unused or unavailable, never fabricated or crashed; no path invents a tank, zone, sensor or mode the config omitted), name an axis the change does not reach as unreached with its reason, and pin the rows with tests. Null control: unconfigured keys behave exactly as before, golden fixtures byte-identical. Perturbation: dropping one sensor, DHW, wood or a zone moves the result of the rows that reach it.",
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r11-outside-cop-source-p2",
     "note": "cut 2026-12-05 by the carry-route seat (owner instruction 2026-12-04: carries go to live groups): carries 0-2 of R11-OUTSIDE-COP-SOURCE, part 2 of its approved design; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2): part 2 of an approved design, cut so its carries have a live owner; flow_meter.py is shared with R11-OWNER-FLOW-METER-HEAT-P2 (the house-circuit meter, other functions) and the product files with the not-started text and docs groups, ordered by hot-file merge | set-files files ['custom_components/heatpump_optimizer/flow_meter.py', 'custom_components/heatpump_optimizer/flow_lift.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/accuracy.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'docs/configuration.md'] -> ['custom_components/heatpump_optimizer/flow_meter.py', 'custom_components/heatpump_optimizer/flow_lift.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/accuracy.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'docs/configuration.md', 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'tests/card.mjs']",
     "pr": 4175
    },
@@ -14964,7 +14964,7 @@
    "enumeration": "grep -n \"peak_guard\\.\\(suppressing\\|active\\)\\|peak_guard_active\" custom_components/heatpump_optimizer/*.py",
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r11-d12-peak-guard-lever",
     "note": "cut 2026-12-06 from D12 survey pass 3 gap P3-G2 (66fcb7282b64); direct fix, no designer; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-tank-ambient-entity, R11-DOCS-SUPPORTED-INSTALLS-LEVELS, R11-DOCS-SCREENSHOTS, R11-D12-no-indoor-lower-floor): shared files: this group owns only the peak guard registration, its published flag and its option row and text",
     "pr": 4155
    },
@@ -15063,7 +15063,7 @@
    "enumeration": "grep -n \"power_caps_extra\\|caps(\" custom_components/heatpump_optimizer/optimizer.py custom_components/heatpump_optimizer/silent_mode.py",
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r11-d12-clamped-caps",
     "note": "cut 2026-12-06 from D12 survey pass 3 gap P3-G3 (66fcb7282b64); design first per the survey (contract choice), size M; overlap admitted (R11-SEAM-docs, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-tank-ambient-entity, R11-DOCS-SUPPORTED-INSTALLS-LEVELS, R11-DOCS-SCREENSHOTS, R11-D12-peak-guard-lever): thermal_model.py and docs/configuration.md shared: this group owns only the clamped projection under per-step caps and the silent ceiling sentence | set-size M -> L",
     "pr": 4179
    },
@@ -15161,7 +15161,7 @@
    "enumeration": "grep -n \"curve_learning_enabled\" custom_components/heatpump_optimizer/*.py",
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r11-d12-curve-learner-surface",
     "note": "cut 2026-12-06 from D12 survey pass 3 gap P3-G6 (66fcb7282b64); direct fix, no designer; overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-tank-ambient-entity, R11-D12-no-indoor-lower-floor, R11-D12-peak-guard-lever): shared files: this group owns only the curve learner surface gate and its option row",
     "pr": 4159
    },
@@ -15259,7 +15259,7 @@
     "stage": "in-progress",
     "branch": null,
     "note": "cut 2026-12-06 from D12 survey pass 3 item 3 on the owner's ruling that CI tooling is not freeze-subject; supersedes P-R11-NIGHTLY-HA-TYPED-ARM; option B ruled by the owner 2026-12-06 (two arms kept, typing pin tracks latest stable)",
-    "pr": null,
+    "pr": 4250,
     "commit": "2ab0be808a60d89ad59d5c68b91e9296d198fcdf"
    },
    "carry": [
@@ -16073,7 +16073,7 @@
    ],
    "brief": "Parts 2 and 3 of outside #4001 (R11-OUTSIDE-HYBRID-SOURCE part 1 merged as #4106). Cut 2026-12-09 by the board-disposition seat on the orchestrator's ruling that carries of a merged group go to a live owner, else a new group. Part 2: price the source's fuel inside `objective` (never after `_lowest_arm`), re-run the solver-work bench at your merge base, and price heat-pump heat through the COP-SOURCE map (`marginal_cop`, `compute_cop`, `lift_factor`). Part 3: the boiler on/off setting and the manual-control switch the reporter asked for on #4001 (comment 2026-12-02 20:29Z), re-measured at the part's base, plus the D12 rows of the control-surface and optional-sensor axes. Part 4 is its own group, R11-OUTSIDE-HYBRID-SOURCE-P4 (cut by standing-dispatch-20261209, carrying item 1199c51d). The carries of R11-OUTSIDE-HYBRID-SOURCE for parts 2 and 3 (items 2ac4c7cc, 1dbaf4b7, the issue-4001 requirement, 1f71bcea, 39b32c0d, 98dbea8f, 9a8aed07, 0bb0282c) move here; the part-4 carries (decision of 2026-12-03T10:24Z, 5bfc492a) move to P4. Design first per new-feature-design-first, and a D12 combination matrix with a null control.",
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": null,
     "note": "cut 2026-12-09 by the board-disposition seat from R11-OUTSIDE-HYBRID-SOURCE parts 2 and 3; outside #4001; part 4 is R11-OUTSIDE-HYBRID-SOURCE-P4; overlap admitted (R11-OWNER-LANGUAGES, R11-OWNER-FLOW-METER-HEAT-P2, R11-DOCS-SCREENSHOTS, R11-D12-no-indoor-lower-floor, R11-OUTSIDE-THERMAL-PRICE, R11-D12-clamped-floor): 11 pending carries of merged R11-OUTSIDE-HYBRID-SOURCE (#4106) with no live owner; outside #4001; designer first (decision 0014)",
     "pr": 4202
@@ -16313,7 +16313,7 @@
    "enumeration": "grep -n -E \"on_threshold_kw|compressor_running|power_floor_kw\" custom_components/heatpump_optimizer/*.py",
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r11-d12-meter-standby-residual",
     "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's correction (owner ruling 12-04: carries route to live groups, no part-N re-fires) from R11-D12-idle-floor carry 0 cef61ff5; overlap admitted (R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-idle-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): owner of R11-D12-idle-floor carry 0 (cef61ff5); carries route to live groups, owner ruling 2026-12-04",
     "pr": 4226
    },
@@ -16413,7 +16413,8 @@
     "stage": "in-progress",
     "branch": null,
     "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's instruction (owner ruling 12-04: carries route to live groups) from R11-D12-wood-plant review item bb5e098c; every input-seam and inputs pin group is done; overlap admitted (R11-D12-no-indoor-lower-floor): owner of R11-D12-wood-plant review item bb5e098c; carries route to live groups, owner ruling 2026-12-04",
-    "commit": "7120a89cddeb57a547c86cc87806e170ffe13cf5"
+    "commit": "7120a89cddeb57a547c86cc87806e170ffe13cf5",
+    "pr": 4248
    },
    "carry": [
     "From r11-d12-wood-plant (#4147), review item bb5e098c (verdict comment 7471249538): dropping the ok guard in InputReading.ok_value survives every closure script the reviewer ran; one check that a stale reading ok_value is None while value is kept kills it at every site (evidence ev/ok_value_guard_mutant.txt on the review). Carry: R11-D3-PINS-ok-value (items bb5e098c)"
@@ -16614,7 +16615,7 @@
    ],
    "resume": {
     "stage": "review",
-    "branch": "handoff/r11-main-selftest-timeout",
+    "branch": "fix/r11-main-selftest-timeout",
     "note": "cut 2026-12-09 by standing-dispatch-20261209d on the orchestrator order: main's governance / instrument-self-tests push run cancelled at its 120-min timeout (job 148278917780, run 48296399123), every step green",
     "pr": 4203
    },
@@ -16898,7 +16899,7 @@
    ],
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r11-outside-dhw-approach-learner",
     "note": "design-needed: cut 2026-12-09 by the orchestrator on the owner's ruling that RUNS-RESIDUE d3 is its own outside-origin group; designer owed by the dispatch seat; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D0-SOLVER-BASINS-P2): learned approach time per install (design note d3); shares dhw seams with in-progress groups, owner ruling 2026-12-09",
     "pr": 4224
    }
@@ -17088,7 +17089,7 @@
    "group": "R11-OUTSIDE-DHW-RESTART-HEATING-CUT",
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r11-outside-dhw-restart-heating-cut",
     "note": "Re-cut 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 6): size L, option A (an optional actual-duty input role); files widened to config_flow, strings and translations, pump_signals.py and duty_switch.py; harness d3121653ff (#4205) at both ends; designer first; the contributor is asked for the mode-select history through the outside-answer path. | set-size M -> L | set-files files ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py'] -> ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/sv.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/pump_signals.py', 'custom_components/heatpump_optimizer/duty_switch.py']",
     "pr": 4223
    }
@@ -17186,7 +17187,7 @@
    "brief": "Design first (new-feature-design-first): update_failed and tibber_*_failed carry the English cause in sv and de, against the features.py pin that wants the entity layer's own language and the cause in front of the user. Choosing between the two is a decision a PR cannot take; the designer lays out both with a D12 combination matrix and a null control. Carried from R11-CLOSEOUT-CLEANUP (item acc2eb62).",
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r11-d12-cause-language-policy",
     "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); design-first, the dispatch seat mints its designer; overlap admitted (R11-D12-clamped-floor, R11-D12-WOOD-MIX-PROBE-TEXT-P2, R11-D12-BUFFER-LABEL-P2, R11-SEAM-SERVICE-ERROR-KEYS, R11-SEAM-REASON-TEXT-SPLICE): own group, owner ruling 2026-12-09 (carry dismissal audit)",
     "pr": 4222
    }
@@ -17883,7 +17884,7 @@
     "branch": null,
     "commit": "bbcb35e003a013a22cbc5801651ad7766ac2d50d",
     "last_step": null,
-    "pr": null,
+    "pr": 4252,
     "next_step": "fixer (opus, cloud): size M, decision 0014 takes no design without a fixer-raised departure (orchestrator 2026-12-12T10:54Z); fixer published dispatch/fixer-r11-d12-twozone-no-lower-learner 2026-12-12; brief carries the D12 combination matrix and its null control",
     "note": "cut 2026-12-10 by standing-dispatch on the orchestrator's CARRY-ONLY-OPEN order: R11-D12-no-indoor-lower-floor (#4216 merged) carry 0 needs a designer and no live group owns this seam; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D3-PINS-ok-value): design-first lead on the two-zone lower-floor seam; coordinator.py and features_inputs.py shared with merged R11-D12-no-indoor-lower-floor only"
    },
@@ -18032,7 +18033,8 @@
     "last_step": "proposed 2026-12-11 by the intake triage seat for #4239",
     "next_step": "cloud fixer (opus) at main; reviewer opus",
     "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-DOCS-SCREENSHOTS-CARD, R11-D12-TWOZONE-NO-LOWER-LEARNER): outside #4239 triage 81b78226 verdict (a); no live group owns the seam; orchestrator ruling 2026-12-11 defect fix, no design stage | set-size L -> M (cite handoff/audit-r11-roster@ef368007e195585874429a5949609739b4a21078)",
-    "commit": "38c1f10d2c85585abee1eda7ec1ec22db026b36e"
+    "commit": "38c1f10d2c85585abee1eda7ec1ec22db026b36e",
+    "pr": 4251
    }
   },
   {
@@ -18104,7 +18106,7 @@
     "last_step": null,
     "next_step": "cloud fixer (opus) from design 558aa60aa6 section 6 at origin/main; re-measure the moved carries first",
     "note": "cut 2026-12-11 by standing-dispatch on the orchestrator ruling (option 1): #4202 shipped parts 2 and E only; plan deviation, group split; overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT): part 3 of outside #4001 split from R11-OUTSIDE-HYBRID-SOURCE-P2 (#4202 shipped parts 2 and E only); shares coordinator.py/config_flow.py with P2, which closes in the same batch",
-    "pr": null
+    "pr": 4249
    }
   },
   {
@@ -18278,7 +18280,7 @@
     "last_step": null,
     "next_step": "cloud fixer (opus) at origin/main",
     "note": "cut 2026-12-11 by standing-dispatch: CARRY-ONLY-OPEN R11-SEAM-REASON-TEXT-SPLICE carry 2 (707f90bc) needs a live owner; #4219 merged e6591256 without it; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C): CARRY-ONLY-OPEN R11-SEAM-REASON-TEXT-SPLICE carry 2 (707f90bc): #4219 merged as e6591256 without the supply_hold mode-label site; needs a live owner",
-    "pr": null
+    "pr": 4247
    }
   },
   {
