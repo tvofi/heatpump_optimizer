@@ -1,0 +1,2 @@
+  FAIL the bare-template predicate needs a {name} placeholder and no word character outside every one: blank, punctuation-only, empty-brace, prose-beside and nested-name texts are not bare  [{'{a}': True, ' {{a}}: {b_1}.': True, '': True, ' — :': True, '{}': True, '{a} b': False, '{a{b}}': False, 'x{a}': False}]
+1 of 658 FEATURE CHECKS (surface) FAILED
