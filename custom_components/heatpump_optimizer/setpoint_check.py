@@ -62,15 +62,23 @@ class ConfigNotices:
         issue_id: str,
         offending: object | None,
         placeholders: dict[str, str] | None = None,
+        translation_key: str | None = None,
     ) -> None:
-        """``offending`` is what is wrong now, or ``None`` when nothing is."""
+        """``offending`` is what is wrong now, or ``None`` when nothing is.
+
+        ``translation_key`` names a variant of the issue's text (default: the
+        issue id); the issue, and so its clearing, stays keyed by the id.
+        """
         if offending is None:
             clear_issue(hass, issue_id)
             self._raised.pop(issue_id, None)
             return
         if self._raised.get(issue_id) == offending:
             return
-        set_issue(hass, issue_id, True, persistent=True, placeholders=placeholders)
+        set_issue(
+            hass, issue_id, True, persistent=True, placeholders=placeholders,
+            translation_key=translation_key,
+        )
         self._raised[issue_id] = offending
 
 

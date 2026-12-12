@@ -291,6 +291,8 @@ _ABSENT = Domain("choice", null=True)  # ``None`` only: the channel is left auto
 _DUTY_SWITCH = "one invalid field empties the duty-switch learner"
 _DS_WEIGHT = Domain("real", 0.0, 1e6, whole=_DUTY_SWITCH)
 _DS_DAY = Domain("day", null=True, whole=_DUTY_SWITCH)
+#: ``dhw_approach.Approach.from_stored`` reads the approach whole or not at all.
+_APPROACH = "one invalid field empties the learned hot-water approach"
 _SHAPE = SHAPE_MAX / SHAPE_MIN
 _QUARTER = QUARTER_FACTOR_MAX / QUARTER_FACTOR_MIN
 _ROW = "the update path's cone repair clips and renormalises the whole row (observe_day)"
@@ -667,17 +669,22 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
         "log/#/writes/#/2": Domain("choice", choices=(True, False, MODE_HEAT, MODE_DHW, MODE_HEAT_DHW)),
         "log/#/writes/#/3": Domain("choice", choices=WRITE_REASONS),
     },
-    # duty_switch.py: per direction the decayed counts, latch, off times and tallies.
+    # duty_switch.py: per direction the decayed counts, latch, off times and tallies;
+    # and the learned hot-water approach (dhw_approach.py): kept legs, raised flag, short tally.
     "duty_switch": {
-        f"directions/{d}/{leaf}": domain
-        for d in ("dhw_space", "space_dhw") for leaf, domain in {
-            "k": _DS_WEIGHT, "kept_w": _DS_WEIGHT,
-            "decayed_at": Domain("instant", null=True, whole=_DUTY_SWITCH),
-            "first_day": _DS_DAY, "last_day": _DS_DAY,
-            "usable": Domain("flag", whole=_DUTY_SWITCH),
-            "off_s/#": Domain("real", 0.0, 86400.0, whole=_DUTY_SWITCH),
-            **{t: Domain("int", 0, 10**9, whole=_DUTY_SWITCH) for t in ("stopped", "kept", "void", "censored")},
-        }.items()
+        **{f"directions/{d}/{leaf}": domain
+           for d in ("dhw_space", "space_dhw") for leaf, domain in {
+               "k": _DS_WEIGHT, "kept_w": _DS_WEIGHT,
+               "decayed_at": Domain("instant", null=True, whole=_DUTY_SWITCH),
+               "first_day": _DS_DAY, "last_day": _DS_DAY,
+               "usable": Domain("flag", whole=_DUTY_SWITCH),
+               "off_s/#": Domain("real", 0.0, 86400.0, whole=_DUTY_SWITCH),
+               **{t: Domain("int", 0, 10**9, whole=_DUTY_SWITCH) for t in ("stopped", "kept", "void", "censored")},
+           }.items()},
+        "dhw_approach/samples/#/0": Domain("real", _POS, 1440.0, whole=_APPROACH),
+        **{f"dhw_approach/{leaf}": Domain("flag", whole=_APPROACH)
+           for leaf in ("samples/#/1", "samples/#/2", "raised")},
+        "dhw_approach/short": Domain("int", 0, 10**9, whole=_APPROACH),
     },
     # room_history.py: comma-joined centi-unit columns, one per room and field and
     # one per house field; ``room_history.loaded`` checks each cell's range and length.
@@ -997,7 +1004,9 @@ class QuarantiningStore(Store[_StorePayload]):
                 data = _sanitize(await super().async_load())
             except _DOWNGRADE:
                 _NEWER_ON_DISK.add(self._store_key)
-                self._surface_version("it was saved by a newer release than this one")
+                self._surface_version(
+                    "store_version_newer", "it was saved by a newer release than this one"
+                )
                 raise
             where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
             node = _tries().get(store_name(where) or "", {})
@@ -1032,19 +1041,19 @@ class QuarantiningStore(Store[_StorePayload]):
             _NEWER_ON_DISK.add(self._store_key)
         if old_major_version != self._major:
             self._surface_version(
-                f"it was saved at version {old_major_version} and this release reads {self._major}"
-            )
+                "store_version", f"it was saved at version {old_major_version} and this release reads "
+                f"{self._major}", stored=str(old_major_version), reads=str(self._major))
         raise NotImplementedError
 
-    def _surface_version(self, detail: str) -> None:
-        """A WARNING and a repair issue naming this store's unreadable version."""
+    def _surface_version(self, key: str, detail: str, **numbers: str) -> None:
+        """A WARNING (``detail``) and a ``key`` repair from ``numbers``, never the prose (#3798)."""
         where = str(getattr(self, "key", None) or getattr(self, "_key", "store"))
         _LOGGER.warning("%s: %s; no migration reads it, so its loader starts afresh", where, detail)
         create_issue(
             self._issue_hass, c.DOMAIN, f"store_version_{where}",
             is_fixable=False, severity=ir.IssueSeverity.WARNING,
-            translation_key="store_version",
-            translation_placeholders={"store": where, "detail": detail},
+            translation_key=key,
+            translation_placeholders={"store": where, **numbers},
         )
 
     async def async_save(self, data: Any) -> None:
