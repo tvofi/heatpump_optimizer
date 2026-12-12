@@ -2828,16 +2828,16 @@ R.check(
     and isinstance(_blind_coord._current_action, dict),
 )
 R.section("S1 hub refs via _ctx (#377)")
-_raw = vars(_blind_coord)
+_raw_view = vars(_blind_coord)
 R.check(
     "the four write-once hubs are not raw instance attributes",
-    "_config" not in _raw
-    and "_thermal_params" not in _raw
-    and "_current_state" not in _raw
-    and "_opt_config" not in _raw,
+    "_config" not in _raw_view
+    and "_thermal_params" not in _raw_view
+    and "_current_state" not in _raw_view
+    and "_opt_config" not in _raw_view,
     "raw leftover: " + ", ".join(
         k for k in ("_config", "_thermal_params", "_current_state", "_opt_config")
-        if k in _raw
+        if k in _raw_view
     ),
 )
 import ast as _ast_s1
@@ -9876,15 +9876,15 @@ R.section("Option page schemas")
 # broke: a field whose default does not satisfy its own selector fails only
 # when the user leaves it alone, so clicking through the flow by hand can miss
 # it entirely.
-_pages = _render_option_pages(options)
+_option_pages = _render_option_pages(options)
 
 R.check(
     "every menu page renders a schema",
-    set(_pages) == set(options._MENU_LABELS),
-    str(set(_pages) ^ set(options._MENU_LABELS)),
+    set(_option_pages) == set(options._MENU_LABELS),
+    str(set(_option_pages) ^ set(options._MENU_LABELS)),
 )
 
-for step, schema in sorted(_pages.items()):
+for step, schema in sorted(_option_pages.items()):
     ok, detail = _defaults_survive_their_own_selectors(schema)
     R.check(f"the {step} page can be submitted untouched", ok, detail)
 
@@ -9894,7 +9894,7 @@ for step, schema in sorted(_pages.items()):
 # "required key not provided @ data['name']".
 _legacy = sorted(
     f"{step}.{key}"
-    for step, schema in _pages.items()
+    for step, schema in _option_pages.items()
     for key, sel in _entity_selectors(schema)
     if "domain" in sel.config or "device_class" in sel.config
 )
@@ -9906,7 +9906,7 @@ R.check(
 
 _unfiltered = sorted(
     f"{step}.{key}"
-    for step, schema in _pages.items()
+    for step, schema in _option_pages.items()
     for key, sel in _entity_selectors(schema)
     if not sel.config.get("filter")
 )
@@ -9920,7 +9920,7 @@ R.check(
 # plumbing, not a detector setting, so the option lives beside the wood tank it
 # depends on -- since v4.0.0 that is the combined heating-system page. The
 # wood-furnace toggle (#463) hides the coil until the furnace is on.
-_building_fields = _schema_keys(_pages["building"])
+_building_fields = _schema_keys(_option_pages["building"])
 R.check(
     "the wood-furnace toggle is on the building page even when off",
     const.CONF_WOOD_FURNACE_ENABLED in _building_fields,
@@ -9980,17 +9980,17 @@ _WIDE_PAGES = (
 _ungrouped_wide = [
     step
     for step in _WIDE_PAGES
-    if not any(_nested_schema(value) for _key, value in _pages[step].schema.items())
+    if not any(_nested_schema(value) for _key, value in _option_pages[step].schema.items())
 ]
 R.check(
     "the ten wide options pages group their fields with section()",
     not _ungrouped_wide,
     ", ".join(_ungrouped_wide),
 )
-_entities_nested = list(_entity_selectors(_pages["entities"]))
+_entities_nested = list(_entity_selectors(_option_pages["entities"]))
 _entities_one_level = [
     (getattr(key, "schema", key), value)
-    for key, value in _pages["entities"].schema.items()
+    for key, value in _option_pages["entities"].schema.items()
     if isinstance(value, config_flow.selector.EntitySelector)
 ]
 R.check(
@@ -11424,7 +11424,7 @@ def _collect_flow_form(flow_name, result):
             _flow_sections.add((flow_name, step, path[0]))
 
 
-for step, schema in _pages.items():
+for step, schema in _option_pages.items():
     _collect_flow_form("options", {"step_id": step, "data_schema": schema})
 _collect_flow_form("options", _wood_on_form)
 for _row in config_flow._OPTION_FIELDS:
@@ -11486,15 +11486,15 @@ R.check(
 )
 for _cat_name, _cat in _catalogues.items():
     for _kind, _what in (("data", "label"), ("data_description", "description")):
-        _raw = sorted(
+        _raw_view = sorted(
             f"{flow}.{step}.{'sections.' + path[0] + '.' if path else ''}{_kind}.{key}"
             for flow, step, path, key in _flow_fields
             if (_frontend_flow_text(_cat, flow, step, path, _kind, key) or key) == key
         )
         R.check(
             f"every flow field has a {_what} where the frontend looks, in {_cat_name}",
-            not _raw,
-            f"{len(_raw)} of {len(_flow_fields)} render the raw key: " + ", ".join(_raw[:6]),
+            not _raw_view,
+            f"{len(_raw_view)} of {len(_flow_fields)} render the raw key: " + ", ".join(_raw_view[:6]),
         )
     _raw_sections = sorted(
         f"{flow}.{step}.sections.{name}"
@@ -15807,7 +15807,7 @@ R.check(
     len(
         [
             k
-            for k in _pages["heat_curve"].schema
+            for k in _option_pages["heat_curve"].schema
             if str(getattr(k, "schema", k)).startswith("ecl110")
         ]
     )

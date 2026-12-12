@@ -41,7 +41,7 @@ def corpus(keys: set[str]) -> list[str]:
 
 
 async def measure() -> tuple[int, dict[str, str]]:
-    plain = {s.key for s in SUITE["settings_of"](SUITE["fresh_options"]()[0])}
+    plain = {s.key for s in SUITE["index_of"](SUITE["fresh_options"]()[0])}
     names = corpus(plain)
     bad: dict[str, str] = {}
     for name in names:
@@ -50,7 +50,7 @@ async def measure() -> tuple[int, dict[str, str]]:
         try:
             await flow.async_step_all_settings(None)
             await flow.async_step_find_setting(None)
-            if {s.key for s in SUITE["settings_of"](flow)} != plain:
+            if {s.key for s in SUITE["index_of"](flow)} != plain:
                 bad[name] = "index keys differ"
         except Exception as err:  # noqa: BLE001 -- every failure is the measurement
             bad[name] = repr(err)
