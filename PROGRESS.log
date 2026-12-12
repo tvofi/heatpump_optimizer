@@ -23,3 +23,4 @@
 1797090020 CKPT probe C lines moved by 1; running 3 line-revert mutants snapshot c794e1d9856b
 1797090186 HB alive
 1797090790 HB alive
+1797090921 CKPT verdict drafted; waiting CI and kernels snapshot 76e99c4a79b3
