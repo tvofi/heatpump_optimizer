@@ -1,0 +1,12 @@
+same custom_components
+same tests/features_model.py
+same tests/features.py
+same tests/config_flow_steps.py
+same tests/features_inputs.py
+same tests/finite_boundary.py
+same tests/guard_pins.py
+same tests/golden/config_flow.json
+same tests/mutation_ledger
+same docs
+same dev/audit/config
+same dev/audit/rounds/round11
