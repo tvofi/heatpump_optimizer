@@ -1,0 +1,5 @@
+same power_guard.py
+same coordinator.py
+same config_flow.py
+same strings.json
+same translations/en.json

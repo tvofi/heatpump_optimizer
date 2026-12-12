@@ -1,0 +1,955 @@
+diff --git a/custom_components/heatpump_optimizer/config_flow.py b/custom_components/heatpump_optimizer/config_flow.py
+index a2ada8fef5..40c7926844 100644
+--- a/custom_components/heatpump_optimizer/config_flow.py
++++ b/custom_components/heatpump_optimizer/config_flow.py
+@@ -496,6 +496,7 @@ from . import (
+     grid_fee,
+     mixing_valve,
+     modbus_prefill,
++    power_guard,
+     prefill_offer,
+     presets,
+     quick_setup,
+@@ -1924,8 +1925,8 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
+     _F("grid_connection", CONF_MAIN_FUSE_A, DEFAULT_MAIN_FUSE_A, _number(0, 125, 1, 'A')),
+     _F("grid_connection", CONF_MAIN_FUSE_PHASES, DEFAULT_MAIN_FUSE_PHASES, _number(1, 3, 1, slider=True)),
+     _F("grid_connection", CONF_FUSE_GUARD_ENABLED, DEFAULT_FUSE_GUARD_ENABLED, bool),
+-    _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool),
+-    _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True)),
++    _F("grid_connection", CONF_PEAK_GUARD_ENABLED, DEFAULT_PEAK_GUARD_ENABLED, bool, when=power_guard.has_lever),
++    _F("grid_connection", CONF_PEAK_GUARD_MARGIN_KW, DEFAULT_PEAK_GUARD_MARGIN_KW, _number(0.0, 3.0, 0.1, 'kW', slider=True), when=power_guard.has_lever),
+     _F("grid_connection", CONF_SILENT_MODE_WINDOWS, DEFAULT_SILENT_MODE_WINDOWS, selector.TextSelector(selector.TextSelectorConfig(type=selector.TextSelectorType.TEXT))),
+     _F("grid_connection", CONF_SILENT_MODE_FRACTION, DEFAULT_SILENT_MODE_FRACTION, _number(CAPACITY_FLOOR_FRACTION, 1.0, 0.05, slider=True)),
+     # -- grid_fees
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 4d7b319ec4..fc849c8830 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -341,7 +341,7 @@ from .freq_control import (
+ )
+ from .flow_lift import FlowCurveBias, curve_supply_temp
+ from .flow_meter import cop_evidence, observe_water, replay_freeze, space_reference_cop
+-from .power_guard import GuardState, project_window_mean
++from .power_guard import GuardState, has_lever, project_window_mean
+ from .snapshots import BIAS_TRIP_DAYS, SnapshotRing
+ from .learner_progress import HELD_BY, Freeze, FreezeRecord, LearnerInputs, log_skip, learner_progress, snapshot_rates
+ from . import pump_schedule
+@@ -3932,7 +3932,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         self._peak_tracker = PeakTracker()
+ 
+         # --- Live peak guard, fuse and outage recovery (v4.0.0 T2) ---------
+-        self._peak_guard = GuardState()
++        self._peak_guard = GuardState(lever=has_lever(self._ctx._config))
+         self._unsub_peak_guard: Callable[[], None] | None = None
+         self._guard_last_fold: datetime | None = None
+         self._fuse_advisor: FuseAdvisor = {}
+@@ -8494,23 +8494,16 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         self._defrost_window.observe(dt_util.now(), flag)
+ 
+     async def _async_setup_peak_guard(self) -> None:
+-        """Register the meter listener — only when the guard is switched on.
+-
+-        The flag gates *registration*, not just behaviour: an opt-out
+-        install carries no listener at all, so the event path cannot even
+-        run. The subscription follows the whole-house meter when one exists
+-        (the billed quantity), else the heat pump's own meter.
+-        """
++        """Register the meter listener when the guard is on and a meter exists (the whole house's, the
++        billed quantity, else the pump's); an opt-out install has none. A lever-less one registers too
++        (``warn_if_dormant`` names why): it is the tariff tracker's weighted fold, and ``GuardState.update`` holds."""
+         ctx = getattr(self, "_ctx", self)
+         # #236's latch as well -- see ``_release_registrations``.
+         if self._entry_released or not ctx._config.peak_guard_enabled:
+             return
+         entity = ctx._config.house_power_entity or ctx._config.heat_pump_power_entity
++        self._peak_guard.warn_if_dormant(entity)
+         if not entity:
+-            _LOGGER.warning(
+-                "Peak guard enabled but no power meter configured; "
+-                "the guard stays dormant"
+-            )
+             return
+         self._unsub_peak_guard = async_track_state_change_event(
+             self.hass, [entity], self._on_power_event
+diff --git a/custom_components/heatpump_optimizer/power_guard.py b/custom_components/heatpump_optimizer/power_guard.py
+index 14fa0b0815..f2579261c9 100644
+--- a/custom_components/heatpump_optimizer/power_guard.py
++++ b/custom_components/heatpump_optimizer/power_guard.py
+@@ -27,12 +27,19 @@ its shape is a de-risking decision:
+ """
+ from __future__ import annotations
+ 
++import logging
++from collections.abc import Mapping
+ from dataclasses import dataclass, field
+ from datetime import datetime
++from typing import Any
+ 
+ import numpy as np
+ 
++from . import const
+ from .drift import EvidenceNotes, utc_elapsed_seconds
++from .thermal_model import dhw_enabled_from_config
++
++_LOGGER = logging.getLogger(__name__)
+ 
+ #: Consecutive agreeing projections needed to engage or release.
+ HYSTERESIS_SAMPLES = 2
+@@ -41,6 +48,27 @@ HYSTERESIS_SAMPLES = 2
+ #: report several times a second; the projection cannot meaningfully change
+ #: on that timescale and the listener must never become a busy loop.
+ MIN_EVENT_SPACING_S = 10.0
++#: Where the displace nudge lands: the two ECL110 topics and the heat-curve
++#: entity (an offset or a persistent target), the keys ``heat_curve.publish``
++#: writes through.
++CURVE_SURFACE_KEYS = (
++    const.CONF_ECL110_DISPLACE_SET_TOPIC,
++    const.CONF_ECL110_COMMAND_TOPIC,
++    const.CONF_HEAT_CURVE_DISPLACE_ENTITY,
++)
++
++
++def has_lever(config: Mapping[str, Any]) -> bool:
++    """Whether the guard has anything to hold back on this install.
++
++    Its levers are exactly two: the hot-water plan, which suppression keeps
++    from charging, and a heat-curve surface the displace nudge reaches. With
++    neither, an engaged guard would publish suppression while nothing is
++    held back, so ``GuardState.update`` never engages and the options flow
++    offers no row. The meter listener still registers: it is also the
++    capacity-tariff tracker's time-weighted fold.
++    """
++    return dhw_enabled_from_config(config) or any(config.get(key) for key in CURVE_SURFACE_KEYS)
+ 
+ 
+ def project_window_mean(
+@@ -72,6 +100,10 @@ class GuardState(EvidenceNotes):
+ 
+     #: Whether electric DHW is currently being held back.
+     suppressing: bool = False
++    #: Whether the install has anything to hold back (``has_lever``). Without
++    #: a lever the guard never engages: a latched flag would publish an
++    #: action that does not happen.
++    lever: bool = True
+     #: Human-readable evidence for the current state, newest last.
+     evidence: list[str] = field(default_factory=list)
+     _over_count: int = 0
+@@ -79,6 +111,18 @@ class GuardState(EvidenceNotes):
+     _window_key: str = ""
+     _last_event: datetime | None = None
+ 
++    def dormant_reason(self, meter: str | None) -> str | None:
++        """Why the guard cannot act on this install, or None when it can."""
++        if not meter:
++            return "no power meter configured"
++        return None if self.lever else "nothing to hold back (no hot water, no heat-curve surface)"
++
++    def warn_if_dormant(self, meter: str | None) -> None:
++        """Log ``dormant_reason`` at setup, when the guard cannot act on this install."""
++        why = self.dormant_reason(meter)
++        if why:
++            _LOGGER.warning("Peak guard enabled but %s; the guard stays dormant", why)
++
+     def throttled(self, now: datetime) -> bool:
+         """Whether this event arrives too soon after the last processed one."""
+         if self._last_event is None:
+@@ -103,6 +147,8 @@ class GuardState(EvidenceNotes):
+         bill never outranks protecting the house.
+         """
+         self._last_event = now
++        if not self.lever:
++            return False
+ 
+         window_changed = False
+         if window_key != self._window_key:
+diff --git a/custom_components/heatpump_optimizer/strings.json b/custom_components/heatpump_optimizer/strings.json
+index 8598f29147..f93daacca7 100644
+--- a/custom_components/heatpump_optimizer/strings.json
++++ b/custom_components/heatpump_optimizer/strings.json
+@@ -1498,7 +1498,7 @@
+           "main_fuse_amperes": "The house's main fuse in amperes, from your grid contract. 0 leaves it unconfigured, which keeps the fuse advisor and the fuse guard dormant, and leaves the headroom sensor following the capacity-tariff peak alone, unavailable without a capacity tariff — there is no safe default to guess, and a wrong one would cap a bigger house.",
+           "main_fuse_phases": "Nearly every Swedish house is 3-phase.",
+           "fuse_guard_enabled": "Caps the heat pump's planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so on its sensors instead of silently going cold.",
+-          "peak_guard_enabled": "Watches the power meter live and, when the current metering window is projected to set a new billed peak, holds back electric hot water and nudges the heat curve down for the rest of that window. Needs a power meter; a cold tank or a breached comfort floor always wins over the guard.",
++          "peak_guard_enabled": "Watches the power meter live and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter; a cold tank or a breached comfort floor always wins over the guard.",
+           "peak_guard_margin_kw": "How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often.",
+           "silent_mode_windows": "When the heat pump's own silent or night mode caps the compressor, written like the hot water time frames, for example \"22:00-06:00\". The schedule lives in the pump, where the plan cannot read it: without it, the plan counts on full power in those hours. Leave empty to plan without it.",
+           "silent_mode_power_fraction": "The share of the heat pump's maximum electrical power it still runs at inside the silent mode schedule. 1.0 caps nothing. The slider stops at the same floor as the measured capacity limit, so this can trim the plan but never leave the house without heat.",
+diff --git a/custom_components/heatpump_optimizer/translations/de.json b/custom_components/heatpump_optimizer/translations/de.json
+index 03a6c92ffe..af1614bc77 100644
+--- a/custom_components/heatpump_optimizer/translations/de.json
++++ b/custom_components/heatpump_optimizer/translations/de.json
+@@ -1498,7 +1498,7 @@
+           "main_fuse_amperes": "Die Hauptsicherung des Hauses in Ampere, laut Netzanschlussvertrag. 0 lässt sie unkonfiguriert, wodurch der Sicherungsberater und der Sicherungswächter inaktiv bleiben und der Sensor für die Reserve allein der Spitze des Lastspitzentarifs folgt, ohne Lastspitzentarif nicht verfügbar – es gibt keinen sicheren Standardwert zum Raten, und ein falscher würde ein größeres Haus begrenzen.",
+           "main_fuse_phases": "Fast jedes schwedische Haus hat 3 Phasen.",
+           "fuse_guard_enabled": "Begrenzt die geplante Leistung der Wärmepumpe auf das, was die Sicherung nach dem restlichen Haus noch übrig lässt. Wenn eine Begrenzung die Komfortuntergrenze unerreichbar machen würde, meldet der Plan das auf seinen Sensoren, statt stillschweigend kalt zu werden.",
+-          "peak_guard_enabled": "Überwacht den Stromzähler live und hält, wenn für das laufende Messfenster voraussichtlich eine neue abgerechnete Spitze entsteht, elektrisches Warmwasser zurück und senkt die Heizkurve für den Rest dieses Fensters leicht ab. Benötigt einen Stromzähler; ein kalter Speicher oder eine verletzte Komfortuntergrenze haben immer Vorrang vor dem Wächter.",
++          "peak_guard_enabled": "Überwacht den Stromzähler live und hält, wenn für das laufende Messfenster voraussichtlich eine neue abgerechnete Spitze entsteht, für den Rest dieses Fensters zurück, was er kann: elektrisches Warmwasser, wenn der Plan Warmwasser bereitet, und eine leichte Absenkung der Heizkurve, wenn ein Heizkurven-Ausgang (ein ECL110-Topic oder eine Heizkurven-Entität) konfiguriert ist. Nur angeboten, wenn mindestens eines davon vorhanden ist. Benötigt einen Stromzähler; ein kalter Speicher oder eine verletzte Komfortuntergrenze haben immer Vorrang vor dem Wächter.",
+           "peak_guard_margin_kw": "Wie weit unter dem abgerechneten Schwellenwert der Wächter zu wirken beginnt. Größer fängt mehr Spitzen ab und greift häufiger ein.",
+           "silent_mode_windows": "Wann der eigene Flüster- oder Nachtmodus der Wärmepumpe den Verdichter begrenzt, geschrieben wie die Warmwasser-Zeitfenster, zum Beispiel „22:00-06:00“. Der Zeitplan liegt in der Pumpe, wo der Plan ihn nicht lesen kann: Ohne diese Angabe rechnet der Plan in diesen Stunden mit voller Leistung. Leer lassen, um ohne sie zu planen.",
+           "silent_mode_power_fraction": "Der Anteil der maximalen elektrischen Leistung der Wärmepumpe, mit dem sie im Flüstermodus-Zeitplan noch läuft. 1.0 begrenzt nichts. Der Regler endet an derselben Untergrenze wie die gemessene Leistungsgrenze, sodass dies den Plan zwar beschneiden, das Haus aber nie ohne Wärme lassen kann.",
+diff --git a/custom_components/heatpump_optimizer/translations/en.json b/custom_components/heatpump_optimizer/translations/en.json
+index 8598f29147..f93daacca7 100644
+--- a/custom_components/heatpump_optimizer/translations/en.json
++++ b/custom_components/heatpump_optimizer/translations/en.json
+@@ -1498,7 +1498,7 @@
+           "main_fuse_amperes": "The house's main fuse in amperes, from your grid contract. 0 leaves it unconfigured, which keeps the fuse advisor and the fuse guard dormant, and leaves the headroom sensor following the capacity-tariff peak alone, unavailable without a capacity tariff — there is no safe default to guess, and a wrong one would cap a bigger house.",
+           "main_fuse_phases": "Nearly every Swedish house is 3-phase.",
+           "fuse_guard_enabled": "Caps the heat pump's planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so on its sensors instead of silently going cold.",
+-          "peak_guard_enabled": "Watches the power meter live and, when the current metering window is projected to set a new billed peak, holds back electric hot water and nudges the heat curve down for the rest of that window. Needs a power meter; a cold tank or a breached comfort floor always wins over the guard.",
++          "peak_guard_enabled": "Watches the power meter live and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter; a cold tank or a breached comfort floor always wins over the guard.",
+           "peak_guard_margin_kw": "How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often.",
+           "silent_mode_windows": "When the heat pump's own silent or night mode caps the compressor, written like the hot water time frames, for example \"22:00-06:00\". The schedule lives in the pump, where the plan cannot read it: without it, the plan counts on full power in those hours. Leave empty to plan without it.",
+           "silent_mode_power_fraction": "The share of the heat pump's maximum electrical power it still runs at inside the silent mode schedule. 1.0 caps nothing. The slider stops at the same floor as the measured capacity limit, so this can trim the plan but never leave the house without heat.",
+diff --git a/custom_components/heatpump_optimizer/translations/sv.json b/custom_components/heatpump_optimizer/translations/sv.json
+index b4a6040213..20729d57c8 100644
+--- a/custom_components/heatpump_optimizer/translations/sv.json
++++ b/custom_components/heatpump_optimizer/translations/sv.json
+@@ -1498,7 +1498,7 @@
+           "main_fuse_amperes": "Husets huvudsäkring i ampere, från ditt nätavtal. 0 lämnar den oinställd, vilket håller säkringsrådgivaren och säkringsvakten vilande medan utrymmessensorn bara följer effekttariffens topp, otillgänglig utan effekttariff — det finns inget säkert standardvärde att gissa, och ett felaktigt skulle strypa ett större hus.",
+           "main_fuse_phases": "Nästan alla svenska hus har 3 faser.",
+           "fuse_guard_enabled": "Begränsar värmepumpens planerade effekt till vad säkringen lämnar efter resten av huset. Om en begränsning skulle göra komfortgolvet onåbart säger planen det på sina sensorer i stället för att tyst bli kall.",
+-          "peak_guard_enabled": "Bevakar effektmätaren live och håller tillbaka eldrivet varmvatten samt sänker värmekurvan resten av mätfönstret när fönstret beräknas sätta en ny fakturerad topp. Kräver en effektmätare; en kall tank eller ett brutet komfortgolv vinner alltid över vakten.",
++          "peak_guard_enabled": "Bevakar effektmätaren live och håller, när mätfönstret beräknas sätta en ny fakturerad topp, tillbaka det den kan resten av fönstret: eldrivet varmvatten när planen värmer vatten, och en sänkning av värmekurvan när en värmekurveutgång (ett ECL110-topic eller en värmekurveentitet) är konfigurerad. Erbjuds bara där minst en av de två finns. Kräver en effektmätare; en kall tank eller ett brutet komfortgolv vinner alltid över vakten.",
+           "peak_guard_margin_kw": "Hur långt under den fakturerade tröskeln vakten börjar agera. Större fångar fler toppar och ingriper oftare.",
+           "silent_mode_windows": "När värmepumpens eget tysta läge eller nattläge begränsar kompressorn, skrivet som varmvattnets tidsfönster, till exempel \"22:00-06:00\". Schemat finns i pumpen, där planen inte kan läsa det: utan det räknar planen med full effekt de timmarna. Lämna tomt för att planera utan det.",
+           "silent_mode_power_fraction": "Hur stor andel av värmepumpens maximala eleffekt den fortfarande går med inom schemat för tyst läge. 1,0 begränsar ingenting. Reglaget stannar vid samma golv som den uppmätta kapacitetsgränsen, så detta kan trimma planen men aldrig lämna huset utan värme.",
+diff --git a/dev/audit/config/supported_installs.json b/dev/audit/config/supported_installs.json
+index ec077d89db..6c77b283a0 100644
+--- a/dev/audit/config/supported_installs.json
++++ b/dev/audit/config/supported_installs.json
+@@ -83,7 +83,9 @@
+      "owner": "coordinator.py", "planned": "R11-D12-no-indoor-learners"},
+     {"id": "rooms", "label": "Room thermometers and room lift", "gate": {"kind": "k2", "key": "CONF_ROOM_TEMPERATURE_ENTITIES"},
+      "owner": "entry_config.py"},
+-    {"id": "two-zone", "label": "Two-zone house model", "gate": {"kind": "k1", "call": "thermal_model.two_zone_from_config"}, "owner": "thermal_model.py"}
++    {"id": "two-zone", "label": "Two-zone house model", "gate": {"kind": "k1", "call": "thermal_model.two_zone_from_config"}, "owner": "thermal_model.py"},
++    {"id": "peak-guard", "label": "Live peak guard", "gate": {"kind": "k1", "call": "power_guard.has_lever"}, "owner": "coordinator.py",
++     "note": "Offered only where it has something to hold back: electric hot water the plan heats, or a heat-curve output, which the ECL110 topics on the heat-curve page also provide. It also needs a power meter, the whole house's or the heat pump's own."}
+   ],
+   "not_user_facing": {
+     "day_overrides_enabled": "an option toggle on the hot-water page (per-day windows), not an install axis",
+diff --git a/dev/audit/rounds/round11/D12-survey-p3/peak_guard_lever.py b/dev/audit/rounds/round11/D12-survey-p3/peak_guard_lever.py
+new file mode 100644
+index 0000000000..73e8ad0fb5
+--- /dev/null
++++ b/dev/audit/rounds/round11/D12-survey-p3/peak_guard_lever.py
+@@ -0,0 +1,110 @@
++#!/usr/bin/env python3
++"""D12-p3 lead 2: does the live peak guard engage and publish suppression on a plant with no lever?
++
++Metric (one line): effect[arm] = size of the symmetric multiset difference of actuator service calls
++(domain, service, entity_id|topic, value|payload) between the ENGAGED run (two 6 kW house-power events over a
++2.3 kW fuse) and the QUIET run (two 0.5 kW events), over the guard transition plus the next real cycle;
++flag[arm] = coordinator.data["peak_guard_suppressing"] after that cycle.
++Count key: FakeHass.services.calls (what production sent) and the coordinator's published payload.
++Instrumented: heatpump_optimizer.coordinator:HeatPumpOptimizerCoordinator._on_power_event (-> power_guard:GuardState.update,
++_async_peak_guard_transition -> async_publish_current_action -> heat_curve.publish) and ._async_update_data
++(dhw_planner peak_guard_active gate).
++Arms: nolever (no DHW, no curve surface, supply switch + flow set-point present), ecl (+ ECL110 /set topic),
++number (+ number curve-offset entity), dhw (GEN DHW tank + sensor, no curve surface).
++Command (repo root): PYTHONPATH=tests/hastub python3 <dir>/peak_guard_lever.py [--rooms]
++Perturbation: adding one lever (ecl/number/dhw arm) to the nolever plant; effect must move from 0 to >0 while flag stays True.
++"""
++import asyncio, importlib.util, logging, os, sys
++for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
++    os.environ.setdefault(k, "1")
++sys.path[:0] = ["tests", "custom_components"]
++ROOMS = "--rooms" in sys.argv
++sys.argv = sys.argv[:1]
++spec = importlib.util.spec_from_file_location("s3surf", "dev/audit/rounds/round11/D12/s3/surfaces.py")
++S = importlib.util.module_from_spec(spec); spec.loader.exec_module(S)
++from collections import Counter
++from types import SimpleNamespace
++from harness import FakeState
++from heatpump_optimizer import const as c
++import numpy as np
++logging.disable(logging.CRITICAL)
++
++W = lambda v: FakeState(str(v), attributes={"unit_of_measurement": "W", "device_class": "power"})
++NODHW = {k: v for k, v in S.GEN_BASE.items() if k not in (c.CONF_DHW_TANK_VOLUME, c.CONF_DHW_TEMP_ENTITY)}
++COMMON = {c.CONF_PEAK_GUARD_ENABLED: True, c.CONF_MAIN_FUSE_A: 10, c.CONF_MAIN_FUSE_PHASES: 1,
++          c.CONF_HOUSE_POWER_ENTITY: "sensor.house_power", c.CONF_POWER_ENTITY: "sensor.hp_power",
++          c.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp", c.CONF_SPACE_SETPOINT_ENTITY: "number.flow_sp",
++          c.CONF_SPACE_SETPOINT_UNIT: "flow", c.CONF_PUMP_DUTY_MODE: "control"}
++CSTATES = {"sensor.house_power": W(1500), "sensor.hp_power": W(1200), "switch.hp": FakeState("on"),
++           "number.flow_sp": S.T(35, min=20, max=55, step=1)}
++ARMS = {
++    "nolever": ({**NODHW, c.CONF_DHW_ENABLED: False}, {}),
++    "ecl": ({**NODHW, c.CONF_DHW_ENABLED: False, c.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl110/displace/set"}, {}),
++    "number": ({**NODHW, c.CONF_DHW_ENABLED: False, c.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve_off",
++                c.CONF_HEAT_CURVE_TARGET_KIND: "offset"},
++               {"number.curve_off": FakeState("0", attributes={"unit_of_measurement": "°C", "min": -10, "max": 10, "step": 1})}),
++    "dhw": ({**S.GEN_BASE}, {}),
++}
++
++
++def key(d, s, p):
++    p = p or {}
++    tgt = p.get("entity_id") or p.get("topic")
++    val = p.get("value", p.get("temperature", p.get("payload", p.get("option"))))
++    return (d, s, str(tgt), str(val))
++
++
++def run(arm, kw):
++    cfg, st = ARMS[arm]
++    cfg = {**cfg, **COMMON}
++    states = {**S.GEN_STATES, **CSTATES, **st}
++    if cfg.get(c.CONF_DHW_ENABLED) is False:
++        states.pop("sensor.dhw", None)
++    if ROOMS:
++        cfg[c.CONF_ROOM_TEMPERATURE_ENTITIES] = ["climate.r1", "climate.r2"]
++        states["climate.r1"] = FakeState("heat", attributes={"current_temperature": 20.1, "temperature": 21.0})
++        states["climate.r2"] = FakeState("heat", attributes={"current_temperature": 20.6, "temperature": 21.0})
++    hass, coord = S.build(cfg, states, entry_id=f"pg_{arm}_{kw}_{ROOMS}")
++
++    async def go():
++        tasks = []
++        hass.async_create_task = lambda coro, name=None, eager_start=True: tasks.append(asyncio.ensure_future(coro)) or tasks[-1]
++        await coord._async_update_data()
++        await coord._async_setup_peak_guard()
++        registered = coord._unsub_peak_guard is not None
++        n0 = len(hass.services.calls)
++        for _ in range(2):
++            coord._peak_guard._last_event = None  # past the 10 s throttle
++            hass.states.set("sensor.house_power", W(kw * 1000))
++            coord._on_power_event(SimpleNamespace(data={"new_state": hass.states.get("sensor.house_power")}))
++        if tasks:
++            await asyncio.gather(*tasks)
++        trans = [key(*x) for x in hass.services.calls[n0:]]
++        hass.states.set("sensor.house_power", W(1500))  # same reading into the next cycle in both runs
++        n1 = len(hass.services.calls)
++        data = await coord._async_update_data()
++        cyc = [key(*x) for x in hass.services.calls[n1:]]
++        plan = coord._optimization_result
++        dhw2h = None
++        if plan is not None and getattr(plan, "dhw_power_schedule", None):
++            dhw2h = round(float(np.sum(np.asarray(plan.dhw_power_schedule)[:8])), 3)
++        flag = (data or coord.data or {}).get("peak_guard_suppressing")
++        return registered, trans, cyc, flag, dhw2h, list(coord._peak_guard.evidence)
++    return asyncio.run(go())
++
++
++fails = 0
++for arm in ARMS:
++    reg, tE, cE, fE, dE, ev = run(arm, 6.0)
++    _, tQ, cQ, fQ, dQ, _ = run(arm, 0.5)
++    a, b = Counter(tE + cE), Counter(tQ + cQ)
++    diff = (a - b) + (b - a)
++    effect = sum(diff.values())
++    print(f"ARM {arm}\tregistered={reg}\tflag[engaged]={fE} flag[quiet]={fQ}\ttransition_calls[engaged]={tE}\t"
++          f"dhw_kwh_first2h engaged={dE} quiet={dQ}\tevidence={ev[-1:] }")
++    print(f"   diff={sorted(diff.elements())}")
++    lever_effect = effect + (0 if dE == dQ else 1)
++    print(f"RESULT effect_{arm}={lever_effect} count (flag_engaged={fE}, rooms={ROOMS})")
++    if fE and lever_effect == 0:
++        fails += 1
++print(f"RESULT suppressing_published_with_no_effect={fails} count")
+diff --git a/dev/audit/rounds/round4/D6/claims.py b/dev/audit/rounds/round4/D6/claims.py
+index 22d093b162..9c56f22511 100644
+--- a/dev/audit/rounds/round4/D6/claims.py
++++ b/dev/audit/rounds/round4/D6/claims.py
+@@ -610,7 +610,10 @@ for _step in OPTIONS._MENU_LABELS:
+     _h = getattr(OPTIONS, f"async_step_{_step}", None)
+     if _h is None:
+         continue
+-    _flow = OPTIONS(FakeEntry(data={const.CONF_TIBBER_TOKEN: "t"}))
++    # A heat-curve output is the peak guard's lever: without one the
++    # grid_connection page offers neither guard row (R11-D12-peak-guard-lever).
++    _flow = OPTIONS(FakeEntry(data={const.CONF_TIBBER_TOKEN: "t",
++                                    const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl110/displace/set"}))
+     _flow.hass = FakeHass()
+     _sch = asyncio.run(_h(_flow, None)).get("data_schema")
+     if _sch is None:
+diff --git a/dev/programme/delivery/4155.md b/dev/programme/delivery/4155.md
+new file mode 100644
+index 0000000000..be869014e0
+--- /dev/null
++++ b/dev/programme/delivery/4155.md
+@@ -0,0 +1 @@
++- [#4155](https://github.com/tvofi/heatpump_optimizer/pull/4155) — **open**, R11-D12-peak-guard-lever: the peak guard lever (R11-D12-peak-guard-lever)
+diff --git a/docs/automations.md b/docs/automations.md
+index d932928f73..cc68601d99 100644
+--- a/docs/automations.md
++++ b/docs/automations.md
+@@ -144,7 +144,7 @@ temperature and back on successive refreshes, which fires at each crossing.
+ | Event | Fires when | Data |
+ |---|---|---|
+ | `heatpump_optimizer_monthly_receipt` | a month has closed and its receipt is published | `entry_id`, `month` (`YYYY-MM`), `total_sek`, `saving_sek` and `saving_pct` (against a plain thermostat with no wood, `null` when the month has no savings row, was booked on an older reference, is under the meter floor, had hours wood heated without a firewood cost estimate, or was booked on a wood house before firewood's cost was counted), `currency`, `saving_old_basis` (`true` for that older reference), `saving_includes_wood` (`true` where wood is configured: the saving includes its heat), `saving_below_meter_floor` (`true` when the month's baseline used under half the energy the meter recorded, so no saving is stated), `saving_wood_cost` (the month's own: `"estimated"` when its saving subtracts an estimated firewood cost, `"not_counted"` when firewood's price or the sensors that estimate it were missing, so its cost is not counted and no saving is stated; absent without wood) |
+-| `heatpump_optimizer_comfort_at_risk` | the coldest step of the plan is below your minimum temperature | `entry_id`, `predicted_min_c`, `at` (the step's time), `floor_c`, `peak_guard_suppressing` (the peak guard is holding heating back), `cause` (the coldest step's published reason, for example `idle_fuse`, or null when the plan has none) |
++| `heatpump_optimizer_comfort_at_risk` | the coldest step of the plan is below your minimum temperature | `entry_id`, `predicted_min_c`, `at` (the step's time), `floor_c`, `peak_guard_suppressing` (the peak guard is holding back electric hot water or nudging the heat curve down; never true on an install with neither, where the guard is not offered), `cause` (the coldest step's published reason, for example `idle_fuse`, or null when the plan has none) |
+ | `heatpump_optimizer_input_stale` | a required input has not updated within its limit; once per input | `entry_id`, `input`, `age_minutes`, `max_age_minutes` |
+ | `heatpump_optimizer_plan_stale` | the plan is older than three solve cycles (at least 90 minutes) | `entry_id`, `age_minutes` |
+ | `heatpump_optimizer_manual_plan_released` | safety released slots of a manual plan; once per channel for each release | `entry_id`, `channel` (`space` or `dhw`), `steps` (the released step numbers when it fired), `reason`, `expires_at` |
+diff --git a/docs/configuration.md b/docs/configuration.md
+index 9ade24e878..2a46bee8fc 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -1322,7 +1322,7 @@ opt-in learners are on **Advanced learning features**.
+ | Main fuse size | 0 A | 0–125 | From your grid contract. **0 means unconfigured**, which keeps the fuse advisor and the fuse guard dormant; the headroom sensor then follows the capacity-tariff peak alone and is unavailable without a capacity tariff — there is no safe default to guess. |
+ | Phases | 3 | 1–3 | Nearly every Swedish house is 3-phase. |
+ | Keep the plan under the main fuse | off | on/off | Caps planned power at what the fuse leaves after the rest of the house. If a cap would make the comfort floor unreachable, the plan says so instead of silently going cold. |
+-| Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back electric hot water and nudges the heat curve down for the rest of that window. Needs a power meter. |
++| Live peak guard | off | on/off | Watches the power meter and, when the current metering window is projected to set a new billed peak, holds back what it can for the rest of that window: electric hot water when the plan heats water, and a nudge down of the heat curve when a heat-curve output (an ECL110 topic or a heat-curve entity) is configured. Offered only where at least one of the two exists. Needs a power meter. |
+ | Peak guard margin | 0.5 kW | 0.0–3.0, 0.1 steps | How far below the billed threshold the guard starts acting. Larger catches more peaks and intervenes more often. |
+ | Pump's own night-mode schedule | empty | time frames, like the hot water ones | When the pump's own silent or night mode caps the compressor, for example `22:00-06:00`; day selectors such as `weekend 23:00-08:00` work too. The schedule lives in the pump's controller, where the optimizer cannot read it, so without this the plan counts on full power in those hours and may buy cheap night quarters the pump will not use. Distinct from the card's Silent windows, which are your wish about noise. A frame shorter than one 15-minute planning step is refused. Leave empty to plan without it. |
+ | Power kept in silent mode | 1.0 | 0.6–1.0, 0.05 steps | The share of the pump's maximum electrical power it still runs at inside that schedule. Inside those hours the plan's power ceiling is this share of the maximum; where the fuse cap or the measured capacity limit is lower, the lower one applies. 1.0 caps nothing. The range stops at 0.6, the same floor as *Plan within measured heat pump capacity*, so this can trim the plan but never leave the house without heat. The *Capacity limited (night mode)* sensor slot is the other half: it keeps the learners off the capped intervals, while this schedule tells the plan about the hours ahead. |
+diff --git a/docs/setup.md b/docs/setup.md
+index 49c7fc99a4..d1954853a6 100644
+--- a/docs/setup.md
++++ b/docs/setup.md
+@@ -89,6 +89,7 @@ whenever it and the code disagree, so it cannot fall behind a release.
+ | House heat-loss learner | yes | yes | yes | yes | yes | needs indoor sensor | yes | yes | yes | — |
+ | Room thermometers and room lift | yes | yes | yes | yes | yes | yes | needs room list | yes | yes | — |
+ | Two-zone house model | yes | yes | yes | yes | yes | yes | yes | needs two zones | yes | — |
++| Live peak guard [7] | needs hot-water tank or heat-curve entity | yes | yes | yes | yes | yes | yes | yes | needs hot-water tank or heat-curve entity | — |
+ 
+ [1] Measured, not derived: the check sets up every install the table enumerates and requires a published plan on each.
+ 
+@@ -101,6 +102,8 @@ whenever it and the code disagree, so it cannot fall behind a release.
+ [5] A buffer counts as a store with a throttling mixing valve and at least 100 L; a smaller tank is still modelled, not planned around.
+ 
+ [6] Where wood is configured, the saving counts the heat wood delivered and does not deduct what the firewood cost.
++
++[7] Offered only where it has something to hold back: electric hot water the plan heats, or a heat-curve output, which the ECL110 topics on the heat-curve page also provide. It also needs a power meter, the whole house's or the heat pump's own.
+ <!-- end supported-installs -->
+ 
+ ## Adding the integration
+diff --git a/tests/closures.json b/tests/closures.json
+index c39367c589..75329ac36b 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -4739,6 +4739,7 @@
+    "dev/audit/rounds/round10/D6/flow_claims.py",
+    "dev/audit/rounds/round10/D8/verify_indep_active_now.py",
+    "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
++   "dev/audit/rounds/round11/D12-survey-p3/peak_guard_lever.py",
+    "dev/audit/rounds/round3/D0/arms_decomposition.py",
+    "dev/audit/rounds/round3/D0/budget_slack.py",
+    "dev/audit/rounds/round3/D0/coopt_gate.py",
+diff --git a/tests/config_flow_steps.py b/tests/config_flow_steps.py
+index 331212f5b4..9c363f5315 100644
+--- a/tests/config_flow_steps.py
++++ b/tests/config_flow_steps.py
+@@ -4698,6 +4698,9 @@ REGISTRY_SEED = {
+     const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT,
+     # A water space set-point reveals its lift and ceiling.
+     const.CONF_SPACE_SETPOINT_UNIT: "flow",
++    # A heat-curve output is a peak-guard lever: it reveals the guard's two
++    # rows (R11-D12-peak-guard-lever).
++    const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl110/displace/set",
+ }
+ #: The render check's seed: a power switch also reveals the frost hold's two
+ #: rows, and a mode select the no-cooling-circuit row. Kept apart, as the
+@@ -4867,6 +4870,33 @@ async def registry_drives_every_page():
+         f"rendered but not declared {undeclared}, declared but not rendered {unrendered}",
+     )
+ 
++    # R11-D12-peak-guard-lever: the guard's rows are offered only where it has
++    # a lever -- hot water in the plan or a heat-curve output -- read off the
++    # rendered page, one arm per lever and the lever-less null.
++    _pg_keys = {const.CONF_PEAK_GUARD_ENABLED, const.CONF_PEAK_GUARD_MARGIN_KW}
++    _pg_arms = {
++        "none": ({}, False),
++        "dhw": ({const.CONF_DHW_TANK_VOLUME: 200.0}, True),
++        "dhw_switched_off": ({const.CONF_DHW_ENABLED: False, const.CONF_DHW_TANK_VOLUME: 200.0}, False),
++        "ecl110_set": ({const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set"}, True),
++        "ecl110_legacy": ({const.CONF_ECL110_COMMAND_TOPIC: "ecl/cmd"}, True),
++        "curve_entity": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve"}, True),
++    }
++    _pg_wrong = {}
++    for _arm, (_seed, _want) in _pg_arms.items():
++        _shown = rendered_keys(
++            await bare_options(_seed).async_step_grid_connection(None)
++        )
++        if (_pg_keys <= _shown) is not _want or (_pg_keys & _shown and not _want):
++            _pg_wrong[_arm] = sorted(_pg_keys & _shown)
++    check(
++        "registry",
++        "happy",
++        "the peak guard's rows render only where the guard has a lever",
++        not _pg_wrong,
++        f"wrong arms (arm: guard rows shown): {_pg_wrong}",
++    )
++
+     # The clearable roster. At the merge base this was a hand-kept tuple that
+     # named ``away_return_entity`` -- a key no option page has ever offered --
+     # and nothing failed, because its only reader is a seven-key hand list
+diff --git a/tests/entities.py b/tests/entities.py
+index 52b2ae6cb5..324bc69cba 100644
+--- a/tests/entities.py
++++ b/tests/entities.py
+@@ -46346,7 +46346,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
+         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
+         ("coordinator.py", "_async_load_manual_plan"): 1,
+         ("coordinator.py", "_async_load_thermal_learning"): 1,
+-        ("coordinator.py", "_async_setup_peak_guard"): 1,
++        ("power_guard.py", "warn_if_dormant"): 1,
+         ("coordinator.py", "async_restore_learned_snapshot"): 1,
+         # R10-FACTORY-RESET: one line per reset the user asked for, applied
+         # or refused by Home Assistant's unload.
+diff --git a/tests/features.py b/tests/features.py
+index 65fe460c33..f4e8e43a50 100644
+--- a/tests/features.py
++++ b/tests/features.py
+@@ -19798,7 +19798,7 @@ def _listeners(coord):
+ _c = _t2_coord(
+     peak_guard_enabled=True,
+     house_power_entity="sensor.house_power",
+-    heat_pump_power_entity="sensor.hp_power",
++    heat_pump_power_entity="sensor.hp_power", ecl110_displace_set_topic="ecl110/displace/set",  # a lever (R11-D12-peak-guard-lever)
+ )
+ _regs = _listeners(_c)
+ R.check(
+@@ -19807,7 +19807,7 @@ R.check(
+     f"got {[e for e, _ in _regs]}",
+ )
+ _regs = _listeners(
+-    _t2_coord(peak_guard_enabled=True, heat_pump_power_entity="sensor.hp_power")
++    _t2_coord(peak_guard_enabled=True, heat_pump_power_entity="sensor.hp_power", ecl110_displace_set_topic="ecl110/displace/set")
+ )
+ R.check(
+     "without a house meter it falls back to the heat pump's own",
+@@ -19833,7 +19833,7 @@ _c = _t2_coord(
+     peak_guard_enabled=True,
+     house_power_entity="sensor.house_power",
+     main_fuse_amperes=16.0,
+-    main_fuse_phases=1,
++    main_fuse_phases=1, ecl110_displace_set_topic="ecl110/displace/set",
+ )
+ _ev = _NS(data={"new_state": FakeState("6500", unit="W")})
+ _c._on_power_event(_ev)
+@@ -19887,7 +19887,7 @@ R.check(
+ 
+ _c2 = _t2_coord(
+     peak_guard_enabled=True,
+-    house_power_entity="sensor.house_power",
++    house_power_entity="sensor.house_power", ecl110_displace_set_topic="ecl110/displace/set",
+ )
+ _c2._on_power_event(_ev)
+ R.check(
+@@ -20035,7 +20035,7 @@ def _guard_after_two_events(fixed_now, kw_state="8000"):
+ 
+     c = _t2_coord(
+         states={"sensor.house_power": FakeState(kw_state, unit="W")},
+-        **_mask_tariff,
++        **_mask_tariff, ecl110_displace_set_topic="ecl110/displace/set",
+     )
+     c._peak_tracker.month = fixed_now.strftime("%Y-%m")
+     c._peak_tracker.peaks = [5.0, 5.0, 5.0]
+@@ -86896,7 +86896,7 @@ def _ls_guard_coord():
+         "tibber_token": "x", "weather_entity": "weather.home",
+         "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+         "peak_guard_enabled": True, "house_power_entity": "sensor.house_power",
+-        "main_fuse_amperes": 16.0, "main_fuse_phases": 1,
++        "main_fuse_amperes": 16.0, "main_fuse_phases": 1, "ecl110_displace_set_topic": "ecl110/displace/set",
+     }))
+ 
+ 
+diff --git a/tests/features_actuation.py b/tests/features_actuation.py
+index 397c8db100..8f2a2ab4d2 100644
+--- a/tests/features_actuation.py
++++ b/tests/features_actuation.py
+@@ -18,6 +18,7 @@ refuses in cooling then lands without a second cycle.
+ from __future__ import annotations
+ 
+ import asyncio as _asyncio
++import logging
+ import sys
+ from datetime import datetime, timedelta
+ from types import SimpleNamespace
+@@ -2314,6 +2315,199 @@ R.check(
+ 
+ 
+ 
++R.section("R11-D12-peak-guard-lever: the peak guard latches only with a lever, and always feeds the tariff")
++# The guard holds back exactly two things: the hot-water plan
++# (``peak_guard_active``) and the displace nudge, which reaches only the ECL110
++# topics and the heat-curve entity. With neither it would latch and publish
++# ``peak_guard_suppressing`` while nothing is held back, so it never engages
++# (``power_guard.has_lever``, ``GuardState.lever``). It still registers
++# wherever a meter exists: the listener is also the capacity-tariff
++# tracker's only time-weighted feed (``_on_power_event``'s fold, #7).
++from heatpump_optimizer.power_guard import GuardState as _pg_Guard
++from heatpump_optimizer.power_guard import MIN_EVENT_SPACING_S as _PG_SPACING
++from heatpump_optimizer.power_guard import has_lever as _pg_has_lever
++from plants import _t2_coord as _pg_coord
++
++
++def _pg_listeners(coord):
++    """The listeners the guard's own setup adds (the running signal listens from construction)."""
++    before = list(getattr(coord.hass, "state_listeners", []))
++    _asyncio.run(coord._async_setup_peak_guard())
++    return [e for e in getattr(coord.hass, "state_listeners", []) if e not in before]
++
++
++# The D12 matrix: DHW {absent, present} x curve surface {none, ECL110 set,
++# ECL110 legacy, number offset, persistent} x meter {absent, present}, every
++# row through the real construction and registration.
++_PG_SURFACES = {
++    "none": {},
++    "ecl110_set": {"ecl110_displace_set_topic": "ecl110/displace/set"},
++    "ecl110_legacy": {"ecl110_command_topic": "ecl110/command"},
++    "number_offset": {"heat_curve_displace_entity": "number.curve_off", "heat_curve_target_kind": "offset"},
++    "persistent": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "persistent"},
++}
++_PG_DHW = {"absent": {}, "present": {"dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.dhw"}}
++_PG_METER = {"absent": {}, "present": {"house_power_entity": "sensor.house_power"}}
++_pg_wrong = []
++for _sn, _sk in _PG_SURFACES.items():
++    for _dn, _dk in _PG_DHW.items():
++        for _mn, _mk in _PG_METER.items():
++            _cfg = {**_sk, **_dk, **_mk}
++            _lever = _sn != "none" or _dn == "present"
++            _c = _pg_coord(peak_guard_enabled=True, **_cfg)
++            _got = len(_pg_listeners(_c)) == 1
++            if _got != (_mn == "present") or _c._peak_guard.lever is not _lever \
++                    or _pg_has_lever(_cfg) is not _lever:
++                _pg_wrong.append((_sn, _dn, _mn, _got, _c._peak_guard.lever))
++R.check(
++    "the guard registers wherever a meter exists, lever or not, over all 20 D12 rows",
++    not _pg_wrong,
++    f"wrong rows (surface, dhw, meter, registered, lever): {_pg_wrong}",
++)
++R.check(
++    "an explicit dhw_enabled False with a tank volume is no lever; an empty topic is none",
++    not _pg_has_lever({"dhw_enabled": False, "dhw_tank_volume": 200.0, "ecl110_displace_set_topic": ""}),
++)
++R.check(
++    "the dormant reasons name the meter first, then the lever",
++    _pg_Guard(lever=False).dormant_reason(None) == "no power meter configured"
++    and "nothing to hold back" in (_pg_Guard(lever=False).dormant_reason("sensor.m") or "")
++    and _pg_Guard(lever=True).dormant_reason("sensor.m") is None,
++)
++
++# Two over-fuse events through the real handler: a 16 A single-phase fuse is
++# 3.68 kW and a steady 6.5 kW house is projected over it. With the ECL110
++# lever the second event engages (the null); without a lever nothing latches.
++_pg_event = SimpleNamespace(data={"new_state": FakeState("6500", unit="W")})
++
++
++def _pg_two_events(**lever):
++    c = _pg_coord(peak_guard_enabled=True, house_power_entity="sensor.house_power",
++                  main_fuse_amperes=16.0, main_fuse_phases=1, **lever)
++    c._on_power_event(_pg_event)
++    c._peak_guard._last_event = None  # past the throttle
++    c._guard_last_fold -= timedelta(seconds=_PG_SPACING + 1)
++    c._on_power_event(_pg_event)
++    return c
++
++
++_pg_on = _pg_two_events(ecl110_displace_set_topic="ecl110/displace/set")
++_pg_off = _pg_two_events()
++R.check(
++    "with a lever two over-fuse events engage the guard and the state flag the solver reads",
++    _pg_on._peak_guard.suppressing is True and _pg_on._current_state.peak_guard_active is True,
++    f"suppressing {_pg_on._peak_guard.suppressing}",
++)
++R.check(
++    "without a lever the same two events engage nothing and publish no suppression",
++    _pg_off._peak_guard.suppressing is False
++    and _pg_off._current_state.peak_guard_active is False
++    and not _pg_off._peak_guard.evidence,
++    f"suppressing {_pg_off._peak_guard.suppressing}, evidence {_pg_off._peak_guard.evidence}",
++)
++
++# The peak-tariff axis the registration reaches (D12): tariff {off, on} x
++# guard {off, on} x meter {absent, present} x lever {absent, present}, 16
++# rows. Each row runs the registration, then three over-fuse meter readings
++# delivered as live HA delivers them -- only to a registered listener -- and
++# one per-cycle tick. Every row: the capacity tracker observes the meter
++# exactly where the tariff is on (the listener's weighted fold where it is
++# registered, the tick everywhere), and a lever-less guard publishes nothing.
++_PG_TARIFF_KW = (6.5, 7.0, 6.0)
++
++
++def _pg_tariff_row(tariff, guard, meter, lever):
++    cfg = {"main_fuse_amperes": 16.0, "main_fuse_phases": 1}
++    if tariff:
++        cfg["peak_tariff_enabled"] = True
++    if meter:
++        cfg["house_power_entity"] = "sensor.house_power"
++    if lever:
++        cfg["ecl110_displace_set_topic"] = "ecl110/displace/set"
++    c = _pg_coord(peak_guard_enabled=guard, **cfg)
++    registered = len(_pg_listeners(c)) == 1
++    t = c._peak_tracker
++    before = t._window_samples
++    for kw in _PG_TARIFF_KW:
++        if registered:
++            c._peak_guard._last_event = None  # past the throttle
++            if c._guard_last_fold is not None:
++                c._guard_last_fold -= timedelta(seconds=_PG_SPACING + 1)
++            c._on_power_event(SimpleNamespace(data={"new_state": FakeState(str(kw * 1000), unit="W")}))
++    fed = t._window_samples - before
++    c._measured_house_power = 6.5 if meter else None
++    c._track_realised_peak()
++    ticked = t._window_samples - before - fed
++    return registered, fed, ticked, c._peak_guard.suppressing, c._current_state.peak_guard_active
++
++
++_pg_tariff_rows = {
++    (tn, gn, mn, ln): _pg_tariff_row(tn == "on", gn == "on", mn == "present", ln == "present")
++    for tn in ("off", "on") for gn in ("off", "on")
++    for mn in ("absent", "present") for ln in ("absent", "present")
++}
++_pg_tariff_wrong = []
++for (tn, gn, mn, ln), (reg, fed, ticked, sup, active) in _pg_tariff_rows.items():
++    want_reg = gn == "on" and mn == "present"
++    want_fed = len(_PG_TARIFF_KW) if want_reg and tn == "on" else 0
++    want_tick = 1 if tn == "on" else 0
++    want_sup = want_reg and ln == "present"
++    if (reg, fed, ticked, sup, active) != (want_reg, want_fed, want_tick, want_sup, want_sup):
++        _pg_tariff_wrong.append(((tn, gn, mn, ln), (reg, fed, ticked, sup, active)))
++R.check(
++    "over all 16 peak-tariff D12 rows the tracker observes the meter wherever the tariff is on, "
++    "the listener feeds it wherever a meter and the guard exist, and no lever-less row engages",
++    not _pg_tariff_wrong,
++    f"wrong rows ((tariff, guard, meter, lever), (registered, event samples, tick samples, "
++    f"suppressing, peak_guard_active)): {_pg_tariff_wrong}",
++)
++R.check(
++    "the reviewer's row (tariff on, guard on, meter present, no lever) keeps all three weighted "
++    "meter samples and publishes no suppression",
++    _pg_tariff_rows[("on", "on", "present", "absent")] == (True, 3, 1, False, False),
++    f"{_pg_tariff_rows[('on', 'on', 'present', 'absent')]}",
++)
++
++# A lever-less install still names why the guard stays dormant, once, at setup.
++_pg_log = []
++_pg_handler = logging.Handler()
++_pg_handler.emit = lambda rec: _pg_log.append(rec.getMessage())
++for _pg_name in ("heatpump_optimizer.power_guard", "custom_components.heatpump_optimizer.power_guard"):
++    logging.getLogger(_pg_name).addHandler(_pg_handler)
++try:
++    _pg_listeners(_pg_coord(peak_guard_enabled=True, house_power_entity="sensor.house_power"))
++finally:
++    for _pg_name in ("heatpump_optimizer.power_guard", "custom_components.heatpump_optimizer.power_guard"):
++        logging.getLogger(_pg_name).removeHandler(_pg_handler)
++R.check(
++    "a lever-less install with a meter registers and warns that the guard stays dormant",
++    any("nothing to hold back" in m and "stays dormant" in m for m in _pg_log),
++    f"log {_pg_log}",
++)
++
++# The pure guard: a lever-less GuardState reports no change on crossing
++# projections, so the coordinator neither publishes nor spawns a transition;
++# the same projections engage a guard with a lever (the null).
++_PG_T0 = datetime(2026, 1, 15, 7, 3, tzinfo=UTC)
++
++
++def _pg_changes(lever):
++    g = _pg_Guard(lever=lever)
++    return [g.update(_PG_T0 + timedelta(seconds=20 * i), "w", 9.0, 4.0, 0.0, floor_hold=False)
++            for i in range(3)], g.suppressing
++
++
++R.check(
++    "a GuardState built without the flag has a lever, so every direct user engages as before",
++    _pg_Guard().lever is True,
++)
++R.check(
++    "a lever-less guard reports no change and never engages on crossing projections",
++    _pg_changes(False) == ([False, False, False], False) and _pg_changes(True) == ([False, True, False], True),
++    f"lever-less {_pg_changes(False)}, with a lever {_pg_changes(True)}",
++)
++
++
+ R.section("R11-SEAM-product-text: the diagnose button's refusal carries no worker text (#3798)")
+ # The button's twin of the diagnose_interval action's check in
+ # tests/features_surface.py. When the worker cannot run the diagnosis, the
+diff --git a/tests/golden/claimed_drift.txt b/tests/golden/claimed_drift.txt
+index 9da76bf3ec..455d9b65fc 100644
+--- a/tests/golden/claimed_drift.txt
++++ b/tests/golden/claimed_drift.txt
+@@ -67,6 +67,7 @@
+ # v10.3.1: Translations fi/nb/da, per-record store loaders, buffer naming, lower-floor learner gate. The stamp empties the list; the
+ # next branch restates its own footprint, claims included.
+ #
++config_flow # R11-D12-peak-guard-lever: the grid_connection page offers the peak guard's two rows (peak_guard_enabled, peak_guard_margin_kw) only where the guard has a lever (hot water or a heat-curve output, power_guard.has_lever); the fixture's install has neither, so both leaves are "present on one side only", REMOVED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture enables the guard, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.
+ # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
+ # (option (a)): the move's margin is inside the noise band (objective rel
+ # -1.2171e-03, deterministic on one box), so which runner sees it move is the
+diff --git a/tests/golden/config_flow.json b/tests/golden/config_flow.json
+index 73890f1b01..713c79c058 100644
+--- a/tests/golden/config_flow.json
++++ b/tests/golden/config_flow.json
+@@ -5541,24 +5541,6 @@
+    "required": "Optional",
+    "selector": "NumberSelector"
+   },
+-  "peak_guard_enabled": {
+-   "config": null,
+-   "default": "False",
+-   "required": "Optional",
+-   "selector": "type"
+-  },
+-  "peak_guard_margin_kw": {
+-   "config": {
+-    "max": "3.0",
+-    "min": "0.0",
+-    "mode": "'slider'",
+-    "step": "0.1",
+-    "unit_of_measurement": "'kW'"
+-   },
+-   "default": "0.5",
+-   "required": "Optional",
+-   "selector": "NumberSelector"
+-  },
+   "silent_mode_power_fraction": {
+    "config": {
+     "max": "1.0",
+diff --git a/tests/guard_pins.py b/tests/guard_pins.py
+index 6761861e78..7ab7405f79 100644
+--- a/tests/guard_pins.py
++++ b/tests/guard_pins.py
+@@ -3533,7 +3533,8 @@ def _lrn_pin_cd6eee1c():
+ 
+ # _on_power_event: the meter listener's weighted fold and the guard's billed line.
+ def _lrn_power(tariff, events, peaks=()):
+-    c = _lrn_coord()
++    # The ECL110 /set topic is the guard's lever (R11-D12-peak-guard-lever).
++    c = _lrn_coord(ecl110_displace_set_topic="ecl110/displace/set")
+     t0 = datetime(2026, 7, 15, 12, 0, tzinfo=timezone.utc)
+     tracker = tariff_mod.PeakTracker()
+     if peaks:
+diff --git a/tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._async_setup_peak_guard.GUARD_OFF.24dbc1db.json b/tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._async_setup_peak_guard.GUARD_OFF.24dbc1db.json
+index 91332faeb1..37649e44b9 100644
+--- a/tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._async_setup_peak_guard.GUARD_OFF.24dbc1db.json
++++ b/tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._async_setup_peak_guard.GUARD_OFF.24dbc1db.json
+@@ -1,6 +1,6 @@
+ {
+   "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_setup_peak_guard GUARD_OFF 24dbc1db",
+-  "killed_by": "tests/features.py",
++  "killed_by": "tests/features_actuation.py",
+   "old": "        if not entity:",
+-  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
++  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
+ }
+diff --git a/tests/mutation_ledger/killed_by/power_guard.py/GuardState.dormant_reason.GUARD_OFF.aac03ce8.json b/tests/mutation_ledger/killed_by/power_guard.py/GuardState.dormant_reason.GUARD_OFF.aac03ce8.json
+new file mode 100644
+index 0000000000..6276f14afb
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/power_guard.py/GuardState.dormant_reason.GUARD_OFF.aac03ce8.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/power_guard.py:GuardState.dormant_reason GUARD_OFF aac03ce8",
++  "killed_by": "tests/features_actuation.py",
++  "old": "        if not meter:",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
++}
+diff --git a/tests/mutation_ledger/killed_by/power_guard.py/GuardState.dormant_reason.RETURN_DEL.e9ce6f22.json b/tests/mutation_ledger/killed_by/power_guard.py/GuardState.dormant_reason.RETURN_DEL.e9ce6f22.json
+new file mode 100644
+index 0000000000..77290367b5
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/power_guard.py/GuardState.dormant_reason.RETURN_DEL.e9ce6f22.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/power_guard.py:GuardState.dormant_reason RETURN_DEL e9ce6f22",
++  "killed_by": "tests/features_actuation.py",
++  "old": "        return None if self.lever else \"nothing to hold back (no hot water, no heat-curve surface)\"",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
++}
+diff --git a/tests/mutation_ledger/killed_by/power_guard.py/GuardState.update.GUARD_OFF.de1e4eb0.json b/tests/mutation_ledger/killed_by/power_guard.py/GuardState.update.GUARD_OFF.de1e4eb0.json
+new file mode 100644
+index 0000000000..62fcf2a2f3
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/power_guard.py/GuardState.update.GUARD_OFF.de1e4eb0.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/power_guard.py:GuardState.update GUARD_OFF de1e4eb0",
++  "killed_by": "tests/features_actuation.py",
++  "old": "        if not self.lever:",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
++}
+diff --git a/tests/mutation_ledger/killed_by/power_guard.py/GuardState.warn_if_dormant.GUARD_OFF.9f7dded8.json b/tests/mutation_ledger/killed_by/power_guard.py/GuardState.warn_if_dormant.GUARD_OFF.9f7dded8.json
+new file mode 100644
+index 0000000000..3c3ecd0e94
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/power_guard.py/GuardState.warn_if_dormant.GUARD_OFF.9f7dded8.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/power_guard.py:GuardState.warn_if_dormant GUARD_OFF 9f7dded8",
++  "killed_by": "tests/features_actuation.py",
++  "old": "        if why:",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=1."
++}
+diff --git a/tests/mutation_ledger/killed_by/power_guard.py/has_lever.RETURN_DEL.558e0e24.json b/tests/mutation_ledger/killed_by/power_guard.py/has_lever.RETURN_DEL.558e0e24.json
+new file mode 100644
+index 0000000000..80499d6139
+--- /dev/null
++++ b/tests/mutation_ledger/killed_by/power_guard.py/has_lever.RETURN_DEL.558e0e24.json
+@@ -0,0 +1,6 @@
++{
++  "anchor": "custom_components/heatpump_optimizer/power_guard.py:has_lever RETURN_DEL 558e0e24",
++  "killed_by": "tests/features_actuation.py",
++  "old": "    return dhw_enabled_from_config(config) or any(config.get(key) for key in CURVE_SURFACE_KEYS)",
++  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_actuation.py from rc=0 failed=0 to rc=1 failed=2."
++}
+diff --git a/tests/structure_budgets.json b/tests/structure_budgets.json
+index 6730be084a..7fbc80da18 100644
+--- a/tests/structure_budgets.json
++++ b/tests/structure_budgets.json
+@@ -1,5 +1,5 @@
+ {
+- "class_excess_loc": 16978,
++ "class_excess_loc": 16971,
+  "const_modules_over_50": 4,
+  "coordinator_attrs": 133,
+  "coordinator_multiassigned_attrs": 100,
+@@ -12,11 +12,11 @@
+  "import_cycle_modules": 0,
+  "in_function_copies": 10,
+  "max_cc": 44,
+- "max_class_loc": 7568,
++ "max_class_loc": 7561,
+  "max_method_loc": 373,
+  "methods_over_150": 14,
+  "methods_over_200": 6,
+- "module_excess_loc": 21589,
++ "module_excess_loc": 21583,
+  "name_kept_members": 38,
+  "recorded_at": "a5dbe3d3a034ea81adbedcbfd967bed407465dd1",
+  "seam_cut_total": 415,
+diff --git a/tools/audit/enumerate.py b/tools/audit/enumerate.py
+index 308a9e4526..d677831013 100644
+--- a/tools/audit/enumerate.py
++++ b/tools/audit/enumerate.py
+@@ -714,7 +714,7 @@ def si_render(table, spec):
+     g = {s: any(table[(s, l)] for l in levels) for s, _ in table}
+     h = {l: any(table[(s, l)] for s in g) for l in levels}
+     if any(v != (g[s] and h[l]) for (s, l), v in table.items()):
+-        raise Refuse("not separable into axes and control surface: the control level it needs depends on the axes")
++        return si_render_either(table, spec)
+     true = [s for s in g if g[s]]
+     m = [s for s in true if not any(t < s for t in true)]
+     if len(m) > 1 and not (len(m) == 2 and all(len(s) == 1 for s in m)):
+@@ -739,6 +739,19 @@ def si_render(table, spec):
+     return cells
+ 
+ 
++def si_render_either(table, spec):
++    """R1's one non-separable form: one axis OR some control levels (the peak guard's lever, a
++    hot-water tank or a heat-curve entity), read `needs X or L` in that column and the control's."""
++    ids, levels = [a["id"] for a in spec["axes"]], list(spec["levels"])
++    alone = [l for l in levels if table[(frozenset(), l)]]
++    axis = [a for a in ids if len(alone) < len(levels) > 0 < len(alone)
++            and all(v == (a in s or l in alone) for (s, l), v in table.items())]
++    if not axis:
++        raise Refuse("not separable into axes and control surface: the control level it needs depends on the axes")
++    either = " or ".join([spec["axes"][ids.index(axis[0])]["needs"], *alone])
++    return {**{a: "yes" for a in ids}, axis[0]: f"needs {either}", "control": f"needs {either}"}
++
++
+ def si_row(gate, spec, row):
+     """One row's cells under both absent forms, with the empty-M branch (C1): `also_needs`
+     re-evaluates on E + K, `unsupported` renders every cell `not supported`, else refused."""
+@@ -1083,6 +1096,8 @@ def si_self_test(arm):
+     arm("si a flipped predicate moves its cell", row(lambda c: bool(c.get("y"))), {**yes, "y": "needs Y"})
+     arm("si a level gate reads needs that level", row(lambda c: bool(c.get("s"))), {**yes, "control": "needs sw"})
+     arm("si a gate false at one level but none reads `not with`", row(lambda c: not c.get("s")), {**yes, "control": "not with sw"})
++    arm("si an axis OR a level reads `needs X or sw` in that column and the control's",
++        row(lambda c: bool(c.get("x") or c.get("s"))), {**yes, "x": "needs X or sw", "control": "needs X or sw"})
+     for label, g in (("an XOR (not monotone)", lambda c: bool(c.get("x")) != bool(c.get("y"))),
+                      ("a three-way OR", lambda c: bool(c.get("x") or c.get("y") or c.get("z"))),
+                      ("an (X and Y) or Z", lambda c: bool((c.get("x") and c.get("y")) or c.get("z"))),
