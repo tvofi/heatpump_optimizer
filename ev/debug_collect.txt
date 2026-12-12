@@ -1,0 +1,3 @@
+  ok   the manifest names each section's version, and the debug download is version 2
+
+ALL 194 DEBUG COLLECT CHECKS PASSED

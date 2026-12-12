@@ -1,0 +1,5 @@
+null control: debug_collect.py at 275769391^
+A test must import the production symbol, not re-implement
+it: an assertion against a copy fails when the copy changes,
+not when production does. See tests/README.md -- 'import the
+real thing'.

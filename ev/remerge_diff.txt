@@ -1,0 +1,37 @@
+4ab2ae8367250124ab8eb27e0c201a3c38a2b964
+LEDGER-MERGE: resolved tests/closures.json
+f2378e7a9adaff53de8dc6e267af4e2de5229f86
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21578 + both deltas = 21572
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/features_model.py: merged as a set (155 entries)
+  closures.tests/harness_headers.py: merged as a set (450 entries)
+  recorded.tests/features.py.seconds: kept 2891.4; a re-timing inside 2x of 923.3 is noise
+  re-run the gate that owns this file before pushing
+b8e4c08382fee7526436661746ddb632c12c42d0
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21589 + both deltas = 21573
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/features_model.py: merged as a set (152 entries)
+  re-run the gate that owns this file before pushing
+383de3182ae184a560843a7017104145dc03cd6e
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21538 + both deltas = 21584
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/features_cycle.py: merged as a set (123 entries)
+  recorded.tests/features_model.py.seconds: kept 6.9; a re-timing inside 2x of 2.3 is noise
+  recorded.tests/plan_view.py.seconds: took the larger of 0.8 and 1.1
+  re-run the gate that owns this file before pushing
+22aa8f592e078a37e0239d2b0ab40b19a8cd288a
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21552 + both deltas = 21533
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  closures.tests/doc_claims.py: merged as a set (329 entries)
+  closures.tests/entities.py: merged as a set (646 entries)
+  inert_reads.tests/harness_headers.py: merged as a set (1712 entries)
+  re-run the gate that owns this file before pushing
+97e3709816a2374a95dd9c900c0fd28e4a9afab0
