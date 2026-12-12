@@ -521,14 +521,21 @@ COST_DETECTION = 2.0
 #: factor, the owner draws span 361.9-480.5, one budget holds them, and sqrt(2)
 #: x their geometric midpoint is 589.7 (floor 294.8). ``loop_cpu_ratio`` the
 #: rule leaves at 0.2154.
-#: Owner ``cpu_ratio`` re-derived by the same rule for b392e366cd, the second
-#: cut: the two-zone DHW path's first space solve runs seven starts, not five
-#: (D0-s1-01). That span projected by the cut's factor is 480.4-637.8, and
-#: sqrt(2) x its geometric midpoint is 782.7.
+#: Re-derived by the same rule for 689f33e265 (#3736) and 8a3ed5e2e8 (#4070),
+#: the cuts ``COST_CUTS`` declares, over the table with main's nightly
+#: ``slow`` owner draws of 2026-11-18 to 2026-12-11 appended: CI's clean owner
+#: draws had moved from 383.1-455.5 to 527.4-612.3 (R11-RED-4174-BISECT).
+#: Every draw projected through the three owner cuts, sqrt(2) x the geometric
+#: midpoint is 802.1 (floor 401.1); ``loop_cpu_ratio`` 0.2275.
+#: Owner ``cpu_ratio`` re-derived by the same rule for b392e366cd, the fourth
+#: owner cut: the two-zone DHW path's first space solve runs seven starts, not
+#: five (D0-s1-01). Every draw projected through the four owner cuts spans
+#: 653.4-867.5, and sqrt(2) x its geometric midpoint is 1064.7 (floor 532.3);
+#: ``loop_cpu_ratio`` stays 0.2275.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
-    "owner-2026-10-30-away.json": {"cpu_ratio": 782.6878, "peak_kib": 3740.0,
-                                   "loop_cpu_ratio": 0.2154},
+    "owner-2026-10-30-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
+                                   "loop_cpu_ratio": 0.2275},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
 #: fixture's runs in one job, its clean run and its three doubled arms
@@ -612,9 +619,41 @@ COST_CUTS: tuple[dict, ...] = (
                   "(_relaxed_plans returned one plan in all 58 calls of one replay). "
                   "The factor is CI's, as 17bb738485's is; no interleaved box arm: "
                   "the owner replay costs about 12 CPU-minutes a run"},
+    {"commit": "689f33e265", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+      "from": "2026-11-20T20:03:54Z", "factor": 1.1945,
+      # #3736's merge (R11-SEAM-solver), found by ordering main's nightly
+      # ``slow`` owner draws on the first-parent history (R11-RED-4174-BISECT).
+      # The CI runners' own factor: the geometric midpoint of main's clean
+      # draws after ``from`` and before 8a3ed5e2e8 (452.97-549.79, 16 jobs)
+      # over that of the draws between 2c84a85c8c's cut and ``from``
+      # (383.13-455.53, 29 jobs), 1.1945.
+      "evidence": "the space-only start set gains the all-off start and the "
+                  "price-ranked seeds at the reference's own energy (D0-s3-02, "
+                  "D0-s2-01; _space_only_starts, _lower_bound_start), and the "
+                  "all-off plan rides into _commit_runs beside the descent's run. "
+                  "One 4-core Linux box, the parent and the merge replayed "
+                  "concurrently: cycle CPU (cpu_ratio x ref_ms) 14467 -> 17136 ms, "
+                  "1.18x"},
+    {"commit": "8a3ed5e2e8", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+      "from": "2026-12-04T20:25:16Z", "factor": 1.1388,
+      # #4070's merge (R11-HOTFIX-SOLVE-COST), found the same way. The CI
+      # runners' own factor: the geometric midpoint of main's clean draws
+      # after ``from`` (527.44-612.27, 9 jobs) over that of the draws between
+      # 689f33e265's cut and ``from`` (452.97-549.79, 16 jobs), 1.1388.
+      "evidence": "a descent prices the capacity threshold as a softplus "
+                  "(tariff.threshold_excess, DESCENT_HINGE_KW 0.002 kW), which is "
+                  "positive on every window: a plan under the owner's threshold, "
+                  "every window's excess under _PEAK_TIE_BAND, reads as a tied "
+                  "plateau and takes _smooth_topk_sum's bisection where the hard "
+                  "hinge took the no-excess exit; a 40-row peak_cost_batch of such "
+                  "plans costs 2.1-2.9 ms against 0.015 ms. One 4-core Linux box, "
+                  "the parent and the merge replayed concurrently twice: cycle CPU "
+                  "(cpu_ratio x ref_ms) 18066 -> 20255 ms and 16650 -> 18945 ms, "
+                  "1.12x and 1.14x"},
     {"commit": "b392e366cd", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
-      "from": "2026-12-10T01:06:09Z", "factor": 1.3273,
-      # The commit's own time: no CI draw carries it before its pull request.
+      "from": "2026-12-12T17:30:00Z", "factor": 1.3273,
+      # After every draw of COST_DRAWS (the last 2026-12-11T00:58:18Z): no
+      # CI draw carries the commit before its pull request merges.
       # The factor is one 4-core Linux box's, sequential and loaded pairs:
       # the geometric midpoint of the head's draws (854.838, 888.5842) over
       # main a5dbe3d3a0's (664.2844, 649.0441). CI's own is not yet drawn.
