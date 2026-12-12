@@ -1138,11 +1138,11 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
     How the meter reads them is :meth:`heat_energy.HeatEnergyMeter.observe_cycle`'s.
     """
     ctx = _ctx_of(coord)
-    meter = heat_energy.meter_of(coord)
     heat, tank = reader.read(CONF_HEAT_ENERGY_ENTITY), reader.read(CONF_DHW_TEMP_ENTITY)
-    meter.observe_cycle(
+    heat_energy.meter_of(coord).observe_cycle(
         at, coord._pump_signals, heat, coord._measured_energy, ctx._config.optimization_interval,
         HOUSE_LOSS_SAMPLE_BOUNDS_H, ctx._thermal_params, tank.value if tank.ok else None,
+        probe_install(ctx._config).heat_sees_dhw and not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),
     )
 
 
@@ -6193,7 +6193,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             caps = env_caps if caps is None else np.minimum(caps, env_caps)
         quiet = quiet_windows.compose_with_silent(caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours, params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
         return SolveRecord(config, params, SolveInputs(
-            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action),
+            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
             start_time=solve_now,
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
             forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}),
@@ -6437,7 +6437,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if CONF_DHW_COOLING_RATE in params:
             # An explicit value replaces the learned one and resets its
             # sample count, so the learner starts from it again.
-            self._dhw_learner.set_cooling_rate(float(params[CONF_DHW_COOLING_RATE]))
+            self._dhw_learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))
         ctx = _ctx_of(self)
         self._ctx = replace(ctx, _config=_with_quiet_keys(ctx._config, params))  # #1910
 
@@ -6676,7 +6676,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         tank = dhw.value if dhw.ok else None
         # A combi store's probe (#3225) also moves with the space side's draw.
-        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank)):
+        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
             self._learner_freezes.note_freeze("dhw", frozen)
         hours = await self._legionella.async_observe(tank, reader)
         _ctx_of(self).publish(self, dhw_hours_since_legionella=hours)
@@ -7758,9 +7758,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         snaps = ring.snapshots
         install = probe_install(ctx._config)
         return {
-            "dhw_cooling_rate": round(self._dhw_learner.cooling_rate, 3),
-            "dhw_cooling_samples": self._dhw_learner.cooling_samples,
-            "dhw_cooling_rate_learned": self._dhw_learner.cooling_samples > 0,
+            "dhw_cooling_rate": round(self._dhw_learner.standby.rate, 3),
+            "dhw_cooling_samples": self._dhw_learner.standby.samples,
+            "dhw_cooling_rate_learned": self._dhw_learner.standby.samples > 0,
             "buffer_cooling_rate": self._buffer_cooling_rate,
             "buffer_cooling_samples": self._buffer_cooling_samples,
             "buffer_cooling_rate_learned": self._buffer_cooling_samples > 0,
