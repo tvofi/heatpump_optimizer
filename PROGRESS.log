@@ -52,3 +52,4 @@
 1797084023 HB alive
 1797084274 CKPT env_drift --all rc0, kernels green, vacuous PASS; waiting entities + CI snapshot 844e64d921d0
 1797084628 HB alive
+1797085090 CKPT CI lanes running; selftests cancelled (rc2) snapshot fd28afc2070f
