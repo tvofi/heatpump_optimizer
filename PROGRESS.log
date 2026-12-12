@@ -2,3 +2,4 @@
 1797089146 HB alive
 1797089223 CKPT rename committed ca529892, no-copies clean snapshot f513c683bcca
 1797089750 HB alive
+1797090008 CKPT prepr scoped rc=0 at ca529892; entities.py running snapshot bba3a95a1e45
