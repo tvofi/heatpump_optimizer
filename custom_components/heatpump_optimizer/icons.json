@@ -320,6 +320,12 @@
           "on": "mdi:fire"
         }
       },
+      "hybrid_manual": {
+        "default": "mdi:hand-back-right"
+      },
+      "hybrid_source": {
+        "default": "mdi:gas-burner"
+      },
       "optimizer_active": {
         "default": "mdi:robot"
       }
