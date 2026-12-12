@@ -33,3 +33,4 @@
 1797072182 CKPT vacuous probe PASS; gate in entities; pin-killed running snapshot cc4fce1561bc
 1797072309 HB alive
 1797072914 HB alive
+1797073141 CKPT gate: only stress left snapshot 4d9978d0bf2a
