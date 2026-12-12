@@ -1,0 +1,10 @@
+custom_components/heatpump_optimizer/coordinator.py:5885:            self._pump_mode_last_good.label
+custom_components/heatpump_optimizer/coordinator.py:6272:                    self._pump_signals.mode.label,
+custom_components/heatpump_optimizer/coordinator.py:8733:                self._pump_signals.mode.label,
+custom_components/heatpump_optimizer/pump_mode.py:192:        aliases[_fold(mode.label)] = key
+custom_components/heatpump_optimizer/pump_signals.py:355:            "mode": self.mode.label,
+custom_components/heatpump_optimizer/pump_signals.py:611:            capability.label,
+custom_components/heatpump_optimizer/supply_hold.py:257:    _LOGGER.debug("Not switching %s: mode %s is cooling or blocks both channels", "on" if on else "off", signals.mode.label)
+custom_components/heatpump_optimizer/supply_hold.py:275:            _LOGGER.warning("Pump duty: the pump's mode reads %s while asked for heat; leaving it alone", mode.label)
+custom_components/heatpump_optimizer/supply_hold.py:322:                    live.label, key)
+CLASS-RULE-SAME-SET (10 lines, same text as e1e35997)
