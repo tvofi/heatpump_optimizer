@@ -24,3 +24,4 @@
 1797076776 DONE blocked ci-red: stale code-suite gate red (run 48748869938); review otherwise carries; verdict f6643927 on probe/rev-4231-198eedcc
 1797083500 HB alive
 1797083563 CKPT packet rendered, CI GREEN, merges clean snapshot 3a5d483e8e4d
+1797083931 CKPT mutant runs at head and base in progress snapshot 9add6c56c3aa
