@@ -34,3 +34,4 @@
 1797070774 CKPT stopped-loop gate (note 2) built test-first; D12 rows tested; structure clean snapshot a79ce98f2208
 1797071050 HB alive
 1797071654 HB alive
+1797072048 CKPT mutation probes: 5 new-guard lines killed; scoped run in progress; pin-killed running snapshot e07a28892b79
