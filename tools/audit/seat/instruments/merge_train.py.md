@@ -113,6 +113,26 @@
   critical-path entries, then arrival order; an entry maps to its group by
   branch, else by its pull request (`roster_lib.group_for_pr`), so a fork head
   ranks as its group does.
+  Inside each of those tiers, never across them, the blast rank orders the
+  drain (R11-TRAIN-THROUGHPUT-P2, owner order tvofi 2026-12-12): `blast_world`
+  reads every open pull request (`gh pr list`, `ls-remote`, a fetch by sha),
+  and an entry lands earlier the fewer open PRs its merge newly makes conflict
+  (`blast_sets` HARD: clean on main, conflicting on main+entry under `git
+  merge-tree` with this clone's claimnotes/ledgermerge drivers, `BlastOracle`),
+  counting first those holding a merge verdict at or carrying to their live
+  head (`churn_guard.parse_verdict`, `review_carry.classify`), then all, then
+  file-sharing SOFT ones, then roster dependents unblocked (`blast_key`); ties
+  keep arrival order, and a record pull request (`record_pr`) or one already
+  conflicting with main is never ranked. A spool drain is then walked onto
+  main+A1+A2... (`Train.drain_batches`, `blast_batch`): an entry conflicting
+  with the accumulated tip is logged `BLAST LEFT #<pr>` with the paths and
+  becomes the next batch. Any failed read is `BLAST unread`: arrival order and
+  one batch, as before. `blast-replay --since ISO --until ISO --watch N,...`
+  (read-only) replays a window's main moves under the realized order and the
+  blast order and prints each watched PR's re-merges (a move adding a path
+  GitHub's merge of its head leaves conflicted, `conflicts`) and lost merge
+  verdicts (a content conflict, `dirty_repair`, while a merge verdict is
+  committed); its rules are `blast_replay`'s docstring.
   A head that is a fork's (`Train.fork_head`: `tools/pr/outside.py`'s
   `pull_facts` and `cross_repository`, executed only once the checkout's copy
   is byte-equal to origin/main's blob) is put to outside.py's whole `check` at
