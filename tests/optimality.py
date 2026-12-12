@@ -1073,5 +1073,13 @@ def _g_has_035(two_zone: bool) -> bool:
 R.check("the DHW path's thermostat 0.35x seed is a two-zone start only",
         _g_has_035(True) and not _g_has_035(False),
         f"two-zone carries it: {_g_has_035(True)}, single zone carries it: {_g_has_035(False)}")
+# Every start lies inside the headroom the DHW charge leaves. Here the charge
+# takes 2 kW of the 3 kW pump on the 24 cheapest steps, where every bang-bang
+# start would otherwise put the whole pump.
+_g_cap = np.where(np.arange(_g_n) < 24, 1.0, 3.0)
+_g_over = max(float(np.max(st - _g_cap)) for st in _kb_mod._dhw_space_starts(
+    np.minimum(_g_args[0], _g_cap), *_g_args[1:3], _g_cap, *_g_args[4:], True))
+R.check("every start of the DHW path's space set lies inside the DHW charge's headroom",
+        _g_over <= 0.0, f"a start exceeds the headroom by {_g_over:.3f} kW")
 
 sys.exit(R.close("OPTIMALITY CHECKS"))
