@@ -20,3 +20,4 @@ Orchestrator rulings for this round:
 (R2) OWNER DECISION (tvofi, ~15:15Z, "Go with your recommendation"): comfort and hot-water temperature rows stay UNMARKED; the assistant never proposes them, because they are the user's preference, not plant facts. Name the row list in the note.
 (R3) Both carries (the staging slot per user, and compressor_replacement_cost unmarked) go into the round-2 note, not deferred to the fixer.
 (R4) Section 7 orders this design after R11-OUTSIDE-SETTINGS-FIND on config_flow.py (its fixer started 14:48Z) and reuses its module and its registry-passing seam.
+1 1797090418 NOTE 
