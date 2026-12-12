@@ -1,0 +1,32 @@
+## lang_subsets at base
+SUBSET tests/card.mjs:13212 missing=da,en,fi,nb  ["sv", "de"]
+SUBSET tests/card.mjs:13410 missing=da,fi,nb  ["en", "sv", "de"]
+SUBSET tests/card.mjs:15001 missing=da,en,fi,nb  ["sv", "de"]
+SUBSET tests/card.mjs:15002 missing=da,fi,nb  ["en", "sv", "de"]
+SUBSET tests/card.mjs:15445 missing=da,en,fi,nb  ["sv", "de"]
+SUBSET tests/card.mjs:15514 missing=da,fi,nb  ["en", "sv", "de"]
+SUBSET tests/card_browser.mjs:1651 missing=da,fi,nb  ["en", "de", "sv"]
+SUBSET tests/entities.py:10947 missing=de,en  ("sv", "fi", "nb", "da")
+SUBSET tests/entities.py:11007 missing=de  ("en", "sv", "fi", "nb", "da")
+SUBSET tests/entities.py:11029 missing=de,en  ("sv", "fi", "nb", "da")
+SUBSET tests/features.py:92088 missing=da,fi,nb  ("en", "sv", "de")
+SUBSET tests/features.py:92093 missing=da,fi,nb  ("en", "sv", "de")
+SUBSET tests/features.py:105867 missing=da,fi,nb  ("en", "sv", "de")
+SUBSET tests/features_model.py:1932 missing=da,en,fi,nb  {"sv", "de"}
+SUBSET tools/audit/archscore/metrics/family_splits.py:101 missing=da,de,fi,nb  ("en", "sv")
+LANG-SUBSETS: 15 literal(s) over shipped=da,de,en,fi,nb,sv
+## --diff at #4222 blocked heads
+SUBSET tests/features_surface.py:3220 missing=da,en,fi,nb  ("sv.json", "de.json")
+LANG-SUBSETS: 1 literal(s) over shipped=da,de,en,fi,nb,sv
+SUBSET tests/features_surface.py:3220 missing=da,en,fi,nb  ("sv.json", "de.json")
+LANG-SUBSETS: 1 literal(s) over shipped=da,de,en,fi,nb,sv
+61505848 not local
+## d12_reach self-test
+d12_reach self-test: PASS
+## git grep _last_house_sample at bbcb35e0
+6
+## d12-cells
+real	0m0.716s
+22343
+0
+cells: 3 cited cells present (with tab-'not run' suffix), 22343 lines, 0.72s
