@@ -3,3 +3,4 @@
 1797111818 CKPT merged main clean; max_class_loc recorded 7548 snapshot 9e73d989076c
 1797112093 HB alive
 1797112697 HB alive
+1797113266 CKPT root cause: review_packet structure refusal on unrecorded max_class_loc; after-fix prepr self-test 607/607 snapshot 99380aeedd53
