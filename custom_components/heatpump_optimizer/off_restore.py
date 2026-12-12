@@ -419,7 +419,7 @@ async def _restore_key(
 
 async def async_unload(
     hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any, *, final: bool,
-) -> int:
+) -> None:
     """``async_unload_entry``'s restore: every armed key, the ``keeps`` releases deferred unless ``final``.
 
     A deferred key stays armed and is named in the persisted record; a timer
@@ -428,8 +428,7 @@ async def async_unload(
     """
     held = await _armed_record(hass, entry)
     defer = set() if final else {k for k in _KEEPS if k in held.armed}
-    sent = await async_restore(hass, entry, config, "unload", only={k: k not in defer for k in held.armed})
-    defer &= set(held.armed)
+    await async_restore(hass, entry, config, "unload", only={k: k not in defer for k in held.armed})
     if defer and held.grace is None:
         async def _due(_now: Any) -> None:
             await async_expire(hass, entry)
@@ -437,7 +436,6 @@ async def async_unload(
     if defer - held.deferred:
         held.deferred |= defer
         await _save(held)
-    return sent
 
 
 async def _end_grace(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> tuple[set[str], Any]:
@@ -453,16 +451,18 @@ async def _end_grace(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -
     return keys, None if grace is None else grace[1:]
 
 
-async def async_expire(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> int:
-    """The grace window's end, or a removal: hand the deferred keys back now, through the let-go runtime."""
+async def async_expire(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
+    """The grace window's end, or a removal: hand the deferred keys back now, through the let-go runtime.
+
+    With no runtime in this process (a removal after a restart) nothing can be
+    written; :func:`async_forget` names what stays armed.
+    """
     keys, grace = await _end_grace(hass, entry)
-    if not keys or grace is None:
-        return 0
-    config, runtime = grace
-    return await async_restore(hass, entry, config, "unload", only={k: True for k in keys}, let_go=runtime)
+    if keys and grace is not None:
+        await async_restore(hass, entry, grace[0], "unload", only={k: True for k in keys}, let_go=grace[1])
 
 
-async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> int:
+async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, config: Any) -> None:
     """``async_setup_entry``, its runtime set: end a deferral, keeping each key its ``keeps`` answers True for.
 
     The rest are handed back now through the new runtime, as the unload would
@@ -470,7 +470,8 @@ async def async_setup(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry, 
     """
     keys, _grace = await _end_grace(hass, entry)
     back = {k: True for k in keys if k not in _KEEPS or not _KEEPS[k](entry)}
-    return await async_restore(hass, entry, config, "unload", only=back) if back else 0
+    if back:
+        await async_restore(hass, entry, config, "unload", only=back)
 
 
 async def async_cycle(

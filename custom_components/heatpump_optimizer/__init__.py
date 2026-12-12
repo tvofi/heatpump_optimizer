@@ -476,6 +476,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfig
     """
     _plan_handovers(hass).pop(entry.entry_id, None)
     _handover_stamps(hass).pop(entry.entry_id, None)
-    off_restore = await _async_lazy(hass, "off_restore")
-    await off_restore.async_expire(hass, entry)
-    await off_restore.async_forget(hass, entry.entry_id)
+    restore_mod = await _async_lazy(hass, "off_restore")
+    await restore_mod.async_expire(hass, entry)
+    await restore_mod.async_forget(hass, entry.entry_id)
