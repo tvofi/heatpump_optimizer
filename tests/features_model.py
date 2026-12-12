@@ -2898,17 +2898,17 @@ finally:
     _nl_cm._interval_measured_heat_kw = _tl_meter
 _TL_KEPT = (21.0, 0, True, None)  # the stand-in snapshotted, no replay: the tree before the fix
 R.check(
-    "R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor carry the baseline's "
-    "lower zone -- the interval's replay end, an indoor entity or not, a floor return or not, the house "
+    "R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor and an indoor entity "
+    "carry the baseline's lower zone -- the interval's replay end, a floor return or not, the house "
     "meter's heat replayed; with no interval or a failed replay the opening's holds; the first close, "
-    "one zone and a mapped lower sensor keep the stand-in and replay nothing; every row hands the "
-    "learners the interval it closed",
+    "one zone, a mapped lower sensor and no indoor entity (no reader) keep the stand-in and replay "
+    "nothing; every row hands the learners the interval it closed",
     _tl_carry_rows == {
         "one zone, no lower sensor": _TL_KEPT, "two-zone, lower sensor": _TL_KEPT,
         "two-zone, lower sensor, floor return": _TL_KEPT,
         "two-zone, no lower sensor, first close": _TL_KEPT,
         "two-zone, no lower sensor": (22.4, 1, True, None),
-        "two-zone, no lower sensor, no indoor": (22.4, 1, True, None),
+        "two-zone, no lower sensor, no indoor": _TL_KEPT,
         "two-zone, no lower sensor, floor return": (22.4, 1, True, None),
         "two-zone, no lower sensor, no interval (10 h gap)": (20.6, 0, True, None),
         "two-zone, no lower sensor, replay failed": (20.6, 1, True, None),
@@ -2916,6 +2916,99 @@ R.check(
     },
     "\n".join(f"{k}: {v}" for k, v in _tl_carry_rows.items()),
 )
+# The carry's second reader: a heat counter's span (re)opened this cycle anchors at the learners'
+# baseline (``HeatEnergyMeter.settle``), so its replay opens from the carried lower zone, as the
+# per-cycle learners' does. One real ``_async_learn_interval`` per row, the counter's first read
+# opening the span at _NL_T1; ``_replay_interval`` is spied as above.
+def _tl_span(*, two_zone=True, lower=False, replay=_TL_END):
+    """``(span anchor's lower zone, baseline's lower zone)`` after one learn at _NL_T1 opening a span."""
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", "indoor_temp_entity": "sensor.indoor",
+           "heat_pump_heat_energy_entity": "sensor.heat_kwh"}
+    if two_zone:
+        cfg.update(upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+    if lower:
+        cfg["lower_floor_temp_entity"] = "sensor.lower"
+    c = _t2_coord(**cfg)
+    c._current_action = {"power": 2.0}
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6)
+    _nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
+    try:
+        c._close_fabric_interval()
+    finally:
+        _nl_dt.freeze(None)
+    c._current_state = replace(_NL_STATE, lower_floor_temperature=21.0)
+    meter = _nl_cm.heat_energy.meter_of(c)
+    meter.observe_counters(_NL_T1, 100.0, None, configured=True, cadence_h=0.5, bounds_h=(0.25, 6.0), max_heat_kw=10.0)
+    real = _nl_cm._replay_interval
+
+    async def spy(coord, state, power, start, dt_h, label, heat_kw):
+        return replay
+
+    _nl_cm._replay_interval = spy
+    try:
+        _nl_at(c, lambda: _nl_aio.run(c._async_learn_interval(c._current_state, slab_unsensed=False)))
+    finally:
+        _nl_cm._replay_interval = real
+    anchor = meter._anchor[0] if meter._anchor is not None else None
+    return (None if anchor is None else anchor.lower_floor_temperature, c._last_house_sample.lower_floor_temperature)
+
+
+_tl_span_rows = {
+    "two-zone, no lower sensor, heat counter": _tl_span(),
+    "two-zone, no lower sensor, heat counter, replay failed": _tl_span(replay=None),
+    "two-zone, lower sensor, heat counter": _tl_span(lower=True),
+    "one zone, heat counter": _tl_span(two_zone=False),
+}
+R.check(
+    "R11-D12-TWOZONE-NO-LOWER-LEARNER: a heat counter's span opened on two zones with no lower-floor "
+    "sensor anchors at the carried lower zone (the replay's end, else the opening's), the baseline the "
+    "learners read; a mapped lower sensor and one zone anchor at the read state",
+    _tl_span_rows == {
+        "two-zone, no lower sensor, heat counter": (22.4, 22.4),
+        "two-zone, no lower sensor, heat counter, replay failed": (20.6, 20.6),
+        "two-zone, lower sensor, heat counter": (21.0, 21.0),
+        "one zone, heat counter": (21.0, 21.0),
+    },
+    "\n".join(f"{k}: {v}" for k, v in _tl_span_rows.items()),
+)
+
+# Every fabric replay steps the interval from its opening state, outdoor included: the carry, a
+# learner's replay and the slab propagation, with the outdoor moved by 4 K over the interval.
+_tl_steps, _tl_step_real = [], _nl_cm._replay_step
+
+
+def _tl_step(*args):
+    _tl_steps.append(args[3])
+    return _tl_step_real(*args)
+
+
+_tl_oc = _t2_coord(outdoor_temp_entity="sensor.outdoor", indoor_temp_entity="sensor.indoor",
+                   upper_floor_thermal_mass=3.0, lower_floor_thermal_mass=8.0)
+_tl_oc._current_action = {"power": 2.0}
+_tl_oc._current_state = replace(_NL_STATE, outdoor_temperature=-9.0)
+_nl_dt.freeze(_NL_T1 - timedelta(hours=0.5))
+try:
+    _tl_oc._close_fabric_interval()
+finally:
+    _nl_dt.freeze(None)
+_tl_oc._current_state = replace(_NL_STATE, outdoor_temperature=-5.0)
+_tl_draw = _nl_cm.draw_range.space_draw_kw
+_nl_cm._replay_step, _nl_cm.draw_range.space_draw_kw = _tl_step, lambda *a, **k: 2.0  # the slab's heat, as above
+try:
+    _tl_oi = _nl_at(_tl_oc, lambda: _nl_aio.run(_nl_cm._closed_carrying_lower_zone(_tl_oc)))
+    _nl_aio.run(_nl_cm._replay_fabric(_tl_oc, _tl_oi, None, "House heat loss"))
+    _nl_at(_tl_oc, lambda: _nl_aio.run(_nl_cm._propagated_slab(
+        _tl_oc, replace(_NL_STATE, outdoor_temperature=-9.0), _NL_T1 - timedelta(hours=0.5))))
+finally:
+    _nl_cm._replay_step, _nl_cm.draw_range.space_draw_kw = _tl_step_real, _tl_draw
+R.check(
+    "every fabric replay (the carry, a learner, the slab) reads the opening state's outdoor, -9, not the "
+    "current -5",
+    _tl_steps == [-9.0, -9.0, -9.0],
+    str(_tl_steps),
+)
+
+
 _tl_base = replace(_NL_STATE, lower_floor_temperature=21.0)
 R.check(
     "carried_lower_zone moves the baseline's lower zone alone: to the replay's end, else the opening's",
