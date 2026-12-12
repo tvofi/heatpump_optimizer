@@ -42,3 +42,4 @@
 1796975675 CKPT delta reviewed; line revert 8981 killed; probe C1 body stale; waiting CI snapshot 70d3fa8e18b7
 1796975711 DONE blocked 7180b5fb mutation-vacuous: probe C at coordinator.py:8981 (body stale; mutant killed)
 1797071194 HB alive
+1797071406 CKPT checks green, probe pass, kernels run snapshot a90976fc0a7b
