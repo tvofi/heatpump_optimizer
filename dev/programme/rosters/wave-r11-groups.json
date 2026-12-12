@@ -11049,7 +11049,7 @@
     "Moved from R11-OUTSIDE-DHW-SHORT-CHARGE carry 0 (0-based at roster 63555d03e1) by the carry-reroute seat, 2026-12-04, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-OUTSIDE-DHW-SHORT-CHARGE is carries-open and takes no carry). Pull request 4087 routed it to R11-OUTSIDE-DUTY-LEDGER-KEPT, whose pull request 4044 is open and frozen at handoff; this group's design measures a charge's heat against the tank's net rise, which this sensor lag and rounding bias, and it needs the duty-ledger row of 4044 (tank_open, no-rise) once merged. Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nFrom r11-outside-duty-ledger-kept, body item 33de40d6: Note items n2 and r3 (a top-of-tank sensor lagging a charge, a 1 degC resolution rounding a sub-1 K rise to `no-rise`) are unmeasured: no tank series from the contributor is in the tree, and `TANK_RISE_C` is unchanged. Carry: R11-OUTSIDE-DHW-SHORT-CHARGE (items 33de40d6) [dismissed: PR 4044 dismissed the same item 33de40d6: unmeasured hypothesis with no tank series in the tree; finding-propagation carries only measured findings]"
    ],
    "resume": {
-    "stage": "carries-open",
+    "stage": "done",
     "branch": "fix/r11-recut-dhw-charge-heat",
     "commit": "a5d3b17e694168fa8bb2e0594adf1ca6e1b17406",
     "last_step": null,
