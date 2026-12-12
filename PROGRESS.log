@@ -13,4 +13,9 @@
 1797097689 DONE ciproxy-4250 FAIL (stress timing); ref pushed
 1797097701 DONE ciproxy-4250 FAIL (stress timing); ref pushed
 1797101746 INIT r11-ciproxy-4250-7c1032e2
-1797108821 DONE ciproxy-4250 7c1032e2: VERDICT PASS pushed to ciproxy/4250-7c1032e2-r2 (REF occupied by 71fc54b, push over it denied)
+1797107598 INIT r11-ciproxy-4250-7c1032e2
+1797107607 HB alive
+1797107649 CKPT run.sh started snapshot 811f4ab4e9ef
+1797108211 HB alive
+1797108815 HB alive
+1797109419 HB alive
