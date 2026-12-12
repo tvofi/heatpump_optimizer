@@ -454,8 +454,23 @@
     "windows_empty_range": {
       "message": "Virheellinen aikajakso: \"{token}\" alkaa ja päättyy samaan aikaan"
     },
-    "apply_schedule_comfort_band_violation": {
-      "message": "{violations}"
+    "comfort_band_min_above_target": {
+      "message": "Kylmin hyväksyttävä lämpötila {minimum} °C on yli {target} °C:n tavoitteen. Ristiriitoja yhteensä: {count}."
+    },
+    "comfort_band_max_below_target": {
+      "message": "Lämpimin hyväksyttävä lämpötila {maximum} °C on alle {target} °C:n tavoitteen. Ristiriitoja yhteensä: {count}."
+    },
+    "comfort_band_night_above_day": {
+      "message": "Yöajan mukavuuslämpötila {night} °C on yli päiväajan {day} °C:n. Ristiriitoja yhteensä: {count}."
+    },
+    "comfort_band_day_window_empty": {
+      "message": "Lämmityspäivä alkaisi klo {start}:00 ja päättyisi klo {end}:00, jolloin päiväjaksoa ei jäisi lainkaan. Ristiriitoja yhteensä: {count}."
+    },
+    "comfort_band_day_outside_band": {
+      "message": "Päiväajan mukavuuslämpötila {value} °C on mukavuusalueen {minimum}-{maximum} °C ulkopuolella. Ristiriitoja yhteensä: {count}."
+    },
+    "comfort_band_night_outside_band": {
+      "message": "Yöajan mukavuuslämpötila {value} °C on mukavuusalueen {minimum}-{maximum} °C ulkopuolella. Ristiriitoja yhteensä: {count}."
     },
     "apply_schedule_dhw_min_no_deadband": {
       "message": "Lämpimän veden vähimmäisarvo {minimum} °C ei jätä kuollutta aluetta {setpoint} °C:n asetusarvon alapuolelle; sen on oltava enintään {ceiling} °C"
@@ -498,9 +513,6 @@
     },
     "manual_plan_slot_beyond_window": {
       "message": "Aikaväli alkaa ajassa {start}, manuaalisen suunnitelman ikkunan ({hours} tuntia nyt-hetkestä) ulkopuolella"
-    },
-    "set_temperature_comfort_band_violation": {
-      "message": "{violations}"
     },
     "run_optimization_no_prices": {
       "message": "Optimointia ei ajettu kohteelle {entry_ids}: sähkön hintaportaita oli saatavilla alle neljä"
@@ -572,13 +584,34 @@
       "message": "Optimointityöntekijä epäonnistui {cycles} peräkkäisellä kierroksella; viimeisin suunnitelma pysyy voimassa"
     },
     "update_failed": {
-      "message": "Virhe tietojen päivityksessä: {error}"
+      "message": "Virhe tietojen päivityksessä; tekninen tieto: {error}"
     },
     "tibber_auth_failed": {
-      "message": "Tibber hylkäsi määritetyn tunnuksen; todenna integraatio uudelleen: {error}"
+      "message": "Tibber hylkäsi määritetyn tunnuksen (HTTP {status}); todenna integraatio uudelleen."
     },
     "tibber_fetch_failed": {
-      "message": "Sähkön hintoja ei voitu hakea: {error}"
+      "message": "Sähkön hintoja ei voitu hakea; tekninen tieto: {error}"
+    },
+    "tibber_fetch_failed_no_token": {
+      "message": "Sähkön hintoja ei voitu hakea: Tibber-tunnusta ei ole määritetty."
+    },
+    "tibber_fetch_failed_http_status": {
+      "message": "Sähkön hintoja ei voitu hakea: Tibber-rajapinta vastasi HTTP-tilakoodilla {status}."
+    },
+    "tibber_fetch_failed_no_prices": {
+      "message": "Sähkön hintoja ei voitu hakea: Tibber ei palauttanut käyttökelpoisia hintoja."
+    },
+    "tibber_fetch_failed_no_homes": {
+      "message": "Sähkön hintoja ei voitu hakea: Tibber-tilillä ei ole kotia."
+    },
+    "tibber_fetch_failed_network": {
+      "message": "Sähkön hintoja ei voitu hakea: Tibberiin ei saatu yhteyttä verkon kautta."
+    },
+    "tibber_fetch_failed_entity_empty": {
+      "message": "Sähkön hintoja ei voitu hakea: hintaentiteetti on tyhjä."
+    },
+    "tibber_fetch_failed_entity_no_series": {
+      "message": "Sähkön hintoja ei voitu hakea: hintaentiteetti ei julkaise tämän päivän/huomisen sarjaa."
     },
     "debug_collect_inactive": {
       "message": "Heat Pump Optimizerin määrityskohteelle \"{entry_id}\" ei ole käynnissä virheenjäljityksen keräystä"
@@ -1941,7 +1974,35 @@
   "issues": {
     "price_feed_stale": {
       "title": "Sähkön hinnat ovat vanhentuneita",
-      "description": "Hintalähde ei toimittanut uusia hintoja ({error}). Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+      "description": "Hintalähde ei toimittanut uusia hintoja (tekninen tieto: {error}). Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+    },
+    "price_feed_stale_no_token": {
+      "title": "Sähkön hinnat ovat vanhentuneita",
+      "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-tunnusta ei ole määritetty. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+    },
+    "price_feed_stale_http_status": {
+      "title": "Sähkön hinnat ovat vanhentuneita",
+      "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-rajapinta vastasi HTTP-tilakoodilla {status}. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+    },
+    "price_feed_stale_no_prices": {
+      "title": "Sähkön hinnat ovat vanhentuneita",
+      "description": "Hintalähde ei toimittanut uusia hintoja: Tibber ei palauttanut käyttökelpoisia hintoja. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+    },
+    "price_feed_stale_no_homes": {
+      "title": "Sähkön hinnat ovat vanhentuneita",
+      "description": "Hintalähde ei toimittanut uusia hintoja: Tibber-tilillä ei ole kotia. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+    },
+    "price_feed_stale_network": {
+      "title": "Sähkön hinnat ovat vanhentuneita",
+      "description": "Hintalähde ei toimittanut uusia hintoja: Tibberiin ei saatu yhteyttä verkon kautta. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+    },
+    "price_feed_stale_entity_empty": {
+      "title": "Sähkön hinnat ovat vanhentuneita",
+      "description": "Hintalähde ei toimittanut uusia hintoja: hintaentiteetti on tyhjä. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
+    },
+    "price_feed_stale_entity_no_series": {
+      "title": "Sähkön hinnat ovat vanhentuneita",
+      "description": "Hintalähde ei toimittanut uusia hintoja: hintaentiteetti ei julkaise tämän päivän/huomisen sarjaa. Optimoija jatkaa suunnittelua viimeisimmillä julkaistuilla hinnoilla, jotka kattavat vielä nykyhetken. Kun ne loppuvat, optimoija muuttuu ei-saatavilla-tilaan, kunnes hinnat saapuvat uudelleen. Tämä ilmoitus poistuu itsestään heti, kun haku onnistuu."
     },
     "cop_degradation": {
       "title": "Lämpöpumpun hyötysuhde on laskenut",
@@ -1965,7 +2026,7 @@
     },
     "solve_worker_fallback": {
       "title": "Suunnittelu palasi hitaaseen prosessinsisäiseen ratkaisimeen",
-      "description": "Erillistä ratkaisinprosessia ei voitu käyttää, joten optimointi ajettiin Home Assistantin omassa tulkissa. Suunnitelma on oikea, mutta ratkaisu pitää tulkin lukkoa käynnissä ollessaan, joten Home Assistant voi tuntua hetkellisesti reagoimattomalta jokaisen optimoinnin aikana. Ilmoitettu syy oli: {cause}. Liitä tämä rivi ja loki raporttiin. Tämä ilmoitus poistuu, kun ratkaisu taas valmistuu erillisessä prosessissa."
+      "description": "Erillistä ratkaisinprosessia ei voitu käyttää, joten optimointi ajettiin Home Assistantin omassa tulkissa. Suunnitelma on oikea, mutta ratkaisu pitää tulkin lukkoa käynnissä ollessaan, joten Home Assistant voi tuntua hetkellisesti reagoimattomalta jokaisen optimoinnin aikana. Ilmoitettu syy, tekninen tieto: {cause}. Liitä tämä rivi ja loki raporttiin. Tämä ilmoitus poistuu, kun ratkaisu taas valmistuu erillisessä prosessissa."
     },
     "floor_return_silent": {
       "title": "Lattian paluuveden lämpötila-anturi ei raportoi",
@@ -2039,6 +2100,30 @@
       "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
       "description": "Tallennettuja mukavuusasetuksia ei voi kaikkia täyttää yhtä aikaa: {problem}. Versioon 5.1.7 asti termostaattikortin lämpötilan liukusäädin meni yhden asteen ylimmän hyväksyttävän lämpötilan yli ja tallensi minkä tahansa sille annetun arvon, joten yksi napautus sen ylimmällä lovella saattoi tallentaa tavoitteen kattoa korkeammaksi. Mikään ei ole rikki — optimoija hinnoittelee nämä rajat sen sijaan, että pakottaisi ne, joten suunnitelma jatkaa toimintaansa, vain pysyvästi hieman rikkoen rajaa, jota se ei voi koskaan täyttää. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
     },
+    "comfort_band_contradiction_min_above_target": {
+      "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
+      "description": "Kylmin hyväksyttävä lämpötila {minimum} °C on yli {target} °C:n tavoitteen. Ristiriitoja yhteensä: {count}. Versioon 5.1.7 asti termostaattikortin lämpötilan liukusäädin meni yhden asteen ylimmän hyväksyttävän lämpötilan yli ja tallensi minkä tahansa sille annetun arvon, joten yksi napautus sen ylimmällä lovella saattoi tallentaa tavoitteen kattoa korkeammaksi. Mikään ei ole rikki — optimoija hinnoittelee nämä rajat sen sijaan, että pakottaisi ne, joten suunnitelma jatkaa toimintaansa, vain pysyvästi hieman rikkoen rajaa, jota se ei voi koskaan täyttää. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
+    },
+    "comfort_band_contradiction_max_below_target": {
+      "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
+      "description": "Lämpimin hyväksyttävä lämpötila {maximum} °C on alle {target} °C:n tavoitteen. Ristiriitoja yhteensä: {count}. Versioon 5.1.7 asti termostaattikortin lämpötilan liukusäädin meni yhden asteen ylimmän hyväksyttävän lämpötilan yli ja tallensi minkä tahansa sille annetun arvon, joten yksi napautus sen ylimmällä lovella saattoi tallentaa tavoitteen kattoa korkeammaksi. Mikään ei ole rikki — optimoija hinnoittelee nämä rajat sen sijaan, että pakottaisi ne, joten suunnitelma jatkaa toimintaansa, vain pysyvästi hieman rikkoen rajaa, jota se ei voi koskaan täyttää. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
+    },
+    "comfort_band_contradiction_night_above_day": {
+      "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
+      "description": "Yöajan mukavuuslämpötila {night} °C on yli päiväajan {day} °C:n. Ristiriitoja yhteensä: {count}. Versioon 5.1.7 asti termostaattikortin lämpötilan liukusäädin meni yhden asteen ylimmän hyväksyttävän lämpötilan yli ja tallensi minkä tahansa sille annetun arvon, joten yksi napautus sen ylimmällä lovella saattoi tallentaa tavoitteen kattoa korkeammaksi. Mikään ei ole rikki — optimoija hinnoittelee nämä rajat sen sijaan, että pakottaisi ne, joten suunnitelma jatkaa toimintaansa, vain pysyvästi hieman rikkoen rajaa, jota se ei voi koskaan täyttää. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
+    },
+    "comfort_band_contradiction_day_window_empty": {
+      "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
+      "description": "Lämmityspäivä alkaisi klo {start}:00 ja päättyisi klo {end}:00, jolloin päiväjaksoa ei jäisi lainkaan. Ristiriitoja yhteensä: {count}. Versioon 5.1.7 asti termostaattikortin lämpötilan liukusäädin meni yhden asteen ylimmän hyväksyttävän lämpötilan yli ja tallensi minkä tahansa sille annetun arvon, joten yksi napautus sen ylimmällä lovella saattoi tallentaa tavoitteen kattoa korkeammaksi. Mikään ei ole rikki — optimoija hinnoittelee nämä rajat sen sijaan, että pakottaisi ne, joten suunnitelma jatkaa toimintaansa, vain pysyvästi hieman rikkoen rajaa, jota se ei voi koskaan täyttää. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
+    },
+    "comfort_band_contradiction_day_outside_band": {
+      "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
+      "description": "Päiväajan mukavuuslämpötila {value} °C on mukavuusalueen {minimum}-{maximum} °C ulkopuolella. Ristiriitoja yhteensä: {count}. Versioon 5.1.7 asti termostaattikortin lämpötilan liukusäädin meni yhden asteen ylimmän hyväksyttävän lämpötilan yli ja tallensi minkä tahansa sille annetun arvon, joten yksi napautus sen ylimmällä lovella saattoi tallentaa tavoitteen kattoa korkeammaksi. Mikään ei ole rikki — optimoija hinnoittelee nämä rajat sen sijaan, että pakottaisi ne, joten suunnitelma jatkaa toimintaansa, vain pysyvästi hieman rikkoen rajaa, jota se ei voi koskaan täyttää. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
+    },
+    "comfort_band_contradiction_night_outside_band": {
+      "title": "Mukavuuslämpötilasi ovat ristiriidassa keskenään",
+      "description": "Yöajan mukavuuslämpötila {value} °C on mukavuusalueen {minimum}-{maximum} °C ulkopuolella. Ristiriitoja yhteensä: {count}. Versioon 5.1.7 asti termostaattikortin lämpötilan liukusäädin meni yhden asteen ylimmän hyväksyttävän lämpötilan yli ja tallensi minkä tahansa sille annetun arvon, joten yksi napautus sen ylimmällä lovella saattoi tallentaa tavoitteen kattoa korkeammaksi. Mikään ei ole rikki — optimoija hinnoittelee nämä rajat sen sijaan, että pakottaisi ne, joten suunnitelma jatkaa toimintaansa, vain pysyvästi hieman rikkoen rajaa, jota se ei voi koskaan täyttää. Mitään ei ole muutettu puolestasi: kumpi kahdesta luvusta on väärä, on sinun päätettävissäsi. Korjaa ne lämpötila-asetuksissa, niin tämä ilmoitus poistuu seuraavalla kierroksella."
+    },
     "dhw_setpoint_below_disinfection": {
       "title": "Lämpöpumpun lämpimän veden asetusarvo on määritettyä lämpötilaa alempana",
       "fix_flow": {
@@ -2069,11 +2154,15 @@
     },
     "pump_write_ignored": {
       "title": "Lämpöpumppu ei pidä optimoijan kirjoittamaa asetusta",
-      "description": "Optimoija kirjoitti arvon lämpöpumpulle ja kirjoitti sen uudelleen, ja pumppu lukee yhä jotain muuta: {detail}. Kun Optimoija aktiivinen on päällä, optimoija on pumpun ainoa kirjoittaja: se lähettää arvon uudelleen viiden minuutin välein, ja tämä ilmoitus poistuu heti, kun pumppu pitää sen. Muuttaaksesi pumppua käsin kytke ensin Optimoija aktiivinen pois. Jos kukaan ei muuttanut sitä, tarkista, että pumpun entiteetti hyväksyy arvon (sen alue, pilviyhteys, paikallinen avain, kirjoitusoikeudet)."
+      "description": "Optimoija kirjoitti arvon lämpöpumpulle ja kirjoitti sen uudelleen, ja pumppu lukee yhä jotain muuta: {entity} lukee arvoa {observed}, vaikka optimoija asetti sen arvoon {value}. Kun Optimoija aktiivinen on päällä, optimoija on pumpun ainoa kirjoittaja: se lähettää arvon uudelleen viiden minuutin välein, ja tämä ilmoitus poistuu heti, kun pumppu pitää sen. Muuttaaksesi pumppua käsin kytke ensin Optimoija aktiivinen pois. Jos kukaan ei muuttanut sitä, tarkista, että pumpun entiteetti hyväksyy arvon (sen alue, pilviyhteys, paikallinen avain, kirjoitusoikeudet)."
     },
     "store_version": {
       "title": "Tallennettua oppimista ei voitu lukea",
-      "description": "Optimoijan tallennettua dataa {store} ei voi lukea: {detail}. Tässä julkaisussa ei ole sille migraatiota, joten kyseinen osa opitusta alkaa uudelleen oletuksista. Näin käy, kun vanhempi versio asennetaan uudemman päälle tai uudempi, joka muutti tietojen tallennustapaa. Mitään ei tarvitse tehdä, jotta optimoija jatkaa toimintaansa. Jos tiedot tallensi uudempi versio, ne jätetään ennalleen eikä tämä versio tallenna niiden päälle mitään: asenna uudempi versio uudelleen saadaksesi ne takaisin tai, jos haluat pitää tämän version, poista tiedosto {store} .storage-kansiosta ja käynnistä uudelleen."
+      "description": "Optimoijan tallennettua dataa {store} ei voi lukea: se tallennettiin versiossa {stored} ja tämä julkaisu lukee versiota {reads}. Tässä julkaisussa ei ole sille migraatiota, joten kyseinen osa opitusta alkaa uudelleen oletuksista. Näin käy, kun vanhempi versio asennetaan uudemman päälle tai uudempi, joka muutti tietojen tallennustapaa. Mitään ei tarvitse tehdä, jotta optimoija jatkaa toimintaansa. Jos tiedot tallensi uudempi versio, ne jätetään ennalleen eikä tämä versio tallenna niiden päälle mitään: asenna uudempi versio uudelleen saadaksesi ne takaisin tai, jos haluat pitää tämän version, poista tiedosto {store} .storage-kansiosta ja käynnistä uudelleen."
+    },
+    "store_version_newer": {
+      "title": "Tallennettua oppimista ei voitu lukea",
+      "description": "Optimoijan tallennettua dataa {store} ei voi lukea: sen tallensi tätä uudempi julkaisu. Tässä julkaisussa ei ole sille migraatiota, joten kyseinen osa opitusta alkaa uudelleen oletuksista. Näin käy, kun vanhempi versio asennetaan uudemman päälle tai uudempi, joka muutti tietojen tallennustapaa. Mitään ei tarvitse tehdä, jotta optimoija jatkaa toimintaansa. Jos tiedot tallensi uudempi versio, ne jätetään ennalleen eikä tämä versio tallenna niiden päälle mitään: asenna uudempi versio uudelleen saadaksesi ne takaisin tai, jos haluat pitää tämän version, poista tiedosto {store} .storage-kansiosta ja käynnistä uudelleen."
     },
     "quiet_silent_not_enforced": {
       "title": "Äänettömiä jaksoja ei panna täytäntöön",

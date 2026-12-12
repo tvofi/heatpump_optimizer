@@ -1,3 +1,44 @@
+## v10.4.2
+
+**Patch stamp: 6 merges since v10.4.1: the hot-water leg minimum is raised by an approach time learned per install, and failure messages are translated into the user's language instead of splicing English text.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4224 The optimizer learns, per install, how long the pump takes to bring the supply temperature up to the tank at the start of a hot-water charge, and raises the hot-water leg minimum by that approach so a short charge is not cut before it delivers heat (#3529). It rides the existing hot-water leg minimum: with *mode_leg_dhw_min_minutes* at 0 it stays off, and there is no new setting. An install that never learns an approach behaves as before.
+- #4222 Known failure causes (update failed, Tibber sign-in and fetch failures and the like) are shown as a sentence in the user's language (en, sv, de, da, fi, nb) with the numbers or entity ids filled in, instead of splicing the English cause into a translated message. An unrecognised cause keeps its English text behind a fixed "technical detail" mark (#3798).
+
+### Evidence, tests and tooling
+
+- #4248 The staleness guard on input readings is pinned by tests at every place the coordinator reads one, so a stale hot-water, buffer, power or energy reading can no longer reach the plan as current unnoticed.
+- #4203 The governance self-test job on main runs inside its time limit.
+- #4234 Main's measured self-test reads are absorbed into the scoped-CI table.
+- #4235 Delivery-status rows recorded for the previous window's merges.
+
+## v10.4.1
+
+**Patch stamp: 8 merges since v10.4.0: a hot-water charge the pump starts after a restart is no longer cut by the first heating write, the hot-water draw learner books each charge episode by the heat counter, the lower setpoint stays within the maximum temperature, and a refused what-if never shows server English.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4223 A hot-water charge the pump started on its own after a restart is no longer cut by the first plan's heating write (#3529). A new optional input, *Duty under way*, takes the pump's operating-state sensor; with *Pump duty control* at Control and hot water planned, such a charge is kept for the shortest hot-water leg and ends as soon as the sensor leaves hot water. Installs without the sensor behave as before.
+- #4173 The hot-water draw learner books each charge episode's draw by the heat counter's energy balance, so the start dip of a charge the plan never flagged is no longer learned as a draw (#3769). Without a heat counter that sees hot water it books as before.
+- #4148 On two-zone plants the published lower-zone setpoint (`lower_floor_setpoint`) no longer reads up to 1.0 K above the configured maximum temperature; both zones map the one power schedule onto the minimum-to-maximum range. Display only: the plan and the values written to the pump do not change.
+- #4237 A refused what-if simulation never shows the server's English text in the card (#3798); a solve failure with no message is refused like every other solve failure, in the user's language.
+
+### Documentation
+
+- #4246 `docs/configuration.md` gains *A mode select you built yourself*: how a mode `select` built in ESPHome or a template is read today (part 1 of 2 for #4243).
+
+### Evidence, tests and tooling
+
+- #4241 The dependency graph is submitted on the daily run too, after its check, so a lost push event costs at most one red check.
+- #4231 Every mutation site in `comfort_band.py` is killed and pinned by boundary tests.
+- #4245 The owner replay CPU budget is re-derived over the two solver changes that raised it, and the replay job's time limit moves to 79 minutes.
+
 ## v10.4.0
 
 **Minor stamp: 3 merges since v10.3.1: the optimizer carries a priced second heat source (the first part of the hybrid-source request, #4001), a refused system-identification cause shown in the user's language, and the feature tests back under their frozen size.**

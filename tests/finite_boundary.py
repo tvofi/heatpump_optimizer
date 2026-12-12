@@ -289,6 +289,10 @@ def _healthy_payloads() -> dict[str, dict]:
     from heatpump_optimizer import duty_switch
     duty_switch.record_for(coord).learner.directions["dhw_space"].book(
         _dt.datetime(2026, 1, 1, 12, 0, 0, tzinfo=_dt.timezone.utc), True, 480.0)
+    # The learned hot-water approach's record (R11-OUTSIDE-DHW-APPROACH-LEARNER): samples, flag, tally.
+    from heatpump_optimizer import dhw_approach
+    duty_switch.record_for(coord).learner.approach = dhw_approach.Approach(
+        (dhw_approach.Sample(12.0, True, False),), True, 1)
     run(duty_switch._persist(duty_switch.record_for(coord)))
     from heatpump_optimizer import off_restore
     _off = run(off_restore._armed_record(coord.hass, coord.entry))
@@ -1348,6 +1352,8 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(arbiter._persist(coord))
     duty = importlib.import_module("heatpump_optimizer.duty_switch")
     duty.record_for(coord).learner.directions["dhw_space"].book(t0, True, 480.0)
+    approach = importlib.import_module("heatpump_optimizer.dhw_approach")
+    duty.record_for(coord).learner.approach = approach.Approach((approach.Sample(12.0, True, False),), True, 1)
     run(duty._persist(duty.record_for(coord)))
     off = importlib.import_module("heatpump_optimizer.off_restore")
     held = run(off._armed_record(coord.hass, coord.entry))
@@ -3080,10 +3086,11 @@ def _version_arm(by_name) -> None:
         reads.append(self)
         return await real_load(self)
 
-    def _surfaced(coord, key: str) -> tuple[bool, bool]:
+    def _surfaced(coord, key: str, newer: bool) -> tuple[bool, bool]:
         warned = any(lvl >= logging.WARNING and key in msg for lvl, msg in seen)
         issued = any(
-            kw.get("translation_key") == "store_version"
+            # #3798: a newer document's sentence is its own key; an older one keeps store_version.
+            kw.get("translation_key") == ("store_version_newer" if newer else "store_version")
             and kw.get("translation_placeholders", {}).get("store") == key
             for _d, _i, kw in getattr(coord.hass, "issues", None) or []
         )
@@ -3146,7 +3153,7 @@ def _version_arm(by_name) -> None:
                     asyncio.run(st.async_save(healthy))
                     if key not in _storage._DISK:
                         overwritten.append(f"{name}@reload:unsaved")
-                warned, issued = _surfaced(coord, key)
+                warned, issued = _surfaced(coord, key, lag < 0)
                 # One below a store with its own migration is that migration's,
                 # no mismatch: it surfaces nothing. features.py pins what it migrates to.
                 migrated = lag == 1 and type(stores[key])._async_migrate_func is not (

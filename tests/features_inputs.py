@@ -1534,4 +1534,66 @@ R.check(
 )
 
 
+R.section("a stale reading keeps its value and withholds its ok_value, at every coordinator site (R11-D3-PINS-ok-value)")
+
+import re as _ov_re  # noqa: E402
+from pathlib import Path as _OvPath  # noqa: E402
+
+_OV_NOW = datetime(2026, 1, 10, 12, 0, tzinfo=UTC)
+#: Every key ``coordinator.py`` reads ``ok_value`` from, by the read it takes:
+#: dhw and buffer through the ``dhw``/``buffer`` readings, the rest inline.
+_OV_KEYS = {
+    _in_const.CONF_DHW_TEMP_ENTITY: ("read", "45.0", "°C"),
+    _in_const.CONF_BUFFER_TANK_TEMP_ENTITY: ("read", "40.0", "°C"),
+    _in_const.CONF_VALVE_OUTLET_TEMP_ENTITY: ("read", "38.0", "°C"),
+    _in_const.CONF_WOOD_TANK_TOP_ENTITY: ("read", "75.0", "°C"),
+    _in_const.CONF_WOOD_TANK_BOTTOM_ENTITY: ("read", "50.0", "°C"),
+    _in_const.CONF_POWER_ENTITY: ("read_power_kw", "2.0", "kW"),
+    _in_const.CONF_HOUSE_POWER_ENTITY: ("read_power_kw", "1.5", "kW"),
+    _in_const.CONF_ENERGY_ENTITY: ("read", "1234.5", "kWh"),
+}
+_OV_SRC = (_OvPath(__file__).resolve().parents[1]
+           / "custom_components/heatpump_optimizer/coordinator.py").read_text()
+_OV_LINES = [ln for ln in _OV_SRC.splitlines() if "ok_value" in ln]
+_OV_INLINE = _ov_re.compile(r"\.(read|read_power_kw)\((CONF_\w+)\)\.ok_value")
+_OV_SITES = {(m.group(1), getattr(_in_const, m.group(2))) for ln in _OV_LINES for m in _OV_INLINE.finditer(ln)}
+
+
+def _ov_read(key, age_minutes):
+    """A read of ``key`` from a polling source (re-reported ten minutes after its last change), ``age_minutes`` old.
+
+    Polling, because a power or energy source seen only on change is unbounded
+    (``INPUT_ON_CHANGE_MAX_AGE_MINUTES``) and could never be stale.
+    """
+    how, value, unit = _OV_KEYS[key]
+    hass = FakeHass({"sensor.x": FakeState(
+        value, last_updated=minutes_ago(age_minutes + 10.0, _OV_NOW),
+        last_reported=minutes_ago(age_minutes, _OV_NOW), unit=unit)})
+    return getattr(_InReader(hass, {key: "sensor.x"}, now=lambda: _OV_NOW), how)(key)
+
+
+_OV_FRESH = {k: _ov_read(k, 1.0) for k in _OV_KEYS}
+#: Aged an hour past the limit the read itself applies (``age_limit_for``).
+_OV_STALE = {k: _ov_read(k, (r.max_age_minutes or 0.0) + 60.0) for k, r in _OV_FRESH.items()}
+R.check(
+    "census precondition: every coordinator ok_value line is a dhw/buffer reading or an inline read of a "
+    "census key by the census's read, and every census key's read applies an age limit",
+    all(_OV_INLINE.search(ln) or _ov_re.search(r"\b(dhw|buffer)\.ok_value", ln) for ln in _OV_LINES)
+    and all(k in _OV_KEYS and _OV_KEYS[k][0] == how for how, k in _OV_SITES)
+    and all(isinstance(r.max_age_minutes, float) for r in _OV_FRESH.values()),
+    f"lines {_OV_LINES} sites {_OV_SITES}",
+)
+R.check(
+    "a reading past its age limit is stale, keeps its value, and its ok_value is None, on every key the "
+    "coordinator reads ok_value from (R11-D3-PINS-ok-value)",
+    all(r.stale and r.value is not None and r.ok_value is None for r in _OV_STALE.values()),
+    {k: (r.problem, r.value, r.ok_value) for k, r in _OV_STALE.items()},
+)
+R.check(
+    "null control: a fresh reading on the same keys is ok and its ok_value equals its value",
+    all(r.ok and r.ok_value is not None and r.ok_value == r.value for r in _OV_FRESH.values()),
+    {k: (r.problem, r.value, r.ok_value) for k, r in _OV_FRESH.items()},
+)
+
+
 sys.exit(R.close("FEATURE CHECKS (inputs)"))
