@@ -3232,6 +3232,20 @@ R.check(
     "de.json:comfort_band_min_above_target" in _sp_bare_templates(_sp_bare),
     f"{_sp_bare_templates(_sp_bare)}",
 )
+# Every shipped translation is a seam of the rule, not a literal pair: each one,
+# its comfort_band_contradiction description made bare, is refused by name.
+_SP_TRANSLATED = sorted(set(_SP_DOCS) - {"strings.json", "en.json"})
+_sp_bare_each = {}
+for _sp_n in _SP_TRANSLATED:
+    _sp_one = _fl_json.loads(_fl_json.dumps(_SP_DOCS))
+    _sp_one[_sp_n]["issues"]["comfort_band_contradiction"]["description"] = "{problem}"
+    _sp_bare_each[_sp_n] = f"{_sp_n}:comfort_band_contradiction" in _sp_bare_templates(_sp_one)
+R.check(
+    "null control: the bare-template rule refuses a bare comfort_band_contradiction in each "
+    "translation the package ships, every one but en",
+    len(_SP_TRANSLATED) == len(_SP_DOCS) - 2 and _SP_TRANSLATED and all(_sp_bare_each.values()),
+    f"{_sp_bare_each}",
+)
 _SP_CAUSE_KEPT = {k for k, slot in _sp_marked(_SP_DOCS) if slot == "error"}
 
 
