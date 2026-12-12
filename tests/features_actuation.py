@@ -1656,8 +1656,9 @@ _MS_MATRIX = {
     (1.5, 0.1): (0.75, [False, False, False, True]),
     (1.5, 0.4): (0.75, [False, False, False, True]),
     (0.0, None): (0.1, [True, True, True, True]),
-    (0.0, 0.1): (0.125, [True, True, True, True]),
-    (0.0, 0.4): (0.5, [False, False, False, True]),
+    (0.0, 0.1): (0.1, [True, True, True, True]),
+    (0.0, 0.4): (0.1, [True, True, True, True]),
+    (0.0, 2.0): (0.1, [True, True, True, True]),
 }
 _ms_seen = {}
 for (_ms_min, _ms_idle) in _MS_MATRIX:
@@ -1668,15 +1669,57 @@ R.check(
     "the meter's running threshold over configured minimum {0.5, 0.8, 1.5 kW, unset} x learned "
     "idle {absent, 0.1 kW, 0.4 kW, at or over the minimum}: a 0.40 kW standby learned as idle is no "
     "run on a 0.5 or 0.8 kW minimum (threshold IDLE_MARGIN x idle = 0.5 kW), an idle learned at or "
-    "over the minimum is capped there, so a draw at the minimum still runs; null: with no idle learned, or one under the threshold's margin, the "
-    "threshold is on_threshold_kw bit for bit, and a 1.5 kW minimum reads as before",
+    "over the minimum is capped there, so a draw at the minimum still runs; with no minimum nothing caps "
+    "the raise, so none is taken (verdict/4226 9dfb3559); null: with no idle learned, one under the threshold's margin, or no "
+    "minimum, the threshold is on_threshold_kw bit for bit, and a 1.5 kW minimum reads as before",
     _ms_seen == _MS_MATRIX
     and all(_mr_dr.meter_on_kw(_ms_draw(i), _ms_params(m)) == _ms_on_kw(_ms_params(m))
-            for (m, i) in _MS_MATRIX if i is None or m == 1.5 or (m, i) in ((0.5, 0.1), (0.8, 0.1)))
+            for (m, i) in _MS_MATRIX if i is None or m in (0.0, 1.5) or (m, i) in ((0.5, 0.1), (0.8, 0.1)))
     and _mr_dr.meter_on_kw(None, _ms_params(0.8)) == _ms_on_kw(_ms_params(0.8)),
     f"{_ms_seen}",
 )
 
+
+def _ms_folded(min_kw, kw, plan_idle):
+    """(learned idle, threshold, ``kw`` counted a run) after ``MIN_IDLE`` folds of
+    ``kw`` with the plan asking nothing: held at the gate on a flow set-point, or
+    marked ``plan_idle`` (every other surface)."""
+    d, p = _mr_dr.DrawRange(), _ms_params(min_kw)
+    span = _mr_dr.Span(0.0, 300.0, plan_idle=True) if plan_idle else None
+    for _ in range(_mr_dr.MIN_IDLE):
+        _mr_dr.fold(d, kw, (0.0, 0.0), p, frozen=False, distorted=False, defrost=False,
+                    command=None if plan_idle else _SW_GATE, span=span)
+    thr = _mr_dr.meter_on_kw(d, p)
+    return d.idle_kw(), round(thr, 6), _ms_wear.compressor_running(None, kw, thr, False)
+
+
+#: (minimum: none 0.0 / 0.8 / the default 1.0, metered kW: a pump running on its own
+#: 2.0 / a standby 0.4, plan_idle surface) -> what ``_ms_folded`` returns.
+_MS_FOLD = {
+    (0.0, 2.0, False): (2.0, 0.1, True),
+    (0.0, 0.4, False): (0.4, 0.1, True),
+    (0.0, 2.0, True): (None, 0.1, True),
+    (0.0, 0.4, True): (None, 0.1, True),
+    (0.8, 2.0, False): (2.0, 0.8, True),
+    (0.8, 0.4, False): (0.4, 0.5, False),
+    (0.8, 2.0, True): (None, 0.4, True),
+    (0.8, 0.4, True): (0.4, 0.5, False),
+    (1.0, 2.0, False): (2.0, 1.0, True),
+    (1.0, 0.4, False): (0.4, 0.5, False),
+    (1.0, 2.0, True): (None, 0.5, True),
+    (1.0, 0.4, True): (0.4, 0.5, False),
+}
+_ms_fold_seen = {row: _ms_folded(*row) for row in _MS_FOLD}
+R.check(
+    "census of the learned threshold through fold over minimum {none, 0.8 kW, default 1.0 kW} x "
+    "surface {flow set-point held at the gate, plan_idle} x meter {pump running on its own at "
+    "2.0 kW, 0.4 kW standby}: a pump running on its own is counted on every row, at no minimum too, "
+    "where the gate learner takes its draw as idle (verdict/4226 9dfb3559); a 0.4 kW standby is no "
+    "run wherever a minimum bounds the raise; null: at no minimum the threshold is on_threshold_kw",
+    _ms_fold_seen == _MS_FOLD
+    and all(t == _ms_on_kw(_ms_params(m)) for (m, _k, _s), (_i, t, _r) in _ms_fold_seen.items() if m == 0.0),
+    f"{_ms_fold_seen}",
+)
 
 def _ms_signal(extra, idle_kw, reading_kw="0.4"):
     """The start counter's running class of one meter reading, read through the

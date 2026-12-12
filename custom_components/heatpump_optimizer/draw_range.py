@@ -751,17 +751,19 @@ def meter_on_kw(draw: DrawRange | None, params: Any) -> float:
     ``thermal_model.on_threshold_kw``, raised to ``IDLE_MARGIN`` times the
     learned idle draw (``DrawRange.idle_kw``) where the pump's own standby sits
     above it -- a standby is not a start -- but never above a configured
-    minimum: a pump at its modulation floor is running. With no idle learned,
-    or one at or under the threshold's margin, ``on_threshold_kw`` stands bit
-    for bit. The one threshold the start counter's signal
-    (``running_signal.source``) and the arbiter's ledger (``ran_kw``) read.
+    minimum: a pump at its modulation floor is running. A minimum of 0 caps
+    the raise at nothing, as a pump that runs on its own while the gate is
+    held folds its running draw in as idle (``is_idle_reading``). With no idle
+    learned, one at or under the threshold's margin, or no minimum,
+    ``on_threshold_kw`` stands bit for bit. The one threshold the start
+    counter's signal (``running_signal.source``) and the arbiter's ledger
+    (``ran_kw``) read.
     """
     threshold = float(on_threshold_kw(params))
     idle = None if draw is None else draw.idle_kw()
     if idle is None:
         return threshold
-    standby, cfg_min = IDLE_MARGIN * idle, float(params.min_electrical_power)
-    return max(threshold, min(standby, cfg_min) if cfg_min > 0.0 else standby)
+    return max(threshold, min(IDLE_MARGIN * idle, float(params.min_electrical_power)))
 
 
 def running_kw(draw: DrawRange | None, drawn_kw: float) -> float:
