@@ -6,3 +6,4 @@
 1797097527 DONE returned: Fix review: merge ac21fcb4 with pending-ci, probe/rev-4255-2c0358a1 64487da9
 1797108903 HB alive
 1797108918 CKPT setup, packet, body read snapshot 81dac0878ed1
+1797109004 CKPT figures re-derived: blocks, lang_subsets, d12-cells ledger snapshot 5c4fe5466aed
