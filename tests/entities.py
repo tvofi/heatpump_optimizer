@@ -12020,7 +12020,7 @@ _ut_planted["services.py"] = _UT_PY["services.py"].replace(
 _ut_planted["debugger.py"] = _UT_PY["debugger.py"].replace('translation_key="debug_collect_inactive"',
                                                            'translation_key="planted_unknown_key"')
 _ut_planted["coordinator.py"] = _UT_PY["coordinator.py"].replace(
-    '_raise_update_failed("update_failed", f"Error updating data: {err}"',
+    '_raise_update_failed("update_failed", f"Error updating data; technical detail: {err}"',
     '_raise_update_failed("update_failed", f"Planted: nothing was changed: {err}"', 1)
 R.check("null control: the factory reset's merge-base fallback ('nothing was changed'), a key the catalogue lacks and "
         "a planted message passed through _raise_update_failed are three findings",
@@ -17618,8 +17618,9 @@ _band_issues = [
 R.check(
     "a stored contradiction raises a repair issue instead",
     len(_band_issues) == 1
-    and _band_issues[0][2].get("translation_key") == "comfort_band_contradiction"
-    and "23" in _band_issues[0][2]["translation_placeholders"]["problem"],
+    # #3798: the first contradiction's own variant, its numbers as digits.
+    and _band_issues[0][2].get("translation_key") == "comfort_band_contradiction_max_below_target"
+    and _band_issues[0][2]["translation_placeholders"].get("maximum") == "23",
     str(_band_issues),
 )
 # Same reload shape as the lower-floor notice: correcting the band writes

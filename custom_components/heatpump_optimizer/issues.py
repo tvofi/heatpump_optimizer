@@ -35,10 +35,12 @@ def set_issue(
     persistent: bool = False,
     placeholders: dict[str, str] | None = None,
     data: dict[str, Any] | None = None,
+    translation_key: str | None = None,
 ) -> None:
     """Raise or clear one repair: the writer every pure finding feeds.
 
-    Its ``translation_key`` is its ``issue_id``, its severity a warning;
+    Its ``translation_key`` is its ``issue_id`` unless one is named (a
+    variant of the issue's text), its severity a warning;
     called each cycle, since creating an existing issue updates it and
     deleting an absent one does nothing.
     """
@@ -48,7 +50,7 @@ def set_issue(
     kwargs: dict[str, Any] = {
         "is_fixable": fixable,
         "severity": ir.IssueSeverity.WARNING,
-        "translation_key": issue_id,
+        "translation_key": translation_key or issue_id,
         "translation_placeholders": placeholders or {},
     }
     if persistent:
@@ -67,7 +69,8 @@ def clear_issue(hass: Any, issue_id: str) -> None:
 
 
 def note_price_outage(
-    hass: Any, reason: str, cycles: int, exc_info: bool, covering: list[float] | bool
+    hass: Any, reason: str, cycles: int, exc_info: bool, covering: list[float] | bool,
+    stale: tuple[str, dict[str, str]] | None = None,
 ) -> bool:
     """Log one failed price fetch, raise its repair, and say whether planning goes on.
 
@@ -75,7 +78,9 @@ def note_price_outage(
     do, or for a refused token). While they do, planning goes on and the failure
     is a warning plus the ``price_feed_stale`` repair; otherwise the update fails
     and it is an error. ``cycles`` counts this one: only an outage's first cycle
-    logs above DEBUG (D10-09).
+    logs above DEBUG (D10-09). ``stale`` is the repair's translation key and
+    placeholders for the failure's class (#3798); without it, the marked
+    ``price_feed_stale`` text shows ``reason``.
     """
     bridged = bool(covering)
     if cycles > 1:
@@ -85,5 +90,6 @@ def note_price_outage(
     else:
         _LOGGER.error("%s", reason, exc_info=exc_info)
     if bridged:  # once raised it stays through the failed update; recovery clears it
-        set_issue(hass, "price_feed_stale", True, placeholders={"error": reason})
+        key, placeholders = stale or ("price_feed_stale", {"error": reason})
+        set_issue(hass, "price_feed_stale", True, placeholders=placeholders, translation_key=key)
     return bridged

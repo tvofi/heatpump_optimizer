@@ -18,6 +18,10 @@ The spans here:
 - R11-OUTSIDE-START-APPROACH (#3907): a run's first steps draw what the
   pump draws (``approach``, ``runs.received``, ``draw_range``).
 
+- R11-D12-CAUSE-LANGUAGE-POLICY (#3798): each failure class's translation key
+  and placeholder values, through ``price_model``, ``comfort_band`` and
+  ``solve_gate`` (with the store's and the pump arbiter's repairs).
+
 The span 'R11 seam actuation writes' (#3897) drives each write rail the step
 tick added, at its own branch, through ``pump_arbiter`` and ``freq_control``.
 """
@@ -4156,6 +4160,445 @@ R.check(
     f"_best_runs {_orr_best_calls}, re-solve None {_orr_rr_none}",
 )
 
+R.section("R11-D12-CAUSE-LANGUAGE-POLICY: each failure class keys its own sentence, digits only (#3798)")
+# Every known failure class driven through its producer and read for its key
+# and placeholder VALUES in every catalogue; tests/features_surface.py's #3798
+# span holds the barrier over the marked templates. Fixtures built here.
+import string as _cl_string  # noqa: E402
+import re as _cl_re  # noqa: E402
+from pathlib import Path as _ClPath  # noqa: E402
+import heatpump_optimizer as _cl_integ  # noqa: E402
+from harness import ha_setup_entry as _cl_setup_entry  # noqa: E402
+
+_CL_PKG = _ClPath("custom_components/heatpump_optimizer")
+_CL_DOCS = {_p.name: json.loads(_p.read_text(encoding="utf-8"))
+            for _p in [_CL_PKG / "strings.json", *sorted((_CL_PKG / "translations").glob("*.json"))]}
+_CL_MARK = {"strings.json": "technical detail", "en.json": "technical detail",
+            "sv.json": "teknisk detalj", "de.json": "technisches Detail",
+            "da.json": "teknisk detalje", "nb.json": "teknisk detalj", "fi.json": "tekninen tieto"}
+
+
+def _cl_fields(message):
+    return {f for _, f, _, _ in _cl_string.Formatter().parse(message) if f}
+
+
+def _cl_templates(docs):
+    """{key: {file: text}} over every exception message and issue description."""
+    out = {}
+    for name, doc in docs.items():
+        for sec, field in (("exceptions", "message"), ("issues", "description")):
+            for key, v in (doc.get(sec) or {}).items():
+                if isinstance(v, dict) and isinstance(v.get(field), str):
+                    out.setdefault(key, {})[name] = v[field]
+    return out
+
+
+def _cl_marked(key, slot):
+    """Whether every catalogue writes '<its mark>: {slot}' in ``key``'s text."""
+    texts = _CL_TPL.get(key, {})
+    return len(texts) == len(_CL_DOCS) and all(f"{_CL_MARK[n]}: {{{slot}}}" in t for n, t in texts.items())
+
+
+def _cl_seed_prices(hass, entity_id="sensor.prices", hours=48, base=0.5):
+    """A Nord-Pool-style sensor with ``hours`` fresh hourly rows."""
+    now = _sa_dt.now().replace(minute=0, second=0, microsecond=0)
+    hass.states.set(entity_id, FakeState(str(base), attributes={"raw_today": [
+        {"start": (now + timedelta(hours=h)).isoformat(), "value": round(base + 0.1 * (h % 4), 3)}
+        for h in range(hours)]}))
+
+# -- R11-D12-CAUSE-LANGUAGE-POLICY (#3798, option A): every known failure class
+# is driven through its producer and read for its key and placeholder VALUES.
+# A key that exists, filled with English, passes a check of names alone, so a
+# known class's values must hold no letter (an entity id and the pump's two
+# state values excepted); the raw fallback's slot must be marked.
+import aiohttp as _cl_aiohttp  # noqa: E402
+import logging as _cl_logging  # noqa: E402
+from datetime import timezone as _cl_tz  # noqa: E402
+from heatpump_optimizer import comfort_band as _cl_band, const as _cl_const  # noqa: E402
+from heatpump_optimizer import price_model as _cl_pm, pump_arbiter as _cl_pump  # noqa: E402
+from heatpump_optimizer import solve_gate as _cl_gate, store as _cl_store  # noqa: E402
+from heatpump_optimizer import coordinator as _cl_cmod  # noqa: E402
+
+_CL_TPL = _cl_templates(_CL_DOCS)
+_CL_LETTER = _cl_re.compile(r"[^\W\d_]")
+
+
+def _cl_rendered(key, ph):
+    """Why ``key`` filled with ``ph`` is not one placeholder set in every catalogue ("" when it is)."""
+    texts = _CL_TPL.get(key, {})
+    if set(texts) != set(_CL_DOCS):
+        return f"{key} in {sorted(texts)}"
+    bad = [n for n, t in texts.items() if _cl_fields(t) != set(ph)]
+    return f"{key}: {bad} name {[sorted(_cl_fields(texts[n])) for n in bad]}, given {sorted(ph)}" if bad else ""
+
+
+class _ClResp:
+    def __init__(self, status, payload):
+        self.status, self._payload = status, payload
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def json(self):
+        return self._payload
+
+
+class _ClSession:
+    def __init__(self, *replies):
+        self.replies = list(replies)
+
+    def post(self, *args, **kwargs):
+        return _ClResp(*self.replies.pop(0))
+
+
+_CL_TIB = {_cl_const.CONF_TIBBER_TOKEN: "t"}
+_CL_ENT = {_cl_const.CONF_PRICE_SOURCE: _cl_const.PRICE_SOURCE_ENTITY, _cl_const.CONF_PRICE_ENTITY: "sensor.p"}
+_cl_err = {"errors": [{"message": "x"}]}
+_cl_nohome = {"data": {"viewer": {"homes": []}}}
+_CL_CASES = (
+    # (label, config, session replies, entity state, verdict, class, placeholders, the English text byte for byte)
+    ("no token", {}, (), None, "fail", "no_token", {}, "No Tibber token configured"),
+    ("401", _CL_TIB, ((401, None),), None, "reauth", "auth", {"status": "401"},
+     "Tibber refused the token (HTTP 401); reauthentication started"),
+    ("403 on the fallback query", _CL_TIB, ((200, None), (403, None)), None, "reauth", "auth", {"status": "403"},
+     "Tibber refused the token (HTTP 403); reauthentication started"),
+    ("500", _CL_TIB, ((500, None),), None, "fail", "http_status", {"status": "500"}, "Tibber API error: 500"),
+    ("503 on the fallback query", _CL_TIB, ((200, _cl_nohome), (503, None)), None, "fail", "http_status",
+     {"status": "503"}, "No homes found in Tibber data"),
+    ("no data", _CL_TIB, ((200, None), (200, None)), None, "fail", "no_prices", {}, "Tibber API returned no data"),
+    ("no homes", _CL_TIB, ((200, _cl_nohome), (200, _cl_nohome)), None, "fail", "no_homes", {},
+     "No homes found in Tibber data"),
+    ("no usable rows", _CL_TIB, ((200, {"data": {"viewer": {"homes": [{"currentSubscription": {"priceInfo": {
+        "today": [{"total": "x"}]}}}]}}}),) * 2, None, "fail", "no_prices", {}, "Tibber returned no usable price rows"),
+    ("API errors", _CL_TIB, ((200, _cl_err), (200, _cl_err)), None, "fail", "raw",
+     {"error": "Tibber API errors: [{'message': 'x'}]"}, "Tibber API errors: [{'message': 'x'}]"),
+    ("entity unconfigured", {_cl_const.CONF_PRICE_SOURCE: _cl_const.PRICE_SOURCE_ENTITY}, (), None, "fail",
+     "entity_empty", {}, "Price entity is empty"),
+    ("entity empty", _CL_ENT, (), None, "fail", "entity_empty", {}, "Price entity is empty"),
+    ("entity unavailable", _CL_ENT, (), FakeState("unavailable", attributes={}), "fail", "entity_empty", {},
+     "Price entity is empty"),
+    ("entity state, no attributes", _CL_ENT, (), FakeState("1.0", attributes={}), "fail",
+     "entity_no_series", {}, "Price entity published no today/tomorrow series"),
+    ("entity no series", _CL_ENT, (), FakeState("1.0", attributes={"unit_of_measurement": "SEK/kWh"}), "fail",
+     "entity_no_series", {}, "Price entity published no today/tomorrow series"),
+    ("entity no usable row", _CL_ENT, (), FakeState("1.0", attributes={"raw_today": [{"value": "x"}]}), "fail",
+     "entity_no_series", {}, "Price entity published no today/tomorrow series"),
+)
+_cl_price_bad = []
+for _cl_label, _cl_cfg, _cl_replies, _cl_state, _cl_verdict, _cl_kind, _cl_ph, _cl_text in _CL_CASES:
+    _cl_v, _cl_f = _asyncio.run(_cl_pm.pull_prices(_ClSession(*_cl_replies), _cl_cfg, _cl_state))
+    _cl_key = "tibber_auth_failed" if _cl_kind == "auth" else f"tibber_fetch_failed{_cl_f.price_suffix}"
+    _cl_got = (_cl_v, _cl_f.kind, _cl_f.price_placeholders(), str(_cl_f))
+    _cl_why = [w for w in (
+        "" if _cl_got == (_cl_verdict, _cl_kind, _cl_ph, _cl_text) else f"got {_cl_got!r}",
+        _cl_rendered(_cl_key, _cl_ph),
+        "" if _cl_kind == "auth" else _cl_rendered(f"price_feed_stale{_cl_f.price_suffix}", _cl_ph),
+        "" if _cl_kind == "raw" or not any(_CL_LETTER.search(v) for v in _cl_ph.values())
+        else f"letters in {_cl_ph}",
+    ) if w]
+    if _cl_why:
+        _cl_price_bad.append(f"{_cl_label}: {'; '.join(_cl_why)}")
+R.check(
+    "every price failure class keys its own sentence in every language, digits only, its English kept "
+    f"byte for byte for the log ({len(_CL_CASES)} producers, Tibber and entity) (#3798)",
+    not _cl_price_bad and len({c[5] for c in _CL_CASES}) == 8,  # network: driven below
+    "; ".join(_cl_price_bad),
+)
+_cl_net = [(type(e).__name__, _cl_pm.fetch_error(e, "d").kind) for e in (
+    _cl_aiohttp.ClientConnectionError("x"), TimeoutError(), _cl_aiohttp.ServerTimeoutError("x"), ValueError("x"))]
+R.check(
+    "a network fault and a timeout are the network class; any other exception stays raw, its text marked",
+    _cl_net == [("ClientConnectionError", "network"), ("TimeoutError", "network"),
+                ("ServerTimeoutError", "network"), ("ValueError", "raw")]
+    and not _cl_rendered("tibber_fetch_failed_network", {})
+    and _cl_marked("tibber_fetch_failed", "error") and _cl_marked("price_feed_stale", "error"),
+    f"{_cl_net}",
+)
+
+# The coordinator's latch: a class reaches the raised UpdateFailed and, while
+# the last prices still cover now, the bridged repair under the same issue id.
+_cl_ehass = FakeHass()
+_cl_seed_prices(_cl_ehass)
+_cl_entry = _DsFakeEntry(data={"price_source": "entity", "price_entity": "sensor.prices",
+                               "weather_entity": "weather.home"})
+_asyncio.run(_cl_setup_entry(_cl_integ, _cl_ehass, _cl_entry))
+_cl_coord = _cl_entry.runtime_data
+
+
+def _cl_latch(failure, *, covered, auth=False):
+    _cl_ehass.issues = []
+    _cl_coord._tibber_outage_cycles = 0
+    _cl_saved = _cl_coord._known_prices_for
+    _cl_coord._known_prices_for = lambda steps: [1.0] if covered else []
+    try:
+        _cl_coord._tibber_fetch_failed(failure, auth=auth)
+        raised = None
+    except Exception as err:  # noqa: BLE001 - the raised error is the reading
+        raised = err
+    finally:
+        _cl_coord._known_prices_for = _cl_saved
+        _cl_coord._tibber_reauth_started = True  # no reauth flow from the probe
+    stale = [i[2] for i in _cl_ehass.issues if i[1] == "price_feed_stale"]
+    return (type(raised).__name__ if raised else None, getattr(raised, "translation_key", None),
+            dict(getattr(raised, "translation_placeholders", None) or {}), str(raised) if raised else None,
+            [(k.get("translation_key"), k.get("translation_placeholders")) for k in stale])
+
+
+_cl_homes = _cl_pm.PriceFailure("No homes found in Tibber data", _cl_pm.NO_HOMES)
+_cl_raw = _cl_pm.PriceFailure("Tibber API errors: x")
+_cl_auth = _cl_pm.PriceFailure("Tibber refused the token (HTTP 401); reauthentication started", _cl_pm.AUTH, 401)
+_cl_latched = {
+    "uncovered": _cl_latch(_cl_homes, covered=False),
+    "covered": _cl_latch(_cl_homes, covered=True),
+    "raw uncovered": _cl_latch(_cl_raw, covered=False),
+    "raw covered": _cl_latch(_cl_raw, covered=True),
+    "auth": _cl_latch(_cl_auth, covered=True, auth=True),
+}
+R.check(
+    "the outage latch raises a known class under its own key with no prose, bridges it under its own "
+    "repair key, and keeps the raw text only in the marked fallback; a refused token raises {status} (#3798)",
+    _cl_latched == {
+        "uncovered": ("UpdateFailed", "tibber_fetch_failed_no_homes", {}, "No homes found in Tibber data", []),
+        "covered": (None, None, {}, None, [("price_feed_stale_no_homes", {})]),
+        "raw uncovered": ("UpdateFailed", "tibber_fetch_failed", {"error": "Tibber API errors: x"},
+                          "Tibber API errors: x", []),
+        "raw covered": (None, None, {}, None, [("price_feed_stale", {"error": "Tibber API errors: x"})]),
+        "auth": ("ConfigEntryAuthFailed", "tibber_auth_failed", {"status": "401"},
+                 "Tibber refused the token (HTTP 401); reauthentication started", []),
+    },
+    f"{_cl_latched}",
+)
+
+
+async def _cl_fetch_raising(err):
+    _cl_saved = _cl_cmod.pull_prices
+
+    async def _raise(*args, **kwargs):
+        if isinstance(err, tuple):  # a scripted verdict, not an exception
+            return err
+        raise err
+    _cl_cmod.pull_prices = _raise
+    try:
+        return _cl_latch_async(await _cl_try(_cl_coord._fetch_tibber_prices()))
+    finally:
+        _cl_cmod.pull_prices = _cl_saved
+
+
+async def _cl_try(coro):
+    try:
+        await coro
+    except Exception as err:  # noqa: BLE001 - the raised error is the reading
+        return err
+    return None
+
+
+def _cl_latch_async(err):
+    return (type(err).__name__ if err else None, getattr(err, "translation_key", None),
+            dict(getattr(err, "translation_placeholders", None) or {}))
+
+
+_cl_coord._tibber_outage_cycles = 0
+_cl_saved_known = _cl_coord._known_prices_for
+_cl_coord._known_prices_for = lambda steps: []
+try:
+    _cl_fetched = {name: _asyncio.run(_cl_fetch_raising(err)) for name, err in (
+        ("timeout", TimeoutError()), ("client", _cl_aiohttp.ClientConnectionError("refused")),
+        ("other", RuntimeError("boom")), ("fail", ("fail", _cl_homes)), ("reauth", ("reauth", _cl_auth)))}
+finally:
+    _cl_coord._known_prices_for = _cl_saved_known
+    _cl_coord._tibber_outage_cycles = 0
+R.check(
+    "a timeout or a client error out of the fetch raises the network sentence; another exception the "
+    "marked raw text; a failed or refused pull reaches the latch with its class (#3798)",
+    _cl_fetched == {
+        "timeout": ("UpdateFailed", "tibber_fetch_failed_network", {}),
+        "client": ("UpdateFailed", "tibber_fetch_failed_network", {}),
+        "other": ("UpdateFailed", "tibber_fetch_failed", {"error": "Unexpected error fetching prices: boom"}),
+        "fail": ("UpdateFailed", "tibber_fetch_failed_no_homes", {}),
+        "reauth": ("ConfigEntryAuthFailed", "tibber_auth_failed", {"status": "401"}),
+    },
+    f"{_cl_fetched}",
+)
+
+
+class _ClGateCoord:
+    """What async_optimize_now reads of a coordinator whose refresh failed with ``key``."""
+
+    mode = _cl_const.MODE_AUTO
+    last_update_success = False
+
+    def __init__(self, key):
+        self.last_exception = type("E", (Exception,), {"translation_key": key})()
+
+    async def async_refresh(self):
+        return None
+
+
+_cl_gated = {k: _asyncio.run(_cl_gate.async_optimize_now(_ClGateCoord(k))) for k in (
+    "tibber_fetch_failed", "tibber_fetch_failed_no_homes", "tibber_fetch_failed_network", "update_failed", None)}
+R.check(
+    "every price failure class reads as no prices to Optimize now, any other failure as a failed solve (#3798)",
+    _cl_gated == {"tibber_fetch_failed": "no_prices", "tibber_fetch_failed_no_homes": "no_prices",
+                  "tibber_fetch_failed_network": "no_prices", "update_failed": "solve_failed",
+                  None: "solve_failed"},
+    f"{_cl_gated}",
+)
+
+# The store's two producers and the pump's unheld write: digits, an entity id
+# and two state values in the repair; the log line keeps its bytes.
+_cl_hass = FakeHass()
+_cl_hass.issues = []
+_cl_records = []
+
+
+class _ClTap(_cl_logging.Handler):
+    def emit(self, record):
+        _cl_records.append(record.getMessage())
+
+
+_cl_tap = _ClTap()
+for _cl_log in (_cl_store._LOGGER, _cl_pump._LOGGER):
+    _cl_log.addHandler(_cl_tap)
+
+
+class _ClStore:
+    key = "heatpump_optimizer_x"
+    _issue_hass = _cl_hass
+
+
+class _ClStoreY(_ClStore):
+    key = _store_key = "heatpump_optimizer_y"
+    _major = 1
+    _surface_version = _cl_store.QuarantiningStore._surface_version
+
+
+try:
+    _cl_store.QuarantiningStore._surface_version(_ClStore(), "store_version_newer",
+                                                 "it was saved by a newer release than this one")
+    try:  # the mismatch through its producer, the migration hook
+        _asyncio.run(_cl_store.QuarantiningStore._async_migrate_func(_ClStoreY(), 3, 0, {}))
+    except NotImplementedError:
+        pass
+    finally:
+        _cl_store._NEWER_ON_DISK.discard(_ClStoreY._store_key)
+
+    # The second miss of a space write, through ``hold``: the reading helpers are
+    # stubbed so only the miss bookkeeping and the repair's placeholders run.
+    _cl_t0 = datetime(2026, 1, 5, tzinfo=_cl_tz.utc)
+
+    class _ClPumpCoord:
+        hass = _cl_hass
+
+        def arbiter_inputs(self):
+            return SimpleNamespace(config={})
+
+    _cl_pc = _ClPumpCoord()
+    _cl_held = _cl_pump.state_for(_cl_pc)
+    _cl_held.written, _cl_held.misses = {"space_setpoint": (23.0, _cl_t0)}, {"space_setpoint": 1}
+    _cl_saved_pump = (_cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._clamp_cut)
+    _cl_pump._observed = lambda inp, slot: 21.5
+    _cl_pump._slot_entity = lambda config, slot: "number.pump_space"
+    _cl_pump._differs = lambda slot, observed, value: True
+    _cl_pump._clamp_cut = lambda *args: False
+    try:
+        _cl_pump.hold(_cl_pc, _cl_t0 + timedelta(hours=1))
+    finally:
+        _cl_pump._observed, _cl_pump._slot_entity, _cl_pump._differs, _cl_pump._clamp_cut = _cl_saved_pump
+finally:
+    for _cl_log in (_cl_store._LOGGER, _cl_pump._LOGGER):
+        _cl_log.removeHandler(_cl_tap)
+_cl_repairs = [(i[1], i[2].get("translation_key"), i[2].get("translation_placeholders")) for i in _cl_hass.issues]
+R.check(
+    "a newer store and a version mismatch each key their own sentence with digits; an unheld pump write "
+    "fills the entity id and its two values; every log line keeps its English (#3798)",
+    _cl_repairs == [
+        ("store_version_heatpump_optimizer_x", "store_version_newer", {"store": "heatpump_optimizer_x"}),
+        ("store_version_heatpump_optimizer_y", "store_version",
+         {"store": "heatpump_optimizer_y", "stored": "3", "reads": "1"}),
+        ("pump_write_ignored", "pump_write_ignored",
+         {"entity": "number.pump_space", "observed": "21.5", "value": "23.0"}),
+    ]
+    and not any(_cl_rendered(k, ph) for _, k, ph in _cl_repairs)
+    and _cl_records == [
+        "heatpump_optimizer_x: it was saved by a newer release than this one; no migration reads it, so its "
+        "loader starts afresh",
+        "heatpump_optimizer_y: it was saved at version 3 and this release reads 1; no migration reads it, so its "
+        "loader starts afresh",
+        "Pump duty: the pump does not hold a write, number.pump_space: 21.5 (set by the optimizer: 23.0); retrying",
+    ],
+    f"{_cl_repairs} {[_cl_rendered(k, ph) for _, k, ph in _cl_repairs]} {_cl_records}",
+)
+
+# The comfort band: each of the six variants, on the weekday band and on a
+# configured weekend and holiday pair; an absent pair adds nothing (null).
+_CL_BASE = {"target_temperature": 21.0, "min_temperature": 19.0, "max_temperature": 23.0,
+            "comfort_temp_day": 21.0, "comfort_temp_night": 19.0, "day_start_hour": 6, "day_end_hour": 22}
+_cl_wk = {_cl_const.CONF_COMFORT_TEMP_DAY_WEEKEND: 25.0, _cl_const.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 26.0,
+          _cl_const.CONF_DAY_START_HOUR_WEEKEND: 9, _cl_const.CONF_DAY_END_HOUR_WEEKEND: 8}
+_cl_hol = {_cl_const.CONF_HOLIDAY_COMFORT_DAY: 18.0, _cl_const.CONF_HOLIDAY_COMFORT_NIGHT: 17.0,
+           _cl_const.CONF_HOLIDAY_DAY_START_HOUR: 7, _cl_const.CONF_HOLIDAY_DAY_END_HOUR: 21}
+_CL_BAND_CASES = (
+    ("weekday min above target", {"min_temperature": 22.0}, ("min_above_target", {"minimum": "22", "target": "21"})),
+    ("weekday max below target", {"target_temperature": 24.5}, ("max_below_target", {"maximum": "23", "target": "24.5"})),
+    ("weekday night above day", {"comfort_temp_night": 22.0}, ("night_above_day", {"night": "22", "day": "21"})),
+    ("weekday empty day", {"day_start_hour": 22, "day_end_hour": 6}, ("day_window_empty", {"start": "22", "end": "6"})),
+    ("weekday day outside", {"comfort_temp_day": 23.5},
+     ("day_outside_band", {"value": "23.5", "minimum": "19", "maximum": "23"})),
+    ("weekday night outside", {"comfort_temp_night": 18.0, "min_temperature": 18.5, "target_temperature": 21.0},
+     ("night_outside_band", {"value": "18", "minimum": "18.5", "maximum": "23"})),
+    ("weekend pair", _cl_wk, ("night_above_day", {"night": "26", "day": "25"})),
+    ("holiday pair", _cl_hol, ("day_outside_band", {"value": "18", "minimum": "19", "maximum": "23"})),
+)
+_cl_band_bad, _cl_band_counts = [], {}
+for _cl_label, _cl_upd, (_cl_var, _cl_nums) in _CL_BAND_CASES:
+    _cl_found = _cl_band.violations(_cl_upd, _CL_BASE)
+    _cl_ph = _cl_band.numbers(_cl_found)
+    _cl_band_counts[_cl_label] = len(_cl_found)
+    _cl_want = {**_cl_nums, "count": str(len(_cl_found))}
+    for _cl_family in ("comfort_band", "comfort_band_contradiction"):
+        _cl_k = _cl_band.variant_key(_cl_found, _cl_family)
+        _cl_why = [w for w in (
+            "" if (_cl_k, _cl_ph) == (f"{_cl_family}_{_cl_var}", _cl_want) else f"got {(_cl_k, _cl_ph)!r}",
+            _cl_rendered(_cl_k, _cl_ph or {}),
+            "" if not any(_CL_LETTER.search(v) for v in (_cl_ph or {}).values()) else "letters",
+        ) if w]
+        if _cl_why:
+            _cl_band_bad.append(f"{_cl_label}/{_cl_family}: {'; '.join(_cl_why)}")
+R.check(
+    "each comfort contradiction, on the weekday band and a weekend and holiday pair, keys its variant in "
+    "both families with digits and the count; the log message keeps every finding (#3798)",
+    not _cl_band_bad and {c[2][0] for c in _CL_BAND_CASES} == {
+        "min_above_target", "max_below_target", "night_above_day", "day_window_empty", "day_outside_band",
+        "night_outside_band"}
+    and _cl_band_counts["weekend pair"] == 4
+    and _cl_band.describe(_cl_band.violations(_cl_wk, _CL_BASE)).count("; ") == 3,
+    f"{_cl_band_bad} counts {_cl_band_counts}",
+)
+_cl_real_violations = _cl_band.violations
+_cl_band.violations = lambda candidate, current: _cl_real_violations({"target_temperature": 24.5}, _CL_BASE)
+try:
+    _cl_ehass.issues = []
+    _cl_coord._config_notices._raised.clear()
+    _cl_coord._audit_comfort_band()
+finally:
+    _cl_band.violations = _cl_real_violations
+_cl_contra = [(i[2].get("translation_key"), i[2].get("translation_placeholders")) for i in _cl_ehass.issues
+              if i[1] == "comfort_band_contradiction"]
+R.check(
+    "a stored contradiction raises its variant's repair under the one issue id, digits and the count (#3798)",
+    _cl_contra == [("comfort_band_contradiction_max_below_target", {"maximum": "23", "target": "24.5", "count": "1"})],
+    f"{_cl_contra}",
+)
+R.check(
+    "null control: a consistent band, and absent weekend and holiday pairs, raise no variant and no numbers",
+    _cl_band.violations({}, _CL_BASE) == [] and _cl_band.numbers([]) is None
+    and _cl_band.variant_key([], "comfort_band") is None,
+    f"{_cl_band.violations({}, _CL_BASE)}",
+)
+
 # --- R11-OUTSIDE-DHW-RESTART-HEATING-CUT: the duty the pump serves --------
 # Outside report #3529 (Bankaifan): a charge the pump began on its own after a
 # restart was cut by the first plan's heating write. Design 073fa554da: an
@@ -4689,6 +5132,404 @@ R.check(
                 "custom_components/heatpump_optimizer/dhw_planner.py"],
                capture_output=True, text=True).stdout == "",
 )
+
+R.section("hot-water approach learned per install (R11-OUTSIDE-DHW-APPROACH-LEARNER, Bankaifan #3529)")
+# Bankaifan's 60 s series (#3529, comment 7556716141), cut by dev/audit/harnesses/dhw_short_charge.py.
+import bisect as _ap_bisect  # noqa: E402
+from pathlib import Path as _ApPath  # noqa: E402
+
+from heatpump_optimizer import dhw_approach as _ap  # noqa: E402
+from heatpump_optimizer.const import COMBI_TANK_PRESETS as _AP_PRESETS  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _ApReader  # noqa: E402
+
+_AP_FIX = json.loads((_ApPath(__file__).resolve().parents[1] / "dev" / "audit" / "harnesses" / "dhw_short_charge"
+                      / "contrib-2026-12-05-to-07.json").read_text())
+_AP_MODE, _AP_SUP, _AP_TANK = "sensor.e_7ed5f45e6c", "sensor.heat_pump_supply_temp", "sensor.dhw_temp"
+_AP_MIN = timedelta(minutes=1)
+_AP_CFG = SimpleNamespace(mode_leg_heat_min_minutes=10.0, mode_leg_dhw_min_minutes=10.0)
+_AP_S = _ap.Sample
+_AP_PASSES = (_AP_S(14.5, True, False), _AP_S(15.5, True, True), _AP_S(1.5, True, False), _AP_S(7.0, True, False))
+
+
+def _ap_rows(entity):
+    return [(datetime.fromisoformat(r[0]), float(r[1])) for r in _AP_FIX["states"][entity]]
+
+
+def _ap_at(rows, t):
+    """The row in force at ``t``: its value and its age in minutes, as a polling source reports it."""
+    i = _ap_bisect.bisect_right([r[0] for r in rows], t) - 1
+    return (rows[i][1], (t - rows[i][0]).total_seconds() / 60.0) if i >= 0 else (None, None)
+
+
+def _ap_charges():
+    """Each run of the operating-mode sensor in hot water: entry and exit."""
+    out, entry = [], None
+    for row in _AP_FIX["states"][_AP_MODE]:
+        t = datetime.fromisoformat(row[0])
+        if row[1] == "hot_water" and entry is None:
+            entry = t
+        elif row[1] != "hot_water" and entry is not None:
+            out.append((entry, t))
+            entry = None
+    return out
+
+
+class _ApStore:
+    saved = None
+
+    async def async_save(self, data):
+        self.saved = data
+
+
+def _ap_ctx(t, sup, tank, **over):
+    s, sa = _ap_at(sup, t)
+    k, ka = _ap_at(tank, t)
+    return _ds_mod.SwitchContext(**{"supply_c": s, "supply_age_min": sa, "supply_polls": True, "tank_c": k,
+                                    "tank_age_min": ka, "tank_polls": True, **over})
+
+
+def _ap_drive(sup=None, served=10.0, rec=None, **over):
+    """Every fixture charge through note_mode_write and a note_pass each minute, as the arbiter drives them."""
+    sup, tank = sup or _ap_rows(_AP_SUP), _ap_rows(_AP_TANK)
+    if rec is None:
+        rec = _ds_mod._Record(None, _ApStore())
+        rec.loaded, rec.served_dhw_min = True, served
+    for entry, exit_ in _ap_charges():
+        _ds_mod.note_mode_write(rec, entry, _ML_H, _ML_D, _ap_ctx(entry, sup, tank, **over))
+        t = entry + _AP_MIN
+        while t < exit_:
+            _asyncio.run(_ds_mod.note_pass(rec, t, _ap_ctx(t, sup, tank, **over)))
+            t += _AP_MIN
+        _ds_mod.note_mode_write(rec, exit_, _ML_D, _ML_H, _ap_ctx(exit_, sup, tank, **over))
+    return rec
+
+
+_ap_rec = _ap_drive()
+_ap_got = _ap_rec.learner.approach
+_ap_series = (14.5, 15.5, 1.5, 7.0)  # dhw_short_charge.py series, the passed charges
+_ap_rule = _ds_legs.entry_rule(_ds_legs.DEFAULT_RULE, _AP_CFG, _ds_legs.IDLE, False, _ap_got.minutes)
+_ap_base = _ds_legs.entry_rule(_ds_legs.DEFAULT_RULE, _AP_CFG, _ds_legs.IDLE, False)
+R.check(
+    "the fixture's charges, driven on the 1-min tick, keep the four passes within one tick of the series and tally "
+    "the two short legs; the estimate is 10.75 within one tick and serves the hot-water leg it; null: no approach "
+    "serves the configured 10",
+    len(_ap_got.samples) == 4 and _ap_got.short == 2 and all(s.passed for s in _ap_got.samples)
+    and all(abs(s.minutes - m) <= 1.0 for s, m in zip(_ap_got.samples, _ap_series))
+    and abs(_ap_got.minutes - 10.75) <= 1.0 and _ap_rule.dhw_min == _ap_got.minutes > 10.0
+    and len(_ap_rec.store.saved["dhw_approach"]["samples"]) == 4
+    and _ap_base.dhw_min == 10.0,
+    f"{_ap_got} {_ap_got.minutes} {_ap_rule} {_ap_base}",
+)
+_ap_table = (_ap.estimate(_AP_PASSES, False), _ap.estimate(_AP_PASSES[:1] + _AP_PASSES[2:], False),
+             _ap.estimate((*_AP_PASSES, _AP_S(10.75, False, False)), False),
+             _ap.estimate((*_AP_PASSES[2:], *(_AP_S(10.75, False, False),) * 3), False),
+             _ap.estimate((_AP_S(5.0, True, False), _AP_S(6.0, True, False), *(_AP_S(9.0, False, False),) * 2), False))
+R.check(
+    "the product-limit median of the design's table: the passes give 10.75 (the midpoint at survival 0.5), without "
+    "15.5 they give 7.0, one leg censored at 10.75 lifts it to 14.5, two passes beside three such legs give 10.75; "
+    "survival reaching 0.5 exactly at the last pass reads the largest kept duration, 9",
+    _ap_table == (10.75, 7.0, 14.5, 10.75, 9.0), str(_ap_table),
+)
+
+
+def _ap_run(at, latch=True, steps=14):
+    """From the passes, append legs censored at ``at`` minutes (or at the minimum served, ``None``)."""
+    a = _ap.Approach(_AP_PASSES)
+    a.raised = a.minutes > 0.0
+    seq = [a.minutes]
+    for _ in range(steps):
+        served = max(10.0, seq[-1]) if at is None else at
+        a.book_leg(served, False, False, served)
+        a.raised = a.raised and latch
+        seq.append(a.minutes)
+    return seq
+
+
+_ap_latched, _ap_served, _ap_unlatched = _ap_run(10.75), _ap_run(None), _ap_run(10.75, latch=False)
+R.check(
+    "once raised, legs cut at the learned minimum before the pass never undo the raise: appending legs censored at "
+    "10.75 past every pass's eviction holds the estimate at or above 10.75, as the design's sequence",
+    _ap_latched == [10.75] + [14.5] * 6 + [15.0] + [10.75] * 7 and min(_ap_latched) >= 10.75, str(_ap_latched),
+)
+R.check(
+    "the gate's own control: the same run with the raised flag cleared at each step reaches 0 at the 10th append",
+    _ap_unlatched[10] == 0.0 and all(v > 0.0 for v in _ap_unlatched[:10]), str(_ap_unlatched),
+)
+R.check(
+    "legs censored at the minimum served each time climb to the cap and stay there: a frozen supply that never "
+    "passes reads as a long approach, bounded by one plan step",
+    _ap_served == [10.75, 14.5, 14.5] + [15.0] * 12 and max(_ap_served) <= _ds_legs.LEG_MIN_MAX_MINUTES,
+    str(_ap_served),
+)
+R.check(
+    "eviction lowers by design: the 15.5 pass leaving the window drops the estimate from 15.0 to 10.75",
+    _ap_latched[7:9] == [15.0, 10.75], str(_ap_latched[6:10]),
+)
+_ap_short = _ap.Approach(_AP_PASSES)
+_ap_short_before = _ap_short.minutes
+_ap_short.book_leg(4.0, False, False, 10.0)
+R.check(
+    "a leg censored below the minimum it was served is tallied, not kept, and leaves the estimate unchanged",
+    _ap_short.short == 1 and len(_ap_short.samples) == 4 and _ap_short.minutes == _ap_short_before,
+    f"{_ap_short}",
+)
+_ap_fresh = _ap.Approach()
+for _ in range(3):
+    _ap_fresh.book_leg(12.0, False, False, 10.0)
+R.check(
+    "a fresh install never raises from censored evidence alone: three long legs without a pass read 0 and set no "
+    "flag; null control, one pass among them raises",
+    _ap_fresh.minutes == 0.0 and not _ap_fresh.raised
+    and _ap.estimate((*_ap_fresh.samples, _AP_S(9.0, True, False)), False) > 0.0,
+    f"{_ap_fresh}",
+)
+
+# The stamp a comparison is taken at (carries r1, r4).
+_ap_five = []
+for _ap_row in _ap_rows(_AP_SUP):
+    if not _ap_five or _ap_row[0] - _ap_five[-1][0] >= timedelta(minutes=5):
+        _ap_five.append(_ap_row)
+_ap_slow = _ap_drive(_ap_five).learner.approach
+R.check(
+    "a supply reporting every 5 min closes each charge at its first report above the tank: never before the 1-min "
+    "close, at most 5 min after it",
+    len(_ap_slow.samples) == 4
+    and all(0.0 <= s.minutes - f.minutes <= 5.0 for s, f in zip(_ap_slow.samples, _ap_got.samples)),
+    f"{_ap_slow}",
+)
+_ap_ep = _ap.Episode(_DS_T0, False, 10.0)
+_ap_when = _DS_T0 + timedelta(minutes=3)
+_ap_stamps = {
+    "polling, stamped before entry": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 4.0, True), (45.0, 3.5, True)),
+    "polling, stamped at entry": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 3.0, True), (45.0, 3.0, True)),
+    "polling, stamped after entry": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 1.0, True), (45.0, 0.0, True)),
+    "on-change supply, held": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, 40.0, False), (45.0, 0.5, True)),
+    "on-change tank falls below a held supply": _ap.passed_minutes(
+        _ap_ep, _ap_when, (50.0, 4.0, True), (45.0, 30.0, False)),
+    "age ahead of the clock": _ap.passed_minutes(_ap_ep, _ap_when, (50.0, -1.0, True), (45.0, 0.0, True)),
+    "supply at the tank": _ap.passed_minutes(_ap_ep, _ap_when, (45.0, 0.0, True), (45.0, 0.0, True)),
+}
+R.check(
+    "a comparison of polling readings both stamped before entry is no close; one stamped after closes at the "
+    "later stamp; an "
+    "on-change source is current at the tick, so its report or the tank's fall closes there; an unknowable age "
+    "or supply at the tank does not close",
+    _ap_stamps == {"polling, stamped before entry": None, "polling, stamped at entry": None,
+                   "polling, stamped after entry": 3.0,
+                   "on-change supply, held": 3.0, "on-change tank falls below a held supply": 3.0,
+                   "age ahead of the clock": None, "supply at the tank": None},
+    str(_ap_stamps),
+)
+
+
+def _ap_one(first=None, later=None, **ctx):
+    """One episode opened at T0 with supply below the tank, a pass at +1 min with ``later``, then supply above."""
+    rec = _ds_mod._Record(None, _ApStore())
+    rec.loaded, rec.served_dhw_min = True, 10.0
+    base = {"supply_c": 30.0, "supply_age_min": 0.0, "supply_polls": True, "tank_c": 45.0, "tank_age_min": 0.0,
+            "tank_polls": True}
+    _ds_mod.note_mode_write(rec, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(**{**base, **ctx, **(first or {})}))
+    opened = rec.approach_ep is not None
+    _asyncio.run(_ds_mod.note_pass(rec, _DS_T0 + _AP_MIN, _ds_mod.SwitchContext(**{**base, **ctx, **(later or {})})))
+    _asyncio.run(_ds_mod.note_pass(rec, _DS_T0 + 2 * _AP_MIN, _ds_mod.SwitchContext(
+        **{**base, **ctx, **(later or {}), "supply_c": 50.0})))
+    return opened, rec.learner.approach.samples, rec.approach_ep
+
+
+_ap_cases = {
+    "reference": _ap_one(),
+    "feedback loop moved": _ap_one(later={"loop_moved": True}),
+    "electric heat lit": _ap_one(later={"electric_heat": True}),
+    "electric heat lit as supply passes": _ap_one(later={"electric_heat": True, "supply_c": 50.0}),
+    "defrost": _ap_one(later={"defrosting": True}),
+    "not plan control": _ap_one(later={"plan_control": False}),
+    "supply off": _ap_one(later={"supply_on": False}),
+    "combi turned on": _ap_one(later={"combi": True}),
+}
+_ap_case_shape = {k: (v[0], len(v[1]), v[2] is None) for k, v in _ap_cases.items()}
+R.check(
+    "the episode void set: the power-feedback loop keeps the episode, which closes passed; electric heat, defrost, "
+    "a non-plan mode, supply off or a combi store drop it unbooked; void_cause still names feedback_loop",
+    _ap_case_shape == {"reference": (True, 1, True), "feedback loop moved": (True, 1, True),
+                       "electric heat lit": (True, 0, True), "electric heat lit as supply passes": (True, 0, True),
+                       "defrost": (True, 0, True),
+                       "not plan control": (True, 0, True), "supply off": (True, 0, True),
+                       "combi turned on": (True, 0, True)}
+    and _ds_mod.SwitchContext(loop_moved=True).void_cause() == "feedback_loop",
+    str(_ap_case_shape),
+)
+_ap_opens = {
+    "supply at the tank": _ap_one(first={"supply_c": 45.0})[0],
+    "no supply reading": _ap_one(first={"supply_c": None})[0],
+    "no tank reading": _ap_one(first={"tank_c": None})[0],
+    "combi store": _ap_one(combi=True)[0],
+    "boost held": _ap_one(first={"boost_held": True})[0],
+}
+_ap_off = _ds_mod._Record(None, _ApStore())
+_ap_off.loaded = True
+_ds_mod.note_mode_write(_ap_off, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+_ap_unloaded = _ds_mod._Record(None, _ApStore())
+_ap_unloaded.served_dhw_min = 10.0
+_ds_mod.note_mode_write(_ap_unloaded, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+_ap_resend = _ds_mod._Record(None, _ApStore(), leg=(_ML_D, _DS_T0, _ML_H))
+_ap_resend.loaded, _ap_resend.served_dhw_min = True, 10.0
+_ds_mod.note_mode_write(_ap_resend, _DS_T0, _ML_D, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+R.check(
+    "no episode opens with supply at or above the tank, a reading absent, a combi store, a void cause, the "
+    "hot-water minimum off (0 served), a store not loaded, or a re-send of hot water",
+    _ap_opens == dict.fromkeys(_ap_opens, False) and _ap_off.approach_ep is None
+    and _ap_unloaded.approach_ep is None and _ap_resend.approach_ep is None,
+    f"{_ap_opens} {_ap_off.approach_ep} {_ap_unloaded.approach_ep} {_ap_resend.approach_ep}",
+)
+
+
+def _ap_kept(stamp):
+    """Hot water written over a charge the actual-duty role kept since T0 - 2 min, at a pass stamped ``stamp``."""
+    rec = _ds_mod._Record(None, _ApStore(), leg=(_ML_H, _DS_T0 - 30 * _AP_MIN, None))
+    rec.loaded, rec.served_dhw_min = True, 10.0
+    rec.observed_keep = ("dhw", _DS_T0 - 2 * _AP_MIN, stamp)
+    _ds_mod.note_mode_write(rec, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+    return rec.approach_ep is not None, rec.leg_observed
+
+
+_ap_keeps = {"kept at this pass": _ap_kept(_DS_T0), "kept at an earlier pass": _ap_kept(_DS_T0 - _AP_MIN)}
+R.check(
+    "a hot-water write keeping a charge the pump started (the #3529 observed leg) opens no approach episode; "
+    "the same write with the keep stamped at another pass opens one",
+    _ap_keeps == {"kept at this pass": (False, True), "kept at an earlier pass": (True, False)},
+    str(_ap_keeps),
+)
+_ap_det = _DsArb(_ML_ON)
+_ap_det_rec = _ds_mod.record_for(_ap_det)
+_ap_det_rec.loaded, _ap_det_rec.served_dhw_min = True, 10.0
+_ds_mod.note_mode_write(_ap_det_rec, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
+_ap_det_open = _ap_det_rec.approach_ep is not None
+_ds_mod.detach(_ap_det)
+R.check(
+    "detaching the record drops an open approach episode uncounted, as it drops the switch episode",
+    _ap_det_open and _ap_det_rec.approach_ep is None and not _ap_det_rec.learner.approach.samples,
+    f"{_ap_det_open} {_ap_det_rec.approach_ep}",
+)
+_ap_left = _ds_mod._Record(None, _ApStore())
+_ap_left.loaded, _ap_left.served_dhw_min = True, 10.0
+_ap_lctx = _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0, supply_polls=True, supply_age_min=0.0)
+_ds_mod.note_mode_write(_ap_left, _DS_T0, _ML_H, _ML_D, _ap_lctx)
+_ds_mod.note_mode_write(_ap_left, _DS_T0 + timedelta(minutes=12), _ML_D, _ML_H, _ap_lctx)
+_ap_zero = _ds_mod._Record(None, _ApStore())
+_ap_zero.loaded, _ap_zero.served_dhw_min = True, 10.0
+_ds_mod.note_mode_write(_ap_zero, _DS_T0, _ML_H, _ML_D, _ap_lctx)
+_ds_mod.note_mode_write(_ap_zero, _DS_T0, _ML_D, _ML_H, _ap_lctx)
+R.check(
+    "a mode write leaving hot water books the open episode censored at its duration and closes it; one leaving "
+    "at the entry's instant is tallied short of its minimum",
+    _ap_left.learner.approach.samples == (_AP_S(12.0, False, False),) and _ap_left.approach_ep is None
+    and _ap_zero.learner.approach.short == 1 and _ap_zero.dirty,
+    f"{_ap_left.learner.approach} {_ap_zero.learner.approach}",
+)
+
+
+def _ap_parity(approach, combi=False, cfg=None):
+    """The solve's rule and the arbiter's from one planner_fields call, with a learned approach."""
+    c = _DsArb(_ML_ON)
+    rec = _ds_mod.record_for(c)
+    rec.loaded, rec.combi = True, combi
+    rec.learner = _ds_mod.DutySwitchLearner(approach=approach)
+    cfg = cfg or _DsConfig.from_mapping(c._config)
+    solve = _ml_om._leg_rule(SimpleNamespace(config=_ml_om.OptimizationConfig(**_ds_mod.planner_fields(c, cfg))))
+    return solve, _ds_mod.leg_rule(rec, cfg), rec.served_dhw_min
+
+
+_ap_par = {"learned": _ap_parity(_ap.Approach(_AP_PASSES, True)), "empty": _ap_parity(_ap.Approach()),
+           "combi": _ap_parity(_ap.Approach(_AP_PASSES, True), combi=True),
+           "minimum off": _ap_parity(_ap.Approach(_AP_PASSES, True), cfg=SimpleNamespace(
+               mode_leg_heat_min_minutes=10.0, mode_leg_dhw_min_minutes=0.0))}
+R.check(
+    "planner and arbiter read one latched approach: equal LegRules, the hot-water minimum raised to 10.75 and "
+    "served as such; null controls, an empty record, a combi store and a minimum of 0 serve what they serve today",
+    all(s == a for s, a, _ in _ap_par.values())
+    and [(v[0].dhw_min, v[2]) for v in _ap_par.values()] == [(10.75, 10.75), (10.0, 10.0), (10.0, 10.0), (0.0, 0.0)]
+    and all(v[0].heat_min == 10.0 for v in _ap_par.values()),
+    str({k: (v[0].dhw_min, v[1].dhw_min, v[2]) for k, v in _ap_par.items()}),
+)
+_ap_full = _ds_mod.DutySwitchLearner(approach=_ap.Approach(_AP_PASSES, True, 2))
+_ap_back = _ds_mod.DutySwitchLearner.from_record(json.loads(json.dumps(_ap_full.stored_record())))
+_ap_old = _ds_mod.DutySwitchLearner().stored_record()
+_ap_bad = [_ds_mod.DutySwitchLearner.from_record({**_ap_old, "dhw_approach": bad}).approach for bad in (
+    {"samples": [], "short": 0}, {"samples": [[1.0, True]], "raised": False, "short": 0},
+    {"samples": [[-1.0, True, False]], "raised": False, "short": 0}, {"samples": [], "raised": 1, "short": 0},
+    {"samples": [[float("nan"), True, False]], "raised": False, "short": 0},
+    {"samples": [[1.0, True, False]] * 11, "raised": False, "short": 0}, "x",
+    {"samples": [[0.0, False, False]], "raised": False, "short": 0},
+    {"samples": [[1440.5, False, False]], "raised": False, "short": 0},
+    {"samples": [], "raised": True, "short": 10**9 + 1})]
+_ap_edges = [_ap.Approach.from_stored(doc) for doc in (
+    {"samples": [[1440.0, False, False]], "raised": False, "short": 0},
+    {"samples": [[1.0, True, False]] * 10, "raised": True, "short": 0},
+    {"samples": [], "raised": True, "short": 10**9})]
+R.check(
+    "the samples and the raised flag survive the store; a record without the key (every older one) reads empty, "
+    "flag clear, and writes no key; a malformed or out-of-bound key (a 0-min or 1440.5-min leg, 11 samples) reads "
+    "empty and keeps the directions; the bounds themselves (1440 min, 10 samples, tallies of 0 and 1e9) load",
+    _ap_back == _ap_full and "dhw_approach" not in _ap_old
+    and _ds_mod.DutySwitchLearner.from_record(_ap_old) == _ds_mod.DutySwitchLearner()
+    and all(b == _ap.Approach() for b in _ap_bad)
+    and [len(e.samples) for e in _ap_edges] == [1, 10, 0] and _ap_edges[1].raised and _ap_edges[2].short == 10**9,
+    f"{_ap_back.approach} {_ap_bad} {_ap_edges}",
+)
+_ap_pub = (_ds_mod.DutySwitchLearner().published(_DS_T0), _ap_full.published(_DS_T0))
+R.check(
+    "the compressor-starts sensor publishes the estimate, the kept count and the short tally once a leg is booked; "
+    "an install with none publishes no new key",
+    _ap_pub == ({}, {"dhw_approach_minutes": 10.75, "dhw_approach_kept": 4, "dhw_approach_short": 2}),
+    str(_ap_pub),
+)
+
+
+def _ap_inputs(supply, tank, params=None):
+    """approach_inputs over states with units, through the arbiter's InputReader."""
+    hass = FakeHass({"sensor.sup": FakeState(supply[0], attributes={"unit_of_measurement": supply[1]}),
+                     "sensor.tank": FakeState(tank[0], attributes={"unit_of_measurement": tank[1]})})
+    reader = _ApReader(hass, {"heat_pump_supply_temp_entity": "sensor.sup", "dhw_temp_entity": "sensor.tank"})
+    return _ds_mod.approach_inputs(reader, params or SimpleNamespace(combi_tank_active=False))
+
+
+_ap_hass = FakeHass({"sensor.sup": FakeState("30.0", attributes={"unit_of_measurement": "°C"})})
+_ap_hass.states.get("sensor.sup").last_updated = _DS_T0
+_ap_hass.states.get("sensor.sup").last_reported = _DS_T0 + timedelta(minutes=1)
+_ap_seen = _ds_mod.approach_inputs(_ApReader(_ap_hass, {"heat_pump_supply_temp_entity": "sensor.sup"}),
+                                   SimpleNamespace(combi_tank_active=False))
+_ap_quiet = _ap_inputs(("30.0", "°C"), ("45.0", "°C"))
+R.check(
+    "a source seen re-reporting reads as polling and one that reports on change does not; an unconfigured DHW probe "
+    "reads no value and no polling",
+    _ap_seen["supply_polls"] is True and _ap_seen["tank_polls"] is False and _ap_seen["tank_c"] is None
+    and _ap_quiet["supply_polls"] is False and _ap_quiet["tank_polls"] is False,
+    f"{_ap_seen} {_ap_quiet}",
+)
+_ap_units = {u: _ap_inputs(v, ("45.0", "°C")) for u, v in (
+    ("°C", ("30.0", "°C")), ("°F", ("86.0", "°F")), ("K", ("303.15", "K")))}
+R.check(
+    "the supply and the tank are read in °C through InputReader.read whatever their units: a supply in °F or K "
+    "beside a tank in °C gives the same readings as all-°C",
+    all(abs(v["supply_c"] - 30.0) < 1e-6 and v["tank_c"] == 45.0 for v in _ap_units.values()),
+    str({u: (v["supply_c"], v["tank_c"]) for u, v in _ap_units.items()}),
+)
+
+
+def _ap_params(volume, preset):
+    return _DspTP(dhw_combi_tank_enabled=True, dhw_enabled=True, mixing_valve_mode="manual", buffer_tank_volume=volume,
+                  combi_dhw_effectiveness=preset.effectiveness, combi_potable_volume_l=preset.potable_volume_l)
+
+
+_ap_combi = {key: (_ap_inputs(("30.0", "°C"), ("45.0", "°C"), _ap_params(750.0, p))["combi"],
+                   _ap_inputs(("30.0", "°C"), ("45.0", "°C"), _ap_params(35.0, p))["combi"])
+             for key, p in _AP_PRESETS.items()}
+R.check(
+    "each combi preset with its store active reads combi, so no episode opens and the latch is 0; the same preset "
+    "with no buffer store reads as the reference",
+    _ap_combi == dict.fromkeys(_AP_PRESETS, (True, False)), str(_ap_combi),
+)
+
 
 # --- heat price per plan step (#4167, requested by rasenschachmatt) -----------
 R.section("the plan publishes each step's heat price: its price over the COP it planned (#4167)")

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_legs.py:entry_rule CMP_BOUND ba9ea1f1",
+  "killed_by": "tests/features_plan.py",
+  "old": "                          dhw_min=leg_minimum(max(dhw_min, approach)) if dhw_min > 0.0 else 0.0, before=before,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`dhw_min=leg_minimum(max(dhw_min, approach)) if dhw_min >= 0.0 else 0.0, before=before,`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

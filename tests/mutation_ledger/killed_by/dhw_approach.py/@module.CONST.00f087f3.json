@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_approach.py:<module> CONST 00f087f3",
+  "killed_by": "tests/features_plan.py",
+  "old": "WINDOW = 10",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`WINDOW = 20`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=4."
+}
