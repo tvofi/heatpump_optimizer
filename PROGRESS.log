@@ -1,2 +1,3 @@
 1797071704 INIT r11-d12-cause-language-policy-4222-dest
 1797071711 HB alive
+1797071771 CKPT body repointed; carry_audit rc0 policy_lint rc0; running prepr snapshot 399e497175e8
