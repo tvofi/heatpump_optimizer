@@ -166,7 +166,7 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.util import dt as dt_util
 
-from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, off_restore, pump_mode, quiet_windows
+from . import arbiter_record, boost, draw_range, duty_ledger, duty_switch, fault_hold, flow_anchor, flow_limit, issues, off_restore, pump_mode, pump_signals, quiet_windows
 from .const import (
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
@@ -1990,7 +1990,8 @@ def _share(coord: Any, inp: ArbiterInputs, duty: str | None, now: datetime) -> s
             or any(held.active(c, now) or held.block_in_force(c, now) for c in (boost.CHANNEL_SPACE, boost.CHANNEL_DHW))):
         return duty
     return duty_switch.served_leg(
-        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES)
+        duty_switch.record_for(coord), inp.plan, i, duty, now, EntryConfig.from_mapping(inp.config), PLAN_STEP_MINUTES,
+        pump_signals.observed_duty(*pump_signals.read_duty(_reader(inp.hass, inp.config)), getattr(inp.params, "dhw_enabled", False)))
 
 
 def on_off_service(entity_id: str, on: bool) -> tuple[str, str]:
