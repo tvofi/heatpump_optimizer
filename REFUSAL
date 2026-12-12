@@ -1,8 +1,7 @@
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item d9f1fef7: not in its brief or carries: "- zero-power-builds: the descended arms' `optimizer.py` :5909 and :492 builds (line numbers at `4582"
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item b103712d: not in its brief or carries: "- clamped-noncoil-pricing: on a clamped install the descended arms' builds are priced at the unproje"
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item 70e83cf3: not in its brief or carries: '- combi-off-ship: the orchestrator ruling (ALLOW, mandate 6893738184; inbox message 1 on this topic)'
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item 4364e077: not in its brief or carries: '- combi-hot-water-breach: the all-off arm ships a combi plan 17.905 K under its own hot-water requir'
-CARRY-LANDED: 4 missing
+CARRY-MISSING R11-NIGHTLY-COLD-RANK body item 9431f5f2: not in its brief or carries: "- Carry 6: open, not built here. zero-power-builds: the descended arms' `optimizer.py` :5909 and :49"
+CARRY-MISSING R11-NIGHTLY-COLD-RANK body item ea1a49a0: not in its brief or carries: "- Carry 6: open, not built here. clamped-noncoil-pricing, the same seam's item: on a clamped install"
+CARRY-MISSING R11-NIGHTLY-COLD-RANK body item e04fdf85: not in its brief or carries: '- Carry 7: the combi-off-ship conditions at this head. (1) The `_SA_ROWS` combi store row is green o'
+CARRY-LANDED: 3 missing
 body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
 body_push: REFUSED CARRY-LANDED
 exit 4
