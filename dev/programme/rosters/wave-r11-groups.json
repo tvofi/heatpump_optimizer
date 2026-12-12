@@ -18806,6 +18806,54 @@
     "next_step": "fixer (opus, cloud) fired from origin/main",
     "note": "cut 2026-12-12 by standing-dispatch-20261212b on the orchestrator's ruling"
    }
+  },
+  {
+   "group": "R11-OUTSIDE-RESTART-BASELINE-WRITE",
+   "lane": "C",
+   "kind": "defect",
+   "class": "product",
+   "severity": "medium",
+   "size": "S",
+   "wave": 1,
+   "issues": [
+    3529
+   ],
+   "fixes": [],
+   "findings": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "files": [
+    "custom_components/heatpump_optimizer/coordinator.py",
+    "custom_components/heatpump_optimizer/pump_mode.py",
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/duty_switch.py",
+    "tests/features_plan.py"
+   ],
+   "source": "outside",
+   "architect_note": "Cut 2026-12-12 by standing-dispatch-20261212b on the orchestrator's ruling under mandate 6893738184 (c2 of R11-OUTSIDE-DHW-RESTART-HEATING-CUT, item 2008e13c): the contributor's mode history (#3529 comment 7656108603) shows the select `heating` before the 2026-12-07 11:42:17Z restart, so #4223 is not the whole fix. OUTSIDE, CP; design S, no designer.",
+   "brief": "#3529 (Bankaifan), D16 actuator writes. After a restart the contributor's mode select read heating_dhw until the first plan write about 11-12 minutes later, although it read heating before the restart and the pump reported heating. Measured from the contributor's CSV (the attachment on comment 7656108603), per restart, select before -> after, held, pump sensor: 2026-12-07 11:42:17Z heating -> heating_dhw for 11m56s, pump heating (the pump started its own hot-water charge at 11:51:45 inside the gap); 2026-12-08 12:20:22Z (after unavailable) heating -> heating, pump no_request; 2026-12-08 20:53:02Z (after unavailable) heating -> heating_dhw for 11m15s, pump heating; 2026-12-09 10:34:42Z heating -> heating_dhw for 11m37s, pump heating. Plan writes show as a heating_dhw -> target pair under 1 s apart (8 in the window); the restart values are single changes. STEP 1, measure before you fix: establish which writer puts heating_dhw in the select at start-up. It is either the integration's own restart or baseline write (trace every select_option path at setup, the first coordinator pass, off_restore and pump_arbiter) or a value the select restores or reads back. Record the answer with the code line and a failing test. Then fix: at start-up the integration never leaves or writes a mode the plan did not ask for. It writes the plan's mode at once, or leaves the pump's mode untouched until the first plan, whichever the measurement shows is the defect. A charge the pump runs on its own across a restart stays kept (#4223's rule, which this does not undo). Harness at both ends: the contributor's CSV, fetched into its own empty directory and read only with `python3 -I`, never committed if it carries anything but the two entities. A per-restart replay must show the select holding the pre-restart or planned mode, not heating_dhw. The null control is the 12-08 12:20Z restart, which already came back as heating, and the pump-sensor column. D12 combination matrix from `python3 -I tools/audit/enumerate.py d12-cells --pairs --repo .`: mode select mapped yes/no x DHW enabled yes/no x actual-duty role (#4223) mapped yes/no x restart kind (HA restart, integration reload, pump connection loss). Name each carried cell by its printed line, with a null control. The reply to the contributor is already posted (comment 7656617198); thank @Bankaifan in the PR body.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-outside-restart-baseline-write",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer (opus, cloud) at origin/main",
+    "note": "cut 2026-12-12 by standing-dispatch-20261212b on the orchestrator's #3529 ruling (c2 2008e13c); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OUTSIDE-DHW-EVIDENCE-P2): orchestrator-ruling-2026-12-12-3529-c2"
+   }
   }
  ]
 }
