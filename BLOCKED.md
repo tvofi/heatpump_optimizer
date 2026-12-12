@@ -9,3 +9,11 @@ Last lines:
 5fde75d4c2a674f8e50534fbd2413f8b942554db	refs/heads/proto/round-notes
 e7db02429587b46767cf0c10d4defbdd33d437c3	refs/heads/proto/vacuous-probe
 e7bced8fb8295f4f1864b46075392e1e1139a938	refs/tags/archive/wip-sync/ext-proto-3a3dc18d
+
+body_push.sh refused (exit 4), so the body ref is not pushed. The refused body is kept at handoff-wip/r11-ci-mergemain-verdict-safe-body 155ad3ca5d5561ff56b74391ea6c54df9aeb4437. Command: bash tools/audit/seat/body_push.sh r11-ci-mergemain-verdict-safe <BODY.md>
+review-packet handoff: R11-CI-MERGEMAIN-VERDICT-SAFE at ac7794bbed4a, 0 live, 0 dispatched carries, 0 refused
+CARRY-MISSING R11-TRAIN-THROUGHPUT-P2 body item 8ffdacdb: not in its brief or carries: '- Brief item (4), blast-rank batch ordering in `tools/audit/seat/merge_train.py` ported from the mer'
+CARRY-MISSING R11-TRAIN-THROUGHPUT-P2 body item 8f089ac0: not in its brief or carries: "- brief-source: unclear: the brief's item (4) cites a prototype kept outside the tree and on no orig"
+CARRY-LANDED: 2 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
