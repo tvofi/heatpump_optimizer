@@ -826,6 +826,11 @@ COP_REFUSED_UNALIGNED = "unaligned_meters"
 #: A thermal power entity is configured and read no heat this interval
 #: (unavailable, or negative): the plan's inference does not stand in for it.
 COP_REFUSED_NO_HEAT = "no_heat_reading"
+#: A COP sensor is configured (#4002) and gave no usable reading for the
+#: interval, or the counter span: neither the heat nor the inference stands in.
+COP_REFUSED_NO_COP = "no_cop_reading"
+#: The user turned the COP learner off (``CONF_COP_LEARNING_ENABLED``, #4002).
+COP_REFUSED_LEARNING_OFF = "cop_learning_off"
 
 #: How far the metered draw may depart from the plan's ask, as a share of the
 #: ask, before the interval is judged on ``draw_range.follows_ask``'s evidence
@@ -862,18 +867,24 @@ COP_HEAT_METERED = "heat_metered"
 COP_ESTIMATED = "estimated_inputs"
 COP_NOT_MEASURABLE = "not_measurable"
 COP_NO_ELECTRIC = "no_electric_meter"
+#: A COP sensor answers (#4002): a meter's ratio, or one marked an estimate.
+COP_SENSOR = "sensor"
+COP_SENSOR_ESTIMATE = "sensor_estimate"
 
 
-def cop_observability(*, electric: bool, measured_heat: bool, estimated: bool) -> str:
+def cop_observability(*, electric: bool, measured_heat: bool, estimated: bool, sensor: bool = False) -> str:
     """This install's COP observability: one of the ``COP_*`` states above.
 
     ``electric``: an electrical figure the COP divides by (the power entity,
     or the electric counter a heat counter's span reads); ``measured_heat``:
     ``probe_install(...).measured_heat``, the heat counter or the thermal power
-    entity; ``estimated``: either side is a vendor's estimate.
+    entity. ``estimated``: the COP evidence is a vendor's estimate.
+    ``sensor``: a COP sensor answers for it alone.
     """
     if not electric:
         return COP_NO_ELECTRIC
+    if sensor:
+        return COP_SENSOR_ESTIMATE if estimated else COP_SENSOR
     if not measured_heat:
         return COP_NOT_MEASURABLE
     return COP_ESTIMATED if estimated else COP_HEAT_METERED

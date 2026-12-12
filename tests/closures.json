@@ -6465,6 +6465,7 @@
    "dev/audit/harnesses/r11_comments_ratchet_mutants.py",
    "dev/audit/harnesses/r11_comments_ratchet_reconcile.py",
    "dev/audit/harnesses/r11_cop_map.py",
+   "dev/audit/harnesses/r11_cop_source.py",
    "dev/audit/harnesses/r11_cycle_p2_mutants.py",
    "dev/audit/harnesses/r11_d0_solver_basins.py",
    "dev/audit/harnesses/r11_d12_idle_floor.py",
@@ -7882,7 +7883,7 @@
   },
   "tests/card_drift.mjs": {
    "rc": 0,
-   "seconds": 4.3
+   "seconds": 5.2
   },
   "tests/config_flow_steps.py": {
    "rc": 0,

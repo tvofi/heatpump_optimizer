@@ -632,6 +632,9 @@ are on **Power and solar sensors**; mode / defrost / online / fault are on
 | Heat pump energy meter | none | an `energy` sensor | A cumulative kWh meter of the pump's electricity: the electricity side of the efficiency measured with the heat energy meter, and the `energy_meter` attribute of the Measured Power sensor. On its own it changes no plan. |
 | Heat pump heat energy meter | none | an `energy` sensor in Wh, kWh or MWh | A cumulative kWh meter of the heat the pump delivers. It is read over each span of about an hour, so short compressor runs count, and when set it is used instead of the thermal power meter and the water flow sensor. With the energy meter on the same read instants, efficiency is measured as heat over electricity for the span; the house heat-loss learner replays the heat that was delivered. A span whose counter went backwards (a meter reset), jumped past the pump's nameplate, or whose counter resolution is too coarse for the heat expected in it is not learned from. A meter that also counts hot water is split by the operating mode entity, by the time the pump spent in each mode; without that entity, or in a combined mode, the split falls back to the plan's, and an hour that heated the tank is not read as space heating. |
 | Heat reading (meter or flow sensor) covers hot water (`heat_meter_sees_dhw`) | off | on or off | Turn on only if the heat reading also measures the heat sent to the hot-water tank: the heat energy meter, else the thermal power meter, else the water flow sensor, placed ahead of the diverter valve. Off, a hot-water interval records no measured COP. A measured COP, and the heat pump grade, need metered heat over metered power; without a heat reading at all the Health tab says COP cannot be measured on this install. |
+| Heat pump COP sensor (`heat_pump_cop_entity`) | empty (off) | any sensor | A sensor carrying the pump's instantaneous COP, such as a helper dividing a heat meter by a power meter. It must be the COP right now, not a daily or cumulative figure. See [COP sensor](#cop-sensor) below. |
+| Heat pump COP sensor: meter or estimate (`heat_pump_cop_source`) | auto | auto, meter or estimate | Shown with a COP sensor set. Whether its figure comes from real meters or is the pump's own estimate; an estimate still trains the COP correction but is not graded as a measured COP. |
+| COP sensor covers hot water (`heat_pump_cop_sees_dhw`) | the heat reading's setting | on or off | Shown with a COP sensor set. Turn on only if its figure also covers hot-water runs; off, a hot-water interval records no measured COP. |
 | Whole-house power meter | none | a `power` sensor | A capacity tariff is billed on the whole house, so without this the peak being avoided is only part of the real one. |
 | Compressor frequency entity | none | a `number` entity | Typically from Modbus or ESPHome. With it the optimizer learns a kW-per-Hz map and recommends a frequency. |
 | Actual frequency sensor | none | a `frequency` sensor | Many number entities are setpoint registers that echo the last written value. Read from an echo, the watchdog can never see divergence. Leave empty only if the number entity genuinely tracks the machine. Without a number entity, this sensor alone is enough to observe. |
@@ -1201,6 +1204,7 @@ the per-floor numbers live on **Two-zone model**.
 | Heat pump COP loss at max power | the setup value | 0–0.5 | The share of efficiency lost at max power rather than min power. See [the setup screen](#thermal-model--optimization) for the limit the page enforces. |
 | Heat pump performance map (COP) | empty (off) | 2–16 outdoor × 2–16 supply points | Your heat pump's own COP figures, which replace the nominal COP curve. See [Performance map](#performance-map) below. |
 | The map's values include defrost | on | on/off | On when the figures already carry defrost losses; then the learned defrost loss is not applied on top of the map. |
+| Learn the COP correction from measurements | on | on/off | Off: nothing is learned, and the plan prices the map, or the nominal COP, at the configured COP scale. Turning it back on starts the correction again from the configured value. |
 
 **Changing a derived value turns the derivation off.** These fields are what
 *Building type and emitters* works out from the questionnaire. If that switch
@@ -1270,6 +1274,32 @@ map, or flipping the defrost switch, starts it again from the configured
 value with no samples; it then re-learns from your meter as it did at
 install. While a map is in force, diagnostics show `cop_basis: map`
 beside the learned correction.
+
+#### COP sensor
+
+A COP sensor is an alternative to letting the optimizer work out the COP from
+its meters, for when you already have a better figure, such as a helper that
+divides a calibrated heat meter's reading by a power meter's. Set it on the
+*Power and solar sensors* page. It needs the heat pump power meter or a heat
+energy meter beside it, which the page checks.
+
+- **It answers alone.** With a COP sensor set, the learned COP correction and
+  the COP health watch read the sensor, ahead of any heat meter, thermal power
+  meter or water flow sensor. Those keep every other use (the heat-loss
+  learners, the capacity envelope). An interval where the sensor gives no
+  reading, or one outside 0.5 to 10 (an idle pump's 0, a start-up spike), is
+  skipped and never filled in from another source.
+- **With a heat energy meter**, the correction is learned once per meter span,
+  from the sensor's readings over the span weighted by the electricity of each
+  cycle: the power meter's reading over the cycle, else the energy meter's
+  step. That is the sensor's own heat over the span's electricity.
+- **It must be instantaneous.** A daily or cumulative COP lags the intervals
+  it is compared with and teaches the correction the wrong thing.
+- **Turning off learning.** *Learn the COP correction from measurements* on
+  the thermal model page stops the correction altogether, for example when a
+  measured performance map is the better figure. The plan then prices the map,
+  or the nominal COP, at the configured COP scale, and the Health tab says the
+  learning is off.
 
 ### Two-zone model
 

@@ -285,8 +285,23 @@ def scale_key(stored: Any, cop_map: CopMap | None, key: str) -> str | None:
 #: suffix. "4" is a pre-v5.3.0 space-curve bucket and is kept as one; "4:dhw"
 #: is the hot-water curve's own baseline. "4:lift" is the space baseline
 #: normalised by the nameplate lift (#1067) and "4:maplift" by a map's own
-#: ratio (#4002), so no baseline mixes two normalisations.
-_BASELINE_CURVES: dict[str, bool | str] = {"": False, "dhw": True, "lift": "lift", "maplift": "maplift"}
+#: ratio (#4002), so no baseline mixes two normalisations. A COP sensor's
+#: samples keep their own of each (:func:`sensor_curve`), so none mixes a
+#: heat meter's ratio with the sensor's either.
+_BASELINE_CURVES: dict[str, bool | str] = {
+    "": False, "dhw": True, "lift": "lift", "maplift": "maplift",
+    "sensor": "sensor", "sensor:dhw": "sensor:dhw", "sensor:lift": "sensor:lift", "sensor:maplift": "sensor:maplift"}
+
+
+def sensor_curve(curve: bool | str, sensor: bool) -> bool | str:
+    """The baseline curve a sample on ``curve`` is kept under: ``curve`` itself, or a COP ``sensor``'s own."""
+    tag = "dhw" if curve is True else curve or ""
+    return curve if not sensor else f"sensor:{tag}" if tag else "sensor"
+
+
+def hot_water_curve(curve: bool | str) -> bool:
+    """Whether a baseline curve is a hot-water one, a heat meter's or a COP sensor's."""
+    return curve is True or curve == "sensor:dhw"
 
 
 def lift_curve(cop_map: CopMap | None) -> str:

@@ -1182,6 +1182,7 @@
           "heat_pump_cop_partload_derate": "COP-Verlust der Wärmepumpe bei maximaler Leistung",
           "heat_pump_cop_map": "Leistungskennfeld der Wärmepumpe (COP)",
           "heat_pump_cop_map_includes_defrost": "Die Werte des Kennfelds enthalten das Abtauen",
+          "cop_learning_enabled": "COP-Korrektur aus Messungen lernen",
           "after_save": "Nach dem Speichern"
         },
         "data_description": {
@@ -1196,6 +1197,7 @@
           "heat_pump_cop_partload_derate": "Anteil der Effizienz, der beim Betrieb mit maximaler statt minimaler Leistung verloren geht, als Bruchteil (0,1 = 10 %). Größere Wärmeströme erfordern größere Temperaturdifferenzen an den Wärmetauschern. 0 lässt die Leistung aus dem COP heraus; typische Luft-Wasser-Geräte verlieren 0,05 bis 0,15. Ein Wärmemengenzähler ist nicht nötig. Halte den Wert unter Spanne / (Spanne + maximale Leistung), wobei die Spanne maximale minus minimale Leistung ist, sonst würde die Wärme bei steigender Leistung sinken.",
           "heat_pump_cop_map": "Optional. Ersetzt die Kurve der Nenn-COP durch die eigenen Werte Ihrer Wärmepumpe. Erste Zeile: Außentemperaturen in °C. Danach eine Zeile je Vorlauftemperatur: die Vorlauftemperatur in °C, dann der COP bei jeder Außentemperatur. Trennen Sie mit Leerzeichen, Tabulatoren oder Semikolons. Leer verwendet die Nenn-COP. Eine Änderung des Kennfelds startet die gelernte COP-Korrektur neu.",
           "heat_pump_cop_map_includes_defrost": "Ein, wenn die Werte die Abtauverluste bereits enthalten, wie Tabellen nach EN 14511 und gemessene Werte; dann wird der gelernte Abtauverlust nicht zusätzlich angewendet. Aus für eine Tabelle im stationären Betrieb.",
+          "cop_learning_enabled": "Standardmäßig ein: Die COP, mit der der Plan rechnet, wird um einen Faktor korrigiert, der aus dem Leistungsmesser, einem Wärmezähler oder einem COP-Sensor gelernt wird. Aus wird nichts gelernt und der Plan verwendet Ihr Kennfeld oder die Nenn-COP mit der eingestellten COP-Skala; erneut eingeschaltet beginnt das Lernen von vorn.",
           "after_save": "Das Speichern wirkt sofort; hier wählst du, wohin der Dialog als Nächstes führt."
         }
       },
@@ -1358,6 +1360,9 @@
               "heat_pump_power_source": "Leistungsmesser der Wärmepumpe: Messung oder Schätzung",
               "heat_pump_thermal_power_source": "Thermischer Leistungsmesser der Wärmepumpe: Messung oder Schätzung",
               "heat_meter_sees_dhw": "Der Wärmewert (Zähler oder Durchflusssensor) schließt Warmwasser ein",
+              "heat_pump_cop_entity": "COP-Sensor der Wärmepumpe (optional)",
+              "heat_pump_cop_source": "COP-Sensor der Wärmepumpe: Messung oder Schätzung",
+              "heat_pump_cop_sees_dhw": "Der COP-Sensor schließt Warmwasser ein",
               "house_power_entity": "Leistungsmesser des ganzen Hauses (optional)"
             },
             "data_description": {
@@ -1368,6 +1373,9 @@
               "heat_pump_power_source": "Ob der Leistungsmesser ein echter Zähler ist oder ein Wert, den die Pumpe oder ihre Integration schätzt, etwa ein Sensor „Estimated Power Draw“. Alles Lernen trainiert mit beiden; nur gemessene Wärme über gemessener Leistung wird als gemessene COP angezeigt und bewertet. Auto liest eine Entität, deren ID „estimat“ enthält, als Schätzung.",
               "heat_pump_thermal_power_source": "Ob der thermische Leistungsmesser ein echter Wärmemengenzähler ist oder ein Wert, den die Pumpe oder ihre Integration schätzt, etwa ein Sensor „Estimated Heating Output“. Eine Schätzung trainiert das Lernen, ergibt aber nie eine gemessene COP. Auto liest eine Entität, deren ID „estimat“ enthält, als Schätzung.",
               "heat_meter_sees_dhw": "Nur einschalten, wenn der Wärmewert auch die Wärme für den Warmwasserspeicher erfasst: der Wärmemengenzähler, sonst der thermische Leistungsmesser, sonst der Wasserdurchflusssensor, vor dem Umschaltventil eingebaut. Ausgeschaltet erhalten Warmwasserläufe keine gemessene COP.",
+              "heat_pump_cop_entity": "Ein Sensor mit der momentanen COP der Wärmepumpe, etwa ein Helfer, der den Wert eines Wärmemengenzählers durch den eines Leistungsmessers teilt. Er muss die COP in diesem Moment liefern, keinen Tages- oder kumulierten Wert. Gesetzt ist er die einzige Quelle, die die gelernte COP-Korrektur und die Zustandsüberwachung lesen, vor jedem Wärmezähler; Werte außerhalb von 0,5 bis 10 werden ignoriert. Benötigt den Leistungsmesser der Wärmepumpe oder einen Wärmemengenzähler.",
+              "heat_pump_cop_source": "Ob der COP-Sensor aus echten Zählern berechnet wird oder die eigene Schätzung der Pumpe ist. Eine Schätzung trainiert die COP-Korrektur trotzdem, wird aber nicht als gemessene COP bewertet. Auto liest eine Entität, deren ID „estimat“ enthält, als Schätzung.",
+              "heat_pump_cop_sees_dhw": "Nur einschalten, wenn der Wert des COP-Sensors auch Warmwasserläufe abdeckt. Ausgeschaltet erhalten Warmwasserläufe keine gemessene COP. Nicht gesetzt folgt er der Warmwassereinstellung des Wärmewerts.",
               "house_power_entity": "Gesamtverbrauch am Zähler. Ein Leistungstarif wird auf das ganze Haus berechnet, nicht nur auf die Wärmepumpe; ohne dies ist die Spitze, die der Optimierer vermeidet, nur ein Teil der echten."
             }
           },
@@ -1762,6 +1770,7 @@
       "dhw_window_too_short": "Ein Warmwasser-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher kann ein kürzeres Fenster zwischen zwei Schritte fallen und nie wirksam werden.",
       "freq_control_needs_number": "Steuern schreibt die Frequenz über eine Number-Entität. Wähle eine aus oder belasse den Modus auf Beobachten: Ein Frequenzsensor allein kann nur beobachtet werden.",
       "flow_meter_needs_probes": "Ein Wasserdurchflusssensor braucht beide Vor- und Rücklauftemperaturfühler der Wärmepumpe am selben Wasser. Lege sie auf der Wärmepumpen-Seite fest oder entferne den Durchflusssensor.",
+      "cop_entity_needs_power": "Ein COP-Sensor braucht den Leistungsmesser der Wärmepumpe oder einen Wärmemengenzähler, um seine Werte zu gewichten. Lege einen fest oder entferne den COP-Sensor.",
       "house_flow_meter_needs_probes": "Ein Durchflusssensor des Hauskreises braucht beide Vor- und Rücklauftemperaturfühler des Hauskreises am selben Wasser. Lege sie fest oder entferne den Durchflusssensor des Hauskreises.",
       "house_flow_meter_direct_slab": "Ein Durchflusssensor des Hauskreises ist nicht nutzbar, wenn der Fußboden Speicherwasser am Ventil vorbei erhält: nur das Wasser der Heizkörper flösse hindurch. Entferne den Durchflusssensor des Hauskreises.",
       "silent_mode_window_too_short": "Ein Flüstermodus-Zeitfenster ist kürzer als {min_window_minutes} Minuten. Der Plan wird in {min_window_minutes}-Minuten-Schritten erstellt, daher kann ein kürzeres Fenster zwischen zwei Schritte fallen und nie wirksam werden.",

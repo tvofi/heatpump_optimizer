@@ -31,7 +31,7 @@ Kept free of Home Assistant imports so it can be unit-tested directly, like
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
@@ -148,6 +148,14 @@ class FlowCurveBias:
     #: This cycle's thermal output in kW read off the flow meter, or
     #: ``None`` (#2016). Set by ``observe_temps``; not persisted.
     heat_output_kw: float | None = None
+    #: This cycle's COP sensor reading (#4002), or ``None``. Not persisted.
+    cop_reading: float | None = None
+    #: The counter span that closed this cycle: its sensor readings'
+    #: electric-weighted mean, or ``None`` (:meth:`observe_cop`). Not persisted.
+    span_cop: float | None = None
+    #: The open span's sensor COP x electricity and electricity, kWh. Not
+    #: persisted: a restart drops a partial span.
+    _span: tuple[float, float] = field(default=(0.0, 0.0), repr=False)
     #: This cycle's house-circuit heat in kW (``flow_meter.read_house_heat_kw``),
     #: or ``None``; the interval replay's emitter node. Not persisted.
     house_heat_kw: float | None = None
@@ -174,6 +182,26 @@ class FlowCurveBias:
         )
         self.heat_output_kw = heat_output_kw
         self.house_heat_kw = house_heat_kw
+
+    @property
+    def observed(self) -> bool:
+        """This cycle read an observed figure: a heat output or a COP reading."""
+        return self.heat_output_kw is not None or self.cop_reading is not None
+
+    def observe_cop(self, cop: float | None, elec_kwh: float | None, turned: bool = False) -> None:
+        """Record this cycle's COP reading and weigh it into the open span by the
+        cycle's electricity (``None`` off a counter span, or unknown).
+
+        ``turned``: the span turned at this cycle's read, so this reading was
+        its last. Its figure, the sensor's heat over the span's electricity,
+        is :attr:`span_cop` for this cycle, and the next span starts empty,
+        whatever its learners make of it (closed, refused or frozen).
+        """
+        self.cop_reading, (weighted, elec) = cop, self._span
+        if cop is not None and elec_kwh is not None and elec_kwh > 0.0:
+            weighted, elec = weighted + cop * elec_kwh, elec + elec_kwh
+        self.span_cop = (weighted / elec if elec > 0.0 else None) if turned else None
+        self._span = (0.0, 0.0) if turned else (weighted, elec)
 
     def observe(self, measured_supply: float, curve_supply: float) -> None:
         """Fold one (measured, curve) pair into the bias."""

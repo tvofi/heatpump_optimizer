@@ -1366,6 +1366,14 @@ ESTIMATE_ID_MARK: Final = "estimat"
 #: never assumed: off, a hot-water interval records no measured COP.
 CONF_HEAT_METER_SEES_DHW: Final = "heat_meter_sees_dhw"
 DEFAULT_HEAT_METER_SEES_DHW: Final = False
+#: An instantaneous COP sensor (#4002), the COP evidence alone (``flow_meter.read_cop``), with a
+#: source and a hot-water flag of its own (``thermal_model.probe_install``). Off, the learner below
+#: takes no evidence and the plan prices the law in force at the configured ``cop_scale``.
+CONF_COP_ENTITY: Final = "heat_pump_cop_entity"
+CONF_COP_SOURCE: Final = "heat_pump_cop_source"
+CONF_COP_SEES_DHW: Final = "heat_pump_cop_sees_dhw"
+CONF_COP_LEARNING_ENABLED: Final = "cop_learning_enabled"
+DEFAULT_COP_LEARNING_ENABLED: Final = True
 CONF_FREQ_CONTROL_MODE: Final = "freq_control_mode"
 #: The two frequency-control stages. Anything unrecognised in config reads
 #: as observe. Here rather than in ``freq_control`` because ``entry_config``
@@ -1914,6 +1922,7 @@ INPUT_MAX_AGE_MINUTES.update(dict.fromkeys(  # the house circuit's three, on the
     (CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), 30.0))
 # A thermal meter is read with the electrical one it is divided by.
 INPUT_MAX_AGE_MINUTES[CONF_THERMAL_POWER_ENTITY] = 30.0
+INPUT_MAX_AGE_MINUTES[CONF_COP_ENTITY] = 30.0  # a COP reading is that ratio, at the same instant
 
 # Humidity drives the mold floor: a frozen sensor would hold a raised floor
 # forever, so it gets the reader's indoor-scale limit.
@@ -1943,6 +1952,7 @@ INPUT_ON_CHANGE_MAX_AGE_MINUTES: Final = {
     **dict.fromkeys((CONF_HOUSE_FLOW_METER_ENTITY, CONF_HOUSE_SUPPLY_TEMP_ENTITY, CONF_HOUSE_RETURN_TEMP_ENTITY), math.inf),
     # Heat holds 0 kW while the pump idles, as electricity does.
     CONF_THERMAL_POWER_ENTITY: math.inf,
+    CONF_COP_ENTITY: math.inf,  # a helper's ratio holds while its two inputs do
     # The room probe's own humidity channel: the room's quiet-store bound.
     CONF_INDOOR_HUMIDITY_ENTITY: QUIET_STORE_MAX_AGE_MINUTES,
 }
