@@ -686,6 +686,8 @@ DOMAINS: dict[str, dict[str, Domain | str]] = {
            for leaf in ("samples/#/1", "samples/#/2", "raised")},
         "dhw_approach/short": Domain("int", 0, 10**9, whole=_APPROACH),
     },
+    # slab_keep.py: the last slab estimate and the instant it held (#4239).
+    "slab_state": {"slab_c": _R, "at": _AT},
     # room_history.py: comma-joined centi-unit columns, one per room and field and
     # one per house field; ``room_history.loaded`` checks each cell's range and length.
     "room_history": {
