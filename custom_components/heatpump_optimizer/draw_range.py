@@ -745,6 +745,29 @@ class DrawRange:
         return out
 
 
+def meter_on_kw(draw: DrawRange | None, params: Any) -> float:
+    """The MEASURED draw at or above which the compressor counts as running, kW.
+
+    ``thermal_model.on_threshold_kw``, raised to ``IDLE_MARGIN`` times the
+    learned idle draw (``DrawRange.idle_kw``) where the pump's own standby sits
+    above it -- a standby is not a start -- but never above a configured
+    minimum: a pump at its modulation floor is running. The standby raise is
+    claimed for a set minimum only, under every gate state. A minimum of 0
+    (unset) caps the raise at nothing, as a pump that runs on its own while
+    the gate is held folds its running draw in as idle (``is_idle_reading``),
+    so there a standby still counts as a run. With no idle learned, one at or
+    under the threshold's margin, or no minimum, ``on_threshold_kw`` stands
+    bit for bit. The one threshold the start
+    counter's signal (``running_signal.source``) and the arbiter's ledger
+    (``ran_kw``) read.
+    """
+    threshold = float(on_threshold_kw(params))
+    idle = None if draw is None else draw.idle_kw()
+    if idle is None:
+        return threshold
+    return max(threshold, min(IDLE_MARGIN * idle, float(params.min_electrical_power)))
+
+
 def running_kw(draw: DrawRange | None, drawn_kw: float) -> float:
     """``drawn_kw`` where it is the compressor running, else ``0.0``.
 

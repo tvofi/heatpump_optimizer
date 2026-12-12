@@ -34,6 +34,7 @@ from .dhw_draws import window_label as draw_window_label
 from .dhw_schedule import (
     FULL_DAY,
     Window,
+    binding_windows,
     cyclic_span,
     format_windows,
     hour_in_windows,
@@ -87,9 +88,9 @@ def _dhw_windows_at(
 
 def _dhw_next_window_hours(
     start: datetime, hours_mod: np.ndarray, weekdays: np.ndarray | None, windows: list[Window],
-    params: ThermalParameters, holiday_flags: np.ndarray | None,
+    params: ThermalParameters, holiday_flags: np.ndarray | None, dt: float,
 ) -> float | None:
-    """Hours to the next demand window in the day's windows (D17-s3-51), never the flat union.
+    """Hours until the plan binds the next window of the day's (D17-s3-51; #4242), never the flat union.
 
     Today's are the ones ``in_window[0]`` tests (entry 1); tomorrow's the first step past
     midnight's, else, on a horizon ending first, the next weekday's with no holiday tier.
@@ -104,7 +105,7 @@ def _dhw_next_window_hours(
     else:
         nxt = None if weekdays is None else [cyclic_span(int(d), int(d) + 1, 7)[-1] for d in weekdays[1:2]]
         tomorrow = _dhw_windows_at(params, nxt, 0, windows, None)
-    return hours_until_next_window(start, today, tomorrow)
+    return hours_until_next_window(start, binding_windows(today, dt), binding_windows(tomorrow, dt))
 
 
 # How far either side of a contended step space heating may look for spare
@@ -882,16 +883,13 @@ class DhwPlanner:
         idle_min_temp = min(store.store_temp_for_tap(params.dhw_idle_min_temp), dhw_min_temp)
 
         hours_mod = np.asarray(step_hours, dtype=float) % 24.0
-        # Weekly windows (#3): when the configured spec names days, the
-        # window set is chosen per step from that step's own weekday.
-        # `step_weekdays` is None on the flat (dayless) spec every install
-        # already has, and `windows_for_day` then returns the fallback
-        # unchanged -- the every-day behaviour, bit for bit. The per-weekday
-        # overrides (#1260) ride the same array: a flat spec with overrides
-        # set computes weekdays too, and `windows_for_day` applies the
-        # whole precedence chain (override > holiday > default) per step.
+        # Each step's windows are its own weekday's (#3), through the whole
+        # precedence chain (override #1260 > holiday > default) of
+        # `windows_for_day`; `step_weekdays` is None on a flat spec without
+        # overrides, which then reads the fallback, every day. A window binds
+        # from the step it opens in (#4242, ``binding_windows``).
         def day(index: int) -> list[Window]:
-            return _dhw_windows_at(params, step_weekdays, index, windows, holiday_flags)
+            return binding_windows(_dhw_windows_at(params, step_weekdays, index, windows, holiday_flags), dt)
 
         in_window = np.array(
             [hour_in_windows(float(h), day(i + 1)) for i, h in enumerate(hours_mod)], dtype=bool
@@ -924,7 +922,7 @@ class DhwPlanner:
             # is computed, so the two can never diverge.
             stats = params.dhw_window_ready_energy
             if stats:
-                label = draw_window_label(float(hours_mod[start_idx]), windows)
+                label = draw_window_label(float(hours_mod[start_idx]), windows, dt)
                 entry = stats.get(label)
                 if entry is not None:
                     try:
@@ -1248,7 +1246,7 @@ class DhwPlanner:
             mask = whole_charges(self.charge_runs, schedule, mask)
             schedule = np.where(mask, 0.0, schedule)
 
-        next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags)
+        next_window = _dhw_next_window_hours(h.start_time, hours_mod, step_weekdays, windows, params, holiday_flags, dt)
 
         # A manual plan overrides *timing* last, after the economics and the
         # external-heat suppression, because it expresses the user's explicit
