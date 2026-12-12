@@ -2436,7 +2436,7 @@ import re as _ml_re  # noqa: E402
 from dataclasses import replace as _ml_replace  # noqa: E402
 from pathlib import Path as _MlPath  # noqa: E402
 
-from heatpump_optimizer import pump_signals as _ml_ps  # noqa: E402
+from heatpump_optimizer.coordinator import pump_signals as _ml_ps  # noqa: E402
 
 _ML_PKG = _MlPath(_ca_sh.__file__).parent
 _ML_CATS = {lang: _ml_json.loads((_ML_PKG / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
