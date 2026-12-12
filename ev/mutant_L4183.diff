@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 1e025d32a4..94ddc29686 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -4180,7 +4180,7 @@ class HeatPumpOptimizer:
+             space_drivers=slot_drivers.space_drivers(h, room, self.model.params.max_electrical_power),
+             dhw_reasons=_dhw_reason_list(
+                 h, space_power, dhw_power, dhw_temps, dhw_in_window, dhw_ready,
+-                dhw_legionella_step, dhw_floors, self._pv_surplus, idle_caps,
++                dhw_legionella_step, dhw_floors, self._pv_surplus,
+             ),
+             price_known=self._price_known_list(h.n_steps),
+             projected_peak_kw=grid["peak_kw"],

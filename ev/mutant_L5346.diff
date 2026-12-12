@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 1e025d32a4..0658a31679 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -5343,7 +5343,7 @@ class HeatPumpOptimizer:
+         )
+         if refused is None:
+             return False
+-        changed, floor = False, _duty_floor(self)
++        changed = False
+         for i in np.nonzero(refused > 1e-9)[0]:
+             # The shared marginal-COP helper (v4.0.5): this loop was the one
+             # optimizer site already converting at the dynamics' flow-derated

@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/optimizer.py b/custom_components/heatpump_optimizer/optimizer.py
+index 1e025d32a4..600e162880 100644
+--- a/custom_components/heatpump_optimizer/optimizer.py
++++ b/custom_components/heatpump_optimizer/optimizer.py
+@@ -4171,7 +4171,7 @@ class HeatPumpOptimizer:
+                         self._pv_surplus,
+                         h.n_steps,
+                         other=dhw_power,
+-                        caps=idle_caps,
++                        caps=h.power_caps_extra,
+                     ), room, h.temp_min_bounds, h.room_lifts),
+                     h.space_pins,
+                 ),
