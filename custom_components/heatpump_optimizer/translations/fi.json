@@ -597,6 +597,8 @@
         "description": "Valitse muutettava asetusryhmä. Anturit, rakennusfysiikka ja ohjauslaitteisto löytyvät kohdasta Lisäasetukset.",
         "menu_options": {
           "setup_overview": "Järjestelmäsi sellaisena kuin se on määritetty",
+          "find_setting": "Etsi asetus",
+          "all_settings": "Kaikki asetukset tekstinä",
           "comfort": "Mukavuus ja lämpötilat",
           "hot_water": "Lämmin vesi",
           "tuning": "Säästö vs. mukavuus",
@@ -633,6 +635,20 @@
       "setup_overview": {
         "title": "Järjestelmäsi sellaisena kuin se on määritetty",
         "description": "Mitä optimoija nykyisen määrityksen perusteella uskoo järjestelmäsi olevan. Tyhjä paikka näytetään tyhjänä tarkoituksella — se on anturi, jota tämä asennus voisi käyttää mutta jota sillä ei ole.\n\n{setup_summary}"
+      },
+      "find_setting": {
+        "title": "Etsi asetus",
+        "description": "Kirjoita sana asetuksen nimestä tai valitse asetus luettelosta, niin sen sivu avautuu. Jos sana löytyy usealta sivulta, ne sivut luetellaan.",
+        "data": {
+          "setting": "Asetus"
+        },
+        "data_description": {
+          "setting": "Valitse asetus tai kirjoita osa sen nimestä tai kuvauksesta. Jätä tyhjäksi palataksesi valikkoon."
+        }
+      },
+      "all_settings": {
+        "title": "Kaikki asetukset tekstinä",
+        "description": "Jokainen asetussivujen asetus ja sen nykyinen arvo, yksi rivillään, sivuittain ryhmiteltynä. Valitse lohko kopioidaksesi sen. Hintatunnus, merkinnän nimi, sijainti sekä henkilö- ja kalenterientiteetit on piilotettu kuten diagnostiikan latauksessa, jolla kaikki asetukset voi kopioida, jos tekstin valitseminen on hankalaa. Tällä sivulla ei tallenneta mitään.\n\n{settings_text}"
       },
       "entities": {
         "title": "Anturit ja entiteetit",
@@ -1763,7 +1779,8 @@
       "heat_curve_out_of_range": "Tämä entiteetti lukee arvon oman ilmoitetun alueensa ulkopuolelta, joten sitä ei voi siirtää turvallisesti. Tarkista entiteetti ensin sen integraatiosta.",
       "heat_curve_entity_in_use": "Lämmityskäyrän siirtymäentiteettiin kirjoittaa jo optimoija toiseen tarkoitukseen (asetusarvo, venttiili, kompressori tai tila). Valitse jollekin niistä eri entiteetti.",
       "too_many_rooms": "Huonelämpömittareita voi luetteloida enintään 32.",
-      "too_many_fault_text_entities": "Vikatekstientiteettejä voi luetteloida enintään 4."
+      "too_many_fault_text_entities": "Vikatekstientiteettejä voi luetteloida enintään 4.",
+      "no_setting_found": "Mikään asetus ei vastaa tekstiä. Kokeile toista sanaa tai valitse asetus luettelosta."
     },
     "abort": {
       "factory_reset_done": "Palautus tehty. Integraatio on ladattu uudelleen ja suunnittelee taas. Peruuttaaksesi palautuksen suorita toiminto Palauta opittu tilannekuva.",

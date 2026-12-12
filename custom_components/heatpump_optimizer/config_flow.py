@@ -17,7 +17,6 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers import entity_registry as er, selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.translation import async_get_translations
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigFlowResult
@@ -500,6 +499,7 @@ from . import (
     presets,
     quick_setup,
     rooms,
+    settings_index,
     topology,
 )
 from .wood_fuel import wood_furnace_on
@@ -1317,34 +1317,6 @@ def _quick_setup_schema(
     )
 
 
-async def _translated_menu(
-    hass: HomeAssistant, flow_type: str, step_id: str, labels: dict[str, str]
-) -> dict[str, str]:
-    """Menu entries as explicit ``step id -> label`` pairs.
-
-    Passing plain step ids instead would leave the frontend to translate
-    them, and it renders an empty row when that lookup comes back empty,
-    which shows up as a menu of unreadable blank lines. Supplying the label
-    ourselves means the menu is always legible; the translation is still
-    used whenever it resolves.
-    """
-    labels = dict(labels)
-    try:
-        translations = await async_get_translations(
-            hass, hass.config.language, flow_type, {DOMAIN}
-        )
-    except Exception:  # noqa: BLE001 - a menu must never fail to render
-        _LOGGER.debug("Could not load %s menu translations", flow_type, exc_info=True)
-        return labels
-
-    prefix = f"component.{DOMAIN}.{flow_type}.step.{step_id}.menu_options."
-    for entry in labels:
-        translated = translations.get(f"{prefix}{entry}")
-        if translated:
-            labels[entry] = translated
-    return labels
-
-
 def _user_credentials_fields() -> dict[Any, Any]:
     """Name, price source and weather — token only when the source is Tibber."""
     return {
@@ -1578,6 +1550,9 @@ _ADVANCED: Final = "advanced"
 
 _OPTION_PAGES: Final[tuple[_P, ...]] = (
     _P("setup_overview", "Your system, as configured", _TOP),
+    # #4244: a setting found without knowing its page, and every setting as text.
+    _P("find_setting", "Find a setting", _TOP),
+    _P("all_settings", "All settings as text", _TOP),
     _P("comfort", "Comfort and temperatures", _TOP),
     _P("hot_water", "Hot water", _TOP),
     _P("tuning", "Savings vs comfort", _TOP),
@@ -2947,7 +2922,7 @@ class HeatPumpOptimizerConfigFlow(
         """
         return self.async_show_menu(
             step_id="finish_setup",
-            menu_options=await _translated_menu(
+            menu_options=await settings_index.translated_menu(
                 self.hass,
                 "config",
                 "finish_setup",
@@ -3056,7 +3031,7 @@ class HeatPumpOptimizerConfigFlow(
         """
         return self.async_show_menu(
             step_id="building",
-            menu_options=await _translated_menu(
+            menu_options=await settings_index.translated_menu(
                 self.hass,
                 "config",
                 "building",
@@ -3564,26 +3539,23 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             current = {**current, **user_input}
         return errors, current
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Show the top-level options menu."""
-        labels = {step: self._MENU_LABELS[step] for step in self._TOP_MENU}
-        labels["advanced"] = self._ADVANCED_LABEL
-        return self.async_show_menu(
-            step_id="init",
-            menu_options=await _translated_menu(self.hass, "options", "init", labels),
-        )
+    async def _menu(self, step_id: str, steps: tuple[str, ...], **extra: str) -> ConfigFlowResult:
+        """One of the two menus over ``_OPTION_PAGES``, labels translated."""
+        labels = {**{step: self._MENU_LABELS[step] for step in steps}, **extra}
+        return self.async_show_menu(step_id=step_id, menu_options=await settings_index.translated_menu(
+            self.hass, "options", step_id, labels))
 
-    async def async_step_advanced(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Show the top-level options menu."""
+        return await self._menu("init", self._TOP_MENU, advanced=self._ADVANCED_LABEL)
+
+    async def async_step_advanced(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Show the advanced submenu of set-once pages."""
-        labels = {step: self._MENU_LABELS[step] for step in self._ADVANCED_MENU}
-        return self.async_show_menu(
-            step_id="advanced",
-            menu_options=await _translated_menu(self.hass, "options", "advanced", labels),
-        )
+        return await self._menu("advanced", self._ADVANCED_MENU)
+
+    # #4244: the cross-page view of these pages is ``settings_index``'s.
+    async_step_find_setting = settings_index.find_step(_OPTION_PAGES, _OPTION_FIELDS, _page_schema)
+    async_step_all_settings = settings_index.text_step(_OPTION_PAGES, _OPTION_FIELDS, _page_schema)
 
     async def async_step_setup_overview(
         self, user_input: dict[str, Any] | None = None
