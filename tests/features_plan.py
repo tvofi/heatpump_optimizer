@@ -5240,6 +5240,12 @@ def _cr_loop_builds(row):
 # is that build's requirement (outer-plan-fields). Red at 45822d096a: 0.0622 K / 5.8e-4 kW, P = the entry build.
 # The hot-water gate is held open here (orchestrator ruling 2026-12-12 14:02Z): on this fixture it fires, the
 # row after this one.
+_cr1 = _cr_solve(extra=[(_wf_mod, "_off_breaches_hot_water", lambda off, descended: False)])
+R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
+        _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
+        and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
+        and _cr1.store,
+        f"{_cr1.ok[2]}; loops {len(_cr1.loops)}; buffer a store {_cr1.store}")
 _cr_ib = {"w": [], "a": [], "base": []}
 _cr_pgw, _cr_aw, _cr_ss = (_wf_mod._price_guess_weights, _wf_mod.HeatPumpOptimizer._anticipatory_weights,
                            _wf_mod.HeatPumpOptimizer._solve_space)
@@ -5259,18 +5265,13 @@ def _cr_ss_spy(self, dhw_plan, warm_start, h, p_max, init_base, *args, **kwargs)
     return _cr_ss(self, dhw_plan, warm_start, h, p_max, init_base, *args, **kwargs)
 
 
-_cr1 = _cr_solve(extra=[(_wf_mod, "_off_breaches_hot_water", lambda off, descended: False),
-                        (_wf_mod, "_price_guess_weights", _cr_ib_spy("w", _cr_pgw)),
-                        (_wf_mod.HeatPumpOptimizer, "_anticipatory_weights", _cr_ib_spy("a", _cr_aw)),
-                        (_wf_mod.HeatPumpOptimizer, "_solve_space", _cr_ss_spy)])
-R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
-        _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
-        and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
-        and _cr1.store,
-        f"{_cr1.ok[2]}; loops {len(_cr1.loops)}; buffer a store {_cr1.store}")
 # The all-off arm stands undescended at its initial guess, so the guess band is behaviour, not a solver hint.
-# Every space solve starts inside [0.5 p_min, 0.8 p_max]. The unbanded shape leaves that band on this fixture,
-# so the band is exercised rather than met by the inputs alone.
+# Every space solve starts inside [0.5 p_min, 0.8 p_max]. At a 2 kW floor the unbanded shape falls under it on
+# this fixture, so the band is exercised rather than met by the inputs alone.
+_cr_solve(params={"min_electrical_power": 2.0},
+          extra=[(_wf_mod, "_price_guess_weights", _cr_ib_spy("w", _cr_pgw)),
+                 (_wf_mod.HeatPumpOptimizer, "_anticipatory_weights", _cr_ib_spy("a", _cr_aw)),
+                 (_wf_mod.HeatPumpOptimizer, "_solve_space", _cr_ss_spy)])
 _cr_ib_base, _cr_ib_pmax, _cr_ib_pmin, _cr_ib_shape = _cr_ib["base"][0] if _cr_ib["base"] else (np.zeros(0), 0, 0, None)
 _cr_ib_raw = np.zeros(0) if _cr_ib_shape is None else _cr_ib_pmax * 0.6 * _cr_ib_shape
 _cr_ib_lo, _cr_ib_hi = 0.5 * _cr_ib_pmin, 0.8 * _cr_ib_pmax
