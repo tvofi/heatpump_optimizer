@@ -2131,7 +2131,8 @@ def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> 
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None], Any], branch: bool) -> Any:
     """Runs the all-off arm, outside the ``first`` cache, then the both arm ``through`` every stage call and, on
     a ``branch``, each arm alone. The lowest ships, its ``_arm_state`` restored; ties go to a descended arm, among
-    them to the both arm, and a withdrawn all-off arm is not ranked (R11-SEAM-solver-coopt, D0-s3-02)."""
+    them to the both arm, and a withdrawn all-off arm (``None``, or :func:`_off_breaches_hot_water`) is not ranked
+    (R11-SEAM-solver-coopt, D0-s3-02)."""
     entry, first = _arm_state(opt), list[Any]() if branch else None
     off = through(_OFF, None)
     _arm_state(opt, entry)
@@ -2139,7 +2140,7 @@ def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None
     for arm in (_OPERAND, _UNPRICED) if first else ():
         _arm_state(opt, entry)
         shipped = _better_objective(shipped, through(arm, first))
-    shipped = shipped if off is None else _better_objective(shipped, off)
+    shipped = shipped if off is None or _off_breaches_hot_water(off, shipped) else _better_objective(shipped, off)
     _arm_state(opt, shipped.kept)
     return shipped
 
@@ -2165,10 +2166,11 @@ def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
 _OFF_DHW_SHORTFALL_K = 0.05  #: the combi flux-exchange check's bound on a shipped plan's hot-water shortfall
 
 
-def _off_breaches_hot_water(arm: str, requirement: Any, dhw_walk: Any) -> bool:
-    """Whether ``arm`` is the all-off arm and its published DHW walk falls more than ``_OFF_DHW_SHORTFALL_K``
-    under its own requirement: that arm is withdrawn, never ranked (orchestrator ruling 2026-12-12, option (a))."""
-    return arm == _OFF and _dhw_shortfall_k(requirement, dhw_walk) > _OFF_DHW_SHORTFALL_K
+def _off_breaches_hot_water(off: SimpleNamespace, descended: SimpleNamespace) -> bool:
+    """Whether the all-off arm ``off`` is withdrawn on hot water: its published DHW walk falls more than
+    ``_OFF_DHW_SHORTFALL_K`` under its own requirement while the descended arm that ships in its place stays
+    within it; where both fall under, the objective ranks them (orchestrator ruling 2026-12-12 14:02Z)."""
+    return off.dhw_shortfall_k > _OFF_DHW_SHORTFALL_K >= descended.dhw_shortfall_k
 
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
 
@@ -6027,13 +6029,12 @@ class HeatPumpOptimizer:
                 weather=WeatherSeries.from_horizon(h), step_hours=step_hours, dt_hours=dt,
                 dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets, end_state=end,
             )
-            if _off_breaches_hot_water(arm, self._dhw_requirement, walk[4]):
-                return None
             # The achieved objective, for candidate comparison across valve
             # schedules and descent arms; in combi, at the published walk's flux.
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=_arm_state(self), objective_value=float(objective(
+                kept=_arm_state(self), dhw_shortfall_k=_dhw_shortfall_k(self._dhw_requirement, walk[4]),
+                objective_value=float(objective(
                     space, dhw,
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
                     if self.model.params.dhw_store.combi else None,
