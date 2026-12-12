@@ -19,7 +19,6 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-MUTATION-SURVIVOR-ROUTING (stage carries-open, branch `fix/r11-mutation-survivor-routing`): `git fetch origin fix/r11-mutation-survivor-routing && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-peak-guard-lever (stage in-progress, branch `fix/r11-d12-peak-guard-lever`): `git fetch origin fix/r11-d12-peak-guard-lever && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-clamped-caps (stage in-progress, branch `fix/r11-d12-clamped-caps`): `git fetch origin fix/r11-d12-clamped-caps && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-D12-curve-learner-surface (stage in-progress, branch `fix/r11-d12-curve-learner-surface`): `git fetch origin fix/r11-d12-curve-learner-surface && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CI-NIGHTLY-HA-TYPED (stage in-progress, branch `fix/r11-ci-nightly-ha-typed`): `git fetch origin fix/r11-ci-nightly-ha-typed && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-METER-STANDBY-RESIDUAL (stage in-progress, branch `fix/r11-d12-meter-standby-residual`): `git fetch origin fix/r11-d12-meter-standby-residual && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-NIGHTLY-COLD-RANK (stage in-progress, branch `fix/r11-nightly-slow-lane`): `git fetch origin fix/r11-nightly-slow-lane && git worktree add --detach $SEAT/wt FETCH_HEAD`
@@ -32,10 +31,10 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-DHW-DEADLINE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-SETTINGS-FIND (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D0-COMBI-DHW-BREACH-PRICE (stage in-progress, branch `fix/r11-d0-combi-dhw-breach-price`): `git fetch origin fix/r11-d0-combi-dhw-breach-price && git worktree add --detach $SEAT/wt FETCH_HEAD`
-- R11-CI-MERGEMAIN-VERDICT-SAFE (stage in-progress, branch `fix/r11-ci-mergemain-verdict-safe`): `git fetch origin fix/r11-ci-mergemain-verdict-safe && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-HOTFIX-CODEQL-REDOS-74 (stage in-progress, branch `fix/r11-hotfix-codeql-redos-74`): `git fetch origin fix/r11-hotfix-codeql-redos-74 && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-EVAL-REV7 (stage in-progress, branch `fix/r11-eval-rev7`): `git fetch origin fix/r11-eval-rev7 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-CI-MERGEMAIN-VERDICT-SAFE, R11-CI-NIGHTLY-HA-TYPED, R11-D0-COMBI-DHW-BREACH-PRICE, R11-D0-SOLVER-BASINS-P2, R11-D12-METER-STANDBY-RESIDUAL, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-HOTFIX-CODEQL-REDOS-74, R11-MUTATION-SURVIVOR-ROUTING, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-DEADLINE, R11-OUTSIDE-DHW-EVIDENCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-RESTART-BASELINE-WRITE, R11-OUTSIDE-SETTINGS-FIND, R11-OUTSIDE-SLAB-STATE-KEPT, R11-SEAM-MODE-LABEL-SPLICE, R11-SEAM-docs, R11-TRAIN-THROUGHPUT-P2
+Ready next (after-edges satisfied; nothing open constrains them): R11-CI-NIGHTLY-HA-TYPED, R11-D0-COMBI-DHW-BREACH-PRICE, R11-D0-SOLVER-BASINS-P2, R11-D12-METER-STANDBY-RESIDUAL, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-D12-clamped-caps, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-DX0-OWNER-ACTS, R11-EVAL-REV7, R11-HOTFIX-CODEQL-REDOS-74, R11-MUTATION-SURVIVOR-ROUTING, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-DEADLINE, R11-OUTSIDE-DHW-EVIDENCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-RESTART-BASELINE-WRITE, R11-OUTSIDE-SETTINGS-FIND, R11-OUTSIDE-SLAB-STATE-KEPT, R11-SEAM-MODE-LABEL-SPLICE, R11-SEAM-docs, R11-TRAIN-THROUGHPUT-P2
 
 ## Resume steps
 
