@@ -213,26 +213,22 @@ async def _settings(flow: Any, pages: Sequence[Any], rows: Sequence[Any],
     return settings, menus
 
 
-async def _open(flow: Any, settings: Sequence[Setting], text: str) -> ConfigFlowResult | None:
-    """Where a find submit leads: the picked or the one matching page's own
-    step, a menu of the matching pages, or ``None`` when nothing matches."""
-    picked = {f"{s.step}/{s.key}": s.step for s in settings}.get(text)
-    hits = [] if picked else matches(settings, text)
-    pages = {s.step: s.page for s in hits}
-    if picked or len(pages) == 1:
-        return await getattr(flow, f"async_step_{picked or next(iter(pages))}")()
-    if not pages:
-        return None
-    return flow.async_show_menu(step_id=FIND_STEP, menu_options={
-        step: f"{title}: " + ", ".join(s.label for s in hits if s.step == step)
-        for step, title in pages.items()})
+def _pages(settings: Sequence[Setting], text: str) -> dict[str, str]:
+    """``page step -> "page title: labels"`` for a find submit: the picked
+    setting's page, else every page holding a setting ``text`` matches."""
+    hits = [s for s in settings if f"{s.step}/{s.key}" == text] or matches(settings, text)
+    titles = {s.step: s.page for s in hits}
+    return {step: f"{title}: " + ", ".join(s.label for s in hits if s.step == step)
+            for step, title in titles.items()}
 
 
 def find_step(pages: Sequence[Any], rows: Sequence[Any], schema_of: SchemaOf) -> Step:
     """The find page's step: a dropdown of every setting that also takes free
-    text. A picked setting, or text matching one page, opens that page's own
-    step; text matching several shows a menu of those pages; none re-shows
-    the form with an error; an empty submit returns to the first menu."""
+    text. A picked setting, or text, shows a menu of the pages holding a
+    match, each naming the matching settings; its row opens that page's own
+    step through the flow manager, as the two menus do. Text matching
+    nothing re-shows the form with an error; an empty submit returns to the
+    first menu."""
 
     async def step(flow: Any, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         settings, _menus = await _settings(flow, pages, rows, schema_of)
@@ -241,8 +237,8 @@ def find_step(pages: Sequence[Any], rows: Sequence[Any], schema_of: SchemaOf) ->
             text = str(user_input.get(FIND_FIELD) or "").strip()
             if not text:
                 return await flow.async_step_init()
-            if (opened := await _open(flow, settings, text)) is not None:
-                return opened
+            if found := _pages(settings, text):
+                return flow.async_show_menu(step_id=FIND_STEP, menu_options=found)
             errors["base"] = _NO_MATCH
         options = [{"value": f"{s.step}/{s.key}", "label": ", ".join(p for p in (s.label, s.page, s.section) if p)}
                    for s in settings]

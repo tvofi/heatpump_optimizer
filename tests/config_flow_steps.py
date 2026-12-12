@@ -9412,13 +9412,20 @@ async def _find_setting_walk():
           and shown["data_schema"].schema[settings_index.FIND_FIELD].config.get("custom_value") is True)
     target = next(s for s in settings if s.step == "hot_water_tank")
     picked = await submit(flow, "find_setting", {settings_index.FIND_FIELD: f"{target.step}/{target.key}"})
+    # A menu row is routed by the flow manager to the step it names, called with no input.
+    opened = await getattr(flow, f"async_step_{next(iter(picked.get('menu_options', {'none': ''})))}")(None)
     direct = await flow.async_step_hot_water_tank(None)
-    check("opt_find_setting", "happy", "a picked setting opens its page's own step, the form its menu opens",
-          shows(picked, "hot_water_tank") and rendered_keys(picked) == rendered_keys(direct))
+    check("opt_find_setting", "happy",
+          "a picked setting lists its one page, naming it, and that row opens the form its menu opens",
+          shows_menu(picked, "find_setting") and list(picked["menu_options"]) == ["hot_water_tank"]
+          and target.label in picked["menu_options"]["hot_water_tank"]
+          and shows(opened, "hot_water_tank") and rendered_keys(opened) == rendered_keys(direct),
+          str(picked.get("menu_options")))
     one = next(s for s in settings if len({t.step for t in settings_index.matches(settings, s.label)}) == 1)
-    opened = await submit(flow, "find_setting", {settings_index.FIND_FIELD: one.label.upper()})
-    check("opt_find_setting", "happy", "free text matching one page opens it, case-folded",
-          shows(opened, one.step), f"{one.label!r} -> {opened.get('step_id')}")
+    found = await submit(flow, "find_setting", {settings_index.FIND_FIELD: one.label.upper()})
+    check("opt_find_setting", "happy", "free text matching one page lists that page alone, case-folded",
+          shows_menu(found, "find_setting") and list(found.get("menu_options", {})) == [one.step],
+          f"{one.label!r} -> {found.get('menu_options')}")
     word = "temperature"
     pages = list(dict.fromkeys(s.step for s in settings_index.matches(settings, word)))
     several = await submit(flow, "find_setting", {settings_index.FIND_FIELD: word})

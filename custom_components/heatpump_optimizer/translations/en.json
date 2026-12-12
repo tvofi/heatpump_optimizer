@@ -638,7 +638,7 @@
       },
       "find_setting": {
         "title": "Find a setting",
-        "description": "Type a word from a setting's name, or pick the setting from the list, and its page opens. A word that several pages share lists those pages.",
+        "description": "Type a word from a setting's name, or pick the setting from the list. The pages holding a match are listed with the matching settings; pick one to open it.",
         "data": {
           "setting": "Setting"
         },

@@ -360,9 +360,9 @@ slots are shown as empty on purpose — the point is to reveal what is missing.
 One field. Pick a setting from its list — each entry names the setting, its
 page and its section — or type a word: the list narrows as you type, and a
 typed word is also matched against each setting's description and its
-internal key. A pick, or a word only one page holds, opens that page, the same
-page its menu opens; a word several pages hold lists those pages; a word no
-setting holds says so. Leaving the field empty returns to the menu. It lists a
+internal key. A pick or a word lists the pages holding a match, each with the
+matching settings named; choosing one opens that page, the same page its menu
+opens. A word no setting holds says so. Leaving the field empty returns to the menu. It lists a
 setting exactly when its page shows it for this installation, in the server's
 language. It cannot scroll to the field on the page it opens or open a
 collapsed section: the list entry names the section to open. Nothing here is

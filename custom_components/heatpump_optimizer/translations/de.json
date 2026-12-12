@@ -638,7 +638,7 @@
       },
       "find_setting": {
         "title": "Einstellung finden",
-        "description": "Gib ein Wort aus dem Namen einer Einstellung ein oder wähle die Einstellung aus der Liste, dann öffnet sich ihre Seite. Ein Wort, das auf mehreren Seiten vorkommt, listet diese Seiten auf.",
+        "description": "Gib ein Wort aus dem Namen einer Einstellung ein oder wähle die Einstellung aus der Liste. Die Seiten mit einem Treffer werden mit den passenden Einstellungen aufgelistet; wähle eine, um sie zu öffnen.",
         "data": {
           "setting": "Einstellung"
         },

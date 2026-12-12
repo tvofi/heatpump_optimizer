@@ -638,7 +638,7 @@
       },
       "find_setting": {
         "title": "Find en indstilling",
-        "description": "Skriv et ord fra en indstillings navn, eller vælg indstillingen på listen, så åbnes dens side. Et ord, der findes på flere sider, viser de sider.",
+        "description": "Skriv et ord fra en indstillings navn, eller vælg indstillingen på listen. Siderne med et match vises med de indstillinger, der passer; vælg en for at åbne den.",
         "data": {
           "setting": "Indstilling"
         },

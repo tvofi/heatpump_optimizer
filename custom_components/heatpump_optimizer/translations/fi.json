@@ -638,7 +638,7 @@
       },
       "find_setting": {
         "title": "Etsi asetus",
-        "description": "Kirjoita sana asetuksen nimestä tai valitse asetus luettelosta, niin sen sivu avautuu. Jos sana löytyy usealta sivulta, ne sivut luetellaan.",
+        "description": "Kirjoita sana asetuksen nimestä tai valitse asetus luettelosta. Sivut, joilla on osuma, luetellaan osuvine asetuksineen; avaa sivu valitsemalla se.",
         "data": {
           "setting": "Asetus"
         },
