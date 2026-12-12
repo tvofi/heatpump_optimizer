@@ -31,6 +31,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-OUTSIDE-DHW-DEADLINE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-SETTINGS-FIND (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D0-COMBI-DHW-BREACH-PRICE (stage in-progress, branch `fix/r11-d0-combi-dhw-breach-price`): `git fetch origin fix/r11-d0-combi-dhw-breach-price && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OUTSIDE-DHW-EVIDENCE-P2 (stage in-progress, branch `fix/r11-outside-dhw-evidence-p2`): `git fetch origin fix/r11-outside-dhw-evidence-p2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-HOTFIX-CODEQL-REDOS-74 (stage in-progress, branch `fix/r11-hotfix-codeql-redos-74`): `git fetch origin fix/r11-hotfix-codeql-redos-74 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-EVAL-REV7 (stage in-progress, branch `fix/r11-eval-rev7`): `git fetch origin fix/r11-eval-rev7 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 
