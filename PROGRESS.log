@@ -3,3 +3,4 @@
 1797072623 CKPT fix committed: guess 0.20x seed in _dhw_space_starts; failing test then fix snapshot f4f69f75c499
 1797072800 HB alive
 1797073405 HB alive
+1797073478 CKPT option (a) measured red on #921 stop-rule check (SkylakeX, Haswell); took (b), seam carried to #3785 snapshot f60b6cec1559
