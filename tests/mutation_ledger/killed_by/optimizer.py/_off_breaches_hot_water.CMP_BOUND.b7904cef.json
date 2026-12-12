@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_off_breaches_hot_water CMP_BOUND b7904cef",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return off.dhw_shortfall_k > _OFF_DHW_SHORTFALL_K >= descended.dhw_shortfall_k",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`return off.dhw_shortfall_k >= _OFF_DHW_SHORTFALL_K >= descended.dhw_shortfall_k`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}
