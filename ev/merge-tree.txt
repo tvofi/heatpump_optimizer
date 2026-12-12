@@ -1,0 +1,8 @@
+LEDGER-MERGE: resolved tests/closures.json
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.md
+  dev/audit/rounds/round4/D6/claims.md: merged by tools/merge/d6_register.py merge_md
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved dev/audit/rounds/round4/D6/claims.json
+  dev/audit/rounds/round4/D6/claims.json: merged by tools/merge/d6_register.py merge_json
+  re-run the gate that owns this file before pushing
+193bf95a3777d7da120af83fbe3ef7c16e75ca68

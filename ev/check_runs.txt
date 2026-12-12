@@ -1,0 +1,20 @@
+CodeQL completed success
+kernel-points completed skipped
+governance / record completed skipped
+tests / mutation in_progress null
+codeql / Analyze (javascript-typescript) completed success
+governance / policy-docs queued null
+tests / closure-scope in_progress null
+tests / briefs completed success
+governance / env-matrix completed success
+governance / instrument-self-tests in_progress null
+budget-raise-gate / budget-raise-gate completed success
+governance / wave-script completed success
+tests / nightly-status completed success
+hassfest / hassfest completed success
+arch-score / arch-score completed success
+codeql / Analyze (python) completed success
+codeql / Analyze (actions) completed success
+validate / validate-hacs completed success
+prelude completed success
+cancel-superseded completed success
