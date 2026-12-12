@@ -2769,10 +2769,9 @@ from harness import FakeState  # noqa: E402
 from heatpump_optimizer import boost as _hy_boost  # noqa: E402
 from heatpump_optimizer import coordinator as _hy_cm  # noqa: E402
 from heatpump_optimizer import hybrid_source as _hy  # noqa: E402
+from heatpump_optimizer import pump_mode as _hy_pm  # noqa: E402
 from heatpump_optimizer import learning_freeze as _hy_lf  # noqa: E402
 from heatpump_optimizer import switch as _hy_sw  # noqa: E402
-from heatpump_optimizer.pump_mode import MODE_COOL as _hy_MODE_COOL, MODE_COOL_DHW as _hy_MODE_COOL_DHW  # noqa: E402
-from heatpump_optimizer.pump_mode import MODE_HEAT as _hy_MODE_HEAT, MODES as _hy_MODES  # noqa: E402
 from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _HY_DHW_KEY  # noqa: E402
 
 _HY_K = _hy_lf.Sample
@@ -2922,13 +2921,11 @@ R.check(
 )
 
 
-
-
 def _hy_cooling_facts(mode, flags=None, **cfg):
     c = _hy_coord_of(**_HY_CFG, **cfg)
     if flags is not None:
         _hy._FLAGS[c] = flags
-    c._pump_signals = replace(c._pump_signals, mode=mode)
+    c._pump_signals = replace(c._pump_signals, mode=mode, mode_observed=True)
     f = _hy_cm._freeze_facts(c)
     return f.hybrid_source, f.hybrid_owns_dhw
 
@@ -2940,11 +2937,11 @@ _hy_cool = {
         "mapped, not yet read": (None, _HY_ENT),
         "manual": (_HY_F(manual=True), {}),
     }.items()
-    for name, mode in (("heat", _hy_MODES[_hy_MODE_HEAT]), ("cool", _hy_MODES[_hy_MODE_COOL]),
-                       ("cool+dhw", _hy_MODES[_hy_MODE_COOL_DHW]))
+    for name, mode in (("heat", _hy_pm.MODES[_hy_pm.MODE_HEAT]), ("cool", _hy_pm.MODES[_hy_pm.MODE_COOL]),
+                       ("cool+dhw", _hy_pm.MODES[_hy_pm.MODE_COOL_DHW]))
 }
 R.check(
-    "on a real coordinator the pump's cooling mode reaches the hybrid facts: a source owning hot "
+    "on a real coordinator the pump's observed cooling mode reaches the hybrid facts: a source owning hot "
     "water, or a mapped entity not yet read, raises its row in heating and nothing in either "
     "cooling mode; manual raises the space row in every mode (manual outranks cooling)",
     _hy_cool == {
