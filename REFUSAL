@@ -1,0 +1,5 @@
+CARRY-MISSING R11-OUTSIDE-HYBRID-SOURCE-P3 body item 99e30e0d: not in its brief or carries: "- Residual: the verdict's equivalent mutants at this part — `availability_reason` checking stale aft"
+CARRY-LANDED: 1 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
