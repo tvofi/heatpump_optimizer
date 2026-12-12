@@ -2962,6 +2962,7 @@
     3656,
     3706,
     3744,
+    3747,
     3748,
     3749,
     3756,
@@ -3096,7 +3097,8 @@
     "Moved from R11-CARRY-BEAT-RECORD carry 13 (0-based at roster 4d790c80a5) by the roster-edit seat, 2026-12-05, on the orchestrator's instruction under the owner's ruling of 2026-12-04 that carries are always routed to live groups (R11-CARRY-BEAT-RECORD merged at #4079 and takes no carry). Re-measure at your own base; drop what main already answers. Text verbatim:\n\nMoved from R11-CARRY-PLAN-PAGE carry 4 (0-based at roster f82b88a784) by the round-11 carry-absorb roster seat (owner order tvofi 2026-12-03, verbatim: \"absorb them into live groups\"; the 2026-12-02 ruling that nothing is deferred to round 12). Text verbatim:\n\nMoved from R10-TICK-RESIDUE-P3 carry 10 (0-based at roster f6ff22c373) by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P753 at 2e17928032; ratified by tvofi 2026-11-15). Text verbatim:\n\nFrom the s13 plan pre-read of PLAN.html at the 2026-11-10T01:14Z snapshot (plan_page.py over plan-live.json): (1) a group description holding markdown (RCA-FRICTION, RCA-STRUCTURE-BLIND) renders raw headings and loose lines, and one starting with a numbered list renders as \"1.\" alone (PUMP-MODEL, TARIFF), so descriptions need a first-sentence or escaped rendering; (2) the slot strip prints \"0 part merged\" while 8 held rows read \"part merged\"; (3) the critical-path note says 46 open groups while the ledger rows sum 65 open. Control: render the page from that plan.json and count each figure against the rows; a fix makes each count equal its rows and leaves a page with no such groups unchanged. Carry: R10-TICK-RESIDUE [implemented: 44bcd608243a2333aecde2f6be61460c67f2bc58]",
     "Moved from R11-CARRY-BEAT-RECORD carry 14 (0-based at roster 4d790c80a5) by the roster-edit seat, 2026-12-05, on the orchestrator's instruction under the owner's ruling of 2026-12-04 that carries are always routed to live groups (R11-CARRY-BEAT-RECORD merged at #4079 and takes no carry). Re-measure at your own base; drop what main already answers. Text verbatim:\n\nMoved from R11-CARRY-PLAN-PAGE carry 5 (0-based at roster f82b88a784) by the round-11 carry-absorb roster seat (owner order tvofi 2026-12-03, verbatim: \"absorb them into live groups\"; the 2026-12-02 ruling that nothing is deferred to round 12). Text verbatim:\n\nProposal PC-1113-05, routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P771 at 2e17928032; ratified by tvofi 2026-11-15). Re-measure every figure at this group's own base. Source text, verbatim:\n\n- PC-1113-05 plan: closure figure counts post-closure R11-PRE groups; running groups shown as not started (stage words only); a serial after-edge prices parallel work as a sum [implemented: 2ebc53eb34cc58fa336d21eba1bacce5fcd34176]",
     "Moved from R11-CARRY-BEAT-RECORD carry 15 (0-based at roster 4d790c80a5) by the roster-edit seat, 2026-12-05, on the orchestrator's instruction under the owner's ruling of 2026-12-04 that carries are always routed to live groups (R11-CARRY-BEAT-RECORD merged at #4079 and takes no carry). Re-measure at your own base; drop what main already answers. Text verbatim:\n\nMoved from R11-CARRY-PLAN-PAGE carry 6 (0-based at roster f82b88a784) by the round-11 carry-absorb roster seat (owner order tvofi 2026-12-03, verbatim: \"absorb them into live groups\"; the 2026-12-02 ruling that nothing is deferred to round 12). Text verbatim:\n\nPlan beat items (the batch's entries P753 and P794), routed here by the round-10 round-end triage (triage: dev/programme/triage/r10-round-end.md#P753 at 2e17928032; ratified by tvofi 2026-11-15). Re-measure every figure at this group's own base. Source text, verbatim:\n\nThe plan beat passes `--live-refs` and `--in-flight` (sweep line 1131); the local render-timeout raise in $HPO_STATE_DIR/s14/beat_extras.sh (150 to 420 s, sweep line 1196) is retired by this group; the plan page's tab builder script is the REPLACE target (this group's carry 2). The PLAN-CAP3 refusal after a stamp is by design and is answered by the round-11 roster file existing, not by code. [implemented: 2ebc53eb34cc58fa336d21eba1bacce5fcd34176]",
-    "Issue #3767 (class P5), wired here 2026-12-12 by the route-audit seat: every group that held a finding of it is closed (R11-SEAM-learners, pull request 3933; R11-RECUT-sysid, pull request 4051; R11-RECUT-cop-ask-band, refused 2026-12-04), and no live group owns custom_components/heatpump_optimizer/sysid.py, so the public plan page listed it under no open group. Pull request 4051 built nothing for it and put the ruling to the owner: the told COP and outdoor widths at 0 and the refused intercept width (design/R11-SEAM-learners section 3.3). Treat it as carry 21 treats its class issues, once the owner has confirmed that ruling in dev/programme/RULINGS.md: run the enumerator the issue body names with its controls; it closes on 0 with its root-cause record (RCA: owed). A ruling that asks for a width, or a residual instance, goes to a new design group of this round, never to round 12."
+    "Issue #3767 (class P5), wired here 2026-12-12 by the route-audit seat: every group that held a finding of it is closed (R11-SEAM-learners, pull request 3933; R11-RECUT-sysid, pull request 4051; R11-RECUT-cop-ask-band, refused 2026-12-04), and no live group owns custom_components/heatpump_optimizer/sysid.py, so the public plan page listed it under no open group. Pull request 4051 built nothing for it and put the ruling to the owner: the told COP and outdoor widths at 0 and the refused intercept width (design/R11-SEAM-learners section 3.3). Treat it as carry 21 treats its class issues, once the owner has confirmed that ruling in dev/programme/RULINGS.md: run the enumerator the issue body names with its controls; it closes on 0 with its root-cause record (RCA: owed). A ruling that asks for a width, or a residual instance, goes to a new design group of this round, never to round 12.",
+    "Issue #3747 ([R11-I4] class issue), wired here 2026-12-12 by standing-dispatch on the orchestrator's ruling: no live group owns it. R11-OUTSIDE-HYBRID-SOURCE-P2 is done and its last carry was built on main at 3208b3ea01. Treat it as carry 21 treats its class issues: at main, run the enumerator its issue body names (from handoff/audit-r11-register where it lives there, against a main checkout) with the controls the body names; a class reading 0 with its controls holding closes the issue here at round end, with its root-cause record where one is owed (defect-root-cause.md)."
    ],
    "resume": {
     "stage": "not-started",
@@ -11048,7 +11050,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r11-recut-dhw-charge-heat",
-    "commit": null,
+    "commit": "42e3dcb660e00b6ba02b0deb067442390b7d3e45",
     "last_step": null,
     "next_step": "fixer (size M, no designer per brief 15:26Z) after #3907 (R11-OUTSIDE-START-APPROACH) merges",
     "note": "overlap admitted (R11-OUTSIDE-DUTY-LEDGER-KEPT, R11-OUTSIDE-COP-SOURCE, R11-OUTSIDE-HYBRID-SOURCE, R11-OWNER-WOOD-COST-SAVING, R11-SEAM-store-cells, R11-SEAM-combi-split, R11-RECUT-cop-ask-band): recut 2026-12-02: carries 5, 17 and 18 of R11-SEAM-learners (issue 3769); heat_energy.py and coordinator.py are shared with R11-SEAM-combi-split, an after-edge",
@@ -12975,7 +12977,8 @@
     "stage": "in-progress",
     "branch": "fix/r11-outside-cop-source-p2",
     "note": "cut 2026-12-05 by the carry-route seat (owner instruction 2026-12-04: carries go to live groups): carries 0-2 of R11-OUTSIDE-COP-SOURCE, part 2 of its approved design; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-OWNER-FLOW-METER-HEAT, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2): part 2 of an approved design, cut so its carries have a live owner; flow_meter.py is shared with R11-OWNER-FLOW-METER-HEAT-P2 (the house-circuit meter, other functions) and the product files with the not-started text and docs groups, ordered by hot-file merge | set-files files ['custom_components/heatpump_optimizer/flow_meter.py', 'custom_components/heatpump_optimizer/flow_lift.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/accuracy.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'docs/configuration.md'] -> ['custom_components/heatpump_optimizer/flow_meter.py', 'custom_components/heatpump_optimizer/flow_lift.py', 'custom_components/heatpump_optimizer/thermal_model.py', 'custom_components/heatpump_optimizer/accuracy.py', 'custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/const.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'docs/configuration.md', 'custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js', 'tests/card.mjs']",
-    "pr": 4175
+    "pr": 4175,
+    "commit": "6e6849800962633048e3cac57c3c2621628fb4e6"
    },
    "carry": [
     "Moved from R11-OUTSIDE-COP-SOURCE carry 0 (0-based at roster c7f250bd5b) by the carry-route seat, 2026-12-05, on the owner's instruction of 2026-12-04 that carries are always routed to live groups (R11-OUTSIDE-COP-SOURCE merged as pull request 4013 and takes no carry). Re-measure at your own merge base and drop what main already answers. Text verbatim:\n\nFrom r11-outside-cop-source, body item 322e8486: Part 2, the observed-COP sensor (`CONF_COP_ENTITY`, `flow_meter.read_cop`, the span accumulator on `flow_lift.FlowCurveBias`, notes n6 and n10 to n14), is the approved design's second pull request in this group, by its \"Owning seams, and the cut: two pull requests\". It lands in the group's brief in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-OUTSIDE-COP-SOURCE (items 322e8486)",
@@ -14966,7 +14969,8 @@
     "stage": "in-progress",
     "branch": "fix/r11-d12-peak-guard-lever",
     "note": "cut 2026-12-06 from D12 survey pass 3 gap P3-G2 (66fcb7282b64); direct fix, no designer; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-tank-ambient-entity, R11-DOCS-SUPPORTED-INSTALLS-LEVELS, R11-DOCS-SCREENSHOTS, R11-D12-no-indoor-lower-floor): shared files: this group owns only the peak guard registration, its published flag and its option row and text",
-    "pr": 4155
+    "pr": 4155,
+    "commit": "cf54d96f0b464049305c8be6a9a2b13a5ddd4bad"
    },
    "carry": [],
    "source": "audit",
@@ -15065,7 +15069,8 @@
     "stage": "in-progress",
     "branch": "fix/r11-d12-clamped-caps",
     "note": "cut 2026-12-06 from D12 survey pass 3 gap P3-G3 (66fcb7282b64); design first per the survey (contract choice), size M; overlap admitted (R11-SEAM-docs, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-tank-ambient-entity, R11-DOCS-SUPPORTED-INSTALLS-LEVELS, R11-DOCS-SCREENSHOTS, R11-D12-peak-guard-lever): thermal_model.py and docs/configuration.md shared: this group owns only the clamped projection under per-step caps and the silent ceiling sentence | set-size M -> L",
-    "pr": 4179
+    "pr": 4179,
+    "commit": "16f883df0a0bda82bd17d09015858a187d465492"
    },
    "carry": [
     "From r11-d12-clamped-caps, body item bf7add7b: No live roster group owns `_capacity_caps`, the config-flow silent step or `_dhw_build`. `carry_audit.py check` refused `R11-INTAKE-R10-RESIDUE` (\"deferred\"), so each item stays with the producing group, pending the orchestrator's routing to a group cut for it. Carry: R11-D12-clamped-caps (items bf7add7b) [dismissed: routing note, answered by the orchestrator routing carries 1-3 to R11-D12-clamped-floor under mandate 6893738184]",
@@ -15163,7 +15168,8 @@
     "stage": "in-progress",
     "branch": "fix/r11-d12-curve-learner-surface",
     "note": "cut 2026-12-06 from D12 survey pass 3 gap P3-G6 (66fcb7282b64); direct fix, no designer; overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-tank-ambient-entity, R11-D12-no-indoor-lower-floor, R11-D12-peak-guard-lever): shared files: this group owns only the curve learner surface gate and its option row",
-    "pr": 4159
+    "pr": 4159,
+    "commit": "a0b6a65aabcdeeed4626c2077d69255c83c46bb5"
    },
    "carry": [],
    "source": "audit",
