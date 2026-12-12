@@ -1,1 +1,5 @@
 1 1797104954 NOTE 
+2 1797104967 NOTE 
+NOTE (orchestrator local workaround, merge-order prototype r11/proto/merge-order/merge_order.py): never absorb main into a head (merge origin/main, upm, remerge_main.sh, update_pr.sh) unless (a) git merge-tree WITH the merge drivers installed shows a real conflict, (b) the PR is next in the merge order, or (c) the head needs a red that main fixed. A GitHub-only DIRTY that the drivers resolve (typically tests/closures.json) is NOT a reason. Current list: real conflict, absorb ok: #4154 #4155 #4159 #4175 #4179 #4183 #4222 #4224 #4240; absorb only at merge turn: #4226 #4247 #4251; all others: no absorb.
+
+NOTE (enumeration, D12 seam): every matrix or claim over setups enumerates its cells from `python3 -I tools/audit/enumerate.py d12-cells --pairs --repo .` and names each carried cell by its printed line, with a null control.
