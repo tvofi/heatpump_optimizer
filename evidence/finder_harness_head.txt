@@ -1,0 +1,4 @@
+VERDICT mode_alone_decides=yes control_flat=no-rise
+rc=0/0 
+VERDICT mode_alone_decides=no control_flat=space-instead
+rc=0/1 --mode-heating
