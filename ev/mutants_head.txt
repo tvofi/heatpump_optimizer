@@ -1,0 +1,12 @@
+== baseline (venv-ci, PYTHONPATH=tests/hastub)
+rc=0
+ALL 178 FEATURE CHECKS (MODEL SEAM) PASSED
+        return hybrid_source.flags_of(self.coordinator).manual
+== mutant switch-is-on-manual
+rc=0
+ALL 178 FEATURE CHECKS (MODEL SEAM) PASSED
+        **hybrid_source.freeze_fields(config, hybrid_source.flags_of(coord), cooling=False),
+== mutant facts-cooling-false
+rc=0
+ALL 178 FEATURE CHECKS (MODEL SEAM) PASSED
+status after restore: []
