@@ -261,7 +261,7 @@ the saving comes from.
 | Hot water used per day | 150 L/day | 50–1500 | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |
 | Tank heat loss | 0.3 °C/h | 0.05–3.0, 0.05 steps | As on [Hot water tank and inlet](#hot-water-tank-and-inlet). |
 | Only plan hot water for set times | on | on/off | As on [Hot water](#hot-water). |
-| When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period. Each period must be at least 15 minutes — one planning step; a shorter one can fall between two steps and never take effect. Leave empty to let the integration learn your habits from actual usage. |
+| When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period. Each period must be at least 15 minutes, and one starting between quarter hours applies from the quarter hour before it. A set time is written as a short period, as on [Hot water](#hot-water). Leave empty to let the integration learn your habits from actual usage. |
 | Let the tank cool to | 20 °C | 10–55 | As on [Hot water](#hot-water). |
 | Run an anti-legionella cycle | on | on/off | As on [Hot water](#hot-water). |
 | Anti-legionella temperature | 60 °C | 55–70 | The temperature each cycle heats the tank to; 60 °C is the default, not a recommendation. Take the value from local guidance or your installer. This applies only while a cycle is running: if it is above the charge limit above, the tank goes above that limit for the cycle and at no other time. |
@@ -427,7 +427,7 @@ advanced pages.
 | Setting | Default | Range | What it means |
 |---|---|---|---|
 | Only plan hot water for set times | on | on/off | Off keeps the tank hot around the clock, which costs noticeably more. |
-| When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period. Each period must be at least 15 minutes. Leave empty to let the integration learn your habits from actual usage. |
+| When you need hot water | `06:00-08:30, 17:00-22:00` | 24-hour times, comma separated | The tank is heated in the cheapest hours before each period, so it is at the hot water temperature you need, plus what the period is expected to use, when the period starts. The plan works in 15-minute steps: a period starting between two, such as 10:40, applies from the step it falls in (10:30), so the tank is ready by the time typed. Each period must be at least 15 minutes, one planning step. For hot water by a set time, write a short period starting on the quarter hour at or before it, such as `Fr 10:30-10:45` for a 10:40 shower on Fridays: the tank must be ready when it starts, and outside the periods only *Let the tank cool to* applies. Leave empty to let the integration learn your habits from actual usage. |
 | Holiday hot-water windows | empty | same grammar | Used on days the holiday calendar is on, instead of weekday/weekend. Leave empty to keep the ordinary schedule. |
 | Customize by weekday | off | on/off | Reveals seven fields, one per weekday, below the ordinary ones. |
 | Monday | empty | 24-hour times, comma separated | Hot-water times for Mondays only. Leave empty to inherit. |
@@ -1390,7 +1390,7 @@ opt-in learners are on **Advanced learning features**.
 | Plan within measured heat pump capacity | off | on/off | Learns how much heat the pump has actually delivered at each outdoor temperature. It can only trim optimism — at least 60 % of nameplate always stays available. |
 | Learn how much sun the windows really admit | off | on/off | Scales solar gain against sunny-hour prediction errors, clamped between 0.3× and 2× the configured value. |
 | Learn the household's daily heat rhythm | off | on/off | Learns a per-hour internal-gains profile from dark-hour prediction errors, tethered to the configured value. |
-| Learn a correction to the heat curve | off | on/off | Learns a standing correction from days that held comfort with room to spare — clamped, and snapping back to the installer's curve on any comfort miss. It can only cool an over-hot curve, never heat. |
+| Learn a correction to the heat curve | off | on/off | Shown when *Heat curve control* stores an *Offset command topic*, a *Legacy JSON command topic* or a *Heat-curve offset entity*: without one, nothing would apply the correction. Learns a standing correction from days that held comfort with room to spare — clamped, and snapping back to the installer's curve on any comfort miss. It can only cool an over-hot curve, never heat. |
 
 ### Fuse and peak guards
 

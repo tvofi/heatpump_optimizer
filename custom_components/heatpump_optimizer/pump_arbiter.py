@@ -217,7 +217,6 @@ from .thermal_model import (
     flow_setpoint_driven,
     flow_setpoint_for_level,
     modulation_floor_flow_c,
-    on_threshold_kw,
     plan_step_runs,
     planned_draw_runs,
 )
@@ -1473,14 +1472,15 @@ def _below_plan(inp: ArbiterInputs, plan: Any, now: datetime, room_k: float = 0.
 def ran_kw(inp: ArbiterInputs) -> float:
     """The MEASURED draw above which this step's ledger row counts a run.
 
-    The meter's question, owned by ``thermal_model.on_threshold_kw`` and not
-    the plan's: this reads the pass's measured draw
-    (``ArbiterInputs.measured_power_kw``), so half the modulation
-    floor is the right separator, and the plan's own running rule (which the
-    duty above takes) would count a standby draw as a run. One formula answered
-    both until R9 D12-s2-01; the two names are what keeps them apart.
+    The meter's question, owned by ``draw_range.meter_on_kw`` and not the
+    plan's: this reads the pass's measured draw
+    (``ArbiterInputs.measured_power_kw``), so half the modulation floor,
+    raised over the learned idle draw of ``ArbiterInputs.draw``, is the right
+    separator, and the plan's own running rule (which the duty above takes)
+    would count a standby draw as a run. One formula answered both until R9
+    D12-s2-01; the two names are what keeps them apart.
     """
-    return on_threshold_kw(inp.thermal.params)
+    return draw_range.meter_on_kw(inp.draw, inp.thermal.params)
 
 
 def _leased(inp: ArbiterInputs, held: ArbiterState, duty: str | None, now: datetime) -> str | None:
@@ -1559,7 +1559,7 @@ def hold(coord: Any, now: datetime) -> None:
         held.misses[slot] = held.misses.get(slot, 0) + 1
         if held.misses[slot] > 1:
             entity = _slot_entity(inp.config, slot)
-            _not_held(coord, held, slot, f"{entity}: {observed} (set by the optimizer: {value})", now)
+            _not_held(coord, held, slot, {"entity": str(entity), "observed": str(observed), "value": str(value)}, now)
 
 
 def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
@@ -1581,10 +1581,11 @@ def _edited(held: ArbiterState, observed: float, now: datetime) -> bool:
         and not _cut_of(held.feedback, record[0], observed)
 
 
-def _not_held(coord: Any, held: ArbiterState, slot: str, detail: str, now: datetime) -> None:
-    """A rewrite did not hold either: warn, and send it again in a few minutes."""
+def _not_held(coord: Any, held: ArbiterState, slot: str, seen: dict[str, str], now: datetime) -> None:
+    """A rewrite did not hold either: warn, and send it again in a few minutes (#3798: ``seen`` fills the repair)."""
     held.retry[slot] = utc_shift(now, timedelta(minutes=RETRY_MINUTES))
-    _LOGGER.warning("Pump duty: the pump does not hold a write, %s; retrying", detail)
+    _LOGGER.warning("Pump duty: the pump does not hold a write, %s: %s (set by the optimizer: %s); retrying",
+                    seen["entity"], seen["observed"], seen["value"])
     issues.create_issue(
         coord.hass,
         DOMAIN,
@@ -1592,7 +1593,7 @@ def _not_held(coord: Any, held: ArbiterState, slot: str, detail: str, now: datet
         is_fixable=False,
         severity=ir.IssueSeverity.WARNING,
         translation_key=ISSUE_IGNORED,
-        translation_placeholders={"detail": detail},
+        translation_placeholders=seen,
     )
 
 
