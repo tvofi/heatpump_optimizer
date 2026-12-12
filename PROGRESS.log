@@ -9,3 +9,4 @@
 1797101690 HB alive
 1797102295 HB alive
 1797102459 CKPT handoff 45c3c172e4 pushed; body_push CARRY-LANDED, BLOCKED.md on handoff-wip snapshot a1ddb7d15427
+1797102463 DONE handoff 45c3c172e4; body_push REFUSED CARRY-LANDED (expected), BLOCKED.md at handoff-wip 1cd40960a4
