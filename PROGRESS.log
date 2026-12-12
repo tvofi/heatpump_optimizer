@@ -7,3 +7,4 @@
 1797082478 CKPT delta scoped: own diff moved only tests/optimality.py + ledger/budgets; carry R11-D0-GUESS-ENERGY-SEED read snapshot a2f350017b7c
 1797082977 HB alive
 1797083213 CKPT claims reproduced on Haswell; testing missed payment (0.20x ref seed gated two-zone) across kernels snapshot fa4af1b28fe6
+1797083582 HB alive
