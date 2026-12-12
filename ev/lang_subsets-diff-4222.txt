@@ -1,0 +1,8 @@
+H=2e068d4f103b67825aac8e2896bdbf0c0e917f5e base=fdb191b008458b883db67c305ad4d21565e58e38
+SUBSET tests/features_surface.py:3220 missing=da,en,fi,nb  ("sv.json", "de.json")
+LANG-SUBSETS: 1 literal(s) over shipped=da,de,en,fi,nb,sv
+H=89f1a265697bd39affb4a3d450699c25a40df84b base=dc0facbae733e874449a7733d8f349964c8c68a0
+SUBSET tests/features_surface.py:3220 missing=da,en,fi,nb  ("sv.json", "de.json")
+LANG-SUBSETS: 1 literal(s) over shipped=da,de,en,fi,nb,sv
+H=34f1196f9e2e5507311b30154e405ac13c212272^2 base=b6d3339453a3f6c1506da57cf74d2e717871498e
+LANG-SUBSETS: 0 literal(s) over shipped=da,de,en,fi,nb,sv
