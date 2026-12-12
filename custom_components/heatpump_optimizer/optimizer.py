@@ -2131,8 +2131,7 @@ def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> 
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None], Any], branch: bool) -> Any:
     """Runs the all-off arm, outside the ``first`` cache, then the both arm ``through`` every stage call and, on
     a ``branch``, each arm alone. The lowest ships, its ``_arm_state`` restored; ties go to a descended arm, among
-    them to the both arm, and a withdrawn all-off arm (``None``, or :func:`_off_breaches_hot_water`) is not ranked
-    (R11-SEAM-solver-coopt, D0-s3-02)."""
+    them to the both arm, and a withdrawn all-off arm is not ranked (R11-SEAM-solver-coopt, D0-s3-02)."""
     entry, first = _arm_state(opt), list[Any]() if branch else None
     off = through(_OFF, None)
     _arm_state(opt, entry)
@@ -2168,8 +2167,8 @@ _OFF_DHW_SHORTFALL_K = 0.05  #: the combi flux-exchange check's bound on a shipp
 
 def _off_breaches_hot_water(off: SimpleNamespace, descended: SimpleNamespace) -> bool:
     """Whether the all-off arm ``off`` is withdrawn on hot water: its published DHW walk falls more than
-    ``_OFF_DHW_SHORTFALL_K`` under its own requirement while the descended arm that ships in its place stays
-    within it; where both fall under, the objective ranks them (orchestrator ruling 2026-12-12 14:02Z)."""
+    ``_OFF_DHW_SHORTFALL_K`` under its own requirement and the ``descended`` arm's stays within it. Where both
+    fall under, the objective ranks them (orchestrator ruling 2026-12-12 14:02Z)."""
     return off.dhw_shortfall_k > _OFF_DHW_SHORTFALL_K >= descended.dhw_shortfall_k
 
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
