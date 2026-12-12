@@ -24560,20 +24560,21 @@ R.check(
 # never a red on a registry failure alone. A pin ahead of
 # the image (the moving tag not yet re-pushed) passes.
 _tr_spec = _cig_util.spec_from_file_location("typing_ruler", "tests/typing_ruler.py")
-_tr = _cig_util.module_from_spec(_tr_spec)
-_tr_spec.loader.exec_module(_tr)
+_typing_ruler_mod = _cig_util.module_from_spec(_tr_spec)
+_tr_spec.loader.exec_module(_typing_ruler_mod)
 _TR_LOCK = "x==1 \\\n    --hash=sha256:00\nhomeassistant==2026.11.3 \\\n    --hash=sha256:11\n"
 _TR_CASES = {
     "2026.12.2": "behind", "2026.11.4": "behind", "2027.1.0": "behind",
     "2026.11.3": "ok", "2026.11.2": "ok", "2025.12.9": "ok",
     "": "unread", "2026.12.0b1": "unread", "stable": "unread", "2026.12": "unread",
 }
-_TR_GOT = {_v: _tr.stable_pin_status(_TR_LOCK, _v)[0] for _v in _TR_CASES}
-_TR_NOPIN = _tr.stable_pin_status("x==1\n", "2026.12.2")[0]
+_TR_GOT = {_v: _typing_ruler_mod.stable_pin_status(_TR_LOCK, _v)[0] for _v in _TR_CASES}
+_TR_NOPIN = _typing_ruler_mod.stable_pin_status("x==1\n", "2026.12.2")[0]
 _TR_CLI = {
     _v: subprocess.run([sys.executable, "tests/typing_ruler.py", "--stable-ha", _v],
                        capture_output=True, text=True).returncode
-    for _v in ("9999.1.0", "", _tr.lock_pins(_tr.LOCK.read_text())["homeassistant"])
+    for _v in ("9999.1.0", "",
+               _typing_ruler_mod.lock_pins(_typing_ruler_mod.LOCK.read_text())["homeassistant"])
 }
 _NHA_TYPING = [s for s in _NHA_STEPS if "tests/typing_ruler.py --stable-ha" in s]
 R.check(
