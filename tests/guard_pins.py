@@ -92,9 +92,9 @@ def _idle_cooling_learned() -> bool:
         learner.last_temp_sample = 55.0
         learner.last_sample_time = now - timedelta(hours=1)
         learner.heating_since_sample = False
-        before = learner.cooling_samples
+        before = learner.standby.samples
         asyncio.run(learner.async_learn_dynamics(53.0))
-        return learner.cooling_samples > before
+        return learner.standby.samples > before
     finally:
         dt_util.freeze(None)
 
@@ -277,7 +277,7 @@ def _draw_folded_only_without_external_heat() -> bool:
             return None
 
         learner.async_save_draws = _no_save
-        learner.cooling_rate = 0.3
+        learner.standby.rate = 0.3
         # 07:00 lies in the stock morning window; a 2 °C drop in 15 min at
         # 55 °C is well beyond standby.
         now = datetime(2026, 1, 15, 7, 0, tzinfo=timezone.utc)
@@ -7936,7 +7936,7 @@ def main() -> int:
     R.check(
         "an idle interval teaches the tank cooling rate",
         _idle_cooling_learned(),
-        "async_learn_cooling must run when the tank was not heated",
+        "StandbyCooling.async_learn must run when the tank was not heated",
     )
     R.check(
         "a wood-coil install captions the hot-water tank",

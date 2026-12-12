@@ -79,7 +79,12 @@ export function makeDomStub(domRef) {
       for (const child of parseHtml(this._html, (t) => new Node(t))) this.appendChild(child);
     }
     get innerHTML(){ return this._html; }
-    set textContent(v){ this._text = String(v); }
+    // The DOM's textContent setter replaces every child with the one text.
+    set textContent(v){
+      this._text = String(v);
+      this._html = this._text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      this.children = [];
+    }
     get textContent(){
       return this._text + this.children.map((c) => c.textContent).join("");
     }
