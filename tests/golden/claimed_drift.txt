@@ -67,13 +67,6 @@
 # v10.4.0: Hybrid heat source P2, reason-text splice, features freeze hotfix. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-# R11-SEAM-product-text: a buffer the model does not run as a store (each of
-# these five installs' default buffer) names its probe's setup slot "System
-# water temperature", not "Buffer tank temperature" -- the
-# setup_topology.slots[].label leaf of both plan sensors, text only; no plan
-# value moves.
-#
-#
 # R11-D0-SOLVER-BASINS-P2 (D0-s1-01): the DHW path's first space solve seeds on
 # the reference thermostat's energy (0.35x, 0.20x) in place of the smooth guess,
 # so these installs' plans reach another basin. Objective at merge base -> head:
