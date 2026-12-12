@@ -1,0 +1,5 @@
+2026-12-12T13:12:36.1295840Z  * [new branch]            handoff/r11-owner-languages-4192-ciproxyfail -> origin/handoff/r11-owner-languages-4192-ciproxyfail
+2026-12-12T13:12:38.1213619Z ##[group]Run set -euo pipefail
+2026-12-12T13:12:38.1214020Z [36;1mset -euo pipefail[0m
+2026-12-12T13:12:38.1214869Z [36;1m  [[ "$INPUT_BASE" =~ ^[A-Za-z0-9._/-]+$ ]] || { echo "FAIL base ref malformed"; exit 1; }[0m
+2026-12-12T13:12:40.5481828Z FAIL run(s) [48975189476] at this head are still being judged; their gate decides
