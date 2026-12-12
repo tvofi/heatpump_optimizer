@@ -19,7 +19,9 @@ from a ``git worktree`` at another commit measures that commit.
                objective's ``repr``: equal lines at two commits are byte-identical plans.
   withdrawals  runs ``<script>`` as ``__main__`` with ``optimizer._published_walk`` counted: the
                solves whose all-off arm took the coil path, and the ones that withdrew it (``None``).
-               Prints ``withdrawals <withdrawn> of <coil cycles> (<all-off arms>)`` last.
+               Prints ``withdrawals <withdrawn> of <coil cycles> (<all-off arms>)``, then ``hot-water
+               withdrawals <n> of <all-off arms>``: the arms ``optimizer._off_breaches_hot_water`` withdrew
+               (``n/a`` on a tree without it).
   section      runs tests/features_plan.py's header (everything before its first ``R.section``) and
                then its all-off arm section alone (T1-T7, the scope row, the pure rows), exiting with
                that section's ``R.close``: the killing check of the section's mutation proof.
@@ -117,7 +119,13 @@ def combi() -> None:
 
 
 def withdrawals(argv: list[str]) -> None:
-    real, seen = om._published_walk, {"off": 0, "coil": 0, "withdrawn": 0}
+    real, seen = om._published_walk, {"off": 0, "coil": 0, "withdrawn": 0, "hot_water": 0}
+    real_breach = getattr(om, "_off_breaches_hot_water", None)
+
+    def breach(*a):
+        out = real_breach(*a)
+        seen["hot_water"] += bool(out)
+        return out
 
     def counted(*a):
         out = real(*a)
@@ -128,13 +136,18 @@ def withdrawals(argv: list[str]) -> None:
         return out
 
     om._published_walk, sys.argv = counted, argv
+    if real_breach is not None:
+        om._off_breaches_hot_water = breach
     try:
         runpy.run_path(argv[0], run_name="__main__")
     except SystemExit:
         pass
     finally:
         om._published_walk = real
+        if real_breach is not None:
+            om._off_breaches_hot_water = real_breach
         print(f"withdrawals {seen['withdrawn']} of {seen['coil']} ({seen['off']} all-off arms)")
+        print(f"hot-water withdrawals {seen['hot_water'] if real_breach else 'n/a'} of {seen['off']} all-off arms")
 
 
 if __name__ == "__main__":
