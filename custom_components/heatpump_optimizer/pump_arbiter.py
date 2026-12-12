@@ -1517,8 +1517,8 @@ def _differs(slot: str, observed: Any, value: Any) -> bool:
 def _observed(inp: ArbiterInputs, slot: str) -> Any:
     """The reading, or ``None`` when there is none: an unavailable select is not a mode."""
     entity = _slot_entity(inp.config, slot)
+    raw = getattr(inp.hass.states.get(entity) if entity else None, "state", None)
     if slot in _NIGHT_KEYS:
-        raw = getattr(inp.hass.states.get(entity) if entity else None, "state", None)
         if raw is None:
             return None
         try:
@@ -1526,10 +1526,8 @@ def _observed(inp: ArbiterInputs, slot: str) -> Any:
         except (TypeError, ValueError):
             return None
     if slot == "mode":
-        raw = getattr(inp.hass.states.get(entity) if entity else None, "state", None)
         return raw if pump_mode.resolve(raw) is not None else None
     if slot == "silent":
-        raw = getattr(inp.hass.states.get(entity) if entity else None, "state", None)
         if raw == "on":
             return True
         if raw == "off":
