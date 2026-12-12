@@ -19,3 +19,4 @@
 1797081997 HB alive
 1797082687 DONE returned blocked 6e684980 mutation-vacuous (coordinator observe_water meter/power_kw args), probe/rev-4175-f8a981f7 9c643e3b
 1797103080 HB alive
+1797103411 CKPT M2 killed, kernels green, vp pass, merge-tree clean snapshot 1570b25eb416
