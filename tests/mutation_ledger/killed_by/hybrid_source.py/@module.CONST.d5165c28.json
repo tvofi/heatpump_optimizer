@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:<module> CONST d5165c28",
+  "killed_by": "tests/features_model.py",
+  "old": "HYBRID_STORE_VERSION = 1",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`HYBRID_STORE_VERSION = 2`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

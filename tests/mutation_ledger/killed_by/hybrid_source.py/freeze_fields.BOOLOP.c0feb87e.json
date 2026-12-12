@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/hybrid_source.py:freeze_fields BOOLOP c0feb87e",
+  "killed_by": "tests/features_model.py",
+  "old": "        state=reading.flag if reading is not None and reading.ok else None,",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`state=reading.flag if reading is not None or reading.ok else None,`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}
