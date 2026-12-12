@@ -1971,9 +1971,29 @@
       "title": "Sensoren for returtemperatur i gulvet melder ikke",
       "description": "Entiteten du valgte for returtemperaturen i gulvvarmen, {entity_id}, har ikke gitt noen brukbar avlesning på over {minutes} minutter. Uten den måles ikke gulvplatens temperatur lenger: den føres videre fra planens egen prediksjon, som driver bort fra det virkelige gulvet jo lenger dette varer. Sjekk at entiteten fortsatt finnes, er tilgjengelig og melder en temperatur, eller tøm plassen hvis du ikke lenger vil at den skal brukes. Dette varselet fjernes så snart sensoren melder igjen."
     },
-    "pump_mode_unreadable": {
+    "pump_mode_unreadable_cool": {
       "title": "Entiteten for varmepumpens driftsmodus melder ikke",
-      "description": "Entiteten du valgte for varmepumpens driftsmodus har ikke vært lesbar på over {hours} timer. Den siste modusen den meldte var \"{mode}\", og frem til nå ble planen fortsatt holdt til det den modusen kan levere. Den holdes ikke lenger til det: en driftsmodus ingen har kunnet lese på timer er ikke lenger bevis for hva pumpen gjør, og å fortsette å undertrykke oppvarming eller varmtvann på den ville latt deg fryse på ordet til en død sensor. Planen er tilbake til å anta at pumpen kan alt, som er det den antok før du konfigurerte denne entiteten. Sjekk at entiteten fortsatt finnes og er tilgjengelig, eller tøm plassen hvis du ikke lenger vil at den skal brukes. Dette varselet fjernes så snart entiteten melder igjen."
+      "description": "Entiteten du valgte for varmepumpens driftsmodus har ikke vært lesbar på over {hours} timer. Den siste modusen den meldte var \"Kjøling\", og frem til nå ble planen fortsatt holdt til det den modusen kan levere. Den holdes ikke lenger til det: en driftsmodus ingen har kunnet lese på timer er ikke lenger bevis for hva pumpen gjør, og å fortsette å undertrykke oppvarming eller varmtvann på den ville latt deg fryse på ordet til en død sensor. Planen er tilbake til å anta at pumpen kan alt, som er det den antok før du konfigurerte denne entiteten. Sjekk at entiteten fortsatt finnes og er tilgjengelig, eller tøm plassen hvis du ikke lenger vil at den skal brukes. Dette varselet fjernes så snart entiteten melder igjen."
+    },
+    "pump_mode_unreadable_heat": {
+      "title": "Entiteten for varmepumpens driftsmodus melder ikke",
+      "description": "Entiteten du valgte for varmepumpens driftsmodus har ikke vært lesbar på over {hours} timer. Den siste modusen den meldte var \"Oppvarming\", og frem til nå ble planen fortsatt holdt til det den modusen kan levere. Den holdes ikke lenger til det: en driftsmodus ingen har kunnet lese på timer er ikke lenger bevis for hva pumpen gjør, og å fortsette å undertrykke oppvarming eller varmtvann på den ville latt deg fryse på ordet til en død sensor. Planen er tilbake til å anta at pumpen kan alt, som er det den antok før du konfigurerte denne entiteten. Sjekk at entiteten fortsatt finnes og er tilgjengelig, eller tøm plassen hvis du ikke lenger vil at den skal brukes. Dette varselet fjernes så snart entiteten melder igjen."
+    },
+    "pump_mode_unreadable_dhw": {
+      "title": "Entiteten for varmepumpens driftsmodus melder ikke",
+      "description": "Entiteten du valgte for varmepumpens driftsmodus har ikke vært lesbar på over {hours} timer. Den siste modusen den meldte var \"Kun varmtvann\", og frem til nå ble planen fortsatt holdt til det den modusen kan levere. Den holdes ikke lenger til det: en driftsmodus ingen har kunnet lese på timer er ikke lenger bevis for hva pumpen gjør, og å fortsette å undertrykke oppvarming eller varmtvann på den ville latt deg fryse på ordet til en død sensor. Planen er tilbake til å anta at pumpen kan alt, som er det den antok før du konfigurerte denne entiteten. Sjekk at entiteten fortsatt finnes og er tilgjengelig, eller tøm plassen hvis du ikke lenger vil at den skal brukes. Dette varselet fjernes så snart entiteten melder igjen."
+    },
+    "pump_mode_unreadable_cooldhw": {
+      "title": "Entiteten for varmepumpens driftsmodus melder ikke",
+      "description": "Entiteten du valgte for varmepumpens driftsmodus har ikke vært lesbar på over {hours} timer. Den siste modusen den meldte var \"Kjøling og varmtvann\", og frem til nå ble planen fortsatt holdt til det den modusen kan levere. Den holdes ikke lenger til det: en driftsmodus ingen har kunnet lese på timer er ikke lenger bevis for hva pumpen gjør, og å fortsette å undertrykke oppvarming eller varmtvann på den ville latt deg fryse på ordet til en død sensor. Planen er tilbake til å anta at pumpen kan alt, som er det den antok før du konfigurerte denne entiteten. Sjekk at entiteten fortsatt finnes og er tilgjengelig, eller tøm plassen hvis du ikke lenger vil at den skal brukes. Dette varselet fjernes så snart entiteten melder igjen."
+    },
+    "pump_mode_unreadable_heatdhw": {
+      "title": "Entiteten for varmepumpens driftsmodus melder ikke",
+      "description": "Entiteten du valgte for varmepumpens driftsmodus har ikke vært lesbar på over {hours} timer. Den siste modusen den meldte var \"Oppvarming og varmtvann\", og frem til nå ble planen fortsatt holdt til det den modusen kan levere. Den holdes ikke lenger til det: en driftsmodus ingen har kunnet lese på timer er ikke lenger bevis for hva pumpen gjør, og å fortsette å undertrykke oppvarming eller varmtvann på den ville latt deg fryse på ordet til en død sensor. Planen er tilbake til å anta at pumpen kan alt, som er det den antok før du konfigurerte denne entiteten. Sjekk at entiteten fortsatt finnes og er tilgjengelig, eller tøm plassen hvis du ikke lenger vil at den skal brukes. Dette varselet fjernes så snart entiteten melder igjen."
+    },
+    "pump_mode_unreadable_unknown": {
+      "title": "Entiteten for varmepumpens driftsmodus melder ikke",
+      "description": "Entiteten du valgte for varmepumpens driftsmodus har ikke vært lesbar på over {hours} timer. Den siste modusen den meldte var \"Ukjent\", og frem til nå ble planen fortsatt holdt til det den modusen kan levere. Den holdes ikke lenger til det: en driftsmodus ingen har kunnet lese på timer er ikke lenger bevis for hva pumpen gjør, og å fortsette å undertrykke oppvarming eller varmtvann på den ville latt deg fryse på ordet til en død sensor. Planen er tilbake til å anta at pumpen kan alt, som er det den antok før du konfigurerte denne entiteten. Sjekk at entiteten fortsatt finnes og er tilgjengelig, eller tøm plassen hvis du ikke lenger vil at den skal brukes. Dette varselet fjernes så snart entiteten melder igjen."
     },
     "dhw_disinfection_switch_lost": {
       "title": "Pumpens desinfeksjonsbryter kan fortsatt være på",
@@ -2059,13 +2079,21 @@
       "title": "Varmepumpen melder en feil; planen er satt på vent",
       "description": "{entity} har meldt en feil siden {since}. Frem til den forsvinner slutter optimalisereren å endre pumpens modus og settpunkter og slår den ikke av; dette varselet fjernes da av seg selv. Les feilkoden på pumpens eget display eller i appen. For å slå pumpen av eller på for hånd, slå først av Optimalisering aktiv, ellers slår optimalisereren den på igjen innen et minutt."
     },
-    "pump_mode_cooling": {
+    "pump_mode_cooling_cool": {
       "title": "Varmepumpens modus viser kjøling mens planen ber om varme",
-      "description": "Varmepumpens driftsmodus viser \"{mode}\", og planen eller en boost ber pumpen om varme. Kjøling overlates til deg: mens modusen viser kjøling, slår ikke optimalisereren pumpen av eller på og endrer ikke modus eller settpunkter, så pumpen lager ingen varme til huset. Hvis den skal varme, sett en varmemodus på pumpen eller i appen; et strømbrudd, en gjenoppkobling eller en feilnullstilling kan la pumpen stå i kjøling. Dette varselet fjernes så snart modusen ikke lenger viser kjøling."
+      "description": "Varmepumpens driftsmodus viser \"Kjøling\", og planen eller en boost ber pumpen om varme. Kjøling overlates til deg: mens modusen viser kjøling, slår ikke optimalisereren pumpen av eller på og endrer ikke modus eller settpunkter, så pumpen lager ingen varme til huset. Hvis den skal varme, sett en varmemodus på pumpen eller i appen; et strømbrudd, en gjenoppkobling eller en feilnullstilling kan la pumpen stå i kjøling. Dette varselet fjernes så snart modusen ikke lenger viser kjøling."
     },
-    "pump_mode_cooling_kept": {
+    "pump_mode_cooling_cooldhw": {
+      "title": "Varmepumpens modus viser kjøling mens planen ber om varme",
+      "description": "Varmepumpens driftsmodus viser \"Kjøling og varmtvann\", og planen eller en boost ber pumpen om varme. Kjøling overlates til deg: mens modusen viser kjøling, slår ikke optimalisereren pumpen av eller på og endrer ikke modus eller settpunkter, så pumpen lager ingen varme til huset. Hvis den skal varme, sett en varmemodus på pumpen eller i appen; et strømbrudd, en gjenoppkobling eller en feilnullstilling kan la pumpen stå i kjøling. Dette varselet fjernes så snart modusen ikke lenger viser kjøling."
+    },
+    "pump_mode_cooling_kept_cool": {
       "title": "Varmepumpen blir stående i kjøling etter at optimalisereren skrev en varmemodus",
-      "description": "Ingen kjølekrets er på, så optimalisereren skrev en varmemodus til pumpen, men driftsmodusen viser fortsatt \"{mode}\", og pumpen lager ingen varme til huset så lenge den gjør det. Optimalisereren skriver den på nytt hvert 5. minutt. Sjekk at pumpen tar imot modusendringer fra Home Assistant, eller sett en varmemodus på pumpen eller i appen. Dette varselet fjernes så snart modusen ikke lenger viser kjøling."
+      "description": "Ingen kjølekrets er på, så optimalisereren skrev en varmemodus til pumpen, men driftsmodusen viser fortsatt \"Kjøling\", og pumpen lager ingen varme til huset så lenge den gjør det. Optimalisereren skriver den på nytt hvert 5. minutt. Sjekk at pumpen tar imot modusendringer fra Home Assistant, eller sett en varmemodus på pumpen eller i appen. Dette varselet fjernes så snart modusen ikke lenger viser kjøling."
+    },
+    "pump_mode_cooling_kept_cooldhw": {
+      "title": "Varmepumpen blir stående i kjøling etter at optimalisereren skrev en varmemodus",
+      "description": "Ingen kjølekrets er på, så optimalisereren skrev en varmemodus til pumpen, men driftsmodusen viser fortsatt \"Kjøling og varmtvann\", og pumpen lager ingen varme til huset så lenge den gjør det. Optimalisereren skriver den på nytt hvert 5. minutt. Sjekk at pumpen tar imot modusendringer fra Home Assistant, eller sett en varmemodus på pumpen eller i appen. Dette varselet fjernes så snart modusen ikke lenger viser kjøling."
     },
     "pump_write_ignored": {
       "title": "Varmepumpen holder ikke en innstilling optimalisereren skrev",

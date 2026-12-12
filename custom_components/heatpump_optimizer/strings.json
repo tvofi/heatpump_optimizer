@@ -1971,9 +1971,29 @@
       "title": "Floor return temperature sensor is not reporting",
       "description": "The entity you chose for the floor heating return temperature, {entity_id}, has given no usable reading for over {minutes} minutes. Without it the floor slab's temperature is no longer measured: it is carried forward from the plan's own prediction, which drifts from the real floor the longer this lasts. Check that the entity still exists, is available and reports a temperature, or clear the slot if you no longer want it used. This notice clears as soon as the sensor reports again."
     },
-    "pump_mode_unreadable": {
+    "pump_mode_unreadable_cool": {
       "title": "Heat pump operating mode entity is not reporting",
-      "description": "The entity you chose for the heat pump's operating mode has not been readable for over {hours} hours. The last mode it reported was \"{mode}\", and until now the plan was still being held to what that mode can deliver. It has stopped being held to it: an operating mode nobody has been able to read for hours is no longer evidence about what the pump is doing, and continuing to suppress heating or hot water on it would leave you cold on the word of a dead sensor. The plan is back to assuming the pump can do everything, which is what it assumed before you configured this entity. Check that the entity still exists and is available, or clear the slot if you no longer want it used. This notice clears as soon as the entity reports again."
+      "description": "The entity you chose for the heat pump's operating mode has not been readable for over {hours} hours. The last mode it reported was \"Cooling\", and until now the plan was still being held to what that mode can deliver. It has stopped being held to it: an operating mode nobody has been able to read for hours is no longer evidence about what the pump is doing, and continuing to suppress heating or hot water on it would leave you cold on the word of a dead sensor. The plan is back to assuming the pump can do everything, which is what it assumed before you configured this entity. Check that the entity still exists and is available, or clear the slot if you no longer want it used. This notice clears as soon as the entity reports again."
+    },
+    "pump_mode_unreadable_heat": {
+      "title": "Heat pump operating mode entity is not reporting",
+      "description": "The entity you chose for the heat pump's operating mode has not been readable for over {hours} hours. The last mode it reported was \"Heating\", and until now the plan was still being held to what that mode can deliver. It has stopped being held to it: an operating mode nobody has been able to read for hours is no longer evidence about what the pump is doing, and continuing to suppress heating or hot water on it would leave you cold on the word of a dead sensor. The plan is back to assuming the pump can do everything, which is what it assumed before you configured this entity. Check that the entity still exists and is available, or clear the slot if you no longer want it used. This notice clears as soon as the entity reports again."
+    },
+    "pump_mode_unreadable_dhw": {
+      "title": "Heat pump operating mode entity is not reporting",
+      "description": "The entity you chose for the heat pump's operating mode has not been readable for over {hours} hours. The last mode it reported was \"Hot water only\", and until now the plan was still being held to what that mode can deliver. It has stopped being held to it: an operating mode nobody has been able to read for hours is no longer evidence about what the pump is doing, and continuing to suppress heating or hot water on it would leave you cold on the word of a dead sensor. The plan is back to assuming the pump can do everything, which is what it assumed before you configured this entity. Check that the entity still exists and is available, or clear the slot if you no longer want it used. This notice clears as soon as the entity reports again."
+    },
+    "pump_mode_unreadable_cooldhw": {
+      "title": "Heat pump operating mode entity is not reporting",
+      "description": "The entity you chose for the heat pump's operating mode has not been readable for over {hours} hours. The last mode it reported was \"Cooling and hot water\", and until now the plan was still being held to what that mode can deliver. It has stopped being held to it: an operating mode nobody has been able to read for hours is no longer evidence about what the pump is doing, and continuing to suppress heating or hot water on it would leave you cold on the word of a dead sensor. The plan is back to assuming the pump can do everything, which is what it assumed before you configured this entity. Check that the entity still exists and is available, or clear the slot if you no longer want it used. This notice clears as soon as the entity reports again."
+    },
+    "pump_mode_unreadable_heatdhw": {
+      "title": "Heat pump operating mode entity is not reporting",
+      "description": "The entity you chose for the heat pump's operating mode has not been readable for over {hours} hours. The last mode it reported was \"Heating and hot water\", and until now the plan was still being held to what that mode can deliver. It has stopped being held to it: an operating mode nobody has been able to read for hours is no longer evidence about what the pump is doing, and continuing to suppress heating or hot water on it would leave you cold on the word of a dead sensor. The plan is back to assuming the pump can do everything, which is what it assumed before you configured this entity. Check that the entity still exists and is available, or clear the slot if you no longer want it used. This notice clears as soon as the entity reports again."
+    },
+    "pump_mode_unreadable_unknown": {
+      "title": "Heat pump operating mode entity is not reporting",
+      "description": "The entity you chose for the heat pump's operating mode has not been readable for over {hours} hours. The last mode it reported was \"Unknown\", and until now the plan was still being held to what that mode can deliver. It has stopped being held to it: an operating mode nobody has been able to read for hours is no longer evidence about what the pump is doing, and continuing to suppress heating or hot water on it would leave you cold on the word of a dead sensor. The plan is back to assuming the pump can do everything, which is what it assumed before you configured this entity. Check that the entity still exists and is available, or clear the slot if you no longer want it used. This notice clears as soon as the entity reports again."
     },
     "dhw_disinfection_switch_lost": {
       "title": "The pump's disinfection switch may still be on",
@@ -2059,13 +2079,21 @@
       "title": "The heat pump reports a fault; the plan is suspended",
       "description": "{entity} has reported a fault since {since}. Until it clears, the optimizer stops changing the pump's mode and set-points and does not switch it off; this notice then clears itself. Read the fault code on the pump's own display or app. To switch the pump by hand, turn Optimizer active off first, or the optimizer switches it on again within a minute."
     },
-    "pump_mode_cooling": {
+    "pump_mode_cooling_cool": {
       "title": "The heat pump's mode reads cooling while the plan asks for heat",
-      "description": "The heat pump's operating mode reads \"{mode}\", and the plan or a boost asks the pump for heat. Cooling is left to you: while the mode reads cooling, the optimizer does not switch the pump on or off and does not change its mode or set-points, so the pump makes no heat for the house. If it should heat, set a heating mode on the pump or in its app; a power cut, a reconnect or a fault reset can leave the pump in cooling. This notice clears as soon as the mode no longer reads cooling."
+      "description": "The heat pump's operating mode reads \"Cooling\", and the plan or a boost asks the pump for heat. Cooling is left to you: while the mode reads cooling, the optimizer does not switch the pump on or off and does not change its mode or set-points, so the pump makes no heat for the house. If it should heat, set a heating mode on the pump or in its app; a power cut, a reconnect or a fault reset can leave the pump in cooling. This notice clears as soon as the mode no longer reads cooling."
     },
-    "pump_mode_cooling_kept": {
+    "pump_mode_cooling_cooldhw": {
+      "title": "The heat pump's mode reads cooling while the plan asks for heat",
+      "description": "The heat pump's operating mode reads \"Cooling and hot water\", and the plan or a boost asks the pump for heat. Cooling is left to you: while the mode reads cooling, the optimizer does not switch the pump on or off and does not change its mode or set-points, so the pump makes no heat for the house. If it should heat, set a heating mode on the pump or in its app; a power cut, a reconnect or a fault reset can leave the pump in cooling. This notice clears as soon as the mode no longer reads cooling."
+    },
+    "pump_mode_cooling_kept_cool": {
       "title": "The heat pump stays in cooling after the optimizer wrote a heating mode",
-      "description": "No cooling circuit is on, so the optimizer wrote a heating mode to the pump, but its operating mode still reads \"{mode}\", and the pump makes no heat for the house while it does. The optimizer writes it again every 5 minutes. Check that the pump takes mode changes from Home Assistant, or set a heating mode on the pump or in its app. This notice clears as soon as the mode no longer reads cooling."
+      "description": "No cooling circuit is on, so the optimizer wrote a heating mode to the pump, but its operating mode still reads \"Cooling\", and the pump makes no heat for the house while it does. The optimizer writes it again every 5 minutes. Check that the pump takes mode changes from Home Assistant, or set a heating mode on the pump or in its app. This notice clears as soon as the mode no longer reads cooling."
+    },
+    "pump_mode_cooling_kept_cooldhw": {
+      "title": "The heat pump stays in cooling after the optimizer wrote a heating mode",
+      "description": "No cooling circuit is on, so the optimizer wrote a heating mode to the pump, but its operating mode still reads \"Cooling and hot water\", and the pump makes no heat for the house while it does. The optimizer writes it again every 5 minutes. Check that the pump takes mode changes from Home Assistant, or set a heating mode on the pump or in its app. This notice clears as soon as the mode no longer reads cooling."
     },
     "pump_write_ignored": {
       "title": "The heat pump does not hold a setting the optimizer wrote",

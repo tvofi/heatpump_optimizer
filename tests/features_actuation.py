@@ -2421,4 +2421,112 @@ R.check(
 )
 
 
+
+R.section("R11-SEAM-MODE-LABEL-SPLICE: a repair names the pump's mode in the user's language")
+# ``ModeCapability.label`` is English, written for the log. A repair that
+# passes it as a placeholder splices that English into every translated
+# sentence (#3798's class). The census drives each repair that names a mode,
+# for every mode it can name. Each goes through its production path: the
+# supply gate, the cycle's cooling pass, the coordinator's expiry check. It
+# renders the raised key with its placeholders in every shipped catalogue.
+# Its preconditions are asserted: each site raised its issue for each mode,
+# and the mode sets are read from ``pump_mode.MODES``, not listed here.
+import json as _ml_json  # noqa: E402
+import re as _ml_re  # noqa: E402
+from dataclasses import replace as _ml_replace  # noqa: E402
+from pathlib import Path as _MlPath  # noqa: E402
+
+from heatpump_optimizer.coordinator import pump_signals as _ml_ps  # noqa: E402
+
+_ML_PKG = _MlPath(_ca_sh.__file__).parent
+_ML_CATS = {lang: _ml_json.loads((_ML_PKG / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
+            for lang in ("en", *TRANSLATED_LANGS)}
+_ML_COOLING = [m for m in _ca_pm.MODES.values() if m.cooling]
+_ML_EVERY = [*_ca_pm.MODES.values(), _ca_pm.FULL_CAPABILITY, None]  # None: no mode reported yet
+
+
+def _ml_raised(hass, issue_id):
+    """The (translation key, placeholders) ``issue_id`` was raised with, or None."""
+    got = [i[2] for i in getattr(hass, "issues", []) if i[1] == issue_id]
+    return (got[-1].get("translation_key"), dict(got[-1].get("translation_placeholders") or {})) if got else None
+
+
+async def _ml_cooling(mode):
+    """The supply gate asked for heat with the mode reading ``mode`` and no return option."""
+    hass, coord = _ca_coord(mode.options[0], option=False)
+    await _ca_cycle(coord)
+    return _ml_raised(hass, _ca_sh.ISSUE_COOLING)
+
+
+async def _ml_kept(mode):
+    """The cycle's cooling pass, the select still reading ``mode`` ECHO_GRACE_S after a return."""
+    hass, coord = _ca_coord(mode.options[0], ack=False)
+    held = _ca_pa.state_for(coord)
+    coord._pump_signals = SimpleNamespace(**{**vars(coord._pump_signals), "mode": mode})
+    for minute in (0, _ca_pa.ECHO_GRACE_S / 60):
+        _ca_dt.freeze(_CA_T0 + timedelta(minutes=minute))
+        try:
+            await _ca_sh.cycle_pass(coord.entry, held, coord.arbiter_inputs(), coord._pump_signals)
+        finally:
+            _ca_dt.freeze(None)
+    return _ml_raised(hass, _ca_sh.ISSUE_RETURN)
+
+
+async def _ml_unreadable(mode):
+    """The coordinator's expiry check, the last mode the entity reported being ``mode``."""
+    hass, coord = _ca_coord("Heating")
+    coord._pump_mode_last_good = mode
+    coord._pump_signals = _ml_replace(coord._pump_signals, mode_source=_ml_ps.MODE_SOURCE_EXPIRED)
+    coord._check_pump_mode_expired()
+    return _ml_raised(hass, "pump_mode_unreadable")
+
+
+def _ml_render(text, placeholders):
+    """``text`` with each placeholder filled, as the frontend fills it; an unfilled one stays."""
+    return _ml_re.sub(r"\{(\w+)\}", lambda m: str(placeholders.get(m.group(1), m.group(0))), text)
+
+
+def _ml_census(site, modes):
+    """Per mode: (its label, {lang: rendered title + description}), or the reason the site raised nothing."""
+    out = {}
+    for mode in modes:
+        label = (mode or _ca_pm.FULL_CAPABILITY).label
+        row = label if mode is not None else f"{label} (none reported)"
+        got = _ca_run(site(mode))
+        if not isinstance(got, tuple):
+            out[row] = f"raised nothing: {got!r}"
+            continue
+        key, placeholders = got
+        out[row] = label, {
+            lang: _ml_render(" ".join(cat.get("issues", {}).get(key or "", {}).get(f, "<no key>")
+                                      for f in ("title", "description")), placeholders)
+            for lang, cat in _ML_CATS.items()}
+    return out
+
+
+_ML_SITES = (("pump_mode_cooling", _ml_cooling, _ML_COOLING), ("pump_mode_cooling_kept", _ml_kept, _ML_COOLING),
+             ("pump_mode_unreadable", _ml_unreadable, _ML_EVERY))
+R.check("census preconditions: the cooling repairs name two modes, the unreadable one every mode and the fallback, "
+        "and sv and de are among the shipped languages",
+        len(_ML_COOLING) == 2 and len(_ML_EVERY) == len(_ca_pm.MODES) + 2 and {"sv", "de"} <= set(TRANSLATED_LANGS),
+        f"{[m.label for m in _ML_COOLING]} {TRANSLATED_LANGS}")
+for _ml_name, _ml_site, _ml_modes in _ML_SITES:
+    _ml_got = _ml_census(_ml_site, _ml_modes)
+    _ml_silent = {k: v for k, v in _ml_got.items() if not isinstance(v, tuple)}
+    R.check(f"{_ml_name}: raised for every mode it can name", not _ml_silent, f"{_ml_silent}")
+    _ml_rendered = {k: v for k, v in _ml_got.items() if isinstance(v, tuple)}
+    _ml_spliced = sorted((lang, label) for label, texts in _ml_rendered.values() for lang, text in texts.items()
+                         if (lang != "en" and _ml_re.search(rf"\b{_ml_re.escape(label)}\b", text))
+                         or "<no key>" in text or _ml_re.search(r"\{\w+\}", text))
+    R.check(f"{_ml_name}: every shipped language but en renders each mode's notice in its own words: "
+            "no English mode name, no missing text, no unfilled placeholder (en included)", not _ml_spliced and bool(_ml_rendered), f"{_ml_spliced}")
+    _ml_same = sorted(lang for lang in TRANSLATED_LANGS
+                      if len({texts[lang] for _l, texts in _ml_rendered.values()}) != len({_l for _l, _t in _ml_rendered.values()}))
+    R.check(f"{_ml_name}: each language's notice differs between any two modes", not _ml_same, f"{_ml_same}")
+    _ml_en = {texts["en"].replace(f'"{label}"', '"<mode>"') for label, texts in _ml_rendered.values()}
+    R.check(f"{_ml_name}: en names each mode by its label, quoted, in one shared sentence",
+            len(_ml_en) == 1 and all(f'"{label}"' in texts["en"] for label, texts in _ml_rendered.values()),
+            f"{sorted(_ml_en)[:2]}")
+
+
 sys.exit(R.close("FEATURE CHECKS (ACTUATION SEAM)"))

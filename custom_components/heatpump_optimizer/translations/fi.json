@@ -1971,9 +1971,29 @@
       "title": "Lattian paluuveden lämpötila-anturi ei raportoi",
       "description": "Lattialämmityksen paluuveden lämpötilaksi valitsemasi entiteetti {entity_id} ei ole antanut käyttökelpoista lukemaa yli {minutes} minuuttiin. Ilman sitä lattialaatan lämpötilaa ei enää mitata: se viedään eteenpäin suunnitelman omasta ennusteesta, joka ajautuu pois todellisesta lattiasta sitä pidemmälle, mitä kauemmin tämä kestää. Tarkista, että entiteetti on yhä olemassa, saatavilla ja ilmoittaa lämpötilan, tai tyhjennä paikka, jos et enää halua sen käyttöä. Tämä ilmoitus poistuu heti, kun anturi raportoi uudelleen."
     },
-    "pump_mode_unreadable": {
+    "pump_mode_unreadable_cool": {
       "title": "Lämpöpumpun toimintatilaentiteetti ei raportoi",
-      "description": "Lämpöpumpun toimintatilaksi valitsemasi entiteetti ei ole ollut luettavissa yli {hours} tuntiin. Viimeisin sen ilmoittama tila oli \"{mode}\", ja tähän asti suunnitelma pidettiin siinä, mitä kyseinen tila voi tuottaa. Sitä ei enää pidetä siinä: toimintatila, jota kukaan ei ole voinut lukea tuntikausiin, ei ole enää todiste siitä, mitä pumppu tekee, ja lämmityksen tai lämpimän veden tukahduttaminen sen perusteella jättäisi sinut kylmään kuolleen anturin sanan perusteella. Suunnitelma olettaa taas pumpun osaavan kaiken, kuten se oletti ennen kuin määritit tämän entiteetin. Tarkista, että entiteetti on yhä olemassa ja saatavilla, tai tyhjennä paikka, jos et enää halua sen käyttöä. Tämä ilmoitus poistuu heti, kun entiteetti raportoi uudelleen."
+      "description": "Lämpöpumpun toimintatilaksi valitsemasi entiteetti ei ole ollut luettavissa yli {hours} tuntiin. Viimeisin sen ilmoittama tila oli \"Jäähdytys\", ja tähän asti suunnitelma pidettiin siinä, mitä kyseinen tila voi tuottaa. Sitä ei enää pidetä siinä: toimintatila, jota kukaan ei ole voinut lukea tuntikausiin, ei ole enää todiste siitä, mitä pumppu tekee, ja lämmityksen tai lämpimän veden tukahduttaminen sen perusteella jättäisi sinut kylmään kuolleen anturin sanan perusteella. Suunnitelma olettaa taas pumpun osaavan kaiken, kuten se oletti ennen kuin määritit tämän entiteetin. Tarkista, että entiteetti on yhä olemassa ja saatavilla, tai tyhjennä paikka, jos et enää halua sen käyttöä. Tämä ilmoitus poistuu heti, kun entiteetti raportoi uudelleen."
+    },
+    "pump_mode_unreadable_heat": {
+      "title": "Lämpöpumpun toimintatilaentiteetti ei raportoi",
+      "description": "Lämpöpumpun toimintatilaksi valitsemasi entiteetti ei ole ollut luettavissa yli {hours} tuntiin. Viimeisin sen ilmoittama tila oli \"Lämmitys\", ja tähän asti suunnitelma pidettiin siinä, mitä kyseinen tila voi tuottaa. Sitä ei enää pidetä siinä: toimintatila, jota kukaan ei ole voinut lukea tuntikausiin, ei ole enää todiste siitä, mitä pumppu tekee, ja lämmityksen tai lämpimän veden tukahduttaminen sen perusteella jättäisi sinut kylmään kuolleen anturin sanan perusteella. Suunnitelma olettaa taas pumpun osaavan kaiken, kuten se oletti ennen kuin määritit tämän entiteetin. Tarkista, että entiteetti on yhä olemassa ja saatavilla, tai tyhjennä paikka, jos et enää halua sen käyttöä. Tämä ilmoitus poistuu heti, kun entiteetti raportoi uudelleen."
+    },
+    "pump_mode_unreadable_dhw": {
+      "title": "Lämpöpumpun toimintatilaentiteetti ei raportoi",
+      "description": "Lämpöpumpun toimintatilaksi valitsemasi entiteetti ei ole ollut luettavissa yli {hours} tuntiin. Viimeisin sen ilmoittama tila oli \"Vain käyttövesi\", ja tähän asti suunnitelma pidettiin siinä, mitä kyseinen tila voi tuottaa. Sitä ei enää pidetä siinä: toimintatila, jota kukaan ei ole voinut lukea tuntikausiin, ei ole enää todiste siitä, mitä pumppu tekee, ja lämmityksen tai lämpimän veden tukahduttaminen sen perusteella jättäisi sinut kylmään kuolleen anturin sanan perusteella. Suunnitelma olettaa taas pumpun osaavan kaiken, kuten se oletti ennen kuin määritit tämän entiteetin. Tarkista, että entiteetti on yhä olemassa ja saatavilla, tai tyhjennä paikka, jos et enää halua sen käyttöä. Tämä ilmoitus poistuu heti, kun entiteetti raportoi uudelleen."
+    },
+    "pump_mode_unreadable_cooldhw": {
+      "title": "Lämpöpumpun toimintatilaentiteetti ei raportoi",
+      "description": "Lämpöpumpun toimintatilaksi valitsemasi entiteetti ei ole ollut luettavissa yli {hours} tuntiin. Viimeisin sen ilmoittama tila oli \"Jäähdytys ja käyttövesi\", ja tähän asti suunnitelma pidettiin siinä, mitä kyseinen tila voi tuottaa. Sitä ei enää pidetä siinä: toimintatila, jota kukaan ei ole voinut lukea tuntikausiin, ei ole enää todiste siitä, mitä pumppu tekee, ja lämmityksen tai lämpimän veden tukahduttaminen sen perusteella jättäisi sinut kylmään kuolleen anturin sanan perusteella. Suunnitelma olettaa taas pumpun osaavan kaiken, kuten se oletti ennen kuin määritit tämän entiteetin. Tarkista, että entiteetti on yhä olemassa ja saatavilla, tai tyhjennä paikka, jos et enää halua sen käyttöä. Tämä ilmoitus poistuu heti, kun entiteetti raportoi uudelleen."
+    },
+    "pump_mode_unreadable_heatdhw": {
+      "title": "Lämpöpumpun toimintatilaentiteetti ei raportoi",
+      "description": "Lämpöpumpun toimintatilaksi valitsemasi entiteetti ei ole ollut luettavissa yli {hours} tuntiin. Viimeisin sen ilmoittama tila oli \"Lämmitys ja käyttövesi\", ja tähän asti suunnitelma pidettiin siinä, mitä kyseinen tila voi tuottaa. Sitä ei enää pidetä siinä: toimintatila, jota kukaan ei ole voinut lukea tuntikausiin, ei ole enää todiste siitä, mitä pumppu tekee, ja lämmityksen tai lämpimän veden tukahduttaminen sen perusteella jättäisi sinut kylmään kuolleen anturin sanan perusteella. Suunnitelma olettaa taas pumpun osaavan kaiken, kuten se oletti ennen kuin määritit tämän entiteetin. Tarkista, että entiteetti on yhä olemassa ja saatavilla, tai tyhjennä paikka, jos et enää halua sen käyttöä. Tämä ilmoitus poistuu heti, kun entiteetti raportoi uudelleen."
+    },
+    "pump_mode_unreadable_unknown": {
+      "title": "Lämpöpumpun toimintatilaentiteetti ei raportoi",
+      "description": "Lämpöpumpun toimintatilaksi valitsemasi entiteetti ei ole ollut luettavissa yli {hours} tuntiin. Viimeisin sen ilmoittama tila oli \"Tuntematon\", ja tähän asti suunnitelma pidettiin siinä, mitä kyseinen tila voi tuottaa. Sitä ei enää pidetä siinä: toimintatila, jota kukaan ei ole voinut lukea tuntikausiin, ei ole enää todiste siitä, mitä pumppu tekee, ja lämmityksen tai lämpimän veden tukahduttaminen sen perusteella jättäisi sinut kylmään kuolleen anturin sanan perusteella. Suunnitelma olettaa taas pumpun osaavan kaiken, kuten se oletti ennen kuin määritit tämän entiteetin. Tarkista, että entiteetti on yhä olemassa ja saatavilla, tai tyhjennä paikka, jos et enää halua sen käyttöä. Tämä ilmoitus poistuu heti, kun entiteetti raportoi uudelleen."
     },
     "dhw_disinfection_switch_lost": {
       "title": "Pumpun desinfiointikytkin voi yhä olla päällä",
@@ -2059,13 +2079,21 @@
       "title": "Lämpöpumppu ilmoittaa viasta; suunnitelma on keskeytetty",
       "description": "{entity} on ilmoittanut viasta ajasta {since} lähtien. Kunnes se poistuu, optimoija lakkaa muuttamasta pumpun tilaa ja asetusarvoja eikä sammuta sitä; tämä ilmoitus poistuu sitten itsestään. Lue vikakoodi pumpun omalta näytöltä tai sovelluksesta. Jos haluat kytkeä pumpun käsin, kytke ensin Optimoija aktiivinen pois, tai optimoija kytkee sen takaisin päälle minuutin sisällä."
     },
-    "pump_mode_cooling": {
+    "pump_mode_cooling_cool": {
       "title": "Lämpöpumpun tila on jäähdytys, vaikka suunnitelma pyytää lämpöä",
-      "description": "Lämpöpumpun toimintatila on \"{mode}\", ja suunnitelma tai tehostus pyytää pumpulta lämpöä. Jäähdytys jätetään sinulle: kun tila on jäähdytys, optimoija ei kytke pumppua päälle tai pois eikä muuta sen tilaa tai asetusarvoja, joten pumppu ei tuota lämpöä talolle. Jos sen pitäisi lämmittää, aseta lämmitystila pumpusta tai sen sovelluksesta; sähkökatko, uudelleenyhdistäminen tai vian nollaus voi jättää pumpun jäähdytykseen. Tämä ilmoitus poistuu heti, kun tila ei enää lue jäähdytystä."
+      "description": "Lämpöpumpun toimintatila on \"Jäähdytys\", ja suunnitelma tai tehostus pyytää pumpulta lämpöä. Jäähdytys jätetään sinulle: kun tila on jäähdytys, optimoija ei kytke pumppua päälle tai pois eikä muuta sen tilaa tai asetusarvoja, joten pumppu ei tuota lämpöä talolle. Jos sen pitäisi lämmittää, aseta lämmitystila pumpusta tai sen sovelluksesta; sähkökatko, uudelleenyhdistäminen tai vian nollaus voi jättää pumpun jäähdytykseen. Tämä ilmoitus poistuu heti, kun tila ei enää lue jäähdytystä."
     },
-    "pump_mode_cooling_kept": {
+    "pump_mode_cooling_cooldhw": {
+      "title": "Lämpöpumpun tila on jäähdytys, vaikka suunnitelma pyytää lämpöä",
+      "description": "Lämpöpumpun toimintatila on \"Jäähdytys ja käyttövesi\", ja suunnitelma tai tehostus pyytää pumpulta lämpöä. Jäähdytys jätetään sinulle: kun tila on jäähdytys, optimoija ei kytke pumppua päälle tai pois eikä muuta sen tilaa tai asetusarvoja, joten pumppu ei tuota lämpöä talolle. Jos sen pitäisi lämmittää, aseta lämmitystila pumpusta tai sen sovelluksesta; sähkökatko, uudelleenyhdistäminen tai vian nollaus voi jättää pumpun jäähdytykseen. Tämä ilmoitus poistuu heti, kun tila ei enää lue jäähdytystä."
+    },
+    "pump_mode_cooling_kept_cool": {
       "title": "Lämpöpumppu pysyy jäähdytyksessä optimoijan kirjoitettua lämmitystilan",
-      "description": "Ei jäähdytyspiiriä on päällä, joten optimoija kirjoitti pumpulle lämmitystilan, mutta sen toimintatila lukee yhä \"{mode}\", ja pumppu ei tuota lämpöä talolle sen ollessa sellainen. Optimoija kirjoittaa sen uudelleen 5 minuutin välein. Tarkista, että pumppu ottaa tilanmuutokset Home Assistantilta, tai aseta lämmitystila pumpusta tai sen sovelluksesta. Tämä ilmoitus poistuu heti, kun tila ei enää lue jäähdytystä."
+      "description": "Ei jäähdytyspiiriä on päällä, joten optimoija kirjoitti pumpulle lämmitystilan, mutta sen toimintatila lukee yhä \"Jäähdytys\", ja pumppu ei tuota lämpöä talolle sen ollessa sellainen. Optimoija kirjoittaa sen uudelleen 5 minuutin välein. Tarkista, että pumppu ottaa tilanmuutokset Home Assistantilta, tai aseta lämmitystila pumpusta tai sen sovelluksesta. Tämä ilmoitus poistuu heti, kun tila ei enää lue jäähdytystä."
+    },
+    "pump_mode_cooling_kept_cooldhw": {
+      "title": "Lämpöpumppu pysyy jäähdytyksessä optimoijan kirjoitettua lämmitystilan",
+      "description": "Ei jäähdytyspiiriä on päällä, joten optimoija kirjoitti pumpulle lämmitystilan, mutta sen toimintatila lukee yhä \"Jäähdytys ja käyttövesi\", ja pumppu ei tuota lämpöä talolle sen ollessa sellainen. Optimoija kirjoittaa sen uudelleen 5 minuutin välein. Tarkista, että pumppu ottaa tilanmuutokset Home Assistantilta, tai aseta lämmitystila pumpusta tai sen sovelluksesta. Tämä ilmoitus poistuu heti, kun tila ei enää lue jäähdytystä."
     },
     "pump_write_ignored": {
       "title": "Lämpöpumppu ei pidä optimoijan kirjoittamaa asetusta",
