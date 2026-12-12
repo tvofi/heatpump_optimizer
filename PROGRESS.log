@@ -6,3 +6,4 @@
 1797104145 HB alive
 1797104748 HB alive
 1797105166 DONE ciproxy-4254 pushed VERDICT FAIL
+1797105175 DONE ciproxy-4254: ref already pushed by another seat (FAIL); mine not pushed, no force
