@@ -4900,7 +4900,7 @@ def _cr_solve(force=True, opt=None, params=None, state=None, config=None, extra=
     p, walk, _, _, why = _wf_pair(_wf_builds, _wf_joints, _wf_walks, shipped)
     ok = _wf_verdict(_wf_builds, _wf_joints, _wf_walks, shipped, len(np.asarray(res.dhw_power_schedule)))
     return SimpleNamespace(res=res, shipped=shipped, p=p, walk=walk, ok=ok, why=why, builds=list(_wf_builds),
-                           joints=list(_wf_joints), **_cr_rec)
+                           joints=list(_wf_joints), store=b["optimizer"].model.params.buffer_is_store, **_cr_rec)
 
 
 def _cr_site(row):
@@ -4916,8 +4916,15 @@ def _cr_loop_builds(row):
 _cr1 = _cr_solve()
 R.check("T1: a forced all-off arm on a coil ships its self-priced build within both P1 caps",
         _cr1.ok[:2] == (True, True) and _cr_site(_cr1) == "_published_walk"
-        and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None,
-        f"{_cr1.ok[2]}; loops {len(_cr1.loops)}")
+        and _cr1.shipped.kept[1] is _cr1.p.requirement and len(_cr1.loops) == 1 and _cr1.loops[0] is not None
+        and _cr1.store,
+        f"{_cr1.ok[2]}; loops {len(_cr1.loops)}; buffer a store {_cr1.store}")
+# T1 on the D12 buffer axis: the same coil house with no buffer volume.
+_cr1nb = _cr_solve(config={"buffer_tank_volume": 0.0})
+R.check("T1 with no buffer volume: the coil's forced all-off arm ships its self-priced build within both P1 caps",
+        _cr1nb.ok[:2] == (True, True) and _cr_site(_cr1nb) == "_published_walk"
+        and len(_cr1nb.loops) == 1 and _cr1nb.loops[0] is not None and not _cr1nb.store,
+        f"{_cr1nb.ok[2]}; loops {len(_cr1nb.loops)}; buffer a store {_cr1nb.store}")
 
 # T2: priced stops and a start price; the all-off arm makes no priced-switch candidate (no :492 build).
 _cr2 = _cr_solve(opt={"cycling_cost": 0.3, "duty_switch_stop_probability": (1.0, 0.0),
