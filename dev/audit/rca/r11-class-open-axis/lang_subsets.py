@@ -13,6 +13,9 @@ the prepr-shaped arm, silent on literals a branch did not write.
 import re, subprocess, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from hunks import added_lines  # noqa: E402
+
 args = sys.argv[1:]
 rng = None
 if args[:1] == ["--diff"]:
@@ -28,15 +31,7 @@ TR = "custom_components/heatpump_optimizer/translations/"
 if rng:
     head = rng.split("...")[1]
     shipped = sorted(Path(f).stem for f in git("ls-tree", "--name-only", f"{head}:{TR}").split() if f.endswith(".json"))
-    added = {}
-    cur = None
-    for ln in git("diff", "-U0", rng).splitlines():
-        if ln.startswith("+++ "):
-            cur = None if ln.endswith("/dev/null") else ln[6:]
-        elif ln.startswith("@@") and cur:
-            m = re.search(r"\+(\d+)(?:,(\d+))?", ln)
-            a, k = int(m.group(1)), int(m.group(2) or 1)
-            added.setdefault(cur, set()).update(range(a, a + k))
+    added = added_lines(git("diff", "-U0", rng))
 else:
     shipped = sorted(p.stem for p in (repo / TR).glob("*.json"))
 if len(shipped) < 2:
