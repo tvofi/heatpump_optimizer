@@ -8073,6 +8073,13 @@ def _blast_cases(m, real_blast_live=None) -> "dict[str, bool]":
             return t
         ents = lambda *ns, prio=(): [{"pr": n, "branch": f"b{n}", **({"priority": True} if n in prio else {})}  # noqa: E731
                                      for n in ns]
+        def take(t, spooled):
+            with tempfile.TemporaryDirectory() as sd:
+                t.state, t._seen, batches = Path(sd), {}, [[{"pr": 99}]]
+                for e in spooled:
+                    spool_append(t.state, e)
+                t.queue_take(batches, 1)
+                return [[e["pr"] for e in b] for b in batches]
         prs = {n: {"head": heads[n], "files": git("diff", "--name-only", f"{main}...{heads[n]}").split()}
                for n in heads}
         oracle = m.BlastOracle(world(()))
@@ -8096,6 +8103,9 @@ def _blast_cases(m, real_blast_live=None) -> "dict[str, bool]":
                               == [[4, 2, 3], [1]]
                               and [[e["pr"] for e in b] for b in
                                    train(range(1, 9)).drain_batches(ents(2, 3, 4, 1, prio=(1,)))] == [[1, 4], [2, 3]]),
+            # a spool drained between batches lands as those batches, after the ones still to run
+            "take": lambda: take(train(range(1, 9)), ents(1, 2, 3, 4)) == [[99], [4, 2, 3], [1]]
+            and take(train(range(1, 9), blast=False), ents(1, 2, 3, 4)) == [[99], [1, 2, 3, 4]],
             # null control: heads sharing no file order and batch exactly as without the blast read
             "null": lambda: all([[e["pr"] for e in b] for b in train(range(1, 9)).drain_batches(ents(*q))]
                                 == [[e["pr"] for e in b] for b in train(range(1, 9), blast=False).drain_batches(ents(*q))]
@@ -8184,6 +8194,8 @@ def _blast_self_test(check, real_blast_live) -> None:
           got.get("fence", False))
     check("BLAST batch tip: #1 conflicts with the tip #4+#2+#3 and is the next batch; a priority #1 first "
           "leaves #2 and #3 out instead", got.get("batch", False))
+    check("BLAST queue_take: a spool drained between batches lands as the blast batches, after the batch "
+          "still to run (null: no blast read is the one batch of arrival order)", got.get("take", False))
     check("BLAST null: heads sharing no file drain in the order and the one batch of no blast read",
           got.get("null", False))
     check("BLAST unread: a failed read is None and logged, arrival order inside each tier", got.get("unread", False))
