@@ -1513,7 +1513,8 @@ jobs:
   # pins the reach and the wiring. The cap is sized from the lane's own cost
   # budget: the owner fixture's `cpu_ratio` budget (tests/replay.py
   # COST_BUDGETS) on the slowest runner on record (REPLAY_SIZING_DRAW) is
-  # about 46.1 min of lane (`budget_wall_s`), and 60 leaves the check's
+  # about 62.3 min of lane (`budget_wall_s`; 46.1 before #3736 and #4070,
+  # R11-RED-4174-BISECT), and 79 is the least that leaves the check's
   # headroom over it. tests/replay.py reads this value and goes red when the
   # lane's wall time leaves too little of it (`headroom_offenders`).
   replay:
@@ -1523,7 +1524,7 @@ jobs:
       && github.event_name == 'pull_request'
       && needs.closure-scope.outputs.replay == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 65
+    timeout-minutes: 79
     env:
       HPO_JOB_GRADES: nothing
     steps:
