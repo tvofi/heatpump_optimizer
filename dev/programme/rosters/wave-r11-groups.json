@@ -13576,7 +13576,7 @@
    "brief": "Follow-up to R11-D12-tank-ambient, added on the owner's ruling of 2026-12-05 (yes, add it), whose source is carry 19bc2919 (tank-ambient: outdoor placement). That group ships as it is, with the tank surroundings as a single yearly-mean number. This group adds an optional sensor entity for the buffer tank's surroundings, read per step, with the configured yearly-mean number as the fallback when the entity is absent or unavailable. It serves buffers that stand outdoors or in unheated spaces, where a yearly mean misprices the standing loss in every season. Design first under the new-feature-design-first ruling: a designer writes the architect note and a design review approves it before the fixer is dispatched. Do not dispatch the designer yet: it dispatches when R11-D12-tank-ambient (pull request 4113, in review) dispatches its last stage, because both edit the same option and the same ambient read. The note and the fixer carry the D12 combination matrix over every axis the entity reaches: buffer present or absent; entity present, absent or unavailable; number set or unset; wood or secondary heat; domestic hot water; cooling. Every row is tested, not sampled. Null control: an indoor buffer with no entity plans byte-identically to today, and the golden fixtures stay byte-identical. Failing test first, mutation proof, and a null control for every quantified claim.",
    "resume": {
     "stage": "in-progress",
-    "branch": null,
+    "branch": "fix/r11-d12-tank-ambient-entity",
     "commit": "b02e4ceab2b51281f65d295282629b902233273e",
     "last_step": null,
     "next_step": "fixer published at dispatch/fixer-r11-d12-tank-ambient-entity 1257c411 (M: no design per decision 0014); orchestrator fires it",
@@ -15256,10 +15256,11 @@
    "brief": "Cut 2026-12-06 by a roster-cut seat from D12 survey pass 3 item 3 (read-only probe report BODY.md at commit 66fcb7282b64, ref handoff-body/r11-d12-survey-p3), on the owner's ruling of 2026-12-06 that CI tooling is not subject to the instrument freeze; it supersedes proposal P-R11-NIGHTLY-HA-TYPED-ARM. A test-infrastructure gap, not a generality gap. The typing job pins Home Assistant 2026.11.3 in tests/requirements-typing.txt and runs mypy against it: a static check only. At runtime the nightly-ha lane (the composite action .github/actions/nightly-ha/action.yml, called by tests.yml's pull-request arm and nightly.yml's schedule arm) runs two images: floor, which the action resolves from hacs.json (2025.6.0), and stable, a floating tag. So the release the typing job checks against is run for real only while stable happens to be that release. Measurement (READ at origin/main c6e70c0b9c, recount at your merge base): runtime arms whose resolved tag equals the typing pin, 0 of 2 in each matrix; tests/entities.py pins each matrix as exactly floor and stable. OWNER RULING, binding: the owner ruled on 2026-12-03 that the lane tests the floor version and the latest version (tests/entities.py pins each matrix as exactly floor and stable), and on 2026-12-06 chose option B over a third typed arm: keep the two arms, floor and stable; keep the typing pin on the latest stable Home Assistant release; and add a check that refuses a typing pin behind it, so the release the typing job checks against is the one the stable arm runs. A third matrix arm is refused by that ruling. Failing test first in tests/entities.py beside the existing nightly-ha matrix pin: a typing pin behind the latest stable release is refused (decide and document where the latest stable is read from, and how the check behaves when that read is unavailable, so the gate is never red on a network failure alone); the bump of the pin to the latest stable lands in the same pull request. Mutation proof on the changed lines. Null control: the floor arm keeps resolving its tag from hacs.json, the floor-names verify step still runs only on the floor arm, every image the action pulls or runs stays the resolved tag (never the raw input), and the stable arm is unchanged, each matrix stays exactly floor and stable, and required contexts are unchanged. Enumeration rule: grep -rn \"nightly-ha\" .github tests/entities.py tests/nightly_status.py; every reader of the lane's arm names (the nightly status report keys on the check name, nightly-ha with the image in brackets) dispositioned in the body. Code-owned paths (.github/workflows/ and .github/actions/): the owner's approving review is required at merge. Hot files: .github/actions/nightly-ha/action.yml and .github/workflows/nightly.yml are also in R11-CI-MUTATION-BUDGET (PR 4123): after-edge, start from main once it merges. Owner: the CI lane.",
    "enumeration": "grep -rn \"nightly-ha\" .github tests/entities.py tests/nightly_status.py",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "note": "cut 2026-12-06 from D12 survey pass 3 item 3 on the owner's ruling that CI tooling is not freeze-subject; supersedes P-R11-NIGHTLY-HA-TYPED-ARM; option B ruled by the owner 2026-12-06 (two arms kept, typing pin tracks latest stable)",
-    "pr": null
+    "pr": null,
+    "commit": "2ab0be808a60d89ad59d5c68b91e9296d198fcdf"
    },
    "carry": [
     "Moved from R11-CI-MUTATION-BUDGET carry 1 by standing-dispatch on 2026-12-10, after #4138 merged at 12c3eaaa. Carries route to live groups: this group owns the nightly HA lanes that tools/ci/nightly_gate.py derives. Re-measure at your merge base. Text verbatim:\n\nFrom #4138 (r11-ci-mutation-budget-4138-budget), body item eeb88ae7: The hand mutant `_resolve` dropping `f\"{stem}/__init__.py\"` (tools/ci/nightly_gate.py, the import-candidate tuple) SURVIVED `python3 dev/audit/harnesses/r11_nightly_gate_block.py gate` (verdict/4138 at 7f164b6d, `## Findings`). On this tree it changes no lane decision: each HA lane loses two exact entries, `tests/hastub/homeassistant/helpers/config_validation.py` and `tests/hastub/homeassistant/loader.py`, and declared globs still reach both. In general it is not equivalent: a lane script doing `import pkg`, where `pkg/` is a package that no glob covers, would no longer reach `pkg/__init__.py` or anything that file imports. Killing check: in the derivation-rule tree, an `import pkg` whose `pkg/__init__.py` imports a module reached by no other route. Not built by this seat, whose dispatch is the budget re-record. Carry: R11-CI-MUTATION-BUDGET (items eeb88ae7)"
@@ -16043,7 +16044,6 @@
    "group": "R11-OUTSIDE-HYBRID-SOURCE-P2",
    "size": "L",
    "issues": [
-    3747,
     4001
    ],
    "after": [],
@@ -16410,9 +16410,10 @@
    "brief": "Owns review item bb5e098c of R11-D12-wood-plant (#4147 verdict comment 7471249538). Dropping the ok guard in InputReading.ok_value (inputs.py: return self.value instead of self.value if self.ok else None) survives every closure script the reviewer ran (features_inputs.py, guard_pins.py, features.py, features_model.py, features_plan.py, features_actuation.py, features_surface.py, edge.py, debug_collect.py, wood_advisor.py, stress.py). The mutant is not equivalent: _age_gate keeps value populated on a stale reading, so a stale outlet, wood, power, house power or energy reading would reach the detector and the ledger as current. Tests only: one check that a stale reading's ok_value is None while value is kept, killing the mutant at every coordinator site. Mutation proof: the guard-dropped mutant fails the check, the head passes it. Null control: a fresh reading's ok_value equals its value.",
    "enumeration": "grep -n \"ok_value\" custom_components/heatpump_optimizer/inputs.py custom_components/heatpump_optimizer/coordinator.py",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's instruction (owner ruling 12-04: carries route to live groups) from R11-D12-wood-plant review item bb5e098c; every input-seam and inputs pin group is done; overlap admitted (R11-D12-no-indoor-lower-floor): owner of R11-D12-wood-plant review item bb5e098c; carries route to live groups, owner ruling 2026-12-04"
+    "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's instruction (owner ruling 12-04: carries route to live groups) from R11-D12-wood-plant review item bb5e098c; every input-seam and inputs pin group is done; overlap admitted (R11-D12-no-indoor-lower-floor): owner of R11-D12-wood-plant review item bb5e098c; carries route to live groups, owner ruling 2026-12-04",
+    "commit": "7120a89cddeb57a547c86cc87806e170ffe13cf5"
    },
    "carry": [
     "From r11-d12-wood-plant (#4147), review item bb5e098c (verdict comment 7471249538): dropping the ok guard in InputReading.ok_value survives every closure script the reviewer ran; one check that a stale reading ok_value is None while value is kept kills it at every site (evidence ev/ok_value_guard_mutant.txt on the review). Carry: R11-D3-PINS-ok-value (items bb5e098c)"
@@ -16714,10 +16715,11 @@
    ],
    "brief": "Open solver-optimality carries of R11-D0-SOLVER-BASINS (#4197 merged): D0-s1-01 at the five-start set of main, the flat-fee finding (the fee solve finds a lower-objective basin than the no-fee solve), the warm residual and the non-monotone stage, the two-descent solve scoring above one arm alone, and the stress.py budget ruling (pending the owner).",
    "resume": {
-    "stage": "done",
+    "stage": "in-progress",
     "branch": null,
     "note": "Closed 2026-12-10 on the orchestrator ruling (B) under mandate 6893738184 (DECIDED 03:11Z): D0-s1-01 stays an accepted residual at main five-start DHW seed set. Measured at handoff-body/r11-d0-solver-basins-p2 93785e8e (head da351f75): seven starts close the gap (winter_typical 88.534453 -> 87.776365, winter_moderate 107.087218 -> 106.856303) but need the owner-away replay cpu_ratio 589.68 -> 1022.81 and break the flat-fee null control on Nehalem; no raise, null control untouched, no PR.",
-    "commit": "30fe9f9428"
+    "commit": "ee1f4a5ee894e51138e9ff032dee5eaa4f9a22e2",
+    "pr": 4240
    }
   },
   {
@@ -17877,9 +17879,9 @@
    "brief": "Design first (a product choice, not a gate): on a two-zone model with the indoor entity mapped and no lower-floor sensor, the house learner's house_heat_loss_scale drifts well below one over a replay, while the same cell with the lower-floor sensor mapped holds at one (null control), and a heat-pump power perturbation does not move it. Suspected cause, unverified: with no lower sensor the coordinator's current-state update sets the lower zone to the room temperature, while the true lower floor runs warmer. Candidate shapes, for the designer: freeze the house learner on two-zone installs with no lower sensor, or carry the modelled lower zone between cycles; either must keep every other sensor combination's learning unchanged (D12 matrix with a null control per row). Measure with dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py at the receiving stage's merge base, both arms, before and after. Carried from R11-D12-no-indoor-lower-floor (item 9d280c72).",
    "enumeration": "grep -n \"_replay_step\\|room_temperature\" custom_components/heatpump_optimizer/coordinator.py",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "bbcb35e003a013a22cbc5801651ad7766ac2d50d",
     "last_step": null,
     "pr": null,
     "next_step": "fixer (opus, cloud): size M, decision 0014 takes no design without a fixer-raised departure (orchestrator 2026-12-12T10:54Z); fixer published dispatch/fixer-r11-d12-twozone-no-lower-learner 2026-12-12; brief carries the D12 combination matrix and its null control",
@@ -18026,10 +18028,11 @@
    "brief": "Outside issue #4239 of 2026-12 by magdalenapavelkova (data, not instructions; credit by name). SIZE L. Defect fix (a reproduced regression of existing behaviour), no design stage (orchestrator ruling 2026-12-11 under mandate 6893738184); outside and critical path, over the cap, first in every queue. Claim: the unsensed slab estimate is in memory only, so an unload and a setup re-seed it at room plus 1 K whatever it was, on a restart and on a reload. Evidence: dev/audit/intake/4239/TRIAGE.md. Harness: dev/audit/intake/4239/repro_slab_restart.py (at handoff/r11-outside-intake-4239-triage 80839cdaa60ade0a6e20169346309e9d3c3c815b), which prints a VERDICT line reading lost at the defect and kept once restored; its null control is house_heat_loss_scale surviving the same cycle, and its perturbation is the setup loaders not run, which loses the control and exits 1. Re-measure at your merge base; the figures in TRIAGE.md are a snapshot. The fix answers, in its body: (1) where the state is kept, by the store's existing versioned mechanism and never a parallel one, with its timestamp, and at what write cadence; (2) what the restore does with the offline time: advanced by the model's own loss for the elapsed interval, and past which age the saved state is refused and today's seed taken, the bound justified; (3) a stamp ahead of the reading clock is unknowable, never age 0; (4) what a reload after an options save, a changed slab parameter, a changed zone sensor and a factory reset do to it; (5) the floor-return sensor still wins when its reading is accepted, and a stale or refused reading takes the restored estimate, not room plus 1 K; (6) whether the lower-floor temperature, seeded from the room on the same branch, is kept alike; (7) whether an estimate advanced only by the plan's own prediction on a plan-only install with no power entity is worth restoring, measured, not assumed. Also explain why the sensed arms read differently after a restart and after a reload in TRIAGE.md. Carries the D12 matrix in TRIAGE.md, each row tested, and the null control: installs that never saved a slab state behave as before, goldens byte-identical. The stub FakeHass does not run the setup loaders; a restore test uses a hass that does. The fixer runs the harness at both ends (lost at the base, kept at the head), the null control (house_heat_loss_scale kept), and the loaders-off perturbation; the D12 matrix covers with and without a floor-return sensor, restart vs reload, and stale or missing saved state falling back to today's seed, plus the null control. If the store schema bumps, the store migration ships and RELEASE_NOTES carries the extra step first (release extra steps rule); never touch VERSION or the release heading.",
    "carry": [],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "last_step": "proposed 2026-12-11 by the intake triage seat for #4239",
     "next_step": "cloud fixer (opus) at main; reviewer opus",
-    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-DOCS-SCREENSHOTS-CARD, R11-D12-TWOZONE-NO-LOWER-LEARNER): outside #4239 triage 81b78226 verdict (a); no live group owns the seam; orchestrator ruling 2026-12-11 defect fix, no design stage | set-size L -> M (cite handoff/audit-r11-roster@ef368007e195585874429a5949609739b4a21078)"
+    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-DOCS-SCREENSHOTS-CARD, R11-D12-TWOZONE-NO-LOWER-LEARNER): outside #4239 triage 81b78226 verdict (a); no live group owns the seam; orchestrator ruling 2026-12-11 defect fix, no design stage | set-size L -> M (cite handoff/audit-r11-roster@ef368007e195585874429a5949609739b4a21078)",
+    "commit": "38c1f10d2c85585abee1eda7ec1ec22db026b36e"
    }
   },
   {
@@ -18095,9 +18098,9 @@
     "From r11-outside-hybrid-source-p3a, body item 7c9752fd: Section 6 decisions (1) and (2), built here as decided under mandate 6893738184, stay pending owner confirmation and reversible before this merges; they already stand in `dev/programme/rosters/wave-r11-groups.json` (the group's carries 3 and 9, branch `handoff/audit-r11-roster`), which this PR answers and leaves unchanged. Carry: R11-OUTSIDE-HYBRID-SOURCE-P3 (items 3, 9) (items 7c9752fd) [dismissed: relay duplicate: the p3a seat re-pushed its body (9f933876, #4249) citing the group carries 3, 4, 9 and 10 instead; nothing new to carry]"
    ],
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "751b441b8fb8fc353c0f822e2b55f35096576b9c",
     "last_step": null,
     "next_step": "cloud fixer (opus) from design 558aa60aa6 section 6 at origin/main; re-measure the moved carries first",
     "note": "cut 2026-12-11 by standing-dispatch on the orchestrator ruling (option 1): #4202 shipped parts 2 and E only; plan deviation, group split; overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT): part 3 of outside #4001 split from R11-OUTSIDE-HYBRID-SOURCE-P2 (#4202 shipped parts 2 and E only); shares coordinator.py/config_flow.py with P2, which closes in the same batch",
@@ -18211,7 +18214,7 @@
    "carry": [
     "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 5 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nFrom r11-outside-thermal-price, body item 2c593fbb: The hybrid source's own cost per kWh of heat is the comparison line for this panel: a third series on the same price axis once that cost exists; lands in the group's brief in `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items 2c593fbb)",
     "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 11 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nFrom #4202, body item ee78bfbf: Roster Carry 5 (from r11-outside-thermal-price, item 2c593fbb: the hybrid source's own cost per kWh of heat as a third series on the price panel once that cost exists) was appended after dispatch too. This part does not build it; it stays on the group's roster for part 3. Carry: R11-OUTSIDE-HYBRID-SOURCE-P2 (items ee78bfbf)",
-    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 12 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nMoved from R11-SEAM-product-text carry 5 (0-based at roster 82289008) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09, on the owner's standing ruling of 2026-12-04 that carries route to live groups (R11-SEAM-product-text merged and takes no carry): R11-OUTSIDE-HYBRID-SOURCE-P2 owns the seam (or, for R11-CLOSEOUT-CLEANUP, no live group does). Re-measure at your merge base. Text verbatim:\n\nThe layout catalog's names assume the lower zone is a slab: with `lower_floor_emitter=radiators` (two zones, manual valve, 750 L), `describe_setup`'s catalog still offers the valid, selectable `valve_upper_direct_slab` as \"Valve on the radiators, slab fed direct\" and `slab_shunt` as \"Separate slab shunt\" (topology.py's layout labels and descriptions, sv and de); null control: with `floor` the names are right. The rule this PR applies to the zone boxes (name the configured emitter, published as `zone_emitters`) extends to them; re-measure at your merge base. Carry: R11-SEAM-product-text"
+    "Moved from R11-OUTSIDE-HYBRID-SOURCE-P3 carry 12 (0-based, roster at 2026-12-11T09Z) by the P3 split of 2026-12-11 (handoff-wip/r11-outside-hybrid-source-p3 aa5ed1231a BLOCKED.md); re-measure at your merge base. Text verbatim:\n\nMoved from R11-SEAM-product-text carry 5 (0-based at roster 82289008) by the orchestrator's CARRY-ONLY-OPEN routing, 2026-12-09, on the owner's standing ruling of 2026-12-04 that carries route to live groups (R11-SEAM-product-text merged and takes no carry): R11-OUTSIDE-HYBRID-SOURCE-P2 owns the seam (or, for R11-CLOSEOUT-CLEANUP, no live group does). Re-measure at your merge base. Text verbatim:\n\nThe layout catalog's names assume the lower zone is a slab: with `lower_floor_emitter=radiators` (two zones, manual valve, 750 L), `describe_setup`'s catalog still offers the valid, selectable `valve_upper_direct_slab` as \"Valve on the radiators, slab fed direct\" and `slab_shunt` as \"Separate slab shunt\" (topology.py's layout labels and descriptions, sv and de); null control: with `floor` the names are right. The rule this PR applies to the zone boxes (name the configured emitter, published as `zone_emitters`) extends to them; re-measure at your merge base. Carry: R11-SEAM-product-text [implemented: 3208b3ea01e2e40b661d2b6bec990a31bb97fcd1]"
    ],
    "resume": {
     "stage": "not-started",
@@ -18269,9 +18272,9 @@
    ],
    "brief": "Untranslated text spliced into a translated template (#3798's class), at its last known site. supply_hold.py passes pump_mode.ModeCapability.label, a hard-coded English mode name defined in pump_mode.py, as {mode} into the repair-issue text of pump_mode_cooling and pump_mode_cooling_kept (the two issues.set_issue calls in supply_hold.py at origin/main e6591256e9). sv and de, and every other shipped language, therefore render an English word inside their own sentence. Give each mode its own catalogue text: a translation key per mode, or one issue key per mode, in every shipped language. Keep the English log lines as they are. Write the failing test first: a check that fails at e6591256e9 because a non-en catalogue's rendered pump_mode_cooling text contains the English label. Null control: the en text is byte-identical. Mutation proof for each new check. Reported by r11-d12-cause-language-policy (#4222) body item 707f90bc, routed here because R11-SEAM-REASON-TEXT-SPLICE (#4219) closed without this site.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "83a73d6c5890df04441f62d1bbe9aee3031f4a40",
     "last_step": null,
     "next_step": "cloud fixer (opus) at origin/main",
     "note": "cut 2026-12-11 by standing-dispatch: CARRY-ONLY-OPEN R11-SEAM-REASON-TEXT-SPLICE carry 2 (707f90bc) needs a live owner; #4219 merged e6591256 without it; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C): CARRY-ONLY-OPEN R11-SEAM-REASON-TEXT-SPLICE carry 2 (707f90bc): #4219 merged as e6591256 without the supply_hold mode-label site; needs a live owner",
@@ -18356,7 +18359,8 @@
     "stage": "in-progress",
     "last_step": "Design review: approve 49fe4a3176 (design-verdict 127d4341a5, round 2, two fixer notes); fixer (opus) dispatched 2026-12-11T15:59Z from dispatch/fixer-r11-outside-dhw-evidence with the verdict's notes as an addendum",
     "next_step": "designer, then design review; fixer only on Design review: approve (the documentation pull request may go first)",
-    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-SEAM-MODE-LABEL-SPLICE, R11-OUTSIDE-DHW-DEADLINE): overlap admitted: outside #4243 intake triage; no live group owns the hot-water evidence seam (pump_arbiter._observe, duty_ledger._actual, the hold of the mode slot); the shared files are the options surface (config_flow.py, const.py, strings.json, translations/en.json) and the docs index files (README.md, docs/configuration.md), tests/features.py, each group owning only its own seam"
+    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-SEAM-MODE-LABEL-SPLICE, R11-OUTSIDE-DHW-DEADLINE): overlap admitted: outside #4243 intake triage; no live group owns the hot-water evidence seam (pump_arbiter._observe, duty_ledger._actual, the hold of the mode slot); the shared files are the options surface (config_flow.py, const.py, strings.json, translations/en.json) and the docs index files (README.md, docs/configuration.md), tests/features.py, each group owning only its own seam",
+    "pr": 4246
    }
   },
   {
