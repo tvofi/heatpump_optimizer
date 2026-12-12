@@ -1,0 +1,17 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 79545668a5..8b2c783a5a 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -1091,7 +1091,7 @@ async def _replay_interval(
+     try:
+         return await _await_off_loop(
+             coord.hass, _replay_step, coord._thermal_model, previous_state,
+-            previous_power, previous_state.outdoor_temperature, coord._current_weather(), dt_h,
++            previous_power, _ctx_of(coord)._current_state.outdoor_temperature, coord._current_weather(), dt_h,
+             previous_time.hour + previous_time.minute / 60.0,
+             heat_kw, coord._flow_bias.house_heat_kw,
+         )
+SCRIPT tests/features_model.py rc=0 secs=7 :: ALL 173 FEATURE CHECKS (MODEL SEAM) PASSED
+SCRIPT tests/features_cycle.py rc=0 secs=1 :: ALL 3 FEATURE CHECKS (CYCLE SEAM) PASSED
+SCRIPT tests/features_inputs.py rc=0 secs=20 :: ALL 57 FEATURE CHECKS (inputs) PASSED
+SCRIPT tests/features.py rc=0 secs=807 :: ALL 6489 FEATURE CHECKS PASSED

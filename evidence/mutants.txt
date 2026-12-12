@@ -1,0 +1,31 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M1_revert_fix rc=1 1 of 173 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: with no lower-floor sensor the house scale holds at the plant's 1.0 over 96 h of cycles, as the mapped sensor's row does, and the baseline's lower zone is the true one  [two-zone, no lower sensor: scale 0.7812 baseline lower 23.582 true 24.532
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M2_gate_drop_lower_cond rc=1 1 of 173 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor carry the baseline's lower zone -- the interval's replay end, an indoor entity or not, a floor return or not, the house meter's heat replayed; with no interval or a failed replay the opening's holds; the first close, one zone and a mapped lower sensor keep the stand-in and replay nothing; every row hands the learners the interval it closed  [one zone, no lower sensor: (21.0, 0, True, None)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M3_gate_drop_twozone rc=1 1 of 173 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor carry the baseline's lower zone -- the interval's replay end, an indoor entity or not, a floor return or not, the house meter's heat replayed; with no interval or a failed replay the opening's holds; the first close, one zone and a mapped lower sensor keep the stand-in and replay nothing; every row hands the learners the interval it closed  [one zone, no lower sensor: (22.4, 1, True, None)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M4_gate_drop_opening rc=1 
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M5_always_hold rc=1 3 of 173 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: with no lower-floor sensor the house scale holds at the plant's 1.0 over 96 h of cycles, as the mapped sensor's row does, and the baseline's lower zone is the true one  [two-zone, no lower sensor: scale 0.3000 baseline lower 21.000 true 24.532
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor carry the baseline's lower zone -- the interval's replay end, an indoor entity or not, a floor return or not, the house meter's heat replayed; with no interval or a failed replay the opening's holds; the first close, one zone and a mapped lower sensor keep the stand-in and replay nothing; every row hands the learners the interval it closed  [one zone, no lower sensor: (21.0, 0, True, None)
+  FAIL carried_lower_zone moves the baseline's lower zone alone: to the replay's end, else the opening's
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M6_failed_to_standin rc=1 2 of 173 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor carry the baseline's lower zone -- the interval's replay end, an indoor entity or not, a floor return or not, the house meter's heat replayed; with no interval or a failed replay the opening's holds; the first close, one zone and a mapped lower sensor keep the stand-in and replay nothing; every row hands the learners the interval it closed  [one zone, no lower sensor: (21.0, 0, True, None)
+  FAIL carried_lower_zone moves the baseline's lower zone alone: to the replay's end, else the opening's
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M7_identity rc=1 3 of 173 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: with no lower-floor sensor the house scale holds at the plant's 1.0 over 96 h of cycles, as the mapped sensor's row does, and the baseline's lower zone is the true one  [two-zone, no lower sensor: scale 0.7812 baseline lower 23.582 true 24.532
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor carry the baseline's lower zone -- the interval's replay end, an indoor entity or not, a floor return or not, the house meter's heat replayed; with no interval or a failed replay the opening's holds; the first close, one zone and a mapped lower sensor keep the stand-in and replay nothing; every row hands the learners the interval it closed  [one zone, no lower sensor: (21.0, 0, True, None)
+  FAIL carried_lower_zone moves the baseline's lower zone alone: to the replay's end, else the opening's
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M8_no_meter_heat rc=1 1 of 173 FEATURE CHECKS (MODEL SEAM) FAILED
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor carry the baseline's lower zone -- the interval's replay end, an indoor entity or not, a floor return or not, the house meter's heat replayed; with no interval or a failed replay the opening's holds; the first close, one zone and a mapped lower sensor keep the stand-in and replay nothing; every row hands the learners the interval it closed  [one zone, no lower sensor: (21.0, 0, True, None)
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+MUTANT M9_replay_outdoor_now rc=0 ALL 173 FEATURE CHECKS (MODEL SEAM) PASSED
+DONE

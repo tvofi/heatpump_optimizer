@@ -1,0 +1,6 @@
+CELL lower	house_scale=1.1999	truth_scale=1.2	baseline_lower=20.021	true_lower=20.021	true_upper=19.084	carry=-	power=1.43	cycles=384
+CELL no_lower	house_scale=1.1999	truth_scale=1.2	baseline_lower=20.021	true_lower=20.021	true_upper=19.084	carry=-	power=1.43	cycles=384
+
+real	0m2.155s
+user	0m1.964s
+sys	0m0.180s
