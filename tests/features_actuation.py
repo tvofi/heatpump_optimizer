@@ -2426,9 +2426,9 @@ R.section("R11-SEAM-MODE-LABEL-SPLICE: a repair names the pump's mode in the use
 # ``ModeCapability.label`` is English, written for the log. A repair that
 # passes it as a placeholder splices that English into every translated
 # sentence (#3798's class). The census drives each repair that names a mode,
-# for every mode it can name, through the production path (the supply gate,
-# the cycle's cooling pass, the coordinator's expiry check), then renders the
-# raised translation key with its placeholders in every shipped catalogue.
+# for every mode it can name. Each goes through its production path: the
+# supply gate, the cycle's cooling pass, the coordinator's expiry check. It
+# renders the raised key with its placeholders in every shipped catalogue.
 # Its preconditions are asserted: each site raised its issue for each mode,
 # and the mode sets are read from ``pump_mode.MODES``, not listed here.
 import json as _ml_json  # noqa: E402
