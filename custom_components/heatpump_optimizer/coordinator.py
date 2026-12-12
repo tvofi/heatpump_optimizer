@@ -1101,6 +1101,23 @@ async def _replay_interval(
         return None
 
 
+async def _carry_lower_zone(coord: Any, opening: Any, interval: FabricInterval | None) -> FabricInterval | None:
+    """The new fabric baseline's lower zone, where no lower-floor sensor is configured on two zones.
+
+    The state holds the room temperature there, so every replay opened the lower zone cold of
+    the floor it models and the house scale learnt the heat it did not pass up as loss
+    (R11-D12-TWOZONE-NO-LOWER-LEARNER). The interval's own replay carries the model's lower
+    zone to the baseline the next interval opens at; no replay, the opening's value holds.
+    """
+    ctx = _ctx_of(coord)
+    if opening is None or not ctx._thermal_params.two_zone_enabled or ctx._config.lower_floor_temp_entity:
+        return interval
+    end = interval and await _replay_interval(coord, interval.state, interval.power, interval.state.outdoor_temperature,
+                                              interval.start, interval.dt_h, "Lower zone carry", _interval_measured_heat_kw(coord))
+    coord._last_house_sample = replace(coord._last_house_sample, lower_floor_temperature=(end or opening).lower_floor_temperature)
+    return interval
+
+
 async def _propagated_slab(coord: Any, prior: Any, prior_at: datetime | None) -> float | None:
     """The unsensed slab, advanced from ``prior`` by the heat the meter says was delivered.
 
@@ -5758,8 +5775,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         advanced from ``prior`` (`_propagated_slab`), else ``None``. A heat
         counter's span folds last, on every learner's gates (#2261).
         """
-        prior_at = self._last_house_sample_time
-        interval = self._close_fabric_interval()
+        prior_at, opening = self._last_house_sample_time, self._last_house_sample
+        interval = await _carry_lower_zone(self, opening, self._close_fabric_interval())
         clean = {"lower": await self._async_learn_lower_floor_loss(interval)}
         clean["house"] = await self._async_learn_house_heat_loss(interval)
 

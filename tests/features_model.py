@@ -2759,4 +2759,74 @@ _hw_first = _hw_host._sysid.samples[0]
 R.check("the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged",
         _hw_first.power_kw == 4.2 and _hw_first.measured, f"{_hw_host._sysid.samples[:2]} phase={_hw_host._sysid.phase}")
 
+# R11-D12-TWOZONE-NO-LOWER-LEARNER: on two zones with no lower-floor sensor configured, the
+# fabric baseline's lower zone is the model's, carried by each interval's replay
+# (``_carry_lower_zone``); the state's room-temperature stand-in opened every replay about
+# 1 K cold and the house scale learnt the missing heat as loss. A closed loop of the real
+# ``_update_current_state`` on a plant stepped by a frozen copy of the coordinator's own
+# model, so a learner that reads it right owes scale 1.0.
+R.section("R11-D12-TWOZONE-NO-LOWER-LEARNER: the unsensed lower zone carried by the replay")
+import copy as _tl_copy  # noqa: E402
+from heatpump_optimizer import coordinator as _tl_cm  # noqa: E402
+from harness import FakeState as _TlState  # noqa: E402
+
+_TL_OUT, _TL_DT, _TL_P = -3.0, 0.5, 1.43  # the finder's warmest arm: its true lower floor ~1 K above the upper
+_TL_T0 = _NlDatetime(2026, 2, 1, 1, 0, 0, tzinfo=_NL_UTC)
+
+
+def _tl_read(c, entity, value):
+    c.hass.states.set(entity, _TlState(str(round(value, 3)), attributes={"unit_of_measurement": "\u00b0C"}))
+
+
+def _tl_loop(cycles, *, lower_sensor, truth_scale=1.0):
+    """``(house scale, baseline lower, true lower)`` after ``cycles`` real cycles at steady state."""
+    cfg = {"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+           "upper_floor_thermal_mass": 3.0, "lower_floor_thermal_mass": 8.0}
+    if lower_sensor:
+        cfg["lower_floor_temp_entity"] = "sensor.lower"
+    c = _t2_coord(**cfg)
+    truth_model = _tl_copy.deepcopy(c._thermal_model)
+    truth_model.params = replace(truth_model.params, house_heat_loss_scale=truth_scale)
+    truth = _NlState(room_temperature=20.0, upper_floor_temperature=20.0, lower_floor_temperature=20.0,
+                     slab_temperature=24.0, outdoor_temperature=_TL_OUT)
+    for _ in range(3000):
+        truth = truth_model.simulate_step(truth, _TL_P, _TL_OUT, wind_speed=0.0, precipitation=0.0,
+                                          solar_radiation=0.0, dt_hours=_TL_DT, hour_of_day=1.0)
+    truth = replace(truth, room_temperature=truth.upper_floor_temperature)
+    t, prev = _TL_T0, None
+    try:
+        for _ in range(cycles):
+            _tl_read(c, "sensor.outdoor", _TL_OUT)
+            _tl_read(c, "sensor.indoor", truth.upper_floor_temperature)
+            if lower_sensor:
+                _tl_read(c, "sensor.lower", truth.lower_floor_temperature)
+            _nl_dt.freeze(t)
+            if c._last_house_sample is not None and prev is not None:  # an oracle slab, every row alike
+                c._last_house_sample = replace(c._last_house_sample, slab_temperature=prev.slab_temperature)
+            c._current_action = {"power": _TL_P}
+            _nl_aio.run(c._update_current_state())
+            wind, rain = c._current_weather()
+            prev, truth = truth, truth_model.simulate_step(
+                truth, _TL_P, _TL_OUT, wind_speed=wind, precipitation=rain, solar_radiation=0.0,
+                dt_hours=_TL_DT, hour_of_day=t.hour + t.minute / 60.0)
+            truth = replace(truth, room_temperature=truth.upper_floor_temperature)
+            t += timedelta(hours=_TL_DT)
+    finally:
+        _nl_dt.freeze(None)
+    return c._house_heat_loss_scale, c._last_house_sample.lower_floor_temperature, truth.lower_floor_temperature
+
+
+_tl_rows = {
+    "two-zone, no lower sensor": _tl_loop(192, lower_sensor=False),
+    "two-zone, lower sensor (null)": _tl_loop(192, lower_sensor=True),
+}
+_tl_scale, _tl_lower, _tl_true = _tl_rows["two-zone, no lower sensor"]
+R.check(
+    "R11-D12-TWOZONE-NO-LOWER-LEARNER: with no lower-floor sensor the house scale holds at the plant's "
+    "1.0 over 96 h of cycles, as the mapped sensor's row does, and the baseline's lower zone is the true one",
+    abs(_tl_scale - 1.0) < 0.01 and abs(_tl_lower - _tl_true) < 0.05
+    and abs(_tl_rows["two-zone, lower sensor (null)"][0] - 1.0) < 0.01,
+    "\n".join(f"{k}: scale {v[0]:.4f} baseline lower {v[1]:.3f} true {v[2]:.3f}" for k, v in _tl_rows.items()),
+)
+
 sys.exit(R.close("FEATURE CHECKS (MODEL SEAM)"))
