@@ -3653,8 +3653,11 @@
    "custom_components/heatpump_optimizer/tariff.py",
    "custom_components/heatpump_optimizer/thermal_model.py",
    "custom_components/heatpump_optimizer/topology.py",
+   "custom_components/heatpump_optimizer/translations/da.json",
    "custom_components/heatpump_optimizer/translations/de.json",
    "custom_components/heatpump_optimizer/translations/en.json",
+   "custom_components/heatpump_optimizer/translations/fi.json",
+   "custom_components/heatpump_optimizer/translations/nb.json",
    "custom_components/heatpump_optimizer/translations/sv.json",
    "custom_components/heatpump_optimizer/valve_store.py",
    "custom_components/heatpump_optimizer/wear.py",
@@ -7827,7 +7830,7 @@
   },
   "tests/boost_duration.py": {
    "rc": 0,
-   "seconds": 0.7
+   "seconds": 1.5
   },
   "tests/card.mjs": {
    "rc": 0,
@@ -7875,7 +7878,7 @@
   },
   "tests/features.py": {
    "rc": 0,
-   "seconds": 923.3
+   "seconds": 2752.7
   },
   "tests/features_actuation.py": {
    "rc": 0,
@@ -7883,11 +7886,11 @@
   },
   "tests/features_cycle.py": {
    "rc": 0,
-   "seconds": 0.7
+   "seconds": 1.5
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 18.2
+   "seconds": 38.3
   },
   "tests/features_model.py": {
    "rc": 0,
@@ -7895,7 +7898,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 162.6
+   "seconds": 376.3
   },
   "tests/features_surface.py": {
    "rc": 0,
@@ -7923,7 +7926,7 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 178.1
+   "seconds": 473.2
   },
   "tests/layout.py": {
    "rc": 0,
@@ -7943,7 +7946,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 136.2
+   "seconds": 296.2
   },
   "tests/plan_view.py": {
    "rc": 0,
@@ -7955,7 +7958,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 771.1
+   "seconds": 1895.4
   },
   "tests/structure.py": {
    "rc": 0,
@@ -7963,7 +7966,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.3
+   "seconds": 0.8
   },
   "tests/validate.py": {
    "rc": 0,
