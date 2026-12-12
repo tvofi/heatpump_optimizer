@@ -4,3 +4,4 @@
 1797094309 CKPT probes committed, wip pushed snapshot f09861f6fed6
 1797094408 HB alive
 1797094597 DONE returned: handoff/r11-rca-class-open-axis 52e65c9b0b, RCA state (c), 3 proposals
+1797094617 DONE returned: handoff/r11-rca-class-open-axis 52e65c9b, RCA state (c); step-ref delete refused 403
