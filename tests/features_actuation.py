@@ -2442,7 +2442,7 @@ _ML_PKG = _MlPath(_ca_sh.__file__).parent
 _ML_CATS = {lang: _ml_json.loads((_ML_PKG / "translations" / f"{lang}.json").read_text(encoding="utf-8"))
             for lang in ("en", *TRANSLATED_LANGS)}
 _ML_COOLING = [m for m in _ca_pm.MODES.values() if m.cooling]
-_ML_EVERY = [*_ca_pm.MODES.values(), _ca_pm.FULL_CAPABILITY]
+_ML_EVERY = [*_ca_pm.MODES.values(), _ca_pm.FULL_CAPABILITY, None]  # None: no mode reported yet
 
 
 def _ml_raised(hass, issue_id):
@@ -2487,15 +2487,17 @@ def _ml_render(text, placeholders):
 
 
 def _ml_census(site, modes):
-    """Per mode: {lang: rendered title + description}, or the reason the site raised nothing."""
+    """Per mode: (its label, {lang: rendered title + description}), or the reason the site raised nothing."""
     out = {}
     for mode in modes:
+        label = (mode or _ca_pm.FULL_CAPABILITY).label
+        row = label if mode is not None else f"{label} (none reported)"
         got = _ca_run(site(mode))
         if not isinstance(got, tuple):
-            out[mode.label] = f"raised nothing: {got!r}"
+            out[row] = f"raised nothing: {got!r}"
             continue
         key, placeholders = got
-        out[mode.label] = {
+        out[row] = label, {
             lang: _ml_render(" ".join(cat.get("issues", {}).get(key or "", {}).get(f, "<no key>")
                                       for f in ("title", "description")), placeholders)
             for lang, cat in _ML_CATS.items()}
@@ -2506,23 +2508,23 @@ _ML_SITES = (("pump_mode_cooling", _ml_cooling, _ML_COOLING), ("pump_mode_coolin
              ("pump_mode_unreadable", _ml_unreadable, _ML_EVERY))
 R.check("census preconditions: the cooling repairs name two modes, the unreadable one every mode and the fallback, "
         "and sv and de are among the shipped languages",
-        len(_ML_COOLING) == 2 and len(_ML_EVERY) == len(_ca_pm.MODES) + 1 and {"sv", "de"} <= set(TRANSLATED_LANGS),
+        len(_ML_COOLING) == 2 and len(_ML_EVERY) == len(_ca_pm.MODES) + 2 and {"sv", "de"} <= set(TRANSLATED_LANGS),
         f"{[m.label for m in _ML_COOLING]} {TRANSLATED_LANGS}")
 for _ml_name, _ml_site, _ml_modes in _ML_SITES:
     _ml_got = _ml_census(_ml_site, _ml_modes)
-    _ml_silent = {k: v for k, v in _ml_got.items() if not isinstance(v, dict)}
+    _ml_silent = {k: v for k, v in _ml_got.items() if not isinstance(v, tuple)}
     R.check(f"{_ml_name}: raised for every mode it can name", not _ml_silent, f"{_ml_silent}")
-    _ml_rendered = {k: v for k, v in _ml_got.items() if isinstance(v, dict)}
-    _ml_spliced = sorted((lang, label) for label, texts in _ml_rendered.items() for lang, text in texts.items()
+    _ml_rendered = {k: v for k, v in _ml_got.items() if isinstance(v, tuple)}
+    _ml_spliced = sorted((lang, label) for label, texts in _ml_rendered.values() for lang, text in texts.items()
                          if lang != "en" and (_ml_re.search(rf"\b{_ml_re.escape(label)}\b", text) or "<no key>" in text))
     R.check(f"{_ml_name}: every shipped language but en renders each mode's notice in its own words: "
             "no English mode name, no missing text", not _ml_spliced and bool(_ml_rendered), f"{_ml_spliced}")
     _ml_same = sorted(lang for lang in TRANSLATED_LANGS
-                      if len({texts[lang] for texts in _ml_rendered.values()}) != len(_ml_rendered))
+                      if len({texts[lang] for _l, texts in _ml_rendered.values()}) != len({_l for _l, _t in _ml_rendered.values()}))
     R.check(f"{_ml_name}: each language's notice differs between any two modes", not _ml_same, f"{_ml_same}")
-    _ml_en = {texts["en"].replace(f'"{label}"', '"<mode>"') for label, texts in _ml_rendered.items()}
+    _ml_en = {texts["en"].replace(f'"{label}"', '"<mode>"') for label, texts in _ml_rendered.values()}
     R.check(f"{_ml_name}: en names each mode by its label, quoted, in one shared sentence",
-            len(_ml_en) == 1 and all(f'"{label}"' in texts["en"] for label, texts in _ml_rendered.items()),
+            len(_ml_en) == 1 and all(f'"{label}"' in texts["en"] for label, texts in _ml_rendered.values()),
             f"{sorted(_ml_en)[:2]}")
 
 
