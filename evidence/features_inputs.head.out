@@ -20,6 +20,18 @@
   ok   combi recount null control (settled): with no fraction every total and ledger line is bitwise the duty split's (a separate tank, a zero-round solve)
   ok   combi recount: the pending snapshot carries the action's fraction, and none off a combi store
 
+-- R11-D12-no-indoor-house: the house with no indoor reading
+  ok   R11-D12-no-indoor-house: the house is the indoor reading; without one the rooms' mean under quorum on one zone; without that the previous plan's sensor trajectory at the covering step (the upper floor's on a two-zone model); else the value held, never a default
+  ok   R11-D12-no-indoor-house: one real input read writes the house to the room and the upper floor; the climate entity's flag stays the indoor thermometer's (False with no fresh reading); indoor 21 is the null control, 21.0 with no source the unchanged default
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   R11-D12-no-indoor-house: the solve starts from the rooms' mean with no indoor sensor, and the lift anchors on it (house less the 19.0 floor); lift off gates 'disabled'; the indoor reading wins with rooms cold
+  ok   R11-D12-no-indoor-house: away's recovery estimate reads the rooms' house: hours from 17.25 degC, none from 22.75 degC
+  ok   R11-D12-no-indoor-house: the space-pump rail reads the rooms' house: on near the floor, trimmed when warm, nothing written with no pump mapped
+  ok   R11-D12-no-indoor-house: the curve learner records the day's margin from the whole room list with no indoor sensor (17.25 less the 19.0 floor), from the indoor reading with one, and nothing while a room of the list is unread
+
 -- R11-D12-wood-plant Part A: the mix law's no-mix guard and the rises the pump's own heat explains
   ok   row 9: an outlet above wood top + margin is no mix: displacement and free heat 0, an evidence line says so
   ok   row 9 null: at the margin's edge and inside the mix the law is today's, with no evidence line
@@ -66,5 +78,15 @@
   ok   the coordinator's cycle read gives the learner the counter's hot-water step where the counter is declared to see the hot water; not declared, or with the immersion element on, none
   ok   the coordinator's cycle hands the DHW learner the counter's hot-water step once it read at two cycles and is declared to see the hot water (2 kWh over a flat tank: none evidenced, all of it possible); a counter not declared to see it hands none, and the first cycle none
 
-ALL 55 FEATURE CHECKS (inputs) PASSED
+-- R11-OUTSIDE-HYBRID-SOURCE-P2 part E (#4001, Markus8510): the external-heat slot read by its unit
+  ok   part E: a W or kW power reading in the external-heat slot is accepted, unit carried, not range-gated as a flue temperature (#4001)
+  ok   part E: a temperature reading is still gated at FLUE_RANGE_C, in degC and in degF converted (#4001)
+  ok   part E null control: a unitless reading is gated at FLUE_RANGE_C as before (#4001)
+  ok   part E: FLUE_RANGE_C's upper end is inside the window, a hair above it is not (#4202)
+  ok   part E: a power sensor reads on above 100 W: 12 kW and 12000 W on, 31 W and 0.031 kW of standby off (#4001)
+  ok   part E: a unitless 0/1 reads off/on; any other unitless number is a flue probe exactly as before (12 off, 45 and 900 on) (#4001)
+  ok   part E: a degC flue probe reads as before, a degF one converted once, and an energy unit reads nothing (#4001)
+  ok   part E null control: an absent or unavailable slot reads nothing, as before (#4001)
+
+ALL 69 FEATURE CHECKS (inputs) PASSED
 rc=0
