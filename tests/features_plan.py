@@ -6021,7 +6021,7 @@ def _bp_solve(plant, priced=True):
 # asserts); null: the price zeroed ships the hold candidate again.
 _bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
              "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write"}
-_bp_c1, _bp_s1, _ = _bp_solve(_bp_combi)
+_bp_c1, _bp_s1, _bp_cr1 = _bp_solve(_bp_combi)
 _bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False)
 _bp_least = min((short for _, short in _bp_c1), default=None)
 R.check(
@@ -6037,6 +6037,7 @@ R.check(
 # price adds 0.0, and the plan is byte-identical priced and unpriced. The rows: a separate store with and
 # without a buffer behind a valve, and a combi flag with no store to carry it. Each row asserts its own
 # precondition, that every candidate holds.
+_bp_held = []
 for _bp_name, _bp_plant in (
     ("separate store, no buffer", {}),
     ("separate store, 750 l buffer behind a valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}),
@@ -6044,6 +6045,7 @@ for _bp_name, _bp_plant in (
 ):
     _bp_rc1, _, _bp_r1 = _bp_solve(_bp_plant)
     _bp_rc0, _, _bp_r0 = _bp_solve(_bp_plant, priced=False)
+    _bp_held.append(_bp_r1.dhw_breach_cost)
     R.check(
         f"no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced ({_bp_name})",
         bool(_bp_rc1) and all(s <= 0.05 for _, s in _bp_rc1)
@@ -6096,11 +6098,21 @@ for _bp_hot in (False, True):
         _dsp_om._LOGGER.removeHandler(_bp_h)
         _dsp_om._LOGGER.setLevel(_bp_level)
     _bp_clocked.append((_bp_r.solve_time_ms, _bp_h.ms, _bp_c.slept[:1]))
+    _bp_held += [] if _bp_hot else [_bp_r.dhw_breach_cost]
 R.check(
     "the solve times itself on the module's clock: 1000.0 ms published and logged on both paths; a hot-water "
     "solve yields 0.002 s first, at its LP-to-gradient seam, and a space-only solve does not",
     _bp_clocked == [(1000.0, [1000.0], [0]), (1000.0, [1000.0], [0.002])],
     f"{_bp_clocked}",
+)
+
+# The result publishes the shipped walk's priced shortfall beside its objective: the combi plan's, which
+# falls 14.988 K under, and 0.0 on each row whose walk holds and on a space-only solve.
+R.check(
+    "the result carries its walk's priced hot-water shortfall: positive on the breaching combi plan, 0.0 where "
+    "every step holds and off a hot-water solve",
+    _bp_cr1.dhw_breach_cost > 0.0 and _bp_held == [0.0, 0.0, 0.0, 0.0],
+    f"combi {_bp_cr1.dhw_breach_cost} held {_bp_held}",
 )
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
