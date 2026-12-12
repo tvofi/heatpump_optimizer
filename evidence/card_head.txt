@@ -1,2 +1,1 @@
-
-ALL CARD CHECKS PASSED
+FAIL: plan payload /tmp/plandata-6e427d64ece5.json not found — run tests/plan_view.py first

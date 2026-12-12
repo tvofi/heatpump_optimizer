@@ -1,0 +1,10 @@
+  ok   every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise passes (#3798)
+  ok   simulate_plan rows read every shipped catalogue
+  ok   simulate_plan answers {'error': 'invalid_windows: ab', 'error_reason': 'invalid_time', 'error_token': 'ab'} as 'windows_invalid_time', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'no_plan'} as 'simulate_plan_no_plan', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'no_prices'} as 'simulate_plan_no_prices', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'invalid_wood_slots'} as 'simulate_plan_invalid_wood_slots', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'wood_fuel_not_ready'} as 'simulate_plan_wood_fuel_not_ready', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'solver blew up: tk-planted'} as 'simulate_plan_failed', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': ''} as 'simulate_plan_failed', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'cost_delta': 1.5} as None, a key every shipped catalogue translates, never an answer the card would show raw (#3798)
