@@ -29,3 +29,4 @@
 1797083155 CKPT delta reviewed: mutants killed, merge-tree clean, structure ok; waiting gate snapshot 9d2a7a939dc7
 1797083675 HB alive
 1797084327 HB alive
+1797084589 DONE verdict merge 5a2ef0c742 pending-ci gate pushed to probe/rev-4206-4f082c92 (e6061e3d7f)
