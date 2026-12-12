@@ -16613,7 +16613,8 @@
    "resume": {
     "stage": "review",
     "branch": "handoff/r11-main-selftest-timeout",
-    "note": "cut 2026-12-09 by standing-dispatch-20261209d on the orchestrator order: main's governance / instrument-self-tests push run cancelled at its 120-min timeout (job 148278917780, run 48296399123), every step green"
+    "note": "cut 2026-12-09 by standing-dispatch-20261209d on the orchestrator order: main's governance / instrument-self-tests push run cancelled at its 120-min timeout (job 148278917780, run 48296399123), every step green",
+    "pr": 4203
    },
    "brief": "CI hotfix (CI tooling not frozen, ruling 2026-12-06): main's governance / instrument-self-tests push job is cancelled at its 120-minute timeout (job 148278917780 at d6da72aa, every step success, cancelled 4 s after the last step; the previous push run f2a3169d also cancelled). Fix the job so a push run finishes well inside its budget: cut or shard the grown steps; raise timeout-minutes only with a measured margin. Failing test first where the change is code, mutation proof, null control."
   },
