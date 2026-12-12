@@ -1,0 +1,20 @@
+head baf63fdd72f97469e6109c52872f5d55dc10794a
+PYTHONPATH=tests/hastub python3 -I probe_name_key.py <worktree at head> "Villa Kallioniemi" comfort pump_power heat_pump
+NAME 'Villa Kallioniemi': async_step_all_settings: ok type=form; async_step_find_setting: ok type=form
+NAME 'comfort': async_step_all_settings: RAISED KeyError('comfort_temp_day'); async_step_find_setting: RAISED KeyError('comfort_temp_day')
+NAME 'pump_power': async_step_all_settings: RAISED KeyError('heat_pump_power_entity'); async_step_find_setting: RAISED KeyError('heat_pump_power_entity')
+NAME 'heat_pump': async_step_all_settings: RAISED KeyError('heat_pump_switch_entity'); async_step_find_setting: RAISED KeyError('heat_pump_switch_entity')
+
+Control (reviewer's trial edit, reverted): settings_index.py:164 reading each line's value by position,
+  next(iter(shown[i].values())), instead of shown[i][s.key]:
+NAME 'comfort': async_step_all_settings: ok type=form; async_step_find_setting: ok type=form
+tests/config_flow_steps.py: ALL 873 checks PASSED
+
+Reviewer mutants (hand, reverted):
+M1 settings_index.py:113 `if stored not in (None, "", [], {}):` -> `if stored is not None:`  => ALL 873 checks PASSED (SURVIVED)
+M2 settings_index.py:172 drop s.description from matches()  => 1 of 873 checks FAILED (KILLED)
+
+vacuous_probe.py (proto/vacuous-probe) --head baf63fdd72f97469e6109c52872f5d55dc10794a --base merge-base --body <PR body>:
+VACUOUS-PROBE: PASS -- 3 changed production file(s); rule A 0, B 0, C 0 (4 line revert(s), 0 hand-owed)
+git merge-tree --write-tree origin/main baf63fdd72f97469e6109c52872f5d55dc10794a: rc 0 (LEDGER-MERGE: resolved tests/closures.json)
+merge_train.py classify baf63fdd72f97469e6109c52872f5d55dc10794a --pr 4256: WAIT baf63fdd72f97469e6109c52872f5d55dc10794a pending: gate red: none
