@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_price_ranked_start GUARD_OFF fc7a9935",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if energy_kwh <= 0 or p_max <= 0 or dt <= 0:",
+  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

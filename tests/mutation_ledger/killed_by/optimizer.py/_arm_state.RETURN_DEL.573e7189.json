@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_arm_state RETURN_DEL 573e7189",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return opt._space_avail, opt._dhw_requirement, opt._combi_dhw_fraction",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=3."
+}

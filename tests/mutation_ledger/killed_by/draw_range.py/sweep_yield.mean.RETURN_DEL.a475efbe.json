@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:sweep_yield.mean RETURN_DEL a475efbe",
+  "killed_by": "tests/features.py",
+  "old": "            return round(sum(v * n for v, n in cells) / sum(n for _, n in cells), 3) if cells else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}

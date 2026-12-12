@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:handle_apply_topology BOOLOP 3af62947",
+  "killed_by": "tests/features_surface.py",
+  "old": "            if call.data[\"dhw\"] and options.get(CONF_DHW_TANK_VOLUME) is None:",
+  "reason": "Recorded by hand for R11-MUTPIN-services, 2026-12-05: BOOLOP (` and ` to ` or `) fails tests/features_surface.py's check \"apply_topology writes the default tank volume only when the call enables hot water\" (KILLED), measured by tools/audit/seat/mutant_run.py --spec against 3f27f27d60 plus this group's checks; the unedited tree passes it (NULL SURVIVED), and at 3f27f27d60 without the checks the same mutant SURVIVED."
+}

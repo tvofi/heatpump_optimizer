@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:metered_step CMP_BOUND 67af1ccd",
+  "old": "            if abs(delivered_kw - house_kw) <= METERED_TOLERANCE * house_kw or delivered_kw <= 0.0:",
+  "reason": "Equivalent, measured SURVIVED by `tools/audit/seat/mutant_run.py --probe --diff 11409a606b...HEAD --mutant 'custom_components/heatpump_optimizer/valve_store.py:543 CMP_BOUND'` against the R11-OWNER-FLOW-METER-HEAT-P2 block of tests/features.py. The tolerance test `abs(delivered - metered) <= METERED_TOLERANCE x metered` differs from `<` only at exact equality. For a nonzero metered kW that equality does not arise on float sums. For a zero metered kW, the zero factor delivers zero, and the `delivered_kw <= 0.0` arm stops the same pass. The second comparison (`<= 0.0` to `< 0.0`) differs only at a delivered mean of exactly 0 under a positive factor. That is unreachable: every forced pass starts from the opening state pass 0 delivered positive heat from, and its first sub-step draws k times that draw under the same positive tank bound. Every published state and MeteredStep is the same.",
+  "verdict": "equivalent"
+}

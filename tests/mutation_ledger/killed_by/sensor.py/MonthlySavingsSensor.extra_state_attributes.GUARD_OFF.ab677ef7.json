@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:MonthlySavingsSensor.extra_state_attributes GUARD_OFF ab677ef7",
+  "killed_by": "tests/typing_ruler.py",
+  "old": "        if (wood_cost := saving_wood_cost(data)) is not None:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/typing_ruler.py from rc=0 failed=0 to rc=1 failed=1."
+}

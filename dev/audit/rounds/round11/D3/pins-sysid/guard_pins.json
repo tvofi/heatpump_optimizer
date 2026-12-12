@@ -1,0 +1,374 @@
+[
+ {
+  "name": "4a189db92053760e",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if refusal is not None:\n            return refusal\n",
+  "new": "        if False:\n            return refusal\n"
+ },
+ {
+  "name": "b4f7503c6959449d",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if solution.shape[0] >= 4:\n        cov_s = np.linalg.inv(gram)\n",
+  "new": "    if solution.shape[0] > 4:\n        cov_s = np.linalg.inv(gram)\n"
+ },
+ {
+  "name": "f6016f6adb9683a8",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if solution.shape[0] >= 4:\n        cov_s = np.linalg.inv(gram)\n",
+  "new": "    if False:\n        cov_s = np.linalg.inv(gram)\n"
+ },
+ {
+  "name": "80cb9a8152f72e57",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            return refusal\n        gains_kw = float(np.clip(gains_kw, 0.0, 2.0))\n",
+  "new": "            return refusal\n        gains_kw = float((gains_kw))\n"
+ },
+ {
+  "name": "0d5a6ef5041b90f9",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                    if fits(q, bound):\n",
+  "new": "                    if False:\n"
+ },
+ {
+  "name": "88732fcb7c604858",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "FAST_MODE_SETTLE_TAUS = 3.0\n",
+  "new": "FAST_MODE_SETTLE_TAUS = 6.0\n"
+ },
+ {
+  "name": "559484953b5cdd5d",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n        return 0.0\n",
+  "new": "    if not (c_r > 1e-9 and c_s > 1e-9 and k_s >= 1e-9):\n        return 0.0\n"
+ },
+ {
+  "name": "cb38833c854f6257",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n        return 0.0\n",
+  "new": "    if not (c_r >= 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n        return 0.0\n"
+ },
+ {
+  "name": "fa6fdd76e6fa619d",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n        return 0.0\n",
+  "new": "    if not (c_r > 1e-9 and c_s >= 1e-9 and k_s > 1e-9):\n        return 0.0\n"
+ },
+ {
+  "name": "c1ce480d20083d83",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "    tau = (room_cap + slab_mass) / ua\n    if False:\n"
+ },
+ {
+  "name": "6f546669421ba07b",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    settle_band = min(config.settle_hours, config.step_hours, config.relax_hours)\n",
+  "new": "    settle_band = (config.settle_hours)\n"
+ },
+ {
+  "name": "d8e588be2e0aba89",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 < tau <= 200.0) or not (0.01 <= ua <= 5.0):\n"
+ },
+ {
+  "name": "e7edbe5bae5e180a",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 < ua <= 5.0):\n"
+ },
+ {
+  "name": "a1ba3ad7c4c53dd5",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if len(dts) < 5:\n",
+  "new": "    if len(dts) <= 5:\n"
+ },
+ {
+  "name": "56294c2224449394",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    return _held_state(model, observed, outdoor).buffer_tank_temperature >= flow - 0.01\n",
+  "new": "    return _held_state(model, observed, outdoor).buffer_tank_temperature > flow - 0.01\n"
+ },
+ {
+  "name": "6c7eefdfaf64ea5a",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if not base_u > 1e-6:\n",
+  "new": "    if not base_u >= 1e-6:\n"
+ },
+ {
+  "name": "a6c42cff101ffc65",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    k_s = float(params.slab_heat_transfer)\n    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n",
+  "new": "    k_s = float(params.slab_heat_transfer)\n    if not (c_r > 1e-9 and c_s > 1e-9 and k_s >= 1e-9):\n"
+ },
+ {
+  "name": "7c25d8795fa2d46c",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9) or not settle_band > 1e-9:\n",
+  "new": "    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9) or not settle_band >= 1e-9:\n"
+ },
+ {
+  "name": "907d16324ff11dda",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9) or not settle_band > 1e-9:\n",
+  "new": "    if not (c_r >= 1e-9 and c_s > 1e-9 and k_s > 1e-9) or not settle_band > 1e-9:\n"
+ },
+ {
+  "name": "990cdd83373504ad",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9) or not settle_band > 1e-9:\n",
+  "new": "    if not (c_r > 1e-9 and c_s > 1e-9 and k_s >= 1e-9) or not settle_band > 1e-9:\n"
+ },
+ {
+  "name": "d0f2d18b2b49232c",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9) or not settle_band > 1e-9:\n",
+  "new": "    if not (c_r > 1e-9 and c_s >= 1e-9 and k_s > 1e-9) or not settle_band > 1e-9:\n"
+ },
+ {
+  "name": "4467ecd198f47483",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    if FAST_MODE_SETTLE_TAUS * tau_fast <= settle_band:\n",
+  "new": "    if FAST_MODE_SETTLE_TAUS * tau_fast < settle_band:\n"
+ },
+ {
+  "name": "822c0c6477ed703e",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            or self._baseline_temp is None or not 1e-3 < dt <= 2.0\n",
+  "new": "            or self._baseline_temp is None or not 1e-3 <= dt <= 2.0\n"
+ },
+ {
+  "name": "adc459d2db521041",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            or self._baseline_temp is None or not 1e-3 < dt <= 2.0\n",
+  "new": "            or self._baseline_temp is None or not 1e-3 < dt < 2.0\n"
+ },
+ {
+  "name": "a23ed12204379870",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if hw <= UA_ADOPTION_HALFWIDTH_BAR:\n",
+  "new": "        if hw < UA_ADOPTION_HALFWIDTH_BAR:\n"
+ },
+ {
+  "name": "95090bc58c6535b2",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        \"\"\"\n        usable = self._usable_samples()\n        if len(usable) < 6:\n",
+  "new": "        \"\"\"\n        usable = self._usable_samples()\n        if len(usable) <= 6:\n"
+ },
+ {
+  "name": "505422349a01c3ff",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if dt_h <= 1e-3 or dt_h > 2.0:\n",
+  "new": "            if dt_h < 1e-3 or dt_h > 2.0:\n"
+ },
+ {
+  "name": "7dbbb95252ced538",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if dt_h <= 1e-3 or dt_h > 2.0:\n",
+  "new": "            if dt_h <= 1e-3 or dt_h >= 2.0:\n"
+ },
+ {
+  "name": "aa6d264aa0411bcd",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if len(rows) < 5:\n",
+  "new": "        if len(rows) <= 5:\n"
+ },
+ {
+  "name": "b8d5ec03e8eba5c7",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if len(rows) < 5:\n",
+  "new": "        if False:\n"
+ },
+ {
+  "name": "756f3bebd6a42efc",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        prior_sd = 0.5 / max(self.config.thermal_mass_prior, 0.1)\n",
+  "new": "        prior_sd = 0.5 / (self.config.thermal_mass_prior)\n"
+ },
+ {
+  "name": "84372c0eb1502d14",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        k_hat = max(float(pass1[0]), 0.0)\n",
+  "new": "        k_hat = (float(pass1[0]))\n"
+ },
+ {
+  "name": "20f72103eda78713",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                if h_prev <= 1e-6:\n",
+  "new": "                if False:\n"
+ },
+ {
+  "name": "4eeb366191982f92",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if len(d2_all) >= 3:\n",
+  "new": "        if len(d2_all) > 3:\n"
+ },
+ {
+  "name": "44bb0ce0b258242c",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if sigma2 > 0.0 and sigma2 > x1_spread2 / 9.0:\n",
+  "new": "        if sigma2 > 0.0 and sigma2 >= x1_spread2 / 9.0:\n"
+ },
+ {
+  "name": "10665a84dc064489",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if rank < 2:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "d7421c10ed63c281",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if rank < 2:\n",
+  "new": "            if rank <= 2:\n"
+ },
+ {
+  "name": "501a5e7cda702183",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if drift_c_per_h is not None:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "20cde1046cbd5681",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if not (-0.5 <= gains_kw <= 2.0):\n",
+  "new": "            if not (-0.5 <= gains_kw < 2.0):\n"
+ },
+ {
+  "name": "6cfdb101dc87a6ea",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if not (-0.5 <= gains_kw <= 2.0):\n",
+  "new": "            if not (-0.5 < gains_kw <= 2.0):\n"
+ },
+ {
+  "name": "d203230963349f60",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            gains_kw = float(np.clip(gains_kw, 0.0, 2.0))\n",
+  "new": "            gains_kw = float((gains_kw))\n"
+ },
+ {
+  "name": "5654f855fcc27724",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if drift_c_per_h is not None and a.shape[1] >= 4:\n",
+  "new": "        if drift_c_per_h is not None and a.shape[1] > 4:\n"
+ },
+ {
+  "name": "4593852cf3862b3c",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "        if not (0.1 < tau <= 200.0) or not (0.01 <= ua <= 5.0):\n"
+ },
+ {
+  "name": "784e362919d88a92",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "        if not (0.1 <= tau <= 200.0) or not (0.01 <= ua < 5.0):\n"
+ },
+ {
+  "name": "a5b06d898bf0ba03",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            and abs(drift_c_per_h) < self.config.sensor_drift_prior_c_per_h\n",
+  "new": "            and abs(drift_c_per_h) <= self.config.sensor_drift_prior_c_per_h\n"
+ },
+ {
+  "name": "c51115b0104a8bf5",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                if abs(den) > 1e-6:\n",
+  "new": "                if abs(den) >= 1e-6:\n"
+ },
+ {
+  "name": "5104733df3085998",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if x.size >= 3:\n",
+  "new": "            if x.size > 3:\n"
+ },
+ {
+  "name": "440c0a6d5ee72d19",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            return self.identify()\n        usable = self._usable_samples()\n        if len(usable) < 6:\n            return SysIdResult(completed=False, reason=\"not enough samples\")\n",
+  "new": "            return self.identify()\n        usable = self._usable_samples()\n        if len(usable) <= 6:\n            return SysIdResult(completed=False, reason=\"not enough samples\")\n"
+ },
+ {
+  "name": "809e8d14f04e1127",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            return self.identify()\n        usable = self._usable_samples()\n        if len(usable) < 6:\n            return SysIdResult(completed=False, reason=\"not enough samples\")\n",
+  "new": "            return self.identify()\n        usable = self._usable_samples()\n        if False:\n            return SysIdResult(completed=False, reason=\"not enough samples\")\n"
+ },
+ {
+  "name": "0137ee1f014fb759",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if bool(np.any((dts <= 1e-3) | (dts > 2.0))):\n",
+  "new": "        if bool(np.any((dts < 1e-3) | (dts > 2.0))):\n"
+ },
+ {
+  "name": "24aa39e8c4c6d26a",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if bool(np.any((dts <= 1e-3) | (dts > 2.0))):\n",
+  "new": "        if bool(np.any((dts <= 1e-3) | (dts >= 2.0))):\n"
+ },
+ {
+  "name": "ae8f84354933d191",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                    np.log(max(ua0, 1e-3)),\n",
+  "new": "                    np.log((ua0)),\n"
+ },
+ {
+  "name": "9460d3802a8903d6",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                    np.log(max(cr0 * mult, 1e-2)),\n",
+  "new": "                    np.log((cr0 * mult)),\n"
+ },
+ {
+  "name": "de6bbadf1499bae9",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if cost < best_cost:\n",
+  "new": "            if cost <= best_cost:\n"
+ },
+ {
+  "name": "373207a8e12c37c5",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "                    np.clip(candidate[clip[0]], clip[1], clip[2])\n",
+  "new": "                    (candidate[clip[0]])\n"
+ },
+ {
+  "name": "291748b42a54c1f6",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "            if np.isfinite(next_cost) and next_cost < cost:\n",
+  "new": "            if np.isfinite(next_cost) or next_cost < cost:\n"
+ },
+ {
+  "name": "sibling-d8e588be-tau-upper",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau < 200.0) or not (0.01 <= ua <= 5.0):\n"
+ },
+ {
+  "name": "sibling-e7edbe5b-ua-upper",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "    tau = (room_cap + slab_mass) / ua\n    if not (0.1 <= tau <= 200.0) or not (0.01 <= ua < 5.0):\n"
+ },
+ {
+  "name": "sibling-a6c42cff-c_r",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    k_s = float(params.slab_heat_transfer)\n    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n",
+  "new": "    k_s = float(params.slab_heat_transfer)\n    if not (c_r >= 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n"
+ },
+ {
+  "name": "sibling-a6c42cff-c_s",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "    k_s = float(params.slab_heat_transfer)\n    if not (c_r > 1e-9 and c_s > 1e-9 and k_s > 1e-9):\n",
+  "new": "    k_s = float(params.slab_heat_transfer)\n    if not (c_r > 1e-9 and c_s >= 1e-9 and k_s > 1e-9):\n"
+ },
+ {
+  "name": "sibling-4593852c-tau-upper",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "        if not (0.1 <= tau < 200.0) or not (0.01 <= ua <= 5.0):\n"
+ },
+ {
+  "name": "sibling-784e3629-ua-lower",
+  "file": "custom_components/heatpump_optimizer/sysid.py",
+  "old": "        if not (0.1 <= tau <= 200.0) or not (0.01 <= ua <= 5.0):\n",
+  "new": "        if not (0.1 <= tau <= 200.0) or not (0.01 < ua <= 5.0):\n"
+ }
+]

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/name_match.py:_device_words CLAMP_DROP 4979b537",
+  "killed_by": "tests/features_surface.py",
+  "old": "        while keep < min(len(common), len(run)) and common[keep] == run[keep]:",
+  "reason": "Recorded by the R11-MUTPIN-name-match fixer with tools/audit/seat/mutant_run.py --spec, its command tests/features_surface.py: CLAMP_DROP (`while keep < (len(common)) and common[keep] == run[keep]:`) KILLED at the pinning head and SURVIVED at its base 3f27f27d60, which has no name_match span in that script, NULL surviving at both; the killing check, in the span R11-MUTPIN-name-match: an entity id that is another's leading words bounds the device prefix."
+}

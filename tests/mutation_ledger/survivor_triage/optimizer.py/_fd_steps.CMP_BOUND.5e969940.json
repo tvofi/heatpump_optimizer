@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_fd_steps CMP_BOUND 5e969940",
+  "old": "    fitting = np.abs(h) <= np.maximum(lower_dist, upper_dist)",
+  "reason": "`fitting = |h| < max(lower_dist, upper_dist)` differs from `<=` only at |h| == max(...). Violated upward (x0 + h > ub, so h > upper_dist and max == lower_dist == h): the original flips to -h; the mutant takes the backward branch (upper_dist < lower_dist), h = -lower_dist = -h. Violated downward (h < 0, |h| > lower_dist, so max == upper_dist == |h|): the original flips to |h|; the mutant takes the forward branch, h = upper_dist = |h|. Not violated with h > 0: h <= upper_dist, so h == upper_dist >= lower_dist and the forward branch writes h = upper_dist, the same value. The one separating case is h < 0, not violated, with lower_dist == upper_dist == |h| (the forward branch writes +|h|): h < 0 exists only on the zero-step fallback with x0 < 0 and |x0| over ~9e11 (where x0 + 1e-4 == x0), and every bound the solver hands `_fd_steps` is a power box with lb >= 0, which L-BFGS-B keeps x0 inside. No reachable input separates them. Alive in `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py at 56c9b14ae9 and at the merge base 578ebe43c3, the NULL mutant surviving both (R11-MUTPIN-optimizer).",
+  "verdict": "equivalent"
+}

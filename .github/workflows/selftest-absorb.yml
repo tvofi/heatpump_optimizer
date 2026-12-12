@@ -1,0 +1,130 @@
+# The selftest-absorb job (R11-SELFTEST-SCOPE-P3, carry 8689c635; owner ruling
+# 2026-11-29, option 1). Main's push run measures every self-test step's reads,
+# and its drift step keeps the repaired table as artifacts when
+# tools/ci/selftest_closures.json misses one (governance.yml, `drift`). This
+# job commits that repair: `tools/audit/seat/selftest_absorb.py land` absorbs
+# the `selftest-closures` artifacts of main's red or owed push runs at main's
+# tip, force-pushes the one standing ref handoff/selftest-absorb through
+# tools/pr/app_push.sh --branch-only, and opens the pull request into main as
+# the hpo-author App. D1: that table alone is outside code ownership
+# (.github/CODEOWNERS). D2: a pull request whose diff is that table alone,
+# from that ref, by that App, merges on this job's word -- its own guard
+# (`automerge_refusals`) and the mechanical review (`verify`: the head
+# regenerates byte-identical at its parent and drops no read) -- approved by
+# the hpo-approver App at the head and merged by the author App pinned to it.
+# It is not record-autofix (nightly.yml), whose write set stays delivery rows
+# (tests/entities.py, `_raf_job_ok`).
+#
+# TRIGGERS. A CI run completing on main (a push: the measurement) or on the
+# standing ref (the table pull request's own checks: the merge), and a
+# dispatch. `workflow_run` runs main's copy of this file at main's commit, so
+# no pull-request code or string reaches the job; the program reads live API
+# state on every pass, never the trigger's payload. One pass at a time, none
+# cancelled: a pass replaced in the queue is subsumed by the next, which reads
+# the same live state.
+#
+# IDENTITY AND SECRETS. The App credentials of the main-only `record-writer`
+# environment, the ones record-autofix mints from: HPO_RECORD_PEM/APPID (the
+# hpo-author App) and HPO_APPROVER_PEM/APPID. They are written into one
+# mode-700 directory as tools/pr/app_mint.sh's identity files, so the one mint
+# signs, holds and revokes every token: two here (the author's for the pull
+# request and the merge, the approver's for the review, each a mode-600
+# header file the program hands curl) and app_push.sh's own for the push.
+# GITHUB_TOKEN reads alone (runs, jobs, artifacts, pull requests). No author
+# identity: nothing is written and the job is red; no approver identity: the
+# pull request keeps the manual review (`review-manual`), as record-autofix's.
+
+name: Selftest absorb
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main, handoff/selftest-absorb]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: selftest-absorb
+  cancel-in-progress: false
+
+jobs:
+  selftest-absorb:
+    if: >-
+      github.ref == 'refs/heads/main'
+      && (github.event_name == 'workflow_dispatch'
+          || github.event.workflow_run.event == 'push'
+          || github.event.workflow_run.event == 'pull_request')
+    environment: record-writer
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      # The program's last line is `SELFTEST-ABSORB LAND <word>` and its exit
+      # the job's: 0 merged, pending, review-manual, opened, updated or clean;
+      # 1 a refused write; 2 unreadable; 4 record-owed (a refusal absorb cannot
+      # repair: `selftest_scope.py record` on Linux).
+      - name: Absorb main's measured self-test reads and land the table pull request
+        env:
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          AUTHOR_PEM: ${{ secrets.HPO_RECORD_PEM }}
+          AUTHOR_APPID: ${{ secrets.HPO_RECORD_APPID }}
+          APPROVER_PEM: ${{ secrets.HPO_APPROVER_PEM }}
+          APPROVER_APPID: ${{ secrets.HPO_APPROVER_APPID }}
+        run: |
+          { set +x; } 2>/dev/null  # the PEMs, JWTs and tokens are never traced
+          set -uo pipefail
+          umask 077
+          API=https://api.github.com
+          ACCEPT='Accept: application/vnd.github+json'
+          die() { echo "::error::selftest-absorb: $*"; exit 1; }
+          [ -n "$AUTHOR_PEM" ] && [ -n "$AUTHOR_APPID" ] \
+            || die "HPO_RECORD_PEM or HPO_RECORD_APPID is not set in the record-writer environment; nothing can land"
+          export HPO_IDENTITY_DIR="$RUNNER_TEMP/identity"
+          mkdir -m 700 "$HPO_IDENTITY_DIR"
+          printf '%s\n' "$AUTHOR_PEM" > "$HPO_IDENTITY_DIR/hpo-author.pem"
+          printf '%s\n' "$AUTHOR_APPID" > "$HPO_IDENTITY_DIR/hpo-author.appid.txt"
+          A="" B=""
+          cleanup() {
+            for d in "$A" "$B"; do [ -z "$d" ] || PRIV=$d mint_cleanup; done
+            rm -rf "$HPO_IDENTITY_DIR"
+          }
+          MINT_NAME=selftest-absorb MINT_TRAP=caller
+          . tools/pr/app_mint.sh
+          trap cleanup EXIT
+          trap 'exit 130' INT TERM HUP
+          mint_identity
+          mint_token "$REPO"
+          A=$PRIV
+          approver=()
+          if [ -n "$APPROVER_PEM" ] && [ -n "$APPROVER_APPID" ]; then
+            printf '%s\n' "$APPROVER_PEM" > "$HPO_IDENTITY_DIR/hpo-approver.pem"
+            printf '%s\n' "$APPROVER_APPID" > "$HPO_IDENTITY_DIR/hpo-approver.appid.txt"
+            MINT_ID=hpo-approver mint_identity
+            mint_token "$REPO"
+            B=$PRIV
+            approver=(--approver-header "$B/token.h")
+          fi
+          git config --global user.name "hpo-author[bot]"
+          git config --global user.email "331381602+hpo-author[bot]@users.noreply.github.com"
+          rc=0
+          python3 -I tools/audit/seat/selftest_absorb.py land --repo "$REPO" --repo-dir . \
+            --work "$RUNNER_TEMP/selftest-absorb" --author-header "$A/token.h" "${approver[@]}" \
+            | tee "$RUNNER_TEMP/land.txt" || rc=$?
+          { echo '### selftest-absorb'; echo '```'; tail -n 5 "$RUNNER_TEMP/land.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"

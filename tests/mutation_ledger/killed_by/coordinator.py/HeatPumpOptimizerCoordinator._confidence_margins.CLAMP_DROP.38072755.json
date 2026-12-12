@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._confidence_margins CLAMP_DROP 38072755",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        dt_h = max(ctx._opt_config.time_step_minutes, 1.0) / 60.0",
+  "reason": "CLAMP_DROP (`dt_h = (ctx._opt_config.time_step_minutes) / 60.0`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 38072755 the confidence margins floor the step at 1 min' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

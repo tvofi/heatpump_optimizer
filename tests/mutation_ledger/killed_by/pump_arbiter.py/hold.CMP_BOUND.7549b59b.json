@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/pump_arbiter.py:hold CMP_BOUND 7549b59b",
+  "killed_by": "tests/features_actuation.py",
+  "old": "        if observed is None or utc_elapsed_seconds(now, at) < ECHO_GRACE_S:",
+  "reason": "Pinned by R11-MUTPIN-pump-arbiter: CMP_BOUND (`if observed is None or utc_elapsed_seconds(now, at) <= ECHO_GRACE_S:`) fails tests/features_actuation.py's check \"a differing reading at exactly the echo window's end is written back; one a second inside it is not\" (mutant_run.py --spec: KILLED at the head, SURVIVED at the merge base, NULL survived both)."
+}

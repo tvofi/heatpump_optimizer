@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._build_dhw_requirements CMP_BOUND d209e002",
+  "killed_by": "tests/guard_pins.py",
+  "old": "            covered = free_temps[1:] >= requirement - 0.5",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`covered = free_temps[1:] > requirement - 0.5`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

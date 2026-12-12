@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/supply_hold.py:return_heating RETURN_DEL eaf72d85",
+  "killed_by": "tests/structure.py",
+  "old": "    return await pump_mode.write_mode(inp.hass, entity, key)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=1."
+}

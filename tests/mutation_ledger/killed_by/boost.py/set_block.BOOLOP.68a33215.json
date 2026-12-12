@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:set_block BOOLOP 68a33215",
+  "killed_by": "tests/boost_duration.py",
+  "old": "    for one in _block_targets(held, channel, entry, now, extending=active and extend is not None):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`for one in _block_targets(held, channel, entry, now, extending=active or extend is not None):`) took tests/boost_duration.py from rc=0 failed=0 to rc=1 failed=3."
+}

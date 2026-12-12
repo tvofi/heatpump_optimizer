@@ -1,0 +1,1474 @@
+{
+  "box": "D3L2",
+  "missing": [],
+  "reports": {
+    "D3-w2v": {
+      "seat": "D3-w2v",
+      "dimension": "D3",
+      "round": 11,
+      "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+      "main": "39c91a61a1e0369ca897c03a7934433ffcdc4196",
+      "votes": [
+        {
+          "id": "D3-wave-2288dfa73cab6c1a",
+          "key": "2288dfa73cab6c1a",
+          "boxes": [
+            "D3-g46"
+          ],
+          "vote": "verify",
+          "severity": "medium",
+          "value": "D3-g46: RESULT n_inputs=34560, RESULT n_differing_null=0, RESULT n_differing=264",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.87, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "two-tank, HP and wood off, stores unable to back their own loss: delivered == 0.0 exactly (delivered = wood_draw + hp_draw is a sum of non-negative terms, so `< 0.0` is never true and this mutant equals GUARD_OFF b341873adae0cf3c on every input: identical V2 diff set). The emitters are then credited their full demand (3.24 + 4.16 kW in V2's two_tank_empty_0) from empty stores."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 6020,
+            "n_differing": 20,
+            "n_differing_in_domain": 20,
+            "constructed_moved": [
+              "two_tank_empty_0",
+              "two_tank_empty_1",
+              "two_tank_empty_2",
+              "two_tank_empty_3"
+            ]
+          },
+          "boxes_agree": null,
+          "reachable": true,
+          "production_refs": "thermal_model.py:3963 (_simulate_step_two_zone, throttled branch)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g46": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3852.2,
+              "load1": [
+                0.84,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2614,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2587 (_valve_two_zone_delivery, CMP_BOUND); the check that should fail: a direct call of _valve_two_zone_delivery at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-b341873adae0cf3c",
+          "key": "b341873adae0cf3c",
+          "boxes": [
+            "D3-g46"
+          ],
+          "vote": "verify",
+          "severity": "medium",
+          "value": "D3-g46: RESULT n_inputs=34560, RESULT n_differing_null=0, RESULT n_differing=264",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.87, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "same mechanism and same V2 diff set as 2288dfa73cab6c1a (delivered is never negative): one phenomenon, a dedup pair for the judge."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 6020,
+            "n_differing": 20,
+            "n_differing_in_domain": 20,
+            "constructed_moved": [
+              "two_tank_empty_0",
+              "two_tank_empty_1",
+              "two_tank_empty_2",
+              "two_tank_empty_3"
+            ]
+          },
+          "boxes_agree": null,
+          "reachable": true,
+          "production_refs": "thermal_model.py:3963 (_simulate_step_two_zone, throttled branch)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g46": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3586.7,
+              "load1": [
+                0.87,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2614,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2587 (_valve_two_zone_delivery, GUARD_OFF); the check that should fail: a direct call of _valve_two_zone_delivery at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-c4e25319de746716",
+          "key": "c4e25319de746716",
+          "boxes": [
+            "D3-g46"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g46: RESULT n_inputs=34560, RESULT n_differing_null=0, RESULT n_differing=4800",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.87, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only at dt_hours == 0 (ZeroDivisionError) or dt_hours = 1e-9; every V2 differing row has dt <= 1e-9 (0 of the in-domain rows). dt_hours is the solve's step length, never 0 in production."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 6020,
+            "n_differing": 703,
+            "n_differing_in_domain": 0,
+            "constructed_moved": []
+          },
+          "boxes_agree": null,
+          "reachable": false,
+          "production_refs": "thermal_model.py:3963 (_simulate_step_two_zone, throttled branch)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g46": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3566.7,
+              "load1": [
+                0.94,
+                1.0
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2620,
+            "killed_by_pins": [
+              "tests/guard_pins.py"
+            ],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2593 (_valve_two_zone_delivery, CLAMP_DROP); the check that should fail: a direct call of _valve_two_zone_delivery at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-db984e8d4acfa08b",
+          "key": "db984e8d4acfa08b",
+          "boxes": [
+            "D3-g46"
+          ],
+          "vote": "verify",
+          "severity": "medium",
+          "value": "D3-g46: RESULT n_inputs=34560, RESULT n_differing_null=0, RESULT n_differing=3390",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.87, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "single tank, drawn > available > 0 (small or cool buffer, HP off or low): the overdraw scaling is skipped and the emitters take more heat than the store holds (V2 single_short_0: 0.356+0.456 kW -> 3.24+4.16 kW); the docstring's own measured failure (a 10 L tank to -8.04 C) is this path."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 6020,
+            "n_differing": 881,
+            "n_differing_in_domain": 881,
+            "constructed_moved": [
+              "single_short_0",
+              "single_short_1",
+              "single_short_2",
+              "single_short_3"
+            ]
+          },
+          "boxes_agree": null,
+          "reachable": true,
+          "production_refs": "thermal_model.py:3963 (_simulate_step_two_zone, throttled branch)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g46": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3625.8,
+              "load1": [
+                0.85,
+                1.0
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2621,
+            "killed_by_pins": [
+              "tests/guard_pins.py"
+            ],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2594 (_valve_two_zone_delivery, GUARD_OFF); the check that should fail: a direct call of _valve_two_zone_delivery at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-884d2aba2bbd5409",
+          "key": "884d2aba2bbd5409",
+          "boxes": [
+            "D3-g46"
+          ],
+          "vote": "verify",
+          "severity": "medium",
+          "value": "D3-g46: RESULT n_inputs=34560, RESULT n_differing_null=0, RESULT n_differing=1320",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.88, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "single tank with available < 0 (store cannot back its own loss, HP off): emitters keep their full demand instead of 0 (V2 empty_avail_neg_0: 0 -> 3.24+4.16 kW); reached on random in-domain rows too."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 6020,
+            "n_differing": 359,
+            "n_differing_in_domain": 359,
+            "constructed_moved": [
+              "tie_avail0_0",
+              "empty_avail_neg_0",
+              "tie_avail0_1",
+              "empty_avail_neg_1",
+              "tie_avail0_2",
+              "empty_avail_neg_2",
+              "tie_avail0_3",
+              "empty_avail_neg_3"
+            ]
+          },
+          "boxes_agree": null,
+          "reachable": true,
+          "production_refs": "thermal_model.py:3963 (_simulate_step_two_zone, throttled branch)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g46": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3513.8,
+              "load1": [
+                0.92,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2625,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2598 (_valve_two_zone_delivery, GUARD_OFF); the check that should fail: a direct call of _valve_two_zone_delivery at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-a087d5efb15533ce",
+          "key": "a087d5efb15533ce",
+          "boxes": [
+            "D3-g46-h"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g46-h: RESULT delivered_kw_baseline=0.0, RESULT delivered_kw_mutant=5.2333333333333325, RESULT null_delta_neg=0.0, RESULT null_delta_pos=0.0; D3-g46: RESULT n_inputs=34560, RESULT n_differing_null=0, RESULT n_differing=0",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.88, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only at available == 0.0 exactly (V2: 4 constructed ties, 0 of 6000 random rows; g46's own 34560-input sweep: 0 differing, g46-h's constructed tie: 0 -> 5.233 kW). The tie needs q_buf_loss to equal stored energy / dt to the bit, which the standing-loss law (0.01 kW/K) never produces at a positive draw."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 6020,
+            "n_differing": 4,
+            "n_differing_in_domain": 4,
+            "constructed_moved": [
+              "tie_avail0_0",
+              "tie_avail0_1",
+              "tie_avail0_2",
+              "tie_avail0_3"
+            ]
+          },
+          "boxes_agree": "disagree by construction: g46's grid has no exact tie (0 of 34560), g46-h's constructed tie moves",
+          "reachable": false,
+          "production_refs": "thermal_model.py:3963 (_simulate_step_two_zone, throttled branch)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g46": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3783.1,
+              "load1": [
+                0.86,
+                0.94
+              ]
+            },
+            "D3-g46-h": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 2761.1,
+              "load1": [
+                0.79,
+                0.93
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2625,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2598 (_valve_two_zone_delivery, CMP_BOUND); the check that should fail: a direct call of _valve_two_zone_delivery at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-09412cb43997a47f",
+          "key": "09412cb43997a47f",
+          "boxes": [
+            "D3-g47"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g47: RESULT null_control_differing=0 count (of 3), RESULT inputs_differing=4 count (of 4), RESULT baseline_value=61.78687307853515, RESULT mutant_value=64.08986870193291",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.88, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only for frsi < 0.3 (V2: 384 differing rows, 0 in domain); the config selector bounds frsi to 0.3..0.98, only a hand-edited entry passes entry_config's finite_float."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4032,
+            "n_differing": 384,
+            "n_differing_in_domain": 0,
+            "constructed_moved": []
+          },
+          "boxes_agree": null,
+          "reachable": false,
+          "production_refs": "coordinator.py:9211 (_mold_floor_series; rh from _indoor_humidity_value filtered to 0<rh<=100 at coordinator.py:9179; frsi from config, selector 0.3..0.98 at config_flow.py:1774, entry_config finite_float; surface_rh_limit the constant MOLD_SURFACE_RH_LIMIT=0.8, const.py:1224)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3440.3,
+              "load1": [
+                0.85,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2878,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2851 (mold_safe_room_floor, CLAMP_DROP); the check that should fail: a direct call of mold_safe_room_floor at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-4c3cfbe1e4ad2a14",
+          "key": "4c3cfbe1e4ad2a14",
+          "boxes": [
+            "D3-g47"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g47: RESULT null_control_differing=0 count (of 3), RESULT inputs_differing=4 count (of 4), RESULT baseline_value=15.444961146490353, RESULT mutant_value=15.238446387434895",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.88, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only for frsi > 0.98 (V2: 490 differing rows, 0 in domain); same selector bound."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4032,
+            "n_differing": 490,
+            "n_differing_in_domain": 0,
+            "constructed_moved": []
+          },
+          "boxes_agree": null,
+          "reachable": false,
+          "production_refs": "coordinator.py:9211 (_mold_floor_series; rh from _indoor_humidity_value filtered to 0<rh<=100 at coordinator.py:9179; frsi from config, selector 0.3..0.98 at config_flow.py:1774, entry_config finite_float; surface_rh_limit the constant MOLD_SURFACE_RH_LIMIT=0.8, const.py:1224)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3397.2,
+              "load1": [
+                0.95,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2878,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2851 (mold_safe_room_floor, CLAMP_DROP); the check that should fail: a direct call of mold_safe_room_floor at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-5b6489f7860d73b1",
+          "key": "5b6489f7860d73b1",
+          "boxes": [
+            "D3-g47",
+            "D3-g47-h"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g47-h: RESULT floor_at_rh150_base=33.794921985364404 mutant=43.667507680809926; D3-g47: RESULT null_control_differing=0 count (of 3), RESULT inputs_differing=4 count (of 4), RESULT baseline_value=37.406408263793175, RESULT mutant_value=37.52573369744298",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.88, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only for rh > 100 (V2: 469 differing rows, 0 in domain); the only production caller drops any reading outside 0 < rh <= 100 (coordinator.py:9179), so the clamp is unreachable there."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4032,
+            "n_differing": 469,
+            "n_differing_in_domain": 0,
+            "constructed_moved": []
+          },
+          "boxes_agree": "both boxes' probes move under the mutant and hold their nulls",
+          "reachable": false,
+          "production_refs": "coordinator.py:9211 (_mold_floor_series; rh from _indoor_humidity_value filtered to 0<rh<=100 at coordinator.py:9179; frsi from config, selector 0.3..0.98 at config_flow.py:1774, entry_config finite_float; surface_rh_limit the constant MOLD_SURFACE_RH_LIMIT=0.8, const.py:1224)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3516.8,
+              "load1": [
+                0.87,
+                0.92
+              ]
+            },
+            "D3-g47-h": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3208.8,
+              "load1": [
+                0.93,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2879,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2852 (mold_safe_room_floor, CLAMP_DROP); the check that should fail: a direct call of mold_safe_room_floor at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-1111a3e5d9c44e3f",
+          "key": "1111a3e5d9c44e3f",
+          "boxes": [
+            "D3-g47",
+            "D3-g47-h"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g47-h: RESULT floor_e_eq_1e-9_base=-100.0 mutant=-194.0555820506525; D3-g47: RESULT null_control_differing=0 count (of 3), RESULT inputs_differing=6 count (of 10), RESULT baseline_value=-100.0, RESULT mutant_value=-191.91272490779536",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.88, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only at e == 1e-9 exactly (V2: 6 constructed ulp-ties, 0 random); rh ~ 4e-9 % is no sensor reading, and the two floors (-100 vs about -191 C) are both far below any comfort cap, so the floor never binds either way."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4032,
+            "n_differing": 6,
+            "n_differing_in_domain": 6,
+            "constructed_moved": [
+              "e_tie_5.0_-1",
+              "e_tie_5.0_0",
+              "e_tie_15.0_0",
+              "e_tie_21.0_0",
+              "e_tie_27.0_0",
+              "e_tie_27.0_1"
+            ]
+          },
+          "boxes_agree": "both boxes' probes move under the mutant and hold their nulls",
+          "reachable": false,
+          "production_refs": "coordinator.py:9211 (_mold_floor_series; rh from _indoor_humidity_value filtered to 0<rh<=100 at coordinator.py:9179; frsi from config, selector 0.3..0.98 at config_flow.py:1774, entry_config finite_float; surface_rh_limit the constant MOLD_SURFACE_RH_LIMIT=0.8, const.py:1224)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3633.1,
+              "load1": [
+                0.79,
+                0.92
+              ]
+            },
+            "D3-g47-h": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3113.6,
+              "load1": [
+                0.78,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2881,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2854 (mold_safe_room_floor, CMP_BOUND); the check that should fail: a direct call of mold_safe_room_floor at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-67a0550ee998a213",
+          "key": "67a0550ee998a213",
+          "boxes": [
+            "D3-g47",
+            "D3-g47-h"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g47-h: RESULT floor_at_rh0_base=-100.0 mutant=-194.90728051942975; D3-g47: RESULT null_control_differing=0 count (of 3), RESULT inputs_differing=5 count (of 5), RESULT baseline_value=-100.0, RESULT mutant_value=-192.7644233765726",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.89, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves at rh <= ~4e-9 % including rh == 0 (V2: 1490 differing, 583 in my domain = rh 0 rows); the caller excludes rh == 0, and the mutant's floor (about -192 C) is as non-binding as the baseline's -100 C."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4032,
+            "n_differing": 1490,
+            "n_differing_in_domain": 583,
+            "constructed_moved": [
+              "e_tie_5.0_-3",
+              "e_tie_5.0_-2",
+              "e_tie_5.0_-1",
+              "e_tie_5.0_0",
+              "rh0_5.0",
+              "e_tie_15.0_-3",
+              "e_tie_15.0_-2",
+              "e_tie_15.0_-1"
+            ]
+          },
+          "boxes_agree": "both boxes' probes move under the mutant and hold their nulls",
+          "reachable": false,
+          "production_refs": "coordinator.py:9211 (_mold_floor_series; rh from _indoor_humidity_value filtered to 0<rh<=100 at coordinator.py:9179; frsi from config, selector 0.3..0.98 at config_flow.py:1774, entry_config finite_float; surface_rh_limit the constant MOLD_SURFACE_RH_LIMIT=0.8, const.py:1224)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3622.5,
+              "load1": [
+                0.72,
+                1.0
+              ]
+            },
+            "D3-g47-h": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3186.5,
+              "load1": [
+                0.87,
+                0.85
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2881,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2854 (mold_safe_room_floor, GUARD_OFF); the check that should fail: a direct call of mold_safe_room_floor at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-75b300b2bc47485f",
+          "key": "75b300b2bc47485f",
+          "boxes": [
+            "D3-g47",
+            "D3-g47-h"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g47-h: RESULT floor_at_limit0.01_base=90.49033855922843 mutant=147.45844384031514; D3-g47: RESULT null_control_differing=0 count (of 3), RESULT inputs_differing=4 count (of 4), RESULT baseline_value=97.60485573096474, RESULT mutant_value=104.87082287240334",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.89, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only for surface_rh_limit < 0.05 (V2: 843 differing rows, 0 in domain); the only caller passes the constant 0.8, so the clamp is unreachable in production."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4032,
+            "n_differing": 843,
+            "n_differing_in_domain": 0,
+            "constructed_moved": []
+          },
+          "boxes_agree": "both boxes' probes move under the mutant and hold their nulls",
+          "reachable": false,
+          "production_refs": "coordinator.py:9211 (_mold_floor_series; rh from _indoor_humidity_value filtered to 0<rh<=100 at coordinator.py:9179; frsi from config, selector 0.3..0.98 at config_flow.py:1774, entry_config finite_float; surface_rh_limit the constant MOLD_SURFACE_RH_LIMIT=0.8, const.py:1224)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3677.4,
+              "load1": [
+                0.85,
+                0.94
+              ]
+            },
+            "D3-g47-h": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3187.4,
+              "load1": [
+                0.72,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2883,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2856 (mold_safe_room_floor, CLAMP_DROP); the check that should fail: a direct call of mold_safe_room_floor at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-6fa8436f09ad7e06",
+          "key": "6fa8436f09ad7e06",
+          "boxes": [
+            "D3-g47",
+            "D3-g47-h"
+          ],
+          "vote": "verify",
+          "severity": "medium",
+          "value": "D3-g47-h: RESULT wood_share_floor_eq_flow_base=0.0 mutant=EXC ZeroDivisionError; D3-g47: RESULT null_control_differing=0 count (of 2), RESULT inputs_differing=1 count (of 4), RESULT baseline_value=0.0, RESULT mutant_value='RAISES ZeroDivisionError'",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.89, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "REACHED through the production caller on realistic inputs (out/v3/reach_span.out): outdoor 25 C >= target 23 C makes flow_setpoint return 23.0 exactly; an upper zone reading 23.0 gives floor_temp == flow_set, and with a cold wood tank (18 C) under a warm HP tank (40 C) the mutant raises ZeroDivisionError out of _valve_two_zone_delivery; the null arm (zone 22.9) agrees. Finders claimed low; the consequence (a solve step that raises) earns medium."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 8006,
+            "n_differing": 734,
+            "n_differing_in_domain": 3,
+            "constructed_moved": [
+              "span0_30.0",
+              "span0_35.0",
+              "span0_42.5"
+            ]
+          },
+          "boxes_agree": "both boxes' probes move under the mutant and hold their nulls",
+          "reachable": true,
+          "production_refs": "thermal_model.py:2570 (_valve_two_zone_delivery two-tank branch, floor_temp=min(T_upper,T_slab); flow_set from mixing_valve.flow_setpoint, == target exactly when outdoor >= target)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3936.9,
+              "load1": [
+                1.0,
+                1.0
+              ]
+            },
+            "D3-g47-h": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3264.8,
+              "load1": [
+                0.95,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2933,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2906 (wood_share, CLAMP_DROP); the check that should fail: a direct call of wood_share at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-968644425a4f97f8",
+          "key": "968644425a4f97f8",
+          "boxes": [
+            "D3-g46",
+            "D3-g46-h"
+          ],
+          "vote": "verify",
+          "severity": "medium",
+          "value": "D3-g46-h: RESULT tie_floor_eq_flow baseline=0.0 mutant=nan, RESULT floor_above baseline=0.0 mutant=-0.0, RESULT null_floor_below baseline=0.0 mutant=0.0; D3-g46: RESULT n_inputs=2205, RESULT n_differing_null=0, RESULT n_differing=138",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.89, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "the batched twin of 6fa8436f09ad7e06: same tie (floor_temp == flow_set in region 2) gives a NaN share instead of 0.0 (g46-h probe), which then enters the batched trajectory; reach by the same warm-weather tie as 6fa8436f09ad7e06."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 8006,
+            "n_differing": 1327,
+            "n_differing_in_domain": 3,
+            "constructed_moved": [
+              "span0vec_30.0",
+              "span0vec_35.0",
+              "span0vec_42.5"
+            ]
+          },
+          "boxes_agree": "both boxes' probes move under the mutant and hold their nulls",
+          "reachable": true,
+          "production_refs": "thermal_model.py:4685 (batched trajectory, same flow_set/floor_temp law)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g46": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3600.1,
+              "load1": [
+                0.85,
+                1.0
+              ]
+            },
+            "D3-g46-h": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 2692.8,
+              "load1": [
+                0.78,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 2973,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2946 (_wood_share_vec, CLAMP_DROP); the check that should fail: a direct call of _wood_share_vec at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-449caa49315447b2",
+          "key": "449caa49315447b2",
+          "boxes": [
+            "D3-g46"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g46-h: RESULT zero wood=60 baseline=(0.0, 0.0) mutant=(0.0, 0.0), RESULT zero wood=10 baseline=(0.0, 0.0) mutant=(0.0, 0.0), RESULT negzero wood=60 baseline=(-0.0, 0.0) mutant=(-0.0, 0.0), RESULT negzero wood=10 baseline=(-0.0, 0.0) mutant=(-0.0, 0.0); D3-g46: RESULT n_inputs=270, RESULT n_differing_null=0, RESULT n_differing=66",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.89, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only for draw_kw < 0 (V2: 934 differing rows, all negative draws; draw == 0.0 and -0.0 do not move, as g46-h's probe also shows); production draw rates come from a non-negative pattern."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4006,
+            "n_differing": 934,
+            "n_differing_in_domain": 0,
+            "constructed_moved": [
+              "neg_draw_6.0",
+              "neg_draw_10.0",
+              "neg_draw_12.5"
+            ]
+          },
+          "boxes_agree": "both boxes' probes move under the mutant and hold their nulls",
+          "reachable": false,
+          "production_refs": "dhw_planner.py:926, thermal_model.py:5009 (setpoint selector 40..65 C, inlet 2..25 C +- seasonal 0..8 C; draw rates from the non-negative draw pattern)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g46": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 4056.4,
+              "load1": [
+                0.92,
+                0.93
+              ]
+            },
+            "D3-g46-h": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "3 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 2703.8,
+              "load1": [
+                0.79,
+                0.93
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 3025,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:2998 (dhw_coil_draw_reduction, GUARD_OFF); the check that should fail: a direct call of dhw_coil_draw_reduction at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-41063896cdb5ea71",
+          "key": "41063896cdb5ea71",
+          "boxes": [
+            "D3-g47"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g47: RESULT null_control_differing=0 count (of 3), RESULT inputs_differing=4 count (of 15), RESULT baseline_value=(0.0, 2.0), RESULT mutant_value='RAISES ZeroDivisionError'",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.89, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves at dhw_setpoint == inlet_temp (ZeroDivisionError) or within 1e-6 of it; the setpoint selector (40..65 C) and the inlet reference (2..25 C plus at most 8 C seasonal) cannot meet."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4006,
+            "n_differing": 586,
+            "n_differing_in_domain": 3,
+            "constructed_moved": [
+              "sp_eq_inlet_6.0",
+              "sp_eq_inlet_10.0",
+              "sp_eq_inlet_12.5"
+            ]
+          },
+          "boxes_agree": null,
+          "reachable": false,
+          "production_refs": "dhw_planner.py:926, thermal_model.py:5009 (setpoint selector 40..65 C, inlet 2..25 C +- seasonal 0..8 C; draw rates from the non-negative draw pattern)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3583.0,
+              "load1": [
+                0.72,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 3031,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:3004 (dhw_coil_draw_reduction, CLAMP_DROP); the check that should fail: a direct call of dhw_coil_draw_reduction at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-b27ac4781778a34a",
+          "key": "b27ac4781778a34a",
+          "boxes": [
+            "D3-g47"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g47: RESULT null_control_differing=0 count (of 3), RESULT inputs_differing=1 count (of 2), RESULT baseline_value=None, RESULT mutant_value=(0.99999992, 0.999999984)",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.89, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only at capacity == 1e-6 exactly; capacity is a zone thermal mass (kWh/K, order 1..10), never 1e-6."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4000,
+            "n_differing": 247,
+            "n_differing_in_domain": 0,
+            "constructed_moved": []
+          },
+          "boxes_agree": null,
+          "reachable": false,
+          "production_refs": "coordinator.py:5840, coordinator.py:5947 (residual finite and |residual|<=HOUSE_LOSS_MAX_RESIDUAL, delta_t>=HOUSE_LOSS_MIN_DELTA upstream; base_u, capacity from parameters)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3604.9,
+              "load1": [
+                0.86,
+                0.86
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 3100,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:3073 (learner_newton_step, CMP_BOUND); the check that should fail: a direct call of learner_newton_step at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-bed063118e10d683",
+          "key": "bed063118e10d683",
+          "boxes": [
+            "D3-g47"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g47: RESULT null_control_differing=0 count (of 3), RESULT inputs_differing=1 count (of 2), RESULT baseline_value=None, RESULT mutant_value=(0.9, 0.9800000000000001)",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.89, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only at base_u == 1e-6 exactly; base_u is a heat-loss coefficient (kW/K, order 0.05..0.3), never 1e-6."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4000,
+            "n_differing": 167,
+            "n_differing_in_domain": 0,
+            "constructed_moved": []
+          },
+          "boxes_agree": null,
+          "reachable": false,
+          "production_refs": "coordinator.py:5840, coordinator.py:5947 (residual finite and |residual|<=HOUSE_LOSS_MAX_RESIDUAL, delta_t>=HOUSE_LOSS_MIN_DELTA upstream; base_u, capacity from parameters)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3579.7,
+              "load1": [
+                0.94,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 3100,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:3073 (learner_newton_step, CMP_BOUND); the check that should fail: a direct call of learner_newton_step at the boundary input V2 names, asserting the baseline value"
+        },
+        {
+          "id": "D3-wave-721aca562f60ab2c",
+          "key": "721aca562f60ab2c",
+          "boxes": [
+            "D3-g47"
+          ],
+          "vote": "weaken",
+          "severity": "low",
+          "value": "D3-g47: RESULT null_control_differing=0 count (of 3), RESULT inputs_differing=6 count (of 8), RESULT baseline_value=None, RESULT mutant_value=(nan, nan)",
+          "metric_definition": {
+            "finder": "probe RESULT lines: swept inputs differing baseline vs in-memory one-line mutant (g46 grid probes), or the function's value on the boundary input (g46-h, g47, g47-h probes)",
+            "verifier": "V2: rows of this verifier's own seeded (random.Random(20261130)) plus constructed input set whose returned value differs between the baseline package and a private copy with the one-line mutant written on disk; split in-domain / out-of-domain by the production callers' input ranges"
+          },
+          "method": "V1 probe re-run (harness/run_v1.py), V2 on-disk mutant (harness/v2.py, v2_worker.py), V3 production references and caller guards (read) plus reach_span (harness/v3_reach_span.py) for the span keys, gate records compared (harness/gatecmp.py), at-head pins (harness/at_head.py)",
+          "attacks": {
+            "contention": "counts only; probes run one at a time, load1 0.89, thread_factor 1 (OPENBLAS_NUM_THREADS=1)",
+            "gate_mode": "every box gated GATE_SCOPE=full GOLDEN_MODE=drift; no mutant record fails more than its own box null (gatecmp.json); the box nulls are red on closure.py selftest, entities.py and harness_headers.py, so a kill by those three is masked: Phase B re-takes on the green-null tree",
+            "grid_artefact": "no aggregate claim (counts over a sweep are not averaged); leave-one-out not applicable",
+            "null_control": "probe nulls 0; V2 null (clean copy vs itself, second process) 0 differing in every function family",
+            "real_ha": "pure function of floats; no tests/ha_contract.py DIVERGENT symbol on the path; reach decided by the production callers' input ranges",
+            "severity": "moves only for a non-finite target (NaN/inf residual, delta_t or capacity); both callers reject a non-finite residual and a delta_t below the minimum first, and base_u/capacity are finite parameters. If reached, a NaN would enter the persisted learner scale: a real consequence with no measured path."
+          },
+          "reproduced": true,
+          "independent_value": {
+            "n_rows": 4000,
+            "n_differing": 264,
+            "n_differing_in_domain": 0,
+            "constructed_moved": []
+          },
+          "boxes_agree": null,
+          "reachable": false,
+          "production_refs": "coordinator.py:5840, coordinator.py:5947 (residual finite and |residual|<=HOUSE_LOSS_MAX_RESIDUAL, delta_t>=HOUSE_LOSS_MIN_DELTA upstream; base_u, capacity from parameters)",
+          "class": "I1",
+          "seam_rule_enumerates": "no seam_rule on the finding entry (none of the four boxes' gate_survivors rows carries one)",
+          "gate_record": {
+            "D3-g47": {
+              "verdict": "RED-AS-NULL",
+              "failed": [
+                "python3 tests/closure.py selftest",
+                "python3 tests/entities.py",
+                "python3 tests/harness_headers.py"
+              ],
+              "extra_vs_box_null": [],
+              "log_counts": [
+                "1 of 2723 ENTITY CHECKS FAILED",
+                "4 of 115 HARNESS HEADER CHECKS FAILED"
+              ],
+              "same_counts_as_box_null": true,
+              "wall_s": 3418.6,
+              "load1": [
+                0.85,
+                0.92
+              ]
+            }
+          },
+          "at_head": {
+            "site": "moved",
+            "head_line": 3107,
+            "killed_by_pins": [],
+            "command": "PYTHONPATH=tests/hastub OPENBLAS_NUM_THREADS=1 python3 tests/guard_pins.py ; python3 tests/finite_boundary.py (in a worktree of 39c91a61a1 with the one line applied; harness/at_head.py)",
+            "scope": "two pin scripts of the 30-script thermal_model.py closure (tests/closure.py select --files custom_components/heatpump_optimizer/thermal_model.py); the other 28 not run per key"
+          },
+          "should_fail": "production line custom_components/heatpump_optimizer/thermal_model.py:3080 (learner_newton_step, GUARD_OFF); the check that should fail: a direct call of learner_newton_step at the boundary input V2 names, asserting the baseline value"
+        }
+      ],
+      "head_pin_null": {
+        "tests/guard_pins.py": {
+          "rc": 0,
+          "fail_lines": [],
+          "summary": [
+            "ALL 251 GUARD PIN CHECKS PASSED"
+          ],
+          "wall_s": 6.7,
+          "load1": 0.2998046875
+        },
+        "tests/finite_boundary.py": {
+          "rc": 0,
+          "fail_lines": [],
+          "summary": [
+            "ALL 123 FINITE BOUNDARY CHECKS PASSED"
+          ],
+          "wall_s": 105.1,
+          "load1": 0.40771484375
+        }
+      }
+    }
+  }
+}

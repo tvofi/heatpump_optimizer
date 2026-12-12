@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_lm_solve CLAMP_DROP eb89783b",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                damping = max(damping * 0.3, 1e-12)",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CLAMP_DROP (`damping = (damping * 0.3)`) fails the `R11-MUTPIN-sysid eb89783b` check of tests/guard_pins.py, which requires the barely-seen x1 of [x0^3, 1e-7 x1^3] to stay above 1e-4 after 60 iterations (orig 6.8e-4, mutant 3.2e-7); NULL mutant survived."
+}

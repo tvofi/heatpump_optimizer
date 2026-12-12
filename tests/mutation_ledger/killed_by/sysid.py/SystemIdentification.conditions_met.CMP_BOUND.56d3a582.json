@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.conditions_met CMP_BOUND 56d3a582",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if not (cfg.min_outdoor_temp <= outdoor_temp <= cfg.max_outdoor_temp):",
+  "reason": "Recorded by `mutation_table.py --anchor` (R11-RECUT-sysid, #3921): CMP_BOUND (each bound moved in turn) is killed by tests/guard_pins.py, whose baseline is rc=0 failed=0."
+}

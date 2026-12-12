@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_terminal_row_cost.row_cost CLAMP_DROP 9bb715a6",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return refill_price * deficit / max(cop_end, 1e-6)",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CLAMP_DROP (`return refill_price * deficit / (cop_end)`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 9bb715a6 zero single-sum COP priced finitely'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

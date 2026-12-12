@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:<module> CONST 43c6dea2",
+  "killed_by": "tests/features_plan.py",
+  "old": "BINS = 24",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`BINS = 48`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

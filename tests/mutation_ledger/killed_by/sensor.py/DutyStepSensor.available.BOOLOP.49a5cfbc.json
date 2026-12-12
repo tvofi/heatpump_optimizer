@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sensor.py:DutyStepSensor.available BOOLOP 49a5cfbc",
+  "killed_by": "tests/entities.py",
+  "old": "        return bool(super().available and self._log)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`return bool(super().available or self._log)`) took tests/entities.py from rc=0 failed=0 to rc=1 failed=2."
+}

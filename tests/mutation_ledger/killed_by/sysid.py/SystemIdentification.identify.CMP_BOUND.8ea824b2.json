@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CMP_BOUND 8ea824b2",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                if h_prev <= 1e-6:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CMP_BOUND (`if h_prev < 1e-6:`) fails the `R11-MUTPIN-sysid 8ea824b2` check of tests/guard_pins.py, which requires a sample repeated exactly 3600 us (1e-6 h) later to move the seed-1000 A1 UA by under 1e-6 relative (orig 1.6e-7, mutant 2.1e-4); NULL mutant survived."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/entity.py:HeatPumpOptimizerEntity.__init_subclass__ GUARD_OFF 54254dc2",
+  "killed_by": "tests/finite_boundary.py",
+  "old": "            if getattr(prop.fget, \"_finite_scrubbed\", False):",
+  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/finite_boundary.py from rc=0 failed=0 to rc=1 failed=1."
+}

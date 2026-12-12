@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._roll_month GUARD_OFF 1e0eb2cb",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if closed:",
+  "reason": "GUARD_OFF (`if False:`): tests/guard_pins.py's check 'R11-MUTPIN-coordinator 1e0eb2cb a roll closing nothing saves nothing' fails under the mutant and passes on the unmutated tree; tools/audit/seat/mutant_run.py --spec, NULL mutant SURVIVED (R11-MUTPIN-coordinator)."
+}

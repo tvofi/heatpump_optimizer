@@ -1,0 +1,1 @@
+{"kind": "CONST", "file": "custom_components/heatpump_optimizer/optimizer.py", "line": 2006, "old": "PRICE_MEAN_GUESS_EPS = 1e-3", "new": "PRICE_MEAN_GUESS_EPS = 0.002e-3", "anchor": "custom_components/heatpump_optimizer/optimizer.py:<module> CONST 18a90105"}
