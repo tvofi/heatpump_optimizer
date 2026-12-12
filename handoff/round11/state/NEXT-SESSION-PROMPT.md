@@ -16,24 +16,31 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-SEAM-docs (stage carries-open, branch `handoff/r11-seam-docs`): `git fetch origin handoff/r11-seam-docs && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-RECUT-dhw-charge-heat (stage in-progress, branch `fix/r11-recut-dhw-charge-heat`): `git fetch origin fix/r11-recut-dhw-charge-heat && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-COP-SOURCE-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
-- R11-D12-tank-ambient-entity (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-D12-tank-ambient-entity (stage in-progress, branch `fix/r11-d12-tank-ambient-entity`): `git fetch origin fix/r11-d12-tank-ambient-entity && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-MUTATION-SURVIVOR-ROUTING (stage carries-open, branch `fix/r11-mutation-survivor-routing`): `git fetch origin fix/r11-mutation-survivor-routing && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-peak-guard-lever (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-clamped-caps (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-curve-learner-surface (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-CI-NIGHTLY-HA-TYPED (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-HYBRID-SOURCE-P2 (stage carries-open): no branch pushed yet, so nothing to fetch
 - R11-D12-METER-STANDBY-RESIDUAL (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-D3-PINS-ok-value (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-NIGHTLY-COLD-RANK (stage in-progress, branch `fix/r11-nightly-slow-lane`): `git fetch origin fix/r11-nightly-slow-lane && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-CI-SELFTEST-TIMEOUT (stage review, branch `handoff/r11-main-selftest-timeout`): `git fetch origin handoff/r11-main-selftest-timeout && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D0-SOLVER-BASINS-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-DHW-APPROACH-LEARNER (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-DHW-RESTART-HEATING-CUT (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D12-CAUSE-LANGUAGE-POLICY (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-MUTPIN-comfort-band (stage in-progress, branch `fix/r11-mutpin-comfort-band`): `git fetch origin fix/r11-mutpin-comfort-band && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-D12-TWOZONE-NO-LOWER-LEARNER (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D4-WHATIF-REFUSED-TEXT (stage in-progress, branch `fix/r11-d4-whatif-refused-text`): `git fetch origin fix/r11-d4-whatif-refused-text && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-OUTSIDE-SLAB-STATE-KEPT (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-OUTSIDE-HYBRID-SOURCE-P3 (stage in-progress): no branch pushed yet, so nothing to fetch
+- R11-SEAM-MODE-LABEL-SPLICE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-DHW-DEADLINE (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-OUTSIDE-DHW-EVIDENCE (stage in-progress): no branch pushed yet, so nothing to fetch
 
-Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT, R11-CI-NIGHTLY-HA-TYPED, R11-CI-SELFTEST-TIMEOUT, R11-D0-GUESS-ENERGY-SEED, R11-D12-CAUSE-LANGUAGE-POLICY, R11-D12-METER-STANDBY-RESIDUAL, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D3-PINS-ok-value, R11-D4-WHATIF-REFUSED-TEXT, R11-DX0-OWNER-ACTS, R11-MUTATION-SURVIVOR-ROUTING, R11-MUTPIN-comfort-band, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-APPROACH-LEARNER, R11-OUTSIDE-DHW-DEADLINE, R11-OUTSIDE-DHW-EVIDENCE, R11-OUTSIDE-DHW-RESTART-HEATING-CUT, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-SETTINGS-FIND, R11-OUTSIDE-SLAB-STATE-KEPT, R11-RECUT-dhw-charge-heat, R11-SEAM-MODE-LABEL-SPLICE, R11-SEAM-docs, R11-TRAIN-THROUGHPUT-P2
+Ready next (after-edges satisfied; nothing open constrains them): R11-AI-SETUP-ASSISTANT, R11-CI-NIGHTLY-HA-TYPED, R11-CI-SELFTEST-TIMEOUT, R11-D0-COMBI-DHW-BREACH-PRICE, R11-D0-GUESS-ENERGY-SEED, R11-D0-SOLVER-BASINS-P2, R11-D12-CAUSE-LANGUAGE-POLICY, R11-D12-METER-STANDBY-RESIDUAL, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-D12-clamped-caps, R11-D12-curve-learner-surface, R11-D12-peak-guard-lever, R11-D12-tank-ambient-entity, R11-D3-PINS-ok-value, R11-D4-WHATIF-REFUSED-TEXT, R11-DX0-OWNER-ACTS, R11-MUTATION-SURVIVOR-ROUTING, R11-MUTPIN-comfort-band, R11-NIGHTLY-COLD-RANK, R11-OUTSIDE-COP-SOURCE-P2, R11-OUTSIDE-DHW-APPROACH-LEARNER, R11-OUTSIDE-DHW-DEADLINE, R11-OUTSIDE-DHW-EVIDENCE, R11-OUTSIDE-DHW-RESTART-HEATING-CUT, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-SETTINGS-FIND, R11-OUTSIDE-SLAB-STATE-KEPT, R11-RECUT-dhw-charge-heat, R11-SEAM-MODE-LABEL-SPLICE, R11-SEAM-docs, R11-TRAIN-THROUGHPUT-P2
 
 ## Resume steps
 
