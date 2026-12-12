@@ -1,0 +1,5 @@
+== 246_CMP_hi rc=1
+  FAIL comfort band edge: day on the maximum passes  [got [('comfort_temp_day', 'comfort_outside_band')], want []]
+  FAIL comfort band edge: night below a minimum above the selector top exempt  [got [('comfort_temp_day', 'comfort_outside_band')], want []]
+  FAIL comfort band edge: weekend night below a minimum above the selector top exempt  [got [('comfort_temp_day', 'comfort_outside_band')], want []]
+3 of 837 checks FAILED

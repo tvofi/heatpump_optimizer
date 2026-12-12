@@ -1,0 +1,16 @@
+mutant_run: per-mutant timeout 98s = max(60, 3 x max(tests/config_flow_steps.py recorded 32s, this host's baseline 28.6s))
+SURVIVED NULL
+SURVIVED 139_CMP
+SURVIVED 148_CMP
+SURVIVED 157_CMP_lo
+SURVIVED 157_CMP_hi
+SURVIVED 167_CMP_lo
+SURVIVED 167_CMP_top
+SURVIVED 169_CMP
+SURVIVED 169_GUARD
+KILLED 215_GUARD
+SURVIVED 246_CMP_lo
+SURVIVED 246_CMP_hi
+KILLED 255_CMP_lo
+SURVIVED 255_CMP_top
+rc=0
