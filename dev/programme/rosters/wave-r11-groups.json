@@ -16689,7 +16689,7 @@
    "resume": {
     "stage": "not-started",
     "branch": null,
-    "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN routing: its source merged and takes no carry, so the carries get a group of their own; instrument carry group held for the round-end instrument triage (instrument-carries-to-round-end-triage), never dispatched mid-round"
+    "note": "owner order 2026-12-12 (tvofi: \"start that half\"): carry items 8ffdacdb and 8f089ac0 (blast-rank batch order) built now, exempt from the freeze and the cap; fixer fired 20:29Z, topic r11-train-throughput-p2-blast-rank; other carries stay held"
    }
   },
   {
