@@ -1,0 +1,3 @@
+== 169_CMP rc=1
+  FAIL comfort band edge: weekend day and night on the maximum pass  [got [('comfort_temp_night_weekend', 'comfort_outside_band')], want []]
+1 of 837 checks FAILED

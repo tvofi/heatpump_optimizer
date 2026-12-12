@@ -1,0 +1,5 @@
+== 139_CMP rc=1
+  FAIL comfort band edge: weekend night equal to weekend day passes  [got [('comfort_temp_night_weekend', 'night_above_day')], want []]
+  FAIL comfort band edge: weekend day and night on the minimum pass  [got [('comfort_temp_night_weekend', 'night_above_day')], want []]
+  FAIL comfort band edge: weekend day and night on the maximum pass  [got [('comfort_temp_night_weekend', 'night_above_day')], want []]
+3 of 837 checks FAILED

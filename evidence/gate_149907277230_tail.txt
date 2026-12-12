@@ -1,9 +1,0 @@
-2026-12-11T10:25:41.9610062Z env:
-2026-12-11T10:25:41.9612662Z   GH_TOKEN: ***
-2026-12-11T10:25:41.9612902Z   PR: 4231
-2026-12-11T10:25:41.9613101Z   BASE: main
-2026-12-11T10:25:41.9613300Z   KIND: code
-2026-12-11T10:25:41.9613697Z   WORKSET: arch-score budget-raise-gate codeql governance hassfest pr-contract tests validate
-2026-12-11T10:25:41.9614171Z   FAST_SHARDS: ["1/4","2/4","3/4","4/4"]
-2026-12-11T10:25:41.9614438Z ##[endgroup]
-2026-12-11T10:25:46.0185037Z FAIL pr-contract / pr-contract: failure (this run)

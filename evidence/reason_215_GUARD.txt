@@ -1,0 +1,5 @@
+== 215_GUARD rc=1
+  FAIL comfort band: night_above_day re-shows the page with exactly that error  [got None, want {'comfort_temp_night': 'night_above_day'}]
+  FAIL comfort band: night_above_day stores nothing  [['comfort_temp_day', 'comfort_temp_night', 'day_end_hour', 'day_start_hour', 'heat_pump_switch_entity', 'max_temperature', 'min_temperature', 'name', 'target_temperature', 'tibber_token', 'weather_entity']]
+  FAIL comfort band edge: night above day refused  [got [], want [('comfort_temp_night', 'night_above_day')]]
+3 of 837 checks FAILED

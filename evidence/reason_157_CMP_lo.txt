@@ -1,0 +1,5 @@
+== 157_CMP_lo rc=1
+  FAIL comfort band edge: weekend day and night on the minimum pass  [got [('comfort_temp_day_weekend', 'comfort_outside_band')], want []]
+  FAIL comfort band edge: weekend night below a minimum at the selector top refused  [got [('comfort_temp_day_weekend', 'comfort_outside_band'), ('comfort_temp_night_weekend', 'comfort_outside_band')], want [('comfort_temp_night_weekend', 'comfort_outside_band')]]
+  FAIL comfort band edge: weekend night below a minimum above the selector top exempt  [got [('comfort_temp_day_weekend', 'comfort_outside_band')], want []]
+3 of 837 checks FAILED

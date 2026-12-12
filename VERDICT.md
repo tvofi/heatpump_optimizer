@@ -1,32 +1,20 @@
-Fix review: blocked 3c93ce3c61a6594f79f002226f33bf55c6341181 ci-red: required gate red at this head in check suite 131782980252 (CI code run 48748869938), whose stale pr-contract failure on the earlier body was never re-run; code, tests and mutation proof pass at this head, so re-running that run's failed jobs and a green classify make this a merge on an unchanged diff
+Fix review: merge 3c93ce3c61a6594f79f002226f33bf55c6341181
 
-bus-nonce: 198eedcc15d74e464d9daad7244474e4
+bus-nonce: 1f7b5925466ce289b0c6acb1b9734f0d
 
-Round 3. This is a later round over the reviewed head 7fc9bb2231515828133c35b811283590240c69a8 (packet `## Review scope: delta`).
-
-## Block
-
-`merge_train.py classify 3c93ce3c... --pr 4231` prints `RED 3c93ce3c61a6594f79f002226f33bf55c6341181 pending: none red: gate` and exits 1 (`ev/classify.log`). `gate` is in the `merge_train.py owed-reds` set. There are three `gate` check runs at this head (`ev/check_runs.tsv`):
-- suite 131782980252, run 48748869938 (CI code): job 149907277230, failure. It printed `FAIL pr-contract / pr-contract: failure (this run)` (`ev/gate_149907277230_tail.txt`).
-- suite 131783006614, run 48748879818 (CI edit, attempt 2): job 149911075316, failure. It printed `FAIL pr-contract / pr-contract: failure (run 48748869938)`.
-- suite 132378861730, run 48966966287 (CI edit, 2026-12-12): job 150610561350, success. Its `pr-contract / pr-contract` (150609945808) also succeeded.
-
-`latest_runs` keeps the worst of each suite's latest `gate` (A5), so the newer green does not cover the older red. The code suite's `pr-contract` job 149904407278 failed only on the body at that time: `check tests / closures is red and ## Red checks does not name it` (`ev/pr_contract_149904407278_tail.txt`). The current body names it under `## Red checks`, and the 2026-12-12 `pr-contract` is green. Every other job in the code suite concluded success. That includes `tests / fast (3.14, 1/4..4/4)`, `tests / mutation`, `tests / closures`, `tests / coverage` and `tests / typing`. `tests / nightly-status` is red but outside the owed set, so it is not answered here. A head with a red required check takes no merge verdict (C8).
-
-To clear this block, re-run the failed jobs of run 48748869938 (`gh api -X POST repos/tvofi/heatpump_optimizer/actions/runs/48748869938/rerun-failed-jobs`), and run 48748879818 too if its suite still reads red. Once classify prints GREEN at this unchanged head, the review below carries.
-
-At about 11:58 UTC, one classify read printed `WAIT ... pending: gate` (`ev/classify.log` holds the later read). No new run or attempt appeared at this head (`actions/runs?head_sha=`: 48748869938 is still attempt 1). The next read was RED again, so I read that WAIT as transient.
-
-## Findings
-
-- None open. The previous verdict's block was main's tests/features.py freeze breach, repaired by #4238. That repair is in this head's history (1a856f0080, merged through e6591256), and `tests / fast (3.14)` is green at this head. The previous root-cause note is resolved: the body's `## Red checks` now names `tests / closures` (UNDER-SCOPED) and the inherited `gate`/`tests / fast` features-freeze red.
+Round 1, full scope (no reviewed head). Test-only PR: `tests/config_flow_steps.py` (`comfort_band_edges()`), 9 `killed_by` ledger rows, one delivery row. No line under `custom_components/` or `www/`, so the per-kernel rerun and the D12 matrix do not apply. Merge base e6591256e96d350973bd435bed1cd99465754a54.
 
 ## Evidence
 
-- Delta (step 12): `git log 7fc9bb22..3c93ce3c` has one branch-only commit, 3c93ce3c, `Merge remote-tracking branch 'origin/main' into fix/r11-mutpin-comfort-band`, at parents 7fc9bb22 and e6591256. `review_carry.py 7fc9bb22... 3c93ce3c...` prints `CARRY`. The head's tree 9b481ff036 is the same tree `git merge-tree --write-tree 7fc9bb22 e6591256` writes, so git resolved the merge with no hand edits (`ev/delta_checks.txt`). The delta's production changes are main's own: optimizer.py, sysid.py, valve_store.py, silent_mode.py, thermal_model.py, translations, and const.py's `INPUT_RANGE_TEMPERATURE_ONLY`. None of them touches `comfort_band.py`, `config_flow.py` or `tests/config_flow_steps.py`. CI runs this PR's checks over all of them, so the scope was not widened.
-- Step 1, mutation proof re-taken at this head. I ran my own driver `ev/mut.py`, with cmd `PYTHONPATH=tests/hastub python3 tests/config_flow_steps.py`, in a detached worktree at 3c93ce3c, one mutant at a time. The unmutated run (NULL) gives rc=0 and `ALL 837 checks PASSED`. All 13 named mutants are KILLED (`ev/mutants_head_first.txt`, `ev/mutants_head_rest.txt`): 139_CMP, 148_CMP, 157_CMP_lo/hi, 167_CMP_lo/top, 169_CMP, 169_GUARD, 215_GUARD, 246_CMP_lo/hi and 255_CMP_lo/top. Each one fails a `comfort band edge:` or `comfort band:` probe that names the rule the mutant moves. The worktree was restored to a clean `git status`.
-- vacuous_probe (round note): `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (`ev/vacuous_probe.txt`).
-- Step 13: `git merge-tree --write-tree origin/main 3c93ce3c` gives rc=0 at origin/main dc0facba.
-- Steps 4/5/6/14: the PR diff (`merge-base...head`) is `tests/config_flow_steps.py` (+60), 9 `killed_by` ledger rows and `dev/programme/delivery/4231.md`. It has no golden, claim file, budget, closures, VERSION, manifest or notes heading, and no `custom_components/` or `www/` line. No D12 axis is reached.
-- Roles diff `merge-base...origin/main -- dev/governance/roles/`: empty.
-- The review packet's `head-ready` refusal comes from its GraphQL read, which is unavailable in this session. I read the live state over the REST `check-runs` API instead. Finder's harness: none named. No heavy CI run was repeated.
+- RESULT mutation-proof: I wrote my own spec of 13 one-line mutants from the ledger rows' `old` lines (`ev/spec.json`) and ran it with `tools/audit/seat/mutant_run.py --spec ev/spec.json --cmd 'python3 tests/config_flow_steps.py'` (`PYTHONPATH=tests/hastub`). At the head: `SURVIVED NULL`, then all 13 KILLED, rc 0 (`ev/mutant_run_head.txt`). At the merge base: `SURVIVED NULL`, 11 SURVIVED, and 2 KILLED (215_GUARD, 255_CMP_lo) (`ev/mutant_run_base.txt`). This matches the body's per-mutant table exactly.
+- RESULT kill-reason: I ran each mutant alone at the head and kept its FAIL lines (`ev/reason_*.txt`). Every mutant fails at least one `comfort band edge:` check sitting on the boundary that mutant moves. Examples: 139_CMP fails "weekend night equal to weekend day passes", 148_CMP fails "weekend day starting at its end refused", and 167_CMP_top and 255_CMP_top each fail only their "night below a minimum at the selector top refused" probe. 215_GUARD and 255_CMP_lo also fail the new edge checks the body names, in addition to main's older checks. The failure counts match the `failed=N` in the ledger reasons (139:3, 148:1, 157_hi:3, 169_CMP:1, 169_GUARD:2, 215:3, 255_top:1).
+- RESULT null-control: the unmutated head gives `ALL 837 checks PASSED` with 15 `comfort band edge` checks (`ev/head_null_run.txt`). The SURVIVED NULL runs at both ends confirm it.
+- RESULT vacuous-probe: `VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0` (`ev/vacuous_probe.txt`).
+- RESULT unpinned-inventory: `tests/mutation_table.py --list <KIND>` over the 7 LISTED kinds. For comfort_band.py the base has CMP_BOUND 11 and GUARD_OFF 2 (13 in all) and the head has 0 (`ev/unpinned_counts.txt`), which re-derives the body's 13 → 0.
+- RESULT package-total: the body's `551 → 538` was taken at its earlier merge base a5dbe3d3. At this merge base, `mutation_table.py --pin-killed --base origin/main` prints `497 unpinned site(s) of 9176 candidate sites, 510 at the ratchet base e6591256…` and `0 new unpinned site(s)`. The delta is the same 13; the absolute numbers moved with main.
+- RESULT metric-earned (step 14): the only instrument that moved is the mutation ledger. Its 9 rows are earned by the change: removing `comfort_band_edges()` (= the base run) brings back 11 survivors, and each kill is that test's own failure.
+- RESULT untouched: VERSION, the manifest, RELEASE_NOTES, the golden and claim files, every `*budgets.json`, and `tests/closures.json`. `git diff --name-only e6591256...HEAD` over them is empty.
+- RESULT merge: `git merge-tree --write-tree origin/main 3c93ce3c…` rc 0 (`ev/merge_tree.txt`).
+- RESULT CI: `merge_train.py classify 3c93ce3c61a6594f79f002226f33bf55c6341181 --pr 4231` printed `GREEN … pending: none red: none`, rc 0 (`ev/classify.txt`). The live PR head is the reviewed head.
+- RESULT red-history (step 11): the earlier owed reds `tests / closures`, `gate` and `tests / fast (3.14, 1/4)` are each answered under the body's `## Red checks`. The closures red is inherited and repaired by #4230; gate and fast are inherited features-freeze reds repaired by #4238. Both repairs are merged into the head.
+- RESULT review_packet: it refused `head-ready` because classify could not read the head over GraphQL (HTTP 403 in this session). I re-read the live checks with classify over REST, as above. The packet's carry_audit (2 routed) and figure_lint (4 resolved) are clean.

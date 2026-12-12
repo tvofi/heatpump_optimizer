@@ -1,2 +1,0 @@
-NULL 0 ['RESULT flow_checks_covered=633/633 checks', 'ALL 837 checks PASSED']
-139_CMP KILLED 1 (comfort band edge: weekend night equal to weekend day passes, got night_above_day)

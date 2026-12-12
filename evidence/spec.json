@@ -1,0 +1,80 @@
+[
+ {
+  "name": "139_CMP",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    if pair_night > pair_day:",
+  "new": "    if pair_night >= pair_day:"
+ },
+ {
+  "name": "148_CMP",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    if pair_start >= pair_end:",
+  "new": "    if pair_start > pair_end:"
+ },
+ {
+  "name": "157_CMP_lo",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    if pair_day < minimum or pair_day > maximum:",
+  "new": "    if pair_day <= minimum or pair_day > maximum:"
+ },
+ {
+  "name": "157_CMP_hi",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    if pair_day < minimum or pair_day > maximum:",
+  "new": "    if pair_day < minimum or pair_day >= maximum:"
+ },
+ {
+  "name": "167_CMP_lo",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "        pair_night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX",
+  "new": "        pair_night <= minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX"
+ },
+ {
+  "name": "167_CMP_top",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "        pair_night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX",
+  "new": "        pair_night < minimum and minimum < COMFORT_TEMP_NIGHT_SELECTOR_MAX"
+ },
+ {
+  "name": "169_CMP",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    if pair_night_low or pair_night > maximum:",
+  "new": "    if pair_night_low or pair_night >= maximum:"
+ },
+ {
+  "name": "169_GUARD",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    if pair_night_low or pair_night > maximum:",
+  "new": "    if False:"
+ },
+ {
+  "name": "215_GUARD",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    if night > day:",
+  "new": "    if False:"
+ },
+ {
+  "name": "246_CMP_lo",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    if day < minimum or day > maximum:",
+  "new": "    if day <= minimum or day > maximum:"
+ },
+ {
+  "name": "246_CMP_hi",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    if day < minimum or day > maximum:",
+  "new": "    if day < minimum or day >= maximum:"
+ },
+ {
+  "name": "255_CMP_lo",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    night_below_band = night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX",
+  "new": "    night_below_band = night <= minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX"
+ },
+ {
+  "name": "255_CMP_top",
+  "file": "custom_components/heatpump_optimizer/comfort_band.py",
+  "old": "    night_below_band = night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX",
+  "new": "    night_below_band = night < minimum and minimum < COMFORT_TEMP_NIGHT_SELECTOR_MAX"
+ }
+]
