@@ -1,0 +1,11 @@
+--- /root/scr/head/custom_components/heatpump_optimizer/optimizer.py	2026-12-12 13:08:22.000000000 +0000
++++ /root/scr/clip/custom_components/heatpump_optimizer/optimizer.py	2026-12-12 13:34:58.004409511 +0000
+@@ -2242,7 +2242,7 @@
+     first solve (``r11_two_descent_arm_scan.py``).
+     """
+     def ranked(energy_kwh: float) -> np.ndarray:
+-        return np.asarray(np.minimum(_price_ranked_start(prices, energy_kwh, p_max, dt), headroom), dtype=float)
++        return np.asarray(_price_ranked_start(prices, energy_kwh, p_max, dt), dtype=float)
+ 
+     energy = float(np.sum(np.minimum(init_base, headroom)) * dt)
+     ref_kwh = float(np.sum(np.minimum(reference_power[: len(headroom)], headroom)) * dt)
