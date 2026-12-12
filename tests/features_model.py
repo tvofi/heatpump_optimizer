@@ -2769,6 +2769,7 @@ from harness import FakeState  # noqa: E402
 from heatpump_optimizer import boost as _hy_boost  # noqa: E402
 from heatpump_optimizer import coordinator as _hy_cm  # noqa: E402
 from heatpump_optimizer import hybrid_source as _hy  # noqa: E402
+from heatpump_optimizer import pump_mode as _hy_pm  # noqa: E402
 from heatpump_optimizer import learning_freeze as _hy_lf  # noqa: E402
 from heatpump_optimizer import switch as _hy_sw  # noqa: E402
 from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _HY_DHW_KEY  # noqa: E402
@@ -2920,6 +2921,40 @@ R.check(
 )
 
 
+def _hy_cooling_facts(mode, flags=None, **cfg):
+    c = _hy_coord_of(**_HY_CFG, **cfg)
+    if flags is not None:
+        _hy._FLAGS[c] = flags
+    c._pump_signals = replace(c._pump_signals, mode=mode, mode_observed=True)
+    f = _hy_cm._freeze_facts(c)
+    return f.hybrid_source, f.hybrid_owns_dhw
+
+
+_hy_cool = {
+    (row, name): _hy_cooling_facts(mode, flags, **cfg)
+    for row, (flags, cfg) in {
+        "owns dhw, unmapped": (None, {"hybrid_source_owns_dhw": True}),
+        "mapped, not yet read": (None, _HY_ENT),
+        "manual": (_HY_F(manual=True), {}),
+    }.items()
+    for name, mode in (("heat", _hy_pm.MODES[_hy_pm.MODE_HEAT]), ("cool", _hy_pm.MODES[_hy_pm.MODE_COOL]),
+                       ("cool+dhw", _hy_pm.MODES[_hy_pm.MODE_COOL_DHW]))
+}
+R.check(
+    "on a real coordinator the pump's observed cooling mode reaches the hybrid facts: a source owning hot "
+    "water, or a mapped entity not yet read, raises its row in heating and nothing in either "
+    "cooling mode; manual raises the space row in every mode (manual outranks cooling)",
+    _hy_cool == {
+        ("owns dhw, unmapped", "heat"): (False, True), ("owns dhw, unmapped", "cool"): (False, False),
+        ("owns dhw, unmapped", "cool+dhw"): (False, False),
+        ("mapped, not yet read", "heat"): (True, False), ("mapped, not yet read", "cool"): (False, False),
+        ("mapped, not yet read", "cool+dhw"): (False, False),
+        ("manual", "heat"): (True, False), ("manual", "cool"): (True, False), ("manual", "cool+dhw"): (True, False),
+    },
+    f"{_hy_cool}",
+)
+
+
 async def _hy_restart(cfg, raw=_hy.HYBRID_STORE_VERSION, write=None):
     entry = FakeEntry(data={"tibber_token": "x", "weather_entity": "weather.home", **cfg},
                       entry_id=f"hy_{len(_cm_storage._DISK)}_{id(cfg)}")
@@ -3013,14 +3048,16 @@ async def _hy_toggle():
     c.async_request_refresh = _refresh
     entry = FakeEntry(data=dict(c._config), entry_id="hy_toggle")
     seen = []
+    pair = (_hy_sw.HybridSourceSwitch(c, entry), _hy_sw.HybridManualSwitch(c, entry))
     for cls, action in ((_hy_sw.HybridSourceSwitch, "async_turn_off"), (_hy_sw.HybridManualSwitch, "async_turn_on"),
-                        (_hy_sw.HybridSourceSwitch, "async_turn_on"), (_hy_sw.HybridManualSwitch, "async_turn_off")):
+                        (_hy_sw.HybridSourceSwitch, "async_turn_on"), (_hy_sw.HybridManualSwitch, "async_turn_off"),
+                        (_hy_sw.HybridManualSwitch, "async_turn_on"), (_hy_sw.HybridSourceSwitch, "async_turn_off")):
         ent = cls(c, entry)
         ent.hass = c.hass
         written = []
         ent.async_write_ha_state = lambda: written.append(True)
         await getattr(ent, action)()
-        seen.append((ent.is_on, _hy.flags_of(c), bool(written)))
+        seen.append((ent.is_on, tuple(sw.is_on for sw in pair), _hy.flags_of(c), bool(written)))
     await c.async_set_hybrid_source(manual=True)
     return seen, len(refreshed), _hy.flags_of(c)
 
@@ -3028,10 +3065,15 @@ async def _hy_toggle():
 _hy_tg = asyncio.run(_hy_toggle())
 R.check(
     "each hybrid switch writes its own flag through async_set_hybrid_source and reads it back; "
-    "the switch publishes its state at once without awaiting the refresh, the setter's default "
-    "refresh runs once",
-    _hy_tg == ([(False, _HY_F(enabled=False), True), (True, _HY_F(enabled=False, manual=True), True),
-                (True, _HY_F(manual=True), True), (False, _HY_F(), True)], 1, _HY_F(manual=True)),
+    "both switches read their own flag at every state, the two where enabled and manual differ "
+    "included; the switch publishes its state at once without awaiting the refresh, the setter's "
+    "default refresh runs once",
+    _hy_tg == ([(False, (False, False), _HY_F(enabled=False), True),
+                (True, (False, True), _HY_F(enabled=False, manual=True), True),
+                (True, (True, True), _HY_F(manual=True), True),
+                (False, (True, False), _HY_F(), True),
+                (True, (True, True), _HY_F(manual=True), True),
+                (False, (False, True), _HY_F(enabled=False, manual=True), True)], 1, _HY_F(enabled=False, manual=True)),
     f"{_hy_tg}",
 )
 R.check(
