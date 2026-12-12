@@ -1056,6 +1056,31 @@ R.check(
 )
 
 
+import asyncio  # noqa: E402
+from types import SimpleNamespace  # noqa: E402
+
+from harness import FakeEntry  # noqa: E402
+from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord  # noqa: E402
+from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner  # noqa: E402
+
+from homeassistant.util import dt as _rc_dt  # noqa: E402
+from heatpump_optimizer import const as _rc_const  # noqa: E402
+from heatpump_optimizer import coordinator as _rc_cm  # noqa: E402
+from heatpump_optimizer import heat_energy as _rc_he  # noqa: E402
+from heatpump_optimizer import learning_freeze as _rc_lf  # noqa: E402
+from heatpump_optimizer import pump_mode as _rc_pm  # noqa: E402
+from heatpump_optimizer.inputs import InputReader as _RcReader  # noqa: E402
+from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
+
+_RC_NOW = datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
+
+
+def _rc_owner(params):
+    """The learner's ``params``/``publish`` pair over one snapshot box, as ``_publish_params`` owns it."""
+    box = [params]
+    return {"params": lambda: box[0], "publish": lambda **fields: box.__setitem__(0, replace(box[0], **fields))}
+
+
 R.section("a COP sensor answers alone for COP evidence, and the COP learner can be turned off (R11-OUTSIDE-COP-SOURCE part 2, #4002)")
 
 # R11-OUTSIDE-COP-SOURCE part 2 (outside request #4002 by Markus8510): a COP
@@ -1493,31 +1518,6 @@ R.check(
     and _cs_read["neither"] == _cs_read["no sensor"] == [(None, True), (None, False), (None, True)],
     f"{_cs_read}",
 )
-
-
-import asyncio  # noqa: E402
-from types import SimpleNamespace  # noqa: E402
-
-from harness import FakeEntry  # noqa: E402
-from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator as Coord  # noqa: E402
-from heatpump_optimizer.dhw_learning import DhwProfileLearner as _TrLearner  # noqa: E402
-
-from homeassistant.util import dt as _rc_dt  # noqa: E402
-from heatpump_optimizer import const as _rc_const  # noqa: E402
-from heatpump_optimizer import coordinator as _rc_cm  # noqa: E402
-from heatpump_optimizer import heat_energy as _rc_he  # noqa: E402
-from heatpump_optimizer import learning_freeze as _rc_lf  # noqa: E402
-from heatpump_optimizer import pump_mode as _rc_pm  # noqa: E402
-from heatpump_optimizer.inputs import InputReader as _RcReader  # noqa: E402
-from heatpump_optimizer.thermal_model import ThermalParameters  # noqa: E402
-
-_RC_NOW = datetime(2026, 2, 1, 12, 0, tzinfo=timezone.utc)
-
-
-def _rc_owner(params):
-    """The learner's ``params``/``publish`` pair over one snapshot box, as ``_publish_params`` owns it."""
-    box = [params]
-    return {"params": lambda: box[0], "publish": lambda **fields: box.__setitem__(0, replace(box[0], **fields))}
 
 
 R.section("#3769 R11-RECUT-dhw-charge-heat: a charge the plan never flagged, read by its metered heat")
