@@ -282,7 +282,7 @@ from . import quiet_windows
 from . import room_record, rooms, slab_seed
 from . import price_tiles
 from . import solve_gate, whatif
-from .pump_mode import ModeCapability
+from .pump_mode import FULL_CAPABILITY, ModeCapability
 from .pump_signals import PumpSignals, resistive_carve_out
 from .manual_plan import (
     CHANNEL_DHW,
@@ -5894,15 +5894,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             # Derived from the live reading, so it is re-raised for as long
             # as the entity stays unreadable and clears the moment it returns.
             severity=ir.IssueSeverity.WARNING,
-            translation_key="pump_mode_unreadable",
-            translation_placeholders={
-                "hours": f"{MODE_LAST_GOOD_MAX_AGE_MINUTES / 60.0:.0f}",
-                "mode": (
-                    self._pump_mode_last_good.label
-                    if self._pump_mode_last_good is not None
-                    else "unknown"
-                ),
-            },
+            # One text per mode: the label is English (``ModeCapability.text_key``).
+            translation_key=f"pump_mode_unreadable_{(self._pump_mode_last_good or FULL_CAPABILITY).text_key}",
+            translation_placeholders={"hours": f"{MODE_LAST_GOOD_MAX_AGE_MINUTES / 60.0:.0f}"},
         )
 
     def _dhw_effective_windows(self, days: int = 0) -> list[Any]:
