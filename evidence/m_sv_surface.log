@@ -24,9 +24,9 @@
   ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
 Could not persist the fault record: disk full
 Traceback (most recent call last):
-  File "/tmp/tmp.Jp7wgcaTeC/m_sv/custom_components/heatpump_optimizer/store.py", line 937, in save_held
+  File "/tmp/tmp.DFPY5TIoQs/wt/custom_components/heatpump_optimizer/store.py", line 937, in save_held
     await save()
-  File "/tmp/tmp.Jp7wgcaTeC/m_sv/tests/features_surface.py", line 498, in async_save
+  File "/tmp/tmp.DFPY5TIoQs/wt/tests/features_surface.py", line 498, in async_save
     raise OSError("disk full")
 OSError: disk full
   ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
@@ -993,4 +993,3 @@ The interval diagnosis could not run for test_entry: process worker cannot start
   ok   a radiator lower zone names the loop probe 'Radiator loop return'; an underfloor or upper-zone answer, or one zone, relabels nothing (null control)
 
 1 of 646 FEATURE CHECKS (surface) FAILED
-rc=1
