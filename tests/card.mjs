@@ -9393,6 +9393,14 @@ const slotHit = (card, key) => {
   check("a step outside the windows keeps its published lo",
     clipped && clipped[4].dhw_temp === 42.89 && clipped[4].dhw_temp_lo === 34.79,
     clipped ? JSON.stringify(clipped[4]) : "no overlay");
+  // #4242: a window opens at the start of the plan step it falls in, as the
+  // plan binds it: 20:40 opens at the 20:30 step; 21:45 is past its close.
+  const offGrid = apply(published, {
+    probe: null, now: liveNow, windowMin: W, windowsSpec: "20:40-21:00",
+  });
+  check("a window opening inside a step floors that step's lo, as the plan binds it (#4242)",
+    offGrid && offGrid[2].dhw_temp_lo === 45 && offGrid[3].dhw_temp_lo === 38.2,
+    offGrid ? JSON.stringify(offGrid.slice(2, 4)) : "no overlay");
 
   const inverted = apply(
     [sample(thu2030, 44.0, 38.0, 50.0, { reason: "dhw_window" })],
