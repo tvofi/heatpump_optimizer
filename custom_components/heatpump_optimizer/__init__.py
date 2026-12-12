@@ -348,6 +348,9 @@ async def async_setup_entry(
     # with the entry at unload. Assigned once the first refresh has
     # succeeded, so a ``ConfigEntryNotReady`` leaves nothing half-built behind.
     entry.runtime_data = coordinator
+    # An unload's deferred hand-back ends here (owner ruling "B", #3529): kept
+    # armed for a plan mode's first plan to retake the pump, else written now.
+    await (await _async_lazy(hass, "off_restore")).async_setup(hass, entry, coordinator.effective_config)
 
     # The documented events (docs/automations.md) are fired by a listener on
     # the coordinator's updates, so the coordinator itself knows nothing of them.
@@ -450,21 +453,29 @@ async def async_unload_entry(
             _handover_stamps(hass)[entry.entry_id] = dt_util.now()
         await (await _async_lazy(hass, "debugger")).async_unload_debugger(coordinator)
         # The off rule's unload half (tvofi, 2026-11-07): what the optimizer
-        # wrote is restored as it lets go, a Home Assistant stop included.
-        restore = (await _async_lazy(hass, "off_restore")).async_restore
-        await restore(hass, entry, coordinator.effective_config, "unload")
+        # wrote is restored as it lets go, a Home Assistant stop included. The
+        # pump's row waits out the unload grace for a reload's setup (owner
+        # ruling "B", #3529); a disable is final and hands it back now.
+        final = getattr(entry, "disabled_by", None) is not None
+        restore = (await _async_lazy(hass, "off_restore")).async_unload
+        await restore(hass, entry, coordinator.effective_config, final=final)
         await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
         await (await _async_lazy(hass, "fault_log")).async_close(entry)
         await coordinator.async_shutdown()
         # Once more behind the released latch: a write that raced the first
         # pass armed again, and nothing can arm after it.
-        await restore(hass, entry, coordinator.effective_config, "unload")
+        await restore(hass, entry, coordinator.effective_config, final=final)
 
     return unload_ok
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: HeatPumpOptimizerConfigEntry) -> None:
-    """Drop a leftover reload handover, and the off-restore record, when the entry is deleted."""
+    """Drop a leftover reload handover, and the off-restore record, when the entry is deleted.
+
+    The unload's deferred hand-back is written first: a removal is final.
+    """
     _plan_handovers(hass).pop(entry.entry_id, None)
     _handover_stamps(hass).pop(entry.entry_id, None)
-    await (await _async_lazy(hass, "off_restore")).async_forget(hass, entry.entry_id)
+    off_restore = await _async_lazy(hass, "off_restore")
+    await off_restore.async_expire(hass, entry)
+    await off_restore.async_forget(hass, entry.entry_id)

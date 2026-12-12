@@ -91992,8 +91992,8 @@ def _fz_handback(fault, how):
     c.hass.services.calls.clear()
     _sa_dt.freeze(_PA_T0 + timedelta(minutes=2))
     try:
-        if how == "unload":
-            _pa_unload(c)
+        if how in ("disable", "reload"):
+            _pa_unload(c, final=how == "disable")
             return _fz_row_writes(c), _fz.held(c.entry)
         _pa_enter_off(c)
         at_change = _fz_row_writes(c)
@@ -92003,9 +92003,9 @@ def _fz_handback(fault, how):
         _sa_dt.freeze(None)
 
 
-_fz_unl, _fz_unl_null = _fz_handback(True, "unload"), _fz_handback(False, "unload")
-R.check("unload under the hold writes no baseline row, and drops the latch", _fz_unl == ([], False), f"{_fz_unl}")
-R.check("null control: unload with no fault writes the baseline row", bool(_fz_unl_null[0]), f"{_fz_unl_null}")
+_fz_unl, _fz_unl_null, _fz_unl_rl = _fz_handback(True, "disable"), _fz_handback(False, "disable"), _fz_handback(False, "reload")
+R.check("a disable's unload under the hold writes no baseline row, and drops the latch", _fz_unl == ([], False), f"{_fz_unl}")
+R.check("null control: a disable's unload with no fault writes the baseline row; a reload's defers it (ruling B, #3529)", bool(_fz_unl_null[0]) and _fz_unl_rl[0] == [], f"{_fz_unl_null} / {_fz_unl_rl}")
 
 
 def _fz_reunload(consult):
