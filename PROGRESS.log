@@ -2,3 +2,4 @@
 1797115554 HB alive
 1797115631 CKPT merged main clean; typing_ruler fixed (np.zeros(0) in place of []); stress/features reproducing snapshot 2cdc2c15fa95
 1797116158 HB alive
+1797116608 CKPT breach cost split into dhw_breach_cost; structure re-recorded down; rerunning features/stress/plan snapshot b08af37de04c
