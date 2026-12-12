@@ -1664,6 +1664,134 @@ def blast_batch(onto, main: str, heads: dict, ranked) -> "tuple[list, str, dict]
     return batch, tip, left
 
 
+MERGE_SUBJECT = re.compile(r"^Merge pull request #(\d+) from [^/\s]+/(\S+)")
+
+
+def blast_replay(run, since: str, until: str, watch: "list[int]", out=print) -> dict:
+    """`blast-replay`: <watch>'s re-merges and lost merge verdicts over the main
+    moves in [since, until], under the realized order (what drain_order landed)
+    and under the blast order re-sequencing the same merges. Rules, stated:
+    - a watched PR keeps its head live at <since> (its first head when opened
+      later); a move OWES it a re-merge when GitHub's merge of that head with the
+      new tip (`conflicts`) leaves a path conflicted that its last re-merge did
+      not; that re-merge LOSES its verdict when a merge verdict on verdict/<pr>
+      is committed by then and a path is no claim file (`dirty_repair`'s rule);
+    - a move with no PR (a stamp, a bot push) keeps its slot; at a PR slot the
+      blast order takes, among the PRs merged later in the window holding a
+      merge verdict by then and merging clean onto the simulated tip, the least
+      (tier, `blast_key`) over those PRs and the unmerged watched ones, ties in
+      realized order; a merged PR's content is its merged head.
+    Returns {"old": {pr: [re-merges, lost]}, "new": ..., "seq_old", "seq_new"}."""
+    import churn_guard
+    import roster_lib
+    when = lambda iso: datetime.datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()  # noqa: E731
+
+    def git(*a: str) -> str:
+        code, o = run(["git", *a])
+        if code:
+            raise RuntimeError(f"git {' '.join(a[:2])}: {o.strip()[-160:]}")
+        return o
+    t0, t1 = when(since), when(until)
+    moves = []
+    for ln in git("log", "--first-parent", "--format=%H %ct %P%x09%s", "origin/main").splitlines():
+        meta, _, subj = ln.partition("\t")
+        sha, ct, *par = meta.split()
+        if float(ct) < t0:
+            break
+        mm = MERGE_SUBJECT.match(subj)
+        if float(ct) <= t1:
+            moves.append({"sha": sha, "t": float(ct), "pr": int(mm[1]) if mm and len(par) > 1 else None,
+                          "branch": mm[2] if mm else None, "head": par[1] if len(par) > 1 else sha})
+    moves.reverse()
+    if not moves:
+        raise RuntimeError("no main move in the window")
+    base0 = git("rev-parse", moves[0]["sha"] + "^1").strip()
+    nums = sorted({m["pr"] for m in moves if m["pr"]} | set(watch))
+    refs = {r.strip(): s for s, _, r in (ln.partition("\t") for ln in git(
+        "ls-remote", "origin", *[f"refs/heads/verdict/{n}" for n in nums],
+        *[f"refs/pull/{n}/head" for n in watch]).splitlines())}
+    git("fetch", "-q", "--no-tags", "origin", *refs.values())
+    verdicts = {}
+    for n in nums:
+        tip = refs.get(f"refs/heads/verdict/{n}")
+        rows = [(float(ct), churn_guard.parse_verdict(s)) for ct, _, s in
+                (ln.partition("\t") for ln in (git("log", "--format=%ct%x09%s", tip).splitlines() if tip else []))]
+        verdicts[n] = sorted(ct for ct, v in rows if v and v[0] == "merge")
+    holds = lambda n, t: any(ct <= t for ct in verdicts.get(n, []))  # noqa: E731
+    h0 = {}
+    for n in watch:
+        chain = [ln.split() for ln in git("log", "--first-parent", "--format=%H %ct", "-n", "400",
+                                          refs[f"refs/pull/{n}/head"]).splitlines()]
+        before = [h for h, ct in chain if float(ct) < t0]
+        h0[n] = before[0] if before else chain[-1][0]
+    try:
+        rref = roster_lib.reader_ref(str(ROOT), None)
+        roster, crit = roster_lib.show_roster(str(ROOT), rref), roster_lib.critical_path_groups(str(ROOT), rref) or set()
+    except Exception:
+        roster, crit = {"groups": []}, set()
+    tier = {}
+    for m in moves:
+        if m["pr"]:
+            gid = roster_lib.group_for_branch(roster, m["branch"] or "") or roster_lib.group_for_pr(roster, m["pr"])
+            tier[m["pr"]] = roster_lib.dispatch_rank(roster, gid, crit) if gid else roster_lib.RANK_OTHER
+    files = {}
+
+    def changed(h: str) -> "list[str]":
+        if h not in files:
+            files[h] = git("diff", "--name-only", f"{base0}...{h}").split()
+        return files[h]
+    oracle = BlastOracle(run)
+    rank = {m["sha"]: i for i, m in enumerate(moves)}
+    claim_attr = lambda f: git("check-attr", "merge", "--", f).strip().endswith(": claimnotes")  # noqa: E731
+
+    def simulate(blast: bool):
+        tip, seq, merged = base0, [], set()
+        seen = {p: set(conflicts(run, tip, h0[p]) or []) for p in watch}
+        counts = {p: [0, 0] for p in watch}
+        left = list(moves)
+        for i, slot in enumerate(moves):
+            mv = slot
+            if blast and slot["pr"]:
+                pool = [m for m in left if m["pr"] and oracle.onto(tip, m["head"])[0] is not None]
+                cands = [m for m in pool if m is slot or holds(m["pr"], slot["t"])] or pool[:1]
+                mv = cands[0] if cands else next(m for m in left if m["pr"])
+                if len(cands) > 1:
+                    prs = {m["pr"]: {"head": m["head"], "files": changed(m["head"]), "state": "ready"} for m in cands}
+                    prs.update({p: {"head": h0[p], "files": changed(h0[p]),
+                                    "state": "near" if holds(p, slot["t"]) else "open"}
+                                for p in watch if p not in merged and p not in prs})
+                    inter = blast_sets(oracle.onto, tip, prs, [m["pr"] for m in cands])
+                    mv = min(cands, key=lambda m: (tier[m["pr"]], blast_key(m["pr"], prs, inter), rank[m["sha"]]))
+            left.remove(mv)
+            seq.append(mv["pr"] or mv["sha"][:8])
+            new = mv["sha"] if not blast else oracle.onto(tip, mv["head"])[0]
+            if new is None:
+                raise RuntimeError(f"slot {i}: {mv['sha'][:8]} conflicts with the simulated tip")
+            tip = new
+            if mv["pr"] in counts:
+                merged.add(mv["pr"])
+            for p in watch:
+                if p in merged:
+                    continue
+                now = set(conflicts(run, tip, h0[p]) or [])
+                added = now - seen[p]
+                if added:
+                    counts[p][0] += 1
+                    counts[p][1] += bool(holds(p, slot["t"]) and "does not carry" in dirty_repair(
+                        sorted(added), [f for f in added if claim_attr(f)]))
+                    seen[p] = now
+        return counts, seq
+    old, seq_old = simulate(False)
+    new, seq_new = simulate(True)
+    out(f"BLAST-REPLAY {since} .. {until}: {len(moves)} main moves, base {base0[:10]}")
+    out("ORDER old " + " ".join(f"#{s}" if isinstance(s, int) else s for s in seq_old))
+    out("ORDER new " + " ".join(f"#{s}" if isinstance(s, int) else s for s in seq_new))
+    for p in watch:
+        out(f"PR #{p} head {h0[p][:8]}: old re-merges={old[p][0]} verdicts-lost={old[p][1]}; "
+            f"new re-merges={new[p][0]} verdicts-lost={new[p][1]}")
+    return {"old": old, "new": new, "seq_old": seq_old, "seq_new": seq_new}
+
+
 def queue_batches(raw) -> "list[list[dict]]":
     """The queue file as batches, in order: a list of entries is ONE batch (the
     format every caller wrote before, run exactly as before); a list of
@@ -5437,18 +5565,16 @@ class Train:
             self.log(f"BLAST unread ({str(e)[:160]}): arrival order inside each tier")
             return None
 
-    def blast_world(self, ready: "set[int]", tiered: bool = False) -> dict:
+    def blast_world(self, ready: "set[int]") -> dict:
         """The blast read over every open pull request: {"main", "heads",
         "keys": {pr: blast_key} for each candidate in <ready> (never a record
         pull request, `record_pr`, nor one already conflicting with the base),
         "inter", "prs", "onto"}. A ready-set member is "ready"; another is
         "near" when its newest verdict (`churn_guard.parse_verdict` over
         verdict/<pr>) is `merge` at its live head or `review_carry.classify`
-        carries it there. <tiered> (`order`) adds each one's
-        `roster_lib.dispatch_rank`. Raises on any failed read."""
+        carries it there. Raises on any failed read."""
         import churn_guard
         import review_carry
-        import roster_lib
         code, o = self.run(["gh", "pr", "list", "--repo", self.repo, "--state", "open", "--limit", "200",
                             "--json", "number,headRefOid,headRefName"])
         raw = json.loads(o) if code == 0 else None
@@ -5485,10 +5611,9 @@ class Train:
                 roster = self.cp_read[0]
                 st = churn_guard.standing(roster, crit, {n: gid}, {}, n)
                 prs[n]["dependents"] = st["cp_dependents"] + st["other_dependents"]
-                prs[n]["tier"] = roster_lib.dispatch_rank(roster, gid, crit) if gid else roster_lib.RANK_OTHER
-            except Exception:  # an unread roster: no dependents, the lowest tier, as `_critical` reads it
-                prs[n]["dependents"], prs[n]["tier"] = 0, roster_lib.RANK_OTHER
-        keys = {n: ((prs[n]["tier"],) if tiered else ()) + blast_key(n, prs, inter) for n in cands}
+            except Exception:  # an unread roster: no dependents, as `_critical` reads nothing critical
+                prs[n]["dependents"] = 0
+        keys = {n: blast_key(n, prs, inter) for n in cands}
         keys.update({n: (float("inf"),) for n in ready if n in prs and n not in keys})
         return {"main": main, "heads": heads, "keys": keys, "inter": inter, "prs": prs, "onto": oracle.onto}
 
@@ -7988,6 +8113,65 @@ def _blast_cases(m, real_blast_live=None) -> "dict[str, bool]":
     return res
 
 
+def _blast_replay_cases() -> "dict[str, bool]":
+    """`blast_replay` over a throwaway origin: main merges #1 (x.txt line 8)
+    then #2 (y.txt); watched #3 edits line 8 and is never merged; every PR's
+    merge verdict predates the window. And its null: #1 edits z.txt instead,
+    so no PR shares a file and the blast order is the realized one."""
+    sys.path.insert(0, str(ROOT / "tests"))
+    from throwaway_git import throwaway_git_init, throwaway_git_clone
+    res: "dict[str, bool]" = {}
+    for shared in (True, False):
+        with tempfile.TemporaryDirectory() as d:
+            o, c = Path(d, "o"), Path(d, "c")
+            env = throwaway_git_init(o, "-q", "-b", "main")
+
+            def git(*a: str, date: str = "2010-01-01T00:00:00Z") -> str:
+                e = {**env, "GIT_COMMITTER_DATE": date, "GIT_AUTHOR_DATE": date}
+                return subprocess.run(["git", *a], cwd=o, env=e, check=True, capture_output=True, text=True).stdout
+            x = "".join(f"{i}\n" for i in range(1, 10))
+            for path, text in (("x.txt", x), ("y.txt", "y\n"), ("z.txt", "z\n")):
+                Path(o, path).write_text(text)
+            git("add", "-A")
+            git("commit", "-qm", "base", date="2001-01-01T00:00:00Z")
+            base = git("rev-parse", "HEAD").strip()
+
+            def branch(n: int, path: str, text: str) -> str:
+                git("checkout", "-q", "-b", f"b{n}", base)
+                Path(o, path).write_text(text)
+                git("commit", "-qam", f"pr {n}", date="2002-01-01T00:00:00Z")
+                git("checkout", "-q", "main")
+                h = git("rev-parse", f"b{n}").strip()
+                git("checkout", "-q", "--orphan", f"verdict/{n}")
+                git("commit", "-q", "--allow-empty", "-m", f"verdict: #{n} Fix review: merge {h}", date="2002-01-01T00:00:00Z")
+                git("checkout", "-q", "-f", "main")
+                return h
+            branch(1, "x.txt" if shared else "z.txt", x.replace("8\n", "A\n") if shared else "A\n")
+            branch(2, "y.txt", "B\n")
+            h3 = branch(3, "x.txt", x.replace("8\n", "C\n"))
+            git("update-ref", "refs/pull/3/head", h3)
+            git("config", "uploadpack.allowAnySHA1InWant", "true")
+            for n in (1, 2):
+                git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{n} from o/b{n}", f"b{n}")
+            throwaway_git_clone(o, c, "-q")
+
+            def run(argv, cwd=None, stdin=None):
+                p = subprocess.run(argv, cwd=c, env=env, capture_output=True, text=True)
+                return p.returncode, p.stdout + p.stderr
+            try:
+                got = blast_replay(run, "2005-01-01T00:00:00Z", "2100-01-01T00:00:00Z", [3], out=lambda s: None)
+            except Exception as e:
+                print(f"  blast_replay fixture raised: {e}")
+                got = {}
+            if shared:  # #1 breaks the watched #3 in either order; the blast order lands #2 first
+                res["replay"] = (got.get("seq_old") == [1, 2] and got.get("seq_new") == [2, 1]
+                                 and got.get("old") == {3: [1, 1]} and got.get("new") == {3: [1, 1]})
+            else:
+                res["replay-null"] = (got.get("seq_old") == got.get("seq_new") == [1, 2]
+                                      and got.get("old") == got.get("new") == {3: [0, 0]})
+    return res
+
+
 def _blast_self_test(check, real_blast_live) -> None:
     """R11-TRAIN-THROUGHPUT-P2's cases (`_blast_cases`) on this module, then on
     mutants: the source with one marked line replaced, loaded as a module of its
@@ -8003,6 +8187,11 @@ def _blast_self_test(check, real_blast_live) -> None:
     check("BLAST null: heads sharing no file drain in the order and the one batch of no blast read",
           got.get("null", False))
     check("BLAST unread: a failed read is None and logged, arrival order inside each tier", got.get("unread", False))
+    rep = _blast_replay_cases()
+    check("BLAST replay: #1 re-merges the watched #3 once, its verdict lost, in either order; the blast order "
+          "lands #2 first", rep.get("replay", False))
+    check("BLAST replay null: no PR shares a file, so the blast order is the realized one, counts equal",
+          rep.get("replay-null", False))
     mark = "# mut" + ":"
     src = Path(__file__).resolve().read_text().split("\n")
     def fence(body, i):  # the blast term crosses the tier fence: it becomes the outer key
@@ -13502,6 +13691,12 @@ def _parser() -> argparse.ArgumentParser:
                              "flow --bench-green's file); rc 1 when any has none, 2 unreadable")
     ga.add_argument("out")
     ga.add_argument("prs", type=int, nargs="+")
+    br = sub.add_parser("blast-replay", parents=[common],
+                        help="re-merges and lost merge verdicts of --watch over a window's main moves, under the "
+                             "realized order and the blast order (`blast_replay`); read-only")
+    br.add_argument("--since", required=True)
+    br.add_argument("--until", required=True)
+    br.add_argument("--watch", required=True, help="comma-separated pull request numbers")
     sub.add_parser("owed-reds", parents=[common],
                    help="the check names whose red a pull-request body owes an answer, one per line: "
                         "judged(gating_names(required(pr_head=True))); an unreadable ruleset is rc 2")
@@ -13572,6 +13767,13 @@ def main(argv: list[str]) -> int:
         return 1 if isinstance(got, str) else 0
     if a.cmd == "green-at":
         return green_at_cmd(Train(a.repo, Path("."), None, "", (), a.min_runs), a.prs, Path(a.out))
+    if a.cmd == "blast-replay":
+        try:
+            blast_replay(Train._run, a.since, a.until, [int(n) for n in a.watch.split(",") if n.strip()])
+        except (RuntimeError, ValueError) as e:
+            print(f"REFUSE blast-replay: {e}")
+            return 2
+        return 0
     if a.cmd == "owed-reds":
         rc, out = owed_reds(Train(a.repo, Path("."), None, "", (), a.min_runs))
         print(out)
