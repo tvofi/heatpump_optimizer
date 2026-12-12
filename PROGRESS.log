@@ -60,3 +60,4 @@
 1797087220 DONE merge b02e4ceab returned on probe/rev-4154-971b7503 (41e01e55); classify rc2: instrument-self-tests cancelled, re-run owed
 1797103910 HB alive
 1797104024 CKPT packet rendered, body read; starting worktree review snapshot e73110a64a04
+1797104280 CKPT tests green at head; 3 targeted mutants killed; battery.py seam found snapshot 69c49f97193d
