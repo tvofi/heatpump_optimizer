@@ -6,3 +6,4 @@
 1797106713 HB alive
 1797106969 CKPT resumed under ruling B; BLOCKED.md removed; defect reproduced via real unload+setup snapshot df714738384b
 1797107318 HB alive
+1797107741 CKPT fix + tests committed 31675aa6; full features.py running snapshot c4aae81093ce
