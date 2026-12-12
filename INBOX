@@ -1,1 +1,2 @@
 1 1797086610 NOTE 
+2 1797086677 NOTE Design approved: design-verdict/r11-outside-settings-find 70a1be71 reads Design review: approve 8896db90; read it and build to its notes. Also carry the round-1 verdict ef4f53262c83 Notes for the fixer, N1 and N2 (git show ef4f53262c83ea418c4cf30dd991ab9838cbe129:verdict.md, section Notes for the fixer): N1 the two new init rows read by tests/card.mjs init.menu_options exist in every translation; N2 the vacuous_probe.py run the round note owes is done at fix review.
