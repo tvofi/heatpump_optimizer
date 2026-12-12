@@ -8,3 +8,4 @@
 1797072546 HB alive
 1797073151 HB alive
 1797073626 CKPT gate green, replay A/B measured, body drafted; pin-killed running snapshot dd520108f8d6
+1797073903 DONE returned: handoff b626d127, body 0904bc5c; closures re-recorded, scoped gate+prepr green, replay A/B inconclusive
