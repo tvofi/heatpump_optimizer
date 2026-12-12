@@ -1,0 +1,66 @@
+=== b0d70186ca
+LEDGER-MERGE: resolved tests/structure_budgets.json
+  module_excess_loc: 21577 + both deltas = 21577
+  re-run the gate that owns this file before pushing
+LEDGER-MERGE: resolved tests/closures.json
+  inert_reads.tests/harness_headers.py: merged as a set (1713 entries)
+  re-run the gate that owns this file before pushing
+b0d70186ca Merge origin/main 15612092 (#4223) into R11-OUTSIDE-DHW-APPROACH-LEARNER
+diff --git a/custom_components/heatpump_optimizer/duty_switch.py b/custom_components/heatpump_optimizer/duty_switch.py
+remerge CONFLICT (content): Merge conflict in custom_components/heatpump_optimizer/duty_switch.py
+index 7253879ee1..9637e51696 100644
+--- a/custom_components/heatpump_optimizer/duty_switch.py
++++ b/custom_components/heatpump_optimizer/duty_switch.py
+@@ -562,19 +562,15 @@ def detach(coord: Any) -> None:
+ 
+ 
+ def note_mode_write(rec: _Record, when: datetime, old: Any, new: Any, ctx: SwitchContext) -> None:
+-<<<<<<< 4ab2ae8367 (Merge commit '275769391e006aa5ecd5bcc5a0fbbf2b3558b288' into fix/r11-outside-dhw-approach-learner)
+-    """The arbiter's mode write landed: a new leg if the mode moved. A report before the load is learned from by nothing."""
+-    entering = new == pump_mode.MODE_DHW and (rec.leg is None or rec.leg[0] != new)
+-=======
+     """The arbiter's mode write landed: a new leg if the mode moved. A report before the load is learned from by nothing.
+ 
+     A write of the duty this pass's :func:`_kept_leg` kept from the
+     actual-duty role starts its leg at the observed start, with no mode
+-    before it, and opens no learner episode.
++    before it, and opens no learner episode, nor a hot-water approach one.
+     """
+     keep, rec.observed_keep = rec.observed_keep, None
+     seen = keep[1] if keep is not None and keep[2] == when and pump_mode.SINGLE_DUTY.get(new) == keep[0] else None
+->>>>>>> 15612092bf (Merge pull request #4223 from tvofi/fix/r11-outside-dhw-restart-heating-cut)
++    entering = new == pump_mode.MODE_DHW and (rec.leg is None or rec.leg[0] != new) and seen is None
+     if rec.leg is None or rec.leg[0] != new:
+         rec.leg = (new, when, old if rec.leg is None else rec.leg[0]) if seen is None else (new, seen, None)
+         rec.leg_observed = seen is not None
+diff --git a/tests/features_plan.py b/tests/features_plan.py
+index 2dfc8ca3c5..dc0cdb3875 100644
+--- a/tests/features_plan.py
++++ b/tests/features_plan.py
+@@ -4938,6 +4938,24 @@ R.check(
+     and _ap_unloaded.approach_ep is None and _ap_resend.approach_ep is None,
+     f"{_ap_opens} {_ap_off.approach_ep} {_ap_unloaded.approach_ep} {_ap_resend.approach_ep}",
+ )
++
++
++def _ap_kept(stamp):
++    """Hot water written over a charge the actual-duty role kept since T0 - 2 min, at a pass stamped ``stamp``."""
++    rec = _ds_mod._Record(None, _ApStore(), leg=(_ML_H, _DS_T0 - 30 * _AP_MIN, None))
++    rec.loaded, rec.served_dhw_min = True, 10.0
++    rec.observed_keep = ("dhw", _DS_T0 - 2 * _AP_MIN, stamp)
++    _ds_mod.note_mode_write(rec, _DS_T0, _ML_H, _ML_D, _ds_mod.SwitchContext(supply_c=30.0, tank_c=45.0))
++    return rec.approach_ep is not None, rec.leg_observed
++
++
++_ap_keeps = {"kept at this pass": _ap_kept(_DS_T0), "kept at an earlier pass": _ap_kept(_DS_T0 - _AP_MIN)}
++R.check(
++    "a hot-water write keeping a charge the pump started (the #3529 observed leg) opens no approach episode; "
++    "the same write with the keep stamped at another pass opens one",
++    _ap_keeps == {"kept at this pass": (False, True), "kept at an earlier pass": (True, False)},
++    str(_ap_keeps),
++)
+=== bbfaee55bf
+bbfaee55bf Merge commit 'aaf699ecd83e35346d986d08fb91f73a20b0eac1' into fix/r11-outside-dhw-approach-learner
+=== ccb62e6461
+LEDGER-MERGE: resolved tests/closures.json
+ccb62e6461 Merge remote-tracking branch 'origin/main' into fix/r11-outside-dhw-approach-learner
