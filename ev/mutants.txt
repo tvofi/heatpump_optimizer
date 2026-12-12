@@ -1,0 +1,6 @@
+MUTANT [    return max(threshold, IDLE_MARGIN * idle)] -> 4 of 130 FEATURE CHECKS (ACTUATION SEAM) FAILED
+MUTANT [    standby, cfg_min = IDLE_MARGIN * idle, float(params.min_electrical_power); return max(threshold, min(standby, cfg_min) if cfg_min > 0.0 else standby)] -> 3 of 130 FEATURE CHECKS (ACTUATION SEAM) FAILED
+MUTANT [    return max(threshold, min(IDLE_MARGIN * idle, float(params.min_electrical_power) or 1.0))] -> 3 of 130 FEATURE CHECKS (ACTUATION SEAM) FAILED
+MUTANT [    return threshold] -> 5 of 130 FEATURE CHECKS (ACTUATION SEAM) FAILED
+MUTANT [    return max(threshold, min(idle, float(params.min_electrical_power)))] -> 5 of 130 FEATURE CHECKS (ACTUATION SEAM) FAILED
+MUTANT [    return min(IDLE_MARGIN * idle, float(params.min_electrical_power))] -> 4 of 130 FEATURE CHECKS (ACTUATION SEAM) FAILED
