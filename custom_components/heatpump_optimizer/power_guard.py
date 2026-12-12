@@ -27,12 +27,19 @@ its shape is a de-risking decision:
 """
 from __future__ import annotations
 
+import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
+from typing import Any
 
 import numpy as np
 
+from . import const
 from .drift import EvidenceNotes, utc_elapsed_seconds
+from .thermal_model import dhw_enabled_from_config
+
+_LOGGER = logging.getLogger(__name__)
 
 #: Consecutive agreeing projections needed to engage or release.
 HYSTERESIS_SAMPLES = 2
@@ -41,6 +48,27 @@ HYSTERESIS_SAMPLES = 2
 #: report several times a second; the projection cannot meaningfully change
 #: on that timescale and the listener must never become a busy loop.
 MIN_EVENT_SPACING_S = 10.0
+#: Where the displace nudge lands: the two ECL110 topics and the heat-curve
+#: entity (an offset or a persistent target), the keys ``heat_curve.publish``
+#: writes through.
+CURVE_SURFACE_KEYS = (
+    const.CONF_ECL110_DISPLACE_SET_TOPIC,
+    const.CONF_ECL110_COMMAND_TOPIC,
+    const.CONF_HEAT_CURVE_DISPLACE_ENTITY,
+)
+
+
+def has_lever(config: Mapping[str, Any]) -> bool:
+    """Whether the guard has anything to hold back on this install.
+
+    Its levers are exactly two: the hot-water plan, which suppression keeps
+    from charging, and a heat-curve surface the displace nudge reaches. With
+    neither, an engaged guard would publish suppression while nothing is
+    held back, so ``GuardState.update`` never engages and the options flow
+    offers no row. The meter listener still registers: it is also the
+    capacity-tariff tracker's time-weighted fold.
+    """
+    return dhw_enabled_from_config(config) or any(config.get(key) for key in CURVE_SURFACE_KEYS)
 
 
 def project_window_mean(
@@ -72,12 +100,28 @@ class GuardState(EvidenceNotes):
 
     #: Whether electric DHW is currently being held back.
     suppressing: bool = False
+    #: Whether the install has anything to hold back (``has_lever``). Without
+    #: a lever the guard never engages: a latched flag would publish an
+    #: action that does not happen.
+    lever: bool = True
     #: Human-readable evidence for the current state, newest last.
     evidence: list[str] = field(default_factory=list)
     _over_count: int = 0
     _clear_count: int = 0
     _window_key: str = ""
     _last_event: datetime | None = None
+
+    def dormant_reason(self, meter: str | None) -> str | None:
+        """Why the guard cannot act on this install, or None when it can."""
+        if not meter:
+            return "no power meter configured"
+        return None if self.lever else "nothing to hold back (no hot water, no heat-curve surface)"
+
+    def warn_if_dormant(self, meter: str | None) -> None:
+        """Log ``dormant_reason`` at setup, when the guard cannot act on this install."""
+        why = self.dormant_reason(meter)
+        if why:
+            _LOGGER.warning("Peak guard enabled but %s; the guard stays dormant", why)
 
     def throttled(self, now: datetime) -> bool:
         """Whether this event arrives too soon after the last processed one."""
@@ -103,6 +147,8 @@ class GuardState(EvidenceNotes):
         bill never outranks protecting the house.
         """
         self._last_event = now
+        if not self.lever:
+            return False
 
         window_changed = False
         if window_key != self._window_key:

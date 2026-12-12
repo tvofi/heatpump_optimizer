@@ -18,6 +18,7 @@ refuses in cooling then lands without a second cycle.
 from __future__ import annotations
 
 import asyncio as _asyncio
+import logging
 import sys
 from datetime import datetime, timedelta
 from types import SimpleNamespace
@@ -2312,6 +2313,199 @@ R.check(
     str(_nh_resumes),
 )
 
+
+
+R.section("R11-D12-peak-guard-lever: the peak guard latches only with a lever, and always feeds the tariff")
+# The guard holds back exactly two things: the hot-water plan
+# (``peak_guard_active``) and the displace nudge, which reaches only the ECL110
+# topics and the heat-curve entity. With neither it would latch and publish
+# ``peak_guard_suppressing`` while nothing is held back, so it never engages
+# (``power_guard.has_lever``, ``GuardState.lever``). It still registers
+# wherever a meter exists: the listener is also the capacity-tariff
+# tracker's only time-weighted feed (``_on_power_event``'s fold, #7).
+from heatpump_optimizer.power_guard import GuardState as _pg_Guard
+from heatpump_optimizer.power_guard import MIN_EVENT_SPACING_S as _PG_SPACING
+from heatpump_optimizer.power_guard import has_lever as _pg_has_lever
+from plants import _t2_coord as _pg_coord
+
+
+def _pg_listeners(coord):
+    """The listeners the guard's own setup adds (the running signal listens from construction)."""
+    before = list(getattr(coord.hass, "state_listeners", []))
+    _asyncio.run(coord._async_setup_peak_guard())
+    return [e for e in getattr(coord.hass, "state_listeners", []) if e not in before]
+
+
+# The D12 matrix: DHW {absent, present} x curve surface {none, ECL110 set,
+# ECL110 legacy, number offset, persistent} x meter {absent, present}, every
+# row through the real construction and registration.
+_PG_SURFACES = {
+    "none": {},
+    "ecl110_set": {"ecl110_displace_set_topic": "ecl110/displace/set"},
+    "ecl110_legacy": {"ecl110_command_topic": "ecl110/command"},
+    "number_offset": {"heat_curve_displace_entity": "number.curve_off", "heat_curve_target_kind": "offset"},
+    "persistent": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "persistent"},
+}
+_PG_DHW = {"absent": {}, "present": {"dhw_tank_volume": 200.0, "dhw_temp_entity": "sensor.dhw"}}
+_PG_METER = {"absent": {}, "present": {"house_power_entity": "sensor.house_power"}}
+_pg_wrong = []
+for _sn, _sk in _PG_SURFACES.items():
+    for _dn, _dk in _PG_DHW.items():
+        for _mn, _mk in _PG_METER.items():
+            _cfg = {**_sk, **_dk, **_mk}
+            _lever = _sn != "none" or _dn == "present"
+            _c = _pg_coord(peak_guard_enabled=True, **_cfg)
+            _got = len(_pg_listeners(_c)) == 1
+            if _got != (_mn == "present") or _c._peak_guard.lever is not _lever \
+                    or _pg_has_lever(_cfg) is not _lever:
+                _pg_wrong.append((_sn, _dn, _mn, _got, _c._peak_guard.lever))
+R.check(
+    "the guard registers wherever a meter exists, lever or not, over all 20 D12 rows",
+    not _pg_wrong,
+    f"wrong rows (surface, dhw, meter, registered, lever): {_pg_wrong}",
+)
+R.check(
+    "an explicit dhw_enabled False with a tank volume is no lever; an empty topic is none",
+    not _pg_has_lever({"dhw_enabled": False, "dhw_tank_volume": 200.0, "ecl110_displace_set_topic": ""}),
+)
+R.check(
+    "the dormant reasons name the meter first, then the lever",
+    _pg_Guard(lever=False).dormant_reason(None) == "no power meter configured"
+    and "nothing to hold back" in (_pg_Guard(lever=False).dormant_reason("sensor.m") or "")
+    and _pg_Guard(lever=True).dormant_reason("sensor.m") is None,
+)
+
+# Two over-fuse events through the real handler: a 16 A single-phase fuse is
+# 3.68 kW and a steady 6.5 kW house is projected over it. With the ECL110
+# lever the second event engages (the null); without a lever nothing latches.
+_pg_event = SimpleNamespace(data={"new_state": FakeState("6500", unit="W")})
+
+
+def _pg_two_events(**lever):
+    c = _pg_coord(peak_guard_enabled=True, house_power_entity="sensor.house_power",
+                  main_fuse_amperes=16.0, main_fuse_phases=1, **lever)
+    c._on_power_event(_pg_event)
+    c._peak_guard._last_event = None  # past the throttle
+    c._guard_last_fold -= timedelta(seconds=_PG_SPACING + 1)
+    c._on_power_event(_pg_event)
+    return c
+
+
+_pg_on = _pg_two_events(ecl110_displace_set_topic="ecl110/displace/set")
+_pg_off = _pg_two_events()
+R.check(
+    "with a lever two over-fuse events engage the guard and the state flag the solver reads",
+    _pg_on._peak_guard.suppressing is True and _pg_on._current_state.peak_guard_active is True,
+    f"suppressing {_pg_on._peak_guard.suppressing}",
+)
+R.check(
+    "without a lever the same two events engage nothing and publish no suppression",
+    _pg_off._peak_guard.suppressing is False
+    and _pg_off._current_state.peak_guard_active is False
+    and not _pg_off._peak_guard.evidence,
+    f"suppressing {_pg_off._peak_guard.suppressing}, evidence {_pg_off._peak_guard.evidence}",
+)
+
+# The peak-tariff axis the registration reaches (D12): tariff {off, on} x
+# guard {off, on} x meter {absent, present} x lever {absent, present}, 16
+# rows. Each row runs the registration, then three over-fuse meter readings
+# delivered as live HA delivers them -- only to a registered listener -- and
+# one per-cycle tick. Every row: the capacity tracker observes the meter
+# exactly where the tariff is on (the listener's weighted fold where it is
+# registered, the tick everywhere), and a lever-less guard publishes nothing.
+_PG_TARIFF_KW = (6.5, 7.0, 6.0)
+
+
+def _pg_tariff_row(tariff, guard, meter, lever):
+    cfg = {"main_fuse_amperes": 16.0, "main_fuse_phases": 1}
+    if tariff:
+        cfg["peak_tariff_enabled"] = True
+    if meter:
+        cfg["house_power_entity"] = "sensor.house_power"
+    if lever:
+        cfg["ecl110_displace_set_topic"] = "ecl110/displace/set"
+    c = _pg_coord(peak_guard_enabled=guard, **cfg)
+    registered = len(_pg_listeners(c)) == 1
+    t = c._peak_tracker
+    before = t._window_samples
+    for kw in _PG_TARIFF_KW:
+        if registered:
+            c._peak_guard._last_event = None  # past the throttle
+            if c._guard_last_fold is not None:
+                c._guard_last_fold -= timedelta(seconds=_PG_SPACING + 1)
+            c._on_power_event(SimpleNamespace(data={"new_state": FakeState(str(kw * 1000), unit="W")}))
+    fed = t._window_samples - before
+    c._measured_house_power = 6.5 if meter else None
+    c._track_realised_peak()
+    ticked = t._window_samples - before - fed
+    return registered, fed, ticked, c._peak_guard.suppressing, c._current_state.peak_guard_active
+
+
+_pg_tariff_rows = {
+    (tn, gn, mn, ln): _pg_tariff_row(tn == "on", gn == "on", mn == "present", ln == "present")
+    for tn in ("off", "on") for gn in ("off", "on")
+    for mn in ("absent", "present") for ln in ("absent", "present")
+}
+_pg_tariff_wrong = []
+for (tn, gn, mn, ln), (reg, fed, ticked, sup, active) in _pg_tariff_rows.items():
+    want_reg = gn == "on" and mn == "present"
+    want_fed = len(_PG_TARIFF_KW) if want_reg and tn == "on" else 0
+    want_tick = 1 if tn == "on" else 0
+    want_sup = want_reg and ln == "present"
+    if (reg, fed, ticked, sup, active) != (want_reg, want_fed, want_tick, want_sup, want_sup):
+        _pg_tariff_wrong.append(((tn, gn, mn, ln), (reg, fed, ticked, sup, active)))
+R.check(
+    "over all 16 peak-tariff D12 rows the tracker observes the meter wherever the tariff is on, "
+    "the listener feeds it wherever a meter and the guard exist, and no lever-less row engages",
+    not _pg_tariff_wrong,
+    f"wrong rows ((tariff, guard, meter, lever), (registered, event samples, tick samples, "
+    f"suppressing, peak_guard_active)): {_pg_tariff_wrong}",
+)
+R.check(
+    "the reviewer's row (tariff on, guard on, meter present, no lever) keeps all three weighted "
+    "meter samples and publishes no suppression",
+    _pg_tariff_rows[("on", "on", "present", "absent")] == (True, 3, 1, False, False),
+    f"{_pg_tariff_rows[('on', 'on', 'present', 'absent')]}",
+)
+
+# A lever-less install still names why the guard stays dormant, once, at setup.
+_pg_log = []
+_pg_handler = logging.Handler()
+_pg_handler.emit = lambda rec: _pg_log.append(rec.getMessage())
+for _pg_name in ("heatpump_optimizer.power_guard", "custom_components.heatpump_optimizer.power_guard"):
+    logging.getLogger(_pg_name).addHandler(_pg_handler)
+try:
+    _pg_listeners(_pg_coord(peak_guard_enabled=True, house_power_entity="sensor.house_power"))
+finally:
+    for _pg_name in ("heatpump_optimizer.power_guard", "custom_components.heatpump_optimizer.power_guard"):
+        logging.getLogger(_pg_name).removeHandler(_pg_handler)
+R.check(
+    "a lever-less install with a meter registers and warns that the guard stays dormant",
+    any("nothing to hold back" in m and "stays dormant" in m for m in _pg_log),
+    f"log {_pg_log}",
+)
+
+# The pure guard: a lever-less GuardState reports no change on crossing
+# projections, so the coordinator neither publishes nor spawns a transition;
+# the same projections engage a guard with a lever (the null).
+_PG_T0 = datetime(2026, 1, 15, 7, 3, tzinfo=UTC)
+
+
+def _pg_changes(lever):
+    g = _pg_Guard(lever=lever)
+    return [g.update(_PG_T0 + timedelta(seconds=20 * i), "w", 9.0, 4.0, 0.0, floor_hold=False)
+            for i in range(3)], g.suppressing
+
+
+R.check(
+    "a GuardState built without the flag has a lever, so every direct user engages as before",
+    _pg_Guard().lever is True,
+)
+R.check(
+    "a lever-less guard reports no change and never engages on crossing projections",
+    _pg_changes(False) == ([False, False, False], False) and _pg_changes(True) == ([False, True, False], True),
+    f"lever-less {_pg_changes(False)}, with a lever {_pg_changes(True)}",
+)
 
 
 R.section("R11-SEAM-product-text: the diagnose button's refusal carries no worker text (#3798)")

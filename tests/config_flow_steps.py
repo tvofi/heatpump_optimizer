@@ -4757,6 +4757,9 @@ REGISTRY_SEED = {
     const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT,
     # A water space set-point reveals its lift and ceiling.
     const.CONF_SPACE_SETPOINT_UNIT: "flow",
+    # A heat-curve output is a peak-guard lever: it reveals the guard's two
+    # rows (R11-D12-peak-guard-lever).
+    const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl110/displace/set",
 }
 #: The render check's seed: a power switch also reveals the frost hold's two
 #: rows, and a mode select the no-cooling-circuit row. Kept apart, as the
@@ -4924,6 +4927,33 @@ async def registry_drives_every_page():
         "every field every page renders is a registry row for that page",
         not undeclared and not unrendered,
         f"rendered but not declared {undeclared}, declared but not rendered {unrendered}",
+    )
+
+    # R11-D12-peak-guard-lever: the guard's rows are offered only where it has
+    # a lever -- hot water in the plan or a heat-curve output -- read off the
+    # rendered page, one arm per lever and the lever-less null.
+    _pg_keys = {const.CONF_PEAK_GUARD_ENABLED, const.CONF_PEAK_GUARD_MARGIN_KW}
+    _pg_arms = {
+        "none": ({}, False),
+        "dhw": ({const.CONF_DHW_TANK_VOLUME: 200.0}, True),
+        "dhw_switched_off": ({const.CONF_DHW_ENABLED: False, const.CONF_DHW_TANK_VOLUME: 200.0}, False),
+        "ecl110_set": ({const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set"}, True),
+        "ecl110_legacy": ({const.CONF_ECL110_COMMAND_TOPIC: "ecl/cmd"}, True),
+        "curve_entity": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve"}, True),
+    }
+    _pg_wrong = {}
+    for _arm, (_seed, _want) in _pg_arms.items():
+        _shown = rendered_keys(
+            await bare_options(_seed).async_step_grid_connection(None)
+        )
+        if (_pg_keys <= _shown) is not _want or (_pg_keys & _shown and not _want):
+            _pg_wrong[_arm] = sorted(_pg_keys & _shown)
+    check(
+        "registry",
+        "happy",
+        "the peak guard's rows render only where the guard has a lever",
+        not _pg_wrong,
+        f"wrong arms (arm: guard rows shown): {_pg_wrong}",
     )
 
     # The clearable roster. At the merge base this was a hand-kept tuple that

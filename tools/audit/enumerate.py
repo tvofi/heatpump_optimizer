@@ -714,7 +714,7 @@ def si_render(table, spec):
     g = {s: any(table[(s, l)] for l in levels) for s, _ in table}
     h = {l: any(table[(s, l)] for s in g) for l in levels}
     if any(v != (g[s] and h[l]) for (s, l), v in table.items()):
-        raise Refuse("not separable into axes and control surface: the control level it needs depends on the axes")
+        return si_render_either(table, spec)
     true = [s for s in g if g[s]]
     m = [s for s in true if not any(t < s for t in true)]
     if len(m) > 1 and not (len(m) == 2 and all(len(s) == 1 for s in m)):
@@ -737,6 +737,19 @@ def si_render(table, spec):
     cells["control"] = ("yes" if len(ok) == len(levels) else "not with " + " or ".join(l for l in levels if not h[l]) if h.get(SI_NONE)
                         else "needs " + " or ".join(ok))
     return cells
+
+
+def si_render_either(table, spec):
+    """R1's one non-separable form: one axis OR some control levels (the peak guard's lever, a
+    hot-water tank or a heat-curve entity), read `needs X or L` in that column and the control's."""
+    ids, levels = [a["id"] for a in spec["axes"]], list(spec["levels"])
+    alone = [l for l in levels if table[(frozenset(), l)]]
+    axis = [a for a in ids if len(alone) < len(levels) > 0 < len(alone)
+            and all(v == (a in s or l in alone) for (s, l), v in table.items())]
+    if not axis:
+        raise Refuse("not separable into axes and control surface: the control level it needs depends on the axes")
+    either = " or ".join([spec["axes"][ids.index(axis[0])]["needs"], *alone])
+    return {**{a: "yes" for a in ids}, axis[0]: f"needs {either}", "control": f"needs {either}"}
 
 
 def si_row(gate, spec, row):
@@ -1083,6 +1096,8 @@ def si_self_test(arm):
     arm("si a flipped predicate moves its cell", row(lambda c: bool(c.get("y"))), {**yes, "y": "needs Y"})
     arm("si a level gate reads needs that level", row(lambda c: bool(c.get("s"))), {**yes, "control": "needs sw"})
     arm("si a gate false at one level but none reads `not with`", row(lambda c: not c.get("s")), {**yes, "control": "not with sw"})
+    arm("si an axis OR a level reads `needs X or sw` in that column and the control's",
+        row(lambda c: bool(c.get("x") or c.get("s"))), {**yes, "x": "needs X or sw", "control": "needs X or sw"})
     for label, g in (("an XOR (not monotone)", lambda c: bool(c.get("x")) != bool(c.get("y"))),
                      ("a three-way OR", lambda c: bool(c.get("x") or c.get("y") or c.get("z"))),
                      ("an (X and Y) or Z", lambda c: bool((c.get("x") and c.get("y")) or c.get("z"))),

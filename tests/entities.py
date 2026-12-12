@@ -10736,6 +10736,18 @@ for _lang, _texts in (("strings", strings), *files.items()):
         == {"observe", "control"}
         and "disinfection_control_needs_entity" in _texts["options"]["error"],
     )
+# R11-D12-peak-guard-lever: the guard's two levers each act under a condition,
+# and its row is offered only where one exists. Read language-free: every
+# catalogue names the curve lever's output (its ECL110 topic) and carries
+# strings.json's sentence count. The pre-fix text did neither.
+_pg_src = strings["options"]["step"]["grid_connection"]["data_description"]["peak_guard_enabled"]
+for _lang, _texts in (("strings", strings), *files.items()):
+    _pg_text = _texts["options"]["step"]["grid_connection"]["data_description"]["peak_guard_enabled"]
+    R.check(
+        f"{_lang}: the peak guard's description states each lever's condition",
+        "ECL110" in _pg_text and _pg_text.count(". ") == _pg_src.count(". "),
+        _pg_text[:120],
+    )
 
 base_keys = all_keys(strings)
 for name, data in files.items():
@@ -46351,7 +46363,7 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,
         ("coordinator.py", "_async_load_manual_plan"): 1,
         ("coordinator.py", "_async_load_thermal_learning"): 1,
-        ("coordinator.py", "_async_setup_peak_guard"): 1,
+        ("power_guard.py", "warn_if_dormant"): 1,
         ("coordinator.py", "async_restore_learned_snapshot"): 1,
         # R10-FACTORY-RESET: one line per reset the user asked for, applied
         # or refused by Home Assistant's unload.

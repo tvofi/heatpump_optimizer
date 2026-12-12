@@ -3533,7 +3533,8 @@ def _lrn_pin_cd6eee1c():
 
 # _on_power_event: the meter listener's weighted fold and the guard's billed line.
 def _lrn_power(tariff, events, peaks=()):
-    c = _lrn_coord()
+    # The ECL110 /set topic is the guard's lever (R11-D12-peak-guard-lever).
+    c = _lrn_coord(ecl110_displace_set_topic="ecl110/displace/set")
     t0 = datetime(2026, 7, 15, 12, 0, tzinfo=timezone.utc)
     tracker = tariff_mod.PeakTracker()
     if peaks:

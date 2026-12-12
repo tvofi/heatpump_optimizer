@@ -19797,7 +19797,7 @@ def _listeners(coord):
 _c = _t2_coord(
     peak_guard_enabled=True,
     house_power_entity="sensor.house_power",
-    heat_pump_power_entity="sensor.hp_power",
+    heat_pump_power_entity="sensor.hp_power", ecl110_displace_set_topic="ecl110/displace/set",  # a lever (R11-D12-peak-guard-lever)
 )
 _regs = _listeners(_c)
 R.check(
@@ -19806,7 +19806,7 @@ R.check(
     f"got {[e for e, _ in _regs]}",
 )
 _regs = _listeners(
-    _t2_coord(peak_guard_enabled=True, heat_pump_power_entity="sensor.hp_power")
+    _t2_coord(peak_guard_enabled=True, heat_pump_power_entity="sensor.hp_power", ecl110_displace_set_topic="ecl110/displace/set")
 )
 R.check(
     "without a house meter it falls back to the heat pump's own",
@@ -19832,7 +19832,7 @@ _c = _t2_coord(
     peak_guard_enabled=True,
     house_power_entity="sensor.house_power",
     main_fuse_amperes=16.0,
-    main_fuse_phases=1,
+    main_fuse_phases=1, ecl110_displace_set_topic="ecl110/displace/set",
 )
 _ev = _NS(data={"new_state": FakeState("6500", unit="W")})
 _c._on_power_event(_ev)
@@ -19886,7 +19886,7 @@ R.check(
 
 _c2 = _t2_coord(
     peak_guard_enabled=True,
-    house_power_entity="sensor.house_power",
+    house_power_entity="sensor.house_power", ecl110_displace_set_topic="ecl110/displace/set",
 )
 _c2._on_power_event(_ev)
 R.check(
@@ -20034,7 +20034,7 @@ def _guard_after_two_events(fixed_now, kw_state="8000"):
 
     c = _t2_coord(
         states={"sensor.house_power": FakeState(kw_state, unit="W")},
-        **_mask_tariff,
+        **_mask_tariff, ecl110_displace_set_topic="ecl110/displace/set",
     )
     c._peak_tracker.month = fixed_now.strftime("%Y-%m")
     c._peak_tracker.peaks = [5.0, 5.0, 5.0]
@@ -86892,7 +86892,7 @@ def _ls_guard_coord():
         "tibber_token": "x", "weather_entity": "weather.home",
         "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
         "peak_guard_enabled": True, "house_power_entity": "sensor.house_power",
-        "main_fuse_amperes": 16.0, "main_fuse_phases": 1,
+        "main_fuse_amperes": 16.0, "main_fuse_phases": 1, "ecl110_displace_set_topic": "ecl110/displace/set",
     }))
 
 
