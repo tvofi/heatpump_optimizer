@@ -1011,6 +1011,7 @@ CONF_DHW_INLET_SEASONAL_AMPLITUDE: Final = "dhw_inlet_seasonal_amplitude"
 DEFAULT_DHW_INLET_SEASONAL_AMPLITUDE: Final = 0.0
 CONF_DHW_INLET_ENTITY: Final = "dhw_inlet_entity"  # live sensor wins over model
 CONF_TANK_ROOM_TEMP: Final = "tank_room_temperature"  # °C air every storage tank loses heat to
+CONF_BUFFER_ROOM_TEMP_ENTITY: Final = "buffer_room_temp_entity"  # live air around the buffer wins over the number
 #: Fraction of drain heat a greywater recovery unit returns to the inlet.
 CONF_GREYWATER_RECOVERY: Final = "greywater_recovery_effectiveness"
 DEFAULT_GREYWATER_RECOVERY: Final = 0.0
@@ -1822,6 +1823,7 @@ SERVICE_SET_BOOST: Final = "set_boost"
 # The buffer tank key is defined after the staleness table above, so its age
 # limit is registered here rather than inline.
 INPUT_MAX_AGE_MINUTES[CONF_BUFFER_TANK_TEMP_ENTITY] = QUIET_STORE_MAX_AGE_MINUTES
+INPUT_MAX_AGE_MINUTES[CONF_BUFFER_ROOM_TEMP_ENTITY] = QUIET_STORE_MAX_AGE_MINUTES  # quiet air; stale: the number
 INPUT_MAX_AGE_MINUTES[CONF_PV_PRODUCTION_ENTITY] = 30.0
 # Matches the indoor sensor: it is the same kind of measurement, read on the
 # same cycle. A key missing from this table gets no age limit at all, which
@@ -1970,6 +1972,7 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
     CONF_INDOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
     CONF_LOWER_FLOOR_TEMP_ENTITY: ROOM_AIR_RANGE_C,
     CONF_OUTDOOR_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,
+    CONF_BUFFER_ROOM_TEMP_ENTITY: OUTDOOR_AIR_RANGE_C,  # an outdoor buffer's air is outdoor air
     CONF_DHW_TEMP_ENTITY: WATER_RANGE_C,
     CONF_FLOOR_RETURN_TEMP_ENTITY: FLOOR_WATER_RANGE_C,
     CONF_BUFFER_TANK_TEMP_ENTITY: WATER_RANGE_C,

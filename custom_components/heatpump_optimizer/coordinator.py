@@ -105,6 +105,7 @@ from .const import (
     CONF_FLOOR_RETURN_TEMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET_ENTITY,
+    CONF_BUFFER_ROOM_TEMP_ENTITY,
     CONF_DHW_TEMP_ENTITY,
     CONF_DHW_DISINFECTION_SWITCH_ENTITY,
     CONF_DHW_SCHEDULE_ENABLED,
@@ -2919,6 +2920,18 @@ def _dhw_inlet_c(hass: HomeAssistant, entity_id: Any) -> float | None:
     return value if value is not None and -5.0 <= value <= 35.0 else None
 
 
+def _live_sensor_fields(hass: HomeAssistant, config: EntryConfig, params: ThermalParameters, now: datetime) -> dict[str, Any]:
+    """The model's live-sensor corrections, each falling back to its configured value, never a guess.
+
+    The inlet probe wins over the seasonal model (amplitude zero: the configured mean); the
+    buffer-room probe, read under the staleness rules, over ``None`` (``buffer_room_temp``'s tank room).
+    """
+    inlet = _dhw_inlet_c(hass, config.dhw_inlet_entity)
+    room = entry_reader(hass, config, now=dt_util.utcnow).read(CONF_BUFFER_ROOM_TEMP_ENTITY)
+    return {"dhw_inlet_current": params.seasonal_inlet_temp(now.timetuple().tm_yday) if inlet is None else inlet,
+            "buffer_room_current": room.value if room.ok else None}
+
+
 def _unit_scale_of(state: Any, attribute: str, table: dict[Any, float]) -> float:
     """Factor converting a weather entity's ``attribute`` unit to the model's.
 
@@ -4292,11 +4305,6 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         aperture_on = ctx._config.solar_aperture_learning_enabled
         gains_on = ctx._config.internal_gains_learning_enabled
-        # The inlet: live sensor wins, then the seasonal model, whose
-        # default amplitude of zero keeps it at the configured mean.
-        inlet = _dhw_inlet_c(self.hass, ctx._config.dhw_inlet_entity)
-        if inlet is None:
-            inlet = ctx._thermal_params.seasonal_inlet_temp(now.timetuple().tm_yday)
         return {
             "solar_aperture_scale": (
                 float(self._solar_aperture["scale"])
@@ -4309,7 +4317,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 if gains_on and self._internal_gains_profile is not None
                 else None
             ),
-            "dhw_inlet_current": inlet,
+            **_live_sensor_fields(self.hass, ctx._config, ctx._thermal_params, now),
             # #1067: what a direct plant's priced flow is read against (inert off).
             "flow_curve_bias": self._flow_bias.bias_k,
             "flow_curve_indoor_target": self.target_temperature,
@@ -5565,7 +5573,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         dt_h = utc_elapsed_seconds(now, previous_time) / 3600.0
         fold = fold_buffer_cooling(
             self._buffer_cooling_rate, previous_temp, buffer_temp, dt_h, self._buffer_cooling_bounds(),
-            getattr(self, "_ctx", self)._thermal_params.tank_room_temp)
+            getattr(self, "_ctx", self)._thermal_params.buffer_room_temp)
         if fold is None:
             return
         observed, rate = fold

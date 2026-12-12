@@ -950,10 +950,12 @@
           "plant_room": {
             "name": "Huone, jossa varaajat sijaitsevat",
             "data": {
-              "tank_room_temperature": "Varaajahuoneen lämpötila"
+              "tank_room_temperature": "Varaajahuoneen lämpötila",
+              "buffer_room_temp_entity": "Puskurivaraajan ympäristön lämpötila-anturi (valinnainen)"
             },
             "data_description": {
-              "tank_room_temperature": "Varastovaraajien (käyttövesi, puskuri, puu ja yhdistelmä) ympärillä olevan ilman keskilämpötila, johon ne menettävät seisontalämpöä. Pidä 20 °C sisätiloissa oleville varaajille; aseta lämmittämättömän kellarin, autotallin tai ulkorakennuksen vuosikeskiarvo, jos varaajasi ovat siellä."
+              "tank_room_temperature": "Varastovaraajien (käyttövesi, puskuri, puu ja yhdistelmä) ympärillä olevan ilman keskilämpötila, johon ne menettävät seisontalämpöä. Pidä 20 °C sisätiloissa oleville varaajille; aseta lämmittämättömän kellarin, autotallin tai ulkorakennuksen vuosikeskiarvo, jos varaajasi ovat siellä.",
+              "buffer_room_temp_entity": "Lämpötila-anturi puskurivaraajaa ympäröivässä ilmassa, ulkona tai lämmittämättömässä tilassa olevaa puskuria varten. Kun se on asetettu, sen ajantasainen lukema korvaa yllä olevan varaajahuoneen lämpötilan vain puskurille (ja yhdistelmävaraajalle, joka on puskuri); kun lukema ei ole saatavilla tai on vanhentunut, käytetään yllä olevaa lukua. Käyttövesi- ja puuvaraajat käyttävät edelleen lukua."
             }
           },
           "combi": {

@@ -118,7 +118,7 @@ def single_valve_rates(
     c_buf = buffer_capacity(p)
     flow_set = valve_flow_set(p, valve_target, outdoor_temp, u_eff, ua)
     q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
-        T_buf - p.tank_room_temp
+        T_buf - p.buffer_room_temp
     )
     source_kw: Any = 0.0
     lifted = source_active(source)
@@ -279,7 +279,7 @@ def valve_charge_demand(
     tank = state.buffer_tank_temperature
     goal = valve_hold_temperature(
         model, state, need_kw, outdoor_temp, wind_speed, precipitation)
-    loss = p.buffer_tank_heat_loss_coefficient * (tank - p.tank_room_temp)
+    loss = p.buffer_tank_heat_loss_coefficient * (tank - p.buffer_room_temp)
     return (
         _circuit_draw(circuits, tank) + loss
         + buffer_capacity(p) * (goal - tank) / dt_hours

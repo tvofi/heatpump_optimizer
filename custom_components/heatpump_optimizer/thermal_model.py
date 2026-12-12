@@ -137,10 +137,6 @@ _LOGGER = logging.getLogger(__name__)
 # re-exported here so the many uses below read unchanged.
 WATER_SPECIFIC_HEAT: float = _WATER_SPECIFIC_HEAT
 
-# The storage tanks' room when the entry names none; every standing loss is taken
-# against ``ThermalParameters.tank_room_temp`` (#1741), which defaults to it.
-TANK_ROOM_AMBIENT_TEMP: float = DEFAULT_TANK_ROOM_TEMP
-
 # Physical floor for the thermal-mass stores the per-step model divides by.
 # 0.1 kWh/°C is about 90 litres of water — already implausibly small for a
 # room, a slab or a floor; anything below it is a typo or a bad service
@@ -520,7 +516,8 @@ class ThermalParameters:
     # The cold-water inlet (annual mean): the one default `from_config` and
     # the options flow also read, so moving it moves every site at once.
     dhw_inlet_temp: float = DEFAULT_DHW_INLET_TEMP  # °C
-    tank_room_temp: float = TANK_ROOM_AMBIENT_TEMP  # °C air every tank loses standby heat to
+    tank_room_temp: float = DEFAULT_TANK_ROOM_TEMP  # °C air every tank loses standby heat to (#1741)
+    buffer_room_current: float | None = None  # °C, this cycle's buffer-room probe; read ``buffer_room_temp``
     #: Seasonal swing amplitude, °C; 0 keeps the inlet constant year-round.
     dhw_inlet_seasonal_amplitude: float = 0.0
     #: The inlet the coordinator resolved for "now" (live sensor, or the
@@ -810,6 +807,11 @@ class ThermalParameters:
         value = rate * self.dhw_tank_thermal_mass / DHW_COOLING_REFERENCE_DELTA
         self._dhw_ua_cache = (key, value)
         return value
+
+    @property
+    def buffer_room_temp(self) -> float:
+        """The air the buffer (and a combi store, which is it) loses heat to: its probe, else the tank room, °C."""
+        return self.tank_room_temp if self.buffer_room_current is None else self.buffer_room_current
 
     @property
     def dhw_inlet_reference(self) -> float:
@@ -2098,8 +2100,8 @@ class DhwStore:
     effectiveness: float
     inlet_c: float
     combi: bool
-    #: The air the store stands in, °C (``ThermalParameters.tank_room_temp``).
-    ambient_c: float = TANK_ROOM_AMBIENT_TEMP
+    #: The air the store stands in, °C (``tank_room_temp``; a combi store's is ``buffer_room_temp``).
+    ambient_c: float = DEFAULT_TANK_ROOM_TEMP
 
     def store_temp_for_tap(self, tap_c: float) -> float:
         """The store temperature at which the tap delivers ``tap_c``."""
@@ -2147,7 +2149,7 @@ def dhw_store_of(p: ThermalParameters) -> DhwStore:
         buffer_capacity(p), p.buffer_tank_heat_loss_coefficient,
         p.buffer_store_volume, min(p.dhw_max_temp, p.buffer_max_temp),
         min(p.dhw_hard_max_temp, p.buffer_max_temp), eps,
-        p.dhw_inlet_reference, True, p.tank_room_temp,
+        p.dhw_inlet_reference, True, p.buffer_room_temp,
     )
 
 
@@ -3834,7 +3836,7 @@ class ThermalModel:
         rad_fraction = p.radiator_power_fraction
 
         # Buffer tank loss to the room it stands in
-        q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - p.tank_room_temp)
+        q_buf_loss = p.buffer_tank_heat_loss_coefficient * (T_buf - p.buffer_room_temp)
 
         # A priced second source's share of each circuit (R11-OUTSIDE-HYBRID-SOURCE).
         src_rad = src_floor = 0.0
@@ -4526,7 +4528,7 @@ class ThermalModel:
                 if p.two_zone_enabled:
                     u_upper, u_lower = u_first, u_second
                     q_buf_loss = p.buffer_tank_heat_loss_coefficient * (
-                        T_buf - p.tank_room_temp
+                        T_buf - p.buffer_room_temp
                     )
                     # COP: only the flow-temp correction varies per element
                     # (the scalar law is _batch_cop's); the draws' heat per

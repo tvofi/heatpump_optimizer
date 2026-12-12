@@ -1371,7 +1371,7 @@ def _thermostat_demand(
         )
     if p.two_zone_enabled:
         need += p.buffer_tank_heat_loss_coefficient * max(
-            0.0, state.buffer_tank_temperature - p.tank_room_temp
+            0.0, state.buffer_tank_temperature - p.buffer_room_temp
         )
     return need
 
@@ -3841,7 +3841,7 @@ class HeatPumpOptimizer:
             solar_mean,
         )
         return stored_heat_survival(
-            params.buffer_tank_heat_loss_coefficient, float(cap), demand, params.tank_room_temp,
+            params.buffer_tank_heat_loss_coefficient, float(cap), demand, params.buffer_room_temp,
         )
 
     def _terminal_cost(
@@ -6269,7 +6269,7 @@ class HeatPumpOptimizer:
                 out_mean, "buffer", store_temp=temp, humidity=humidity
             )
             heat: float = delivered_heat_kw(p, cop, p.max_electrical_power)
-            return heat - q_house - ua_tank * max(0.0, temp - p.tank_room_temp)
+            return heat - q_house - ua_tank * max(0.0, temp - p.buffer_room_temp)
 
         if net(hi) > 0.0:
             return hi

@@ -10342,6 +10342,7 @@ runtime_only = {
     "defrost_derate",           # learned per temperature/humidity bucket
     "ambient_humidity",         # current conditions, set per update
     "dhw_inlet_current",        # resolved per solve: live sensor or season
+    "buffer_room_current",      # resolved per refresh: the buffer-room sensor, else None
     "dhw_window_ready_energy",  # learned per-window quantiles, set per solve
     "dhw_legionella_price_ceiling",  # from the price prior, set per solve
     "dhw_ready_margin_c",       # #11 feedback, set per solve from events
@@ -12611,7 +12612,7 @@ _cg_net = (_ct_tm.combi_space_net_kw(_ct_s, [50.0, 50.0], [0.0], 0.0)
 R.check(
     "combi_space_net_kw: a zero-length step books the standing loss and no gain, a finite series",
     _cg_net is not None and bool(np.all(np.isfinite(_cg_net)))
-    and abs(float(_cg_net[0]) - _ct_s.ua_kw_per_c * (50.0 - _ct_tm.TANK_ROOM_AMBIENT_TEMP)) < 1e-12,
+    and abs(float(_cg_net[0]) - _ct_s.ua_kw_per_c * (50.0 - _ct_tm.DEFAULT_TANK_ROOM_TEMP)) < 1e-12,
     f"net {_cg_net}",
 )
 
@@ -24873,6 +24874,7 @@ _r10st_same = {
         "external_heat_entity", "solar_radiation_entity"), "fails safe"),
     # A silent meter leaves step 0 on the PV forecast (D1-s2-02): fails safe.
     "pv_production_entity": "fails safe",
+    "buffer_room_temp_entity": "fails safe",  # stale: the configured tank-room number
 }
 _r10st_poll = _r9f41_const.INPUT_MAX_AGE_MINUTES
 _r10st_change = getattr(_r9f41_const, "INPUT_ON_CHANGE_MAX_AGE_MINUTES", {})
@@ -29957,7 +29959,7 @@ R.check(
 
 # R6-D2-02: the inlet floor must not manufacture heat above the tank's
 # surroundings. The floor is a lower bound, and the tank stands in a room at
-# TANK_ROOM_AMBIENT_TEMP (20 °C); a configured or sensor-supplied inlet reference
+# DEFAULT_TANK_ROOM_TEMP (20 °C); a configured or sensor-supplied inlet reference
 # above that room turns the bound into a source that pins the tank at the
 # inlet and books the fabricated heat on _step_dhw_floor_injected. The floor
 # belongs at min(inlet_reference, ambient), where an unheated tank settles of
@@ -65359,10 +65361,8 @@ R.check(
 # are equivalent are recorded under `survivor_triage` in
 # tests/mutation_budgets.json instead.
 from heatpump_optimizer.const import (  # noqa: E402
+    DEFAULT_TANK_ROOM_TEMP as _R7PIN_AMBIENT,
     DHW_COOLING_REFERENCE_DELTA as _R7PIN_REF_DELTA,
-)
-from heatpump_optimizer.thermal_model import (  # noqa: E402
-    TANK_ROOM_AMBIENT_TEMP as _R7PIN_AMBIENT,
 )
 
 # `async_load_profile` restores a stored pooled profile only when it is a

@@ -950,10 +950,12 @@
           "plant_room": {
             "name": "Room the tanks stand in",
             "data": {
-              "tank_room_temperature": "Tank room temperature"
+              "tank_room_temperature": "Tank room temperature",
+              "buffer_room_temp_entity": "Buffer room temperature sensor (optional)"
             },
             "data_description": {
-              "tank_room_temperature": "Average air temperature around the storage tanks (hot water, buffer, wood and combi alike), which they lose standing heat to. Keep 20 °C for tanks indoors; set the yearly average of an unheated cellar, garage or outbuilding where yours stand there."
+              "tank_room_temperature": "Average air temperature around the storage tanks (hot water, buffer, wood and combi alike), which they lose standing heat to. Keep 20 °C for tanks indoors; set the yearly average of an unheated cellar, garage or outbuilding where yours stand there.",
+              "buffer_room_temp_entity": "A temperature sensor in the air around the buffer tank, for a buffer outdoors or in an unheated space. When set, its live reading replaces the tank room temperature above for the buffer (and a combi tank, which is the buffer) only; while it is unavailable or stale, the number above is used. Hot water and wood tanks keep the number."
             }
           },
           "combi": {

@@ -24,12 +24,22 @@ from harness import FakeHass, FakeState, Results, UTC, minutes_ago
 from plants import _ct_params, _t2_coord
 from profiles import solve_inputs
 
+from heatpump_optimizer import config_flow as _br_cf
+from heatpump_optimizer import const as _br_const
+from heatpump_optimizer import entry_config as _br_ec
+
+
 from homeassistant.util import dt as _wp_dt
 
 from heatpump_optimizer import const as _in_const
 from heatpump_optimizer import external_heat as _wp_eh
 from heatpump_optimizer import flow_meter as _in
 from heatpump_optimizer import heat_energy
+from heatpump_optimizer.coordinator import _live_sensor_fields as _br_live
+from heatpump_optimizer.thermal_model import ThermalParameters as _BrTP
+from homeassistant.util import dt as _br_dt
+
+
 from heatpump_optimizer import pump_mode
 from heatpump_optimizer.external_heat import ExternalHeatConfig, ExternalHeatDetector, ExternalHeatObservation
 from heatpump_optimizer.pump_signals import PumpElectricHeat, PumpSignals
@@ -298,6 +308,25 @@ R.check(
     _cr_p_on.get("combi_dhw_fraction") == 0.25 and _cr_p_off.get("combi_dhw_fraction", 0.0) is None,
     f"{_cr_p_on.get('combi_dhw_fraction', 'absent')} {_cr_p_off.get('combi_dhw_fraction', 'absent')}",
 )
+
+
+R.section("the buffer-room sensor at the edge: options field, entry slot, live read (R11-D12-tank-ambient-entity)")
+
+# The sensor's model effects are tests/features_model.py's section of the same
+# group; here, the options flow offers it, the entry parses it, and the live
+# resolver hands its reading beside the inlet's.
+_br_lf = _br_live(FakeHass({"sensor.r": FakeState("4.0", unit="°C")}), _br_ec.EntryConfig.from_mapping(
+    {_br_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.r"}), _BrTP(), _br_dt.now())
+R.check("the live-sensor resolver returns the probe beside the inlet's configured mean (10 °C, no inlet probe)",
+        _br_lf == {"dhw_inlet_current": 10.0, "buffer_room_current": 4.0}, f"{_br_lf}")
+_br_slot = (_br_ec.EntryConfig.from_mapping({_br_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.r"}).buffer_room_temp_entity,
+            _br_ec.EntryConfig.from_mapping({}).buffer_room_temp_entity)
+R.check("the entry parses the sensor as an entity slot: its id, and unset when absent",
+        _br_slot == ("sensor.r", None), f"{_br_slot}")
+_br_rfield = [(f.step, f.group, f.default) for f in _br_cf._OPTION_FIELDS
+              if f.key == _br_const.CONF_BUFFER_ROOM_TEMP_ENTITY]
+R.check("the options flow offers the sensor once, beside the tank-room number on the heat-storage page",
+        _br_rfield == [("building", "plant_room", _br_cf._STORED)], f"{_br_rfield}")
 
 
 # --- R11-D12-no-indoor-house: with no indoor reading, what the house is ------

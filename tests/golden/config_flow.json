@@ -1036,6 +1036,7 @@
  },
  "_seed": {
   "away_presence_entity": "sensor.seed_away_presence_entity",
+  "buffer_room_temp_entity": "sensor.seed_buffer_room_temp_entity",
   "buffer_tank": true,
   "buffer_tank_temp_entity": "sensor.seed_buffer_tank_temp_entity",
   "building_preset_enabled": true,
@@ -1318,6 +1319,14 @@
     },
     "default": null,
     "fields": {
+     "buffer_room_temp_entity": {
+      "config": {
+       "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+      },
+      "default": "'sensor.seed_buffer_room_temp_entity'",
+      "required": "Optional",
+      "selector": "EntitySelector"
+     },
      "tank_room_temperature": {
       "config": {
        "max": "35",
@@ -4341,6 +4350,14 @@
    },
    "default": null,
    "fields": {
+    "buffer_room_temp_entity": {
+     "config": {
+      "filter": "[{'domain': ['sensor'], 'device_class': ['temperature']}]"
+     },
+     "default": null,
+     "required": "Optional",
+     "selector": "EntitySelector"
+    },
     "tank_room_temperature": {
      "config": {
       "max": "35",

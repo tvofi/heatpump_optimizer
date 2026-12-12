@@ -35,7 +35,7 @@ from unittest import mock
 
 import numpy as np
 
-from harness import FakeEntry, FakeHass, Results
+from harness import FakeEntry, FakeHass, FakeState, Results
 
 from heatpump_optimizer import const as _tr_const
 from heatpump_optimizer import config_flow as _tr_cf
@@ -1331,6 +1331,10 @@ _TR_PKG = Path(_cm_law.__file__).parent
 
 
 def _tr_params(room, **fields):
+    """The parameters at ``room``: the number option (None: unset), or ``("probe", °C)``,
+    the buffer-room sensor's live reading over the unset number (R11-D12-tank-ambient-entity)."""
+    if isinstance(room, tuple):
+        return replace(_tr_params(None, **fields), buffer_room_current=room[1])
     config = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
     return replace(_CmTP.from_config(config), **fields)
 
@@ -1346,7 +1350,7 @@ def _tr_readers():
                 if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     walk(child, scope + (child.name,))
                     continue
-                if isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c") \
+                if isinstance(child, ast.Attribute) and child.attr in ("tank_room_temp", "ambient_c", "buffer_room_temp") \
                         and isinstance(child.ctx, ast.Load):
                     found.add((path.stem, ".".join(s for s in scope if not s.startswith("<"))))
                 walk(child, scope)
@@ -1364,9 +1368,8 @@ def _tr_fixed_ambients():
     return counts
 
 
-R.check("the fixed ambient names survive only as the default's definition and the two dataclass defaults",
-        _tr_fixed_ambients() == {("const", "DHW_COOLING_REFERENCE_AMBIENT_TEMP"): 3,
-                                 ("thermal_model", "TANK_ROOM_AMBIENT_TEMP"): 3},
+R.check("the fixed ambient name survives only as the default's definition, its delta and its alias",
+        _tr_fixed_ambients() == {("const", "DHW_COOLING_REFERENCE_AMBIENT_TEMP"): 3},
         f"{_tr_fixed_ambients()}")
 
 _tr_p = {r: _tr_params(r) for r in _TR_ROOMS}
@@ -1544,21 +1547,32 @@ def _tr_baseline(room):
                                            np.zeros(n), np.zeros(n), np.zeros(n))[0]
 
 
+def _tr_coord(room, entry_id, probe=None, **options):
+    """A coordinator at ``room`` (as ``_tr_params``), its live corrections read once; ``probe``
+    overrides the buffer-room sensor's state (a ``FakeState``), configured whenever one is given."""
+    hass, opts = FakeHass(), dict(options)
+    if isinstance(room, tuple):
+        room, probe = None, FakeState(str(room[1]), unit="°C")
+    if probe is not None:
+        hass.states.set("sensor.buffer_room", probe)
+        opts[_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY] = "sensor.buffer_room"
+    if room is not None:
+        opts[_tr_const.CONF_TANK_ROOM_TEMP] = room
+    coord = Coord(hass, FakeEntry(data={"indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor"},
+                                  options=opts, entry_id=entry_id))
+    coord._refresh_model_corrections()
+    return coord
+
+
 def _tr_sweep(room):
-    opts = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
-    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
-                                              "outdoor_temp_entity": "sensor.outdoor"},
-                                        options=opts, entry_id=f"trs{room}"))
+    coord = _tr_coord(room, f"trs{room}")
     coord._thermal_params.dhw_enabled = True
     coord._prices = [{"total": 1.0}] * 24
     return [c["cost_per_day"] for c in coord._dhw_setpoint_sweep()["candidates"]]
 
 
 def _tr_buffer_learn(room):
-    opts = {} if room is None else {_tr_const.CONF_TANK_ROOM_TEMP: room}
-    coord = Coord(FakeHass(), FakeEntry(data={"indoor_temp_entity": "sensor.indoor",
-                                              "outdoor_temp_entity": "sensor.outdoor"},
-                                        options=opts, entry_id=f"trb{room}"))
+    coord = _tr_coord(room, f"trb{room}")
     rates = []
     coord._buffer_cooling_bounds = lambda: (0.0, 1e9)
     coord._apply_buffer_cooling_rate = rates.append
@@ -1582,6 +1596,7 @@ def _tr_buffer_learn(room):
 
 _TR_DRIVERS = {
     # (module, reader): (driver(room), "colder must": "less" | "more" | "differ")
+    ("thermal_model", "ThermalParameters.buffer_room_temp"): (lambda r: _tr_params(r).buffer_room_temp, "less"),
     ("thermal_model", "dhw_store_of"): (lambda r: _tr_tm.dhw_store_of(_tr_params(r)).ambient_c, "less"),
     ("thermal_model", "combi_space_net_kw"): (
         lambda r: _tr_tm.combi_space_net_kw(_tr_combi[r], [50.0, 50.0], [0.0], 0.25)[0], "more"),
@@ -1746,6 +1761,198 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
         _tr_bad[_tr_k] = _tr_got[_tr_k]
 R.check("every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)",
         not _tr_bad, f"{_tr_bad}")
+
+R.section("the buffer's room follows an optional sensor, the number its fallback (R11-D12-tank-ambient-entity)")
+
+# One optional entity, ``buffer_room_temp_entity``, reads the air around the
+# buffer tank each refresh (``_live_sensor_fields``); ``buffer_room_temp`` is
+# that reading, else the tank-room number. The buffer and a combi store (which
+# is the buffer) follow it; the separate hot-water tank and the wood tank keep
+# the number. Every reader the AST census enumerates is driven again with the
+# probe live and the number unset: those reading ``buffer_room_temp`` (all but
+# the hot-water, wood and separate-store drivers) move as the number does; the
+# rest are bitwise inert. A probe reading the number's own 20 °C is the null
+# control, bitwise equal to no probe for every reader.
+_TR_PROBE8, _TR_PROBE20 = ("probe", 8.0), ("probe", 20.0)
+_TR_FOLLOWS = {
+    ("thermal_model", "ThermalParameters.buffer_room_temp"),
+    ("thermal_model", "combi_space_net_kw"),
+    ("valve_store", "single_valve_rates"),
+    ("valve_store", "valve_charge_demand"),
+    ("thermal_model", "ThermalModel._simulate_step_two_zone"),
+    ("thermal_model", "ThermalModel.simulate_trajectory_batch"),
+    ("optimizer", "_thermostat_demand"),
+    ("optimizer", "HeatPumpOptimizer._buffer_survival"),
+    ("optimizer", "HeatPumpOptimizer._buffer_charge_ceiling.net"),
+    ("sysid", "_held_state"),
+    ("coordinator", "HeatPumpOptimizerCoordinator._async_learn_buffer_cooling"),
+}
+for _tr_r in (_TR_PROBE8, _TR_PROBE20):
+    _tr_p[_tr_r] = _tr_params(_tr_r)
+    _tr_combi[_tr_r] = _tr_tm.dhw_store_of(_tr_params(_tr_r, **_TR_PLANTS["two zones, valve, combi"]))
+    _tr_walks.update({(_tr_r, k): _tr_walk(_tr_r, k) for k in _TR_PLANTS})
+_tr_pgot = {k: (d(_TR_PROBE20), d(_TR_PROBE8)) for k, (d, _w) in _TR_DRIVERS.items()}
+_tr_pbad = {}
+for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
+    _tr_unset, _tr_20, _tr_8 = _tr_got[_tr_k]
+    _tr_p20, _tr_p8 = _tr_pgot[_tr_k]
+    if _tr_k in _TR_FOLLOWS:
+        _tr_ok = {"less": lambda: _tr_p8 < _tr_unset, "more": lambda: _tr_p8 > _tr_unset,
+                  "inert": lambda: np.allclose(_tr_p8, _tr_unset, rtol=1e-12, atol=0.0)}[_tr_way]()
+    else:
+        _tr_ok = _tr_same(_tr_p8, _tr_unset)
+    if not (_tr_ok and _tr_same(_tr_p20, _tr_unset)):
+        _tr_bad_row = (_tr_unset, _tr_p20, _tr_p8)
+        _tr_pbad[_tr_k] = _tr_bad_row
+R.check("a live buffer-room probe moves exactly the buffer's readers the number's way; a 20 °C probe is no probe, bit for bit",
+        not _tr_pbad and set(_TR_FOLLOWS) <= set(_TR_DRIVERS), f"{_tr_pbad} {set(_TR_FOLLOWS) - set(_TR_DRIVERS)}")
+# The follow set is the readers of ``buffer_room_temp`` (and the combi store's
+# ``ambient_c``), never a hand list drifting from the code: each one the AST sees
+# reading the probe's property is in it, and each one in it reads it.
+_tr_buf_readers = set()
+for _tr_path in sorted(_TR_PKG.glob("*.py")):
+    def _tr_bwalk(node, scope, _stem=_tr_path.stem):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                _tr_bwalk(child, scope + (child.name,))
+                continue
+            if isinstance(child, ast.Attribute) and child.attr in ("buffer_room_temp", "buffer_room_current"):
+                _tr_buf_readers.add((_stem, ".".join(scope)))
+            _tr_bwalk(child, scope)
+    _tr_bwalk(ast.parse(_tr_path.read_text()), ())
+_tr_buf_readers -= {("thermal_model", "dhw_store_of"), ("coordinator", "_live_sensor_fields")}
+R.check("the probe-following readers are the AST's readers of buffer_room_temp, plus the combi store that is the buffer",
+        _tr_buf_readers | {("thermal_model", "combi_space_net_kw")} == _TR_FOLLOWS,
+        f"{sorted(_tr_buf_readers ^ _TR_FOLLOWS)}")
+_tr_stores = [(_tr_tm.dhw_store_of(_tr_params(_TR_PROBE8, **f)).ambient_c) for f in
+              ({}, _TR_PLANTS["two zones, valve, combi"])]
+R.check("the separate hot-water store keeps the 20 °C number under an 8 °C probe; the combi store, the buffer, takes it",
+        _tr_stores == [20.0, 8.0], f"{_tr_stores}")
+
+
+
+def _tr_warm_ceiling(room):
+    """The charge ceiling with no house draw (25 °C out), the pump's heat falling to 0 at 50 °C."""
+    opt = _tr_optimizer(room, buffer_tank_volume=750.0, buffer_max_temp=90.0)
+    p = opt.model.params
+    k = 1.0 / (10.0 * p.max_electrical_power)
+    with mock.patch.object(opt.model, "marginal_cop", lambda *a, store_temp, **kw: k * (50.0 - store_temp)):
+        return opt._buffer_charge_ceiling(25.0)
+
+
+# Air warmer than the buffer gives no standing gain. An outdoor buffer in
+# summer sun has such air, which the probe can report and the 35 °C-capped
+# number cannot. The ceiling closes where the pump's heat alone runs out, at
+# 50 °C; the 20 °C room's loss closes it below.
+_tr_warm = (_tr_warm_ceiling(("probe", 60.0)), _tr_warm_ceiling(None))
+R.check("under 60 °C air the charge ceiling takes no gain from it, closing at the pump's own 50 °C; a 20 °C room's loss closes it lower",
+        abs(_tr_warm[0] - 50.0) < 1e-6 and _tr_warm[1] < 50.0 - 1e-3, f"{_tr_warm}")
+
+# The read itself, at the coordinator's edge: every way a probe can be unusable
+# falls back to the number (12 °C here), never to a guess or a stale value.
+_TR_NOW = _tr_dt.utcnow()
+_TR_READS = {
+    "no sensor configured": (None, 12.0),
+    "a fresh reading": (FakeState("8.5", unit="°C", last_updated=_TR_NOW - timedelta(minutes=5)), 8.5),
+    "an untimestamped reading": (FakeState("-18.0", unit="°C"), -18.0),
+    "a Fahrenheit sensor": (FakeState("50", unit="°F"), 10.0),
+    "a reading above the tank room's option range": (FakeState("38.0", unit="°C"), 38.0),
+    "unavailable": (FakeState("unavailable"), 12.0),
+    "unknown": (FakeState("unknown"), 12.0),
+    "not a number": (FakeState("cold", unit="°C"), 12.0),
+    "a lost one-wire bus (-127 °C)": (FakeState("-127", unit="°C"), 12.0),
+    "stale past the quiet-store limit": (
+        FakeState("8.5", unit="°C", last_updated=_TR_NOW - timedelta(
+            minutes=_tr_const.INPUT_MAX_AGE_MINUTES[_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY] + 5)), 12.0),
+    "configured but absent from the state machine": ("absent", 12.0),
+}
+
+
+def _tr_read(probe):
+    coord = _tr_coord(12.0, f"trr{id(probe)}", probe=None if probe in (None, "absent") else probe,
+                      **({_tr_const.CONF_BUFFER_ROOM_TEMP_ENTITY: "sensor.gone"} if probe == "absent" else {}))
+    p = coord._thermal_params
+    return (p.buffer_room_temp, p.tank_room_temp, p.dhw_store.ambient_c)
+
+
+_tr_reads = {k: _tr_read(v[0]) for k, v in _TR_READS.items()}
+_tr_rbad = {k: v for k, v in _tr_reads.items() if v != (_TR_READS[k][1], 12.0, 12.0)}
+R.check("the buffer's room is the sensor's usable reading, else the number; the other tanks keep the number throughout",
+        not _tr_rbad, f"{_tr_rbad}")
+_tr_unconf = _tr_coord(None, "trunconf")._thermal_params
+R.check("null control: with no sensor configured the parameters carry no reading and read the 20 °C reference room",
+        (_tr_unconf.buffer_room_current, _tr_unconf.buffer_room_temp) == (None, 20.0),
+        f"{(_tr_unconf.buffer_room_current, _tr_unconf.buffer_room_temp)}")
+# The D12 combination matrix the entity reaches. Every row is driven through
+# the coordinator's own read, over six axes. Buffer: absent (one zone, no
+# valve) or present (two zones with a valve). Probe: absent, live or
+# unavailable. Number: unset or 12 °C. Secondary heat: none or a wood tank.
+# Hot water: none, a separate tank or combi. Season: heating (2 °C air under a
+# 50 °C buffer) or cooling (32 °C air over a 22 °C one). The plan has no
+# cooling duty, so the cooling season is the buffer gaining from warmer air.
+# Each row is compared with its own twin without a probe. A combi option with
+# no modelled buffer is no combi store.
+_TR_MX_BUFFER = {"absent": {}, "present": {"two_zone_enabled": True, "buffer_tank_volume": 300.0,
+                                           "mixing_valve_mode": _tr_mv.MODE_MANUAL}}
+_TR_MX_SECONDARY = {"none": {}, "wood": {"wood_tank_configured": True, "wood_tank_volume": 1000.0}}
+_TR_MX_DHW = {"none": {}, "separate": {"dhw_enabled": True},
+              "combi": {"dhw_enabled": True, "dhw_combi_tank_enabled": True}}
+_TR_MX_SEASON = {"heating": (2.0, 50.0), "cooling": (32.0, 22.0)}
+
+
+def _tr_mx(buffer, probe, number, secondary, dhw, season):
+    air, buf = _TR_MX_SEASON[season]
+    state = {"absent": None, "live": FakeState(str(air), unit="°C"), "unavailable": FakeState("unavailable")}[probe]
+    coord = _tr_coord(number, f"trmx{buffer}{probe}{number}{secondary}{dhw}{season}", probe=state)
+    fields = {**_TR_MX_BUFFER[buffer], **_TR_MX_SECONDARY[secondary], **_TR_MX_DHW[dhw]}
+    model = _CmTM(replace(coord._thermal_params, **fields))
+    st = replace(_tr_state(secondary == "wood"), buffer_tank_temperature=buf)
+    hours = np.arange(_TR_W) * 0.25
+    walks = (model.simulate_trajectory(st, np.zeros(_TR_W), _tr_weather, step_hours=hours),
+             model.simulate_trajectory_batch(st, np.zeros((1, _TR_W)), _tr_weather, step_hours=hours),
+             model.simulate_trajectory_with_dhw(st, np.zeros(_TR_W), np.zeros(_TR_W), _tr_weather,
+                                                step_hours=hours, dhw_draw_rates=np.zeros(_TR_W)))
+    return model.params, walks
+
+
+_TR_MX_ROWS = [(b, pr, n, sc, d, se) for b in _TR_MX_BUFFER for pr in ("absent", "live", "unavailable")
+               for n in (None, 12.0) for sc in _TR_MX_SECONDARY for d in _TR_MX_DHW for se in _TR_MX_SEASON]
+_tr_mx = {row: _tr_mx(*row) for row in _TR_MX_ROWS}
+_tr_mxbad = {}
+for (_b, _pr, _n, _sc, _d, _se), (_tr_mp, _tr_mw) in _tr_mx.items():
+    _tr_twin_p, _tr_twin = _tr_mx[(_b, "absent", _n, _sc, _d, _se)]
+    _tr_number = 20.0 if _n is None else _n
+    _tr_room = _TR_MX_SEASON[_se][0] if _pr == "live" else _tr_number
+    _tr_way = 1.0 if _se == "cooling" else -1.0  # the direction the probe's air pulls the buffer
+    _tr_why = []
+    if (_tr_mp.buffer_room_temp, _tr_mp.tank_room_temp) != (_tr_room, _tr_number):
+        _tr_why.append(f"rooms {(_tr_mp.buffer_room_temp, _tr_mp.tank_room_temp)}")
+    # A combi option is a combi store only where the buffer is modelled (``combi_tank_active``).
+    _tr_cs = _tr_mp.combi_tank_active
+    if _tr_cs != (_d == "combi" and _b == "present"):
+        _tr_why.append(f"combi active {_tr_cs}")
+    if _tr_mp.dhw_store.ambient_c != (_tr_room if _tr_cs else _tr_number):
+        _tr_why.append(f"store {_tr_mp.dhw_store.ambient_c}")
+    if _pr != "live":
+        if not _tr_same(_tr_mw, _tr_twin):
+            _tr_why.append("an unusable or absent probe moved the plan")
+    else:
+        _tr_buf = (_tr_mw[0][4][-1] - _tr_twin[0][4][-1]) * _tr_way
+        _tr_bat = (_tr_mw[1]["buffer"][0][-1] - _tr_twin[1]["buffer"][0][-1]) * _tr_way
+        _tr_hw = (_tr_mw[2][4][-1] - _tr_twin[2][4][-1]) * _tr_way
+        if _b == "present" and not (_tr_buf > 1e-6 and _tr_bat > 1e-6):
+            _tr_why.append(f"buffer moved {_tr_buf}, batch {_tr_bat}")
+        if _b == "absent" and not _tr_same(_tr_mw[:2], _tr_twin[:2]):
+            _tr_why.append("an unmodelled buffer moved")
+        if _tr_cs and not _tr_hw > 1e-6:
+            _tr_why.append(f"the combi store moved {_tr_hw}")
+        if not _tr_cs and _tr_hw != 0.0:
+            _tr_why.append(f"a {_d} hot-water store moved {_tr_hw}")
+    if _tr_why:
+        _tr_mxbad[(_b, _pr, _n, _sc, _d, _se)] = _tr_why
+R.check(f"every one of the {len(_TR_MX_ROWS)} D12 rows: the probe moves the buffer and a combi store its air's way, "
+        "the rest never; no probe or an unusable one is the number, bit for bit",
+        len(_TR_MX_ROWS) == 2 * 3 * 2 * 2 * 3 * 2 and not _tr_mxbad, f"{_tr_mxbad}")
 
 R.section("the diagnosis's finite, no-op and threshold guards (R11-MUTPIN-diagnosis)")
 

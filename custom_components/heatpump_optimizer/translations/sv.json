@@ -950,10 +950,12 @@
           "plant_room": {
             "name": "Rummet tankarna står i",
             "data": {
-              "tank_room_temperature": "Temperatur i tankrummet"
+              "tank_room_temperature": "Temperatur i tankrummet",
+              "buffer_room_temp_entity": "Temperaturgivare vid ackumulatortanken (valfritt)"
             },
             "data_description": {
-              "tank_room_temperature": "Medeltemperaturen i luften runt förrådstankarna (varmvatten, ackumulator, ved och kombitank lika), som de förlorar stilleståndsvärme till. Behåll 20 °C för tankar inomhus; ange årsmedelvärdet för en ouppvärmd källare, ett garage eller en uthusbyggnad om dina står där."
+              "tank_room_temperature": "Medeltemperaturen i luften runt förrådstankarna (varmvatten, ackumulator, ved och kombitank lika), som de förlorar stilleståndsvärme till. Behåll 20 °C för tankar inomhus; ange årsmedelvärdet för en ouppvärmd källare, ett garage eller en uthusbyggnad om dina står där.",
+              "buffer_room_temp_entity": "En temperaturgivare i luften runt ackumulatortanken, för en tank utomhus eller i ett ouppvärmt utrymme. Om satt ersätter dess mätvärde tankrummets temperatur ovan för ackumulatortanken (och en kombitank, som är ackumulatortanken) enbart; medan den är otillgänglig eller inaktuell används talet ovan. Varmvatten- och vedtankar behåller talet."
             }
           },
           "combi": {

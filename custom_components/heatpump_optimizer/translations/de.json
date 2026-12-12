@@ -950,10 +950,12 @@
           "plant_room": {
             "name": "Raum, in dem die Speicher stehen",
             "data": {
-              "tank_room_temperature": "Temperatur im Speicherraum"
+              "tank_room_temperature": "Temperatur im Speicherraum",
+              "buffer_room_temp_entity": "Temperatursensor am Pufferstandort (optional)"
             },
             "data_description": {
-              "tank_room_temperature": "Mittlere Lufttemperatur um die Speicher (Warmwasser, Puffer, Holz und Kombispeicher gleichermaßen), an die sie Stillstandswärme verlieren. Behalte 20 °C für Speicher im Haus; trage den Jahresmittelwert eines unbeheizten Kellers, einer Garage oder eines Nebengebäudes ein, wenn deine dort stehen."
+              "tank_room_temperature": "Mittlere Lufttemperatur um die Speicher (Warmwasser, Puffer, Holz und Kombispeicher gleichermaßen), an die sie Stillstandswärme verlieren. Behalte 20 °C für Speicher im Haus; trage den Jahresmittelwert eines unbeheizten Kellers, einer Garage oder eines Nebengebäudes ein, wenn deine dort stehen.",
+              "buffer_room_temp_entity": "Ein Temperatursensor in der Luft um den Pufferspeicher, für einen Puffer im Freien oder in einem unbeheizten Raum. Wenn gesetzt, ersetzt sein Messwert die obige Speicherraumtemperatur nur für den Puffer (und einen Kombispeicher, der der Puffer ist); solange er nicht verfügbar oder veraltet ist, gilt die obige Zahl. Warmwasser- und Holzspeicher behalten die Zahl."
             }
           },
           "combi": {
