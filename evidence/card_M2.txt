@@ -1,7 +1,0 @@
-  FAIL  every card language is key-for-key with en and keeps en's placeholders
-        sv,de,fi,nb,da: nb: missing health.input_heat_pump_duty_entity
-  FAIL  and a planted missing key, dropped or unlisted extra placeholder, or extra key in any language fails it (null controls)
-  ok    reports missing entities clearly
-  ok    a missing solar sensor degrades cleanly
-  ok    savings tab empty copy when the attribute is missing
-rc=1
