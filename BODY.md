@@ -18,12 +18,13 @@ Release note (combi-off-ship, condition 3): on a combi hot-water store the plan 
 
 ## Head
 
-`8ea76fa8d12aeb378e92d4ceead87faab48b9f10` is the code head (`handoff/r11-nightly-slow-lane-4183-coldrank-p2`). This seat resumed from `36958b84db` (the previous seat's head; its commits are listed in that body at `handoff-wip/r11-nightly-slow-lane-4183-coldrank-p2-body` `0f684ac899`). It added:
+`cc8d81e9c1e66a4063020b01322a18ce9ae19d7b` is the code head (`handoff/r11-nightly-slow-lane-4183-coldrank-p2`). This seat resumed from `36958b84db` (the previous seat's head; its commits are listed in that body at `handoff-wip/r11-nightly-slow-lane-4183-coldrank-p2-body` `0f684ac899`). It added:
 - `2d37b8bd70` fix: the hot-water withdrawal (ruling (a)), with one `_dhw_shortfall_k` shared with `dhw_floor_breach_c`'s writer in `_publish_breach_reports`.
 - `77fa08d632` merges origin/main `dc0facbae7` (the v10.4.0 stamp) with the drivers installed. **Stamp re-point:** `tests/golden/claimed_drift.txt` was resolved to main's file byte-for-byte (`git diff --quiet origin/main -- tests/golden/claimed_drift.txt`). `structure_budgets.json` and `closures.json` were resolved by the ledger driver.
 - `698ebdb544` pays the withdrawal's lines and branches in `optimizer.py`. `_off_breaches_hot_water` holds the predicate. The initial guess's per-step loop becomes one elementwise product, the same per element. Four local `import time` give way to the module's `_time_mod`, and a comment that restated `_dhw_shortfall_k` goes. `class_excess_loc` was re-recorded 16934 -> 16915, down. `functions_cc_over_15` (25) and `module_excess_loc` (21573) are at their caps. `_optimize_with_dhw` reads cc 15, against 17 before the payment.
 - `1326f276cf` re-claims `start_below_band` under `claims-for: 10.4.0`. That equals main's `VERSION` (`git show origin/main:VERSION`: 10.4.0). `env_drift.py --all origin/main` still measures it drifting. The text's base sha is re-pointed to `dc0facbae7`.
 - `8ea76fa8d1` makes the stub loop's withdrawal row read the design's 3 rounds as a literal (it compared against `_SELF_PRICED_ROUNDS` itself). It also extends the harness's `withdrawals` to count hot-water withdrawals.
+- `cc8d81e9c1` deletes the eight `killed_by` pins whose lines `2d37b8bd70` and `698ebdb544` moved, all of them `ci_predict` STALE PIN: `_optimize_with_dhw` `CLAMP_DROP e0af8192`, and `_publish_breach_reports` `BOOLOP`/`GUARD_OFF 02bb0a69`, `CLAMP_DROP 499eb4d6`/`557edcd3`, `CMP_BOUND 979263b5`/`b373b301` and `GUARD_OFF 979263b5`. Only pin files change; the figures measured at `8ea76fa8d1` describe this tree's code.
 
 Measured 2026-12-12 in one cloud container (4 cores, `OPENBLAS_CORETYPE=Haswell` unless a kernel is named), merge base and origin/main `dc0facbae7`. Figures below that are carried from `36958b84db` say so.
 
@@ -191,7 +192,7 @@ The rest of `scope.run` is CI's.
 At `7544061f`, the PR's last CI head, 55 check runs: 37 success, 17 skipped, 1 failure (`gh api repos/tvofi/heatpump_optimizer/commits/7544061f.../check-runs`). The failure is `tests / nightly-status` (job 148413413395). `python3 tools/audit/seat/merge_train.py owed-reds` prints 22 names and not `nightly-status`, and this diff touches none of its `REPORTER_INPUTS`, so the red is not owed an answer here. It grades main's Nightly, which this PR repairs.
 - **Ruling and stamp re-point.** This head builds orchestrator ruling 2026-12-12, option (a), the departure recorded in the opening. It merges main `dc0facbae7` (the v10.4.0 stamp), with `tests/golden/claimed_drift.txt` re-pointed to `claims-for: 10.4.0`. #4183 read `DIRTY` on that file against main before this merge. `git merge-tree --write-tree origin/main HEAD` now reports no conflict.
 - `tests / features` (features_plan.py) is predicted red at this head on the six checks named in the opening, pending the bound's ruling.
-- `tests / mutation` at 8ea76fa8d1: red by construction on the site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
+- `tests / mutation` at cc8d81e9c1: red by construction on the site(s) under `## Unpinned sites`; mutation-autofix pins killed sites after the push.
 
 ## Unpinned sites
 
