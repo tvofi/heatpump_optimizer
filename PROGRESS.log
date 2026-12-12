@@ -15,3 +15,4 @@
 1797079605 HB alive
 1797079651 CKPT mutants killed 7/7; prepr scoped running snapshot c1644c87e9b4
 1797079911 DONE handed off r11-ci-nightly-ha-typed at 5020271a67; body fcb2062f
+1797079956 DONE handed off at 5020271a67, body fcb2062f; handoff-wip delete refused (HTTP 403), ref left at the handoff SHA
