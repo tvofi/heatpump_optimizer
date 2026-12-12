@@ -1896,10 +1896,10 @@ R.check("the separate hot-water store keeps the 20 °C number under an 8 °C pro
         _tr_stores == [20.0, 8.0], f"{_tr_stores}")
 
 # The thermal-battery view publishes each tank's standing loss, which feeds its
-# discharge rate, autonomy and round-trip efficiency: each tank loses to the air
-# the model gives it -- the buffer (and a combi store, which is the buffer) to
-# ``buffer_room_temp``, the separate hot-water tank to its store's room, the wood
-# tank to ``tank_room_temp`` -- never to a fixed 20 °C.
+# discharge rate, autonomy and round-trip efficiency. Each tank loses to the air
+# the model gives it, never to a fixed 20 °C. The buffer (a combi store is the
+# buffer) reads ``buffer_room_temp``. The separate hot-water tank reads its
+# store's room, and the wood tank ``tank_room_temp``.
 _tr_bv = {r: _tr_battery(r) for r in (None, 20.0, 8.0, _TR_PROBE20, _TR_PROBE8, ("probe", -10.0))}
 _tr_bv_room = {k: {"buffer_tank": p.buffer_room_temp, "dhw_tank": p.dhw_store.ambient_c,
                    "wood_tank": p.tank_room_temp} for k, (_l, _t, p) in _tr_bv.items()}
