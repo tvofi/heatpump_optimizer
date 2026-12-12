@@ -1079,6 +1079,7 @@
   "heat_pump_cop_map_includes_defrost": true,
   "heat_pump_defrost_entity": "sensor.seed_heat_pump_defrost_entity",
   "heat_pump_dhw_booster_entity": "sensor.seed_heat_pump_dhw_booster_entity",
+  "heat_pump_duty_entity": "sensor.seed_heat_pump_duty_entity",
   "heat_pump_energy_entity": "sensor.seed_heat_pump_energy_entity",
   "heat_pump_fault_entity": "sensor.seed_heat_pump_fault_entity",
   "heat_pump_fault_text_entities": "sensor.seed_heat_pump_fault_text_entities",
@@ -2438,6 +2439,14 @@
      "filter": "[{'domain': ['binary_sensor', 'switch', 'input_boolean', 'sensor']}]"
     },
     "default": "'sensor.seed_heat_pump_dhw_booster_entity'",
+    "required": "Optional",
+    "selector": "EntitySelector"
+   },
+   "heat_pump_duty_entity": {
+    "config": {
+     "filter": "[{'domain': ['sensor', 'select', 'input_select']}]"
+    },
+    "default": "'sensor.seed_heat_pump_duty_entity'",
     "required": "Optional",
     "selector": "EntitySelector"
    },
@@ -5297,6 +5306,14 @@
   "heat_pump_dhw_booster_entity": {
    "config": {
     "filter": "[{'domain': ['binary_sensor', 'switch', 'input_boolean', 'sensor']}]"
+   },
+   "default": null,
+   "required": "Optional",
+   "selector": "EntitySelector"
+  },
+  "heat_pump_duty_entity": {
+   "config": {
+    "filter": "[{'domain': ['sensor', 'select', 'input_select']}]"
    },
    "default": null,
    "required": "Optional",
