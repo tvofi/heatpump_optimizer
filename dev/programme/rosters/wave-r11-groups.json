@@ -18642,6 +18642,63 @@
     "next_step": "fixer (opus, cloud) at origin/main",
     "note": "cut 2026-12-12 by standing-dispatch-20261212 on the orchestrator's ruling (option a) for the #4183 combi DHW-breach finding; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-D0-GUESS-ENERGY-SEED): orch-ruling-2026-12-12-4183-combi-finding-option-a"
    }
+  },
+  {
+   "lane": "CORE",
+   "kind": "defect",
+   "class": "production",
+   "severity": "medium",
+   "issues": [
+    4243
+   ],
+   "fixes": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "files": [
+    "custom_components/heatpump_optimizer/pump_arbiter.py",
+    "custom_components/heatpump_optimizer/duty_ledger.py",
+    "custom_components/heatpump_optimizer/pump_signals.py",
+    "custom_components/heatpump_optimizer/entry_config.py",
+    "custom_components/heatpump_optimizer/config_flow.py",
+    "custom_components/heatpump_optimizer/const.py",
+    "custom_components/heatpump_optimizer/strings.json",
+    "custom_components/heatpump_optimizer/translations/en.json",
+    "tests/features.py",
+    "dev/audit/intake/4243/repro_echoed_mode.py",
+    "docs/configuration.md",
+    "README.md"
+   ],
+   "source": "outside",
+   "group": "R11-OUTSIDE-DHW-EVIDENCE-P2",
+   "size": "M",
+   "wave": 1,
+   "after": [
+    "R11-OUTSIDE-DHW-RESTART-HEATING-CUT"
+   ],
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "brief": "Part 2 of the approved design of R11-OUTSIDE-DHW-EVIDENCE (outside; design/r11-outside-dhw-evidence at 49fe4a3176, Design review: approve in design-verdict 127d4341a5, round 2, with its two fixer notes, both binding here). Part 1 shipped as #4246. This group builds part 2 as the approved note names it: the code, the update of the echo caveat in the configuration docs once the climate is read, and the D12 combination matrix with a null control per row (designer.md step 5, features generalize to all setups). Read the note and the verdict whole before starting (git show 49fe4a3176:design.md; git show 127d4341a5:verdict.md). Ordered after R11-OUTSIDE-DHW-RESTART-HEATING-CUT: pump_signals.py is shared and #4223 merges first. Credit the outside contributor as the source group's brief does.",
+   "architect_note": "Cut 2026-12-12 by standing-dispatch on the orchestrator's ruling (option a): R11-OUTSIDE-DHW-EVIDENCE carry 0 (body item 8524d686, the approved design's part 2) had no live owner after #4246 merged; carries-route-to-live-groups, new group cut for it.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-outside-dhw-evidence-p2",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer (opus, cloud) at origin/main after #4223 merges",
+    "note": "cut 2026-12-12 by standing-dispatch-20261212 from R11-OUTSIDE-DHW-EVIDENCE carry 0; design approved (no designer); overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OUTSIDE-SETTINGS-FIND): orch-ruling-2026-12-12-dhw-evidence-c0-option-a"
+   }
   }
  ]
 }
