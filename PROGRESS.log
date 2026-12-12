@@ -4,3 +4,4 @@
 1797090761 CKPT setup done, worktree cut snapshot f6f33c321601
 1797091220 CKPT fix + tests committed, wip pushed snapshot 9c52d540a8f5
 1797091267 CKPT handoff already complete at 81cf96e8 (body 12c6b100, PR #4253 open); this fire's duplicate commit 9c3566fe discarded, nothing pushed to handoff refs snapshot eb5d2845fbc7
+1797091345 DONE returned: handoff already complete at 81cf96e8 (body 12c6b100 names it, PR #4253 open); nothing pushed this fire; WIP-ref delete refused by the proxy (push disconnect, API 403), ref left at 81cf96e8
