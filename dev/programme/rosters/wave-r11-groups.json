@@ -16914,11 +16914,11 @@
     "Moved from R11-OUTSIDE-DHW-RESTART-HEATING-CUT carry 3 by standing-dispatch on the orchestrator's CARRY-BASE-RECHECK (2026-12-12): #4223 (the restart change, _current_leg) merged first (15612092), so this group's PR #4224 owes the rebase on _current_leg and the pin that a duty observed under way opens no approach episode. Text verbatim: From r11-outside-dhw-approach-learner, body item 37eed51e: Carry 1, item fde74ff7: not built at this head, because it binds only the second of this PR and r11-outside-dhw-restart-heating-cut to merge. At 93609b10 the restart change (`_current_leg`) is not on main, so there is nothing to rebase on. If the restart PR merges first, this PR rebases on `_current_leg` before its merge and pins that a duty observed under way opens no approach episode. If this PR merges first, the restart PR owes it. Carry: R11-OUTSIDE-DHW-RESTART-HEATING-CUT (items 37eed51e)"
    ],
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-outside-dhw-approach-learner",
     "note": "design-needed: cut 2026-12-09 by the orchestrator on the owner's ruling that RUNS-RESIDUE d3 is its own outside-origin group; designer owed by the dispatch seat; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D0-SOLVER-BASINS-P2): learned approach time per install (design note d3); shares dhw seams with in-progress groups, owner ruling 2026-12-09",
     "pr": 4224,
-    "commit": "b8e4c08382fee7526436661746ddb632c12c42d0"
+    "commit": "33cc7ca00a1a8a258b84ef89c43b8a83118f4ac6"
    }
   },
   {
@@ -18647,11 +18647,11 @@
    "architect_note": "Cut on the orchestrator's ruling of 2026-12-12 (option a): the combi DHW-breach pricing finding from #4183 had no live owning group (R11-SEAM-combi-split, R11-ARCH-OBJECTIVE and R11-DHW-CANDIDATE-STAGE done); finding-propagation.md, new group cut for it.",
    "brief": "Seam: the optimizer objective's pricing of a hot-water (DHW) requirement breach on a combi store (custom_components/heatpump_optimizer/optimizer.py). Finding propagated from #4183 (R11-NIGHTLY-COLD-RANK, fixer r11-nightly-slow-lane-4183-coldrank-p2) by the orchestrator's ruling of 2026-12-12 14:02Z, verbatim: \"at 0 \u00b0C the combi house ships the all-off arm 25.9 K under its hot-water requirement, against 15.0 K for the descended arm. The objective underprices that DHW breach.\" Fix: price the DHW breach in the objective so the arm further under its hot-water requirement is not preferred on cost alone; derive the price from the objective's own terms, never a tuned constant. Null control: fixtures where neither arm breaches its hot-water requirement stay unchanged (byte-identical plans). D12: carry the combination matrix (combi and separate store, with and without buffer) with that null control per designer.md step 5.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-d0-combi-dhw-breach-price",
     "commit": null,
     "last_step": null,
-    "pr": null,
+    "pr": 4254,
     "next_step": "fixer (opus, cloud) at origin/main",
     "note": "cut 2026-12-12 by standing-dispatch-20261212 on the orchestrator's ruling (option a) for the #4183 combi DHW-breach finding; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-D0-GUESS-ENERGY-SEED): orch-ruling-2026-12-12-4183-combi-finding-option-a"
    }
