@@ -2962,9 +2962,11 @@
     3656,
     3706,
     3744,
+    3746,
     3747,
     3748,
     3749,
+    3755,
     3756,
     3757,
     3758,
@@ -2978,6 +2980,7 @@
     3771,
     3774,
     3777,
+    3778,
     3783,
     3784,
     3785,
@@ -2985,6 +2988,7 @@
     3788,
     3789,
     3790,
+    3792,
     3794,
     3796,
     3800,
@@ -6640,12 +6644,7 @@
    "class": "docs",
    "severity": "medium",
    "size": "L",
-   "issues": [
-    3299,
-    3746,
-    3778,
-    3792
-   ],
+   "issues": [],
    "fixes": [],
    "findings": [
     "D5-s2-01",
@@ -13666,9 +13665,7 @@
    "severity": "medium",
    "size": "L",
    "wave": 1,
-   "issues": [
-    3755
-   ],
+   "issues": [],
    "fixes": [],
    "after": [
     "R11-CI-MUTATION-BUDGET"
@@ -15167,11 +15164,11 @@
    "brief": "Cut 2026-12-06 by a roster-cut seat from D12 survey pass 3 (read-only probe report BODY.md at commit 66fcb7282b64, ref handoff-body/r11-d12-survey-p3), on the owner's order of 2026-12-05 that generality have no gaps when the round closes, and his rule of 2026-12-04 that every feature brief carries a combination matrix and a null control. Gap P3-G6 (MEASURED, low, hygiene), direct fix, no designer. The curve-learning option (`CONF_CURVE_LEARNING_ENABLED`) is offered unconditionally in config_flow.py (no when= gate); `coordinator._track_curve_comfort` learns with no surface check; the bias is applied only in `coordinator.async_publish_ecl110_command`, whose only sink is `heat_curve.publish` (the ECL110 topics or the curve entity). With neither configured the learner walks the bias down, publishes it as the coordinator's heat_curve bias_k, and on a comfort miss logs from curve_learning.py that the curve bias was applied and reset; nothing ever applied it. Failing test: the pass-3 harness curve_learner_no_surface (Python). The harness exists only in that BODY.md's Appendix A: commit it byte for byte, in your own pull request, under the round-11 harness directory D12-survey-p3 (dev/audit/rounds/round11/ beside D12), citing commit 66fcb7282b64, and run it from the repo root with PYTHONPATH=tests/hastub at your merge base and at your head (the finder's harness at both ends, fixer.md). Metric: RESULT learned_unapplied_arms, pass 3 at 004f30d3f5 = 2 and this cut at origin/main c6e70c0b9c = 2 (arms no surface and no surface with a room list: bias -1.4, applied 0); it must reach 0 with RESULT null_offset_applied_k still -1 (at main: -1). Null control: with a surface present the bias reaches the write as before (-1 K in the number-offset arm); --learning-off gives 0 in every arm. Fix shape: the learner does not run, and publishes no bias, without a curve surface; the option row is not offered without one (or carries the dormant notice), and the log line no longer claims an application that did not happen. Enumeration rule: grep -n \"curve_learning_enabled\" custom_components/heatpump_optimizer/*.py; every reader dispositioned in the body. D12 combination matrix, every row tested: curve surface {none, ECL110 set, ECL110 legacy, number offset, input_number offset, persistent} x learning {on, off} x room list {absent, mapped}. Owner: coordinator.py `_track_curve_comfort` and the config_flow.py option row. Failing test first in the suite as well as the harness; mutation proof on the changed lines. Every figure here is a snapshot (pass 3 at 004f30d3f5, this cut at origin/main c6e70c0b9c): re-measure at your own merge base.",
    "enumeration": "grep -n \"curve_learning_enabled\" custom_components/heatpump_optimizer/*.py",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-d12-curve-learner-surface",
     "note": "cut 2026-12-06 from D12 survey pass 3 gap P3-G6 (66fcb7282b64); direct fix, no designer; overlap admitted (R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-tank-ambient-entity, R11-D12-no-indoor-lower-floor, R11-D12-peak-guard-lever): shared files: this group owns only the curve learner surface gate and its option row",
     "pr": 4159,
-    "commit": "a0b6a65aabcdeeed4626c2077d69255c83c46bb5"
+    "commit": "cd983524fb22e34b93f3c1b56491194a10caefcb"
    },
    "carry": [],
    "source": "audit",
@@ -18756,9 +18753,9 @@
    "architect_note": "Cut 2026-12-12 by standing-dispatch on the owner's approval relayed by the orchestrator: CI tooling (not frozen); CP-adjacent priority.",
    "brief": "Owner-approved (tvofi 2026-12-12: \"Yes, do as you recommend\"), CI tooling, CP-adjacent. Source: the merge-order prototype and its proposal, kept in the orchestrator's state directory outside the tree, whose 72-hour replay read 188 of 220 absorbs of main into PR heads avoidable and 12 merge verdicts lost, 9 of them to the merge-main bot. (1) The `ci: merge main` bot in .github/workflows/merge-main.yml skips a PR head that holds a merge verdict at that head, read as `merge_train.py posted-verdict` reads it, and leaves that head untouched; it is absorbed at merge turn instead. (2) The bot merges with the repo's merge drivers installed (`python3 tests/env_drift.py --install-merge-driver` plus the closures ledger driver), so a conflict the drivers resolve needs no seat. (3) The bot pushes only when main's change requires it: a real conflict resolved, or a red main fixed; never because GitHub shows DIRTY alone. (4) tools/audit/seat/merge_train.py batch ordering: inside a priority tier, order by blast rank as the prototype does; port that logic into the tree with a --self-test, citing the prototype and its replay. Failing test first, mutation proof, and a null control: a head without a merge verdict is still merged by the bot as today.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-ci-mergemain-verdict-safe",
-    "commit": null,
+    "commit": "67722f94e4f809e1cd3de5413ab5781a52310de7",
     "last_step": null,
     "pr": 4257,
     "next_step": "fixer (opus, cloud) at origin/main",
@@ -18900,6 +18897,50 @@
     "pr": null,
     "next_step": "fixer (opus, cloud) fired from origin/main",
     "note": "cut 2026-12-12 by standing-dispatch-20261212b on the owner's order"
+   }
+  },
+  {
+   "group": "R11-EVAL-REV7",
+   "lane": "C",
+   "kind": "owner",
+   "class": "process",
+   "severity": "high",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "files": [
+    "dev/audit/yardstick/round11/EVALUATION.json",
+    "dev/audit/yardstick/round10/OBJECTIVE.json"
+   ],
+   "source": "user",
+   "hotfix": false,
+   "architect_note": "Cut 2026-12-12 by standing-dispatch-20261212c on the orchestrator's routing of an owner item; critical path: a dimension's baseline needs the start record current.",
+   "brief": "Round-11 evaluation revision 7 (evaluator contract, decision 0018): grade exactly the objects the round-11 scope check names as ungraded since the evaluation's review sha, repoint the stale objective builder terms to their live successor groups or mark them done with the merged PR, move the review sha forward, and show the scope check passes at the head with a null control (a removed verdict refuses again). An evaluation reviewer reviews before merge.",
+   "resume": {
+    "stage": "in-progress",
+    "branch": "fix/r11-eval-rev7",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "evaluator (opus, cloud) fired 21:09Z from main",
+    "note": "cut 2026-12-12 by standing-dispatch-20261212c, owner item"
    }
   }
  ]
