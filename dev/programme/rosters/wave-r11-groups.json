@@ -16321,7 +16321,8 @@
     "stage": "in-progress",
     "branch": "fix/r11-d12-meter-standby-residual",
     "note": "cut 2026-12-09 by standing-dispatch on the orchestrator's correction (owner ruling 12-04: carries route to live groups, no part-N re-fires) from R11-D12-idle-floor carry 0 cef61ff5; overlap admitted (R11-OWNER-FLOW-METER-HEAT-P2, R11-D12-idle-floor, R11-OUTSIDE-HYBRID-SOURCE-P2): owner of R11-D12-idle-floor carry 0 (cef61ff5); carries route to live groups, owner ruling 2026-12-04",
-    "pr": 4226
+    "pr": 4226,
+    "commit": "023de896632f531bcb4737739ddf8ae7f8349a49"
    },
    "carry": [
     "From r11-d12-idle-floor, body item 2606d5c3: Carry 0: the meter threshold of the compressor-start counter, `thermal_model.on_threshold_kw` = max(0.1, half the configured minimum), read through `running_signal.source` and `wear.compressor_running`, classes a 0.40 kW standby as running on a meter-sourced install whose minimum is at most 0.8 kW. Measured with `PYTHONPATH=tests/hastub:custom_components python3 -c` over `on_threshold_kw` and `compressor_running`: minimum 0.5 or 0.8 kW reads `[False, True, True]` for 0.15, 0.40 and 0.45 kW. Null: a 1.5 kW minimum reads `[False, False, False]`, and 0.15 kW is never running. It is the \"run/stop counts\" half, in the survey, of G5, on a different threshold outside `draw_range`. The learned idle this pull request extends (`DrawRange.idle_kw`) is the evidence such a fix would read. It reaches three readers outside the classifier of `draw_range`: `running_signal.source`, the ledger threshold of the pump-duty arbiter and `draw_range.power_floor_kw`. Each changes flow-set-point installs, which the null control of the brief holds exact. No live roster group owns these readers: the `carry_audit` run at `origin/handoff/audit-r11-roster` b18386ca75 refused `R11-OUTSIDE-START-APPROACH` as `carries-open`. The orchestrator cut R11-D12-METER-STANDBY-RESIDUAL for it (after this group; carries route to live groups, owner ruling 2026-12-04). Re-measure at the own merge base of that stage. Destination file: `dev/programme/rosters/wave-r11-groups.json`. Carry: R11-D12-METER-STANDBY-RESIDUAL (items 2606d5c3)"
@@ -16576,7 +16577,8 @@
     "pr": 4183,
     "branch": "fix/r11-nightly-slow-lane",
     "note": "cut 2026-12-09 by standing-dispatch-20261209d on the orchestrator order (critical path): designer re-cut of D0-s3-02 for #4183; inputs handoff-wip/r11-nightly-slow-lane-4183-red4 BLOCKED.md b03c1009, verdict/4183 0abf9a25 (blocked 7544061f), the fixer's candidate repair (descend from [off] only when it wins: Haswell 0.144 K over the 0.05 K cap); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P2, R11-OUTSIDE-HYBRID-SOURCE-P4): overlap admitted: the cold all-off ranking in the _solve_space commit stage only, a design re-cut of D0-s3-02 for #4183 (critical path); the other optimizer.py groups own other stages",
-    "next_step": "designer re-cut (opus) of P1, the minimal shape that unblocks #4183, from origin/main; design review; P1 fixer only on Design review: approve; P2 on the same seam only after P1 merges (orchestrator ruling 2026-12-09 routed from design-verdict 1ea63b2694; plan/r11 deviation (z) d5619f506e)"
+    "next_step": "designer re-cut (opus) of P1, the minimal shape that unblocks #4183, from origin/main; design review; P1 fixer only on Design review: approve; P2 on the same seam only after P1 merges (orchestrator ruling 2026-12-09 routed from design-verdict 1ea63b2694; plan/r11 deviation (z) d5619f506e)",
+    "commit": "7544061ff488bdf568a1498ed7c3c1116c703e47"
    },
    "brief": "Design re-cut of D0-s3-02 (#3736's cold all-off ranking in HeatPumpOptimizer._solve_space's commit stage) for PR #4183 (fix/r11-nightly-slow-lane), which must keep the nightly slow lane's replay cycle_cost under budget. Inputs, read by ref: BLOCKED.md at handoff-wip/r11-nightly-slow-lane-4183-red4 (b03c1009: the fixer's measured repair candidates and why each departs from D0-s3-02); verdict/4183 at 0abf9a25 (blocked 7544061f: the reviewer's four-kernel reproduction of the coil-wood gap); #4183's body ## Red checks (the forced-predicate perturbation and the candidates' per-kernel gaps). The design must state how a cold first space solve beside a hot-water plan picks its committed plan so that (a) the DHW planner's priced coil temperatures and credited power equal the published plan's within the features cap (0.05 K) on every kernel, and (b) the replay cycle_cost of owner-2026-10-30-away.json stays under its COST_BUDGETS budget; name the measurement for each, and the parts a fixer builds in order."
   },
@@ -16623,7 +16625,8 @@
     "stage": "review",
     "branch": "fix/r11-main-selftest-timeout",
     "note": "cut 2026-12-09 by standing-dispatch-20261209d on the orchestrator order: main's governance / instrument-self-tests push run cancelled at its 120-min timeout (job 148278917780, run 48296399123), every step green",
-    "pr": 4203
+    "pr": 4203,
+    "commit": "ad08695a52ad734be61ac6a49730536cdd586ce5"
    },
    "brief": "CI hotfix (CI tooling not frozen, ruling 2026-12-06): main's governance / instrument-self-tests push job is cancelled at its 120-minute timeout (job 148278917780 at d6da72aa, every step success, cancelled 4 s after the last step; the previous push run f2a3169d also cancelled). Fix the job so a push run finishes well inside its budget: cut or shard the grown steps; raise timeout-minutes only with a measured margin. Failing test first where the change is code, mutation proof, null control."
   },
@@ -16907,7 +16910,8 @@
     "stage": "in-progress",
     "branch": "fix/r11-outside-dhw-approach-learner",
     "note": "design-needed: cut 2026-12-09 by the orchestrator on the owner's ruling that RUNS-RESIDUE d3 is its own outside-origin group; designer owed by the dispatch seat; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D0-SOLVER-BASINS-P2): learned approach time per install (design note d3); shares dhw seams with in-progress groups, owner ruling 2026-12-09",
-    "pr": 4224
+    "pr": 4224,
+    "commit": "b8e4c08382fee7526436661746ddb632c12c42d0"
    }
   },
   {
@@ -17097,7 +17101,8 @@
     "stage": "in-progress",
     "branch": "fix/r11-outside-dhw-restart-heating-cut",
     "note": "Re-cut 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 6): size L, option A (an optional actual-duty input role); files widened to config_flow, strings and translations, pump_signals.py and duty_switch.py; harness d3121653ff (#4205) at both ends; designer first; the contributor is asked for the mode-select history through the outside-answer path. | set-size M -> L | set-files files ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py'] -> ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/sv.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/pump_signals.py', 'custom_components/heatpump_optimizer/duty_switch.py']",
-    "pr": 4223
+    "pr": 4223,
+    "commit": "b05612fb3eb9435f993df68ebcb8ac284b9bf524"
    }
   },
   {
@@ -17195,7 +17200,8 @@
     "stage": "in-progress",
     "branch": "fix/r11-d12-cause-language-policy",
     "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); design-first, the dispatch seat mints its designer; overlap admitted (R11-D12-clamped-floor, R11-D12-WOOD-MIX-PROBE-TEXT-P2, R11-D12-BUFFER-LABEL-P2, R11-SEAM-SERVICE-ERROR-KEYS, R11-SEAM-REASON-TEXT-SPLICE): own group, owner ruling 2026-12-09 (carry dismissal audit)",
-    "pr": 4222
+    "pr": 4222,
+    "commit": "89f1a265697bd39affb4a3d450699c25a40df84b"
    }
   },
   {
@@ -17843,7 +17849,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r11-mutpin-comfort-band",
-    "commit": null,
+    "commit": "3c93ce3c61a6594f79f002226f33bf55c6341181",
     "last_step": null,
     "next_step": "dispatch the fixer from handoff/mutpin-b06 369d380edb; re-measure at the merge base first",
     "note": "cut 2026-12-10 by standing-dispatch on the orchestrator order from r11/local-reports/unactioned-triage-20261210T1942Z.md (handoff/mutpin-b06 LIVE-NOPR, no roster group)",
@@ -17941,7 +17947,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": "fix/r11-d4-whatif-refused-text",
-    "commit": "260e570ed1",
+    "commit": "a3a70ea5fcffa68aebbfbd3ee74e28732168c709",
     "last_step": null,
     "pr": 4237,
     "next_step": "fixer (opus, cloud) now; issue #3798 closes at merge",
@@ -18370,7 +18376,8 @@
     "next_step": "designer, then design review; fixer only on Design review: approve (the documentation pull request may go first)",
     "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-DOCS-SCREENSHOTS-CARD, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-SEAM-MODE-LABEL-SPLICE, R11-OUTSIDE-DHW-DEADLINE): overlap admitted: outside #4243 intake triage; no live group owns the hot-water evidence seam (pump_arbiter._observe, duty_ledger._actual, the hold of the mode slot); the shared files are the options surface (config_flow.py, const.py, strings.json, translations/en.json) and the docs index files (README.md, docs/configuration.md), tests/features.py, each group owning only its own seam",
     "pr": 4246,
-    "branch": "fix/r11-outside-dhw-evidence"
+    "branch": "fix/r11-outside-dhw-evidence",
+    "commit": "a4e4dee14d649dc7f7c5e0641991eab5e50af449"
    }
   },
   {
