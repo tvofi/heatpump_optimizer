@@ -25,3 +25,4 @@
 1797072793 HB alive
 1797072797 INBOX acked through 4
 1797072834 CKPT BLOCKED.md pushed: group already merged via #4219 snapshot 99bbd993ba32
+1797072837 DONE stopped: R11-SEAM-REASON-TEXT-SPLICE already merged (#4219); carry 2 skipped per CMD 4; BLOCKED.md at d1c232a62f
