@@ -1,0 +1,4 @@
+  CLAIMED config_flow: 9 leaves moved (R11-OUTSIDE-COP-SOURCE part 2 (#4002, Markus8510): the metering page's meters section gains heat_pump_cop_entity (an EntitySelector) and, shown with it, heat_pump_cop_source (the meter_source select) and heat_pump_cop_sees_dhw (a BooleanSelector); the thermal-model page gains cop_learning_enabled (a BooleanSelector, default on); the seed and the seeded and plain renders each gain them, and every moved leaf is "present on one side only", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture stores any of the four keys, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.)
+NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main
+NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes
+rc=0

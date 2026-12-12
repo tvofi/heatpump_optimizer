@@ -1,0 +1,21 @@
+review_carry: 5f7c80ee4 -> 6e6849800  main=origin/main
+  branch-only commits: 17
+  why: dc24178770ab02ddae5ace62da951c08ea3d79d5 resolves tests/golden/claimed_drift.txt to something other than the union of its parents or main's driver output on them
+  bc6bb0a3c  ci: merge main
+  1e28fad38  ci: merge main
+  cad558e7b  ci: merge main
+  7842e1cdc  ci: merge main
+  10acfc344  Merge origin/main into fix/r11-outside-cop-source-p2
+  4d73ab4df  merge: fit the merged observe_water call and flow_meter import to their sides' line counts
+  966125d23  merge: the card's fi, nb and da tables gain this PR's COP sensor label and four COP reasons
+  531ad72c3  Merge origin/main (fdb191b008, 10.3.0) into fix/r11-outside-cop-source-p2
+  32d797c24  Card and options flow: fi, nb and da carry the COP sensor's strings
+  0ca06a5c7  Merge commit '966125d238275dde52e8ffd10c3e06d7e8c63ea3' into fix/r11-outside-cop-source-p2
+  249f4f503  Merge remote-tracking branch 'origin/main' into fix/r11-outside-cop-source-p2
+  ed13bfbce  Merge remote-tracking branch 'origin/main' into work-4175
+  728e96685  Merge the remerge6 rebuild (ed13bfbce0) and origin/main (e6591256e9) into fix/r11-outside-cop-source-p2
+  c22869bd1  Merge commit '728e96685e9637997652f8039438e256566eca24' into fix/r11-outside-cop-source-p2
+  e41f25372  ci: re-record closures
+  dc2417877  Merge origin/main (v10.4.0 stamp) into fix/r11-outside-cop-source-p2
+  6e6849800  Merge commit 'dc24178770ab02ddae5ace62da951c08ea3d79d5' into fix/r11-outside-cop-source-p2
+review_carry: FRESH-REVIEW
