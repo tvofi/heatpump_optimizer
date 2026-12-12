@@ -56,3 +56,4 @@
 1797080118 HB alive
 1797080415 CKPT features closure merged; entities recording snapshot cdc7c432422c
 1797080723 HB alive
+1797081200 DONE handed off 14e6b8a0e8 (handoff/ + handoff-body/ r11-outside-slab-state-kept); scoped prepr rc=0
