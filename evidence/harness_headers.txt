@@ -1,4 +1,0 @@
-  ok   tests/harness.py's sys.path inserts are exactly its own tests/ and custom_components/, absolute
-
-ALL 112 HARNESS HEADER CHECKS PASSED
-rc=0
