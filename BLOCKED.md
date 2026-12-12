@@ -25,3 +25,16 @@ Measured by a probe that wraps `optimizer._off_breaches_hot_water` under `dev/au
 
 Done at this head: (a) is built (2d37b8bd70, then paid down in 698ebdb544); main dc0facbae7 is merged; claimed_drift.txt matches main byte-for-byte plus start_below_band under claims-for 10.4.0 (env_drift --all origin/main: NO UNCLAIMED DRIFT, 56 scenarios); structure ratchet green.
 Carries body_push refused as CARRY-LANDED (the relay's to land on the roster): zero-power-builds, clamped-noncoil-pricing, combi-off-ship, combi-hot-water-breach.
+
+---
+Second stop: body_push.sh exited 4 (REFUSED CARRY-LANDED). Code head is now cc8d81e9c1 on handoff/r11-nightly-slow-lane-4183-coldrank-p2. Its last commit deletes eight STALE PIN killed_by files that ci_predict named; body_push's first run refused on them (REFUSED PREDICTOR).
+Command: bash tools/audit/seat/body_push.sh r11-nightly-slow-lane-4183-coldrank-p2 BODY.md
+Last lines:
+  CARRY-MISSING R11-NIGHTLY-COLD-RANK body item d9f1fef7: not in its brief or carries: "- zero-power-builds: the descended arms' `optimizer.py` :5909 and :492 builds (line numbers at `4582"
+  CARRY-MISSING R11-NIGHTLY-COLD-RANK body item b103712d: not in its brief or carries: "- clamped-noncoil-pricing: on a clamped install the descended arms' builds are priced at the unproje"
+  CARRY-MISSING R11-NIGHTLY-COLD-RANK body item 70e83cf3: not in its brief or carries: '- combi-off-ship: the orchestrator ruling (ALLOW, mandate 6893738184; inbox message 1 on this topic)'
+  CARRY-MISSING R11-NIGHTLY-COLD-RANK body item 4364e077: not in its brief or carries: '- combi-hot-water-breach: the all-off arm ships a combi plan 17.905 K under its own hot-water requir'
+  CARRY-LANDED: 4 missing
+  body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+  body_push: REFUSED CARRY-LANDED
+  body_push: refused body kept at handoff-wip/r11-nightly-slow-lane-4183-coldrank-p2-body 5d0dc95c82da50c019d7096b3e18d8ea63aa573a
