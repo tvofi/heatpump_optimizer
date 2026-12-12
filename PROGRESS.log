@@ -1,2 +1,3 @@
 1797115543 INIT r11-d0-combi-dhw-breach-price-4254-repair
 1797115554 HB alive
+1797115631 CKPT merged main clean; typing_ruler fixed (np.zeros(0) in place of []); stress/features reproducing snapshot 2cdc2c15fa95
