@@ -2131,8 +2131,7 @@ def _arm_state(opt: HeatPumpOptimizer, state: tuple[Any, ...] | None = None) -> 
 def _lowest_arm(opt: HeatPumpOptimizer, through: Callable[[str, list[Any] | None], Any], branch: bool) -> Any:
     """Runs the all-off arm, outside the ``first`` cache, then the both arm ``through`` every stage call and, on
     a ``branch``, each arm alone. The lowest ships, its ``_arm_state`` restored; ties go to a descended arm, among
-    them to the both arm, and a withdrawn all-off arm (``None``, or :func:`_off_breaches_hot_water`) is not ranked
-    (R11-SEAM-solver-coopt, D0-s3-02)."""
+    them to the both arm, and a withdrawn all-off arm is not ranked (R11-SEAM-solver-coopt, D0-s3-02)."""
     entry, first = _arm_state(opt), list[Any]() if branch else None
     off = through(_OFF, None)
     _arm_state(opt, entry)
