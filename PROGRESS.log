@@ -18,3 +18,4 @@
 1797091219 CKPT merged main 15612092 at 5c340a82; gate+mutants re-running snapshot 60c1fea8d342
 1797091625 HB alive
 1797092277 HB alive
+1797092329 CKPT prepr clean at 5c340a82; waiting on scoped gate snapshot 9109807ce284
