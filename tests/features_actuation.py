@@ -1622,6 +1622,196 @@ R.check(
 )
 
 
+# R11-D12-METER-STANDBY-RESIDUAL: the meter's running threshold reads the
+# learned idle draw (carry 0 of R11-D12-idle-floor, body item 2606d5c3).
+from heatpump_optimizer import running_signal as _ms_rs  # noqa: E402
+from heatpump_optimizer import wear as _ms_wear  # noqa: E402
+from heatpump_optimizer.thermal_model import on_threshold_kw as _ms_on_kw  # noqa: E402
+
+
+def _ms_draw(idle_kw):
+    """A window with ``MIN_IDLE`` idle readings at ``idle_kw``, or none."""
+    d = _mr_dr.DrawRange()
+    for _ in range(_mr_dr.MIN_IDLE if idle_kw is not None else 0):
+        d.observe_idle(idle_kw)
+    return d
+
+
+def _ms_params(min_kw):
+    return SimpleNamespace(min_electrical_power=min_kw, max_electrical_power=6.0)
+
+
+#: (configured minimum, learned idle) -> (threshold kW, running class of
+#: 0.15, 0.40, 0.45 kW and of a draw at the minimum or 0.5 kW where unset).
+_MS_MATRIX = {
+    (0.5, None): (0.25, [False, True, True, True]),
+    (0.5, 0.1): (0.25, [False, True, True, True]),
+    (0.5, 0.4): (0.5, [False, False, False, True]),
+    (0.5, 0.6): (0.5, [False, False, False, True]),
+    (0.8, None): (0.4, [False, True, True, True]),
+    (0.8, 0.1): (0.4, [False, True, True, True]),
+    (0.8, 0.4): (0.5, [False, False, False, True]),
+    (0.8, 0.8): (0.8, [False, False, False, True]),
+    (1.5, None): (0.75, [False, False, False, True]),
+    (1.5, 0.1): (0.75, [False, False, False, True]),
+    (1.5, 0.4): (0.75, [False, False, False, True]),
+    (0.0, None): (0.1, [True, True, True, True]),
+    (0.0, 0.1): (0.1, [True, True, True, True]),
+    (0.0, 0.4): (0.1, [True, True, True, True]),
+    (0.0, 2.0): (0.1, [True, True, True, True]),
+}
+_ms_seen = {}
+for (_ms_min, _ms_idle) in _MS_MATRIX:
+    _ms_thr = _mr_dr.meter_on_kw(_ms_draw(_ms_idle), _ms_params(_ms_min))
+    _ms_seen[(_ms_min, _ms_idle)] = (round(_ms_thr, 6), [
+        _ms_wear.compressor_running(None, kw, _ms_thr, False) for kw in (0.15, 0.4, 0.45, _ms_min or 0.5)])
+R.check(
+    "the meter's running threshold over configured minimum {0.5, 0.8, 1.5 kW, unset} x learned "
+    "idle {absent, 0.1 kW, 0.4 kW, at or over the minimum}: a 0.40 kW standby learned as idle is no "
+    "run on a 0.5 or 0.8 kW minimum (threshold IDLE_MARGIN x idle = 0.5 kW), an idle learned at or "
+    "over the minimum is capped there, so a draw at the minimum still runs (the claim's scope: a set "
+    "minimum); with no minimum nothing caps the raise, so none is taken (verdict/4226 9dfb3559); null: with no idle learned, one under the threshold's margin, or no "
+    "minimum, the threshold is on_threshold_kw bit for bit, and a 1.5 kW minimum reads as before",
+    _ms_seen == _MS_MATRIX
+    and all(_mr_dr.meter_on_kw(_ms_draw(i), _ms_params(m)) == _ms_on_kw(_ms_params(m))
+            for (m, i) in _MS_MATRIX if i is None or m in (0.0, 1.5) or (m, i) in ((0.5, 0.1), (0.8, 0.1)))
+    and _mr_dr.meter_on_kw(None, _ms_params(0.8)) == _ms_on_kw(_ms_params(0.8)),
+    f"{_ms_seen}",
+)
+
+
+def _ms_folded(min_kw, kw, plan_idle):
+    """(learned idle, threshold, ``kw`` counted a run) after ``MIN_IDLE`` folds of
+    ``kw`` with the plan asking nothing: held at the gate on a flow set-point, or
+    marked ``plan_idle`` (every other surface)."""
+    d, p = _mr_dr.DrawRange(), _ms_params(min_kw)
+    span = _mr_dr.Span(0.0, 300.0, plan_idle=True) if plan_idle else None
+    for _ in range(_mr_dr.MIN_IDLE):
+        _mr_dr.fold(d, kw, (0.0, 0.0), p, frozen=False, distorted=False, defrost=False,
+                    command=None if plan_idle else _SW_GATE, span=span)
+    thr = _mr_dr.meter_on_kw(d, p)
+    return d.idle_kw(), round(thr, 6), _ms_wear.compressor_running(None, kw, thr, False)
+
+
+#: (minimum: none 0.0 / 0.8 / the default 1.0, metered kW: a pump running on its own
+#: 2.0 / a standby 0.4, plan_idle surface) -> what ``_ms_folded`` returns.
+_MS_FOLD = {
+    (0.0, 2.0, False): (2.0, 0.1, True),
+    (0.0, 0.4, False): (0.4, 0.1, True),
+    (0.0, 2.0, True): (None, 0.1, True),
+    (0.0, 0.4, True): (None, 0.1, True),
+    (0.8, 2.0, False): (2.0, 0.8, True),
+    (0.8, 0.4, False): (0.4, 0.5, False),
+    (0.8, 2.0, True): (None, 0.4, True),
+    (0.8, 0.4, True): (0.4, 0.5, False),
+    (1.0, 2.0, False): (2.0, 1.0, True),
+    (1.0, 0.4, False): (0.4, 0.5, False),
+    (1.0, 2.0, True): (None, 0.5, True),
+    (1.0, 0.4, True): (0.4, 0.5, False),
+}
+_ms_fold_seen = {row: _ms_folded(*row) for row in _MS_FOLD}
+R.check(
+    "census of the learned threshold through fold over minimum {none, 0.8 kW, default 1.0 kW} x "
+    "surface {flow set-point held at the gate, plan_idle} x meter {pump running on its own at "
+    "2.0 kW, 0.4 kW standby}: a pump running on its own is counted on every row, at no minimum too, "
+    "where the gate learner takes its draw as idle (verdict/4226 9dfb3559); a 0.4 kW standby is no "
+    "run wherever a minimum bounds the raise; null: at no minimum the threshold is on_threshold_kw",
+    _ms_fold_seen == _MS_FOLD
+    and all(t == _ms_on_kw(_ms_params(m)) for (m, _k, _s), (_i, t, _r) in _ms_fold_seen.items() if m == 0.0),
+    f"{_ms_fold_seen}",
+)
+
+# D12 scope of the standby claim (verdict/4226 9dfb3559, narrowed): the cells are
+# `enumerate.py d12-cells --pairs`'s `pair pump_duty_mode=* & space_setpoint_unit=*`
+# lines, built from the same const tuples the enumerator's population reads. The
+# claim holds at a SET minimum under every gate state; minimum unset is out of
+# scope, and its arm below is the null control measuring what the code does there.
+from heatpump_optimizer.thermal_model import flow_setpoint_driven as _ms_driven  # noqa: E402
+
+_MS_CELLS = [(d, u) for d in _pi_c.PUMP_DUTY_MODES for u in _pi_c.SPACE_SETPOINT_UNITS]
+
+
+def _ms_cell(duty, unit, min_kw, asked, kw):
+    """(gate surface, learned idle, threshold, ``kw`` counted a run) after ``MIN_IDLE``
+    folds of ``kw`` on the enumerated cell: on a flow set-point surface held at the gate
+    or written above it (``asked``), elsewhere the plan asking nothing or space."""
+    gate = _ms_driven({"pump_duty_mode": duty, "space_setpoint_unit": unit})
+    d, p = _mr_dr.DrawRange(), _ms_params(min_kw)
+    for _ in range(_mr_dr.MIN_IDLE):
+        _mr_dr.fold(d, kw, (1.0, 0.0) if asked else (0.0, 0.0), p, frozen=False, distorted=False, defrost=False,
+                    command=(_SW_MID if asked else _SW_GATE) if gate else None,
+                    span=None if gate else _mr_dr.Span(0.0, 300.0, plan_idle=True))
+    thr = _mr_dr.meter_on_kw(d, p)
+    return gate, d.idle_kw(), round(thr, 6), _ms_wear.compressor_running(None, kw, thr, False)
+
+
+_ms_cells = {(c, m, a, kw): _ms_cell(*c, m, a, kw) for c in _MS_CELLS for m in (0.8, 1.0, 0.0)
+             for a in (False, True) for kw in (0.4, 2.0)}
+_ms_set = {k: v for k, v in _ms_cells.items() if k[1] > 0.0}
+_ms_unset = {k: v for k, v in _ms_cells.items() if k[1] == 0.0}
+R.check(
+    "the standby claim's D12 scope, over enumerate.py's 9 pump_duty_mode x space_setpoint_unit pair "
+    "cells x gate state {held or plan idle, written above the gate or plan asking}: at a set minimum "
+    "(0.8, 1.0 kW) a 2.0 kW draw counts on every cell, the threshold never passes the minimum, and a "
+    "0.4 kW standby learned as idle is no run on every cell whose surface learns it",
+    len(_MS_CELLS) == 9 and {g for g, *_ in _ms_cells.values()} == {True, False}
+    and all(r and t <= k[1] for k, (_g, _i, t, r) in _ms_set.items() if k[3] == 2.0)
+    and all(not r for k, (_g, i, _t, r) in _ms_set.items() if k[3] == 0.4 and i == 0.4)
+    and sum(1 for k, (_g, i, _t, _r) in _ms_set.items() if k[3] == 0.4 and i == 0.4) == 9 * 2,
+    f"{_ms_set}",
+)
+R.check(
+    "null control, minimum unset (out of the claim's scope, carried): on every enumerated cell and "
+    "gate state the threshold is on_threshold_kw (0.1 kW), so a pump running on its own at 2.0 kW "
+    "while the gate is held counts though its draw is learned as idle, and a 0.4 kW standby also counts",
+    all(t == _ms_on_kw(_ms_params(0.0)) and r for (_g, _i, t, r) in _ms_unset.values())
+    and all(i == 2.0 for (c, _m, a, kw), (g, i, _t, _r) in _ms_unset.items() if g and not a and kw == 2.0)
+    and any(g for (g, *_r) in _ms_unset.values()),
+    f"{_ms_unset}",
+)
+
+def _ms_signal(extra, idle_kw, reading_kw="0.4"):
+    """The start counter's running class of one meter reading, read through the
+    coordinator's own ``running_signal.source`` wiring, with ``idle_kw`` learned
+    into the coordinator's window."""
+    hass = FakeHass({"sensor.p": FakeState(reading_kw, unit="kW"), "sensor.hz": FakeState("0")})
+    coord = Coord(hass, FakeEntry(data={**_LC_DATA, "heat_pump_power_entity": "sensor.p",
+                                        "heat_pump_min_power": 0.8, **extra}))
+    for _ in range(_mr_dr.MIN_IDLE if idle_kw is not None else 0):
+        coord._accuracy.draw.observe_idle(idle_kw)
+    reader = _ms_rs.signal_for(coord).reader
+    return None if reader is None else _ms_wear.compressor_running(*reader())
+
+
+R.check(
+    "the coordinator's start-counter signal on a meter install (0.8 kW minimum) reads the learned "
+    "idle: a 0.40 kW standby is no run once 0.40 kW is learned, and a 0.8 kW draw still is; null: "
+    "with no idle learned it reads running, as before; a frequency sensor's class (0 Hz, stopped) "
+    "ignores the idle, and an install with neither source has no reader",
+    _ms_signal({}, 0.4) is False and _ms_signal({}, 0.4, "0.8") is True
+    and _ms_signal({}, None) is True
+    and _ms_signal({"compressor_freq_sensor": "sensor.hz"}, 0.4) is False
+    and _ms_signal({"compressor_freq_sensor": "sensor.hz"}, None) is False
+    and _ms_signal({"heat_pump_power_entity": None}, 0.4) is None,
+    f"{_ms_signal({}, 0.4)} {_ms_signal({}, None)} {_ms_signal({'heat_pump_power_entity': None}, 0.4)}",
+)
+
+
+def _ms_ran(idle_kw, min_kw=0.8):
+    inp = SimpleNamespace(draw=_ms_draw(idle_kw), thermal=SimpleNamespace(params=_ms_params(min_kw)))
+    return _mr_pa.ran_kw(inp)
+
+
+R.check(
+    "the pump-duty arbiter's ledger threshold is the same one: ran_kw is 0.5 kW over a learned "
+    "0.40 kW idle on a 0.8 kW minimum, so a 0.40 kW standby books no run; null: no idle learned "
+    "keeps on_threshold_kw (0.4 kW), and a 1.5 kW minimum keeps 0.75 kW",
+    _ms_ran(0.4) == 0.5 and _ms_ran(None) == 0.4 and _ms_ran(0.4, 1.5) == 0.75
+    and _ms_ran(None, 1.5) == _ms_on_kw(_ms_params(1.5)),
+    f"{_ms_ran(0.4)} {_ms_ran(None)} {_ms_ran(0.4, 1.5)}",
+)
+
+
 def _sw_level_pass(minute, level, written, drawn=2.0, duty="space", origin="sweep"):
     return _mr_dc_replace(_mr_pass(minute, written=written, drawn=drawn, level=level, duty=duty, origin=origin),
                           band_low_kw=1.0, band_high_kw=4.0)
