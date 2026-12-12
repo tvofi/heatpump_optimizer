@@ -20,17 +20,20 @@
   "regret": {
    "no_read": "no same-information oracle and no realised-cost record per install-day exist; 0018 section 2 names no enumerator",
    "would_read": "the oracle harness raced per grid cell (D0's step) and the realised-cost record per install-day from a bundle (D15's step), with the model gap beside both",
-   "builder": "R11-READS-RESIDUE"
+   "builder": "card:E11-N-INTAKE-BUILDER",
+   "built": "tools/audit/regret_oracle.py (pull request 3704, 33b1e089bc)"
   },
   "operation": {
    "no_read": "no cell ledger over write and hold sites times plan states",
    "would_read": "the actuator-write dimension's cell ledger: each write and hold site (`git grep -n \"async_call(\" custom_components/` lists the candidates) times idle, partial, boost, hot-water only and first cycle after an upgrade, with the plan's target and the value written",
-   "builder": "R11-READS-RESIDUE"
+   "builder": "card:E11-N-INTAKE-BUILDER",
+   "built": "tools/audit/product_reads.py `operation` (pull request 3665, 54cb721164)"
   },
   "generality": {
    "no_read": "the examined count has no enumerator: no cell ledger names a cell with its source and asserting test",
    "would_read": "D12's cell ledger over the levels and pairs the denominator command prints",
-   "builder": "R11-READS-RESIDUE",
+   "builder": "card:E11-N-INTAKE-BUILDER",
+   "built": "tools/audit/product_reads.py `generality` (pull request 3665, 54cb721164)",
    "beside": {
     "denominator": {
      "levels": 195,
@@ -44,7 +47,7 @@
   "unowned": {
    "no_read": "0018 section 2 names no enumerator: read off `escapes` once it records its owner, and `escapes` is itself read by hand",
    "would_read": "the escapes record with found-by and owning dimension; until then the `none` rows of dev/audit/rounds/round10/objective/escapes_hand.tsv",
-   "builder": "R11-READS-RESIDUE",
+   "builder": "card:E11-N-INTAKE-BUILDER",
    "by_hand": {
     "count": 7,
     "ledger": "dev/audit/rounds/round10/objective/escapes_hand.tsv",
@@ -63,7 +66,7 @@
   "escapes": {
    "no_read": "0018 section 2 names no enumerator; the roster records no found-by and no owning dimension",
    "would_read": "the escapes record with found-by and owner per group, and the window series R11-PRE-ROUND-METRICS prints",
-   "builder": "R11-READS-RESIDUE",
+   "builder": "card:E11-N-INTAKE-BUILDER",
    "by_hand": {
     "in_window": 26,
     "by_owner_report": 15,
@@ -94,7 +97,7 @@
   "injected": {
    "no_read": "0018 section 2 names no enumerator: no cause recorded per fixing group by the root-cause seat",
    "would_read": "the cause named on each fixing group, recorded by the root-cause seat, over production merges in this window and the previous",
-   "builder": "R11-READS-RESIDUE",
+   "builder": "card:E11-INJECTED",
    "by_hand": {
     "bugs_with_a_named_cause": 4,
     "bugs": {
@@ -113,17 +116,19 @@
   "product_green": {
    "no_read": "its named enumerator, `python3 tools/audit/seat/scorecard.py report`, prints `A_gate  unread (runs.json)`: it has no input producer and reads the last 20 runs, with no window",
    "would_read": "`scorecard.py report` line A_gate fed with main's concluded `CI` push runs of the window, the cancelled count beside it",
-   "builder": "R11-PRE-ROUND-METRICS"
+   "builder": "card:E11-SCORECARD",
+   "built": "tools/audit/seat/round_metrics.py `product_green` (pull request 3644, d4968fe08b)"
   },
   "coverage": {
    "no_read": "no finder report row carries examined over universe, so no step's share can be read",
    "would_read": "the per-step universe and examined count in each dimension's reports, each universe printed by a named command",
-   "builder": "R11-READS-RESIDUE"
+   "builder": "card:E11-N-INTAKE-BUILDER"
   },
   "unexamined": {
    "no_read": "no examining pass reports its universe over a late merge, and the roster's group kinds are not read by any tracked command",
    "would_read": "production merges after the round's baseline matched against the finder passes that examined them",
-   "builder": "R11-PRE-ROUND-METRICS",
+   "builder": "card:E11-N-P744-SCOPE",
+   "built": "tools/audit/seat/round_metrics.py `unexamined` (pull request 3658, 5854e4f69e)",
    "beside": {
     "production_merges_in_window": 155,
     "command": "python3 tools/audit/machinery_ratchet.py --measure --repo . --head 13cbe48de4 --window 1139"
@@ -145,12 +150,14 @@
   "lead_time": {
    "no_read": "`flow_metrics.py` prints merge hours only (hours with a merge 517/759); nothing prints hours from a group's roster entry to its merge",
    "would_read": "hours from the roster commit that added each production group to its merge on main, p50 and p90",
-   "builder": "R11-PRE-ROUND-METRICS"
+   "builder": "card:E11-N-P744-SCOPE",
+   "built": "tools/audit/seat/round_metrics.py `lead_time` (pull request 3644, d4968fe08b)"
   },
   "closure_slip": {
    "no_read": "the forecast history exists only inside rendered plan pages",
    "would_read": "the plan's forecast closure per day after the register, as a tracked history",
-   "builder": "R11-PRE-ROUND-METRICS",
+   "builder": "card:E11-N-P744-SCOPE",
+   "built": "tools/audit/seat/round_metrics.py `closure_slip` (pull request 3658, 5854e4f69e)",
    "beside": {
     "round_start_to_closure_days": 31.66,
     "command": "git log -1 --format=%ct v7.0.0; git log -1 --format=%ct v10.0.0 (difference over 86400)"
