@@ -1,3 +1,4 @@
 1797095248 INIT r11-rev-4254
 1797095254 HB alive
 1797095858 HB alive
+1797095881 CKPT review complete bar CI; mutation, finder harness, kernels, env_drift done snapshot 97ca4f72aed5
