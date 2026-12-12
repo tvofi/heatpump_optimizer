@@ -5,3 +5,4 @@
 1797080817 CKPT mutants run: 2 substantive survivors snapshot e7ecdf41a57c
 1797080904 DONE blocked 751b441b mutant-survives; verdict on probe/rev-4249-40eafa10 6ddcc2e6
 1797089490 HB alive
+1797089595 CKPT both prior-block mutants re-run at dfc73f28: survive snapshot dcabe5c08bc2
