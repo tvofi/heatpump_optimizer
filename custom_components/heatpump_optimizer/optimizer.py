@@ -6015,15 +6015,14 @@ class HeatPumpOptimizer:
             # The achieved objective, for candidate comparison across valve schedules
             # and descent arms; in combi, at the published walk's flux; plus the walk's
             # hot-water shortfall, or a drained store ranks on electricity alone.
-            kept = _arm_state(self)
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
-                kept=kept, objective_value=float(objective(
+                kept=_arm_state(self), objective_value=float(objective(
                     space, dhw,
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
                     if self.model.params.dhw_store.combi else None,
                     self._space_avail,
-                )) + hot_water_breach_cost(kept[1], walk[4], prices) * self.config.price_weight)
+                )) + hot_water_breach_cost(self._dhw_requirement, walk[4], prices) * self.config.price_weight)
 
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat

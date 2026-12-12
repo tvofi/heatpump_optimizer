@@ -4790,6 +4790,7 @@ R.section("R11-D0-COMBI-DHW-BREACH-PRICE: the score candidates rank on prices th
 
 from datetime import timezone as _bp_tz  # noqa: E402
 from heatpump_optimizer import dhw_planner as _bp_dp  # noqa: E402
+import logging as _bp_logging  # noqa: E402
 
 # The price is the cost LP's slack: each step more than SHORTFALL_K under the requirement pays its gap, K,
 # at 1000 x (max |price| + 1); a step exactly SHORTFALL_K short pays nothing. Index 0 is the initial tank.
@@ -4799,13 +4800,16 @@ R.check(
     "the hot-water breach price is the cost LP's slack price on each step's gap beyond SHORTFALL_K",
     _bp_dp.shortfall_price(_bp_p) == 1400.0
     and _bp_dp.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p) == 4900.0
-    and _bp_dp.hot_water_breach_cost(_bp_req, np.array([0.0, 51.0, 50.0, 49.96, 50.0, 0.0]), _bp_p) == 0.0,
+    and _bp_dp.hot_water_breach_cost(_bp_req, np.array([0.0, 51.0, 50.0, 49.96, 50.0, 0.0]), _bp_p) == 0.0
+    # A trajectory as long as the requirement has no initial entry to drop; a longer one is read on the overlap.
+    and _bp_dp.hot_water_gaps([45.0, 40.0], [40.0, 45.0]).tolist() == [5.0, -5.0]
+    and _bp_dp.hot_water_gaps([45.0, 40.0], [50.0, 44.0, 40.0, 30.0]).tolist() == [1.0, 0.0],
     f"{_bp_dp.shortfall_price(_bp_p)} "
     f"{_bp_dp.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p)}",
 )
 
-# The cost LP prices its own slack through the same function: free slack (the price patched to 0) buys no
-# hot water on a tank 15 K under a requirement it can reach; at the LP's price it heats the tank.
+# The cost LP prices its own slack through the same function. With free slack (the price patched to 0) it
+# buys no hot water for a tank 15 K under a requirement it can reach. At the LP's price it heats the tank.
 from plants import _dhw_ctx as _bp_ctx  # noqa: E402
 
 _bp_opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(dhw_enabled=True)), _dsp_om.OptimizationConfig())
@@ -4871,9 +4875,10 @@ R.check(
     f"calls {[round(s, 3) for _, s in _bp_c1]} published {_bp_s1} unpriced {_bp_s0}",
 )
 
-# D12 rows where no candidate's walk falls more than SHORTFALL_K under its requirement: the price adds 0.0
-# and the plan is byte-identical priced and unpriced (separate store with and without a buffer behind a
-# valve, a combi flag with no store to carry it). The rows' own precondition: every candidate holds.
+# The D12 rows where no candidate's walk falls more than SHORTFALL_K under its requirement. There the
+# price adds 0.0, and the plan is byte-identical priced and unpriced. The rows: a separate store with and
+# without a buffer behind a valve, and a combi flag with no store to carry it. Each row asserts its own
+# precondition, that every candidate holds.
 for _bp_name, _bp_plant in (
     ("separate store, no buffer", {}),
     ("separate store, 750 l buffer behind a valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}),
@@ -4889,5 +4894,55 @@ for _bp_name, _bp_plant in (
         and _bp_r1.objective_value == _bp_r0.objective_value,
         f"shorts {[round(s, 3) for _, s in _bp_rc1]}",
     )
+
+# The solve's clock is the module's one time import, ``_time_mod``. A fake clock reads 0 s at the start
+# and 1 s after: both paths publish and log 1000.0 ms. A hot-water solve's first yield is the 0.002 s at
+# the seam between its LP and gradient stages; a space-only solve has no such yield. The 0.002 s is a
+# design choice, timing only.
+class _BpClock:
+    def __init__(self):
+        self.reads, self.slept = 0, []
+
+    def monotonic(self):
+        self.reads += 1
+        return 0.0 if self.reads == 1 else 1.0
+
+    def sleep(self, seconds):
+        self.slept.append(seconds)
+
+
+class _BpLog(_bp_logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.ms = []
+
+    def emit(self, record):
+        if "completed in" in record.msg:
+            self.ms.append(record.args[0])
+
+
+_bp_clocked = []
+for _bp_hot in (False, True):
+    _bp_o = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(dhw_enabled=_bp_hot)),
+                                      _dsp_om.OptimizationConfig())
+    _bp_n, _bp_c, _bp_h = _bp_o.config.n_steps, _BpClock(), _BpLog()
+    _dsp_om._LOGGER.addHandler(_bp_h)
+    _bp_level, _ = _dsp_om._LOGGER.level, _dsp_om._LOGGER.setLevel(_bp_logging.INFO)
+    try:
+        with _sa_mk.patch.object(_dsp_om, "_time_mod", _bp_c):
+            _bp_r = _bp_o.optimize(inputs=solve_inputs(
+                initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0),
+                prices=0.2 + 0.1 * np.sin(np.arange(_bp_n) * 4 * np.pi / _bp_n), outdoor_temps=np.full(_bp_n, 0.0),
+                start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc)))
+    finally:
+        _dsp_om._LOGGER.removeHandler(_bp_h)
+        _dsp_om._LOGGER.setLevel(_bp_level)
+    _bp_clocked.append((_bp_r.solve_time_ms, _bp_h.ms, _bp_c.slept[:1]))
+R.check(
+    "the solve times itself on the module's clock: 1000.0 ms published and logged on both paths; a hot-water "
+    "solve yields 0.002 s first, at its LP-to-gradient seam, and a space-only solve does not",
+    _bp_clocked == [(1000.0, [1000.0], [0]), (1000.0, [1000.0], [0.002])],
+    f"{_bp_clocked}",
+)
 
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
