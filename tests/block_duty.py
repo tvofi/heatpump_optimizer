@@ -2064,20 +2064,22 @@ def _dhw_evidence() -> None:
           lambda: got(step("space", select="Heating")) == ("space", "delivered"))
     # Rows 12-15: the actual-duty sensor (heat_pump_duty_entity, #4223), each crossed with the readback select,
     # the assumed_state select and the climate-off evidence. Cells: `pair CONF_HEAT_PUMP_DUTY_ENTITY=present &
-    # CONF_HEAT_PUMP_MODE_ENTITY=present` and `pair CONF_DHW_SETPOINT_ENTITY=present &
+    # CONF_HEAT_PUMP_MODE_ENTITY=present|absent` and `pair CONF_DHW_SETPOINT_ENTITY=present|absent &
     # CONF_HEAT_PUMP_DUTY_ENTITY=present`; the sensor absent is rows 1-11 (the null control).
     evidences = ({}, {"assumed": True}, {"dhw": ("off", None)})
     check("row 12 duty hot_water: delivered with the hot-water minutes under a readback, an assumed_state and a "
-          "climate-off select, also with a climate idle or no mode select",
+          "climate-off select, also with a climate idle, no mode select or no DHW set-point",
           lambda: [got(step(duty="hot_water", **e)) for e in evidences] == [("dhw", "delivered")] * 3
           and [step(duty="hot_water", **e)["dhw_min"] for e in evidences] == [15] * 3
           and got(step(duty="hot_water", dhw=("heat", "idle"))) == ("dhw", "delivered")
-          and got(step(duty="hot_water", select=None)) == ("dhw", "delivered"))
+          and got(step(duty="hot_water", select=None)) == ("dhw", "delivered")
+          and got(step(duty="hot_water", dhw="none", assumed=True)) == ("dhw", "delivered"))
     check("row 13 duty heating: a readback select showing DHW no longer closes delivered (#4243): space-instead "
-          "with no hot-water minutes, under each select and over a climate heating",
+          "with no hot-water minutes, under each select, over a climate heating and with no DHW set-point",
           lambda: [got(step(duty="heating", **e)) for e in evidences] == [("space", "space-instead")] * 3
           and [step(duty="heating", **e)["dhw_min"] for e in evidences] == [0] * 3
-          and got(step(duty="heating", dhw=("heat", "heating"))) == ("space", "space-instead"))
+          and got(step(duty="heating", dhw=("heat", "heating"))) == ("space", "space-instead")
+          and got(step(duty="heating", dhw="none")) == ("space", "space-instead"))
     check("row 13 a flat tank at both ends under duty heating is space-instead, a tank rise still delivered",
           lambda: got(step(duty="heating", tank=flat)) == ("space", "space-instead")
           and got(step(duty="heating", assumed=True, tank=rose)) == ("dhw", "delivered"))
