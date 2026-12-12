@@ -1,0 +1,6 @@
+  FAIL every store the rich seed writes is seeded, and every field it writes is declared in store.DOMAINS and lies in its declaration (no allow-list)  [stores=['accuracy', 'away', 'boost', 'debug', 'dhw_draws', 'dhw_legionella', 'dhw_profile', 'duty_switch', 'energy', 'fault_log', 'ledger', 'manual_plan', 'notifier', 'off_restore', 'price_model', 'pump_duty', 'room_history', 'slab_state', 'snapshots', 'thermal_learning'] off=['at', 'at~', 'slab_c', 'slab_c~']]
+  ok   every whole= declaration is used: some bad value of the field costs more than its own cell through the real loader (R11-OUTSIDE-HONEST-METERED-FLOOR carry 2)
+  ok   a bad leaf in a populated store subtree costs only its own record through the real loader: a ledger line or mean, a receipt field, a day-book pair, a tile override, a seen day, the comfort estimator or a history row, the away flag (R11-SEAM-store-cells P2)
+  ok   const.finite_float reads a real number or numeric text, and nothing else -- not a bool, bytes, NaN, an infinity or an int past a double
+1 of 135 FINITE BOUNDARY CHECKS FAILED
+real	1m57.435s
