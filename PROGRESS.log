@@ -34,3 +34,4 @@
 1796974143 CKPT conflict found tests/features_plan.py vs main 9fcab2c0; reviewing delta snapshot 0a190f3429cc
 1796974469 DONE blocked 8944040d conflict: tests/features_plan.py vs main 9fcab2c0e8; verdict on probe/rev-4222-a962d469 ebde73b4
 1797081859 HB alive
+1797082058 DONE verdict pushed: blocked class-open shipped-language (arm 2 sv/de only), probe/rev-4222-3f1493a6 86c4a310
