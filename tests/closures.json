@@ -3653,8 +3653,11 @@
    "custom_components/heatpump_optimizer/tariff.py",
    "custom_components/heatpump_optimizer/thermal_model.py",
    "custom_components/heatpump_optimizer/topology.py",
+   "custom_components/heatpump_optimizer/translations/da.json",
    "custom_components/heatpump_optimizer/translations/de.json",
    "custom_components/heatpump_optimizer/translations/en.json",
+   "custom_components/heatpump_optimizer/translations/fi.json",
+   "custom_components/heatpump_optimizer/translations/nb.json",
    "custom_components/heatpump_optimizer/translations/sv.json",
    "custom_components/heatpump_optimizer/valve_store.py",
    "custom_components/heatpump_optimizer/wear.py",
@@ -7887,7 +7890,7 @@
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 18.2
+   "seconds": 45.7
   },
   "tests/features_model.py": {
    "rc": 0,
@@ -7895,7 +7898,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 162.6
+   "seconds": 381.6
   },
   "tests/features_surface.py": {
    "rc": 0,
@@ -7959,7 +7962,7 @@
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 22.7
+   "seconds": 59.1
   },
   "tests/typing_ruler.py": {
    "rc": 0,
