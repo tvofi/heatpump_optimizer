@@ -12,3 +12,4 @@
 1797085309 HB alive
 1797085913 HB alive
 1797086517 HB alive
+1797086978 DONE ciproxy 4234 result pushed: FAIL (stress contention; alone rerun passes)
