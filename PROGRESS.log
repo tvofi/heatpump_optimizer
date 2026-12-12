@@ -1,2 +1,3 @@
 1797114058 INIT r11-rev-4261
 1797114068 HB alive
+1797114377 CKPT review done: block on drain_batches unguarded failure + survivors snapshot 3609fbdd29cb
