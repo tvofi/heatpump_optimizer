@@ -18854,6 +18854,53 @@
     "next_step": "fixer (opus, cloud) at origin/main",
     "note": "cut 2026-12-12 by standing-dispatch-20261212b on the orchestrator's #3529 ruling (c2 2008e13c); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-OUTSIDE-DHW-EVIDENCE-P2): orchestrator-ruling-2026-12-12-3529-c2"
    }
+  },
+  {
+   "group": "R11-HOTFIX-CODEQL-REDOS-74",
+   "lane": "C",
+   "kind": "defect",
+   "class": "test",
+   "severity": "high",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "files": [
+    "tests/features_surface.py"
+   ],
+   "source": "user",
+   "hotfix": true,
+   "hotfix_by": {
+    "rule": "owner-called",
+    "evidence": "tvofi 2026-12-12, relayed by the orchestrator: \"We have an open code scanning alert, fix it\" (CodeQL alert 74, py/redos, tests/features_surface.py:3213)"
+   },
+   "architect_note": "Cut 2026-12-12 by standing-dispatch-20261212b on the owner's order relayed by the orchestrator; exempt from the freeze.",
+   "brief": "CodeQL alert 74 (py/redos, error) at tests/features_surface.py:3213: the bare-template regex overlaps its classes and backtracks exponentially. Replace it with a linear check of the same meaning (at least one placeholder, and no word character left once every placeholder is removed), keep the bare-template rule's flagged set identical on the shipped catalogues, a timing test on a pathological input, and a mutation proof on the new predicate. Hotfix prepr scoped (PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1).",
+   "resume": {
+    "stage": "in-progress",
+    "branch": "fix/r11-hotfix-codeql-redos-74",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer (opus, cloud) fired from origin/main",
+    "note": "cut 2026-12-12 by standing-dispatch-20261212b on the owner's order"
+   }
   }
  ]
 }
