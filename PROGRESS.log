@@ -23,3 +23,4 @@
 1797105456 CKPT tests+mutants+probe done at head; waiting CI snapshot e44c017f57e2
 1797105947 HB alive
 1797106551 HB alive
+1797107154 DONE verdict merge 6cf204ee32 pending-ci: gate pushed to probe/rev-4226-84f1384a (a7514db751)
