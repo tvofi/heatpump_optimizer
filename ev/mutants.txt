@@ -1,0 +1,6 @@
+M1 absent-path lower-floor assignment -> pass KILLED 1 ['  FAIL two zones with no lower-floor thermometer: the kept slab relaxes toward the room, and room + 1 K with none saved (#4239)  [slab [21.0, 24.97872345455446, 24.408575155864845]]', '1 of 672 FEATURE CHECKS (surface) FAILED']
+M2 (prev M11) assignment moved after slab restore KILLED 1 ['  FAIL two zones with no lower-floor thermometer: the kept slab relaxes toward the room, and room + 1 K with none saved (#4239)  [slab [21.0, 24.97872345455446, 24.408575155864845]]', '1 of 672 FEATURE CHECKS (surface) FAILED']
+M3 kept() zone always room KILLED 1 ['  FAIL two zones with a lower-floor thermometer: the kept slab relaxes toward the lower floor, and room + 1 K with none saved (#4239)  [slab [22.0, 24.97872345455446]]', '  FAIL slab_seed.kept(): the bound is one slab time constant, inclusive; a two-zone slab relaxes toward the lower floor', '2 of 672 FEATURE CHECKS (surface) FAILED']
+M4 kept() zone always lower floor KILLED 1 ['  FAIL slab_seed.kept(): a slab time constant under an hour restores inside it; a massless slab (tau 0) restores nothing', '1 of 672 FEATURE CHECKS (surface) FAILED']
+HEAD 0 ['ALL 672 FEATURE CHECKS (surface) PASSED']
+EXIT 0

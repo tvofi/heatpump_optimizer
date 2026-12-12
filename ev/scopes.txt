@@ -1,0 +1,5 @@
+   population arms: 28/28 held
+SELF-TEST passed (every perturbed scope refused)
+ok coverage tracked=20491 in_universe=1955 excluded=18536 unclassified=0
+RESULT arms=48 failed=0
+OWNER-ONLY CHANNEL HELD

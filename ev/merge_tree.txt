@@ -1,0 +1,6 @@
+origin/main 15612092bf12006db7b44b28a458e807f25312f0
+LEDGER-MERGE: resolved tests/closures.json
+  recorded.tests/structure.py.seconds: kept 23.3; a re-timing inside 2x of 46.9 is noise
+  re-run the gate that owns this file before pushing
+40461b1758debbe0945aed5e8078202bd57c2128
+exit 0
