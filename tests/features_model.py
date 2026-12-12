@@ -2840,7 +2840,8 @@ _TL_END = _NlState(room_temperature=21.0, upper_floor_temperature=21.0, lower_fl
                    slab_temperature=27.0, outdoor_temperature=-5.0)
 
 
-def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5, replay=_TL_END, **config):
+def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5, replay=_TL_END, measured_kw=None,
+              **config):
     """``(baseline lower, replays, interval handed on unchanged, heat kW replayed)`` after one close at _NL_T1."""
     cfg = {"outdoor_temp_entity": "sensor.outdoor", **config}
     if two_zone:
@@ -2850,7 +2851,7 @@ def _tl_carry(*, two_zone=True, lower=False, indoor=True, opened=True, gap_h=0.5
     if indoor:
         cfg["indoor_temp_entity"] = "sensor.indoor"
     c = _t2_coord(**cfg)
-    c._current_action = {"power": 2.0}
+    c._current_action, c._measured_power = {"power": 2.0}, measured_kw  # the power entity's read, kW
     c._current_state = replace(_NL_STATE, lower_floor_temperature=20.6)  # the opening's (an earlier carry)
     if opened:
         _nl_dt.freeze(_NL_T1 - timedelta(hours=gap_h))
@@ -2889,6 +2890,23 @@ _TL_CARRY_ROWS = {
     "two-zone, no lower sensor, no interval (10 h gap)": dict(gap_h=10.0),
     "two-zone, no lower sensor, replay failed": dict(replay=None),
 }
+# Every other D12 axis, each present on the carrying install (two zones, indoor, no lower sensor).
+_TL_AXIS_ROWS = {
+    "power entity, read": dict(heat_pump_power_entity="sensor.power", measured_kw=2.0),
+    "power entity, unread (no interval)": dict(heat_pump_power_entity="sensor.power"),
+    "thermal power entity": dict(heat_pump_thermal_power_entity="sensor.heat_kw"),
+    "heat energy counter": dict(heat_pump_heat_energy_entity="sensor.heat_kwh"),
+    "room list": dict(room_temperature_entities=["sensor.r1", "sensor.r2"]),
+    "buffer tank": dict(buffer_tank_volume=300.0, buffer_tank_temp_entity="sensor.buffer"),
+    "mixing valve": dict(mixing_valve_mode="manual"),
+    "DHW tank": dict(dhw_enabled=True, dhw_tank_volume=200.0, dhw_temp_entity="sensor.dhw"),
+    "secondary heat (wood)": dict(wood_furnace_enabled=True),
+    "emitters (radiator share)": dict(radiator_power_fraction=0.5),
+    "no cooling circuit": dict(no_cooling_circuit=True),
+}
+_TL_CARRY_ROWS.update({f"two-zone, no lower sensor, {k}": v for k, v in _TL_AXIS_ROWS.items()})
+_TL_CARRY_ROWS["two-zone, no lower sensor, no indoor, room list"] = dict(
+    indoor=False, room_temperature_entities=["sensor.r1", "sensor.r2"])
 _tl_carry_rows = {k: _tl_carry(**v) for k, v in _TL_CARRY_ROWS.items()}
 _tl_meter = _nl_cm._interval_measured_heat_kw
 _nl_cm._interval_measured_heat_kw = lambda coord: 3.1
@@ -2899,10 +2917,11 @@ finally:
 _TL_KEPT = (21.0, 0, True, None)  # the stand-in snapshotted, no replay: the tree before the fix
 R.check(
     "R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor and an indoor entity "
-    "carry the baseline's lower zone -- the interval's replay end, a floor return or not, the house "
-    "meter's heat replayed; with no interval or a failed replay the opening's holds; the first close, "
-    "one zone, a mapped lower sensor and no indoor entity (no reader) keep the stand-in and replay "
-    "nothing; every row hands the learners the interval it closed",
+    "carry the baseline's lower zone -- the interval's replay end, whatever else is mapped (floor return, "
+    "power, thermal power, heat counter, room list, buffer, valve, DHW, wood, emitters, cooling), the house "
+    "meter's heat replayed; with no interval (a gap, an unread power entity) or a failed replay the "
+    "opening's holds; the first close, one zone, a mapped lower sensor and no indoor entity, a room list "
+    "or not (no reader), keep the stand-in and replay nothing; every row hands on the interval it closed",
     _tl_carry_rows == {
         "one zone, no lower sensor": _TL_KEPT, "two-zone, lower sensor": _TL_KEPT,
         "two-zone, lower sensor, floor return": _TL_KEPT,
@@ -2913,6 +2932,9 @@ R.check(
         "two-zone, no lower sensor, no interval (10 h gap)": (20.6, 0, True, None),
         "two-zone, no lower sensor, replay failed": (20.6, 1, True, None),
         "two-zone, no lower sensor, house heat meter": (22.4, 1, True, 3.1),
+        **{f"two-zone, no lower sensor, {k}": (22.4, 1, True, None) for k in _TL_AXIS_ROWS},
+        "two-zone, no lower sensor, power entity, unread (no interval)": (20.6, 0, True, None),
+        "two-zone, no lower sensor, no indoor, room list": _TL_KEPT,
     },
     "\n".join(f"{k}: {v}" for k, v in _tl_carry_rows.items()),
 )
