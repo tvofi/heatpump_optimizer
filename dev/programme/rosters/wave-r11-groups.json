@@ -17206,11 +17206,11 @@
    ],
    "brief": "Design first (new-feature-design-first): update_failed and tibber_*_failed carry the English cause in sv and de, against the features.py pin that wants the entity layer's own language and the cause in front of the user. Choosing between the two is a decision a PR cannot take; the designer lays out both with a D12 combination matrix and a null control. Carried from R11-CLOSEOUT-CLEANUP (item acc2eb62).",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-d12-cause-language-policy",
     "note": "cut 2026-12-09 by the orchestrator's CARRY-ONLY-OPEN re-route of the carry dismissal audit (r11/local-reports/carry-dismissal-audit.md); design-first, the dispatch seat mints its designer; overlap admitted (R11-D12-clamped-floor, R11-D12-WOOD-MIX-PROBE-TEXT-P2, R11-D12-BUFFER-LABEL-P2, R11-SEAM-SERVICE-ERROR-KEYS, R11-SEAM-REASON-TEXT-SPLICE): own group, owner ruling 2026-12-09 (carry dismissal audit)",
     "pr": 4222,
-    "commit": "89f1a265697bd39affb4a3d450699c25a40df84b"
+    "commit": "34f1196f9e2e5507311b30154e405ac13c212272"
    }
   },
   {
