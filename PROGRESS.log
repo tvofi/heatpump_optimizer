@@ -2,3 +2,4 @@
 1797117608 HB alive
 1797117673 CKPT setup done, packet rendered snapshot ee827225560d
 1797117884 CKPT review checks done; restart-arm finding snapshot fc773441636d
+1797117960 DONE returned: blocked harness (restart arm models HA stop as unload) on probe/rev-4265-9ba46fbc d502e7ee
