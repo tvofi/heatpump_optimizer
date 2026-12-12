@@ -7933,7 +7933,7 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 448.0
+   "seconds": 473.2
   },
   "tests/layout.py": {
    "rc": 0,
@@ -7953,7 +7953,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 281.8
+   "seconds": 296.2
   },
   "tests/plan_view.py": {
    "rc": 0,
@@ -7965,7 +7965,7 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1756.8
+   "seconds": 1895.4
   },
   "tests/structure.py": {
    "rc": 0,
