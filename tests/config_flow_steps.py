@@ -125,7 +125,7 @@ from golden import (  # noqa: E402
     schema_fingerprint,
 )
 
-from heatpump_optimizer import config_flow, const, quick_setup, topology  # noqa: E402
+from heatpump_optimizer import config_flow, const, quick_setup, settings_index, topology  # noqa: E402
 from heatpump_optimizer.dhw_schedule import day_overrides_enabled  # noqa: E402
 from heatpump_optimizer.freq_control import (  # noqa: E402
     FREQ_MODE_CONTROL,
@@ -1799,6 +1799,8 @@ async def options_menus():
         and list(top.get("menu_options", {}))
         == [
             "setup_overview",
+            "find_setting",
+            "all_settings",
             "comfort",
             "hot_water",
             "tuning",
@@ -4806,6 +4808,9 @@ async def registry_drives_every_page():
     # and never stored -- the page aborts the flow after the reset, so nothing
     # reaches the entry's options. Keyed on the production schema.
     transient["factory_reset"] = {str(key) for key in config_flow._FACTORY_RESET_SCHEMA.schema}
+    # #4244: the find page's one field picks a page to open; it is flow control
+    # and never saved (``options_find_setting`` asserts the entry is unchanged).
+    transient["find_setting"] = {settings_index.FIND_FIELD}
     # The rest of that page's fields are not its own declarations but the
     # building pages': the questionnaire's one field list serves two flows by
     # design (``_questionnaire_fields``), and the two wood probes are the
@@ -5294,7 +5299,7 @@ async def menu_label_translations():
     Flow = config_flow.HeatPumpOptimizerOptionsFlow
     untranslated = {step: Flow._MENU_LABELS[step] for step in Flow._TOP_MENU}
     untranslated["advanced"] = Flow._ADVANCED_LABEL
-    real = config_flow.async_get_translations
+    real = settings_index.async_get_translations
 
     async def _stub(result):
         async def _get(hass, language, category, integrations=None):
@@ -5302,12 +5307,12 @@ async def menu_label_translations():
                 raise result
             return result
 
-        config_flow.async_get_translations = _get
+        settings_index.async_get_translations = _get
         try:
             flow, _, _ = fresh_options()
             return await flow.async_step_init(None)
         finally:
-            config_flow.async_get_translations = real
+            settings_index.async_get_translations = real
 
     menu = await _stub(RuntimeError("translations unavailable"))
     check(
@@ -9239,6 +9244,356 @@ async def helper_boundaries():
           kept_on.get(wood) is True and cleared.get(wood) is False, f"on={kept_on} cleared={cleared}")
 
 
+# ---------------------------------------------------------------------------
+# #4244 (joonas141): find a setting without knowing its page, and every
+# setting as text. ``settings_index`` owns both; these drive it through the
+# options flow and through its own ``index``, never a copy of either.
+# ---------------------------------------------------------------------------
+def options_catalogue(lang):
+    """A shipped catalogue's ``options`` tree, flattened the way Home
+    Assistant's ``async_get_translations`` returns it."""
+    pkg = pathlib.Path(config_flow.__file__).parent
+    path = pkg / ("strings.json" if lang is None else f"translations/{lang}.json")
+    flat = {}
+
+    def walk(node, prefix):
+        for key, value in node.items():
+            if isinstance(value, dict):
+                walk(value, f"{prefix}{key}.")
+            else:
+                flat[f"{prefix}{key}"] = value
+
+    walk(json.loads(path.read_text(encoding="utf-8"))["options"], f"component.{const.DOMAIN}.options.")
+    return flat
+
+
+def settings_of(flow, translations=None):
+    """``settings_index.index`` over this flow's entry, as the two steps call it."""
+    entry = flow._entry
+    return settings_index.index(
+        config_flow._OPTION_PAGES, config_flow._OPTION_FIELDS, config_flow._page_schema,
+        options_catalogue("en") if translations is None else translations,
+        flow._current, flow.hass, [dict(entry.data), dict(entry.options)])
+
+
+async def with_catalogue(catalogue, run):
+    """``run()`` with the flow's translation load answering ``catalogue``."""
+    real = settings_index.async_get_translations
+
+    async def _get(hass, language, category, integrations=None):
+        if isinstance(catalogue, Exception):
+            raise catalogue
+        return catalogue
+
+    settings_index.async_get_translations = _get
+    try:
+        return await run()
+    finally:
+        settings_index.async_get_translations = real
+
+
+def text_lines(result):
+    """The ``label [key]: value`` lines of the text page, keyed by key."""
+    text = result["description_placeholders"][settings_index.TEXT_PLACEHOLDER]
+    return text, {m.group(1): m.group(0) for m in re.finditer(r"^.* \[([a-z0-9_]+)\]: .*$", text, re.M)}
+
+
+def d12_installs():
+    """The golden coordinator scenarios and every install of
+    ``tools/audit/enumerate.py d12-installs --installs``, by name."""
+    import importlib.util
+
+    import golden
+
+    root = pathlib.Path(__file__).resolve().parent.parent
+    spec = importlib.util.spec_from_file_location("_hpo_enumerate", root / "tools/audit/enumerate.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    installs = {name: dict(cfg) for name, cfg in golden.coordinator_scenarios().items()}
+    installs.update({f"d12 {i['name']}": i["config"] for i in module.si_installs(str(root))})
+    return installs
+
+
+async def options_settings_index_generic():
+    """Every install x every page: the index lists exactly what the page shows."""
+    R.section("options: the settings index lists every field each page shows, per install (#4244)")
+    installs = d12_installs()
+    indexed = [p.step for p in config_flow._OPTION_PAGES
+               if any(r.step == p.step for r in config_flow._OPTION_FIELDS)]
+    pages_without_rows = sorted(set(config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS) - set(indexed))
+    check("opt_all_settings", "happy",
+          "the pages with no registry row are exactly the overview, Quick setup, the reset and the two new pages",
+          pages_without_rows == sorted(["setup_overview", "quick_setup", "factory_reset",
+                                        "find_setting", "all_settings"]), str(pages_without_rows))
+    transient = {"modbus_prefill": {config_flow._PREFILL_DEVICE}}
+    mismatched, raised, text_off, find_off = {}, [], [], []
+    for name, cfg in [*installs.items(), ("bare_options", None)]:
+        flow = bare_options() if cfg is None else fresh_options(pre_options=cfg)[0]
+        try:
+            settings = settings_of(flow)
+            for page in indexed:
+                shown = rendered_keys(await getattr(flow, f"async_step_{page}")(None)) - transient.get(page, set())
+                listed = {s.key for s in settings if s.step == page}
+                if shown != listed:
+                    mismatched[f"{name}/{page}"] = sorted(shown ^ listed)
+            text, lines = text_lines(await flow.async_step_all_settings(None))
+            if len(lines) != len(settings) or text.count("\n[") or len(re.findall(r" \[[a-z0-9_]+\]: ", text)) != len(settings):
+                text_off.append(name)
+            form = await flow.async_step_find_setting(None)
+            values = [o["value"] for o in form["data_schema"].schema[settings_index.FIND_FIELD].config["options"]]
+            if values != [f"{s.step}/{s.key}" for s in settings]:
+                find_off.append(name)
+        except Exception as err:  # noqa: BLE001 - the row under test is "no install raises"
+            raised.append(f"{name}: {err!r}")
+    check("opt_all_settings", "happy",
+          f"each of {len(installs) + 1} installs: every registry page's index keys equal the keys the driven page renders",
+          not mismatched and not raised and len(installs) > 20, f"{mismatched} {raised}")
+    check("opt_all_settings", "happy", "each install's text page carries one line per index entry",
+          not text_off and not raised, str(text_off))
+    check("opt_find_setting", "happy", "each install's find options are the index entries, in order",
+          not find_off and not raised, str(find_off))
+
+
+#: One install pair per ``when`` predicate of ``_OPTION_FIELDS``: (on, off).
+_PREDICATE_PAIRS = {
+    "wood": ({const.CONF_WOOD_FURNACE_ENABLED: True}, {const.CONF_WOOD_FURNACE_ENABLED: False}),
+    "zones": ({const.CONF_TWO_ZONE_MODE: "off"},
+              {const.CONF_TWO_ZONE_MODE: "on", "upper_floor_thermal_mass": 4.0, "lower_floor_thermal_mass": 6.0}),
+    "power switch": ({const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp"}, {const.CONF_HEAT_PUMP_SWITCH_ENTITY: None}),
+    "water set-point": ({const.CONF_SPACE_SETPOINT_UNIT: "flow"}, {const.CONF_SPACE_SETPOINT_UNIT: "indoor"}),
+    "mode entity": ({const.CONF_HEAT_PUMP_MODE_ENTITY: "select.hp_mode"}, {const.CONF_HEAT_PUMP_MODE_ENTITY: None}),
+    "heat curve": ({const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT},
+                   {const.CONF_HEAT_CURVE_TARGET_KIND: "offset"}),
+    "day windows": ({const.CONF_DHW_WINDOWS_BY_DAY: True}, {const.CONF_DHW_WINDOWS_BY_DAY: False}),
+}
+
+
+async def options_settings_index_predicates():
+    """Each ``when`` predicate flipped: its rows enter and leave the index, the
+    find options and the text together. The census asserts its preconditions:
+    every predicate of the registry is flipped by exactly the pairs here."""
+    R.section("options: a when-row is listed exactly while its page shows it (#4244, D12)")
+    rows = config_flow._OPTION_FIELDS
+    predicates = {row.when for row in rows if row.when is not None}
+    flipped, wrong = set(), {}
+    for axis, (on, off) in _PREDICATE_PAIRS.items():
+        flow_on, flow_off = fresh_options(pre_options=on)[0], fresh_options(pre_options=off)[0]
+        moved = {p for p in predicates if p(flow_on._current) and not p(flow_off._current)}
+        flipped |= moved
+        keys = {row.key for row in rows if row.when in moved}
+        views = []
+        for flow in (flow_on, flow_off):
+            _text, lines = text_lines(await flow.async_step_all_settings(None))
+            form = await flow.async_step_find_setting(None)
+            found = {o["value"].split("/", 1)[1]
+                     for o in form["data_schema"].schema[settings_index.FIND_FIELD].config["options"]}
+            views.append(({s.key for s in settings_of(flow)}, set(lines), found))
+        if not moved or not all(keys <= v for v in views[0]) or any(keys & v for v in views[1]):
+            wrong[axis] = sorted(keys)
+    check("opt_all_settings", "happy",
+          f"each of the {len(_PREDICATE_PAIRS)} predicate pairs moves its rows in the index, the text and the find options alike",
+          not wrong, str(wrong))
+    check("opt_all_settings", "happy", "the pairs flip every when-predicate the registry carries (none unflipped)",
+          flipped == predicates, f"unflipped {len(predicates - flipped)} of {len(predicates)}")
+
+
+async def options_find_setting():
+    R.section("options: the find page opens a setting's own page (#4244)")
+    await with_catalogue(options_catalogue("en"), _find_setting_walk)
+
+
+async def _find_setting_walk():
+    flow, entry, hass = fresh_options()
+    before = (dict(entry.data), dict(entry.options))
+    settings = settings_of(flow)
+    shown = await flow.async_step_find_setting(None)
+    check("opt_find_setting", "happy", "the find page is a form whose one field is a select taking free text",
+          shows(shown, "find_setting")
+          and shown["data_schema"].schema[settings_index.FIND_FIELD].config.get("custom_value") is True)
+    target = next(s for s in settings if s.step == "hot_water_tank")
+    picked = await submit(flow, "find_setting", {settings_index.FIND_FIELD: f"{target.step}/{target.key}"})
+    direct = await flow.async_step_hot_water_tank(None)
+    check("opt_find_setting", "happy", "a picked setting opens its page's own step, the form its menu opens",
+          shows(picked, "hot_water_tank") and rendered_keys(picked) == rendered_keys(direct))
+    one = next(s for s in settings if len({t.step for t in settings_index.matches(settings, s.label)}) == 1)
+    opened = await submit(flow, "find_setting", {settings_index.FIND_FIELD: one.label.upper()})
+    check("opt_find_setting", "happy", "free text matching one page opens it, case-folded",
+          shows(opened, one.step), f"{one.label!r} -> {opened.get('step_id')}")
+    word = "temperature"
+    pages = list(dict.fromkeys(s.step for s in settings_index.matches(settings, word)))
+    several = await submit(flow, "find_setting", {settings_index.FIND_FIELD: word})
+    check("opt_find_setting", "happy", "free text matching several pages lists exactly those pages",
+          shows_menu(several, "find_setting") and list(several.get("menu_options", {})) == pages and len(pages) > 1,
+          f"{list(several.get('menu_options', {}))} want {pages}")
+    none = await submit(flow, "find_setting", {settings_index.FIND_FIELD: "qqzzxx"})
+    check("opt_find_setting", "error", "text matching nothing re-shows the form with the no-match error",
+          shows(none, "find_setting") and none.get("errors") == {"base": "no_setting_found"})
+    back = await submit(flow, "find_setting", {settings_index.FIND_FIELD: "  "})
+    check("opt_find_setting", "happy", "an empty submit returns to the first menu", shows_menu(back, "init"))
+    check("opt_find_setting", "happy", "finding, opening and leaving writes nothing to the entry",
+          (dict(entry.data), dict(entry.options)) == before and not hass.config_entries.updated)
+    description = next(s for s in settings if s.description and s.description.casefold() not in s.label.casefold())
+    probe = description.description.split(".")[0][:40]
+    check("opt_find_setting", "happy", "free text is matched against descriptions and keys too",
+          description in settings_index.matches(settings, probe)
+          and any(s.key == "dhw_setpoint" for s in settings_index.matches(settings, "DHW_SETPOINT")))
+    # The no-match error recovered on the same flow: a picked setting, saved.
+    await recover(flow, "find_setting", {settings_index.FIND_FIELD: "tuning/price_weight"},
+                  (("tuning", SAVE_CLOSE),))
+
+
+async def options_all_settings():
+    R.section("options: every setting as text, redacted (#4244)")
+    flow, entry, hass = fresh_options(pre_options={const.CONF_INDOOR_TEMP_ENTITY: None})
+    before = (dict(entry.data), dict(entry.options))
+    page = await flow.async_step_all_settings(None)
+    text, lines = text_lines(page)
+    check("opt_all_settings", "happy", "the text page is a form with no field, its text in a fenced block",
+          shows(page, "all_settings") and not page["data_schema"].schema and text.startswith("```text\n")
+          and text.endswith("\n```"))
+    check("opt_all_settings", "happy", "an unmapped optional slot reads empty, not dropped",
+          lines.get(const.CONF_INDOOR_TEMP_ENTITY, "").endswith(f"[{const.CONF_INDOOR_TEMP_ENTITY}]: "),
+          lines.get(const.CONF_INDOOR_TEMP_ENTITY, "absent"))
+    mapped, *_ = fresh_options(pre_options={const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor"})
+    _t, mapped_lines = text_lines(await mapped.async_step_all_settings(None))
+    check("opt_all_settings", "happy", "a mapped slot reads its entity id",
+          mapped_lines.get(const.CONF_INDOOR_TEMP_ENTITY, "").endswith(": sensor.indoor"))
+    left = await submit(flow, "all_settings", {})
+    check("opt_all_settings", "happy", "a submit returns to the first menu and writes nothing",
+          shows_menu(left, "init") and (dict(entry.data), dict(entry.options)) == before
+          and not hass.config_entries.updated)
+    # A probe suggestion is shown in an empty slot, never taken as its value.
+    buffered = fresh_options(pre_options={const.CONF_BUFFER_TANK_TEMP_ENTITY: "sensor.buffer_probe"})[0]
+    suggested = {key for page in config_flow.HeatPumpOptimizerOptionsFlow._MENU_LABELS
+                 if any(r.step == page for r in config_flow._OPTION_FIELDS)
+                 for marker, _w in _presented_fields((await getattr(buffered, f"async_step_{page}")(None))["data_schema"])
+                 if (getattr(marker, "description", None) or {}).get("suggested_value") == "sensor.buffer_probe"
+                 for key in [str(marker)] if key != const.CONF_BUFFER_TANK_TEMP_ENTITY}
+    values = {s.key: s.value for s in settings_of(buffered)}
+    check("opt_all_settings", "happy", "a slot showing a probe suggestion reads empty (the suggestion is shown on its page)",
+          suggested and all(values.get(k) == "" for k in suggested), f"{suggested} -> {[values.get(k) for k in suggested]}")
+
+
+async def options_settings_index_languages():
+    R.section("options: labels, page titles and sections in each shipped language (#4244)")
+    flow, *_ = fresh_options()
+    off = {}
+    for lang in ("en", *TRANSLATED_LANGS):
+        catalogue = options_catalogue(lang)
+        settings = settings_of(flow, catalogue)
+        base = f"component.{const.DOMAIN}.options.step."
+        bad = [s.key for s in settings
+               if s.page != catalogue.get(f"{base}{s.step}.title")
+               or s.label != catalogue.get(f"{base}{s.step}.sections.{s.section and next(k for k, v in catalogue.items() if k.startswith(f'{base}{s.step}.sections.') and k.endswith('.name') and v == s.section).split('.')[-2]}.data.{s.key}"
+                                           if s.section else f"{base}{s.step}.data.{s.key}")]
+        if bad:
+            off[lang] = bad[:5]
+        page = await with_catalogue(catalogue, lambda: flow.async_step_all_settings(None))
+        menu = await with_catalogue(catalogue, lambda: flow.async_step_init(None))
+        if catalogue[f"{base}all_settings.title"] not in menu["menu_options"].values() or settings[0].page not in page[
+                "description_placeholders"][settings_index.TEXT_PLACEHOLDER]:
+            off.setdefault(lang, []).append("menu or text")
+    check("opt_all_settings", "happy", "in every shipped language each label and page title is that catalogue's",
+          not off, str(off))
+    catalogue = options_catalogue("fi")
+    first = settings_of(flow, catalogue)[0]
+    dropped = {k: v for k, v in catalogue.items() if not k.endswith(f".data.{first.key}")}
+    fallen = settings_of(flow, dropped)[0]
+    check("opt_all_settings", "happy", "a missing label falls back to the key, never raising",
+          fallen.label == first.key and first.label != first.key)
+    failing = await with_catalogue(RuntimeError("no catalogue"), lambda: flow.async_step_all_settings(None))
+    check("opt_all_settings", "error", "a failed translation load still renders the text, in the registry's own labels",
+          shows(failing, "all_settings"), str(failing.get("type")))
+
+
+async def options_settings_index_private():
+    """The token, the entry name, the location, person ids and the home
+    coordinates a default pre-fills appear nowhere: not in the text, not in a
+    find option label, not in any index value."""
+    R.section("options: what the text and the find page print is redacted (#4244)")
+    token, name, person = "tok-SECRET-4244-abcdef", "Villa Kallioniemi", "person.anna_secret"
+    stored = {"latitude": 61.234567, "longitude": 23.765432}
+    leaks = {}
+
+    async def printed(flow):
+        text = text_lines(await flow.async_step_all_settings(None))[0]
+        form = await flow.async_step_find_setting(None)
+        labels = " ".join(o["label"] for o in form["data_schema"].schema[settings_index.FIND_FIELD].config["options"])
+        return text, labels, " ".join(s.value for s in settings_of(flow))
+
+    flow, entry, _ = fresh_options(pre_options={
+        const.CONF_TIBBER_TOKEN: token, const.CONF_AWAY_PRESENCE_ENTITY: person,
+        const.CONF_SOLAR_LOCATION: stored})
+    entry.data = {**entry.data, "name": name}
+    for where, blob in zip(("text", "labels", "values"), await printed(flow)):
+        found = [secret for secret in (token, name, person, "61.234567", "23.765432") if secret in blob]
+        if found:
+            leaks[f"stored/{where}"] = found
+    for coordinates in ((60.987654, 24.123456), (60.5, 24.1)):
+        flow, entry, hass = fresh_options(pre_options={
+            const.CONF_SOLAR_LOCATION: None,
+            # A second line carrying the home latitude: removed by the value pass.
+            const.CONF_MODBUS_PREFILL_PREFIX: f"hp{coordinates[0]}"})
+        hass.config.latitude, hass.config.longitude = coordinates
+        text, labels, values = await printed(flow)
+        line = text_lines(await flow.async_step_all_settings(None))[1].get(const.CONF_SOLAR_LOCATION, "absent")
+        # The key pass: the solar line is redacted whatever the length of its numbers.
+        if not line.endswith(": **REDACTED**") or any(str(c) in line or str(c) in labels for c in coordinates):
+            leaks[f"home {coordinates}/solar line"] = line
+        # The value pass, at or above LEAK_MIN_CHARS: no other line keeps them either.
+        if len(str(coordinates[0])) >= 6 and any(str(c) in blob for c in coordinates for blob in (text, values)):
+            leaks[f"home {coordinates}/other lines"] = [str(c) for c in coordinates if str(c) in text + values]
+    check("opt_all_settings", "happy",
+          "no token, entry name, person id, stored location or home coordinate is printed, short or long",
+          not leaks, str(leaks))
+    # Decision 7's "next source": a default computed from hass or from a
+    # redacted key, printed under an ordinary key on another line. With the
+    # solar row removed, the home coordinates reach the private set only as
+    # themselves, and a planted redacted default only through the printed map.
+    real = config_flow._OPTION_FIELDS
+    text_widget = selector.TextSelector(selector.TextSelectorConfig())
+    planted = "zz-planted-4244"
+    config_flow._OPTION_FIELDS = (*(r for r in real if r.key != const.CONF_SOLAR_LOCATION), *(
+        config_flow._F("solar_pv", key, config_flow._Computed(of), text_widget) for key, of in (
+            ("home_echo", lambda cur, hass: f"near {hass.config.latitude}"),
+            ("latitude", lambda cur, hass: planted),
+            ("planted_echo", lambda cur, hass: f"copy {planted}"))))
+    try:
+        flow, _entry, hass = fresh_options()
+        hass.config.latitude = 60.987654
+        text = text_lines(await flow.async_step_all_settings(None))[0]
+    finally:
+        config_flow._OPTION_FIELDS = real
+    check("opt_all_settings", "happy",
+          "a default drawn from the home coordinates or from a redacted key is removed from every line",
+          "[home_echo]: near **REDACTED**" in text and "[planted_echo]: copy **REDACTED**" in text
+          and "60.987654" not in text and planted not in text and "[latitude]: **REDACTED**" in text,
+          " | ".join(line for line in text.splitlines() if "echo" in line or "[latitude]" in line))
+
+
+async def options_settings_index_perturbed():
+    """The harness moves under its perturbations: a dropped registry row
+    leaves the index and the text; one changed value changes one line."""
+    R.section("options: the settings index follows the registry and the stored values (#4244)")
+    flow, *_ = fresh_options()
+    base_text = text_lines(await flow.async_step_all_settings(None))[0]
+    real = config_flow._OPTION_FIELDS
+    dropped = next(r for r in real if r.step == "comfort" and r.when is None and r.default is not config_flow._DYNAMIC)
+    config_flow._OPTION_FIELDS = tuple(r for r in real if r is not dropped)
+    try:
+        cut_text, cut_lines = text_lines(await flow.async_step_all_settings(None))
+        cut_keys = {s.key for s in settings_of(flow) if s.step == "comfort"}
+    finally:
+        config_flow._OPTION_FIELDS = real
+    check("opt_all_settings", "happy", "a row dropped from the registry leaves the index and the text",
+          dropped.key not in cut_keys and f"[{dropped.key}]" not in cut_text and f"[{dropped.key}]" in base_text)
+    changed, *_ = fresh_options(pre_options={const.CONF_DHW_SETPOINT: 52.5})
+    new_text = text_lines(await changed.async_step_all_settings(None))[0]
+    diff = [(a, b) for a, b in zip(base_text.splitlines(), new_text.splitlines(), strict=True) if a != b]
+    check("opt_all_settings", "happy", "one changed option changes its own line and no other",
+          len(diff) == 1 and diff[0][1].endswith(f"[{const.CONF_DHW_SETPOINT}]: 52.5"), str(diff))
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -9294,6 +9649,13 @@ async def main() -> int:
     await options_cleared_price_entity_is_refused()
     await options_room_list()
     await options_fault_text_list()
+    await options_settings_index_generic()
+    await options_settings_index_predicates()
+    await options_find_setting()
+    await options_all_settings()
+    await options_settings_index_languages()
+    await options_settings_index_private()
+    await options_settings_index_perturbed()
     stored_options_of_the_wrong_type()
     await helper_boundaries()
 
