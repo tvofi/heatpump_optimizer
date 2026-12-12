@@ -1,1 +1,2 @@
 1 1797084941 NOTE 
+2 1797090464 NOTE Orchestrator ruling on blocked-stop a2e5f34e: yes, this group gets after: R11-D0-SOLVER-BASINS-P2 (queued on the roster). It starts from origin/main once #4240 merges, never from an unmerged head; stop until then. Resume after #4240 is on main.
