@@ -5,6 +5,7 @@
     PYTHONPATH=tests/hastub:tests:custom_components \\
         python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py withdrawals -- <script> [args...]
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py section
+    PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_nightly_cold_rank_p2.py combi
 
 Run from a tree's root; the modules come from that tree's ``custom_components``, so the same file run
 from a ``git worktree`` at another commit measures that commit.
@@ -22,6 +23,11 @@ from a ``git worktree`` at another commit measures that commit.
   section      runs tests/features_plan.py's header (everything before its first ``R.section``) and
                then its all-off arm section alone (T1-T7, the scope row, the pure rows), exiting with
                that section's ``R.close``: the killing check of the section's mutation proof.
+  combi        the combi-off-ship ruling's figures: tests/features_plan.py's ``_SA_ROWS`` combi store
+               house (clamped levels, no approach) solved at 0 degC. Prints each arm ``_lowest_arm`` ran
+               with its achieved objective (``withdrawn`` for ``None``), then the shipped plan's
+               ``predicted_cost``, its room minimum and its space energy. A tree without the all-off
+               arm prints the descended arms only.
 """
 from __future__ import annotations
 
@@ -77,6 +83,37 @@ def section() -> None:
     exec(compile(code, path, "exec"), {"__name__": "__main__", "__file__": path})
 
 
+def combi() -> None:
+    from datetime import datetime, timezone
+
+    tp = om.ThermalParameters(
+        min_electrical_power=0.53, max_electrical_power=3.0, dhw_combi_tank_enabled=True, combi_dhw_effectiveness=0.85,
+        combi_potable_volume_l=40.0, buffer_tank_volume=504.0, mixing_valve_mode="smart_write", dhw_enabled=True,
+        dhw_tank_volume=200.0)
+    opt = om.HeatPumpOptimizer(om.ThermalModel(tp), om.OptimizationConfig(clamp_planned_levels=True))
+    n, real, arms = opt.config.n_steps, om._lowest_arm, []
+
+    def lowest(o, through, branch):
+        def seen(arm, first):
+            got = through(arm, first)
+            arms.append((arm, None if got is None else float(got.objective_value)))
+            return got
+        return real(o, seen, branch)
+
+    state = om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
+    inputs = solve_inputs(initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
+                          outdoor_temps=np.full(n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))
+    om._lowest_arm = lowest
+    try:
+        res = opt.optimize(inputs=inputs)
+    finally:
+        om._lowest_arm = real
+    for arm, value in arms:
+        print(f"arm {arm:8s} {'withdrawn' if value is None else f'{value:.2f}'}")
+    print(f"predicted_cost {float(res.predicted_cost):.2f} room_min {float(np.min(res.room_temp_trajectory)):.3f} "
+          f"space_kwh {float(np.sum(res.power_schedule)) * 0.25:.3f}")
+
+
 def withdrawals(argv: list[str]) -> None:
     real, seen = om._published_walk, {"off": 0, "coil": 0, "withdrawn": 0}
 
@@ -101,6 +138,8 @@ def withdrawals(argv: list[str]) -> None:
 if __name__ == "__main__":
     if sys.argv[1:2] == ["section"]:
         section()
+    elif sys.argv[1:2] == ["combi"]:
+        combi()
     elif sys.argv[1:2] == ["digest"]:
         digest()
     elif sys.argv[1:3] == ["withdrawals", "--"] and len(sys.argv) > 3:
