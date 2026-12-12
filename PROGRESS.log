@@ -10,3 +10,4 @@
 1797075006 CKPT entities.py trace running (restart 11:13) snapshot fbca28e11c11
 1797075230 HB alive
 1797075931 HB alive
+1797076522 CKPT merged main; prepr scoped clean; awaiting entities recording for closure check snapshot afdbd6c03204
