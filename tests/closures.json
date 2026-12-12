@@ -7970,7 +7970,7 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 473.2
+   "seconds": 216.5
   },
   "tests/layout.py": {
    "rc": 0,
@@ -8002,11 +8002,11 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1895.4
+   "seconds": 840.9
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 59.1
+   "seconds": 46.9
   },
   "tests/typing_ruler.py": {
    "rc": 0,
