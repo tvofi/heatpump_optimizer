@@ -454,8 +454,23 @@
     "windows_empty_range": {
       "message": "Ogiltigt tidsfönster: \"{token}\" börjar och slutar på samma tid"
     },
-    "apply_schedule_comfort_band_violation": {
-      "message": "{violations}"
+    "comfort_band_min_above_target": {
+      "message": "En lägsta acceptabla temperatur på {minimum} °C ligger över måltemperaturen {target} °C. Motsägelser totalt: {count}."
+    },
+    "comfort_band_max_below_target": {
+      "message": "En högsta acceptabla temperatur på {maximum} °C ligger under måltemperaturen {target} °C. Motsägelser totalt: {count}."
+    },
+    "comfort_band_night_above_day": {
+      "message": "En nattkomforttemperatur på {night} °C ligger över dagtemperaturen {day} °C. Motsägelser totalt: {count}."
+    },
+    "comfort_band_day_window_empty": {
+      "message": "Uppvärmningsdagen skulle börja {start}:00 och sluta {end}:00, vilket inte lämnar någon dagperiod alls. Motsägelser totalt: {count}."
+    },
+    "comfort_band_day_outside_band": {
+      "message": "En dagkomforttemperatur på {value} °C ligger utanför komfortintervallet {minimum}-{maximum} °C. Motsägelser totalt: {count}."
+    },
+    "comfort_band_night_outside_band": {
+      "message": "En nattkomforttemperatur på {value} °C ligger utanför komfortintervallet {minimum}-{maximum} °C. Motsägelser totalt: {count}."
     },
     "apply_schedule_dhw_min_no_deadband": {
       "message": "Ett varmvattenminimum på {minimum} °C lämnar inget arbetsband under börvärdet {setpoint} °C; det måste vara högst {ceiling} °C"
@@ -498,9 +513,6 @@
     },
     "manual_plan_slot_beyond_window": {
       "message": "Ett pass börjar {start}, bortom den manuella planens fönster ({hours} timmar från nu)"
-    },
-    "set_temperature_comfort_band_violation": {
-      "message": "{violations}"
     },
     "run_optimization_no_prices": {
       "message": "Optimeringen kördes inte för {entry_ids}: det fanns färre än fyra elprissteg tillgängliga"
@@ -572,13 +584,34 @@
       "message": "Optimeringsprocessen misslyckades {cycles} cykler i rad; den senaste planen gäller fortfarande"
     },
     "update_failed": {
-      "message": "Fel vid uppdatering av data: {error}"
+      "message": "Fel vid uppdatering av data; teknisk detalj: {error}"
     },
     "tibber_auth_failed": {
-      "message": "Tibber avvisade den konfigurerade token; autentisera integrationen igen: {error}"
+      "message": "Tibber avvisade den konfigurerade token (HTTP {status}); autentisera integrationen igen."
     },
     "tibber_fetch_failed": {
-      "message": "Elpriserna kunde inte hämtas: {error}"
+      "message": "Elpriserna kunde inte hämtas; teknisk detalj: {error}"
+    },
+    "tibber_fetch_failed_no_token": {
+      "message": "Elpriserna kunde inte hämtas: ingen Tibber-token är konfigurerad."
+    },
+    "tibber_fetch_failed_http_status": {
+      "message": "Elpriserna kunde inte hämtas: Tibbers API svarade med HTTP-status {status}."
+    },
+    "tibber_fetch_failed_no_prices": {
+      "message": "Elpriserna kunde inte hämtas: Tibber returnerade inga användbara priser."
+    },
+    "tibber_fetch_failed_no_homes": {
+      "message": "Elpriserna kunde inte hämtas: Tibberkontot har inget hem."
+    },
+    "tibber_fetch_failed_network": {
+      "message": "Elpriserna kunde inte hämtas: Tibber kunde inte nås över nätverket."
+    },
+    "tibber_fetch_failed_entity_empty": {
+      "message": "Elpriserna kunde inte hämtas: prisentiteten är tom."
+    },
+    "tibber_fetch_failed_entity_no_series": {
+      "message": "Elpriserna kunde inte hämtas: prisentiteten publicerar ingen serie för i dag eller i morgon."
     },
     "debug_collect_inactive": {
       "message": "Ingen felsökningsinsamling pågår för konfigurationsposten \"{entry_id}\" för Heat Pump Optimizer"
@@ -1943,7 +1976,35 @@
   "issues": {
     "price_feed_stale": {
       "title": "Elpriserna är inaktuella",
-      "description": "Priskällan levererade inga nya priser ({error}). Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
+      "description": "Priskällan levererade inga nya priser (teknisk detalj: {error}). Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
+    },
+    "price_feed_stale_no_token": {
+      "title": "Elpriserna är inaktuella",
+      "description": "Priskällan levererade inga nya priser: ingen Tibber-token är konfigurerad. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
+    },
+    "price_feed_stale_http_status": {
+      "title": "Elpriserna är inaktuella",
+      "description": "Priskällan levererade inga nya priser: Tibbers API svarade med HTTP-status {status}. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
+    },
+    "price_feed_stale_no_prices": {
+      "title": "Elpriserna är inaktuella",
+      "description": "Priskällan levererade inga nya priser: Tibber returnerade inga användbara priser. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
+    },
+    "price_feed_stale_no_homes": {
+      "title": "Elpriserna är inaktuella",
+      "description": "Priskällan levererade inga nya priser: Tibberkontot har inget hem. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
+    },
+    "price_feed_stale_network": {
+      "title": "Elpriserna är inaktuella",
+      "description": "Priskällan levererade inga nya priser: Tibber kunde inte nås över nätverket. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
+    },
+    "price_feed_stale_entity_empty": {
+      "title": "Elpriserna är inaktuella",
+      "description": "Priskällan levererade inga nya priser: prisentiteten är tom. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
+    },
+    "price_feed_stale_entity_no_series": {
+      "title": "Elpriserna är inaktuella",
+      "description": "Priskällan levererade inga nya priser: prisentiteten publicerar ingen serie för i dag eller i morgon. Optimeraren fortsätter planera med de senast publicerade priserna, som fortfarande täcker nuvarande tid. När de tar slut blir optimeraren otillgänglig tills priser kommer igen. Den här notisen försvinner av sig själv när en hämtning lyckas."
     },
     "cop_degradation": {
       "title": "Värmepumpens verkningsgrad har sjunkit",
@@ -1967,7 +2028,7 @@
     },
     "solve_worker_fallback": {
       "title": "Planeringen föll tillbaka på den långsamma lösaren i samma process",
-      "description": "Den separata lösarprocessen kunde inte användas, så optimeringen kördes i Home Assistants egen tolk i stället. Planen är korrekt, men lösningen håller tolklåset medan den körs, så Home Assistant kan kännas kortvarigt trögt vid varje optimering. Orsaken som rapporterades var: {cause}. Bifoga gärna den raden och loggen i en rapport. Meddelandet försvinner när en lösning åter slutförs i den separata processen."
+      "description": "Den separata lösarprocessen kunde inte användas, så optimeringen kördes i Home Assistants egen tolk i stället. Planen är korrekt, men lösningen håller tolklåset medan den körs, så Home Assistant kan kännas kortvarigt trögt vid varje optimering. Rapporterad orsak, teknisk detalj: {cause}. Bifoga gärna den raden och loggen i en rapport. Meddelandet försvinner när en lösning åter slutförs i den separata processen."
     },
     "floor_return_silent": {
       "title": "Givaren för golvvärmens returtemperatur rapporterar inte",
@@ -2041,6 +2102,30 @@
       "title": "Dina komforttemperaturer motsäger varandra",
       "description": "De sparade komfortinställningarna kan inte uppfyllas samtidigt: {problem}. Fram till version 5.1.7 gick kortets temperaturreglage en grad förbi den varmaste acceptabla temperaturen och sparade det värde det fick, så ett enda tryck på det översta steget kunde spara en önskad temperatur ovanför den övre gränsen. Ingenting är trasigt — optimeringen prissätter de här gränserna i stället för att tvinga fram dem, så planen fortsätter att köras, bara i ständigt litet brott mot ett intervall den aldrig kan uppfylla. Ingenting har heller ändrats åt dig: vilket av de två värdena som är fel är ditt att avgöra. Rätta dem under temperaturalternativen så försvinner meddelandet vid nästa cykel."
     },
+    "comfort_band_contradiction_min_above_target": {
+      "title": "Dina komforttemperaturer motsäger varandra",
+      "description": "En lägsta acceptabla temperatur på {minimum} °C ligger över måltemperaturen {target} °C. Motsägelser totalt: {count}. Fram till version 5.1.7 gick kortets temperaturreglage en grad förbi den varmaste acceptabla temperaturen och sparade det värde det fick, så ett enda tryck på det översta steget kunde spara en önskad temperatur ovanför den övre gränsen. Ingenting är trasigt — optimeringen prissätter de här gränserna i stället för att tvinga fram dem, så planen fortsätter att köras, bara i ständigt litet brott mot ett intervall den aldrig kan uppfylla. Ingenting har heller ändrats åt dig: vilket av de två värdena som är fel är ditt att avgöra. Rätta dem under temperaturalternativen så försvinner meddelandet vid nästa cykel."
+    },
+    "comfort_band_contradiction_max_below_target": {
+      "title": "Dina komforttemperaturer motsäger varandra",
+      "description": "En högsta acceptabla temperatur på {maximum} °C ligger under måltemperaturen {target} °C. Motsägelser totalt: {count}. Fram till version 5.1.7 gick kortets temperaturreglage en grad förbi den varmaste acceptabla temperaturen och sparade det värde det fick, så ett enda tryck på det översta steget kunde spara en önskad temperatur ovanför den övre gränsen. Ingenting är trasigt — optimeringen prissätter de här gränserna i stället för att tvinga fram dem, så planen fortsätter att köras, bara i ständigt litet brott mot ett intervall den aldrig kan uppfylla. Ingenting har heller ändrats åt dig: vilket av de två värdena som är fel är ditt att avgöra. Rätta dem under temperaturalternativen så försvinner meddelandet vid nästa cykel."
+    },
+    "comfort_band_contradiction_night_above_day": {
+      "title": "Dina komforttemperaturer motsäger varandra",
+      "description": "En nattkomforttemperatur på {night} °C ligger över dagtemperaturen {day} °C. Motsägelser totalt: {count}. Fram till version 5.1.7 gick kortets temperaturreglage en grad förbi den varmaste acceptabla temperaturen och sparade det värde det fick, så ett enda tryck på det översta steget kunde spara en önskad temperatur ovanför den övre gränsen. Ingenting är trasigt — optimeringen prissätter de här gränserna i stället för att tvinga fram dem, så planen fortsätter att köras, bara i ständigt litet brott mot ett intervall den aldrig kan uppfylla. Ingenting har heller ändrats åt dig: vilket av de två värdena som är fel är ditt att avgöra. Rätta dem under temperaturalternativen så försvinner meddelandet vid nästa cykel."
+    },
+    "comfort_band_contradiction_day_window_empty": {
+      "title": "Dina komforttemperaturer motsäger varandra",
+      "description": "Uppvärmningsdagen skulle börja {start}:00 och sluta {end}:00, vilket inte lämnar någon dagperiod alls. Motsägelser totalt: {count}. Fram till version 5.1.7 gick kortets temperaturreglage en grad förbi den varmaste acceptabla temperaturen och sparade det värde det fick, så ett enda tryck på det översta steget kunde spara en önskad temperatur ovanför den övre gränsen. Ingenting är trasigt — optimeringen prissätter de här gränserna i stället för att tvinga fram dem, så planen fortsätter att köras, bara i ständigt litet brott mot ett intervall den aldrig kan uppfylla. Ingenting har heller ändrats åt dig: vilket av de två värdena som är fel är ditt att avgöra. Rätta dem under temperaturalternativen så försvinner meddelandet vid nästa cykel."
+    },
+    "comfort_band_contradiction_day_outside_band": {
+      "title": "Dina komforttemperaturer motsäger varandra",
+      "description": "En dagkomforttemperatur på {value} °C ligger utanför komfortintervallet {minimum}-{maximum} °C. Motsägelser totalt: {count}. Fram till version 5.1.7 gick kortets temperaturreglage en grad förbi den varmaste acceptabla temperaturen och sparade det värde det fick, så ett enda tryck på det översta steget kunde spara en önskad temperatur ovanför den övre gränsen. Ingenting är trasigt — optimeringen prissätter de här gränserna i stället för att tvinga fram dem, så planen fortsätter att köras, bara i ständigt litet brott mot ett intervall den aldrig kan uppfylla. Ingenting har heller ändrats åt dig: vilket av de två värdena som är fel är ditt att avgöra. Rätta dem under temperaturalternativen så försvinner meddelandet vid nästa cykel."
+    },
+    "comfort_band_contradiction_night_outside_band": {
+      "title": "Dina komforttemperaturer motsäger varandra",
+      "description": "En nattkomforttemperatur på {value} °C ligger utanför komfortintervallet {minimum}-{maximum} °C. Motsägelser totalt: {count}. Fram till version 5.1.7 gick kortets temperaturreglage en grad förbi den varmaste acceptabla temperaturen och sparade det värde det fick, så ett enda tryck på det översta steget kunde spara en önskad temperatur ovanför den övre gränsen. Ingenting är trasigt — optimeringen prissätter de här gränserna i stället för att tvinga fram dem, så planen fortsätter att köras, bara i ständigt litet brott mot ett intervall den aldrig kan uppfylla. Ingenting har heller ändrats åt dig: vilket av de två värdena som är fel är ditt att avgöra. Rätta dem under temperaturalternativen så försvinner meddelandet vid nästa cykel."
+    },
     "dhw_setpoint_below_disinfection": {
       "title": "Värmepumpens börvärde för varmvatten ligger under den konfigurerade temperaturen",
       "fix_flow": {
@@ -2071,11 +2156,15 @@
     },
     "pump_write_ignored": {
       "title": "Värmepumpen behåller inte en inställning som optimeraren skrev",
-      "description": "Optimeraren skrev ett värde till värmepumpen och skrev det igen, men pumpen visar fortfarande något annat: {detail}. Så länge Optimerare aktiv är på är optimeraren den enda som skriver till pumpen: den skickar värdet igen var femte minut, och meddelandet försvinner så snart pumpen behåller det. Stäng av Optimerare aktiv först om du vill ändra pumpen för hand. Om ingen ändrade det, kontrollera att pumpens entitet tar emot värdet (dess intervall, molnanslutningen, den lokala nyckeln, skrivbehörigheten)."
+      "description": "Optimeraren skrev ett värde till värmepumpen och skrev det igen, men pumpen visar fortfarande något annat: {entity} visar {observed}, optimeraren satte {value}. Så länge Optimerare aktiv är på är optimeraren den enda som skriver till pumpen: den skickar värdet igen var femte minut, och meddelandet försvinner så snart pumpen behåller det. Stäng av Optimerare aktiv först om du vill ändra pumpen för hand. Om ingen ändrade det, kontrollera att pumpens entitet tar emot värdet (dess intervall, molnanslutningen, den lokala nyckeln, skrivbehörigheten)."
     },
     "store_version": {
       "title": "Sparad inlärning kunde inte läsas",
-      "description": "Optimerarens sparade data {store} kan inte läsas: {detail}. Den här versionen kan inte flytta över den, så den delen av det inlärda börjar om från standardvärden. Det händer när en äldre version installeras över en nyare, eller en nyare som ändrade hur datan sparas. Inget behöver göras för att optimeraren ska fortsätta köras. Om datan sparades av en nyare version lämnas den orörd och den här versionen sparar inget över den: installera den nyare versionen igen för att få tillbaka den, eller, för att behålla den här versionen, radera filen {store} i mappen .storage och starta om."
+      "description": "Optimerarens sparade data {store} kan inte läsas: den sparades i version {stored} och den här versionen läser {reads}. Den här versionen kan inte flytta över den, så den delen av det inlärda börjar om från standardvärden. Det händer när en äldre version installeras över en nyare, eller en nyare som ändrade hur datan sparas. Inget behöver göras för att optimeraren ska fortsätta köras. Om datan sparades av en nyare version lämnas den orörd och den här versionen sparar inget över den: installera den nyare versionen igen för att få tillbaka den, eller, för att behålla den här versionen, radera filen {store} i mappen .storage och starta om."
+    },
+    "store_version_newer": {
+      "title": "Sparad inlärning kunde inte läsas",
+      "description": "Optimerarens sparade data {store} kan inte läsas: den sparades av en nyare version än den här. Den här versionen kan inte flytta över den, så den delen av det inlärda börjar om från standardvärden. Det händer när en äldre version installeras över en nyare, eller en nyare som ändrade hur datan sparas. Inget behöver göras för att optimeraren ska fortsätta köras. Om datan sparades av en nyare version lämnas den orörd och den här versionen sparar inget över den: installera den nyare versionen igen för att få tillbaka den, eller, för att behålla den här versionen, radera filen {store} i mappen .storage och starta om."
     },
     "quiet_silent_not_enforced": {
       "title": "Tysta fönster genomförs inte",

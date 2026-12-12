@@ -454,8 +454,23 @@
     "windows_empty_range": {
       "message": "Ungültiges Zeitfenster: „{token}“ beginnt und endet zur selben Zeit"
     },
-    "apply_schedule_comfort_band_violation": {
-      "message": "{violations}"
+    "comfort_band_min_above_target": {
+      "message": "Eine kälteste zulässige Temperatur von {minimum} °C liegt über dem Zielwert von {target} °C. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_max_below_target": {
+      "message": "Eine wärmste zulässige Temperatur von {maximum} °C liegt unter dem Zielwert von {target} °C. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_night_above_day": {
+      "message": "Eine nächtliche Komforttemperatur von {night} °C liegt über der Tagestemperatur von {day} °C. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_day_window_empty": {
+      "message": "Der Heiztag würde um {start}:00 beginnen und um {end}:00 enden, sodass kein Tageszeitraum bleibt. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_day_outside_band": {
+      "message": "Eine Tages-Komforttemperatur von {value} °C liegt außerhalb des Komfortbereichs von {minimum}-{maximum} °C. Widersprüche insgesamt: {count}."
+    },
+    "comfort_band_night_outside_band": {
+      "message": "Eine nächtliche Komforttemperatur von {value} °C liegt außerhalb des Komfortbereichs von {minimum}-{maximum} °C. Widersprüche insgesamt: {count}."
     },
     "apply_schedule_dhw_min_no_deadband": {
       "message": "Ein Warmwasser-Minimum von {minimum} °C lässt keine Hysterese unterhalb des Sollwerts von {setpoint} °C; es darf höchstens {ceiling} °C betragen"
@@ -498,9 +513,6 @@
     },
     "manual_plan_slot_beyond_window": {
       "message": "Ein Zeitfenster beginnt um {start}, jenseits des Fensters des manuellen Plans ({hours} Stunden ab jetzt)"
-    },
-    "set_temperature_comfort_band_violation": {
-      "message": "{violations}"
     },
     "run_optimization_no_prices": {
       "message": "Die Optimierung wurde für {entry_ids} nicht ausgeführt: Es waren weniger als vier Strompreisintervalle verfügbar"
@@ -572,13 +584,34 @@
       "message": "Der Optimierungs-Worker ist in {cycles} aufeinanderfolgenden Zyklen fehlgeschlagen; der letzte Plan bleibt in Kraft"
     },
     "update_failed": {
-      "message": "Fehler beim Aktualisieren der Daten: {error}"
+      "message": "Fehler beim Aktualisieren der Daten; technisches Detail: {error}"
     },
     "tibber_auth_failed": {
-      "message": "Tibber hat das konfigurierte Token abgelehnt; authentifiziere die Integration erneut: {error}"
+      "message": "Tibber hat das konfigurierte Token abgelehnt (HTTP {status}); authentifiziere die Integration erneut."
     },
     "tibber_fetch_failed": {
-      "message": "Die Strompreise konnten nicht abgerufen werden: {error}"
+      "message": "Die Strompreise konnten nicht abgerufen werden; technisches Detail: {error}"
+    },
+    "tibber_fetch_failed_no_token": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Es ist kein Tibber-Token konfiguriert."
+    },
+    "tibber_fetch_failed_http_status": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Die Tibber-API antwortete mit HTTP-Status {status}."
+    },
+    "tibber_fetch_failed_no_prices": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Tibber hat keine verwendbaren Preise geliefert."
+    },
+    "tibber_fetch_failed_no_homes": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Das Tibber-Konto enthält kein Zuhause."
+    },
+    "tibber_fetch_failed_network": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Tibber war über das Netzwerk nicht erreichbar."
+    },
+    "tibber_fetch_failed_entity_empty": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Die Preis-Entität ist leer."
+    },
+    "tibber_fetch_failed_entity_no_series": {
+      "message": "Die Strompreise konnten nicht abgerufen werden: Die Preis-Entität veröffentlicht keine Reihe für heute oder morgen."
     },
     "debug_collect_inactive": {
       "message": "Für den Konfigurationseintrag „{entry_id}“ von Heat Pump Optimizer läuft keine Debug-Erfassung"
@@ -1943,7 +1976,35 @@
   "issues": {
     "price_feed_stale": {
       "title": "Strompreise sind veraltet",
-      "description": "Die Preisquelle hat keine neuen Preise geliefert ({error}). Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+      "description": "Die Preisquelle hat keine neuen Preise geliefert (technisches Detail: {error}). Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_no_token": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Es ist kein Tibber-Token konfiguriert. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_http_status": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Tibber-API antwortete mit HTTP-Status {status}. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_no_prices": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Tibber hat keine verwendbaren Preise geliefert. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_no_homes": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Das Tibber-Konto enthält kein Zuhause. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_network": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Tibber war über das Netzwerk nicht erreichbar. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_entity_empty": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität ist leer. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
+    },
+    "price_feed_stale_entity_no_series": {
+      "title": "Strompreise sind veraltet",
+      "description": "Die Preisquelle hat keine neuen Preise geliefert: Die Preis-Entität veröffentlicht keine Reihe für heute oder morgen. Der Optimierer plant mit den zuletzt veröffentlichten Preisen weiter, die den aktuellen Zeitpunkt noch abdecken. Sind sie aufgebraucht, wird der Optimierer nicht verfügbar, bis wieder Preise ankommen. Dieser Hinweis verschwindet von selbst, sobald ein Abruf gelingt."
     },
     "cop_degradation": {
       "title": "Effizienz der Wärmepumpe ist gesunken",
@@ -1967,7 +2028,7 @@
     },
     "solve_worker_fallback": {
       "title": "Die Planung ist auf den langsamen prozessinternen Solver zurückgefallen",
-      "description": "Der separate Solver-Prozess konnte nicht verwendet werden, daher lief die Optimierung stattdessen im eigenen Interpreter von Home Assistant. Der Plan ist korrekt, aber die Berechnung hält während ihrer Laufzeit die Interpreter-Sperre, sodass Home Assistant bei jeder Optimierung kurz träge wirken kann. Als Ursache wurde gemeldet: {cause}. Bitte füge diese Zeile und das Protokoll einem Bericht bei. Dieser Hinweis verschwindet, sobald eine Berechnung wieder im separaten Prozess abgeschlossen wird."
+      "description": "Der separate Solver-Prozess konnte nicht verwendet werden, daher lief die Optimierung stattdessen im eigenen Interpreter von Home Assistant. Der Plan ist korrekt, aber die Berechnung hält während ihrer Laufzeit die Interpreter-Sperre, sodass Home Assistant bei jeder Optimierung kurz träge wirken kann. Gemeldete Ursache, technisches Detail: {cause}. Bitte füge diese Zeile und das Protokoll einem Bericht bei. Dieser Hinweis verschwindet, sobald eine Berechnung wieder im separaten Prozess abgeschlossen wird."
     },
     "floor_return_silent": {
       "title": "Der Sensor für die Fußboden-Rücklauftemperatur meldet nichts",
@@ -2041,6 +2102,30 @@
       "title": "Deine Komforttemperaturen widersprechen sich",
       "description": "Die gespeicherten Komforteinstellungen lassen sich nicht alle gleichzeitig erfüllen: {problem}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
     },
+    "comfort_band_contradiction_min_above_target": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine kälteste zulässige Temperatur von {minimum} °C liegt über dem Zielwert von {target} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_max_below_target": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine wärmste zulässige Temperatur von {maximum} °C liegt unter dem Zielwert von {target} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_night_above_day": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine nächtliche Komforttemperatur von {night} °C liegt über der Tagestemperatur von {day} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_day_window_empty": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Der Heiztag würde um {start}:00 beginnen und um {end}:00 enden, sodass kein Tageszeitraum bleibt. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_day_outside_band": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine Tages-Komforttemperatur von {value} °C liegt außerhalb des Komfortbereichs von {minimum}-{maximum} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
+    "comfort_band_contradiction_night_outside_band": {
+      "title": "Deine Komforttemperaturen widersprechen sich",
+      "description": "Eine nächtliche Komforttemperatur von {value} °C liegt außerhalb des Komfortbereichs von {minimum}-{maximum} °C. Widersprüche insgesamt: {count}. Bis Version 5.1.7 reichte der Temperaturregler der Thermostatkarte ein Grad über die wärmste zulässige Temperatur hinaus und speicherte, was er bekam, sodass ein einziger Tipp auf die oberste Stufe einen Zielwert über der Obergrenze ablegen konnte. Nichts ist kaputt – der Optimierer bepreist diese Grenzen, statt sie zu erzwingen, der Plan läuft also weiter, nur in dauerhafter leichter Verletzung eines Bereichs, den er nie erfüllen kann. Auch wurde nichts für dich geändert: Welcher der beiden Werte falsch ist, musst du entscheiden. Korrigiere sie in den Temperaturoptionen, dann verschwindet dieser Hinweis im nächsten Zyklus."
+    },
     "dhw_setpoint_below_disinfection": {
       "title": "Der Warmwasser-Sollwert der Wärmepumpe liegt unter der konfigurierten Temperatur",
       "fix_flow": {
@@ -2071,11 +2156,15 @@
     },
     "pump_write_ignored": {
       "title": "Die Wärmepumpe behält eine vom Optimierer geschriebene Einstellung nicht bei",
-      "description": "Der Optimierer hat einen Wert in die Wärmepumpe geschrieben und ein weiteres Mal geschrieben, doch die Pumpe zeigt weiterhin etwas anderes an: {detail}. Solange „Optimierer aktiv“ eingeschaltet ist, ist der Optimierer der einzige Schreiber der Pumpe: Er sendet den Wert alle fünf Minuten erneut, und dieser Hinweis verschwindet, sobald die Pumpe ihn hält. Um die Pumpe von Hand zu ändern, schalte zuerst „Optimierer aktiv“ aus. Hat niemand etwas geändert, prüfe, ob die Entität der Pumpe den Wert akzeptiert (Bereich, Cloud-Verbindung, lokaler Schlüssel, Schreibrechte)."
+      "description": "Der Optimierer hat einen Wert in die Wärmepumpe geschrieben und ein weiteres Mal geschrieben, doch die Pumpe zeigt weiterhin etwas anderes an: {entity} zeigt {observed}, vom Optimierer gesetzt: {value}. Solange „Optimierer aktiv“ eingeschaltet ist, ist der Optimierer der einzige Schreiber der Pumpe: Er sendet den Wert alle fünf Minuten erneut, und dieser Hinweis verschwindet, sobald die Pumpe ihn hält. Um die Pumpe von Hand zu ändern, schalte zuerst „Optimierer aktiv“ aus. Hat niemand etwas geändert, prüfe, ob die Entität der Pumpe den Wert akzeptiert (Bereich, Cloud-Verbindung, lokaler Schlüssel, Schreibrechte)."
     },
     "store_version": {
       "title": "Gespeicherte Lerndaten konnten nicht gelesen werden",
-      "description": "Die gespeicherten Daten {store} des Optimierers können nicht gelesen werden: {detail}. Diese Version hat dafür keine Migration, daher beginnt dieser Teil des Gelernten wieder bei den Standardwerten. Das passiert, wenn eine ältere Version über eine neuere installiert wird oder eine neuere, die das Speicherformat geändert hat. Damit der Optimierer weiterläuft, ist nichts zu tun. Wurden die Daten von einer neueren Version gespeichert, bleiben sie unverändert und diese Version überschreibt nichts: Installiere die neuere Version erneut, um sie zurückzubekommen, oder lösche, um diese Version zu behalten, die Datei {store} im Ordner .storage und starte neu."
+      "description": "Die gespeicherten Daten {store} des Optimierers können nicht gelesen werden: Sie wurden in Version {stored} gespeichert, und diese Version liest {reads}. Diese Version hat dafür keine Migration, daher beginnt dieser Teil des Gelernten wieder bei den Standardwerten. Das passiert, wenn eine ältere Version über eine neuere installiert wird oder eine neuere, die das Speicherformat geändert hat. Damit der Optimierer weiterläuft, ist nichts zu tun. Wurden die Daten von einer neueren Version gespeichert, bleiben sie unverändert und diese Version überschreibt nichts: Installiere die neuere Version erneut, um sie zurückzubekommen, oder lösche, um diese Version zu behalten, die Datei {store} im Ordner .storage und starte neu."
+    },
+    "store_version_newer": {
+      "title": "Gespeicherte Lerndaten konnten nicht gelesen werden",
+      "description": "Die gespeicherten Daten {store} des Optimierers können nicht gelesen werden: Sie wurden von einer neueren Version als dieser gespeichert. Diese Version hat dafür keine Migration, daher beginnt dieser Teil des Gelernten wieder bei den Standardwerten. Das passiert, wenn eine ältere Version über eine neuere installiert wird oder eine neuere, die das Speicherformat geändert hat. Damit der Optimierer weiterläuft, ist nichts zu tun. Wurden die Daten von einer neueren Version gespeichert, bleiben sie unverändert und diese Version überschreibt nichts: Installiere die neuere Version erneut, um sie zurückzubekommen, oder lösche, um diese Version zu behalten, die Datei {store} im Ordner .storage und starte neu."
     },
     "quiet_silent_not_enforced": {
       "title": "Ruhezeiten werden nicht durchgesetzt",
