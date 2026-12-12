@@ -1,5 +1,5 @@
 {
- "class_excess_loc": 16844,
+ "class_excess_loc": 16834,
  "const_modules_over_50": 4,
  "coordinator_attrs": 133,
  "coordinator_multiassigned_attrs": 100,
@@ -12,7 +12,7 @@
  "import_cycle_modules": 0,
  "in_function_copies": 10,
  "max_cc": 44,
- "max_class_loc": 7568,
+ "max_class_loc": 7558,
  "max_method_loc": 361,
  "methods_over_150": 14,
  "methods_over_200": 6,

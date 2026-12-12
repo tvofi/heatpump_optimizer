@@ -722,6 +722,12 @@ INERT_EXCEPT = (
     # ended skip-merge-failed (INERT and read). Same route as topic_grammar.py:
     # tools/audit/seat/ stays INERT, this file joins the recorded closure.
     "tools/audit/seat/gh_calls.py",
+    # R11-D12-CAUSE-LANGUAGE-POLICY (#4222): tests/entities.py's bytecode-swap
+    # census parses verify_eight.py's `worker` from source (0cd09e404c), so the
+    # run opens this file. CI's closures job 149347394803 on #4222 was
+    # UNDER-SCOPED on it and closures-autofix ended skip-merge-failed (INERT
+    # and read). Same route as gh_calls.py: it joins the recorded closure.
+    "tools/audit/seat/verify_eight.py",
     # R10-TICK-LEVELS P2: roster_sync.py (already a recorded read above) imports
     # the topic grammar's one owner in-process, so tests/entities.py's load of it
     # opens this file. CI's closures job 128825445404 was UNDER-SCOPED on it and
