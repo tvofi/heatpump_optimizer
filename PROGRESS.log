@@ -1,2 +1,3 @@
 1797100888 INIT r11-ciproxy-4222-ef616f85
 1797100892 CKPT result ref ciproxy/4222-ef616f85 pushed (VERDICT: PASS) snapshot 13e6421158ea
+1797100897 DONE ciproxy 4222 PASS at ef616f85; result ref pushed
