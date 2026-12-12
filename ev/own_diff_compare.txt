@@ -1,0 +1,28 @@
+files only in old own diff:
+files only in new own diff:
+same custom_components/heatpump_optimizer/config_flow.py
+same custom_components/heatpump_optimizer/coordinator.py
+same custom_components/heatpump_optimizer/heat_curve.py
+same dev/audit/config/supported_installs.json
+same dev/audit/rounds/round11/D12-survey-p3/curve_learner_no_surface.py
+same dev/audit/rounds/round4/D6/claims.json
+same dev/audit/rounds/round4/D6/claims.md
+same dev/programme/delivery/4159.md
+same docs/configuration.md
+same docs/setup.md
+DIFF tests/closures.json
+same tests/config_flow_steps.py
+same tests/features.py
+same tests/features_inputs.py
+same tests/features_model.py
+same tests/finite_boundary.py
+same tests/golden/claimed_drift.txt
+same tests/golden/config_flow.json
+same tests/guard_pins.py
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._load_t4b_learners.BOOLOP.50196f7f.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._load_t4b_learners.GUARD_OFF.50196f7f.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._load_t4b_learners.GUARD_OFF.aac9118d.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._track_curve_comfort.BOOLOP.c2af9965.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._track_curve_comfort.GUARD_OFF.8cec65d2.json
+same tests/mutation_ledger/killed_by/coordinator.py/HeatPumpOptimizerCoordinator._track_curve_comfort.GUARD_OFF.c2af9965.json
+same tests/mutation_ledger/killed_by/heat_curve.py/commanded.RETURN_DEL.3c698dcc.json
