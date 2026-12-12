@@ -200,7 +200,3 @@
   ok   the two hybrid switches exist only with the mode configured, each under its own translation key and registry key
 
 ALL 178 FEATURE CHECKS (MODEL SEAM) PASSED
-
-real	0m12.331s
-user	0m7.059s
-sys	0m0.179s

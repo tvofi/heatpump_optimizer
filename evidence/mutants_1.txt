@@ -1,2 +1,0 @@
-MUT restore-adopt: KILLED (features_model.py rc=1, finite_boundary.py rc=1)
-MUT set-no-wait: KILLED (features_model.py rc=1, finite_boundary.py rc=0)
