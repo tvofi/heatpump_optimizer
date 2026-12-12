@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
-from dataclasses import replace
 from datetime import datetime
 from typing import Any, NamedTuple
 
@@ -116,15 +115,6 @@ def learned_zone_temperature(
     if params.two_zone_enabled:
         return state.upper_floor_temperature
     return state.room_temperature
-
-
-def carried_lower_zone(baseline: ThermalState, opening: ThermalState, end: ThermalState | None) -> ThermalState:
-    """``baseline`` with the lower zone the model carried over the interval: the replay's ``end``, else the ``opening``'s.
-
-    For a lower zone nothing measures, whose state holds the room temperature: the value the
-    next interval's replay opens at (R11-D12-TWOZONE-NO-LOWER-LEARNER).
-    """
-    return replace(baseline, lower_floor_temperature=(end or opening).lower_floor_temperature)
 
 
 def zone_capacity(params: ThermalParameters) -> float:

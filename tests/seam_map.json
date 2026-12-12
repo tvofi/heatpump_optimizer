@@ -244,7 +244,6 @@
   "coordinator._observe_heat_energy": "core",
   "coordinator._note_solve_failure": "core",
   "coordinator._power_windows": "views",
-  "coordinator._closed_carrying_lower_zone": "learning",
   "coordinator._propagated_slab": "learning",
   "coordinator._replay_fabric": "learning",
   "coordinator._replay_gate": "learning",
