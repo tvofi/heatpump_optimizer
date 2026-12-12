@@ -18,3 +18,4 @@
 1797097960 HB alive
 1797098564 HB alive
 1797099169 HB alive
+1797099513 DONE returned: handoff fe38b69b25, body 825247f2f4; step-ref delete refused by proxy (equals handoff tip)
