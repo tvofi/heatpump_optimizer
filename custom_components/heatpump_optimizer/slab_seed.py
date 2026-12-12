@@ -140,5 +140,5 @@ def kept(saved: Any, ahead: bool, now: datetime, state: Any, params: Any) -> flo
     age_h = utc_elapsed_seconds(now, at) / 3600.0
     if not (math.isfinite(tau_h) and tau_h > 0.0 and 0.0 <= age_h <= KEPT_MAX_AGE_TAU * tau_h):
         return None
-    zone_c = state.lower_floor_temperature if params.two_zone_enabled else state.room_temperature
+    zone_c: float = state.lower_floor_temperature if params.two_zone_enabled else state.room_temperature
     return zone_c + (slab_c - zone_c) * math.exp(-age_h / tau_h)
