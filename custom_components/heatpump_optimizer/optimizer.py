@@ -159,15 +159,6 @@ def _duty_floor(opt: HeatPumpOptimizer) -> float | None:
     )
 
 
-def _published_levels(
-    clamp: bool, power: np.ndarray, p_min: float, p_max: float
-) -> np.ndarray:
-    """The schedule that ships: identity unless the install cannot duty-cycle."""
-    return (
-        project_planned_levels(power, p_min, p_max) if clamp else power
-    )
-
-
 def _realize_draw(
     clamp: bool,
     space: np.ndarray,
@@ -175,9 +166,10 @@ def _realize_draw(
     p_min: float,
     p_max: float,
 ) -> tuple[np.ndarray, np.ndarray | None]:
-    """Space and, when present, DHW at the power the write surface can deliver."""
+    """Space and, when present, DHW at the power the write surface can deliver: identity unless the install
+    cannot duty-cycle."""
     if dhw is None:
-        return _published_levels(clamp, space, p_min, p_max), None
+        return (project_planned_levels(space, p_min, p_max) if clamp else space), None
     return _realize_joint(clamp, space, dhw, p_min, p_max)
 
 
@@ -302,7 +294,8 @@ def _leg_rule(opt: HeatPumpOptimizer) -> duty_legs.LegRule:
     """The leg rule the arbiter serves a both step by: the latched pairs and the minimum legs this solve prices."""
     return duty_legs.entry_rule(duty_legs.leg_rule(
         _priced_stops(opt) or (0.0, 0.0), duty_legs.priced_pair(opt.config.duty_switch_off_seconds),
-        opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before, opt.config.duty_leg_stopped)
+        opt.config.duty_switch_unlatched), opt.config, opt.config.duty_leg_before, opt.config.duty_leg_stopped,
+        opt.config.dhw_approach_minutes)
 
 
 def _stop_availability(
@@ -2867,11 +2860,12 @@ class OptimizationConfig:
     duty_switch_off_seconds: tuple[float, float] = (0.0, 0.0)
     duty_switch_unlatched: tuple[bool, bool] = (False, False)
     #: The minimum mode legs (``duty_legs.LegRule``), minutes, 0 off, the
-    #: leg code the pump is in as the solve starts, and whether it is stopped.
+    #: leg code the pump is in as the solve starts, whether it is stopped, and the approach.
     mode_leg_heat_min_minutes: float = 0.0
     mode_leg_dhw_min_minutes: float = 0.0
     duty_leg_before: int = 0
     duty_leg_stopped: bool = False
+    dhw_approach_minutes: float = 0.0
 
     # --- Capacity tariff (item 8) --------------------------------------
     #: Currency per kW of new monthly peak, already divided by the number of
