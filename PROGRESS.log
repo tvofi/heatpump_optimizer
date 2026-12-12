@@ -25,3 +25,4 @@
 1797117228 CKPT packet rendered; delta is 4 main merges snapshot abbe25e3d91a
 1797117267 CKPT delta compared: production own lines identical snapshot be4ecc5fcb55
 1797117449 CKPT cheap checks done; waiting CI snapshot bdab314757f2
+1797117512 CKPT mutants re-run at head: killed snapshot fc65a9dd9dab
