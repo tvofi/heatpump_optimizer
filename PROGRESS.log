@@ -6,3 +6,4 @@
 1797080034 HB alive
 1797080780 DONE verdict merge e1e35997 (pending-ci: gate; carries to bot pin 83a73d6c) at probe/rev-4247-a12dfca3 e4948717
 1797098034 HB alive
+1797098168 CKPT delta reviewed; mutants, kernels, probe green; waiting CI snapshot f0b85acb4439
