@@ -1,0 +1,15 @@
+E11-N-INTAKE-BUILDER decision= accepted merged= None term= The distance of 7 of the 9 layer-1 terms stays unknown (never zero) until these reads exist; no term moves by this card.
+   regret named | in proposal
+   operation named | in proposal
+   generality named | in proposal
+   unowned named | in proposal
+   escapes named | in proposal
+   coverage named | in proposal
+E11-INJECTED decision= accepted merged= None term= `injected` (layer 1): 4 causes named by hand (3404, 2411, 2887, 3587), 3 of them by a root-cause record, over 155 production merges of the window by 0018's own class (`python3 tools/audit/machinery_ratchet.py --measure --repo . --head 13cbe48de4 --window 1139` -> production 155; the window holds 1139 merges on the first-parent chain): 2.58 per 100, toward 0. A proxy while no enumerator reads the cause. Beside it `first_pass` 467/909 and real-catch incidence 214/909, which rank nothing while `injected` and `escapes` are NO-READ (0018 section 5).
+   injected named | not in proposal
+E11-SCORECARD decision= accepted merged= None term= `product_green` (layer 1): no value from its named enumerator for round 10, toward a windowed share. This seat's own read, a proxy from GitHub: 528/632 (0.835); cancelled beside it: 198; failed runs whose gate job succeeded: 187; failed runs read: 291; unread: 0.
+   product_green named | not in proposal
+E11-N-P744-SCOPE decision= accepted merged= 5854e4f69e361d841d7590ae0f868eea6758655f term= `closure_slip` (layer 2), `unexamined` (layer 1) and the two held-out checks stay NO-READ past round 11's close if the narrowed group does not build them; 0018 section 4 is then claimed for no round.
+   lead_time named | in proposal
+   closure_slip named | in proposal
+   unexamined named | in proposal

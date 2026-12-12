@@ -1,0 +1,23 @@
+5854e4f69e on main rc=0; 1794871710 Merge pull request #3658 from tvofi/fix/r11-pre-round-metrics-p3
+2c911234e1 on main rc=0; 1794851291 Merge pull request #3657 from tvofi/fix/r11-pre-round-metrics-p2
+527:5854e4f69e361d841d7590ae0f868eea6758655f
+540:2c911234e1455e819d8ff6cd8e2e0d4216e6b31b
+dev/programme/delivery/3658.md
+tools/audit/seat/instruments/round_metrics.py.md
+tools/audit/seat/round_metrics.py
+tools/audit/seat/round_metrics_selftest.py
+0
+18
+['tools/audit/seat/scorecard.py', 'dev/programme/rosters/wave-r10-groups.json', 'tools/audit/seat/round_metrics.py']
+33b1e089bc rc=0 Merge pull request #3704 from tvofi/fix/r11-pre-product-reads-p2
+54cb721164 rc=0 Merge pull request #3665 from tvofi/fix/r11-pre-product-reads
+d4968fe08b rc=0 Merge pull request #3644 from tvofi/fix/r11-pre-round-metrics
+8f22a3b284 rc=0 Merge pull request #3906 from tvofi/fix/r11-pre-token-ledger-pr
+/root/wt/tools/audit/product_reads.py
+/root/wt/tools/audit/regret_oracle.py
+/root/wt/tools/audit/seat/round_metrics.py
+/root/wt/tools/audit/seat/token_ledger.py
+/root/wt/tools/audit/seat/round_metrics.py:23:  lead_time       per class, hours from the commit that ADDED the group to a roster
+/root/wt/tools/audit/seat/round_metrics.py:33:  product_green   main's concluded (success or failure) `CI` push runs in the window
+/root/wt/tools/audit/product_reads.py:7:  operation    universe `enumerate.py d16-writes --cells`; a row is `<cell>\t<script>::<check>`. Each cited
+/root/wt/tools/audit/product_reads.py:16:  generality   universe `enumerate.py d12-cells --pairs`; a row is `<level cell>\t<source>\t<script>::<check>`.
