@@ -1,0 +1,48 @@
+MUTANT M1-restore-off: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL no floor-return sensor, saved slab state fresh, 2 min: the first cycle seeds 24.979 (advanced by the model's own relaxation, else room + 1 K) (#4239)  [slab 22.0]
+      FAIL no floor-return sensor, saved slab state valid, 6 h: the first cycle seeds 22.532 (advanced by the model's own relaxation, else room + 1 K) (#4239)  [slab 22.0]
+      FAIL a power entity mapped: the first cycle seeds the kept estimate, and room + 1 K with none saved (#4239)  [slab [22.0, 22.0]]
+      FAIL a refused floor-return reading takes the restored estimate, and room + 1 K with none saved (#4239)  [slab [22.0, 22.0]]
+MUTANT M2-seed-nostop: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL a later cycle with no plan to propagate: a stopped loop's reading leaves the slab where it was; a running loop's merges it (#4239, note 2)  [slab {'off': 26.199999999999996, 'on': 26.199999999999996}]
+    1 of 671 FEATURE CHECKS (surface) FAILED
+MUTANT M3-judge-nostop: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL a floor-return reading while the space circulation pump reads off seeds nothing: the slab takes the restored estimate, and room + 1 K with none saved (#4239, note 2)  [slab [22.0, 22.0]]
+    1 of 671 FEATURE CHECKS (surface) FAILED
+MUTANT M4-unload-flush-off: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL restart: the estimate noted at the last cycle is saved at unload and restored, advanced by two minutes offline, not room + 1 K, at the second setup's first cycle (#4239)  [before 24.831473330801536 after 24.814114
+      FAIL restart: written at the setup's first cycle, not again 15 minutes on, again past the hour, and at unload only when the last noted estimate was not yet written (#4239)  [stamps on disk ['12:00', '12:00', '13:15', '
+      FAIL reload: the estimate noted at the last cycle is saved at unload and restored, advanced by two minutes offline, not room + 1 K, at the second setup's first cycle (#4239)  [before 24.831473330801536 after 24.8141143
+      FAIL reload: written at the setup's first cycle, not again 15 minutes on, again past the hour, and at unload only when the last noted estimate was not yet written (#4239)  [stamps on disk ['12:00', '12:00', '13:15', '1
+MUTANT M5-ahead-ignored: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL no floor-return sensor, saved slab state stamped 1 h ahead of the clock: the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)  [slab 25.0]
+      FAIL slab_seed.kept(): a raw stamp ahead of now, and a stamp the store bounded to now, are both refused (#4239)
+    2 of 671 FEATURE CHECKS (surface) FAILED
+MUTANT M6-age-lower-off: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL slab_seed.kept(): a raw stamp ahead of now, and a stamp the store bounded to now, are both refused (#4239)
+    1 of 671 FEATURE CHECKS (surface) FAILED
+MUTANT M7-no-relax: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL no floor-return sensor, saved slab state fresh, 2 min: the first cycle seeds 24.979 (advanced by the model's own relaxation, else room + 1 K) (#4239)  [slab 25.0]
+      FAIL no floor-return sensor, saved slab state valid, 6 h: the first cycle seeds 22.532 (advanced by the model's own relaxation, else room + 1 K) (#4239)  [slab 25.0]
+      FAIL a power entity mapped: the first cycle seeds the kept estimate, and room + 1 K with none saved (#4239)  [slab [22.0, 25.0]]
+      FAIL a refused floor-return reading takes the restored estimate, and room + 1 K with none saved (#4239)  [slab [22.0, 25.0]]
+MUTANT M8-zone-room: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL two zones with a lower-floor thermometer: the kept slab relaxes toward the lower floor, and room + 1 K with none saved (#4239)  [slab [22.0, 24.97872345455446]]
+      FAIL slab_seed.kept(): the bound is one slab time constant, inclusive; a two-zone slab relaxes toward the lower floor
+    2 of 671 FEATURE CHECKS (surface) FAILED
+MUTANT M9-age-upper-off: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL no floor-return sensor, saved slab state stale, past one slab time constant: the first cycle seeds 22.000 (advanced by the model's own relaxation, else room + 1 K) (#4239)  [slab 22.467598944728813]
+      FAIL slab_seed.kept(): the bound is one slab time constant, inclusive; a two-zone slab relaxes toward the lower floor
+    2 of 671 FEATURE CHECKS (surface) FAILED
+MUTANT M10-noflow-off: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL a floor-return reading while the space circulation pump reads off seeds nothing: the slab takes the restored estimate, and room + 1 K with none saved (#4239, note 2)  [slab [26.199999999999996, 26.199999999999996]
+      FAIL a later cycle with no plan to propagate: a stopped loop's reading leaves the slab where it was; a running loop's merges it (#4239, note 2)  [slab {'off': 26.199999999999996, 'on': 26.199999999999996}]
+      FAIL slab_seed.refusal(): a stopped loop refuses a plausible reading as no_flow; a running one does not (#4239, note 2)
+    3 of 671 FEATURE CHECKS (surface) FAILED
+MUTANT M11-lowerfloor-order: rc=0 SURVIVED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+MUTANT M12-domain-off: rc=0 SURVIVED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+MUTANT M13-hourly-off: rc=1 KILLED | No weather forecast available — using current conditions. Predictive optimization will be limited.
+      FAIL the write cadence: a note at the instant of the last write, or inside the hour, writes nothing; one an hour on, or behind a clock set back, writes (#4239)  [[22.0, 22.0, 22.0, 22.0, 22.0]]
+      FAIL restart: written at the setup's first cycle, not again 15 minutes on, again past the hour, and at unload only when the last noted estimate was not yet written (#4239)  [stamps on disk ['12:00', '12:00', '12:00', '
+      FAIL reload: written at the setup's first cycle, not again 15 minutes on, again past the hour, and at unload only when the last noted estimate was not yet written (#4239)  [stamps on disk ['12:00', '12:00', '12:00', '1
+    3 of 671 FEATURE CHECKS (surface) FAILED

@@ -1,0 +1,55 @@
+== repro_slab_restart head
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+RESULT path=restart floor_return_sensor=False slab_before=24.245 slab_after=24.228 kwh_before=46.23 kwh_after=46.14 scale_before=1.23 scale_after=1.23 slab_key_on_disk=True stores_on_disk=10
+RESULT path=reload floor_return_sensor=False slab_before=24.245 slab_after=24.228 kwh_before=46.23 kwh_after=46.14 scale_before=1.23 scale_after=1.23 slab_key_on_disk=True stores_on_disk=10
+RESULT path=restart floor_return_sensor=True slab_before=27.996 slab_after=27.46 kwh_before=64.98 kwh_after=62.3 scale_before=1.23 scale_after=1.23 slab_key_on_disk=True stores_on_disk=10
+RESULT path=reload floor_return_sensor=True slab_before=27.996 slab_after=26.2 kwh_before=64.98 kwh_after=56.0 scale_before=1.23 scale_after=1.23 slab_key_on_disk=True stores_on_disk=10
+VERDICT slab_estimate=kept null_control_scale=kept
+== repro_slab_restart base
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+RESULT path=restart floor_return_sensor=False slab_before=24.245 slab_after=22.0 kwh_before=46.23 kwh_after=35.0 scale_before=1.23 scale_after=1.23 slab_key_on_disk=False stores_on_disk=9
+RESULT path=reload floor_return_sensor=False slab_before=24.245 slab_after=22.0 kwh_before=46.23 kwh_after=35.0 scale_before=1.23 scale_after=1.23 slab_key_on_disk=False stores_on_disk=9
+RESULT path=restart floor_return_sensor=True slab_before=27.996 slab_after=27.46 kwh_before=64.98 kwh_after=62.3 scale_before=1.23 scale_after=1.23 slab_key_on_disk=False stores_on_disk=9
+RESULT path=reload floor_return_sensor=True slab_before=27.996 slab_after=26.2 kwh_before=64.98 kwh_after=56.0 scale_before=1.23 scale_after=1.23 slab_key_on_disk=False stores_on_disk=9
+VERDICT slab_estimate=lost null_control_scale=kept
+== zero_energy_restart head
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+RESULT room=18.0 path=restart floor_return_sensor=False slab_before=21.403 slab_after=21.385 kwh_before=12.02 kwh_after=11.92 scale_before=1.23 scale_after=1.23 slab_key_on_disk=True stores_on_disk=10
+RESULT room=18.0 path=reload floor_return_sensor=False slab_before=21.403 slab_after=21.385 kwh_before=12.02 kwh_after=11.92 scale_before=1.23 scale_after=1.23 slab_key_on_disk=True stores_on_disk=10
+VERDICT zero_energy=gone null_control_scale=kept
+== zero_energy_restart base
+    _SPEC.loader.exec_module(repro)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/root/repro_slab_restart.py'
+== plan_only_continuation head
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+RESULT offline_min=380 stayed=22.222 restart=22.000 seed=22.000 gap_kept=0.222 gap_seed=0.222 restore=refused
+== plan_only_continuation base
+    _SPEC.loader.exec_module(repro)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+  File "<frozen importlib._bootstrap_external>", line 755, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 892, in get_code
+  File "<frozen importlib._bootstrap_external>", line 950, in get_data
+FileNotFoundError: [Errno 2] No such file or directory: '/root/repro_slab_restart.py'
+== zero_energy_restart base
+RESULT room=18.0 path=restart floor_return_sensor=False slab_before=21.403 slab_after=19.0 kwh_before=12.02 kwh_after=0.0 scale_before=1.23 scale_after=1.23 slab_key_on_disk=False stores_on_disk=9
+RESULT room=18.0 path=reload floor_return_sensor=False slab_before=21.403 slab_after=19.0 kwh_before=12.02 kwh_after=0.0 scale_before=1.23 scale_after=1.23 slab_key_on_disk=False stores_on_disk=9
+VERDICT zero_energy=reproduced null_control_scale=kept
+== plan_only_continuation base
+RESULT offline_min=2 stayed=24.245 restart=22.000 seed=22.000 gap_kept=2.245 gap_seed=2.245 restore=refused
+RESULT offline_min=60 stayed=23.753 restart=22.000 seed=22.000 gap_kept=1.753 gap_seed=1.753 restore=refused
+RESULT offline_min=240 stayed=22.984 restart=22.000 seed=22.000 gap_kept=0.984 gap_seed=0.984 restore=refused
+RESULT offline_min=380 stayed=22.222 restart=22.000 seed=22.000 gap_kept=0.222 gap_seed=0.222 restore=refused
+RESULT offline_min=2 stayed=24.245 restart=24.228 seed=22.000 gap_kept=0.017 gap_seed=2.245 restore=kept
+RESULT offline_min=60 stayed=23.753 restart=23.765 seed=22.000 gap_kept=0.012 gap_seed=1.753 restore=kept
+RESULT offline_min=240 stayed=22.984 restart=22.711 seed=22.000 gap_kept=0.273 gap_seed=0.984 restore=kept
+RESULT offline_min=380 stayed=22.222 restart=22.000 seed=22.000 gap_kept=0.222 gap_seed=0.222 restore=refused

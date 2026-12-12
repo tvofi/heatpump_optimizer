@@ -1,0 +1,4 @@
+# probe_twozone.py with the M11 mutant (lower-floor seed moved after the slab restore) applied in the worktree at 38c1f10d
+M11 PROBE two-zone no lower thermometer none slab 22.0 want_room None
+M11 PROBE two-zone no lower thermometer 2026-12-10T11:58:00+00:00 slab 24.978723 want_room 24.978723
+M11 PROBE two-zone no lower thermometer 2026-12-10T11:00:00+00:00 slab 24.408575 want_room 24.408575

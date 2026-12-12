@@ -1,0 +1,3 @@
+PROBE two-zone no lower thermometer none slab 22.0 want_room None
+PROBE two-zone no lower thermometer 2026-12-10T11:58:00+00:00 slab 24.978723 want_room 24.978723
+PROBE two-zone no lower thermometer 2026-12-10T11:00:00+00:00 slab 24.408575 want_room 24.408575
