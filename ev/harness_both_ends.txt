@@ -1,0 +1,68 @@
+## head []
+RESULT arm=rose select=DHW_(Hot_Water) assumed=False climate=None fixed=True planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=DHW_(Hot_Water) assumed=False climate=None fixed=True planned=dhw actual=dhw verdict=no-rise tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=DHW_(Hot_Water) assumed=False climate=None fixed=True planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=yes control_flat=no-rise
+rc=0
+## head [--assumed]
+RESULT arm=rose select=DHW_(Hot_Water) assumed=True climate=None fixed=True planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=DHW_(Hot_Water) assumed=True climate=None fixed=True planned=dhw actual=None verdict=no-rise tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=DHW_(Hot_Water) assumed=True climate=None fixed=True planned=dhw actual=None verdict=unknown tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=no control_flat=no-rise
+rc=1
+## head [--climate off]
+RESULT arm=rose select=DHW_(Hot_Water) assumed=False climate=off fixed=True planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=DHW_(Hot_Water) assumed=False climate=off fixed=True planned=dhw actual=space verdict=space-instead tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=DHW_(Hot_Water) assumed=False climate=off fixed=True planned=dhw actual=space verdict=space-instead tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=no control_flat=space-instead
+rc=1
+## head [--mode-heating]
+RESULT arm=rose select=Heating assumed=False climate=None fixed=True planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=Heating assumed=False climate=None fixed=True planned=dhw actual=space verdict=space-instead tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=Heating assumed=False climate=None fixed=True planned=dhw actual=space verdict=space-instead tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=no control_flat=space-instead
+rc=1
+## head [--climate heating --mode-heating]
+RESULT arm=rose select=Heating assumed=False climate=heating fixed=True planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=Heating assumed=False climate=heating fixed=True planned=dhw actual=dhw verdict=no-rise tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=Heating assumed=False climate=heating fixed=True planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=yes control_flat=no-rise
+rc=0
+## base 34f1196f9e []
+RESULT arm=rose select=DHW_(Hot_Water) assumed=False climate=None fixed=False planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=DHW_(Hot_Water) assumed=False climate=None fixed=False planned=dhw actual=dhw verdict=no-rise tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=DHW_(Hot_Water) assumed=False climate=None fixed=False planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=yes control_flat=no-rise
+rc=0
+## base 34f1196f9e [--assumed]
+RESULT arm=rose select=DHW_(Hot_Water) assumed=True climate=None fixed=False planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=DHW_(Hot_Water) assumed=True climate=None fixed=False planned=dhw actual=dhw verdict=no-rise tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=DHW_(Hot_Water) assumed=True climate=None fixed=False planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=yes control_flat=no-rise
+rc=0
+## base 34f1196f9e [--climate off]
+RESULT arm=rose select=DHW_(Hot_Water) assumed=False climate=off fixed=False planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=DHW_(Hot_Water) assumed=False climate=off fixed=False planned=dhw actual=dhw verdict=no-rise tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=DHW_(Hot_Water) assumed=False climate=off fixed=False planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=yes control_flat=no-rise
+rc=0
+## base 34f1196f9e [--mode-heating]
+RESULT arm=rose select=Heating assumed=False climate=None fixed=False planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=Heating assumed=False climate=None fixed=False planned=dhw actual=space verdict=space-instead tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=Heating assumed=False climate=None fixed=False planned=dhw actual=space verdict=space-instead tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=no control_flat=space-instead
+rc=1
+## base 34f1196f9e [--climate heating --mode-heating]
+RESULT arm=rose select=Heating assumed=False climate=heating fixed=False planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=Heating assumed=False climate=heating fixed=False planned=dhw actual=space verdict=space-instead tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=Heating assumed=False climate=heating fixed=False planned=dhw actual=space verdict=space-instead tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=no control_flat=space-instead
+rc=1
+## finder repro (sha1 29df849a) at base
+RESULT arm=rose select=DHW_(Hot_Water) planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=42.0
+RESULT arm=flat select=DHW_(Hot_Water) planned=dhw actual=dhw verdict=no-rise tank_open=40.0 tank_close=40.1
+RESULT arm=one_end select=DHW_(Hot_Water) planned=dhw actual=dhw verdict=delivered tank_open=40.0 tank_close=None
+VERDICT mode_alone_decides=yes control_flat=no-rise
+rc=0
+## finder repro at head
+TypeError: observe() missing 1 required keyword-only argument: 'dhw_echo'

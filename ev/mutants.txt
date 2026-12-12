@@ -1,0 +1,22 @@
+M0 duty_ledger.py 'return mode_dhw if reads_back else None' -> 'return mode_dhw': rc=1 7 of 274 BLOCK DUTY CHECKS FAILED
+M1 duty_ledger.py 'if climate is not None:\n        return climate' -> '': rc=1 4 of 274 BLOCK DUTY CHECKS FAILED
+M2 duty_ledger.py 'if planned in ("dhw", "both"):\n        return None' -> '': rc=1 5 of 274 BLOCK DUTY CHECKS FAILED
+M3 duty_ledger.py 'if planned in ("dhw", "both"):' -> 'if planned in ("dhw",):': rc=1 2 of 274 BLOCK DUTY CHECKS FAILED
+M4 duty_ledger.py 'if row["dhw_read"]:\n        return "space"' -> '': rc=1 6 of 274 BLOCK DUTY CHECKS FAILED
+M5 duty_ledger.py 'return "dhw" if row["dhw_echo"] else "space"' -> 'return "space"': rc=1 3 of 274 BLOCK DUTY CHECKS FAILED
+M6 duty_ledger.py 'verdict = "no-rise" if row["measured"] and read and not rose' -> 'verdict = "unknown"': rc=1 1 of 274 BLOCK DUTY CHECKS FAILED
+M7 duty_ledger.py 'verdict = "no-rise" if row["measured"] and read and not rose' -> 'verdict = "no-rise" if read and not rose': rc=1 2 of 274 BLOCK DUTY CHECKS FAILED
+M8 duty_ledger.py 'row["dhw_echo"] = row["dhw_echo"] or dhw_echo' -> '': rc=1 3 of 274 BLOCK DUTY CHECKS FAILED
+M9 duty_ledger.py 'row["dhw_read"] = row["dhw_read"] or dhw_mode is not None' -> 'row["dhw_read"] = True': rc=1 8 of 274 BLOCK DUTY CHECKS FAILED
+M10 duty_ledger.py 'row["dhw_last"] = now, tank, dhw_mode' -> 'row["dhw_last"] = now, tank, dhw_echo': rc=1 3 of 274 BLOCK DUTY CHECKS FAILED
+M11 inputs.py 'return _DHW_ACTIONS.get(str(action))' -> 'return None': rc=1 3 of 274 BLOCK DUTY CHECKS FAILED
+M12 inputs.py 'return False if mode == "off" else None' -> 'return None': rc=1 2 of 274 BLOCK DUTY CHECKS FAILED
+M13 inputs.py 'if mode in (None, "unavailable", "unknown"):' -> 'if mode in (None,):': rc=1 2 of 274 BLOCK DUTY CHECKS FAILED
+M14 inputs.py 'if entity_id and entity_id.startswith("climate.") else None\n' -> 'if entity_id else None\n    mode': rc=1 1 of 274 BLOCK DUTY CHECKS FAILED
+M15 inputs.py '.get(ASSUMED_STATE_ATTR) is not True' -> '.get(ASSUMED_STATE_ATTR) is not True or ': rc=1 7 of 274 BLOCK DUTY CHECKS FAILED
+M16 inputs.py '_DHW_ACTIONS = {"heating": True, "idle": False, "off": False' -> '_DHW_ACTIONS = {"heating": True, "idle":': rc=1 1 of 274 BLOCK DUTY CHECKS FAILED
+M17 pump_arbiter.py 'dhw_mode=evidence, dhw_echo=echo' -> 'dhw_mode=echo, dhw_echo=echo': rc=1 9 of 274 BLOCK DUTY CHECKS FAILED
+M18 pump_arbiter.py 'reads_back(inp.hass, entities["mode"]))' -> 'True)': rc=1 6 of 274 BLOCK DUTY CHECKS FAILED
+M19 pump_arbiter.py 'read_dhw_running(inp.hass, entities["dhw_setpoint"])' -> 'None': rc=1 3 of 274 BLOCK DUTY CHECKS FAILED
+M20 pump_arbiter.py 'dhw_mode=evidence, dhw_echo=echo, start_below=_dhw_start_bel' -> 'dhw_mode=mode == pump_mode.MODE_DHW, sta': rc=1 SyntaxError: keyword argument repeated: faulted
+M21 pump_arbiter.py 'faulted=faulted, frost=held.frost_holding)\n\n\nasync def _save' -> 'frost=held.frost_holding)\n\n\nasync def _s': rc=1 TypeError: observe() missing 1 required keyword-only argument: 'faulted'

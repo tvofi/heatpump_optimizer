@@ -1,0 +1,11 @@
+RESULT reader duty_state=hot_water read_duty=dhw
+RESULT reader duty_state=heating read_duty=space
+RESULT planned=dhw select=DHW_(Hot_Water) assumed=False duty_entity=None tank=one_end actual=dhw verdict=delivered dhw_min=15
+RESULT planned=dhw select=DHW_(Hot_Water) assumed=False duty_entity=hot_water tank=one_end actual=dhw verdict=delivered dhw_min=15
+RESULT planned=dhw select=DHW_(Hot_Water) assumed=False duty_entity=heating tank=one_end actual=dhw verdict=delivered dhw_min=15
+RESULT planned=dhw select=DHW_(Hot_Water) assumed=True duty_entity=None tank=one_end actual=None verdict=unknown dhw_min=0
+RESULT planned=dhw select=DHW_(Hot_Water) assumed=True duty_entity=hot_water tank=one_end actual=None verdict=unknown dhw_min=0
+RESULT planned=dhw select=DHW_(Hot_Water) assumed=True duty_entity=heating tank=one_end actual=None verdict=unknown dhw_min=0
+RESULT planned=dhw select=Heating assumed=False duty_entity=None tank=one_end actual=space verdict=space-instead dhw_min=0
+RESULT planned=dhw select=Heating assumed=False duty_entity=hot_water tank=one_end actual=space verdict=space-instead dhw_min=0
+RESULT planned=dhw select=Heating assumed=False duty_entity=heating tank=one_end actual=space verdict=space-instead dhw_min=0
