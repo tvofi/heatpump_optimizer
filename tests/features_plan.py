@@ -3806,6 +3806,40 @@ R.check(
     f"{_sco_box}",
 )
 
+R.section("R11-D17-lower-setpoint-max: the published lower-zone set-point stays at or below max_temperature")
+# The published lower-zone set-point was min_temp + p_norm * (span + 1.0), so
+# a full-power step published it 1.0 K above max_temperature. Cells: zones
+# {one, two} x lower emitter {floor, radiators} (radiator_power_fraction 0
+# and 1) x max_temperature {default, raised}, power swept below, across and
+# past the band. Null arms: one zone publishes no zone set-points; the upper
+# spans [min_temp, max_temp].
+_zs_bad = []
+for _zs_two in (False, True):
+    for _zs_frac in (0.0, 1.0):
+        for _zs_max in (_dsp_om.OptimizationConfig().max_temp, _dsp_om.OptimizationConfig().max_temp + 2.0):
+            _zs_cfg = _dsp_om.OptimizationConfig(max_temp=_zs_max)
+            _zs_up, _zs_lo = _dsp_om.HeatPumpOptimizer(
+                _dsp_om.ThermalModel(_dsp_om.ThermalParameters(
+                    min_electrical_power=1.0, max_electrical_power=6.0,
+                    two_zone_enabled=_zs_two, radiator_power_fraction=_zs_frac,
+                )),
+                _zs_cfg,
+            )._zone_setpoints(np.linspace(0.0, 7.0, 15))
+            _zs_ok = (
+                (_zs_up, _zs_lo) == ([], []) if not _zs_two else
+                max(_zs_lo) == _zs_max
+                and min(_zs_lo) == _zs_cfg.min_temp
+                and (_zs_up[0], _zs_up[-1]) == (_zs_cfg.min_temp, _zs_max)
+            )
+            if not _zs_ok:
+                _zs_bad.append((_zs_two, _zs_frac, _zs_max, _zs_up, _zs_lo))
+R.check(
+    "R11-D17-lower-setpoint-max: the published lower-zone set-point never "
+    "exceeds max_temperature and reaches it at full power; one zone publishes none",
+    not _zs_bad,
+    f"{_zs_bad}",
+)
+
 R.section("D14-s3-02: the solve an unload cancels, and the forecast both solve builds hand the solve")
 # The fixture is this script's own: a coordinator whose refresh reaches the
 # solve, with prices and weather for 48 h from the last whole hour.
