@@ -1738,7 +1738,7 @@ def blast_replay(run, since: str, until: str, watch: "list[int]", out=print) -> 
 
     def changed(h: str) -> "list[str]":
         if h not in files:
-            files[h] = git("diff", "--name-only", f"{base0}...{h}").split()
+            files[h] = git("diff", "--no-renames", "--name-only", f"{base0}...{h}").split()
         return files[h]
     oracle = BlastOracle(run)
     rank = {m["sha"]: i for i, m in enumerate(moves)}
@@ -5593,7 +5593,7 @@ class Train:
         prs = {}
         for p in raw:
             n = int(p["number"])
-            code, o = self.run(["git", "diff", "--name-only", f"{main}...{heads[n]}"])
+            code, o = self.run(["git", "diff", "--no-renames", "--name-only", f"{main}...{heads[n]}"])
             if code:
                 raise RuntimeError(f"diff #{n}: {o.strip()[-160:]}")
             prs[n] = {"head": heads[n], "files": [x for x in o.splitlines() if x], "branch": p.get("headRefName")}
@@ -8080,7 +8080,7 @@ def _blast_cases(m, real_blast_live=None) -> "dict[str, bool]":
                     spool_append(t.state, e)
                 t.queue_take(batches, 1)
                 return [[e["pr"] for e in b] for b in batches]
-        prs = {n: {"head": heads[n], "files": git("diff", "--name-only", f"{main}...{heads[n]}").split()}
+        prs = {n: {"head": heads[n], "files": git("diff", "--no-renames", "--name-only", f"{main}...{heads[n]}").split()}
                for n in heads}
         oracle = m.BlastOracle(world(()))
         try:
