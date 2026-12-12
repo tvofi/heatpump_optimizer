@@ -1,6 +1,0 @@
-215_GUARD KILLED rc=1 |   FAIL comfort band: night_above_day re-shows the page with exactly that error  [got None, want {'comfort_temp_night': 'night_above_day'}] ;   FAIL comfort band: night_above_day stores nothing  [['comfort_temp_day', 'comfort_temp_night', 'd
-246_CMP_lo KILLED rc=1 |   FAIL comfort band edge: day and night on the minimum pass  [got [('comfort_temp_day', 'comfort_outside_band')], want []] ;   FAIL comfort band edge: night below a minimum at the selector top refused  [got [('comfort_temp_day', 'comfort_ou
-246_CMP_hi KILLED rc=1 |   FAIL comfort band edge: day on the maximum passes  [got [('comfort_temp_day', 'comfort_outside_band')], want []] ;   FAIL comfort band edge: night below a minimum above the selector top exempt  [got [('comfort_temp_day', 'comfort_outside_
-255_CMP_lo KILLED rc=1 |   FAIL comfort band: min_above_target re-shows the page with exactly that error  [got {'min_temperature': 'min_above_target', 'comfort_temp_night': 'comfort_outside_band'}, want {'min_temperature': 'min_above_target'}] ;   FAIL comfort band
-255_CMP_top KILLED rc=1 |   FAIL comfort band edge: night below a minimum at the selector top refused  [got [], want [('comfort_temp_night', 'comfort_outside_band')]] ; 1 of 837 checks FAILED
-END
