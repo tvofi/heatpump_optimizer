@@ -1,0 +1,30 @@
+Fix review: merge fc29bbbbe50aa442a29de639793ae4a773e8658d
+
+bus-nonce: 707fb8e3de7f65d8ba9fc4ee1d174144
+pending-ci: gate
+
+Round: a later review of #4179 over the reviewed head 086f44ce1c85ed0909b2489396ed740f61128938. The packet's `## Review scope` reads `full`, because no verdict ref names 086f44ce. The last merge verdict, probe/rev-4179-1b49f008, is at 9e1adb08, and 086f44ce carries to it through one automatic `ci: merge main`. So this review is the delta 086f44ce..fc29bbbb, with the previous verdicts' findings re-checked. The head has moved since dispatch, to 68cdfe15f52d6bcbe191ea4a000871c368b300a2 (`ci: merge main`). `review_carry.py fc29bbbb 68cdfe15` prints CARRY (ev/review_carry_fc29_68cd.txt).
+
+## Evidence
+
+- RESULT: `review_carry.py 9e1adb08 fc29bbbb` printed FRESH-REVIEW, because 8a9b3375 is a hand-resolved main merge (ev/review_carry_9e1a_fc29.txt). `git diff $(git merge-base origin/main HEAD)...origin/main -- dev/governance/roles/` printed nothing, so this contract copy is current.
+- RESULT: I compared the PR's own diff at 086f44ce (merge base 7f730058) with the one at fc29bbbb (merge base c38f8035), file by file over the +/- lines. Four files differ and none is production. `.github/workflows/tests.yml` leaves the diff: the branch's replay `timeout-minutes: 65` gives way to main's 79. In `tests/replay.py` the branch's raise of the owner `cpu_ratio` to 659.8715 and `loop_cpu_ratio` to 0.2267 is gone, main's 802.1454 and 0.2275 (#4245) stand, and three comment lines are added. `tests/structure_budgets.json` keeps the same down-moves (class_excess_loc -11, module_excess_loc -3) on main's newer values. `tests/closures.json` is a ledgermerge union. No production line of the PR's own diff changed.
+- RESULT: the replay comment claims the branch's draw (job 146685971237, cpu_ratio 601.6347) lies inside main's draws and so leaves the budgets unchanged. At fc29bbbb the row is in tests/replay_cost_draws.tsv, and `derive_cost_classes(cost_draws(), "owner-2026-10-30-away.json")` returns `{'cpu_ratio': 802.1454, 'loop_cpu_ratio': 0.2275}`, equal to `COST_BUDGETS`. The figure re-derives. The movement is main's, not this branch's, so no budget figure is earned by this diff.
+- Production risk check (fix-review.md step 12): main's own custom_components/ changes merged in this delta are #4224's learned hot-water approach (`duty_legs.entry_rule`, leg minutes) and an inline of `_published_levels` in optimizer.py. `_duty_floor` at the head (optimizer.py:153-159) is unchanged and still reads `min_electrical_power` under `clamp_planned_levels`. The leg-minute change does not reach the power-floor seam. The plan seam passes at the head with main's checks included (below), so I did not widen the review.
+- RESULT: `vacuous_probe.py --head fc29bbbb --base c38f8035` on the live body printed `FAIL ... rule A 0, B 0, C 4` (ev/vacuous_probe.txt), for optimizer.py:2600, 4168, 4177 and 5340. These are the body's four PROOF lines (keyed 2607/4175/4184/5347 and earlier numbers), moved by main merges. I re-ran each one at fc29bbbb with `mutant_run.py --probe --diff c38f8035...HEAD --mutant 'optimizer.py:<L> LINE_REVERT' --cmd 'python3 tests/features_plan.py'` (PYTHONPATH=tests/hastub; ev/mutant_L*.log). Each printed `PROOF ...: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit`. The class is not vacuous.
+- RESULT: `cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/features_plan.py` at the head: `cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none` (ev/kernels.log); each kernel run printed ALL 278 FEATURE CHECKS (PLAN SEAM) PASSED.
+- RESULT: `git merge-tree --write-tree origin/main fc29bbbb` exits 0. The LEDGER-MERGE driver resolved tests/structure_budgets.json and tests/closures.json (ev/mergetree.txt). It also exits 0 for the live head 68cdfe15.
+- RESULT: `tests/structure.py` printed STRUCTURE RATCHET PASSED (ev/structure.log). `archscore/score.py --diff c38f8035` printed `Architecture score: dS +0.0000 NULL` (ev/archscore.txt).
+- RESULT: `env_drift.py --all` printed NO UNCLAIMED DRIFT (56 scenarios) and NO STALE FIXTURE, rc 0 (ev/env_drift.log). VERSION, the manifest, RELEASE_NOTES.md and tests/golden/ are untouched in the three-dot diff (ev/untouched.txt is empty).
+- Previous findings: the src-env on/off envelope Follow-up stays routed to R11-D12-clamped-floor. The packet's carry_audit at the head reads 6 routed, 0 unrouted. The previous verdict's body-stale note recurs at moved line numbers (Notes).
+- D12 matrix: the PR's production diff is unchanged since the last merge verdict. All rows run inside the 278 plan-seam checks, which pass at this head on every kernel drawn.
+- The body's `## Head` names fc29bbbb and describes the 8a9b3375 resolution, which matches what I read (step 7).
+- CI: there are no check runs on fc29bbbb, because CI moved to the live head 68cdfe15. `merge_train.py classify fc29bbbb --pr 4179` printed `WAIT fc29bbbbe50aa442a29de639793ae4a773e8658d pending: gate red: none` on every poll from 19:18 to 20:16:10 UTC. `classify 68cdfe15` printed `WAIT ... pending: gate red: none`. The verdict goes out as `pending-ci: gate`. Owed reds: none read.
+
+## Notes
+
+- Note: body-stale: the body's line-revert PROOF lines key optimizer.py:2607, 4175, 4184 and 5347. The lines at fc29bbbb are 2600, 4168, 4177 and 5340, moved by main merges, and the rekey covered only `## Unpinned sites`. As a result `vacuous_probe.py` prints rule C 4. I re-ran all four mutants at this head and each is killed, so this is paperwork and not a vacuous proof. The round note reads an unanswered probe line as a reviewer's mutation-vacuous block. fix-review.md C5 limits blocks to code, tests and harness, so I record it here as a note, and that half is pending owner confirmation. Carry: dismissed: the re-key belongs to the body at the next head, and this verdict's evidence answers the four lines
+
+## Friction
+
+- seat_comms.sh `init rev-4179` printed `resumed ef1547db9006`. The heartbeat loop ran under Monitor and delivered no CMD. Carry: dismissed: evidence, not a finding

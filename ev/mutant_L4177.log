@@ -1,0 +1,2 @@
+mutant_run: per-mutant timeout 1555s = max(60, 3 x max(tests/features_plan.py recorded 518s, this host's baseline 306.3s))
+PROOF custom_components/heatpump_optimizer/optimizer.py:4177 LINE_REVERT: killed by tests/features_plan.py, which the diff changed; green on the head and on an inert edit
