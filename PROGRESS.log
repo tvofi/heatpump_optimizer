@@ -2,3 +2,4 @@
 1797093825 HB alive
 1797093882 CKPT merged 9e752a42 (tree identical), wip pushed aae8d7ed snapshot 76da1d887440
 1797094008 CKPT merge dropped (verify refuses); body lints; scoped prepr running snapshot b3d72bfa64b2
+1797094112 DONE handoff f95fec92 unchanged; body 3a88ea25; gate reds stale, 9e752a42 content already held
