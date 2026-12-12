@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:HeatEnergyMeter.observe_cycle BOOLOP 6b3dc1f3",
+  "killed_by": "tests/features_inputs.py",
+  "old": "            if last_at == self.cycle[0] and heat_kwh >= last:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if last_at == self.cycle[0] or heat_kwh >= last:`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}
