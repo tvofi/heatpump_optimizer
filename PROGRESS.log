@@ -1,2 +1,3 @@
 1797080416 INIT r11-ciproxy-4175-6e684980
 1797080719 CKPT gate runs in flight
+1797083506 DONE ciproxy 4175 pushed: FAIL (verdict-bus flake, rerun green)
