@@ -7,3 +7,4 @@
 1797073980 CKPT verification runs: kernels (b) SkylakeX green; pin-killed and mutant probe running snapshot 0b7d0d87fb5c
 1797074220 HB alive
 1797074824 HB alive
+1797075174 CKPT all four kernels green at head; body drafted; running scoped prepr snapshot fc6a2dcaf335
