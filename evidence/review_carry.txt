@@ -1,0 +1,7 @@
+review_carry: 260e570ed -> a3a70ea5f  main=origin/main
+  branch-only commits: 3
+  why: the branch's own commits 98f82f7ee change its content: a3a70ea5fcffa68aebbfbd3ee74e28732168c709 is not the reviewed head 260e570ed12dd76ce9d0f8de87184ea4ee3f9d7e merged onto dc0facbae733e874449a7733d8f349964c8c68a0
+  98f82f7ee  test: the refused-simulation rows run over every language the card and catalogues ship
+  52b44c5b1  Merge commit '98f82f7eee59fc8876fec1865c91eadd8c353193' into fix/r11-d4-whatif-refused-text
+  a3a70ea5f  Merge remote-tracking branch 'origin/main' into fix/r11-d4-whatif-refused-text
+review_carry: FRESH-REVIEW

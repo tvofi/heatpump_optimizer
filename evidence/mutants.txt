@@ -1,19 +1,14 @@
-== M1 services.py:1051 -> answer.get(error)
-  FAIL simulate_plan answers {'error': ''} as 'simulate_plan_failed', a key en, sv and de translate, never an answer the card would show raw (#3798)  [got ('returned', {'results': {'test_entry': {'error': '', 'rate_limited': False}}}) want ('simulate_plan_failed', {'entry_ids': 'test_entry'})]
-1 of 650 FEATURE CHECKS (surface) FAILED
-== M2 card "error" in first -> first.error
-  FAIL  a refused simulation ("") reads the sv no-answer line, not the server's text
-  FAIL  a refused simulation ("") reads the de no-answer line, not the server's text
-3 CARD CHECK(S) FAILED
-== M3 card no_answer -> could_not_simulate splice
-  FAIL  a refused simulation ("solver blew up") reads the de no-answer line, not the server's text
-  FAIL  a refused simulation ("") reads the de no-answer line, not the server's text
-21 CARD CHECK(S) FAILED
-== M4 stub children kept
-  FAIL  a refused simulation ("solver blew up") reads the en no-answer line, not the server's text
-  FAIL  a refused simulation ("") reads the en no-answer line, not the server's text
-7 CARD CHECK(S) FAILED
-== P1 reviewer probe: card rows over all 6 STRINGS languages, head production
+ custom_components/heatpump_optimizer/www/heatpump-optimizer-card.js | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== M1 head tests (fi shows server text)
+  FAIL  a refused simulation ("invalid_windows: bad") reads the fi no-answer line, not the server's text
+  FAIL  a refused simulation ("no_plan") reads the fi no-answer line, not the server's text
+  FAIL  a refused simulation ("no_prices") reads the fi no-answer line, not the server's text
+  FAIL  a refused simulation ("invalid_wood_slots") reads the fi no-answer line, not the server's text
+== M1 under previous-round test list [en,sv,de] (control)
 ALL CARD CHECKS PASSED
-== P1+M3 splice mutant under 6 languages
-42
+== M2 nb.json drops simulate_plan_no_plan
+  FAIL simulate_plan answers {'error': 'no_plan'} as 'simulate_plan_no_plan', a key every shipped catalogue translates, never an answer the card would show raw (#3798)  [got ('simulate_plan_no_plan', {'entry_ids': 'test_entry'}) want ('simulate_plan_no_plan', {'entry_ids': 'test_entry'})]
+1 of 651 FEATURE CHECKS (surface) FAILED
+== M3 a language falls out of the card enumeration (floor)
+  FAIL  the refused-simulation rows run in every STRINGS language

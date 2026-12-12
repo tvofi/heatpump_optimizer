@@ -1,1 +1,1 @@
-rc=0 (empty stat = untouched)
+version/golden diff empty above
