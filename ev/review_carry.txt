@@ -1,0 +1,13 @@
+review_carry: e1e359971 -> 83a73d6c5  main=origin/main
+  branch-only commits: 1
+  why: 1 of 1 branch-only commit(s) are non-merge, and app_approve.sh --carry carries the range
+  83a73d6c5  ci: pin killed mutants
+review_carry: CARRY
+commit 83a73d6c5890df04441f62d1bbe9aee3031f4a40
+Author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
+Date:   Sat Dec 12 13:05:04 2026 +0000
+
+    ci: pin killed mutants
+
+ .../pump_mode.py/ModeCapability.text_key.RETURN_DEL.ac561522.json   | 6 ++++++
+ 1 file changed, 6 insertions(+)
