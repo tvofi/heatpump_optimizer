@@ -1,0 +1,37 @@
+ .github/workflows/tests.yml    |  5 +++--
+ dev/programme/delivery/4245.md |  1 +
+ tests/closures.json            |  6 +++---
+ tests/replay.py                | 41 +++++++++++++++++++++++++++++++++++++++--
+ tests/replay_cost_draws.tsv    | 28 ++++++++++++++++++++++++++++
+ 5 files changed, 74 insertions(+), 7 deletions(-)
+diff --git a/tests/closures.json b/tests/closures.json
+index acc81a7bda..7f88440c3b 100644
+--- a/tests/closures.json
++++ b/tests/closures.json
+@@ -7927,7 +7927,7 @@
+   },
+   "tests/harness_headers.py": {
+    "rc": 0,
+-   "seconds": 448.0
++   "seconds": 473.2
+   },
+   "tests/layout.py": {
+    "rc": 0,
+@@ -7947,7 +7947,7 @@
+   },
+   "tests/optimality.py": {
+    "rc": 0,
+-   "seconds": 136.2
++   "seconds": 296.2
+   },
+   "tests/plan_view.py": {
+    "rc": 0,
+@@ -7959,7 +7959,7 @@
+   },
+   "tests/stress.py": {
+    "rc": 0,
+-   "seconds": 1756.8
++   "seconds": 1895.4
+   },
+   "tests/structure.py": {
+    "rc": 0,
