@@ -10,6 +10,11 @@ alone. This harness drives that house and its D12 siblings, every descent arm fo
 score and their published walk's worst hot-water shortfall, then the plan the result publishes.
 
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py [--unpriced]
+    PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py section
+
+``section`` runs tests/features_plan.py's header (everything before its first ``R.section``) and then its
+R11-D0-COMBI-DHW-BREACH-PRICE section alone, exiting with that section's ``R.close``: the killing check of
+the fix's mutation proof, a minute where the whole script takes many.
 
 Run from a tree's root: the modules come from that tree, so the same file run from a ``git worktree``
 at another commit measures that commit. ``--unpriced`` makes ``optimizer.hot_water_breach_cost`` return
@@ -83,7 +88,25 @@ def solve(plant: dict, out_c: float) -> tuple[list[list[tuple[float, float]]], o
     return arms, res, shipped
 
 
+_SECTION = 'R.section("R11-D0-COMBI-DHW-BREACH-PRICE'
+
+
+def section() -> None:
+    path = "tests/features_plan.py"
+    src = open(path, encoding="utf-8").read()
+    head = src[: src.index("\nR.section(") + 1]
+    body = src[src.index(_SECTION): src.rindex("sys.exit(R.close(")]
+    # The two module aliases the section borrows from earlier sections of the script.
+    pre = "from unittest import mock as _sa_mk\nimport dataclasses as _sa_dc\n"
+    sys.path[:0] = ["tests", "custom_components"]
+    code = head + pre + body + 'sys.exit(R.close("BREACH PRICE SECTION CHECKS"))\n'
+    exec(compile(code, path, "exec"), {"__name__": "__main__", "__file__": path})
+
+
 def main(argv: list[str]) -> None:
+    if argv[:1] == ["section"]:
+        section()
+        return
     if "--unpriced" in argv and hasattr(om, "hot_water_breach_cost"):
         om.hot_water_breach_cost = lambda *a: 0.0
     for name, plant, out_c in ROWS:
