@@ -18351,7 +18351,9 @@
    "severity": "medium",
    "size": "L",
    "wave": 1,
-   "issues": [],
+   "issues": [
+    4244
+   ],
    "fixes": [],
    "after": [
     "R11-OUTSIDE-HYBRID-SOURCE-P3C",
