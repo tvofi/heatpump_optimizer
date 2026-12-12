@@ -494,7 +494,8 @@ def _nl_coord(opening, now, *, indoor=False, two_zone=False, **config):
     """A coordinator one interval (0.5 h to _NL_T1) after a baseline at which the list
     read ``opening``; it reads ``now`` at _NL_T1. The house is the whole mean, as
     ``house_level`` writes it, else 20.9 (the indoor reading, or a stand-in)."""
-    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True, **(_NL_TWO_ZONE if two_zone else {}), **config}
+    cfg = {"outdoor_temp_entity": "sensor.outdoor", "curve_learning_enabled": True,
+           "ecl110_displace_set_topic": "ecl/set", **(_NL_TWO_ZONE if two_zone else {}), **config}
     if indoor:
         cfg["indoor_temp_entity"] = "sensor.indoor"
     if now:
@@ -1490,8 +1491,8 @@ def _tr_learner(room):
     learner = _TrLearner(FakeHass(), f"tr{room}", lambda: _tr_params(room, dhw_enabled=True),
                          publish=lambda *a, **k: None, frozen=lambda *a, **k: None,
                          heating_active=lambda: False, external_heat_active=lambda: False)
-    asyncio.run(learner.async_learn_cooling(50.0, 49.0, 2.0))
-    return learner.cooling_rate, learner._standby_rate(50.0)
+    asyncio.run(learner.standby.async_learn(50.0, 49.0, 2.0))
+    return learner.standby.rate, learner.standby.at(50.0)
 
 
 # Standing loss is a function of the tank's height above its room alone: half a
@@ -1499,12 +1500,12 @@ def _tr_learner(room):
 # reference difference, in either room.
 _tr_half = [_TrLearner(FakeHass(), f"trh{r}", lambda r=r: _tr_params(r, dhw_enabled=True),
                        publish=lambda *a, **k: None, frozen=lambda *a, **k: None, heating_active=lambda: False,
-                       external_heat_active=lambda: False)._standby_rate(r + 0.5) for r in (20.0, 8.0)]
+                       external_heat_active=lambda: False).standby.at(r + 0.5) for r in (20.0, 8.0)]
 R.check("half a kelvin above its room, a tank's standby rate is the rate x 0.5 / 25 in a 20 and an 8 °C room",
         _tr_half == [_tr_params(None).dhw_cooling_rate * 0.5 / _tr_const.DHW_COOLING_REFERENCE_DELTA] * 2,
         f"{_tr_half}")
 _tr_below = _TrLearner(FakeHass(), "trb8", lambda: _tr_params(8.0, dhw_enabled=True), publish=None, frozen=None,
-                       heating_active=None, external_heat_active=None)._standby_rate(7.0)
+                       heating_active=None, external_heat_active=None).standby.at(7.0)
 R.check("a tank below its room is modelled with no standby cooling, never a negative one", _tr_below == 0.0,
         f"{_tr_below}")
 
@@ -1616,8 +1617,8 @@ _TR_DRIVERS = {
     # Held on its ceiling, the clamp buys exactly the standing loss at 60 °C:
     # the 8 °C room's (60 - 8) over the 20 °C room's (60 - 20), at one COP.
     ("dhw_planner", "DhwPlanner._clamp_dhw_to_capacity"): (lambda r: float(_tr_clamp(r)[1]), "more"),
-    ("dhw_learning", "DhwProfileLearner._standby_rate"): (lambda r: _tr_learner(r)[1], "more"),
-    ("dhw_learning", "DhwProfileLearner.async_learn_cooling"): (lambda r: _tr_learner(r)[0], "less"),
+    ("dhw_learning", "StandbyCooling.at"): (lambda r: _tr_learner(r)[1], "more"),
+    ("dhw_learning", "StandbyCooling.async_learn"): (lambda r: _tr_learner(r)[0], "less"),
     # The tank's room enters the held balance's tank row only, which fixes the
     # hold power Q -- a value _held_state discards -- so its state is inert to it.
     ("sysid", "_held_state"): (
@@ -1637,7 +1638,7 @@ for _tr_r in _TR_ROOMS:
     _tr_c._prices = [{"total": 1.0}] * 24
     _tr_nodhw.append((_tr_c._dhw_setpoint_sweep(), _tr_c._buffer_cooling_rate,
                       _TrLearner(FakeHass(), f"trl{_tr_r}", lambda r=_tr_r: _tr_params(r, dhw_cooling_rate=0.7),
-                                 publish=None, frozen=None, heating_active=None, external_heat_active=None).cooling_rate))
+                                 publish=None, frozen=None, heating_active=None, external_heat_active=None).standby.rate))
 R.check("no hot-water tank: no sweep in any room; the buffer and hot-water rates seed the same in every room",
         _tr_nodhw[0] == _tr_nodhw[1] == _tr_nodhw[2] and _tr_nodhw[0][0] == {} and _tr_nodhw[0][2] == 0.7,
         f"{_tr_nodhw}")
@@ -1746,6 +1747,62 @@ for _tr_k, (_tr_d, _tr_way) in _TR_DRIVERS.items():
         _tr_bad[_tr_k] = _tr_got[_tr_k]
 R.check("every reader equals the unset option at 20 °C and moves the physical way in an 8 °C room (or is inert)",
         not _tr_bad, f"{_tr_bad}")
+
+# R11-D12-curve-learner-surface (D12 survey pass 3, P3-G6): the curve bias reaches the
+# plant only through heat_curve.publish's sinks, so with none stored the learner
+# collects no evidence, a stored bias is not loaded, and the option row is not offered.
+# The matrix crosses four axes, every cell driven. Surface: none, ECL110 set, ECL110
+# legacy, number offset, input_number offset, persistent. Learning: on, off. Room list:
+# absent, mapped. Stored bias: 0 (no evidence) or BIAS_MIN (on the clamp). The state
+# topic alone is a read, no sink, so it is a second "none" row.
+from harness import FakeState as _ClsState  # noqa: E402
+from heatpump_optimizer.curve_learning import BIAS_MIN as _CLS_BIAS_MIN  # noqa: E402
+
+_CLS_SURFACES = {
+    "none": {},
+    "state_topic_only": {"ecl110_state_topic": "ecl/state"},
+    "ecl110_set": {"ecl110_displace_set_topic": "ecl/set"},
+    "ecl110_legacy": {"ecl110_command_topic": "ecl/cmd"},
+    "number_offset": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "offset"},
+    "input_number_offset": {"heat_curve_displace_entity": "input_number.curve", "heat_curve_target_kind": "offset"},
+    "persistent": {"heat_curve_displace_entity": "number.curve", "heat_curve_target_kind": "persistent"},
+}
+_CLS_SINKLESS = ("none", "state_topic_only")
+_CLS_ROOMS = {
+    "absent": ({}, {}),
+    "mapped": ({"room_temperature_entities": ["climate.r1"]},
+               {"climate.r1": _ClsState("heat", attributes={"current_temperature": 22.5, "temperature": 21.0})}),
+}
+
+
+def _cls_cell(surface, learning, rooms, stored):
+    extra_cfg, extra_states = _CLS_ROOMS[rooms]
+    cfg = {"tibber_token": "x", "weather_entity": "weather.home", "indoor_temp_entity": "sensor.indoor",
+           "curve_learning_enabled": learning, **_CLS_SURFACES[surface], **extra_cfg}
+    c = Coord(FakeHass({"sensor.indoor": _ClsState("22.5"), **extra_states}), FakeEntry(data=cfg))
+    c._learning_frozen = lambda *keys, **_kw: None
+    c._load_t4b_learners({"curve_learner": {"bias": stored}})  # the store loader's and the snapshot restore's parser
+    c._current_state.room_temperature = 22.5
+    c._track_curve_comfort(_tr_dt.now().replace(hour=12))
+    offered = any(row.key == "curve_learning_enabled"
+                  for row in _tr_cf._page_rows("learning_features", dict(c._ctx._config.raw)))
+    return {"tracked": c._curve_day != "", "bias": c._curve_learner.bias, "offered": offered}
+
+
+_cls_cells = {(s, l, r, b): _cls_cell(s, l, r, b) for s in _CLS_SURFACES for l in (True, False)
+              for r in _CLS_ROOMS for b in (0.0, _CLS_BIAS_MIN)}
+_cls_wrong = {
+    k: v for k, v in _cls_cells.items()
+    if v != {"tracked": k[1] and k[0] not in _CLS_SINKLESS,
+             "bias": 0.0 if k[0] in _CLS_SINKLESS else k[3],
+             "offered": k[0] not in _CLS_SINKLESS}
+}
+R.check(
+    "the curve learner runs, keeps a stored bias and is offered only where a displace sink exists "
+    "(R11-D12-curve-learner-surface)",
+    len(_cls_cells) == 56 and not _cls_wrong,
+    f"{len(_cls_cells)} cells; wrong {_cls_wrong}",
+)
 
 R.section("the diagnosis's finite, no-op and threshold guards (R11-MUTPIN-diagnosis)")
 

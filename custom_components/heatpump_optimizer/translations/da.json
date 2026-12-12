@@ -454,8 +454,23 @@
     "windows_empty_range": {
       "message": "Ugyldigt tidsrum: \"{token}\" starter og slutter på samme tidspunkt"
     },
-    "apply_schedule_comfort_band_violation": {
-      "message": "{violations}"
+    "comfort_band_min_above_target": {
+      "message": "En koldeste acceptable temperatur på {minimum} °C ligger over målet på {target} °C. Modsigelser i alt: {count}."
+    },
+    "comfort_band_max_below_target": {
+      "message": "En varmeste acceptable temperatur på {maximum} °C ligger under målet på {target} °C. Modsigelser i alt: {count}."
+    },
+    "comfort_band_night_above_day": {
+      "message": "En komforttemperatur om natten på {night} °C ligger over dagtemperaturen på {day} °C. Modsigelser i alt: {count}."
+    },
+    "comfort_band_day_window_empty": {
+      "message": "Opvarmningsdagen ville starte kl. {start}:00 og slutte kl. {end}:00, så der slet ikke er nogen dagperiode. Modsigelser i alt: {count}."
+    },
+    "comfort_band_day_outside_band": {
+      "message": "En komforttemperatur om dagen på {value} °C ligger uden for komfortbåndet på {minimum}-{maximum} °C. Modsigelser i alt: {count}."
+    },
+    "comfort_band_night_outside_band": {
+      "message": "En komforttemperatur om natten på {value} °C ligger uden for komfortbåndet på {minimum}-{maximum} °C. Modsigelser i alt: {count}."
     },
     "apply_schedule_dhw_min_no_deadband": {
       "message": "Et minimum for varmt vand på {minimum} °C efterlader ikke noget dødbånd under setpunktet på {setpoint} °C; det må højst være {ceiling} °C"
@@ -498,9 +513,6 @@
     },
     "manual_plan_slot_beyond_window": {
       "message": "Et slot starter {start}, hinsides vinduet for manuel plan ({hours} timer fra nu)"
-    },
-    "set_temperature_comfort_band_violation": {
-      "message": "{violations}"
     },
     "run_optimization_no_prices": {
       "message": "Optimeringen kørte ikke for {entry_ids}: der var færre end fire elprisintervaller til rådighed"
@@ -572,13 +584,34 @@
       "message": "Optimeringsarbejderen mislykkedes i {cycles} cyklusser i træk; den seneste plan forbliver gældende"
     },
     "update_failed": {
-      "message": "Fejl ved opdatering af data: {error}"
+      "message": "Fejl ved opdatering af data; teknisk detalje: {error}"
     },
     "tibber_auth_failed": {
-      "message": "Tibber afviste det konfigurerede token; genbekræft integrationen: {error}"
+      "message": "Tibber afviste det konfigurerede token (HTTP {status}); genbekræft integrationen."
     },
     "tibber_fetch_failed": {
-      "message": "Elpriserne kunne ikke hentes: {error}"
+      "message": "Elpriserne kunne ikke hentes; teknisk detalje: {error}"
+    },
+    "tibber_fetch_failed_no_token": {
+      "message": "Elpriserne kunne ikke hentes: der er ikke konfigureret noget Tibber-token."
+    },
+    "tibber_fetch_failed_http_status": {
+      "message": "Elpriserne kunne ikke hentes: Tibber-API'et svarede med HTTP-status {status}."
+    },
+    "tibber_fetch_failed_no_prices": {
+      "message": "Elpriserne kunne ikke hentes: Tibber returnerede ingen brugbare priser."
+    },
+    "tibber_fetch_failed_no_homes": {
+      "message": "Elpriserne kunne ikke hentes: Tibber-kontoen har intet hjem."
+    },
+    "tibber_fetch_failed_network": {
+      "message": "Elpriserne kunne ikke hentes: Tibber kunne ikke nås over netværket."
+    },
+    "tibber_fetch_failed_entity_empty": {
+      "message": "Elpriserne kunne ikke hentes: prisentiteten er tom."
+    },
+    "tibber_fetch_failed_entity_no_series": {
+      "message": "Elpriserne kunne ikke hentes: prisentiteten udgiver ingen serie for i dag/i morgen."
     },
     "debug_collect_inactive": {
       "message": "Ingen fejlfindingsindsamling kører for konfigurationsposten \"{entry_id}\" for Heat Pump Optimizer"
@@ -1396,6 +1429,7 @@
           "heat_pump_fault_text_entities": "Fejltekst",
           "fault_hold": "Fejlpause",
           "heat_pump_backup_heater_entity": "Reservevarme til rumopvarmning",
+          "heat_pump_duty_entity": "Igangværende drift",
           "heat_pump_dhw_booster_entity": "Elpatron i varmtvandsbeholderen",
           "heat_pump_capacity_limited_entity": "Begrænset effekt (nattilstand)",
           "heat_pump_supply_temp_entity": "Fremløbstemperatur",
@@ -1416,6 +1450,7 @@
           "heat_pump_fault_text_entities": "Valgfrit. Op til 4 entiteter, hvis tilstand er pumpens fejlbeskrivelse: OK eller en kommasepareret liste af koder som \"E5, P3\" - Tuya-integrationens Fault Description eller GCHV Modbus-pakkens fire HP Alarm-bitmap-sensorer. Hver fejls koder, start og slut gemmes for de seneste 200 fejl og vises i Download diagnostik. Enhver anden tekst end OK, normal eller et hvileord registreres som en kode, uanset hvad entiteten er, så vælg en fejlbeskrivelse frem for en statussensor.",
           "fault_hold": "Til som standard. Når fejlalarmen ovenfor har været til i 10 minutter, holder optimeringen op med at ændre varmepumpens tilstand, setpunkter, kompressorfrekvens og varmekurveforskydning, slukker den aldrig og rejser en reparation, til alarmen er væk; planen bliver ved med at blive lavet. Korte fejl, der forsvinder af sig selv, ændrer intet. En fejlentitet, der også rapporterer advarsler, der ikke blokerer, holder også: slå dette fra for at fortsætte med at skrive trods dem.",
           "heat_pump_backup_heater_entity": "Valgfrit. Til, mens pumpens egen elektriske reservevarme kører i rumopvarmningskredsen. Resistive kilowatt på måleren er ikke kompressoren, der er ineffektiv, så mens dette er til, holder optimeringen op med at læse måleren som en effektivitetsmåling. Varmen tæller stadig: den er reel varme ind i huset, og husets lærende kører videre. Nyttigt især, hvis din pumpe ikke udgiver nogen effektmåler, hvor der ellers slet ikke er nogen måde at bemærke elementet på.",
+          "heat_pump_duty_entity": "Valgfrit. Pumpens driftstilstandssensor, som viser, hvilken opgave den udfører netop nu: opvarmning, varmt vand (hot_water), afrimning eller hvile (no_request). Lad den stå tom, hvis din pumpe ikke har en. Med Pumpens driftsstyring sat til Styr og varmt vand planlagt bliver en varmtvandsopvarmning, som pumpen selv har startet, holdt i den korteste varmtvandsperiode i stedet for at blive afbrudt af den næste skrivning til opvarmning, og den slutter, så snart denne sensor forlader varmt vand.",
           "heat_pump_dhw_booster_entity": "Valgfrit. Til, mens det elektriske varmelegeme i varmtvandsbeholderen kører. Behandles på samme måde som reservevarmen ovenfor, og hver gang det slår til, registreres det også som en nødopvarmning af varmt vand - hvis de bliver ved med at gentage sig, og du har slået indstillingen for tilbagemelding fra elpatronen til, begynder planen at opvarme tanken lidt tidligere i stedet for at betale resistive priser for forskellen.",
           "heat_pump_capacity_limited_entity": "Valgfrit. Til, mens pumpen kører med reduceret kompressorhastighed, som de fleste enheder kalder nattilstand eller lydsvag tilstand. Hvad pumpen trækker og leverer, er da ikke det, den ville gøre uden begrænsning, så optimeringen holder op med at lære effektivitet og kapacitet af de intervaller. Den bruger fortsat den målte effekt til omkostnings- og varmeregnskab, fordi en kompressor med begrænset hastighed stadig trækker præcis det, måleren siger.",
           "heat_pump_supply_temp_entity": "Valgfrit. Den vandtemperatur, pumpen sender ud til varmesystemet. Optimeringen læser den og lærer, hvor langt dit system afviger fra sin egen vejrkurve, f.eks. en kurve, der er sat stejlere end modellens. Alene registreres den forskydning kun. Den ændrer kun planer og omkostninger, når \"Prissæt løftet af fremløbstemperaturen\" på siden for varmesystemet er slået til; ellers optager den indlærte effektivitet stadig det ekstra arbejde med at presse varmere vand ud. Mest nyttig på et system uden buffertank, hvor pumpen forsyner radiatorerne eller gulvslyngerne direkte.",
@@ -1939,7 +1974,35 @@
   "issues": {
     "price_feed_stale": {
       "title": "Elpriserne er forældede",
-      "description": "Priskilden leverede ikke nye priser ({error}). Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+      "description": "Priskilden leverede ikke nye priser (teknisk detalje: {error}). Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_no_token": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: der er ikke konfigureret noget Tibber-token. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_http_status": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: Tibber-API'et svarede med HTTP-status {status}. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_no_prices": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: Tibber returnerede ingen brugbare priser. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_no_homes": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: Tibber-kontoen har intet hjem. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_network": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: Tibber kunne ikke nås over netværket. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_entity_empty": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: prisentiteten er tom. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
+    },
+    "price_feed_stale_entity_no_series": {
+      "title": "Elpriserne er forældede",
+      "description": "Priskilden leverede ikke nye priser: prisentiteten udgiver ingen serie for i dag/i morgen. Optimeringen fortsætter med at planlægge ud fra de senest udgivne priser, som stadig dækker det aktuelle tidspunkt. Når de løber ud, bliver optimeringen utilgængelig, indtil der kommer priser igen. Denne meddelelse forsvinder af sig selv, så snart en hentning lykkes."
     },
     "cop_degradation": {
       "title": "Varmepumpens effektivitet er faldet",
@@ -1963,7 +2026,7 @@
     },
     "solve_worker_fallback": {
       "title": "Planlægningen faldt tilbage til den langsomme beregner i processen",
-      "description": "Den separate beregningsproces kunne ikke bruges, så optimeringen kørte inde i Home Assistants egen fortolker i stedet. Planen er korrekt, men beregningen holder fortolkerens lås, mens den kører, så Home Assistant kan føles kortvarigt uden respons ved hver optimering. Den rapporterede årsag var: {cause}. Vedhæft venligst den linje og loggen til en rapport. Denne meddelelse forsvinder, når en beregning igen gennemføres i den separate proces."
+      "description": "Den separate beregningsproces kunne ikke bruges, så optimeringen kørte inde i Home Assistants egen fortolker i stedet. Planen er korrekt, men beregningen holder fortolkerens lås, mens den kører, så Home Assistant kan føles kortvarigt uden respons ved hver optimering. Rapporteret årsag, teknisk detalje: {cause}. Vedhæft venligst den linje og loggen til en rapport. Denne meddelelse forsvinder, når en beregning igen gennemføres i den separate proces."
     },
     "floor_return_silent": {
       "title": "Sensoren for returtemperatur i gulvet rapporterer ikke",
@@ -2037,6 +2100,30 @@
       "title": "Dine komforttemperaturer modsiger hinanden",
       "description": "De gemte komfortindstillinger kan ikke alle opfyldes på én gang: {problem}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
     },
+    "comfort_band_contradiction_min_above_target": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En koldeste acceptable temperatur på {minimum} °C ligger over målet på {target} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_max_below_target": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En varmeste acceptable temperatur på {maximum} °C ligger under målet på {target} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_night_above_day": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En komforttemperatur om natten på {night} °C ligger over dagtemperaturen på {day} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_day_window_empty": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "Opvarmningsdagen ville starte kl. {start}:00 og slutte kl. {end}:00, så der slet ikke er nogen dagperiode. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_day_outside_band": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En komforttemperatur om dagen på {value} °C ligger uden for komfortbåndet på {minimum}-{maximum} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
+    "comfort_band_contradiction_night_outside_band": {
+      "title": "Dine komforttemperaturer modsiger hinanden",
+      "description": "En komforttemperatur om natten på {value} °C ligger uden for komfortbåndet på {minimum}-{maximum} °C. Modsigelser i alt: {count}. Indtil version 5.1.7 løb termostatkortets temperaturskyder én grad forbi den varmeste acceptable temperatur og gemte det, den fik, så et enkelt tryk på dens øverste hak kunne gemme et mål over loftet. Intet er i stykker — optimeringen prissætter disse grænser frem for at håndhæve dem, så planen bliver ved med at køre, blot i permanent let overtrædelse af et bånd, den aldrig kan opfylde. Intet er heller ændret for dig: hvilket af de to tal der er det forkerte, er op til dig at sige. Ret dem under temperaturindstillingerne, så forsvinder denne meddelelse ved næste cyklus."
+    },
     "dhw_setpoint_below_disinfection": {
       "title": "Varmepumpens setpunkt for varmt vand er under den konfigurerede temperatur",
       "fix_flow": {
@@ -2067,11 +2154,15 @@
     },
     "pump_write_ignored": {
       "title": "Varmepumpen beholder ikke en indstilling, optimeringen skrev",
-      "description": "Optimeringen skrev en værdi til varmepumpen og skrev den igen, og pumpen viser stadig noget andet: {detail}. Mens Optimering aktiv er slået til, er optimeringen pumpens eneste skribent: den sender værdien igen hvert femte minut, og denne meddelelse forsvinder, så snart pumpen beholder den. For at ændre pumpen manuelt skal du først slå Optimering aktiv fra. Hvis ingen ændrede den, så kontrollér, at pumpens entitet accepterer værdien (dens område, skyforbindelsen, den lokale nøgle, skrivetilladelser)."
+      "description": "Optimeringen skrev en værdi til varmepumpen og skrev den igen, og pumpen viser stadig noget andet: {entity} viser {observed}, sat af optimeringen til {value}. Mens Optimering aktiv er slået til, er optimeringen pumpens eneste skribent: den sender værdien igen hvert femte minut, og denne meddelelse forsvinder, så snart pumpen beholder den. For at ændre pumpen manuelt skal du først slå Optimering aktiv fra. Hvis ingen ændrede den, så kontrollér, at pumpens entitet accepterer værdien (dens område, skyforbindelsen, den lokale nøgle, skrivetilladelser)."
     },
     "store_version": {
       "title": "Gemt indlæring kunne ikke læses",
-      "description": "Optimeringens gemte data {store} kan ikke læses: {detail}. Denne udgivelse har ingen migrering for dem, så den del af det, den havde lært, starter forfra fra standardværdier. Det sker, efter at en ældre version er installeret over en nyere, eller en nyere, der ændrede, hvordan data gemmes. Der skal ikke gøres noget for, at optimeringen kan fortsætte med at køre. Hvis dataene blev gemt af en nyere version, lades de være, som de er, og denne version gemmer intet oven på dem: geninstaller den nyere version for at få dem tilbage, eller, for at beholde denne version, slet filen {store} i mappen .storage og genstart."
+      "description": "Optimeringens gemte data {store} kan ikke læses: de blev gemt i version {stored}, og denne udgivelse læser {reads}. Denne udgivelse har ingen migrering for dem, så den del af det, den havde lært, starter forfra fra standardværdier. Det sker, efter at en ældre version er installeret over en nyere, eller en nyere, der ændrede, hvordan data gemmes. Der skal ikke gøres noget for, at optimeringen kan fortsætte med at køre. Hvis dataene blev gemt af en nyere version, lades de være, som de er, og denne version gemmer intet oven på dem: geninstaller den nyere version for at få dem tilbage, eller, for at beholde denne version, slet filen {store} i mappen .storage og genstart."
+    },
+    "store_version_newer": {
+      "title": "Gemt indlæring kunne ikke læses",
+      "description": "Optimeringens gemte data {store} kan ikke læses: de blev gemt af en nyere udgivelse end denne. Denne udgivelse har ingen migrering for dem, så den del af det, den havde lært, starter forfra fra standardværdier. Det sker, efter at en ældre version er installeret over en nyere, eller en nyere, der ændrede, hvordan data gemmes. Der skal ikke gøres noget for, at optimeringen kan fortsætte med at køre. Hvis dataene blev gemt af en nyere version, lades de være, som de er, og denne version gemmer intet oven på dem: geninstaller den nyere version for at få dem tilbage, eller, for at beholde denne version, slet filen {store} i mappen .storage og genstart."
     },
     "quiet_silent_not_enforced": {
       "title": "Lydsvage tidsrum håndhæves ikke",

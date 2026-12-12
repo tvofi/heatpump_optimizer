@@ -1264,13 +1264,37 @@ for (const [name, handler] of [
   check(`the ${name} control stops propagating to the card`, stopCount > 0);
 }
 
-// An error from the service must be shown, not swallowed.
-editor._hass = mkHass(editor._hass.states, () => ({
-  response: { results: { abc: { error: "invalid_windows: bad" } } },
-}));
-await editor.whatIf.run();
-check("a rejected simulation reports why",
-  /invalid_windows: bad/.test(editor.shadowRoot.querySelector(".wi-result").textContent));
+// A refused simulation: the service raises a translated error for every
+// answer carrying one, so an answer that still carries one is shown as the
+// card's own localized no-answer line, never the server's English (#3798).
+// Rows: each error answer async_simulate gives, in each language the card
+// ships, read from STRINGS' own keys, never a list kept here. Null control:
+// an accepted answer renders exactly its summary.
+const wiLangs = Object.keys(vm.runInContext("STRINGS", ctx));
+check("the refused-simulation rows run in every STRINGS language", wiLangs.length >= 6, wiLangs.join(","));
+for (const lang of wiLangs) {
+  vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
+  try {
+    const noAnswer = vm.runInContext('L("errors.no_answer")', ctx);
+    for (const error of ["invalid_windows: bad", "no_plan", "no_prices", "invalid_wood_slots",
+                         "wood_fuel_not_ready", "solver blew up", ""]) {
+      editor._hass = mkHass(editor._hass.states, () => ({
+        response: { results: { abc: { error, rate_limited: false } } },
+      }));
+      await editor.whatIf.run();
+      const box = editor.shadowRoot.querySelector(".wi-result");
+      check(`a refused simulation (${JSON.stringify(error)}) reads the ${lang} no-answer line, not the server's text`,
+        box.textContent === noAnswer && box.className === "wi-result dearer",
+        box.textContent);
+    }
+    const accepted = { cost_delta: -1.5, baseline_cost: 10, simulated_cost: 8.5, rate_limited: false };
+    editor._hass = mkHass(editor._hass.states, () => ({ response: { results: { abc: accepted } } }));
+    await editor.whatIf.run();
+    const box = editor.shadowRoot.querySelector(".wi-result");
+    check(`null control: an accepted simulation renders its summary in ${lang}`,
+      box.className === "wi-result" && box.innerHTML === editor.whatIf.summary(accepted));
+  } finally { vm.runInContext('setLanguage("en")', ctx); }
+}
 
 editor._hass = { states: editor._hass.states, callService: async () => { throw new Error("boom"); } };
 await editor.whatIf.run();

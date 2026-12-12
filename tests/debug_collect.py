@@ -413,17 +413,17 @@ from heatpump_optimizer import diagnostics as diagnostics_mod
 from heatpump_optimizer.accuracy import AccuracySample, AccuracyTracker
 
 
-def _sample(minutes, predicted, actual):
+def _accuracy_row(minutes, predicted, actual):
     # A cost is always written: the domain declares predicted_cost not nullable.
     return AccuracySample(when=T0 + timedelta(minutes=minutes), predicted_cost=1.0,
                           predicted_temp=predicted, actual_temp=actual).as_dict()
 
 
 acc_key = debugger.store_keys("dbg")["accuracy"]
-clean = {acc_key: (1, {"accuracy": {"samples": [_sample(0, 21.0, 20.5)]}})}
+clean = {acc_key: (1, {"accuracy": {"samples": [_accuracy_row(0, 21.0, 20.5)]}})}
 nan = {acc_key: (1, {"accuracy": {"samples": [
-    {**_sample(0, 21.0, 20.5), "predicted_temp": float("nan")}]}})}
-off = {acc_key: (1, {"accuracy": {"samples": [_sample(0, 21.0, 20.5)]}, "junk": 1})}
+    {**_accuracy_row(0, 21.0, 20.5), "predicted_temp": float("nan")}]}})}
+off = {acc_key: (1, {"accuracy": {"samples": [_accuracy_row(0, 21.0, 20.5)]}, "junk": 1})}
 reports = [debugger.store_report(s)[acc_key] for s in (clean, nan, off)]
 R.check(
     "the store self-test names a field off its domain and a leaf the quarantine scrubs, "
@@ -435,9 +435,9 @@ R.check(
 )
 live = AccuracyTracker()
 for minutes in range(3):
-    live.samples.append(AccuracySample.from_dict(_sample(minutes, 21.0, 21.0)))
+    live.samples.append(AccuracySample.from_dict(_accuracy_row(minutes, 21.0, 21.0)))
 stored_acc = {"accuracy": {"samples": [
-    _sample(0, 21.0, 20.0), _sample(15, 21.0, 20.0), {"t": "nope"}]}}
+    _accuracy_row(0, 21.0, 20.0), _accuracy_row(15, 21.0, 20.0), {"t": "nope"}]}}
 monitor = debugger.accuracy_report(stored_acc, live)
 R.check(
     "the monitor self-test re-derives bias from the stored window beside the live one, "
@@ -792,7 +792,7 @@ async def _near_cap():
     hass = _disk_hass(tempfile.gettempdir())
     collector = debugger.DebugCollector(hass, "near", lambda c: c.close())
     collector.started_at = T0
-    collector.rows = [_row(indoor_temp=21.0, prices_rows=96, accuracy_sample=_sample(0, 21.0, 20.5))
+    collector.rows = [_row(indoor_temp=21.0, prices_rows=96, accuracy_sample=_accuracy_row(0, 21.0, 20.5))
                       for _ in range(300)]
     debugger._COLLECTORS[coord] = collector
     saved = debugger.INLINE_CAP_BYTES, debugger.DOWNLOAD_HEADROOM_BYTES

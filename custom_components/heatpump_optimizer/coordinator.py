@@ -297,6 +297,8 @@ from .price_model import (
     entity_priced,
     extend_price_series,
     price_feed,
+    PriceFailure,
+    fetch_error,
     pull_prices,
 )
 from . import sysid
@@ -1135,11 +1137,11 @@ def _observe_heat_energy(coord: Any, reader: Any, at: datetime) -> None:
     How the meter reads them is :meth:`heat_energy.HeatEnergyMeter.observe_cycle`'s.
     """
     ctx = _ctx_of(coord)
-    meter = heat_energy.meter_of(coord)
     heat, tank = reader.read(CONF_HEAT_ENERGY_ENTITY), reader.read(CONF_DHW_TEMP_ENTITY)
-    meter.observe_cycle(
+    heat_energy.meter_of(coord).observe_cycle(
         at, coord._pump_signals, heat, coord._measured_energy, ctx._config.optimization_interval,
         HOUSE_LOSS_SAMPLE_BOUNDS_H, ctx._thermal_params, tank.value if tank.ok else None,
+        probe_install(ctx._config).heat_sees_dhw and not (coord._immersion_active or coord._pump_signals.electric_heat.resistive_heat),
     )
 
 
@@ -4260,13 +4262,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         )
         if found:
             raise ServiceValidationError(
-                comfort_band.describe(found),
-                translation_domain=DOMAIN,
-                translation_key="set_temperature_comfort_band_violation",
-                translation_placeholders={
-                    "violations": comfort_band.describe(found)
-                },
-            )
+                comfort_band.describe(found), translation_domain=DOMAIN,
+                translation_key=f"comfort_band_{found[0].variant}",
+                translation_placeholders=comfort_band.numbers(found))
         CoordinatorContext.publish_config(_ctx_of(self), self, target_temp=temperature)
         self.hass.config_entries.async_update_entry(
             self.entry,
@@ -4663,7 +4661,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             except (TypeError, ValueError, OverflowError):
                 self._internal_gains_profile = None
         raw_curve = stored.get("curve_learner")
-        if isinstance(raw_curve, dict):
+        if isinstance(raw_curve, dict) and heat_curve.commanded(getattr(self, "_ctx", self)._config):
             self._curve_learner = CurveLearner.from_dict(raw_curve)
         # T7 #61: the kW-per-Hz map is a learner like the envelope above —
         # snapshots carry it and rollbacks restore it through this same
@@ -6181,7 +6179,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             caps = env_caps if caps is None else np.minimum(caps, env_caps)
         quiet = quiet_windows.compose_with_silent(caps, ctx._config, ctx.hass.states.get, solve_now, n, config.dt_hours, params.max_electrical_power, optimizer_active=self._mode != MODE_OFF)
         return SolveRecord(config, params, SolveInputs(
-            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action),
+            **duty_switch.solve_fields(duty_switch.record_for(self), state, self._pump_signals, self._current_action, pump_signals.observed_duty(self._pump_signals.duty, self._pump_signals.duty_since, params.dhw_enabled)),
             start_time=solve_now,
             approach=draw_range.solve_approach(self._accuracy.draw, params, solve_now.timestamp()),
             forecast=horizon.series(self._external_heat_forecast(n), {WOOD_SOURCE: wood_fuel_sek_per_kwh(ctx._config)}),
@@ -6425,7 +6423,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         if CONF_DHW_COOLING_RATE in params:
             # An explicit value replaces the learned one and resets its
             # sample count, so the learner starts from it again.
-            self._dhw_learner.set_cooling_rate(float(params[CONF_DHW_COOLING_RATE]))
+            self._dhw_learner.standby.reset(float(params[CONF_DHW_COOLING_RATE]))
         ctx = _ctx_of(self)
         self._ctx = replace(ctx, _config=_with_quiet_keys(ctx._config, params))  # #1910
 
@@ -6663,7 +6661,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
 
         tank = dhw.value if dhw.ok else None
         # A combi store's probe (#3225) also moves with the space side's draw.
-        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank)):
+        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):
             self._learner_freezes.note_freeze("dhw", frozen)
         hours = await self._legionella.async_observe(tank, reader)
         _ctx_of(self).publish(self, dhw_hours_since_legionella=hours)
@@ -6740,7 +6738,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
                 session, cfg, _price_entity_state(hass, cfg)
             )
             if verdict != "ok":
-                self._tibber_fetch_failed(str(payload), auth=verdict == "reauth")
+                self._tibber_fetch_failed(payload, auth=verdict == "reauth")
                 return
             self._prices = payload
             self._tibber_fetch_recovered()
@@ -6748,27 +6746,21 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         except (UpdateFailed, ConfigEntryAuthFailed):
             raise
         except aiohttp.ClientError as err:
-            self._tibber_fetch_failed(f"Error fetching Tibber prices: {err}")
+            self._tibber_fetch_failed(fetch_error(err, f"Error fetching Tibber prices: {err}"))
         except Exception as err:
             self._tibber_fetch_failed(
-                f"Unexpected error fetching prices: {err}", exc_info=True
+                fetch_error(err, f"Unexpected error fetching prices: {err}"), exc_info=True
             )
 
-    def _tibber_fetch_failed(self, reason: str, *, exc_info: bool = False, auth: bool = False) -> None:
-        """Record one failed price fetch and raise it as a failed update.
-
-        Last published prices still covering now bridge it instead: a warning
-        and the ``price_feed_stale`` repair; a refused token always fails.
-        Only an outage's first cycle logs above DEBUG (D10-09); a recovered
-        fetch logs the outage's length at INFO.
-        """
+    def _tibber_fetch_failed(self, reason: PriceFailure, *, exc_info: bool = False, auth: bool = False) -> None:
+        """Record a failed price fetch: ``issues.note_price_outage`` logs and bridges it, else its error is raised."""
         self._tibber_outage_cycles += 1
         if not issues.note_price_outage(self.hass, reason, self._tibber_outage_cycles, exc_info,
-                                        not auth and self._known_prices_for([plan_step_start(dt_util.now())])):
+                                        not auth and self._known_prices_for([plan_step_start(dt_util.now())]),
+                                        (f"price_feed_stale{reason.price_suffix}", reason.price_placeholders())):
             if auth:  # D10-s1-03: Home Assistant stops retrying and asks for a token
                 self._tibber_start_reauth()
-                _raise_auth_failed("tibber_auth_failed", reason, error=reason)
-            _raise_update_failed("tibber_fetch_failed", reason, None, error=reason)
+            _raise_price_failed(reason, auth)
 
     def _tibber_fetch_recovered(self) -> None:
         """Clear the outage latch after a successful fetch."""
@@ -7438,8 +7430,8 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         ctx = getattr(self, "_ctx", self)
         found = comfort_band.violations({}, ctx._config)
         problem = comfort_band.describe(found) if found else None
-        self._config_notices.report(self.hass, "comfort_band_contradiction", problem,
-                                    {"problem": problem} if problem else None)
+        self._config_notices.report(self.hass, "comfort_band_contradiction", problem, comfort_band.numbers(found),
+                                    comfort_band.variant_key(found, "comfort_band_contradiction"))
         mixing_valve.audit_target(self._config_notices, self.hass, ctx._thermal_params)
 
     def _current_grid_fee(self, when: datetime) -> float:
@@ -7745,9 +7737,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         snaps = ring.snapshots
         install = probe_install(ctx._config)
         return {
-            "dhw_cooling_rate": round(self._dhw_learner.cooling_rate, 3),
-            "dhw_cooling_samples": self._dhw_learner.cooling_samples,
-            "dhw_cooling_rate_learned": self._dhw_learner.cooling_samples > 0,
+            "dhw_cooling_rate": round(self._dhw_learner.standby.rate, 3),
+            "dhw_cooling_samples": self._dhw_learner.standby.samples,
+            "dhw_cooling_rate_learned": self._dhw_learner.standby.samples > 0,
             "buffer_cooling_rate": self._buffer_cooling_rate,
             "buffer_cooling_samples": self._buffer_cooling_samples,
             "buffer_cooling_rate_learned": self._buffer_cooling_samples > 0,
@@ -8978,7 +8970,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         the downward creep waits for the day to close.
         """
         ctx = getattr(self, "_ctx", self)
-        if not ctx._config.curve_learning_enabled:
+        if not (ctx._config.curve_learning_enabled and heat_curve.commanded(ctx._config)):
             return
         # An away setback sits deliberately below the normal floor this
         # tracker reads (the lowered floor lives only inside the solve's
@@ -11113,7 +11105,14 @@ def _fail_update_held(coord: Any, err: Exception) -> NoReturn:
     it starts or its text changes (``log_held``), each path's success clears it.
     """
     log_held(coord.entry, _UPDATE_FAILED, True, "Error updating Heat Pump Optimizer: %s", err, exc_info=err)
-    _raise_update_failed("update_failed", f"Error updating data: {err}", err, error=str(err))
+    _raise_update_failed("update_failed", f"Error updating data; technical detail: {err}", err, error=str(err))
+
+
+def _raise_price_failed(failure: PriceFailure, auth: bool) -> NoReturn:
+    """A failed price fetch as its class's translated error (#3798): a refused token, else UpdateFailed."""
+    if auth:
+        _raise_auth_failed("tibber_auth_failed", failure, **failure.price_placeholders())
+    _raise_update_failed(f"tibber_fetch_failed{failure.price_suffix}", failure, None, **failure.price_placeholders())
 
 
 def _raise_update_failed(

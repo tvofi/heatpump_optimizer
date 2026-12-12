@@ -100,16 +100,19 @@ def leg_rule(
     return LegRule(first, off_seconds[into] / 60.0 if stops[into] else None)
 
 
-def entry_rule(split: LegRule, cfg: Any, before: int, stopped: bool) -> LegRule:
+def entry_rule(split: LegRule, cfg: Any, before: int, stopped: bool, approach: float = 0.0) -> LegRule:
     """``split`` with the entry's minimum legs, ``before``, the leg the pump is in as the plan starts, and ``stopped``.
 
     The one reading of ``cfg.mode_leg_heat_min_minutes`` and
     ``cfg.mode_leg_dhw_min_minutes`` the arbiter (``duty_switch.leg_rule``)
     and the planner (``optimizer._leg_rule``) share, so the legs a solve
-    prices are the legs the arbiter serves.
+    prices are the legs the arbiter serves. ``approach``, the learned
+    hot-water approach (``dhw_approach``), only raises a hot-water minimum
+    that is on.
     """
+    dhw_min = leg_minimum(cfg.mode_leg_dhw_min_minutes)
     return split._replace(heat_min=leg_minimum(cfg.mode_leg_heat_min_minutes),
-                          dhw_min=leg_minimum(cfg.mode_leg_dhw_min_minutes), before=before,
+                          dhw_min=leg_minimum(max(dhw_min, approach)) if dhw_min > 0.0 else 0.0, before=before,
                           stopped=bool(stopped))
 
 

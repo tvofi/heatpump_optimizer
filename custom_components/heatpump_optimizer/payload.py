@@ -455,6 +455,8 @@ class HeatPumpSignals(TypedDict, total=False):
     dhw_booster_started: bool
     resistive_heat: bool
     compressor_draw_distorted: bool
+    duty: str | None  # the actual-duty role's reading; absent without one (#3529)
+    duty_since: str | None
 
 
 class ElectricHeatSignals(TypedDict, total=False):
