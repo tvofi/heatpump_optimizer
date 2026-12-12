@@ -4010,6 +4010,36 @@ R.check("a floor-return reading while the space circulation pump reads off seeds
 R.check("null control: the pump reading on, or unavailable, leaves the accepted reading to seed as before (#4239, note 2)",
         _sk_flow["on"] == _sk_sensed and _sk_flow["unavailable"] == _sk_sensed, f"slab {_sk_flow}")
 _sk_sig = SimpleNamespace(mode=None, mode_observed=False, defrosting=None)
+
+async def _sk_stopped_second_cycle(pump):
+    """The slab after a second cycle with no plan to propagate: only ``slab_seed.seed`` can move it."""
+    _cm_storage._reset_store_disk()
+    _tr_dt.freeze(_SK_T0)
+    hass = _sk_hass(27.0)
+    hass.states.set("switch.floor_pump", _SkState(pump))
+    entry = FakeEntry(data={**_sk_data(27.0), _tr_const.CONF_SPACE_PUMP_ENTITY: "switch.floor_pump"}, entry_id="sk_2nd")
+    assert await _sk_setup(_sk_integ, hass, entry)
+    coord = entry.runtime_data
+    coord._optimization_result = None  # `_propagated_slab` then returns None, as before any solve
+    _sk_ctx(coord)._current_state.slab_temperature = _SK_SEED
+    _tr_dt.freeze(_SK_T0 + timedelta(minutes=15))
+    await coord.async_refresh()
+    slab = _sk_ctx(coord)._current_state.slab_temperature
+    await _sk_unload(_sk_integ, hass, entry)
+    return slab
+
+
+_sk_2nd = {}
+for _sk_word in ("off", "on"):
+    try:
+        _sk_2nd[_sk_word] = asyncio.run(_sk_stopped_second_cycle(_sk_word))
+    finally:
+        _tr_dt.freeze(None)
+R.check("a later cycle with no plan to propagate: a stopped loop's reading leaves the slab where it was; a running "
+        "loop's merges it (#4239, note 2)",
+        abs(_sk_2nd["off"] - _SK_SEED) < 1e-9 and abs(_sk_2nd["on"] - (0.7 * 28.0 + 0.3 * _SK_SEED)) < 1e-9,
+        f"slab {_sk_2nd}")
+
 R.check("slab_seed.refusal(): a stopped loop refuses a plausible reading as no_flow; a running one does not (#4239, note 2)",
         _sk_seed.refusal(27.0, 21.0, _sk_sig, stopped=True) == _sk_seed.REFUSED_NO_FLOW
         and _sk_seed.refusal(27.0, 21.0, _sk_sig, stopped=False) is None, "")
