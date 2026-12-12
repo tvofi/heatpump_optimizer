@@ -1,1 +1,2 @@
 1797077382 INIT r11-ciproxy-4179-16f883df
+1797082269 DONE ciproxy 4179 FAIL (verdict-bus selftest, flaky on rerun)
