@@ -6,3 +6,4 @@
 1797080904 DONE blocked 751b441b mutant-survives; verdict on probe/rev-4249-40eafa10 6ddcc2e6
 1797089490 HB alive
 1797089595 CKPT both prior-block mutants re-run at dfc73f28: survive snapshot dcabe5c08bc2
+1797089631 DONE blocked dfc73f28 mutant-survives: prior two survivors unrepaired; verdict 4bffe4ce on probe/rev-4249-65f1c8af
