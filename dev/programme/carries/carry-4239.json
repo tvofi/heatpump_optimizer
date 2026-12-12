@@ -1,0 +1,17 @@
+{
+  "_comment": [
+    "Carry destination for outside issue #4239 (the unsensed slab estimate lost across unload and setup).",
+    "No live roster group owns the seam at handoff/audit-r11-roster 7be63b06; the proposed group is in dev/audit/intake/4239/TRIAGE.md."
+  ],
+  "issue": 4239,
+  "stage": "the fix for #4239: keeping the unsensed slab estimate across a restart and a reload",
+  "carries": [
+    {
+      "from": "the intake triage of #4239 (handoff/r11-outside-intake-4239-triage), measured at c2661b8329e35a662b0e2282c87f9cb5cbfbbfaf",
+      "effect": "narrows",
+      "control": "Established by measurement with its null control. dev/audit/intake/4239/repro_slab_restart.py drives the integration's own setup and unload on tests/hastub under a frozen clock: five 15-minute cycles, the production thermal-learning save, unload, two minutes offline, setup, one cycle. On both arms with no floor-return sensor the slab reads 24.245 before and 22.0 after (room 21.0 plus 1.0), on a restart and on a reload; the learned house heat-loss scale 1.23 reads 1.23 after on every arm (the null control). Perturbation: with the setup loaders not run, as under the plain FakeHass of tests/harness.py whose task creation closes the coroutine, the control itself reads 1.0 and the script exits 1, so a restore test on the plain stub would pass or fail for the wrong reason.",
+      "remeasure": "The figures are a snapshot at c2661b83. Run PYTHONPATH=tests/hastub:tests python3 dev/audit/intake/4239/repro_slab_restart.py at your merge base and read its VERDICT line: lost with the control kept is the defect; kept is a tree that already restores; exit 1 is a lost control and says nothing about the slab.",
+      "brief": "A restore of the slab estimate is legitimate only with its timestamp and an age bound: a saved state past the bound, or stamped ahead of the reading clock, is refused and today's seed taken; an accepted floor-return reading still wins over a restored value. Keep it by the store's existing versioned mechanism, never a parallel one. A test of the restore uses a hass whose tasks run, because the plain FakeHass never runs the setup loaders. The design questions, the finding-shaped carry text and the D12 matrix (fourteen rows, with the null control of an install that never saved a slab state) are in dev/audit/intake/4239/TRIAGE.md under Route; build each row or record why it does not apply."
+    }
+  ]
+}

@@ -2343,6 +2343,7 @@
    "dev/programme/HANDOVER.md",
    "dev/programme/carries/carry-1645.json",
    "dev/programme/carries/carry-3885.json",
+   "dev/programme/carries/carry-4239.json",
    "dev/programme/rosters/critical-path.json",
    "dev/programme/rosters/wave-r9-groups.json",
    "docs/architecture.md",
@@ -7871,7 +7872,7 @@
    "seconds": 67.5
   },
   "tests/entities.py": {
-   "rc": 0,
+   "rc": 1,
    "seconds": 2481.5
   },
   "tests/env_drift.py": {
