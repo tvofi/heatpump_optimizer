@@ -11,7 +11,7 @@
 
 const CARD_TAG = "heatpump-optimizer-card";
 const EDITOR_TAG = "heatpump-optimizer-card-editor";
-const CARD_VERSION = "10.4.0";
+const CARD_VERSION = "10.4.1";
 
 // Home Assistant's default --primary-color (#03a9f4) is 2.63:1 on a white
 // card — too light for text or for white label text on a filled button.
@@ -16486,11 +16486,11 @@ class WhatIfPanel {
       const results =
         (response && response.response && response.response.results) || {};
       const first = Object.values(results)[0];
-      if (!first || first.error) {
+      // The service raises its translated refusal for an answer carrying an
+      // error, so one arriving here is no answer: its text is untranslated (#3798).
+      if (!first || "error" in first) {
         out.className = "wi-result dearer";
-        out.textContent = first && first.error
-          ? L("errors.could_not_simulate", { err: first.error })
-          : L("errors.no_answer");
+        out.textContent = L("errors.no_answer");
         return;
       }
       out.className = "wi-result";
