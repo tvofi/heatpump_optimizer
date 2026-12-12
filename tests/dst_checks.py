@@ -2535,4 +2535,127 @@ R.check(
     f"factors {_c2238_p9_f}, days {_c2238_p9_d}",
 )
 
+R.section("a hot-water window binds from the quarter hour it opens in (#4242)")
+
+# Each D12 row's off-grid window requires of the tank what its twin typed on
+# the quarter hour at or before it requires. It differs from the window opened
+# a step later (the binding before #4242), on every row but the suppressing
+# holiday tier. The charge itself may differ: the
+# draws stay at the minutes typed (thermal_model._windowed_draw_pattern).
+from unittest import mock as _dl_mock  # noqa: E402
+from profiles import house as _dl_house  # noqa: E402
+from heatpump_optimizer import boost as _dl_boost  # noqa: E402
+from heatpump_optimizer.dhw_draws import window_label as _dl_label  # noqa: E402
+from heatpump_optimizer.dhw_planner import DhwPlanner as _DlPlanner  # noqa: E402
+from heatpump_optimizer import dhw_schedule as _dl_sched  # noqa: E402
+from heatpump_optimizer.dhw_schedule import binding_windows as _dl_bind, parse_windows as _dl_pw  # noqa: E402
+
+
+def _dl_plan(spec: str, t0: datetime, row: str) -> list:
+    """The tank requirement a 4 h horizon from ``t0`` plans for ``spec``, varied as ``row`` names."""
+    cfg = _dl_house(two_zone=False, dhw=True)
+    cfg["dhw_windows"] = "07:00-09:00" if row.startswith("5") else spec
+    p = ThermalParameters.from_config(cfg)
+    p.dhw_day_windows = [None] * 4 + [_dl_pw(spec)] + [None] * 2 if row.startswith("5") else None
+    p.dhw_holiday_windows = [] if row.startswith("8 holiday") else None
+    p.dhw_min_temp = p.dhw_idle_min_temp = 20.0 if row.startswith("8 away") else p.dhw_min_temp
+    p.dhw_window_ready_energy = {spec: (0.1, 8)} if row.startswith("11") else p.dhw_window_ready_energy
+    opt = HeatPumpOptimizer(ThermalModel(p), OptimizationConfig(horizon_hours=4))
+    ts = [(t0.astimezone(timezone.utc) + timedelta(minutes=15 * k)).astimezone(t0.tzinfo) for k in range(-1, 16)]
+    n = 16
+    horizon = _Horizon(
+        initial_state=ThermalState(
+            room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=-5.0,
+            dhw_temperature=30.0 if row.startswith("3") else 48.0,
+            dhw_hours_since_legionella=500.0 if row.startswith("7") else 20.0),
+        prices=np.linspace(2.0, 0.5, n), outdoor_temps=np.full(n, -5.0), wind_speeds=np.zeros(n),
+        precipitation=np.zeros(n), solar_radiation=np.zeros(n), start_time=t0, n_steps=n, dt=0.25,
+        comfort_targets=np.full(n, 21.0), temp_min_bounds=np.full(n, 17.0), temp_max_bounds=np.full(n, 23.0),
+        step_hours=np.array([t.hour + t.minute / 60.0 for t in ts[1:]]), solar_gains=np.zeros(n),
+        heat_loss_factors=np.ones(n), forecast={}, t_start=0.0,
+        step_weekdays=np.array([t.weekday() for t in ts]),
+        holiday_flags=np.full(n + 1, True) if row.startswith("8 holiday") else None,
+        humidity=None, dhw_pins=None,
+    )
+    planner = _DlPlanner(opt.model, opt.config, opt._pv_surplus, opt._price_known)
+    plan, _ = planner._build_dhw_requirements(horizon, p_max=4.0)
+    return [plan.floor_temps.tolist(), plan.ready_temps.tolist(), plan.in_window.tolist(),
+            plan.legionella_step, plan.next_window_in_hours]
+
+
+_DL_FRI = datetime(2026, 12, 4, 12, 0, tzinfo=STHLM)
+_DL_ROWS = {  # row: (typed, its twin on the grid, opened a step later, the horizon's start)
+    "2 opens inside a step": ("13:40-13:55", "13:30-13:55", "13:45-13:55", _DL_FRI),
+    "3 another tank reading": ("13:40-13:55", "13:30-13:55", "13:45-13:55", _DL_FRI),
+    "4 weekday selector": ("Fr 13:40-13:55", "Fr 13:30-13:55", "Fr 13:45-13:55", _DL_FRI),
+    "5 weekday override": ("13:40-13:55", "13:30-13:55", "13:45-13:55", _DL_FRI),
+    "6 wraps midnight": ("23:50-00:10", "23:45-00:10", "00:00-00:10", _DL_FRI.replace(hour=22)),
+    "7 legionella due": ("13:40-13:55", "13:30-13:55", "13:45-13:55", _DL_FRI),
+    "8 away floor": ("13:40-13:55", "13:30-13:55", "13:45-13:55", _DL_FRI),
+    "8 holiday tier": ("13:40-13:55", "13:30-13:55", None, _DL_FRI),
+    "9 spring forward": ("03:40-03:55", "03:30-03:55", "03:45-03:55", datetime(2026, 3, 29, 1, 0, tzinfo=STHLM)),
+    "10 under a step": ("13:40-13:50", "13:30-13:50", "13:45-13:50", _DL_FRI),
+    "11 learned ready energy": ("13:40-13:55", "13:30-13:55", "13:45-13:55", _DL_FRI),
+}
+_dl_bad = {}
+for _dl_row, (_dl_typed, _dl_twin, _dl_late, _dl_t0) in _DL_ROWS.items():
+    _dl_got, _dl_want = _dl_plan(_dl_typed, _dl_t0, _dl_row), _dl_plan(_dl_twin, _dl_t0, _dl_row)
+    _dl_apart = _dl_got != _dl_plan(_dl_late, _dl_t0, _dl_row) if _dl_late else not any(_dl_got[2])
+    _dl_apart = _dl_apart and (_dl_got[3] is not None or not _dl_row.startswith("7"))  # the cycle is due
+    _dl_apart = _dl_apart and (not _dl_row.startswith("11") or _dl_got != _dl_plan(_dl_typed, _dl_t0, "2"))
+    if _dl_got != _dl_want or not _dl_apart:
+        _dl_bad[_dl_row] = (_dl_got[2], _dl_want[2], _dl_got[4], _dl_want[4], _dl_apart)
+R.check(
+    "an off-grid window requires what its twin started on the quarter hour at or before it does, every D12 row",
+    not _dl_bad,
+    f"{_dl_bad} -- in_window and the countdown, typed against twin; a window binding a step late "
+    "readies the tank after the time typed",
+)
+R.check(
+    "a schedule whose windows all start on the quarter hour binds as typed (the null control)",
+    _dl_bind(_dl_pw("06:00-08:30, 13:30-13:45, 23:45-00:15")) == _dl_pw("06:00-08:30, 13:30-13:45, 23:45-00:15"),
+    str(_dl_bind(_dl_pw("06:00-08:30, 13:30-13:45, 23:45-00:15"))),
+)
+
+R.check(
+    "a learned window's label is the one typed, entered from the step it opens in, wrapping or not, "
+    "and left at its end",
+    [_dl_label(h, [w], 0.25) for h, w in ((13.5, (13 + 40 / 60, 13 + 55 / 60)), (23.75, (23 + 50 / 60, 10 / 60)),
+                                          (13 + 55 / 60, (13 + 40 / 60, 13 + 55 / 60)), (10 / 60, (23 + 50 / 60, 10 / 60)))]
+    == ["13:40-13:55", "23:50-00:10", "", ""] and _dl_label(13.5, [(13 + 40 / 60, 13 + 55 / 60)]) == "",
+    "a label looked up at the step a window binds from missed it, or one typed off the grid was renamed",
+)
+
+# The plan's countdown from 12:00 to "13:40-13:55" is to 13:30, 1.5 h; to the
+# minutes typed it would read 1.67 h. The circulation pump and the draw learner
+# read windows_in_force unbound, at the minutes typed.
+_dl_params = SimpleNamespace(dhw_demand_windows=_dl_pw("13:40-13:55"), dhw_weekly_windows=None,
+                             dhw_holiday_windows=None, dhw_day_windows=None)
+R.check(
+    "the plan counts down to the step a window binds from; unbound readers keep the minutes typed",
+    _dl_plan("13:40-13:55", _DL_FRI, "2")[4] == 1.5
+    and _dl_sched.windows_in_force(_dl_params, None, _DL_FRI) == _dl_pw("13:40-13:55")
+    and _dl_sched.windows_in_force(_dl_params, None, _DL_FRI, binding=True) == [(13.5, 13 + 55 / 60)],
+    f"{_dl_plan('13:40-13:55', _DL_FRI, '2')[4]} {_dl_sched.windows_in_force(_dl_params, None, _DL_FRI)}",
+)
+
+# The readers holding a clock agree with the plan: the published in-window flag,
+# the hours to the next window and boost's tank release. "13:40-13:55" at 13:35
+# is in the step it binds from; 13:25 is the null control, five minutes before it.
+_dl_c = HeatPumpOptimizerCoordinator(FakeHass(), FakeEntry(data={
+    "tibber_token": "x", "weather_entity": "weather.home",
+    "indoor_temp_entity": "sensor.indoor", "outdoor_temp_entity": "sensor.outdoor",
+    "dhw_enabled": True, "dhw_schedule_enabled": True, "dhw_windows": "13:40-13:55"}))
+_dl_seen = {}
+for _dl_t in (_DL_FRI.replace(hour=13, minute=35), _DL_FRI.replace(hour=13, minute=25)):
+    with _dl_mock.patch.object(dt_util, "now", lambda _t=_dl_t: _t):
+        _dl_seen[_dl_t.strftime("%H:%M")] = (
+            _dl_c._dhw_in_demand_window(), _dl_c._dhw_next_window_in_hours(),
+            _dl_boost._window_open(_dl_c.arbiter_inputs(), _dl_t))
+R.check(
+    "the in-window flag, the next-window hours and boost read the window from the step it binds from",
+    _dl_seen == {"13:35": (True, 0.0, True), "13:25": (False, 0.08, False)},
+    str(_dl_seen),
+)
+
 sys.exit(R.close("DST / QUARTER-GRID CHECKS"))
