@@ -1,0 +1,61 @@
+commit 98f82f7eee59fc8876fec1865c91eadd8c353193
+Author: hpo-fixer <70032254+tvofi@users.noreply.github.com>
+Date:   Fri Dec 11 06:54:25 2026 +0000
+
+    test: the refused-simulation rows run over every language the card and catalogues ship
+    
+    tests/card.mjs reads the languages from STRINGS' own keys and
+    features_surface.py from the translations directory, each asserting
+    its own floor, so fi, nb and da are enumerated and a seventh language
+    cannot fall outside the rows (verdict/4237 acb1246b, #3798).
+
+diff --git a/tests/card.mjs b/tests/card.mjs
+index 700d96e259..f0fe695d63 100644
+--- a/tests/card.mjs
++++ b/tests/card.mjs
+@@ -1268,8 +1268,11 @@ for (const [name, handler] of [
+ // answer carrying one, so an answer that still carries one is shown as the
+ // card's own localized no-answer line, never the server's English (#3798).
+ // Rows: each error answer async_simulate gives, in each language the card
+-// ships. Null control: an accepted answer renders exactly its summary.
+-for (const lang of ["en", "sv", "de"]) {
++// ships, read from STRINGS' own keys, never a list kept here. Null control:
++// an accepted answer renders exactly its summary.
++const wiLangs = Object.keys(vm.runInContext("STRINGS", ctx));
++check("the refused-simulation rows run in every STRINGS language", wiLangs.length >= 6, wiLangs.join(","));
++for (const lang of wiLangs) {
+   vm.runInContext(`setLanguage(${JSON.stringify(lang)})`, ctx);
+   try {
+     const noAnswer = vm.runInContext('L("errors.no_answer")', ctx);
+diff --git a/tests/features_surface.py b/tests/features_surface.py
+index c32687f760..85f396a468 100644
+--- a/tests/features_surface.py
++++ b/tests/features_surface.py
+@@ -3388,11 +3388,13 @@ _TK_SIM_ROWS = (
+     ({"error": "solver blew up: tk-planted"}, ("simulate_plan_failed", _tk_ids)),
+     ({"error": ""}, ("simulate_plan_failed", _tk_ids)),
+ )
++# Every catalogue the translations directory ships, never a list kept here.
+ _tk_catalogues = {
+-    _tk_lang: _tk_json.loads((_TkPath(_tk_services.__file__).parent / "translations"
+-                              / f"{_tk_lang}.json").read_text(encoding="utf-8"))["exceptions"]
+-    for _tk_lang in ("en", "sv", "de")
++    _tk_p.stem: _tk_json.loads(_tk_p.read_text(encoding="utf-8"))["exceptions"]
++    for _tk_p in sorted((_TkPath(_tk_services.__file__).parent / "translations").glob("*.json"))
+ }
++R.check("simulate_plan rows read every shipped catalogue", len(_tk_catalogues) >= 6,
++        ",".join(_tk_catalogues))
+ for _tk_answer, _tk_want in _TK_SIM_ROWS + (({"cost_delta": 1.5}, None),):
+     async def _tk_sim(overrides, steady=False, _a=_tk_answer):
+         return {**_a, "rate_limited": False}
+@@ -3407,8 +3409,8 @@ for _tk_answer, _tk_want in _TK_SIM_ROWS + (({"cost_delta": 1.5}, None),):
+     else:
+         _tk_ok = _tk_got == _tk_want and all(_tk_want[0] in _c for _c in _tk_catalogues.values())
+     R.check(
+-        f"simulate_plan answers {_tk_answer!r} as {_tk_want and _tk_want[0]!r}, a key en, sv "
+-        "and de translate, never an answer the card would show raw (#3798)",
++        f"simulate_plan answers {_tk_answer!r} as {_tk_want and _tk_want[0]!r}, a key every shipped "
++        "catalogue translates, never an answer the card would show raw (#3798)",
+         _tk_ok, f"got {_tk_got!r} want {_tk_want!r}",
+     )
+ 
