@@ -3214,14 +3214,15 @@ _SP_ONLY_SLOTS = _sp_re.compile(r"^[\s\W]*(\{\w+\}[\s\W]*)+$")
 
 
 def _sp_bare_templates(docs):
-    """sv/de templates holding nothing but placeholders, whose key no language marks."""
+    """Templates of every translation but en holding nothing but placeholders, whose key no
+    language marks: English prose spliced whole into them reads in the wrong language."""
     marked = {k for k, _ in _sp_marked(docs)}
     return sorted(f"{n}:{k}" for k, texts in _sp_templates(docs).items() if k not in marked
-                  for n, t in texts.items() if n in ("sv.json", "de.json") and _SP_ONLY_SLOTS.match(t))
+                  for n, t in texts.items() if n not in ("strings.json", "en.json") and _SP_ONLY_SLOTS.match(t))
 
 
 R.check(
-    "no sv or de template is only placeholders, prose spliced whole into it (#3798)",
+    "no template of a translation but en is only placeholders, prose spliced whole into it (#3798)",
     not _sp_bare_templates(_SP_DOCS),
     f"{_sp_bare_templates(_SP_DOCS)}",
 )
