@@ -6509,6 +6509,7 @@
    "dev/audit/harnesses/thermal_parity.py",
    "dev/audit/harnesses/throwaway_git_sites.sh",
    "dev/audit/harnesses/tick_owed_p2_readers.py",
+   "dev/audit/harnesses/twozone_lower_carry.py",
    "dev/audit/harnesses/ux10_flow_into_model.py",
    "dev/audit/harnesses/ux5_idle_codes.py",
    "dev/audit/harnesses/ux5_idle_codes_sites.py",
