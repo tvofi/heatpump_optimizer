@@ -569,6 +569,8 @@ class FakeEntry:
         # handlers act only on LOADED entries, so a test that calls one must
         # have gone through that path rather than ``async_setup_entry`` alone.
         self.state = ConfigEntryState.NOT_LOADED
+        # Upstream's ``disabled_by``: None on an enabled entry.
+        self.disabled_by = None
         self._on_unload = []
         # The names of the background tasks handed to the entry, in order.
         self.background_tasks: list[str] = []

@@ -456,7 +456,7 @@ async def async_unload_entry(
         # wrote is restored as it lets go, a Home Assistant stop included. The
         # pump's row waits out the unload grace for a reload's setup (owner
         # ruling "B", #3529); a disable is final and hands it back now.
-        final = getattr(entry, "disabled_by", None) is not None
+        final = entry.disabled_by is not None
         restore = (await _async_lazy(hass, "off_restore")).async_unload
         await restore(hass, entry, coordinator.effective_config, final=final)
         await (await _async_lazy(hass, "room_record")).async_flush(coordinator)
