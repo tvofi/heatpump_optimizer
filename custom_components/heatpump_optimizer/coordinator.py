@@ -5128,7 +5128,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         probe = reader.read(CONF_EXTERNAL_HEAT_ENTITY)
         if probe.ok and probe.value is not None:
             self._external_probe_stale_warned = False
-            return probe.value > 30.0
+            return extheat.reading_of(probe.value, probe.unit)
         if probe.stale:
             # Warned once per outage, not once per cycle: a probe that has
             # gone quiet stays quiet, and a line every five minutes for days
@@ -10775,7 +10775,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     def system_identification_active(self) -> bool:
         return self._sysid.active
 
-    def arm_system_identification(self, sweep: bool = False) -> str | None:
+    def arm_system_identification(self, sweep: bool = False) -> sysid.ArmCause | None:
         """Arm an experiment for the next suitable moment (``sweep``: the sweep button's); why not, else ``None``."""
         ctx = getattr(self, "_ctx", self)
         return sysid.arm_refusal(
