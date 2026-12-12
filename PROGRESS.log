@@ -3,3 +3,4 @@
 1797109772 DONE ciproxy 4226 @6cf204ee: VERDICT PASS pushed to ciproxy/4226-6cf204ee
 1797116705 CKPT merged worktree built; gate run.sh rc=0; selftests 84 steps rc=0; structure, policy and brief lint rc=0 snapshot 4d3556ce5a63
 1797116712 HB alive
+1797116768 CKPT result pushed: sibling ref ciproxy/4226-6cf204ee-main-cd983524 (REF already held an earlier PASS at an older main; not overwritten) snapshot 88ce93da75da
