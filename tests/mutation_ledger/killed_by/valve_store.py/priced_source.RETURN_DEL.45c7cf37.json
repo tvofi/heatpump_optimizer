@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:priced_source RETURN_DEL 45c7cf37",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return replace(series, capacity_kw=capacity), np.where(priced, cost, 0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}
