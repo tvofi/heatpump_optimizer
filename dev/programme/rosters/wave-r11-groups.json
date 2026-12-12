@@ -18705,7 +18705,7 @@
    "brief": "Part 2 of the approved design of R11-OUTSIDE-DHW-EVIDENCE (outside; design/r11-outside-dhw-evidence at 49fe4a3176, Design review: approve in design-verdict 127d4341a5, round 2, with its two fixer notes, both binding here). Part 1 shipped as #4246. This group builds part 2 as the approved note names it: the code, the update of the echo caveat in the configuration docs once the climate is read, and the D12 combination matrix with a null control per row (designer.md step 5, features generalize to all setups). Read the note and the verdict whole before starting (git show 49fe4a3176:design.md; git show 127d4341a5:verdict.md). Ordered after R11-OUTSIDE-DHW-RESTART-HEATING-CUT: pump_signals.py is shared and #4223 merges first. Credit the outside contributor as the source group's brief does.",
    "architect_note": "Cut 2026-12-12 by standing-dispatch on the orchestrator's ruling (option a): R11-OUTSIDE-DHW-EVIDENCE carry 0 (body item 8524d686, the approved design's part 2) had no live owner after #4246 merged; carries-route-to-live-groups, new group cut for it.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": "fix/r11-outside-dhw-evidence-p2",
     "commit": null,
     "last_step": null,
