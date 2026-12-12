@@ -2891,18 +2891,21 @@ _hy_coord = {
     "owns dhw, unmapped, draw": _hy_ask(_HY_K.TANK_DRAW, key=_HY_DHW_KEY, **_HY_DHW),
     "owns dhw, disabled, draw": _hy_ask(_HY_K.TANK_DRAW, _HY_F(enabled=False), key=_HY_DHW_KEY, **_HY_DHW),
     "not owner, unmapped, draw": _hy_ask(_HY_K.TANK_DRAW, key=_HY_DHW_KEY, **_HY_CFG),
+    "manual, indoor key absent": _hy_ask(_HY_K.ROOM_AIR, _HY_F(manual=True), indoor_temp_entity="", **_HY_CFG),
 }
 _HY_COORD_WANT = {
     "unconfigured, manual flag set": None, "manual": "hybrid_source", "manual, comfort": "hybrid_source",
     "manual, ceiling": None, "defaults, unmapped": None, "disabled, mapped": None,
     "mapped, not yet read": "hybrid_source", "owns dhw, unmapped, draw": "hybrid_owns_dhw",
     "owns dhw, disabled, draw": None, "not owner, unmapped, draw": None,
+    "manual, indoor key absent": "hybrid_source",
 }
 R.check(
     "on a real coordinator the hybrid rows read the flags and the mapping: manual and a mapped "
     "entity with no reading yet freeze the space kinds, a disabled source does not, the ceiling "
     "ask is admitted, a draw is refused only while the source owns hot water and is available; "
-    "with the mode unconfigured a set flag changes nothing (D12 null)",
+    "with the indoor key absent manual still freezes the space kinds; with the mode unconfigured "
+    "a set flag changes nothing (D12 null)",
     _hy_coord == _HY_COORD_WANT,
     f"got={_hy_coord}",
 )
