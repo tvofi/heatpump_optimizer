@@ -1,0 +1,7 @@
+2026-12-11T10:21:34.6808645Z /tmp/pr-body.md
+2026-12-11T10:21:34.6809370Z   ERROR   [pr-body] /tmp/pr-body.md: check `tests / closures` is red and `## Red checks` does not name it. Name the failure and answer it: the cheaper detector and its standing cost, or the finding that none exists.
+2026-12-11T10:21:34.6810330Z 
+2026-12-11T10:21:34.6810519Z PR-BODY: 1 error(s) in /tmp/pr-body.md
+2026-12-11T10:21:34.6854061Z ##[error]Process completed with exit code 1.
+2026-12-11T10:21:34.6891034Z ##[group]Run if test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs --pr-body /tmp/pr-body.md; else node tools/policy/figure_lint.mjs --pr-body /tmp/pr-body.md; fi
+2026-12-11T10:21:34.6892549Z [36;1mif test -f .claude/workflows/figure_lint.mjs; then node .claude/workflows/figure_lint.mjs --pr-body /tmp/pr-body.md; else node tools/policy/figure_lint.mjs --pr-body /tmp/pr-body.md; fi[0m
