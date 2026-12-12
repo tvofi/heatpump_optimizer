@@ -18422,6 +18422,49 @@
     "branch": null,
     "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-D3-PINS-ok-value, R11-D12-TWOZONE-NO-LOWER-LEARNER, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B, R11-OUTSIDE-HYBRID-SOURCE-P3C, R11-SEAM-MODE-LABEL-SPLICE): outside #4244, a new seam no live group owns (a room-side heat release from a fired masonry mass, its input slot and its learner handling); ordered behind R11-OUTSIDE-HYBRID-SOURCE-P3C and R11-D12-TWOZONE-NO-LOWER-LEARNER by after-edges; the other not-started holders of coordinator.py, thermal_model.py, optimizer.py, the options files and docs/configuration.md edit other functions and order by hot-file merge"
    }
+  },
+  {
+   "group": "R11-D0-GUESS-ENERGY-SEED",
+   "lane": "C",
+   "kind": "defect",
+   "class": "product",
+   "severity": "low",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py",
+    "tests/optimality.py"
+   ],
+   "source": "programme",
+   "architect_note": "Cut on the orchestrator's ruling of 2026-12-12 (finding-propagation.md, new group cut for it) for the seam R11-D0-SOLVER-BASINS-P2 (#4240) handed off with no receivable destination: the guess-energy 0.20x seed on the DHW path's first space solve (_dhw_space_starts).",
+   "brief": "Seam: the thermostat/guess energy at 0.20x as a start of the DHW path's first space solve (`_dhw_space_starts` in optimizer.py; D0-s1-01's last seam, the block at 9c0110ab69 on #4240). Measured on #4240 at 308922ce70: the seed wins the two-zone flat cell on SkylakeX, Haswell and Nehalem (-0.185, -0.173, -0.183) and loses on Sandybridge (+0.227); added two-zone only (b1b40f8de5) it closes the cell (108.632169 -> 108.459112, Haswell) but turns tests/optimality.py's #921 stop-rule check red on SkylakeX and Haswell (loosened-ftol arm 78.47 against production 80.22; the seven-start set reads 81.60). Control: the eighth start opens a basin production's ftol 1e-6 does not keep. Requirement: add the seed only after re-deriving the #921 check's bound and its premise (that a tight ftol buys the better plan) on all four kernels, with the seed present; never loosen the check or delete it to fit. Re-measure both figures at your own merge base: `r11_d0_solver_basins.py probe flat` under `cloud-setup.sh --kernels`, and `tests/optimality.py` with the seed added. D12 matrix: DHW x zones plus the race cells' axes as #4240's body lists them (single zone, two-zone, combi store behind a mixing valve, 504 L buffer, priced switch stops, wood DHW coil with tank sensor read and absent); null control: two-zone flat plus every install without DHW plans byte-identically where the seed is not added.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-d0-guess-energy-seed",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer (opus, cloud) at origin/main",
+    "note": "cut 2026-12-12 by standing-dispatch-20261212 on the orchestrator's #4240 ruling: the guess-energy 0.20x seam had no receivable carry destination (R11-CLOSEOUT-CLEANUP takes no carry; R11-D0-SOLVER-BASINS-P2 done); overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER): orchestrator ruling 2026-12-12 on #4240: no receivable destination for the guess-energy 0.20x seam"
+   }
   }
  ]
 }
