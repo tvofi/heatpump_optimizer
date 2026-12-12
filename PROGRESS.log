@@ -36,3 +36,4 @@
 1797073141 CKPT gate: only stress left snapshot 4d9978d0bf2a
 1797073509 CKPT gate done; prepr scoped running; pin-killed running snapshot 5f107a6833a5
 1797073519 HB alive
+1797073911 CKPT prepr clean at 2eb3a949; scoped pin-killed running snapshot 3ed4abbb7766
