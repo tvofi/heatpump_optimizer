@@ -16687,7 +16687,7 @@
    ],
    "brief": "Instrument carries of R11-TRAIN-THROUGHPUT (#4178 merged): stranded-queue replay and the board seat's second producer, merges_as_is against a red at the merge base, the in-process classify_at readers, the main mirror and cancel_superseded beat row, the no-copies check at merge, and the BOT_HEAD stop-count measurement. Held for the round-end instrument triage (owner 2026-11-17): the dispatch seat does not mint a fixer mid-round.",
    "resume": {
-    "stage": "not-started",
+    "stage": "in-progress",
     "branch": null,
     "note": "owner order 2026-12-12 (tvofi: \"start that half\"): carry items 8ffdacdb and 8f089ac0 (blast-rank batch order) built now, exempt from the freeze and the cap; fixer fired 20:29Z, topic r11-train-throughput-p2-blast-rank; other carries stay held"
    }
