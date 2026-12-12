@@ -1,12 +1,13 @@
---- /root/wt/custom_components/heatpump_optimizer/optimizer.py	2026-12-11 08:40:03.199344618 +0000
-+++ custom_components/heatpump_optimizer/optimizer.py	2026-12-11 08:40:40.968077993 +0000
-@@ -2248,8 +2248,7 @@
+--- /root/scr/head/custom_components/heatpump_optimizer/optimizer.py	2026-12-12 13:08:22.000000000 +0000
++++ /root/scr/gate20/custom_components/heatpump_optimizer/optimizer.py	2026-12-12 13:41:30.944944887 +0000
+@@ -2248,8 +2248,8 @@
      ref_kwh = float(np.sum(np.minimum(reference_power[: len(headroom)], headroom)) * dt)
      return _unique_starts([
          guess, ranked(energy), headroom * 0.5, ranked(energy * _LOW_ENERGY_START_FRACTION),
 -        _lower_bound_start(bounds), *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),) if two_zone else ()),
 -        ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)])
-+        _lower_bound_start(bounds)])
++        _lower_bound_start(bounds), *((ranked(ref_kwh * _LOW_ENERGY_START_FRACTION),
++                                       ranked(ref_kwh * _DEEP_LOW_ENERGY_START_FRACTION)) if two_zone else ())])
  
  
  def _unique_starts(starts: list[np.ndarray]) -> list[np.ndarray]:
