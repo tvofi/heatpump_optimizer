@@ -4,3 +4,4 @@
 1797072031 CKPT test written, mutant killed, wip pushed snapshot d0168a4e5eec
 1797072311 HB alive
 1797072916 HB alive
+1797073560 DONE returned: code ed0a111e25f2 on handoff/r11-d3-pins-ok-value, body 475a30a02d10 on handoff-body; step-ref delete refused by proxy 403 (handoff-wip and -body refs remain)
