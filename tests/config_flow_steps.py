@@ -9431,6 +9431,9 @@ _PREDICATE_PAIRS = {
     "heat curve": ({const.CONF_HEAT_CURVE_TARGET_KIND: const.HEAT_CURVE_KIND_PERSISTENT},
                    {const.CONF_HEAT_CURVE_TARGET_KIND: "offset"}),
     "day windows": ({const.CONF_DHW_WINDOWS_BY_DAY: True}, {const.CONF_DHW_WINDOWS_BY_DAY: False}),
+    "curve sink": ({const.CONF_HEAT_CURVE_DISPLACE_ENTITY: "number.curve_displace"},
+                   {const.CONF_HEAT_CURVE_DISPLACE_ENTITY: None, const.CONF_ECL110_DISPLACE_SET_TOPIC: "",
+                    const.CONF_ECL110_COMMAND_TOPIC: ""}),
 }
 
 
