@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._update_current_state GUARD_OFF dcec4c58",
+  "killed_by": "tests/features.py",
+  "old": "        if tank is not None and not combi and (frozen := await self._dhw_learner.async_learn_dynamics(tank, heat_energy.meter_of(self).dhw_heat_step(self._commanded_split()))):",
+  "reason": "Re-pointed by R11-RECUT-dhw-charge-heat, whose diff passes the counter's hot-water step on this line: `mutant_run.py --probe` GUARD_OFF (`if False:`) printed PROOF, killed by tests/features.py's R10-DEMAND-OVERBOOK block (a tank reading reaches the DHW learner, and the #3769 hand-off check)."
+}

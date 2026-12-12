@@ -67,13 +67,6 @@
 # v10.4.0: Hybrid heat source P2, reason-text splice, features freeze hotfix. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
-# R11-SEAM-product-text: a buffer the model does not run as a store (each of
-# these five installs' default buffer) names its probe's setup slot "System
-# water temperature", not "Buffer tank temperature" -- the
-# setup_topology.slots[].label leaf of both plan sensors, text only; no plan
-# value moves.
-#
-#
 # R11-D0-SOLVER-BASINS-P2 (D0-s1-01): the DHW path's first space solve seeds on
 # the reference thermostat's energy (0.35x, 0.20x) in place of the smooth guess,
 # so these installs' plans reach another basin. Objective at merge base -> head:
@@ -81,6 +74,7 @@
 valve_storage_flat_prices # R11-D17-lower-setpoint-max: _zone_setpoints maps the lower zone onto [min_temp, max_temp] as the upper, no longer over span + 1.0, so every lower_setpoints leaf with planned power above the band's floor moves DOWN (toward upper_setpoints, never above max_temp); no other leaf moves (the plan, power and upper_setpoints byte-identical to the merge base, env_drift.py --all).
 valve_storage_low_target # R11-D17-lower-setpoint-max: _zone_setpoints maps the lower zone onto [min_temp, max_temp] as the upper, no longer over span + 1.0, so every lower_setpoints leaf with planned power above the band's floor moves DOWN (toward upper_setpoints, never above max_temp); no other leaf moves (the plan, power and upper_setpoints byte-identical to the merge base, env_drift.py --all).
 valve_storage_small_tank # R11-D17-lower-setpoint-max: _zone_setpoints maps the lower zone onto [min_temp, max_temp] as the upper, no longer over span + 1.0, so every lower_setpoints leaf with planned power above the band's floor moves DOWN (toward upper_setpoints, never above max_temp); no other leaf moves (the plan, power and upper_setpoints byte-identical to the merge base, env_drift.py --all).
+config_flow # R11-OUTSIDE-DHW-RESTART-HEATING-CUT (#3529, Bankaifan): the entities_pump page gains the optional heat_pump_duty_entity picker (an EntitySelector over sensor, select and input_select), so the seed and the seeded and plain renders each gain that field; every moved leaf (3) is present on one side only, ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture stores the key, so every other fixture is byte-identical to the merge base (env_drift.py), which is the null.
 away_setback  # DHW first-solve seeds; objective 90.746806 -> 90.494591, down
 mild_windy_rain  # DHW first-solve seeds; objective 29.904430 -> 29.900871, down
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25

@@ -953,15 +953,21 @@ R.check("from a 35 C tank the two-zone continuation ships no plan worse than "
         f"shipped {_cont_on:.6f} against {_cont_off:.6f} with the continuation "
         f"removed: the refined start replaced the plain one")
 
-R.section("the DHW path's space multi-start brackets the thermostat and guess anchors (D0-s1-01)")
+R.section("the DHW path's space multi-start brackets the thermostat anchors (D0-s1-01)")
 # The two-zone DHW solve's first space multi-start (`_solve_space` through
 # `_relaxed_plans`) anchored its bang-bang seeds on the smooth price guess,
 # while the space-only path anchors on the reference thermostat's demand
 # (`_compute_baseline_power`). The challenger is the same call handed, beside
 # production's own starts, bang-bang at _LOW_ENERGY_START_FRACTION and
 # _DEEP_LOW_ENERGY_START_FRACTION of the thermostat's energy: the two seeds the
-# fix claims. Wider anchors (the clipped schedule, the guess's energy at
-# 0.20x) win basins on the Nehalem kernel alone, so they pin no fix. Before `_dhw_space_starts` took
+# fix claims. Two wider anchors are measured and not raced. The clipped
+# schedule wins the two-zone flat cell on Nehalem alone (-0.114). The guess's
+# energy at 0.20x wins it on SkylakeX, Haswell and Nehalem (-0.185, -0.173,
+# -0.183) and loses on Sandybridge (+0.227), at 308922ce70
+# (`r11_d0_solver_basins.py probe flat`). Added to `_dhw_space_starts`, it
+# closes that cell but turns this file's #921 stop-rule check red on SkylakeX
+# and Haswell: the loosened arm reaches 78.47 against production's 80.22. The
+# seam is carried to roster group R11-D0-GUESS-ENERGY-SEED, not pinned. Before `_dhw_space_starts` took
 # the thermostat's 0.35x and 0.20x seeds, the call shipped 0.758
 # (winter_typical) and 0.231 (winter_moderate) objective units above the plan
 # the challenger reaches, at the merge base 44bcd60824, Haswell. The flat cell
@@ -985,6 +991,11 @@ _SEED_CELLS = {
     # Single zone, 48 h, flat prices: the half-headroom start's cell. Without
     # it this call shipped 0.386 above the plan it reaches.
     "flat-48h": dict(price_profile="flat", hours=48),
+    # Single zone, an away setback (golden `away_setback`): the thermostat 0.20x
+    # seed's cell, and why that seed rides on one zone too. With it gated to two
+    # zones this call shipped 0.219 to 0.252 above the plan it reaches, on each
+    # of SkylakeX, Haswell, Sandybridge and Nehalem.
+    "away-setback": dict(_seed_golden.SCENARIOS["away_setback"]),
     "combi": dict(config_overrides={
         "mixing_valve_mode": "smart_write", "buffer_tank_volume": 504.0,
         "dhw_combi_tank_enabled": True, "combi_potable_volume_l": 40.0}),
@@ -1067,5 +1078,13 @@ def _g_has_035(two_zone: bool) -> bool:
 R.check("the DHW path's thermostat 0.35x seed is a two-zone start only",
         _g_has_035(True) and not _g_has_035(False),
         f"two-zone carries it: {_g_has_035(True)}, single zone carries it: {_g_has_035(False)}")
+# Every start lies inside the headroom the DHW charge leaves. Here the charge
+# takes 2 kW of the 3 kW pump on the 24 cheapest steps, where every bang-bang
+# start would otherwise put the whole pump.
+_g_cap = np.where(np.arange(_g_n) < 24, 1.0, 3.0)
+_g_over = max(float(np.max(st - _g_cap)) for st in _kb_mod._dhw_space_starts(
+    np.minimum(_g_args[0], _g_cap), *_g_args[1:3], _g_cap, *_g_args[4:], True))
+R.check("every start of the DHW path's space set lies inside the DHW charge's headroom",
+        _g_over <= 0.0, f"a start exceeds the headroom by {_g_over:.3f} kW")
 
 sys.exit(R.close("OPTIMALITY CHECKS"))
