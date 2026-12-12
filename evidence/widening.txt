@@ -1,4 +1,31 @@
+# main production delta fdb191b0..dc0facba
+ custom_components/heatpump_optimizer/button.py     |   4 +-
+ custom_components/heatpump_optimizer/const.py      |   4 +
+ .../heatpump_optimizer/coordinator.py              |   4 +-
+ .../heatpump_optimizer/external_heat.py            |  32 ++++
+ custom_components/heatpump_optimizer/inputs.py     |  21 ++-
+ custom_components/heatpump_optimizer/manifest.json |   2 +-
+ custom_components/heatpump_optimizer/optimizer.py  |  99 ++++++++---
+ .../heatpump_optimizer/silent_mode.py              |   2 +
+ custom_components/heatpump_optimizer/strings.json  |  28 +++-
+ custom_components/heatpump_optimizer/sysid.py      | 185 ++++++++++-----------
+ .../heatpump_optimizer/thermal_model.py            |   1 +
+ .../heatpump_optimizer/translations/da.json        |  28 +++-
+ .../heatpump_optimizer/translations/de.json        |  28 +++-
+ .../heatpump_optimizer/translations/en.json        |  28 +++-
+ .../heatpump_optimizer/translations/fi.json        |  28 +++-
+ .../heatpump_optimizer/translations/nb.json        |  28 +++-
+ .../heatpump_optimizer/translations/sv.json        |  28 +++-
+ .../heatpump_optimizer/valve_store.py              |  48 ++++++
+ .../www/heatpump-optimizer-card.js                 |   2 +-
+ 19 files changed, 451 insertions(+), 149 deletions(-)
+# changed lines naming tank_room|buffer_room|_buffer_charge_ceiling|ua_tank|_live_sensor_fields
+# reader lines md5 old head vs new head
 28e565db5985f664584fab16b4f3f851  -
-custom_components/heatpump_optimizer/const.py:2 custom_components/heatpump_optimizer/coordinator.py:3 custom_components/heatpump_optimizer/dhw_learning.py:3 custom_components/heatpump_optimizer/entry_config.py:2 custom_components/heatpump_optimizer/fabric_learning.py:1 custom_components/heatpump_optimizer/optimizer.py:3 custom_components/heatpump_optimizer/sysid.py:1 custom_components/heatpump_optimizer/thermal_model.py:12 custom_components/heatpump_optimizer/valve_store.py:2 
 28e565db5985f664584fab16b4f3f851  -
-custom_components/heatpump_optimizer/const.py:2 custom_components/heatpump_optimizer/coordinator.py:3 custom_components/heatpump_optimizer/dhw_learning.py:3 custom_components/heatpump_optimizer/entry_config.py:2 custom_components/heatpump_optimizer/fabric_learning.py:1 custom_components/heatpump_optimizer/optimizer.py:3 custom_components/heatpump_optimizer/sysid.py:1 custom_components/heatpump_optimizer/thermal_model.py:12 custom_components/heatpump_optimizer/valve_store.py:2 
+# TANK_ROOM_AMBIENT_TEMP refs at head
+# main delta lines in thermal_model/valve_store/optimizer mentioning ambient|room_temp|standby|loss
+-            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, _ = (
++            room_temps, slab_temps, upper_temps, lower_temps, buffer_temps, _, _, source_kw = (
+-        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, _ = shipped.walk
++        room_temps, slab_temps, upper_temps, lower_temps, dhw_temps, buffer_temps, wood_temps, source_kw = shipped.walk

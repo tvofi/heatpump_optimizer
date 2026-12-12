@@ -1,60 +1,47 @@
-06:41:25Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:42:58Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:44:30Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:46:02Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:47:35Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:49:07Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:50:38Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:52:11Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:53:43Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:55:15Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:56:47Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:58:19Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-06:59:52Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-07:01:24Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-07:02:56Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-07:04:28Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-07:06:00Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-07:07:32Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-07:09:05Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
-07:10:37Z
-WAIT c473240c6d177cc8b06591258427b2c63a450148 pending: gate red: none
-rc=3
+13:52:58 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+13:54:16 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+13:55:33 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+13:56:50 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+13:58:08 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+13:59:25 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+14:00:42 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+14:01:59 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+14:03:17 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+14:04:34 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+14:05:51 rc=3 WAIT b02e4ceab2b51281f65d295282629b902233273e pending: gate red: none 
+14:07:08 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:08:41 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:09:59 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:11:16 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:12:33 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:13:50 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:15:08 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:16:25 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:17:42 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:18:59 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:20:16 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:21:33 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:22:50 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:24:07 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:25:24 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:26:42 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:27:59 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:29:16 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:30:33 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:31:50 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:33:07 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:34:25 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:35:42 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:36:59 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:38:16 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:39:34 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:40:51 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:42:08 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:43:25 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:44:42 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:45:59 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:47:17 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:48:34 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:49:51 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:51:08 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 
+14:52:25 rc=2 REFUSE selftests: the head's governance / instrument-self-tests job 150639500244 concluded cancelled, which reads no step: re-run it: an introduced red cannot be ruled out (fail closed) 

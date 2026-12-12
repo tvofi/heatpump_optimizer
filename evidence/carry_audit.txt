@@ -1,6 +1,3 @@
-NOTE stale tree: fdb191b008458b883db67c305ad4d21565e58e38 lacks origin/main c2661b8329e35a662b0e2282c87f9cb5cbfbbfaf; roster read at origin/main
-NOTE body item 1af37daf: R11-DOCS-SCREENSHOTS: R11-DOCS-SCREENSHOTS resolved on origin/handoff/audit-r11-roster
-NOTE body item 296550d7: R11-DOCS-SCREENSHOTS: R11-DOCS-SCREENSHOTS resolved on origin/handoff/audit-r11-roster
 NOTE body item b9616ad9: R11-D12-tank-ambient-entity: R11-D12-tank-ambient-entity resolved on origin/handoff/audit-r11-roster
 NOTE body item 536b58e1: dismissed:earlier rounds' evidence records stay as written
 NOTE body item 305527aa: dismissed:the fire prompt's pin is the later instruction

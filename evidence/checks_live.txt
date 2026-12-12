@@ -1,46 +1,53 @@
-CodeQL	completed	success
-arch-score / arch-score	completed	success
-arch-score / arch-score	completed	success
-budget-raise-gate / budget-raise-gate	completed	failure
-budget-raise-gate / budget-raise-gate	completed	failure
-cancel-superseded	completed	success
-cancel-superseded	completed	success
-codeql	completed	skipped
-codeql / Analyze (actions)	completed	success
-codeql / Analyze (javascript-typescript)	completed	success
-codeql / Analyze (python)	completed	success
-gate	completed	failure
-governance	completed	skipped
-governance / env-matrix	completed	success
-governance / instrument-self-tests	completed	success
-governance / policy-docs	completed	success
-governance / record	completed	skipped
-governance / wave-script	completed	success
-hassfest	completed	skipped
-hassfest / hassfest	completed	success
-kernel-points	completed	skipped
-kernel-points	completed	skipped
-pr-contract	completed	skipped
-prelude	completed	success
-prelude	completed	success
-sweep-self	completed	skipped
-tests	completed	skipped
-tests / arch-instrument	completed	success
-tests / briefs	completed	success
-tests / browser	completed	success
-tests / claims-autofix	completed	success
-tests / closure-scope	completed	success
-tests / closures	in_progress	null
-tests / coverage	in_progress	null
-tests / fast (3.14, 1/4)	completed	success
-tests / fast (3.14, 2/4)	completed	failure
-tests / fast (3.14, 3/4)	completed	success
-tests / fast (3.14, 4/4)	completed	success
-tests / mutation	in_progress	null
-tests / nightly-ha (floor)	completed	success
-tests / nightly-ha (stable)	completed	success
-tests / nightly-status	completed	failure
-tests / replay	completed	failure
-tests / typing	completed	success
-validate	completed	skipped
-validate / validate-hacs	completed	success
+150643135477	CodeQL	completed	success	2026-12-12T13:06:20Z
+150639500154	arch-score / arch-score	completed	success	2026-12-12T13:00:31Z
+150640816470	arch-score / arch-score	completed	success	2026-12-12T13:10:05Z
+150639500208	budget-raise-gate / budget-raise-gate	completed	failure	2026-12-12T12:56:06Z
+150640816489	budget-raise-gate / budget-raise-gate	completed	failure	2026-12-12T13:05:09Z
+150634924106	cancel-superseded	completed	success	2026-12-12T12:53:34Z
+150634935704	cancel-superseded	completed	success	2026-12-12T13:03:37Z
+150640818272	codeql	completed	skipped	2026-12-12T12:58:35Z
+150639500256	codeql / Analyze (actions)	completed	success	2026-12-12T13:06:27Z
+150639500225	codeql / Analyze (javascript-typescript)	completed	success	2026-12-12T13:08:13Z
+150639500254	codeql / Analyze (python)	completed	success	2026-12-12T13:12:37Z
+150644249676	gate	completed	failure	2026-12-12T13:12:42Z
+150640817683	governance	completed	skipped	2026-12-12T12:58:35Z
+150639500240	governance / env-matrix	completed	success	2026-12-12T13:11:38Z
+150639500244	governance / instrument-self-tests	completed	cancelled	2026-12-12T14:06:30Z
+150639500333	governance / policy-docs	completed	success	2026-12-12T13:18:29Z
+150639501825	governance / record	completed	skipped	2026-12-12T12:54:06Z
+150639500235	governance / wave-script	completed	success	2026-12-12T13:11:06Z
+150640817669	hassfest	completed	skipped	2026-12-12T12:58:35Z
+150639500146	hassfest / hassfest	completed	success	2026-12-12T13:08:46Z
+150639501038	kernel-points	completed	skipped	2026-12-12T12:54:05Z
+150640817917	kernel-points	completed	skipped	2026-12-12T12:58:35Z
+150644250509	pr-contract	completed	skipped	2026-12-12T13:10:05Z
+150634923837	prelude	completed	success	2026-12-12T12:54:05Z
+150634935455	prelude	completed	success	2026-12-12T12:58:35Z
+150645034455	sweep-self	completed	skipped	2026-12-12T13:12:42Z
+150640818305	tests	completed	skipped	2026-12-12T12:58:35Z
+150646782739	tests / arch-instrument	completed	success	2026-12-12T13:46:59Z
+150639500166	tests / briefs	completed	success	2026-12-12T13:07:37Z
+150646782754	tests / browser	completed	success	2026-12-12T14:02:17Z
+150674999161	tests / ci-ratchet	completed	skipped	2026-12-12T14:50:12Z
+150674999413	tests / claims-autofix	completed	skipped	2026-12-12T14:50:12Z
+150639500325	tests / closure-scope	completed	success	2026-12-12T13:18:28Z
+150646782758	tests / closures	completed	success	2026-12-12T14:40:16Z
+150671906708	tests / closures-autofix	completed	skipped	2026-12-12T14:40:16Z
+150646782794	tests / coverage	completed	success	2026-12-12T14:31:10Z
+150669120572	tests / coverage-ratchet	completed	success	2026-12-12T14:36:31Z
+150646782768	tests / fast (3.14, 1/4)	completed	success	2026-12-12T14:04:42Z
+150646782792	tests / fast (3.14, 2/4)	completed	success	2026-12-12T14:25:33Z
+150646782820	tests / fast (3.14, 3/4)	completed	success	2026-12-12T14:50:12Z
+150646782831	tests / fast (3.14, 4/4)	completed	success	2026-12-12T14:23:23Z
+150669120587	tests / graders-head-copy	completed	success	2026-12-12T14:40:56Z
+150674997953	tests / lane-proofs	queued	null	null
+150639500239	tests / mutation	completed	success	2026-12-12T14:21:06Z
+150665972353	tests / mutation-autofix	completed	skipped	2026-12-12T14:21:07Z
+150665971772	tests / mutation-pins	completed	skipped	2026-12-12T14:21:07Z
+150646782761	tests / nightly-ha (floor)	completed	success	2026-12-12T13:54:24Z
+150646782750	tests / nightly-ha (stable)	completed	success	2026-12-12T13:52:14Z
+150639500213	tests / nightly-status	completed	success	2026-12-12T13:15:51Z
+150646782798	tests / replay	completed	failure	2026-12-12T14:20:13Z
+150646782721	tests / typing	completed	success	2026-12-12T13:38:19Z
+150640817937	validate	completed	skipped	2026-12-12T12:58:35Z
+150639500345	validate / validate-hacs	completed	success	2026-12-12T13:14:40Z
