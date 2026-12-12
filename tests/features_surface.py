@@ -3904,16 +3904,27 @@ def _sk_key(entry_id):
     return f"{_tr_const.DOMAIN}_{entry_id}_slab_state"
 
 
-async def _sk_first_cycle(saved, floor_return=None, entry_id="sk", power=False):
-    """The slab after a setup's first cycle at _SK_T0, ``saved`` on disk beforehand (None: no record)."""
+async def _sk_first_cycle(saved, floor_return=None, entry_id="sk", power=False, pump=None, extra=None):
+    """The slab after a setup's first cycle at _SK_T0, ``saved`` on disk beforehand (None: no record).
+
+    ``pump``: the space circulation pump's state word, mapped only when given.
+    ``extra``: more entry keys, each an option value or ``(entity, FakeState)``.
+    """
     _cm_storage._reset_store_disk()
     _tr_dt.freeze(_SK_T0)
     hass = _sk_hass(floor_return)
     if power:  # the draw `_propagated_slab` replays from the setup's second cycle on
         hass.states.set("sensor.power", _SkState("1.5", attributes={"unit_of_measurement": "kW"}))
+    if pump is not None:
+        hass.states.set("switch.floor_pump", _SkState(pump))
+    for key, value in (extra or {}).items():
+        if isinstance(value, tuple):
+            hass.states.set(*value)
     if saved is not None:
         await _SkStore(hass, 1, _sk_key(entry_id)).async_save(saved)  # as the first release writes it
-    data = {**_sk_data(floor_return), **({_tr_const.CONF_POWER_ENTITY: "sensor.power"} if power else {})}
+    data = {**_sk_data(floor_return), **({_tr_const.CONF_POWER_ENTITY: "sensor.power"} if power else {}),
+            **({_tr_const.CONF_SPACE_PUMP_ENTITY: "switch.floor_pump"} if pump is not None else {}),
+            **{k: v[0] if isinstance(v, tuple) else v for k, v in (extra or {}).items()}}
     entry = FakeEntry(data=data, entry_id=entry_id)
     assert await _sk_setup(_sk_integ, hass, entry)
     slab = _sk_ctx(entry.runtime_data)._current_state.slab_temperature
@@ -3966,6 +3977,42 @@ _sk_refused = [_sk_run(doc, floor_return=_SK_ROOM + 13.0) for doc in (None, _sk_
 R.check("a refused floor-return reading takes the restored estimate, and room + 1 K with none saved (#4239)",
         abs(_sk_refused[0] - _SK_SEED) < 1e-9 and abs(_sk_refused[1] - _sk_advanced(2)) < 1e-9,
         f"slab {_sk_refused}")
+
+# D12 rows beyond the plain install: a floor-return reading with no fresh state (a day
+# old) takes the restored estimate as no sensor does; two zones with a lower-floor
+# thermometer relax the slab toward that zone; a pump reading cooling restores alike.
+_sk_stale = [_sk_run(doc, extra={_tr_const.CONF_FLOOR_RETURN_TEMP_ENTITY: ("sensor.floor_return", _SkState(
+    "27.0", last_updated=_SK_T0 - timedelta(days=1)))}) for doc in (None, _sk_saved(2))]
+R.check("a stale floor-return reading takes the restored estimate, and room + 1 K with none saved (#4239)",
+        abs(_sk_stale[0] - _SK_SEED) < 1e-9 and abs(_sk_stale[1] - _sk_advanced(2)) < 1e-9, f"slab {_sk_stale}")
+_sk_two = [_sk_run(doc, extra={_tr_const.CONF_TWO_ZONE_MODE: _tr_const.TWO_ZONE_MODE_ON,
+                               _tr_const.CONF_LOWER_FLOOR_TEMP_ENTITY: ("sensor.lower", _SkState("19.0"))})
+           for doc in (None, _sk_saved(2))]
+R.check("two zones with a lower-floor thermometer: the kept slab relaxes toward the lower floor, and room + 1 K "
+        "with none saved (#4239)",
+        abs(_sk_two[0] - _SK_SEED) < 1e-9 and abs(_sk_two[1] - _sk_advanced(2, zone_c=19.0)) < 1e-9, f"slab {_sk_two}")
+_sk_cool = [_sk_run(doc, extra={_tr_const.CONF_HEAT_PUMP_MODE_ENTITY: ("select.mode", _SkState(
+    "Cooling", attributes={"options": ["Heating", "Cooling"]}))})
+            for doc in (None, _sk_saved(2))]
+R.check("a pump reading cooling restores the kept estimate alike, and room + 1 K with none saved (#4239)",
+        abs(_sk_cool[0] - _SK_SEED) < 1e-9 and abs(_sk_cool[1] - _sk_advanced(2)) < 1e-9, f"slab {_sk_cool}")
+
+# Reporter's note 2 on #4239: behind a hydraulic separator the floor loop's pump
+# stops while the heat pump idles, and the floor-return probe then reads standing
+# pipe water (34 -> 23 C over ten hours), not the floor. A space circulation pump
+# that reads off refuses the reading; one on, or with no fresh state, seeds as before.
+_sk_flow = {word: [_sk_run(doc, floor_return=27.0, pump=word) for doc in (None, _sk_saved(2))]
+            for word in ("off", "on", "unavailable")}
+R.check("a floor-return reading while the space circulation pump reads off seeds nothing: the slab takes the "
+        "restored estimate, and room + 1 K with none saved (#4239, note 2)",
+        abs(_sk_flow["off"][0] - _SK_SEED) < 1e-9 and abs(_sk_flow["off"][1] - _sk_advanced(2)) < 1e-9,
+        f"slab {_sk_flow['off']}")
+R.check("null control: the pump reading on, or unavailable, leaves the accepted reading to seed as before (#4239, note 2)",
+        _sk_flow["on"] == _sk_sensed and _sk_flow["unavailable"] == _sk_sensed, f"slab {_sk_flow}")
+_sk_sig = SimpleNamespace(mode=None, mode_observed=False, defrosting=None)
+R.check("slab_seed.refusal(): a stopped loop refuses a plausible reading as no_flow; a running one does not (#4239, note 2)",
+        _sk_seed.refusal(27.0, 21.0, _sk_sig, stopped=True) == _sk_seed.REFUSED_NO_FLOW
+        and _sk_seed.refusal(27.0, 21.0, _sk_sig, stopped=False) is None, "")
 
 # The pure restore: a stamp ahead of the clock is unknowable, never age 0; the
 # store's own clamp of it (``bounded``) refuses alike; two zones relax toward the lower floor.
@@ -4045,11 +4092,11 @@ R.check("the write cadence: a note at the instant of the last write, or inside t
         str(asyncio.run(_sk_notes((0, 0, 59, 60, 30)))))
 
 
-async def _sk_cycles(path):
+async def _sk_cycles(path, floor_return=None):
     """Setup, cycles at 0, 15, 75 and 90 minutes, unload, 2 minutes, a second setup; slab and disk."""
     _cm_storage._reset_store_disk()
-    hass, entry_id, disk = _sk_hass(None), f"sk_{path}", []
-    entry = FakeEntry(data=_sk_data(None), entry_id=entry_id)
+    hass, entry_id, disk = _sk_hass(floor_return), f"sk_{path}", []
+    entry = FakeEntry(data=_sk_data(floor_return), entry_id=entry_id)
     _tr_dt.freeze(_SK_T0)
     assert await _sk_setup(_sk_integ, hass, entry)
     coord = entry.runtime_data
@@ -4063,8 +4110,8 @@ async def _sk_cycles(path):
     assert await _sk_unload(_sk_integ, hass, entry)
     disk.append(_cm_storage._DISK.get(_sk_key(entry_id)))
     _tr_dt.freeze(_SK_T0 + timedelta(minutes=92))
-    hass = _sk_hass(None) if path == "restart" else hass
-    entry2 = FakeEntry(data=_sk_data(None), entry_id=entry_id)
+    hass = _sk_hass(floor_return) if path == "restart" else hass
+    entry2 = FakeEntry(data=_sk_data(floor_return), entry_id=entry_id)
     assert await _sk_setup(_sk_integ, hass, entry2)
     await entry2.runtime_data.async_refresh()  # a reload's setup publishes the handed-over plan, no cycle
     after = _sk_ctx(entry2.runtime_data)._current_state.slab_temperature
@@ -4084,6 +4131,23 @@ for _sk_path in ("restart", "reload"):
     R.check(f"{_sk_path}: written at the setup's first cycle, not again 15 minutes on, again past the hour, "
             "and at unload only when the last noted estimate was not yet written (#4239)",
             _sk_disk == ["12:00", "12:00", "13:15", "13:15", "13:30"], f"stamps on disk {_sk_disk}")
+
+# The sensed arms read differently after a restart and a reload (TRIAGE.md): each
+# cycle merges 70 % (reading + 1 K) with 30 % model. A restart's setup runs its first
+# cycle, so the second setup's explicit cycle is the second merge from the 22 C
+# default; a reload's setup publishes the handed-over plan and runs none. Neither
+# reads the kept estimate under an accepted reading.
+_sk_merge = 0.7 * 28.0 + 0.3 * 22.0
+_sk_sensed_after = {}
+for _sk_path in ("restart", "reload"):
+    try:
+        _sk_sensed_after[_sk_path] = asyncio.run(_sk_cycles(_sk_path, floor_return=27.0))[1]
+    finally:
+        _tr_dt.freeze(None)
+R.check("an accepted floor-return reading after a restart reads two merges from the default, after a reload one; "
+        "the kept estimate is applied after neither (#4239)",
+        abs(_sk_sensed_after["restart"] - (0.7 * 28.0 + 0.3 * _sk_merge)) < 1e-9
+        and abs(_sk_sensed_after["reload"] - _sk_merge) < 1e-9, f"slab {_sk_sensed_after}")
 
 
 sys.exit(R.close("FEATURE CHECKS (surface)"))
