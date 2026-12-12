@@ -65,6 +65,7 @@ from .const import (
     CONF_HEAT_PUMP_FAULT_TEXT_ENTITIES,
     FAULT_TEXT_ENTITIES_MAX,
     CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY,
+    CONF_HEAT_PUMP_DUTY_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_HEAT_PUMP_SUPPLY_TEMP_ENTITY,
@@ -1745,6 +1746,7 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     # So the domain list comes from ``topology.FLAG_DOMAINS`` directly, which
     # is the same tuple the card slots' flags are built from.
     _F("entities_pump", CONF_HEAT_PUMP_BACKUP_HEATER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
+    _F("entities_pump", CONF_HEAT_PUMP_DUTY_ENTITY, _STORED, _entity_of(["sensor", "select", "input_select"])),
     _F("entities_pump", CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
     _F("entities_pump", CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY, _STORED, _entity_of(list(topology.FLAG_DOMAINS))),
     # The water the pump is moving (#1067). Options-only for the same reason
