@@ -4786,4 +4786,85 @@ R.check(
     f"{_smb_bound_out}",
 )
 
+R.section("R11-D0-COMBI-DHW-BREACH-PRICE: the score candidates rank on prices the walk's hot-water shortfall")
+
+from datetime import timezone as _bp_tz  # noqa: E402
+from heatpump_optimizer import dhw_planner as _bp_dp  # noqa: E402
+
+# The price is the cost LP's slack: each step more than SHORTFALL_K under the requirement pays its gap, K,
+# at 1000 x (max |price| + 1); a step exactly SHORTFALL_K short pays nothing. Index 0 is the initial tank.
+_bp_p = np.array([0.1, -0.4, 0.3, 0.2, 0.1])
+_bp_req = np.array([50.0, 50.0, 50.0, 50.0, 0.05])
+R.check(
+    "the hot-water breach price is the cost LP's slack price on each step's gap beyond SHORTFALL_K",
+    _bp_dp.shortfall_price(_bp_p) == 1400.0
+    and _bp_dp.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p) == 4900.0
+    and _bp_dp.hot_water_breach_cost(_bp_req, np.array([0.0, 51.0, 50.0, 49.96, 50.0, 0.0]), _bp_p) == 0.0,
+    f"{_bp_dp.shortfall_price(_bp_p)} "
+    f"{_bp_dp.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p)}",
+)
+
+
+def _bp_solve(plant, priced=True):
+    """``plant`` at 0 C, every descent arm forced: per ``_lowest_arm`` call the shipped arm's tank walk and
+    its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price."""
+    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
+        min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=True, dhw_tank_volume=200.0, **plant)),
+        _dsp_om.OptimizationConfig(clamp_planned_levels=True))
+    n, real_lo, real_owd, calls = opt.config.n_steps, _dsp_om._lowest_arm, opt._optimize_with_dhw, []
+
+    def lowest(o, through, branch):
+        got = real_lo(o, through, branch)
+        req = np.asarray(got.kept[1], dtype=float)
+        calls.append((np.asarray(got.walk[4], dtype=float), float(np.max(req - got.walk[4][1:req.size + 1]))))
+        return got
+    opt._optimize_with_dhw = lambda h, planner: real_owd(_sa_dc.replace(h, branch_descents=True), planner)
+    state = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
+    inputs = solve_inputs(initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
+                          outdoor_temps=np.full(n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc))
+    with _sa_mk.patch.object(_dsp_om, "_lowest_arm", lowest), \
+            _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", _dsp_om.hot_water_breach_cost if priced
+                                else (lambda *a: 0.0)):
+        res = opt.optimize(inputs=inputs)
+    tank = np.asarray(res.dhw_temp_trajectory, dtype=float)
+    return calls, [short for walk, short in calls if np.array_equal(walk, tank)], res
+
+
+# #4183's combi house: the fixed valve target's solve falls 14.988 K under its requirement, the smart-write
+# hold candidate's 18.874 K, and on electricity alone the hold candidate ranked lower and shipped. Priced,
+# the published plan is the one least under it. The fixture must separate the two (a precondition it
+# asserts); null: the price zeroed ships the hold candidate again.
+_bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
+             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write"}
+_bp_c1, _bp_s1, _ = _bp_solve(_bp_combi)
+_bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False)
+_bp_least = min((short for _, short in _bp_c1), default=None)
+R.check(
+    "combi store at 0 C: the published plan is the candidate least under its hot-water requirement "
+    "(null: unpriced, the hold candidate further under it ships)",
+    len(_bp_c1) >= 2 and max(s for _, s in _bp_c1) - _bp_least > 0.05
+    and len(_bp_s1) == 1 and _bp_s1[0] <= _bp_least + 0.05
+    and len(_bp_s0) == 1 and _bp_s0[0] > _bp_least + 0.05,
+    f"calls {[round(s, 3) for _, s in _bp_c1]} published {_bp_s1} unpriced {_bp_s0}",
+)
+
+# D12 rows where no candidate's walk falls more than SHORTFALL_K under its requirement: the price adds 0.0
+# and the plan is byte-identical priced and unpriced (separate store with and without a buffer behind a
+# valve, a combi flag with no store to carry it). The rows' own precondition: every candidate holds.
+for _bp_name, _bp_plant in (
+    ("separate store, no buffer", {}),
+    ("separate store, 750 l buffer behind a valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}),
+    ("combi enabled, no buffer", {**_bp_combi, "buffer_tank_volume": 0.0}),
+):
+    _bp_rc1, _, _bp_r1 = _bp_solve(_bp_plant)
+    _bp_rc0, _, _bp_r0 = _bp_solve(_bp_plant, priced=False)
+    R.check(
+        f"no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced ({_bp_name})",
+        bool(_bp_rc1) and all(s <= 0.05 for _, s in _bp_rc1)
+        and np.asarray(_bp_r1.power_schedule).tobytes() == np.asarray(_bp_r0.power_schedule).tobytes()
+        and np.asarray(_bp_r1.dhw_power_schedule).tobytes() == np.asarray(_bp_r0.dhw_power_schedule).tobytes()
+        and _bp_r1.objective_value == _bp_r0.objective_value,
+        f"shorts {[round(s, 3) for _, s in _bp_rc1]}",
+    )
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
