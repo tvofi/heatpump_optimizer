@@ -1482,13 +1482,15 @@ def _cs_cycle_read(cycles, power=True, energy=True, sensor=True):
 
 
 _cs_read = {k: _cs_cycle_read(_CS_ONE, **kw) for k, kw in (
-    ("power", {"energy": False}), ("counter only", {"power": False}), ("no sensor", {"sensor": False}))}
+    ("power", {"energy": False}), ("counter only", {"power": False}), ("both", {}),
+    ("neither", {"power": False, "energy": False}), ("no sensor", {"sensor": False}))}
 R.check(
     "the coordinator's cycle read weighs the sensor's readings into the counter span through observe_water: "
-    "its close publishes 4.5 by the power reading alone and by the electric counter alone; null control, "
-    "no COP sensor publishes none (review 9c643e3b7685, M2)",
-    _cs_read["power"] == _cs_read["counter only"] == [(None, True), (None, False), (4.5, True)]
-    and _cs_read["no sensor"] == [(None, True), (None, False), (None, True)],
+    "its close publishes 4.5 by the power reading, by the electric counter, or by both; with neither "
+    "no cycle has electricity and the span publishes none; null control, no COP sensor publishes none (review "
+    "9c643e3b7685, M2)",
+    _cs_read["power"] == _cs_read["counter only"] == _cs_read["both"] == [(None, True), (None, False), (4.5, True)]
+    and _cs_read["neither"] == _cs_read["no sensor"] == [(None, True), (None, False), (None, True)],
     f"{_cs_read}",
 )
 
