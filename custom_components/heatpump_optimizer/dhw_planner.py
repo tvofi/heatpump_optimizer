@@ -145,17 +145,23 @@ def _within_ceiling(requirement: Any, max_temp: Any) -> tuple[np.ndarray, np.nda
 
 
 def shortfall_price(prices: np.ndarray) -> float:
-    """What one kelvin of hot water short at one step costs, in ``prices``' currency: far above any
-    real electricity cost, so a plan buys a shortfall only as a last resort (the cost LP's slack)."""
+    """One kelvin of hot water short for one step, in ``prices``' currency: the cost LP's slack price."""
     return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
 
 
-def hot_water_breach_cost(requirement: np.ndarray, temps: np.ndarray, prices: np.ndarray) -> float:
-    """A walk's hot-water shortfall at ``shortfall_price``: each step short of ``requirement`` by
-    more than ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; ``temps`` starts at the
-    initial tank temperature. Zero where every step holds the requirement."""
-    req = np.asarray(requirement, dtype=float)
-    gaps = req - np.asarray(temps, dtype=float)[1 : req.size + 1]
+def hot_water_gaps(requirement: Any, temps: Any) -> np.ndarray:
+    """How far the tank sits under each step's requirement, K: ``temps`` one longer leads with the
+    initial tank temperature, which is not a planned one and is dropped."""
+    req, planned = np.asarray(requirement, dtype=float), np.asarray(temps, dtype=float)
+    planned = planned[1:] if planned.size > req.size else planned
+    steps = min(planned.size, req.size)
+    return req[:steps] - planned[:steps]
+
+
+def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
+    """A walk's hot-water shortfall at ``shortfall_price``: each step short by more than
+    ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; zero where every step holds."""
+    gaps = hot_water_gaps(requirement, temps)
     short = gaps[gaps > SHORTFALL_K]
     return shortfall_price(prices) * float(np.sum(short)) if short.size else 0.0
 
