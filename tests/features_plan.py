@@ -5104,9 +5104,9 @@ R.check("the self-pricing loop withdraws a walk that does not repeat and ships i
         and _cr_fx[0] is not None and _cr_fx[1] == 2 and _cr_fx[2] == "r2",
         f"moving {_cr_mv[1:]} {_cr_mv[0] is None}; fixed {_cr_fx[1:]}")
 
-# The hot-water gate and the shortfall it reads, on hand-built values: the ruling's bound is 0.05 K, the
-# all-off arm strictly over it, the descended arm at or under it; the walk's initial tank is dropped only when
-# the walk is longer than the requirement, and an absent or empty input, or a walk over it, reads 0.0.
+# The hot-water gate and the shortfall it reads, on hand-built values. The ruling's bound is 0.05 K: the
+# all-off arm strictly over it, the descended arm at or under it. The walk's initial tank is dropped only when
+# the walk is longer than the requirement. An absent or empty input, or a walk over it, reads 0.0.
 _cr_k = _wf_mod._dhw_shortfall_k
 _cr_gate = [_cr_real_gate(SimpleNamespace(dhw_shortfall_k=o), SimpleNamespace(dhw_shortfall_k=d))
             for o, d in ((0.06, 0.0), (0.05, 0.0), (0.06, 0.05), (0.06, 0.06), (0.04, 0.0))]
