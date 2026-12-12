@@ -13577,7 +13577,7 @@
    "resume": {
     "stage": "in-progress",
     "branch": null,
-    "commit": null,
+    "commit": "b02e4ceab2b51281f65d295282629b902233273e",
     "last_step": null,
     "next_step": "fixer published at dispatch/fixer-r11-d12-tank-ambient-entity 1257c411 (M: no design per decision 0014); orchestrator fires it",
     "note": "cut 2026-12-05 on the owner's ruling (yes, add it) from carry 19bc2919 of R11-D12-tank-ambient; shares files with that group, after-edged; overlap admitted (R11-SEAM-docs, R11-OWNER-LANGUAGES, R11-RECUT-dhw-charge-heat, R11-SEAM-store-cells-loaders, R11-OWNER-FLOW-METER-HEAT-P2, R11-OUTSIDE-COP-SOURCE-P2, R11-D12-wood-plant, R11-D12-no-indoor-learners): files shared with R11-D12-tank-ambient, after-edged",
