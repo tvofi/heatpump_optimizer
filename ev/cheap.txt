@@ -1,0 +1,15 @@
+three-dot VERSION/manifest/notes:
+claims/golden:
+budgets:
+- "class_excess_loc": 16855,
++ "class_excess_loc": 16852,
+- "max_class_loc": 7568,
++ "max_class_loc": 7555,
+- "recorded_at": "a5dbe3d3a034ea81adbedcbfd967bed407465dd1",
++ "recorded_at": "dc0facbae733e874449a7733d8f349964c8c68a0",
+
+STRUCTURE RATCHET PASSED
+delta outside ledger:
+ tests/guard_pins.py                                |   8 +-
+ tests/structure_budgets.json                       |   4 +-
+ 44 files changed, 1759 insertions(+), 285 deletions(-)

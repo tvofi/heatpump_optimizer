@@ -1,0 +1,11 @@
+-            previous_power, previous_state.outdoor_temperature, coord._current_weather(), dt_h,
++            previous_power, _ctx_of(coord)._current_state.outdoor_temperature, coord._current_weather(), dt_h,
+== M9
+  FAIL every fabric replay (the carry, a learner, the slab) reads the opening state's outdoor, -9, not the current -5  [[-5.0, -5.0, -5.0]]
+1 of 175 FEATURE CHECKS (MODEL SEAM) FAILED
+31:from dataclasses import dataclass, field, replace
+-    close = heat_energy.close_span(meter, clean, split, coord._last_house_sample, coord._last_house_sample_time,
++    close = heat_energy.close_span(meter, clean, split, replace(coord._last_house_sample, lower_floor_temperature=ctx._current_state.lower_floor_temperature) if coord._last_house_sample else None, coord._last_house_sample_time,
+== M10
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: a heat counter's span opened on two zones with no lower-floor sensor anchors at the carried lower zone (the replay's end, else the opening's), the baseline the learners read; a mapped lower sensor and one zone anchor at the read state  [two-zone, no lower sensor, heat counter: (21.0, 22.4)
+1 of 175 FEATURE CHECKS (MODEL SEAM) FAILED

@@ -1,0 +1,4 @@
+CELL lower	house_scale=1.0000	truth_scale=1.0	baseline_lower=24.532	true_lower=24.532	true_upper=23.582	carry=0.045ms/96	replays=0	power=1.43	cycles=96
+CELL no_lower	house_scale=0.9815	truth_scale=1.0	baseline_lower=24.570	true_lower=24.532	true_upper=23.582	carry=0.532ms/96	replays=95	power=1.43	cycles=96
+CELL no_lower_no_indoor	house_scale=1.0000	truth_scale=1.0	baseline_lower=21.000	true_lower=24.532	true_upper=23.582	carry=0.030ms/96	replays=0	power=1.43	cycles=96
+rc=0

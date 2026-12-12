@@ -1,0 +1,9 @@
+== control
+ALL 175 FEATURE CHECKS (MODEL SEAM) PASSED
+ custom_components/heatpump_optimizer/coordinator.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== M_gate_revert
+  FAIL R11-D12-TWOZONE-NO-LOWER-LEARNER: only two zones with no lower-floor sensor and an indoor entity carry the baseline's lower zone -- the interval's replay end, whatever else is mapped (floor return, power, thermal power, heat counter, room list, buffer, valve, DHW, wood, emitters, cooling), the house meter's heat replayed; with no interval (a gap, an unread power entity) or a failed replay the opening's holds; the first close, one zone, a mapped lower sensor and no indoor entity, a room list or not (no reader), keep the stand-in and replay nothing; every row hands on the interval it closed  [one zone, no lower sensor: (21.0, 0, True, None)
+1 of 175 FEATURE CHECKS (MODEL SEAM) FAILED
+== M9
+ALL 175 FEATURE CHECKS (MODEL SEAM) PASSED
