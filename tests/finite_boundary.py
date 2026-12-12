@@ -231,6 +231,8 @@ def _build_coord() -> HeatPumpOptimizerCoordinator:
         const.CONF_INDOOR_TEMP_ENTITY: "sensor.indoor",
         const.CONF_OUTDOOR_TEMP_ENTITY: "sensor.outdoor",
         const.CONF_DHW_TANK_VOLUME: 180.0,
+        # A displace sink: without one the stored curve learner is not loaded.
+        const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
     }
     return HeatPumpOptimizerCoordinator(hass, FakeEntry(data=cfg))
 
