@@ -9,3 +9,4 @@
 1797083213 CKPT claims reproduced on Haswell; testing missed payment (0.20x ref seed gated two-zone) across kernels snapshot fa4af1b28fe6
 1797083582 HB alive
 1797084363 HB alive
+1797084587 DONE verdict pushed: blocked ee1f4a5ee8 metric-gamed (single-zone 0.20x seed raise); probe/rev-4240-9ec4acb1 ce32755b1f
