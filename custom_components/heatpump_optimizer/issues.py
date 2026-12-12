@@ -35,10 +35,12 @@ def set_issue(
     persistent: bool = False,
     placeholders: dict[str, str] | None = None,
     data: dict[str, Any] | None = None,
+    translation_key: str | None = None,
 ) -> None:
     """Raise or clear one repair: the writer every pure finding feeds.
 
-    Its ``translation_key`` is its ``issue_id``, its severity a warning;
+    Its ``translation_key`` is its ``issue_id`` unless given (one text per
+    value a placeholder would splice untranslated), its severity a warning;
     called each cycle, since creating an existing issue updates it and
     deleting an absent one does nothing.
     """
@@ -48,7 +50,7 @@ def set_issue(
     kwargs: dict[str, Any] = {
         "is_fixable": fixable,
         "severity": ir.IssueSeverity.WARNING,
-        "translation_key": issue_id,
+        "translation_key": translation_key or issue_id,
         "translation_placeholders": placeholders or {},
     }
     if persistent:

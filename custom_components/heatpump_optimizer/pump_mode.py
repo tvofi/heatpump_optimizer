@@ -90,6 +90,12 @@ class ModeCapability:
     #: ``select.select_option`` would have to be given to write it.
     options: tuple[str, ...] = field(default_factory=tuple)
 
+    @property
+    def text_key(self) -> str:
+        """This mode's suffix in a catalogue key. ``label`` is English, so a
+        user-facing text naming the mode is one translated text per mode."""
+        return (self.key or "unknown").lower()
+
 
 #: What an absent, unusable or unrecognised mode reading resolves to: a pump
 #: that can do everything. Fails safe toward "plan normally".

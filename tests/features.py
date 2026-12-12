@@ -39948,8 +39948,8 @@ for _lang_file in ("strings.json", *SHIPPED_CATALOGUES):
     _ex_doc = _json.loads((_PKG_DIR / _lang_file).read_text(encoding="utf-8"))
     R.check(
         f"the mode-unreadable notice is translated in {_lang_file}",
-        "pump_mode_unreadable" in _ex_doc.get("issues", {})
-        and "{hours}" in _ex_doc["issues"]["pump_mode_unreadable"]["description"],
+        all("{hours}" in _ex_doc.get("issues", {}).get(f"pump_mode_unreadable_{_m.text_key}", {}).get("description", "")
+            for _m in (*pump_mode.MODES.values(), pump_mode.FULL_CAPABILITY)),
     )
 
 # D3-05: everything checked above is the *pure* signal-reading side of an
@@ -39983,7 +39983,7 @@ _pme_raised = [
 R.check(
     "an expired pump-mode source actually raises the repair issue end-to-end",
     len(_pme_raised) == 1
-    and _pme_raised[0][2].get("translation_key") == "pump_mode_unreadable"
+    and _pme_raised[0][2].get("translation_key") == "pump_mode_unreadable_unknown"
     and _pme_coord._pump_mode_expired_notice is True,
     f"got issues={_pme_raised}; a no-op'd _check_pump_mode_expired would "
     "leave the user with no warning that the mode entity died",

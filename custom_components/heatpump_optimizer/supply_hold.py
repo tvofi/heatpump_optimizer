@@ -87,9 +87,10 @@ FREEZE_HELD = "supply_held"
 
 #: Switch states that say nothing about the pump.
 _UNREADABLE = (None, "unavailable", "unknown")
-#: Raised once per episode of the mode reading cooling while asked for heat.
+#: Raised once per episode of the mode reading cooling while asked for heat;
+#: its text is the mode's own, keyed ``<id>_<ModeCapability.text_key>``.
 ISSUE_COOLING = "pump_mode_cooling"
-#: Raised once per episode when the select still reads cooling after a return.
+#: Raised once per episode when the select still reads cooling after a return; keyed alike.
 ISSUE_RETURN = "pump_mode_cooling_kept"
 
 _LOGGER = logging.getLogger(__name__)
@@ -272,7 +273,7 @@ def note_cooling(held: ArbiterState, inp: ArbiterInputs, signals: Any, asks_heat
     elif mode is not None and asks_heat and not held.cooling_asked:
         if not EntryConfig.from_mapping(inp.config).no_cooling_circuit:
             _LOGGER.warning("Pump duty: the pump's mode reads %s while asked for heat; leaving it alone", mode.label)
-            issues.set_issue(inp.hass, ISSUE_COOLING, True, placeholders={"mode": mode.label})
+            issues.set_issue(inp.hass, ISSUE_COOLING, True, translation_key=f"{ISSUE_COOLING}_{mode.text_key}")
     else:
         return mode
     held.cooling_asked = mode is not None
@@ -311,7 +312,7 @@ async def return_heating(entry: Any, held: ArbiterState, inp: ArbiterInputs, now
     last = held.cooling_returned
     if last is not None and not held.return_unheld and now - last >= timedelta(seconds=ECHO_GRACE_S):
         held.return_unheld = True
-        issues.set_issue(inp.hass, ISSUE_RETURN, True, placeholders={"mode": live.label})
+        issues.set_issue(inp.hass, ISSUE_RETURN, True, translation_key=f"{ISSUE_RETURN}_{live.text_key}")
     key = pump_mode.heating_for(state, live.key)
     if entity.split(".", 1)[0] not in pump_mode.WRITABLE_DOMAINS or key is None \
             or (last is not None and now - last < timedelta(minutes=RETRY_MINUTES)) or fault_hold.consult(entry, inp, now):

@@ -1969,9 +1969,29 @@
       "title": "Givaren för golvvärmens returtemperatur rapporterar inte",
       "description": "Enheten du valt för golvvärmens returtemperatur, {entity_id}, har inte gett någon användbar avläsning på över {minutes} minuter. Utan den mäts inte längre golvplattans temperatur: den förs vidare från planens egen prognos, som glider ifrån det verkliga golvet ju längre detta pågår. Kontrollera att enheten fortfarande finns, är tillgänglig och rapporterar en temperatur, eller töm fältet om du inte vill använda den. Meddelandet försvinner så snart givaren rapporterar igen."
     },
-    "pump_mode_unreadable": {
+    "pump_mode_unreadable_cool": {
       "title": "Värmepumpens driftlägesenhet rapporterar inte",
-      "description": "Enheten du valt för värmepumpens driftläge har inte gått att läsa på över {hours} timmar. Det senaste läget den rapporterade var \"{mode}\", och fram tills nu har planen fortfarande hållits till vad det läget klarar. Så är det inte längre: ett driftläge som ingen kunnat läsa på timmar säger inget om vad pumpen gör, och att fortsätta stänga av värme eller varmvatten utifrån det vore att låta dig frysa på en död givares ord. Planen utgår återigen från att pumpen klarar allt, precis som innan du konfigurerade enheten. Kontrollera att enheten fortfarande finns och är tillgänglig, eller töm fältet om du inte vill använda den. Meddelandet försvinner så snart enheten rapporterar igen."
+      "description": "Enheten du valt för värmepumpens driftläge har inte gått att läsa på över {hours} timmar. Det senaste läget den rapporterade var \"Kyla\", och fram tills nu har planen fortfarande hållits till vad det läget klarar. Så är det inte längre: ett driftläge som ingen kunnat läsa på timmar säger inget om vad pumpen gör, och att fortsätta stänga av värme eller varmvatten utifrån det vore att låta dig frysa på en död givares ord. Planen utgår återigen från att pumpen klarar allt, precis som innan du konfigurerade enheten. Kontrollera att enheten fortfarande finns och är tillgänglig, eller töm fältet om du inte vill använda den. Meddelandet försvinner så snart enheten rapporterar igen."
+    },
+    "pump_mode_unreadable_heat": {
+      "title": "Värmepumpens driftlägesenhet rapporterar inte",
+      "description": "Enheten du valt för värmepumpens driftläge har inte gått att läsa på över {hours} timmar. Det senaste läget den rapporterade var \"Värme\", och fram tills nu har planen fortfarande hållits till vad det läget klarar. Så är det inte längre: ett driftläge som ingen kunnat läsa på timmar säger inget om vad pumpen gör, och att fortsätta stänga av värme eller varmvatten utifrån det vore att låta dig frysa på en död givares ord. Planen utgår återigen från att pumpen klarar allt, precis som innan du konfigurerade enheten. Kontrollera att enheten fortfarande finns och är tillgänglig, eller töm fältet om du inte vill använda den. Meddelandet försvinner så snart enheten rapporterar igen."
+    },
+    "pump_mode_unreadable_dhw": {
+      "title": "Värmepumpens driftlägesenhet rapporterar inte",
+      "description": "Enheten du valt för värmepumpens driftläge har inte gått att läsa på över {hours} timmar. Det senaste läget den rapporterade var \"Endast varmvatten\", och fram tills nu har planen fortfarande hållits till vad det läget klarar. Så är det inte längre: ett driftläge som ingen kunnat läsa på timmar säger inget om vad pumpen gör, och att fortsätta stänga av värme eller varmvatten utifrån det vore att låta dig frysa på en död givares ord. Planen utgår återigen från att pumpen klarar allt, precis som innan du konfigurerade enheten. Kontrollera att enheten fortfarande finns och är tillgänglig, eller töm fältet om du inte vill använda den. Meddelandet försvinner så snart enheten rapporterar igen."
+    },
+    "pump_mode_unreadable_cooldhw": {
+      "title": "Värmepumpens driftlägesenhet rapporterar inte",
+      "description": "Enheten du valt för värmepumpens driftläge har inte gått att läsa på över {hours} timmar. Det senaste läget den rapporterade var \"Kyla och varmvatten\", och fram tills nu har planen fortfarande hållits till vad det läget klarar. Så är det inte längre: ett driftläge som ingen kunnat läsa på timmar säger inget om vad pumpen gör, och att fortsätta stänga av värme eller varmvatten utifrån det vore att låta dig frysa på en död givares ord. Planen utgår återigen från att pumpen klarar allt, precis som innan du konfigurerade enheten. Kontrollera att enheten fortfarande finns och är tillgänglig, eller töm fältet om du inte vill använda den. Meddelandet försvinner så snart enheten rapporterar igen."
+    },
+    "pump_mode_unreadable_heatdhw": {
+      "title": "Värmepumpens driftlägesenhet rapporterar inte",
+      "description": "Enheten du valt för värmepumpens driftläge har inte gått att läsa på över {hours} timmar. Det senaste läget den rapporterade var \"Värme och varmvatten\", och fram tills nu har planen fortfarande hållits till vad det läget klarar. Så är det inte längre: ett driftläge som ingen kunnat läsa på timmar säger inget om vad pumpen gör, och att fortsätta stänga av värme eller varmvatten utifrån det vore att låta dig frysa på en död givares ord. Planen utgår återigen från att pumpen klarar allt, precis som innan du konfigurerade enheten. Kontrollera att enheten fortfarande finns och är tillgänglig, eller töm fältet om du inte vill använda den. Meddelandet försvinner så snart enheten rapporterar igen."
+    },
+    "pump_mode_unreadable_unknown": {
+      "title": "Värmepumpens driftlägesenhet rapporterar inte",
+      "description": "Enheten du valt för värmepumpens driftläge har inte gått att läsa på över {hours} timmar. Det senaste läget den rapporterade var \"Okänt\", och fram tills nu har planen fortfarande hållits till vad det läget klarar. Så är det inte längre: ett driftläge som ingen kunnat läsa på timmar säger inget om vad pumpen gör, och att fortsätta stänga av värme eller varmvatten utifrån det vore att låta dig frysa på en död givares ord. Planen utgår återigen från att pumpen klarar allt, precis som innan du konfigurerade enheten. Kontrollera att enheten fortfarande finns och är tillgänglig, eller töm fältet om du inte vill använda den. Meddelandet försvinner så snart enheten rapporterar igen."
     },
     "dhw_disinfection_switch_lost": {
       "title": "Pumpens desinfektionsbrytare kan fortfarande vara på",
@@ -2057,13 +2077,21 @@
       "title": "Värmepumpen rapporterar ett fel; planen är pausad",
       "description": "{entity} har rapporterat ett fel sedan {since}. Tills det går över slutar optimeraren ändra pumpens läge och börvärden och stänger inte av den; meddelandet försvinner sedan av sig självt. Läs felkoden på pumpens egen display eller app. För att slå av eller på pumpen för hand, stäng först av Optimeraren aktiv, annars slår optimeraren på den igen inom en minut."
     },
-    "pump_mode_cooling": {
+    "pump_mode_cooling_cool": {
       "title": "Värmepumpens läge visar kyla medan planen begär värme",
-      "description": "Värmepumpens driftläge visar \"{mode}\", och planen eller en boost begär värme av pumpen. Kyla lämnas åt dig: så länge läget visar kyla slår optimeraren varken på eller av pumpen och ändrar varken dess läge eller börvärden, så pumpen värmer inte huset. Om den ska värma, välj ett värmeläge på pumpen eller i dess app; ett strömavbrott, en återanslutning eller en felåterställning kan lämna pumpen i kylläge. Meddelandet försvinner så snart läget inte längre visar kyla."
+      "description": "Värmepumpens driftläge visar \"Kyla\", och planen eller en boost begär värme av pumpen. Kyla lämnas åt dig: så länge läget visar kyla slår optimeraren varken på eller av pumpen och ändrar varken dess läge eller börvärden, så pumpen värmer inte huset. Om den ska värma, välj ett värmeläge på pumpen eller i dess app; ett strömavbrott, en återanslutning eller en felåterställning kan lämna pumpen i kylläge. Meddelandet försvinner så snart läget inte längre visar kyla."
     },
-    "pump_mode_cooling_kept": {
+    "pump_mode_cooling_cooldhw": {
+      "title": "Värmepumpens läge visar kyla medan planen begär värme",
+      "description": "Värmepumpens driftläge visar \"Kyla och varmvatten\", och planen eller en boost begär värme av pumpen. Kyla lämnas åt dig: så länge läget visar kyla slår optimeraren varken på eller av pumpen och ändrar varken dess läge eller börvärden, så pumpen värmer inte huset. Om den ska värma, välj ett värmeläge på pumpen eller i dess app; ett strömavbrott, en återanslutning eller en felåterställning kan lämna pumpen i kylläge. Meddelandet försvinner så snart läget inte längre visar kyla."
+    },
+    "pump_mode_cooling_kept_cool": {
       "title": "Värmepumpen stannar i kylläge efter att optimeraren skrivit ett värmeläge",
-      "description": "Ingen kylkrets är på, så optimeraren skrev ett värmeläge till pumpen, men dess driftläge visar fortfarande \"{mode}\", och så länge det gör det värmer pumpen inte huset. Optimeraren skriver det igen var 5:e minut. Kontrollera att pumpen tar emot lägesändringar från Home Assistant, eller välj ett värmeläge på pumpen eller i dess app. Meddelandet försvinner så snart läget inte längre visar kyla."
+      "description": "Ingen kylkrets är på, så optimeraren skrev ett värmeläge till pumpen, men dess driftläge visar fortfarande \"Kyla\", och så länge det gör det värmer pumpen inte huset. Optimeraren skriver det igen var 5:e minut. Kontrollera att pumpen tar emot lägesändringar från Home Assistant, eller välj ett värmeläge på pumpen eller i dess app. Meddelandet försvinner så snart läget inte längre visar kyla."
+    },
+    "pump_mode_cooling_kept_cooldhw": {
+      "title": "Värmepumpen stannar i kylläge efter att optimeraren skrivit ett värmeläge",
+      "description": "Ingen kylkrets är på, så optimeraren skrev ett värmeläge till pumpen, men dess driftläge visar fortfarande \"Kyla och varmvatten\", och så länge det gör det värmer pumpen inte huset. Optimeraren skriver det igen var 5:e minut. Kontrollera att pumpen tar emot lägesändringar från Home Assistant, eller välj ett värmeläge på pumpen eller i dess app. Meddelandet försvinner så snart läget inte längre visar kyla."
     },
     "pump_write_ignored": {
       "title": "Värmepumpen behåller inte en inställning som optimeraren skrev",
