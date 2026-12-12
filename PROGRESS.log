@@ -50,3 +50,4 @@
 1797083418 HB alive
 1797083579 CKPT delta computed; own diff unchanged on production; polling classify snapshot ee3f0aa29d48
 1797084023 HB alive
+1797084274 CKPT env_drift --all rc0, kernels green, vacuous PASS; waiting entities + CI snapshot 844e64d921d0
