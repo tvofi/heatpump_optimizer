@@ -1,6 +1,6 @@
 R11-D12-tank-ambient-entity: carry 19bc2919 of R11-D12-tank-ambient (outdoor placement), owner ruling 2026-12-05 "yes, add it". The brief asks for a designer first; the roster's `resume` for this group (handoff/audit-r11-roster) dispatched the fixer directly, "M: no design per decision 0014", so no architect note exists and none was followed.
 
-An optional entity, `buffer_room_temp_entity` (options flow, heat-storage page, the "Room the tanks stand in" section beside `tank_room_temperature`), reads the air around the buffer tank. `ThermalParameters.buffer_room_temp` is its reading, or else the tank-room number. Every buffer standing-loss reader takes it in place of `tank_room_temp`.
+An optional entity, `buffer_room_temp_entity` (options flow, heat-storage page, the "Room the tanks stand in" section beside `tank_room_temperature`), reads the air around the buffer tank. `ThermalParameters.buffer_room_temp` is its reading, or else the tank-room number. Every buffer standing-loss reader takes it in place of `tank_room_temp`, the thermal-battery view's `buffer_tank` component included (`battery.build`, below under `## Head`).
 
 Decisions, each with the alternative that lost:
 
@@ -28,7 +28,9 @@ The D12 axes the entity reaches, every row driven through the coordinator's own 
 
 Per row: `buffer_room_temp` is the probe when live, else the number. `tank_room_temp` is the number. The store's room is the buffer's only when `combi_tank_active`; a combi option with no modelled buffer is no combi store, and the row asserts that. An absent or unavailable probe leaves the scalar, batch and hot-water walks bitwise equal to the row's no-probe twin. A live probe moves a modelled buffer, scalar and batch both, toward its air (colder in heating, warmer in cooling), moves a combi store the same way, and leaves an unmodelled buffer and a separate hot-water tank bitwise unmoved. The plan has no cooling duty, so "cooling" is the cooling season: air above the buffer, where the signed standing term becomes a gain.
 
-Beyond the matrix: every reader the AST enumerates (`_tr_readers`, now including `buffer_room_temp`; 22 at this head) is driven again with the probe live at 8 °C over the unset number. The 11 readers in `_TR_FOLLOWS` move the number's way; `_held_state` is inert to 1e-12, as the predecessor's census established. The rest are bitwise inert. A second AST rule holds `_TR_FOLLOWS` equal to the production readers of `buffer_room_temp` plus the combi store, so the follow set cannot drift from the code. The edge, in tests/features_inputs.py's section "the buffer-room sensor at the edge: options field, entry slot, live read": the options field (one, `plant_room`, no default), the entry slot, and the resolver beside the inlet's mean.
+Each row also builds the thermal-battery view (`battery.build`) and asserts its `buffer_tank` stands in the buffer's room (probe when live, else the number) and its `dhw_tank` and `wood_tank` in the number's; a `buffer_tank` exists exactly when `buffer_is_store`; a live probe moves the buffer component's loss the air's way and no other tank's; an absent or unavailable probe leaves the view bitwise equal to its twin.
+
+Beyond the matrix: every reader the AST enumerates (`_tr_readers`, now including `buffer_room_temp`; 24 at 47c4f3ccd3, `len(_tr_readers())`, equal as a set to `_TR_DRIVERS`) is driven again with the probe live at 8 °C over the unset number. The 12 readers in `_TR_FOLLOWS` (`len(_TR_FOLLOWS)` at 47c4f3ccd3, `battery.build` among them) move the number's way; `_held_state` is inert to 1e-12, as the predecessor's census established. The rest are bitwise inert. A second AST rule holds `_TR_FOLLOWS` equal to the production readers of `buffer_room_temp` plus the combi store, so the follow set cannot drift from the code. The edge, in tests/features_inputs.py's section "the buffer-room sensor at the edge: options field, entry slot, live read": the options field (one, `plant_room`, no default), the entry slot, and the resolver beside the inlet's mean.
 
 ## Merge
 
@@ -39,6 +41,33 @@ Beyond the matrix: every reader the AST enumerates (`_tr_readers`, now including
 - tests/closures.json: the ledger driver merged `tests/features_inputs.py`'s closure as a set (132 entries).
 
 ## Head
+
+`f5c291259555419dd01e84e32da72ea892e32529` is this body's code head: a two-parent merge of origin/main `ec99a2d6cf23aa24a81d8753db11a57144be346f` (after #4159 and the v10.4.2 stamp) into `18dddbef6e38f9a050e1d3e321f6cefb8a200277`, with both merge drivers installed (`MERGE-CLAIM: already-installed`, `LEDGER-MERGE: already-installed`); no production line edited. Hand-resolved files:
+- tests/features_model.py: main's R11-D12-curve-learner-surface section and this branch's buffer-room sections were appended at one place and share no name; kept both, this branch's first, main's unchanged (`ALL 183 FEATURE CHECKS (MODEL SEAM) PASSED`).
+- tests/golden/claimed_drift.txt: the claimnotes driver refused CONFLICTING CLAIMS (base 10.4.1, branch 10.4.1, incoming 10.4.2), both sides claiming `config_flow`. `claims-for: 10.4.2` equals main's `VERSION`; one `config_flow` line keeps this branch's reason and appends main's under this stamp, so main's claim stays until the stamp empties it.
+- tests/structure_budgets.json and tests/closures.json resolved by the ledger driver: class_excess_loc 16843 (main 16842, +1), module_excess_loc 21590 (main 21575, +15), max_class_loc 7553 (main 7558, -5); every other metric is main's.
+
+`18dddbef6e38f9a050e1d3e321f6cefb8a200277` is two commits on `e78875523b95d679bea36f6c2c8833ebeb428534`, repairing the block probe/rev-4154-b99802dd (nonce b99802dd; class-open, the buffer standing-loss reader axis). `battery.build` took each tank's standing loss against a literal 20.0: the `buffer_tank` component now loses to `params.buffer_room_temp`, the `dhw_tank` to `store.ambient_c` (the room `dhw_store_of` pairs with that store's `ua_kw_per_c`, which is `tank_room_temp` off combi; combi has no `dhw_tank` component), the `wood_tank` to `params.tank_room_temp`. Three one-token edits, no production line added (47c4f3ccd3); 18dddbef6e splits a test comment the 40-word sentence cap refused. The enumeration widens with `_tr_literal_ambient_sites` (tests/features_model.py): a `*_heat_loss_coefficient` or `ua_kw_per_c` paired with a numeric literal ambient, in one call beside an `*ambient*` keyword or in one product with a difference whose subtrahend is a number; `battery.build` joins `_TR_DRIVERS` and `_TR_FOLLOWS`; and every row of the 144-row matrix builds the battery view.
+
+Alternatives that lost: the brief's `params.tank_room_temp` for the `dhw_tank`. It is the same value off combi, but the component's loss is the store's `ua_kw_per_c`, and the store owns its room; reading the store's pair keeps one owner. A `StorageComponent` default ambient: a default reintroduces the literal the census exists to refuse.
+
+Measured at 47c4f3ccd3 (the gate and the golden figures at 18dddbef6e, whose delta is that comment) on e78875523b, 2026-12-12, origin/main cd983524fb, PYTHONPATH=tests/hastub, x86_64, OPENBLAS_CORETYPE Haswell:
+- the reviewer's instrument, ev/battery_probe.py of probe/rev-4154-b99802dd (sha1 7832d225cd58158e5682584fe5a2d54304d1f33f), run against `git archive` of each tree, 300 L two-zone buffer with a throttling valve at 50 °C, battery buffer loss against the model's: no probe, number unset 0.08078 / 0.080780 at both ends; probe live -10 °C 0.08078 / 0.161561 at e7887552, 0.161561 / 0.161561 at the head; number 8 °C 0.08078 / 0.113093 at e7887552, 0.113093 / 0.113093 at the head. The unset row is the null control: unmoved at both ends.
+- `PYTHONPATH=tests/hastub python3 tests/features_model.py`: `ALL 182 FEATURE CHECKS (MODEL SEAM) PASSED` at the head; the same file over e7887552's production (`git stash push custom_components`): `9 of 182 FEATURE CHECKS (MODEL SEAM) FAILED`: the literal-room rule (`[('battery', 328), ('battery', 349), ('battery', 376)]`, the three literals), the census set (`[('battery', 'build')]` undriven), the census direction, the probe census, the follow set, the three battery-view checks and the 144-row matrix.
+- the literal-room rule's own domain, `_TR_LIT_CORPUS`: 10 sources (5 pairings it must catch: keyword, positional, a wrapped call with a negative literal, a product either way round; 5 it must not: a named room, a zero coefficient, a `True`, a named subtrahend, the literal as minuend), asserted in "the literal-room rule catches every pairing shape in its corpus and nothing else". Its first draft missed `-5.5` (a `UnaryOp`), which the corpus turned red.
+- `bash tools/audit/seat/cloud-setup.sh --kernels env PYTHONPATH=tests/hastub python3 tests/features_model.py`: `ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none`.
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`; the PR's raise is not grown (the delta adds no production line).
+- `GATE_SCOPE=auto PYTHONPATH=tests/hastub ./tests/run.sh` at 47c4f3ccd3: `MODE: SCOPED -- 38 script(s) run, 3 scoped out`, `2 TEST SCRIPT(S) FAILED`. tests/doc_claims.py: the comment ratchet refused one new sentence over 40 words in tests/features_model.py (long units 2265 -> 2266), split at 18dddbef6e; `python3 tests/doc_claims.py` there: `ALL 473 checks PASSED`. tests/golden.py ran `GOLDEN_MODE=strict (set) GOLDEN_REF=origin/main` and printed DIFFs on the solve fixtures (winter_single_dhw first): the host-BLAS strict diff `## Figures` below already controls at 77b9c663. The drift comparisons rule 3 asks for, at 18dddbef6e: `PYTHONPATH=tests/hastub python3 tests/env_drift.py --all 34f1196f9e2e5507311b30154e405ac13c212272` (the merge base) reads `CLAIMED config_flow: 3 leaves moved`, `NO UNCLAIMED DRIFT: 56 scenario(s)`, `NO STALE FIXTURE: 56 committed fixture(s)`, rc 0; the same `--all e78875523b95d679bea36f6c2c8833ebeb428534` reads `NO UNCLAIMED DRIFT: 56 scenario(s)` with no CLAIMED or DRIFT line, rc 0, so this delta moves no fixture: the default install's 20 °C equals the literal it replaces (the D12 null control).
+- `python3 tests/mutation_table.py --pin-killed --base origin/main`: `PIN KILLED -- 0 new unpinned site(s) against 34f1196f9e`, `PIN KILLED: nothing to pin`.
+- The round note's `vacuous_probe.py --head HEAD --base 34f1196f9e` at 47c4f3ccd3 printed rule C UNMEASURED for five sites the 34f1196f9e merge moved off the line numbers the earlier proofs name; re-drawn at 47c4f3ccd3, `mutant_run.py --probe --diff 34f1196f9e...HEAD --mutant '<site> LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_model.py'`, one call each:
+  - `PROOF custom_components/heatpump_optimizer/coordinator.py:4320 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
+  - `PROOF custom_components/heatpump_optimizer/coordinator.py:5576 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
+  - `PROOF custom_components/heatpump_optimizer/optimizer.py:1374 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
+  - `PROOF custom_components/heatpump_optimizer/optimizer.py:3844 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
+  - `PROOF custom_components/heatpump_optimizer/optimizer.py:6272 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`
+  With these lines in this body, `vacuous_probe.py --head HEAD --base 34f1196f9e --body BODY.md` at 18dddbef6e: `VACUOUS-PROBE: PASS -- 9 changed production file(s); rule A 0, B 0, C 0 (15 line revert(s), 0 hand-owed)`.
+
+`e78875523b95d679bea36f6c2c8833ebeb428534` merges the authored code head `77b9c663c1609e889fe0fdf8a3b012aa847e94f8` and then merges origin/main `34f1196f9e` (an automatic merge by the orchestrator's script; any resolution inside the code head is described below) into this PR's previous head.
 
 `77b9c663c1609e889fe0fdf8a3b012aa847e94f8` (the merge-main bot's `ci: merge main`) merges origin/main `06ec32cd4e` into this PR's previous head `3eff333865ee768be7f4c19164962594814d40dd`; the fixer seat's own merge with the repository's merge drivers installed (110f4c46, no hand-resolved conflict, `git merge-tree --write-tree origin/main 3eff3338` exit 0) has a tree identical to it (`git diff --quiet 77b9c663 110f4c46` rc 0), so the figures below, taken on that tree, describe this head and no code commit is added: tests/structure_budgets.json by LEDGER-MERGE (module_excess_loc 21577 + both deltas = 21597; class_excess_loc 16856 = main's 16855 + this branch's +1), tests/golden/claimed_drift.txt by MERGE-CLAIM (main's file under `claims-for: 10.4.1`, which equals `VERSION`, plus this branch's `config_flow` line; `git diff origin/main HEAD --stat` on it: 1 insertion), tests/closures.json by LEDGER-MERGE (`recorded.tests/optimality.py.seconds` took the larger of 296.2 and 289.1). No production line edited. Measured 2026-12-12 against origin/main 06ec32cd4e.
 
@@ -213,6 +242,13 @@ The earlier paragraphs below describe earlier heads; their figures are not re-me
 
 ## Mutation proof
 
+At 47c4f3ccd3 against e78875523b, `python3 tools/audit/seat/mutant_run.py --probe --diff e78875523b95d679bea36f6c2c8833ebeb428534...HEAD --mutant '<site> LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_model.py'`; `--list` draws the three LINE_REVERTs and three `STMT_DEL pass` on the call lines:
+- `PROOF custom_components/heatpump_optimizer/battery.py:335 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (`dhw_tank` back to 20.0)
+- `PROOF custom_components/heatpump_optimizer/battery.py:364 LINE_REVERT: ...` (`buffer_tank`), the same text
+- `PROOF custom_components/heatpump_optimizer/battery.py:383 LINE_REVERT: ...` (`wood_tank`)
+
+Earlier heads:
+
 The fix's own reverts, `python3 tools/audit/seat/mutant_run.py --probe --diff <base>...HEAD --mutant '<site> LINE_REVERT' --cmd 'env PYTHONPATH=tests/hastub python3 tests/features_model.py'`. Measured at 4c99f09545 against f6ac703681; the eight optimizer.py and thermal_model.py sites, whose line numbers moved with the merges of main, re-run at 86efa050be against 0f8d28a7c2 (2026-12-07T05:40Z to 06:05Z): `PROOF ... optimizer.py:1363`, `3784`, `thermal_model.py:2154`, `2362`, `2509`, `3999`, `4653 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit`, each printed in that form (the eighth, thermal_model.py:2106, is the NameError kill below):
 
 - `PROOF custom_components/heatpump_optimizer/coordinator.py:5541 LINE_REVERT: killed by tests/features_model.py, which the diff changed; green on the head and on an inert edit` (`_async_learn_buffer_cooling` back to `tank_room_temp`)
@@ -255,7 +291,7 @@ custom_components/heatpump_optimizer/sysid.py:251 CONST_SWAP (`## Mutation proof
 
 ## Raise justification
 
-At the merged head 77b9c663 against origin/main 06ec32cd4e, `python3 tests/structure.py` reads `ok class_excess_loc 16856 <= 16856` and `ok module_excess_loc 21597 <= 21597`, against main's recorded 16855 and 21582: the raise is this PR's own delta and no more. class_excess_loc +1 (the `buffer_room_temp` property on `ThermalParameters`) and module_excess_loc +15: config_flow.py +2 (field, import), const.py +3 (key, age row, window row), coordinator.py +8 (resolver, import, net of the class's -5), thermal_model.py +2 (field, property, net of the alias's -4). Recorded with `python3 tests/structure.py --record --allow-regression=...`, the reason in 4c99f09545's message, under the mandate in force (RULINGS.md, scope all, until 2026-12-15T12:00Z); approval stays the reviewer's at merge.
+At the merged head f5c2912595 against origin/main ec99a2d6cf, `python3 tests/structure.py` reads `ok class_excess_loc 16843 <= 16843` and `ok module_excess_loc 21590 <= 21590`, against main's recorded 16842 and 21575: the raise is this PR's own delta and no more. class_excess_loc +1 (the `buffer_room_temp` property on `ThermalParameters`) and module_excess_loc +15: config_flow.py +2 (field, import), const.py +3 (key, age row, window row), coordinator.py +8 (resolver, import, net of the class's -5), thermal_model.py +2 (field, property, net of the alias's -4). Recorded with `python3 tests/structure.py --record --allow-regression=...`, the reason in 4c99f09545's message, under the mandate in force (RULINGS.md, scope all, until 2026-12-15T12:00Z); approval stays the reviewer's at merge.
 Payments tried: the five below, three taken and two refused, measured with `python3 tests/structure.py`.
 - taken: `TANK_ROOM_AMBIENT_TEMP` removed (thermal_model.py -4);
 - taken: the inlet's live-or-seasonal resolution moved out of the coordinator class into the shared resolver (class -5, so max_class_loc fell 7627 → 7622 and is re-recorded);
@@ -263,17 +299,19 @@ Payments tried: the five below, three taken and two refused, measured with `pyth
 - refused: moving `_live_sensor_fields` and `_dhw_inlet_c` into inputs.py, under its 2000-line limit. That would move module lines to a module the metric does not reach, and it would pull `dt_util` and the seasonal model into the pure layer: code moved to an unmeasured path, which fixer.md step 17 refuses;
 - refused: inlining `_dhw_inlet_c` into the resolver. tests/finite_boundary.py and dev/audit/rounds/round11/D1/s2/staleness_unread.py drive it by name.
 - considered at merge head 1e1b381c, refused: compacting `_live_sensor_fields`'s docstring (coordinator.py, -2 lines). It is the one place that states each field's fallback (the inlet's seasonal model at amplitude zero, the room probe's staleness rules and `None` → the tank room), so the lines carry rules, not spent prose; and it would move the PROOF lines' coordinator.py line numbers without a code change.
-At 77b9c663, `python3 tools/audit/archscore/score.py --diff 06ec32cd4eb813ca492a43e1ff22a73c467993b7` (coord_footprint 2473 -> 2471):
+At f5c2912595, `python3 tools/audit/archscore/score.py --diff ec99a2d6cf23aa24a81d8753db11a57144be346f` (coord_footprint 2472 -> 2470):
 Architecture score: dS +0.0012 IMPROVES
 
 ## Figures
 
-At 77b9c663's tree (the seat's identical merge 110f4c46), origin/main 06ec32cd4e, 2026-12-12, PYTHONPATH=tests/hastub where the gate sets it:
+At f5c2912595's tree, origin/main ec99a2d6cf, 2026-12-12T22:42Z (`date -u`), PYTHONPATH=tests/hastub where the gate sets it, x86_64, OPENBLAS_CORETYPE Haswell:
 
-- scoped gate: `GATE_SCOPE=auto ./tests/run.sh` reads `MODE: SCOPED -- 38 script(s) run, 3 scoped out` and `1 TEST SCRIPT(S) FAILED`: tests/golden.py, which ran `GOLDEN_MODE=strict (set) GOLDEN_REF=origin/main` and printed DIFFs on the solve fixtures. Null control: `GOLDEN_MODE=strict GOLDEN_REF=origin/main python3 tests/golden.py --only winter_single_no_dhw` reads `1 of 1 GOLDEN SCENARIOS CHANGED` (rc 1) both here and in a checkout of origin/main 06ec32cd4e, so the strict diff is this host's BLAS, not this PR. The drift comparison fixer.md step 5 requires, `GOLDEN_MODE=drift GOLDEN_REF=06ec32cd4eb813ca492a43e1ff22a73c467993b7 python3 tests/golden.py`, reads `NO UNCLAIMED DRIFT: 56 scenario(s)` and `NO STALE FIXTURE: 56 committed fixture(s)`, rc 0. The other 37 scripts passed.
-- `python3 tests/env_drift.py --all`: `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main`, `NO STALE FIXTURE: 56 committed fixture(s)`; `claims-for: 10.4.1` equals `VERSION` 10.4.1.
-- `python3 tests/mutation_table.py --pin-killed --base origin/main`: `PIN KILLED -- 0 new unpinned site(s) against 06ec32cd4e`, `PIN KILLED: nothing to pin`. `vacuous_probe.py --head HEAD --base 06ec32cd4e`: `VACUOUS-PROBE: PASS -- 8 changed production file(s); rule A 0, B 0, C 0 (12 line revert(s), 0 hand-owed)`.
-- `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh BODY.md`: `PRE-PR: 77b9c663c160 ... rc=0`.
+- scoped gate: `GATE_SCOPE=auto ./tests/run.sh` reads `MODE: SCOPED -- 38 script(s) run, 3 scoped out` and `1 TEST SCRIPT(S) FAILED`: tests/golden.py (`GOLDEN_MODE=strict`, `GOLDEN_REF=origin/main`). Null control: `GOLDEN_MODE=strict GOLDEN_REF=origin/main python3 tests/golden.py --only winter_single_no_dhw` reads `1 of 1 GOLDEN SCENARIOS CHANGED` (rc 1) both at this head and in a checkout of origin/main ec99a2d6cf, so the strict diff is this host's BLAS, not the merge; the drift-mode check below is the claim's test.
+- `python3 tests/env_drift.py --all`: `NO UNCLAIMED DRIFT: 56 scenario(s) checked against origin/main`, `NO STALE FIXTURE: 56 committed fixture(s) still match what this tree computes`; `claims-for: 10.4.2` equals `VERSION` 10.4.2.
+- `PYTHONPATH=tests/hastub python3 tests/features_model.py`: `ALL 183 FEATURE CHECKS (MODEL SEAM) PASSED` (this branch's sections and main's curve-learner section together).
+- `python3 tests/structure.py`: `STRUCTURE RATCHET PASSED`; `python3 tests/doc_claims.py`: `ALL 473 checks PASSED`.
+- `python3 tests/mutation_table.py --pin-killed --base origin/main`: `PIN KILLED -- 0 new unpinned site(s) against ec99a2d6cf`, `PIN KILLED: nothing to pin`. `vacuous_probe.py --head HEAD --base ec99a2d6cf`: `VACUOUS-PROBE: PASS -- 9 changed production file(s); rule A 0, B 0, C 0 (15 line revert(s), 0 hand-owed)`.
+- `PREPR_SKIP_CODE=1 PREPR_SKIP_CLOSURES=1 tools/pr/prepr.sh BODY.md`: `PRE-PR: f5c291259555 ... rc=0`.
 
 Earlier figures, at the heads they name:
 
@@ -309,6 +347,7 @@ At `f2c0f0466c7371b0153d8010550be2e5fbc831e9`, PYTHONPATH=tests/hastub, this hos
 
 ## Forward-carry
 
+- Implemented in this head: probe/rev-4154-b99802dd's finding that `battery.build`'s `dhw_tank` and `wood_tank` lost to a literal 20.0 rather than the tank-room number (`## Head`; checks "the battery view's buffer, hot-water and wood tanks each lose to the room the model gives that tank" and "an 8 °C number raises every tank's loss; an 8 °C probe the buffer's alone; at 20 °C either is no change, bit for bit"). Carry: dismissed: implemented in this head
 - Carry 0, installs table row for the probe (body item b1c9c37d): the supported-installs registry (`tools/audit/enumerate.py d12-installs`) is not on main at this merge base; it is in R11-DOCS-SUPPORTED-INSTALLS's open work. The row's gate is the per-refresh read: true only with `buffer_room_temp_entity` configured, `also_needs` that key. The production predicate is `ThermalParameters.buffer_room_current is not None` (set by `_live_sensor_fields`). A gate true on the number's fallback is refused by the registry's empty-M branch. Carry: R11-DOCS-SCREENSHOTS
 - Carry 1, tank standing loss by surroundings (body item eee44c8d): enters only citing a production predicate, `needs hot-water tank or buffer tank`; no `when=` gate is added by this diff. Carry: R11-DOCS-SCREENSHOTS
 - A forecast-following buffer room: an outdoor buffer could follow the outdoor forecast per plan step, not only the probe's reading held over the horizon. That makes the DHW LP's constant standby gain a per-step series. It is an owner product question; the 2026-12-05 ruling (an entity with the number as fallback) did not cover it. Carry: R11-D12-tank-ambient-entity
@@ -316,14 +355,17 @@ At `f2c0f0466c7371b0153d8010550be2e5fbc831e9`, PYTHONPATH=tests/hastub, this hos
 
 ## Friction
 
+- merge-conflict: cost: one merge seat, dispatched because body_push.sh refused 18dddbef6e on `git merge-tree --write-tree origin/main` (rc 1: tests/features_model.py and tests/golden/claimed_drift.txt); resolved at f5c2912595 (`## Head`). Carry: dismissed: resolved by this merge
 - closure-check-usage: stale: the merge brief's `python3 tests/closure.py check` refuses as given (`error: the following arguments are required: --in-dir`, rc 2): it checks a full re-record's output, which a merge seat does not produce. Ran instead at 77b9c663's tree: `python3 tests/closure.py select --diff 06ec32cd4e` (`MODE: SCOPED -- 38 script(s) run, 3 scoped out`) and `python3 tests/closure.py no-copies` (`closure: no test file defines a symbol production also defines`); the closures lane re-checks on CI. Carry: dismissed: brief wording; CI's closures job is the detector
 - seat-identity: contradiction: the dispatch brief's standing terms name commit identity `tvofi`, the fire prompt pins `hpo-fixer`; the merge commit is authored `hpo-fixer`, the fire prompt being the seat's own text. Carry: dismissed: the fire prompt's pin is the later instruction
 - derive-closures: cost: `./tests/derive_closures.sh --single tests/entities.py` recorded for 37 min here (20:19Z to 20:56Z, `derive.log`'s record and done stamps) and then refused on main's INERT read (`## Red checks`); a first run was killed at the harness's 30-min default background limit. Carry: dismissed: harness limit, not a repository defect
+- step-ref: cost: refs/heads/handoff-wip/r11-d12-tank-ambient-entity-4154-mergemain held an earlier dispatch's commit 110f4c46, not an ancestor of this head, so a step push could not fast-forward; the forced push was refused and no step push was made. Carry: dismissed: the code went straight to the handoff ref
 
 ## Contribution licence
 
 - [x] I certify the three points of the contributing guide's licence section.
 Third-party: none
+
 
 
 
