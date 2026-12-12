@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_schedule.py:windows_in_force RETURN_DEL 8267d4ce",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    return binding_windows(windows) if binding else windows",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}
