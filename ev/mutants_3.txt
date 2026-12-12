@@ -1,0 +1,4 @@
+MUT row-no-spaceheat: KILLED (features_model.py rc=1)
+MUT row-no-occupancy: KILLED (features_model.py rc=1)
+MUT facts-cooling-false: SURVIVED (features_model.py rc=0)
+MUT switch-is-on-manual: SURVIVED (features_model.py rc=0)
