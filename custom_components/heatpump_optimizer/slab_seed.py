@@ -42,6 +42,7 @@ KEPT_MAX_AGE_TAU: Final = 1.0
 REFUSED_ABOVE_ROOM: Final = "above_room"
 REFUSED_HOT_WATER: Final = "hot_water_run"
 REFUSED_DEFROST: Final = "defrost"
+REFUSED_NO_FLOW: Final = "no_flow"
 
 
 def above_room(return_c: float, room_c: float) -> bool:
@@ -59,28 +60,43 @@ def hot_water_run(signals: Any) -> bool:
     return bool(signals.mode_observed and mode.dhw and not mode.space_heat)
 
 
-def refusal(return_c: float, room_c: float, signals: Any) -> str | None:
-    """Why ``return_c`` may not seed the slab now, or ``None`` when it may."""
+def loop_stopped(pump: Any) -> bool:
+    """Whether the space circulation pump's reading says it is off (#4239, note 2).
+
+    Behind a hydraulic separator that pump stops while the heat pump idles,
+    and the return probe then reads standing pipe water. Only a usable ``off``
+    counts: no pump, or no fresh state, says nothing.
+    """
+    return bool(pump.ok and pump.flag is False)
+
+
+def refusal(return_c: float, room_c: float, signals: Any, stopped: bool = False) -> str | None:
+    """Why ``return_c`` may not seed the slab now, or ``None`` when it may.
+
+    ``stopped`` is :func:`loop_stopped`'s answer for this cycle.
+    """
     if above_room(return_c, room_c):
         return REFUSED_ABOVE_ROOM
     if hot_water_run(signals):
         return REFUSED_HOT_WATER
     if defrost_interval(signals.defrosting):
         return REFUSED_DEFROST
+    if stopped:
+        return REFUSED_NO_FLOW
     return None
 
 
-def seed(model: Any, state: Any, return_c: float | None, signals: Any) -> None:
+def seed(model: Any, state: Any, return_c: float | None, signals: Any, stopped: bool = False) -> None:
     """Advance ``state``'s slab from ``return_c`` unless the reading is refused.
 
     Called before this cycle's pump signals are read, so ``signals`` are last
     cycle's; :func:`judge` re-decides on this cycle's before the state publishes.
     """
-    if return_c is not None and refusal(return_c, state.room_temperature, signals) is None:
+    if return_c is not None and refusal(return_c, state.room_temperature, signals, stopped) is None:
         model.update_slab_from_return_temp(state, return_c)
 
 
-def judge(notices: Any, hass: Any, reading: Any, room_c: float, signals: Any) -> bool:
+def judge(notices: Any, hass: Any, reading: Any, room_c: float, signals: Any, stopped: bool = False) -> bool:
     """Whether this cycle's floor-return ``reading`` seeds the slab.
 
     A refused reading leaves the slab to the model, as no sensor does. The
@@ -100,7 +116,7 @@ def judge(notices: Any, hass: Any, reading: Any, room_c: float, signals: Any) ->
             "bound": f"{SLAB_SEED_MAX_ABOVE_ROOM_K:g}",
         } if high else None,
     )
-    return value is not None and refusal(value, room_c, signals) is None
+    return value is not None and refusal(value, room_c, signals, stopped) is None
 
 
 def kept(saved: Any, ahead: bool, now: datetime, state: Any, params: Any) -> float | None:

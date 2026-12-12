@@ -103,6 +103,7 @@ from .const import (
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_SOLAR_RADIATION_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
+    CONF_SPACE_PUMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET_ENTITY,
     CONF_DHW_TEMP_ENTITY,
@@ -6515,9 +6516,10 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             state.outdoor_temperature = forecast_outdoor
 
         floor_return = reader.read(CONF_FLOOR_RETURN_TEMP_ENTITY)
+        loop_stopped = slab_seed.loop_stopped(reader.read_bool(CONF_SPACE_PUMP_ENTITY))
         if floor_return.ok:
             self._floor_return_temp = floor_return.value
-            slab_seed.seed(self._thermal_model, state, floor_return.value, self._pump_signals)
+            slab_seed.seed(self._thermal_model, state, floor_return.value, self._pump_signals, loop_stopped)
 
         # The lower zone's room temperature: only a real thermometer carries
         # information about it. The floor return is a WATER temperature,
@@ -6673,7 +6675,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             await self._async_learn_buffer_cooling(buffer_value)
 
         slab_sensed = slab_seed.judge(self._config_notices, self.hass, floor_return,
-                                      _ctx_of(self)._current_state.room_temperature, self._pump_signals)
+                                      _ctx_of(self)._current_state.room_temperature, self._pump_signals, loop_stopped)
         # The fabric model refined by how the interval went: last, on the full state.
         seed = await self._async_learn_interval(prior, slab_unsensed=not slab_sensed)
 
