@@ -1064,21 +1064,32 @@ decide how well.
   `optimistic`, in Home Assistant or in ESPHome, shows the option last
   selected, not the mode the pump reports. The optimizer then reads its own
   write back in two places:
-  - The ledger above takes a hot-water run from the mode. With the **Hot water
-    tank temperature sensor** read at a step's start and at its end, a tank
-    that did not rise still closes a hot-water step *no-rise*. With the tank
-    missing at either end, a hot-water step on which the power entity read the
-    pump running closes *delivered*, whatever the pump made, and the minutes
-    the mode read hot water are the minutes hot water was selected.
+  - The ledger above takes a hot-water run from the pump's own hot-water
+    thermostat first: a `climate` set as the **Heat pump DHW set-point
+    entity** that reports what it is doing (*heating*, *idle* or *off*) says
+    whether hot water is being made, and one whose mode is *off* says it is
+    not, whatever the select shows. With no such reading, a select that Home
+    Assistant marks as showing an assumed state (a Home Assistant template
+    select set to `optimistic`) is not taken as a sign either way: a
+    hot-water step on which the pump ran then closes *unknown*, or *no-rise*
+    when the **Hot water tank temperature sensor** read the tank at the
+    step's start and end and it did not rise, and its minutes are not
+    counted as hot-water minutes. Heating and idle steps are scored from
+    the select as it shows, as before.
+  - An ESPHome select set to `optimistic` is not marked that way, so with no
+    hot-water thermostat reading, a hot-water step with the tank missing at
+    either end still closes *delivered* whenever the power entity read the
+    pump running, whatever the pump made. A tank that rose decides either
+    way.
   - Holding what it wrote compares the select with the write, so a mode the
     pump did not take is not written again, and the repair *The heat pump does
     not hold a setting the optimizer wrote* is never raised for the mode. A
     change made on the select itself still shows, and is written back.
 
-  The remedy today is a tank sensor that reads at every step's edges. A
-  hot-water thermostat set as the **Heat pump DHW set-point entity** is
-  written its set-point only: whether it reads heat or off, or what it reports
-  it is doing, is not taken as a sign that hot water is being made.
+  The remedy is a hot-water thermostat that reports what it is doing, set
+  as the **Heat pump DHW set-point entity**, or a tank sensor that reads at
+  every step's edges. Only the thermostat's set-point is ever written; its
+  mode and what it reports are read, never changed.
 
 #### A pump that reports a fault
 
