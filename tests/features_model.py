@@ -2773,7 +2773,6 @@ from heatpump_optimizer import learning_freeze as _hy_lf  # noqa: E402
 from heatpump_optimizer import switch as _hy_sw  # noqa: E402
 from heatpump_optimizer.pump_mode import MODE_COOL as _hy_MODE_COOL, MODE_COOL_DHW as _hy_MODE_COOL_DHW  # noqa: E402
 from heatpump_optimizer.pump_mode import MODE_HEAT as _hy_MODE_HEAT, MODES as _hy_MODES  # noqa: E402
-from heatpump_optimizer.pump_signals import PumpSignals as _hy_PumpSignals  # noqa: E402
 from heatpump_optimizer.const import CONF_DHW_TEMP_ENTITY as _HY_DHW_KEY  # noqa: E402
 
 _HY_K = _hy_lf.Sample
@@ -2929,7 +2928,7 @@ def _hy_cooling_facts(mode, flags=None, **cfg):
     c = _hy_coord_of(**_HY_CFG, **cfg)
     if flags is not None:
         _hy._FLAGS[c] = flags
-    c._pump_signals = _hy_PumpSignals(mode=mode)
+    c._pump_signals = replace(c._pump_signals, mode=mode)
     f = _hy_cm._freeze_facts(c)
     return f.hybrid_source, f.hybrid_owns_dhw
 
