@@ -8,4 +8,4 @@ Last lines (carry `#3785`, then `R11-D0-SOLVER-BASINS-P2`):
   BAD-DEST body item 8b73d0da: #3785: #3785's roster owner R11-CLOSEOUT-CLEANUP (resume.stage carries-open), which takes no carry; a carry goes to the live group owning the seam, else the producing group keeps the fix; valid targets: none live after R11-D0-SOLVER-BASINS-P2
   BAD-DEST body item eefc4577: R11-D0-SOLVER-BASINS-P2: R11-D0-SOLVER-BASINS-P2 is done (resume.stage done); a carry goes to the live group owning the seam, else the producing group keeps the fix; valid targets: none live after R11-D0-SOLVER-BASINS-P2
 
-The code head e328f958a10390749b3cf2dabf66600edf410102 is handed off with the line marked `Carry: dismissed: no live destination; ...` (prepr.sh scoped rc=0), so the review can proceed.
+The code head 1dff68fc01c8fd3b0bea6a5547175f20ba533aa8 (e328f958a1 merged with the PR live head 9e483860a5, the bot's main merge) is handed off with the line marked `Carry: dismissed: no live destination; ...` (prepr.sh scoped rc=0), so the review can proceed.
