@@ -166,7 +166,8 @@
   "tokens_per_change": {
    "no_read": "no token ledger: every seat class is unledgered, and one unledgered class makes the term NO-READ",
    "would_read": "the ledger of every usage field of every seat, keyed by group, role and dimension, over production merges",
-   "builder": "R11-PRE-TOKEN-LEDGER"
+   "builder": "R11-CLOSEOUT-CLEANUP",
+   "built": "tools/audit/seat/token_ledger.py (pull request 3906, 8f22a3b284)"
   }
  }
 }
