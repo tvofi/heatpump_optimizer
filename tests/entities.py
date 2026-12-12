@@ -24551,6 +24551,45 @@ R.check(
     f"matrices {_NHA_MATRICES}; {len(_NHA_RESOLVE)} resolve step(s); "
     f"hacs.json floor {_hacs_floor}",
 )
+# The typing job checks against the lock's homeassistant pin, and only the
+# stable arm runs a release for real (tvofi, 2026-12-06, option B): the pin
+# stays on the latest stable release, and the stable arm refuses a pin behind
+# the release its image resolves to. The latest stable is read from that arm's
+# own resolver (the image's io.hass.version label, the version the change gate
+# keys on), so the check adds no network read: an unresolved version is a
+# warning and a pass, never a red on a registry failure alone. A pin ahead of
+# the image (the moving tag not yet re-pushed) passes.
+_tr_spec = _cig_util.spec_from_file_location("typing_ruler", "tests/typing_ruler.py")
+_tr = _cig_util.module_from_spec(_tr_spec)
+_tr_spec.loader.exec_module(_tr)
+_TR_LOCK = "x==1 \\\n    --hash=sha256:00\nhomeassistant==2026.11.3 \\\n    --hash=sha256:11\n"
+_TR_CASES = {
+    "2026.12.2": "behind", "2026.11.4": "behind", "2027.1.0": "behind",
+    "2026.11.3": "ok", "2026.11.2": "ok", "2025.12.9": "ok",
+    "": "unread", "2026.12.0b1": "unread", "stable": "unread", "2026.12": "unread",
+}
+_TR_GOT = {_v: _tr.stable_pin_status(_TR_LOCK, _v)[0] for _v in _TR_CASES}
+_TR_NOPIN = _tr.stable_pin_status("x==1\n", "2026.12.2")[0]
+_TR_CLI = {
+    _v: subprocess.run([sys.executable, "tests/typing_ruler.py", "--stable-ha", _v],
+                       capture_output=True, text=True).returncode
+    for _v in ("9999.1.0", "", _tr.lock_pins(_tr.LOCK.read_text())["homeassistant"])
+}
+_NHA_TYPING = [s for s in _NHA_STEPS if "tests/typing_ruler.py --stable-ha" in s]
+R.check(
+    "a typing pin behind the latest stable Home Assistant is refused by the stable arm, "
+    "and an unresolved stable version never reddens it",
+    _TR_GOT == _TR_CASES and _TR_NOPIN == "behind"
+    and list(_TR_CLI.values()) == [1, 0, 0]
+    and len(_NHA_TYPING) == 1
+    and "STABLE_HA: ${{ steps.tag.outputs.version }}" in _NHA_TYPING[0]
+    and '--stable-ha "$STABLE_HA"' in _NHA_TYPING[0]
+    and "inputs.image == 'stable'" in _NHA_TYPING[0]
+    and "inputs.resolve-only != 'true'" in _NHA_TYPING[0]
+    and "!cancelled()" in _NHA_TYPING[0],
+    f"statuses {_TR_GOT}; a lock with no pin -> {_TR_NOPIN}; CLI exits {_TR_CLI}; "
+    f"{len(_NHA_TYPING)} stable-arm pin step(s)",
+)
 # A script another script drives in a subprocess reaches the table only
 # through its driver's fold: a change to it re-derives the driver and the
 # child, never every closure (R9-F10.9; this pinned `full` until then).
@@ -38196,7 +38235,9 @@ R.check(
 # an inline `sys.path` insert plus import; a measured script's closure, not
 # scanned; `import a.b`, `from a import b` and `import_module("a.b")`; and
 # `from .. import c` resolved from the importer's own directory, where no
-# scanned module's directory holds `c`. Then the literals: a `/` chain, a path
+# scanned module's directory holds `c`; and `import pkg2`, a package whose
+# `__init__.py` is the only route to the module it imports (#4138's carried
+# survivor: `_resolve` without its `__init__.py` candidate). Then the literals: a `/` chain, a path
 # handed to `open`, the tail of a tracked path, a bare file name beside a
 # scanned module, and a directory of files, read as its glob and searched for
 # imports. A lane whose job the workflow lacks is refused. The tree index scans
@@ -38208,7 +38249,8 @@ try:
             "run.py": 'from pathlib import Path\nROOT = Path(__file__).parent\n'
                       'A = ROOT / "data" / "a.json"\nB = open("cfg/b.txt")\nC = ROOT / "cases"\n'
                       'D = open("deep/conf.yaml")\nE = ROOT / "lib2"\nimport helper2\n'
-                      'from pkg.deep import x\n',
+                      'from pkg.deep import x\nimport pkg2\n',
+            "pkg2/__init__.py": "import via_init\n", "via_init.py": "",
             "pkg/deep/x.py": 'import other.mod_a\nfrom .. import up\nN = open("near.txt")\n'
                              'import importlib\nD = importlib.import_module("dyn.mod")\n',
             "other/mod_a.py": "", "dyn/mod.py": "", "pkg/up.py": "", "pkg/deep/near.txt": "", "lib2/helper2.py": "",
@@ -38240,7 +38282,7 @@ try:
         _ngd_got[0] == ({"run.py", "m.py", "m_dep.txt", "lib/helper.py", "data/a.json", "cfg/b.txt",
                          "etc/deep/conf.yaml", "lib2/helper2.py", "pkg/deep/x.py", "other/mod_a.py",
                          "dyn/mod.py",
-                         "pkg/up.py", "pkg/deep/near.txt"},
+                         "pkg/up.py", "pkg/deep/near.txt", "pkg2/__init__.py", "via_init.py"},
                         ["cases/*", "lib2/*"]),
         _ngd_got[1] == _ngd_got[0],
         len(_ngd_scans),
@@ -38251,7 +38293,7 @@ except Exception as _ngd_exc:  # noqa: BLE001 -- one red check, never a partial 
     _NG_DERIVE = [f"{type(_ngd_exc).__name__}: {_ngd_exc}"]
 R.check(
     "the gate's read derivation follows each rule it states, scanning each module once per tree",
-    _NG_DERIVE[:4] == [True, True, 7, True],
+    _NG_DERIVE[:4] == [True, True, 9, True],
     "(every rule's read derived; the same on a second lane; modules scanned for both; "
     f"a lane with no job refused; the reads) -> {_NG_DERIVE}",
 )

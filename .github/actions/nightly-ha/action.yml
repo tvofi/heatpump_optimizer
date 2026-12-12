@@ -117,3 +117,15 @@ runs:
       run: >-
         python tests/ha_floor.py verify
         --image "homeassistant/home-assistant:${{ steps.tag.outputs.tag }}"
+
+    # The typing job checks against tests/requirements-typing.txt's
+    # homeassistant pin, statically; this arm runs the latest stable for real.
+    # The pin stays on that release (tvofi, 2026-12-06), so the arm refuses a
+    # pin behind the version its own resolver read above. Unresolved, it warns
+    # and passes: a registry failure alone is never this red.
+    - name: Refuse a typing pin behind the stable release
+      if: ${{ !cancelled() && inputs.image == 'stable' && inputs.resolve-only != 'true' }}
+      shell: bash
+      env:
+        STABLE_HA: ${{ steps.tag.outputs.version }}
+      run: python tests/typing_ruler.py --stable-ha "$STABLE_HA"

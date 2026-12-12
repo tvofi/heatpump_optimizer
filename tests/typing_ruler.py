@@ -4,6 +4,7 @@
     python3 tests/typing_ruler.py            # source-only; the gate runs this
     .venv-typing/bin/python tests/typing_ruler.py --mypy   # the `typing` job
     python3 tests/typing_ruler.py --print-requirements     # the pins, as pip lines
+    python3 tests/typing_ruler.py --stable-ha VERSION      # nightly-ha's stable arm
 
 #303 is not fixed by reducing its error count. It is fixed by making that
 count a number nobody can game, after which reduction is ordinary work. So
@@ -419,6 +420,18 @@ def requirement_lines(budget: dict) -> list[str]:
 LOCK = REPO_ROOT / "tests" / "requirements-typing.txt"
 
 
+def _dist_key(name: str) -> str:
+    return re.sub(r"[-_.]+", "-", name.lower())
+
+
+def lock_pins(text: str) -> dict[str, str]:
+    """The lock's exact pins, by normalised distribution name."""
+    return {
+        _dist_key(m.group(1)): m.group(2)
+        for m in re.finditer(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==(\S+)", text, re.M)
+    }
+
+
 def lock_disagreements(budget: dict, text: str) -> list[str]:
     """Where the typing job's lock stops installing what ``requirement_lines`` names.
 
@@ -426,13 +439,7 @@ def lock_disagreements(budget: dict, text: str) -> list[str]:
     that in CI, after the pull request; this is the same comparison made from
     the file, in the source lane, where it costs nothing.
     """
-    def key(name: str) -> str:
-        return re.sub(r"[-_.]+", "-", name.lower())
-
-    pinned = {
-        key(m.group(1)): m.group(2)
-        for m in re.finditer(r"^([A-Za-z0-9][A-Za-z0-9._-]*)==(\S+)", text, re.M)
-    }
+    key, pinned = _dist_key, lock_pins(text)
     out = []
     for line in requirement_lines(budget):
         name, _, version = line.partition("==")
@@ -441,6 +448,33 @@ def lock_disagreements(budget: dict, text: str) -> list[str]:
         elif version and pinned[key(name)] != version:
             out.append(f"{name}=={pinned[key(name)]} in the lock, =={version} in the budget")
     return out
+
+
+def _release(version: str) -> tuple[int, int, int] | None:
+    m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version.strip())
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def stable_pin_status(lock_text: str, stable: str) -> tuple[str, str]:
+    """('ok' | 'behind' | 'unread', why) for the lock's homeassistant pin
+    against ``stable``, the release the nightly-ha stable arm's image resolves
+    to (tvofi, 2026-12-06: the pin stays on the latest stable release).
+
+    'behind' refuses; a lock with no readable pin is refused too, since the
+    typing job would then check against no known release. 'unread' is a stable
+    version that is not a plain release (empty when the registry could not be
+    read): never a refusal, so a registry failure alone reddens nothing. A
+    pin ahead of the image passes."""
+    pin = lock_pins(lock_text).get("homeassistant", "")
+    have, latest = _release(pin), _release(stable)
+    if have is None:
+        return "behind", f"the lock pins no readable homeassistant release ({pin!r})"
+    if latest is None:
+        return "unread", f"the stable image's release is unresolved ({stable!r}); pin {pin} not compared"
+    if have < latest:
+        return "behind", (f"the typing lock pins homeassistant {pin}, behind the latest "
+                          f"stable {stable}: bump it in {LOCK.relative_to(REPO_ROOT)}")
+    return "ok", f"the typing lock pins homeassistant {pin}; the stable image runs {stable}"
 
 
 def third_party_versions(budget: dict) -> dict[str, str]:
@@ -972,7 +1006,17 @@ def main() -> int:
         help="print the pins as pip requirement lines and exit",
     )
     ap.add_argument("--emit", metavar="PATH", help="write the measurement as JSON")
+    ap.add_argument(
+        "--stable-ha", metavar="VERSION",
+        help="refuse a lock whose homeassistant pin is behind VERSION, the "
+             "release the nightly-ha stable arm resolved (empty: a warning, exit 0)",
+    )
     args = ap.parse_args()
+
+    if args.stable_ha is not None:
+        status, why = stable_pin_status(LOCK.read_text(), args.stable_ha)
+        print({"ok": "ok   ", "unread": "::warning::", "behind": "::error::"}[status] + why)
+        return 1 if status == "behind" else 0
 
     budget = budgets()
 
