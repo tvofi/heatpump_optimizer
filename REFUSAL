@@ -1,6 +1,15 @@
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item a6bf4aff: not in its brief or carries: '- zero-power-builds (design.md:116 at `5c457b70`; roster carry 6), not built here: the descended arm'
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item e719aee9: not in its brief or carries: "- clamped-noncoil-pricing (design.md:122 at `5c457b70`), the same seam's item, not built here: on a "
-CARRY-LANDED: 2 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+PREDICT governance / wave-script AGREEMENT UNMERGED: HEAD does not merge into 06ec32cd4eb8, and CI runs nothing on a conflict; merge the base first
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2157 GUARD_OFF: if requirement is None or trajectory is None or len(trajecto
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2160 CMP_BOUND: planned = planned[1:] if planned.size > req.size else planne
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2161 CLAMP_DROP: steps = min(planned.size, req.size)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2162 CLAMP_DROP: return float(np.max(np.clip(req[:steps] - planned[:steps], 0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2162 CMP_BOUND: return float(np.max(np.clip(req[:steps] - planned[:steps], 0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2165 CONST: _OFF_DHW_SHORTFALL_K = 0.05  #: the combi flux-exchange chec
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2172 CMP_BOUND*2: return off.dhw_shortfall_k > _OFF_DHW_SHORTFALL_K >= descend
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5986 CLAMP_DROP: init_base = np.clip(p_max * 0.6 * _price_guess_weights(price
+CI PREDICT: 8 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: an AGREEMENT refusal is CI's verdict under the base's copy of the lane, so an edit to the lane is graded by the copy it replaces: repair what the base's copy refuses, and a registration only the head's copy carries has no local repair (dev/audit/rca/R10-RCA-2671-WAVE-SCRIPT.md, cause 3): the body names it under ## Red checks
+CI PREDICT: 1 predicted red(s) on governance / wave-script against dc0facbae733 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
