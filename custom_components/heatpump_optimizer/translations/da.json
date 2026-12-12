@@ -384,7 +384,7 @@
       "price_entity_required": "En prissensor er nødvendig, når priskilden er en entitet.",
       "cannot_connect": "Kunne ikke nå Tibber for at kontrollere tokenet. Tjek internetforbindelsen, og prøv igen.",
       "invalid_dhw_windows": "Disse tidsrum kunne ikke læses. Brug 24-timers tidspunkter adskilt af kommaer, for eksempel \"06:00-08:30, 17:00-22:00\".",
-      "dhw_window_too_short": "Et tidsrum for varmt vand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum kan falde mellem to trin og aldrig træde i kraft.",
+      "dhw_window_too_short": "Et tidsrum for varmt vand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum ville gælde et helt trin, længere end angivet. Skal vandet være varmt til et bestemt tidspunkt, så start tidsrummet på kvarteret ved eller før det.",
       "silent_mode_window_too_short": "Et tidsrum for lydsvag tilstand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum kan falde mellem to trin og aldrig træde i kraft.",
       "silent_mode_fraction_uncapped": "En bevaret tidsplan for lydsvag tilstand kræver, at effekten bevaret i lydsvag tilstand er under 1,0: ved 1,0 begrænser tidsplanen intet. Sænk den, eller ryd tidsplanen.",
       "dhw_min_too_close": "Et minimum for varmt vand så tæt på setpunktet efterlader ikke tanken noget arbejdsbånd; hold det mindst 5 °C under setpunktet.",
@@ -1775,7 +1775,7 @@
       "price_entity_required": "En prissensor er nødvendig, når priskilden er en entitet.",
       "cannot_connect": "Kunne ikke nå Tibber for at kontrollere tokenet. Tjek internetforbindelsen, og prøv igen.",
       "invalid_dhw_windows": "Disse tidsrum kunne ikke læses. Brug 24-timers tidspunkter adskilt af kommaer, for eksempel \"06:00-08:30, 17:00-22:00\".",
-      "dhw_window_too_short": "Et tidsrum for varmt vand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum kan falde mellem to trin og aldrig træde i kraft.",
+      "dhw_window_too_short": "Et tidsrum for varmt vand er kortere end {min_window_minutes} minutter. Planen laves i trin på {min_window_minutes} minutter, så et kortere tidsrum ville gælde et helt trin, længere end angivet. Skal vandet være varmt til et bestemt tidspunkt, så start tidsrummet på kvarteret ved eller før det.",
       "freq_control_needs_number": "Styr skriver frekvensen gennem en number-entitet. Vælg en, eller behold tilstanden på observer: en frekvenssensor alene kan kun observeres.",
       "flow_meter_needs_probes": "En vandflowsensor kræver både varmepumpens sensor for fremløbstemperatur og for returtemperatur, på det samme vand. Sæt dem på varmepumpesiden, eller ryd flowsensoren.",
       "house_flow_meter_needs_probes": "En flowsensor for huskredsen kræver både huskredsens sensor for fremløbstemperatur og for returtemperatur, på det samme vand. Sæt dem, eller ryd flowsensoren for huskredsen.",
@@ -2049,9 +2049,29 @@
       "title": "Sensoren for returtemperatur i gulvet rapporterer ikke",
       "description": "Den entitet, du valgte til returtemperaturen i gulvvarmen, {entity_id}, har ikke givet nogen brugbar måling i over {minutes} minutter. Uden den måles gulvpladens temperatur ikke længere: den føres frem fra planens egen forudsigelse, som driver væk fra det virkelige gulv, jo længere det varer. Kontrollér, at entiteten stadig findes, er tilgængelig og rapporterer en temperatur, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart sensoren rapporterer igen."
     },
-    "pump_mode_unreadable": {
+    "pump_mode_unreadable_cool": {
       "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
-      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"{mode}\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Køling\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+    },
+    "pump_mode_unreadable_heat": {
+      "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Opvarmning\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+    },
+    "pump_mode_unreadable_dhw": {
+      "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Kun varmt vand\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+    },
+    "pump_mode_unreadable_cooldhw": {
+      "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Køling og varmt vand\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+    },
+    "pump_mode_unreadable_heatdhw": {
+      "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Opvarmning og varmt vand\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
+    },
+    "pump_mode_unreadable_unknown": {
+      "title": "Entiteten for varmepumpens driftstilstand rapporterer ikke",
+      "description": "Den entitet, du valgte til varmepumpens driftstilstand, har ikke været læsbar i over {hours} timer. Den sidste tilstand, den rapporterede, var \"Ukendt\", og indtil nu blev planen stadig holdt til det, den tilstand kan levere. Den holdes ikke længere til det: en driftstilstand, som ingen har kunnet læse i timevis, er ikke længere belæg for, hvad pumpen gør, og at fortsætte med at undertrykke opvarmning eller varmt vand på den ville efterlade dig i kulden på en død sensors ord. Planen er tilbage til at antage, at pumpen kan alt, hvilket er, hvad den antog, før du konfigurerede denne entitet. Kontrollér, at entiteten stadig findes og er tilgængelig, eller ryd pladsen, hvis du ikke længere vil have den brugt. Denne meddelelse forsvinder, så snart entiteten rapporterer igen."
     },
     "dhw_disinfection_switch_lost": {
       "title": "Pumpens desinfektionskontakt er muligvis stadig tændt",
@@ -2161,13 +2181,21 @@
       "title": "Varmepumpen rapporterer en fejl; planen er sat på pause",
       "description": "{entity} har rapporteret en fejl siden {since}. Indtil den er væk, holder optimeringen op med at ændre pumpens tilstand og setpunkter og slukker den ikke; denne meddelelse forsvinder derefter af sig selv. Læs fejlkoden på pumpens eget display eller i dens app. For at tænde eller slukke pumpen manuelt skal du først slå Optimering aktiv fra, ellers tænder optimeringen den igen inden for et minut."
     },
-    "pump_mode_cooling": {
+    "pump_mode_cooling_cool": {
       "title": "Varmepumpens tilstand viser køling, mens planen beder om varme",
-      "description": "Varmepumpens driftstilstand viser \"{mode}\", og planen eller et boost beder pumpen om varme. Køling overlades til dig: mens tilstanden viser køling, tænder eller slukker optimeringen ikke pumpen og ændrer hverken dens tilstand eller setpunkter, så pumpen laver ingen varme til huset. Hvis den skal opvarme, så vælg en opvarmningstilstand på pumpen eller i dens app; et strømsvigt, en gentilslutning eller en nulstilling af fejl kan efterlade pumpen i køling. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
+      "description": "Varmepumpens driftstilstand viser \"Køling\", og planen eller et boost beder pumpen om varme. Køling overlades til dig: mens tilstanden viser køling, tænder eller slukker optimeringen ikke pumpen og ændrer hverken dens tilstand eller setpunkter, så pumpen laver ingen varme til huset. Hvis den skal opvarme, så vælg en opvarmningstilstand på pumpen eller i dens app; et strømsvigt, en gentilslutning eller en nulstilling af fejl kan efterlade pumpen i køling. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
     },
-    "pump_mode_cooling_kept": {
+    "pump_mode_cooling_cooldhw": {
+      "title": "Varmepumpens tilstand viser køling, mens planen beder om varme",
+      "description": "Varmepumpens driftstilstand viser \"Køling og varmt vand\", og planen eller et boost beder pumpen om varme. Køling overlades til dig: mens tilstanden viser køling, tænder eller slukker optimeringen ikke pumpen og ændrer hverken dens tilstand eller setpunkter, så pumpen laver ingen varme til huset. Hvis den skal opvarme, så vælg en opvarmningstilstand på pumpen eller i dens app; et strømsvigt, en gentilslutning eller en nulstilling af fejl kan efterlade pumpen i køling. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
+    },
+    "pump_mode_cooling_kept_cool": {
       "title": "Varmepumpen bliver i køling, efter at optimeringen skrev en opvarmningstilstand",
-      "description": "Der er ingen kølekreds slået til, så optimeringen skrev en opvarmningstilstand til pumpen, men dens driftstilstand viser stadig \"{mode}\", og pumpen laver ingen varme til huset, så længe den gør det. Optimeringen skriver den igen hvert 5. minut. Kontrollér, at pumpen tager imod tilstandsændringer fra Home Assistant, eller vælg en opvarmningstilstand på pumpen eller i dens app. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
+      "description": "Der er ingen kølekreds slået til, så optimeringen skrev en opvarmningstilstand til pumpen, men dens driftstilstand viser stadig \"Køling\", og pumpen laver ingen varme til huset, så længe den gør det. Optimeringen skriver den igen hvert 5. minut. Kontrollér, at pumpen tager imod tilstandsændringer fra Home Assistant, eller vælg en opvarmningstilstand på pumpen eller i dens app. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
+    },
+    "pump_mode_cooling_kept_cooldhw": {
+      "title": "Varmepumpen bliver i køling, efter at optimeringen skrev en opvarmningstilstand",
+      "description": "Der er ingen kølekreds slået til, så optimeringen skrev en opvarmningstilstand til pumpen, men dens driftstilstand viser stadig \"Køling og varmt vand\", og pumpen laver ingen varme til huset, så længe den gør det. Optimeringen skriver den igen hvert 5. minut. Kontrollér, at pumpen tager imod tilstandsændringer fra Home Assistant, eller vælg en opvarmningstilstand på pumpen eller i dens app. Denne meddelelse forsvinder, så snart tilstanden ikke længere viser køling."
     },
     "pump_write_ignored": {
       "title": "Varmepumpen beholder ikke en indstilling, optimeringen skrev",
