@@ -1,0 +1,40 @@
+  ok   a floor-return reading while the space circulation pump reads off seeds nothing: the slab takes the restored estimate, and room + 1 K with none saved (#4239, note 2)
+  ok   null control: the pump reading on, or unavailable, leaves the accepted reading to seed as before (#4239, note 2)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   a later cycle with no plan to propagate: a stopped loop's reading leaves the slab where it was; a running loop's merges it (#4239, note 2)
+  ok   slab_seed.refusal(): a stopped loop refuses a plausible reading as no_flow; a running one does not (#4239, note 2)
+  ok   slab_seed.kept(): a raw stamp ahead of now, and a stamp the store bounded to now, are both refused (#4239)
+  ok   slab_seed.kept(): the bound is one slab time constant, inclusive; a two-zone slab relaxes toward the lower floor
+  ok   slab_seed.kept(): a slab time constant under an hour restores inside it; a massless slab (tau 0) restores nothing
+  ok   a store whose read raises restores nothing: the first seed is room + 1 K (#4239)
+  ok   an unload before the setup's first cycle writes nothing (#4239)
+  ok   a record that has restored and noted copies with copy.deepcopy, its noted pair with it (#4239)
+  ok   the write cadence: a note at the instant of the last write, or inside the hour, writes nothing; one an hour on, or behind a clock set back, writes (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   restart: the estimate noted at the last cycle is saved at unload and restored, advanced by two minutes offline, not room + 1 K, at the second setup's first cycle (#4239)
+  ok   restart: written at the setup's first cycle, not again 15 minutes on, again past the hour, and at unload only when the last noted estimate was not yet written (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   reload: the estimate noted at the last cycle is saved at unload and restored, advanced by two minutes offline, not room + 1 K, at the second setup's first cycle (#4239)
+  ok   reload: written at the setup's first cycle, not again 15 minutes on, again past the hour, and at unload only when the last noted estimate was not yet written (#4239)
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+No weather entity configured. Plans continue on the last forecast, marked stale.
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   an accepted floor-return reading after a restart reads two merges from the default, after a reload one; the kept estimate is applied after neither (#4239)
+
+ALL 681 FEATURE CHECKS (surface) PASSED
+cloud-setup kernels: Nehalem exit 0
+cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none

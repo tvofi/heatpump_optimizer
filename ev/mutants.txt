@@ -1,0 +1,7 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+M1:   FAIL two zones with no lower-floor thermometer: the kept slab relaxes toward the room, and room + 1 K with none saved (#4239)  [slab [21.0, 24.97872345455446, 24.408575155864845]]
+1 of 681 FEATURE CHECKS (surface) FAILED
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+M3 (kept zone always state.room_temperature): 2 of 681 FEATURE CHECKS (surface) FAILED
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+M4 (kept zone always state.lower_floor_temperature): 1 of 681 FEATURE CHECKS (surface) FAILED
