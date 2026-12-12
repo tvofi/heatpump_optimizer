@@ -18315,7 +18315,9 @@
    "findings": [],
    "architect_note": "",
    "source": "outside",
-   "carry": [],
+   "carry": [
+    "From r11-outside-dhw-evidence, body item 8524d686: `dev/programme/rosters/wave-r11-groups.json` (the group's own roster entry): part 2 of this group (the code, its update of the echo caveat in this section once the climate is read, and the D12 matrix) is the split part the approved design names. Carry: R11-OUTSIDE-DHW-EVIDENCE (items 8524d686)"
+   ],
    "group": "R11-OUTSIDE-DHW-EVIDENCE",
    "kind": "defect",
    "size": "L",
