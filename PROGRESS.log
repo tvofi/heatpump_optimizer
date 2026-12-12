@@ -2,3 +2,4 @@
 1797105344 HB alive
 1797105348 INBOX acked through 2
 1797105754 CKPT step 1 measured: unload hand-back writes Heating+DHW; BLOCKED.md pushed with Question snapshot 1fedcfff6995
+1797105759 DONE blocked: Question on D16 unload hand-back narrowing (A/B/C), CSV fetch refused by proxy
