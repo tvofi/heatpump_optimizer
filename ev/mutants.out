@@ -1,0 +1,25 @@
+M1 delete :623 end()
+ custom_components/heatpump_optimizer/dhw_learning.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1 2 FAIL lines;   FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books wh|1 of 69 FEATURE CHECKS (inputs) FAILED|
+M2 delete :634 end()
+ custom_components/heatpump_optimizer/dhw_learning.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1 2 FAIL lines;   FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books wh|1 of 69 FEATURE CHECKS (inputs) FAILED|
+M3 drop cleared or (:673)
+ custom_components/heatpump_optimizer/dhw_learning.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1 3 FAIL lines;   FAIL the episode books as without the counter when the counter step is coarser than the booking (5 kWh), no hot-water heat flows within DH|  FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h sample gap books wh|
+M4 end() returns []
+    def end(self) -> list[Held]:
+        """Close the episode at an interval it cannot read: the held falls, each booked as without the counter."""
+        return self._release(1.0)
+
+    def _joins(self, obs: Held, heat: HeatStep) -> bool:
+M5 end() returns []
+ custom_components/heatpump_optimizer/dhw_learning.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+rc=1   FAIL a real 4 K draw whose unflagged charge holds a plant-frozen sample (at 3, 4 or 5), an away sample (at 4) or a 7 h
+REVERT production to merge base dc0facbae733e874449a7733d8f349964c8c68a0
+ 3 files changed, 154 insertions(+), 318 deletions(-)
+rc=1 0 FAIL; 
