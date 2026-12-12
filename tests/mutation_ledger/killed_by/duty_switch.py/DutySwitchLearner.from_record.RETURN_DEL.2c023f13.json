@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:DutySwitchLearner.from_record RETURN_DEL 2c023f13",
+  "killed_by": "tests/features_plan.py",
+  "old": "            return cls({name: Direction.from_row(rows[name]) for name in DIRECTIONS}, approach=approach)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}
