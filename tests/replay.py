@@ -527,9 +527,14 @@ COST_DETECTION = 2.0
 #: draws had moved from 383.1-455.5 to 527.4-612.3 (R11-RED-4174-BISECT).
 #: Every draw projected through the three owner cuts, sqrt(2) x the geometric
 #: midpoint is 802.1 (floor 401.1); ``loop_cpu_ratio`` 0.2275.
+#: Owner ``cpu_ratio`` re-derived by the same rule for b392e366cd, the fourth
+#: owner cut: the two-zone DHW path's first space solve runs seven starts, not
+#: five (D0-s1-01). Every draw projected through the four owner cuts spans
+#: 653.4-867.5, and sqrt(2) x its geometric midpoint is 1064.7 (floor 532.3);
+#: ``loop_cpu_ratio`` stays 0.2275.
 COST_BUDGETS: dict[str, dict[str, float]] = {
     "synthetic-dhw-only.json": {"peak_kib": 2686.0, "loop_cpu_ratio": 0.1527},
-    "owner-2026-10-30-away.json": {"cpu_ratio": 802.1454, "peak_kib": 3740.0,
+    "owner-2026-10-30-away.json": {"cpu_ratio": 1064.6876, "peak_kib": 3740.0,
                                    "loop_cpu_ratio": 0.2275},
 }
 #: Runner classes, by the job's BLAS ruler: the median ``ref_ms`` over the
@@ -645,6 +650,17 @@ COST_CUTS: tuple[dict, ...] = (
                   "the parent and the merge replayed concurrently twice: cycle CPU "
                   "(cpu_ratio x ref_ms) 18066 -> 20255 ms and 16650 -> 18945 ms, "
                   "1.12x and 1.14x"},
+    {"commit": "b392e366cd", "fixture": "owner-2026-10-30-away.json", "metric": "cpu_ratio",
+      "from": "2026-12-12T17:30:00Z", "factor": 1.3273,
+      # After every draw of COST_DRAWS (the last 2026-12-11T00:58:18Z): no
+      # CI draw carries the commit before its pull request merges.
+      # The factor is one 4-core Linux box's, sequential and loaded pairs:
+      # the geometric midpoint of the head's draws (854.838, 888.5842) over
+      # main a5dbe3d3a0's (664.2844, 649.0441). CI's own is not yet drawn.
+      "evidence": "the owner install is two-zone with DHW, so every initial space solve "
+                  "of the DHW path refines two more starts (_dhw_space_starts: the "
+                  "reference thermostat's energy at 0.35x and 0.20x); warm solves keep "
+                  "one start. A code cost, not a runner's: the box bounds it as CI would"},
 )
 #: A class border is a gap of at least this between two consecutive job
 #: rulers. On the draws of ``COST_DRAWS`` the largest step the rule leaves

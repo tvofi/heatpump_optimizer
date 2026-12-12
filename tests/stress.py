@@ -231,7 +231,14 @@ from heatpump_optimizer import pv as pv_model
 #: dearest recorded ratio is now 185.44, and the wobble cap below requires
 #: the live ceiling, 244.07 x 1.10 = 268.5x, to stay under 2 x 185.44,
 #: which it does).
-SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "244.07"))
+#:
+#: RE-SCALED for R11-D0-SOLVER-BASINS-P2: the two-zone DHW path's first space
+#: solve refines seven starts, not five (D0-s1-01). One 4-core Linux box read
+#: the dearest scenario, shoulder/tariff+pv+cycle, at 189.58x on main and
+#: 273.53x on the branch, a factor of 1.4428: 244.07 x 1.4428 = 352.15. The
+#: budget table's DHW rows are scaled by each row's own factor in the same
+#: change, and its space rows, which the branch does not reach, stay put.
+SOLVE_BUDGET_RATIO = float(os.environ.get("STRESS_SOLVE_RATIO", "352.15"))
 
 #: The reference solve (96-element L-BFGS) does not scale with a real
 #: ``optimize()`` call. On CI ubuntu-latest that inflates the observed
@@ -283,7 +290,10 @@ def live_solve_budget_ratio() -> float:
 #: mean recorded ratio is 37.08x, so 1.41421 x 37.08 = 52.44 keeps the
 #: same margin over the mean sample the 134.32 derivation held over its
 #: 94.98.
-SWEEP_BUDGET_RATIO = float(os.environ.get("STRESS_SWEEP_RATIO", "52.44"))
+#: Re-scaled with SOLVE_BUDGET_RATIO for R11-D0-SOLVER-BASINS-P2: the same box
+#: read the whole sweep at 49.63x on main and 64.87x on the branch, so
+#: 52.44 x 64.87 / 49.63 = 68.54.
+SWEEP_BUDGET_RATIO = float(os.environ.get("STRESS_SWEEP_RATIO", "68.54"))
 
 #: Backstop only: a solve this slow is pathological whatever the machine is
 #: doing -- a non-converging objective, not a busy box.

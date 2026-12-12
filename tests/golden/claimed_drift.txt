@@ -67,6 +67,12 @@
 # v10.4.1: hot-water charge kept after restart, draw learner by heat counter, lower setpoint within max, translated what-if refusals. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
+# R11-D0-SOLVER-BASINS-P2 (D0-s1-01): the DHW path's first space solve seeds on
+# the reference thermostat's energy (0.35x, 0.20x) in place of the smooth guess,
+# so these installs' plans reach another basin. Objective at merge base -> head:
+#
+away_setback  # DHW first-solve seeds; objective 90.746806 -> 90.494591, down
+mild_windy_rain  # DHW first-solve seeds; objective 29.904430 -> 29.900871, down
 # may-drift: flat_prices -- #1208 polish-every-candidate, owner ruling #1208 comment 208bed25
 # (option (a)): the move's margin is inside the noise band (objective rel
 # -1.2171e-03, deterministic on one box), so which runner sees it move is the

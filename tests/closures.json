@@ -5256,6 +5256,7 @@
    "custom_components/heatpump_optimizer/optimizer.py",
    "custom_components/heatpump_optimizer/payload.py",
    "custom_components/heatpump_optimizer/plan_step.py",
+   "custom_components/heatpump_optimizer/presets.py",
    "custom_components/heatpump_optimizer/pump_mode.py",
    "custom_components/heatpump_optimizer/pv.py",
    "custom_components/heatpump_optimizer/rooms.py",
@@ -5265,6 +5266,7 @@
    "custom_components/heatpump_optimizer/thermal_model.py",
    "custom_components/heatpump_optimizer/valve_store.py",
    "custom_components/heatpump_optimizer/wood_fuel.py",
+   "tests/golden.py",
    "tests/harness.py",
    "tests/hastub/homeassistant/__init__.py",
    "tests/hastub/homeassistant/config_entries.py",
@@ -6523,6 +6525,7 @@
    "dev/audit/harnesses/r11_solve_cost_sweep.py",
    "dev/audit/harnesses/r11_sysid_measured_heat.py",
    "dev/audit/harnesses/r11_toolchain_mutants.py",
+   "dev/audit/harnesses/r11_two_descent_arm_scan.py",
    "dev/audit/harnesses/r11_two_zone_slab.py",
    "dev/audit/harnesses/r11_wallclock_dst.py",
    "dev/audit/harnesses/r11_why_hover_fit.mjs",
@@ -7990,7 +7993,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 296.2
+   "seconds": 371.3
   },
   "tests/plan_view.py": {
    "rc": 0,
