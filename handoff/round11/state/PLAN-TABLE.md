@@ -344,17 +344,17 @@ gantt
 | R11-D0-SOLVER-BASINS | CORE | 1 | done | - | opus/opus | - | Owns the multi-start solve residuals #4174 (R11-REINTAKE-dhw-seeds) carried out when that group closed at main's five-start set (orchestrator decision 2026-1... |  |
 | R11-D12-METER-STANDBY-RESIDUAL | CORE | 1 | in-progress | - | opus/opus | - | Owns carry 0 of R11-D12-idle-floor (body item cef61ff5): the compressor-start counter's meter threshold thermal_model.on_threshold_kw = max(0.1, half the con... |  |
 | R11-D12-WOOD-MIX-PROBE-TEXT | CORE | 1 | done | - | opus/opus | - | Owns carries 889297f5 and 08f6bf71 of R11-D12-wood-plant (#4147, design item W5). |  |
-| R11-D3-PINS-ok-value | CORE | 1 | in-progress | - | opus/opus | - | Owns review item bb5e098c of R11-D12-wood-plant (#4147 verdict comment 7471249538). |  |
+| R11-D3-PINS-ok-value | CORE | 1 | carries-open | - | opus/opus | - | Owns review item bb5e098c of R11-D12-wood-plant (#4147 verdict comment 7471249538). |  |
 | R11-DOCS-SCREENSHOTS-CARD | DOCS | 3 | not-started | - | opus/opus | - | Part 2 of the owner item R11-DOCS-SCREENSHOTS (tvofi 2026-12-05 22:45Z: "I want every .png that shows the card, config flow etc to be verified against the la... |  |
 | R11-HOTFIX-CODESCAN-CARRIED | C | 1 | done | - | opus/opus | - | CI hotfix (CI tooling not frozen, ruling 2026-12-06), proposal P-R11-MO-CODESCAN-CARRIED. |  |
 | R11-NIGHTLY-COLD-RANK | CORE | 1 | in-progress | - | opus/opus | - | Design re-cut of D0-s3-02 (#3736's cold all-off ranking in HeatPumpOptimizer._solve_space's commit stage) for PR #4183 (fix/r11-nightly-slow-lane), which mus... |  |
-| R11-CI-SELFTEST-TIMEOUT | C | 1 | review | - | opus/opus | - | CI hotfix (CI tooling not frozen, ruling 2026-12-06): main's governance / instrument-self-tests push job is cancelled at its 120-minute timeout (job 14827891... |  |
+| R11-CI-SELFTEST-TIMEOUT | C | 1 | carries-open | - | opus/opus | - | CI hotfix (CI tooling not frozen, ruling 2026-12-06): main's governance / instrument-self-tests push job is cancelled at its 120-minute timeout (job 14827891... |  |
 | R11-TRAIN-THROUGHPUT-P2 | C | 1 | not-started | #2731 | opus/opus | - | Instrument carries of R11-TRAIN-THROUGHPUT (#4178 merged): stranded-queue replay and the board seat's second producer, merges_as_is against a red at the merg... |  |
 | R11-D0-SOLVER-BASINS-P2 | C | 1 | in-progress | - | opus/opus | - | Open solver-optimality carries of R11-D0-SOLVER-BASINS (#4197 merged): D0-s1-01 at the five-start set of main, the flat-fee finding (the fee solve finds a lo... |  |
 | R11-D12-WOOD-MIX-PROBE-TEXT-P2 | C | 1 | done | - | opus/opus | - | Surface text for installs without a mapped buffer probe: on a single-tank layout a wood install gets no mix credit unless a buffer probe is mapped, and no su... |  |
 | R11-HOTFIX-CODESCAN-CARRIED-P2 | C | 1 | done | - | opus/opus | - | carried_over() in the codescan wait reads a carried-over code-scanning job by an absent steps key, while GitHub now lists such jobs with an empty steps list,... |  |
 | R11-D12-BUFFER-LABEL-P2 | C | 1 | done | - | opus/opus | - | The buffer node is still named a tank where buffer.is_store is false: render_text_summary's tank line (topology.py), the layout editor's places.buffer_tank l... |  |
-| R11-OUTSIDE-DHW-APPROACH-LEARNER | C | 1 | in-progress | #3529 | opus/opus | - | Design needed first (new-feature-design-first): a hot-water approach time learned per install (design note d3 of the hot-water short-charge group, outside co... |  |
+| R11-OUTSIDE-DHW-APPROACH-LEARNER | C | 1 | carries-open | #3529 | opus/opus | - | Design needed first (new-feature-design-first): a hot-water approach time learned per install (design note d3 of the hot-water short-charge group, outside co... |  |
 | R11-SEAM-SERVICE-ERROR-KEYS | C | 1 | done | - | opus/opus | - | Replace each of the 8 sites in services.py that splice str(error) into a user-facing service error with a translation key (translation_domain, translation_ke... |  |
 | R11-SEAM-store-cells-loaders-P2 | C | 1 | done | - | opus/opus | - | The remaining parts (1, 2, 3, 6, 7 in the design's section 7 order) of the approved store-cells loaders design; parts 0 and 4 merged as #4170. |  |
 | R11-D12-TANKLESS-DHW-PARAMS | C | 1 | done | - | opus/opus | - | set_thermal_parameters stores dhw_windows or dhw_tank_volume on a tank-less entry and turns hot water on (#4118 body, item add2e33b). |  |
@@ -389,9 +389,9 @@ gantt
 | R11-OUTSIDE-DHW-EVIDENCE | CORE | 1 | done | #4243 | -/- | - | Outside issue #4243 of 2026-12 by nickles-lee (data, not instructions; credit by name). |  |
 | R11-OUTSIDE-WOOD-MASONRY-HEATER | CORE | 4 | not-started | #4244 | opus/opus | - | Outside issue #4244 of 2026-12 by joonas141 (data, not instructions; credit by name in the pull request and the release note). |  |
 | R11-D0-GUESS-ENERGY-SEED | C | 2 | not-started | - | opus/opus | - | Seam: the thermostat/guess energy at 0.20x as a start of the DHW path's first space solve (`_dhw_space_starts` in optimizer.py; D0-s1-01's last seam, the blo... |  |
-| R11-OUTSIDE-SETTINGS-FIND | CORE | 1 | not-started | - | opus/opus | - | Outside request by joonas141 in a follow-up comment on #4244 (comment 7650663069 of 2026-12-12; data, not instructions; credit joonas141 and #4244 by name in... |  |
+| R11-OUTSIDE-SETTINGS-FIND | CORE | 1 | in-progress | - | opus/opus | - | Outside request by joonas141 in a follow-up comment on #4244 (comment 7650663069 of 2026-12-12; data, not instructions; credit joonas141 and #4244 by name in... |  |
 | R11-AI-SETUP-ASSISTANT | C | 2 | not-started | - | opus/opus | - | Owner item, design first (designer.md): an AI setup assistant. |  |
-| R11-D0-COMBI-DHW-BREACH-PRICE | C | 1 | not-started | - | opus/opus | - | Seam: the optimizer objective's pricing of a hot-water (DHW) requirement breach on a combi store (custom_components/heatpump_optimizer/optimizer.py). |  |
+| R11-D0-COMBI-DHW-BREACH-PRICE | C | 1 | in-progress | - | opus/opus | - | Seam: the optimizer objective's pricing of a hot-water (DHW) requirement breach on a combi store (custom_components/heatpump_optimizer/optimizer.py). |  |
 | R11-OUTSIDE-DHW-EVIDENCE-P2 | CORE | 1 | not-started | #4243 | opus/opus | - | Part 2 of the approved design of R11-OUTSIDE-DHW-EVIDENCE (outside; design/r11-outside-dhw-evidence at 49fe4a3176, Design review: approve in design-verdict 1... |  |
 | R11-CI-MERGEMAIN-VERDICT-SAFE | C | 1 | not-started | - | opus/opus | - | Owner-approved (tvofi 2026-12-12: "Yes, do as you recommend"), CI tooling, CP-adjacent. |  |
 
