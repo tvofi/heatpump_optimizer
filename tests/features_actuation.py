@@ -2516,9 +2516,10 @@ for _ml_name, _ml_site, _ml_modes in _ML_SITES:
     R.check(f"{_ml_name}: raised for every mode it can name", not _ml_silent, f"{_ml_silent}")
     _ml_rendered = {k: v for k, v in _ml_got.items() if isinstance(v, tuple)}
     _ml_spliced = sorted((lang, label) for label, texts in _ml_rendered.values() for lang, text in texts.items()
-                         if lang != "en" and (_ml_re.search(rf"\b{_ml_re.escape(label)}\b", text) or "<no key>" in text))
+                         if (lang != "en" and _ml_re.search(rf"\b{_ml_re.escape(label)}\b", text))
+                         or "<no key>" in text or _ml_re.search(r"\{\w+\}", text))
     R.check(f"{_ml_name}: every shipped language but en renders each mode's notice in its own words: "
-            "no English mode name, no missing text", not _ml_spliced and bool(_ml_rendered), f"{_ml_spliced}")
+            "no English mode name, no missing text, no unfilled placeholder (en included)", not _ml_spliced and bool(_ml_rendered), f"{_ml_spliced}")
     _ml_same = sorted(lang for lang in TRANSLATED_LANGS
                       if len({texts[lang] for _l, texts in _ml_rendered.values()}) != len({_l for _l, _t in _ml_rendered.values()}))
     R.check(f"{_ml_name}: each language's notice differs between any two modes", not _ml_same, f"{_ml_same}")
