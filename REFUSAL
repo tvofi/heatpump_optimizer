@@ -1,8 +1,28 @@
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item d9f1fef7: not in its brief or carries: "- zero-power-builds: the descended arms' `optimizer.py` :5909 and :492 builds (line numbers at `4582"
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item b103712d: not in its brief or carries: "- clamped-noncoil-pricing: on a clamped install the descended arms' builds are priced at the unproje"
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item 0490624e: not in its brief or carries: '- combi-off-ship: the orchestrator ruling (ALLOW, mandate 6893738184; inbox message 1 on this topic)'
-CARRY-MISSING R11-NIGHTLY-COLD-RANK body item 1baf2ca7: not in its brief or carries: '- combi-hot-water-breach: the all-off arm ships a combi plan 17.905 K under its own hot-water requir'
-CARRY-LANDED: 4 missing
-body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
-body_push: REFUSED CARRY-LANDED
-exit 4
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._optimize_with_dhw CLAMP_DROP e0af8192: disposition names no site the inventory generates (old pin '        init_base = np.clip(init_base, p_min * 0.5, p_max * 0.8)')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports BOOLOP 02bb0a69: disposition names no site the inventory generates (old pin '            if requirement is not None and dhw_trajectory:')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CLAMP_DROP 499eb4d6: disposition names no site the inventory generates (old pin '                steps = min(planned.size, req.size)')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CLAMP_DROP 557edcd3: disposition names no site the inventory generates (old pin '                        np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CMP_BOUND 979263b5: disposition names no site the inventory generates (old pin '                if steps > 0:')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports CMP_BOUND b373b301: disposition names no site the inventory generates (old pin '                planned = planned[1:] if planned.size > req.size else planned')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports GUARD_OFF 02bb0a69: disposition names no site the inventory generates (old pin '            if requirement is not None and dhw_trajectory:')
+PREDICT ledger   STALE PIN custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._publish_breach_reports GUARD_OFF 979263b5: disposition names no site the inventory generates (old pin '                if steps > 0:')
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2157 GUARD_OFF: if requirement is None or trajectory is None or len(trajecto
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2160 CMP_BOUND: planned = planned[1:] if planned.size > req.size else planne
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2161 CLAMP_DROP: steps = min(planned.size, req.size)
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2162 CLAMP_DROP: return float(np.max(np.clip(req[:steps] - planned[:steps], 0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2162 CMP_BOUND: return float(np.max(np.clip(req[:steps] - planned[:steps], 0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2162 RETURN_DEL: return float(np.max(np.clip(req[:steps] - planned[:steps], 0
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2165 CONST: _OFF_DHW_SHORTFALL_K = 0.05  #: the combi flux-exchange chec
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2171 BOOLOP: return arm == _OFF and _dhw_shortfall_k(requirement, dhw_wal
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2171 CMP_BOUND: return arm == _OFF and _dhw_shortfall_k(requirement, dhw_wal
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2171 RETURN_DEL: return arm == _OFF and _dhw_shortfall_k(requirement, dhw_wal
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2173 CONST: _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot wat
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:2197 RETURN_DEL: return None
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:5985 CLAMP_DROP: init_base = np.clip(p_max * 0.6 * _price_guess_weights(price
+PREDICT tests / mutation ADDED UNPINNED custom_components/heatpump_optimizer/optimizer.py:6030 GUARD_OFF: if _off_breaches_hot_water(arm, self._dhw_requirement, walk[
+CI PREDICT: a STALE PIN's file under tests/mutation_ledger/ is deleted by hand; `mutation-autofix` never drops one, and pins the edited line afresh once it is gone
+CI PREDICT: 14 unpinned site(s) the diff adds -- a warning; the body owes each a line under ## Unpinned sites
+CI PREDICT: 8 predicted red(s) on ledger against dc0facbae733 -- repair before the handoff; the lines above name each arm's repair
+body_push: the predictor refuses this head (above); repair it, push the code, then the body
+body_push: REFUSED PREDICTOR
+exit 1
