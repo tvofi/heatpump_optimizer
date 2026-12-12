@@ -23,6 +23,7 @@ Worktrees in flight (a crashed seat restarts from its branch and note, never fro
 - R11-CI-NIGHTLY-HA-TYPED (stage in-progress, branch `fix/r11-ci-nightly-ha-typed`): `git fetch origin fix/r11-ci-nightly-ha-typed && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-METER-STANDBY-RESIDUAL (stage in-progress, branch `fix/r11-d12-meter-standby-residual`): `git fetch origin fix/r11-d12-meter-standby-residual && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-NIGHTLY-COLD-RANK (stage in-progress, branch `fix/r11-nightly-slow-lane`): `git fetch origin fix/r11-nightly-slow-lane && git worktree add --detach $SEAT/wt FETCH_HEAD`
+- R11-TRAIN-THROUGHPUT-P2 (stage in-progress): no branch pushed yet, so nothing to fetch
 - R11-D0-SOLVER-BASINS-P2 (stage in-progress, branch `fix/r11-d0-solver-basins-p2-optc-r2`): `git fetch origin fix/r11-d0-solver-basins-p2-optc-r2 && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-D12-TWOZONE-NO-LOWER-LEARNER (stage in-progress, branch `fix/r11-d12-twozone-no-lower-learner`): `git fetch origin fix/r11-d12-twozone-no-lower-learner && git worktree add --detach $SEAT/wt FETCH_HEAD`
 - R11-OUTSIDE-SLAB-STATE-KEPT (stage in-progress, branch `fix/r11-outside-slab-state-kept`): `git fetch origin fix/r11-outside-slab-state-kept && git worktree add --detach $SEAT/wt FETCH_HEAD`
