@@ -16,3 +16,4 @@
 1796978798 DONE verdict merge 381e25c576 (pending-ci: gate) pushed to probe/rev-4155-56e244d9 at 16bd024c61
 1797080561 HB alive
 1797080643 CKPT delta read; verifying da/fi/nb fix snapshot e7a90d0b7313
+1797081062 CKPT mutant killed, claims ok; waiting CI snapshot 03afb28d58b9
