@@ -11,3 +11,4 @@
 1797075429 HB alive
 1797076484 CKPT merged PR live head 9e483860 (bot main merge) into e328f958 -> 1dff68fc; re-running mutant proof snapshot 619728355802
 1797077166 CKPT mutant proof re-run at 6006 in progress snapshot a3e9766bebc8
+1797077757 DONE handed off 1dff68fc (way b: seam measured, seed reverted; carry question in body), body 126803bc
