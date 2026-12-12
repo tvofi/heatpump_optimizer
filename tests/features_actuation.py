@@ -2590,8 +2590,10 @@ for _rb_d in ("ssssssss", "dddddddd"):
 # The window's other ends: removal and disable at once, an unload with no setup at the expiry.
 _rb_rm, _rb_dis, _rb_exp, _rb_held = (_rb_run("dddddddd", kind=k) for k in ("remove", "disable", "expire", "unload"))
 R.check(
-    f"ruling B: a removal hands the row back at once ({_RB_HD}, the configured 50) and leaves no timer",
-    not isinstance(_rb_rm, BaseException) and _rb_rm[2] == (_RB_HD, "50") and _rb_rm[4] == [],
+    f"ruling B: a removal hands the row back at once ({_RB_HD}, the configured 50), leaves no timer and drops "
+    "the entry's off-restore record",
+    not isinstance(_rb_rm, BaseException) and _rb_rm[2] == (_RB_HD, "50") and _rb_rm[4] == []
+    and f"heatpump_optimizer_{_rb_rm[5]}_off_restore" not in _rb_storage._DISK,
     f"{_rb_rm!r}",
 )
 R.check(
