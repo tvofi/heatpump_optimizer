@@ -3372,6 +3372,48 @@ R.check(
     f"placeholders={getattr(_tk_action, 'translation_placeholders', None)!r} str={str(_tk_action)!r}",
 )
 
+import json as _tk_json  # noqa: E402
+from pathlib import Path as _TkPath  # noqa: E402
+# simulate_plan, one row per error answer async_simulate can give: each is
+# refused with a key every shipped catalogue holds, so no answer carrying an
+# error reaches the card, whose result branch would show it raw (#3798). The
+# empty-text row is a solve failure whose exception has no message.
+_TK_SIM_ROWS = (
+    ({"error": "invalid_windows: ab", "error_reason": "invalid_time", "error_token": "ab"},
+     ("windows_invalid_time", {"token": "ab"})),
+    ({"error": "no_plan"}, ("simulate_plan_no_plan", _tk_ids)),
+    ({"error": "no_prices"}, ("simulate_plan_no_prices", _tk_ids)),
+    ({"error": "invalid_wood_slots"}, ("simulate_plan_invalid_wood_slots", _tk_ids)),
+    ({"error": "wood_fuel_not_ready"}, ("simulate_plan_wood_fuel_not_ready", _tk_ids)),
+    ({"error": "solver blew up: tk-planted"}, ("simulate_plan_failed", _tk_ids)),
+    ({"error": ""}, ("simulate_plan_failed", _tk_ids)),
+)
+# Every catalogue the translations directory ships, never a list kept here.
+_tk_catalogues = {
+    _tk_p.stem: _tk_json.loads(_tk_p.read_text(encoding="utf-8"))["exceptions"]
+    for _tk_p in sorted((_TkPath(_tk_services.__file__).parent / "translations").glob("*.json"))
+}
+R.check("simulate_plan rows read every shipped catalogue", len(_tk_catalogues) >= 6,
+        ",".join(_tk_catalogues))
+for _tk_answer, _tk_want in _TK_SIM_ROWS + (({"cost_delta": 1.5}, None),):
+    async def _tk_sim(overrides, steady=False, _a=_tk_answer):
+        return {**_a, "rate_limited": False}
+    _tk_coord.async_simulate = _tk_sim
+    try:
+        _tk_got = _tk_refusal("simulate_plan", {})
+    finally:
+        del _tk_coord.async_simulate
+    if _tk_want is None:  # null control: an accepted answer is returned as it came
+        _tk_ok = _tk_got == ("returned", {"results": {_tk_entry.entry_id: {
+            "cost_delta": 1.5, "rate_limited": False}}})
+    else:
+        _tk_ok = _tk_got == _tk_want and all(_tk_want[0] in _c for _c in _tk_catalogues.values())
+    R.check(
+        f"simulate_plan answers {_tk_answer!r} as {_tk_want and _tk_want[0]!r}, a key every shipped "
+        "catalogue translates, never an answer the card would show raw (#3798)",
+        _tk_ok, f"got {_tk_got!r} want {_tk_want!r}",
+    )
+
 R.section("R11-MUTPIN-name-match: the name matcher's guards and bounds")
 # Each guard and bound of name_match.py read at the input that separates it
 # from its mutant. A call that raises is reported as a value, so a broken
@@ -3663,6 +3705,68 @@ R.check(
     f"({_pt_buf_n} rows, both store answers reached)",
     _pt_buf_n == 24 and not _pt_buf_bad and {st for _, st in _pt_stores} == {False, True},
     f"{_pt_buf_bad[:4]} stores={sorted(_pt_stores)}",
+)
+
+# Every published row naming a slot names it as the setup diagram does: the
+# sensor advisor's candidates and the gap ranking's rows carry a label the
+# card shows (R11-D12-BUFFER-LABEL-P2). The census drives each publisher over
+# buffer size x valve x zones x lower emitter answer x language. A slot the
+# diagram does not draw (one zone's floor-loop return) keeps its _SLOTS title.
+# Preconditions: every row reached both role-named probes in both answers, so
+# a publisher that stops offering one refuses here. The functions reading a
+# title out of _SLOTS are the ones this census drives (rank_sensor_advisor
+# through _slot_labels), so a new reader refuses here too.
+import ast as _pt_ast  # noqa: E402
+_pt_title_readers = sorted(
+    _f.name for _f in _pt_ast.walk(_pt_ast.parse(open(_pt_topo.__file__, encoding="utf-8").read()))
+    if isinstance(_f, _pt_ast.FunctionDef) and any(
+        isinstance(_c, _pt_ast.comprehension) and getattr(_c.iter, "id", None) == "_SLOTS"
+        and isinstance(_c.target, _pt_ast.Tuple) and not _c.target.elts[2].id.startswith("_")
+        for _c in _pt_ast.walk(_f)))
+R.check("slot names: the functions reading a slot title from _SLOTS are the census's",
+        _pt_title_readers == ["_slot_labels", "describe_setup", "rank_sensor_gaps"],
+        str(_pt_title_readers))
+_pt_role_keys = (_pt_const.CONF_BUFFER_TANK_TEMP_ENTITY, _pt_const.CONF_FLOOR_RETURN_TEMP_ENTITY)
+_pt_loop_want = {
+    "en": ("Floor loop return", "Radiator loop return"),
+    "sv": ("Golvslingans retur", "Radiatorkretsens retur"),
+    "de": ("Fußbodenkreis-Rücklauf", "Heizkörperkreis-Rücklauf"),
+}
+_pt_pub_bad, _pt_pub_n, _pt_pub_seen = [], 0, set()
+for _pt_vol in (20.0, 750.0):
+    for _pt_valve in ("none", "manual"):
+        for _pt_two in ("off", "on"):
+            for _pt_lo in (None, "floor", "radiators"):
+                for _pt_lang, _pt_w in _pt_buf_want.items():
+                    _pt_cfg = {"buffer_tank_volume": _pt_vol, "mixing_valve_mode": _pt_valve,
+                               _pt_const.CONF_TWO_ZONE_MODE: _pt_two}
+                    if _pt_lo is not None:
+                        _pt_cfg[_pt_const.CONF_LOWER_EMITTER] = _pt_lo
+                    _pt_d = _pt_topo.describe_setup(_pt_cfg, _pt_lang)
+                    _pt_store = _pt_d["buffer"]["is_store"]
+                    _pt_radiator = _pt_two == "on" and _pt_lo == "radiators"
+                    _pt_want = {k: _pt_topo._tr(lab, _pt_lang) for k, _p, lab, _dm, _c in _pt_topo._SLOTS}
+                    _pt_want.update({s["key"]: s["label"] for s in _pt_d["slots"]})
+                    _pt_rows = [("advisor", r) for r in
+                                _pt_topo.rank_sensor_advisor(_pt_cfg, language=_pt_lang)["candidates"]]
+                    _pt_rows += [("gaps", r) for r in _pt_d["sensor_gaps"]]
+                    _pt_pub_n += 1
+                    for _pt_src, _pt_r in _pt_rows:
+                        if _pt_r["label"] != _pt_want.get(_pt_r["key"], _pt_r["key"]):
+                            _pt_pub_bad.append((_pt_src, _pt_r["key"], _pt_r["label"], _pt_vol,
+                                                _pt_valve, _pt_two, _pt_lo, _pt_lang))
+                        if _pt_r["key"] == _pt_role_keys[0]:
+                            _pt_pub_seen.add(("buffer", _pt_store, _pt_r["label"]
+                                              == _pt_w[0 if not _pt_store else 1]))
+                        if _pt_r["key"] == _pt_role_keys[1]:
+                            _pt_pub_seen.add(("loop", _pt_radiator, _pt_r["label"]
+                                              == _pt_loop_want[_pt_lang][_pt_radiator]))
+R.check(
+    f"slot names: the advisor and gap rows name each slot as the diagram does ({_pt_pub_n} rows)",
+    _pt_pub_n == 72 and not _pt_pub_bad
+    and _pt_pub_seen == {("buffer", False, True), ("buffer", True, True),
+                         ("loop", False, True), ("loop", True, True)},
+    f"{_pt_pub_bad[:4]} seen={sorted(_pt_pub_seen)}",
 )
 
 

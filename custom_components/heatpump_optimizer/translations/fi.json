@@ -529,8 +529,32 @@
     "system_identification_disabled": {
       "message": "Järjestelmän tunnistus on pois päältä kohteelle {entry_ids}: ota asetuksissa käyttöön \"Salli kertaluonteinen mittauskoe\" virittääksesi sen"
     },
-    "system_identification_not_armed": {
-      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: {reason}"
+    "system_identification_not_armed_running": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: koe on jo viritetty tai käynnissä"
+    },
+    "system_identification_not_armed_sweep_no_flow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: ei ole mitattua menoveden asetusarvoa, jolla pyyhkäistä"
+    },
+    "system_identification_not_armed_sweep_narrow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: määritetty tehoalue on liian kapea pyyhkäisyyn"
+    },
+    "system_identification_not_armed_slab_unconfigured": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: lattialaatan vakioita ei ole määritetty; laatan kahden tilan sovitusta ei voi alustaa tässä laitoksessa"
+    },
+    "system_identification_not_armed_cannot_arm": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: koetta ei voi virittää nyt"
+    },
+    "system_identification_not_armed_converged_no_flow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: talo on jo opittu, eikä ole mitattua menoveden asetusarvoa, jolla kattoa voisi koetella"
+    },
+    "system_identification_not_armed_fit_recent_no_flow": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: ajettiin {fit_days} päivää sitten; odotetaan {fit_min_days} päivän vähimmäisaikaa, eikä ole mitattua menoveden asetusarvoa, jolla kattoa voisi koetella"
+    },
+    "system_identification_not_armed_converged_probe_recent": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: talo on jo opittu; kattokoe ajettiin {probe_days} päivää sitten, odotetaan {probe_min_days} päivän vähimmäisaikaa"
+    },
+    "system_identification_not_armed_fit_recent_probe_recent": {
+      "message": "Järjestelmän tunnistusta ei viritetty kohteelle {entry_ids}: ajettiin {fit_days} päivää sitten; odotetaan {fit_min_days} päivän vähimmäisaikaa; kattokoe ajettiin {probe_days} päivää sitten, odotetaan {probe_min_days} päivän vähimmäisaikaa"
     },
     "simulate_plan_failed": {
       "message": "Mitä jos -simulaatiota ei voitu ajaa kohteelle {entry_ids}"
@@ -1372,6 +1396,7 @@
           "heat_pump_fault_text_entities": "Vikateksti",
           "fault_hold": "Vikalukitus",
           "heat_pump_backup_heater_entity": "Tilalämmityksen lisälämmitin",
+          "heat_pump_duty_entity": "Käynnissä oleva toiminto",
           "heat_pump_dhw_booster_entity": "Käyttövesivaraajan tehostin",
           "heat_pump_capacity_limited_entity": "Kapasiteetti rajoitettu (yötila)",
           "heat_pump_supply_temp_entity": "Menoveden lämpötila",
@@ -1392,6 +1417,7 @@
           "heat_pump_fault_text_entities": "Valinnainen. Enintään 4 entiteettiä, joiden tila on pumpun vikakuvaus: OK tai pilkuilla erotettu koodiluettelo, kuten \"E5, P3\" - Tuya-integraation Fault Description tai GCHV Modbus -paketin neljä HP Alarm -bittikarttaanturia. Kunkin vian koodit, alku ja loppu säilytetään viimeisen 200 vian ajalta ja ne näkyvät kohdassa Lataa diagnostiikkatiedot. Mikä tahansa muu teksti kuin OK, normal tai joutosana tallennetaan koodina entiteetistä riippumatta, joten valitse vikakuvaus eikä tila-anturia.",
           "fault_hold": "Oletuksena päällä. Kun yllä oleva vikahälytys on ollut päällä 10 minuuttia, optimoija lakkaa muuttamasta lämpöpumpun tilaa, asetusarvoja, kompressorin taajuutta ja lämmityskäyrän siirtymää, ei koskaan sammuta sitä ja nostaa korjausilmoituksen, kunnes hälytys poistuu; suunnitelmaa tehdään edelleen. Lyhyet itsestään poistuvat viat eivät muuta mitään. Vikaentiteetti, joka ilmoittaa myös ei-estäviä varoituksia, pitää myös: kytke tämä pois jatkaaksesi kirjoittamista niiden läpi.",
           "heat_pump_backup_heater_entity": "Valinnainen. Päällä, kun pumpun oma sähköinen lisälämmitin toimii tilalämmityspiirissä. Mittarin resistiiviset kilowatit eivät ole kompressorin tehottomuutta, joten tämän ollessa päällä optimoija lakkaa lukemasta mittaria hyötysuhdemittauksena. Lämpö lasketaan silti: se on todellista lämpöä taloon, ja talon oppijat jatkavat toimintaansa. Hyödyllinen lähinnä, jos pumppusi ei julkaise tehomittaria, jolloin vastusta ei muuten voi huomata lainkaan.",
+          "heat_pump_duty_entity": "Valinnainen. Pumpun toimintatila-anturi, joka kertoo, mitä tehtävää pumppu hoitaa juuri nyt: lämmitys, lämmin vesi (hot_water), sulatus tai lepo (no_request). Jätä tyhjäksi, jos pumpussasi ei ole sellaista. Kun Pumpun toimintatilan ohjaus on Ohjaus-asennossa ja lämmintä vettä on suunniteltu, pumpun itse aloittama käyttövesilataus saa jatkua lyhimmän käyttövesijakson ajan sen sijaan, että seuraava lämmityksen kirjoitus katkaisisi sen, ja se päättyy heti, kun tämä anturi lakkaa näyttämästä lämmintä vettä.",
           "heat_pump_dhw_booster_entity": "Valinnainen. Päällä, kun käyttövesivaraajan sähkövastus on käynnissä. Käsitellään samoin kuin yllä oleva lisälämmitin, ja aina kun se kytkeytyy päälle, se tallennetaan myös lämpimän veden pelastuksena - jos niitä tulee toistuvasti ja olet ottanut käyttöön upotusvastuksen palautteen asetuksen, suunnitelma alkaa lämmittää varaajaa hieman aiemmin sen sijaan, että maksaisi erotuksesta vastushintoja.",
           "heat_pump_capacity_limited_entity": "Valinnainen. Päällä, kun pumppu toimii alennetulla kompressorin nopeudella, jota useimmat yksiköt kutsuvat yötilaksi tai hiljaiseksi tilaksi. Sen silloin ottama ja tuottama teho ei ole sitä, mitä se tekisi rajoittamatta, joten optimoija lakkaa oppimasta hyötysuhdetta ja kapasiteettia näiltä jaksoilta. Se käyttää edelleen mitattua tehoa kustannus- ja lämpölaskentaan, koska nopeusrajoitettu kompressori ottaa silti täsmälleen sen, mitä mittari sanoo.",
           "heat_pump_supply_temp_entity": "Valinnainen. Veden lämpötila, jota pumppu lähettää lämmitysjärjestelmään. Optimoija lukee sen ja oppii, kuinka kaukana järjestelmäsi on omasta säätökäyrästään, esimerkiksi mallin käyrää jyrkemmäksi asetettu käyrä. Yksinään se poikkeama vain tallennetaan. Se muuttaa suunnitelmia ja kustannuksia vain, kun lämmitysjärjestelmäsivun \"Hinnoittele menoveden lämpötilan nosto\" on päällä; muuten opittu hyötysuhde imee silti kuumemman veden työntämisen lisätyön. Hyödyllisin järjestelmässä ilman puskurivaraajaa, jossa pumppu syöttää patterit tai lattiapiirit suoraan.",

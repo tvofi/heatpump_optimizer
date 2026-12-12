@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_learning.py:UnflaggedCharge._joins RETURN_DEL d1bb532f",
+  "killed_by": "tests/features_inputs.py",
+  "old": "        return self.charged or heat.dhw_kwh > 0.0 or hours - self.held[0].dt_h <= DHW_CHARGE_SETTLE_HOURS",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=4."
+}

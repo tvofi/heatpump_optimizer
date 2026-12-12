@@ -4745,6 +4745,7 @@
    "dev/audit/rounds/round10/D6/flow_claims.py",
    "dev/audit/rounds/round10/D8/verify_indep_active_now.py",
    "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
+   "dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py",
    "dev/audit/rounds/round3/D0/arms_decomposition.py",
    "dev/audit/rounds/round3/D0/budget_slack.py",
    "dev/audit/rounds/round3/D0/coopt_gate.py",
@@ -6429,6 +6430,7 @@
    "dev/audit/harnesses/r11_dead_state_mutants.sh",
    "dev/audit/harnesses/r11_denominator_planted.py",
    "dev/audit/harnesses/r11_dhw_seeds_sweep.py",
+   "dev/audit/harnesses/r11_dhw_unflagged_charge_heat.py",
    "dev/audit/harnesses/r11_fabric_alpha_tie.py",
    "dev/audit/harnesses/r11_fast_shards_balance.py",
    "dev/audit/harnesses/r11_fast_shards_mutants.py",
@@ -7818,7 +7820,7 @@
   },
   "tests/backtest.py": {
    "rc": 0,
-   "seconds": 201.1
+   "seconds": 90.4
   },
   "tests/block_duty.py": {
    "rc": 0,
@@ -7830,7 +7832,7 @@
   },
   "tests/boost_duration.py": {
    "rc": 0,
-   "seconds": 2.0
+   "seconds": 1.7
   },
   "tests/card.mjs": {
    "rc": 0,
@@ -7838,7 +7840,7 @@
   },
   "tests/card_drift.mjs": {
    "rc": 0,
-   "seconds": 10.6
+   "seconds": 4.3
   },
   "tests/config_flow_steps.py": {
    "rc": 0,
@@ -7850,7 +7852,7 @@
   },
   "tests/debug_collect.py": {
    "rc": 0,
-   "seconds": 3.2
+   "seconds": 1.4
   },
   "tests/deployment_shape.py": {
    "rc": 0,
@@ -7878,7 +7880,7 @@
   },
   "tests/features.py": {
    "rc": 0,
-   "seconds": 923.3
+   "seconds": 2891.4
   },
   "tests/features_actuation.py": {
    "rc": 0,
@@ -7886,11 +7888,11 @@
   },
   "tests/features_cycle.py": {
    "rc": 0,
-   "seconds": 1.5
+   "seconds": 1.6
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 18.2
+   "seconds": 45.7
   },
   "tests/features_model.py": {
    "rc": 0,
@@ -7898,7 +7900,7 @@
   },
   "tests/features_plan.py": {
    "rc": 0,
-   "seconds": 333.8
+   "seconds": 518.3
   },
   "tests/features_surface.py": {
    "rc": 0,
@@ -7914,11 +7916,11 @@
   },
   "tests/golden.py": {
    "rc": 0,
-   "seconds": 1.1
+   "seconds": 0.5
   },
   "tests/guard_pins.py": {
    "rc": 0,
-   "seconds": 29.9
+   "seconds": 27.8
   },
   "tests/ha_contract.py": {
    "rc": 0,
@@ -7930,7 +7932,7 @@
   },
   "tests/layout.py": {
    "rc": 0,
-   "seconds": 22.7
+   "seconds": 11.1
   },
   "tests/manual_plan.py": {
    "rc": 0,
@@ -7946,11 +7948,11 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 136.2
+   "seconds": 296.2
   },
   "tests/plan_view.py": {
    "rc": 0,
-   "seconds": 2.3
+   "seconds": 1.1
   },
   "tests/solar_alignment.py": {
    "rc": 0,
@@ -7962,11 +7964,11 @@
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 51.2
+   "seconds": 46.9
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.6
+   "seconds": 0.8
   },
   "tests/validate.py": {
    "rc": 0,

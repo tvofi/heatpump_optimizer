@@ -147,6 +147,7 @@ CONF_HOUSE_POWER_ENTITY: Final = "house_power_entity"
 #     below, which only ``fault_log.py`` reads.
 CONF_HEAT_PUMP_MODE_ENTITY: Final = "heat_pump_mode_entity"
 CONF_HEAT_PUMP_DEFROST_ENTITY: Final = "heat_pump_defrost_entity"
+CONF_HEAT_PUMP_DUTY_ENTITY: Final = "heat_pump_duty_entity"  # the duty under way, ``pump_mode.served_duty``
 CONF_HEAT_PUMP_ONLINE_ENTITY: Final = "heat_pump_online_entity"
 CONF_HEAT_PUMP_FAULT_ENTITY: Final = "heat_pump_fault_entity"
 #: The pump's fault-description entities (R11-OWNER-FAULT-TEXT): 1 to
@@ -1880,6 +1881,7 @@ INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_FAULT_ENTITY] = 60.0
 # buying no heat. Matched to the power meter's horizon — it is the same kind
 # of fast signal, read on the same cycle.
 INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_DEFROST_ENTITY] = 30.0
+INPUT_MAX_AGE_MINUTES[CONF_HEAT_PUMP_DUTY_ENTITY] = 30.0  # as fast as defrost; stale reads as no duty
 # Online is a liveness signal, so an old one is worth nothing by definition.
 # Note what this horizon does NOT do: in cloud mode a pump that has dropped
 # off the network still produces a *fresh* online entity saying "off",
@@ -1982,6 +1984,10 @@ INPUT_PLAUSIBLE_RANGE_C: Final = {
     CONF_SPACE_SETPOINT_HIGH_LIMIT_ENTITY: WATER_RANGE_C,
     CONF_EXTERNAL_HEAT_ENTITY: FLUE_RANGE_C,
 }
+#: Slots offered for a quantity other than a temperature. Their window gates
+#: a temperature or a unitless reading only. A boiler power sensor at 12000 W
+#: in the external-heat slot is a reading, not a fault code (#4001).
+INPUT_RANGE_TEMPERATURE_ONLY: Final = frozenset({CONF_EXTERNAL_HEAT_ENTITY})
 
 
 # --- Entity families (N-name-sort barrier, #1760) ---------------------------
