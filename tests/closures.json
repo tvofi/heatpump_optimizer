@@ -7893,7 +7893,7 @@
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 46.2
+   "seconds": 39.3
   },
   "tests/features_model.py": {
    "rc": 0,
@@ -7929,7 +7929,7 @@
   },
   "tests/harness_headers.py": {
    "rc": 0,
-   "seconds": 448.0
+   "seconds": 473.2
   },
   "tests/layout.py": {
    "rc": 0,
@@ -7949,7 +7949,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 290.7
+   "seconds": 296.2
   },
   "tests/plan_view.py": {
    "rc": 0,
@@ -7961,11 +7961,11 @@
   },
   "tests/stress.py": {
    "rc": 0,
-   "seconds": 1756.8
+   "seconds": 1895.4
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 46.9
+   "seconds": 59.1
   },
   "tests/typing_ruler.py": {
    "rc": 0,
