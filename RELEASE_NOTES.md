@@ -1,3 +1,26 @@
+## v10.4.1
+
+**Patch stamp: 8 merges since v10.4.0: a hot-water charge the pump starts after a restart is no longer cut by the first heating write, the hot-water draw learner books each charge episode by the heat counter, the lower setpoint stays within the maximum temperature, and a refused what-if never shows server English.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4223 A hot-water charge the pump started on its own after a restart is no longer cut by the first plan's heating write (#3529). A new optional input, *Duty under way*, takes the pump's operating-state sensor; with *Pump duty control* at Control and hot water planned, such a charge is kept for the shortest hot-water leg and ends as soon as the sensor leaves hot water. Installs without the sensor behave as before.
+- #4173 The hot-water draw learner books each charge episode's draw by the heat counter's energy balance, so the start dip of a charge the plan never flagged is no longer learned as a draw (#3769). Without a heat counter that sees hot water it books as before.
+- #4148 On two-zone plants the published lower-zone setpoint (`lower_floor_setpoint`) no longer reads up to 1.0 K above the configured maximum temperature; both zones map the one power schedule onto the minimum-to-maximum range. Display only: the plan and the values written to the pump do not change.
+- #4237 A refused what-if simulation never shows the server's English text in the card (#3798); a solve failure with no message is refused like every other solve failure, in the user's language.
+
+### Documentation
+
+- #4246 `docs/configuration.md` gains *A mode select you built yourself*: how a mode `select` built in ESPHome or a template is read today (part 1 of 2 for #4243).
+
+### Evidence, tests and tooling
+
+- #4241 The dependency graph is submitted on the daily run too, after its check, so a lost push event costs at most one red check.
+- #4231 Every mutation site in `comfort_band.py` is killed and pinned by boundary tests.
+- #4245 The owner replay CPU budget is re-derived over the two solver changes that raised it, and the replay job's time limit moves to 79 minutes.
+
 ## v10.4.0
 
 **Minor stamp: 3 merges since v10.3.1: the optimizer carries a priced second heat source (the first part of the hybrid-source request, #4001), a refused system-identification cause shown in the user's language, and the feature tests back under their frozen size.**
