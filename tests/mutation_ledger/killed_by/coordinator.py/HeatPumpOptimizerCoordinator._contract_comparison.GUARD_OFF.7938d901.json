@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._contract_comparison GUARD_OFF 7938d901",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if fee_line[\"sek\"]:",
+  "reason": "Recorded by the R11-SEAM-cycle-reporting-p2 fixer (tests/guard_pins.py, whole script): GUARD_OFF (`if False:`) took it from rc=0 failed=0 to rc=1 failed=1 (D3-wave 6aeb83e5435c9cac)."
+}

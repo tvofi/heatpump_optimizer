@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:close CMP_BOUND d741835d",
+  "killed_by": "tests/block_duty.py",
+  "old": "                            if 0.0 <= s < PLAN_STEP_MINUTES * 60]",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`if 0.0 < s < PLAN_STEP_MINUTES * 60]`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1. Each of the 2 sites under this anchor was killed."
+}

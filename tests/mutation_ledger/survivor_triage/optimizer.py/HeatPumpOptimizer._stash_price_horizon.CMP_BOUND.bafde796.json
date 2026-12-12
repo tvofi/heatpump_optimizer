@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._stash_price_horizon CMP_BOUND bafde796",
+  "old": "        if pv_surplus.size < n_steps:",
+  "reason": "Alive in the 2026-12-02 01:05 UTC nightly's mutation-ledger shards (run 46784374957, every driver whose closure holds the file) and re-driven at 7c9ffb60 by `mutation_table.py --anchor` against tests/guard_pins.py. `pv_surplus.size <= n_steps` differs only at size == n_steps, where the branch concatenates `np.zeros(0)`: the same values in the same float dtype (`np.asarray(..., dtype=float)` two lines up). The one difference is that `self._pv_surplus` becomes a copy instead of a slice of the caller's array, so a value read through it differs only if the caller writes its own array during the solve.",
+  "verdict": "equivalent"
+}

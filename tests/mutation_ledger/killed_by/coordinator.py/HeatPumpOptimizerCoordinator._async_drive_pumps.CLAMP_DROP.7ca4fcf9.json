@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._async_drive_pumps CLAMP_DROP 7ca4fcf9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                    idx = int(max(0.0, since0 / 3600.0 / dt_hours))",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`idx = int((0.0))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

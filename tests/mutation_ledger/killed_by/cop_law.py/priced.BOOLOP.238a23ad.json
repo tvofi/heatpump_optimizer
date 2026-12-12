@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/cop_law.py:priced BOOLOP 238a23ad",
+  "killed_by": "tests/features_model.py",
+  "old": "    if params.defrost_derate is not None and not params.cop_map.includes_defrost:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if params.defrost_derate is not None or not params.cop_map.includes_defrost:`) took tests/features_model.py from rc=0 failed=0 to rc=1 failed=1."
+}

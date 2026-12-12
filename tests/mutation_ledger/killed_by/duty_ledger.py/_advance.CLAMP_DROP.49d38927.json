@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_ledger.py:_advance CLAMP_DROP 49d38927",
+  "killed_by": "tests/block_duty.py",
+  "old": "    span = max(0.0, utc_elapsed_seconds(until, row[\"last\"]))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`span = (0.0)`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=2."
+}

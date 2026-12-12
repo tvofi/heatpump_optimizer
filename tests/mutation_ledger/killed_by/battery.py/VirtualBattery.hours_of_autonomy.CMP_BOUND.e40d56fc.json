@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/battery.py:VirtualBattery.hours_of_autonomy CMP_BOUND e40d56fc",
+  "killed_by": "tests/features_plan.py",
+  "old": "        if rate <= 1e-6:",
+  "reason": "R11-MUTPIN-battery: `mutant_run.py --spec` CMP_BOUND (`if rate < 1e-6:`) at battery.py:136 KILLED by tests/features_plan.py (section `R11-MUTPIN-battery`) and SURVIVED by the same script at the merge base 3f27f27d60; NULL mutant SURVIVED at both ends."
+}

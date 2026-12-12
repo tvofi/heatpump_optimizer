@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._stash_price_horizon BOOLOP 99240c85",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if price_sigma is not None and self.config.price_risk_lambda > 0.0:",
+  "reason": "Recorded by `mutation_table.py --anchor`: BOOLOP (`if price_sigma is not None or self.config.price_risk_lambda > 0.0:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/store.py:_number CMP_BOUND f034b800",
+  "killed_by": "tests/debug_collect.py",
+  "old": "        and math.isfinite(value) and domain.lo <= value <= domain.hi",
+  "reason": "Recorded by `mutation_table.py --drain`: CMP_BOUND (`and math.isfinite(value) and domain.lo < value <= domain.hi`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=4. Each of the 2 sites under this anchor was killed."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/name_match.py:matches CMP_BOUND 1a9c0b53",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if best >= threshold and best - runner_up >= margin:",
+  "reason": "Recorded by the R11-MUTPIN-name-match fixer with tools/audit/seat/mutant_run.py --spec, its command tests/features_surface.py: CMP_BOUND (`if best > threshold and best - runner_up >= margin:`; `if best >= threshold and best - runner_up > margin:`) KILLED at the pinning head and SURVIVED at its base 3f27f27d60, which has no name_match span in that script, NULL surviving at both; the killing check, in the span R11-MUTPIN-name-match: a best score exactly on the threshold suggests (the threshold bound) and a lead over the runner-up exactly the margin suggests (the margin bound)."
+}

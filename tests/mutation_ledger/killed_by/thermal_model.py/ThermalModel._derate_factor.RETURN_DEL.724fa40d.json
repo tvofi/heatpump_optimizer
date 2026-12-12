@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:ThermalModel._derate_factor RETURN_DEL 724fa40d",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return float(self.params.defrost_derate.factor(outdoor_temp, humidity))",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

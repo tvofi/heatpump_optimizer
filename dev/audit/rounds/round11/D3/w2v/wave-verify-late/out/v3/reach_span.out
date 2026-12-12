@@ -1,0 +1,8 @@
+ARM baseline
+RESULT tie_zone_at_target (0.0, 0.0, 0.0, -0.007570316466397295, 0.58)
+RESULT null_zone_below_target (0.04666666666666733, 0.0, 0.0, -0.007570316466397295, 0.58)
+
+ARM 6fa8436f09ad7e06
+RESULT tie_zone_at_target EXC ZeroDivisionError
+RESULT null_zone_below_target (0.04666666666666733, 0.0, 0.0, -0.007570316466397295, 0.58)
+

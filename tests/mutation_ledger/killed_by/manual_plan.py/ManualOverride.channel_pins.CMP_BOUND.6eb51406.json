@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/manual_plan.py:ManualOverride.channel_pins CMP_BOUND 6eb51406",
+  "killed_by": "tests/manual_plan.py",
+  "old": "                if len(step_starts) > 1",
+  "reason": "R11-MUTPIN-manual-plan: CMP_BOUND (`>` to `>=`) is killed by tests/manual_plan.py test_boundaries, check \"a one-step horizon gets one pin, forced off\"; proven by tools/audit/seat/mutant_run.py --spec (NULL survived; SURVIVED at 5e31b97e31 before the check, KILLED after)."
+}

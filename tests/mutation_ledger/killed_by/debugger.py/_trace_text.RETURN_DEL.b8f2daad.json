@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/debugger.py:_trace_text RETURN_DEL b8f2daad",
+  "killed_by": "tests/debug_collect.py",
+  "old": "    return text if ok else TRACE_GAP",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/debug_collect.py from rc=0 failed=0 to rc=1 failed=6."
+}

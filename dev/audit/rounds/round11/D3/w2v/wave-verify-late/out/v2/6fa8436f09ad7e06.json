@@ -1,0 +1,152 @@
+{
+ "key": "6fa8436f09ad7e06",
+ "line": 2906,
+ "fn": "wood",
+ "mutant": {
+  "kind": "CLAMP_DROP",
+  "file": "custom_components/heatpump_optimizer/thermal_model.py",
+  "line": 2906,
+  "old": "        span = max(flow_set - floor_temp, 1e-6)",
+  "new": "        span = (flow_set - floor_temp)",
+  "anchor": "custom_components/heatpump_optimizer/thermal_model.py:wood_share CLAMP_DROP cbb7802c"
+ },
+ "n_rows": 8006,
+ "n_in_domain": 3068,
+ "n_differing": 734,
+ "n_differing_in_domain": 3,
+ "n_differing_out_of_domain": 731,
+ "constructed": [
+  [
+   "span0_30.0",
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ],
+  [
+   "span0vec_30.0",
+   [
+    "0.0",
+    "1.0"
+   ],
+   [
+    "0.0",
+    "1.0"
+   ]
+  ],
+  [
+   "span0_35.0",
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ],
+  [
+   "span0vec_35.0",
+   [
+    "0.0",
+    "1.0"
+   ],
+   [
+    "0.0",
+    "1.0"
+   ]
+  ],
+  [
+   "span0_42.5",
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ],
+  [
+   "span0vec_42.5",
+   [
+    "0.0",
+    "1.0"
+   ],
+   [
+    "0.0",
+    "1.0"
+   ]
+  ]
+ ],
+ "first_diffs": [
+  [
+   "rand18",
+   false,
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ],
+  [
+   "rand22",
+   false,
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ],
+  [
+   "rand27",
+   false,
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ],
+  [
+   "rand34",
+   false,
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ],
+  [
+   "rand35",
+   false,
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ],
+  [
+   "rand36",
+   false,
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ],
+  [
+   "rand38",
+   false,
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ],
+  [
+   "rand43",
+   false,
+   "0.0",
+   [
+    "EXC",
+    "ZeroDivisionError"
+   ]
+  ]
+ ],
+ "load1": 1.03076171875
+}

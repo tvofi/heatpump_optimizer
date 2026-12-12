@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:settle_tail CMP_BOUND f5107a57",
+  "old": "    if boosted is None or boosted >= BOOST_MAX:",
+  "reason": "Equivalent (CMP_BOUND, `>=` to `>`). The arms differ only when boosted equals BOOST_MAX; the mutant then falls through to max(_SETTLE_FLOOR, SPACE_SETTLE_TAIL + _SETTLE_TAU * log(BOOST_MAX / _BOOST_WINDOW)), the formula the cap _SETTLE_CAP (const.BOOST_SPACE_SETTLE_TAIL_MAX_HOURS) is derived from. Measured for R11-OWNER-BOOST-DURATION: the formula arm at an eight-hour sum and _SETTLE_CAP are both 20:19:03.958200, compared with == (True). Replaces 83178048, the same reasoning at the two-hour window the guard capped before remedy A.",
+  "verdict": "equivalent"
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/supply_hold.py:freeze_span RETURN_DEL cc6f4da1",
+  "killed_by": "tests/features_surface.py",
+  "old": "    return 2 * timedelta(minutes=EntryConfig.from_mapping(config).optimization_interval)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1. Re-keyed by R11-OWNER-FROST-HOLD: `_freeze_span` was made public as `freeze_span` (frost_hold reads it); the line is unchanged. Re-pointed by R11-ARBITER-PLANT (carry 788ffda3): the R11-OWNER-FROST-HOLD span moved from tests/features.py to tests/features_surface.py; `mutation_table.py --anchor` with `--scripts tests/features_surface.py` at 52804758a0 killed it."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState.freeze_end BOOLOP 032c3d5c",
+  "killed_by": "tests/block_duty.py",
+  "old": "        if end is None and CHANNEL_SPACE in self.blocked:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if end is None or CHANNEL_SPACE in self.blocked:`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+}

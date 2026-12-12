@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/boost.py:BoostState.block_in_force GUARD_OFF 027baf8f",
+  "killed_by": "tests/block_duty.py",
+  "old": "        if channel not in self.blocked or channel in self.held_off:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=20."
+}

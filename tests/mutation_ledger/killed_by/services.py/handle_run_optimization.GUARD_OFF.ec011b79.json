@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:handle_run_optimization GUARD_OFF ec011b79",
+  "killed_by": "tests/features.py",
+  "old": "        if \"no_prices\" in not_run.values():",
+  "reason": "Recorded by `mutation_table.py --drain`: GUARD_OFF (`if False:`) took tests/features.py from rc=0 failed=0 to rc=1 failed=3."
+}

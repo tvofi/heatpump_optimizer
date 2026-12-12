@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:_reading_noise_attenuation CLAMP_DROP b8581073",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    read_var = max(float(np.var(error)), quantum_var)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CLAMP_DROP (`read_var = (float(np.var(error)))`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

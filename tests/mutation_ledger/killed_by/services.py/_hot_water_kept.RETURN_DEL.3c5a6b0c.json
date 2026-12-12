@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:_hot_water_kept RETURN_DEL 3c5a6b0c",
+  "killed_by": "tests/features.py",
+  "old": "    return {k: v for k, v in updates.items() if k not in hot_water_keys}",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=5."
+}

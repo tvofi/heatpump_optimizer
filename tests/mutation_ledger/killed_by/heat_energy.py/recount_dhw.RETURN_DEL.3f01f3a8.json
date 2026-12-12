@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/heat_energy.py:recount_dhw RETURN_DEL 3f01f3a8",
+  "killed_by": "tests/features.py",
+  "old": "    return dhw if fraction is None else dhw * fraction",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}

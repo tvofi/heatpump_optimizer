@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:ApproachProfile.observe BOOLOP cb174ea2",
+  "killed_by": "tests/features_plan.py",
+  "old": "        quiet = not runs and not planned_draw_runs(split[1], modulation_floor=0.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`quiet = not runs or not planned_draw_runs(split[1], modulation_floor=0.0)`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

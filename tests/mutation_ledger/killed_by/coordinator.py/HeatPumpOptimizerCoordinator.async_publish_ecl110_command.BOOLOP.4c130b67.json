@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator.async_publish_ecl110_command BOOLOP 4c130b67",
+  "killed_by": "tests/features.py",
+  "old": "        if boundary and heat_curve.already_sent(self._ecl110_last_payload, self._ecl110_current_displace, displace_int, heat_pump_on):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if boundary or heat_curve.already_sent(self._ecl110_last_payload, self._ecl110_current_displace, displace_int, heat_pump_on):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=24."
+}

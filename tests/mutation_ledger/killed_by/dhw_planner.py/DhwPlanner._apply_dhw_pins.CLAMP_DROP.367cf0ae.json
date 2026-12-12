@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/dhw_planner.py:DhwPlanner._apply_dhw_pins CLAMP_DROP 367cf0ae",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        for i in range(min(len(out), len(dhw_pins))):",
+  "reason": "Recorded by `mutation_table.py --anchor`: CLAMP_DROP (`for i in range((len(out))):`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:SweepRun.take_pass BOOLOP b9f8383e",
+  "killed_by": "tests/features.py",
+  "old": "        if level is not None and all(seen[0] != level[0] for seen in self.levels):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if level is not None or all(seen[0] != level[0] for seen in self.levels):`) took tests/features.py from rc=0 failed=0 to rc=1 failed=1."
+}

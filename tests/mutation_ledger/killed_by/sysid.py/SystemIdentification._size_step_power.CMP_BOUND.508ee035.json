@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification._size_step_power CMP_BOUND 508ee035",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                while hi - lo > 0.01:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): CMP_BOUND (`while hi - lo >= 0.01:`) fails the `R11-MUTPIN-sysid 508ee035` check of tests/guard_pins.py, which requires the bisection to stop at an exact 0.01 kW bracket (predictor patched to fit only q <= 0.005 from 0.32): orig None, mutant 0.005; NULL mutant survived."
+}

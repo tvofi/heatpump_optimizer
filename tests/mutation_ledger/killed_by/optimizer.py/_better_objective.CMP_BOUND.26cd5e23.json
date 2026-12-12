@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:_better_objective CMP_BOUND 26cd5e23",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if np.isfinite(ro) and (not np.isfinite(lo) or ro < lo - 1e-9):",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CMP_BOUND (`if np.isfinite(ro) and (not np.isfinite(lo) or ro <= lo - 1e-9):`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 26cd5e23 a plan 1e-9 lower does not win'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/battery.py:VirtualBattery.round_trip_efficiency CLAMP_DROP 3a097bff",
+  "killed_by": "tests/env_drift.py",
+  "old": "        return max(0.0, min(1.0, (stored - lost) / stored))",
+  "reason": "Recorded by `mutation_table.py --drain`: CLAMP_DROP (`return (0.0)`) took tests/env_drift.py from rc=0 failed=0 to rc=1 failed=5. Each of the 2 sites under this anchor was killed."
+}

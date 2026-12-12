@@ -1,0 +1,870 @@
+"""A month-keyed ledger of settled energy money (T1 infrastructure).
+
+Nothing in the integration bucketed anything by calendar month before this:
+the cost accumulators are lifetime totals, and the capacity tracker keeps
+only the current month's peaks. Every bill is monthly, so the gap kept three
+features unbuildable — the contract-type shadow settlement (#23), the grid
+fee accounting (#1), and eventually the itemised monthly report (#40, T6).
+
+The shape is deliberately dumb: per month, named lines each carrying kWh and
+SEK, plus a small meta block for running month-level statistics (today: the
+running mean of the spot price, which the månadsspot contract settles on).
+T6 adds per-reason lines beside these; the schema does not change for that,
+which is the point of naming lines with strings.
+
+Kept free of Home Assistant imports so it can be unit-tested directly. The
+coordinator owns the Store; this owns the arithmetic.
+"""
+from __future__ import annotations
+
+import calendar
+import logging
+import math
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta, timezone
+from typing import Any, Callable, Mapping, cast
+
+import numpy as np
+
+from .const import finite_float
+from .payload import (
+    RESISTIVE_LINES,
+    ContractComparison,
+    IDLE_REASONS,
+    REASON_UNTAGGED,
+    SavingsMonth,
+)
+from .wood_fuel import WOOD_SOURCE
+
+_LOGGER = logging.getLogger(__name__)
+
+#: Months kept before pruning. Two years covers a year-over-year comparison
+#: with a margin, and keeps the store size bounded forever.
+KEEP_MONTHS = 24
+
+#: The lines a receipt's total adds up: what the month cost. Every other line
+#: restates one of these. ``space`` and ``dhw`` split the spot energy by
+#: circuit, the ``reason:`` lines partition it by why, and the two
+#: ``savings_`` lines compare it with a thermostat. Adding any of them
+#: counts the same money again (R9-UX-6).
+BILLED_LINES = ("spot", "grid_fee", "capacity", *RESISTIVE_LINES, "wear")
+
+#: The month's billed peak, kW, beside the capacity line it prices.
+CAPACITY_PEAK_META = "capacity_peak_kw"
+
+#: Hours of settlement the month has seen: the open month's coverage, which
+#: its estimate scales by (#2255 item 2).
+SETTLED_HOURS_META = "settled_hours"
+
+#: The month's spot samples: one fold per priced settlement, beside the
+#: coverage fold the same call makes.
+SPOT_PRICE_META = "spot_price"
+
+#: The kWh the plan's own model booked for the intervals the savings lines
+#: settle. Beside ``savings_actual``, the metered kWh of the same intervals,
+#: it calibrates the modelled thermostat to the meter (owner specification,
+#: 2026-10-24): the baseline runs at the power levels the pump recorded.
+SAVINGS_PLAN_LINE = "savings_plan"
+
+#: Which reference a month's savings lines were booked against. Stamped on the
+#: month's first booking; a month's totals cannot be rebooked, so a row whose
+#: stamp is not ``REFERENCE_BASIS`` keeps its two columns and states no saving.
+REFERENCE_BASIS_META = "reference_basis"
+
+#: The reference in force: a heat-pump thermostat with no wood tank and no fire,
+#: booked as simulated. Bump when the booked reference changes: 1 spread a
+#: valved horizon by steady demand (released in v7.1.15), so its months are old.
+#: 2 held a valve-limited two-zone house at level floors below the plant's
+#: ceiling (released in v7.1.17), where pull request 3587 holds it at the valve top.
+#: 3 held a single-zone valved house short of its setpoint, its curve missing the
+#: slab in series (released in v10.0.0), which R11-VALVE-REFERENCE's curve reaches.
+#: 4 held a two-zone house whose valve feeds the slab short of its setpoint, its
+#: curve missing the slab in series and the gains (released in v10.1.0), which
+#: R11-SEAM-two-zone-slab's curve reaches.
+REFERENCE_BASIS = 5
+
+#: What ``migrate_ledger_v1`` stamps: every month a v1 store booked savings in predates it.
+OLD_REFERENCE_BASIS = 0
+
+#: The plan's stored-heat change over the settled intervals, kWh_th (its
+#: ``sek`` stays 0). The row converts it once, at the month's mean steady COP
+#: (``STEADY_COP_META``), and prices it once, at its own metered kWh price.
+#: An interval's own COP or price would cancel the timing saving of a store
+#: charged warm or cheap and drawn cold or dear (owner ruling, 2026-11-04).
+SAVINGS_STORED_LINE = "savings_stored"
+
+#: The steady COP of the settled intervals, folded per interval.
+STEADY_COP_META = "steady_cop"
+
+#: The plan step's readings a pending snapshot carries for the savings
+#: settlement (``optimizer.get_current_action``), each named as
+#: ``add_savings_settlement``'s keyword.
+SETTLEMENT_KEYS = ("baseline_kw", "stored_kw_th", "comfort_kw", "steady_cop")
+
+#: The steady thermostat at the comfort target less at the room the plan
+#: delivered, priced per interval as the baseline is: the comfort shortfall
+#: the row publishes beside its saving.
+SAVINGS_COMFORT_LINE = "savings_comfort"
+
+#: Below this many modelled kWh a month the plan commanded almost nothing:
+#: a meter-over-model ratio over it measures the meter's own residue, not
+#: the plan's power levels, so the thermostat stays at modelled power.
+MIN_CALIBRATION_KWH = 1.0
+
+#: The plan's and the meter's kWh on the intervals wood did not heat (the
+#: pending snapshot's ``wood_heated`` False), booked on a wood house only: its
+#: month calibrates from this pair, which no fire moves (R10-SAV-METER-FLOOR).
+SAVINGS_WOOD_FREE_LINES = ("savings_plan_wood_free", "savings_actual_wood_free")
+
+#: A heat source's fuel against the saving (owner ruling, 2026-12-02): one
+#: line per source, ``FUEL_LINE_PREFIX`` plus its name, its modelled heat kWh
+#: priced at the source's cost in force. ``savings_months`` subtracts every
+#: such line, unscaled by calibration, which corrects the pump's power only.
+FUEL_LINE_PREFIX = "savings_fuel_"
+
+#: Stamped on a month whose first savings booking carried a wood house's
+#: snapshot: its wood line covers the month. A wood house's month without it
+#: was booked before the fuel line existed and states no saving.
+FUEL_BASIS_META = "fuel_basis"
+
+#: Per source, the settled hours it heated with no estimable fuel figure:
+#: the source's name plus this suffix. A month holding any states no saving.
+UNPRICED_META_SUFFIX = "_unpriced_hours"
+
+#: Booked reference kWh over metered kWh below which a row states no saving.
+#: A thermostat that used under half the pump's metered energy over a month of
+#: the same weather is a collapsed reference, not a saving. The reference holds
+#: no wood term and wood only lowers the meter, so wood cannot trip it. A
+#: low-side check only: a ratio above it validates nothing (triage P387).
+METER_FLOOR = 0.5
+
+#: The lines that are metered energy at the spot price: what every contract
+#: settles on. The resistive lines are spot energy carved out of ``spot``
+#: (#11), one per source (#2729).
+ENERGY_LINES = ("spot", *RESISTIVE_LINES)
+
+
+def month_key(when: datetime) -> str:
+    return when.strftime("%Y-%m")
+
+
+def pro_rata_factor(now: datetime) -> float:
+    """Calendar days in this month over max(1, day-of-month)."""
+    days = calendar.monthrange(now.year, now.month)[1]
+    return days / max(1, now.day)
+
+
+#: Hours an open month must have settled (or, without a coverage, have run)
+#: before it is scaled to the whole month. Below it one quarter-hour stood
+#: for the month: x2688 in February (D8-s1-02), a swing of the whole
+#: saving per cycle. A day is the shortest span holding a full price cycle.
+MIN_COVERAGE_HOURS = 24.0
+
+
+def _month_start(now: datetime) -> datetime:
+    return now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+
+def _real_hours(start: datetime, end: datetime) -> float:
+    """Elapsed hours from ``start`` to ``end``: UTC-converted when aware, so a
+    DST day counts its 23 or 25 hours (two datetimes sharing one ``tzinfo``
+    subtract as wall clock)."""
+    if start.tzinfo is not None:
+        start, end = start.astimezone(timezone.utc), end.astimezone(timezone.utc)
+    return (end - start).total_seconds() / 3600.0
+
+
+def month_hours(now: datetime) -> float:
+    """Real hours in ``now``'s calendar month in ``now``'s zone (743 for a
+    spring-forward March, 745 for a fall-back October; a naive ``now`` reads
+    days x 24)."""
+    start = _month_start(now)
+    following = (start + timedelta(days=32)).replace(day=1)
+    return _real_hours(start, following)
+
+
+def coverage_factor(meta: Mapping[str, Any], now: datetime) -> float | None:
+    """Open-month scale from the month's ``meta``: its hours over the hours it
+    settled, or ``None`` below ``MIN_COVERAGE_HOURS`` (no estimate yet).
+
+    The coverage is the month's only when it began with the month's
+    first settlement: the call folding it folds a spot sample at most
+    once, so a complete coverage has at least as many folds. A month
+    booked before the coverage meta existed (an upgrade mid-month) has
+    fewer, and its hours describe the upgrade's tail, not the lines it
+    would scale (#2255's coverage under v7.0.1: months of bookings over
+    minutes of hours). That month, like one with no coverage, falls back
+    to the calendar-day ratio, under the same floor on the hours the month
+    has run. Every estimated figure takes this one factor. A meta entry
+    that is not a dict, or one whose ``sum`` or ``count`` is missing or not
+    a finite number, reads as no coverage.
+    """
+    entry, spot = meta.get(SETTLED_HOURS_META), meta.get(SPOT_PRICE_META)
+    settled = finite_float(entry.get("sum"), 0.0) if isinstance(entry, dict) else 0.0
+    folds = int(finite_float(entry.get("count"), 0.0)) if isinstance(entry, dict) else 0
+    spot_folds = int(finite_float(spot.get("count"), 0.0)) if isinstance(spot, dict) else 0
+    if settled > 0 and folds >= spot_folds:
+        return None if settled < MIN_COVERAGE_HOURS else max(1.0, month_hours(now) / settled)
+    if _real_hours(_month_start(now), now) < MIN_COVERAGE_HOURS:
+        return None
+    return pro_rata_factor(now)
+
+
+def savings_pct(baseline_sek: float, savings_sek: float | None) -> float | None:
+    """The saving over the baseline, in percent; None when the baseline is ~0
+    or the row states no saving (``savings_sek`` None).
+
+    Unclipped: the row publishes both amounts beside it, so -100 beside a saving
+    six times its baseline states what the row's own figures refute. The plan's
+    clip (``optimizer._savings_percentage``) guards a near-zero baseline, which
+    this answers by omitting the figure.
+    """
+    if savings_sek is None or baseline_sek <= 0.01:
+        return None
+    return savings_sek / baseline_sek * 100.0
+
+
+def applied_calibration(
+    measured: float | None, wood_free: float | None, wood_configured: bool
+) -> tuple[float | None, str | None]:
+    """A row's applied calibration and its basis, from ``meter_calibration``'s two reads.
+
+    With no wood, the month's meter (``"meter"``). With wood, the intervals wood
+    did not heat (``"wood_free"``), so a model that reads the meter high is
+    corrected down and one that reads it low up. Where those booked under
+    ``MIN_CALIBRATION_KWH`` of plan (``wood_free`` None), the month's meter,
+    only ever raising the thermostat (``"wood_floor"``). On wood-heated
+    intervals the meter reads the pump's power error less the pump energy an
+    unforeseen fire displaced. A ratio under 1 is then a lower bound, and the
+    floor is never further from the error than the uncalibrated 1.0. Scaling
+    down by it would charge that wood twice: as a lower reference, and again
+    as the fuel line (``FUEL_LINE_PREFIX``).
+    """
+    if measured is None:
+        return None, None
+    if not wood_configured:
+        return measured, "meter"
+    if wood_free is not None:
+        return wood_free, "wood_free"
+    return max(1.0, measured), "wood_floor"
+
+
+def wood_month(month: Mapping[str, Any], wood_configured: bool) -> bool:
+    """Whether a month's row reads as wood's: wood is configured, or its record
+    holds what only a wood house's snapshot books. That is its fuel basis, a
+    wood-free pair, a wood fuel line or wood's unpriced hours. Removing wood
+    later leaves the row as booked."""
+    lines, meta = month.get("lines") or {}, month.get("meta") or {}
+    return (wood_configured or FUEL_BASIS_META in meta or SAVINGS_WOOD_FREE_LINES[0] in lines
+            or FUEL_LINE_PREFIX + WOOD_SOURCE in lines or WOOD_SOURCE + UNPRICED_META_SUFFIX in meta)
+
+
+def below_meter_floor(booked_kwh: float, metered_kwh: float) -> bool:
+    """Whether a row's booked reference kWh is under ``METER_FLOOR`` of its
+    metered kWh, over at least ``MIN_CALIBRATION_KWH`` metered."""
+    return metered_kwh >= MIN_CALIBRATION_KWH and booked_kwh < METER_FLOOR * metered_kwh
+
+
+def migrate_ledger_v1(stored: dict[str, Any]) -> dict[str, Any]:
+    """A v1 ledger document at v2: every month it booked savings in is on the old basis.
+
+    A month with no ``savings_baseline`` line booked against no reference, so it
+    stays unstamped and its first savings booking stamps the reference then in
+    force. Only a meta entry is added; no line, so no total, is rewritten.
+    """
+    ledger = stored.get("ledger")
+    months = ledger.get("months") if isinstance(ledger, dict) else None
+    for month in months.values() if isinstance(months, dict) else ():
+        meta = month.get("meta") if isinstance(month, dict) else None
+        lines = month.get("lines") if isinstance(month, dict) else None
+        if isinstance(meta, dict) and isinstance(lines, dict) and "savings_baseline" in lines:
+            meta.setdefault(REFERENCE_BASIS_META, {"sum": float(OLD_REFERENCE_BASIS), "count": 1})
+    return stored
+
+
+def _leaf(raw: Any) -> float:
+    """One persisted amount as a finite float; raises on anything else."""
+    if isinstance(raw, bool):
+        raise TypeError("a bool is not an amount")
+    value = float(raw)
+    if not math.isfinite(value):
+        raise ValueError("non-finite amount")
+    return value
+
+
+def _amount(entry: Any) -> dict[str, float] | None:
+    """One billed line (its kWh with its SEK), or None when either is unreadable."""
+    try:
+        return {"kwh": _leaf(entry["kwh"]), "sek": _leaf(entry["sek"])}
+    except (TypeError, ValueError, KeyError, IndexError, OverflowError):
+        return None
+
+
+def _mean(entry: Any) -> dict[str, Any] | None:
+    """One meta mean (its sum with its count), or None when either is unreadable."""
+    try:
+        mean = {"sum": _leaf(entry["sum"]), "count": int(_leaf(entry["count"]))}
+    except (TypeError, ValueError, KeyError, IndexError, OverflowError):
+        return None
+    return mean if mean["count"] >= 1 else None  # the first fold writes 1
+
+
+def _clean_month(value: Any) -> tuple[dict[str, Any] | None, int]:
+    """One persisted month with every leaf a finite number, and how many of its
+    entries were dropped; None when it is no month at all.
+
+    Structure alone let a hand-edited ``"12,5"`` load, and every refresh then
+    raised in ``line()`` (#1518). A line or a meta mean with a bad leaf is
+    dropped alone: each is its own record, and the month's others stand.
+    """
+    if not isinstance(value, dict):
+        return None, 0
+    lines, meta = value.get("lines", {}), value.get("meta", {})
+    if not isinstance(lines, dict) or not isinstance(meta, dict):
+        return None, 0
+    kept_lines = {str(name): entry for name, raw in lines.items() if (entry := _amount(raw)) is not None}
+    kept_meta = {str(name): entry for name, raw in meta.items() if (entry := _mean(raw)) is not None}
+    dropped = len(lines) + len(meta) - len(kept_lines) - len(kept_meta)
+    return {"lines": kept_lines, "meta": kept_meta}, dropped
+
+
+@dataclass
+class MonthlyLedger:
+    """``months[month]["lines"][name] = {"kwh": …, "sek": …}`` plus meta."""
+
+    months: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+    def _month(self, key: str) -> dict[str, Any]:
+        month = self.months.get(key)
+        if month is None:
+            month = self.months[key] = {"lines": {}, "meta": {}}
+            self._prune()
+        return month
+
+    def _prune(self) -> None:
+        for key in sorted(self.months)[: max(0, len(self.months) - KEEP_MONTHS)]:
+            del self.months[key]
+
+    # -- writing ------------------------------------------------------------
+
+    def _entry(self, when: datetime, section: str, name: str, zero: dict[str, Any]) -> dict[str, Any]:
+        """The running entry ``name`` of one section of ``when``'s month, started at ``zero``."""
+        return cast(dict[str, Any], self._month(month_key(when))[section].setdefault(name, zero))
+
+    def add(self, when: datetime, line: str, *, kwh: float, sek: float) -> None:
+        """Accumulate one settled amount onto a named line."""
+        if not (np.isfinite(kwh) and np.isfinite(sek)):
+            return
+        entry = self._entry(when, "lines", line, {"kwh": 0.0, "sek": 0.0})
+        entry["kwh"] = float(entry["kwh"]) + float(kwh)
+        entry["sek"] = float(entry["sek"]) + float(sek)
+
+    def observe_meta_mean(self, when: datetime, name: str, value: float) -> None:
+        """Fold one sample into a running month-level mean (sum and count)."""
+        if not np.isfinite(value):
+            return
+        entry = self._entry(when, "meta", name, {"sum": 0.0, "count": 0})
+        entry["sum"] = float(entry["sum"]) + float(value)
+        entry["count"] = int(entry["count"]) + 1
+
+    def book_capacity(self, month: str, peak_kw: float, price_per_kw: float) -> None:
+        """Restate ``month``'s capacity charge from the peaks billed so far.
+
+        Set, not added: the billed peak is a running figure the peak tracker
+        restates, so the line follows it, and it keeps the last statement
+        made before the tracker wipes the month's peaks at month change. The
+        line is money, not energy (kWh 0), like the wear line.
+        """
+        if not month or not (math.isfinite(peak_kw) and math.isfinite(price_per_kw)):
+            return
+        data = self._month(month)
+        data["lines"]["capacity"] = {"kwh": 0.0, "sek": float(peak_kw) * float(price_per_kw)}
+        data["meta"][CAPACITY_PEAK_META] = {"sum": float(peak_kw), "count": 1}
+
+    def observe_spot_and_settle_savings(
+        self,
+        when: datetime,
+        spot: float,
+        pending: Mapping[str, Any],
+        actual_kwh: float,
+        dt: float,
+    ) -> None:
+        """Sample spot for the month mean, then book savings from a settled
+        interval's pending snapshot if it carries a baseline.
+
+        The interval's hours fold into the month's coverage first, priced or
+        not: the open month's estimate scales by how much of the month was
+        settled, not by the calendar day (#2255 item 2). Both savings sides
+        are priced at spot plus the interval's per-kWh grid fee. A thermostat
+        that drew other kWh would have paid the fee on those, and the bill the
+        row is set against carries the fee line (#2255 item 5). A missing fee
+        prices at spot alone, as the bill does.
+        """
+        if dt > 0:
+            self.observe_meta_mean(when, SETTLED_HOURS_META, dt)
+        self.observe_meta_mean(when, SPOT_PRICE_META, spot)
+        fee_per_kwh = finite_float(pending.get("grid_fee"), 0.0)
+        first = "savings_baseline" not in self.months.get(month_key(when), {}).get("lines", {})
+        if self.add_savings_settlement(
+            when, actual_kwh=actual_kwh, spot=spot + fee_per_kwh, dt=dt,
+            planned_kw=pending.get("power"), wood_free=pending.get("wood_heated") is False,
+            **{key: pending.get(key) for key in SETTLEMENT_KEYS},
+        ):
+            self._book_fuel(when, pending.get("fuel") or {}, dt)
+            if first and pending.get("wood_heated") is not None:
+                self._entry(when, "meta", FUEL_BASIS_META, {"sum": 1.0, "count": 1})
+
+    def add_savings_settlement(
+        self,
+        when: datetime,
+        *,
+        baseline_kw: float | None,
+        actual_kwh: float,
+        spot: float,
+        dt: float,
+        planned_kw: float | None = None,
+        stored_kw_th: float | None = None,
+        comfort_kw: float | None = None,
+        steady_cop: float | None = None,
+        wood_free: bool = False,
+    ) -> bool:
+        """Book the savings lines, or none.
+
+        ``baseline_kw is None`` means no plan covered the interval — skip.
+        A finite 0.0 kW is a real thermostat-off step and must book.
+        ``actual_kwh`` is already energy (spot + the resistive lines), not kW.
+        ``planned_kw``, the plan's modelled draw, books the plan line; a
+        month whose savings lines began without it never gains one, which
+        would calibrate a share of its thermostat only. The plan step's
+        ``stored_kw_th`` (with its ``steady_cop``) and ``comfort_kw`` book theirs.
+        ``wood_free`` (wood did not heat it) also books the ``SAVINGS_WOOD_FREE_LINES`` pair.
+        Every line is priced at the interval's ``spot``. Whether it booked:
+        the interval's fuel (``_book_fuel``) books only where it did.
+        """
+        if baseline_kw is None or not all(np.isfinite(v) for v in (baseline_kw, actual_kwh, spot, dt)):
+            return False
+        lines = self._month(month_key(when))["lines"]
+        calibrated = SAVINGS_PLAN_LINE in lines or "savings_baseline" not in lines
+        if "savings_baseline" not in lines:
+            self._entry(when, "meta", REFERENCE_BASIS_META, {"sum": float(REFERENCE_BASIS), "count": 1})
+
+        def book(name: str, kwh: float) -> None:
+            self.add(when, name, kwh=kwh, sek=kwh * float(spot))
+
+        book("savings_baseline", float(baseline_kw) * float(dt))
+        book("savings_actual", float(actual_kwh))
+        if calibrated and planned_kw is not None and np.isfinite(planned_kw):
+            book(SAVINGS_PLAN_LINE, plan_kwh := float(planned_kw) * float(dt))
+            if wood_free:
+                book(SAVINGS_WOOD_FREE_LINES[0], plan_kwh)
+                book(SAVINGS_WOOD_FREE_LINES[1], float(actual_kwh))
+        if stored_kw_th is not None and steady_cop is not None and np.isfinite(steady_cop):
+            self.add(when, SAVINGS_STORED_LINE, kwh=float(stored_kw_th) * float(dt), sek=0.0)
+            self.observe_meta_mean(when, STEADY_COP_META, max(float(steady_cop), 1e-3))
+        if comfort_kw is not None:
+            book(SAVINGS_COMFORT_LINE, comfort_kw * dt)
+        return True
+
+    def _book_fuel(self, when: datetime, fuel: Mapping[str, Any], dt: float) -> None:
+        """Per source, [modelled heat kW, cost per kWh]: its ``FUEL_LINE_PREFIX``
+        line priced at that cost, or, either missing, the interval's unpriced hours."""
+        for source, (kw_th, cost) in fuel.items():
+            if finite_float(kw_th) is not None and finite_float(cost) is not None:
+                self.add(when, FUEL_LINE_PREFIX + source, kwh=kw_th * dt, sek=kw_th * dt * cost)
+            else:
+                self.observe_meta_mean(when, source + UNPRICED_META_SUFFIX, dt)
+
+    # -- reading ------------------------------------------------------------
+
+    def line(self, month: str, name: str) -> dict[str, float]:
+        """One line's totals, zeros when nothing was booked."""
+        entry = self.months.get(month, {}).get("lines", {}).get(name)
+        if not isinstance(entry, dict):
+            return {"kwh": 0.0, "sek": 0.0}
+        return {"kwh": float(entry.get("kwh", 0.0)), "sek": float(entry.get("sek", 0.0))}
+
+    def meta_mean(self, month: str, name: str) -> float | None:
+        entry = self.months.get(month, {}).get("meta", {}).get(name)
+        if not isinstance(entry, dict) or not entry.get("count"):
+            return None
+        return float(entry["sum"]) / int(entry["count"])
+
+    def recent_kwh_price(self, now: datetime) -> float | None:
+        """What a consumed kWh has cost lately: the time-mean spot price over
+        this month and the one before, plus the grid fee their kWh paid.
+
+        A monthly figure priced at it moves with the month's price level, not
+        with the hour it is read (#2257 item 6). Once a whole month has
+        settled the level never holds less than one month: the previous
+        month carries it the day a new one opens. None before any priced
+        interval has settled.
+        """
+        keys = (month_key(now), month_key(now.replace(day=1) - timedelta(days=1)))
+        total, count = 0.0, 0
+        for key in keys:
+            entry = self.months.get(key, {}).get("meta", {}).get(SPOT_PRICE_META)
+            if isinstance(entry, dict) and entry.get("count"):
+                total += float(entry["sum"])
+                count += int(entry["count"])
+        if not count:
+            return None
+        fees = [self.line(key, "grid_fee") for key in keys]
+        fee_kwh = sum(f["kwh"] for f in fees)
+        fee = sum(f["sek"] for f in fees) / fee_kwh if fee_kwh > 0 else 0.0
+        return total / count + fee
+
+    def month_summary(self, month: str) -> dict[str, dict[str, float]]:
+        """Every line of one month, rounded for publication."""
+        data = self.months.get(month)
+        if not isinstance(data, dict):
+            return {}
+        lines = data.get("lines")
+        if not isinstance(lines, dict):
+            return {}
+        return {
+            name: {
+                "kwh": round(float(entry.get("kwh", 0.0)), 3),
+                "sek": round(float(entry.get("sek", 0.0)), 2),
+            }
+            for name, entry in lines.items()
+            if isinstance(entry, dict)
+        }
+
+    def metered_energy(self, month: str) -> dict[str, float]:
+        """The month's metered kWh and their spot cost: ``ENERGY_LINES`` summed.
+
+        The one figure every contract settles on; the contract comparison
+        reads it rather than folding the resistive lines back in itself.
+        """
+        parts = [self.line(month, name) for name in ENERGY_LINES]
+        return {
+            "kwh": sum(part["kwh"] for part in parts),
+            "sek": sum(part["sek"] for part in parts),
+        }
+
+    def meter_calibration(self, month: str, *, wood_free: bool = False) -> float | None:
+        """Metered kWh over the plan's modelled kWh, on the same intervals.
+
+        The factor that puts the modelled thermostat at the power levels the
+        pump recorded (owner specification, 2026-10-24); ``wood_free``, on the
+        ``SAVINGS_WOOD_FREE_LINES``. ``None`` where the plan booked under
+        ``MIN_CALIBRATION_KWH``, or nothing (a month older than its line).
+        """
+        plan_line, actual_line = SAVINGS_WOOD_FREE_LINES if wood_free else (SAVINGS_PLAN_LINE, "savings_actual")
+        plan_kwh = self.line(month, plan_line)["kwh"]  # 0.0 where never booked
+        if plan_kwh < MIN_CALIBRATION_KWH:
+            return None
+        return self.line(month, actual_line)["kwh"] / plan_kwh
+
+    def savings_months(self, now: datetime, *, wood_configured: bool = False) -> list[SavingsMonth]:
+        """Published rows: months that booked savings_baseline, oldest first.
+
+        One basis for every cell: the intervals a plan covered, priced at
+        spot plus the per-kWh grid fee on both sides. ``actual_sek`` is the
+        metered energy's cost; ``baseline_sek`` is the modelled thermostat's,
+        scaled to the pump's recorded power levels by ``applied_calibration``;
+        ``savings_sek`` is the one less the other.
+        At one flat price the saving is the volume difference alone. The
+        reference has no wood, so a heat source's heat counts in the saving.
+        Its booked fuel (``FUEL_LINE_PREFIX``, published per source as
+        ``fuel_sek``) is subtracted from it (owner ruling, 2026-12-02). A month
+        with unpriced hours of a source states no saving. With wood configured or booked (``wood_month``),
+        the row calibrates as wood's and ``saving_wood_cost`` says how firewood's cost is counted.
+        The plan's stored-heat change settles into ``baseline_sek``
+        (owner ruling, 2026-11-04; ``SAVINGS_STORED_LINE``); ``comfort_sek``, in
+        the saving and published beside it, scales as the thermostat does. The
+        lines no thermostat prices (capacity, wear, uncovered intervals)
+        are in neither column: the receipt states them.
+
+        The open month is an estimate: every figure is scaled by
+        ``coverage_factor``, and the month has no row while that is ``None``. A month booked against another reference
+        (``REFERENCE_BASIS_META``) states its two columns and no saving, as does
+        one ``below_meter_floor`` reads.
+        """
+        open_key = month_key(now)
+        rows: list[SavingsMonth] = []
+        for key in sorted(self.months):
+            lines = self.months[key].get("lines") or {}
+            if "savings_baseline" not in lines:
+                continue
+            wood = wood_month(self.months[key], wood_configured)
+            calibration, calibration_basis = applied_calibration(
+                self.meter_calibration(key), self.meter_calibration(key, wood_free=True), wood)
+            scale = 1.0 if calibration is None else calibration
+            actual, cop = self.line(key, "savings_actual"), self.meta_mean(key, STEADY_COP_META)
+            stored_sek = 0.0 if cop is None or actual["kwh"] <= 0 else scale * (
+                self.line(key, SAVINGS_STORED_LINE)["kwh"] / cop * actual["sek"] / actual["kwh"])
+            comfort_sek = self.line(key, SAVINGS_COMFORT_LINE)["sek"] * scale
+            baseline_sek = self.line(key, "savings_baseline")["sek"] * scale + stored_sek
+            actual_sek = actual["sek"]
+            estimated = key == open_key
+            factor = coverage_factor(self.months[key].get("meta") or {}, now) if estimated else 1.0
+            if factor is None:  # the open month under MIN_COVERAGE_HOURS: no estimate yet
+                continue
+            baseline_sek, actual_sek = round(baseline_sek * factor, 2), round(actual_sek * factor, 2)
+            stored_sek, comfort_sek = stored_sek * factor, comfort_sek * factor
+            fuel_sek, unpriced, extra = self._fuel_columns(key, factor, wood)
+            saved = round(baseline_sek - actual_sek - fuel_sek, 2)
+            old_basis = self.meta_mean(key, REFERENCE_BASIS_META) != REFERENCE_BASIS
+            # The booked lines, never the calibrated column, which cancels the meter.
+            below_floor = not old_basis and below_meter_floor(self.line(key, "savings_baseline")["kwh"], actual["kwh"])
+            stated = None if old_basis or below_floor or unpriced else saved
+            rows.append(
+                {
+                    "month": key,
+                    "baseline_sek": baseline_sek,
+                    "actual_sek": actual_sek,
+                    "savings_sek": stated,
+                    "savings_pct": savings_pct(baseline_sek, stated),
+                    "old_basis": old_basis,
+                    "below_meter_floor": below_floor,
+                    "estimated": estimated,
+                    "meter_calibration": None if calibration is None else round(calibration, 3),
+                    "calibration_basis": calibration_basis,
+                    "stored_heat_sek": round(stored_sek, 2),
+                    "comfort_sek": round(comfort_sek, 2),
+                    **extra,
+                }
+            )
+        return rows
+
+    def _fuel_columns(self, key: str, factor: float, wood: bool) -> tuple[float, bool, SavingsMonth]:
+        """A row's fuel: the SEK its sources' fuel lines subtract, scaled by
+        ``factor`` and never by calibration. Also whether a source heated
+        unpriced, or a wood month predates its line (``FUEL_BASIS_META``),
+        where the row states no saving, and the row's added keys:
+        ``fuel_sek`` per source where any was booked, ``saving_wood_cost`` with wood."""
+        month = self.months[key]
+        fuel = {name.removeprefix(FUEL_LINE_PREFIX): self.line(key, name)["sek"] * factor
+                for name in sorted(month.get("lines") or {}) if name.startswith(FUEL_LINE_PREFIX)}
+        meta = month.get("meta") or {}
+        unpriced = any(name.endswith(UNPRICED_META_SUFFIX) for name in meta) or (
+            wood and FUEL_BASIS_META not in meta)
+        extra: SavingsMonth = {"fuel_sek": {source: round(sek, 2) for source, sek in fuel.items()}} if fuel else {}
+        if wood:
+            extra["saving_wood_cost"] = "not_counted" if unpriced else "estimated"
+        return sum(fuel.values()), unpriced, extra
+
+    # -- persistence --------------------------------------------------------
+
+    def as_dict(self) -> dict[str, Any]:
+        return {"months": self.months}
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any] | None) -> "MonthlyLedger":
+        ledger = cls()
+        if not isinstance(data, dict):
+            return ledger
+        months = data.get("months")
+        if isinstance(months, dict):
+            clean: dict[str, dict[str, Any]] = {}
+            dropped = 0
+            for key, value in months.items():
+                month, lost = _clean_month(value)
+                if month is not None:
+                    clean[str(key)] = month
+                dropped += 1 if month is None else lost
+            if dropped:
+                _LOGGER.warning(
+                    "Quarantined %d malformed ledger month(s) or entries on load; "
+                    "the rest of the ledger was kept",
+                    dropped,
+                )
+            ledger.months = clean
+            ledger._prune()
+        return ledger
+
+
+def billed_total(lines: Mapping[str, Mapping[str, float]]) -> tuple[float, list[str]]:
+    """(total SEK, the billed lines it adds) of a receipt's published lines."""
+    basis = [name for name in BILLED_LINES if name in lines]
+    return round(sum(float(lines[name]["sek"]) for name in basis), 2), basis
+
+
+def explain_metered(
+    metered_space_kwh: float,
+    metered_dhw_kwh: float,
+    *,
+    space_reason: str | None,
+    dhw_reason: str | None,
+) -> list[tuple[str, float]]:
+    """``[(reason, kWh)]`` partitioning one interval's metered energy.
+
+    A reason names WHY a plan ran a channel. A channel the plan was drawing on
+    is explained by the reason for its step, whatever the meter's magnitude. A
+    step below the modulation floor is duty cycling within it, so a reading
+    above the step's average is the pump's own cycling and not an unplanned
+    draw. A channel the plan was drawing NOTHING on — ``payload.IDLE_REASONS``,
+    or no reason at all — cannot be explained by its step's reason, so its
+    metered share books ``REASON_UNTAGGED``: outside the plan. Until #2256
+    every metered kilowatt took the step's reason, so a plan idling at zero
+    while the meter saw a draw booked the whole draw as "idle", which made
+    "Not heating" the costliest category.
+
+    The split between the channels is the caller's — one meter serves both
+    circuits, so it is apportioned by what the plan asked each to draw. Pure,
+    and the arithmetic the receipt's partition rests on: the returned kWh sum
+    to ``metered_space_kwh + metered_dhw_kwh`` exactly, and no reason is
+    returned for a zero share.
+    """
+    shares: dict[str, float] = {}
+    for reason, metered in (
+        (space_reason, metered_space_kwh),
+        (dhw_reason, metered_dhw_kwh),
+    ):
+        kwh = float(metered)
+        if kwh <= 0.0:
+            continue
+        # The reason explains this channel's draw unless it says the plan was
+        # drawing nothing there, or there is no reason at all. Read as two
+        # branches, not a conditional expression: the truthiness test is what
+        # narrows ``str | None`` to the ``str`` the share is keyed by.
+        if reason and reason != REASON_UNTAGGED and reason not in IDLE_REASONS:
+            code = reason
+        else:
+            code = REASON_UNTAGGED
+        shares[code] = shares.get(code, 0.0) + kwh
+    return list(shares.items())
+
+
+def restate_total(report: dict[str, Any]) -> dict[str, Any]:
+    """A stored receipt with its total restated from its own lines.
+
+    Receipts frozen before R9-UX-6 summed every line but the reasons; their
+    lines are right, so the total is re-derived from them on load.
+    """
+    lines = report.get("lines")
+    if not isinstance(lines, dict):
+        return report
+    total, basis = billed_total(lines)
+    return {**report, "total_sek": total, "basis": basis}
+
+
+#: A receipt's fields that reconcile together (``freeze_month_report``): one
+#: unreadable field drops the receipt. Each other field is its own record, and
+#: the total and basis are restated from the lines (``restate_total``).
+_RECEIPT = ("month", "lines", "reasons", "total_kwh", "reasons_reconcile")
+
+
+def stored_reports(raw: Mapping[str, Any], admit: Callable[[str, Any], bool]) -> dict[str, dict[str, Any]]:
+    """The stored receipts by month, each admitted record by record: an
+    unreadable reconciling field drops its receipt, any other field only itself."""
+    out: dict[str, dict[str, Any]] = {}
+    for key, report in raw.items():
+        if not isinstance(report, dict):
+            continue
+        core = {k: report[k] for k in _RECEIPT if k in report}
+        if admit(key, core):
+            rest = {k: v for k, v in report.items() if k not in core and admit(key, {k: v})}
+            out[str(key)] = restate_total({**core, **rest})
+    return out
+
+
+def freeze_month_report(
+    ledger: MonthlyLedger,
+    month: str,
+    *,
+    compressor_starts: int,
+    contract_comparison: ContractComparison,
+) -> dict[str, Any]:
+    """One month's itemised receipt, frozen at rollover (#40).
+
+    Everything in it comes from the ledger's own lines -- the receipt is a
+    PRESENTATION of the accounting, never a second accounting. The reason
+    lines partition the spot line by construction, and the receipt states how
+    well that held rather than assuming it.
+    """
+    lines = ledger.month_summary(month)
+    reasons = {
+        name.split(":", 1)[1]: entry
+        for name, entry in lines.items()
+        if name.startswith("reason:")
+    }
+    # Reconcile on the RAW ledger values, not the rounded publication ones:
+    # with a full reason set the accumulated 2-decimal rounding alone can
+    # exceed the tolerance and cry wolf on a perfectly partitioned month.
+    raw = [ledger.line(month, name) for name in ledger.months.get(month, {}).get("lines", {})
+           if name.startswith("reason:")]
+    reason_kwh = sum(entry["kwh"] for entry in raw)
+    reason_sek = sum(entry["sek"] for entry in raw)
+    raw_spot = ledger.line(month, "spot")
+    billed = {name: entry for name, entry in lines.items() if not name.startswith("reason:")}
+    total, basis = billed_total(billed)
+    report: dict[str, Any] = {
+        "month": month,
+        "lines": billed,
+        "reasons": reasons,
+        "total_kwh": round(
+            sum(lines.get(name, {}).get("kwh", 0.0) for name in ENERGY_LINES), 3
+        ),
+        "total_sek": total,
+        "basis": basis,
+        "compressor_starts": compressor_starts,
+        "contract_comparison": contract_comparison,
+        # The partition check, published instead of asserted: a receipt that
+        # hides its own bookkeeping error is worse than one that admits it.
+        # None, not False, for a month with no reason lines at all. A
+        # pre-T6 month never had a partition to break, and publishing
+        # "failed" for it would make an upgrade look like the very bug the
+        # flag exists to expose.
+        "reasons_reconcile": (
+            bool(
+                abs(reason_kwh - raw_spot["kwh"]) <= 0.05
+                and abs(reason_sek - raw_spot["sek"]) <= 0.05
+            )
+            if reasons
+            else None
+        ),
+    }
+    for key, name, digits in (("mean_spot_price", SPOT_PRICE_META, 4),
+                              ("capacity_peak_kw", CAPACITY_PEAK_META, 2)):
+        mean = ledger.meta_mean(month, name)
+        if mean is not None:
+            report[key] = round(mean, digits)
+    return report
+
+
+def roll_receipts(
+    ledger: MonthlyLedger,
+    reports: dict[str, dict[str, Any]],
+    current: str,
+    freeze: Callable[[str], dict[str, Any]],
+) -> tuple[dict[str, dict[str, Any]], bool]:
+    """#40: freeze a receipt for every ledger month before ``current``.
+
+    Derived from the ledger itself rather than a "last month seen" marker:
+    any ledger month strictly before the current one that has no frozen
+    receipt yet gets one now. Self-healing across restarts and downtime
+    spanning a month end -- and bounded, because the ledger prunes itself
+    and each month freezes exactly once.
+
+    Pure: it RETURNS the receipts to keep and whether a month closed, rather
+    than writing into the mapping it is handed. ``_month_reports`` is the
+    coordinator's, and a collaborator module mutating coordinator-held state
+    is the hazard ``shared_inplace_writes`` prices (R9-EG-A4), so the caller
+    adopts the returned mapping by rebinding its own slot. The copy is
+    shallow on purpose: a receipt is frozen once and never edited in place.
+    """
+    closed = sorted(k for k in ledger.months if k < current and k not in reports)
+    kept = dict(reports)
+    for month in closed:
+        # Defense in depth: MonthlyLedger.from_dict already quarantines
+        # malformed months at load time, but a still-live month can in
+        # principle be freezable-yet-broken. Never let one bad month wedge
+        # every future cycle forever (#D1-01) -- skip it and mark it closed
+        # with an empty receipt so the cycle completes and it is not retried.
+        try:
+            kept[month] = freeze(month)
+        except Exception:  # noqa: BLE001 -- must never wedge the coordinator
+            _LOGGER.warning(
+                "Skipping malformed ledger month %s while freezing monthly "
+                "receipts; recording an empty receipt instead",
+                month,
+                exc_info=True,
+            )
+            kept[month] = {"month": month, "lines": {}}
+    # Receipts follow the ledger's retention; a receipt for a month the
+    # ledger no longer holds cannot be reconciled anyway.
+    for old in sorted(kept)[: max(0, len(kept) - KEEP_MONTHS)]:
+        del kept[old]
+    return kept, bool(closed)

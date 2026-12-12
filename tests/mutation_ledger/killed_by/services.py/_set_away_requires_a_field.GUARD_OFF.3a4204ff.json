@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:_set_away_requires_a_field GUARD_OFF 3a4204ff",
+  "killed_by": "tests/features_surface.py",
+  "old": "    if \"active\" not in data and \"return_time\" not in data:",
+  "reason": "Recorded by hand for R11-MUTPIN-services, 2026-12-05: GUARD_OFF (`if False:`) fails tests/features_surface.py's check \"set_away's schema refuses a call carrying neither active nor return_time\" (KILLED), measured by tools/audit/seat/mutant_run.py --spec against 3f27f27d60 plus this group's checks; the unedited tree passes it (NULL SURVIVED), and at 3f27f27d60 without the checks the same mutant SURVIVED."
+}

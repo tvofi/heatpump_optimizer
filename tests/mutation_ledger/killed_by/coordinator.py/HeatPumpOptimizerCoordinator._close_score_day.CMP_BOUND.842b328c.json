@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/coordinator.py:HeatPumpOptimizerCoordinator._close_score_day CMP_BOUND 842b328c",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if mean_spot <= 0.01:",
+  "reason": "Recorded by the R11-SEAM-cycle-reporting-p2 fixer (tests/guard_pins.py, whole script): CMP_BOUND (`if mean_spot < 0.01:`) took it from rc=0 failed=0 to rc=1 failed=1 (D3-wave b7623a645f34e628)."
+}

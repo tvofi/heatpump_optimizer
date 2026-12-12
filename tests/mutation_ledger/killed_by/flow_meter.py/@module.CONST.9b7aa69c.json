@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/flow_meter.py:<module> CONST 9b7aa69c",
+  "killed_by": "tests/features_inputs.py",
+  "old": "MIN_RUN_FLOW_KG_S = 0.02",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CONST (`MIN_RUN_FLOW_KG_S = 0.04`) took tests/features_inputs.py from rc=0 failed=0 to rc=1 failed=1."
+}

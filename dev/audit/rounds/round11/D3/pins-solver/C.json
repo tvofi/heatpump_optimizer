@@ -1,0 +1,116 @@
+[
+ {
+  "name": "c40e66fc9831672f",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        lo = max(20.0, float(p.cop_flow_reference_temp))\n",
+  "new": "        lo = (20.0)\n"
+ },
+ {
+  "name": "ef9a378b671791ca",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        alpha = float(np.clip(self.config.dt_hours / tau, 0.0, 1.0))\n",
+  "new": "        alpha = float((self.config.dt_hours / tau))\n"
+ },
+ {
+  "name": "70791cdb98f8ddd7",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if initial is not None:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "7516dd3d9e66d3ef",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                    float(p.buffer_max_temp), max(ceiling, float(initial))\n",
+  "new": "                    float(p.buffer_max_temp), (ceiling)\n"
+ },
+ {
+  "name": "d800d2857a698d22",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if future_solar > 0.5:  # > 0.5 kW solar gain is significant\n",
+  "new": "            if future_solar >= 0.5:  # > 0.5 kW solar gain is significant\n"
+ },
+ {
+  "name": "176e4dd6d5aec097",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if future_loss > 1.1:\n",
+  "new": "            if future_loss >= 1.1:\n"
+ },
+ {
+  "name": "7add4cd79387ec24",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if net(hi) > 0.0:\n",
+  "new": "        if net(hi) >= 0.0:\n"
+ },
+ {
+  "name": "bf2229e3f179f4b6",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if net(mid) > 0.0:\n",
+  "new": "            if net(mid) >= 0.0:\n"
+ },
+ {
+  "name": "7da20bf51cc217e6",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                        np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))\n",
+  "new": "                        np.max((req[:steps] - planned[:steps]))\n"
+ },
+ {
+  "name": "ce5b92d704397d85",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        if price_sigma is not None and self.config.price_risk_lambda > 0.0:\n",
+  "new": "        if price_sigma is not None or self.config.price_risk_lambda > 0.0:\n"
+ },
+ {
+  "name": "aab0b73e229ad900",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if np.any(risk > 0.0):\n",
+  "new": "            if np.any(risk >= 0.0):\n"
+ },
+ {
+  "name": "56de38e47369b2b7",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "        for i in np.nonzero(refused > 1e-9)[0]:\n",
+  "new": "        for i in np.nonzero(refused >= 1e-9)[0]:\n"
+ },
+ {
+  "name": "df066a5f3f3d3e0f",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if new_cap < float(power_caps[i]) - 1e-9:\n",
+  "new": "            if new_cap <= float(power_caps[i]) - 1e-9:\n"
+ },
+ {
+  "name": "bbcded8a73c6a2f1",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "                int(np.count_nonzero(refused > 1e-9)),\n",
+  "new": "                int(np.count_nonzero(refused >= 1e-9)),\n"
+ },
+ {
+  "name": "977021e3b3964277",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if self.holiday_comfort_night is not None:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "10de422e4e1024a7",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if self.holiday_day_end_hour is not None:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "e4affa9b9b540588",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            return day, night, start, end\n",
+  "new": "            pass\n"
+ },
+ {
+  "name": "0fcdd4bdabc205ea",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if self.day_start_hour_weekend is not None:\n",
+  "new": "            if False:\n"
+ },
+ {
+  "name": "8365c2592bae9886",
+  "file": "custom_components/heatpump_optimizer/optimizer.py",
+  "old": "            if self.day_end_hour_weekend is not None:\n",
+  "new": "            if False:\n"
+ }
+]

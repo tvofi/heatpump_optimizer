@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/inputs.py:InputReading.ok_value RETURN_DEL 96d0c118",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        return self.value if self.ok else None",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=2."
+}

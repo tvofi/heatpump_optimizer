@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/switch.py:TimedDutySwitch.extra_state_attributes GUARD_OFF 2d729330",
+  "killed_by": "tests/block_duty.py",
+  "old": "        if self._channel == boost.CHANNEL_SPACE and _cooling_unswitched(self.coordinator.arbiter_inputs()):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/block_duty.py from rc=0 failed=0 to rc=1 failed=1."
+}

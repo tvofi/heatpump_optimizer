@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:slab_mode_one_state_identifiability CMP_BOUND bf407db9",
+  "killed_by": "tests/guard_pins.py",
+  "old": "    if FAST_MODE_SETTLE_TAUS * tau_fast <= settle_band:",
+  "reason": "Recorded by `mutation_table.py --anchor`: CMP_BOUND (`if FAST_MODE_SETTLE_TAUS * tau_fast < settle_band:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1."
+}

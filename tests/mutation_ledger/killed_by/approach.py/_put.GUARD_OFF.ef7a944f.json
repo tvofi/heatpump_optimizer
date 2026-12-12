@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/approach.py:_put GUARD_OFF ef7a944f",
+  "killed_by": "tests/features_plan.py",
+  "old": "    if 0 <= j < len(bins):",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: GUARD_OFF (`if False:`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=2."
+}

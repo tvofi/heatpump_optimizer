@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/sysid.py:SystemIdentification.identify CMP_BOUND f030484a",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if sigma2 > 0.0 and sigma2 > x1_spread2 / 9.0:",
+  "reason": "Recorded by `mutant_run.py --spec` (R11-MUTPIN-sysid): the CMP_BOUND mutant `sigma2 >= x1_spread2 / 9.0` fails the `R11-MUTPIN-sysid f030484a` check of tests/guard_pins.py, which builds the exact tie from dyadic rooms (sigma2 = x1_spread2 / 9 = 1/6, no solve on either side) and requires it not to be refused as noise; NULL mutant survived. The anchor's other CMP_BOUND mutant, `sigma2 >= 0.0`, is equivalent: it differs only at sigma2 == 0, where the second conjunct reads 0 > x1_spread2 / 9 for a variance times n/(n-1) >= 0, false under both (NaN compares false under both). No check kills it, so a per-site re-drive of that mutant does not reproduce this pin; the ledger holds one disposition per anchor (Carry: R11-MUTATION-SURVIVOR-ROUTING)."
+}

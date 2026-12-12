@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/optimizer.py:HeatPumpOptimizer._safety_release_steps CMP_BOUND 1a159a14",
+  "killed_by": "tests/guard_pins.py",
+  "old": "                temp = room[i + 1] if i + 1 < len(room) else room[-1]",
+  "reason": "Recorded by hand from `tools/audit/seat/mutant_run.py --spec` against tests/guard_pins.py (NULL survived): CMP_BOUND (`temp = room[i + 1] if i + 1 <= len(room) else room[-1]`) took tests/guard_pins.py red at 56c9b14ae9 on 'R11-MUTPIN-optimizer 1a159a14 short room series read at its end'; against the merge base 578ebe43c3's tests/guard_pins.py 1 of 1 was alive."
+}

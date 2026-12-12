@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/valve_store.py:series_lift CMP_BOUND e61fd354",
+  "old": "    scale = np.where(drawn > bounded, bounded / np.where(drawn > 0.0, drawn, 1.0), 1.0)",
+  "reason": "Equivalent on every input (CMP_BOUND on the divisor's guard, `drawn > 0.0` -> `>=`): the arms differ only at drawn == 0.0, where the bound gives bounded = min(0, max(available, 0)) = 0 = drawn, so the outer selector (`drawn > bounded`) takes 1.0 and discards this arm. Survival measured by `tools/audit/seat/mutant_run.py --spec` against the R11-OUTSIDE-HYBRID-SOURCE block of tests/features.py, which kills every other arm of the same expression.",
+  "verdict": "equivalent"
+}

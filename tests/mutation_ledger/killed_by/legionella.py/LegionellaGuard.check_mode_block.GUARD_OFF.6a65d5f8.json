@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/legionella.py:LegionellaGuard.check_mode_block GUARD_OFF 6a65d5f8",
+  "killed_by": "tests/guard_pins.py",
+  "old": "        if overdue_days == self.mode_block_notice:",
+  "reason": "Pinned by R11-MUTPIN-legionella (mutant_run.py --spec, NULL surviving): GUARD_OFF (`if False:`) took tests/guard_pins.py from rc=0 failed=0 to rc=1 failed=1, failing only `R11-MUTPIN-legionella 6a65d5f8 an unchanged mode block writes its notice once`."
+}

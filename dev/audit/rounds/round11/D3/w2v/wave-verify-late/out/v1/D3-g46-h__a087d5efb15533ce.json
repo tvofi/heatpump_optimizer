@@ -1,0 +1,11 @@
+{
+ "rc": 0,
+ "stdout": "tie available == 0.0: True\nRESULT delivered_kw_baseline=0.0\nRESULT delivered_kw_mutant=5.2333333333333325\nRESULT null_delta_neg=0.0\nRESULT null_delta_pos=0.0\n",
+ "stderr": "",
+ "key": "a087d5efb15533ce",
+ "box": "D3-g46-h",
+ "probe": "dev/audit/rounds/round11/D3/s1/wave/D3-g46-h/probes/probe_a087d5efb15533ce.py",
+ "wall_s": 0.2,
+ "load1_start": 0.87646484375,
+ "load1_end": 0.87646484375
+}

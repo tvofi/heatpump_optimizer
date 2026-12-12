@@ -1,0 +1,37 @@
+Heat Pump Cost Optimizer
+
+Portions Copyright (c) 2026 strutsfarm
+https://github.com/strutsfarm/heatpump_optimizer
+
+This project began from the work above and remains indebted to it. The
+attribution lives here rather than in LICENSE because GitHub's licence detector
+reads any deviation from the verbatim MIT text as an unidentifiable licence,
+which in turn fails HACS validation. The obligation is unchanged: the MIT terms
+in LICENSE cover this project and the portions derived from upstream alike.
+
+Third-party components
+
+None of these is part of the integration that Home Assistant installs. Each
+is distributed under its own licence, which is compatible with the MIT terms
+in LICENSE.
+
+- Outfit, Copyright 2021 The Outfit Project Authors
+  (https://github.com/Outfitio/Outfit-Fonts), SIL Open Font License 1.1.
+  Used by the documentation site: docs/site/fonts/outfit-*.woff2, licence
+  text in docs/site/fonts/OFL-Outfit.txt.
+- Source Sans 3, SIL Open Font License 1.1.
+  Copyright 2010-2024 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved.
+  Source is a trademark of Adobe in the United States and/or other countries.
+  Used by the documentation site: docs/site/fonts/source-sans-3-*.woff2,
+  licence text in docs/site/fonts/OFL-SourceSans3.txt.
+- markdown-it, Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin, MIT License.
+  Used by the repository's own tooling: tools/policy/vendor/markdown-it.min.js,
+  licence text in tools/policy/vendor/markdown-it.LICENSE.
+- Mermaid, Copyright (c) Knut Sveidqvist and the Mermaid contributors, MIT License
+  (https://github.com/mermaid-js/mermaid). Not in this repository: the
+  documentation site's build installs it from npm and serves its
+  mermaid.min.js to draw the diagrams.
+
+The integration itself imports numpy, scipy and threadpoolctl, which Home
+Assistant installs from PyPI under their own licences (BSD-3-Clause). No copy
+of them is in this repository.

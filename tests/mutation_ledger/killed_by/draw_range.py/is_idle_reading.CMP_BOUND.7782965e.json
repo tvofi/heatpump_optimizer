@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:is_idle_reading CMP_BOUND 7782965e",
+  "killed_by": "tests/features.py",
+  "old": "        and command.written_c <= command.gate_c + GATE_TOLERANCE_K",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: CMP_BOUND (`and command.written_c < command.gate_c + GATE_TOLERANCE_K`) took tests/features.py from rc=0 failed=0 to rc=1 failed=2."
+}

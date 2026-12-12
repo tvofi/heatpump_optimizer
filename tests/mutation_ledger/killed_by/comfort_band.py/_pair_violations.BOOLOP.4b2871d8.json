@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/comfort_band.py:_pair_violations BOOLOP 4b2871d8",
+  "killed_by": "tests/config_flow_steps.py",
+  "old": "        pair_night < minimum and minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX",
+  "reason": "Recorded by `mutation_table.py --drain`: BOOLOP (`pair_night < minimum or minimum <= COMFORT_TEMP_NIGHT_SELECTOR_MAX`) took tests/config_flow_steps.py from rc=0 failed=0 to rc=1 failed=5."
+}

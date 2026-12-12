@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/duty_switch.py:leg_rule RETURN_DEL 99a5538e",
+  "killed_by": "tests/features_plan.py",
+  "old": "    return duty_legs.entry_rule(split, cfg, rec.solve_before, rec.solve_stopped)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/features_plan.py from rc=0 failed=0 to rc=1 failed=1."
+}

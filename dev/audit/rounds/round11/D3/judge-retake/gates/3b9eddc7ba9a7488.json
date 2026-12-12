@@ -1,0 +1,27 @@
+{
+ "key": "3b9eddc7ba9a7488",
+ "mutant": {
+  "kind": "CONST",
+  "file": "custom_components/heatpump_optimizer/defrost.py",
+  "line": 124,
+  "old": "DERATE_ALPHA = 0.05",
+  "new": "DERATE_ALPHA = 0.1",
+  "anchor": "custom_components/heatpump_optimizer/defrost.py:<module> CONST bc3142ce"
+ },
+ "gate_rc": 0,
+ "failed_scripts": [],
+ "fail_lines": {},
+ "summary": [
+  "ALL TEST SCRIPTS PASSED"
+ ],
+ "wall_s": 3470.5,
+ "child_cpu_s": 5909.9,
+ "load1_start": 0.8,
+ "load1_end": 1.0,
+ "provisional": true,
+ "baseline": "92d38ecb640bd462f2e19c0814d0f0b7df1ee692",
+ "command": "GATE_SCOPE=full GOLDEN_MODE=drift GOLDEN_REF=92d38ecb640bd462f2e19c0814d0f0b7df1ee692 GATE_JOBS=1 ./tests/run.sh",
+ "more_fails_than_null": [],
+ "killed_by": [],
+ "verdict": "SURVIVED"
+}

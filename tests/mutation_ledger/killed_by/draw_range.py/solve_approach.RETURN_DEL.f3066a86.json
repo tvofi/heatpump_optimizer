@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/draw_range.py:solve_approach RETURN_DEL f3066a86",
+  "killed_by": "tests/structure.py",
+  "old": "    return runs.Approach(entry, ramp, draw.approach.age_h(now_s), BIN_MIN / 60.0)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: RETURN_DEL (`pass`) took tests/structure.py from rc=0 failed=0 to rc=1 failed=2."
+}
