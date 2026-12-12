@@ -4,6 +4,20 @@ Output: push each verified step, fast-forward only, to refs/heads/handoff-wip/r1
 Never write to any branch except your return refs and refs/heads/handoff-wip/r11-d12-tank-ambient-entity-4154-mergemain2 and refs/heads/handoff-wip/r11-d12-tank-ambient-entity-4154-mergemain2-body.
 
 Brief (snapshotted when this payload was rendered):
+STANDING TERMS (identical for every repair seat this round; the per-PR task follows the line PER-PR TASK).
+- Contract: dev/governance/roles/fixer.md and CLAUDE.md at origin/main bind you; read both first. Mandate 6893738184 (scope all) is in force.
+- Identity: git user.name tvofi, user.email 70032254+tvofi@users.noreply.github.com. You push refs only (handoff/<topic>, handoff-wip/<topic>, handoff-body/<topic> via tools/audit/seat/handoff_push.sh / body_push.sh / bus.sh); never open, edit, close or merge a pull request, never post a comment, never touch the merge train, a ruleset or an approval.
+- Start from the PR's live head, not from main: fetch it, then merge origin/main with tools/audit/seat/remerge_main.sh when the task names a conflict or a stale tree. A conflict resolution keeps both sides' intent; never delete working functionality to make a merge or a check pass.
+- Budgets: never loosen a *_budgets.json cap quietly. If only a raise is sound, record the payments tried and the archscore dS in the body's `## Raise justification` (CLAUDE.md rule 2, mandate scope all).
+- Golden fixtures are claimed, not re-recorded (CLAUDE.md rule 3). Never touch VERSION, the manifest version or RELEASE_NOTES headings.
+- If tests/closures.json moves, re-derive with ./tests/derive_closures.sh --single <script> only; never a full derive.
+- Proof: scoped prepr (GATE_SCOPE=auto) is enough; CI is the authority. Null control for every claim: the PR's own tests and main's tests both pass at the tree you hand off.
+- Body: update the PR body so it names every red check under `Red checks` and every finding item has a valid `Carry:`; push it with body_push.sh under the same topic as the code.
+- Comms: heartbeat a handoff-wip/<topic> push at least every 45 min while working; if re-fired, resume from the refs a previous seat left under your topic.
+- Before handoff (coordinator, 2026-12-09 20:45Z; first-pass yield 0.58 against the 0.6 bar): run `python3 tests/mutation_table.py --pin-killed --base origin/main` and the 40-word sentence check on tests/features_plan.py (tests/doc_claims.py's comment ratchet), and commit what they pin or shorten.
+- Hand off: push handoff/<topic> + handoff-body/<topic>, then stop. Report the handoff sha, the files resolved and the checks you ran in your final message.
+
+PER-PR TASK
 MERGE-MAIN fixer on a returned handoff. PR #4154 (R11-D12-TANK-AMBIENT-ENTITY) is at live head e78875523b95d679bea36f6c2c8833ebeb428534 on its PR branch fix/r11-d12-tank-ambient-entity (gh pr view 4154). Its merge-main seat returned code f5c291259555419dd01e84e32da72ea892e32529 (refs/heads/handoff/r11-d12-tank-ambient-entity-4154-mergemain, which merged main at ec99a2d6) and body d3c500d4977867b49a3d720d90fded822683c426 (refs/heads/handoff-body/r11-d12-tank-ambient-entity-4154-mergemain). The relay's update_pr then refused with rc=76 when it merged main ac7f830f (#4247); main has since moved again (#4251): `MERGE-CLAIM: refused tests/golden/claimed_drift.txt -- CONFLICTING CLAIMS: both sides rewrote the same scenario's claims: config_flow`. tests/structure_budgets.json and tests/closures.json auto-merged by their drivers.
 
 1. Fetch f5c291259555419dd01e84e32da72ea892e32529, the body d3c500d4 (BODY.md) and origin/main. Install the merge drivers (`python3 tests/env_drift.py --install-merge-driver`, `python3 tools/merge/ledger_merge.py --install`). Start from f5c29125 and run `git merge --no-edit origin/main`.
