@@ -1,0 +1,1 @@
+rc=0 (0 = PR's own custom_components lines identical at cf54d96f0b vs dc0facbae7 and 00ee011b5b vs cd983524fb)

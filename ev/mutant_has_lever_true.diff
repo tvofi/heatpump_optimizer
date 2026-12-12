@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/power_guard.py b/custom_components/heatpump_optimizer/power_guard.py
+index f2579261c9..b9c492a492 100644
+--- a/custom_components/heatpump_optimizer/power_guard.py
++++ b/custom_components/heatpump_optimizer/power_guard.py
+@@ -68,7 +68,7 @@ def has_lever(config: Mapping[str, Any]) -> bool:
+     offers no row. The meter listener still registers: it is also the
+     capacity-tariff tracker's time-weighted fold.
+     """
+-    return dhw_enabled_from_config(config) or any(config.get(key) for key in CURVE_SURFACE_KEYS)
++    return True
+ 
+ 
+ def project_window_mean(
