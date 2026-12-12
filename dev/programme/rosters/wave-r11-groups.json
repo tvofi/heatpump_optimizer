@@ -17098,11 +17098,11 @@
    "brief": "A pump-own heating_dhw charge running at a restart (12:51 in the contributor's replay, #3529) is cut by the first plan's heating write, because no input states the duty. Plan-start and actuator-write seam (D16). Carried from R11-OUTSIDE-RUNS-RESIDUE (item 0af54cf3, dismissed by the c3 fixer at a7d1bacd). Finder's harness: the contributor replay.",
    "group": "R11-OUTSIDE-DHW-RESTART-HEATING-CUT",
    "resume": {
-    "stage": "in-progress",
+    "stage": "carries-open",
     "branch": "fix/r11-outside-dhw-restart-heating-cut",
     "note": "Re-cut 2026-12-10 on the orchestrator ruling under mandate 6893738184 (blocked stops 23:50Z, item 6): size L, option A (an optional actual-duty input role); files widened to config_flow, strings and translations, pump_signals.py and duty_switch.py; harness d3121653ff (#4205) at both ends; designer first; the contributor is asked for the mode-select history through the outside-answer path. | set-size M -> L | set-files files ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py'] -> ['custom_components/heatpump_optimizer/coordinator.py', 'custom_components/heatpump_optimizer/optimizer.py', 'tests/features_plan.py', 'custom_components/heatpump_optimizer/config_flow.py', 'custom_components/heatpump_optimizer/strings.json', 'custom_components/heatpump_optimizer/translations/en.json', 'custom_components/heatpump_optimizer/translations/sv.json', 'custom_components/heatpump_optimizer/translations/de.json', 'custom_components/heatpump_optimizer/pump_signals.py', 'custom_components/heatpump_optimizer/duty_switch.py']",
     "pr": 4223,
-    "commit": "b05612fb3eb9435f993df68ebcb8ac284b9bf524"
+    "commit": "15612092bf12006db7b44b28a458e807f25312f0"
    }
   },
   {
@@ -18329,7 +18329,8 @@
     "stage": "in-progress",
     "last_step": "dispatched 2026-12-11T15:32Z: cloud fixer (opus) from dispatch/fixer-r11-outside-dhw-deadline at main 86376ab448",
     "next_step": "cloud fixer (opus) at main; reviewer opus",
-    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B): overlap admitted: outside #4242 intake triage; the window-binding site in dhw_planner._dhw_window_floors is not R11-D12-clamped-floor's seam (dhw_planner's clamped run power), and tests/features.py and docs/configuration.md are shared index files"
+    "note": "overlap admitted (R11-DOCS-SCREENSHOTS, R11-D12-clamped-floor, R11-OUTSIDE-SLAB-STATE-KEPT, R11-OUTSIDE-HYBRID-SOURCE-P3, R11-OUTSIDE-HYBRID-SOURCE-P3B): overlap admitted: outside #4242 intake triage; the window-binding site in dhw_planner._dhw_window_floors is not R11-D12-clamped-floor's seam (dhw_planner's clamped run power), and tests/features.py and docs/configuration.md are shared index files",
+    "pr": 4253
    }
   },
   {
