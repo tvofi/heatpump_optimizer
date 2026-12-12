@@ -3510,7 +3510,6 @@ def _freeze_facts(coord: Any) -> learning_freeze.Facts:
     )
 
 
-
 class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
     """Coordinator for Heat Pump Cost Optimizer."""
 
