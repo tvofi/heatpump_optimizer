@@ -410,6 +410,9 @@ from .const import (
     CONF_COMPRESSOR_FREQ_ENTITY,
     CONF_COMPRESSOR_FREQ_SENSOR,
     CONF_FLOW_METER_ENTITY,
+    CONF_HOUSE_FLOW_METER_ENTITY,
+    CONF_HOUSE_SUPPLY_TEMP_ENTITY,
+    CONF_HOUSE_RETURN_TEMP_ENTITY,
     CONF_THERMAL_POWER_ENTITY,
     CONF_THERMAL_POWER_SOURCE,
     CONF_POWER_SOURCE,
@@ -502,7 +505,7 @@ from . import (
 from .wood_fuel import wood_furnace_on
 from .entry_config import placed
 from . import cop_law
-from .flow_meter import needs_probes
+from .flow_meter import house_meter_page, house_meter_refusal, house_probe_suggestions, needs_probes
 from .thermal_model import (
     ThermalParameters,
     dhw_enabled_from_config,
@@ -747,16 +750,16 @@ RANGE_ZONE_HEAT_LOSS: Final = (0.001, 1.0)
 
 
 # Shown on the expert page while the questionnaire is armed, English the
-# fallback. Home Assistant
-# validates strings.json against a fixed schema, and a step may only carry
-# title/description/data/data_description/menu_options/submit/sections -- a
-# free-standing sentence under the step is rejected by hassfest. A
-# description *placeholder* is substituted verbatim by the frontend, so the
-# text has to be chosen here, by language, rather than looked up.
+# fallback. hassfest rejects a free-standing sentence under a step (only
+# title/description/data/data_description/menu_options/submit/sections), and
+# the frontend substitutes a description *placeholder* verbatim: chosen here.
 PRESET_WARNING: Final = {
     "en": "Deriving from the building type is switched on, so saving Building type and emitters recalculates the house thermal mass, heat loss, slab mass and slab transfer below (and the two-zone values) from the questionnaire, overwriting whatever is here. Changing any of those fields to a different value switches the derivation off, so your value stays; simply saving this page again does not.",
     "sv": "Härledning från hustypen är påslagen, så när sidan Hustyp och värmesystem sparas räknas husets värmekapacitet, värmeförlust, plattans termiska massa och värmeöverföring nedan (samt tvåzonsvärdena) om från formuläret och skriver över det som står här. Ändrar du något av de fälten till ett annat värde stängs härledningen av, så att ditt värde blir kvar; att bara spara sidan igen gör det inte.",
     "de": "Die Ableitung aus dem Gebäudetyp ist eingeschaltet. Beim Speichern der Seite „Gebäudetyp und Heizflächen“ werden deshalb die thermische Masse des Hauses, der Wärmeverlust sowie die thermische Masse und der Wärmeübergang des Estrichs unten (und die Zweizonenwerte) aus dem Fragebogen neu berechnet und überschreiben, was hier steht. Änderst du eines dieser Felder auf einen anderen Wert, wird die Ableitung ausgeschaltet und dein Wert bleibt erhalten; die Seite nur erneut zu speichern, genügt dafür nicht.",
+    "fi": "Johtaminen rakennustyypistä on päällä, joten kun sivu Rakennustyyppi ja lämmönluovuttimet tallennetaan, talon lämpömassa, lämpöhäviö, laatan lämpömassa ja laatan lämmönsiirto alla (sekä kahden vyöhykkeen arvot) lasketaan kyselyn perusteella uudelleen ja ne korvaavat tässä olevat arvot. Jos muutat jonkin näistä kentistä eri arvoon, johtaminen kytkeytyy pois päältä ja arvosi säilyy; pelkkä tämän sivun tallentaminen uudelleen ei kytke sitä pois.",
+    "nb": "Utledning fra bygningstypen er slått på, så når siden Bygningstype og varmeavgivere lagres, beregnes husets termiske masse, varmetap, platens termiske masse og platens varmeoverføring nedenfor (og verdiene for to soner) på nytt fra spørreskjemaet og overskriver det som står her. Endrer du ett av disse feltene til en annen verdi, slås utledningen av, slik at verdien din blir stående; å bare lagre denne siden på nytt gjør ikke det.",
+    "da": "Udledning fra bygningstypen er slået til, så når siden Bygningstype og varmeafgivere gemmes, genberegnes husets termiske masse, varmetab, pladens termiske masse og pladens varmeoverførsel nedenfor (og værdierne for to zoner) ud fra spørgeskemaet og overskriver det, der står her. Ændrer du et af disse felter til en anden værdi, slås udledningen fra, så din værdi bevares; blot at gemme denne side igen gør det ikke.",
 }
 
 # Everything ``presets.derive`` writes into the entry, in the order the
@@ -1708,6 +1711,10 @@ _OPTION_FIELDS: Final[tuple[_F, ...]] = (
     _F("entities_metering", CONF_COMPRESSOR_FREQ_ENTITY, _STORED, _entity_of('number'), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_SENSOR, _STORED, _entity_of('sensor', 'frequency'), group="compressor"),
     _F("entities_metering", CONF_FLOW_METER_ENTITY, _STORED, _entity_of('sensor'), group="compressor"),
+    # The house circuit's meter, on the emitters' water; its probes pre-fill from that water's (flow_meter).
+    _F("entities_metering", CONF_HOUSE_FLOW_METER_ENTITY, _STORED, _entity_of('sensor'), group="compressor"),
+    _F("entities_metering", CONF_HOUSE_SUPPLY_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="compressor"),
+    _F("entities_metering", CONF_HOUSE_RETURN_TEMP_ENTITY, _STORED, _entity_of('sensor', 'temperature'), group="compressor"),
     # Two words, not a toggle: "control" is the moment actuation begins (T7 #61).
     _F("entities_metering", CONF_FREQ_CONTROL_MODE, DEFAULT_FREQ_CONTROL_MODE, _select([FREQ_MODE_OBSERVE, FREQ_MODE_CONTROL], "freq_control_mode"), group="compressor"),
     _F("entities_metering", CONF_COMPRESSOR_FREQ_MIN_HZ, DEFAULT_COMPRESSOR_FREQ_MIN_HZ, _number(1, 250, 1, 'Hz'), group="compressor"),
@@ -1990,14 +1997,10 @@ def _field_marker(row: _F, current: dict[str, Any], hass: HomeAssistant) -> Any:
             return vol.Optional(
                 row.key, description={"suggested_value": existing}
             )
-        if row.key == CONF_HOUSE_POWER_ENTITY:
-            suggestion = topology.suggest_house_power_entity(
-                None, _house_power_candidates(hass)
-            )
-            if suggestion:
-                return vol.Optional(
-                    row.key, description={"suggested_value": suggestion}
-                )
+        suggestion = (topology.suggest_house_power_entity(None, _house_power_candidates(hass))
+                      if row.key == CONF_HOUSE_POWER_ENTITY else house_probe_suggestions(current).get(row.key))
+        if suggestion:
+            return vol.Optional(row.key, description={"suggested_value": suggestion})
         return vol.Optional(row.key)
     if default is _SUGGESTED:
         return _suggested_optional(current, row.key)
@@ -3414,11 +3417,6 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
     _OPTIONAL_ENTITY_KEYS = tuple(
         dict.fromkeys(row.key for row in _OPTION_FIELDS if row.default is _STORED)
     )
-    _ENTITIES_PUMP_KEYS = tuple(
-        row.key
-        for row in _OPTION_FIELDS
-        if row.step == "entities_pump" and row.default is _STORED
-    )
 
     _ADVANCED_LABEL = "Advanced settings"
 
@@ -3518,10 +3516,11 @@ class HeatPumpOptimizerOptionsFlow(_StoredValuesAlwaysFit, config_entries.Option
             cleaned = _clear_absent(flat, step_id, merged) if clear else flat
             if check is not None:
                 errors = await check(cleaned, current)
-            errors = errors or _written_entity_collision(merged) or needs_probes(cleaned, current)
+            errors = errors or _written_entity_collision(merged) or needs_probes(cleaned, current) or house_meter_refusal(
+                cleaned, current)
             if not errors:
                 return await self._save_or_menu(
-                    finish(cleaned, merged) if finish is not None else cleaned
+                    house_meter_page(finish(cleaned, merged) if finish is not None else cleaned, current)
                 )
             current = {**current, **cleaned}
         return self.async_show_form(

@@ -1,3 +1,79 @@
+## v10.4.0
+
+**Minor stamp: 3 merges since v10.3.1: the optimizer carries a priced second heat source (the first part of the hybrid-source request, #4001), a refused system-identification cause shown in the user's language, and the feature tests back under their frozen size.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4202 Hybrid heat source, part 2: the optimizer's forecast and horizon carry a priced second source and its fuel cost per kWh of heat; a step with no finite, non-negative cost gives that source no capacity. External-heat readings take the value the input reader already converted. The source is not yet offered in the configuration; later parts add it.
+- #4219 The refused system-identification cause is shown in the user's language instead of English.
+
+### Evidence, tests and tooling
+
+- #4238 `tests/features.py` is back under its frozen line budget, clearing main's red.
+
+## v10.3.1
+
+**Patch stamp: 16 merges since v10.3.0: Finnish, Norwegian and Danish translations, store loaders that drop one bad record instead of a whole month, a non-store buffer named for what it is, and the lower-floor learner gated on an indoor sensor.**
+
+No action is needed to update.
+
+### Integration changes
+
+- #4192 Finnish, Norwegian (bokmål) and Danish translations: `fi.json`, `nb.json` and `da.json` carry every `strings.json` key, and the narrative, preset warning and topology texts gain the three languages.
+- #4221 The store loaders drop a single malformed record and keep its container: one bad ledger line no longer quarantines its whole month.
+- #4211 A buffer that is not a store is named "System water" in the text summary and the other views that apply the `buffer.is_store` rule.
+- #4216 The lower-floor learner no longer learns without an indoor sensor, where the replay coupled its prediction to a stand-in upper zone.
+- #4232 `silent_mode.py`'s step-cap guard is pinned by tests that see a moved bound.
+- #4233 `config_flow.py`'s mutation sites are killed and pinned; an unused options-flow view is removed.
+
+### Evidence, tests and tooling
+
+- #4229 Root cause of main's closures red on `verify_eight.py`.
+- #4230 `verify_eight.py` joins `tests/entities.py`'s recorded closure.
+- #4227 CI absorbs main's measured self-test reads.
+- #4212 Instrument self-tests read their own caps, not the live ledger.
+- #4130 Every mutation survivor is routed to a classification.
+- #4208 The nightly coil-wood checks pair the published build by identity.
+- #4164 The documentation is brought to the code.
+- #4236 Roster: R11-D4-WHATIF-REFUSED-TEXT landed.
+- #4139 Site dependency: mermaid 12.3.0 to 12.4.1.
+- #4141 Test dependency: playwright 1.65.1 to 1.65.2.
+
+## v10.3.0
+
+**Minor stamp: 21 merges since v10.2.6: the card's plan chart can show the price of a kWh of heat per step (outside request #4167), an optional house-circuit flow meter, firewood's cost subtracted from the saving, and fixes for idle-draw learning and installs without indoor readings; the rest is plan page, CI and tooling.**
+
+No action is needed to update. The new heat-price series is hidden by default; the house-circuit meter is optional.
+
+### Integration changes
+
+- #4201 The solver publishes the COP it priced each step at, and the plan views add a `heat_price` per space and hot-water step (price divided by that COP; empty while the pump is cooling). The card draws two hidden-by-default series, `heat_space` and `heat_dhw`, on the price axis (R11-OUTSIDE-THERMAL-PRICE, closes #4167).
+- #4200 An optional house-circuit flow meter is read at the replay's emitter node, with three options-flow slots, and system identification books the pump's measured heat per sample (R11-OWNER-FLOW-METER-HEAT-P2).
+- #4067 Firewood's cost is subtracted from the planned and monthly saving at the configured firewood price, labelled estimated; a per-source fuel interface carries it, with wood as its first supplier (R11-OWNER-WOOD-COST-SAVING).
+- #4195 On a control surface no flow set-point drives, an interval the plan left idle teaches the idle draw, so standby consumption is no longer booked as space draw (R11-D12-idle-floor).
+- #4120 With no fresh indoor reading, the room temperature is no longer seeded with the 21.0 default (R11-D12-no-indoor-house).
+- #4205 A hot-water share entered from running heating that an idle step ends is treated as a cut-short charge in the minimum-run rule (R11-OUTSIDE-RUNS-RESIDUE carry 3).
+- #4153 Mutation pins for the coordinator and repairs survivors (R11-MUTPIN-coordinator, R11-MUTPIN-repairs).
+
+### Evidence, tests and tooling
+
+No change to the integration's behaviour.
+
+- #4220 plan page: Gantt accepts a lapse after its slip; plan beat and page read liveness.
+- #4213 the round-11 fold-in triage record.
+- #4214 CI absorbs main's measured self-test reads.
+- #4163 the test-barriers reintake.
+- #4215 beatd's group kill survives a PermissionError.
+- #4218 mutation table baseline.
+- #4217 fixer and fix-review read the prehandoff check lines.
+- #4138 the nightly mutation drain is planned once and nightly lanes gate on moved inputs.
+- #4209 audit scope recut for dev/audit/harnesses.
+- #4210 guard_pins reads the System water heading for a non-store buffer.
+- #4193 internal mirror update.
+- #4207, #4225, #4228 record: delivery rows.
+
 ## v10.2.6
 
 **Patch stamp: 12 merges since v10.2.5: `set_thermal_parameters` refuses hot-water keys on an install without hot water and takes an optional `entry_id`, setup and health text follows the install's layout, and two catalogue descriptions name the wood-mix probe; the rest is the plan page, CI and tooling.**

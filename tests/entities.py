@@ -746,9 +746,16 @@ R.check(
     f"_OPTION_PAGES has {len(config_flow._OPTION_PAGES)}, "
     f"strings name {len(_page_labels)}",
 )
-_missing_labels = [label for label in _page_labels if label not in readme]
+# The page-by-page table has one home, docs/configuration.md's "Changing
+# settings later" section, which the README links (R11-SEAM-docs, one home
+# per fact); the labels are read there, table rows only.
+_cfg_text = Path("docs/configuration.md").read_text()
+_cfg_later = _cfg_text.split("\n## Changing settings later", 1)[-1].split("\n## ", 1)[0]
+_cfg_rows = {_row.split("|")[1].strip() for _row in _cfg_later.splitlines() if _row.startswith("| ")}
+_missing_labels = [label for label in _page_labels if label not in _cfg_rows]
 R.check(
-    "the README names every options page by its real menu label",
+    "the README links the options-page table, and it names every options page by its real menu label",
+    "./docs/configuration.md#changing-settings-later" in readme and
     not _missing_labels,
     ", ".join(_missing_labels[:8]),
 )
@@ -3971,6 +3978,8 @@ def _p2_registry(sources):
                      "guarded: normalises the flag after wood_furnace_on(merged)",
                  "thermal_model.py::ThermalParameters.from_config":
                      "guarded: under _on = wood_furnace_on(config)",
+                 "wood_fuel.py::wood_fuel_sek_per_kwh":
+                     "guarded: ANDed with wood_fuel_ready, which requires wood_furnace_on",
                  "quick_setup.py::stored_answers": answer,
              }),
         dict(fact="dhw_enabled", finding="D14-s2-01",
@@ -4236,7 +4245,13 @@ def _p2_registry(sources):
                  lambda n: getattr(n.func, "id", getattr(n.func, "attr", None))
                  == "normalize_power_kw"),
              owners=["inputs.py::state_power_kw", "inputs.py::InputReader.read_power_kw"],
-             dispositions={}),
+             dispositions={
+                 "external_heat.py::reading_of":
+                     "the external-heat slot's reading, already read, finite and "
+                     "staleness-gated by InputReader.read, converted by its own unit "
+                     "only to test the 100 W on threshold (#4001); a slot that may "
+                     "hold a temperature cannot go through read_power_kw",
+             }),
         # D8-s1-01 (R10-ARCH-SHAPES): the draw above which a channel counts as
         # heating is thermal_model.CHANNEL_ACTIVE_KW, and whether a channel heats
         # at a step is channel_heating_steps (its own draw above the line, on
@@ -8243,7 +8258,7 @@ for _key in _PUMP_PAGE_KEYS:
     )
     R.check(
         f"{_key} can be cleared again once set",
-        _key in options._ENTITIES_PUMP_KEYS,
+        config_flow._clear_absent({}, "entities_pump", {_key: "sensor.stored"}).get(_key, "kept") is None,
         "options merge over setup data, so an absent key restores the old value",
     )
 # The card-slot subset: these four have a row in ``topology._SLOTS``, so the
@@ -10814,6 +10829,19 @@ _HISTORY_MARKERS = {
         r"\b(?:wie (?:bisher|zuvor|früher)|vormals|ehemals|bislang"
         r"|(?:die|das) alte (?:Regel|Verhalten|Weise)|(?:der|dem) alten (?:Regel|Weise))\b",
         re.IGNORECASE),
+    # fi, nb, da: bare "aiemmin", "tidligere" and "ennen" are excluded like de
+    # "früher": each is also "earlier" or "before" in time ("ennen kylmempää
+    # säätä", before colder weather), which is current behaviour.
+    "fi": re.compile(
+        r"\b(?:kuten (?:ennen|aiemmin|ennenkin|aiemminkin)|(?:ennen|aiemmin) toimi"
+        r"|vanha(?:n|lla)? (?:sääntö|säännön|säännöllä|tapa|tavan|tavalla|käytös|käytöksen)"
+        r"|entise(?:n|stä|llä) tava)\w*", re.IGNORECASE),
+    "nb": re.compile(
+        r"\b(?:som før|som tidligere|fungerte (?:før|tidligere)|tidligere fungerte"
+        r"|(?:den|det) gamle (?:regelen|oppførselen|måten)|hittil|forhenværende)\b", re.IGNORECASE),
+    "da": re.compile(
+        r"\b(?:som før|som tidligere|fungerede (?:før|tidligere)|tidligere fungerede"
+        r"|(?:den|det) gamle (?:regel|adfærd|måde)|hidtil|forhenværende)\b", re.IGNORECASE),
 }
 R.check(
     "every shipped language names its change-history markers",
@@ -10911,7 +10939,8 @@ R.check(
 _PT_LABEL_PATH = re.compile(
     r"(^|\.)(name|title)$|\.(data|state|options|sections)\.[^.]+(\.name)?$"
 )
-_PT_QUOTED = {"de": re.compile(r"„([^“\n]{1,80})“"), "sv": re.compile(r"\"([^\"\n]{1,80})\"")}
+_PT_QUOTED = {"de": re.compile(r"„([^“\n]{1,80})“"),
+              **{_l: re.compile(r"\"([^\"\n]{1,80})\"") for _l in ("sv", "fi", "nb", "da")}}
 
 
 def _pt_labels(catalogue, card):
@@ -10948,8 +10977,10 @@ R.check(
     f"{_pt_english_left('de', _pt_planted)}",
 )
 
-# Titles are sentence case in English and Swedish (Home Assistant's style
-# guide): after the first word only a proper noun or an acronym is capitalised.
+# Titles are sentence case in English, Swedish, Finnish, Norwegian and Danish
+# (Home Assistant's style guide, and each language's own rule): after the first
+# word only a proper noun or an acronym is capitalised. German capitalises
+# every noun, so it has no such rule.
 _PT_PROPER = {"Heat", "Pump", "Optimizer", "Home", "Assistant", "Tibber", "Nord",
               "Pool", "Open", "Meteo", "Modbus", "Nibe"}
 
@@ -10968,7 +10999,8 @@ def _pt_title_case(catalogue):
     return sorted(bad)
 
 
-for _lang, _texts in (("strings", strings), ("en", files["en"]), ("sv", files["sv"])):
+for _lang, _texts in (("strings", strings),
+                      *((_l, files[_l]) for _l in ("en", "sv", "fi", "nb", "da"))):
     _pt_titles = _pt_title_case(_texts)
     R.check(
         f"{_lang}: every title is sentence case (D4-s3-06)",
@@ -10981,14 +11013,16 @@ R.check(
     and not _pt_title_case({"title": "Heat Pump Optimizer setup (DHW, Nord Pool)"}),
 )
 
-# One quote style per language (D4-s3-07): German writes „…“, English and
-# Swedish the straight quote. A straight quote right after "=" is markup (an
+# One quote style per language (D4-s3-07). German writes „…“. English,
+# Swedish, Finnish, Norwegian and Danish write the straight quote, and the
+# Nordic typographic forms ”…”, «…» and »…« are refused with the rest. A straight quote right after "=" is markup (an
 # HTML attribute in a card string), not copy. Every shipped language needs a
 # rule here, so a new one cannot ship without its own.
 _PT_STYLE_BAD = {
     "de": re.compile(r"(?<!=)\"[^\"\n]{1,80}\""),
     "en": re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”"),
-    "sv": re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”"),
+    **{_l: re.compile(r"“[^”\n]{1,80}”|„[^“\n]{1,80}“|”[^”\n]{1,80}”|«[^»\n]{1,80}»|»[^«\n]{1,80}«")
+       for _l in ("sv", "fi", "nb", "da")},
 }
 _PT_BARE_C = re.compile(r"\b\d+(?:[.,]\d+)? C\b")
 
@@ -11037,6 +11071,9 @@ R.check(
     and _PT_STYLE_BAD["de"].search('<span class="cheaper">') is None
     and _PT_STYLE_BAD["en"].search("use “Control”") is not None
     and _PT_STYLE_BAD["sv"].search('använd "Styr"') is None
+    and _PT_STYLE_BAD["nb"].search("bruk «Styr»") is not None
+    and _PT_STYLE_BAD["fi"].search("käytä ”Ohjaa”") is not None
+    and _PT_STYLE_BAD["da"].search('brug "Styr"') is None
     and _PT_BARE_C.search("drops 1.5 C") is not None
     and _PT_BARE_C.search("drops 1.5 °C") is None,
 )
@@ -11093,21 +11130,36 @@ _LEGAL_NOTICE_MARKERS = {
     "en": ("experimental", "hobby project", "no warranty", "own risk"),
     "de": ("experimentelle", "Hobbyprojekt", "Gewährleistung", "eigenes Risiko"),
     "sv": ("experimentell", "hobbyprojekt", "garanti", "egen risk"),
+    "fi": ("kokeellinen", "harrastusprojekti", "takuu", "omalla vastuulla"),
+    "nb": ("eksperimentell", "hobbyprosjekt", "garanti", "eget ansvar"),
+    "da": ("eksperimentel", "hobbyprojekt", "garanti", "eget ansvar"),
 }
 _PROMISE_MARKERS = {
     "en": re.compile(r"\bguarant", re.I),
     "de": re.compile(r"garantier", re.I),
     "sv": re.compile(r"\bgaranter", re.I),
+    # fi: the verb "taata" (takaa, taataan, taattu); the notice's noun "takuu"
+    # (warranty) stays legal, as sv "garanti" does.
+    "fi": re.compile(r"\b(?:taat|takaa|takaam)", re.I),
+    "nb": re.compile(r"\bgaranter", re.I),
+    "da": re.compile(r"\bgaranter", re.I),
 }
 _LEGIONELLA_HEALTH_MARKERS = {
     "en": re.compile(r"kill|bacteri|recommend|\brules?\b|regulat|\d\s*°\s*C", re.I),
     "de": re.compile(r"abget|bakteri|empfehl|empfohlen|regel(?!mäßig)|vorschrift|verordnung|\d\s*°\s*C", re.I),
     "sv": re.compile(r"döda|bakteri|rekommend|regel(?!bund)|regler|föreskrift|\d\s*°\s*C", re.I),
+    # fi "säännöllinen" (regular) shares the stem of "säännöt" (rules).
+    "fi": re.compile(r"tappa|tuhoa|bakteer|suosit|sääntö|säännö(?!lli)|määräy|\d\s*°\s*C", re.I),
+    "nb": re.compile(r"drep|bakteri|anbefal|regel(?!m)|regl|forskrift|\d\s*°\s*C", re.I),
+    "da": re.compile(r"dræb|bakteri|anbefal|regel(?!m)|regl|forskrift|bekendtgørelse|\d\s*°\s*C", re.I),
 }
 _LEGIONELLA_DEFER_MARKERS = {
     "en": ("local guidance", "installer"),
     "de": ("örtlichen Vorgaben", "Installateur"),
     "sv": ("lokala riktlinjer", "installatör"),
+    "fi": ("paikalli", "asentaja"),
+    "nb": ("lokale retningslinjer", "installatør"),
+    "da": ("lokale retningslinjer", "installatør"),
 }
 # Every config/options data_description key naming legionella, prefill steps
 # excluded, is one of two kinds; the split is a design choice. A deciding
@@ -11132,6 +11184,12 @@ _LEGIONELLA_MARKER_PROBE = {
            ("regelmäßig", "Regelmäßig aufgeheizt", "örtlichen Vorgaben")),
     "sv": (("60 °C", "60°C", "Dricksvattenreglerna", "regel", "regler", "föreskrifter"),
            ("regelbundet", "Regelbundet", "lokala riktlinjer")),
+    "fi": (("60 °C", "60°C", "Talousvesisäännöt", "sääntö", "määräys", "suositus"),
+           ("säännöllisesti", "Säännöllisesti", "paikalliset ohjeet")),
+    "nb": (("60 °C", "60°C", "Drikkevannsreglene", "regel", "regler", "forskrift"),
+           ("regelmessig", "Regelmessig", "lokale retningslinjer")),
+    "da": (("60 °C", "60°C", "Drikkevandsreglerne", "regel", "regler", "bekendtgørelse"),
+           ("regelmæssigt", "Regelmæssigt", "lokale retningslinjer")),
 }
 _probe_wrong = [
     f"{lang}:{text!r}"
@@ -11140,7 +11198,7 @@ _probe_wrong = [
     if bool(_LEGIONELLA_HEALTH_MARKERS[lang].search(text)) != want
 ]
 R.check(
-    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on regularly, regelmäßig and regelbundet (null control)",
+    "the legionella rule and temperature markers fire on every probed spelling and stay quiet on each language's word for regularly (null control)",
     not _probe_wrong,
     ", ".join(_probe_wrong),
 )
@@ -13966,32 +14024,54 @@ R.check(
     f"{sorted(c.__name__ for c in _wfe_classes - _wfe_seen)}",
 )
 # R10-SAV-WOOD-HEAT (owner ruling, 2026-11-04): the reference has no wood, so on
-# a house with wood configured the entity's saving says it includes wood's heat
-# and not firewood's cost, by the receipt event's one definition. The null
-# controls: no wood_fuel at all, and wood not configured, both state False.
+# a house with wood configured the entity's saving says it includes wood's heat,
+# by the receipt event's one definition. The receipt labels firewood's cost by
+# its month row; the rows where row and price in force disagree are the null
+# controls for that. No wood_fuel at all, and wood not configured, state False.
 from heatpump_optimizer.notifier import _monthly_receipt as _sav_receipt  # noqa: E402
 from heatpump_optimizer import notifier as _sav_notifier  # noqa: E402
 
 
-def _sav_wood(fuel):
+def _sav_wood(fuel, price=None, row_cost=None):
     data = {k: v for k, v in _ATTR_RICH.items() if k != "wood_fuel"}
     if fuel is not None:
         data["wood_fuel"] = fuel
+    if price is not None:
+        data["wood_fuel_sek_per_kwh"] = price
+    if row_cost is not None:
+        data["savings_months"] = [{**data["savings_months"][0], "saving_wood_cost": row_cost},
+                                  *data["savings_months"][1:]]
     attrs = sensor.MonthlySavingsSensor(FakeCoordinator(data), ENTRY).extra_state_attributes
     month = data["savings_months"][0]["month"]
     event = _sav_receipt({**data, "insight": {"monthly_report": {"month": month}}})
-    return attrs.get("saving_includes_wood"), event["receipt"].data["saving_includes_wood"]
+    return (
+        attrs.get("saving_includes_wood"),
+        event["receipt"].data["saving_includes_wood"],
+        attrs.get("saving_wood_cost", "ABSENT"),
+        event["receipt"].data.get("saving_wood_cost", "ABSENT"),
+    )
 
 
 _sav_wood_cases = (
-    _sav_wood({"ready": True, "show_whatif": True}),
+    _sav_wood({"ready": True, "show_whatif": True}, 0.5, "estimated"),
+    _sav_wood({"ready": True, "show_whatif": True}, None, "not_counted"),
+    _sav_wood({"ready": True, "show_whatif": True}, None, "estimated"),
+    _sav_wood({"ready": True, "show_whatif": True}, 0.5, "not_counted"),
     _sav_wood({"ready": False, "show_whatif": False}),
     _sav_wood(None),
 )
 R.check(
     "MonthlySavingsSensor states that a wood house's saving includes wood's heat, as the receipt event does; "
-    "False without wood",
-    _sav_wood_cases == ((True, True), (False, False), (False, False)),
+    "False without wood; the sensor's saving_wood_cost is estimated with a firewood price in force, not_counted "
+    "without, absent without wood; the receipt's is its month row's, whatever price is in force",
+    _sav_wood_cases == (
+        (True, True, "estimated", "estimated"),
+        (True, True, "not_counted", "not_counted"),
+        (True, True, "not_counted", "estimated"),
+        (True, True, "estimated", "not_counted"),
+        (False, False, "ABSENT", "ABSENT"),
+        (False, False, "ABSENT", "ABSENT"),
+    ),
     repr(_sav_wood_cases),
 )
 
@@ -14020,13 +14100,21 @@ _sav_bp_note = re.search(
     r'"savings\.wood_note": "([^"]+)"',
     (_sav_bp_root / ROOT / "www/heatpump-optimizer-card.js").read_text(),
 ).group(1)
+_sav_bp_est = re.search(
+    r'"savings\.wood_estimated": "([^"]+)"',
+    (_sav_bp_root / ROOT / "www/heatpump-optimizer-card.js").read_text(),
+).group(1)
 R.check(
-    "The notifications blueprint's monthly receipt says a wood house's saving includes wood's heat, "
-    "in the card's words, and says nothing without wood",
+    "The notifications blueprint's monthly receipt says a wood house's saving subtracts an estimated firewood "
+    "cost, or includes wood's heat with its cost not counted, in the card's words, and says nothing without wood",
     "saving_includes_wood" in _sav_notifier.EVENT_DATA[_sav_notifier.EVENT_MONTHLY_RECEIPT]
+    and "saving_wood_cost" in _sav_notifier.EVENT_DATA[_sav_notifier.EVENT_MONTHLY_RECEIPT]
     and _sav_bp_msg.count(_sav_bp_note) == 1
+    and _sav_bp_msg.count(_sav_bp_est) == 1
     and re.search(
-        r"\{%-? if data\.saving_sek is not none and data\.saving_includes_wood %\}\s*"
+        r"\{%-? if data\.saving_sek is not none and data\.saving_wood_cost == 'estimated' %\}\s*"
+        + re.escape(_sav_bp_est)
+        + r"\s*\{%-? elif data\.saving_sek is not none and data\.saving_includes_wood %\}\s*"
         + re.escape(_sav_bp_note) + r"\s*\{%-? endif %\}",
         _sav_bp_msg,
     ) is not None,
@@ -14210,8 +14298,8 @@ _PUBLISHED_ATTRS: dict[str, frozenset[str]] = {
         "outage_recovery_active", "projected_peak_cost", "projected_peak_kw"
     }),
     "MonthlySavingsSensor": frozenset(
-        {"plan_replay", "receipts", "saving_includes_wood", "savings_months",
-         "waiting_for"}
+        {"plan_replay", "receipts", "saving_includes_wood", "saving_wood_cost",
+         "savings_months", "waiting_for"}
     ),
     "ObservedCOPSensor": frozenset({
         "cop_samples", "cop_scale", "defrost_buckets", "defrost_derate",
@@ -14722,12 +14810,18 @@ _FAM_ROWS = [
     for _key in _ents
 ]
 _FAM_SV_TAIL = str.maketrans({"å": "z\u0001", "ä": "z\u0002", "ö": "z\u0003"})
+_FAM_NO_TAIL = str.maketrans({"æ": "z\u0001", "ø": "z\u0002", "å": "z\u0003"})
 _FAM_COLLATION = {
     "en": lambda _n: _n.casefold(),
     "sv": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
     # DIN 5007-1, the order HA's de frontend gives: an umlaut sorts as its
     # base vowel (casefold already folds ß to ss).
     "de": lambda _n: _n.casefold().translate(str.maketrans("äöü", "aou")),
+    # The Finnish alphabet ends z, å, ä, ö (as Swedish); Norwegian and Danish
+    # end z, æ, ø, å.
+    "fi": lambda _n: _n.casefold().translate(_FAM_SV_TAIL),
+    "nb": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
+    "da": lambda _n: _n.casefold().translate(_FAM_NO_TAIL),
 }
 R.check(
     "every shipped language has a collation for the family check",
@@ -28976,7 +29070,7 @@ _ptp_claiming = sorted(
 R.check(
     "no dhw_preheat sentence claims a price and no dhw_window sentence "
     "claims the present, in any language",
-    not _ptp_claiming and set(narrative_mod.TEMPLATES) >= {"en", "sv", "de"},
+    not _ptp_claiming and set(narrative_mod.TEMPLATES) >= set(SHIPPED_LANGS),
     f"claiming: {_ptp_claiming}",
 )
 
@@ -37595,6 +37689,101 @@ _MUTN_JOB = _workflow_job(_NIGHTLY_YML, "mutation-nightly")
 # request's suite, and a grader after that in the same job is not the base's.
 _COV_JOB = _workflow_job(_TESTS_YML, "coverage-ratchet")
 
+# A worker tree's cached bytecode (R11-MUTATION-TABLE-BASELINE): a same-width
+# mutant written within the second its tree last ran keeps the source's size
+# and whole-second mtime, so CPython validates the stale `.pyc`. The check
+# drives a synthetic tree with every write pinned to one mtime, as on a fast
+# host. It takes both orders the drive takes. An eager baseline then a mutant:
+# a stale original reads the mutant as survived. A lazy baseline after a
+# mutant's restore: a stale mutant reads the baseline red, CI's shard 1. The
+# control writes the same sequences with a bare `write_text` and must read
+# stale, or the check would pass on a host that never caches.
+_PYC_DRIVER = ("import sys\nsys.path.insert(0, '.')\nimport fx\n"
+               "sys.exit(0 if fx.X == 1 else 1)\n")
+
+
+def _pyc_sequence(swap, eager: bool) -> tuple[int, ...]:
+    """Exit codes of (baseline,) mutant, restored baseline on one tree."""
+    def _same_second(_f: Path) -> None:
+        os.utime(_f, (1_700_000_000, 1_700_000_000))
+
+    with tempfile.TemporaryDirectory() as _d:
+        _t = Path(_d)
+        _fx = _t / "fx.py"
+        (_t / "driver.py").write_text(_PYC_DRIVER)
+        _fx.write_text("X = 1\n")
+        _same_second(_fx)
+        _rcs = [_mut.run_script("driver.py", _t, 60).rc] if eager else []
+        with swap(_fx, "X = 2\n"):
+            _same_second(_fx)
+            _rcs.append(_mut.run_script("driver.py", _t, 60).rc)
+        _same_second(_fx)
+        _rcs.append(_mut.run_script("driver.py", _t, 60).rc)
+        return tuple(_rcs)
+
+
+@_contextlib.contextmanager
+def _pyc_bare_swap(path: Path, text: str):
+    original = path.read_text()
+    path.write_text(text)
+    try:
+        yield path
+    finally:
+        path.write_text(original)
+
+
+def _pyc_null_swap(path: Path, text: str):
+    return _mut.null_edit(path.parent, {"file": path.name, "line": 1,
+                                        "new": text.rstrip("\n")})
+
+
+_PYC_GOT = {_o: _pyc_sequence(_mut.source_swapped, _o == "eager")
+            for _o in ("eager", "lazy")}
+_PYC_GOT["null"] = _pyc_sequence(_pyc_null_swap, False)
+# The drive is a closure inside main(), unreachable without a tree and a
+# driver, so its wiring is read from the source. It is the `drive` calling
+# run_script; the pin selftest's fake shares the name. Its mutant write is a
+# `source_swapped` context. Its one other write restores a hidden ledger row
+# (`p`), never a source. verify_eight.py's `worker` mutates early_cutoff.py in
+# reused worktrees that tests/features.py imports from, so it swaps through
+# the same context and writes nothing bare.
+def _pyc_wiring(_f: ast.AST) -> tuple[bool, list[str]]:
+    return (any(isinstance(_c, ast.Call) and "source_swapped" in (
+                    getattr(_c.func, "id", ""), getattr(_c.func, "attr", ""))
+                for _w in ast.walk(_f) if isinstance(_w, ast.With)
+                for _i in _w.items for _c in [_i.context_expr]),
+            sorted(ast.unparse(_c.func) for _c in ast.walk(_f)
+                   if isinstance(_c, ast.Call)
+                   and isinstance(_c.func, ast.Attribute)
+                   and _c.func.attr in ("write_text", "write_bytes")))
+
+
+def _pyc_fns(_src: Path, _name: str, _calls: str) -> list[ast.FunctionDef]:
+    return [_n for _n in ast.walk(ast.parse(_src.read_text()))
+            if isinstance(_n, ast.FunctionDef) and _n.name == _name
+            and any(_calls in (getattr(_c, "id", ""), getattr(_c, "attr", ""))
+                    for _c in ast.walk(_n))]
+
+
+_PYC_WIRING = [_pyc_wiring(_f) for _f in
+               _pyc_fns(Path(_mut.__file__), "drive", "run_script")]
+_PYC_SEAT = [_pyc_wiring(_f) for _f in _pyc_fns(
+    Path("tools/audit/seat/verify_eight.py"), "worker", "run")]
+_PYC_CONTROL = {_o: _pyc_sequence(_pyc_bare_swap, _o == "eager")
+                for _o in ("eager", "lazy")}
+R.check(
+    "a mutant swapped into a worker tree within one mtime second runs as the "
+    "mutant, and the baseline after its restore runs green, in both orders and "
+    "through null_edit, the drive and verify_eight.py's worker swapping "
+    "through it; a bare write of the same sequences reads the cached bytecode",
+    _PYC_GOT == {"eager": (0, 1, 0), "lazy": (1, 0), "null": (1, 0)}
+    and _PYC_CONTROL == {"eager": (0, 0, 0), "lazy": (1, 1)}
+    and _PYC_WIRING == [(True, ["p.write_text"])]
+    and _PYC_SEAT == [(True, [])],
+    f"swapped={_PYC_GOT} bare={_PYC_CONTROL} drive={_PYC_WIRING} "
+    f"seat={_PYC_SEAT}",
+)
+
 # The reach skip (#1930 fold (e)): a mutant x driver pair is not driven when
 # the driver's traced baseline never executed the mutated line. One wrong
 # skip loses a real killer, so what is pinned is every way a row is REFUSED,
@@ -40393,10 +40582,11 @@ try:
                                         "edited": {"old": "o-was", "run": "0", "head": "h0"}}))
         (_sv_td / "m" / "survived.json").write_text(json.dumps({"a": "o-a", "b": "o-b-was"}))
         _sv_unp = [{"anchor": a, "old": f"o-{a}"} for a in ("a", "b", "kept", "edited")]
-        _sv_first = _mut.record_survivors(str(_sv_td / "m"), "77", _sv_unp, _sv_file)
+        _sv_first = _mut.record_survivors(str(_sv_td / "m"), "77", "2026-12-01", _sv_unp, _sv_file)
         _sv_text = _sv_file.read_text()
-        _sv_second = _mut.record_survivors(str(_sv_td / "m"), "78", _sv_unp, _sv_file)
-        _sv_none = _mut.record_survivors(str(_sv_td / "nothing"), "79", _sv_unp, _sv_td / "absent.json")
+        _sv_second = _mut.record_survivors(str(_sv_td / "m"), "78", "2026-12-02", _sv_unp, _sv_file)
+        _sv_none = _mut.record_survivors(str(_sv_td / "nothing"), "79", "2026-12-03", _sv_unp,
+                                         _sv_td / "absent.json")
     _SVW_GOT = [_sv_drained, _sv_merged, _sv_first, json.loads(_sv_text),
                 _sv_text == _mut.survivors_text(json.loads(_sv_text)), _sv_second, _sv_none,
                 _mut.load_survivors(_sv_td / "absent.json")]
@@ -40405,7 +40595,7 @@ except Exception as _svw_exc:  # noqa: BLE001 -- one red check, never a partial 
 R.check(
     "a night's survivors are recorded by anchor and line text, and leave once pinned or edited",
     _SVW_GOT == [{"live": "o-live"}, {"a": "o-a", "b": "o-b"}, True,
-                 {"a": {"head": "h1", "old": "o-a", "run": "77"},
+                 {"a": {"head": "h1", "old": "o-a", "run": "77", "since": "2026-12-01"},
                   "kept": {"head": "h0", "old": "o-kept", "run": "0"}},
                  True, False, False, {}],
     "(drained, shard union, changed, record, canonical, re-apply, no measurement, "
@@ -40453,10 +40643,236 @@ _sv_main_src = _inspect.getsource(_mut.main)
 R.check(
     "the nightly drain reads the survivor record and the ledger push writes it",
     _sv_main_src.count("survived=survived") == 2 and "load_survivors()" in _sv_main_src
-    and "m.record_survivors(pins, os.environ[\"GITHUB_RUN_ID\"]" in _ml_push
+    and "m.record_survivors(pins, os.environ[\"GITHUB_RUN_ID\"], os.environ[\"RUN_DAY\"]," in _ml_push
+    and 'export RUN_DAY="$(date -u +%F)"' in _ml_push
     and "git add tests/mutation_ledger/killed_by/ tests/mutation_survivors.json" in _ml_push
     and _ml_push.find("m.record_survivors(") < _ml_push.find("m.drain_write_set_problems(st)"),
     "main passes the record; the push step records with its run id before the write-set check",
+)
+
+# Survivor routing (R11-MUTATION-SURVIVOR-ROUTING; owner ruling 2026-12-05: the
+# target is every site classified, an accepted gap carrying an owner and a
+# date). A register row and a gap row are owned -- a roster group's bare ID,
+# issue:<N> or debt:D3-s<k> for the D3 seat covering the module -- a gap row
+# is dated by `due`, and a register row by `since`. Offline (every lane): an
+# unowned or undated gap, a malformed owner or date, a routing key on an
+# equivalent row. On a date (Nightly, --routing): a register row unowned past
+# ROUTING_AGE_DAYS, a gap past due. Against the live roster: a group owner no
+# live group holds, and an empty live list. Null control: the routed tree's
+# own ledger and record pass offline, and `main()` refuses with them.
+_RT_CLIMATE = "custom_components/heatpump_optimizer/climate.py:C.f CMP_BOUND 0123abcd"
+_RT_ARB = "custom_components/heatpump_optimizer/pump_arbiter.py:hold CMP_BOUND 7549b59b"
+_rt_gap = lambda **kw: {"verdict": "gap", "old": "x", "reason": "r", **kw}  # noqa: E731
+_rt_day = lambda s: datetime.strptime(s, "%Y-%m-%d").date()  # noqa: E731
+_RT_T = _rt_day("2026-12-10")
+_rt_named = lambda probs, key: any(p.startswith(key + ":") for p in probs)  # noqa: E731
+try:
+    _rt_ok = {_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due="2026-12-10")}
+    _RT_GOT = [
+        # (i) a gap row with no owner is refused by its anchor, on the PR lane too
+        _mut.routing_problems({_RT_CLIMATE: _rt_gap(due="2026-12-11")}, {}),
+        _mut.routing_problems(_rt_ok, {}),
+        # (ii) an unowned register row: 4 days old refused, 0 and 3 not, none offline
+        [len(_mut.routing_problems({}, {_RT_ARB: {"old": "x", "since": d}}, _RT_T))
+         for d in ("2026-12-06", "2026-12-07", "2026-12-10")],
+        _mut.routing_problems({}, {_RT_ARB: {"old": "x", "since": "2026-11-01"}}),
+        _rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x"}}, _RT_T), _RT_ARB),
+        _rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x", "since": "2026-12-11"}}, _RT_T),
+                  _RT_ARB),
+        # (iii) a debt seat must cover the module: climate.py is s2's, not s1's
+        _rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s1", due="2026-12-11")}, {}),
+                  _RT_CLIMATE),
+        [_mut.debt_seat_covers(k, "custom_components/heatpump_optimizer/climate.py") for k in ("s1", "s2", "s3")],
+        [_mut.debt_seat_covers(k, "custom_components/heatpump_optimizer/pump_arbiter.py") for k in ("s1", "s2", "s3")],
+        # (v) the offline grammar takes a lower-case group ID; liveness refuses an absent one
+        [_mut.owner_problem(o, "custom_components/heatpump_optimizer/climate.py") is None
+         for o in ("R11-MUTPIN-binary-sensor", "issue:42", "issue:0", "group:R11-X", "debt:D3-s9", "r11-x")],
+        # a valid prefix with trailing text is refused for each form: all three are anchored
+        [_mut.owner_problem(o, "custom_components/heatpump_optimizer/climate.py") is None
+         for o in ("R11-X junk", "issue:42abc", "debt:D3-s2x")],
+        # a non-string owner is named as one, never a TypeError from the grammar
+        _mut.owner_problem(5, "custom_components/heatpump_optimizer/climate.py"),
+        _rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x", "owner": "R11-MUTPIN-pump-arbiter"}},
+                                        _RT_T, {"R11-OTHER": []}), _RT_ARB),
+        _mut.routing_problems({}, {_RT_ARB: {"old": "x", "owner": "R11-MUTPIN-pump-arbiter"}},
+                              _RT_T, {"R11-MUTPIN-pump-arbiter": []}),
+        len(_mut.routing_problems({}, {}, _RT_T, {})),
+        [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="R11-MUTPIN-climate", due="2026-12-11")},
+                                         {}, _RT_T, live), _RT_CLIMATE)
+         for live in ({"R11-OTHER": []}, {"R11-MUTPIN-climate": []})],
+        # (vi) due: missing and malformed refused offline; one day past refused on a date only
+        [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", **kw)}, {}), _RT_CLIMATE)
+         for kw in ({}, {"due": "2026-13-01"}, {"due": "2026-12-9"}, {"due": "20261209"}, {"due": "2026-W50-1"}, {"due": "2026"})],
+        [_rt_named(_mut.routing_problems({_RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due=d)}, {}, _RT_T),
+                   _RT_CLIMATE) for d in ("2026-12-09", "2026-12-10")],
+        # item 2: no routing key on an equivalent row; a register owner or since must parse
+        _rt_named(_mut.routing_problems({_RT_CLIMATE: {"verdict": "equivalent", "old": "x", "reason": "r",
+                                                       "owner": "debt:D3-s2"}}, {}), _RT_CLIMATE),
+        [_rt_named(_mut.routing_problems({}, {_RT_ARB: {"old": "x", **kw}}), _RT_ARB)
+         for kw in ({"owner": "nobody"}, {"owner": "debt:D3-s3", "since": "yesterday"})],
+    ]
+    # The routed tree itself passes the offline half, and main() runs exactly it.
+    # A non-dict triage row is triage_problems' refusal; routing skips it, never raises.
+    _RT_GOT.append(_mut.routing_problems({_RT_CLIMATE: "junk"}, {}))
+    _RT_GOT.append(_mut.routing_problems(_mut.load_budgets().get("survivor_triage", {}), _mut.load_survivors()))
+    _RT_GOT.append("+ routing_problems(triage,\n" in _inspect.getsource(_mut.main)
+                   and "load_survivors())\n    if problems:" in _inspect.getsource(_mut.main))
+except Exception as _rt_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _RT_GOT = [f"{type(_rt_exc).__name__}: {_rt_exc}"]
+R.check(
+    "every accepted gap and survivor row is owned and dated, graded offline on every lane and by date nightly",
+    _RT_GOT == [[f"{_RT_CLIMATE}: gap verdict: no owner -- an accepted gap names who owes its killing check"],
+                [], [1, 0, 0], [], True, True, True, [False, True, False], [False, False, True],
+                [True, True, False, False, False, False], [False, False, False], "owner 5 is not a string",
+                True, [], 1, [True, False],
+                [True, True, True, True, True, True], [True, False],
+                True, [True, True], [], [], True],
+    "(gap unowned, routed gap, age 4/3/0, offline age, no since, future since, wrong seat, climate "
+    "seats, arbiter seats, grammar, trailing text, non-string owner, not live, live, empty live, "
+    "gap owner not live/live, due missing/bad/short/basic/week/stub, due past/today, "
+    f"equivalent owned, bad owner/since, non-dict triage row, routed tree, main wired) -> {_RT_GOT}",
+)
+
+# (iv) The writer keeps a re-recorded row whole -- its owner and since -- and
+# stamps `since` on a new row only, with no owner; a pinned row leaves with its owner.
+try:
+    with tempfile.TemporaryDirectory() as _rw_td:
+        _rw_td = Path(_rw_td)
+        (_rw_td / "m").mkdir()
+        (_rw_td / "m" / "head").write_text("h2\n")
+        (_rw_td / "m" / "survived.json").write_text(json.dumps({"kept": "o-kept", "new": "o-new"}))
+        _rw_file = _rw_td / "rec.json"
+        _rw_file.write_text(json.dumps({
+            "kept": {"old": "o-kept", "run": "1", "head": "h1", "since": "2026-11-01", "owner": "issue:7"},
+            "gone": {"old": "o-gone", "run": "1", "head": "h1", "since": "2026-11-01", "owner": "issue:8"}}))
+        _rw_changed = _mut.record_survivors(str(_rw_td / "m"), "9", "2026-12-05",
+                                            [{"anchor": a, "old": f"o-{a}"} for a in ("kept", "new")], _rw_file)
+        _RW_GOT = [_rw_changed, json.loads(_rw_file.read_text())]
+except Exception as _rw_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _RW_GOT = [f"{type(_rw_exc).__name__}: {_rw_exc}"]
+R.check(
+    "the nightly writer keeps a routed row's owner and since, and dates a new row unowned",
+    _RW_GOT == [True, {"kept": {"old": "o-kept", "run": "1", "head": "h1", "since": "2026-11-01", "owner": "issue:7"},
+                       "new": {"old": "o-new", "run": "9", "head": "h2", "since": "2026-12-05"}}],
+    f"(changed, record) -> {_RW_GOT}",
+)
+
+# (vii) The Nightly's live list: the highest handoff/audit-r<N>-roster on the
+# remote, its newest roster's carry_receivable groups. No such ref, and a
+# roster with no live group, each exit red with the cause; never a pass.
+_LG_DIR = Path(tempfile.mkdtemp(prefix="hpo-live-groups-"))
+try:
+    _lg_env = throwaway_git_init(_LG_DIR / "origin", "-q", "-b", "main")
+    _lg_git = lambda *a, cwd=_LG_DIR / "origin": subprocess.run(  # noqa: E731
+        ["git", *a], cwd=cwd, env=_lg_env, check=True, capture_output=True, text=True).stdout
+    (_LG_DIR / "origin" / "f").write_text("x\n")
+    _lg_git("add", "f")
+    _lg_git("commit", "-q", "-m", "base")
+    throwaway_git_clone(_LG_DIR / "origin", _LG_DIR / "here", "-q")
+
+    def _lg_roster(n, groups):
+        _lg_git("checkout", "-q", "-B", f"handoff/audit-r{n}-roster", "main")
+        d = _LG_DIR / "origin" / "dev/programme/rosters"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"wave-r{n}-groups.json").write_text(json.dumps({"groups": groups}))
+        _lg_git("add", "-A")
+        _lg_git("commit", "-q", "-m", f"roster r{n}")
+        _lg_git("checkout", "-q", "main")
+
+    def _lg_run(register=None):
+        out = _io.StringIO()
+        with _contextlib.redirect_stdout(out):
+            rc = _mut.nightly_routing("2026-12-10", _LG_DIR / "here", triage={}, register=register or {})
+        return rc, out.getvalue().split(":", 1)[0]
+
+    _LG_GOT = [_lg_run()]
+    _lg_roster(9, [{"group": "R9-OLD", "files": ["a.py"], "resume": {"stage": "in-progress"}}])
+    _lg_roster(10, [{"group": "R10-DONE", "files": ["a.py"], "resume": {"stage": "done"}}])
+    _LG_GOT.append(_lg_run())
+    _lg_roster(11, [{"group": "R11-LIVE", "files": ["a.py"], "resume": {"stage": "not-started"},
+                     "brief": f"rows: {_RT_ARB}."},
+                    {"group": "R11-DONE", "files": ["b.py"], "resume": {"stage": "done"}}])
+    _LG_GOT.append(_lg_run())
+    _LG_GOT.append(_mut.live_groups(_LG_DIR / "here"))
+    _LG_GOT.append(_lg_run({_RT_ARB: {"old": "x", "owner": "R11-DONE"}}))
+    _LG_GOT.append(_lg_run({_RT_ARB: {"old": "x", "owner": "R11-LIVE"}}))
+    # A fetch that fails is named as the fetch: a ref under the tracking name
+    # makes the fetch's ref update refuse (a directory/file conflict).
+    _lg_here = lambda *a: _lg_git(*a, cwd=_LG_DIR / "here")  # noqa: E731
+    _lg_here("update-ref", "-d", "refs/remotes/origin/handoff/audit-r11-roster")
+    _lg_here("update-ref", "refs/remotes/origin/handoff/audit-r11-roster/blocker", "HEAD")
+    try:
+        _mut.live_groups(_LG_DIR / "here")
+        _LG_GOT.append("no ValueError")
+    except ValueError as _lg_fetch:
+        _LG_GOT.append(str(_lg_fetch).split(" failed:", 1)[0])
+except Exception as _lg_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _LG_GOT = [f"{type(_lg_exc).__name__}: {_lg_exc}"]
+finally:
+    _mut_shutil.rmtree(_LG_DIR, ignore_errors=True)
+R.check(
+    "the nightly routing step's live roster list is the newest round's live groups, red when unreadable or empty",
+    _LG_GOT == [(1, "LIVE GROUPS UNREADABLE"), (1, "LIVE GROUPS EMPTY"), (0, "LIVE GROUPS"),
+                {"R11-LIVE": ["a.py", _RT_ARB]}, (1, "LIVE GROUPS"), (0, "LIVE GROUPS"),
+                "fetching refs/heads/handoff/audit-r11-roster from origin"],
+    f"(no ref, r10 newest and closed, r11 live, the list, owner closed, owner live, fetch fails) -> {_LG_GOT}",
+)
+
+# The board read: `--routing --today D` runs over a ledger and record of its
+# own. It prints the summary line and one UNROUTED line per unowned row. A row
+# whose module a live group names is proposed to that group, any other to its
+# D3 seat. It prints an EXPIRED gap, then exits 1 on the refusals. A bad
+# --today exits 2.
+_BR_DIR = Path(tempfile.mkdtemp(prefix="hpo-routing-board-"))
+_BR_SAVED = (_mut.BUDGETS, _mut.SURVIVORS)
+try:
+    (_BR_DIR / "ledger.json").write_text(json.dumps({"survivor_triage": {
+        _RT_CLIMATE: _rt_gap(owner="debt:D3-s2", due="2026-12-09")}}))
+    (_BR_DIR / "survivors.json").write_text(json.dumps({
+        _RT_ARB: {"old": "x", "since": "2026-12-01"},
+        _RT_CLIMATE: {"old": "x", "since": "2026-12-09"},
+        "custom_components/heatpump_optimizer/drift.py:Cusum.update CMP_BOUND 6f85c405":
+            {"old": "x", "since": "2026-11-01", "owner": "R11-LIVE"}}))
+    (_BR_DIR / "live.json").write_text(json.dumps({"R11-LIVE": ["custom_components/heatpump_optimizer/pump_arbiter.py"]}))
+    _mut.BUDGETS, _mut.SURVIVORS = _BR_DIR / "ledger.json", _BR_DIR / "survivors.json"
+
+    def _br_main(today):
+        # main() line-buffers stdout with reconfigure(), which a StringIO lacks
+        out = _io.TextIOWrapper(_io.BytesIO(), encoding="utf-8")
+        with _contextlib.redirect_stdout(out):
+            rc = _mut.main(["--routing", "--today", today, "--live-groups", str(_BR_DIR / "live.json")])
+        out.flush()
+        return rc, out.buffer.getvalue().decode().splitlines()
+
+    _br_rc, _br_lines = _br_main("2026-12-10")
+    _BR_GOT = [_br_rc, _br_lines[:4], sum(ln.startswith("    - ") for ln in _br_lines), _br_main("2026-13-01")]
+except Exception as _br_exc:  # noqa: BLE001 -- one red check, never a partial run
+    _BR_GOT = [f"{type(_br_exc).__name__}: {_br_exc}"]
+finally:
+    _mut.BUDGETS, _mut.SURVIVORS = _BR_SAVED
+    _mut_shutil.rmtree(_BR_DIR, ignore_errors=True)
+R.check(
+    "the --routing board read prints the summary, proposals and expiries, and exits 1 on a refusal and 2 on a bad date",
+    _BR_GOT == [1, ["MUTATION ROUTING @2026-12-10: 3 open, 1 routed, 2 unrouted (1 past 3 d), 1 gap, "
+                    "0 gap unowned, 1 gap past due",
+                    f"  UNROUTED {_RT_CLIMATE} since 2026-12-09 -> debt:D3-s2",
+                    f"  UNROUTED {_RT_ARB} since 2026-12-01 -> R11-LIVE",
+                    f"  EXPIRED {_RT_CLIMATE} due 2026-12-09 owner debt:D3-s2"],
+                2, (2, ["--today '2026-13-01' is not a YYYY-MM-DD date"])],
+    f"(rc, summary/unrouted/unrouted/expired, refusals, bad --today) -> {_BR_GOT}",
+)
+
+# Wired: the push job grades routing on a fresh main after the report, from
+# the live list, on the run's date, and not when the run was cancelled.
+_rt_step = _ml_push[_ml_push.find("- name: Grade the survivor routing on main"):]
+R.check(
+    "the nightly ledger push grades survivor routing on main after its report",
+    _ml_push.find("- name: Report whether the slice reached main") < _ml_push.find(
+        "- name: Grade the survivor routing on main")
+    and "sys.exit(m.nightly_routing(sys.argv[1]))" in _rt_step
+    and '"$(date -u +%F)"' in _rt_step
+    and "set -euo pipefail" in _rt_step and "git reset -q --hard origin/main" in _rt_step,
+    "report, then nightly_routing on the run date, fail-fast",
 )
 
 # The token never reaches a log unmasked (#1848 B3): the mint step masks the
@@ -44307,9 +44723,9 @@ R.check(
 )
 
 # P10 (#1658): the replayed day's model kernels, counted by the route they ran
-# on, in three arms (the tree, the process route made unusable, a sysid night
-# armed through its fit). Red at 3dfebc16: the sensor-advisor re-simulated on
-# the loop in every arm and the fit ran there in the third.
+# on, in each arm ``tests/replay.py``'s ``KERNEL_ARMS`` names. Red at 3dfebc16:
+# the sensor-advisor re-simulated on the loop in every arm and the fit ran
+# there in the sysid one.
 for _rp_name, _rp_ok, _rp_detail in _replay.kernel_checks():
     R.check(_rp_name, _rp_ok, _rp_detail)
 
@@ -44855,6 +45271,8 @@ _egb3_resolve = {
     "_plan_settings_view(ctx._opt_config)": ("coordinator", "_plan_settings_view"),
     # #3862: a producer that returns its owner's view whole (a listed source only).
     "extheat.view(self._external_heat, boost.extheat_block_ignored(self))": ("external_heat", "view"),
+    # R11-OWNER-WOOD-COST-SAVING: the price the saving charges firewood at, on a wood house.
+    "wood_fuel_price(ctx._config)": ("wood_fuel", "wood_fuel_price"),
     "cop_law.basis_view(ctx._thermal_params.cop_map)": ("cop_law", "basis_view"),  # #4002
 }
 _egb3_inline = {"two_tank", "view()", "data"}
@@ -45921,6 +46339,8 @@ _R10_LOG_ALLOWED_BY_REASON = {
         ("price_model.py", "_in_domain"): 1, ("snapshots.py", "from_dict"): 1,
         ("snapshots.py", "best_restore"): 1, ("store.py", "_bound_instants"): 1,
         ("store.py", "_surface_version"): 1, ("tariff.py", "from_dict"): 1,
+        # R11-OWNER-FLOW-METER-HEAT-P2: an options-flow save's pump-probe warning.
+        ("flow_meter.py", "house_meter_page"): 1,
         ("thermal_model.py", "from_config"): 1, ("grid_fee.py", "from_config"): 1,
         ("grid_fee.py", "apply_catalog"): 2, ("frontend.py", "_register_lovelace_resource"): 2,
         ("frontend.py", "_register_static_path"): 2, ("dhw_schedule.py", "parse_day_overrides"): 1,

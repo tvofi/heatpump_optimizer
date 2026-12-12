@@ -93,6 +93,7 @@ from heatpump_optimizer.coordinator import HeatPumpOptimizerCoordinator  # noqa:
 from heatpump_optimizer import coordinator as _coord_mod  # noqa: E402
 from heatpump_optimizer import store as _store  # noqa: E402
 from heatpump_optimizer import price_tiles as _price_tiles_mod  # noqa: E402
+from heatpump_optimizer import price_model as _price_model  # noqa: E402
 from heatpump_optimizer.store import QuarantiningStore, _sanitize  # noqa: E402
 from homeassistant.util import dt as _dt_util  # noqa: E402
 from homeassistant.helpers import storage as _storage  # noqa: E402
@@ -634,6 +635,8 @@ def _kinds_arm() -> None:
         ("day refuses a ten-character value that does not parse",
          dom("day"), "2026-13-45", False),
         ("day refuses a compact date of another length", dom("day"), "20260101", False),
+        ("day refuses a non-padded date strptime reads", dom("day"), "2026-1-5", False),
+        ("day refuses an ISO week date of ten characters", dom("day"), "2026-W01-1", False),
         ("day admits an ISO day", dom("day"), "2026-01-31", True),
         ("month refuses a seven-character value that does not parse",
          dom("month"), "2026-13", False),
@@ -652,6 +655,33 @@ def _kinds_arm() -> None:
         if _store.in_domain(domain, value, (label, domain, value, want) in keys) is not want
     ]
     R.check("each kind's shape and parse conjuncts decide alone", not bad, f"{bad}")
+
+    # The day rule's domain (R11-SEAM-store-cells-loaders-P2 block): a generated
+    # corpus of every day 2000..2030 as the writer stores it (date.isoformat),
+    # and of each seventh day spelt every other way a parse may read it. The
+    # rule admits a value exactly when it is a writer's day.
+    writer, day = set(), _dt.date(2000, 1, 1)
+    while day.year < 2031:
+        writer.add(day.isoformat())
+        day += _dt.timedelta(days=1)
+    corpus = sorted(writer)
+    for text in corpus[::7]:
+        y, m, d = text.split("-")
+        when = _dt.date.fromisoformat(text)
+        iy, iw, wd = when.isocalendar()
+        corpus += [f"{y}-{int(m)}-{int(d)}", f"{y}-{m}-{int(d)}", f"{y}-{int(m)}-{d}", f"{y}{m}{d}",
+                   f"{y}/{m}/{d}", f" {text}", f"{text} ", f"{text}T00:00", f"+{text}", f"{text}\n",
+                   f"{iy}-W{iw:02d}-{wd}", f"{iy}W{iw:02d}{wd}", f"{y}-{when.timetuple().tm_yday:03d}",
+                   "".join(chr(0xFF10 + int(c)) if c.isdigit() else c for c in text)]
+    corpus += ["", "x", "2026-02-30", None, 2, True, b"2026-01-01", ["2026-01-01"]]
+    day_rule = _price_model.is_iso_day
+    wrong = [v for v in corpus if day_rule(v) != (isinstance(v, str) and v in writer)]
+    shared = [v for v in corpus if _store.in_domain(dom("day"), v) != (v is not None and v != "" and day_rule(v))]
+    print(f"RESULT day_rule_corpus={len(corpus)} count")
+    R.check(
+        "the day rule admits exactly the writer's days, and the store's day domain is that rule",
+        len(writer) == 11323 and not wrong and not shared, f"wrong={wrong[:5]} shared={shared[:5]}",
+    )
 
     # The debug row's accuracy-sample declarations are the sample's own fields,
     # read off the production row (AccuracySample.as_dict), never another
@@ -1956,7 +1986,7 @@ def _a6_enrich(coord, t0) -> None:
     coord._ledger.add(t0 - _dt.timedelta(days=40), "spot", kwh=3.0, sek=4.0)
     coord._month_reports["2025-12"] = coord._freeze_month_report("2025-12")
     coord._score_day = {"day": ld, "kwh": 2.0, "sek": 3.0, "spot_sum": 4.0, "spot_h": 2.0,
-                        "free_streak": 1.0}
+                        "kwh_lo": 1.0, "sek_lo": 1.0, "free_streak": 1.0}
     coord._operation_score = 72.0
     coord._start_counter.months["2026-01"] = 3
     coord._start_counter.lifetime = 9
@@ -2129,95 +2159,13 @@ def _a6_sampled(seed, path) -> bool:
 _A6_WRONG = (None, "x", [1])
 _A6_GONE = object()  # a leaf the load dropped
 
-#: The cell-only declarations whose bad value already cost other leaves when the
-#: cell half of the cost sweep landed (R11-OUTSIDE-HONEST-METERED-FLOOR p2, at
-#: head 2469c526), each with the most other leaves it cost. Each owes a
-#: ``whole=`` reason or a loader that keeps its neighbours (Carry:
-#: R11-INTAKE-R10-RESIDUE). The sweep refuses a cell-only field missing here
-#: that costs any other leaf, one listed here whose cost grew past its entry,
-#: and an entry whose field no longer costs one (stale: delete it).
-_A6_CELL_SPENT = {
-    "accuracy:accuracy/draw/idle/#": 1,
-    "accuracy:accuracy/lead_pending/#/#": 2,
-    "accuracy:accuracy/samples/#/t": 11,
-    "accuracy:comfort/configured_weight": 8,
-    "accuracy:comfort/evidence": 7,
-    "accuracy:comfort/history/#/delta_c": 1,
-    "accuracy:comfort/history/#/indoor_temp": 1,
-    "accuracy:comfort/history/#/planned_setpoint": 1,
-    "accuracy:comfort/history/#/relative_price": 1,
-    "accuracy:comfort/history/#/t": 1,
-    "accuracy:comfort/learned_weight": 8,
-    "accuracy:comfort/overrides": 7,
-    "accuracy:defrost/counts/#/#": 1,
-    "accuracy:defrost/duty/#/#": 2,
-    "accuracy:defrost/duty_counts/#/#": 2,
-    "accuracy:defrost/factors/#/#": 1,
-    "accuracy:dhw_accuracy/lead_pending/#/#": 2,
-    "accuracy:dhw_accuracy/samples/#/t": 11,
-    "accuracy:peaks/peaks/#": 3,
-    "accuracy:peaks/window_factor": 3,
-    "accuracy:peaks/window_samples": 2,
-    "accuracy:peaks/window_sum": 2,
-    "accuracy:peaks/window_weight": 3,
-    "accuracy:peaks/window_wsum": 3,
-    "away:migrated_helpers": 2,
-    "debug:snapshots/#/cycle": 2,
-    "debug:snapshots/#/data": 2,
-    "debug:snapshots/#/t": 2,
-    "dhw_draws:reservoirs/evening/#": 2,
-    "dhw_draws:reservoirs/morning/#": 1,
-    "ledger:fuse_advisor/candidate_fuse_a": 8,
-    "ledger:fuse_advisor/candidate_kw": 8,
-    "ledger:fuse_advisor/comfort_shortfall_c": 8,
-    "ledger:fuse_advisor/cost_delta_sek_month": 8,
-    "ledger:fuse_advisor/current_fuse_a": 8,
-    "ledger:fuse_advisor/feasible": 8,
-    "ledger:fuse_advisor/month": 8,
-    "ledger:fuse_advisor/worst_margin_kw": 8,
-    "ledger:ledger/months/2025-12/lines/spot/kwh": 1,
-    "ledger:ledger/months/2025-12/lines/spot/sek": 1,
-    "ledger:ledger/months/2026-01/lines/savings_baseline/kwh": 3,
-    "ledger:ledger/months/2026-01/lines/savings_baseline/sek": 3,
-    "ledger:ledger/months/2026-01/meta/spot_price/count": 3,
-    "ledger:ledger/months/2026-01/meta/spot_price/sum": 3,
-    "ledger:month_reports/2025-12/basis/#": 10,
-    "ledger:month_reports/2025-12/compressor_starts": 10,
-    "ledger:month_reports/2025-12/contract_comparison/hourly_spot_sek": 10,
-    "ledger:month_reports/2025-12/contract_comparison/kwh": 10,
-    "ledger:month_reports/2025-12/contract_comparison/month": 10,
-    "ledger:month_reports/2025-12/lines/spot/kwh": 10,
-    "ledger:month_reports/2025-12/lines/spot/sek": 10,
-    "ledger:month_reports/2025-12/month": 10,
-    "ledger:month_reports/2025-12/reasons_reconcile": 10,
-    "ledger:month_reports/2025-12/total_kwh": 10,
-    "ledger:month_reports/2025-12/total_sek": 10,
-    "ledger:price_tiles/target_plus_1/days/#/count": 5,
-    "ledger:price_tiles/target_plus_1/days/#/day": 5,
-    "ledger:price_tiles/target_plus_1/days/#/sum": 5,
-    "ledger:price_tiles/target_plus_1/overrides/comfort_temp_day": 1,
-    "ledger:price_tiles/target_plus_1/overrides/target_temp": 1,
-    "ledger:score_day/day": 5,
-    "ledger:score_day/free_streak": 5,
-    "ledger:score_day/kwh": 5,
-    "ledger:score_day/sek": 5,
-    "ledger:score_day/spot_h": 5,
-    "ledger:score_day/spot_sum": 5,
-    "price_model:days_seen/#": 1,
-    "thermal_learning:capacity_envelope/-1/#": 1,
-    "thermal_learning:capacity_envelope/3/#": 1,
-    "thermal_learning:cop_baseline_measured/4/#": 1,
-    "thermal_learning:cop_baseline_measured/4:dhw/#": 1,
-    "thermal_learning:flow_bias/bias_k": 1,
-    "thermal_learning:flow_bias/samples": 1,
-    "thermal_learning:freq_map/2/#": 1,
-    "thermal_learning:freq_map/3/#": 1,
-    "thermal_learning:freq_map/4/#": 1,
-    "thermal_learning:freq_map/6/#": 1,
-    "thermal_learning:measured_cop/at": 3,
-    "thermal_learning:measured_cop/cop": 3,
-    "thermal_learning:measured_cop/dhw_temp": 3,
-}
+#: The cell-only declarations whose bad value costs other leaves, each with the
+#: most other leaves it costs. Empty since R11-SEAM-store-cells-loaders-P2 gave
+#: each entry the cell half of the sweep recorded at #3714 a ``whole=`` reason
+#: or a loader that keeps its neighbours. The sweep refuses a cell-only field
+#: missing here that costs any other leaf, one listed here whose cost grew past
+#: its entry, and an entry whose field no longer costs one (stale: delete it).
+_A6_CELL_SPENT: dict[str, int] = {}
 
 
 def _a6_cell_refusals(cell: dict) -> list[str]:
@@ -2591,6 +2539,100 @@ def _a6_order_free_checks(of) -> None:
     )
 
 
+#: Each subtree :func:`_a6_kept_arm` removes, as the load at the base wrote it back.
+_A6_ABSENT = {
+    "away override": {"active": False, "migrated_helpers": True, "return_time": None},
+    "comfort": {"configured_weight": 5.0, "evidence": 0.0, "history": [], "last_update": None,
+                "learned_weight": 5.0, "overrides": 0},
+    "days seen": [], "fuse advice": {}, "ledger months": {}, "month reports": {}, "score day": {},
+    "tile overrides": None,
+}
+
+
+#: Days that parse as a date but are not the ISO day the writer stores, each
+#: sorting after every real day: non-padded, and an ISO week date, which
+#: ``date.fromisoformat`` reads from Python 3.11.
+_A6_LOOSE_DAYS = ["2026-1-5", "2026-W01-1"]
+#: A seen-set at its retention.
+_A6_FULL_DAYS = [(_dt.date(2025, 1, 1) + _dt.timedelta(days=i)).isoformat()
+                 for i in range(_price_model.DAYS_SEEN_RETENTION)]
+
+
+def _a6_kept_arm(seeds, savers) -> dict:
+    """Each loader R11-SEAM-store-cells-loaders-P2 changed, through the real
+    loader and saver. A present row plants one bad leaf in a populated
+    subtree: its record goes and every other record stays. An absent row
+    removes the subtree: the load is what it was before the change (the D12
+    null control, its values held as literals)."""
+    def back(store, change):
+        mutant = json.loads(json.dumps(seeds[store]))
+        change(mutant)
+        return _a6_roundtrip(store, mutant, savers)[0] or {}
+
+    def without(d, *keys):
+        return {k: v for k, v in d.items() if k not in keys}
+
+    led, acc, away = seeds["ledger"], seeds["accuracy"], seeds["away"]
+    month, report = led["ledger"]["months"]["2026-01"], led["month_reports"]["2025-12"]
+    book, tile, comfort = led["score_day"], led["price_tiles"]["target_plus_1"], acc["comfort"]
+    reset = {**comfort, "learned_weight": comfort["configured_weight"], "evidence": 0.0, "overrides": 0}
+    row = {"t": "x", **{k: 1.0 for k in ("delta_c", "indoor_temp", "planned_setpoint", "relative_price")}}
+    present = {
+        "ledger: a bad line costs its line only": (back("ledger", lambda m: m["ledger"]["months"]["2026-01"][
+            "lines"].update(grid={"kwh": "x", "sek": 1.0}))["ledger"]["months"].get("2026-01"), month),
+        "ledger: a bad meta mean costs its mean only": (back("ledger", lambda m: m["ledger"]["months"]["2026-01"][
+            "meta"].update(bad={"sum": 1.0, "count": "x"}))["ledger"]["months"].get("2026-01"), month),
+        "receipt: a bad start count costs itself": (back("ledger", lambda m: m["month_reports"]["2025-12"].update(
+            compressor_starts="x"))["month_reports"].get("2025-12"), without(report, "compressor_starts")),
+        "receipt: a bad comparison costs the comparison": (back("ledger", lambda m: m["month_reports"]["2025-12"][
+            "contract_comparison"].update(kwh="x"))["month_reports"].get("2025-12"),
+            without(report, "contract_comparison")),
+        "receipt: a stored receipt that is no mapping is dropped alone": (back("ledger", lambda m: m[
+            "month_reports"].update({"2025-11": [1]}))["month_reports"], led["month_reports"]),
+        "receipt: a bad reconciling line drops the receipt": (back("ledger", lambda m: m["month_reports"]["2025-12"][
+            "lines"]["spot"].update(kwh="x"))["month_reports"].get("2025-12"), None),
+        "book: a bad energy cell zeroes its pair, and the cheap share it splits goes with it": (back(
+            "ledger", lambda m: m["score_day"].update(kwh="x"))["score_day"],
+            {**without(book, "kwh_lo", "sek_lo"), "kwh": 0.0, "sek": 0.0}),
+        "book: a bad cheap-share cell drops that pair only": (back("ledger", lambda m: m["score_day"].update(
+            sek_lo="x"))["score_day"], without(book, "kwh_lo", "sek_lo")),
+        "book: a bad day keeps the free-day streak": (back("ledger", lambda m: m["score_day"].update(day="x"))[
+            "score_day"], {"free_streak": book["free_streak"]}),
+        "tiles: a bad override keeps its sibling": (back("ledger", lambda m: m["price_tiles"]["target_plus_1"][
+            "overrides"].update(target_temp="x"))["price_tiles"]["target_plus_1"].get("overrides"),
+            without(tile["overrides"], "target_temp")),
+        "price model: an unparseable day is dropped alone from either seen-set": (
+            (lambda after: [after["days_seen"], after["quarter_days_seen"]])(back("price_model", lambda m: (
+                m["days_seen"].append("x"), m["quarter_days_seen"].append(2)))),
+            [seeds["price_model"]["days_seen"], seeds["price_model"]["quarter_days_seen"]]),
+        "price model: a day the store's day domain refuses is dropped alone from either seen-set": (
+            (lambda after: [after["days_seen"], after["quarter_days_seen"]])(back("price_model", lambda m: (
+                m["days_seen"].extend(_A6_LOOSE_DAYS), m["quarter_days_seen"].extend(_A6_LOOSE_DAYS)))),
+            [seeds["price_model"]["days_seen"], seeds["price_model"]["quarter_days_seen"]]),
+        "price model: a refused day evicts no real day from a full seen-set": (
+            back("price_model", lambda m: m.update(days_seen=_A6_FULL_DAYS + _A6_LOOSE_DAYS))["days_seen"],
+            _A6_FULL_DAYS),
+        "comfort: an estimator reset keeps the history and its clock": (back("accuracy", lambda m: m["comfort"].update(
+            evidence="x"))["comfort"], reset),
+        "comfort: a bad history row is dropped alone": (back("accuracy", lambda m: m["comfort"]["history"].append(
+            row))["comfort"], comfort),
+        "away: an unreadable migration flag keeps the override": (without(back("away", lambda m: m.update(
+            migrated_helpers=None)), "migrated_helpers"), without(away, "migrated_helpers")),
+    }
+    absent = {
+        "ledger months": back("ledger", lambda m: m["ledger"].pop("months"))["ledger"].get("months"),
+        "month reports": back("ledger", lambda m: m.pop("month_reports")).get("month_reports"),
+        "score day": back("ledger", lambda m: m.pop("score_day")).get("score_day"),
+        "tile overrides": back("ledger", lambda m: m["price_tiles"]["target_plus_1"].pop("overrides"))[
+            "price_tiles"]["target_plus_1"].get("overrides"),
+        "fuse advice": back("ledger", lambda m: m.pop("fuse_advisor")).get("fuse_advisor"),
+        "days seen": back("price_model", lambda m: m.pop("days_seen")).get("days_seen"),
+        "comfort": back("accuracy", lambda m: m.pop("comfort")).get("comfort"),
+        "away override": back("away", lambda m: m.clear()),
+    }
+    return {"present": present, "absent": absent}
+
+
 def _domain_arm() -> None:
     import time
     from zoneinfo import ZoneInfo
@@ -2662,6 +2704,7 @@ def _domain_arm() -> None:
         cell_control = [r for r in _a6_cell_refusals(cell_out["cell"])
                         if r.startswith("accuracy:accuracy/draw/config/# ")]
         order_free = _a6_order_free_arm(seeds, savers)
+        kept = _a6_kept_arm(seeds, savers)
     finally:
         _dt_util.freeze(None)
         _dt_util.DEFAULT_TIME_ZONE = zone_before
@@ -2753,6 +2796,20 @@ def _domain_arm() -> None:
         f"refused={cell_control}",
     )
     _a6_order_free_checks(order_free)
+    wrong = {k: f"{got!r} != {want!r}" for k, (got, want) in kept["present"].items() if got != want}
+    R.check(
+        "a bad leaf in a populated store subtree costs only its own record through the real "
+        "loader: a ledger line or mean, a receipt field, a day-book pair, a tile override, a "
+        "seen day, the comfort estimator or a history row, the away flag (R11-SEAM-store-cells P2)",
+        len(kept["present"]) == 16 and not wrong,
+        f"wrong={wrong}",
+    )
+    print(f"  KEPT_ABSENT {kept['absent']}")
+    R.check(
+        "with each such subtree absent the load is what it was before the change (D12 null control)",
+        kept["absent"] == _A6_ABSENT,
+        f"absent={kept['absent']}",
+    )
     R.check(
         "every in-domain probe reaches live state (the out-probes are not vacuous)",
         not out["unreached"],
