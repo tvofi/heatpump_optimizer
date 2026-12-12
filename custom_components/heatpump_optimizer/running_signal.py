@@ -9,7 +9,7 @@ triggers a pass and writes nothing.
 
 **Source** (:func:`source`): the actual-frequency sensor where one is
 configured (never the number entity, a set-point register that echoes the last
-write), else the meter against ``thermal_model.on_threshold_kw``. On the meter
+write), else the meter against ``draw_range.meter_on_kw``. On the meter
 a reading the coordinator's ``element`` callable calls the immersion element's
 is no signal: a resistive draw is not the compressor (#11).
 
@@ -45,7 +45,6 @@ from .drift import utc_elapsed_seconds, utc_shift
 from .entry_config import EntryConfig
 from .freq_control import resolve_reading
 from .inputs import state_power_kw
-from .thermal_model import on_threshold_kw
 
 #: ``() -> (frequency Hz, power kW, threshold kW, by frequency)``, the
 #: arguments of ``wear.compressor_running``.
@@ -78,13 +77,13 @@ def signal_for(coord: Any) -> Signal:
 
 
 def source(
-    hass: Any, cfg: EntryConfig, params: Callable[[], Any], element: Callable[[float], bool],
+    hass: Any, cfg: EntryConfig, threshold_kw: Callable[[], float], element: Callable[[float], bool],
 ) -> tuple[str | None, Reader]:
     """The entity whose changes say the compressor started or stopped, and its reader.
 
-    ``params`` returns the live thermal parameters the meter's threshold is
-    read from; ``element`` says whether a meter reading, kW, is the immersion
-    element's. The frequency source reads neither.
+    ``threshold_kw`` returns the meter's live running threshold
+    (``draw_range.meter_on_kw``); ``element`` says whether a meter reading,
+    kW, is the immersion element's. The frequency source reads neither.
     """
     sensor, meter, states = cfg.compressor_freq_sensor, cfg.heat_pump_power_entity, hass.states
 
@@ -94,7 +93,7 @@ def source(
         kw = state_power_kw(states.get(meter), "clamp")
         if kw is not None and element(kw):
             return None, None, None, False
-        return None, kw, on_threshold_kw(params()), False
+        return None, kw, threshold_kw(), False
 
     return sensor or meter, reader
 
