@@ -9779,10 +9779,11 @@ for _step in options._MENU_LABELS:
     if not _sresult.get("menu_options"):
         _odd_outcomes.append(f"{_step}: menu without menu_options")
         continue
-    if _step in ("setup_overview", "factory_reset"):
-        # The one read-only page: back to the menu with nothing written. And
-        # the factory reset (R10-FACTORY-RESET): untouched, it is unconfirmed,
-        # which is the menu back with nothing written -- its null control.
+    if _step in ("setup_overview", "factory_reset", "find_setting", "all_settings"):
+        # The read-only pages: back to the menu with nothing written. The
+        # overview, and the find and text pages (#4244), whose empty submit
+        # returns the first menu. And the factory reset (R10-FACTORY-RESET):
+        # untouched, it is unconfirmed, the menu back with nothing written.
         if _sf._entry.options or _sf.hass.config_entries.updated:
             _unwritten_menus.append(_step)
         continue

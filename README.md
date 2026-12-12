@@ -949,9 +949,12 @@ Full theory, with every mechanism and its defaults:
 ## Changing settings after setup
 
 Open the integration and choose **Configure**. Instead of one long form you get a
-menu of 25 pages — 24 you can edit plus a read-only overview — and each can be
-edited independently. The pages you revisit sit at the top; everything you
+menu of 27 pages — 25 with fields to fill in plus two read-only pages, an
+overview of your system and every setting as text — and each settings page
+saves independently. The pages you revisit sit at the top; everything you
 typically set once lives one click further, under **Advanced settings**.
+**Find a setting** opens the page a setting lives on from a word of its name,
+so you need not know which page holds it.
 
 Each page and what it covers is listed under
 [Changing settings later](./docs/configuration.md#changing-settings-later).

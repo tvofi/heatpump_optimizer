@@ -2,14 +2,14 @@
 
 The options flow shows a setting only on its own page, so finding one meant
 knowing which page holds it (joonas141, #4244). This module owns the
-cross-page view of the options: the index of every field a page shows for
-this install, the find page that matches a typed word against it and opens
-the page, and the read-only page that prints every current setting as text.
+cross-page view of the options. The index lists every field a page shows for
+this install. The find page matches a typed word against it and opens the
+page. The read-only text page prints every current setting.
 
-The index walks each page's own schema, not the registry rows, so a field is
-listed exactly when its page shows it -- a ``when`` row and the questionnaire's
-dynamic row alike -- and a field a later page adds is listed with no edit
-here. The registries and the schema builder are passed in by the options flow;
+The index walks each page's own schema, not the registry rows. So a field is
+listed exactly when its page shows it, a ``when`` row and the questionnaire's
+dynamic row alike, and a field a later page adds is listed with no edit here.
+The registries and the schema builder are passed in by the options flow;
 this module never imports it.
 
 Values leave this module only redacted, by the same passes as Download
