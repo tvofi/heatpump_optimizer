@@ -123,24 +123,25 @@
 RESULT continuation_low_tank j_on=105.640213 j_off=105.640213 regression=+0.000000
   ok   from a 35 C tank the two-zone continuation ships no plan worse than the same solve without it
 
--- the DHW path's space multi-start brackets the thermostat and guess anchors (D0-s1-01)
-RESULT dhw_seed_gap[winter_typical] f_prod=88.534453 f_challenger=87.776365 gap=+0.758088 candidates=5 challenger_candidates=7
-  FAIL DHW winter_typical: the first space multi-start reaches the plan its anchored seeds reach  [shipped 88.534453, the same call with the thermostat's 0.35x and 0.20x seeds added reaches 87.776365: the DHW path's seed set does not hold them]
-RESULT dhw_seed_gap[winter_moderate] f_prod=107.087218 f_challenger=106.856303 gap=+0.230915 candidates=5 challenger_candidates=7
-  FAIL DHW winter_moderate: the first space multi-start reaches the plan its anchored seeds reach  [shipped 107.087218, the same call with the thermostat's 0.35x and 0.20x seeds added reaches 106.856303: the DHW path's seed set does not hold them]
-RESULT dhw_seed_gap[flat] f_prod=108.632169 f_challenger=108.632169 gap=+0.000000 candidates=5 challenger_candidates=7
+-- the DHW path's space multi-start brackets the thermostat anchors (D0-s1-01)
+RESULT dhw_seed_gap[winter_typical] f_prod=87.776365 f_challenger=87.776365 gap=+0.000000 candidates=7 challenger_candidates=9
+  ok   DHW winter_typical: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[winter_moderate] f_prod=106.856303 f_challenger=106.856303 gap=+0.000000 candidates=7 challenger_candidates=9
+  ok   DHW winter_moderate: the first space multi-start reaches the plan its anchored seeds reach
+RESULT dhw_seed_gap[flat] f_prod=108.632169 f_challenger=108.632169 gap=+0.000000 candidates=7 challenger_candidates=9
   ok   DHW flat: the first space multi-start reaches the plan its anchored seeds reach
 RESULT dhw_seed_gap[flat-48h] f_prod=166.536939 f_challenger=166.536939 gap=+0.000000 candidates=5 challenger_candidates=7
   ok   DHW flat-48h: the first space multi-start reaches the plan its anchored seeds reach
 RESULT dhw_seed_gap[combi] f_prod=88.122746 f_challenger=88.122746 gap=+0.000000 candidates=5 challenger_candidates=7
   ok   DHW combi: the first space multi-start reaches the plan its anchored seeds reach
-RESULT dhw_seed_gap[priced-stops] f_prod=88.607258 f_challenger=88.607258 gap=+0.000000 candidates=5 challenger_candidates=7
+RESULT dhw_seed_gap[priced-stops] f_prod=88.607258 f_challenger=88.607258 gap=+0.000000 candidates=7 challenger_candidates=9
   ok   DHW priced-stops: the first space multi-start reaches the plan its anchored seeds reach
-RESULT dhw_seed_gap[wood-coil] f_prod=102.858791 f_challenger=102.858791 gap=+0.000000 candidates=5 challenger_candidates=7
+RESULT dhw_seed_gap[wood-coil] f_prod=102.858791 f_challenger=102.858791 gap=+0.000000 candidates=7 challenger_candidates=9
   ok   DHW wood-coil: the first space multi-start reaches the plan its anchored seeds reach
-RESULT dhw_seed_gap[wood-coil-unsensed] f_prod=111.156625 f_challenger=111.156625 gap=+0.000000 candidates=5 challenger_candidates=7
+RESULT dhw_seed_gap[wood-coil-unsensed] f_prod=111.156625 f_challenger=111.156625 gap=+0.000000 candidates=7 challenger_candidates=9
   ok   DHW wood-coil-unsensed: the first space multi-start reaches the plan its anchored seeds reach
-  FAIL the DHW path's thermostat 0.35x seed is a two-zone start only  [two-zone carries it: False, single zone carries it: False]
+  ok   the DHW path's thermostat 0.35x seed is a two-zone start only
+  ok   every start of the DHW path's space set lies inside the DHW charge's headroom
 
-3 of 94 OPTIMALITY CHECKS FAILED
-rc=1
+ALL 95 OPTIMALITY CHECKS PASSED
+rc=0

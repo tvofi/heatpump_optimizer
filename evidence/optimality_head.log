@@ -123,7 +123,7 @@
 RESULT continuation_low_tank j_on=105.640213 j_off=105.640213 regression=+0.000000
   ok   from a 35 C tank the two-zone continuation ships no plan worse than the same solve without it
 
--- the DHW path's space multi-start brackets the thermostat and guess anchors (D0-s1-01)
+-- the DHW path's space multi-start brackets the thermostat anchors (D0-s1-01)
 RESULT dhw_seed_gap[winter_typical] f_prod=87.776365 f_challenger=87.776365 gap=+0.000000 candidates=7 challenger_candidates=9
   ok   DHW winter_typical: the first space multi-start reaches the plan its anchored seeds reach
 RESULT dhw_seed_gap[winter_moderate] f_prod=106.856303 f_challenger=106.856303 gap=+0.000000 candidates=7 challenger_candidates=9
@@ -141,6 +141,7 @@ RESULT dhw_seed_gap[wood-coil] f_prod=102.858791 f_challenger=102.858791 gap=+0.
 RESULT dhw_seed_gap[wood-coil-unsensed] f_prod=111.156625 f_challenger=111.156625 gap=+0.000000 candidates=7 challenger_candidates=9
   ok   DHW wood-coil-unsensed: the first space multi-start reaches the plan its anchored seeds reach
   ok   the DHW path's thermostat 0.35x seed is a two-zone start only
+  ok   every start of the DHW path's space set lies inside the DHW charge's headroom
 
-ALL 94 OPTIMALITY CHECKS PASSED
+ALL 95 OPTIMALITY CHECKS PASSED
 rc=0
