@@ -3633,7 +3633,7 @@ def _lrn_pin_df697cc0():
 
 
 def _lrn_curve(margin, bias):
-    c = _lrn_coord(_LRN_ROOMS, curve_learning_enabled=True)
+    c = _lrn_coord(_LRN_ROOMS, curve_learning_enabled=True, ecl110_displace_set_topic="ecl/set")
     lr = c._curve_learner
     lr.bias, lr.comfortable_days, lr.resets = bias, 5, 0
     with mock.patch.object(coordinator_mod, "worst_zone_margin_k", lambda temps, floor: margin), \
