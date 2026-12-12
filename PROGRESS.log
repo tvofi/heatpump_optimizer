@@ -1,3 +1,4 @@
 1797092057 INIT r11-outside-hybrid-source-p3a-4249-repair2
 1797092076 HB alive
 1797092080 INBOX acked through 1
+1797092205 CKPT tests + switch simplification committed 03b2a9cc; 3 mutants killed snapshot af8aedcca10b
