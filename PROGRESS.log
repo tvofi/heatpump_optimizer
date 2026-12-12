@@ -1,3 +1,4 @@
 1797079275 INIT r11-ciproxy-4237-a3a70ea5
 1797079283 HB alive
 1797079286 CKPT merged worktree ready snapshot bbc25d7b63b5
+1797079641 CKPT gate and selftests running snapshot f804c0164968
