@@ -2,3 +2,4 @@
 1797075586 HB alive
 1797075722 CKPT merged origin/main, claim file reset to main's; env_drift --all running snapshot 44767cda2659
 1797076190 HB alive
+1797076549 CKPT env_drift --all rc0; body drafted; scoped gate + entities running snapshot d947a5a87c51
