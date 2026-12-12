@@ -27,3 +27,4 @@
 1797091566 HB alive
 1797092025 DONE verdict merge 9e1adb08 (pending-ci: gate) pushed to probe/rev-4179-1b49f008 at 9257e072
 1797102997 CKPT setup+policy read snapshot ab1fc4eb7229
+1797103151 CKPT delta read; probe run snapshot 7fd4f498fd9a
