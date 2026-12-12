@@ -7895,7 +7895,7 @@
   },
   "tests/features_inputs.py": {
    "rc": 0,
-   "seconds": 39.3
+   "seconds": 45.7
   },
   "tests/features_model.py": {
    "rc": 0,
@@ -7967,7 +7967,7 @@
   },
   "tests/structure.py": {
    "rc": 0,
-   "seconds": 46.9
+   "seconds": 59.1
   },
   "tests/typing_ruler.py": {
    "rc": 0,
