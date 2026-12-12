@@ -4759,12 +4759,14 @@ REGISTRY_SEED = {
     const.CONF_SPACE_SETPOINT_UNIT: "flow",
 }
 #: The render check's seed: a power switch also reveals the frost hold's two
-#: rows, and a mode select the no-cooling-circuit row. Kept apart, as the
-#: clearable roster needs both pickers offered undefaulted.
+#: rows, a mode select the no-cooling-circuit row, and an ECL110 command topic
+#: the curve learner's row. Kept apart, as the clearable roster needs both
+#: pickers offered undefaulted.
 REGISTRY_RENDER_SEED = {
     **REGISTRY_SEED,
     const.CONF_HEAT_PUMP_SWITCH_ENTITY: "switch.hp",
     const.CONF_HEAT_PUMP_MODE_ENTITY: "select.hp_mode",
+    const.CONF_ECL110_DISPLACE_SET_TOPIC: "ecl/set",
 }
 
 

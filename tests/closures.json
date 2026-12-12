@@ -4778,6 +4778,7 @@
    "dev/audit/rounds/round10/D14/sweep_n_no_expiry.py",
    "dev/audit/rounds/round10/D6/flow_claims.py",
    "dev/audit/rounds/round10/D8/verify_indep_active_now.py",
+   "dev/audit/rounds/round11/D12-survey-p3/curve_learner_no_surface.py",
    "dev/audit/rounds/round11/D12-survey-p3/lower_floor_no_indoor.py",
    "dev/audit/rounds/round11/D12-survey-p3/lower_setpoint_emitter.py",
    "dev/audit/rounds/round3/D0/arms_decomposition.py",
@@ -7990,7 +7991,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 296.2
+   "seconds": 311.9
   },
   "tests/plan_view.py": {
    "rc": 0,

@@ -6225,12 +6225,6 @@
      "required": "Optional",
      "selector": "type"
     },
-    "curve_learning_enabled": {
-     "config": null,
-     "default": "False",
-     "required": "Optional",
-     "selector": "type"
-    },
     "internal_gains_learning_enabled": {
      "config": null,
      "default": "False",

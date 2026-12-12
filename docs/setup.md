@@ -77,14 +77,15 @@ whenever it and the code disagree, so it cannot fall behind a release.
 | Heat pump switched off in expensive hours | yes | yes | yes | yes | yes | yes | yes | yes | needs on/off switch | — |
 | Frost hold | yes | yes | yes | yes | yes | yes | yes | yes | needs on/off switch | — |
 | Heat-curve shift (offset or stored curve entity) [2] | yes | yes | yes | yes | yes | yes | yes | yes | needs heat-curve entity | — |
-| Flow lift and heating ceiling [3] | yes | yes | yes | yes | yes | yes | yes | yes | needs set-point | — |
-| Compressor frequency control [4] | yes | yes | yes | yes | yes | yes | yes | yes | needs frequency entity | — |
+| Learned heat-curve correction (opt-in) [3] | yes | yes | yes | yes | yes | yes | yes | yes | needs heat-curve entity | — |
+| Flow lift and heating ceiling [4] | yes | yes | yes | yes | yes | yes | yes | yes | needs set-point | — |
+| Compressor frequency control [5] | yes | yes | yes | yes | yes | yes | yes | yes | needs frequency entity | — |
 | Hot-water planning and windows | needs hot-water tank | yes | yes | yes | yes | yes | yes | yes | yes | — |
 | Legionella cycle | needs hot-water tank | yes | yes | yes | yes | yes | yes | yes | yes | — |
-| Buffer tank planned as a heat store [5] | yes | needs mixing valve | needs buffer tank | yes | yes | yes | yes | yes | yes | — |
+| Buffer tank planned as a heat store [6] | yes | needs mixing valve | needs buffer tank | yes | yes | yes | yes | yes | yes | — |
 | Mixing-valve recommendation | yes | needs mixing valve | yes | yes | yes | yes | yes | yes | yes | — |
 | Wood furnace planning and cheaper-window advice | yes | yes | yes | needs wood or secondary heat | yes | yes | yes | yes | yes | — |
-| Savings figure counts wood's heat [6] | yes | yes | yes | needs wood or secondary heat | yes | yes | yes | yes | yes | — |
+| Savings figure counts wood's heat [7] | yes | yes | yes | needs wood or secondary heat | yes | yes | yes | yes | yes | — |
 | Plan starts from the measured room temperature | yes | yes | yes | yes | yes | needs indoor sensor | yes | yes | yes | — |
 | House heat-loss learner | yes | yes | yes | yes | yes | needs indoor sensor | yes | yes | yes | — |
 | Room thermometers and room lift | yes | yes | yes | yes | yes | yes | needs room list | yes | yes | — |
@@ -94,13 +95,15 @@ whenever it and the code disagree, so it cannot fall behind a release.
 
 [2] The MQTT topic path (for example a Danfoss ECL110) is set by its topics on the heat-curve page and is not a column here; see [heat-curve.md](heat-curve.md).
 
-[3] Only for a set-point declared as a water temperature (flow or return); a room-temperature set-point has neither.
+[3] Offered, and run, only where a learned bias can reach the pump: the curve entity, or an ECL110 offset or legacy command topic on the heat-curve page; the state topic alone only reads. See [heat-curve.md](heat-curve.md).
 
-[4] Observe mode by default; it writes only once you switch the mode to Control.
+[4] Only for a set-point declared as a water temperature (flow or return); a room-temperature set-point has neither.
 
-[5] A buffer counts as a store with a throttling mixing valve and at least 100 L; a smaller tank is still modelled, not planned around.
+[5] Observe mode by default; it writes only once you switch the mode to Control.
 
-[6] Where wood is configured, the saving counts the heat wood delivered and does not deduct what the firewood cost.
+[6] A buffer counts as a store with a throttling mixing valve and at least 100 L; a smaller tank is still modelled, not planned around.
+
+[7] Where wood is configured, the saving counts the heat wood delivered and does not deduct what the firewood cost.
 <!-- end supported-installs -->
 
 ## Adding the integration
