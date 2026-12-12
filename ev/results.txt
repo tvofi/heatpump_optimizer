@@ -1,0 +1,10 @@
+head 7c1032e2a2b6fdb0414b8ac71187b18366af133c
+closure.py no-copies at head: rc=0 "closure: no test file defines a symbol production also defines"
+closure.py no-copies at 2ab0be80: rc=1, COPY-CLAIMED _tr (topology._tr) and _release (fault_log._release)
+typing_ruler.py at head: ALL 12 typing-ruler source checks PASSED
+reviewer_mini_stable_pin.py at head (unmutated): ok, no-pin behind, CLI [1,0,0], rc 0
+mutant A latest=_release_triple(pin): FAIL (all ok, CLI [0,0,0]) rc 1 -> killed
+mutant B fullmatch->match in _release_triple: FAIL (2026.12.0b1 -> behind) rc 1 -> killed
+vacuous_probe: VACUOUS-PROBE: PASS -- 0 changed production file(s); rule A 0, B 0, C 0
+merge-tree --write-tree origin/main HEAD: rc 0
+git grep '_release(' / '_tr.' under tests/ tools/ at head: only mutation_ledger records quoting production fault_log.py lines
