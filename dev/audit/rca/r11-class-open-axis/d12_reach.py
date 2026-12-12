@@ -16,6 +16,9 @@ Exit 0 always: it prints, it does not gate. `--self-test` plants a one-function 
 import argparse, ast, json, re, subprocess, sys, tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from hunks import added_lines  # noqa: E402
+
 PKG = "custom_components/heatpump_optimizer"
 
 
@@ -56,15 +59,7 @@ def tokens(axis, values):
 
 def changed_lines(repo, base, head):
     """file -> set of head line numbers the diff adds (a pure deletion marks the line after it)."""
-    out, cur, res = git(repo, "diff", "-U0", f"{base}...{head}", "--", PKG, "www"), None, {}
-    for ln in out.splitlines():
-        if ln.startswith("+++ "):
-            cur = None if ln.endswith("/dev/null") else ln[6:]
-        elif ln.startswith("@@") and cur:
-            m = re.search(r"\+(\d+)(?:,(\d+))?", ln)
-            start, n = int(m.group(1)), int(m.group(2) or 1)
-            res.setdefault(cur, set()).update(range(start, start + max(n, 1)))
-    return res
+    return added_lines(git(repo, "diff", "-U0", f"{base}...{head}", "--", PKG, "www"), mark_deletions=True)
 
 
 def scopes(src, lines):
