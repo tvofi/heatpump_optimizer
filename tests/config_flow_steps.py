@@ -1519,6 +1519,65 @@ async def temperature_error_branches():
         await recover(flow, "temperature", TEMPERATURE_ANSWERS, SETUP_FINISH)
 
 
+def comfort_band_edges():
+    """Each band rule at its own edge, on the base band and the weekend pair.
+
+    The probes above sit well inside or outside the band; these sit on the
+    boundary each comparison draws, so a strict rule turned inclusive (or the
+    reverse) changes the findings. The weekend pair goes through
+    ``_pair_violations``, which the holiday pair shares. Defaults: target 21,
+    band 19-23, day 21, night 19.5, day 7-22; the night selector stops at
+    ``COMFORT_TEMP_NIGHT_SELECTOR_MAX``, so a minimum above it is exempt from
+    the night lower edge and a minimum at it is not.
+    """
+    from heatpump_optimizer import comfort_band
+
+    R.section("comfort band: every rule at its own edge")
+    c = const
+    top = c.COMFORT_TEMP_NIGHT_SELECTOR_MAX
+    at_top = {c.CONF_MIN_TEMP: top, c.CONF_TARGET_TEMP: top, c.CONF_MAX_TEMP: top + 1,
+              c.CONF_COMFORT_TEMP_DAY: top, c.CONF_COMFORT_TEMP_NIGHT: top}
+    above_top = {c.CONF_MIN_TEMP: top + 1, c.CONF_TARGET_TEMP: top + 1,
+                 c.CONF_MAX_TEMP: top + 1, c.CONF_COMFORT_TEMP_DAY: top + 1,
+                 c.CONF_COMFORT_TEMP_NIGHT: top}
+    probes = [
+        ("night above day refused", {c.CONF_COMFORT_TEMP_NIGHT: 21.5},
+         [(c.CONF_COMFORT_TEMP_NIGHT, "night_above_day")]),
+        ("day and night on the minimum pass",
+         {c.CONF_COMFORT_TEMP_DAY: 19.0, c.CONF_COMFORT_TEMP_NIGHT: 19.0}, []),
+        ("night on the minimum passes", {c.CONF_COMFORT_TEMP_NIGHT: 19.0}, []),
+        ("day on the maximum passes", {c.CONF_COMFORT_TEMP_DAY: 23.0}, []),
+        ("night below a minimum at the selector top refused",
+         {**at_top, c.CONF_COMFORT_TEMP_NIGHT: top - 1},
+         [(c.CONF_COMFORT_TEMP_NIGHT, "comfort_outside_band")]),
+        ("night below a minimum above the selector top exempt", above_top, []),
+        ("weekend night equal to weekend day passes",
+         {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 21.0, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 21.0}, []),
+        ("weekend day starting at its end refused",
+         {c.CONF_DAY_START_HOUR_WEEKEND: 10, c.CONF_DAY_END_HOUR_WEEKEND: 10},
+         [(c.CONF_DAY_END_HOUR_WEEKEND, "day_window_empty")]),
+        ("weekend day and night on the minimum pass",
+         {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 19.0, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 19.0}, []),
+        ("weekend night on the minimum passes", {c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 19.0}, []),
+        ("weekend day on the maximum passes", {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 23.0}, []),
+        ("weekend day and night on the maximum pass",
+         {c.CONF_COMFORT_TEMP_DAY_WEEKEND: 23.0, c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 23.0}, []),
+        ("weekend night below the band refused", {c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: 18.5},
+         [(c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, "comfort_outside_band")]),
+        ("weekend night below a minimum at the selector top refused",
+         {**at_top, c.CONF_COMFORT_TEMP_DAY_WEEKEND: top,
+          c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top - 1},
+         [(c.CONF_COMFORT_TEMP_NIGHT_WEEKEND, "comfort_outside_band")]),
+        ("weekend night below a minimum above the selector top exempt",
+         {**above_top, c.CONF_COMFORT_TEMP_DAY_WEEKEND: top + 1,
+          c.CONF_COMFORT_TEMP_NIGHT_WEEKEND: top}, []),
+    ]
+    for name, candidate, expected in probes:
+        got = [(v.field, v.code) for v in comfort_band.violations(candidate, {})]
+        R.check(f"comfort band edge: {name}", got == expected,
+                f"got {got}, want {expected}")
+
+
 # ---------------------------------------------------------------------------
 # reauth: refused entry point, refused confirm, unreachable, then fixed.
 # ---------------------------------------------------------------------------
@@ -9259,6 +9318,7 @@ async def main() -> int:
     await walk_questionnaire()
     await walk_expert()
     await temperature_error_branches()
+    comfort_band_edges()
     await reauth_round_trip()
     await seam_config_one_place()
     await options_menus()
