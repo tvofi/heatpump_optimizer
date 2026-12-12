@@ -8001,7 +8001,7 @@
   },
   "tests/typing_ruler.py": {
    "rc": 0,
-   "seconds": 0.8
+   "seconds": 33.1
   },
   "tests/validate.py": {
    "rc": 0,

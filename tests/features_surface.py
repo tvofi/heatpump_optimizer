@@ -3991,6 +3991,17 @@ _sk_two = [_sk_run(doc, extra={_tr_const.CONF_TWO_ZONE_MODE: _tr_const.TWO_ZONE_
 R.check("two zones with a lower-floor thermometer: the kept slab relaxes toward the lower floor, and room + 1 K "
         "with none saved (#4239)",
         abs(_sk_two[0] - _SK_SEED) < 1e-9 and abs(_sk_two[1] - _sk_advanced(2, zone_c=19.0)) < 1e-9, f"slab {_sk_two}")
+# Two zones with no lower-floor thermometer (D12 row 11 of the #4239 triage): the
+# lower zone is the room, so the kept slab relaxes toward the room. The room reads
+# 20.0 here, off the model state's 21.0 default lower floor, so a zone left at that
+# default reads apart from one set to the room.
+_sk_two_bare = [_sk_run(doc, extra={_tr_const.CONF_TWO_ZONE_MODE: _tr_const.TWO_ZONE_MODE_ON,
+                                    _tr_const.CONF_INDOOR_TEMP_ENTITY: ("sensor.indoor", _SkState("20.0"))})
+                for doc in (None, _sk_saved(2), _sk_saved(60))]
+R.check("two zones with no lower-floor thermometer: the kept slab relaxes toward the room, and room + 1 K "
+        "with none saved (#4239)",
+        abs(_sk_two_bare[0] - 21.0) < 1e-9 and abs(_sk_two_bare[1] - _sk_advanced(2, zone_c=20.0)) < 1e-9
+        and abs(_sk_two_bare[2] - _sk_advanced(60, zone_c=20.0)) < 1e-9, f"slab {_sk_two_bare}")
 _sk_cool = [_sk_run(doc, extra={_tr_const.CONF_HEAT_PUMP_MODE_ENTITY: ("select.mode", _SkState(
     "Cooling", attributes={"options": ["Heating", "Cooling"]}))})
             for doc in (None, _sk_saved(2))]
