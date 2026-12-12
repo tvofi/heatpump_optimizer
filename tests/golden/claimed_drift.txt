@@ -62,9 +62,9 @@
 # about one release's diff, it does not expire with the stamp and is not part
 # of the inherited-claims comparison.
 #
-# claims-for: 10.4.1
+# claims-for: 10.4.2
 #
-# v10.4.1: hot-water charge kept after restart, draw learner by heat counter, lower setpoint within max, translated what-if refusals. The stamp empties the list; the
+# v10.4.2: hot-water leg minimum raised by a learned approach, translated failure causes. The stamp empties the list; the
 # next branch restates its own footprint, claims included.
 #
 config_flow # R11-OUTSIDE-SETTINGS-FIND (#4244): the first menu gains the find and the text pages (two _OPTION_PAGES rows), so _menu.init grows from 9 to 11 entries and the plain and seeded renders each gain the two steps: find_setting, a select of every indexed setting with custom_value, and all_settings, an empty schema; every moved leaf is "present on one side only", ADDED at this head. Float-free and compared exactly, so re-recorded in the committed file (golden.py --record --only config_flow). No solve fixture reads either page, so every other fixture is byte-identical to the merge base (env_drift.py --all), which is the null.

@@ -323,7 +323,20 @@ jobs:
     # drift check and the selftest-closures artifact per shard. Re-derive,
     # never carry: list the job in main's ci.yml push runs, duration =
     # completed_at - started_at, and the mutant step's started_at.
-    timeout-minutes: ${{ github.event_name == 'push' && 120 || 45 }}
+    # 120 -> 150 (P-R11-MAIN-SELFTEST-TIMEOUT). Main's ci.yml push runs
+    # 2026-12-06 to d6da72aa whose job ran every step: 20 finished in 60.8
+    # to 118.4 minutes, and d6da72aa's was cancelled at 120 four seconds
+    # after its last step ended. The per-step medians sum to 85.5 minutes
+    # there and 78.9 over 2026-11-25..27 (cloud-relay +131 s the most); the
+    # rest of the spread is the host, every step moving together (2.0x from
+    # 004cfc92 to d6da72aa). The drift step's fold (450 to 908 s) now reads
+    # the traces in one worker per CPU (selftest_scope.py fold_jobs), taking
+    # the slowest to about 113; 150 leaves it a third again. No more steps
+    # can join the five beside the job: the next slowest write into the
+    # checkout (policy-lint-mutants) or race the clock in their own
+    # fixtures (cloud-relay, verdict-bus). Re-derive:
+    # dev/audit/harnesses/r11_selftest_timeout.py SINCE UNTIL [SINCE UNTIL].
+    timeout-minutes: ${{ github.event_name == 'push' && 150 || 45 }}
     env:
       HPO_JOB_GRADES: nothing
       # A light push (#3885) is scoped as a pull request is and traces nothing: its
