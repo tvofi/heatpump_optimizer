@@ -16,7 +16,7 @@ import math
 from datetime import datetime
 from typing import Any, Final
 
-from .const import finite_float
+from .const import CONF_SPACE_PUMP_ENTITY, finite_float
 from .drift import utc_elapsed_seconds
 from .freq_control import defrost_interval
 
@@ -60,13 +60,14 @@ def hot_water_run(signals: Any) -> bool:
     return bool(signals.mode_observed and mode.dhw and not mode.space_heat)
 
 
-def loop_stopped(pump: Any) -> bool:
-    """Whether the space circulation pump's reading says it is off (#4239, note 2).
+def loop_stopped(reader: Any) -> bool:
+    """Whether the space circulation pump reads off now (#4239, note 2).
 
     Behind a hydraulic separator that pump stops while the heat pump idles,
     and the return probe then reads standing pipe water. Only a usable ``off``
-    counts: no pump, or no fresh state, says nothing.
+    counts: no pump mapped, or no usable state, says nothing.
     """
+    pump = reader.read_bool(CONF_SPACE_PUMP_ENTITY)
     return bool(pump.ok and pump.flag is False)
 
 

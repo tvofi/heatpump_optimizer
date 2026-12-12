@@ -103,7 +103,6 @@ from .const import (
     CONF_OUTDOOR_TEMP_ENTITY,
     CONF_SOLAR_RADIATION_ENTITY,
     CONF_FLOOR_RETURN_TEMP_ENTITY,
-    CONF_SPACE_PUMP_ENTITY,
     CONF_LOWER_FLOOR_TEMP_ENTITY,
     CONF_MIXING_VALVE_TARGET_ENTITY,
     CONF_DHW_TEMP_ENTITY,
@@ -6516,7 +6515,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             state.outdoor_temperature = forecast_outdoor
 
         floor_return = reader.read(CONF_FLOOR_RETURN_TEMP_ENTITY)
-        loop_stopped = slab_seed.loop_stopped(reader.read_bool(CONF_SPACE_PUMP_ENTITY))
+        loop_stopped = slab_seed.loop_stopped(reader)
         if floor_return.ok:
             self._floor_return_temp = floor_return.value
             slab_seed.seed(self._thermal_model, state, floor_return.value, self._pump_signals, loop_stopped)
@@ -6685,10 +6684,9 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             self._thermal_model.update_ecl110_displace_state(state, float(displace_cmd), _ctx_of(self)._opt_config.dt_hours)
             self._ecl110_current_displace = state.ecl110_displace_command
 
-        # Last resort: the lower zone from the room, and, on this setup's first
-        # unsensed cycle, the slab from the estimate kept across the setup, else
-        # room + 1 K (slab_keep, #4239). Both guards are on the READING: a stale
-        # or refused one (slab_seed) takes the absent path.
+        # Last resort: the lower zone from the room; the slab, on this setup's first
+        # unsensed cycle, from the kept estimate, else room + 1 K (slab_keep, #4239).
+        # A stale or refused READING (slab_seed) takes this absent path.
         if not slab_sensed:
             if not lower_floor.ok:
                 state.lower_floor_temperature = state.room_temperature
