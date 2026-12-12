@@ -721,6 +721,47 @@ TIBBER_PRICE_QUERY_QUARTER = """
 """
 
 
+#: The failure classes a translated message names in its own sentence; any
+#: other failure is ``RAW``, its English text shown as technical detail (#3798).
+NO_TOKEN, HTTP_STATUS, AUTH, NO_PRICES, NO_HOMES = (
+    "no_token", "http_status", "auth", "no_prices", "no_homes"
+)
+NETWORK, ENTITY_EMPTY, ENTITY_NO_SERIES, RAW = (
+    "network", "entity_empty", "entity_no_series", "raw"
+)
+
+
+class PriceFailure(str):
+    """A failed price fetch: its English text, which the log and the raised
+    message keep byte for byte, plus the class a translation keys on."""
+
+    kind: str
+    status: str
+
+    def __new__(cls, detail: str, kind: str = RAW, status: int | None = None) -> PriceFailure:
+        self = super().__new__(cls, detail)
+        self.kind = kind
+        self.status = "" if status is None else str(int(status))
+        return self
+
+    @property
+    def price_suffix(self) -> str:
+        """A key family's suffix for this class: none for ``RAW``, the family's own key."""
+        return "" if self.kind == RAW else f"_{self.kind}"
+
+    def price_placeholders(self) -> dict[str, str]:
+        """Digits for a known class, the marked English text for ``RAW``."""
+        if self.kind == RAW:
+            return {"error": str(self)}
+        return {"status": self.status} if self.status else {}
+
+
+def fetch_error(err: BaseException, detail: str) -> PriceFailure:
+    """An exception out of a fetch: a network fault or timeout, else ``RAW``."""
+    network = isinstance(err, (aiohttp.ClientError, TimeoutError))
+    return PriceFailure(detail, NETWORK if network else RAW)
+
+
 def tibber_query_body(query: str) -> str:
     return (
         '{"query": "'
@@ -729,15 +770,15 @@ def tibber_query_body(query: str) -> str:
     )
 
 
-def prices_from_tibber_payload(data: dict[str, Any] | None) -> list[dict[str, Any]] | str:
+def prices_from_tibber_payload(data: dict[str, Any] | None) -> list[dict[str, Any]] | PriceFailure:
     """Tibber JSON to `{total, starts_at, level}` rows, or a failure reason."""
     if not isinstance(data, dict):
-        return "Tibber API returned no data"
+        return PriceFailure("Tibber API returned no data", NO_PRICES)
     if "errors" in data:
-        return f"Tibber API errors: {data['errors']}"
+        return PriceFailure(f"Tibber API errors: {data['errors']}")
     homes = data.get("data", {}).get("viewer", {}).get("homes", [])
     if not homes:
-        return "No homes found in Tibber data"
+        return PriceFailure("No homes found in Tibber data", NO_HOMES)
     subscription = homes[0].get("currentSubscription")
     if not subscription:
         # The API answered and the account holds no contract: a successful
@@ -763,7 +804,7 @@ def prices_from_tibber_payload(data: dict[str, Any] | None) -> list[dict[str, An
     # R10 D1-s3-01 (#2233): a subscription with no usable row is a failed
     # fetch, never an empty success -- an HTTP 200 with empty days used to
     # replace a good series.
-    return prices or "Tibber returned no usable price rows"
+    return prices or PriceFailure("Tibber returned no usable price rows", NO_PRICES)
 
 
 def _raw_start(item: dict[str, Any]) -> str | None:
@@ -809,7 +850,7 @@ def prices_from_entity_attributes(
     attrs: dict[str, Any] | None,
     vat: float = 1.0,
     surcharge: float = 0.0,
-) -> list[dict[str, Any]] | str:
+) -> list[dict[str, Any]] | PriceFailure:
     """Nord Pool / ENTSO-E-style `raw_today` / `raw_tomorrow` into price rows.
 
     Each value is read in the entity's own unit (#1513): an öre/kWh or
@@ -817,7 +858,7 @@ def prices_from_entity_attributes(
     the SEK/kWh surcharge are applied to it.
     """
     if not isinstance(attrs, dict) or not attrs:
-        return "Price entity published no today/tomorrow series"
+        return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
     scale = normalize_price_per_kwh(1.0, attrs.get("unit_of_measurement")) or 1.0
     rows: list[dict[str, Any]] = []
     for key in ("raw_today", "raw_tomorrow", "today", "tomorrow"):
@@ -835,7 +876,7 @@ def prices_from_entity_attributes(
                 {"total": value * scale, "starts_at": start, "level": "NORMAL"}
             )
     if not rows:
-        return "Price entity published no today/tomorrow series"
+        return PriceFailure("Price entity published no today/tomorrow series", ENTITY_NO_SERIES)
     return apply_price_adjustments(rows, vat, surcharge)
 
 
@@ -843,16 +884,16 @@ def prices_from_entity_state(
     state: Any,
     vat: float = 1.0,
     surcharge: float = 0.0,
-) -> list[dict[str, Any]] | str:
+) -> list[dict[str, Any]] | PriceFailure:
     """Read one HA price sensor. Empty / missing is a failed fetch."""
     if state is None:
-        return "Price entity is empty"
+        return PriceFailure("Price entity is empty", ENTITY_EMPTY)
     raw = str(getattr(state, "state", "")).strip().lower()
     attrs = getattr(state, "attributes", None)
     if raw in {"unknown", "unavailable", ""} and not (
         isinstance(attrs, dict) and attrs
     ):
-        return "Price entity is empty"
+        return PriceFailure("Price entity is empty", ENTITY_EMPTY)
     return prices_from_entity_attributes(
         attrs if isinstance(attrs, dict) else {}, vat, surcharge
     )
@@ -888,10 +929,10 @@ def price_feed(config: Mapping[str, Any]) -> str | None:
 async def pull_prices(
     session: Any, config: Mapping[str, Any], entity_state: Any = None
 ) -> tuple[str, Any]:
-    """`('ok', rows)` / `('fail', reason)` / `('reauth', reason)`."""
+    """`('ok', rows)` / `('fail', failure)` / `('reauth', failure)`, a :class:`PriceFailure`."""
     if entity_priced(config):
         if not config.get(CONF_PRICE_ENTITY):
-            return "fail", "Price entity is empty"
+            return "fail", PriceFailure("Price entity is empty", ENTITY_EMPTY)
         try:
             vat = float(config.get(CONF_PRICE_VAT, DEFAULT_PRICE_VAT) or 1.0)
             extra = float(
@@ -906,30 +947,31 @@ async def pull_prices(
 
     token = config.get(CONF_TIBBER_TOKEN)
     if not token:
-        return "fail", "No Tibber token configured"
+        return "fail", PriceFailure("No Tibber token configured", NO_TOKEN)
     status, payload = await _tibber_post(
         session, token, tibber_query_body(TIBBER_PRICE_QUERY_QUARTER)
     )
     if status in (401, 403):
-        return (
-            "reauth",
+        return "reauth", PriceFailure(
             f"Tibber refused the token (HTTP {status}); reauthentication started",
+            AUTH, status,
         )
     if status != 200:
-        return "fail", f"Tibber API error: {status}"
+        return "fail", PriceFailure(f"Tibber API error: {status}", HTTP_STATUS, status)
     parsed = prices_from_tibber_payload(payload)
     if isinstance(parsed, str):
         status, payload = await _tibber_post(
             session, token, tibber_query_body(TIBBER_PRICE_QUERY)
         )
         if status in (401, 403):
-            return (
-                "reauth",
+            return "reauth", PriceFailure(
                 f"Tibber refused the token (HTTP {status}); "
                 "reauthentication started",
+                AUTH, status,
             )
         if status != 200:
-            return "fail", parsed
+            # The first query's reason stays the text; the class is the status.
+            return "fail", PriceFailure(parsed, HTTP_STATUS, status)
         parsed = prices_from_tibber_payload(payload)
         if isinstance(parsed, str):
             return "fail", parsed
