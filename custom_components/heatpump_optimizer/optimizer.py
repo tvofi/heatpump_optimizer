@@ -2151,6 +2151,21 @@ def _walk_inputs(opt: HeatPumpOptimizer, space: np.ndarray, dhw: np.ndarray, p_m
     return space, dhw, _shipped_and_received(opt, space, dhw, opt._space_avail)[2]
 
 
+def _dhw_shortfall_k(requirement: Any, trajectory: Any) -> float:
+    """The worst shortfall, K, of a DHW trajectory under its per-step requirement; 0.0 where it never falls
+    under or either is absent. As the space trajectory, index 0 is the initial tank, not a planned one."""
+    if requirement is None or trajectory is None or len(trajectory) == 0:
+        return 0.0
+    req, planned = np.asarray(requirement, dtype=float), np.asarray(trajectory, dtype=float)
+    planned = planned[1:] if planned.size > req.size else planned
+    steps = min(planned.size, req.size)
+    return float(np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))) if steps > 0 else 0.0
+
+
+#: K the all-off arm's published walk may fall under its own hot-water requirement before the arm is withdrawn
+#: (orchestrator ruling 2026-12-12, option (a)): the bound the combi flux-exchange check holds the shipped plan to.
+_OFF_DHW_SHORTFALL_K = 0.05
+
 _SELF_PRICED_ROUNDS = 3  #: rounds the all-off arm's hot water gets to price itself at its own walk
 
 
@@ -5119,20 +5134,7 @@ class HeatPumpOptimizer:
             # plan never said so" is the same failure the space figure exists
             # to prevent. Worst shortfall against the tank's own per-step
             # requirement, in °C; zero when the tank coasted through anyway.
-            requirement = self._dhw_requirement
-            dhw_trajectory = result.dhw_temp_trajectory
-            shortfall = 0.0
-            if requirement is not None and dhw_trajectory:
-                req = np.asarray(requirement, dtype=float)
-                planned = np.asarray(dhw_trajectory, dtype=float)
-                # Same convention as the space trajectory: index 0 is the
-                # initial tank temperature, not a planned one.
-                planned = planned[1:] if planned.size > req.size else planned
-                steps = min(planned.size, req.size)
-                if steps > 0:
-                    shortfall = float(
-                        np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))
-                    )
+            shortfall = _dhw_shortfall_k(self._dhw_requirement, result.dhw_temp_trajectory)
             result.predictive_info["dhw_floor_breach_c"] = round(shortfall, 3)
 
         _publish_quiet_actions(result, quiet_actions, n_steps)
@@ -6030,6 +6032,8 @@ class HeatPumpOptimizer:
                 weather=WeatherSeries.from_horizon(h), step_hours=step_hours, dt_hours=dt,
                 dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets, end_state=end,
             )
+            if arm == _OFF and _dhw_shortfall_k(self._dhw_requirement, walk[4]) > _OFF_DHW_SHORTFALL_K:
+                return None  # an all-off plan that breaches its own hot water is withdrawn, never ranked
             # The achieved objective, for candidate comparison across valve
             # schedules and descent arms; in combi, at the published walk's flux.
             return SimpleNamespace(
