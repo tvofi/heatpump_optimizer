@@ -1,5 +1,11 @@
-review_packet: REFUSE brief-carries: carry 0 is not named in the body (`Carry N`)
-review-packet handoff: R11-D3-PINS-ok-value at ed0a111e25f2, 1 live, 1 dispatched carries, 1 refused
-body_push: the review packet refuses this head at the handoff (above); answer each, push the code, then the body
-body_push: REFUSED REVIEW-PACKET
+  ERROR   [pr-body] /root/scratch/BODY.md: `## Forward-carry` names no destination file. Write `none`, or the path of the brief, contract or roster the finding lands in.
+REFUSE pr-body: ERROR   [pr-body] /root/scratch/BODY.md: `## Forward-carry` names no destination file. Write `none`, or the path of the brief, contract or roster the finding lands in. (1 error line(s) in all) -- no budget leaf raised over edae518476...ed0a111e25
+REFUSE carry: UNROUTED body item dbef6745 (## Forward-carry) [section]: "Carry 0: built in this PR, it is this group's own item (review item bb5e098c of #4147): the stale-reading `ok_" -- CARRY-AUDIT: 1 finding item(s): 0 routed, 1 unrouted, 0 bad destination(s), at origin/handoff/audit-r11-roster 2541fbe82d
+preflight ok
+figures ok: FIGURES: 13 resolved, 1 not verified, 0 refused
+figure blocks ok: figure_block verify: 0 stored block marker(s) refused
+ref_privacy ok: ref_privacy --check at HEAD: 34 file(s) with a push site, 13 guarded, 45 line(s) added since edae518476f1 judged, 0 refused
+ref_privacy (body) ok: no host identity in the body
+body_push: the pr-body lint refuses this body (above), as open_pr.sh's prepr step 7 would; repair it and push again
+body_push: REFUSED BODY-LINT
 exit 1

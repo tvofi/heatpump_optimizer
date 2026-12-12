@@ -68,6 +68,8 @@ none
 
 none
 
+Carry 0: built in this PR, it is this group's own item (review item bb5e098c of #4147): the stale-reading `ok_value` check above, killing the guard-dropped mutant at every coordinator site.
+
 ## Friction
 
 none
