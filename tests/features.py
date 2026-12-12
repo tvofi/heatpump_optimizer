@@ -71642,15 +71642,15 @@ R.check(
 from heatpump_optimizer.dhw_planner import _dhw_next_window_hours as _sw_next_window  # noqa: E402
 
 _sw_next_empty = _sw_try(lambda: _sw_next_window(
-    datetime(2026, 6, 10), np.array([]), None, _sw_normal, _sw_wparams, None,
+    datetime(2026, 6, 10), np.array([]), None, _sw_normal, _sw_wparams, None, 0.25,
 ))
 _sw_next_repeat = _sw_try(lambda: _sw_next_window(
     datetime(2026, 6, 10, 10, 30), np.array([10.5, 10.5, 10.75]), None, _sw_normal, _sw_wparams,
-    np.array([False, False, True]),
+    np.array([False, False, True]), 0.25,
 ))
 _sw_next_wrap = _sw_try(lambda: _sw_next_window(
     datetime(2026, 6, 10, 23, 30), np.array([23.5, 23.75, 0.0, 0.25]), None, _sw_normal, _sw_wparams,
-    np.array([False, False, False, True]),
+    np.array([False, False, False, True]), 0.25,
 ))
 R.check(
     "the next DHW window on an empty horizon is None, and a repeated hour reads tomorrow "
