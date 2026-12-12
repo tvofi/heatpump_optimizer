@@ -1,0 +1,1 @@
+1 1797117778 NOTE ANSWER (orchestrator ruling under mandate 6893738184, relayed by standing-dispatch-20261212d): R11-OUTSIDE-HYBRID-SOURCE-P4 waits for part 3. Its roster after: is R11-OUTSIDE-HYBRID-SOURCE-P3B (which is after P3), so it re-dispatches from main once P3/P3B merge. Do not build against an unmerged part 3.
