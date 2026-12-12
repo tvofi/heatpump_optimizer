@@ -1075,7 +1075,7 @@ decide how well.
     when the **Hot water tank temperature sensor** read the tank at the
     step's start and end and it did not rise, and its minutes are not
     counted as hot-water minutes. Heating and idle steps are scored from
-    the select as it shows, as before.
+    the select as it shows.
   - An ESPHome select set to `optimistic` is not marked that way, so with no
     hot-water thermostat reading, a hot-water step with the tank missing at
     either end still closes *delivered* whenever the power entity read the

@@ -70,9 +70,9 @@ def dhw_evidence(climate: bool | None, mode_dhw: bool, reads_back: bool) -> bool
     """Whether this pass made hot water, ``None`` with no evidence (#4243).
 
     The DHW climate's reading (``inputs.read_dhw_running``) overrules the
-    mode select, which may show the optimizer's own write; without it the
-    select's mode decides when its state is the device's reading, and a
-    select that shows what it was told is no evidence.
+    mode select, which may show the optimizer's own write. Without it, the
+    select's mode decides when its state is the device's reading; a select
+    that shows what it was told is no evidence.
     """
     if climate is not None:
         return climate
