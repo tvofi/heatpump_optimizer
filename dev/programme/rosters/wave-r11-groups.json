@@ -18579,6 +18579,48 @@
     "next_step": "designer (claude-fable-5-2, cloud) -> design/R11-AI-SETUP-ASSISTANT, then design review",
     "note": "cut 2026-12-12 by standing-dispatch-20261212 on the owner's ruling relayed by the orchestrator"
    }
+  },
+  {
+   "group": "R11-D0-COMBI-DHW-BREACH-PRICE",
+   "lane": "C",
+   "kind": "defect",
+   "class": "product",
+   "severity": "low",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "files": [
+    "custom_components/heatpump_optimizer/optimizer.py"
+   ],
+   "source": "programme",
+   "architect_note": "Cut on the orchestrator's ruling of 2026-12-12 (option a): the combi DHW-breach pricing finding from #4183 had no live owning group (R11-SEAM-combi-split, R11-ARCH-OBJECTIVE and R11-DHW-CANDIDATE-STAGE done); finding-propagation.md, new group cut for it.",
+   "brief": "Seam: the optimizer objective's pricing of a hot-water (DHW) requirement breach on a combi store (custom_components/heatpump_optimizer/optimizer.py). Finding propagated from #4183 (R11-NIGHTLY-COLD-RANK, fixer r11-nightly-slow-lane-4183-coldrank-p2) by the orchestrator's ruling of 2026-12-12 14:02Z, verbatim: \"at 0 \u00b0C the combi house ships the all-off arm 25.9 K under its hot-water requirement, against 15.0 K for the descended arm. The objective underprices that DHW breach.\" Fix: price the DHW breach in the objective so the arm further under its hot-water requirement is not preferred on cost alone; derive the price from the objective's own terms, never a tuned constant. Null control: fixtures where neither arm breaches its hot-water requirement stay unchanged (byte-identical plans). D12: carry the combination matrix (combi and separate store, with and without buffer) with that null control per designer.md step 5.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-d0-combi-dhw-breach-price",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer (opus, cloud) at origin/main",
+    "note": "cut 2026-12-12 by standing-dispatch-20261212 on the orchestrator's ruling (option a) for the #4183 combi DHW-breach finding; overlap admitted (R11-D12-clamped-floor, R11-OUTSIDE-HYBRID-SOURCE-P4, R11-OUTSIDE-WOOD-MASONRY-HEATER, R11-D0-GUESS-ENERGY-SEED): orch-ruling-2026-12-12-4183-combi-finding-option-a"
+   }
   }
  ]
 }
