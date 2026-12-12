@@ -597,6 +597,8 @@
         "description": "Wähle die Einstellungsgruppe, die du ändern möchtest. Sensoren, Gebäudephysik und Steuerungshardware findest du unter „Erweiterte Einstellungen“.",
         "menu_options": {
           "setup_overview": "Deine Anlage, wie konfiguriert",
+          "find_setting": "Einstellung finden",
+          "all_settings": "Alle Einstellungen als Text",
           "comfort": "Komfort und Temperaturen",
           "hot_water": "Warmwasser",
           "tuning": "Einsparung oder Komfort",
@@ -633,6 +635,20 @@
       "setup_overview": {
         "title": "Deine Anlage, wie konfiguriert",
         "description": "Was der Optimierer aus der aktuellen Konfiguration über deine Anlage annimmt. Ein leerer Platz wird absichtlich als leer angezeigt – es ist ein Sensor, den diese Anlage nutzen könnte und nicht hat.\n\n{setup_summary}"
+      },
+      "find_setting": {
+        "title": "Einstellung finden",
+        "description": "Gib ein Wort aus dem Namen einer Einstellung ein oder wähle die Einstellung aus der Liste. Die Seiten mit einem Treffer werden mit den passenden Einstellungen aufgelistet; wähle eine, um sie zu öffnen.",
+        "data": {
+          "setting": "Einstellung"
+        },
+        "data_description": {
+          "setting": "Wähle eine Einstellung oder gib einen Teil ihres Namens oder ihrer Beschreibung ein. Leer lassen, um zum Menü zurückzukehren."
+        }
+      },
+      "all_settings": {
+        "title": "Alle Einstellungen als Text",
+        "description": "Jede Einstellung der Einstellungsseiten mit ihrem aktuellen Wert, je eine Zeile, nach Seite gruppiert. Markiere den Block, um ihn zu kopieren. Der Preis-Token, der Name des Eintrags, der Standort sowie Personen- und Kalender-Entitäten sind ausgeblendet, wie beim Herunterladen der Diagnosedaten, mit dem sich alle Einstellungen kopieren lassen, wenn das Markieren von Text umständlich ist. Auf dieser Seite wird nichts gespeichert.\n\n{settings_text}"
       },
       "entities": {
         "title": "Sensoren und Entitäten",
@@ -1765,7 +1781,8 @@
       "heat_curve_out_of_range": "Diese Entität zeigt einen Wert außerhalb ihres eigenen angegebenen Bereichs, daher kann sie nicht sicher verschoben werden. Prüfe die Entität zuerst in ihrer Integration.",
       "heat_curve_entity_in_use": "Die Offset-Entität der Heizkurve wird vom Optimierer bereits für einen anderen Zweck geschrieben (einen Sollwert, das Ventil, den Verdichter oder den Modus). Wähle für einen davon eine andere Entität.",
       "too_many_rooms": "Es können höchstens 32 Raumthermometer angegeben werden.",
-      "too_many_fault_text_entities": "Es können höchstens 4 Störungstext-Entitäten angegeben werden."
+      "too_many_fault_text_entities": "Es können höchstens 4 Störungstext-Entitäten angegeben werden.",
+      "no_setting_found": "Keine Einstellung passt zu diesem Text. Versuche ein anderes Wort oder wähle eine aus der Liste."
     },
     "abort": {
       "factory_reset_done": "Zurücksetzen abgeschlossen. Die Integration wurde neu geladen und plant wieder. Um das Zurücksetzen rückgängig zu machen, führe die Aktion „Gelernten Snapshot wiederherstellen“ aus.",

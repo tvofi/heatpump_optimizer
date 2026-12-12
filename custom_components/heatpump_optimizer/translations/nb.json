@@ -597,6 +597,8 @@
         "description": "Velg gruppen av innstillinger du vil endre. Sensorer, bygningsfysikk og styringsmaskinvare finnes under Avanserte innstillinger.",
         "menu_options": {
           "setup_overview": "Anlegget ditt, slik det er konfigurert",
+          "find_setting": "Finn en innstilling",
+          "all_settings": "Alle innstillinger som tekst",
           "comfort": "Komfort og temperaturer",
           "hot_water": "Varmtvann",
           "tuning": "Besparelse mot komfort",
@@ -633,6 +635,20 @@
       "setup_overview": {
         "title": "Anlegget ditt, slik det er konfigurert",
         "description": "Hva optimalisereren tror anlegget ditt er, ut fra gjeldende konfigurasjon. En tom plass vises som tom med vilje — det er en sensor dette oppsettet kunne brukt og ikke har.\n\n{setup_summary}"
+      },
+      "find_setting": {
+        "title": "Finn en innstilling",
+        "description": "Skriv et ord fra navnet på en innstilling, eller velg innstillingen i listen. Sidene med treff vises med innstillingene som passer; velg en for å åpne den.",
+        "data": {
+          "setting": "Innstilling"
+        },
+        "data_description": {
+          "setting": "Velg en innstilling, eller skriv en del av navnet eller beskrivelsen. La feltet stå tomt for å gå tilbake til menyen."
+        }
+      },
+      "all_settings": {
+        "title": "Alle innstillinger som tekst",
+        "description": "Hver innstilling på innstillingssidene og nåværende verdi, én linje hver, gruppert etter side. Merk blokken for å kopiere den. Pristokenet, navnet på oppføringen, plasseringen og person- eller kalenderentiteter er skjult, som i Last ned diagnostikk, som er måten å kopiere alle innstillinger på der det er tungvint å merke tekst. Ingenting lagres på denne siden.\n\n{settings_text}"
       },
       "entities": {
         "title": "Sensorer og entiteter",
@@ -1765,7 +1781,8 @@
       "heat_curve_out_of_range": "Den entiteten leser en verdi utenfor sitt eget deklarerte område, så den kan ikke forskyves trygt. Sjekk entiteten i integrasjonen sin først.",
       "heat_curve_entity_in_use": "Entiteten for varmekurveforskyvning skrives allerede av optimalisereren til et annet formål (et settpunkt, ventilen, kompressoren eller modusen). Velg en annen entitet for en av dem.",
       "too_many_rooms": "Høyst 32 romtermometre kan listes.",
-      "too_many_fault_text_entities": "Høyst 4 feiltekst-entiteter kan listes."
+      "too_many_fault_text_entities": "Høyst 4 feiltekst-entiteter kan listes.",
+      "no_setting_found": "Ingen innstilling passer til teksten. Prøv et annet ord, eller velg en fra listen."
     },
     "abort": {
       "factory_reset_done": "Tilbakestillingen er ferdig. Integrasjonen har lastet på nytt og planlegger igjen. For å angre tilbakestillingen, kjør handlingen Gjenopprett lært øyeblikksbilde.",

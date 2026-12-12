@@ -1253,7 +1253,7 @@ _PROSE_COUNT_SHAPES: tuple[tuple[str, re.Pattern[str], tuple[tuple[str, str], ..
      re.compile(r"\b(?P<n>\d+) modules, of which\s+(?P<m>\d+) import"),
      (("n", "modules"), ("m", "modules_importing_homeassistant"))),
     ("the editable options-page count",
-     re.compile(r"(?P<n>\d+) you can edit plus a read-only overview"),
+     re.compile(r"(?P<n>\d+) with fields to fill in plus two read-only pages"),
      (("n", "editable_options_pages"),)),
     ("the options-page count",
      re.compile(r"\b(?P<n>\d+) (?:option|options) pages\b"),
@@ -1438,9 +1438,10 @@ def check_prose_tree_counts() -> None:
         repr({key: facts[key] for key in tree_wide}),
     )
     R.check(
-        "exactly one options page renders no field, so 'plus a read-only "
-        "overview' is still singular (anchor for the editable-page count)",
-        facts["options_pages"] - facts["editable_options_pages"] == 1,
+        "exactly two options pages render no field, the overview and the "
+        "settings text (#4244), so 'plus two read-only pages' still holds "
+        "(anchor for the editable-page count)",
+        facts["options_pages"] - facts["editable_options_pages"] == 2,
         f"{facts['options_pages']} pages, {facts['editable_options_pages']} editable",
     )
     R.check(

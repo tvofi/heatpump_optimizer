@@ -597,6 +597,8 @@
         "description": "Pick the group of settings you want to change. Sensors, building physics and control hardware live under Advanced settings.",
         "menu_options": {
           "setup_overview": "Your system, as configured",
+          "find_setting": "Find a setting",
+          "all_settings": "All settings as text",
           "comfort": "Comfort and temperatures",
           "hot_water": "Hot water",
           "tuning": "Savings vs comfort",
@@ -633,6 +635,20 @@
       "setup_overview": {
         "title": "Your system, as configured",
         "description": "What the optimizer believes your system is, from the current configuration. An empty slot is shown as empty on purpose — it is a sensor this setup could use and does not have.\n\n{setup_summary}"
+      },
+      "find_setting": {
+        "title": "Find a setting",
+        "description": "Type a word from a setting's name, or pick the setting from the list. The pages holding a match are listed with the matching settings; pick one to open it.",
+        "data": {
+          "setting": "Setting"
+        },
+        "data_description": {
+          "setting": "Pick a setting, or type part of its name or description. Leave empty to go back to the menu."
+        }
+      },
+      "all_settings": {
+        "title": "All settings as text",
+        "description": "Every setting on the settings pages and its current value, one line each, grouped by page. Select the block to copy it. The price token, the entry name, the location and person or calendar entities are hidden, as in Download diagnostics, which is the way to copy all settings where selecting text is awkward. Nothing on this page is saved.\n\n{settings_text}"
       },
       "entities": {
         "title": "Sensors and entities",
@@ -1765,7 +1781,8 @@
       "heat_curve_out_of_range": "That entity reads a value outside its own declared range, so it cannot be displaced safely. Check the entity in its integration first.",
       "heat_curve_entity_in_use": "The heat-curve offset entity is already written by the optimizer for another purpose (a set-point, the valve, the compressor or the mode). Choose a different entity for one of them.",
       "too_many_rooms": "At most 32 room thermometers can be listed.",
-      "too_many_fault_text_entities": "At most 4 fault text entities can be listed."
+      "too_many_fault_text_entities": "At most 4 fault text entities can be listed.",
+      "no_setting_found": "No setting matches that text. Try another word, or pick one from the list."
     },
     "abort": {
       "factory_reset_done": "Reset done. The integration has reloaded and is planning again. To undo the reset, run the Restore learned snapshot action.",
