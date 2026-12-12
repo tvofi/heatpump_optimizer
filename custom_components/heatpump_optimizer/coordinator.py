@@ -4661,7 +4661,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
             except (TypeError, ValueError, OverflowError):
                 self._internal_gains_profile = None
         raw_curve = stored.get("curve_learner")
-        if isinstance(raw_curve, dict):
+        if isinstance(raw_curve, dict) and heat_curve.commanded(getattr(self, "_ctx", self)._config):
             self._curve_learner = CurveLearner.from_dict(raw_curve)
         # T7 #61: the kW-per-Hz map is a learner like the envelope above —
         # snapshots carry it and rollbacks restore it through this same
@@ -8970,7 +8970,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
         the downward creep waits for the day to close.
         """
         ctx = getattr(self, "_ctx", self)
-        if not ctx._config.curve_learning_enabled:
+        if not (ctx._config.curve_learning_enabled and heat_curve.commanded(ctx._config)):
             return
         # An away setback sits deliberately below the normal floor this
         # tracker reads (the lowered floor lives only inside the solve's
