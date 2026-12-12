@@ -1,0 +1,21 @@
+875:  FAIL da.json has exactly strings.json's keys  [options.error.cop_entity_needs_power]
+job and a citation that resolves (#1303)
+  ok   and the CFR instrument reads that registered artifact, not a copy beside itself (#1303)
+  ok   and the list excludes only what it names (null control)
+  ok   the change-failure instrument reports the merge-keyed AND the PR-head-keyed rate (#1407)
+  ok   the change-failure instrument publishes the rate per check-run NAME at both keyings, so the name that separates them is visible (#1476)
+  ok   and the exclusion artifact records `mutation` as deliberately NOT excluded, with a reason and a citation the tree carries (#1476)
+  cited  dev/audit/rounds/round4/D11/dora_keys.py by dev/governance/dimensions/D13.md: runs
+  cited  dev/audit/rounds/round4/D12/units.py by dev/governance/roles/COMMON.md: runs
+  ok   every program live policy or a carry's remeasure tells a seat to run, under a historical prefix, loads and resolves the paths it opens (#2227)
+<unknown>:931: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+<unknown>:931: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+<unknown>:931: SyntaxWarning: "\;" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\;"? A raw string is also an option.
+  ok   the cited-program arm: a cited harness that runs passes, a planted opened stale path and a planted unloadable citation are refused, a stale path a program only holds is not (null controls, perturbation)
+  ok   the cited-program arm follows a path literal through every open shape the two fix reviews planted and the binding family beside them -- an alias, a join, a pathlib / read through .read_text() or .open(), an f-string prefix, a dict or list subscript, a tuple unpack, an annotated assignment, a for target, a walrus, +=, a parameter or lambda default, a with ... as target, a self.x attribute, and a name bound through a global or nonlocal declaration -- the shapes it already caught stay caught, and a literal the program only HOLDS is still not an open
+  ok   no cited program binds a path literal to an attribute or a class-body name at all -- so the attribute-bound-in-one-scope-opened-in-another shape (`self.x` set in one method and opened in another, a class-body name opened through its owner) that the name-only resolver cannot follow has 0 live sites today, and the census catches each planted variant
+  ok   every carry and every policy file this arm reads for citations selects this script, so a broken citation added to one is refused on the pull request and not on the next merge to main (#2312, F2)
+  ok   the disposition refusal is report-only and cannot set the record job's conclusion (card C5, tvofi 2026-11-05)
+  ok   the ruleset reader's answer moves when a rule it does not require moves
+  ok   and it stays stable when nothing about the ruleset moved (null control)
+rc=124
