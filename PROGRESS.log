@@ -15,3 +15,4 @@
 1797109613 CKPT head 7ee4bcc4; final scoped run started snapshot 4bb992ebf5bd
 1797109760 HB alive
 1797110380 HB alive
+1797110854 CKPT head ed5eb077: pins landed; awaiting scoped run, then prepr snapshot 3a3c5a95f241
