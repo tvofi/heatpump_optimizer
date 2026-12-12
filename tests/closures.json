@@ -6508,6 +6508,7 @@
    "dev/audit/harnesses/r11_seam_docs/png_content.py",
    "dev/audit/harnesses/r11_seam_docs/ports.py",
    "dev/audit/harnesses/r11_selftest_static_edge.py",
+   "dev/audit/harnesses/r11_selftest_timeout.py",
    "dev/audit/harnesses/r11_shared_files_p2_mutants.sh",
    "dev/audit/harnesses/r11_slot_floor_null.mjs",
    "dev/audit/harnesses/r11_solve_cost_sweep.py",
