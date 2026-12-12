@@ -120,8 +120,6 @@ Writer = Callable[[HomeAssistant, str, float], Awaitable[Any]]
 #: ``release(hass, entry, config, reason)``: hand a consumer's entities back;
 #: True once nothing is owed, False keeps the key armed for the next cycle.
 Release = Callable[[HomeAssistant, Any, Any, str], Awaitable[bool]]
-#: ``keeps(entry)``: a setup of ``entry`` inside the unload grace keeps the key armed.
-Keeps = Callable[[Any], bool]
 
 #: Consumer key -> its factory. Filled at import by each consumer module.
 _CONSUMERS: dict[str, Factory] = {}
@@ -135,8 +133,8 @@ _RELEASES: dict[str, Release] = {}
 _STALE: dict[str, bool] = {}
 #: Consumer key -> whether the pump's mode reading cooling restores it too.
 _COOLING_RESTORES: dict[str, bool] = {}
-#: Release key -> its ``keeps``, for a release an unload defers (:func:`async_unload`).
-_KEEPS: dict[str, Keeps] = {}
+#: Release key -> its ``keeps(entry)``, for a release an unload defers (:func:`async_unload`).
+_KEEPS: dict[str, Callable[[Any], bool]] = {}
 
 
 @dataclass(frozen=True)
@@ -166,7 +164,7 @@ def register_consumer(
         _WRITERS[key] = write
 
 
-def register_release(key: str, release: Release, *, keeps: Keeps | None = None) -> None:
+def register_release(key: str, release: Release, *, keeps: Callable[[Any], bool] | None = None) -> None:
     """Make ``key`` restorable by ``release``, which owns what it writes and to which entities.
 
     ``keeps``: an unload defers this release, and a setup it answers True for keeps the key armed.
