@@ -1,3 +1,4 @@
 1797075256 INIT r11-outside-cop-source-p2-4175-claims
 1797075264 HB alive
 1797075401 CKPT merge committed, wip pushed; env_drift --all next snapshot 8bc66e777a6a
+1797075691 CKPT env_drift --all rc=0; scoped gate running snapshot 07ab7b52738d
