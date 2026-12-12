@@ -1,0 +1,2 @@
+  FAIL  a window opening inside a step floors that step's lo, as the plan binds it (#4242)
+1 CARD CHECK(S) FAILED
