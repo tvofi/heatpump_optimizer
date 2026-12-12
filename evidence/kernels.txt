@@ -115,6 +115,13 @@
   ok   a realised value equal to the planned one costs no swap simulation, and one differing by exactly the 1e-9 tolerance is swapped
   ok   a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped
 
+-- R11-SEAM-REASON-TEXT-SPLICE: a refused system-identification press names its cause in the user's language
+  ok   every cause arm_refusal answers is reached from real inputs, and is the key the census names (precondition: the census drives each of ARM_REFUSAL_KEYS); the switch off answers the keyed 'disabled'
+  ok   the refusal predicate's domain: a published cause the press can translate answers as itself; a part of a composite, 'disabled', a plain or an empty string answers cannot_arm
+  ok   a cause copies and pickles as the keyed cause it is, as a str must (deepcopy, pickle round trip)
+  ok   null control: each cause's en message is exactly the English the press spliced into {reason}
+  ok   every shipped language but en renders each refusal's cause in its language: no English word of the cause in the message (precondition: the census reads sv and de among them)
+
 -- The DHW planner prices the coil at the published plan's wood (R11-NIGHTLY-COLD-RANK P1)
   ok   the wood temps the DHW planner prices the coil at are the published plan's
   ok   and the draws it credits are the draws the published plan's coil applies, step by step
@@ -193,7 +200,7 @@
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 172 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 177 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: SkylakeX exit 0
 
 === Feature modules: the model seam ===
@@ -312,6 +319,13 @@ cloud-setup kernels: SkylakeX exit 0
   ok   a realised value equal to the planned one costs no swap simulation, and one differing by exactly the 1e-9 tolerance is swapped
   ok   a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped
 
+-- R11-SEAM-REASON-TEXT-SPLICE: a refused system-identification press names its cause in the user's language
+  ok   every cause arm_refusal answers is reached from real inputs, and is the key the census names (precondition: the census drives each of ARM_REFUSAL_KEYS); the switch off answers the keyed 'disabled'
+  ok   the refusal predicate's domain: a published cause the press can translate answers as itself; a part of a composite, 'disabled', a plain or an empty string answers cannot_arm
+  ok   a cause copies and pickles as the keyed cause it is, as a str must (deepcopy, pickle round trip)
+  ok   null control: each cause's en message is exactly the English the press spliced into {reason}
+  ok   every shipped language but en renders each refusal's cause in its language: no English word of the cause in the message (precondition: the census reads sv and de among them)
+
 -- The DHW planner prices the coil at the published plan's wood (R11-NIGHTLY-COLD-RANK P1)
   ok   the wood temps the DHW planner prices the coil at are the published plan's
   ok   and the draws it credits are the draws the published plan's coil applies, step by step
@@ -390,7 +404,7 @@ cloud-setup kernels: SkylakeX exit 0
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 172 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 177 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Haswell exit 0
 
 === Feature modules: the model seam ===
@@ -509,6 +523,13 @@ cloud-setup kernels: Haswell exit 0
   ok   a realised value equal to the planned one costs no swap simulation, and one differing by exactly the 1e-9 tolerance is swapped
   ok   a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped
 
+-- R11-SEAM-REASON-TEXT-SPLICE: a refused system-identification press names its cause in the user's language
+  ok   every cause arm_refusal answers is reached from real inputs, and is the key the census names (precondition: the census drives each of ARM_REFUSAL_KEYS); the switch off answers the keyed 'disabled'
+  ok   the refusal predicate's domain: a published cause the press can translate answers as itself; a part of a composite, 'disabled', a plain or an empty string answers cannot_arm
+  ok   a cause copies and pickles as the keyed cause it is, as a str must (deepcopy, pickle round trip)
+  ok   null control: each cause's en message is exactly the English the press spliced into {reason}
+  ok   every shipped language but en renders each refusal's cause in its language: no English word of the cause in the message (precondition: the census reads sv and de among them)
+
 -- The DHW planner prices the coil at the published plan's wood (R11-NIGHTLY-COLD-RANK P1)
   ok   the wood temps the DHW planner prices the coil at are the published plan's
   ok   and the draws it credits are the draws the published plan's coil applies, step by step
@@ -587,7 +608,7 @@ cloud-setup kernels: Haswell exit 0
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 172 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 177 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Sandybridge exit 0
 
 === Feature modules: the model seam ===
@@ -706,6 +727,13 @@ cloud-setup kernels: Sandybridge exit 0
   ok   a realised value equal to the planned one costs no swap simulation, and one differing by exactly the 1e-9 tolerance is swapped
   ok   a room shift of exactly 0.005 K (half the published 0.01 K step) is attributed, not dropped
 
+-- R11-SEAM-REASON-TEXT-SPLICE: a refused system-identification press names its cause in the user's language
+  ok   every cause arm_refusal answers is reached from real inputs, and is the key the census names (precondition: the census drives each of ARM_REFUSAL_KEYS); the switch off answers the keyed 'disabled'
+  ok   the refusal predicate's domain: a published cause the press can translate answers as itself; a part of a composite, 'disabled', a plain or an empty string answers cannot_arm
+  ok   a cause copies and pickles as the keyed cause it is, as a str must (deepcopy, pickle round trip)
+  ok   null control: each cause's en message is exactly the English the press spliced into {reason}
+  ok   every shipped language but en renders each refusal's cause in its language: no English word of the cause in the message (precondition: the census reads sv and de among them)
+
 -- The DHW planner prices the coil at the published plan's wood (R11-NIGHTLY-COLD-RANK P1)
   ok   the wood temps the DHW planner prices the coil at are the published plan's
   ok   and the draws it credits are the draws the published plan's coil applies, step by step
@@ -784,7 +812,7 @@ cloud-setup kernels: Sandybridge exit 0
   ok   and the unsensed slab's propagation, which replays the same interval
   ok   the interval's measured heat reaches sysid's booking: the sample it began at reads it, flagged
 
-ALL 172 FEATURE CHECKS (MODEL SEAM) PASSED
+ALL 177 FEATURE CHECKS (MODEL SEAM) PASSED
 cloud-setup kernels: Nehalem exit 0
 cloud-setup kernels: ran SkylakeX Haswell Sandybridge Nehalem; red on none; not run none
 rc=0
