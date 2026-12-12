@@ -1,0 +1,2 @@
+min=0.0 learned_idle=2.0 threshold=0.100 2.0kW-run-counted=True
+min=0.8 learned_idle=2.0 threshold=0.800 2.0kW-run-counted=True
