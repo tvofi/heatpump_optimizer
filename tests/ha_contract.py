@@ -411,6 +411,10 @@ INVENTORY: dict[str, Entry] = {
     "homeassistant.const.UnitOfVolume": H("string constants, probed"),
     "homeassistant.const.PERCENTAGE": H("a constant, probed"),
     "homeassistant.const.ATTR_TEMPERATURE": H("a constant, probed"),
+    "homeassistant.const.ATTR_ASSUMED_STATE": H(
+        "a constant, probed: inputs.ASSUMED_STATE_ATTR is held to it (block_duty), so the duty ledger "
+        "reads the attribute an optimistic template select publishes (#4243)"
+    ),
     # -- core ---------------------------------------------------------------
     "homeassistant.core.HomeAssistant": S(
         "a bare marker class. Tests use harness.FakeHass, never this",
@@ -3245,6 +3249,7 @@ def _p_units():
             out[f"{group}.{name}"] = str(value)
     out["PERCENTAGE"] = str(const.PERCENTAGE)
     out["ATTR_TEMPERATURE"] = str(const.ATTR_TEMPERATURE)
+    out["ATTR_ASSUMED_STATE"] = str(const.ATTR_ASSUMED_STATE)
     out["CONF_NAME"] = str(const.CONF_NAME)
     out["EVENT_HOMEASSISTANT_STOP"] = str(const.EVENT_HOMEASSISTANT_STOP)
     return out
