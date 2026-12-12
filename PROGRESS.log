@@ -4,3 +4,4 @@
 1797110873 HB alive
 1797110997 CKPT gate running; golden strict = host BLAS noise, same at main snapshot 8101db375a41
 1797111477 HB alive
+1797111717 CKPT prepr clean at 253522d07a; code pushed to handoff snapshot 4cf1233f791b
