@@ -1,0 +1,2 @@
+base {'cpu_ratio': 589.6842, 'loop_cpu_ratio': 0.2154}
+controls-failing []

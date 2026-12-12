@@ -1,0 +1,8 @@
+135151638037 {'fixture': 'owner-2026-10-30-away.json', 'arm': 'clean', 'ref_ms': 30.537939999999985, 'loop_ref_ms': 114.43822299997919, 'cpu_ratio': 455.5298, 'peak_kib': 2909.4, 'loop_cpu_ratio': 0.1715}
+140221953878 {'fixture': 'owner-2026-10-30-away.json', 'arm': 'clean', 'ref_ms': 45.465545, 'loop_ref_ms': 161.340952, 'cpu_ratio': 541.2782, 'peak_kib': 2945.7, 'loop_cpu_ratio': 0.156}
+145893972538 {'fixture': 'owner-2026-10-30-away.json', 'arm': 'clean', 'ref_ms': 23.34057200000006, 'loop_ref_ms': 86.83810600000008, 'cpu_ratio': 612.2749, 'peak_kib': 2925.8, 'loop_cpu_ratio': 0.2098}
+149655421933 {'fixture': 'owner-2026-10-30-away.json', 'arm': 'clean', 'ref_ms': 20.60548600002221, 'loop_ref_ms': 79.35013299999127, 'cpu_ratio': 607.1966, 'peak_kib': 2943.5, 'loop_cpu_ratio': 0.1964}
+135151638037	44403259638	workflow_dispatch	2026-11-18T21:36:42Z	slow	owner-2026-10-30-away.json	clean	30.537939999999985	114.43822299997919	455.5298	2909.4	0.1715
+140221953878	45911887743	workflow_dispatch	2026-11-26T23:35:57Z	slow	owner-2026-10-30-away.json	clean	45.465545	161.340952	541.2782	2945.7	0.156
+145893972538	47590023953	schedule	2026-12-06T00:51:46Z	slow	owner-2026-10-30-away.json	clean	23.34057200000006	86.83810600000008	612.2749	2925.8	0.2098
+149655421933	48686201014	schedule	2026-12-11T00:58:18Z	slow	owner-2026-10-30-away.json	clean	20.60548600002221	79.35013299999127	607.1966	2943.5	0.1964

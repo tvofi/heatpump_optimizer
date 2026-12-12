@@ -1,0 +1,11 @@
+Mutants at head cd4d0b5eb125f4e3d354bbfeabe00fa73c6b63fc, each run through R.controls() (tests/replay.py), restored after each:
+drop-8a3ed-cut (remove COST_CUTS 8a3ed5e2e8, budget kept 802.1454)  -> control:cycle_cost:class_rule FAILS
+drop-689f-cut  (remove COST_CUTS 689f33e265)                          -> control:cycle_cost:class_rule FAILS
+factor-1.25    (8a3ed5e2e8 factor 1.1388 -> 1.25)                     -> control:cycle_cost:class_rule FAILS
+drop-new-rows  (remove the 28 appended TSV rows)                     -> control:cycle_cost:class_rule FAILS
+budget-old     (cpu_ratio 802.1454 -> 589.6842)                      -> class_rule FAILS ("589.6842 is not the rule's 802.1454") and cycle_cost:draws FAILS (owner draws over 589.7)
+loop-old       (loop_cpu_ratio 0.2275 -> 0.2154)                     -> control:cycle_cost:class_rule FAILS
+timeout-60     (tests.yml replay timeout-minutes 79 -> 60)            -> control:headroom:cap_covers_the_budget FAILS ("raise ... to at least 79")
+timeout-78     (79 -> 78)                                            -> control:headroom:cap_covers_the_budget FAILS (3736.2 s > 3728.0 s)
+unmutated head: failing controls [] ; base edae518476: failing controls []
+(first budget-old run through mut.sh printed []; re-run with an assert that the replacement matched, and by sed, both killed: the first run's edit is the one I could not confirm applied.)

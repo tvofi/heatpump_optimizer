@@ -1,0 +1,12 @@
+  class ref23 rests wholly on draws before the shift class ref40 shows at 2026-11-11T00:48:46Z (cpu_ratio under its floor 1.994)
+  class ref28 rests wholly on draws before the shift class ref40 shows at 2026-11-11T00:48:46Z (cpu_ratio under its floor 1.994)
+  class ref31 rests wholly on draws before the shift class ref40 shows at 2026-11-11T00:48:46Z (cpu_ratio under its floor 1.994)
+  class ref38 rests wholly on draws before the shift class ref40 shows at 2026-11-11T00:48:46Z (cpu_ratio under its floor 1.994)
+  class ref47 rests wholly on draws before the shift class ref40 shows at 2026-11-11T00:48:46Z (cpu_ratio under its floor 1.994)
+  class ref53 rests wholly on draws before the shift class ref40 shows at 2026-11-11T00:48:46Z (cpu_ratio under its floor 1.994)
+  class ref23 rests wholly on draws before the shift class ref47 shows at 2026-11-08T21:05:57Z (cpu_ratio under its floor 1.671)
+  class ref28 rests wholly on draws before the shift class ref47 shows at 2026-11-08T21:05:57Z (cpu_ratio under its floor 1.671)
+  class ref31 rests wholly on draws before the shift class ref47 shows at 2026-11-08T21:05:57Z (cpu_ratio under its floor 1.671)
+  class ref38 rests wholly on draws before the shift class ref47 shows at 2026-11-08T21:05:57Z (cpu_ratio under its floor 1.671)
+  class ref53 rests wholly on draws before the shift class ref47 shows at 2026-11-08T21:05:57Z (cpu_ratio under its floor 1.671)
+rc=1
