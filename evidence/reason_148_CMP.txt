@@ -1,0 +1,3 @@
+== 148_CMP rc=1
+  FAIL comfort band edge: weekend day starting at its end refused  [got [], want [('day_end_hour_weekend', 'day_window_empty')]]
+1 of 837 checks FAILED
