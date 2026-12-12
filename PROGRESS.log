@@ -1,3 +1,4 @@
 1797108348 INIT r11-ciproxy-4259-6dc14ad8
 1797108529 CKPT gate, selftests, lints running at head 6dc14ad8 merged with main snapshot e625175de1db
 1797108918 HB alive
+1797109226 DONE ciproxy 4259 result pushed as VERDICT FAIL (gate incomplete, env hang)
