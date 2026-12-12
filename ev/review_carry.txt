@@ -1,0 +1,6 @@
+review_carry: 1b7b57fc8 -> 023de8966  main=origin/main
+  branch-only commits: 2
+  why: tests/closures.json at 023de896632f531bcb4737739ddf8ae7f8349a49 is not the reviewed head 1b7b57fc874d6a7c388fac5bd3f759f9d5fd39ca merged onto dc0facbae733e874449a7733d8f349964c8c68a0, main's driver output on them, nor what a carried bot commit wrote
+  4ebeb1d81  ci: re-record closures
+  023de8966  Merge remote-tracking branch 'origin/main' into fix/r11-d12-meter-standby-residual
+review_carry: FRESH-REVIEW

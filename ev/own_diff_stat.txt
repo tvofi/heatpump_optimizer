@@ -1,0 +1,18 @@
+ .../heatpump_optimizer/coordinator.py              |   2 +-
+ custom_components/heatpump_optimizer/draw_range.py |  21 +++
+ .../heatpump_optimizer/pump_arbiter.py             |  16 +--
+ .../heatpump_optimizer/running_signal.py           |  13 +-
+ .../heatpump_optimizer/thermal_model.py            |   6 +-
+ custom_components/heatpump_optimizer/wear.py       |   2 +-
+ dev/programme/delivery/4226.md                     |   1 +
+ tests/closures.json                                |   8 +-
+ tests/features.py                                  |  13 +-
+ tests/features_actuation.py                        | 141 +++++++++++++++++++++
+ .../meter_on_kw.CLAMP_DROP.77c92d8a.json           |   6 +
+ .../meter_on_kw.GUARD_OFF.6d8e1423.json            |   6 +
+ .../meter_on_kw.RETURN_DEL.77c92d8a.json           |   6 +
+ .../ran_kw.RETURN_DEL.2d9677eb.json                |   6 -
+ .../ran_kw.RETURN_DEL.7f998ef4.json                |   6 +
+ .../source.reader.RETURN_DEL.46b971d3.json         |   6 +
+ .../source.reader.RETURN_DEL.c0b851ba.json         |   6 -
+ 17 files changed, 222 insertions(+), 43 deletions(-)
