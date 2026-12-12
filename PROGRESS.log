@@ -17,3 +17,4 @@
 1797081392 HB alive
 1797081567 CKPT M1 killed; M2 coordinator observe_water meter/power revert survives features_inputs; running features.py M2+null snapshot d74d2d470a80
 1797081997 HB alive
+1797082687 DONE returned blocked 6e684980 mutation-vacuous (coordinator observe_water meter/power_kw args), probe/rev-4175-f8a981f7 9c643e3b
