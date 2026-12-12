@@ -1452,6 +1452,46 @@ R.check(
     f"{_cs_next}",
 )
 
+# The same spans through the coordinator's own cycle read (``_update_current_state``,
+# its one ``observe_water`` call), the entities on the fake bus: the meter and the
+# power reading reach the flow bias only through that call's arguments (review
+# 9c643e3b7685, M2). D12 rows: a power meter without an electric counter weighs by
+# the power reading, a counter without a power meter by its step; null control, no
+# COP sensor publishes no span figure.
+_CS_T0 = datetime(2026, 1, 10, 12, 0, tzinfo=UTC)
+
+
+def _cs_cycle_read(cycles, power=True, energy=True, sensor=True):
+    """Each cycle's ``(span COP, span turned)`` from ``_update_current_state`` at 30-minute steps."""
+    c = _t2_coord(**(_CS_POWER if power else {}), **({"heat_pump_energy_entity": "sensor.e"} if energy else {}),
+                  heat_pump_heat_energy_entity="sensor.he", **({_CS_COP: "sensor.cop"} if sensor else {}))
+    heat, elec, out = 100.0, 50.0, []
+    try:
+        for i, (cop, kw) in enumerate(cycles):
+            at = _CS_T0 + timedelta(minutes=30 * i)
+            _wp_dt.freeze(at)
+            heat, elec = heat + 3.0 * kw * 0.5, elec + kw * 0.5
+            for ent, val, unit in (("sensor.hp_power", kw, "kW"), ("sensor.he", heat, "kWh"),
+                                   ("sensor.e", elec, "kWh"), ("sensor.cop", cop, None)):
+                c.hass.states.set(ent, FakeState(f"{val}", last_updated=at, unit=unit))
+            asyncio.run(c._update_current_state())
+            out.append((c._flow_bias.span_cop, heat_energy.meter_of(c).span_turned))
+    finally:
+        _wp_dt.freeze(None)
+    return out
+
+
+_cs_read = {k: _cs_cycle_read(_CS_ONE, **kw) for k, kw in (
+    ("power", {"energy": False}), ("counter only", {"power": False}), ("no sensor", {"sensor": False}))}
+R.check(
+    "the coordinator's cycle read weighs the sensor's readings into the counter span through observe_water: "
+    "its close publishes 4.5 by the power reading alone and by the electric counter alone; null control, "
+    "no COP sensor publishes none (review 9c643e3b7685, M2)",
+    _cs_read["power"] == _cs_read["counter only"] == [(None, True), (None, False), (4.5, True)]
+    and _cs_read["no sensor"] == [(None, True), (None, False), (None, True)],
+    f"{_cs_read}",
+)
+
 
 R.section("R11-OUTSIDE-HYBRID-SOURCE-P2 part E (#4001, Markus8510): the external-heat slot read by its unit")
 # A boiler power sensor in the slot is a reading, not a flue code. The D12
