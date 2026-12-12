@@ -112,7 +112,7 @@ def observe(held: Any, inp: Any, duty: str | None, now: datetime, *, ran: bool |
         _advance(row, now)
         if row["plan"] is not inp.plan:
             row["planned"], row["plan"] = duty, inp.plan
-    row["last"], row["tank_last"], row["dhw_last"] = now, tank, dhw_mode is True
+    row["last"], row["tank_last"], row["dhw_last"] = now, tank, dhw_mode
     if ran is not None and now - start >= RUN_SETTLE:
         row["measured"] = True
         row["ran"] = row["ran"] or ran
