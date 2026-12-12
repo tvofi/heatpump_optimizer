@@ -160,6 +160,8 @@ Both arms fall under on this house, so the objective ranks them and the all-off 
 - So no count is non-zero to report under combi-off-ship.
 - Null control of the enumerator (previous seat, `36958b84db`): the same command over one wood_coil solve prints `withdrawals 0 of 1`. With `_SELF_PRICED_ROUNDS` set to 0, where every coil arm must withdraw, it prints `withdrawals 1 of 1`. For the hot-water count, T1's fixture fires the gate once (`_cr1g.gate`, above).
 
+**combi-off-ship, the orchestrator's four conditions at this head (roster carry 7).** (1) The `_SA_ROWS` combi store row is green on four kernels. (2) The withdrawal counts are above: none is non-zero. (3) The release note is in the opening. (4) The all-off arm reads 16.93 against the descended arm's 22.77, and predicted_cost is 6.00 against main's 7.75. The room minimum is 20.732 against main's 20.715, so it does not fall.
+
 **Scoped gate.** `python3 tests/closure.py select --diff dc0facbae7 --workdir $D` prints `MODE: SCOPED -- 36 script(s) run, 5 scoped out.`. Run at this head (`PYTHONPATH=tests/hastub`):
 - `tests/features_plan.py`: four kernels, above.
 - `tests/features.py`'s R10-COMBI-TANK-STORE span: four kernels, above.
@@ -217,9 +219,8 @@ At `7544061f`, the PR's last CI head, there were 55 check runs: 37 success, 17 s
 
 ## Forward-carry
 
-- Carry 6: open, not built here. zero-power-builds: the descended arms' `optimizer.py` :5909 and :492 builds (line numbers at `45822d096a`) belong to the `_co_optimize` seam. The const-8 wood_coil fixture reaches them naturally at main, 1.5657 K / 0.013257 kW. The brief leaves them to that seam. Carry: R11-NIGHTLY-COLD-RANK
-- Carry 6: open, not built here. clamped-noncoil-pricing, the same seam's item: on a clamped install the descended arms' builds are priced at the unprojected pair through `_co_optimize`'s replan (`optimizer.py` :4176 at `45822d096a`). P2 does not change those arms. Carry: R11-NIGHTLY-COLD-RANK
-- Carry 7: the combi-off-ship conditions at this head. (1) The `_SA_ROWS` combi store row is green on four kernels. (2) The withdrawal counts are in `## Figures`, reported back to the orchestrator through this body. (3) The release note is in the opening. (4) The all-off arm reads 16.93 against 22.77, predicted_cost 6.00 against main's 7.75, and the room minimum 20.732 against 20.715. Carry: R11-NIGHTLY-COLD-RANK
+- zero-power-builds (design.md:116 at `5c457b70`; roster carry 6), not built here: the descended arms' `optimizer.py` :5909 and :492 builds (line numbers at `45822d096a`) belong to the `_co_optimize` seam. The const-8 wood_coil fixture reaches them naturally at main, 1.5657 K / 0.013257 kW. The brief leaves them to that seam. Carry: R11-NIGHTLY-COLD-RANK
+- clamped-noncoil-pricing (design.md:122 at `5c457b70`), the same seam's item, not built here: on a clamped install the descended arms' builds are priced at the unprojected pair through `_co_optimize`'s replan (`optimizer.py` :4176 at `45822d096a`). P2 does not change those arms. Carry: R11-NIGHTLY-COLD-RANK
 - combi-hot-water-breach: at 0 °C the combi house ships the all-off arm 25.944 K under its hot-water requirement, against 14.988 K for the descended arm. The objective underprices that breach. Carry: dismissed: the orchestrator's ruling of 2026-12-12 14:02Z landed it as roster group R11-D0-COMBI-DHW-BREACH-PRICE (`handoff/audit-r11-roster` `0b0150cc85`)
 
 ## Friction
