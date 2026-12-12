@@ -1,3 +1,4 @@
 1797105329 INIT r11-outside-restart-baseline-write
 1797105344 HB alive
 1797105348 INBOX acked through 2
+1797105754 CKPT step 1 measured: unload hand-back writes Heating+DHW; BLOCKED.md pushed with Question snapshot 1fedcfff6995
