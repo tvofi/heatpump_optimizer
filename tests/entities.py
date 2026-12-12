@@ -24551,13 +24551,13 @@ R.check(
     f"matrices {_NHA_MATRICES}; {len(_NHA_RESOLVE)} resolve step(s); "
     f"hacs.json floor {_hacs_floor}",
 )
-# The typing job checks against the lock's homeassistant pin, and only the
-# stable arm runs a release for real (tvofi, 2026-12-06, option B): the pin
-# stays on the latest stable release, and the stable arm refuses a pin behind
-# the release its image resolves to. The latest stable is read from that arm's
-# own resolver (the image's io.hass.version label, the version the change gate
-# keys on), so the check adds no network read: an unresolved version is a
-# warning and a pass, never a red on a registry failure alone. A pin ahead of
+# The typing job checks against the lock's homeassistant pin; only the stable
+# arm runs a release for real. The pin stays on the latest stable release
+# (tvofi, 2026-12-06, option B). The stable arm refuses a pin behind the
+# release its image resolves to. The latest stable is read by that arm's own
+# resolver: the image's io.hass.version label, which the change gate keys on.
+# So the check adds no network read. An unresolved version warns and passes,
+# never a red on a registry failure alone. A pin ahead of
 # the image (the moving tag not yet re-pushed) passes.
 _tr_spec = _cig_util.spec_from_file_location("typing_ruler", "tests/typing_ruler.py")
 _tr = _cig_util.module_from_spec(_tr_spec)
@@ -38235,7 +38235,7 @@ R.check(
 # an inline `sys.path` insert plus import; a measured script's closure, not
 # scanned; `import a.b`, `from a import b` and `import_module("a.b")`; and
 # `from .. import c` resolved from the importer's own directory, where no
-# scanned module's directory holds `c`; and `import pkg2`, a package whose
+# scanned module's directory holds `c`. Also `import pkg2`, a package whose
 # `__init__.py` is the only route to the module it imports (#4138's carried
 # survivor: `_resolve` without its `__init__.py` candidate). Then the literals: a `/` chain, a path
 # handed to `open`, the tail of a tracked path, a bare file name beside a
