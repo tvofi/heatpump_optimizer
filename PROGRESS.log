@@ -3,3 +3,4 @@
 1797082282 DONE ciproxy 4179 FAIL (verdict-bus selftest, flaky on rerun)
 1797082496 INIT r11-ciproxy-4179-16f883df
 1797082507 HB alive
+1797082611 CKPT checks running snapshot 8c0a9e4c2f67
