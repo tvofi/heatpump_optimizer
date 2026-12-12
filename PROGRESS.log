@@ -27,3 +27,4 @@
 1797069907 CKPT merged origin/main edae5184 clean at 2eb3a949 snapshot 59222d9696f1
 1797070433 CKPT step2 checks: structure rc0, freeze holds; gate + pin-killed running snapshot a1fb80e9b483
 1797070495 HB alive
+1797071057 CKPT gate running; strict golden identical main vs head snapshot 10c19b13cc14
