@@ -3978,9 +3978,9 @@ R.check("a refused floor-return reading takes the restored estimate, and room + 
         abs(_sk_refused[0] - _SK_SEED) < 1e-9 and abs(_sk_refused[1] - _sk_advanced(2)) < 1e-9,
         f"slab {_sk_refused}")
 
-# D12 rows beyond the plain install: a floor-return reading with no fresh state (a day
-# old) takes the restored estimate as no sensor does; two zones with a lower-floor
-# thermometer relax the slab toward that zone; a pump reading cooling restores alike.
+# D12 rows beyond the plain install. A floor-return reading a day old takes the
+# restored estimate, as no sensor does. Two zones with a lower-floor thermometer
+# relax the slab toward that zone. A pump reading cooling restores alike.
 _sk_stale = [_sk_run(doc, extra={_tr_const.CONF_FLOOR_RETURN_TEMP_ENTITY: ("sensor.floor_return", _SkState(
     "27.0", last_updated=_SK_T0 - timedelta(days=1)))}) for doc in (None, _sk_saved(2))]
 R.check("a stale floor-return reading takes the restored estimate, and room + 1 K with none saved (#4239)",
