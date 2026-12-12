@@ -1,2 +1,3 @@
 1797069892 INIT r11-outside-cop-source-p2-4175-contract
 1797069902 HB alive
+1797069956 CKPT measured CI: closures red at c22869bd (UNDER-SCOPED features_model), green at e41f2537; deriving --single snapshot ce711f4d36fb
