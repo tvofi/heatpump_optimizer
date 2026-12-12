@@ -14,3 +14,4 @@
 1797114979 HB alive
 1797114985 INBOX acked through 1
 1797115029 CKPT merged ec99a2d6 per NOTE 1 (driverless DIRTY) snapshot 720d9c6aec4a
+1797115568 DONE handed off b8db5dd0 (merges cd983524 + ec99a2d6; claimed_drift both claims kept), body d5638631
