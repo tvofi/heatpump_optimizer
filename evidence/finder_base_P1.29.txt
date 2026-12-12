@@ -1,0 +1,5 @@
+CELL indoor	ratio=1.0000	updates=95	replays=190	replay_upper_start=[21.17]	model_room=21.17	true_upper=21.17->21.17	true_lower=22.03	house_scale=1.0000	model_lower_U=0.0700
+CELL no_indoor	ratio=1.0000	updates=0	replays=0	replay_upper_start=[]	model_room=21.00	true_upper=21.17->21.17	true_lower=22.03	house_scale=1.0000	model_lower_U=0.0700
+CELL no_indoor_rooms	ratio=1.0000	updates=0	replays=0	replay_upper_start=[]	model_room=21.00	true_upper=21.17->21.17	true_lower=22.03	house_scale=1.0000	model_lower_U=0.0700
+CELL no_lower_sensor	ratio=1.0000	updates=0	replays=0	replay_upper_start=[]	model_room=21.00	true_upper=21.17->21.17	true_lower=22.03	house_scale=1.0000	model_lower_U=0.0700
+CELL indoor_no_lower	ratio=1.0000	updates=0	replays=95	replay_upper_start=[21.17]	model_room=21.17	true_upper=21.17->21.17	true_lower=22.03	house_scale=0.8104	model_lower_U=0.0567
