@@ -3,3 +3,4 @@
 1797106845 CKPT fix + 2 checks committed, red at baf63fdd, pushed wip snapshot 1c5f69dfbc67
 1797107254 HB alive
 1797107858 HB alive
+1797107933 CKPT mutants killed, structure pass, golden alone pass; gate running snapshot ac4ecdc215fe
