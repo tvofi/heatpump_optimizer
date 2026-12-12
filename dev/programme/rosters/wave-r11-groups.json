@@ -18710,6 +18710,49 @@
     "Moved from R11-OUTSIDE-DHW-EVIDENCE carry 0 on the orchestrator's ruling of 2026-12-12 (option a). Text: From r11-outside-dhw-evidence, body item 8524d686: `dev/programme/rosters/wave-r11-groups.json` (the group's own roster entry): part 2 of this group (the code, its update of the echo caveat in this section once the climate is read, and the D12 matrix) is the split part the approved design names. Carry: R11-OUTSIDE-DHW-EVIDENCE (items 8524d686)",
     "Moved from R11-OUTSIDE-DHW-RESTART-HEATING-CUT carry 1 (item fdea0996) by standing-dispatch on the orchestrator's ruling (a) of 2026-12-12 under mandate 6893738184, as a row of this group's D12 matrix: on an install with dhw_enabled False whose pump charges hot water itself, a Heating write never cuts that charge; null control: with dhw_enabled True the behaviour is today's (byte-identical plans and writes). Text verbatim: From r11-outside-dhw-restart-heating-cut, body item fdea0996: D12 gap outside this scope: on an install with `dhw_enabled` False whose pump charges hot water itself, the integration's Heating write may still cut that charge; m9 keeps today's behaviour. Lands in `dev/programme/rosters/wave-r11-groups.json` (this group's brief), pending the orchestrator's outside-answer ruling; #3529 is a pull request live groups cover, and R11-OUTSIDE-RUNS-RESIDUE, where this item came from, is done. Carry: R11-OUTSIDE-DHW-RESTART-HEATING-CUT (items fdea0996)"
    ]
+  },
+  {
+   "group": "R11-CI-MERGEMAIN-VERDICT-SAFE",
+   "lane": "C",
+   "kind": "instrument",
+   "class": "instrument",
+   "severity": "medium",
+   "size": "M",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "high",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "findings": [],
+   "files": [
+    ".github/workflows/merge-main.yml",
+    "tools/audit/seat/merge_train.py"
+   ],
+   "source": "user",
+   "architect_note": "Cut 2026-12-12 by standing-dispatch on the owner's approval relayed by the orchestrator: CI tooling (not frozen); CP-adjacent priority.",
+   "brief": "Owner-approved (tvofi 2026-12-12: \"Yes, do as you recommend\"), CI tooling, CP-adjacent. Source: the merge-order prototype and its proposal, kept in the orchestrator's state directory outside the tree, whose 72-hour replay read 188 of 220 absorbs of main into PR heads avoidable and 12 merge verdicts lost, 9 of them to the merge-main bot. (1) The `ci: merge main` bot in .github/workflows/merge-main.yml skips a PR head that holds a merge verdict at that head, read as `merge_train.py posted-verdict` reads it, and leaves that head untouched; it is absorbed at merge turn instead. (2) The bot merges with the repo's merge drivers installed (`python3 tests/env_drift.py --install-merge-driver` plus the closures ledger driver), so a conflict the drivers resolve needs no seat. (3) The bot pushes only when main's change requires it: a real conflict resolved, or a red main fixed; never because GitHub shows DIRTY alone. (4) tools/audit/seat/merge_train.py batch ordering: inside a priority tier, order by blast rank as the prototype does; port that logic into the tree with a --self-test, citing the prototype and its replay. Failing test first, mutation proof, and a null control: a head without a merge verdict is still merged by the bot as today.",
+   "resume": {
+    "stage": "not-started",
+    "branch": "fix/r11-ci-mergemain-verdict-safe",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer (opus, cloud) at origin/main",
+    "note": "cut 2026-12-12 by standing-dispatch-20261212 on the owner's approval; overlap admitted (R11-TRAIN-THROUGHPUT-P2): owner-approval-2026-12-12-merge-order"
+   }
   }
  ]
 }
