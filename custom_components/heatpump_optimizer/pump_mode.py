@@ -254,6 +254,26 @@ _STATUS_AMBIGUOUS: frozenset[str] = frozenset(
 )
 
 
+#: The actual-duty role's vocabulary (#3529): an operating-state sensor's word
+#: for what the pump serves this minute, folded by :func:`_fold`. A status
+#: sensor, never a mode: ``heating`` here is the duty under way.
+_DUTY_WORDS: dict[str, str] = {
+    _fold(word): duty
+    for duty, words in (
+        ("dhw", ("hot_water", "dhw", "domestic hot water", "water heating")),
+        ("space", ("heating", "space heating", "heat")),
+        ("defrost", ("defrost", "defrosting")),
+        ("idle", ("idle", "no_request", "standby")),
+    )
+    for word in words
+}
+
+
+def served_duty(raw: object) -> str | None:
+    """The duty a status reading names: ``dhw``, ``space``, ``defrost``, ``idle``, or ``None`` for any other word."""
+    return None if raw is None else _DUTY_WORDS.get(_fold(raw))
+
+
 def resolve(raw: object, *, strict: bool = False) -> str | None:
     """The device enum value a reported state means, or ``None``.
 

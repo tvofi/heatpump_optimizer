@@ -82,6 +82,7 @@ from .const import (
     CONF_HEAT_PUMP_CAPACITY_LIMITED_ENTITY,
     CONF_HEAT_PUMP_DEFROST_ENTITY,
     CONF_HEAT_PUMP_DHW_BOOSTER_ENTITY,
+    CONF_HEAT_PUMP_DUTY_ENTITY,
     CONF_HEAT_PUMP_FAULT_ENTITY,
     CONF_HEAT_PUMP_MODE_ENTITY,
     CONF_HEAT_PUMP_ONLINE_ENTITY,
@@ -304,6 +305,10 @@ class PumpSignals:
     defrosting: bool | None = None
     online: bool | None = None
     fault: bool | None = None
+    #: The duty the actual-duty role reports under way (:func:`read_duty`),
+    #: and when the role entered it; ``None`` is no reading.
+    duty: str | None = None
+    duty_since: datetime | None = None
     #: What the pump's own electric heat and its night mode say. A field
     #: with a default factory, so an unconfigured install gets all-``None``
     #: and :attr:`PumpElectricHeat.resistive_heat` reads False.
@@ -362,10 +367,14 @@ class PumpSignals:
             "fault": self.fault,
             "freeze_reason": self.freeze_reason,
             **self.electric_heat.as_dict(),
+            # Only a reading shows: an install without the role reads as before.
+            **({"duty": self.duty, "duty_since": self.duty_since.isoformat() if self.duty_since else None}
+               if self.duty is not None else {}),
         }
 
 
-def with_dhw_under_way(state: Any, signals: PumpSignals, running: bool, action: Any) -> Any:
+def with_dhw_under_way(state: Any, signals: PumpSignals, running: bool, action: Any,
+                       duty: str | None = None) -> Any:
     """``state`` with ``dhw_charge_under_way`` set: whether a hot-water charge runs now.
 
     The compressor runs (``running``, ``duty_switch.running_now``) and the
@@ -375,10 +384,39 @@ def with_dhw_under_way(state: Any, signals: PumpSignals, running: bool, action: 
     only option. With no mode observed a running compressor keeps the first
     step's charge as before. ``running`` is ``duty_switch.solve_fields``'s
     newest reading. A pump heating, or stopped, has no charge under way.
+
+    An observed ``duty`` (:func:`observed_duty`) decides alone (#3529): a
+    restart's charge runs before any plan step plans one. A defrost, or no
+    reading, leaves the inference above.
     """
+    if duty in ("dhw", "space", "idle"):
+        return replace(state, dhw_charge_under_way=duty == "dhw")
     mode = signals.mode
     dhw = mode.dhw and (not mode.space_heat or float(action.get("dhw_power", 0.0)) > 0.0)
     return replace(state, dhw_charge_under_way=running and (not signals.mode_observed or dhw))
+
+
+def observed_duty(duty: str | None, since: datetime | None, dhw_enabled: bool) -> tuple[str, datetime | None] | None:
+    """The actual-duty role's duty and start (:func:`read_duty`) as the minimum legs and the charge flag take them.
+
+    ``None`` with no reading, and where the install plans no hot water
+    (``dhw_enabled`` False): the integration never writes a hot-water mode
+    there, so a charge the pump runs itself changes nothing it writes.
+    """
+    return (duty, since) if dhw_enabled and duty is not None else None
+
+
+def read_duty(reader: Any) -> tuple[str | None, datetime | None]:
+    """The actual-duty role's duty (:func:`pump_mode.served_duty`) and its state's ``last_changed``.
+
+    Unmapped, unreadable, stale, or a word the vocabulary does not hold
+    (visible in the input health as ``unknown_value``) is ``(None, None)``.
+    """
+    reading = reader.read_state(CONF_HEAT_PUMP_DUTY_ENTITY, valid=lambda raw: pump_mode.served_duty(raw) is not None)
+    if not (reading.ok and reading.text):
+        return None, None
+    state = reader.hass.states.get(reading.entity_id)
+    return pump_mode.served_duty(reading.text), getattr(state, "last_changed", None)
 
 
 def read_electric_heat(
@@ -550,8 +588,11 @@ def read(
         # negative modelled output. Both persist what they conclude.
         freeze = FREEZE_COOLING
 
+    duty, duty_since = read_duty(reader)
     signals = PumpSignals(
         electric_heat=read_electric_heat(reader, previous),
+        duty=duty,
+        duty_since=duty_since,
         mode=capability,
         mode_observed=observed,
         mode_source=source,
