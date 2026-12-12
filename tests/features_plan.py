@@ -6106,6 +6106,17 @@ R.check(
     f"{_bp_clocked}",
 )
 
+# Each side's breach cost counts in the ranking: an incumbent that breaches yields to a dearer plan that
+# holds, and a cheaper challenger that breaches does not displace one that holds.
+_bp_plan = lambda objective, breach: SimpleNamespace(objective_value=objective, dhw_breach_cost=breach)  # noqa: E731
+_bp_short, _bp_holds, _bp_cheap = _bp_plan(1.0, 5.0), _bp_plan(2.0, 0.0), _bp_plan(0.5, 5.0)
+R.check(
+    "_better_objective ranks objective plus breach cost on both sides: a breaching incumbent yields to a "
+    "dearer plan that holds, and a cheaper breaching challenger keeps the incumbent that holds",
+    _dsp_om._better_objective(_bp_short, _bp_holds) is _bp_holds
+    and _dsp_om._better_objective(_bp_holds, _bp_cheap) is _bp_holds,
+)
+
 # The result publishes the shipped walk's priced shortfall beside its objective: the combi plan's, which
 # falls 14.988 K under, and 0.0 on each row whose walk holds and on a space-only solve.
 R.check(
