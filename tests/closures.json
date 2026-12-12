@@ -7982,7 +7982,7 @@
   },
   "tests/optimality.py": {
    "rc": 0,
-   "seconds": 136.2
+   "seconds": 296.2
   },
   "tests/plan_view.py": {
    "rc": 0,
