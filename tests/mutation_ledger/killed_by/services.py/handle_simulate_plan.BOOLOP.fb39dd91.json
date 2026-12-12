@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/services.py:handle_simulate_plan BOOLOP fb39dd91",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if isinstance(answer, dict) and \"error\" in answer  # an empty text too (#3798)",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if isinstance(answer, dict) or \"error\" in answer  # an empty text too (#3798)`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=2."
+}
