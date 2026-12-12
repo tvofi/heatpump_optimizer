@@ -1,0 +1,5 @@
+CARRY-MISSING R11-OUTSIDE-DHW-EVIDENCE-P2 body item 886c2ffb: not in its brief or carries: "- `heat_energy.HeatEnergy.observe_mode` (`heat_energy.py:472`) and the flow meter's duty (`flow_mete"
+CARRY-LANDED: 1 missing
+body_push: a carry above is not in its group's brief or carries; land it on the round's roster branch (carry_audit.py land-ops), then push the body
+body_push: REFUSED CARRY-LANDED
+exit 4
