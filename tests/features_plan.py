@@ -3525,6 +3525,13 @@ import heatpump_optimizer.optimizer as _sco_om  # noqa: E402
 
 _SCO_PAIR, _SCO_OFF, _SCO_STEPS = (1.0, 0.0), (501.0, 0.0), np.arange(96)
 _sco_real_plans, _sco_real_better = _sco_om._relaxed_plans, _sco_om._better_objective
+
+
+def _sco_rank(got):
+    """The score an arm ranks on (``_better_objective``): the objective plus the priced hot-water shortfall."""
+    return float(got.objective_value) + getattr(got, "dhw_breach_cost", 0.0)
+
+
 _sco_real_owd = _sco_om.HeatPumpOptimizer._optimize_with_dhw
 _sco_real_caps = _sco_om.HeatPumpOptimizer._build_space_power_caps
 
@@ -3561,7 +3568,7 @@ def _sco_arm(arm, caps=None):
         return res, {"operand": relaxed[:1], "unpriced": relaxed[-1:]}.get(arm, relaxed)
 
     def better(left, right):
-        scored.append(float(right.objective_value))
+        scored.append(_sco_rank(right))
         return _sco_real_better(left, right)
 
     _sco_om._relaxed_plans, _sco_om._better_objective = plans, better
@@ -3578,7 +3585,7 @@ def _sco_same(a, b):
 
 
 _sco = {arm: _sco_arm(arm) for arm in ("both", "operand", "unpriced")}
-_sco_of = {arm: float(got[0][1].objective_value) for arm, got in _sco.items()}
+_sco_of = {arm: _sco_rank(got[0][1]) for arm, got in _sco.items()}
 _sco_win = min(("operand", "unpriced"), key=_sco_of.get)
 R.check(
     "a first solve with a stop priced publishes at most each descent arm run alone "
@@ -3746,7 +3753,7 @@ try:
     _sco_capped = {arm: _sco_arm(arm, _sco_caps(False))[0][1] for arm in ("both", "operand", "unpriced")}
 finally:
     _sco_om.HeatPumpOptimizer._optimize_with_dhw = _sco_real_owd
-_sco_capped_of = {arm: float(got.objective_value) for arm, got in _sco_capped.items()}
+_sco_capped_of = {arm: _sco_rank(got) for arm, got in _sco_capped.items()}
 R.check(
     "a first solve under a space-power cap that does not throttle still branches over the "
     "descent arms and publishes at most each arm run alone (R11-SEAM-solver-coopt; Bankaifan, "

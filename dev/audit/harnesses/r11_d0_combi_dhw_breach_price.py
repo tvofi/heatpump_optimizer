@@ -7,7 +7,8 @@ hold schedule (``optimize``'s hold candidate). Both rank on ``objective_value``,
 18.874 K under its hot-water requirement, shipped over the fixed one, 14.988 K under, on electricity
 alone. This harness drives that house and its D12 siblings, every descent arm forced
 (``h.branch_descents``), and prints per row each solve's arms (``_lowest_arm`` calls) with their ranking
-score and their published walk's worst hot-water shortfall, then the plan the result publishes.
+score (``objective_value`` plus ``dhw_breach_cost`` where the arm carries it, as ``_better_objective``
+adds them) and their published walk's worst hot-water shortfall, then the plan the result publishes.
 
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py [--unpriced]
     PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py section
@@ -70,7 +71,7 @@ def solve(plant: dict, out_c: float) -> tuple[list[list[tuple[float, float]]], o
 
         def seen(arm, first):
             got = through(arm, first)
-            arms[-1].append((float(got.objective_value), _short(got.kept[1], got.walk[4])))
+            arms[-1].append((float(got.objective_value) + getattr(got, "dhw_breach_cost", 0.0), _short(got.kept[1], got.walk[4])))
             return got
         got = real_lo(o, seen, branch)
         shipped.append((np.asarray(got.walk[4], dtype=float), _short(got.kept[1], got.walk[4])))
