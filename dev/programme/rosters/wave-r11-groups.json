@@ -18942,6 +18942,50 @@
     "next_step": "evaluator (opus, cloud) fired 21:09Z from main",
     "note": "cut 2026-12-12 by standing-dispatch-20261212c, owner item"
    }
+  },
+  {
+   "group": "R11-OWNER-ONLY-MESSAGING-TOKEN",
+   "lane": "C",
+   "kind": "chore",
+   "class": "instrument",
+   "severity": "high",
+   "size": "S",
+   "wave": 1,
+   "issues": [],
+   "fixes": [],
+   "findings": [],
+   "after": [],
+   "hot_files": [],
+   "fixture": false,
+   "owner_gate": null,
+   "rca": [],
+   "effort": "medium",
+   "fixerModel": "opus",
+   "reviewerModel": "opus",
+   "model": {
+    "fixer": "opus",
+    "reviewer": "opus",
+    "rca": null,
+    "runner": "haiku",
+    "record": "sonnet"
+   },
+   "files": [
+    "tools/audit/seat/owner_only.py",
+    "tools/audit/seat/instruments/owner_only.py.md"
+   ],
+   "source": "user",
+   "hotfix": false,
+   "architect_note": "Cut 2026-12-12 by standing-dispatch-20261212c on the owner's order (tvofi: \"we will have to go with option 2\") relayed by the orchestrator; exempt from the freeze; merges only on tvofi's own approving review.",
+   "brief": "The owner-only probe refuses the DX0 session because the CLI sets CLAUDE_CODE_MESSAGING_TOKEN in every shell. Exempt exactly that variable by full name in the probe's credential check, with a one-line reason (local sessions only, never GitHub); every other credential variable stays refused. Failing self-test check at the base, null controls for a near-miss name, GH_TOKEN and a generic token name, mutation entries for a widened and a dropped exemption, and the instrument page updated with the residual.",
+   "resume": {
+    "stage": "in-progress",
+    "branch": "fix/r11-owner-only-messaging-token",
+    "commit": null,
+    "last_step": null,
+    "pr": null,
+    "next_step": "fixer (opus, cloud) published from origin/main",
+    "note": "cut 2026-12-12 by standing-dispatch-20261212c on the owner's order; overlap admitted (R11-DX0-OWNER-ACTS): owner order 2026-12-12, a separate security-control change merged only on the owner review; R11-DX0-OWNER-ACTS is not started and keeps its own scope"
+   }
   }
  ]
 }
