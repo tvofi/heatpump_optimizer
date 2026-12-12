@@ -98967,7 +98967,7 @@ _DSP_E_STARTS = {
 
 
 def _dsp_e_solve(seen, start):
-    args = seen.solves[0]
+    args = next(a for a in seen.solves if a[7:8] != (_dsp_om._OFF,))  # a descended arm's solve, not the all-off arm's
     power, status, score = seen.opt._solve_space(_dsp_e_tank, start, *args[2:])
     return power, status, score, float(args[5](start, _dsp_e_tank))
 
@@ -99700,7 +99700,7 @@ _dsp_marked = np.full(96, 0.5)
 _dsp_real_commit = _dsp_om._commit_runs
 _dsp_om._commit_runs = lambda _opt, _h, scope, relaxed, *_rest: (relaxed[0], (*scope[:3], _dsp_marked))
 try:
-    _dsp_e.opt._solve_space(*_dsp_e.solves[0])
+    _dsp_e.opt._solve_space(*next(a for a in _dsp_e.solves if a[7:8] != (_dsp_om._OFF,)))
 finally:
     _dsp_om._commit_runs = _dsp_real_commit
 R.check(

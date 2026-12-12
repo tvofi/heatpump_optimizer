@@ -25,7 +25,8 @@ from a ``git worktree`` at another commit measures that commit.
                that section's ``R.close``: the killing check of the section's mutation proof.
   combi        the combi-off-ship ruling's figures: tests/features_plan.py's ``_SA_ROWS`` combi store
                house (clamped levels, no approach) solved at 0 degC. Prints each arm ``_lowest_arm`` ran
-               with its achieved objective (``withdrawn`` for ``None``), then the shipped plan's
+               with its achieved objective (``withdrawn`` for ``None``) and its published walk's worst hot-water
+               shortfall under its own requirement (K, above zero a breach), then the shipped plan's
                ``predicted_cost``, its room minimum and its space energy. A tree without the all-off
                arm prints the descended arms only.
 """
@@ -96,7 +97,8 @@ def combi() -> None:
     def lowest(o, through, branch):
         def seen(arm, first):
             got = through(arm, first)
-            arms.append((arm, None if got is None else float(got.objective_value)))
+            gap = None if got is None else float(np.max(np.asarray(got.kept[1]) - np.asarray(got.walk[4])[1:len(got.kept[1]) + 1]))
+            arms.append((arm, None if got is None else float(got.objective_value), gap))
             return got
         return real(o, seen, branch)
 
@@ -108,8 +110,8 @@ def combi() -> None:
         res = opt.optimize(inputs=inputs)
     finally:
         om._lowest_arm = real
-    for arm, value in arms:
-        print(f"arm {arm:8s} {'withdrawn' if value is None else f'{value:.2f}'}")
+    for arm, value, gap in arms:
+        print(f"arm {arm:8s} {'withdrawn' if value is None else f'{value:.2f} dhw_shortfall_k {gap:.3f}'}")
     print(f"predicted_cost {float(res.predicted_cost):.2f} room_min {float(np.min(res.room_temp_trajectory)):.3f} "
           f"space_kwh {float(np.sum(res.power_schedule)) * 0.25:.3f}")
 
