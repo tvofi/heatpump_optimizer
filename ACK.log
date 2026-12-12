@@ -1,0 +1,1 @@
+ack 1 1797092436 NOTE Carry routed to this PR (from R11-OUTSIDE-DHW-RESTART-HEATING-CUT carry 3, item 37eed51e / fde74ff7): #4223 merged first, so as you resolve duty_switch.py on _current_leg, also pin that a duty observed under way opens no approach episode (a test that fails without the rule), and name the carry in the body (Carry: built here, items 37eed51e).
