@@ -1338,7 +1338,11 @@ for _step, _sch in PAGES.items():
         if type(_v).__name__ != "SelectSelector":
             continue
         _key = str(getattr(_marker, "schema", _marker))
-        _vals = [o["value"] if isinstance(o, dict) else o for o in _v.config.get("options")]
+        # An option given as {value, label} carries its own label, translated
+        # where it is built (the find page's settings, #4244); only a bare
+        # value needs a selector translation.
+        _vals = [o for o in _v.config.get("options") if not (isinstance(o, dict) and o.get("label"))]
+        _vals = [o["value"] if isinstance(o, dict) else o for o in _vals]
         _tr = STRINGS["selector"].get(_v.config.get("translation_key") or "", {}).get(
             "options", {})
         _untr = [x for x in _vals if x not in _tr]
