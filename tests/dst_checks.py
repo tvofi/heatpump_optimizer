@@ -2537,10 +2537,10 @@ R.check(
 
 R.section("a hot-water window binds from the quarter hour it opens in (#4242)")
 
-# Each D12 row requires of the tank, for its off-grid window, what its twin
-# typed on the quarter hour at or before it requires, and not what the window
-# opened a step later does (the binding before #4242), which every row but the
-# suppressing holiday tier must tell apart. The charge itself may differ: the
+# Each D12 row's off-grid window requires of the tank what its twin typed on
+# the quarter hour at or before it requires. It differs from the window opened
+# a step later (the binding before #4242), on every row but the suppressing
+# holiday tier. The charge itself may differ: the
 # draws stay at the minutes typed (thermal_model._windowed_draw_pattern).
 from unittest import mock as _dl_mock  # noqa: E402
 from profiles import house as _dl_house  # noqa: E402
