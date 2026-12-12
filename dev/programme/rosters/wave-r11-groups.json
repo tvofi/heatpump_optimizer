@@ -18463,7 +18463,9 @@
    "wave": 1,
    "issues": [],
    "fixes": [],
-   "after": [],
+   "after": [
+    "R11-D0-SOLVER-BASINS-P2"
+   ],
    "hot_files": [],
    "fixture": false,
    "owner_gate": null,
@@ -18507,9 +18509,7 @@
    "severity": "medium",
    "size": "L",
    "wave": 1,
-   "issues": [
-    4244
-   ],
+   "issues": [],
    "fixes": [],
    "after": [],
    "files": [
