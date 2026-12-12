@@ -41,9 +41,9 @@ def set_issue(
 
     Its ``translation_key`` is its ``issue_id`` unless one is named (a
     variant of the issue's text, such as one text per value a placeholder
-    would splice untranslated), its severity a warning;
-    called each cycle, since creating an existing issue updates it and
-    deleting an absent one does nothing.
+    would splice untranslated). Its severity is a warning; it is called
+    each cycle, since creating an existing issue updates it and deleting
+    an absent one does nothing.
     """
     if not raise_it:
         clear_issue(hass, issue_id)
