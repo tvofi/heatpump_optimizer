@@ -4,3 +4,4 @@
 1797109025 HB alive
 1797109629 HB alive
 1797110233 HB alive
+1797110591 CKPT CodeQL PR check red is a stand-in of main's SARIF (python leg skipped by codeql_scope C7b); running CodeQL py/redos locally at base and head snapshot 88a001ea1892
