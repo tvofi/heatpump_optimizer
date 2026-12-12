@@ -300,6 +300,7 @@ def _healthy_payloads() -> dict[str, dict]:
     run(off_restore._save(_off))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
+    run(_save_slab_state(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
@@ -528,6 +529,18 @@ async def _load_fault_log(coord):
     await fault_log.async_setup(coord.hass, coord.entry, EntryConfig.from_mapping(_FAULT_LOG_CONFIG))
 
 
+async def _load_slab_state(coord):
+    """The slab record's one reader, the first seed, installed as the first cycle installs it (#4239)."""
+    ctx = _coord_mod._ctx_of(coord)
+    state = ctx._current_state
+    state.slab_temperature = await coord.slab_keep.async_first_seed(_dt_util.now(), state, ctx._thermal_params)
+
+
+async def _save_slab_state(coord):
+    """Seed both fields: the live slab noted now, which the first note writes (#4239)."""
+    await coord.slab_keep.async_note_cycle(_coord_mod._ctx_of(coord)._current_state.slab_temperature, _dt_util.now())
+
+
 async def _save_fault_log(coord):
     """Seed every field: two closed rows (one late, one with no code), the tally and an open row."""
     from heatpump_optimizer import fault_log
@@ -563,6 +576,7 @@ LOADERS = {
     "off_restore": lambda c: __import__("heatpump_optimizer.off_restore", fromlist=["x"])._armed_record(c.hass, c.entry),
     "room_history": lambda c: (lambda m: m._load(m._record_for(c)))(__import__("heatpump_optimizer.room_record", fromlist=["x"])),
     "fault_log": _load_fault_log,
+    "slab_state": _load_slab_state,
 }
 
 R.check(
@@ -1364,6 +1378,7 @@ def _a4_seed(enrich=None) -> dict[str, dict]:
     run(off._save(held))
     run(_save_room_history(coord))
     run(_save_fault_log(coord))
+    run(_save_slab_state(coord))
     run(_save_notifier(coord))
     run(_save_debug(coord))
     disk = {k: json.loads(v) for k, v in _storage._DISK.items()}
@@ -2047,6 +2062,7 @@ def _a6_savers():
         "off_restore": lambda c: mod("off_restore")._save(mod("off_restore")._RECORDS[c.entry]),
         "room_history": lambda c: mod("room_record")._persist(mod("room_record")._record_for(c)),
         "fault_log": lambda c: mod("fault_log")._save(mod("fault_log")._RECORDS[c.entry]),
+        "slab_state": _save_slab_state,
     }
 
 

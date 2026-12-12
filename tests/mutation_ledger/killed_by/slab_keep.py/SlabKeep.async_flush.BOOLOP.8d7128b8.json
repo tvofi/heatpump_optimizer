@@ -1,0 +1,6 @@
+{
+  "anchor": "custom_components/heatpump_optimizer/slab_keep.py:SlabKeep.async_flush BOOLOP 8d7128b8",
+  "killed_by": "tests/features_surface.py",
+  "old": "        if self.noted is not None and self.saved_at != self.noted[1]:",
+  "reason": "Recorded by `mutation_table.py --pin-killed`: BOOLOP (`if self.noted is not None or self.saved_at != self.noted[1]:`) took tests/features_surface.py from rc=0 failed=0 to rc=1 failed=1."
+}

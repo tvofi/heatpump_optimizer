@@ -1598,12 +1598,16 @@ def test_reload_handover_expiry(R: Results) -> None:
     payload = {"mode": "auto", "sentinel": "the pre-reload plan"}
     interval = 30.0
 
+    from heatpump_optimizer.slab_keep import SlabKeep
+
     class _StashCoord:
         def __init__(self) -> None:
             self.data = payload
             # Unload hands the coordinator's own config to the off restore;
             # nothing was written here, so no consumer reads it.
             self.effective_config = None
+            # The unload flushes the kept slab estimate (#4239); nothing noted, nothing written.
+            self.slab_keep = SlabKeep(hass, "ho_expire")
 
         async def async_shutdown(self) -> None:
             return None
