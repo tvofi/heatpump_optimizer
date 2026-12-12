@@ -1,0 +1,6 @@
+review_carry: cd4d0b5eb -> 7f5de75d7  main=origin/main
+  branch-only commits: 2
+  why: tests/closures.json at 7f5de75d71dff07bf419524f01edbf5227873048 is not the reviewed head cd4d0b5eb125f4e3d354bbfeabe00fa73c6b63fc merged onto dc0facbae733e874449a7733d8f349964c8c68a0, main's driver output on them, nor what a carried bot commit wrote
+  7d1bf5975  ci: re-record closures
+  7f5de75d7  Merge remote-tracking branch 'origin/main' into fix/r11-red-4174-bisect
+review_carry: FRESH-REVIEW
