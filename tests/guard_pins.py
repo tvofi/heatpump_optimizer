@@ -3841,7 +3841,7 @@ def _pin_a4f4c88e():
 def _pin_0a40fc8d():
     """_better_objective: the right plan wins when it is finite and lower, or the left is not finite (0a40fc8d)."""
     from heatpump_optimizer.optimizer import _better_objective
-    lo, hi, bad = (SimpleNamespace(objective_value=v) for v in (1.0, 2.0, float("inf")))
+    lo, hi, bad = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0) for v in (1.0, 2.0, float("inf")))
     return (_better_objective(hi, lo) is lo and _better_objective(bad, hi) is hi
             and _better_objective(lo, hi) is lo and _better_objective(lo, bad) is lo)
 
@@ -7093,8 +7093,8 @@ def _mpo_5b2af4e0():
 def _mpo_26cd5e23():
     """_better_objective: a right plan exactly 1e-9 lower than the left does not displace it (26cd5e23)."""
     from heatpump_optimizer.optimizer import _better_objective
-    left, right = SimpleNamespace(objective_value=1.0), SimpleNamespace(objective_value=1.0 - 1e-9)
-    clear = SimpleNamespace(objective_value=0.5)
+    left, right = (SimpleNamespace(objective_value=v, dhw_breach_cost=0.0) for v in (1.0, 1.0 - 1e-9))
+    clear = SimpleNamespace(objective_value=0.5, dhw_breach_cost=0.0)
     return _better_objective(left, right) is left and _better_objective(left, clear) is clear
 
 
