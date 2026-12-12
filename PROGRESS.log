@@ -1,3 +1,4 @@
 1797082155 INIT r11-outside-settings-find
 1797082163 HB alive
 1797082169 CKPT setup done, brief and triage read snapshot 5352a471efce
+1797082324 CKPT frontend facts measured from source; code research running snapshot c28fa9ce1caf
