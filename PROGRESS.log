@@ -2,3 +2,4 @@
 1797090847 HB alive
 1797090852 INBOX acked through 1
 1797090860 CKPT setup done, read brief/design snapshot 01c7816b95ca
+1797091145 CKPT fix + tests committed, wip pushed snapshot 547a2a0cc87a
