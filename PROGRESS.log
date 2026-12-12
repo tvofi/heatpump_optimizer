@@ -1,3 +1,4 @@
 1797102842 INIT r11-hotfix-cipredict-selftest
 1797102852 HB alive
 1797103456 HB alive
+1797103566 DONE blocked: self-test green on main (34f1196f, c38f8035, b6d33394); 5 failures only at PR #4255 merge ba1314c3 (unregistered grammar), BLOCKED.md at 90a05bac
