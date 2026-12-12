@@ -5058,8 +5058,9 @@ R.check("the all-off arm's coil-present predicate is stable over the plans one s
 
 
 # The loop over stubs. A build whose schedule follows the wood it is priced at never repeats its walk, and
-# the arm is withdrawn after three rounds. A fixed build, unlike the incoming plan, converges in the round
-# after it first appears and ships that round's build, never the incoming plan's requirement.
+# the arm is withdrawn after the design's three rounds, read as a literal so a moved ``_SELF_PRICED_ROUNDS``
+# reads red. A fixed build, unlike the incoming plan, converges in the round after it first appears and
+# ships that round's build, never the incoming plan's requirement.
 def _cr_stub_loop(moves):
     calls = []
     opt = SimpleNamespace(_dhw_requirement="incoming")
@@ -5080,7 +5081,7 @@ def _cr_stub_loop(moves):
 
 _cr_mv, _cr_fx = _cr_stub_loop(True), _cr_stub_loop(False)
 R.check("the self-pricing loop withdraws a walk that does not repeat and ships its own converged build",
-        _cr_mv[0] is None and _cr_mv[1] == _wf_mod._SELF_PRICED_ROUNDS
+        _cr_mv[0] is None and _cr_mv[1] == 3
         and _cr_fx[0] is not None and _cr_fx[1] == 2 and _cr_fx[2] == "r2",
         f"moving {_cr_mv[1:]} {_cr_mv[0] is None}; fixed {_cr_fx[1:]}")
 
