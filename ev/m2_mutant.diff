@@ -1,0 +1,13 @@
+diff --git a/custom_components/heatpump_optimizer/coordinator.py b/custom_components/heatpump_optimizer/coordinator.py
+index 4042c268b8..e6720377bb 100644
+--- a/custom_components/heatpump_optimizer/coordinator.py
++++ b/custom_components/heatpump_optimizer/coordinator.py
+@@ -6645,7 +6645,7 @@ class HeatPumpOptimizerCoordinator(DataUpdateCoordinator[Payload]):
+         # mode read its run state reads. Written every cycle INCLUDING the
+         # unreadable case: ``observe_temps`` clears what it is not given.
+         observe_water(self._flow_bias, reader, self.effective_config, running_signal.running_now(running_signal.signal_for(self)), self._pump_signals,
+-                      heat_energy.meter_of(self), self._measured_power, pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
++                      None, None, pump_arbiter.cooling_mode(self.arbiter_inputs(), self._pump_signals) is not None)
+         self._check_pump_mode_expired()
+         # The arbiter's own gate, wired here: the coordinator owns both
+         # sides of the seam, so setpoint_check needs no import-time hook

@@ -1,0 +1,4 @@
+mutant_run: per-mutant timeout 147s = max(60, 3 x max(no recorded script, this host's baseline 48.9s))
+SURVIVED NULL
+SURVIVED M2_OBSERVE_WATER_METER_POWER_DROPPED
+rc=0
