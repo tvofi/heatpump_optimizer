@@ -18978,9 +18978,9 @@
    "architect_note": "Cut 2026-12-12 by standing-dispatch-20261212c on the owner's order (tvofi: \"we will have to go with option 2\") relayed by the orchestrator; exempt from the freeze; merges only on tvofi's own approving review.",
    "brief": "The owner-only probe refuses the DX0 session because the CLI sets CLAUDE_CODE_MESSAGING_TOKEN in every shell. Exempt exactly that variable by full name in the probe's credential check, with a one-line reason (local sessions only, never GitHub); every other credential variable stays refused. Failing self-test check at the base, null controls for a near-miss name, GH_TOKEN and a generic token name, mutation entries for a widened and a dropped exemption, and the instrument page updated with the residual.",
    "resume": {
-    "stage": "in-progress",
+    "stage": "done",
     "branch": "fix/r11-owner-only-messaging-token",
-    "commit": null,
+    "commit": "54c124458968a33b6736f71a2de749862ad8692e",
     "last_step": null,
     "pr": null,
     "next_step": "fixer (opus, cloud) published from origin/main",
