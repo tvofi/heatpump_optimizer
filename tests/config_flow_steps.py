@@ -9311,6 +9311,9 @@ def d12_installs():
     spec.loader.exec_module(module)
     installs = {name: dict(cfg) for name, cfg in golden.coordinator_scenarios().items()}
     installs.update({f"d12 {i['name']}": i["config"] for i in module.si_installs(str(root))})
+    two_zone = {const.CONF_TWO_ZONE_MODE: "on", "upper_floor_thermal_mass": 4.0, "lower_floor_thermal_mass": 6.0}
+    installs["two-zone, lower-floor sensor absent"] = {**two_zone, const.CONF_LOWER_FLOOR_TEMP_ENTITY: None}
+    installs["two-zone, lower-floor sensor mapped"] = {**two_zone, const.CONF_LOWER_FLOOR_TEMP_ENTITY: "sensor.lower"}
     return installs
 
 
@@ -9644,6 +9647,35 @@ async def options_settings_text_layout():
           any(r.exc_info and isinstance(r.exc_info[1], RuntimeError) for r in records), str(len(records)))
 
 
+async def options_settings_index_optional_slots():
+    """Every optional entity slot, absent and mapped, on the base install:
+    a slot its page shows is listed both ways (empty / its entity id), one
+    its page hides is listed neither way; none is dropped or invented."""
+    R.section("options: every optional entity slot, absent and mapped (#4244, D12)")
+    slots = config_flow.HeatPumpOptimizerOptionsFlow._OPTIONAL_ENTITY_KEYS
+    wrong = {}
+    for key in slots:
+        absent = fresh_options(pre_options={key: None})[0]
+        mapped = fresh_options(pre_options={key: f"sensor.probe_{key}"})[0]
+        rows = {}
+        for arm, flow in (("absent", absent), ("mapped", mapped)):
+            shown = set()
+            for page in {r.step for r in config_flow._OPTION_FIELDS if r.key == key}:
+                shown |= rendered_keys(await getattr(flow, f"async_step_{page}")(None))
+            _t, lines = text_lines(await flow.async_step_all_settings(None))
+            values = [s.value for s in settings_of(flow) if s.key == key]
+            rows[arm] = (key in shown, key in lines, values)
+        want_absent = (rows["absent"][0], rows["absent"][0], [""] if rows["absent"][0] else [])
+        want_mapped = (rows["mapped"][0], rows["mapped"][0],
+                       [f"sensor.probe_{key}"] if rows["mapped"][0] else [])
+        if rows["absent"] != want_absent or rows["mapped"] != want_mapped:
+            wrong[key] = rows
+    check("opt_all_settings", "happy",
+          f"each of the {len(slots)} optional entity slots: listed exactly when its page shows it, "
+          "empty when absent and its entity id when mapped",
+          not wrong and len(slots) > 20, str(wrong)[:600])
+
+
 async def main() -> int:
     if "--self-check" in sys.argv:
         return await self_check()
@@ -9707,6 +9739,7 @@ async def main() -> int:
     await options_settings_index_private()
     await options_settings_index_perturbed()
     await options_settings_text_layout()
+    await options_settings_index_optional_slots()
     stored_options_of_the_wrong_type()
     await helper_boundaries()
 
