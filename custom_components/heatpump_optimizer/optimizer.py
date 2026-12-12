@@ -5165,8 +5165,7 @@ class HeatPumpOptimizer:
         bounds, objective, objective_batch, _ = scope
         guess = np.minimum(np.clip(guess, 0.0, p_max), headroom)
         guess = self._seed_pinned_guess(guess, bounds)
-        # A warm start is a genuinely good lead, so keep it first; the
-        # extra structural candidates only matter on the initial solve.
+        # A warm start is a good lead, so it goes first; the structural candidates matter only on the initial solve.
         # The low-energy seed rides along for the same R1-D0-01 reason as
         # in the space-only path: without it every candidate anchors to
         # the same total energy and arbitrage days refine into one basin.
@@ -5192,7 +5191,6 @@ class HeatPumpOptimizer:
                     headroom,
                 )
             )
-            starts.append(_lower_bound_start(bounds))
         descent = _descent_pair(self, objective, objective_batch)[0]
         try:
             if first:
@@ -5205,6 +5203,8 @@ class HeatPumpOptimizer:
                 self, h, scope, relaxed, dhw_plan, 300,
                 (lambda start: rescope(start)[1]) if _priced_stops(self) else None,
             )
+            if warm_start is None and float(objective(off := _lower_bound_start(bounds), dhw_plan)) < float(shipped[1](power, dhw_plan)) - 1e-9:
+                power, shipped = off, scope  # cold: ranked against the committed plan, not descended from (D0-s3-02)
             # The adopted plan publishes with the vector it was scored with.
             self._space_avail = shipped[3]
             return (
