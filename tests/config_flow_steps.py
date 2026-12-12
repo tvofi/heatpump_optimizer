@@ -9543,6 +9543,14 @@ async def options_all_settings():
     values = {s.key: s.value for s in settings_of(buffered)}
     check("opt_all_settings", "happy", "a slot showing a probe suggestion reads empty (the suggestion is shown on its page)",
           suggested and all(values.get(k) == "" for k in suggested), f"{suggested} -> {[values.get(k) for k in suggested]}")
+    # A stored empty value is no setting: its line reads what the page
+    # pre-fills, as an unset key does (settings_index._raw's empty branch).
+    unset = {s.key: s.value for s in settings_of(fresh_options()[0])}[const.CONF_PEAK_TARIFF_WINDOW]
+    emptied = {repr(empty): {s.key: s.value for s in settings_of(
+        fresh_options(pre_options={const.CONF_PEAK_TARIFF_WINDOW: empty})[0])}[const.CONF_PEAK_TARIFF_WINDOW]
+        for empty in ("", [], {})}
+    check("opt_all_settings", "happy", "a stored empty value reads the pre-filled default, as an unset key does",
+          unset != "" and set(emptied.values()) == {unset}, f"unset {unset!r} -> {emptied}")
 
 
 async def options_settings_index_languages():
@@ -9617,6 +9625,28 @@ async def options_settings_index_private():
     check("opt_all_settings", "happy",
           "no token, entry name, person id, stored location or home coordinate is printed, short or long",
           not leaks, str(leaks))
+    # The value pass renames a key holding a private value: an entry name that
+    # is part of an option key, or of the payload's own key, still opens both
+    # pages, each value read back unchanged. The name above, part of no key,
+    # is the null control.
+    plain = {s.key: s.value for s in settings_of(fresh_options()[0])}
+    misread = {}
+    for part in ("comfort", "pump_power", "heat_pump", "settings"):
+        flow, entry, _ = fresh_options()
+        entry.data = {**entry.data, "name": part}
+        try:
+            await flow.async_step_all_settings(None)
+            await flow.async_step_find_setting(None)
+            values = {s.key: s.value for s in settings_of(flow)}
+        except KeyError as err:
+            misread[part] = repr(err)
+            continue
+        renamed = [key for key in plain if part in key]
+        if not renamed and part != "settings" or any(values[key] != plain[key] for key in renamed):
+            misread[part] = {key: (plain[key], values[key]) for key in renamed}
+    check("opt_all_settings", "happy",
+          "an entry name inside a key opens both pages and reads every value back by position",
+          not misread, str(misread))
     # Decision 7's "next source": a default computed from hass or from a
     # redacted key, printed under an ordinary key on another line. With the
     # solar row removed, the home coordinates reach the private set only as
