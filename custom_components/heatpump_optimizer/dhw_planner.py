@@ -144,6 +144,28 @@ def _within_ceiling(requirement: Any, max_temp: Any) -> tuple[np.ndarray, np.nda
     return np.minimum(np.asarray(requirement, dtype=float), ceiling), ceiling
 
 
+def shortfall_price(prices: np.ndarray) -> float:
+    """One kelvin of hot water short for one step, in ``prices``' currency: the cost LP's slack price."""
+    return 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
+
+
+def hot_water_gaps(requirement: Any, temps: Any) -> np.ndarray:
+    """How far the tank sits under each step's requirement, K: ``temps`` one longer leads with the
+    initial tank temperature, which is not a planned one and is dropped."""
+    req, planned = np.asarray(requirement, dtype=float), np.asarray(temps, dtype=float)
+    planned = planned[1:] if planned.size > req.size else planned
+    steps = min(planned.size, req.size)
+    return req[:steps] - planned[:steps]
+
+
+def hot_water_breach_cost(requirement: Any, temps: Any, prices: np.ndarray) -> float:
+    """A walk's hot-water shortfall at ``shortfall_price``: each step short by more than
+    ``SHORTFALL_K`` pays its gap, K, as the cost LP's slack does; zero where every step holds."""
+    gaps = hot_water_gaps(requirement, temps)
+    short = gaps[gaps > SHORTFALL_K]
+    return shortfall_price(prices) * float(np.sum(short)) if short.size else 0.0
+
+
 def _forced_off_with(
     forced_off: np.ndarray | None, off_steps: Any, n_steps: int
 ) -> np.ndarray:
@@ -1447,12 +1469,9 @@ class DhwPlanner:
         for _ in range(2):
             energy_max = np.maximum(cop * heat_per_cop_kw(params, p_dhw_max) * dt, 1e-9)
             # Shortfall slack keeps the program feasible when the requirement
-            # simply cannot be met (cold start, undersized pump); it is priced
-            # far above any real electricity cost so it is only ever used as a
-            # last resort.
-            shortfall_price = 1000.0 * (float(np.max(np.abs(prices))) + 1.0)
+            # simply cannot be met (cold start, undersized pump).
             objective = np.concatenate(
-                [prices / cop, np.full(n_steps, shortfall_price)]
+                [prices / cop, np.full(n_steps, shortfall_price(prices))]
                 + ([premium * dt] if premium is not None else [])
             )
 

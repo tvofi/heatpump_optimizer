@@ -64,7 +64,7 @@ from .const import (
 )
 from .batchmath import row_sums
 from .dhw_charges import ChargeRuns
-from .dhw_planner import DhwPlanner
+from .dhw_planner import DhwPlanner, hot_water_breach_cost, hot_water_gaps
 from .drift import utc_step_starts
 from .entry_config import EntryConfig
 from .manual_plan import _pin_is_free
@@ -4094,7 +4094,6 @@ class HeatPumpOptimizer:
         diverge; what is specific to hot water arrives through the optional
         arguments.
         """
-        import time
 
         room_temps, slab_temps, upper_temps, lower_temps = trajectories
         total_power = (
@@ -4128,7 +4127,7 @@ class HeatPumpOptimizer:
             fuel_cost=fuel_cost,
             optimal_setpoints=self._power_to_setpoints(space_power, room_temps[:-1]),
             status=status,
-            solve_time_ms=(time.monotonic() - h.t_start) * 1000,
+            solve_time_ms=(_time_mod.monotonic() - h.t_start) * 1000,
             displace_schedule=self._power_to_displace_schedule(
                 space_power, h.outdoor_temps, h.forecast
             ),
@@ -4573,9 +4572,8 @@ class HeatPumpOptimizer:
         declining to run. Both default to False, which is byte-for-byte the
         previous behaviour.
         """
-        import time
 
-        t_start = time.monotonic()
+        t_start = _time_mod.monotonic()
         initial_state, start_time = inputs.state, inputs.start_time
         series, limits = inputs.forecast, inputs.limits
         prices, outdoor_temps = series.prices, series.outdoor_temps
@@ -5121,20 +5119,9 @@ class HeatPumpOptimizer:
             # plan never said so" is the same failure the space figure exists
             # to prevent. Worst shortfall against the tank's own per-step
             # requirement, in °C; zero when the tank coasted through anyway.
-            requirement = self._dhw_requirement
-            dhw_trajectory = result.dhw_temp_trajectory
-            shortfall = 0.0
-            if requirement is not None and dhw_trajectory:
-                req = np.asarray(requirement, dtype=float)
-                planned = np.asarray(dhw_trajectory, dtype=float)
-                # Same convention as the space trajectory: index 0 is the
-                # initial tank temperature, not a planned one.
-                planned = planned[1:] if planned.size > req.size else planned
-                steps = min(planned.size, req.size)
-                if steps > 0:
-                    shortfall = float(
-                        np.max(np.clip(req[:steps] - planned[:steps], 0.0, None))
-                    )
+            requirement, dhw_trajectory = self._dhw_requirement, result.dhw_temp_trajectory
+            gaps = hot_water_gaps(requirement, dhw_trajectory) if requirement is not None and dhw_trajectory else []
+            shortfall = float(np.max(np.clip(gaps, 0.0, None))) if len(gaps) else 0.0
             result.predictive_info["dhw_floor_breach_c"] = round(shortfall, 3)
 
         _publish_quiet_actions(result, quiet_actions, n_steps)
@@ -5675,7 +5662,6 @@ class HeatPumpOptimizer:
 
     def _optimize_space_only(self, h: _Horizon) -> OptimizationResult:
         """Optimize space heating only (no DHW)."""
-        import time
 
         # Unpacked rather than accessed through ``h`` throughout: the body is
         # dense numpy, and ``h.prices * h.dt`` forty times over reads far worse
@@ -5701,13 +5687,9 @@ class HeatPumpOptimizer:
             self._solve_objectives(h)
         )
 
-        # Initial guess: smart initialization considering forecasts
-        initial_power = p_max * _price_guess_weights(prices)
-
-        # Apply predictive adjustments to initial guess
-        for i in range(n_steps):
-            # Reduce power before solar periods
-            initial_power[i] *= anticipatory_weights[i]
+        # Initial guess: price-weighted, with the anticipatory weights reducing
+        # power before solar periods.
+        initial_power = p_max * _price_guess_weights(prices) * anticipatory_weights
 
         initial_power = np.clip(initial_power, p_min, p_max)
         # A heat pump can be off. min_electrical_power is the lowest it can
@@ -5817,7 +5799,7 @@ class HeatPumpOptimizer:
         fuel_cost = _planned_fuel_sek(h)
         savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values())
 
-        t_elapsed = (time.monotonic() - t_start) * 1000
+        t_elapsed = (_time_mod.monotonic() - t_start) * 1000
         _LOGGER.info(
             "Optimization completed in %.0fms: cost=%.2f, baseline=%.2f, "
             "savings=%.1f%%, solar_reduction=%.2f, wind_factor=%.2f",
@@ -5919,7 +5901,6 @@ class HeatPumpOptimizer:
         The heat pump can allocate power to space OR DHW, with total
         constrained by max capacity.
         """
-        import time
         # See ``_optimize_space_only`` for why the context is unpacked.
         initial_state, prices, dt, n_steps = (
             h.initial_state, h.prices, h.dt, h.n_steps
@@ -5984,9 +5965,7 @@ class HeatPumpOptimizer:
         )
 
         # Initial guess: space heating inversely proportional to price.
-        init_base = p_max * 0.6 * _price_guess_weights(prices)
-        for i in range(n_steps):
-            init_base[i] *= anticipatory_weights[i]
+        init_base = p_max * 0.6 * _price_guess_weights(prices) * anticipatory_weights
         init_base = np.clip(init_base, p_min * 0.5, p_max * 0.8)
 
         def solve_space(
@@ -6011,7 +5990,7 @@ class HeatPumpOptimizer:
         # stage below. Timing only: yield the GIL for a moment so the event
         # loop schedules pending work before the heaviest part of the solve
         # begins (see _multi_start_minimize). No effect on any result.
-        time.sleep(0.002)
+        _time_mod.sleep(0.002)
 
         def arm_through(arm: str, first: list[Any] | None) -> SimpleNamespace:
             """One descent arm through every stage call, the hot-water re-plans and the published walk."""
@@ -6033,8 +6012,9 @@ class HeatPumpOptimizer:
                 weather=WeatherSeries.from_horizon(h), step_hours=step_hours, dt_hours=dt,
                 dhw_draw_rates=dhw_draw_rates, valve_targets=h.valve_targets, end_state=end,
             )
-            # The achieved objective, for candidate comparison across valve
-            # schedules and descent arms; in combi, at the published walk's flux.
+            # The achieved objective, for candidate comparison across valve schedules
+            # and descent arms; in combi, at the published walk's flux; plus the walk's
+            # hot-water shortfall, or a drained store ranks on electricity alone.
             return SimpleNamespace(
                 space=space, dhw=dhw, status=status, heat=heat, walk=walk, end=end,
                 kept=_arm_state(self), objective_value=float(objective(
@@ -6042,7 +6022,7 @@ class HeatPumpOptimizer:
                     combi_dhw_net_series(self.model, walk[5], dhw, dhw_draw_rates, outdoor_temps, h.humidity)
                     if self.model.params.dhw_store.combi else None,
                     self._space_avail,
-                )))
+                )) + hot_water_breach_cost(self._dhw_requirement, walk[4], prices) * self.config.price_weight)
 
         shipped = _lowest_arm(self, arm_through, h.branch_descents)
         optimal_space, optimal_dhw, status, heat_space = shipped.space, shipped.dhw, shipped.status, shipped.heat
@@ -6082,7 +6062,7 @@ class HeatPumpOptimizer:
         fuel_cost = _planned_fuel_sek(h)
         savings = baseline_cost - predicted_cost - deferred_cost - sum(fuel_cost.values())
 
-        t_elapsed = (time.monotonic() - t_start) * 1000
+        t_elapsed = (_time_mod.monotonic() - t_start) * 1000
 
         dhw_active_steps = int(np.sum(optimal_dhw > 0.1))
         _LOGGER.info(

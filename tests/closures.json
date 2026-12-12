@@ -6425,6 +6425,7 @@
    "dev/audit/harnesses/r11_comments_ratchet_reconcile.py",
    "dev/audit/harnesses/r11_cop_map.py",
    "dev/audit/harnesses/r11_cycle_p2_mutants.py",
+   "dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py",
    "dev/audit/harnesses/r11_d0_solver_basins.py",
    "dev/audit/harnesses/r11_d12_idle_floor.py",
    "dev/audit/harnesses/r11_dead_state_mutants.sh",

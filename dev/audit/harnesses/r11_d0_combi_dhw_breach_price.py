@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""R11-D0-COMBI-DHW-BREACH-PRICE: which descent arm ships, and how far under its hot-water requirement.
+
+WHY IT EXISTS. #4183's combi house at 0 degC (tests/features_plan.py's ``_SA_ROWS`` combi store row,
+clamped levels, no approach) solves twice on main: at the fixed valve target and at the smart-write valve
+hold schedule (``optimize``'s hold candidate). Both rank on ``objective_value``, and the hold candidate,
+18.874 K under its hot-water requirement, shipped over the fixed one, 14.988 K under, on electricity
+alone. This harness drives that house and its D12 siblings, every descent arm forced
+(``h.branch_descents``), and prints per row each solve's arms (``_lowest_arm`` calls) with their ranking
+score and their published walk's worst hot-water shortfall, then the plan the result publishes.
+
+    PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py [--unpriced]
+    PYTHONPATH=tests/hastub:tests:custom_components python3 dev/audit/harnesses/r11_d0_combi_dhw_breach_price.py section
+
+``section`` runs tests/features_plan.py's header (everything before its first ``R.section``) and then its
+R11-D0-COMBI-DHW-BREACH-PRICE section alone, exiting with that section's ``R.close``: the killing check of
+the fix's mutation proof, a minute where the whole script takes many.
+
+Run from a tree's root: the modules come from that tree, so the same file run from a ``git worktree``
+at another commit measures that commit. ``--unpriced`` makes ``optimizer.hot_water_breach_cost`` return
+0.0 (the null control; a tree without it is unchanged): rows where no arm's walk falls more than 0.05 K
+under its requirement print the same ``shipped`` digest priced and unpriced, and at the merge base.
+
+Per row: ``solve <i> arm <score> short_k <K>`` per arm each ``_lowest_arm`` call ran, then ``shipped
+<sha256[:16] of the space and hot-water schedules' tobytes()> solve <i> short_k <K> predicted_cost
+<cost>``: ``solve`` the call whose returned walk the result publishes.
+"""
+from __future__ import annotations
+
+import dataclasses
+import hashlib
+import sys
+from datetime import datetime, timezone
+
+import numpy as np
+
+import heatpump_optimizer.optimizer as om
+from profiles import solve_inputs
+
+_MOD = {"min_electrical_power": 0.53, "max_electrical_power": 3.0}
+_COMBI = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
+          "mixing_valve_mode": "smart_write", "dhw_enabled": True, "dhw_tank_volume": 200.0}
+#: name, plant, outdoor degC: the D12 rows the arm ranking reaches (a hot-water solve), and the space-only null.
+ROWS = (
+    ("combi store, 504 l buffer", {**_COMBI, "buffer_tank_volume": 504.0}, 0.0),
+    ("combi store, 504 l buffer, mild", {**_COMBI, "buffer_tank_volume": 504.0}, 9.0),
+    ("combi enabled, no buffer", {**_COMBI, "buffer_tank_volume": 0.0}, 0.0),
+    ("separate store, no buffer", {"dhw_enabled": True, "dhw_tank_volume": 200.0}, 0.0),
+    ("separate store, 750 l buffer behind a valve",
+     {"dhw_enabled": True, "dhw_tank_volume": 200.0, "buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}, 0.0),
+    ("separate store, two zones, buffer behind a valve",
+     {"dhw_enabled": True, "dhw_tank_volume": 200.0, "two_zone_enabled": True, "buffer_tank_volume": 750.0,
+      "mixing_valve_mode": "manual"}, 0.0),
+    ("space only, no hot water", {"dhw_enabled": False}, 0.0),
+)
+
+
+def _short(requirement, temps) -> float:
+    req = np.asarray(requirement, dtype=float)
+    return float(np.max(req - np.asarray(temps, dtype=float)[1 : req.size + 1]))
+
+
+def solve(plant: dict, out_c: float) -> tuple[list[list[tuple[float, float]]], object, list[tuple[np.ndarray, float]]]:
+    opt = om.HeatPumpOptimizer(om.ThermalModel(om.ThermalParameters(**{**_MOD, **plant})),
+                               om.OptimizationConfig(clamp_planned_levels=True))
+    n, real_lo, real_owd, arms, shipped = opt.config.n_steps, om._lowest_arm, opt._optimize_with_dhw, [], []
+
+    def lowest(o, through, branch):
+        arms.append([])
+
+        def seen(arm, first):
+            got = through(arm, first)
+            arms[-1].append((float(got.objective_value), _short(got.kept[1], got.walk[4])))
+            return got
+        got = real_lo(o, seen, branch)
+        shipped.append((np.asarray(got.walk[4], dtype=float), _short(got.kept[1], got.walk[4])))
+        return got
+
+    opt._optimize_with_dhw = lambda h, planner: real_owd(dataclasses.replace(h, branch_descents=True), planner)
+    state = om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=out_c)
+    inputs = solve_inputs(initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
+                          outdoor_temps=np.full(n, out_c), start_time=datetime(2026, 1, 10, tzinfo=timezone.utc))
+    om._lowest_arm = lowest
+    try:
+        res = opt.optimize(inputs=inputs)
+    finally:
+        om._lowest_arm = real_lo
+    return arms, res, shipped
+
+
+_SECTION = 'R.section("R11-D0-COMBI-DHW-BREACH-PRICE'
+
+
+def section() -> None:
+    path = "tests/features_plan.py"
+    src = open(path, encoding="utf-8").read()
+    head = src[: src.index("\nR.section(") + 1]
+    body = src[src.index(_SECTION): src.rindex("sys.exit(R.close(")]
+    # The two module aliases the section borrows from earlier sections of the script.
+    pre = "from unittest import mock as _sa_mk\nimport dataclasses as _sa_dc\n"
+    sys.path[:0] = ["tests", "custom_components"]
+    code = head + pre + body + 'sys.exit(R.close("BREACH PRICE SECTION CHECKS"))\n'
+    exec(compile(code, path, "exec"), {"__name__": "__main__", "__file__": path})
+
+
+def main(argv: list[str]) -> None:
+    if argv[:1] == ["section"]:
+        section()
+        return
+    if "--unpriced" in argv and hasattr(om, "hot_water_breach_cost"):
+        om.hot_water_breach_cost = lambda *a: 0.0
+    for name, plant, out_c in ROWS:
+        arms, res, walks = solve(plant, out_c)
+        print(f"{name} at {out_c:g} degC")
+        for i, call in enumerate(arms):
+            for score, gap in call:
+                print(f"  solve {i} arm {score:.4f} short_k {gap:.3f}")
+        dhw = np.asarray(res.dhw_power_schedule if res.dhw_power_schedule is not None else [], dtype=float)
+        blob = np.asarray(res.power_schedule, dtype=float).tobytes() + dhw.tobytes()
+        tank = np.asarray(res.dhw_temp_trajectory if res.dhw_temp_trajectory is not None else [], dtype=float)
+        hit = [i for i, (w, _) in enumerate(walks) if w.shape == tank.shape and np.array_equal(w, tank)]
+        which = f"solve {hit[-1]} short_k {walks[hit[-1]][1]:.3f}" if hit else "solve n/a short_k n/a"
+        print(f"  shipped {hashlib.sha256(blob).hexdigest()[:16]} {which} predicted_cost {float(res.predicted_cost):.4f}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

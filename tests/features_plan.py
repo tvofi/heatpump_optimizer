@@ -5077,4 +5077,182 @@ R.check(
     f"{_smb_bound_out}",
 )
 
+R.section("R11-D0-COMBI-DHW-BREACH-PRICE: the score candidates rank on prices the walk's hot-water shortfall")
+
+from datetime import timezone as _bp_tz  # noqa: E402
+from heatpump_optimizer import dhw_planner as _bp_dp  # noqa: E402
+import logging as _bp_logging  # noqa: E402
+
+# The price is the cost LP's slack: each step more than SHORTFALL_K under the requirement pays its gap, K,
+# at 1000 x (max |price| + 1); a step exactly SHORTFALL_K short pays nothing. Index 0 is the initial tank.
+_bp_p = np.array([0.1, -0.4, 0.3, 0.2, 0.1])
+_bp_req = np.array([50.0, 50.0, 50.0, 50.0, 0.05])
+R.check(
+    "the hot-water breach price is the cost LP's slack price on each step's gap beyond SHORTFALL_K",
+    _bp_dp.shortfall_price(_bp_p) == 1400.0
+    and _bp_dp.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p) == 4900.0
+    and _bp_dp.hot_water_breach_cost(_bp_req, np.array([0.0, 51.0, 50.0, 49.96, 50.0, 0.0]), _bp_p) == 0.0
+    # A trajectory as long as the requirement has no initial entry to drop; a longer one is read on the overlap.
+    and _bp_dp.hot_water_gaps([45.0, 40.0], [40.0, 45.0]).tolist() == [5.0, -5.0]
+    and _bp_dp.hot_water_gaps([45.0, 40.0], [50.0, 44.0, 40.0, 30.0]).tolist() == [1.0, 0.0],
+    f"{_bp_dp.shortfall_price(_bp_p)} "
+    f"{_bp_dp.hot_water_breach_cost(_bp_req, np.array([99.0, 50.0, 49.96, 49.0, 47.5, 0.0]), _bp_p)}",
+)
+
+# The cost LP prices its own slack through the same function. With free slack (the price patched to 0) it
+# buys no hot water for a tank 15 K under a requirement it can reach. At the LP's price it heats the tank.
+from plants import _dhw_ctx as _bp_ctx  # noqa: E402
+
+_bp_opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(dhw_enabled=True)), _dsp_om.OptimizationConfig())
+
+
+def _bp_lp():
+    plan = _bp_dp.DhwPlanner(_bp_opt.model, _bp_opt.config, _bp_opt._pv_surplus, _bp_opt._price_known)._plan_dhw_min_cost(
+        _bp_ctx(prices=np.full(12, 1.0), outdoor=np.full(12, -5.0), n=12, dt=1.0, params=_bp_opt.model.params,
+                c_dhw=0.2, p_dhw_max=3.0), 45.0, np.full(12, 60.0), np.zeros(12), np.full(12, 60.0))
+    return None if plan is None else float(np.sum(plan))
+
+
+_bp_lp1 = _bp_lp()
+with _sa_mk.patch.object(_bp_dp, "shortfall_price", lambda prices: 0.0):
+    _bp_lp0 = _bp_lp()
+R.check(
+    "the cost LP's slack is priced by shortfall_price: free slack buys no hot water, the LP's price heats the tank",
+    _bp_lp1 is not None and _bp_lp1 > 0.0 and _bp_lp0 == 0.0,
+    f"priced {_bp_lp1} free {_bp_lp0}",
+)
+
+
+
+def _bp_report(requirement, trajectory):
+    """``dhw_floor_breach_c`` as ``_publish_breach_reports`` writes it for a blocked hot-water channel."""
+    o = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters()),
+                                  _dsp_om.OptimizationConfig(horizon_hours=6, time_step_minutes=60))
+    o._dhw_requirement = np.array(requirement, dtype=float)
+    res = SimpleNamespace(predictive_info={}, sensor_trajectory=lambda _two: [21.0, 21.0, 21.0],
+                          dhw_temp_trajectory=trajectory)
+    o._publish_breach_reports(res, None, True, True, 2, np.array([19.0, 19.0]), None, None)
+    return res.predictive_info.get("dhw_floor_breach_c")
+
+
+# The breach report reads the same gaps: its worst step under the requirement, and 0.0 where every step holds.
+R.check(
+    "dhw_floor_breach_c is the worst of hot_water_gaps, clipped at zero: 0.4 K under at worst, 0.0 when held",
+    _bp_report([45.0, 40.0], [50.0, 44.6, 40.0]) == 0.4 and _bp_report([45.0, 40.0], [50.0, 46.0, 41.0]) == 0.0,
+    f"{_bp_report([45.0, 40.0], [50.0, 44.6, 40.0])} {_bp_report([45.0, 40.0], [50.0, 46.0, 41.0])}",
+)
+
+def _bp_solve(plant, priced=True):
+    """``plant`` at 0 C, every descent arm forced: per ``_lowest_arm`` call the shipped arm's tank walk and
+    its worst hot-water shortfall, K, and the published tank trajectory; ``priced=False`` zeroes the price."""
+    opt = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(
+        min_electrical_power=0.53, max_electrical_power=3.0, dhw_enabled=True, dhw_tank_volume=200.0, **plant)),
+        _dsp_om.OptimizationConfig(clamp_planned_levels=True))
+    n, real_lo, real_owd, calls = opt.config.n_steps, _dsp_om._lowest_arm, opt._optimize_with_dhw, []
+
+    def lowest(o, through, branch):
+        got = real_lo(o, through, branch)
+        req = np.asarray(got.kept[1], dtype=float)
+        calls.append((np.asarray(got.walk[4], dtype=float), float(np.max(req - got.walk[4][1:req.size + 1]))))
+        return got
+    opt._optimize_with_dhw = lambda h, planner: real_owd(_sa_dc.replace(h, branch_descents=True), planner)
+    state = _dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0)
+    inputs = solve_inputs(initial_state=state, prices=0.2 + 0.1 * np.sin(np.arange(n) * 4 * np.pi / n),
+                          outdoor_temps=np.full(n, 0.0), start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc))
+    with _sa_mk.patch.object(_dsp_om, "_lowest_arm", lowest), \
+            _sa_mk.patch.object(_dsp_om, "hot_water_breach_cost", _dsp_om.hot_water_breach_cost if priced
+                                else (lambda *a: 0.0)):
+        res = opt.optimize(inputs=inputs)
+    tank = np.asarray(res.dhw_temp_trajectory, dtype=float)
+    return calls, [short for walk, short in calls if np.array_equal(walk, tank)], res
+
+
+# #4183's combi house: the fixed valve target's solve falls 14.988 K under its requirement, the smart-write
+# hold candidate's 18.874 K, and on electricity alone the hold candidate ranked lower and shipped. Priced,
+# the published plan is the one least under it. The fixture must separate the two (a precondition it
+# asserts); null: the price zeroed ships the hold candidate again.
+_bp_combi = {"dhw_combi_tank_enabled": True, "combi_dhw_effectiveness": 0.85, "combi_potable_volume_l": 40.0,
+             "buffer_tank_volume": 504.0, "mixing_valve_mode": "smart_write"}
+_bp_c1, _bp_s1, _ = _bp_solve(_bp_combi)
+_bp_c0, _bp_s0, _ = _bp_solve(_bp_combi, priced=False)
+_bp_least = min((short for _, short in _bp_c1), default=None)
+R.check(
+    "combi store at 0 C: the published plan is the candidate least under its hot-water requirement "
+    "(null: unpriced, the hold candidate further under it ships)",
+    len(_bp_c1) >= 2 and max(s for _, s in _bp_c1) - _bp_least > 0.05
+    and len(_bp_s1) == 1 and _bp_s1[0] <= _bp_least + 0.05
+    and len(_bp_s0) == 1 and _bp_s0[0] > _bp_least + 0.05,
+    f"calls {[round(s, 3) for _, s in _bp_c1]} published {_bp_s1} unpriced {_bp_s0}",
+)
+
+# The D12 rows where no candidate's walk falls more than SHORTFALL_K under its requirement. There the
+# price adds 0.0, and the plan is byte-identical priced and unpriced. The rows: a separate store with and
+# without a buffer behind a valve, and a combi flag with no store to carry it. Each row asserts its own
+# precondition, that every candidate holds.
+for _bp_name, _bp_plant in (
+    ("separate store, no buffer", {}),
+    ("separate store, 750 l buffer behind a valve", {"buffer_tank_volume": 750.0, "mixing_valve_mode": "manual"}),
+    ("combi enabled, no buffer", {**_bp_combi, "buffer_tank_volume": 0.0}),
+):
+    _bp_rc1, _, _bp_r1 = _bp_solve(_bp_plant)
+    _bp_rc0, _, _bp_r0 = _bp_solve(_bp_plant, priced=False)
+    R.check(
+        f"no candidate under its hot-water requirement, the plan is byte-identical priced and unpriced ({_bp_name})",
+        bool(_bp_rc1) and all(s <= 0.05 for _, s in _bp_rc1)
+        and np.asarray(_bp_r1.power_schedule).tobytes() == np.asarray(_bp_r0.power_schedule).tobytes()
+        and np.asarray(_bp_r1.dhw_power_schedule).tobytes() == np.asarray(_bp_r0.dhw_power_schedule).tobytes()
+        and _bp_r1.objective_value == _bp_r0.objective_value,
+        f"shorts {[round(s, 3) for _, s in _bp_rc1]}",
+    )
+
+# The solve's clock is the module's one time import, ``_time_mod``. A fake clock reads 0 s at the start
+# and 1 s after: both paths publish and log 1000.0 ms. A hot-water solve's first yield is the 0.002 s at
+# the seam between its LP and gradient stages; a space-only solve has no such yield. The 0.002 s is a
+# design choice, timing only.
+class _BpClock:
+    def __init__(self):
+        self.reads, self.slept = 0, []
+
+    def monotonic(self):
+        self.reads += 1
+        return 0.0 if self.reads == 1 else 1.0
+
+    def sleep(self, seconds):
+        self.slept.append(seconds)
+
+
+class _BpLog(_bp_logging.Handler):
+    def __init__(self):
+        super().__init__()
+        self.ms = []
+
+    def emit(self, record):
+        if "completed in" in record.msg:
+            self.ms.append(record.args[0])
+
+
+_bp_clocked = []
+for _bp_hot in (False, True):
+    _bp_o = _dsp_om.HeatPumpOptimizer(_dsp_om.ThermalModel(_dsp_om.ThermalParameters(dhw_enabled=_bp_hot)),
+                                      _dsp_om.OptimizationConfig())
+    _bp_n, _bp_c, _bp_h = _bp_o.config.n_steps, _BpClock(), _BpLog()
+    _dsp_om._LOGGER.addHandler(_bp_h)
+    _bp_level, _ = _dsp_om._LOGGER.level, _dsp_om._LOGGER.setLevel(_bp_logging.INFO)
+    try:
+        with _sa_mk.patch.object(_dsp_om, "_time_mod", _bp_c):
+            _bp_r = _bp_o.optimize(inputs=solve_inputs(
+                initial_state=_dsp_om.ThermalState(room_temperature=21.0, slab_temperature=22.0, outdoor_temperature=0.0),
+                prices=0.2 + 0.1 * np.sin(np.arange(_bp_n) * 4 * np.pi / _bp_n), outdoor_temps=np.full(_bp_n, 0.0),
+                start_time=datetime(2026, 1, 10, tzinfo=_bp_tz.utc)))
+    finally:
+        _dsp_om._LOGGER.removeHandler(_bp_h)
+        _dsp_om._LOGGER.setLevel(_bp_level)
+    _bp_clocked.append((_bp_r.solve_time_ms, _bp_h.ms, _bp_c.slept[:1]))
+R.check(
+    "the solve times itself on the module's clock: 1000.0 ms published and logged on both paths; a hot-water "
+    "solve yields 0.002 s first, at its LP-to-gradient seam, and a space-only solve does not",
+    _bp_clocked == [(1000.0, [1000.0], [0]), (1000.0, [1000.0], [0.002])],
+    f"{_bp_clocked}",
+)
+
 sys.exit(R.close("FEATURE CHECKS (PLAN SEAM)"))
