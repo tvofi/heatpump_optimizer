@@ -1,0 +1,1005 @@
+
+=== Feature modules: the surface seam ===
+
+-- The pump's fault record (R11-OWNER-FAULT-TEXT)
+  ok   OK, E5, OK 40 s apart is one row of 40 s with E5; null control, OK then OK makes no row; ok, Ok and OK all read healthy
+  ok   E5 then E5, P3 closes the E5 row and opens the next at the same instant
+  ok   the 160-character budget is inclusive: two items joining to exactly 160 characters are both kept, one character more drops the second; a single item of exactly 160 is kept whole, without an ellipsis
+  ok   two faulted GCHV members keep their items in slot order and the (P6) and (H6) names whole; 30 items keep a whole-item prefix with +N counting the rest, within 168 characters; a single 300-character item keeps its last 160 characters behind an ellipsis
+  ok   the flag slot: on and off on a binary sensor read as a flag fault and healthy; 2080 and 2080.0 give 0x0820; heating on a sensor fault slot is no reading (strict); null control, the same state on a binary_sensor reads through the flag path
+  ok   the text slot: heating and idle record nothing; defrosting and Unit in heat mode are recorded as codes
+  ok   an empty item between or after commas records nothing: E5, reads E5 and E5,,E6 reads E5, E6; null control, a lone comma is no item, so the member reads healthy
+  ok   250 episodes keep the newest 200 and count 50 dropped; 40 texts tally 32 plus other, and the tallied seconds equal the sum over all 250 episodes
+  ok   a reading stamped before the open row's start closes it at its start: zero seconds, never a negative row or tally; null control, a reading 30 s after the start closes a 30 s row
+  ok   the store round-trips the record and declares every field; a row of the wrong shape is dropped alone; a field outside its declaration starts the record afresh at the load's time
+  ok   a stored document of 250 rows, which the store's declaration admits, loads as its newest 200; null control, a document of exactly 200 rows loads whole
+  ok   120 flaps in 120 s write at most 3 saves, the last state saved by the deferred timer; null control, with the limiter's window at zero every one of the 120 opens and closes is a save
+  ok   unavailable mid-episode does not close the row; open, the stop event, then a reload whose first read is the same code: the row continues with its original start
+  ok   open, then unload, then an event fired after close: no row and no save, the listener is gone and a second close saves nothing
+  ok   a setup that fails after the record's (only the entry's on_unload callbacks run) releases the listener and the deferred save, and its last save lands before the next setup loads: that setup holds the P3 row watched to its end, one listener, and one event is one save; null control, the unload path (close, then the callbacks) reads the same, the callbacks releasing nothing twice
+  ok   a stored P3 whose first read after a restart is OK closes at that read, marked late; the next row, watched from start to end, is not
+  ok   a restart whose first member reads OK and second still carries the code continues the row: the slot is read whole, never its first member alone
+  ok   no fault source: no record, no listener, no stop hook, no store, and the section is null
+  ok   the flag slot's section: source flag, the 30 s row with a null code, newest last; a code text equal to the entry's name comes out redacted, row and tally key alike, while E-codes are kept
+  ok   a sensor fault slot reading a register: 2080 opens a 0x0820 row, heating mid-episode is no reading and leaves it open, 0 closes it after 20 s; the section names the source bitmap
+Could not persist the fault record: disk full
+Traceback (most recent call last):
+  File "/root/wt4222/custom_components/heatpump_optimizer/store.py", line 937, in save_held
+    await save()
+  File "/root/wt4222/tests/features_surface.py", line 498, in async_save
+    raise OSError("disk full")
+OSError: disk full
+  ok   one second before the save window ends a change waits one second, never saves at once; a save that raises is logged, not raised; setting the entry up again with no fault slot drops the old record
+heatpump_optimizer_fl_v2_fault_log: it was saved by a newer release than this one; no migration reads it, so its loader starts afresh
+  ok   a fault record saved at store version 1 loads whole and saves back at 1: its row, its open E5 continued by an E5 read, its start; null control, a document stamped version 2 is refused, so the record starts afresh with the E5 opened at the read
+  ok   an open row stamped 300 s after the view's clock (a state's last_changed ahead of this host) shows 0 open seconds, never a negative span; null control, one stamped 30 s before shows 30
+  ok   pre-fill: a signed Tuya device suggests a one-member text list and its fault binary sensor; a GCHV prefix suggests binary_sensor.<p>_alarm and no text slot; null controls, slots already set are not suggested, and a device whose records lack the signature resolves neither
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   through async_setup_entry: the download's coordinator.fault_log shows the open E5 read at setup, and async_unload_entry saves it; null control, an entry with no fault slot has a null section and no store
+  ok   a synthetic day of one 4-hour P3 and twelve 40-second E5s gives 13 rows and an E5 tally of 12; null control, sampling the same day once per 30-minute cycle, today's path, sees at most 2
+
+-- R11-SEAM-cycle-reporting: how a failure is reported (D1-s3-05, D1-s3-06, D1-s3-07, D10-s1-01, D7-s2-03)
+  ok   D1-s3-05: a save failing on three passes logs one ERROR with its traceback, DEBUG while it holds, Resolved on the save that lands, and ERROR again when it recurs; it never raises; null control, a save that lands logs nothing above DEBUG
+  ok   D1-s3-05: a payload builder that raises is held as the store's failure (ERROR with its traceback), not raised into the caller, and nothing is saved
+  ok   D1-s3-05: the coordinator's ledger save failing on three cycles logs one ERROR (it was DEBUG on every cycle), and the save that lands logs Resolved and stores the ledger
+  ok   D1-s3-05 census: every store save in the package is held through save_held or propagates to its caller, none swallowed under a broad handler; precondition, the census finds the 18 persist handlers persist_seams.py enumerated at the merge base, each now held
+  ok   D1-s3-06: an unexpected failure persisting over two cycles, a setup-time refresh and a setup retry's new coordinator logs one ERROR with its traceback (it was ERROR on every cycle and every retry), each a translated UpdateFailed; the refresh that succeeds logs Resolved, and the recurrence is an ERROR again (null control: the transition is still reported)
+  ok   D1-s3-07: the L-BFGS-B restart, a learner summary and a diagnostics view that raise keep their fallbacks (the start's point, 'summary unavailable', 'unavailable') and now each leave a DEBUG record carrying the traceback; nothing above DEBUG
+  ok   D1-s3-07: diagnosis inputs whose state cannot be copied are None, and a weather read that raises records the plan's wind as 0.0; each leaves a DEBUG record with its traceback
+  ok   D1-s3-07 seam rule: a diagnosis whose baseline cannot be simulated is no report (None), and leaves a DEBUG record with its traceback
+  ok   D1-s3-07 census: each named handler's function holds a broad handler (precondition: the seam is where the census reads it) and none of them is silent
+  ok   D10-s1-01: set_away refuses each of six return times that neither clear nor parse with the translated away_invalid_return_time, before any write; null control, the clearing values and two parseable times reach the coordinator unchanged
+  ok   set_away's schema refuses a call carrying neither active nor return_time; null control, each field alone passes through unchanged
+  ok   set_away hands the coordinator exactly the fields the call carried: active alone (False and True), return_time alone, and both
+  ok   apply_topology writes the default tank volume only when the call enables hot water and no volume is configured in options or data; disabling hot water writes no volume, and a call without a dhw field touches neither key
+  ok   D7-s2-03: a target change and a comfort-weight change each publish a new context; a holder of the old context keeps the values it was handed (it saw both edits through the shared config)
+  ok   ADR-003 stale holder: after the cutoff is armed, a published configuration change is what the held cutoff reads at the next reading (its threshold rises by the 3.0 K the comfort target rose); null control, the threshold read before the change is the old target's
+
+-- fabric_learning: the fabric folds as functions of interval values
+  ok   fabric: the buffer envelope adopts a lower observation fast and a higher one slowly
+  ok   fabric: each buffer gate refuses past its edge and folds on it
+  ok   fabric: the gains fold seeds 24 hours at the configured gain and moves the interval's hour
+  ok   fabric: a zero residual leaves a learned hour where it is, and a non-finite one folds nothing
+  ok   fabric: the gains fold returns a new list and never writes the one it was handed
+  ok   fabric: the gains fold clips an hour to [0, three times the configured gain], floored at 0.05 kW
+  ok   fabric: no interval start, no elapsed time or no thermal mass hands the profile back unseeded
+  ok   fabric: the house step is learner_newton_step on the fitted zone's terms
+  ok   fabric: the stored anchors in one zone and in two
+Learned house heat loss scale 1.300 (fitted against 0.1500 kW/°C, 2000 samples) cannot be expressed against the newly configured 0.0150 kW/°C: resetting to the configuration
+Learned lower floor loss ratio 2.500 (3000 samples) cannot be expressed against the newly configured lower floor loss: resetting to the configuration
+Learned house heat loss scale 1.200 (fitted against 0.2550 kW/°C, 3000 samples) cannot be expressed against the newly configured 0.0850 kW/°C: resetting to the configuration
+  ok   fabric: the re-anchor is None below its gate, zeroes evidence a later basis voids, and resets with the count
+  ok   fabric: confidence is 0 with no evidence or a negative count, and one alpha after one sample
+  ok   fabric: the coordinator holds the module's own objects, not copies
+
+-- R11-OWNER-FROST-HOLD: an idle step below the frost threshold keeps the power switch on
+  ok   frost hold gate: an OFF at -3 °C is held, the switch left on
+  ok   frost hold gate: null control: the same OFF with the option off is written
+  ok   frost hold gate: an OFF at +3 °C (threshold + 1 K) is written
+  ok   frost hold gate: an OFF at +1.9 °C, one hair below +2, is held
+  ok   frost hold gate: inside [t, t+1): a held latch stays held at +2.9 °C
+  ok   frost hold gate: inside [t, t+1): an inactive latch stays inactive at +2.0 °C
+  ok   frost hold gate: the latch clears exactly at threshold + 1 K
+  ok   frost hold gate: no reading sets the latch from inactive
+  ok   frost hold gate: null control: no reading with the option off writes the OFF
+  ok   frost hold gate: the threshold is the option's: at -5 °C, 0 °C is warm enough
+  ok   frost hold gate: an ON passes and ends a hold
+  ok   frost hold gate: a held write (None) passes unchanged
+  ok   frost hold gate: a switch reading off is switched back on
+  ok   frost hold gate: null control: the switch reading off at +5 °C is left off
+  ok   frost hold gate: no power switch configured: an OFF at -3 °C is not held
+  ok   frost hold reading: a sensor reading ok is the reading
+  ok   frost hold reading: a stale sensor is no reading, not the forecast
+  ok   frost hold reading: an unavailable sensor is no reading
+  ok   frost hold reading: no cycle read yet is no reading
+  ok   frost hold reading: no sensor configured: the forecast is the reading
+  ok   frost hold reading: no sensor and no forecast is no reading
+  ok   frost hold: the cut-off below the threshold is refused and the hold takes over
+  ok   frost hold: null control: above it the cut-off cuts
+  ok   frost hold: null control: opted out the cut-off cuts
+  ok   frost hold: no power switch configured: the cut-off cuts
+  ok   frost hold: a held pump the meter reads running freezes the learners
+  ok   frost hold: a held pump with no meter freezes them (fail closed)
+  ok   frost hold: null control: a held pump the meter reads idle does not
+  ok   frost hold: a held pump drawing exactly ran_kw freezes them
+  ok   frost hold: null control: a held pump drawing just under ran_kw does not
+  ok   frost hold: the optimizer Off: a latched OFF with no meter does not freeze them
+  ok   frost hold: null control: a write passed above the threshold does not
+  ok   frost hold: a run seen at 06:00 still freezes at 06:59, the meter idle since
+  ok   frost hold: the freeze ends two intervals after the run was last seen
+  ok   frost hold: a hold still running at 07:01 keeps the learners frozen
+  ok   frost hold: no hold on, a host with no inputs builder is not frozen and is not read
+  ok   frost hold: a held pump drawing exactly the meter's run threshold (ran_kw) runs and freezes the learners
+  ok   frost hold: null control: a held pump drawing just under ran_kw does not
+  ok   frost hold: the optimizer Off: a latch the cut-off asked about freezes no learner, unmetered
+  ok   frost hold: null control: the same latch with the optimizer in auto freezes them
+  ok   frost hold: the early cut-off writes no turn_off while the hold applies; null control: it cuts
+  ok   frost hold, real coordinator: an idle step at -3 °C leaves the switch on
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+  ok   frost hold, real coordinator: null control: the same step with the option off switches it off
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+  ok   frost hold, real coordinator: null control: the same step at +4 °C switches it off
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+  ok   frost hold, real coordinator: a stale sensor holds, though the state reads a back-filled +5.0 °C
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+  ok   frost hold, real coordinator: no sensor: a forecast of -2 °C holds
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+  ok   frost hold, real coordinator: no sensor: null control: a forecast of +6 °C does not
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+  ok   frost hold, real coordinator: no sensor and no forecast holds
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+  ok   frost hold, real coordinator: a switch read off on a cold idle step is switched on at once (no MIN_PAUSE); null control: at +4 °C main's OFF is written
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+  ok   frost hold: the observe ledger scores the held step frost-hold and the diagnostics name no reading as the cause; null control: at +4 °C neither
+  ok   frost hold, real coordinator: the learners freeze on the unmetered hold and the cycle's cut-off wiring asks the hold; null control: at +4 °C neither
+  ok   frost hold: an early cut-off armed or wired with no frost answer never holds
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+  ok   frost hold: a held OFF is logged as the frost hold; null control: at +4 °C nothing is
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T06:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T07:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T08:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T09:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T10:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T11:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T12:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T13:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T14:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T15:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T16:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T17:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T18:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T19:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T20:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T21:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T22:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-10T23:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T00:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T01:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T02:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T03:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T04:45:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:00:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:15:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+heatpump_optimizer_test_entry_pump_duty: stored instant 2026-01-11T05:30:00+00:00 is ahead of the clock; bounded to 2026-01-10 06:00:00+00:00
+  ok   frost hold replay: over 24 h no turn_off lands while the latch is set, where main writes some; the latch was set for the cold and the stale stretches and not at a warm 00:00; null control: opted out, the switch calls are main's
+  figure: frost hold replay: turn_off while latched 0 (main 34), latched minutes 1020 of 1440, turn_off in all 14 (main 48); opted out == main: True
+  ok   frost hold, control on Tuya: an idle step held writes Heating and the space floor; null control: the same idle step not held writes no mode
+  ok   frost hold, control on GCHV (no heating-only mode): Heat + DHW, hot water at the DHW gate, space at the floor
+  ok   frost hold, control: the held pass is recorded idle, not the space it serves; null control: a planned space step not held is recorded space
+  ok   frost hold floor: an entity minimum of 20 °C is written as is
+  ok   frost hold floor: the controller's lower limit of 28 °C raises it
+  ok   frost hold floor: no stated minimum on a flow unit is the gate
+  ok   frost hold floor: an indoor unit is held at its own minimum
+  ok   frost hold floor: a space block does not drop the hold row
+  ok   frost hold: null control: a space block on a heating step, no hold, writes no Heating
+  ok   frost hold T11: a hold entered a minute after hot water stamps the swap into space and writes the floor, not the settled row; null control: the same step not held stamps no swap
+  ok   frost hold: a switch-on into a hold writes Heating ahead of it on Tuya; null control: an idle switch-on writes no mode
+  ok   frost hold options: two rows on the entities page, shown with a power switch and not without one; the threshold -15..10 °C; defaults on and +2 °C
+  ok   frost hold options: a label and a description in strings.json and the en, sv and de translations
+
+-- Admin-only actions (R11-OWNER-HACS-ADMIN-SERVICES)
+  ok   the admin gate wraps exactly the eight actions that write configuration or learned state
+  ok   every other registered action is plain (registered: sixteen)
+  ok   each admin action keeps its response mode through the helper
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [space heating only, without optional sensors] the entry sets up
+  ok   [space heating only, without optional sensors] a payload is driven for every admin action
+  ok   [space heating only, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [space heating only, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [space heating only, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, without optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [space heating only, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, without optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [space heating only, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, without optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [space heating only, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [space heating only, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [space heating only, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [space heating only, without optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [space heating only, without optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [space heating only, without optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [space heating only, without optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [space heating only, without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [space heating only, without optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [space heating only, without optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [space heating only, without optional sensors] apply_topology: an administrator reaches the handler
+  ok   [space heating only, without optional sensors] assign_entity: an administrator reaches the handler
+  ok   [space heating only, without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [space heating only, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [space heating only, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [space heating only, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [space heating only, without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [space heating only, with optional sensors] the entry sets up
+  ok   [space heating only, with optional sensors] a payload is driven for every admin action
+  ok   [space heating only, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [space heating only, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [space heating only, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, with optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [space heating only, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, with optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [space heating only, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, with optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [space heating only, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [space heating only, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [space heating only, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [space heating only, with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [space heating only, with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [space heating only, with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [space heating only, with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [space heating only, with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [space heating only, with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [space heating only, with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [space heating only, with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [space heating only, with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [space heating only, with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [space heating only, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [space heating only, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [space heating only, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [space heating only, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [space heating only, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [space and hot water, without optional sensors] the entry sets up
+  ok   [space and hot water, without optional sensors] a payload is driven for every admin action
+  ok   [space and hot water, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [space and hot water, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [space and hot water, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, without optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [space and hot water, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, without optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [space and hot water, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, without optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [space and hot water, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [space and hot water, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [space and hot water, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [space and hot water, without optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [space and hot water, without optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [space and hot water, without optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [space and hot water, without optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [space and hot water, without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [space and hot water, without optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [space and hot water, without optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [space and hot water, without optional sensors] apply_topology: an administrator reaches the handler
+  ok   [space and hot water, without optional sensors] assign_entity: an administrator reaches the handler
+  ok   [space and hot water, without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [space and hot water, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [space and hot water, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [space and hot water, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [space and hot water, without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [space and hot water, with optional sensors] the entry sets up
+  ok   [space and hot water, with optional sensors] a payload is driven for every admin action
+  ok   [space and hot water, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [space and hot water, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [space and hot water, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, with optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [space and hot water, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, with optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [space and hot water, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, with optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [space and hot water, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [space and hot water, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [space and hot water, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [space and hot water, with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [space and hot water, with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [space and hot water, with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [space and hot water, with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [space and hot water, with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [space and hot water, with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [space and hot water, with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [space and hot water, with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [space and hot water, with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [space and hot water, with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [space and hot water, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [space and hot water, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [space and hot water, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [space and hot water, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [space and hot water, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [combi tank, without optional sensors] the entry sets up
+  ok   [combi tank, without optional sensors] a payload is driven for every admin action
+  ok   [combi tank, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [combi tank, without optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [combi tank, without optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [combi tank, without optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [combi tank, without optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [combi tank, without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [combi tank, without optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [combi tank, without optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [combi tank, without optional sensors] apply_topology: an administrator reaches the handler
+  ok   [combi tank, without optional sensors] assign_entity: an administrator reaches the handler
+  ok   [combi tank, without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [combi tank, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [combi tank, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [combi tank, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [combi tank, without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [combi tank, with optional sensors] the entry sets up
+  ok   [combi tank, with optional sensors] a payload is driven for every admin action
+  ok   [combi tank, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [combi tank, with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [combi tank, with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [combi tank, with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [combi tank, with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [combi tank, with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [combi tank, with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [combi tank, with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [combi tank, with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [combi tank, with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [combi tank, with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [combi tank, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [combi tank, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [combi tank, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [combi tank, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [combi tank, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [two zones, without optional sensors] the entry sets up
+  ok   [two zones, without optional sensors] a payload is driven for every admin action
+  ok   [two zones, without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [two zones, without optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [two zones, without optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [two zones, without optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [two zones, without optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [two zones, without optional sensors] debug_collect with no user (an automation) runs and answers
+  ok   [two zones, without optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [two zones, without optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [two zones, without optional sensors] apply_topology: an administrator reaches the handler
+  ok   [two zones, without optional sensors] assign_entity: an administrator reaches the handler
+  ok   [two zones, without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [two zones, without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [two zones, without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [two zones, without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [two zones, without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [two zones, with optional sensors] the entry sets up
+  ok   [two zones, with optional sensors] a payload is driven for every admin action
+  ok   [two zones, with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [two zones, with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [two zones, with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [two zones, with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [two zones, with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [two zones, with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [two zones, with optional sensors] debug_collect with no user (an automation) runs and answers
+  ok   [two zones, with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [two zones, with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [two zones, with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [two zones, with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [two zones, with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [two zones, with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [two zones, with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [two zones, with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [two zones, with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [hybrid (backup heater), without optional sensors] the entry sets up
+  ok   [hybrid (backup heater), without optional sensors] a payload is driven for every admin action
+  ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), without optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [hybrid (backup heater), without optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [hybrid (backup heater), without optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [hybrid (backup heater), without optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [hybrid (backup heater), without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [hybrid (backup heater), without optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [hybrid (backup heater), without optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [hybrid (backup heater), without optional sensors] apply_topology: an administrator reaches the handler
+  ok   [hybrid (backup heater), without optional sensors] assign_entity: an administrator reaches the handler
+  ok   [hybrid (backup heater), without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [hybrid (backup heater), without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [hybrid (backup heater), without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [hybrid (backup heater), without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [hybrid (backup heater), with optional sensors] the entry sets up
+  ok   [hybrid (backup heater), with optional sensors] a payload is driven for every admin action
+  ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [hybrid (backup heater), with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [hybrid (backup heater), with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [hybrid (backup heater), with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [hybrid (backup heater), with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [hybrid (backup heater), with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [hybrid (backup heater), with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [hybrid (backup heater), with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [hybrid (backup heater), with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [hybrid (backup heater), with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [hybrid (backup heater), with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [hybrid (backup heater), with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [hybrid (backup heater), with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [hybrid (backup heater), with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [hybrid (backup heater), with optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [outside source (wood furnace), without optional sensors] the entry sets up
+  ok   [outside source (wood furnace), without optional sensors] a payload is driven for every admin action
+  ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), without optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), without optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [outside source (wood furnace), without optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [outside source (wood furnace), without optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [outside source (wood furnace), without optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [outside source (wood furnace), without optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [outside source (wood furnace), without optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [outside source (wood furnace), without optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [outside source (wood furnace), without optional sensors] apply_topology: an administrator reaches the handler
+  ok   [outside source (wood furnace), without optional sensors] assign_entity: an administrator reaches the handler
+  ok   [outside source (wood furnace), without optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [outside source (wood furnace), without optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [outside source (wood furnace), without optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [outside source (wood furnace), without optional sensors] factory_reset: an administrator reaches the handler
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   [outside source (wood furnace), with optional sensors] the entry sets up
+  ok   [outside source (wood furnace), with optional sensors] a payload is driven for every admin action
+  ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] apply_schedule: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] apply_schedule: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] apply_topology: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] apply_topology: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] assign_entity: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] assign_entity: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] debug_collect: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] debug_collect: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] factory_reset: a non-admin is refused with Unauthorized, nothing written
+  ok   [outside source (wood furnace), with optional sensors] factory_reset: an unknown user is refused with UnknownUser
+  ok   [outside source (wood furnace), with optional sensors] simulate_plan (read-only) runs for user-id
+  ok   [outside source (wood furnace), with optional sensors] simulate_plan (read-only) runs for admin-id
+  ok   [outside source (wood furnace), with optional sensors] diagnose_interval (read-only) runs for user-id
+  ok   [outside source (wood furnace), with optional sensors] diagnose_interval (read-only) runs for admin-id
+  ok   [outside source (wood furnace), with optional sensors] debug_collect with no user (an automation) runs and answers
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   [outside source (wood furnace), with optional sensors] set_thermal_parameters: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] apply_schedule: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] apply_topology: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] assign_entity: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] debug_collect: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: an administrator reaches the handler
+  ok   [outside source (wood furnace), with optional sensors] reset_heat_loss_learners: the admin call's response comes back
+No snapshot qualifies for restore (healthy inputs and in-band accuracy at capture time are required)
+  ok   [outside source (wood furnace), with optional sensors] restore_learned_snapshot: an administrator reaches the handler
+Learned house_heat_loss_scale reset to the configuration: reset on request
+Learned lower_floor_loss_ratio reset to the configuration: reset on request
+Factory reset (learners) applied; restore_learned_snapshot undoes it
+  ok   [outside source (wood furnace), with optional sensors] factory_reset: an administrator reaches the handler
+
+-- firewood's estimated cost against the metered saving (R11-OWNER-WOOD-COST-SAVING)
+  ok   the settlement snapshot books a heated interval's free heat at the firewood price, unpriced without the price or the valve outlet probe, nothing unheated, and no wood key without wood
+  ok   the firewood price needs the wood-tank top probe: with only the bottom probe no price is in force, though the fuel setup is ready; with the top probe the price is
+  ok   saving_wood_cost: estimated with a price, not_counted without, None without wood
+  ok   a wood month's saving is reduced by its wood line, the sum of free heat x dt x price over its intervals, linear in the price
+  ok   a month wood heated without an estimate states no saving and says firewood's cost is not counted
+  ok   the receipt event's saving_wood_cost is its month row's whatever price is in force when it fires: estimated beside a saving that subtracted firewood, not_counted beside a withheld one, absent without wood; an optional key of the fired data
+  ok   the fired receipt carries every listed key, null where unset, but saving_wood_cost only where set
+  ok   an interval no plan covered books no fuel line, as it books no saving; the row's saving is in whole cents
+No electricity price data available; skipping optimization until prices can be fetched
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   the coordinator hands the solve the firewood price and books the snapshot's fuel from the detector; without wood the price is None and the snapshot has no fuel
+  ok   a house without wood keeps its rows bit for bit: no fuel line, no fuel_sek, no saving_wood_cost
+  ok   wood with a price, a coil and the detector off is never estimated: no price in force, every interval unpriced, no saving stated; with the detector on and no fire the saving stands, estimated
+  ok   a wood house's month booked before the fuel line states no saving and says not_counted; without wood the same month keeps its saving and gains no wood key
+  ok   the fuel basis is one fold on the month's first booking, as the reference basis is
+  ok   a month whose wood was configured after its first booking stamps no fuel basis and states no saving; booked with wood from the first, the same month is estimated
+  ok   a month booked with wood reads the same row once wood is removed: its label, fuel, saving and calibration are its own record's; a month with no wood record carries no label without wood
+  ok   the open month's fuel is scaled by its coverage factor, as its columns are, and its saving subtracts that
+  ok   the wood floor is never further from b than the uncalibrated 1.0 where o <= u, nor than the raw meter where u - o >= |b - 1|
+  ok   a fuel entry with only one of kW and price finite books no fuel line, only unpriced hours
+  ok   a house without wood publishes no firewood price key, and a wood house publishes it
+  ok   savings_pct omits the figure at a baseline of exactly 0.01 SEK and states it just above
+
+-- R11-MUTPIN-narrative: the narrative's noise floor and its unpriced steps
+  ok   the narrative keeps a reason that drew exactly 0.05 kWh and drops one below it, on either channel and on their sum; a zero-energy reason stays at 0 kWh
+  ok   a step past the end of the price list counts its energy and hours at a zero price
+  ok   mutpin: the gap advisor's kWh rate falls through a zero recent price to the current price, a zero current price to the contract, and a zero contract to the nominal fallback, which prices a kWh as a 1.0 contract does
+  ok   mutpin: a zero sample in the pump's power series is an idle hour of the probe's duty cycle, so half-idle reads fewer outdoor hours than always-on
+
+-- The snapshot ring's edges: ring size, the band edge, the streak filter, the restore warning (R11-MUTPIN-snapshots)
+  ok   the ring keeps the last eight weekly snapshots, taken or loaded
+  ok   a bias exactly on the band edge never counts toward the drift alarm; one ulp over does
+  ok   before the alarm raises, restore keeps a snapshot taken inside the streak
+  ok   during an alarm, a snapshot taken on the streak's first day is skipped for an older one
+  ok   restore warns once on a malformed accuracy field and never on an absent one
+
+-- apply_schedule on an install with no hot water (R11-D12-apply-schedule-dhw)
+  ok   apply_schedule, hot water absent by presence, the card's save: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by presence, non-default windows: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by presence, a save without windows: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by presence, hot-water keys only: nothing to apply, nothing stored
+  ok   apply_schedule, hot water absent by the switch, the card's save: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by the switch, non-default windows: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by the switch, a save without windows: no hot-water key stored, the day schedule stored, hot water still off
+  ok   apply_schedule, hot water absent by the switch, hot-water keys only: nothing to apply, nothing stored
+  ok   apply_schedule, hot water as a tank, the card's save: every key stored as sent (the null control)
+  ok   apply_schedule, hot water as a tank, a save without windows: every key stored as sent (the null control)
+  ok   apply_schedule, hot water as a combi store, the card's save: every key stored as sent (the null control)
+  ok   apply_schedule, hot water as a combi store, a save without windows: every key stored as sent (the null control)
+  ok   apply_schedule over two entries, one with hot water and one without: each stores its own
+
+-- set_thermal_parameters on an install with no hot water (carry 0)
+  ok   set_thermal_parameters, hot water absent by presence, house_thermal_mass alone: accepted and stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_windows beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by presence, dhw_tank_volume beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, house_thermal_mass alone: accepted and stored (the null arm)
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_windows beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume alone: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters, hot water absent by the switch, dhw_tank_volume beside house_thermal_mass: refused, nothing stored, hot water still off
+  ok   set_thermal_parameters over one tank entry, no entry_id, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, no entry_id, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over one tank entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, no entry_id, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_windows: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, dhw_tank_volume: refused naming e0, nothing stored on any entry
+  ok   set_thermal_parameters over one tank-less entry, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, no entry_id, house_thermal_mass: stored on e0, e1 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_windows: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, dhw_tank_volume: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_windows: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, dhw_tank_volume: refused naming e1, nothing stored on any entry
+  ok   set_thermal_parameters over a tank entry and a tank-less one, entry_id e1, house_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, house_thermal_mass: refused (set_thermal_params_house_field_two_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e0, house_thermal_mass: stored on e0 only
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, no entry_id, upper_floor_thermal_mass: refused (set_thermal_params_zone_field_one_zone), nothing stored
+  ok   set_thermal_parameters over a one-zone entry and a two-zone one, entry_id e1, upper_floor_thermal_mass: stored on e1 only
+  ok   set_thermal_parameters, hot water as a tank, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a tank, dhw_tank_volume: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_windows: accepted and stored as sent (the null control)
+  ok   set_thermal_parameters, hot water as a combi store, dhw_tank_volume: accepted and stored as sent (the null control)
+
+-- R11-SEAM-product-text: a refusal carries no English text (#3798)
+  ok   every window and manual-plan refusal names a reason each catalogue words with exactly the values the raise passes (#3798)
+  ok   the census reads an unkeyed reason and an extra placeholder as unworded
+  ok   each wood refusal the what-if answers with is a simulate_plan key of its own
+  ok   no translated error fills a placeholder from an exception's text (#3798)
+  ok   the exception-read rule reads str(err) and err itself, and passes err.placeholders
+  ok   every exception's text spliced into a translation lands in a slot each language marks as technical detail (#3798)
+  ok   null control: the cause rule refuses update_failed once sv drops its mark, and an unmarked splice of an except-bound name
+  FAIL no template of a translation but en is only placeholders, prose spliced whole into it (#3798)  [['da.json:comfort_band_contradiction']]
+  ok   null control: the bare-template rule refuses a restored {violations} template
+  ok   null control: the bare-template rule refuses a bare comfort_band_contradiction in each translation the package ships, every one but en
+  ok   no exception message keeps an {error} slot for English text but the marked update_failed and tibber_fetch_failed (#3798)
+  ok   the {error}-slot rule reads a service key that regains the slot
+No forecast data returned for weather.home. Plans continue on the last forecast, marked stale.
+  ok   apply_schedule refuses dhw_windows 'ab-07:00' as windows_invalid_time, filled with the user's own token (#3798)
+  ok   apply_schedule refuses dhw_windows '06:75-07:00' as windows_invalid_minute, filled with the user's own token (#3798)
+  ok   apply_schedule refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
+  ok   apply_schedule refuses dhw_windows 'Mo' as windows_selector_without_range, filled with the user's own token (#3798)
+  ok   apply_schedule refuses dhw_windows '07:00' as windows_invalid_range, filled with the user's own token (#3798)
+  ok   apply_schedule refuses dhw_windows '07:00-07:00' as windows_empty_range, filled with the user's own token (#3798)
+  ok   an off window overlapping only a silent window is refused with the silent wording and the day's selector token (#1910, #3798)
+  ok   an off window overlapping a hot-water window is refused with the hot-water wording and the day's selector token (#1910, #3798)
+No weather forecast available — using current conditions. Predictive optimization will be limited.
+  ok   simulate_plan with wood slots (50.0 l, no wood fuel configured) is refused as simulate_plan_wood_fuel_not_ready (#3798)
+  ok   simulate_plan with wood slots (0.0 l, no wood fuel configured) is refused as simulate_plan_invalid_wood_slots (#3798)
+No electricity price data available; skipping optimization until prices can be fetched
+  ok   simulate_plan with a plan but no prices is refused as simulate_plan_no_prices (#3798)
+  ok   set_thermal_parameters refuses quiet_off_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
+  ok   simulate_plan refuses quiet_silent_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
+  ok   simulate_plan refuses dhw_windows '25-99' as windows_invalid_hour, filled with the user's own token (#3798)
+  ok   apply_manual_plan refuses a slot ending before it starts with its rule's own key, filled with the slot's own times (#3798)
+  ok   apply_schedule dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_schedule quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   set_thermal_parameters quiet_off_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   simulate_plan dhw_windows: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   apply_manual_plan space_slots: the refusal's untranslated fallback is built from its key's fields, not the exception's English (#3798)
+  ok   a refusal's fallback for an unknown key or an unfilled placeholder is the key itself
+  ok   apply_manual_plan refuses a slot with no end as manual_plan_invalid_slot, filled with the call's own values (#3798)
+  ok   apply_manual_plan refuses an unparseable start as manual_plan_invalid_datetime, filled with the call's own values (#3798)
+  ok   apply_manual_plan refuses a start that is not text as manual_plan_invalid_datetime, filled with the call's own values (#3798)
+  ok   apply_manual_plan refuses two overlapping slots as manual_plan_slots_overlap, filled with the call's own values (#3798)
+  ok   apply_manual_plan refuses an expiry in the past as manual_plan_expiry_not_future, filled with the call's own values (#3798)
+  ok   apply_manual_plan refuses a second slot past the window as manual_plan_slot_beyond_window, filled with the call's own values (#3798)
+The interval diagnosis could not run for test_entry: process worker cannot start: tk-planted
+  ok   the diagnose_interval action refuses a worker failure as diagnose_interval_failed with no worker text in its placeholders or its English fallback (#3798)
+  ok   simulate_plan rows read every shipped catalogue
+  ok   simulate_plan answers {'error': 'invalid_windows: ab', 'error_reason': 'invalid_time', 'error_token': 'ab'} as 'windows_invalid_time', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'no_plan'} as 'simulate_plan_no_plan', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'no_prices'} as 'simulate_plan_no_prices', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'invalid_wood_slots'} as 'simulate_plan_invalid_wood_slots', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'wood_fuel_not_ready'} as 'simulate_plan_wood_fuel_not_ready', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': 'solver blew up: tk-planted'} as 'simulate_plan_failed', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'error': ''} as 'simulate_plan_failed', a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+  ok   simulate_plan answers {'cost_delta': 1.5} as None, a key every shipped catalogue translates, never an answer the card would show raw (#3798)
+
+-- R11-MUTPIN-name-match: the name matcher's guards and bounds
+  ok   a phrase with no words scores nothing against any name, and refuses no name
+  ok   two records' shared leading words are the device name; one record has none
+  ok   an entity id that is another's leading words bounds the device prefix
+  ok   the device's own words are stripped from a name that starts with them, and only from that one
+  ok   a role's device class refuses a candidate that lacks it, name and unit notwithstanding
+  ok   a best score exactly on the threshold suggests
+  ok   a lead over the runner-up exactly the margin suggests
+
+-- R11-MUTPIN-repairs: the DHW set-point Fix with no value to write
+  ok   a DHW set-point Fix naming its entity but no value writes nothing and still closes the flow
+
+-- R11-SEAM-product-text: layout and buffer text name what is configured
+  ok   layout catalog: each emitter-named layout is named by the answers (192 rows)
+  ok   layout catalog: a contradicted layout's text names no emitter
+  ok   layout catalog: every language's label, description and requirement is translated
+  ok   layout catalog: agreeing or absent answers keep the catalog byte-identical
+  ok   buffer: the slot and the summary heading name the buffer by its modelled role (24 rows, both store answers reached)
+  ok   slot names: the functions reading a slot title from _SLOTS are the census's
+  ok   slot names: the advisor and gap rows name each slot as the diagram does (72 rows)
+
+-- Setup text in every language over the D12 setup rows (R11-OWNER-LANGUAGES)
+  ok   every D12 setup row reads the same plant in every language, with every slot label and summary heading translated
+  ok   and each dropped or added axis moves the English text its row describes (perturbation)
+  ok   a radiator lower zone names the loop probe 'Radiator loop return'; an underfloor or upper-zone answer, or one zone, relabels nothing (null control)
+
+1 of 656 FEATURE CHECKS (surface) FAILED
