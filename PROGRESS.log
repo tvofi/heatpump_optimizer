@@ -42,3 +42,4 @@
 1797082815 CKPT delta read: main merge only, auto-merge tree identical; polling classify snapshot fc7de96170d7
 1797083403 HB alive
 1797084008 HB alive
+1797084550 DONE returned: Fix review: merge ad08695a (pending-ci: gate) on probe/rev-4203-da844dc0 2672d932
