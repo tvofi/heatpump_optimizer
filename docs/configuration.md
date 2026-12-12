@@ -948,9 +948,9 @@ writes, at every 15-minute plan step:
   optimizer's first write; one that read nothing then is still written, and is
   left as the optimizer set it. An unload waits five minutes before it writes
   the mode and the hot-water set-point back: when the integration is set up
-  again within them — a reload, or Home Assistant restarting — in any mode but
-  Off and with pump duty on control, both stay as the last plan set them until
-  the first new plan takes over, so a reload no longer switches the pump to
+  again within them (a reload), or at the next start after Home Assistant
+  stops, in any mode but Off and with pump duty on control, both stay as the last plan set them until
+  the first new plan takes over, so a reload does not switch the pump to
   heating both circuits for the minutes before that plan. Removing or disabling
   the integration writes them back at once, and so does a setup in observe or
   duty off, or one in Off by its first update. Only what the optimizer wrote is written back, once;

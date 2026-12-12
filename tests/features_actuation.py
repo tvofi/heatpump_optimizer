@@ -2730,8 +2730,8 @@ R.check(
     "and lands well inside it",
     _rb_or.UNLOAD_GRACE_S == 300.0, f"{_rb_or.UNLOAD_GRACE_S}",
 )
-# The registry's contract, on a release of its own: the unload defers it; the expiry hands it the unload's config
-# and a LetGo carrying the runtime the unload let go of; a setup it keeps leaves it armed, else hands it the entry.
+# The registry's contract, on a release of its own. The unload defers it. The expiry hands it the unload's config
+# and a LetGo carrying the runtime the unload let go of. A setup it keeps leaves it armed; any other gets the entry.
 async def _rb_registry(keep, end):
     calls, key = [], "_rb_release"
 
