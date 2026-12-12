@@ -9,3 +9,4 @@
 1797110519 HB alive
 1797110554 CKPT gate: entities ok, closure selftest ok; doc_claims running snapshot e956504aee74
 1797111123 HB alive
+1797111231 DONE handed off deeb0cdde2: blast rank in merge_train drain_order/drain_batches + blast-replay; step-ref delete refused 403
