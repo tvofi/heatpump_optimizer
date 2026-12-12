@@ -4056,6 +4056,7 @@ class HeatPumpOptimizer:
         """Per-zone setpoints implied by a power schedule.
 
         Empty in single-zone mode, where there is only one setpoint series.
+        Both zones map the one power schedule onto [min_temp, max_temp].
         """
         if not self.model.params.two_zone_enabled:
             return [], []
@@ -4067,9 +4068,7 @@ class HeatPumpOptimizer:
         for value in power:
             p_norm = _power_fraction(value, self.model.params)
             upper.append(round(float(self.config.min_temp + p_norm * span), 1))
-            lower.append(
-                round(float(self.config.min_temp + p_norm * (span + 1.0)), 1)
-            )
+            lower.append(upper[-1])
         return upper, lower
 
     def _build_result(
