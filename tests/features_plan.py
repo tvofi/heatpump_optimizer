@@ -4156,6 +4156,297 @@ R.check(
     f"_best_runs {_orr_best_calls}, re-solve None {_orr_rr_none}",
 )
 
+# --- R11-OUTSIDE-DHW-RESTART-HEATING-CUT: the duty the pump serves --------
+# Outside report #3529 (Bankaifan): a charge the pump began on its own after a
+# restart was cut by the first plan's heating write. Design 073fa554da: an
+# optional actual-duty role. Times are the contributor's replay in UTC.
+from dataclasses import dataclass as _rc_dataclass, replace as _rc_dc_replace  # noqa: E402
+
+# No product import of its own: the span's home is read from the product modules it imports.
+_rc_pm, _rc_ps, _RcReader = _sa_pa.pump_mode, _ds_mod.pump_signals, _sa_pa.InputReader
+_RC_HD = _rc_pm.MODE_HEAT_DHW
+_RC_DAY = datetime(2026, 12, 7, tzinfo=UTC)
+
+
+def _rc_t(hms):
+    h, m, sec = (int(x) for x in hms.split(":"))
+    return _RC_DAY + timedelta(hours=h, minutes=m, seconds=sec)
+
+
+_RC_PLAN = SimpleNamespace(timestamps=[_rc_t("11:45:00"), _rc_t("12:00:00")], power_schedule=[1.5, 1.5],
+                           dhw_power_schedule=[0.0, 0.0], optimal_setpoints=[21.0, 21.0])
+_RC_CHARGE = ("dhw", _rc_t("11:51:45"))
+
+
+def _rc_rec(mode=_RC_HD, at="11:42:17", previous=None):
+    """The record after the restart's baseline write (Heating + DHW at 11:42:17)."""
+    rec = _ds_mod._Record(None, None)
+    rec.leg = (mode, _rc_t(at), previous)
+    return rec
+
+
+def _rc_served(rec, hms, observed, duty="space", cfg=_ML_ON, plan=_RC_PLAN):
+    now = _rc_t(hms)
+    i = 0 if now < plan.timestamps[-1] else len(plan.timestamps) - 1
+    return _ds_mod.served_leg(rec, plan, i, duty, now, _DsConfig.from_mapping(cfg), 15.0, observed)
+
+
+def _rc_inp(options):
+    arb = _DsArb()
+    arb.hass = FakeHass({"select.pump_mode": FakeState("Heating + DHW", attributes={"options": list(options)}),
+                         "sensor.freq": FakeState("40")})
+    return arb.arbiter_inputs()
+
+
+def _rc_run(options):
+    """m1a/m1b: each pass's served duty and the mode written, at 11:54:13, 11:55:13 and 11:56:13."""
+    rec, inp, out = _rc_rec(), _rc_inp(options), []
+    for hms, observed in (("11:54:13", _RC_CHARGE), ("11:55:13", ("idle", _rc_t("11:54:45"))),
+                          ("11:56:13", ("idle", _rc_t("11:54:45")))):
+        served = _rc_served(rec, hms, observed)
+        mode = _sa_pa._mode_for(inp, served)
+        if mode != rec.leg[0]:
+            _ds_mod.note_mode_write(rec, _rc_t(hms), rec.leg[0], mode, _ds_mod.SwitchContext())
+        out.append((hms, served, mode, rec.leg[1].strftime("%H:%M:%S"), rec.leg_observed))
+    return out
+
+
+_rc_m1b = _rc_run(_DS_OPTS)
+_rc_m1a = _rc_run(("Heating", "Heating + DHW"))
+R.check(
+    "#3529 m1b (Bankaifan): DHW only is written at 11:54:13 for the charge observed since 11:51:45, "
+    "and Heating at the first pass after the sensor left hot water",
+    _rc_m1b == [("11:54:13", "dhw", _ML_D, "11:51:45", True), ("11:55:13", "space", _ML_H, "11:55:13", False),
+                ("11:56:13", "space", _ML_H, "11:55:13", False)],
+    str(_rc_m1b),
+)
+R.check(
+    "#3529 m1a (Bankaifan): with no DHW-only option, Heating + DHW stays written at 11:54:13 and Heating "
+    "follows at 11:55:13",
+    _rc_m1a == [("11:54:13", "dhw", _RC_HD, "11:42:17", False), ("11:55:13", "space", _ML_H, "11:55:13", False),
+                ("11:56:13", "space", _ML_H, "11:55:13", False)],
+    str(_rc_m1a),
+)
+_rc_null = [_rc_served(_rc_rec(), "11:54:13", None), _rc_served(_rc_rec(), "11:54:13", ("idle", _rc_t("11:50:00")))]
+R.check(
+    "#3529 m0/m4 null control: unmapped, or a pump reading idle, the step's heating passes at 11:54:13 as at the base",
+    _rc_null == ["space", "space"],
+    str(_rc_null),
+)
+
+
+def _rc_kept(observed_at, leg_observed, hms="11:56:00", cfg=_ML_ON):
+    """A DHW-only leg from 11:51:45, kept from the role (``leg_observed``) or the plan's own."""
+    rec = _rc_rec(_ML_D, "11:51:45", None if leg_observed else _ML_H)
+    rec.leg_observed = leg_observed
+    return _rc_served(rec, hms, observed_at, cfg=cfg)
+
+
+_rc_bound = {
+    "defrost holds": _rc_kept(("defrost", _rc_t("11:55:00")), True),
+    "unread holds": _rc_kept(None, True),
+    "space releases": _rc_kept(("space", _rc_t("11:55:00")), True),
+    "idle releases": _rc_kept(("idle", _rc_t("11:55:00")), True),
+    "hot water past dhw_min releases": _rc_kept(_RC_CHARGE, True, hms="12:01:45"),
+    "hot water under dhw_min holds": _rc_kept(_RC_CHARGE, True, hms="12:01:44"),
+    "m5 own leg, idle": _rc_kept(("idle", _rc_t("11:55:00")), False),
+    "m5 own leg, space": _rc_kept(("space", _rc_t("11:55:00")), False),
+}
+R.check(
+    "#3529 m2/m5/s4: a leg kept from the role holds through a defrost or no reading, ends on space or idle, and "
+    "at dhw_min under hot water; a leg the plan wrote keeps today's rule",
+    _rc_bound == {"defrost holds": "dhw", "unread holds": "dhw", "space releases": "space", "idle releases": "space",
+                  "hot water past dhw_min releases": "space", "hot water under dhw_min holds": "dhw",
+                  "m5 own leg, idle": "dhw", "m5 own leg, space": "dhw"},
+    str(_rc_bound),
+)
+_rc_short = SimpleNamespace(timestamps=[_rc_t("11:45:00"), _rc_t("12:00:00")], power_schedule=[0.0, 1.5],
+                            dhw_power_schedule=[1.5, 0.0], optimal_setpoints=[21.0, 21.0])
+_rc_m3 = {
+    "long hot water": _rc_served(_rc_rec(), "11:45:00", ("space", _rc_t("11:40:00")), duty="dhw", plan=_rc_short),
+    "short hot water": _rc_served(_rc_rec(), "11:52:00", ("space", _rc_t("11:40:00")), duty="dhw", plan=_rc_short),
+    "future start": _rc_served(_rc_rec(), "11:54:13", ("dhw", _rc_t("11:58:00"))),
+    # Unguarded, heating from 11:58 would keep the 8-min rest of hot water out, as "short hot water" does.
+    "future start, short hot water": _rc_served(_rc_rec(), "11:52:00", ("space", _rc_t("11:58:00")), duty="dhw",
+                                                plan=_rc_short),
+    "m8 dhw_min 0": _rc_served(_rc_rec(), "11:54:13", _RC_CHARGE, cfg={**_ML_ON, "mode_leg_dhw_min_minutes": 0}),
+}
+R.check(
+    "#3529 m3/m8: observed heating has no mode before it and keeps 0 min, so a 15-min hot-water step is entered "
+    "and an 8-min rest is not; a start ahead of now, or dhw_min 0, keeps nothing",
+    _rc_m3 == {"long hot water": "dhw", "short hot water": "space", "future start": "space",
+               "future start, short hot water": "dhw", "m8 dhw_min 0": "space"},
+    str(_rc_m3),
+)
+# s1: a planned hot-water step the pump is already serving is the plan's own leg: not backdated, not bound.
+_rc_s1 = _rc_rec()
+_rc_s1_duty = _rc_served(_rc_s1, "11:54:13", _RC_CHARGE, duty="dhw")
+_ds_mod.note_mode_write(_rc_s1, _rc_t("11:54:13"), _RC_HD, _ML_D, _ds_mod.SwitchContext())
+R.check(
+    "#3529 m5/s1: a planned hot-water step under an observed charge is the plan's leg, stamped at its write and "
+    "not marked as kept from the role",
+    _rc_s1_duty == "dhw" and _rc_s1.leg == (_ML_D, _rc_t("11:54:13"), _RC_HD) and not _rc_s1.leg_observed,
+    f"{_rc_s1_duty} {_rc_s1.leg} {_rc_s1.leg_observed}",
+)
+
+
+def _rc_episode(observed, wanted):
+    """A restart's empty leg record, the select last written Heating: does the DHW-only write open an episode?"""
+    rec = _ds_mod._Record(None, None)
+    rec.loaded, rec.signal.tracker.settled = True, True
+    served = _rc_served(rec, "11:54:13", observed, duty=wanted)
+    ctx = _ds_mod.SwitchContext(supply_on=True, plan_control=True, target_demand=True, plan_stays=True,
+                                source_leg_s=3600.0)
+    _ds_mod.note_mode_write(rec, _rc_t("11:54:13"), _ML_H, _ML_D, ctx)
+    return served, rec.learner.episode is not None
+
+
+_rc_eps = {"kept from the role": _rc_episode(_RC_CHARGE, "space"), "null, the plan's own": _rc_episode(None, "dhw")}
+R.check(
+    "#3529 (note r2): a Heating to DHW write keeping a charge observed under way opens no learner episode; null "
+    "control, the same write for a planned hot-water step opens one",
+    _rc_eps == {"kept from the role": ("dhw", False), "null, the plan's own": ("dhw", True)},
+    str(_rc_eps),
+)
+_rc_dflt = _ds_mod.DutySwitchLearner()
+_rc_dflt.mode_write(_rc_t("11:54:13"), _ML_H, _ML_D, True, _ds_mod.SwitchContext(
+    supply_on=True, plan_control=True, target_demand=True, plan_stays=True, source_leg_s=3600.0))
+R.check(
+    "#3529: a mode write whose caller names no origin opens its episode as before the role existed",
+    _rc_dflt.episode is not None,
+)
+_rc_edge = {"start this instant": _rc_served(_rc_rec(), "11:54:13", ("dhw", _rc_t("11:54:13"))),
+            "start 1 s ahead": _rc_served(_rc_rec(), "11:54:13", ("dhw", _rc_t("11:54:14")))}
+R.check(
+    "#3529: a charge observed from this very instant is kept (age 0); null control, a start 1 s ahead of now is none",
+    _rc_edge == {"start this instant": "dhw", "start 1 s ahead": "space"},
+    str(_rc_edge),
+)
+_rc_stale = _rc_rec()
+_rc_served(_rc_stale, "11:54:13", _RC_CHARGE)
+_ds_mod.note_mode_write(_rc_stale, _rc_t("11:54:14"), _RC_HD, _ML_D, _ds_mod.SwitchContext())
+R.check(
+    "#3529: a kept charge's mark is read only by its own pass's write: one a second later starts its leg at the "
+    "write, unmarked",
+    _rc_stale.leg == (_ML_D, _rc_t("11:54:14"), _RC_HD) and not _rc_stale.leg_observed,
+    str(_rc_stale.leg),
+)
+
+
+@_rc_dataclass
+class _RcState:
+    dhw_charge_under_way: bool = False
+
+
+def _rc_flag(duty, running, mode=None):
+    signals = _rc_ps.PumpSignals() if mode is None else _rc_ps.PumpSignals(mode=_rc_pm.MODES[mode], mode_observed=True)
+    return _rc_ps.with_dhw_under_way(_RcState(), signals, running, {}, duty).dhw_charge_under_way
+
+
+_rc_flags = {
+    "hot water, stopped": _rc_flag("dhw", False), "heating, running": _rc_flag("space", True),
+    "idle, running": _rc_flag("idle", True), "defrost under DHW only (s3)": _rc_flag("defrost", True, _ML_D),
+    "null, none under Heating + DHW": _rc_flag(None, True, _RC_HD), "null, none": _rc_flag(None, True),
+}
+R.check(
+    "#3529 consumer 1: an observed duty decides the charge flag alone; a defrost, or no reading, keeps today's "
+    "inference",
+    _rc_flags == {"hot water, stopped": True, "heating, running": False, "idle, running": False,
+                  "defrost under DHW only (s3)": True, "null, none under Heating + DHW": False, "null, none": True},
+    str(_rc_flags),
+)
+_rc_sf_rec = _ds_mod._Record(None, None)
+_rc_sf = {label: _ds_mod.solve_fields(_rc_sf_rec, _RcState(), _rc_ps.PumpSignals(mode=_rc_pm.MODES[_RC_HD], mode_observed=True),
+                                      {"power": 0.0, "dhw_power": 0.0}, observed)["state"].dhw_charge_under_way
+          for label, observed in (("charge observed", _RC_CHARGE), ("null, none", None))}
+R.check(
+    "#3529: a scheduled solve's charge flag reads the observed charge with no plan step under way; null control, "
+    "none observed reads the planned draw, none",
+    _rc_sf == {"charge observed": True, "null, none": False},
+    str(_rc_sf),
+)
+_rc_now = _rc_t("11:54:13")
+
+
+def _rc_coord_charge(duty, dhw_enabled):
+    """The coordinator's scheduled-solve record: its charge flag, the role reading ``duty`` since 2 min ago."""
+    c = _t2_coord()
+    getattr(c, "_ctx", c)._thermal_params.dhw_enabled = dhw_enabled
+    now = _sa_pss(_sa_dt.now())
+    c._current_action = {**c._current_action, "power": 0.0, "dhw_power": 0.0}
+    c._pump_signals = _rc_dc_replace(c._pump_signals, duty=duty, duty_since=now - timedelta(minutes=2))
+    return c._solve_record(now, c._forecast_arrays(now)).inputs.state.dhw_charge_under_way
+
+
+_rc_cc = {"charge observed": _rc_coord_charge("dhw", True), "m9 no hot water planned": _rc_coord_charge("dhw", False),
+          "null, none": _rc_coord_charge(None, True)}
+R.check(
+    "#3529: the coordinator hands a scheduled solve the observed charge where hot water is planned; null controls, "
+    "m9 and no reading hand none",
+    _rc_cc == {"charge observed": True, "m9 no hot water planned": False, "null, none": False},
+    str(_rc_cc),
+)
+
+
+def _rc_read(state, config=None, stamp=_rc_t("11:51:45"), reported=_rc_now):
+    states = {} if state is None else {"sensor.op": FakeState(state, last_updated=stamp, last_reported=reported)}
+    cfg = {"heat_pump_duty_entity": "sensor.op"} if config is None else config
+    reader = _RcReader(FakeHass(states), cfg, now=lambda: _rc_now)
+    return _rc_ps.read(reader), reader
+
+
+_rc_sig, _rc_hr = _rc_read("hot_water")
+_rc_reads = {
+    "hot_water": (_rc_sig.duty, _rc_sig.duty_since),
+    "no_request": _rc_read("no_request")[0].duty, "unknown word": _rc_read("cooling")[0].duty,
+    "stale": _rc_read("hot_water", stamp=_rc_t("11:00:00"), reported=_rc_t("11:00:00"))[0].duty, "unmapped": _rc_read("hot_water", config={})[0].duty,
+    "gate on": _rc_ps.observed_duty(_rc_sig.duty, _rc_sig.duty_since, True),
+    "m9 gate off": _rc_ps.observed_duty(_rc_sig.duty, _rc_sig.duty_since, False),
+}
+_rc_unknown = [d["problem"] for d in _rc_read("cooling")[1].health.details()]
+R.check(
+    "#3529: the role reads hot_water with its last_changed and no_request as idle; an unknown word, a stale or an "
+    "unmapped entity is no reading; m9, no hot water planned, hands none on; payload declares every key shown",
+    _rc_reads == {"hot_water": ("dhw", _rc_t("11:51:45")), "no_request": "idle", "unknown word": None,
+                  "stale": None, "unmapped": None, "gate on": ("dhw", _rc_t("11:51:45")), "m9 gate off": None}
+    and _rc_unknown == ["unknown_value"] and "duty" not in _rc_read(None, config={})[0].as_dict()
+    and _rc_sig.as_dict()["duty"] == "dhw" and set(_rc_sig.as_dict()) <= set(_rc_ps.HeatPumpSignals.__annotations__),
+    f"{_rc_reads} {_rc_unknown}",
+)
+_rc_words = {w: _rc_pm.served_duty(w) for w in ("hot_water", "DHW", "Heating", "space heating", "heat", "Defrosting",
+                                                 "defrost", "idle", "no_request", "standby", "cooling", "", None)}
+R.check(
+    "#3529: the role's vocabulary folds case and separators; cooling, an empty state and None name no duty",
+    _rc_words == {"hot_water": "dhw", "DHW": "dhw", "Heating": "space", "space heating": "space", "heat": "space",
+                  "Defrosting": "defrost", "defrost": "defrost", "idle": "idle", "no_request": "idle",
+                  "standby": "idle", "cooling": None, "": None, None: None},
+    str(_rc_words),
+)
+def _rc_share(duty_state, dhw_enabled, config_key=True):
+    """``_share`` at the wall clock (the arbiter's reader has no other), the role reading since 2 min ago."""
+    now = _sa_dt.utcnow()
+    arb = _DsArb({**_ML_ON, **({"heat_pump_duty_entity": "sensor.op"} if config_key else {})})
+    arb.hass = FakeHass({"select.pump_mode": FakeState("Heating + DHW", attributes={"options": list(_DS_OPTS)}),
+                         "sensor.freq": FakeState("40"),
+                         "sensor.op": FakeState(duty_state, last_updated=now - timedelta(minutes=2), last_reported=now)})
+    arb.plan = SimpleNamespace(timestamps=[now - timedelta(minutes=5), now + timedelta(minutes=10)],
+                               power_schedule=[1.5, 1.5], dhw_power_schedule=[0.0, 0.0], optimal_setpoints=[21.0] * 2)
+    if dhw_enabled is not None:  # None: a params object that does not say, as a harness's
+        arb.params.dhw_enabled = dhw_enabled
+    return _sa_pa._share(arb, arb.arbiter_inputs(), "space", now)
+
+
+_rc_shares = {"hot water": _rc_share("hot_water", True), "m9 no hot water planned": _rc_share("hot_water", False),
+              "unmapped": _rc_share("hot_water", True, config_key=False), "idle": _rc_share("no_request", True),
+              "params silent on hot water": _rc_share("hot_water", None)}
+R.check(
+    "#3529: the arbiter's share reads the role each pass and keeps a 2-min-old charge against a heating step; "
+    "null controls, m9 (no hot water planned, or params that do not say), unmapped or idle serve heating",
+    _rc_shares == {"hot water": "dhw", "m9 no hot water planned": "space", "unmapped": "space", "idle": "space",
+                   "params silent on hot water": "space"},
+    str(_rc_shares),
+)
+
 R.section("R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source in the objective")
 # -- R11-OUTSIDE-HYBRID-SOURCE-P2 part 2 (#4001, Markus8510): the priced source
 # inside the objective. A source with a cost prices its heat in both objective
