@@ -1,3 +1,4 @@
 1797109959 INIT r11-nightly-slow-lane-4183-coldrank-mergemain2
 1797109973 HB alive
 1797110008 CKPT merged origin/main, claimed_drift resolved snapshot dbd6c6d5f79d
+1797110512 CKPT env_drift --all clean snapshot 690eec012127
