@@ -4,3 +4,4 @@
 1797112931 CKPT env_drift --all EXIT 0; probe running snapshot 90e8ca1fbe21
 1797113098 HB alive
 1797113702 HB alive
+1797113809 DONE handoff 3963d22195 body 0b97758a92
